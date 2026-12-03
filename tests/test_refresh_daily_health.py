@@ -1,5 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from types import SimpleNamespace
+
+from opencoach.commands import refresh_daily_health as collecte
 
 from opencoach.commands.refresh_daily_health import (
     _health_data_available,
@@ -168,6 +170,12 @@ def test_partner_sync_failure_does_not_block_incremental_sync(
 
     monkeypatch.setattr(
         "opencoach.commands.refresh_daily_health."
+        "list_coros_health_targets",
+        lambda session: [],
+    )
+
+    monkeypatch.setattr(
+        "opencoach.commands.refresh_daily_health."
         "SqlWellnessRepository",
         FakeWellnessRepository,
     )
@@ -215,3 +223,155 @@ def test_partner_sync_failure_does_not_block_incremental_sync(
     assert result == 0
     assert calls["partner"] == 1
     assert calls["incremental"] == 1
+
+
+# --- Données santé fournies par COROS -------------------------------------
+
+
+
+class _Session:
+    def __init__(self):
+        self.expired = 0
+
+    def expire_all(self):
+        self.expired += 1
+
+
+def _depot(donnees_par_source):
+    class Depot:
+        def __init__(self, session):
+            pass
+
+        def get_by_date(self, profile_id, wellness_date, *, provider):
+            valeur = donnees_par_source.get(provider)
+            return valeur() if callable(valeur) else valeur
+
+    return Depot
+
+
+def _cible(*sources):
+    return collecte.HealthTarget(
+        user_id="u1",
+        athlete_profile_id="p1",
+        providers=frozenset(sources),
+    )
+
+
+def _patch_commun(monkeypatch, donnees, notifications, synchros):
+    monkeypatch.setattr(collecte, "SqlWellnessRepository", _depot(donnees))
+    monkeypatch.setattr(
+        collecte,
+        "_send_final_failure_notification",
+        lambda session, *, user_id: notifications.append(user_id),
+    )
+    monkeypatch.setattr(
+        collecte,
+        "sync_coros_profile",
+        lambda profile_id, now=None: synchros.append(profile_id) or "success",
+    )
+    monkeypatch.setattr(
+        collecte,
+        "_sync_intervals",
+        lambda session, profile_id: synchros.append("intervals"),
+    )
+
+
+def test_donnees_coros_du_jour_evitent_la_fausse_alerte(monkeypatch):
+    # Cas réel : Intervals.icu ne reçoit jamais la santé d'une montre
+    # COROS ; seules les données COROS sont renseignées.
+    notifications, synchros = [], []
+    _patch_commun(
+        monkeypatch,
+        {"coros": SimpleNamespace(hrv=40.0, resting_hr=54, sleep_seconds=26220,
+                                  sleep_score=70.0, avg_sleeping_hr=None, spo2=None),
+         "intervals": None},
+        notifications,
+        synchros,
+    )
+
+    ok = collecte._refresh_target(
+        _Session(),
+        target=_cible("coros", "intervals"),
+        today=date(2026, 12, 3),
+        now=datetime(2026, 12, 3, 10, 0),
+    )
+
+    assert ok is True
+    assert notifications == []
+    assert synchros == []
+
+
+def test_synchro_coros_lancee_quand_les_donnees_manquent(monkeypatch):
+    notifications, synchros = [], []
+    importees = {"fait": False}
+
+    def coros():
+        if importees["fait"]:
+            return SimpleNamespace(hrv=42.0, resting_hr=None, sleep_seconds=None,
+                                   sleep_score=None, avg_sleeping_hr=None, spo2=None)
+        return None
+
+    _patch_commun(monkeypatch, {"coros": coros}, notifications, synchros)
+
+    def synchro(profile_id, now=None):
+        synchros.append(profile_id)
+        importees["fait"] = True
+        return "success"
+
+    monkeypatch.setattr(collecte, "sync_coros_profile", synchro)
+
+    session = _Session()
+    ok = collecte._refresh_target(
+        session,
+        target=_cible("coros", "intervals"),
+        today=date(2026, 12, 3),
+        now=datetime(2026, 12, 3, 10, 0),
+    )
+
+    assert ok is True
+    assert synchros == ["p1"]
+    assert session.expired == 1
+    assert notifications == []
+
+
+def test_alerte_finale_si_aucune_source_ne_fournit_la_sante(monkeypatch):
+    notifications, synchros = [], []
+    _patch_commun(monkeypatch, {}, notifications, synchros)
+
+    ok = collecte._refresh_target(
+        _Session(),
+        target=_cible("coros", "intervals"),
+        today=date(2026, 12, 3),
+        now=datetime(2026, 12, 3, 10, 0),
+    )
+
+    assert ok is True
+    assert synchros == ["p1", "intervals"]
+    assert notifications == ["u1"]
+
+
+def test_pas_d_alerte_avant_le_controle_final(monkeypatch):
+    notifications, synchros = [], []
+    _patch_commun(monkeypatch, {}, notifications, synchros)
+
+    collecte._refresh_target(
+        _Session(),
+        target=_cible("coros"),
+        today=date(2026, 12, 3),
+        now=datetime(2026, 12, 3, 8, 30),
+    )
+
+    assert notifications == []
+
+
+def test_cibles_reunissent_coros_et_intervals(monkeypatch):
+    monkeypatch.setattr(collecte, "list_coros_health_targets", lambda s: [("u1", "p1"), ("u2", "p2")])
+    monkeypatch.setattr(
+        collecte,
+        "list_intervals_sync_targets",
+        lambda s: [SimpleNamespace(user_id="u1", athlete_profile_id="p1")],
+    )
+
+    cibles = {c.athlete_profile_id: c.providers for c in collecte.list_health_targets(None)}
+
+    assert cibles == {"p1": frozenset({"coros", "intervals"}), "p2": frozenset({"coros"})}

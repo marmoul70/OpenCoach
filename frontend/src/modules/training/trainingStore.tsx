@@ -234,58 +234,82 @@ export function TrainingProvider({
   }, [refreshSessions])
 
 
-  function goToPreviousWeek() {
-    setSelectedWeek(
-      current =>
-        shiftWeek(
-          current.start,
-          -1,
-        ),
-    )
-  }
-
-
-  function goToNextWeek() {
-    setSelectedWeek(
-      current =>
-        shiftWeek(
-          current.start,
-          1,
-        ),
-    )
-  }
-
-
-  function goToCurrentWeek() {
-    setSelectedWeek(
-      getCurrentWeekRange(),
-    )
-  }
-
-
-
-  function goToDate(
-    date: string,
-  ) {
-    const reference =
-      new Date(
-        `${date}T12:00:00`,
+  // Les fonctions de navigation sont stables (useCallback) et ne
+  // remplacent la semaine que si elle change réellement : un effet
+  // qui les appelle (ex. Dashboard → goToCurrentWeek) ne doit pas
+  // provoquer de nouveau rendu, sinon il boucle indéfiniment.
+  const selectWeek =
+    useCallback((
+      range: {
+        start: string
+        end: string
+      },
+    ) => {
+      setSelectedWeek(
+        current =>
+          current.start === range.start
+          && current.end === range.end
+            ? current
+            : range,
       )
+    }, [])
 
-    if (
-      Number.isNaN(
-        reference.getTime(),
+
+  const goToPreviousWeek =
+    useCallback(() => {
+      setSelectedWeek(
+        current =>
+          shiftWeek(
+            current.start,
+            -1,
+          ),
       )
-    ) {
-      return
-    }
+    }, [])
 
-    setSelectedWeek(
-      getWeekRangeFromDate(
-        reference,
-      ),
-    )
-  }
+
+  const goToNextWeek =
+    useCallback(() => {
+      setSelectedWeek(
+        current =>
+          shiftWeek(
+            current.start,
+            1,
+          ),
+      )
+    }, [])
+
+
+  const goToCurrentWeek =
+    useCallback(() => {
+      selectWeek(
+        getCurrentWeekRange(),
+      )
+    }, [selectWeek])
+
+
+  const goToDate =
+    useCallback((
+      date: string,
+    ) => {
+      const reference =
+        new Date(
+          `${date}T12:00:00`,
+        )
+
+      if (
+        Number.isNaN(
+          reference.getTime(),
+        )
+      ) {
+        return
+      }
+
+      selectWeek(
+        getWeekRangeFromDate(
+          reference,
+        ),
+      )
+    }, [selectWeek])
 
 
   useEffect(() => {

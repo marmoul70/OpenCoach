@@ -253,6 +253,13 @@ def _notify_sync_failure(
     ):
         return
 
+    # Marqué avant l'envoi : si le push échoue (souvent pendant la
+    # même panne réseau), l'alerte ne doit pas être renvoyée toutes
+    # les 15 minutes. Elle est réarmée au prochain succès.
+    notification_state.mark_failed(
+        key
+    )
+
     try:
         PushNotificationService(
             session
@@ -267,10 +274,6 @@ def _notify_sync_failure(
                 "automatique a échoué."
             ),
             url="/settings",
-        )
-
-        notification_state.mark_failed(
-            key
         )
 
     except Exception as exc:

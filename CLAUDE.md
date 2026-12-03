@@ -29,7 +29,7 @@ alembic upgrade head                        # migrations
 ./scripts/dev/start-backend.sh
 
 # Frontend
-cd frontend && npm ci && npm run lint && npm run build
+cd frontend && npm ci && npm run lint && npm test && npm run build   # tests : Vitest + jsdom (*.test.tsx)
 ./scripts/deploy-frontend.sh                # déploiement atomique (frontend seul)
 sudo ./scripts/bootstrap/upgrade.sh --pull  # mise à niveau complète de la VM (sauvegarde, migrations, services)
 
@@ -40,7 +40,7 @@ bash ./scripts/maintenance/shellcheck.sh
 
 ## Règles de travail
 - GitHub (`marmoul70/OpenCoach`) est la sauvegarde de référence : travailler sur une branche, committer souvent, pousser, ouvrir une PR vers `main`.
-- Avant chaque commit : `pytest -q` vert et `ruff check` sans nouvelle erreur ; `npm run build` si le frontend change.
+- Avant chaque commit : `pytest -q` vert et `ruff check` sans nouvelle erreur ; `npm run lint`, `npm test` et `npm run build` si le frontend change.
 - Une tâche ciblée par session. Ne pas reformater massivement des fichiers non concernés.
 - Migrations : **ne jamais supprimer ni modifier une migration existante** (y compris les anciennes `ai_*`). Ajouter une nouvelle migration.
 - Version : `VERSION` doit rester cohérent avec `frontend/package.json` (script check-version-consistency).
@@ -60,7 +60,7 @@ bash ./scripts/maintenance/shellcheck.sh
 4. Frontend : 🔄 14 gros fichiers découpés mécaniquement (sous-composants dans un dossier `<Composant>/` : `parts.tsx`,
    `utils.ts`, un fichier par sous-composant de plus de 120 lignes), rendu vérifié identique avant/après dans le navigateur.
    Restent : composants principaux encore longs (`ActivityPage`, `FeelingDetails`, `IntervalsSection`, `BackupSection`,
-   `NotificationsSection`, `AthleteEquipmentSection` > 1 000 lignes, logique dans un seul composant), et **aucun test frontend**.
+   `NotificationsSection`, `AthleteEquipmentSection` > 1 000 lignes, logique dans un seul composant). ✅ Tests frontend : Vitest + Testing Library (`npm test`, en CI), premier test sur `trainingStore` — à étendre avant de refactorer ces composants.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

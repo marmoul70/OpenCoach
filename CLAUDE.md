@@ -54,18 +54,19 @@ bash ./scripts/maintenance/shellcheck.sh
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
-Branche locale `fix/mobile-sidepanel-ios` identique à l'origine mais pas fusionnée dans `main` (12 commits) : fusionner ou supprimer.
+Branche `fix/mobile-sidepanel-ios` jamais fusionnée : ses 4 correctifs iOS sont repris dans la PR #52 (`fix/ios-safe-areas`) ; supprimer la branche après fusion.
 
 Constats VM :
-5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. Les unités installées = templates du dépôt (placeholders remplacés),
-   mais `opencoach-health-refresh.{service,timer}` et `opencoach-training-reminder.{service,timer}` sont installées **sans être dans `systemd/`**.
+5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
+   sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
 6. Base : `data/opencoach.db` à jour (`alembic current` = head `d4f7a9c2e610`). Fichiers DB en 644 (mettre 600) ; dernières sauvegardes
-   dans `data/backups/` datées du 2026-11-22 → aucune sauvegarde automatique (ni timer ni cron).
+   dans `data/backups/` datées du 2026-11-22. ✅ Nouveau `opencoach-backup.timer` (03:30, rétention 7 j, UMask 0077) — à installer ;
+   reste à copier les archives hors de la VM.
 7. `.env` (600) : contient encore 7 variables `OPENCOACH_AI_*` (`AI_ENABLED=true`, provider ollama) absentes de `infra/.env.example` → à retirer avec le nettoyage IA.
 8. nginx : identique au dépôt, écoute `0.0.0.0:80` (accès direct LAN possible en contournant Cloudflare, ce qui rend `CF-Connecting-IP` falsifiable),
    aucun `add_header` de sécurité, `X-Forwarded-Proto $scheme` = toujours `http` derrière le tunnel `cloudflared` → impacte le cookie `Secure`.
 9. Déploiement : frontend servi = release `0.8.5-5333057`, en retard de 2 commits sur `main` (`BackupSection.tsx`, `backupApi.ts`) → redéployer.
-10. Tests/lint : `pytest -q` 2850 OK ; `npm run lint` et `npm run build` OK. **ruff absent du venv et des dépendances `[dev]`, aucune config `[tool.ruff]`**
-    (ruff 0.17 : 1506 alertes, dont 74 F401, 14 F821, 17 F811). F811 dans les tests = **~12 tests en doublon masqués, jamais exécutés**
-    (`test_constraint_recovery_impact.py`, `test_profile_api.py`, `test_weekly_stimulus_demand.py`, `test_session_duration_allocator.py`).
+10. Tests/lint : `pytest -q` 2854 OK ; `npm run lint` et `npm run build` OK. ✅ ruff 0.17.6 ajouté aux dépendances `[dev]` avec `[tool.ruff]`
+    (règles E4/E7/E9/F) : **123 alertes restantes** (74 F401, 22 E402, 14 F821…) à corriger avant d'ajouter ruff à la CI.
+    ✅ Tests en doublon : 8 doublons identiques supprimés, 4 variantes masquées renommées et réactivées.
     F821 réels : `date` non importé dans `coaching/daily_session_rescheduling_application.py` (annotation seulement), fonction de test dans `sql_training_session.py`.

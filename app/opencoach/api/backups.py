@@ -12,6 +12,7 @@ from uuid import UUID
 from fastapi import (
     APIRouter,
     BackgroundTasks,
+    Depends,
     HTTPException,
     Request,
 )
@@ -31,6 +32,7 @@ from opencoach.database.session import (
     SessionLocal,
     engine,
 )
+from opencoach.authentication.dependencies import require_admin
 from opencoach.database.models.user import User
 from opencoach.database.models.athlete_profile import AthleteProfile as AthleteProfileModel
 from opencoach.database.repositories.sql_profile import SqlProfileRepository
@@ -269,6 +271,18 @@ def _restore_training_planning(
         db.close()
 
 
+def _session_user_uuid(
+    request: Request,
+) -> UUID:
+    try:
+        return UUID(str(request.state.user_id))
+    except (AttributeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=401,
+            detail="Session utilisateur invalide.",
+        ) from exc
+
+
 def _to_response(
     backup: BackupInfo,
 ) -> BackupResponse:
@@ -282,6 +296,7 @@ def _to_response(
 @router.get(
     "",
     response_model=list[BackupResponse],
+    dependencies=[Depends(require_admin)],
 )
 def list_backups() -> list[BackupResponse]:
     service = _service()
@@ -298,6 +313,7 @@ def list_backups() -> list[BackupResponse]:
 @router.post(
     "",
     response_model=BackupResponse,
+    dependencies=[Depends(require_admin)],
 )
 def create_backup() -> BackupResponse:
     service = _service()
@@ -324,6 +340,7 @@ def create_backup() -> BackupResponse:
 @router.get(
     "/status",
     response_model=BackupStatusResponse,
+    dependencies=[Depends(require_admin)],
 )
 def get_backup_status() -> BackupStatusResponse:
     if not STATUS_PATH.is_file():
@@ -408,8 +425,14 @@ async def restore_uploaded_backup(
     finally:
         db.close()
 
-    if has_users and not getattr(request.state, "user_id", None):
-        raise HTTPException(status_code=401, detail="Connectez-vous pour restaurer une sauvegarde.")
+    if has_users:
+        if not getattr(request.state, "user_id", None):
+            raise HTTPException(status_code=401, detail="Connectez-vous pour restaurer une sauvegarde.")
+        db = SessionLocal()
+        try:
+            require_admin(_session_user_uuid(request), db)
+        finally:
+            db.close()
 
     archive = await request.body()
     service = (
@@ -421,9 +444,12 @@ async def restore_uploaded_backup(
         # actuellement dans le pool.
         engine.dispose()
 
+        # Le .env n'est restauré qu'à la première installation : ensuite,
+        # une archive importée ne doit pas pouvoir remplacer les secrets.
         result = (
             service.restore_archive_bytes(
-                archive
+                archive,
+                restore_environment=not has_users,
             )
         )
 
@@ -463,6 +489,7 @@ async def restore_uploaded_backup(
 @router.post(
     "/{filename}/restore",
     response_model=BackupRestoreResponse,
+    dependencies=[Depends(require_admin)],
 )
 def restore_existing_backup(
     filename: str,
@@ -478,7 +505,8 @@ def restore_existing_backup(
 
         result = (
             service.restore_existing_backup(
-                filename
+                filename,
+                restore_environment=False,
             )
         )
 
@@ -530,6 +558,7 @@ def restore_existing_backup(
 @router.delete(
     "/{filename}",
     status_code=204,
+    dependencies=[Depends(require_admin)],
 )
 def delete_backup(
     filename: str,
@@ -564,6 +593,7 @@ def delete_backup(
 
 @router.get(
     "/{filename}/download",
+    dependencies=[Depends(require_admin)],
 )
 def download_backup(
     filename: str,

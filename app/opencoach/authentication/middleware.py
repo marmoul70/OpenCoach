@@ -10,10 +10,14 @@ from starlette.responses import (
     JSONResponse,
 )
 
+from uuid import UUID
+
+from sqlalchemy import select
+
 from opencoach.authentication.auth import (
     COOKIE_NAME,
+    SessionIdentity,
     read_session_identity,
-    verify_session_token,
 )
 
 
@@ -33,6 +37,53 @@ PROTECTED_EXACT_PATHS = {
     "/redoc",
     "/openapi.json",
 }
+
+
+def read_active_session_identity(
+    token: str | None,
+) -> SessionIdentity | None:
+    """Valide le cookie puis vérifie que la session n'est pas révoquée.
+
+    La session est refusée si le compte n'existe plus, est désactivé,
+    ou si sa version de session a changé depuis l'émission du cookie
+    (déconnexion de tous les appareils, changement de PIN).
+    """
+
+    identity = read_session_identity(token)
+
+    if identity is None or identity.user_id is None:
+        return None
+
+    try:
+        user_id = UUID(identity.user_id)
+    except ValueError:
+        return None
+
+    # Import local : le middleware est chargé avant la configuration
+    # de la base dans certains contextes (tests, scripts).
+    from opencoach.database.models.user import User
+    from opencoach.database.session import SessionLocal
+
+    db = SessionLocal()
+    try:
+        row = db.execute(
+            select(
+                User.active,
+                User.session_version,
+            ).where(User.id == user_id)
+        ).first()
+    finally:
+        db.close()
+
+    if row is None:
+        return None
+
+    active, session_version = row
+
+    if not active or session_version != identity.session_version:
+        return None
+
+    return identity
 
 
 class AuthenticationMiddleware(
@@ -60,7 +111,7 @@ class AuthenticationMiddleware(
         )
 
         token = request.cookies.get(COOKIE_NAME)
-        identity = read_session_identity(token)
+        identity = read_active_session_identity(token)
         authenticated_user_id = (
             identity.user_id
             if identity is not None

@@ -194,11 +194,15 @@ export function AuthGate({
             'authenticated',
           )
         }}
-        onCreateAccount={() => {
-          setAuthView(
-            'create-account',
-          )
-        }}
+        onCreateAccount={
+          needsSetup
+            ? () => {
+                setAuthView(
+                  'create-account',
+                )
+              }
+            : undefined
+        }
       />
     )
   }

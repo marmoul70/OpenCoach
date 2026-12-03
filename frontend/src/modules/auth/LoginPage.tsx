@@ -19,7 +19,8 @@ import {
 
 interface LoginPageProps {
   onAuthenticated: () => void
-  onCreateAccount: () => void
+  /** Absent quand l'inscription est fermée (compte déjà créé). */
+  onCreateAccount?: () => void
 }
 
 
@@ -515,6 +516,7 @@ export function LoginPage({
         </form>
 
 
+        {onCreateAccount && (
         <div
           className="
             mt-3
@@ -547,6 +549,7 @@ export function LoginPage({
             Créer un compte
           </button>
         </div>
+        )}
 
 
         <div

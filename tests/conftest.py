@@ -105,7 +105,7 @@ def authenticate_api_tests(
     monkeypatch.setattr(
         (
             "opencoach.authentication.middleware."
-            "read_session_identity"
+            "read_active_session_identity"
         ),
         lambda token: SessionIdentity(
             user_id=(

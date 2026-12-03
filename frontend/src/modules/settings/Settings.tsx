@@ -11,8 +11,13 @@ import {
 
 import { PageHeader } from '../../design-system/components/PageHeader'
 import {
+  useEffect,
   useState,
 } from 'react'
+
+import {
+  fetchAccount,
+} from '../auth/api'
 
 import {
   useAthleteProfile,
@@ -121,6 +126,12 @@ SettingsNavigationItem[] = [
 ]
 
 
+const ADMIN_PAGES =
+  new Set<SettingsPage>([
+    'backup',
+  ])
+
+
 export function Settings() {
   const profile =
     useAthleteProfile()
@@ -132,12 +143,44 @@ export function Settings() {
     'location',
   )
 
+  const [
+    isAdmin,
+    setIsAdmin,
+  ] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+
+    void fetchAccount()
+      .then((account) => {
+        if (!cancelled) {
+          setIsAdmin(account.is_admin)
+        }
+      })
+      .catch(() => {
+        // Sans compte chargé, les sections admin restent masquées.
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Les sauvegardes contiennent les secrets de l'instance :
+  // la section n'est proposée qu'à l'administrateur.
+  const navigation =
+    SETTINGS_NAVIGATION.filter(
+      item =>
+        isAdmin
+        || !ADMIN_PAGES.has(item.id),
+    )
+
   const activeItem =
-    SETTINGS_NAVIGATION.find(
+    navigation.find(
       item =>
         item.id === activePage,
     )
-    ?? SETTINGS_NAVIGATION[0]
+    ?? navigation[0]
 
 
   return (
@@ -192,7 +235,7 @@ export function Settings() {
               gap-1.5
             "
           >
-            {SETTINGS_NAVIGATION.map(
+            {navigation.map(
               item => (
                 <MobileNavigationButton
                   key={item.id}
@@ -244,6 +287,7 @@ export function Settings() {
             "
           >
             <SettingsNavigation
+              items={navigation}
               activePage={
                 activePage
               }
@@ -356,7 +400,7 @@ export function Settings() {
             >
               {
                 renderSettingsPage(
-                  activePage,
+                  activeItem.id,
                   profile.location,
                 )
               }
@@ -370,9 +414,12 @@ export function Settings() {
 
 
 function SettingsNavigation({
+  items,
   activePage,
   onChange,
 }: {
+  items: SettingsNavigationItem[]
+
   activePage: SettingsPage
 
   onChange: (
@@ -388,7 +435,7 @@ function SettingsNavigation({
         Navigation des réglages
       "
     >
-      {SETTINGS_NAVIGATION.map(
+      {items.map(
         item => {
           const Icon =
             item.icon

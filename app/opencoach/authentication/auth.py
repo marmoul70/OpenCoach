@@ -81,6 +81,7 @@ def _setting(
 class SessionIdentity:
     user_id: str | None
     expires_at: int
+    session_version: int = 0
 
 
 @dataclass(
@@ -120,6 +121,7 @@ def get_auth_settings() -> AuthSettings:
 
 def create_session_token(
     user_id: str,
+    session_version: int = 0,
 ) -> tuple[
     str,
     int,
@@ -160,6 +162,7 @@ def create_session_token(
     payload = (
         f"{expires_at}."
         f"{user_id}."
+        f"{int(session_version)}."
         f"{nonce}"
     )
 
@@ -193,19 +196,36 @@ def read_session_identity(
         "."
     )
 
-    if len(parts) != 4:
-        return None
-
-    try:
+    # Format actuel : expiration.utilisateur.version.nonce.signature
+    # Ancien format (sans version) : expiration.utilisateur.nonce.signature,
+    # accepté comme version 0 tant que le compte n'a révoqué aucune session.
+    if len(parts) == 5:
+        (
+            expires_raw,
+            user_id,
+            version_raw,
+            nonce,
+            signature,
+        ) = parts
+    elif len(parts) == 4:
         (
             expires_raw,
             user_id,
             nonce,
             signature,
         ) = parts
+        version_raw = None
+    else:
+        return None
 
+    try:
         expires_at = int(
             expires_raw
+        )
+        session_version = (
+            int(version_raw)
+            if version_raw is not None
+            else 0
         )
 
     except (
@@ -231,7 +251,12 @@ def read_session_identity(
     payload = (
         f"{expires_at}."
         f"{user_id}."
-        f"{nonce}"
+        + (
+            f"{version_raw}."
+            if version_raw is not None
+            else ""
+        )
+        + f"{nonce}"
     )
 
     expected = hmac.new(
@@ -251,6 +276,7 @@ def read_session_identity(
     return SessionIdentity(
         user_id=user_id,
         expires_at=expires_at,
+        session_version=session_version,
     )
 
 

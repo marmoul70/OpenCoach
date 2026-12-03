@@ -19,8 +19,10 @@ __all__ = [
 
 from .dependencies import (
     get_current_user_id,
+    require_admin,
 )
 
-__all__.append(
-    "get_current_user_id"
-)
+__all__ += [
+    "get_current_user_id",
+    "require_admin",
+]

@@ -40,7 +40,6 @@ from opencoach.authentication import (
     COOKIE_NAME,
     create_session_token,
     get_auth_settings,
-    verify_session_token,
 )
 
 from opencoach.email_service import (
@@ -144,6 +143,7 @@ class AccountResponse(
     username: str
     email: str
     active: bool
+    is_admin: bool = False
 
 
 class UpdateAccountRequest(
@@ -230,10 +230,30 @@ def setup_status() -> dict[str, bool]:
 )
 def register(
     payload: RegisterRequest,
+    request: Request,
 ) -> RegisterResponse:
+    """Crée un compte.
+
+    Le premier compte de l'instance est créé librement et devient
+    administrateur. Ensuite, seul un administrateur connecté peut
+    créer de nouveaux comptes : l'inscription publique est fermée.
+    """
+
     db = SessionLocal()
 
     try:
+        has_users = db.scalar(select(User.id).limit(1)) is not None
+
+        if has_users and not _session_user_is_admin(request, db):
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "Les inscriptions sont fermées. "
+                    "Demandez un compte à "
+                    "l'administrateur OpenCoach."
+                ),
+            )
+
         email = (
             payload.email
             .strip()
@@ -290,6 +310,7 @@ def register(
             pin_hash=pin_hash,
             pin_salt=pin_salt,
             active=True,
+            is_admin=not has_users,
         )
 
         profile = AthleteProfile(
@@ -343,29 +364,44 @@ def register(
         db.close()
 
 
+def _session_user_is_admin(
+    request: Request,
+    db,
+) -> bool:
+    """Indique si la requête vient d'un administrateur connecté."""
+
+    session_user_id = getattr(request.state, "user_id", None)
+
+    if not session_user_id:
+        return False
+
+    try:
+        user_id = UUID(str(session_user_id))
+    except ValueError:
+        return False
+
+    return bool(
+        db.scalar(
+            select(User.is_admin).where(
+                User.id == user_id,
+                User.active.is_(True),
+            )
+        )
+    )
+
+
 def _set_session_cookie(
     *,
     request: Request,
     response: Response,
     user_id: str | None,
+    session_version: int = 0,
 ) -> None:
     token, max_age = (
         create_session_token(
             user_id,
+            session_version,
         )
-    )
-
-    host = (
-        request.headers
-        .get(
-            "host",
-            "",
-        )
-        .split(
-            ":",
-            1,
-        )[0]
-        .lower()
     )
 
     forwarded_proto = (
@@ -510,6 +546,7 @@ def login(
             user_id=str(
                 user.id
             ),
+            session_version=user.session_version,
         )
 
         return SessionResponse(
@@ -531,6 +568,7 @@ def login(
 def change_pin(
     payload: ChangePinRequest,
     request: Request,
+    response: Response,
 ) -> ChangePinResponse:
     """Modifie le PIN de l'utilisateur authentifié."""
 
@@ -622,7 +660,18 @@ def change_pin(
         user.pin_hash = pin_hash
         user.pin_salt = pin_salt
 
+        # Un changement de PIN déconnecte les autres appareils ;
+        # l'appareil courant reçoit un nouveau cookie.
+        user.session_version += 1
+
         db.commit()
+
+        _set_session_cookie(
+            request=request,
+            response=response,
+            user_id=str(user.id),
+            session_version=user.session_version,
+        )
 
         return ChangePinResponse(
             changed=True,
@@ -726,6 +775,7 @@ def get_account(
             username=user.username,
             email=user.email,
             active=user.active,
+            is_admin=user.is_admin,
         )
 
     finally:
@@ -806,6 +856,7 @@ def update_account(
             username=user.username,
             email=user.email,
             active=user.active,
+            is_admin=user.is_admin,
         )
 
     except HTTPException:
@@ -834,12 +885,10 @@ def update_account(
 def session(
     request: Request,
 ) -> SessionResponse:
-    authenticated = (
-        verify_session_token(
-            request.cookies.get(
-                COOKIE_NAME
-            )
-        )
+    # Le middleware n'injecte l'utilisateur que pour une session
+    # valide et non révoquée.
+    authenticated = bool(
+        getattr(request.state, "user_id", None)
     )
 
     if not authenticated:
@@ -872,3 +921,35 @@ def logout(
     return SessionResponse(
         authenticated=False
     )
+
+
+@router.post(
+    "/logout-all",
+    response_model=SessionResponse,
+)
+def logout_all(
+    request: Request,
+    response: Response,
+) -> SessionResponse:
+    """Déconnecte le compte de tous ses appareils."""
+
+    db = SessionLocal()
+
+    try:
+        user = _get_authenticated_user(
+            request,
+            db,
+        )
+
+        user.session_version += 1
+
+        db.commit()
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    finally:
+        db.close()
+
+    return logout(response)

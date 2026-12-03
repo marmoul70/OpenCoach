@@ -1,6 +1,7 @@
 import {
   AtSign,
   Check,
+  LogOut,
   Pencil,
   X,
 } from 'lucide-react'
@@ -12,6 +13,7 @@ import {
 
 import {
   fetchAccount,
+  logoutAllDevices,
   updateAccountEmail,
 } from './api'
 
@@ -58,6 +60,39 @@ export function AccountIdentitySection() {
     saved,
     setSaved,
   ] = useState(false)
+
+
+  const [
+    revoking,
+    setRevoking,
+  ] = useState(false)
+
+
+  async function handleLogoutAllDevices() {
+    if (
+      !window.confirm(
+        'Déconnecter OpenCoach sur tous les appareils, '
+        + 'y compris celui-ci ?',
+      )
+    ) {
+      return
+    }
+
+    setError(null)
+    setRevoking(true)
+
+    try {
+      await logoutAllDevices()
+      window.location.reload()
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : 'Impossible de déconnecter les appareils.',
+      )
+      setRevoking(false)
+    }
+  }
 
 
   useEffect(() => {
@@ -581,6 +616,42 @@ export function AccountIdentitySection() {
 
             Adresse e-mail enregistrée.
           </div>
+        )}
+
+
+        {!loading && (
+          <button
+            type="button"
+            onClick={() => {
+              void handleLogoutAllDevices()
+            }}
+            disabled={revoking}
+            className="
+              mt-3
+              inline-flex
+              items-center
+              gap-1.5
+              text-[10px]
+              font-semibold
+              text-slate-500
+              transition
+              hover:text-red-600
+              disabled:opacity-40
+              dark:text-slate-400
+              dark:hover:text-red-400
+            "
+          >
+            <LogOut
+              className="
+                h-3
+                w-3
+              "
+            />
+
+            {revoking
+              ? 'Déconnexion…'
+              : 'Déconnecter tous les appareils'}
+          </button>
         )}
       </div>
     </div>

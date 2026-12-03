@@ -8,7 +8,8 @@
 # - appliquer les permissions ;
 # - installer les unités systemd ;
 # - activer le backend au démarrage ;
-# - activer les timers de synchronisation Intervals et COROS.
+# - activer les timers de synchronisation Intervals et COROS, de collecte
+#   santé, de rappel de séance, de débrief hebdomadaire et de sauvegarde.
 
 set -Eeuo pipefail
 
@@ -242,6 +243,22 @@ install_systemd_units() {
         "$SYSTEMD_SOURCE_DIR/opencoach-weekly-debrief.timer" \
         "$SYSTEMD_TARGET_DIR/opencoach-weekly-debrief.timer"
 
+    local unit
+
+    for unit in \
+        opencoach-health-refresh \
+        opencoach-training-reminder \
+        opencoach-backup
+    do
+        render_unit \
+            "$SYSTEMD_SOURCE_DIR/$unit.service" \
+            "$SYSTEMD_TARGET_DIR/$unit.service"
+
+        render_unit \
+            "$SYSTEMD_SOURCE_DIR/$unit.timer" \
+            "$SYSTEMD_TARGET_DIR/$unit.timer"
+    done
+
     systemctl daemon-reload
 }
 
@@ -323,6 +340,12 @@ enable_services() {
 
     systemctl enable --now \
         opencoach-weekly-debrief.timer
+
+    # Collecte santé du matin, rappel de la veille et sauvegarde quotidienne.
+    systemctl enable --now \
+        opencoach-health-refresh.timer \
+        opencoach-training-reminder.timer \
+        opencoach-backup.timer
 }
 
 

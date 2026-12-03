@@ -117,6 +117,8 @@ pyyaml==6.0.3
     # via uvicorn
 requests==2.34.2
     # via pywebpush
+ruff==0.17.6
+    # via opencoach (pyproject.toml)
 sqlalchemy==2.0.52
     # via
     #   alembic

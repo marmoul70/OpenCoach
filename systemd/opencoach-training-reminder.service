@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenCoach - rappel de la séance du lendemain
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@OPENCOACH_USER@
+Group=@OPENCOACH_GROUP@
+WorkingDirectory=@PROJECT_ROOT@
+EnvironmentFile=@PROJECT_ROOT@/.env
+Environment=PYTHONPATH=@PROJECT_ROOT@/app
+ExecStart=@PROJECT_ROOT@/.venv/bin/python -m opencoach.commands.send_tomorrow_training_reminder
+
+NoNewPrivileges=true
+PrivateTmp=true

@@ -40,11 +40,33 @@ run_as_project_owner() {
     fi
 }
 
+# Sans sudo quand le propriétaire du dépôt possède déjà la racine web
+# (chown unique : voir docs) ; sinon élévation classique.
+WEB_ROOT_OWNED=0
+if (( EUID != 0 )) && [[ -w "$WEB_ROOT" && ( ! -e "$WEB_ROOT/releases" || -w "$WEB_ROOT/releases" ) ]]; then
+    WEB_ROOT_OWNED=1
+fi
+
 run_privileged() {
-    if (( EUID == 0 )); then
+    if (( EUID == 0 || WEB_ROOT_OWNED == 1 )); then
         "$@"
     else
         sudo "$@"
+    fi
+}
+
+# Nginx suit le lien current à chaque requête : le rechargement n'est
+# utile qu'en root ; sans droits, on l'ignore.
+reload_nginx() {
+    if (( EUID != 0 && WEB_ROOT_OWNED == 1 )); then
+        log_info "Racine web possédée par $(id -un) : rechargement Nginx inutile."
+        return 0
+    fi
+    run_privileged nginx -t || return 1
+    if run_privileged systemctl is-active --quiet nginx; then
+        run_privileged systemctl reload nginx
+    else
+        run_privileged systemctl start nginx
     fi
 }
 
@@ -59,13 +81,7 @@ rollback_current() {
         run_privileged rm -f "$CURRENT_LINK"
     fi
 
-    if run_privileged nginx -t; then
-        if run_privileged systemctl is-active --quiet nginx; then
-            run_privileged systemctl reload nginx || true
-        else
-            run_privileged systemctl start nginx || true
-        fi
-    fi
+    reload_nginx || true
 }
 
 cleanup() {
@@ -139,7 +155,7 @@ for asset in "${ASSET_PATHS[@]}"; do
 done
 
 log_success "Build et assets validés."
-if (( EUID != 0 )); then
+if (( EUID != 0 && WEB_ROOT_OWNED == 0 )); then
     sudo -v
 fi
 run_privileged install -d -m 755 "$RELEASES_DIR"
@@ -188,12 +204,7 @@ for asset in "${ASSET_PATHS[@]}"; do
     fi
 done
 
-run_privileged nginx -t || fail "Configuration Nginx invalide."
-if run_privileged systemctl is-active --quiet nginx; then
-    run_privileged systemctl reload nginx || fail "Rechargement Nginx impossible."
-else
-    run_privileged systemctl start nginx || fail "Démarrage Nginx impossible."
-fi
+reload_nginx || fail "Configuration ou rechargement Nginx impossible."
 
 DEPLOY_SUCCEEDED=1
 

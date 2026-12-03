@@ -57,10 +57,12 @@ bash ./scripts/maintenance/shellcheck.sh
    `fake_coach.py` → `fake_generator.py` ; migration `f3c9d7e2b514` supprime les tables `ai_*` ; variables `OPENCOACH_AI_*` retirées du `.env`.
 3. ✅ Hygiène : test déplacé hors de `sql_training_session.py`, version FastAPI lue dans `VERSION`, `scripts/deploy_frontend.sh` supprimé,
    roadmap réécrite, docs historiques signalées. **ruff : 0 alerte, vérifié en CI** — garder `ruff check app tests` propre.
-4. Frontend : 🔄 14 gros fichiers découpés mécaniquement (sous-composants dans un dossier `<Composant>/` : `parts.tsx`,
-   `utils.ts`, un fichier par sous-composant de plus de 120 lignes), rendu vérifié identique avant/après dans le navigateur.
-   Restent : composants principaux encore longs (`ActivityPage`, `FeelingDetails`, `IntervalsSection`, `BackupSection`,
-   `NotificationsSection`, `AthleteEquipmentSection` > 1 000 lignes, logique dans un seul composant). ✅ Tests frontend : Vitest + Testing Library (`npm test`, en CI), premier test sur `trainingStore` — à étendre avant de refactorer ces composants.
+4. ✅ Frontend : 14 gros fichiers découpés (PR #59), puis les composants à logique concentrée refactorés en **hook + sous-composants**
+   (PR #61 et suivante) : `BackupSection` (`useBackups`), `IntervalsSection` (`useIntervalsConnection`), `NotificationsSection`
+   (`useNotifications`), `ActivityPage` (`useActivityPage`), `AthleteEquipmentSection` (`useEquipmentEditor`). JSX déplacé à l'identique,
+   DOM vérifié identique avant/après dans le navigateur. La modale `FeelingDetails`, devenue inaccessible (le widget ouvre la page Ressenti),
+   a été supprimée. Tests frontend : Vitest + Testing Library (`npm test`, en CI), un fichier `*.test.tsx` à côté de chaque composant refactoré.
+   Node 20 sur la VM : Vitest tourne mais n'affiche pas le détail des échecs (`Map.groupBy`) ; la CI est en Node 22.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

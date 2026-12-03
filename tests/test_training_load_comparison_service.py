@@ -1,7 +1,6 @@
 from datetime import date
 from uuid import UUID, uuid4
 
-import pytest
 
 from opencoach.training.load_estimation import (
     estimate_prescribed_load,

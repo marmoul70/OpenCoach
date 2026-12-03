@@ -554,3 +554,63 @@ def test_sql_training_session_repository_claims_legacy_synced_session_without_pa
         assert updated.coros_payload_hash == "b" * 64
     finally:
         db.close()
+
+
+def test_sql_training_session_repository_lists_only_unlinked_activities() -> None:
+    db = create_session()
+
+    try:
+        profile = create_profile(db)
+
+        repository = SqlTrainingSessionRepository(db)
+
+        linked_activity = create_activity(
+            db,
+            profile,
+            provider_activity_id="i-linked",
+            hour=7,
+            name="Course déjà liée",
+            feel=2,
+        )
+
+        available_activity = create_activity(
+            db,
+            profile,
+            provider_activity_id="i-available",
+            hour=8,
+            name="Renforcement disponible",
+            feel=1,
+        )
+
+        session = repository.save_session(
+            profile.id,
+            create_training_session(),
+        )
+
+        repository.link_activity(
+            profile.id,
+            session.id,
+            linked_activity.id,
+        )
+
+        activities = (
+            repository.list_unlinked_activities_for_date(
+                profile.id,
+                date(2026, 8, 9),
+            )
+        )
+
+        assert len(activities) == 1
+
+        assert (
+            activities[0].id
+            == available_activity.id
+        )
+
+        assert (
+            activities[0].provider_activity_id
+            == "i-available"
+        )
+
+    finally:
+        db.close()

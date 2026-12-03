@@ -40,7 +40,6 @@ jobs:
           bash -n scripts/bootstrap/install.sh
           bash -n scripts/bootstrap/check-environment.sh
           bash -n scripts/deploy-frontend.sh
-          bash -n scripts/deploy_frontend.sh
           bash -n scripts/maintenance/check-version-consistency.sh
           bash -n scripts/maintenance/shellcheck.sh
           bash -n tests/test-libraries.sh
@@ -101,6 +100,10 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
           python -m pip check
+
+      - name: Ruff
+        run: |
+          ruff check app tests
 
       - name: Run Python tests
         run: |

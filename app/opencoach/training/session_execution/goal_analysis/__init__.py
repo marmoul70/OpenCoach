@@ -1,9 +1,10 @@
+"""Analyse des séances orientée objectif d'entraînement."""
+
 from .half_cooper import (
     HalfCooperAnalysis,
     analyze_half_cooper,
     is_half_cooper_session,
 )
-"""Analyse des séances orientée objectif d'entraînement."""
 
 from .models import (
     GoalAnalysisPlan,

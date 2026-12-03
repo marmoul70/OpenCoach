@@ -4,7 +4,6 @@ import pytest
 
 from opencoach.planning.trajectory.coaching_phase_allocation import (
     AllocatedTrainingPhase,
-    CoachingPhaseAllocation,
     InsufficientPreparationTimeError,
     PhaseDurationPolicy,
     allocate_coaching_phases,

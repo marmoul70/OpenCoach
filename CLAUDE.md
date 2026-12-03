@@ -30,7 +30,8 @@ alembic upgrade head                        # migrations
 
 # Frontend
 cd frontend && npm ci && npm run lint && npm run build
-./scripts/deploy-frontend.sh                # déploiement atomique
+./scripts/deploy-frontend.sh                # déploiement atomique (frontend seul)
+sudo ./scripts/bootstrap/upgrade.sh --pull  # mise à niveau complète de la VM (sauvegarde, migrations, services)
 
 # Contrôles CI locaux
 bash ./scripts/maintenance/shellcheck.sh
@@ -54,7 +55,8 @@ bash ./scripts/maintenance/shellcheck.sh
 2. ✅ Nettoyage IA : modules `strategist_*`, `fake_strategist`, `strategy_parser`, `strategy_schema` et `coaching/profile_data_proposals.py`
    supprimés ; `sessions/coach_port.py` → `generator_port.py` (`SessionGeneratorPort`, `SessionGenerationRequest`),
    `fake_coach.py` → `fake_generator.py` ; migration `f3c9d7e2b514` supprime les tables `ai_*` ; variables `OPENCOACH_AI_*` retirées du `.env`.
-3. Hygiène : fonction de test collée dans `database/repositories/sql_training_session.py`, imports inutilisés, `version` FastAPI à aligner, doublon `scripts/deploy_frontend.sh`, docs obsolètes (roadmap Suunto/Telegram).
+3. ✅ Hygiène : test déplacé hors de `sql_training_session.py`, version FastAPI lue dans `VERSION`, `scripts/deploy_frontend.sh` supprimé,
+   roadmap réécrite, docs historiques signalées. **ruff : 0 alerte, vérifié en CI** — garder `ruff check app tests` propre.
 4. Frontend : aucun test, composants de 2 500 à 4 000 lignes à découper.
 
 ## État de la VM (audit du 2026-12-03)
@@ -70,8 +72,7 @@ Constats VM :
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.
 8. nginx : identique au dépôt, écoute `0.0.0.0:80` (accès direct LAN possible en contournant Cloudflare, ce qui rend `CF-Connecting-IP` falsifiable),
    aucun `add_header` de sécurité, `X-Forwarded-Proto $scheme` = toujours `http` derrière le tunnel `cloudflared` → impacte le cookie `Secure`.
-9. Déploiement : frontend servi = release `0.8.5-5333057`, en retard de 2 commits sur `main` (`BackupSection.tsx`, `backupApi.ts`) → redéployer.
+9. ✅ Déploiement : frontend redéployé (`0.8.5-c9b8370`). Tunnel `cloudflared` réparé le 2026-12-03 (token manquant, service en boucle).
 10. Tests/lint : `pytest -q` 2854 OK ; `npm run lint` et `npm run build` OK. ✅ ruff 0.17.6 ajouté aux dépendances `[dev]` avec `[tool.ruff]`
-    (règles E4/E7/E9/F) : **123 alertes restantes** (74 F401, 22 E402, 14 F821…) à corriger avant d'ajouter ruff à la CI.
+    (règles E4/E7/E9/F) : 0 alerte, ruff exécuté en CI.
     ✅ Tests en doublon : 8 doublons identiques supprimés, 4 variantes masquées renommées et réactivées.
-    F821 réels : `date` non importé dans `coaching/daily_session_rescheduling_application.py` (annotation seulement), fonction de test dans `sql_training_session.py`.

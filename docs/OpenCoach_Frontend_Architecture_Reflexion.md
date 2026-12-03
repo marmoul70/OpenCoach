@@ -1,5 +1,7 @@
 # OpenCoach — Réflexion et architecture du frontend
 
+> **Document historique (août 2026).** Les intégrations citées (Suunto, Strava…) étaient des pistes ; les sources réelles sont COROS, Intervals.icu et Open-Meteo.
+
 > Document de référence pour conserver les décisions prises lors de la conception du frontend OpenCoach.
 >
 > **Statut :** réflexion validée / base de conception V1

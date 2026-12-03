@@ -43,6 +43,9 @@ from .physiological_measurement import (
     PhysiologicalMetric,
 )
 __all__ = [
+    "DailyContext",
+    "IllnessStatus",
+    "TreatmentImpact",
     "WeeklyTrainingPlan",
     "AthleteBody",
     "AthleteEquipment",

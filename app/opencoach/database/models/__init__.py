@@ -19,6 +19,12 @@ from .physiological_measurement import PhysiologicalMeasurement
 from .notification import Notification
 
 __all__ = [
+    "DailyAdaptationProposal",
+    "DailyCheckIn",
+    "PhysiologicalTestProposal",
+    "PushSubscription",
+    "SessionExecutionAnalysis",
+    "WeeklyDebriefRecord",
     "Activity",
     "ActivityEquipmentAssignment",
     "ActivityDetail",

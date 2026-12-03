@@ -6,7 +6,6 @@ import pytest
 from opencoach.coaching import (
     CoachDecisionService,
     CoachDecisionServiceError,
-    PlannedSessionUnavailableError,
 )
 from opencoach.config import (
     load_threshold_settings,

@@ -11,7 +11,6 @@ from datetime import (
     datetime,
 )
 
-from sqlalchemy import select
 
 from opencoach.commands.sync_intervals import (
     IntervalsSyncTarget,

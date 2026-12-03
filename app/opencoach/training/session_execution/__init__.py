@@ -1,3 +1,5 @@
+"""Évaluation déterministe de l'exécution des séances OpenCoach."""
+
 from .continuous_effort_detection import (
     ContinuousEffortWindow,
     locate_continuous_effort_window,
@@ -33,7 +35,6 @@ from .stream_analysis import (
     StreamRangeAnalysis,
     calculate_time_in_range,
 )
-"""Évaluation déterministe de l'exécution des séances OpenCoach."""
 
 from .analyzer import analyze_session_execution
 from .intensity import assess_session_intensity

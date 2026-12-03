@@ -246,13 +246,6 @@ def build_general_development_trajectory(
             "ne peut pas être négative."
         )
 
-    allocation = (
-        allocate_general_development_phases(
-            planning_date=planning_date,
-            policy=policy,
-        )
-    )
-
     weeks: list[
         TrajectoryWeek
     ] = []

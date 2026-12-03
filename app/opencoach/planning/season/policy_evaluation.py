@@ -3,7 +3,6 @@ from typing import Literal
 
 from opencoach.planning.season.policy import (
     PolicyAuthority,
-    SeasonPolicyRule,
 )
 
 

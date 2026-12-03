@@ -1,7 +1,5 @@
 """Tests de l'allocation déterministe des durées hebdomadaires."""
 
-from dataclasses import replace
-from datetime import date
 
 import pytest
 

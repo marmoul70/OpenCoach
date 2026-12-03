@@ -313,12 +313,6 @@ def _allocate_with_long_endurance_reference(
         target_minutes=long_target,
     )
 
-    remaining_budget = max(
-        0.0,
-        target_weekly_minutes
-        - long_duration,
-    )
-
     if not other_slots:
         return (
             AllocatedSessionDuration(

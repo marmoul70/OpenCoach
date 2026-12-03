@@ -1,9 +1,13 @@
+from typing import TYPE_CHECKING
 from uuid import UUID
 
 from sqlalchemy import Boolean, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from opencoach.database.base import Base
+
+if TYPE_CHECKING:
+    from opencoach.database.models.athlete_profile import AthleteProfile
 
 
 class Watch(Base):

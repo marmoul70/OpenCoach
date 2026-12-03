@@ -2,21 +2,16 @@ from opencoach.authentication.dependencies import (
     get_current_athlete_profile_id,
 )
 from uuid import UUID
-from datetime import date, datetime, timezone
 
 from fastapi import (
-    Request,
     APIRouter,
     BackgroundTasks,
     Depends,
     HTTPException,
     Query,
 )
-from sqlalchemy import select
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from opencoach.database.models import AthleteProfile, User
 from opencoach.database.repositories import (
     ActivityRepositoryError,
     IntegrationConnectionRepositoryError,
@@ -28,9 +23,6 @@ from opencoach.database.repositories import (
 )
 from opencoach.database.session import get_db
 
-from opencoach.authentication import (
-    get_current_user_id,
-)
 from opencoach.integrations.intervals import (
     IntervalsApiError,
     IntervalsAuthenticationError,

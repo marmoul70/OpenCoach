@@ -16,7 +16,6 @@ from opencoach.api.intervals import (
 from opencoach.coaching import (
     CoachDecision,
     CoachDecisionAssessment,
-    PlannedSessionUnavailableError,
 )
 from opencoach.coaching.weekly_assessment import (
     CoachHistoryConfidenceLevel,

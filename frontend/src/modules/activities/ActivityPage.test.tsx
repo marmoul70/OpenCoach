@@ -1,0 +1,194 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+
+vi.mock('../../core/activities', async importOriginal => ({
+  ...await importOriginal<typeof import('../../core/activities')>(),
+  fetchActivities: vi.fn(),
+}))
+
+vi.mock('../../core/training/api', async importOriginal => ({
+  ...await importOriginal<typeof import('../../core/training/api')>(),
+  fetchTrainingSessions: vi.fn(),
+}))
+
+import * as activitiesApi from '../../core/activities'
+import type {
+  ActivitySummary,
+} from '../../core/activities'
+import * as trainingApi from '../../core/training/api'
+import {
+  ActivityPage,
+} from './ActivityPage'
+import {
+  useActivityPage,
+} from './ActivityPage/useActivityPage'
+
+
+function activity(
+  name: string,
+  sport: string,
+  daysAgo: number,
+  distanceKm: number,
+): ActivitySummary {
+  const date = new Date('2026-12-03T08:00:00')
+  date.setDate(date.getDate() - daysAgo)
+
+  return {
+    provider: 'coros',
+    provider_activity_id: name,
+    name,
+    sport_type: sport,
+    start_at: date.toISOString(),
+    moving_time_seconds: 3600,
+    distance_m: distanceKm * 1000,
+    elevation_gain_m: 100,
+  }
+}
+
+const ACTIVITIES = [
+  activity('Footing matinal', 'running', 1, 10),
+  activity('Sortie trail longue', 'trail_running', 5, 25),
+  activity('Footing ancien', 'running', 60, 8),
+]
+
+
+describe('useActivityPage', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-03T10:00:00'))
+    vi.mocked(activitiesApi.fetchActivities).mockResolvedValue(ACTIVITIES)
+    vi.mocked(trainingApi.fetchTrainingSessions).mockResolvedValue([])
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+  })
+
+  it('filtre sur 30 jours par défaut, du plus récent au plus ancien', async () => {
+    const { result } = renderHook(() => useActivityPage())
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    expect(result.current.filteredActivities.map(a => a.name)).toEqual([
+      'Footing matinal',
+      'Sortie trail longue',
+    ])
+    expect(result.current.summary).toEqual({
+      count: 2,
+      distanceM: 35000,
+      durationSeconds: 7200,
+      elevationM: 200,
+    })
+    expect(result.current.filtersAreActive).toBe(false)
+  })
+
+  it('combine période, recherche, sport et tri, puis réinitialise', async () => {
+    const { result } = renderHook(() => useActivityPage())
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    act(() => result.current.setPeriod('all'))
+    expect(result.current.filteredActivities).toHaveLength(3)
+
+    act(() => result.current.setSearch('  FOOTING '))
+    expect(result.current.filteredActivities.map(a => a.name)).toEqual([
+      'Footing matinal',
+      'Footing ancien',
+    ])
+
+    act(() => result.current.setSort('distance'))
+    expect(result.current.filteredActivities[0].name).toBe('Footing matinal')
+
+    act(() => {
+      result.current.setSearch('')
+      result.current.setSport('trail_running')
+    })
+    expect(result.current.filteredActivities.map(a => a.name)).toEqual([
+      'Sortie trail longue',
+    ])
+    expect(result.current.filtersAreActive).toBe(true)
+
+    act(() => result.current.resetFilters())
+    expect(result.current.filteredActivities).toHaveLength(2)
+    expect(result.current.filtersAreActive).toBe(false)
+  })
+
+  it('charge les séances sur la plage des activités et les associe', async () => {
+    vi.mocked(trainingApi.fetchTrainingSessions).mockResolvedValue([
+      { id: 's1', activityId: 'a1', title: 'Seuil' } as never,
+      { id: 's2', title: 'Sans activité' } as never,
+    ])
+
+    const { result } = renderHook(() => useActivityPage())
+
+    await waitFor(() =>
+      expect(result.current.sessionsByActivityId.size).toBe(1),
+    )
+    expect(trainingApi.fetchTrainingSessions).toHaveBeenCalledWith(
+      '2026-10-04',
+      '2026-12-02',
+    )
+    expect(result.current.sessionsByActivityId.get('a1')?.id).toBe('s1')
+
+    act(() => result.current.setSelectedSessionId('s1'))
+    expect(result.current.selectedSession?.title).toBe('Seuil')
+  })
+})
+
+
+describe('ActivityPage', () => {
+  beforeEach(() => {
+    vi.mocked(trainingApi.fetchTrainingSessions).mockResolvedValue([])
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
+  it('affiche l’erreur de chargement sans barre de filtres', async () => {
+    vi.mocked(activitiesApi.fetchActivities).mockRejectedValue(
+      new Error('API indisponible'),
+    )
+
+    render(<ActivityPage />)
+
+    expect(await screen.findByText(/API indisponible/)).toBeTruthy()
+    expect(screen.queryByLabelText('Période')).toBeNull()
+  })
+
+  it('filtre la liste depuis la barre de recherche', async () => {
+    vi.mocked(activitiesApi.fetchActivities).mockResolvedValue([
+      activity('Footing matinal', 'running', 1, 10),
+      activity('Sortie vélo', 'cycling', 2, 40),
+    ].map(a => ({ ...a, start_at: new Date().toISOString() })))
+
+    render(<ActivityPage />)
+
+    await waitFor(() =>
+      expect(screen.getAllByText('Sortie vélo').length).toBeGreaterThan(0),
+    )
+
+    fireEvent.change(
+      screen.getByPlaceholderText('Rechercher une activité…'),
+      { target: { value: 'footing' } },
+    )
+
+    expect(screen.queryAllByText('Sortie vélo')).toHaveLength(0)
+    expect(screen.getAllByText('Footing matinal').length).toBeGreaterThan(0)
+  })
+})

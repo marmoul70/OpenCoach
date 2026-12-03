@@ -8,20 +8,11 @@ import {
 
 import {
   registerWidget,
-  registerWidgetView,
 } from '../../core/widgets'
 
 import {
   registerWidgetComponent,
 } from '../../components/widgets/WidgetComponentRegistry'
-
-import {
-  registerWidgetViewComponent,
-} from '../../components/widgets/WidgetViewRegistry'
-
-import {
-  FeelingDetails,
-} from './FeelingDetails'
 
 import {
   FeelingWidget,
@@ -35,17 +26,6 @@ registerModule({
   enabled: true,
 })
 
-registerWidgetView({
-  id: 'feeling-details',
-  moduleId: 'feeling',
-  title: 'Ressenti',
-})
-
-registerWidgetViewComponent(
-  'feeling-details',
-  FeelingDetails,
-)
-
 registerWidget({
   id: 'feeling',
   moduleId: 'feeling',
@@ -55,7 +35,6 @@ registerWidget({
   accent: 'secondary',
   icon: MessageCircleHeart,
   enabled: true,
-  detailsViewId: 'feeling-details',
 })
 
 registerWidgetComponent(

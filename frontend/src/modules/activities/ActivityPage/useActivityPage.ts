@@ -1,0 +1,458 @@
+import {
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
+
+import {
+  fetchActivities,
+} from '../../../core/activities'
+
+import type {
+  ActivitySummary,
+} from '../../../core/activities'
+
+import {
+  fetchTrainingSessions,
+} from '../../../core/training/api'
+
+import type {
+  TrainingSession,
+} from '../../training/types'
+
+import {
+  formatIsoDate,
+  getPeriodCutoff,
+  compareActivities,
+  formatSportType,
+} from './utils'
+
+import type {
+  PeriodFilter,
+  SortOption,
+} from './utils'
+
+
+/**
+ * Données de la page Activités : chargement, séances associées,
+ * filtres (recherche, période, sport, tri) et résumé des activités filtrées.
+ */
+export function useActivityPage() {
+  const [
+    activities,
+    setActivities,
+  ] = useState<ActivitySummary[]>([])
+
+  const [
+    loading,
+    setLoading,
+  ] = useState(true)
+
+  const [
+    error,
+    setError,
+  ] = useState<string | null>(
+    null,
+  )
+
+  const [
+    search,
+    setSearch,
+  ] = useState('')
+
+  const [
+    period,
+    setPeriod,
+  ] = useState<PeriodFilter>(
+    '30d',
+  )
+
+  const [
+    sport,
+    setSport,
+  ] = useState('all')
+
+  const [
+    sort,
+    setSort,
+  ] = useState<SortOption>(
+    'recent',
+  )
+
+
+
+  const [
+    trainingSessions,
+    setTrainingSessions,
+  ] = useState<TrainingSession[]>(
+    [],
+  )
+
+  const [
+    selectedSessionId,
+    setSelectedSessionId,
+  ] = useState<string | null>(
+    null,
+  )
+
+  const [
+    selectedActivity,
+    setSelectedActivity,
+  ] = useState<{ provider: string; providerActivityId: string } | null>(null)
+
+
+  useEffect(() => {
+    let mounted = true
+
+    fetchActivities()
+      .then((data) => {
+        if (mounted) {
+          setActivities(
+            data,
+          )
+        }
+      })
+      .catch((reason: unknown) => {
+        if (!mounted) {
+          return
+        }
+
+        setError(
+          reason instanceof Error
+            ? reason.message
+            : (
+                'Impossible de charger '
+                + 'les activités.'
+              ),
+        )
+      })
+      .finally(() => {
+        if (mounted) {
+          setLoading(
+            false,
+          )
+        }
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+
+  useEffect(() => {
+    if (activities.length === 0) {
+      setTrainingSessions(
+        [],
+      )
+
+      return
+    }
+
+    let cancelled = false
+
+    const timestamps =
+      activities
+        .map(
+          (activity) =>
+            new Date(
+              activity.start_at_local
+              ?? activity.start_at,
+            ).getTime(),
+        )
+        .filter(
+          (value) =>
+            Number.isFinite(
+              value,
+            ),
+        )
+
+    if (timestamps.length === 0) {
+      return
+    }
+
+    const start =
+      formatIsoDate(
+        new Date(
+          Math.min(
+            ...timestamps,
+          ),
+        ),
+      )
+
+    const end =
+      formatIsoDate(
+        new Date(
+          Math.max(
+            ...timestamps,
+          ),
+        ),
+      )
+
+    void fetchTrainingSessions(
+      start,
+      end,
+    )
+      .then((sessions) => {
+        if (!cancelled) {
+          setTrainingSessions(
+            sessions,
+          )
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setTrainingSessions(
+            [],
+          )
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [
+    activities,
+  ])
+
+
+  const sportOptions =
+    useMemo(
+      () => (
+        Array.from(
+          new Set(
+            activities.map(
+              (activity) =>
+                activity.sport_type,
+            ),
+          ),
+        ).sort(
+          (left, right) =>
+            formatSportType(
+              left,
+            ).localeCompare(
+              formatSportType(
+                right,
+              ),
+              'fr',
+            ),
+        )
+      ),
+      [
+        activities,
+      ],
+    )
+
+
+  const filteredActivities =
+    useMemo(
+      () => {
+        const normalizedSearch =
+          search
+            .trim()
+            .toLocaleLowerCase(
+              'fr',
+            )
+
+        const cutoff =
+          getPeriodCutoff(
+            period,
+          )
+
+        const result =
+          activities.filter(
+            (activity) => {
+              const activityDate =
+                new Date(
+                  activity.start_at_local
+                  ?? activity.start_at,
+                )
+
+              if (
+                cutoff
+                && activityDate < cutoff
+              ) {
+                return false
+              }
+
+              if (
+                sport !== 'all'
+                && activity.sport_type
+                  !== sport
+              ) {
+                return false
+              }
+
+              if (
+                normalizedSearch
+                && !(
+                  activity.name
+                    .toLocaleLowerCase(
+                      'fr',
+                    )
+                    .includes(
+                      normalizedSearch,
+                    )
+                  || formatSportType(
+                    activity.sport_type,
+                  )
+                    .toLocaleLowerCase(
+                      'fr',
+                    )
+                    .includes(
+                      normalizedSearch,
+                    )
+                )
+              ) {
+                return false
+              }
+
+              return true
+            },
+          )
+
+        return result.sort(
+          (left, right) =>
+            compareActivities(
+              left,
+              right,
+              sort,
+            ),
+        )
+      },
+      [
+        activities,
+        period,
+        search,
+        sort,
+        sport,
+      ],
+    )
+
+
+  const summary =
+    useMemo(
+      () => {
+        let distanceM = 0
+        let durationSeconds = 0
+        let elevationM = 0
+
+        for (
+          const activity
+          of filteredActivities
+        ) {
+          distanceM +=
+            activity.distance_m
+            ?? 0
+
+          durationSeconds +=
+            activity.moving_time_seconds
+            ?? activity.elapsed_time_seconds
+            ?? 0
+
+          elevationM +=
+            activity.elevation_gain_m
+            ?? 0
+        }
+
+        return {
+          count:
+            filteredActivities.length,
+          distanceM,
+          durationSeconds,
+          elevationM,
+        }
+      },
+      [
+        filteredActivities,
+      ],
+    )
+
+
+  const sessionsByActivityId =
+    useMemo(
+      () => {
+        const result =
+          new Map<
+            string,
+            TrainingSession
+          >()
+
+        for (
+          const session
+          of trainingSessions
+        ) {
+          if (
+            session.activityId
+          ) {
+            result.set(
+              session.activityId,
+              session,
+            )
+          }
+        }
+
+        return result
+      },
+      [
+        trainingSessions,
+      ],
+    )
+
+
+  const selectedSession =
+    selectedSessionId
+      ? trainingSessions.find(
+          (session) =>
+            session.id
+            === selectedSessionId,
+        )
+      : undefined
+
+
+  const filtersAreActive = (
+    search.trim() !== ''
+    || period !== '30d'
+    || sport !== 'all'
+    || sort !== 'recent'
+  )
+
+
+  function resetFilters() {
+    setSearch('')
+    setPeriod('30d')
+    setSport('all')
+    setSort('recent')
+  }
+
+  return {
+    activities,
+    loading,
+    error,
+    search,
+    setSearch,
+    period,
+    setPeriod,
+    sport,
+    setSport,
+    sort,
+    setSort,
+    trainingSessions,
+    setTrainingSessions,
+    selectedSessionId,
+    setSelectedSessionId,
+    selectedActivity,
+    setSelectedActivity,
+    sportOptions,
+    filteredActivities,
+    summary,
+    sessionsByActivityId,
+    selectedSession,
+    filtersAreActive,
+    resetFilters,
+  }
+}
+
+
+export type ActivityPageState =
+  ReturnType<typeof useActivityPage>

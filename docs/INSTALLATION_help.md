@@ -753,6 +753,11 @@ Pour pouvoir reconstruire une instance complète après une perte de la VM, cons
 
 Le dépôt Git ne doit pas contenir les secrets ni la base de production.
 
+Le timer `opencoach-backup.timer` crée chaque nuit vers 03:30 une archive
+`data/backups/opencoach-*.zip` (base SQLite + `.env`, droits 600) et supprime
+les archives de plus de 7 jours. Ces archives restent sur le disque de la VM :
+copier régulièrement la plus récente hors de la VM.
+
 ---
 
 ## 19. Différence entre installation et upgrade

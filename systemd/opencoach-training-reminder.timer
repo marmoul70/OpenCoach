@@ -1,0 +1,10 @@
+[Unit]
+Description=OpenCoach - rappel quotidien de la séance du lendemain
+
+[Timer]
+OnCalendar=Mon..Sat *-*-* 20:00:00
+Persistent=true
+Unit=opencoach-training-reminder.service
+
+[Install]
+WantedBy=timers.target

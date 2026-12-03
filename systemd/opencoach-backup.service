@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenCoach - sauvegarde automatique quotidienne
+
+[Service]
+Type=oneshot
+User=@OPENCOACH_USER@
+Group=@OPENCOACH_GROUP@
+WorkingDirectory=@PROJECT_ROOT@
+EnvironmentFile=@PROJECT_ROOT@/.env
+ExecStart=@PROJECT_ROOT@/.venv/bin/python @PROJECT_ROOT@/scripts/backup_database.py
+
+# Les archives contiennent la base et le fichier .env : lecture réservée
+# au propriétaire du projet.
+UMask=0077
+
+NoNewPrivileges=true
+PrivateTmp=true

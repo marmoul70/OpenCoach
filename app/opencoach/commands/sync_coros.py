@@ -134,6 +134,85 @@ def _acquire_lock(session, *, profile_id: UUID, job_id: UUID, now: datetime) -> 
     return True
 
 
+def list_coros_health_targets(session) -> list[tuple[UUID, UUID]]:
+    """Profils COROS actifs, sous forme (user_id, athlete_profile_id).
+
+    Utilisé par la collecte santé du matin, indépendamment de la
+    fréquence de synchronisation configurée.
+    """
+
+    statement = (
+        select(User.id, AthleteProfile.id)
+        .join(User, User.id == AthleteProfile.user_id)
+        .join(
+            IntegrationConnection,
+            IntegrationConnection.athlete_profile_id == AthleteProfile.id,
+        )
+        .where(
+            User.active.is_(True),
+            IntegrationConnection.provider == PROVIDER,
+            IntegrationConnection.enabled.is_(True),
+            IntegrationConnection.encrypted_secret.is_not(None),
+        )
+        .order_by(User.created_at)
+    )
+    return [(user_id, profile_id) for user_id, profile_id in session.execute(statement)]
+
+
+def sync_coros_profile(profile_id: UUID, *, now: datetime | None = None) -> str:
+    """Lance une synchronisation COROS pour un profil.
+
+    Retourne le statut final du job : ``success``, ``failed``…,
+    ``busy`` si un import est déjà actif, ``missing`` sans connexion.
+    """
+
+    if now is None:
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+    job_id = uuid4()
+    with SessionLocal() as session:
+        if not _acquire_lock(
+            session,
+            profile_id=profile_id,
+            job_id=job_id,
+            now=now,
+        ):
+            return "busy"
+        connection = session.scalar(select(IntegrationConnection).where(
+            IntegrationConnection.athlete_profile_id == profile_id,
+            IntegrationConnection.provider == PROVIDER,
+        ))
+        if connection is None:
+            session.delete(session.get(CorosSyncLock, profile_id))
+            session.commit()
+            return "missing"
+        connection.config = {
+            **(connection.config or {}),
+            "coros_sync_job": {
+                "job_id": str(job_id),
+                "status": "pending",
+                "created_at": now.replace(tzinfo=timezone.utc).isoformat(),
+                "finished_at": None,
+                "result": None,
+                "error": None,
+                "progress": {"category": None, "next_date": None},
+            },
+        }
+        session.commit()
+
+    run_coros_sync_job(
+        job_id=job_id,
+        athlete_profile_id=profile_id,
+    )
+    with SessionLocal() as session:
+        connection = session.scalar(select(IntegrationConnection).where(
+            IntegrationConnection.athlete_profile_id == profile_id,
+            IntegrationConnection.provider == PROVIDER,
+        ))
+        if connection is None:
+            return "missing"
+        return ((connection.config or {}).get("coros_sync_job") or {}).get("status") or "failed"
+
+
 def main() -> int:
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     with SessionLocal() as session:
@@ -146,49 +225,12 @@ def main() -> int:
     print(f"[INFO] {len(targets)} profil(s) COROS éligible(s).")
     failures = 0
     for target in targets:
-        job_id = uuid4()
-        with SessionLocal() as session:
-            if not _acquire_lock(
-                session,
-                profile_id=target.athlete_profile_id,
-                job_id=job_id,
-                now=now,
-            ):
-                print(f"[INFO] Import déjà actif pour {target.athlete_profile_id}.")
-                continue
-            connection = session.scalar(select(IntegrationConnection).where(
-                IntegrationConnection.athlete_profile_id == target.athlete_profile_id,
-                IntegrationConnection.provider == PROVIDER,
-            ))
-            if connection is None:
-                session.delete(session.get(CorosSyncLock, target.athlete_profile_id))
-                session.commit()
-                continue
-            connection.config = {
-                **(connection.config or {}),
-                "coros_sync_job": {
-                    "job_id": str(job_id),
-                    "status": "pending",
-                    "created_at": now.replace(tzinfo=timezone.utc).isoformat(),
-                    "finished_at": None,
-                    "result": None,
-                    "error": None,
-                    "progress": {"category": None, "next_date": None},
-                },
-            }
-            session.commit()
-
         print(f"[INFO] Synchronisation COROS du profil {target.athlete_profile_id}.")
-        run_coros_sync_job(
-            job_id=job_id,
-            athlete_profile_id=target.athlete_profile_id,
-        )
-        with SessionLocal() as session:
-            connection = session.scalar(select(IntegrationConnection).where(
-                IntegrationConnection.athlete_profile_id == target.athlete_profile_id,
-                IntegrationConnection.provider == PROVIDER,
-            ))
-            status = ((connection.config or {}).get("coros_sync_job") or {}).get("status") if connection else "missing"
+        status = sync_coros_profile(target.athlete_profile_id, now=now)
+        if status in {"busy", "missing"}:
+            if status == "busy":
+                print(f"[INFO] Import déjà actif pour {target.athlete_profile_id}.")
+            continue
         if status != "success":
             failures += 1
             print(f"[ERREUR] Synchronisation COROS en échec pour {target.athlete_profile_id}.")

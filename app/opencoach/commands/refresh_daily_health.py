@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import time
 
+from dataclasses import dataclass
+
 from collections.abc import Sequence
 from datetime import (
     date,
@@ -12,8 +14,11 @@ from datetime import (
 )
 
 
+from opencoach.commands.sync_coros import (
+    list_coros_health_targets,
+    sync_coros_profile,
+)
 from opencoach.commands.sync_intervals import (
-    IntervalsSyncTarget,
     build_service,
     list_intervals_sync_targets,
 )
@@ -38,7 +43,10 @@ from opencoach.services.push_notification import (
 )
 
 
-PROVIDER = "intervals"
+# Fournisseurs pouvant apporter les données santé du jour
+# (VFC, FC de repos, sommeil…). Avec une montre COROS, elles
+# arrivent par COROS et non par Intervals.icu.
+HEALTH_PROVIDERS = ("coros", "intervals")
 
 WAIT_SECONDS = 30
 
@@ -47,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Actualise les données santé "
-            "quotidiennes depuis Intervals.icu."
+            "quotidiennes depuis COROS et Intervals.icu."
         ),
     )
 
@@ -97,6 +105,60 @@ def _health_data_available(
     return any(
         value is not None
         for value in values
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class HealthTarget:
+    """Profil à surveiller et sources santé connectées."""
+
+    user_id: object
+    athlete_profile_id: object
+    providers: frozenset[str]
+
+
+def list_health_targets(
+    session,
+) -> list[HealthTarget]:
+    """Réunit les profils connectés à COROS et/ou Intervals.icu."""
+
+    providers: dict[object, set[str]] = {}
+    users: dict[object, object] = {}
+
+    for user_id, profile_id in list_coros_health_targets(session):
+        providers.setdefault(profile_id, set()).add("coros")
+        users[profile_id] = user_id
+
+    for target in list_intervals_sync_targets(session):
+        providers.setdefault(target.athlete_profile_id, set()).add("intervals")
+        users[target.athlete_profile_id] = target.user_id
+
+    return [
+        HealthTarget(
+            user_id=users[profile_id],
+            athlete_profile_id=profile_id,
+            providers=frozenset(sources),
+        )
+        for profile_id, sources in providers.items()
+    ]
+
+
+def _health_data_available_today(
+    wellness_repository,
+    profile_id,
+    today: date,
+) -> bool:
+    """Vrai si une des sources a fourni des données santé du jour."""
+
+    return any(
+        _health_data_available(
+            wellness_repository.get_by_date(
+                profile_id,
+                today,
+                provider=provider,
+            )
+        )
+        for provider in HEALTH_PROVIDERS
     )
 
 
@@ -161,14 +223,66 @@ def _send_final_failure_notification(
     )
 
 
+def _sync_intervals(
+    session,
+    profile_id,
+) -> None:
+    """Déclenche la synchro partenaire puis l'import Intervals.icu."""
+
+    client = (
+        _build_intervals_client(
+            session,
+            profile_id,
+        )
+    )
+
+    try:
+        client.trigger_partner_sync()
+
+        print(
+            "[INFO] Synchronisation partenaire "
+            "Intervals.icu déclenchée. "
+            f"Attente de {WAIT_SECONDS} secondes."
+        )
+
+        time.sleep(
+            WAIT_SECONDS
+        )
+
+    except Exception as exc:
+        print(
+            "[AVERTISSEMENT] Synchronisation partenaire "
+            "indisponible : "
+            f"{exc}"
+        )
+
+    result = (
+        build_service(
+            session,
+            profile_id,
+        )
+        .sync_incremental(
+            profile_id,
+        )
+    )
+
+    print(
+        "[INFO] Synchronisation Intervals.icu terminée : "
+        f"{result.synced_wellness_days} jour(s) Wellness."
+    )
+
+
 def _refresh_target(
     session,
     *,
-    target: IntervalsSyncTarget,
+    target: HealthTarget,
     today: date,
     now: datetime,
 ) -> bool:
-    """Actualise les données santé d'un profil Intervals."""
+    """Actualise les données santé d'un profil.
+
+    Retourne False si une synchronisation a échoué.
+    """
 
     profile_id = (
         target.athlete_profile_id
@@ -180,17 +294,10 @@ def _refresh_target(
         )
     )
 
-    wellness = (
-        wellness_repository
-        .get_by_date(
-            profile_id,
-            today,
-            provider=PROVIDER,
-        )
-    )
-
-    if _health_data_available(
-        wellness
+    if _health_data_available_today(
+        wellness_repository,
+        profile_id,
+        today,
     ):
         print(
             "[OK] Données santé du jour "
@@ -204,97 +311,54 @@ def _refresh_target(
         f"pour {profile_id}."
     )
 
-    try:
-        client = (
-            _build_intervals_client(
+    sync_ok = True
+
+    if "coros" in target.providers:
+        try:
+            status = sync_coros_profile(
+                profile_id,
+            )
+            print(
+                "[INFO] Synchronisation COROS : "
+                f"{status}."
+            )
+            if status not in {"success", "busy"}:
+                sync_ok = False
+        except Exception as exc:
+            sync_ok = False
+            print(
+                "[ERREUR] Synchronisation COROS "
+                f"pour {profile_id} : {exc}"
+            )
+
+        # La session courante doit relire les données importées
+        # par le job COROS (autre session).
+        session.expire_all()
+
+    if (
+        "intervals" in target.providers
+        and not _health_data_available_today(
+            wellness_repository,
+            profile_id,
+            today,
+        )
+    ):
+        try:
+            _sync_intervals(
                 session,
                 profile_id,
             )
-        )
-
-        print(
-            "[INFO] Déclenchement "
-            "de la synchronisation "
-            "Suunto / Intervals.icu "
-            f"pour {profile_id}."
-        )
-
-        try:
-            client.trigger_partner_sync()
-
-            print(
-                "[INFO] Synchronisation partenaire "
-                "Intervals.icu déclenchée."
-            )
-
-            print(
-                "[INFO] Attente de "
-                f"{WAIT_SECONDS} secondes."
-            )
-
-            time.sleep(
-                WAIT_SECONDS
-            )
-
         except Exception as exc:
+            sync_ok = False
             print(
-                "[AVERTISSEMENT] Synchronisation partenaire "
-                "indisponible : "
-                f"{exc}"
+                "[ERREUR] Collecte Intervals.icu "
+                f"pour {profile_id} : {exc}"
             )
 
-        service = build_service(
-            session,
-            profile_id,
-        )
-
-        result = (
-            service.sync_incremental(
-                profile_id,
-            )
-        )
-
-        print(
-            "[INFO] Synchronisation "
-            "OpenCoach terminée : "
-            f"{result.synced_wellness_days} "
-            "jour(s) Wellness."
-        )
-
-    except Exception as exc:
-        print(
-            "[ERREUR] Collecte santé "
-            f"pour {profile_id} : {exc}"
-        )
-
-        if _is_final_check(
-            now
-        ):
-            try:
-                _send_final_failure_notification(
-                    session,
-                    user_id=target.user_id,
-                )
-
-            except Exception as push_exc:
-                print(
-                    "[ERREUR] Notification : "
-                    f"{push_exc}"
-                )
-
-        return False
-
-    wellness = (
-        wellness_repository
-        .get_by_date(
-            profile_id,
-            today,
-            provider=PROVIDER,
-        )
-    )
-
-    if _health_data_available(
-        wellness
+    if _health_data_available_today(
+        wellness_repository,
+        profile_id,
+        today,
     ):
         print(
             "[OK] Données santé récupérées "
@@ -324,7 +388,7 @@ def _refresh_target(
                 f"{exc}"
             )
 
-    return True
+    return sync_ok
 
 
 def main(
@@ -354,22 +418,22 @@ def main(
 
     with SessionLocal() as session:
         targets = (
-            list_intervals_sync_targets(
+            list_health_targets(
                 session
             )
         )
 
         if not targets:
             print(
-                "[INFO] Aucun profil Intervals.icu "
+                "[INFO] Aucun profil COROS ou Intervals.icu "
                 "éligible à la collecte santé."
             )
 
             return 0
 
         print(
-            "[INFO] Profils Intervals.icu "
-            f"à traiter : {len(targets)}."
+            "[INFO] Profils à traiter : "
+            f"{len(targets)}."
         )
 
         failures = 0

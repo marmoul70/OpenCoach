@@ -1,18 +1,15 @@
-"""Fake déterministe du fournisseur de séance.
+"""Générateur de séance minimal, utilisé par les tests automatiques.
 
-Cette implémentation sert uniquement aux tests automatiques et aux
-diagnostics sans fournisseur externe réel.
-
-Elle respecte le même contrat que les futures implémentations
-externes ou distantes.
+Il respecte le même contrat (SessionGeneratorPort) que le générateur
+déterministe de production, avec une logique volontairement simple.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from opencoach.planning.sessions.coach_port import (
-    SessionCoachRequest,
+from opencoach.planning.sessions.generator_port import (
+    SessionGenerationRequest,
 )
 from opencoach.planning.sessions.proposal import (
     SessionBlock,
@@ -24,7 +21,7 @@ from opencoach.planning.stimulus.training import (
 
 
 @dataclass(frozen=True, slots=True)
-class FakeSessionCoach:
+class FakeSessionGenerator:
     """Coach déterministe produisant une proposition simple."""
 
     default_duration_minutes: int = 60
@@ -39,7 +36,7 @@ class FakeSessionCoach:
     def generate_session(
         self,
         *,
-        request: SessionCoachRequest,
+        request: SessionGenerationRequest,
     ) -> SessionProposal:
         """Produit une séance déterministe à partir du slot."""
 
@@ -70,7 +67,7 @@ class FakeSessionCoach:
                     name="Séance",
                     description=(
                         "Séance déterministe générée "
-                        "par FakeSessionCoach."
+                        "par FakeSessionGenerator."
                     ),
                     duration_minutes=duration,
                 ),
@@ -86,7 +83,7 @@ class FakeSessionCoach:
 
 def _resolve_duration(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
     default_duration_minutes: int,
 ) -> int:
     intent = request.slot.intent
@@ -130,7 +127,7 @@ def _resolve_duration(
 
 def _resolve_modality(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
 ) -> TrainingModality:
     intent = request.slot.intent
 
@@ -145,7 +142,7 @@ def _resolve_modality(
 
 def _build_title(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
 ) -> str:
     stimulus = (
         request.slot
@@ -160,7 +157,7 @@ def _build_title(
 
 def _build_objective(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
 ) -> str:
     stimuli = ", ".join(
         stimulus.value

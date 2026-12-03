@@ -8,8 +8,8 @@ from opencoach.coaching.generation import (
     WeeklyTrainingGenerationError,
     WeeklyTrainingGenerationService,
 )
-from opencoach.planning.sessions.fake_coach import (
-    FakeSessionCoach,
+from opencoach.planning.sessions.fake_generator import (
+    FakeSessionGenerator,
 )
 from opencoach.planning.sessions.intent import (
     SessionIntent,
@@ -148,7 +148,7 @@ def test_generates_complete_week() -> None:
     service = (
         WeeklyTrainingGenerationService(
             session_generator=(
-                FakeSessionCoach()
+                FakeSessionGenerator()
             )
         )
     )
@@ -215,7 +215,7 @@ def test_sessions_are_sorted_chronologically() -> None:
     service = (
         WeeklyTrainingGenerationService(
             session_generator=(
-                FakeSessionCoach()
+                FakeSessionGenerator()
             )
         )
     )
@@ -252,7 +252,7 @@ def test_week_exposes_session_by_day() -> None:
     service = (
         WeeklyTrainingGenerationService(
             session_generator=(
-                FakeSessionCoach()
+                FakeSessionGenerator()
             )
         )
     )
@@ -288,7 +288,7 @@ def test_empty_envelope_generates_empty_week() -> None:
     service = (
         WeeklyTrainingGenerationService(
             session_generator=(
-                FakeSessionCoach()
+                FakeSessionGenerator()
             )
         )
     )
@@ -342,7 +342,7 @@ def test_day_outside_envelope_is_rejected() -> None:
     service = (
         WeeklyTrainingGenerationService(
             session_generator=(
-                FakeSessionCoach()
+                FakeSessionGenerator()
             )
         )
     )
@@ -364,7 +364,7 @@ def test_generated_week_preserves_envelope_metadata() -> None:
     service = (
         WeeklyTrainingGenerationService(
             session_generator=(
-                FakeSessionCoach()
+                FakeSessionGenerator()
             )
         )
     )
@@ -564,7 +564,7 @@ def test_generated_week_exposes_multiple_sessions_for_same_day() -> None:
     )
 
     service = WeeklyTrainingGenerationService(
-        session_generator=FakeSessionCoach()
+        session_generator=FakeSessionGenerator()
     )
 
     week = service.generate(

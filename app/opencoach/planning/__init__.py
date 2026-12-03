@@ -237,34 +237,6 @@ from opencoach.planning.knowledge.context import (
     TrainingKnowledgeContext,
     build_training_knowledge_context,
 )
-from opencoach.planning.season.strategist_context import (
-    SeasonStrategistContext,
-    build_season_strategist_context,
-)
-from opencoach.planning.season.strategist_request import (
-    SeasonStrategistRequest,
-    build_season_strategist_request,
-)
-from opencoach.planning.season.strategist_port import (
-    SeasonStrategistError,
-    SeasonStrategistInvalidResponseError,
-    SeasonStrategistPort,
-    SeasonStrategistResponse,
-    SeasonStrategistUnavailableError,
-)
-from opencoach.planning.season.fake_strategist import (
-    FakeSeasonStrategist,
-)
-from opencoach.planning.season.strategy_schema import (
-    build_season_strategy_proposal_schema,
-)
-from opencoach.planning.season.strategy_parser import (
-    parse_season_strategy_proposal,
-)
-from opencoach.planning.season.strategist_service import (
-    SeasonStrategistExecution,
-    SeasonStrategistService,
-)
 
 __all__ = [
     "DayAvailability",
@@ -418,18 +390,4 @@ __all__ = [
     "classify_race_for_knowledge",
     "TrainingKnowledgeContext",
     "build_training_knowledge_context",
-    "SeasonStrategistContext",
-    "build_season_strategist_context",
-    "SeasonStrategistRequest",
-    "build_season_strategist_request",
-    "SeasonStrategistError",
-    "SeasonStrategistInvalidResponseError",
-    "SeasonStrategistPort",
-    "SeasonStrategistUnavailableError",
-    "FakeSeasonStrategist",
-    "SeasonStrategistResponse",
-    "build_season_strategy_proposal_schema",
-    "parse_season_strategy_proposal",
-    "SeasonStrategistExecution",
-    "SeasonStrategistService",
 ]

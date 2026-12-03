@@ -12,8 +12,9 @@ Le moteur Python reste responsable :
 - de la trajectoire ;
 - des données physiologiques utilisables.
 
-Une implémentation du SessionCoachPort transforme ce cadre en
-SessionProposal concrète.
+Une implémentation du SessionGeneratorPort (le générateur
+déterministe en production) transforme ce cadre en SessionProposal
+concrète.
 """
 
 from __future__ import annotations
@@ -35,30 +36,8 @@ from opencoach.planning.weekly.training_envelope import (
 )
 
 
-class SessionCoachError(RuntimeError):
-    """Erreur générique de génération d'une séance."""
-
-
-class SessionCoachUnavailableError(
-    SessionCoachError
-):
-    """Le fournisseur optionnel n'est pas disponible."""
-
-
-class SessionCoachTimeoutError(
-    SessionCoachError
-):
-    """Le fournisseur optionnel n'a pas répondu à temps."""
-
-
-class SessionCoachInvalidResponseError(
-    SessionCoachError
-):
-    """Le fournisseur optionnel a renvoyé une réponse invalide."""
-
-
 @dataclass(frozen=True, slots=True)
-class SessionCoachRequest:
+class SessionGenerationRequest:
     """Contexte nécessaire à la génération d'une séance."""
 
     phase: TrainingPhase
@@ -119,13 +98,13 @@ class SessionCoachRequest:
 
 
 @runtime_checkable
-class SessionCoachPort(Protocol):
+class SessionGeneratorPort(Protocol):
     """Interface d'un générateur de séance OpenCoach."""
 
     def generate_session(
         self,
         *,
-        request: SessionCoachRequest,
+        request: SessionGenerationRequest,
     ) -> SessionProposal:
         """Génère une proposition concrète de séance."""
         ...

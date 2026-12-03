@@ -1,7 +1,7 @@
 import pytest
 
-from opencoach.planning.sessions.coach_port import (
-    SessionCoachRequest,
+from opencoach.planning.sessions.generator_port import (
+    SessionGenerationRequest,
 )
 from opencoach.planning.sessions.intent import (
     build_session_intent,
@@ -45,7 +45,7 @@ def create_request(
         TrainingStimulusRequirement,
         ...
     ] = (),
-) -> SessionCoachRequest:
+) -> SessionGenerationRequest:
     primary = TrainingStimulusRequirement(
         stimulus=(
             TrainingStimulus.LONG_ENDURANCE
@@ -76,7 +76,7 @@ def create_request(
         duration_available_minutes=available,
     )
 
-    return SessionCoachRequest(
+    return SessionGenerationRequest(
         phase=TrainingPhase.SPECIFIC,
         slot=slot,
         target_load=500.0,

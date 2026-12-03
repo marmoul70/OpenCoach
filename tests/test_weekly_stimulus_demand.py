@@ -501,7 +501,7 @@ def test_duplicate_stimuli_are_rejected_by_weekly_demand() -> None:
 
 
 
-def test_first_build_week_suppresses_uphill_strength_endurance() -> None:
+def test_first_build_week_marks_uphill_strength_endurance_suppressed() -> None:
     """La première semaine BUILD n'introduit pas encore la force-endurance."""
 
     result = build_weekly_stimulus_demand(
@@ -612,7 +612,7 @@ def test_taper_suppresses_uphill_strength_endurance() -> None:
     assert demand.suppressed
 
 
-def test_return_to_training_suppresses_uphill_strength_endurance() -> None:
+def test_return_to_training_marks_uphill_strength_endurance_suppressed() -> None:
     """Une semaine de reprise neutralise la force-endurance en côte."""
 
     result = build_weekly_stimulus_demand(

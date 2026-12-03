@@ -287,7 +287,7 @@ def test_reset_profile_returns_default_profile(tmp_path: Path) -> None:
     assert loaded["body"]["weight_kg"] is None
     assert loaded["physiology"]["vma"] is None
 
-def test_put_invalid_profile_does_not_overwrite_existing_profile(
+def test_put_negative_weight_keeps_existing_profile(
     tmp_path: Path,
 ) -> None:
     client = create_test_client(tmp_path)
@@ -368,7 +368,7 @@ def test_put_invalid_profile_does_not_overwrite_existing_profile(
     assert data["identity"]["first_name"] == "Test"
 
 
-def test_put_and_get_profile_with_equipment(tmp_path: Path) -> None:
+def test_put_and_get_profile_with_equipment_details(tmp_path: Path) -> None:
     client = create_test_client(tmp_path)
 
     profile = {

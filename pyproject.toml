@@ -23,7 +23,18 @@ dev = [
     "pytest>=8,<9",
     "httpx>=0.28,<1",
     "pip-tools>=7.6,<8",
+    "ruff==0.17.6",
 ]
+
+[tool.ruff]
+target-version = "py311"
+src = ["app", "tests"]
+
+[tool.ruff.lint]
+# Règles qui signalent de vrais défauts (noms non définis, imports et
+# variables inutilisés, redéfinitions) plutôt que du style. Version de ruff
+# figée dans les dépendances [dev] pour que tout le monde voie les mêmes alertes.
+select = ["E4", "E7", "E9", "F"]
 
 [tool.setuptools.packages.find]
 where = ["app"]

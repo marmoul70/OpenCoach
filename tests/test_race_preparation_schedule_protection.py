@@ -1,18 +1,5 @@
 from datetime import date
 
-from opencoach.planning.sessions.intent import (
-    SessionIntent,
-    SessionIntentImportance,
-)
-from opencoach.planning.stimulus.training import (
-    SpecificityLevel,
-    SubstitutionPolicy,
-    TrainingModality,
-    TrainingStimulus,
-)
-from opencoach.planning.weekly.schedule_capacity import (
-    DayScheduleCapacity,
-)
 from opencoach.planning.weekly.schedule_types import (
     Weekday,
 )

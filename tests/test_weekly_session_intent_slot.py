@@ -1,7 +1,6 @@
 import pytest
 
 from opencoach.planning.sessions.intent import (
-    SessionIntentImportance,
     build_session_intent,
 )
 from opencoach.planning.stimulus.training import (

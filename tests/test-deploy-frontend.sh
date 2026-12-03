@@ -4,7 +4,6 @@ set -Eeuo pipefail
 
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 SCRIPT="$PROJECT_ROOT/scripts/deploy-frontend.sh"
-LEGACY_SCRIPT="$PROJECT_ROOT/scripts/deploy_frontend.sh"
 ROLLBACK_SCRIPT="$PROJECT_ROOT/scripts/rollback_frontend.sh"
 
 passed=0
@@ -23,7 +22,7 @@ check() {
 }
 
 test_scripts_exist() {
-    [[ -f "$SCRIPT" && -f "$LEGACY_SCRIPT" ]]
+    [[ -f "$SCRIPT" ]]
 }
 
 test_project_root_is_resolved_from_script_location() {
@@ -87,10 +86,6 @@ test_rollback_uses_the_same_configurable_web_root() {
         && grep -Fq 'OPENCOACH_WEB_ROOT doit être un chemin absolu.' "$ROLLBACK_SCRIPT"
 }
 
-test_legacy_script_delegates_to_canonical_script() {
-    grep -Fq "exec \"\$SCRIPT_DIR/deploy-frontend.sh\" \"\$@\"" "$LEGACY_SCRIPT"
-}
-
 test_shellcheck_source_is_declared() {
     grep -Fq '# shellcheck source=scripts/lib/log.sh' "$SCRIPT"
 }
@@ -107,7 +102,6 @@ check "un rollback est prévu si Nginx échoue" test_rollback_is_available_for_f
 check "la racine web peut être configurée" test_web_root_is_configurable
 check "le déploiement ne redémarre pas le backend" test_no_backend_restart_is_triggered
 check "rollback respecte la racine web configurable du déploiement" test_rollback_uses_the_same_configurable_web_root
-check "l'ancien nom de script délègue au point d'entrée canonique" test_legacy_script_delegates_to_canonical_script
 check "la dépendance ShellCheck est déclarée" test_shellcheck_source_is_declared
 
 printf '\nTests réussis : %d\n' "$passed"

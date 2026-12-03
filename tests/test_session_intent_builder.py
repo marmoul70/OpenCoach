@@ -1,4 +1,3 @@
-import pytest
 
 from opencoach.planning.stimulus.contextual_prescription import (
     ContextualStimulusPrescription,

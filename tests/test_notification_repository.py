@@ -6,7 +6,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from opencoach.database.base import Base
-from opencoach.database.models import Notification, User
+from opencoach.database.models import User
 from opencoach.database.repositories.sql_notification import (
     SqlNotificationRepository,
 )

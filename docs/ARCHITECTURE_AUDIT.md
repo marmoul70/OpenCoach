@@ -1,5 +1,7 @@
 # Audit architectural OpenCoach — branche de remise à plat
 
+> **Document historique (novembre 2026).** Le package `opencoach.ai` et tout appel à un modèle de langage ont depuis été supprimés : le coach est 100 % Python et déterministe. Les sections sur le moteur IA ne décrivent plus le code actuel.
+
 **Branche :** `refactor/architecture-cleanup`  
 **Socle initial :** `fix/ai-coach-analysis-semantics`  
 **Commit initial :** `a0f90644cd943c16efe1988601bd713b216f2706`  

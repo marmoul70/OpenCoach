@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
-from uuid import UUID, uuid4
+from uuid import uuid4
 
 from opencoach.coaching.weekly_debrief_planning_context import (
     DefaultWeeklyDebriefPlanningContextResolver,

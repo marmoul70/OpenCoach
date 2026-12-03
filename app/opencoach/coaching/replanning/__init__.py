@@ -1,3 +1,5 @@
+"""Replanification dynamique du coach OpenCoach."""
+
 from .general_development import (
     GeneralDevelopmentPhaseAllocation,
     GeneralDevelopmentPolicy,
@@ -5,7 +7,6 @@ from .general_development import (
     build_general_development_trajectory,
 )
 
-"""Replanification dynamique du coach OpenCoach."""
 
 from .goal_resolution import (
     CoachingGoalMode,

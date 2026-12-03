@@ -10,7 +10,6 @@ from typing import Any
 def _extract_coros_scheduled_id(result: dict[str, Any]) -> str | None:
     """Récupère idInPlan sans dépendre d'un format de réponse unique."""
     candidates: list[Any] = []
-    schedule_texts: list[str] = []
     structured = result.get("structuredContent")
     if structured is not None:
         candidates.append(structured)

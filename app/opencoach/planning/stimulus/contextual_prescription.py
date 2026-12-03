@@ -12,7 +12,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from opencoach.planning.stimulus.phase_prescription import (
-    PhaseStimulusPrescription,
     build_phase_stimulus_prescription,
 )
 from opencoach.planning.stimulus.phase_progression import (

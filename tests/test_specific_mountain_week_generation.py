@@ -1,6 +1,5 @@
 """Tests d'intégration d'une semaine spécifique montagneuse."""
 
-from datetime import date
 
 from opencoach.planning.knowledge.race_demand_profile import (
     build_race_demand_profile,

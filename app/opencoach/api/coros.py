@@ -5,7 +5,7 @@ import logging
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -1236,7 +1236,7 @@ def push_training_session_to_coros(
                     "queryTrainingSchedule",
                     {start_key: start_value, end_key: end_value},
                 )
-            except CorosMcpAuthenticationError as exc:
+            except CorosMcpAuthenticationError:
                 post_create_schedule = None
                 recovery_error = (
                     "La connexion COROS a expiré après la création. "

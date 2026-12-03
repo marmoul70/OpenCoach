@@ -102,6 +102,10 @@ jobs:
           python -m pip install -e ".[dev]"
           python -m pip check
 
+      - name: Ruff
+        run: |
+          ruff check app tests
+
       - name: Run Python tests
         run: |
           pytest -q

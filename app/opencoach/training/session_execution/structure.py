@@ -755,14 +755,15 @@ def _duration_target(
 
 def _not_applicable_structure(
 ) -> SessionExecutionStructureAssessment:
-    metric = lambda key, label: _not_applicable_metric(
-        key=key,
-        label=label,
-        details=(
-            "Cette séance ne contient pas "
-            "de structure fractionnée."
-        ),
-    )
+    def metric(key: str, label: str):
+        return _not_applicable_metric(
+            key=key,
+            label=label,
+            details=(
+                "Cette séance ne contient pas "
+                "de structure fractionnée."
+            ),
+        )
 
     return SessionExecutionStructureAssessment(
         repetition_count=metric(

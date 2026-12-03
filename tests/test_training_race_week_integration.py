@@ -22,9 +22,6 @@ from opencoach.planning.stimulus.weekly_demand import (
 from opencoach.planning.trajectory.multi_week import (
     TrajectoryWeekType,
 )
-from opencoach.planning.weekly.schedule_capacity import (
-    DayScheduleCapacity,
-)
 from opencoach.planning.weekly.schedule_types import (
     Weekday,
 )

@@ -12,7 +12,6 @@ from opencoach.planning import (
 )
 from opencoach.readiness import (
     DailyReadiness,
-    ReadinessAssessment,
 )
 
 

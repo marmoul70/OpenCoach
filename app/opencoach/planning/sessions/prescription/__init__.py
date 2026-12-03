@@ -24,6 +24,8 @@ from .physiological import (
 
 
 __all__ = [
+    "TrainingSessionPrescriptionIntegrityError",
+    "validate_training_session_prescription",
     "INTENSITY_POLICIES",
     "IntensityRange",
     "IntensityReference",

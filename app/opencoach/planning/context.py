@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from datetime import date
 
 from opencoach.coaching.replanning.goal_resolution import (
-    CoachingGoalMode,
     CoachingGoalResolution,
     resolve_coaching_goal,
 )

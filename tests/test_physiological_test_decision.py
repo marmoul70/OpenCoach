@@ -1,5 +1,4 @@
 from datetime import date, timedelta
-from uuid import uuid4
 
 from opencoach.physiology.testing import (
     MeasurementConfidence,

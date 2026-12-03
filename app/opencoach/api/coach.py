@@ -49,9 +49,6 @@ from opencoach.api.coaching.dependencies import (
 from opencoach.database.repositories import (
     ActivityRepositoryError,
     DailyContextRepositoryError,
-    SqlActivityRepository,
-    SqlDailyContextRepository,
-    SqlTrainingSessionRepository,
     SqlWellnessRepository,
     TrainingSessionRepositoryError,
     WellnessRepositoryError,
@@ -59,16 +56,10 @@ from opencoach.database.repositories import (
 from opencoach.readiness import (
     ReadinessAssessment,
     ReadinessDataUnavailableError,
-    ReadinessService,
 )
 from opencoach.recovery_assessment import (
     build_recovery_assessment,
     recovery_assessment_to_dict,
-)
-from opencoach.training import (
-    DailyTrainingLoadService,
-    RecentTrainingLoadService,
-    TrainingLoadComparisonService,
 )
 from opencoach.schemas.coach import (
     CoachDecisionResponse,
@@ -89,13 +80,9 @@ from opencoach.schemas.coach import (
 
 from opencoach.coaching.generation.context import (
     WeeklyPlanningContextBuilder,
-    WeeklyPlanningContextError,
 )
 from opencoach.coaching.replanning.preparation_horizon import (
     resolve_preparation_horizon,
-)
-from opencoach.planning.trajectory.general_development import (
-    build_general_development_trajectory,
 )
 
 from opencoach.planning.trajectory.service import (

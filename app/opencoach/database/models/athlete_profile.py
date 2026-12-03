@@ -10,6 +10,12 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from opencoach.database.models.activity import Activity
+    from opencoach.database.models.athlete_constraint import AthleteConstraint
+    from opencoach.database.models.physiological_measurement import (
+        PhysiologicalMeasurement,
+    )
+    from opencoach.database.models.training_session import TrainingSession
+    from opencoach.database.models.user import User
     from opencoach.database.models.bike import Bike
     from opencoach.database.models.shoe import Shoe
     from opencoach.database.models.watch import Watch

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 
 from opencoach.api.auth import router as auth_router
@@ -27,10 +29,21 @@ from opencoach.api.coaching.physiological_tests import (
 )
 
 
+def _application_version() -> str:
+    """Version de l'application, lue dans le fichier VERSION du dépôt."""
+
+    version_file = Path(__file__).resolve().parents[3] / "VERSION"
+
+    try:
+        return version_file.read_text(encoding="utf-8").strip() or "inconnue"
+    except OSError:
+        return "inconnue"
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="OpenCoach API",
-        version="0.1.0",
+        version=_application_version(),
     )
     app.add_middleware(AuthenticationMiddleware)
 

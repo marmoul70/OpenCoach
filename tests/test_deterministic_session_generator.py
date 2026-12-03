@@ -361,9 +361,6 @@ def test_notes_identify_python_generation() -> None:
         for note in proposal.coach_notes
     )
 
-from opencoach.planning.sessions.prescription import (
-    IntensityReference,
-)
 
 
 def test_generated_session_contains_intensity_prescription() -> None:

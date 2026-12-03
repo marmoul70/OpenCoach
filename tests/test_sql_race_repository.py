@@ -12,8 +12,6 @@ from opencoach.database.models import (
     Activity as ActivityModel,
     AthleteProfile,
     User,
-    AthleteProfile,
-    User,
 )
 from opencoach.database.repositories import (
     SqlRaceRepository,

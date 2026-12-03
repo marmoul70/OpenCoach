@@ -274,7 +274,6 @@ def test_circuit_structure_can_describe_multiple_steps() -> None:
         CircuitStep,
         CircuitStepType,
         WorkCircuit,
-        WorkStructure,
     )
 
     circuit = WorkCircuit(

@@ -3,12 +3,9 @@ import {
   CheckCircle2,
   CircleAlert,
   Clock3,
-  Download,
   HardDriveDownload,
   LoaderCircle,
-  RotateCcw,
   ShieldCheck,
-  Trash2,
   Upload,
 } from 'lucide-react'
 
@@ -16,7 +13,6 @@ import {
   useCallback,
   useEffect,
   useState,
-  type ReactNode,
 } from 'react'
 
 import {
@@ -28,7 +24,6 @@ import {
 } from '../../components/ui/ToastProvider'
 
 import {
-  backupDownloadUrl,
   createBackup,
   deleteBackup,
   fetchBackups,
@@ -39,8 +34,22 @@ import {
 
 import type {
   BackupInfo,
-  BackupStatus,
+  BackupStatus as BackupStatusInfo,
 } from './backupApi'
+
+import {
+  BackupRow,
+} from './BackupSection/BackupRow'
+
+import {
+  BackupStatus,
+  DataMetric,
+} from './BackupSection/parts'
+
+import {
+  formatHumanDate,
+  getErrorMessage,
+} from './BackupSection/utils'
 
 
 export function BackupSection() {
@@ -59,7 +68,7 @@ export function BackupSection() {
     status,
     setStatus,
   ] = useState<
-    BackupStatus
+    BackupStatusInfo
   >({
     status: 'unknown',
   })
@@ -1137,476 +1146,5 @@ export function BackupSection() {
         </div>
       </SidePanel>
     </>
-  )
-}
-
-
-function BackupRow({
-  backup,
-  divided,
-  deleting,
-  onRestore,
-  onDelete,
-}: {
-  backup: BackupInfo
-  divided: boolean
-  deleting: boolean
-  onRestore: () => void
-  onDelete: () => void
-}) {
-  return (
-    <div
-      className={[
-        (
-          'flex items-center '
-          + 'gap-3 px-4 py-3'
-        ),
-        divided
-          ? (
-              'border-t '
-              + 'border-[var(--oc-border)] '
-              + 'dark:border-white/[0.06]'
-            )
-          : '',
-      ].join(' ')}
-    >
-      <div
-        className="
-          flex
-          h-8
-          w-8
-          shrink-0
-          items-center
-          justify-center
-          rounded-[9px]
-          bg-emerald-50
-          text-emerald-600
-          dark:bg-emerald-500/[0.07]
-          dark:text-emerald-400
-        "
-      >
-        <Archive
-          className="
-            h-3.5
-            w-3.5
-          "
-        />
-      </div>
-
-
-      <div
-        className="
-          min-w-0
-          flex-1
-        "
-      >
-        <p
-          className="
-            text-[10.5px]
-            font-semibold
-            text-[var(--oc-text-secondary)]
-            dark:text-[var(--oc-muted-soft)]
-          "
-        >
-          {
-            formatHumanDate(
-              backup.createdAt,
-            )
-          }
-        </p>
-
-        <p
-          className="
-            mt-0.5
-            text-[8.5px]
-            text-[var(--oc-muted-soft)]
-            dark:text-[var(--oc-muted)]
-          "
-        >
-          {
-            formatBytes(
-              backup.sizeBytes,
-            )
-          }
-        </p>
-      </div>
-
-
-      <div
-        className="
-          flex
-          items-center
-          gap-1
-        "
-      >
-        <a
-          href={
-            backupDownloadUrl(
-              backup.filename,
-            )
-          }
-          aria-label="Télécharger"
-          title="Télécharger"
-          className="
-            flex
-            h-8
-            w-8
-            items-center
-            justify-center
-            rounded-[8px]
-            text-[var(--oc-muted-soft)]
-            transition
-            hover:bg-emerald-50
-            hover:text-emerald-600
-            dark:hover:bg-emerald-500/[0.07]
-          "
-        >
-          <Download
-            className="
-              h-3.5
-              w-3.5
-            "
-          />
-        </a>
-
-        <button
-          type="button"
-          aria-label="Restaurer"
-          title="Restaurer"
-          onClick={onRestore}
-          className="
-            flex
-            h-8
-            w-8
-            items-center
-            justify-center
-            rounded-[8px]
-            text-[var(--oc-muted-soft)]
-            transition
-            hover:bg-amber-50
-            hover:text-amber-600
-            dark:hover:bg-amber-500/[0.07]
-          "
-        >
-          <RotateCcw
-            className="
-              h-3.5
-              w-3.5
-            "
-          />
-        </button>
-
-        <button
-          type="button"
-          disabled={deleting}
-          aria-label="Supprimer"
-          title="Supprimer"
-          onClick={onDelete}
-          className="
-            flex
-            h-8
-            w-8
-            items-center
-            justify-center
-            rounded-[8px]
-            text-[var(--oc-muted-soft)]
-            transition
-            hover:bg-red-50
-            hover:text-red-500
-            disabled:opacity-40
-            dark:hover:bg-red-500/[0.06]
-          "
-        >
-          {
-            deleting
-              ? (
-                  <LoaderCircle
-                    className="
-                      h-3.5
-                      w-3.5
-                      animate-spin
-                    "
-                  />
-                )
-              : (
-                  <Trash2
-                    className="
-                      h-3.5
-                      w-3.5
-                    "
-                  />
-                )
-          }
-        </button>
-      </div>
-    </div>
-  )
-}
-
-
-function BackupStatus({
-  status,
-}: {
-  status:
-    BackupStatus['status']
-}) {
-  const success =
-    status === 'success'
-
-  const failed =
-    status === 'failed'
-
-  return (
-    <span
-      className={[
-        (
-          'inline-flex items-center '
-          + 'gap-1 rounded-full '
-          + 'px-1.5 py-0.5 '
-          + 'text-[8px] '
-          + 'font-semibold'
-        ),
-        success
-          ? (
-              'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/[0.08] '
-              + 'dark:text-emerald-400'
-            )
-          : failed
-            ? (
-                'bg-red-50 '
-                + 'text-red-600 '
-                + 'dark:bg-red-500/[0.07] '
-                + 'dark:text-red-400'
-              )
-            : (
-                'bg-[var(--oc-surface-muted)] '
-                + 'text-[var(--oc-muted-soft)] '
-                + 'dark:bg-[var(--oc-surface-muted)] '
-                + 'dark:text-[var(--oc-muted)]'
-              ),
-      ].join(' ')}
-    >
-      <span
-        className={[
-          (
-            'h-1.5 w-1.5 '
-            + 'rounded-full'
-          ),
-          success
-            ? 'bg-emerald-500'
-            : failed
-              ? 'bg-red-500'
-              : 'bg-[var(--oc-muted-soft)]',
-        ].join(' ')}
-      />
-
-      {
-        success
-          ? 'Opérationnelle'
-          : failed
-            ? 'Échec'
-            : 'État inconnu'
-      }
-    </span>
-  )
-}
-
-
-function DataMetric({
-  icon,
-  label,
-  value,
-  secondary,
-}: {
-  icon: ReactNode
-  label: string
-  value: string
-  secondary?: string
-}) {
-  return (
-    <div
-      className="
-        min-w-0
-        px-3
-        py-3
-        text-center
-        not-last:border-r
-        not-last:border-[var(--oc-border)]
-        dark:not-last:border-white/[0.06]
-      "
-    >
-      <div
-        className="
-          flex
-          items-center
-          justify-center
-          gap-1
-          text-[var(--oc-muted-soft)]
-        "
-      >
-        {icon}
-
-        <span
-          className="
-            text-[8px]
-            font-semibold
-            uppercase
-            tracking-[0.07em]
-          "
-        >
-          {label}
-        </span>
-      </div>
-
-      <p
-        className="
-          mt-1.5
-          truncate
-          text-[10.5px]
-          font-semibold
-          text-[var(--oc-text-secondary)]
-          dark:text-[var(--oc-muted-soft)]
-        "
-      >
-        {value}
-      </p>
-
-      {secondary && (
-        <p
-          className="
-            mt-0.5
-            text-[8.5px]
-            text-[var(--oc-muted-soft)]
-          "
-        >
-          {secondary}
-        </p>
-      )}
-    </div>
-  )
-}
-
-
-function formatHumanDate(
-  value: string,
-): string {
-  const date =
-    new Date(value)
-
-  if (
-    Number.isNaN(
-      date.getTime(),
-    )
-  ) {
-    return value
-  }
-
-  const today =
-    new Date()
-
-  const todayStart =
-    new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate(),
-    )
-
-  const targetStart =
-    new Date(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate(),
-    )
-
-  const differenceDays =
-    Math.round(
-      (
-        targetStart.getTime()
-        - todayStart.getTime()
-      )
-      / 86_400_000,
-    )
-
-  const time =
-    new Intl.DateTimeFormat(
-      'fr-FR',
-      {
-        hour: '2-digit',
-        minute: '2-digit',
-      },
-    ).format(date)
-
-  if (differenceDays === 0) {
-    return (
-      `Aujourd’hui à ${time}`
-    )
-  }
-
-  if (differenceDays === -1) {
-    return (
-      `Hier à ${time}`
-    )
-  }
-
-  if (differenceDays === 1) {
-    return (
-      `Demain à ${time}`
-    )
-  }
-
-  return new Intl.DateTimeFormat(
-    'fr-FR',
-    {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    },
-  ).format(date)
-}
-
-
-function formatBytes(
-  bytes: number,
-): string {
-  if (bytes < 1024) {
-    return `${bytes} o`
-  }
-
-  if (
-    bytes
-    < 1024 * 1024
-  ) {
-    return (
-      `${
-        (
-          bytes / 1024
-        ).toFixed(0)
-      } Ko`
-    )
-  }
-
-  return (
-    `${
-      (
-        bytes
-        / 1024
-        / 1024
-      ).toFixed(1)
-    } Mo`
-  )
-}
-
-
-function getErrorMessage(
-  reason: unknown,
-  fallback: string,
-): string {
-  return (
-    reason instanceof Error
-      ? reason.message
-      : fallback
   )
 }

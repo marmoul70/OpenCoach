@@ -1,8 +1,8 @@
 import pytest
 
-from opencoach.planning.sessions.coach_port import (
-    SessionCoachPort,
-    SessionCoachRequest,
+from opencoach.planning.sessions.generator_port import (
+    SessionGeneratorPort,
+    SessionGenerationRequest,
 )
 from opencoach.planning.sessions.intent import (
     build_session_intent,
@@ -54,7 +54,7 @@ def create_slot() -> WeeklySessionIntentSlot:
 
 
 def test_session_coach_request_accepts_valid_context() -> None:
-    request = SessionCoachRequest(
+    request = SessionGenerationRequest(
         phase=TrainingPhase.BASE,
         slot=create_slot(),
         target_load=300.0,
@@ -75,7 +75,7 @@ def test_negative_target_load_is_rejected() -> None:
         ValueError,
         match="charge cible",
     ):
-        SessionCoachRequest(
+        SessionGenerationRequest(
             phase=TrainingPhase.BASE,
             slot=create_slot(),
             target_load=-1.0,
@@ -87,7 +87,7 @@ def test_empty_athlete_context_is_rejected() -> None:
         ValueError,
         match="contexte athlète",
     ):
-        SessionCoachRequest(
+        SessionGenerationRequest(
             phase=TrainingPhase.BASE,
             slot=create_slot(),
             athlete_context=" ",
@@ -99,11 +99,11 @@ def test_protocol_is_runtime_checkable() -> None:
         def generate_session(
             self,
             *,
-            request: SessionCoachRequest,
+            request: SessionGenerationRequest,
         ):
             raise NotImplementedError
 
     assert isinstance(
         MinimalCoach(),
-        SessionCoachPort,
+        SessionGeneratorPort,
     )

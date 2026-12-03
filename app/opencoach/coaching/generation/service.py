@@ -8,9 +8,9 @@ from datetime import date, timedelta
 from opencoach.planning.physiology.snapshot import (
     PhysiologicalCalibrationSnapshot,
 )
-from opencoach.planning.sessions.coach_port import (
-    SessionCoachPort,
-    SessionCoachRequest,
+from opencoach.planning.sessions.generator_port import (
+    SessionGeneratorPort,
+    SessionGenerationRequest,
 )
 from opencoach.planning.sessions.duration import (
     allocate_session_durations,
@@ -38,7 +38,7 @@ class WeeklyTrainingGenerationError(
 class WeeklyTrainingGenerationService:
     """Transforme une enveloppe hebdomadaire en séances concrètes."""
 
-    session_generator: SessionCoachPort
+    session_generator: SessionGeneratorPort
 
     def generate(
         self,
@@ -90,7 +90,7 @@ class WeeklyTrainingGenerationService:
                 day=slot.day,
             )
 
-            request = SessionCoachRequest(
+            request = SessionGenerationRequest(
                 phase=envelope.phase,
                 slot=slot,
                 target_load=envelope.target_load,

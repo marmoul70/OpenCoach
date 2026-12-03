@@ -33,8 +33,8 @@ from opencoach.planning.sessions.intent import (
     SessionIntent,
     SessionIntentImportance,
 )
-from opencoach.planning.sessions.coach_port import (
-    SessionCoachRequest,
+from opencoach.planning.sessions.generator_port import (
+    SessionGenerationRequest,
 )
 from opencoach.planning.stimulus.training import (
     SpecificityLevel,
@@ -86,7 +86,7 @@ def create_generated_session(*, secondary_stimuli=()):
     proposal = (
         DeterministicSessionGenerator()
         .generate_session(
-            request=SessionCoachRequest(
+            request=SessionGenerationRequest(
                 phase=TrainingPhase.SPECIFIC,
                 slot=slot,
             )
@@ -128,7 +128,7 @@ def create_generated_session_for_stimulus(stimulus: TrainingStimulus):
         duration_available_minutes=60,
     )
     proposal = DeterministicSessionGenerator().generate_session(
-        request=SessionCoachRequest(
+        request=SessionGenerationRequest(
             phase=TrainingPhase.SPECIFIC,
             slot=slot,
         )

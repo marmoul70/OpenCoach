@@ -1,6 +1,6 @@
-from opencoach.planning.sessions.coach_port import (
-    SessionCoachPort,
-    SessionCoachRequest,
+from opencoach.planning.sessions.generator_port import (
+    SessionGeneratorPort,
+    SessionGenerationRequest,
 )
 from opencoach.planning.sessions.generators import (
     SESSION_RECIPES,
@@ -47,7 +47,7 @@ def create_request(
         TrainingModality.TRAIL_RUNNING,
     ),
     preferred_modalities=(),
-) -> SessionCoachRequest:
+) -> SessionGenerationRequest:
     intent = SessionIntent(
         primary_stimulus=primary_stimulus,
         secondary_stimuli=secondary_stimuli,
@@ -76,7 +76,7 @@ def create_request(
         duration_available_minutes=available,
     )
 
-    return SessionCoachRequest(
+    return SessionGenerationRequest(
         phase=TrainingPhase.SPECIFIC,
         slot=slot,
         target_load=500.0,
@@ -93,14 +93,14 @@ def test_catalog_covers_every_training_stimulus() -> None:
     )
 
 
-def test_generator_implements_session_coach_port() -> None:
+def test_generator_implements_session_generator_port() -> None:
     generator = (
         DeterministicSessionGenerator()
     )
 
     assert isinstance(
         generator,
-        SessionCoachPort,
+        SessionGeneratorPort,
     )
 
 
@@ -598,7 +598,7 @@ def test_session_coach_request_exposes_phase_week_index() -> None:
         ),
     )
 
-    request = SessionCoachRequest(
+    request = SessionGenerationRequest(
         phase=TrainingPhase.BASE,
         slot=base_request.slot,
         target_load=base_request.target_load,
@@ -629,7 +629,7 @@ def test_base_vo2max_progresses_with_phase_week_index() -> None:
             ),
         )
 
-        request = SessionCoachRequest(
+        request = SessionGenerationRequest(
             phase=TrainingPhase.BASE,
             slot=base_request.slot,
             target_load=base_request.target_load,

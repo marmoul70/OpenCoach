@@ -2,8 +2,8 @@
 
 from datetime import date
 
-from opencoach.planning.sessions.coach_port import (
-    SessionCoachRequest,
+from opencoach.planning.sessions.generator_port import (
+    SessionGenerationRequest,
 )
 
 from opencoach.coaching.generation import (
@@ -521,7 +521,7 @@ def test_speed_development_distance_interval_uses_vma_for_repetition_target() ->
     generator = DeterministicSessionGenerator()
 
     proposal = generator.generate_session(
-        request=SessionCoachRequest(
+        request=SessionGenerationRequest(
             phase=TrainingPhase.BASE,
             slot=slot,
             planned_duration_minutes=45,
@@ -573,7 +573,7 @@ def test_speed_development_without_usable_vma_has_no_repetition_target() -> None
     generator = DeterministicSessionGenerator()
 
     proposal = generator.generate_session(
-        request=SessionCoachRequest(
+        request=SessionGenerationRequest(
             phase=TrainingPhase.BASE,
             slot=create_speed_slot(),
             planned_duration_minutes=45,

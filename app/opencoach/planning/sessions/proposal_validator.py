@@ -19,8 +19,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from opencoach.planning.sessions.coach_port import (
-    SessionCoachRequest,
+from opencoach.planning.sessions.generator_port import (
+    SessionGenerationRequest,
 )
 from opencoach.planning.sessions.proposal import (
     SessionProposal,
@@ -113,7 +113,7 @@ class SessionProposalValidationResult:
 
 def validate_session_proposal(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
     proposal: SessionProposal,
 ) -> SessionProposalValidationResult:
     """Vérifie qu'une proposition respecte l'intention Python."""
@@ -156,7 +156,7 @@ def validate_session_proposal(
 
 def _validate_duration(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
     proposal: SessionProposal,
     issues: list[
         SessionProposalValidationIssue
@@ -236,7 +236,7 @@ def _validate_duration(
 
 def _validate_modality(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
     proposal: SessionProposal,
     issues: list[
         SessionProposalValidationIssue
@@ -276,7 +276,7 @@ def _validate_modality(
 
 def _validate_stimuli(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
     proposal: SessionProposal,
     issues: list[
         SessionProposalValidationIssue

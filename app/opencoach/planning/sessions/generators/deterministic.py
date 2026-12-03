@@ -5,8 +5,8 @@ from math import ceil
 
 from dataclasses import dataclass, replace
 
-from opencoach.planning.sessions.coach_port import (
-    SessionCoachRequest,
+from opencoach.planning.sessions.generator_port import (
+    SessionGenerationRequest,
 )
 from opencoach.planning.sessions.generators.catalog import (
     SessionRecipe,
@@ -71,7 +71,7 @@ class DeterministicSessionGenerator:
     def generate_session(
         self,
         *,
-        request: SessionCoachRequest,
+        request: SessionGenerationRequest,
     ) -> SessionProposal:
         """Génère une séance déterministe."""
 
@@ -166,7 +166,7 @@ def _enrich_distance_repetition_targets(
     *,
     work_structure: WorkStructure,
     intensity_prescription: SessionIntensityPrescription,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
 ) -> WorkStructure:
     """Individualise les répétitions métriques à partir de la VMA.
 
@@ -251,7 +251,7 @@ def _enrich_distance_repetition_targets(
 
 
 def _resolve_duration(
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
 ) -> int:
     """Choisit une durée déterministe compatible avec le créneau."""
 
@@ -370,7 +370,7 @@ def _resolve_duration(
 
 def _resolve_modality(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
     recipe: SessionRecipe,
 ) -> TrainingModality:
     """Choisit la modalité sans violer l'intention."""
@@ -392,7 +392,7 @@ def _resolve_modality(
 
 def _build_session_content(
     *,
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
     duration_minutes: int,
     recipe: SessionRecipe,
 ) -> tuple[
@@ -602,7 +602,7 @@ def _merge_descriptions(
 
 
 def _build_coach_notes(
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
 ) -> tuple[
     str,
     ...,
@@ -662,7 +662,7 @@ def _round_to_five(
 
 
 def _build_secondary_stimulus_guidance(
-    request: SessionCoachRequest,
+    request: SessionGenerationRequest,
 ) -> tuple[str, ...]:
     """Rend explicites tous les stimuli secondaires de l'intention.
 

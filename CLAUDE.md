@@ -47,8 +47,13 @@ bash ./scripts/maintenance/shellcheck.sh
 - Langue : code et commentaires en français, comme l'existant.
 
 ## Chantiers en cours (audit du 2026-12-02)
-1. Sécurité : inscription ouverte, sauvegardes/restauration sans rôle admin (et restauration du `.env`), verrouillage PIN par IP falsifiable via `CF-Connecting-IP`, sessions non révocables, cookie non `Secure` derrière Cloudflare, en-têtes nginx.
-2. Nettoyage IA : supprimer `planning/season/strategist_*`, `fake_strategist.py`, `strategy_parser.py` et leurs exports ; renommer `sessions/coach_port.py` / `fake_coach.py` ; nouvelle migration qui supprime les tables `ai_coach_preferences` et `ai_data_proposals`.
+1. ✅ Sécurité (PR #54, #55) : `users.is_admin` (premier compte = admin), inscription réservée à l'admin après la première installation,
+   sauvegardes réservées à l'admin, `.env` restauré seulement à la première installation, `CF-Connecting-IP` réécrit par nginx,
+   sessions révocables (`users.session_version`, `POST /api/auth/logout-all`, changement de PIN), cookie `Secure` derrière le tunnel,
+   en-têtes de sécurité nginx. Reste : CSP à définir et tester.
+2. ✅ Nettoyage IA : modules `strategist_*`, `fake_strategist`, `strategy_parser`, `strategy_schema` et `coaching/profile_data_proposals.py`
+   supprimés ; `sessions/coach_port.py` → `generator_port.py` (`SessionGeneratorPort`, `SessionGenerationRequest`),
+   `fake_coach.py` → `fake_generator.py` ; migration `f3c9d7e2b514` supprime les tables `ai_*` ; variables `OPENCOACH_AI_*` retirées du `.env`.
 3. Hygiène : fonction de test collée dans `database/repositories/sql_training_session.py`, imports inutilisés, `version` FastAPI à aligner, doublon `scripts/deploy_frontend.sh`, docs obsolètes (roadmap Suunto/Telegram).
 4. Frontend : aucun test, composants de 2 500 à 4 000 lignes à découper.
 
@@ -62,7 +67,7 @@ Constats VM :
 6. Base : `data/opencoach.db` à jour (`alembic current` = head `d4f7a9c2e610`). Fichiers DB en 644 (mettre 600) ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ Nouveau `opencoach-backup.timer` (03:30, rétention 7 j, UMask 0077) — à installer ;
    reste à copier les archives hors de la VM.
-7. `.env` (600) : contient encore 7 variables `OPENCOACH_AI_*` (`AI_ENABLED=true`, provider ollama) absentes de `infra/.env.example` → à retirer avec le nettoyage IA.
+7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.
 8. nginx : identique au dépôt, écoute `0.0.0.0:80` (accès direct LAN possible en contournant Cloudflare, ce qui rend `CF-Connecting-IP` falsifiable),
    aucun `add_header` de sécurité, `X-Forwarded-Proto $scheme` = toujours `http` derrière le tunnel `cloudflared` → impacte le cookie `Secure`.
 9. Déploiement : frontend servi = release `0.8.5-5333057`, en retard de 2 commits sur `main` (`BackupSection.tsx`, `backupApi.ts`) → redéployer.

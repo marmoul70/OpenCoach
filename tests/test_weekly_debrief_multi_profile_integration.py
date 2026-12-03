@@ -919,8 +919,8 @@ def test_n_plus_one_persistence_is_strictly_scoped_by_profile(
     from opencoach.planning.sessions.generators import (
         DeterministicSessionGenerator,
     )
-    from opencoach.planning.sessions.coach_port import (
-        SessionCoachRequest,
+    from opencoach.planning.sessions.generator_port import (
+        SessionGenerationRequest,
     )
     from opencoach.planning.sessions.intent import (
         SessionIntent,
@@ -971,7 +971,7 @@ def test_n_plus_one_persistence_is_strictly_scoped_by_profile(
     proposal = (
         DeterministicSessionGenerator()
         .generate_session(
-            request=SessionCoachRequest(
+            request=SessionGenerationRequest(
                 phase=TrainingPhase.SPECIFIC,
                 slot=slot,
             )

@@ -179,20 +179,37 @@ _login_states: dict[
 )
 
 
+_PROXYS_DE_CONFIANCE = frozenset(
+    {
+        "127.0.0.1",
+        "::1",
+    }
+)
+
+
 def _client_key(
     request: Request,
 ) -> str:
-    forwarded = request.headers.get(
-        "cf-connecting-ip"
-    )
+    """Identifie le client pour le verrouillage du PIN.
 
-    if forwarded:
-        return forwarded
+    L'en-tête CF-Connecting-IP n'est pris en compte que si la requête
+    vient d'un proxy local (nginx). nginx le réécrit lui-même : il ne
+    transmet la valeur de Cloudflare que pour le tunnel cloudflared
+    local, et la remplace par l'adresse réelle pour un accès direct
+    depuis le réseau local.
+    """
+    hote = request.client.host if request.client else None
 
-    if request.client:
-        return request.client.host
+    if hote in _PROXYS_DE_CONFIANCE:
+        forwarded = request.headers.get(
+            "cf-connecting-ip",
+            "",
+        ).strip()
 
-    return "unknown"
+        if forwarded:
+            return forwarded
+
+    return hote or "unknown"
 
 
 @router.get("/setup-status")

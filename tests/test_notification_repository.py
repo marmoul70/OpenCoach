@@ -162,4 +162,5 @@ def test_notification_migration_keeps_a_single_alembic_head():
     config = Config("alembic.ini")
     script = ScriptDirectory.from_config(config)
 
-    assert script.get_heads() == ["d4f7a9c2e610"]
+    # Une seule tête : aucune migration ne crée de branche parallèle.
+    assert len(script.get_heads()) == 1

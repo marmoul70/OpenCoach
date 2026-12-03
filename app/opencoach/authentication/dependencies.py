@@ -94,3 +94,31 @@ def get_current_athlete_profile_id(
 
     return profile_id
 
+
+
+def require_admin(
+    user_id: UUID = Depends(
+        get_current_user_id,
+    ),
+    db: Session = Depends(
+        get_db,
+    ),
+) -> UUID:
+    """Réserve une route à l'administrateur de l'instance."""
+
+    from opencoach.database.models.user import User
+
+    is_admin = db.scalar(
+        select(User.is_admin).where(User.id == user_id)
+    )
+
+    if not is_admin:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Action réservée à "
+                "l'administrateur OpenCoach."
+            ),
+        )
+
+    return user_id

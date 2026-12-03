@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from opencoach.api import auth
 
 
@@ -96,8 +98,10 @@ def test_register_keeps_account_when_welcome_email_fails(
         pin="123456",
     )
 
+    # Premier compte de l'instance : aucune session n'est requise.
     response = auth.register(
-        payload
+        payload,
+        SimpleNamespace(state=SimpleNamespace()),
     )
 
     assert response.username == "mar123"

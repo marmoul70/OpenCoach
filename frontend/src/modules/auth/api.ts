@@ -212,6 +212,24 @@ export async function logout(): Promise<void> {
 }
 
 
+/** Révoque les sessions du compte sur tous les appareils. */
+export async function logoutAllDevices(): Promise<void> {
+  const response = await fetch(
+    '/api/auth/logout-all',
+    {
+      method: 'POST',
+      credentials: 'same-origin',
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      'Impossible de déconnecter les appareils.',
+    )
+  }
+}
+
+
 export interface RegisterAccountInput {
   first_name: string
   last_name: string
@@ -332,6 +350,7 @@ export interface AccountInfo {
   username: string
   email: string
   active: boolean
+  is_admin: boolean
 }
 
 

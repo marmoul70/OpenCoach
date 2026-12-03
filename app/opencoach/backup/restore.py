@@ -68,6 +68,8 @@ class BackupRestoreService:
     def restore_archive_bytes(
         self,
         archive_bytes: bytes,
+        *,
+        restore_environment: bool = True,
     ) -> BackupRestoreResult:
         if not _RESTORE_LOCK.acquire(
             blocking=False
@@ -79,7 +81,8 @@ class BackupRestoreService:
 
         try:
             return self._restore_archive_bytes_locked(
-                archive_bytes
+                archive_bytes,
+                restore_environment=restore_environment,
             )
 
         finally:
@@ -89,6 +92,8 @@ class BackupRestoreService:
     def _restore_archive_bytes_locked(
         self,
         archive_bytes: bytes,
+        *,
+        restore_environment: bool = True,
     ) -> BackupRestoreResult:
         if not archive_bytes:
             raise ValueError(
@@ -126,6 +131,7 @@ class BackupRestoreService:
                 database_path=imported_database,
                 environment_path=imported_environment,
             )
+            has_environment = has_environment and restore_environment
 
             self._validate_sqlite_database(
                 imported_database
@@ -229,6 +235,8 @@ class BackupRestoreService:
     def restore_existing_backup(
         self,
         filename: str,
+        *,
+        restore_environment: bool = True,
     ) -> BackupRestoreResult:
         path = (
             self.backup_service
@@ -238,7 +246,8 @@ class BackupRestoreService:
         )
 
         return self.restore_archive_bytes(
-            path.read_bytes()
+            path.read_bytes(),
+            restore_environment=restore_environment,
         )
 
 

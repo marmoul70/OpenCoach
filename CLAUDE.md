@@ -51,7 +51,7 @@ bash ./scripts/maintenance/shellcheck.sh
 1. ✅ Sécurité (PR #54, #55) : `users.is_admin` (premier compte = admin), inscription réservée à l'admin après la première installation,
    sauvegardes réservées à l'admin, `.env` restauré seulement à la première installation, `CF-Connecting-IP` réécrit par nginx,
    sessions révocables (`users.session_version`, `POST /api/auth/logout-all`, changement de PIN), cookie `Secure` derrière le tunnel,
-   en-têtes de sécurité nginx. Reste : CSP à définir et tester.
+   en-têtes de sécurité nginx. ✅ CSP en `<meta>` injectée au build (`frontend/vite-plugins/csp.ts`), testée sur toutes les pages PC/mobile.
 2. ✅ Nettoyage IA : modules `strategist_*`, `fake_strategist`, `strategy_parser`, `strategy_schema` et `coaching/profile_data_proposals.py`
    supprimés ; `sessions/coach_port.py` → `generator_port.py` (`SessionGeneratorPort`, `SessionGenerationRequest`),
    `fake_coach.py` → `fake_generator.py` ; migration `f3c9d7e2b514` supprime les tables `ai_*` ; variables `OPENCOACH_AI_*` retirées du `.env`.

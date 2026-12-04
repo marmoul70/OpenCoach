@@ -487,8 +487,11 @@ def test_default_composition_factories_resolve_real_profile_owners(
         db,
         readiness_service,
         training_stats_service,
+        recent_load_service,
     ):
         assert db is session
+        # Hors FastAPI, le service doit être réellement fourni.
+        assert hasattr(recent_load_service, "calculate")
 
         context_user_ids.append(
             user_id
@@ -691,8 +694,11 @@ def test_default_context_factory_failure_isolated_a_b_c(
         db,
         readiness_service,
         training_stats_service,
+        recent_load_service,
     ):
         assert db is session
+        # Hors FastAPI, le service doit être réellement fourni.
+        assert hasattr(recent_load_service, "calculate")
 
         resolved_users.append(
             user_id

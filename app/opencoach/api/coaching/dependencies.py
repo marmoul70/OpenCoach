@@ -911,6 +911,13 @@ def build_weekly_debrief_application_service(
                     training_stats_service=(
                         training_stats_service
                     ),
+                    # Hors FastAPI, aucun Depends n'est résolu : chaque
+                    # service doit être fourni explicitement.
+                    recent_load_service=(
+                        _build_recent_training_load_service(
+                            training_stats_service
+                        )
+                    ),
                 )
             )
 

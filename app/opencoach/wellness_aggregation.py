@@ -47,9 +47,9 @@ def _timestamp(value: datetime | None) -> datetime | None:
 def aggregate_wellness_days(days: list[WellnessDay]) -> WellnessAggregation:
     """Fusionne les lignes de tous les fournisseurs stockées dans OpenCoach.
 
-    Une métrique est choisie indépendamment des autres. La date de mise à jour
-    fournisseur est prioritaire ; à défaut, la date de mise à jour du stockage
-    OpenCoach départage les imports. Si plusieurs valeurs ont la même fraîcheur,
+    Une métrique est choisie indépendamment des autres. Chaque ligne est datée
+    par sa mise à jour fournisseur ou, à défaut, par son écriture dans
+    OpenCoach ; la plus récente l'emporte. Si plusieurs valeurs ont la même fraîcheur,
     la métrique est laissée inconnue plutôt que choisie arbitrairement.
     """
     grouped: dict[date, list[WellnessDay]] = {}
@@ -69,14 +69,15 @@ def aggregate_wellness_days(days: list[WellnessDay]) -> WellnessAggregation:
             candidates = [row for row in rows if getattr(row, field) is not None]
             if not candidates:
                 continue
-            provider_stamps = [_timestamp(row.provider_updated_at) for row in candidates]
-            if all(stamp is not None for stamp in provider_stamps):
-                stamps = provider_stamps
-            else:
-                # Si un fournisseur ne donne pas son horodatage, comparer les
-                # dates d’écriture OpenCoach pour toutes les lignes.
-                stored_stamps = [_timestamp(row.stored_at) for row in candidates]
-                stamps = stored_stamps if all(stamp is not None for stamp in stored_stamps) else []
+            # Fraîcheur d'une ligne : date de mise à jour fournisseur, à défaut
+            # date d'écriture OpenCoach. Une ligne réécrite à chaque synchro
+            # (Intervals) mais dont le contenu date d'il y a des semaines ne doit
+            # pas l'emporter sur une mesure du jour sans horodatage fournisseur.
+            row_stamps = [
+                _timestamp(row.provider_updated_at) or _timestamp(row.stored_at)
+                for row in candidates
+            ]
+            stamps = row_stamps if all(stamp is not None for stamp in row_stamps) else []
             distinct_all = {getattr(row, field) for row in candidates}
             if not stamps and len(distinct_all) > 1:
                 conflicts.append(field)

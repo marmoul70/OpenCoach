@@ -82,3 +82,24 @@ def test_aggregator_uses_opencoach_ingestion_time_when_provider_timestamp_is_mis
 
     assert result.days[0].hrv == 53.0
     assert result.metric_sources[DAY.isoformat()]["hrv"] == ("garmin",)
+
+
+def test_aggregator_prefers_fresh_undated_value_over_stale_rewritten_row():
+    # Intervals réécrit chaque jour une CTL extrapolée de données anciennes :
+    # sa date fournisseur (septembre) prime sur son heure d'écriture récente.
+    stale_provider = datetime(2026, 9, 20, 9, tzinfo=timezone.utc)
+    coros_stored = datetime(2026, 11, 9, 0, 38, tzinfo=timezone.utc)
+    intervals_stored = datetime(2026, 11, 9, 7, 15, tzinfo=timezone.utc)
+    result = aggregate_wellness_days([
+        WellnessDay(provider="coros", date=DAY, fitness_ctl=56.0, stored_at=coros_stored),
+        WellnessDay(
+            provider="intervals",
+            date=DAY,
+            fitness_ctl=3.6,
+            provider_updated_at=stale_provider,
+            stored_at=intervals_stored,
+        ),
+    ])
+
+    assert result.days[0].fitness_ctl == 56.0
+    assert result.metric_sources[DAY.isoformat()]["fitness_ctl"] == ("coros",)

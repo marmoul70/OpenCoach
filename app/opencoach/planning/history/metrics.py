@@ -9,10 +9,17 @@ from opencoach.planning.history.training import (
 )
 
 
+# Types de course à pied retenus pour la sortie longue de référence.
+# Intervals.icu utilise les noms Strava (Run, TrailRun) ; COROS fournit
+# des libellés français (voir integrations/coros/activity_mapper.py).
 _LONG_ENDURANCE_SPORT_TYPES = frozenset(
     {
         "Run",
         "TrailRun",
+        "Course extérieure",
+        "Course sur tapis",
+        "Trail",
+        "Piste",
     }
 )
 

@@ -4,7 +4,6 @@ import pytest
 
 from opencoach.planning.trajectory.coaching_phase_allocation import (
     AllocatedTrainingPhase,
-    InsufficientPreparationTimeError,
     PhaseDurationPolicy,
     allocate_coaching_phases,
 )
@@ -105,23 +104,31 @@ def test_minimum_phase_lengths_are_preserved() -> None:
     ] >= 1
 
 
-def test_impossible_horizon_is_rejected() -> None:
-    with pytest.raises(
-        InsufficientPreparationTimeError,
-        match="insuffisant",
-    ):
-        allocate_coaching_phases(
-            planning_date=date(
-                2027,
-                3,
-                1,
-            ),
-            target_race_date=date(
-                2027,
-                3,
-                22,
-            ),
-        )
+def test_short_horizon_is_compressed_instead_of_rejected() -> None:
+    """Une course à 3 semaines reste planifiable (affûtage protégé)."""
+
+    allocation = allocate_coaching_phases(
+        planning_date=date(
+            2027,
+            3,
+            1,
+        ),
+        target_race_date=date(
+            2027,
+            3,
+            22,
+        ),
+    )
+
+    assert allocation.total_weeks == 3
+    assert [
+        phase.phase for phase in allocation.phases
+    ] == [
+        TrainingPhase.BUILD,
+        TrainingPhase.SPECIFIC,
+        TrainingPhase.TAPER,
+    ]
+    assert all(phase.compressed for phase in allocation.phases)
 
 
 def test_past_target_race_is_rejected() -> None:

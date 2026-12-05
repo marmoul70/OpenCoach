@@ -47,6 +47,9 @@ _IMPORTANCE_WEIGHT = {
 _STIMULUS_WEIGHT = {
     TrainingStimulus.LONG_ENDURANCE: 1.35,
     TrainingStimulus.RACE_SPECIFIC: 1.20,
+    # Le renforcement n'absorbe pas le volume de course à pied.
+    TrainingStimulus.STRENGTH_LOWER_BODY: 0.45,
+    TrainingStimulus.STRENGTH_CORE: 0.35,
 }
 
 

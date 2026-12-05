@@ -8,6 +8,10 @@ Il ne contient aucune règle de génération de séance.
 
 from __future__ import annotations
 
+from opencoach.planning.readiness.goals import (
+    build_race_readiness_goals,
+)
+
 from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
@@ -325,6 +329,17 @@ class WeeklyPlanningContextBuilder:
                     ),
                     athlete_schedule_constrained=(
                         bool(context.constraints)
+                    ),
+                    readiness_reference_date=(
+                        history_reference_date
+                    ),
+                    race_readiness_goals=(
+                        build_race_readiness_goals(
+                            primary_race=primary_race,
+                            training_races=(
+                                context.training_races
+                            ),
+                        )
                     ),
                 )
             ),

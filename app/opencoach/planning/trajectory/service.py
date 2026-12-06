@@ -24,7 +24,12 @@ from opencoach.planning.readiness.race_readiness import (
     RaceReadinessGoal,
     build_weekly_readiness_target,
 )
+from opencoach.planning.weekly.trail_rotation import (
+    apply_trail_rotation,
+    is_trail_race,
+)
 from opencoach.planning.weekly.race_week import (
+    cap_long_run_slot,
     ensure_long_run_slot,
 )
 from opencoach.planning.trajectory.multi_week import (
@@ -637,6 +642,11 @@ def _build_previous_week_reconciliation(
     )
 
 
+# La sortie longue peut dépasser sa cible de 10 % au plus : le reste du
+# volume de la semaine va aux autres séances.
+_LONG_RUN_TARGET_TOLERANCE = 1.10
+
+
 def _apply_race_readiness(
     *,
     coaching,
@@ -681,6 +691,25 @@ def _apply_race_readiness(
         )
 
     slots = envelope.session_slots
+    notes = readiness.notes
+    focus = readiness.focus
+    if is_trail_race(
+        distance_km=focus.distance_km,
+        elevation_gain_m=focus.elevation_gain_m,
+    ):
+        rotation = apply_trail_rotation(
+            week_start=envelope.week_start,
+            phase=envelope.phase,
+            slots=slots,
+            race_name=focus.name,
+            light_week=(
+                readiness.race_week
+                or envelope.week_type is not _TrajectoryWeekType.LOADING
+            ),
+        )
+        slots = rotation.slots
+        notes = notes + rotation.notes
+
     if (
         readiness.long_run_minutes is not None
         and not readiness.race_week
@@ -689,6 +718,17 @@ def _apply_race_readiness(
             week_start=envelope.week_start,
             slots=slots,
             minimum_minutes=int(readiness.long_run_minutes),
+        )
+        slots = cap_long_run_slot(
+            slots=slots,
+            maximum_minutes=int(
+                round(
+                    readiness.long_run_minutes
+                    * _LONG_RUN_TARGET_TOLERANCE
+                    / 5.0
+                )
+                * 5
+            ),
         )
 
     return _replace(
@@ -701,7 +741,7 @@ def _apply_race_readiness(
             long_run_elevation_gain_m=(
                 readiness.long_run_elevation_gain_m
             ),
-            notes=envelope.notes + readiness.notes,
+            notes=envelope.notes + notes,
         ),
     )
 

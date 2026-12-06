@@ -519,3 +519,48 @@ def test_serializes_work_and_recovery_elevation_targets() -> None:
     assert payload["work_elevation_gain_meters"] == 80
     assert payload["recovery_distance_meters"] == 100
     assert payload["recovery_elevation_gain_meters"] is None
+
+
+def test_long_run_gets_estimated_distance_and_elevation() -> None:
+    from dataclasses import replace as dc_replace
+
+    generated = create_generated_session_for_stimulus(
+        TrainingStimulus.LONG_ENDURANCE
+    )
+    blocks = tuple(
+        dc_replace(block, target_elevation_gain_meters=300)
+        if block.phase == "main"
+        else block
+        for block in generated.proposal.blocks
+    )
+    generated = dc_replace(
+        generated,
+        proposal=dc_replace(generated.proposal, blocks=blocks),
+        vma_kmh=15.0,
+    )
+
+    session = generated_session_to_training_session(
+        generated,
+        planning_key="2027-07-05:long",
+    )
+
+    assert session.elevation_gain_m == 300.0
+    # 60 min × 15 km/h × 0,62 = 9,3 km-effort, moins 3 km-effort de D+.
+    assert session.distance_km == 6.5
+
+
+def test_quality_session_has_no_estimated_distance() -> None:
+    from dataclasses import replace as dc_replace
+
+    generated = dc_replace(
+        create_generated_session_for_stimulus(TrainingStimulus.THRESHOLD),
+        vma_kmh=15.0,
+    )
+
+    session = generated_session_to_training_session(
+        generated,
+        planning_key="2027-07-05:threshold",
+    )
+
+    assert session.distance_km is None
+    assert session.elevation_gain_m is None

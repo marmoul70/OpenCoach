@@ -126,6 +126,11 @@ class DeterministicSessionGenerator:
             stimulus=TrainingStimulus.AEROBIC_EASY,
             physiology=request.physiology,
         )
+        blocks = _with_elevation_target(
+            blocks=blocks,
+            request=request,
+        )
+
         blocks = tuple(
             replace(
                 block,
@@ -599,6 +604,49 @@ def _merge_descriptions(
         f"{general} "
         f"Structure : {specific}"
     )
+
+
+def _elevation_target_meters(
+    request: SessionGenerationRequest,
+) -> int | None:
+    value = request.target_elevation_gain_m
+    if (
+        value is None
+        or value <= 0
+        or request.slot.intent.primary_stimulus
+        is not TrainingStimulus.LONG_ENDURANCE
+    ):
+        return None
+    return int(round(value))
+
+
+def _with_elevation_target(
+    *,
+    blocks: tuple[SessionBlock, ...],
+    request: SessionGenerationRequest,
+) -> tuple[SessionBlock, ...]:
+    """Ajoute le D+ conseillé au bloc principal d'une sortie longue."""
+
+    target = _elevation_target_meters(request)
+    if target is None:
+        return blocks
+
+    updated: list[SessionBlock] = []
+    assigned = False
+    for block in blocks:
+        if not assigned and block.phase == "main":
+            block = replace(
+                block,
+                target_elevation_gain_meters=target,
+                description=(
+                    f"{block.description} Parcours vallonné : "
+                    f"vise environ {target} m de D+, montées raides en "
+                    "marche active, descentes relâchées."
+                ),
+            )
+            assigned = True
+        updated.append(block)
+    return tuple(updated)
 
 
 def _build_coach_notes(

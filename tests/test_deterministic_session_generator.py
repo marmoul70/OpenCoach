@@ -649,3 +649,44 @@ def test_base_vo2max_progresses_with_phase_week_index() -> None:
         "8 × 90 s / récupération 90 s.",
         "5 × 3 min / récupération 2 min.",
     ]
+
+
+def test_long_run_carries_elevation_target() -> None:
+    from dataclasses import replace
+
+    request = replace(
+        create_request(),
+        target_elevation_gain_m=420.0,
+    )
+
+    proposal = DeterministicSessionGenerator().generate_session(
+        request=request,
+    )
+
+    main = [block for block in proposal.blocks if block.phase == "main"]
+    assert main[0].target_elevation_gain_meters == 420
+    assert "420 m de D+" in main[0].description
+
+
+def test_elevation_target_is_ignored_outside_long_run() -> None:
+    from dataclasses import replace
+
+    request = replace(
+        create_request(
+            primary_stimulus=TrainingStimulus.AEROBIC_EASY,
+            minimum=40,
+            maximum=60,
+            available=60,
+            required_modalities=(),
+        ),
+        target_elevation_gain_m=420.0,
+    )
+
+    proposal = DeterministicSessionGenerator().generate_session(
+        request=request,
+    )
+
+    assert all(
+        block.target_elevation_gain_meters is None
+        for block in proposal.blocks
+    )

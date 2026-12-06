@@ -1,0 +1,50 @@
+export interface RacePlanSection {
+  title: string
+  items: string[]
+}
+
+export interface RacePlan {
+  race_id: string
+  km_effort: number | null
+  days_until: number
+  estimated_time_min_minutes: number | null
+  estimated_time_max_minutes: number | null
+  recommended_time_minutes: number | null
+  required_vma_percent: number | null
+  verdict: 'realistic' | 'ambitious' | 'comfortable' | null
+  summary: string
+  sections: RacePlanSection[]
+}
+
+
+export async function fetchRacePlan(
+  raceId: string,
+): Promise<RacePlan> {
+  const response = await fetch(
+    `/api/races/${raceId}/plan`,
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      'Impossible de charger le plan de course.',
+    )
+  }
+
+  return response.json()
+}
+
+
+export function formatPlanDuration(
+  minutes: number,
+): string {
+  const hours = Math.floor(minutes / 60)
+  const rest = Math.round(minutes % 60)
+
+  if (hours === 0) {
+    return `${rest} min`
+  }
+
+  return rest === 0
+    ? `${hours} h`
+    : `${hours} h ${String(rest).padStart(2, '0')}`
+}

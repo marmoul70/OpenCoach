@@ -117,6 +117,23 @@ def prepare_coros_checkpoint(
 
 
 
+def _assign_new_activities_to_shoes(db, athlete_profile_id: UUID, logger) -> None:
+    """Ajoute les nouvelles sorties au compteur des chaussures.
+
+    Un échec ne doit jamais faire échouer la synchronisation.
+    """
+    from opencoach.equipment.auto_assignment import (
+        assign_new_activities_to_shoes,
+    )
+
+    try:
+        assign_new_activities_to_shoes(db, athlete_profile_id)
+        db.commit()
+    except Exception:  # noqa: BLE001
+        db.rollback()
+        logger.exception("Affectation automatique des chaussures impossible.")
+
+
 def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
     """Exécute l'import COROS dans une session DB dédiée."""
     import json
@@ -261,6 +278,8 @@ def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
         ):
             connection.last_synced_at = datetime.now(timezone.utc).replace(tzinfo=None)
         db.commit()
+        # Après le commit de l'import : un échec ici ne touche pas aux données.
+        _assign_new_activities_to_shoes(db, athlete_profile_id, logger)
         if no_activities_error:
             COROS_SYNC_JOBS.failure(job_id, state["error"])
         else:

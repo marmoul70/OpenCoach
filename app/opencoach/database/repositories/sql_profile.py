@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timezone
 from uuid import UUID
 
 from sqlalchemy import select
@@ -373,6 +373,14 @@ class SqlProfileRepository(ProfileRepository):
             database_shoe.preferred = shoe.preferred
             # Les km saisis par l'athlète deviennent le kilométrage de
             # départ : les activités rattachées s'y ajoutent au recalcul.
+            if (
+                database_shoe.distance_km is None
+                or float(database_shoe.distance_km)
+                != float(shoe.distance_km)
+            ):
+                database_shoe.mileage_reference_at = (
+                    datetime.now(timezone.utc).replace(tzinfo=None)
+                )
             database_shoe.baseline_distance_km = _adjusted_baseline(
                 previous_distance=database_shoe.distance_km,
                 previous_baseline=database_shoe.baseline_distance_km,

@@ -158,14 +158,199 @@ def build_session_guidance(
 
     builder = builders.get(
         session.type,
-        _build_generic,
     )
+
+    guidance = (
+        builder(session)
+        if builder is not None
+        else _build_profiled(session)
+    )
+
+    # Les blocs persistés par le générateur décrivent exactement la séance
+    # (durées, structure, cibles) : ils priment sur les étapes génériques.
+    prescribed_steps = _steps_from_prescription(
+        session
+    )
+
+    if prescribed_steps is not None:
+        warmup, main_set, cooldown = prescribed_steps
+        return replace(
+            guidance,
+            warmup=warmup,
+            main_set=main_set,
+            cooldown=cooldown,
+        )
 
     return _normalize_guidance_duration(
         session,
-        builder(
-            session
+        guidance,
+    )
+
+
+_PRESCRIBED_PHASES = frozenset(
+    {
+        "warmup",
+        "main",
+        "easy",
+        "recovery",
+        "cooldown",
+    }
+)
+
+
+def _steps_from_prescription(
+    session: TrainingSession,
+) -> (
+    tuple[
+        tuple[SessionGuidanceStep, ...],
+        tuple[SessionGuidanceStep, ...],
+        tuple[SessionGuidanceStep, ...],
+    ]
+    | None
+):
+    """Traduit les blocs prescrits en étapes de la fiche.
+
+    Seules les prescriptions complètes (phase, nom et description sur chaque
+    bloc, au moins un bloc principal) sont utilisées ; les anciennes
+    prescriptions gardent le comportement historique.
+    """
+
+    if session.type == "rest":
+        return None
+
+    prescription = session.prescription
+
+    if not isinstance(prescription, dict):
+        return None
+
+    blocks = prescription.get("blocks")
+
+    if not isinstance(blocks, list) or not blocks:
+        return None
+
+    for block in blocks:
+        if (
+            not isinstance(block, dict)
+            or block.get("phase") not in _PRESCRIBED_PHASES
+            or not isinstance(block.get("name"), str)
+            or not isinstance(block.get("description"), str)
+        ):
+            return None
+
+    if not any(block["phase"] == "main" for block in blocks):
+        return None
+
+    warmup: list[SessionGuidanceStep] = []
+    main_set: list[SessionGuidanceStep] = []
+    cooldown: list[SessionGuidanceStep] = []
+    structured_used = False
+
+    for block in blocks:
+        step = _step_from_block(block)
+
+        if block["phase"] == "main" and not structured_used:
+            structured_used = True
+            step = _with_interval_details(session, step)
+
+        if block["phase"] == "warmup":
+            warmup.append(step)
+        elif block["phase"] == "cooldown":
+            cooldown.append(step)
+        else:
+            main_set.append(step)
+
+    return (
+        tuple(warmup),
+        tuple(main_set),
+        tuple(cooldown),
+    )
+
+
+def _step_from_block(
+    block: dict,
+) -> SessionGuidanceStep:
+    duration = block.get("duration_minutes")
+    description = block["description"].strip()
+
+    intensity = block.get("intensity")
+    raw_targets = (
+        intensity.get("targets")
+        if isinstance(intensity, dict)
+        else None
+    )
+    advice = (
+        intensity.get("guidance")
+        if isinstance(intensity, dict)
+        else None
+    )
+
+    # Les consignes d'intensité sont reprises sur le cœur de séance
+    # seulement, pour ne pas répéter la même phrase sur chaque bloc facile.
+    if block.get("phase") == "main" and isinstance(advice, list):
+        extra = " ".join(
+            line.strip()
+            for line in advice
+            if isinstance(line, str)
+            and line.strip()
+            and line.strip() not in description
+        )
+        if extra:
+            description = f"{description} {extra}".strip()
+
+    return SessionGuidanceStep(
+        title=block["name"],
+        description=description,
+        duration_minutes=(
+            duration
+            if type(duration) is int and duration > 0
+            else None
         ),
+        intensity_targets=_parse_intensity_targets(
+            raw_targets
+        ),
+    )
+
+
+def _with_interval_details(
+    session: TrainingSession,
+    step: SessionGuidanceStep,
+) -> SessionGuidanceStep:
+    """Ajoute répétitions, distance et récupération au bloc principal."""
+
+    structured = _build_structured_main_step(
+        session,
+        fallback_title=step.title,
+        fallback_description=step.description,
+    )
+
+    if structured is None:
+        return step
+
+    prescription = session.prescription
+    structure = (
+        prescription.get("work_structure")
+        if isinstance(prescription, dict)
+        else None
+    )
+    intervals = (
+        structure.get("intervals")
+        if isinstance(structure, dict)
+        else None
+    )
+
+    # Plusieurs formats d'intervalles (pyramide, fartlek…) : la description
+    # du bloc détaille déjà la structure, on n'en isole pas un seul.
+    if not isinstance(intervals, list) or len(intervals) != 1:
+        return step
+
+    return replace(
+        step,
+        title=structured.title,
+        repetitions=structured.repetitions,
+        work_distance_meters=structured.work_distance_meters,
+        repetition_fast_seconds=structured.repetition_fast_seconds,
+        repetition_slow_seconds=structured.repetition_slow_seconds,
+        recovery_description=structured.recovery_description,
     )
 
 
@@ -330,9 +515,20 @@ def _build_intensity_targets(
     ):
         return ()
 
-    raw_targets = intensity.get(
-        "targets"
+    return _parse_intensity_targets(
+        intensity.get(
+            "targets"
+        )
     )
+
+
+def _parse_intensity_targets(
+    raw_targets: object,
+) -> tuple[
+    SessionGuidanceIntensityTarget,
+    ...,
+]:
+    """Lit une liste de cibles persistées (séance ou bloc)."""
 
     if not isinstance(
         raw_targets,
@@ -382,11 +578,19 @@ def _build_intensity_targets(
         ):
             continue
 
-        speed_min_kmh = None
-        speed_max_kmh = None
+        speed_min_kmh = _optional_float(
+            raw_target.get("speed_min_kmh")
+        )
+        speed_max_kmh = _optional_float(
+            raw_target.get("speed_max_kmh")
+        )
 
-        pace_fastest = None
-        pace_slowest = None
+        pace_fastest = _optional_float(
+            raw_target.get("pace_fastest_seconds_per_km")
+        )
+        pace_slowest = _optional_float(
+            raw_target.get("pace_slowest_seconds_per_km")
+        )
 
         derived = raw_target.get(
             "derived"
@@ -487,6 +691,14 @@ def _build_intensity_targets(
     return tuple(
         targets
     )
+
+
+def _optional_float(
+    value: object,
+) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
 
 
 def _build_structured_main_step(
@@ -1365,4 +1577,304 @@ def _build_generic(
             "distance",
             "heart_rate",
         ),
+    )
+
+
+@dataclass(
+    frozen=True,
+    slots=True,
+)
+class _SessionProfile:
+    """Textes explicatifs d'un type de séance sans builder dédié."""
+
+    objective: str
+    coach_rationale: str
+    terrain_recommendation: str
+    main_description: str
+    preparation: tuple[str, ...] = ()
+    execution_advice: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+    analysis_targets: tuple[str, ...] = (
+        "duration",
+        "heart_rate",
+        "perceived_effort",
+    )
+
+
+_PROFILES: dict[str, _SessionProfile] = {
+    "uphill_strength": _SessionProfile(
+        objective=(
+            "Développer la force spécifique en montée : poussée, "
+            "gainage et foulée dynamique."
+        ),
+        coach_rationale=(
+            "Les montées courtes et soutenues renforcent les muscles "
+            "sollicités en trail sans les chocs de la course rapide "
+            "sur le plat."
+        ),
+        terrain_recommendation=(
+            "Côte régulière de 6 à 12 % sur sentier ou route, assez "
+            "longue pour la durée de chaque répétition."
+        ),
+        main_description=(
+            "Montées dynamiques, retour en trottinant ou en marchant "
+            "en descente."
+        ),
+        preparation=(
+            "Repérer la côte avant la séance et finir l'échauffement "
+            "à son pied.",
+        ),
+        execution_advice=(
+            "Buste légèrement penché vers l'avant, petits pas rapides, "
+            "bras actifs.",
+            "Garder la même qualité de foulée de la première à la "
+            "dernière montée.",
+            "La récupération se fait en redescendant tranquillement.",
+        ),
+        warnings=(
+            "Si la pente est trop raide pour courir, passer en marche "
+            "active plutôt que de se désunir.",
+        ),
+        analysis_targets=(
+            "duration",
+            "elevation_gain",
+            "heart_rate",
+            "perceived_effort",
+        ),
+    ),
+    "uphill_strength_endurance": _SessionProfile(
+        objective=(
+            "Tenir un effort soutenu longtemps en montée, comme sur "
+            "les grandes côtes d'un trail."
+        ),
+        coach_rationale=(
+            "Les montées longues à intensité contrôlée habituent "
+            "les jambes et le cœur à durer en côte."
+        ),
+        terrain_recommendation=(
+            "Longue côte régulière (5 à 10 %) ou répétitions sur une "
+            "même montée ; tapis incliné à défaut."
+        ),
+        main_description=(
+            "Montées longues à effort soutenu mais tenable, en courant "
+            "ou en marche active selon la pente."
+        ),
+        execution_advice=(
+            "Partir prudemment : la dernière montée doit être aussi "
+            "bonne que la première.",
+            "Alterner course et marche active dès que la pente l'impose, "
+            "comme en course.",
+            "Utiliser les bâtons si vous comptez les prendre le jour J.",
+        ),
+        warnings=(
+            "Ne pas transformer les descentes de récupération en "
+            "effort : elles doivent rester faciles.",
+        ),
+        analysis_targets=(
+            "duration",
+            "elevation_gain",
+            "heart_rate",
+            "perceived_effort",
+        ),
+    ),
+    "uphill_threshold": _SessionProfile(
+        objective=(
+            "Travailler le seuil en montée pour progresser sur "
+            "les ascensions de course."
+        ),
+        coach_rationale=(
+            "Le seuil en côte développe l'endurance à haute intensité "
+            "avec moins de contraintes mécaniques que sur le plat."
+        ),
+        terrain_recommendation=(
+            "Côte régulière et roulante (4 à 8 %), ou tapis incliné."
+        ),
+        main_description=(
+            "Montées à intensité seuil : effort soutenu, respiration "
+            "rythmée mais contrôlée."
+        ),
+        execution_advice=(
+            "Se fier à la fréquence cardiaque et aux sensations, "
+            "pas à l'allure.",
+            "Récupérer en redescendant au trot.",
+        ),
+        warnings=(
+            "Si l'effort devient maximal, ralentir : le seuil doit "
+            "rester tenable.",
+        ),
+        analysis_targets=(
+            "duration",
+            "elevation_gain",
+            "heart_rate",
+            "perceived_effort",
+        ),
+    ),
+    "downhill_specificity": _SessionProfile(
+        objective=(
+            "Apprendre à descendre vite et en sécurité, et préparer "
+            "les muscles aux chocs des descentes."
+        ),
+        coach_rationale=(
+            "Les descentes répétées renforcent les cuisses en "
+            "excentrique et limitent les courbatures le jour de la course."
+        ),
+        terrain_recommendation=(
+            "Sentier en descente modérée, peu technique au début ; "
+            "remonter en marchant ou en trottinant."
+        ),
+        main_description=(
+            "Descentes rapides et relâchées, remontées faciles pour "
+            "récupérer."
+        ),
+        execution_advice=(
+            "Regard loin devant, pas courts et rapides, bras écartés "
+            "pour l'équilibre.",
+            "Rester relâché : ne pas freiner en se penchant en arrière.",
+        ),
+        warnings=(
+            "Arrêter les descentes rapides en cas de douleur au genou "
+            "ou de perte de lucidité.",
+            "Courbatures fréquentes les 48 h suivantes : c'est normal.",
+        ),
+        analysis_targets=(
+            "duration",
+            "elevation_loss",
+            "heart_rate",
+            "perceived_effort",
+        ),
+    ),
+    "pre_race_activation": _SessionProfile(
+        objective=(
+            "Réveiller les jambes la veille ou l'avant-veille de "
+            "la course sans se fatiguer."
+        ),
+        coach_rationale=(
+            "Un footing court avec quelques accélérations garde "
+            "le corps vif tout en préservant la fraîcheur."
+        ),
+        terrain_recommendation="Terrain plat et facile.",
+        main_description=(
+            "Footing facile puis quelques accélérations courtes et "
+            "relâchées."
+        ),
+        execution_advice=(
+            "Les accélérations sont rapides mais jamais à fond.",
+            "Finir la séance avec l'envie d'en faire plus.",
+        ),
+        warnings=("Ne rien rajouter : la fraîcheur prime.",),
+    ),
+    "recovery": _SessionProfile(
+        objective=(
+            "Faciliter la récupération après une course ou un gros "
+            "effort."
+        ),
+        coach_rationale=(
+            "Un footing très lent active la circulation sans ajouter "
+            "de fatigue."
+        ),
+        terrain_recommendation=(
+            "Terrain plat et souple (chemin, herbe)."
+        ),
+        main_description=(
+            "Course très facile, au ralenti, en respirant uniquement "
+            "par le nez si possible."
+        ),
+        execution_advice=(
+            "Aucune notion d'allure : seules les sensations comptent.",
+            "Marcher si besoin, raccourcir si les jambes sont lourdes.",
+        ),
+        warnings=(
+            "Une douleur persistante justifie un jour de repos complet.",
+        ),
+    ),
+    "strength_core": _SessionProfile(
+        objective=(
+            "Renforcer la ceinture abdominale et lombaire pour mieux "
+            "tenir la posture en fin de course."
+        ),
+        coach_rationale=(
+            "Un tronc solide stabilise la foulée, surtout en descente "
+            "et quand la fatigue arrive."
+        ),
+        terrain_recommendation="Tapis de sol, à la maison ou en salle.",
+        main_description=(
+            "Exercices de gainage prévus, en gardant le dos neutre."
+        ),
+        execution_advice=(
+            "Respirer pendant les exercices : ne pas bloquer la "
+            "respiration.",
+            "Arrêter une série si la position se dégrade.",
+        ),
+        warnings=(
+            "Une douleur lombaire n'est pas normale : réduire "
+            "l'amplitude ou la durée.",
+        ),
+        analysis_targets=(
+            "duration",
+            "completion",
+            "perceived_effort",
+        ),
+    ),
+    "race_specific": _SessionProfile(
+        objective=(
+            "Répéter les conditions de la course : allure, terrain "
+            "et alimentation."
+        ),
+        coach_rationale=(
+            "S'entraîner à l'allure et sur le terrain de la course "
+            "rend l'effort du jour J familier."
+        ),
+        terrain_recommendation=(
+            "Terrain proche de celui de la course (dénivelé, sentier)."
+        ),
+        main_description=(
+            "Effort à l'allure et dans les conditions visées pour "
+            "la course."
+        ),
+        execution_advice=(
+            "Tester le matériel et l'alimentation prévus pour "
+            "la course.",
+        ),
+        warnings=(
+            "Ne pas dépasser l'allure de course : ce n'est pas "
+            "une compétition.",
+        ),
+        analysis_targets=(
+            "duration",
+            "distance",
+            "elevation_gain",
+            "heart_rate",
+        ),
+    ),
+}
+
+
+def _build_profiled(
+    session: TrainingSession,
+) -> SessionGuidance:
+    """Fiche d'un type sans builder dédié, documenté ou non."""
+
+    profile = _PROFILES.get(session.type)
+
+    if profile is None:
+        return _build_generic(session)
+
+    return SessionGuidance(
+        session_type=session.type,
+        objective=profile.objective,
+        coach_rationale=profile.coach_rationale,
+        terrain_recommendation=profile.terrain_recommendation,
+        preparation=profile.preparation,
+        warmup=(),
+        main_set=(
+            _main_session_step(
+                session,
+                fallback_title=session.title,
+                fallback_description=profile.main_description,
+            ),
+        ),
+        cooldown=(),
+        execution_advice=profile.execution_advice,
+        warnings=profile.warnings,
+        analysis_targets=profile.analysis_targets,
     )

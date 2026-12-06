@@ -35,6 +35,9 @@ from opencoach.planning.sessions.proposal import (
     SessionBlock,
     SessionProposal,
 )
+from opencoach.planning.weekly.training_envelope import (
+    TrainingPhase,
+)
 from opencoach.planning.stimulus.training import (
     TrainingModality,
     TrainingStimulus,
@@ -131,6 +134,12 @@ class DeterministicSessionGenerator:
             request=request,
         )
 
+        blocks = _with_long_run_variant(
+            blocks=blocks,
+            request=request,
+            duration_minutes=duration,
+        )
+
         blocks = tuple(
             replace(
                 block,
@@ -161,8 +170,14 @@ class DeterministicSessionGenerator:
             work_structure=(
                 work_structure
             ),
-            coach_notes=_build_coach_notes(
-                request
+            coach_notes=(
+                _build_coach_notes(
+                    request
+                )
+                + _fueling_guidance(
+                    request=request,
+                    duration_minutes=duration,
+                )
             ),
         )
 
@@ -514,11 +529,11 @@ def _build_session_content(
     if remaining_main_minutes > 0:
         blocks.append(
             SessionBlock(
-                name="Complément facile",
+                name="Footing facile",
                 description=(
-                    "Course facile ou récupération active "
-                    "pour compléter le temps disponible "
-                    "sans ajouter d'intensité."
+                    "Course facile en endurance fondamentale "
+                    "pour compléter la séance, sans ajouter "
+                    "d'intensité."
                 ),
                 duration_minutes=(
                     remaining_main_minutes
@@ -639,14 +654,95 @@ def _with_elevation_target(
                 block,
                 target_elevation_gain_meters=target,
                 description=(
-                    f"{block.description} Parcours vallonné : "
-                    f"vise environ {target} m de D+, montées raides en "
-                    "marche active, descentes relâchées."
+                    f"{block.description} Parcours vallonné, "
+                    f"environ {target} m de D+."
                 ),
             )
             assigned = True
         updated.append(block)
     return tuple(updated)
+
+
+# Variantes de sortie longue : la forme change d'une semaine à l'autre
+# selon la phase, la structure exportée reste un effort continu.
+_LONG_RUN_VARIANTS = {
+    TrainingPhase.FOUNDATION: (
+        "Allure régulière et facile.",
+    ),
+    TrainingPhase.BASE: (
+        "Allure régulière et facile.",
+        "Fin progressive : 15 dernières min en endurance active.",
+    ),
+    TrainingPhase.BUILD: (
+        "Fin progressive : 20 dernières min en endurance active.",
+        "3 × 10 min de montée régulière en endurance active.",
+        "Allure régulière, travaille ton ravitaillement.",
+    ),
+    TrainingPhase.SPECIFIC: (
+        "3 × 15 min à l'effort du jour J, surtout en montée.",
+        "Répétition générale : matériel et ravitaillement de course.",
+        "30 dernières min à l'effort du jour J.",
+    ),
+}
+
+_LONG_RUN_VARIANT_MINIMUM_MINUTES = 75
+
+
+def _with_long_run_variant(
+    *,
+    blocks: tuple[SessionBlock, ...],
+    request: SessionGenerationRequest,
+    duration_minutes: int,
+) -> tuple[SessionBlock, ...]:
+    """Précise la forme de la sortie longue de la semaine."""
+
+    if (
+        request.slot.intent.primary_stimulus
+        is not TrainingStimulus.LONG_ENDURANCE
+        or duration_minutes < _LONG_RUN_VARIANT_MINIMUM_MINUTES
+    ):
+        return blocks
+
+    variants = _LONG_RUN_VARIANTS.get(request.phase)
+    if not variants:
+        return blocks
+    variant = variants[(request.phase_week_index - 1) % len(variants)]
+
+    updated: list[SessionBlock] = []
+    assigned = False
+    for block in blocks:
+        if not assigned and block.phase == "main":
+            block = replace(
+                block,
+                description=f"{block.description} {variant}",
+            )
+            assigned = True
+        updated.append(block)
+    return tuple(updated)
+
+
+def _fueling_guidance(
+    *,
+    request: SessionGenerationRequest,
+    duration_minutes: int,
+) -> tuple[str, ...]:
+    """Conseils d'hydratation et de ravitaillement des sorties longues."""
+
+    if (
+        request.slot.intent.primary_stimulus
+        is not TrainingStimulus.LONG_ENDURANCE
+        or duration_minutes < 90
+    ):
+        return ()
+
+    if duration_minutes >= 150:
+        return (
+            "Ravitaillement : 500–750 ml/h avec du sel, 60–75 g de "
+            "glucides/h dès la 1re heure ; teste ton ravitaillement de course.",
+        )
+    return (
+        "Ravitaillement : 400–600 ml/h, 30–60 g de glucides/h après 1 h.",
+    )
 
 
 def _build_coach_notes(
@@ -793,6 +889,13 @@ def _build_secondary_stimulus_guidance(
             "déjà prévues et terminer frais."
         ),
     }
+
+    if _elevation_target_meters(request) is not None:
+        # Le D+ est désormais prescrit : la mention contraire disparaît.
+        guidance_by_stimulus[TrainingStimulus.RACE_SPECIFIC] = (
+            "Stimulus complémentaire — spécificité course : choisir un "
+            "terrain cohérent avec les contraintes connues de l'objectif."
+        )
 
     return tuple(
         guidance_by_stimulus[stimulus]

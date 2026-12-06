@@ -75,6 +75,7 @@ def test_vo2max_can_use_second_based_intervals() -> None:
     )
 
     assert interval.work_duration in {
+        30,
         60,
         90,
     }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import unicodedata
 from dataclasses import dataclass
 from hashlib import sha256
@@ -933,6 +934,16 @@ def _bounded_integer(
     return result
 
 
+_GENERIC_DESCRIPTION_PREFIXES = (
+    "Séance générée de manière déterministe",
+    "Phase d'entraînement :",
+)
+_MAX_DETAILED_SERIES = 3
+_CONTINUOUS_STRUCTURE_PATTERN = re.compile(
+    r"\s*Structure : Effort continu pendant \d+ min\."
+)
+
+
 def _build_course_description(
     *,
     session: TrainingSession,
@@ -965,6 +976,8 @@ def _build_course_description(
         line
         for line in session_lines
         if not line.casefold().startswith("stimulus complémentaire")
+        # Mentions génériques sans consigne : inutiles sur la montre.
+        and not line.startswith(_GENERIC_DESCRIPTION_PREFIXES)
         and not any(
             name in line.casefold() and detail in line.casefold()
             for name, detail in block_description_markers
@@ -994,6 +1007,8 @@ def _build_course_description(
                 continue
             name = str(block.get("name") or block.get("label") or "").strip()
             detail = str(block.get("description") or "").strip()
+            # La durée figure déjà dans l'en-tête du bloc.
+            detail = _CONTINUOUS_STRUCTURE_PATTERN.sub("", detail).strip()
             duration = block.get("duration_minutes")
             target_parts = []
             if duration is not None:
@@ -1103,6 +1118,13 @@ def _build_course_description(
                 f"{vma_min:g}–{vma_max:g} % VMA."
             )
 
+    # Au-delà de quelques blocs (pyramide, fartlek), les durées sont déjà
+    # portées par les étapes chronométrées de la montre et par la
+    # structure décrite : on ne les répète pas une à une.
+    detailed_series = (
+        isinstance(intervals, list)
+        and len(intervals) <= _MAX_DETAILED_SERIES
+    )
     if isinstance(intervals, list):
         for index, interval in enumerate(intervals, start=1):
             if not isinstance(interval, dict):
@@ -1115,11 +1137,11 @@ def _build_course_description(
             recovery_unit = str(interval.get("recovery_unit") or "seconds")
             if work_elevation is not None:
                 parts.append(f"Série {index} : {work_elevation} m D+.")
-            if work_duration is not None:
+            if work_duration is not None and detailed_series:
                 parts.append(f"Série {index} : {work_duration} {work_unit}.")
             if recovery_elevation is not None:
                 parts.append(f"Récupération série {index} : {recovery_elevation} m D+.")
-            if recovery_duration is not None:
+            if recovery_duration is not None and detailed_series:
                 parts.append(f"Récupération série {index} : {recovery_duration} {recovery_unit}.")
 
     description = " ".join(part for part in parts if part)

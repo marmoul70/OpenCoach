@@ -579,7 +579,7 @@ def test_unused_quality_time_becomes_easy_complement() -> None:
     )
 
     assert any(
-        block.name == "Complément facile"
+        block.name == "Footing facile"
         for block in proposal.blocks
     )
 
@@ -644,10 +644,14 @@ def test_base_vo2max_progresses_with_phase_week_index() -> None:
             proposal.work_structure.description
         )
 
-    assert descriptions == [
-        "10 × 60 s / récupération 60 s.",
-        "8 × 90 s / récupération 90 s.",
-        "5 × 3 min / récupération 2 min.",
+    # Une forme différente chaque semaine : 30/30, 1 min / 1 min, pyramide.
+    assert [
+        description.split(" : ")[0]
+        for description in descriptions
+    ] == [
+        "30/30",
+        "1 min / 1 min",
+        "Pyramide",
     ]
 
 
@@ -690,3 +694,66 @@ def test_elevation_target_is_ignored_outside_long_run() -> None:
         block.target_elevation_gain_meters is None
         for block in proposal.blocks
     )
+
+
+def _long_run_proposal(*, phase, week, minutes):
+    from dataclasses import replace
+
+    base = create_request(
+        minimum=minutes,
+        maximum=minutes,
+        available=minutes,
+    )
+    request = replace(
+        base,
+        phase=phase,
+        phase_week_index=week,
+        planned_duration_minutes=minutes,
+    )
+    return DeterministicSessionGenerator().generate_session(request=request)
+
+
+def _main_description(proposal):
+    return next(
+        block.description
+        for block in proposal.blocks
+        if block.phase == "main"
+    )
+
+
+def test_long_run_variant_changes_from_week_to_week() -> None:
+    descriptions = {
+        _main_description(
+            _long_run_proposal(
+                phase=TrainingPhase.SPECIFIC,
+                week=week,
+                minutes=150,
+            )
+        )
+        for week in (1, 2, 3)
+    }
+    assert len(descriptions) == 3
+
+
+def test_long_run_fueling_guidance_depends_on_duration() -> None:
+    long = _long_run_proposal(phase=TrainingPhase.BASE, week=1, minutes=160)
+    medium = _long_run_proposal(phase=TrainingPhase.BASE, week=1, minutes=120)
+
+    assert any("60–75 g" in note for note in long.coach_notes)
+    assert any("30–60 g" in note for note in medium.coach_notes)
+
+
+def test_race_specific_guidance_drops_no_elevation_mention_with_target() -> None:
+    from dataclasses import replace
+
+    base = create_request(
+        secondary_stimuli=(TrainingStimulus.RACE_SPECIFIC,),
+    )
+    with_target = replace(base, target_elevation_gain_m=400.0)
+
+    generator = DeterministicSessionGenerator()
+    without = generator.generate_session(request=base)
+    targeted = generator.generate_session(request=with_target)
+
+    assert any("Aucune distance ni cible" in note for note in without.coach_notes)
+    assert not any("Aucune distance ni cible" in note for note in targeted.coach_notes)

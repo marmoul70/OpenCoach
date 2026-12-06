@@ -51,6 +51,14 @@ import {
 } from './Profile/HeartRateZone'
 
 import {
+  ThresholdSuggestionCard,
+} from './Profile/ThresholdSuggestionCard'
+
+import type {
+  ThresholdSuggestion,
+} from './Profile/ThresholdSuggestionCard'
+
+import {
   buildHeartRateZone,
   displayValue,
   valueWithUnit,
@@ -298,6 +306,48 @@ export function Profile() {
     )
 
     setEditingPhysiology(false)
+
+    showSaved(
+      'physiology',
+    )
+  }
+
+
+  async function handleApplyThresholdSuggestion(
+    suggestion: ThresholdSuggestion,
+  ) {
+    const zones = suggestion.proposed_zone_max_bpm
+    const zone = (name: string) =>
+      zones[name] === undefined
+        ? undefined
+        : { maxBpm: zones[name] }
+
+    await updateAthleteProfile(
+      currentProfile => ({
+        ...currentProfile,
+        physiology: {
+          ...currentProfile.physiology,
+          thresholdHeartRate2:
+            suggestion.lactate_threshold_bpm,
+          heartRateZones: {
+            z1: zone('z1'),
+            z2: zone('z2'),
+            z3: zone('z3'),
+            z4: zone('z4'),
+            z5: zone('z5'),
+          },
+        },
+      }),
+    )
+
+    setThresholdHeartRate2(
+      String(suggestion.lactate_threshold_bpm),
+    )
+    setZ1Max(zones.z1?.toString() ?? '')
+    setZ2Max(zones.z2?.toString() ?? '')
+    setZ3Max(zones.z3?.toString() ?? '')
+    setZ4Max(zones.z4?.toString() ?? '')
+    setZ5Max(zones.z5?.toString() ?? '')
 
     showSaved(
       'physiology',
@@ -752,6 +802,12 @@ export function Profile() {
 
 
           {/* PHYSIOLOGY */}
+
+          <ThresholdSuggestionCard
+            onApply={
+              handleApplyThresholdSuggestion
+            }
+          />
 
           <ProfileCard
             title="Physiologie"

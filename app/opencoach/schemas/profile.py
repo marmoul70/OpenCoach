@@ -298,3 +298,12 @@ class AthleteProfileSchema(BaseModel):
     nutrition: AthleteNutritionSchema = Field(
         default_factory=AthleteNutritionSchema,
     )
+
+
+class ThresholdSuggestionResponse(BaseModel):
+    lactate_threshold_bpm: int
+    activity_count: int
+    current_threshold_bpm: int | None = None
+    current_zone_max_bpm: dict[str, int]
+    proposed_zone_max_bpm: dict[str, int]
+    reason: str

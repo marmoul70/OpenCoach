@@ -26,15 +26,20 @@ class ActivityEquipmentCategory(StrEnum):
     OTHER = "other"
 
 
+# Types Intervals/Strava et libellés COROS (en français).
 TRAIL_RUNNING_SPORT_TYPES = frozenset(
     {
         "TrailRun",
+        "Trail",
     }
 )
 
 ROAD_RUNNING_SPORT_TYPES = frozenset(
     {
         "Run",
+        "Course extérieure",
+        "Course sur tapis",
+        "Piste",
     }
 )
 
@@ -42,6 +47,10 @@ CYCLING_SPORT_TYPES = frozenset(
     {
         "Ride",
         "VirtualRide",
+        "Vélo",
+        "Gravel",
+        "VTT",
+        "Vélo d'intérieur",
     }
 )
 

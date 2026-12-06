@@ -264,6 +264,14 @@ class SessionGuidanceStepResponse(
     recovery_description: str | None = None
 
 
+class SessionPersonalAdviceResponse(
+    BaseModel
+):
+    category: str
+    title: str
+    message: str
+
+
 class SessionGuidanceResponse(
     BaseModel
 ):
@@ -293,4 +301,10 @@ class SessionGuidanceResponse(
     warnings: list[str]
 
     analysis_targets: list[str]
+
+    personal_advice: list[
+        SessionPersonalAdviceResponse
+    ] = Field(
+        default_factory=list
+    )
 

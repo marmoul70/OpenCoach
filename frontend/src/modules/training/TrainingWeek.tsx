@@ -34,6 +34,14 @@ import {
 import {
   TrainingWeekHeader,
 } from './TrainingWeekHeader'
+
+import {
+  WeeklyVolumeBanner,
+} from './WeeklyVolumeBanner'
+
+import {
+  RaceReadinessLine,
+} from './RaceReadinessLine'
 import {
   fetchCoachTrajectory,
 } from './trajectoryApi'
@@ -163,6 +171,7 @@ export function TrainingWeek() {
     goToNextWeek,
     goToCurrentWeek,
     goToDate,
+    refreshSessions,
   } = useTrainingSessions()
 
   const [
@@ -753,6 +762,36 @@ phaseLabel={
             {statsError}
           </div>
         )}
+
+
+        <RaceReadinessLine
+          week={
+            trajectoryWeek
+          }
+          races={
+            trajectory?.races
+            ?? []
+          }
+        />
+
+
+        <WeeklyVolumeBanner
+          weekStart={
+            weekStart
+          }
+          editable={
+            weekStart >= currentWeekStart
+          }
+          onWeekChanged={async () => {
+            await refreshSessions()
+
+            window.dispatchEvent(
+              new Event(
+                'opencoach:training-changed',
+              ),
+            )
+          }}
+        />
 
 
         <section className="mt-4 space-y-3">

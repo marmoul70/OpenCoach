@@ -41,6 +41,9 @@ class WeeklyTrainingPlan:
     schedule_pressure: str
     athlete_schedule_constrained: bool
 
+    volume_decision: str | None = None
+    volume_cap_minutes: float | None = None
+
     generated_at: datetime | None = None
     updated_at: datetime | None = None
 

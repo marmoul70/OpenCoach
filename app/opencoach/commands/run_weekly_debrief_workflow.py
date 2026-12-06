@@ -22,6 +22,10 @@ from opencoach.coaching.weekly_debrief_notification import (
     WeeklyDebriefNotificationService,
     WeeklyDebriefNotificationStatus,
 )
+from opencoach.coaching.volume_check import (
+    build_weekly_volume_status,
+    format_volume_overrun_message,
+)
 from opencoach.commands import run_weekly_debrief
 from opencoach.database.models import (
     AthleteProfile,
@@ -32,6 +36,9 @@ from opencoach.database.repositories.sql_training_session import (
 )
 from opencoach.database.repositories.sql_weekly_debrief import (
     SqlWeeklyDebriefRepository,
+)
+from opencoach.database.repositories.sql_weekly_training_plan import (
+    SqlWeeklyTrainingPlanRepository,
 )
 from opencoach.database.session import SessionLocal
 from opencoach.services.push_notification import (
@@ -68,6 +75,40 @@ def _active_profiles(database) -> list[AthleteProfile]:
     )
 
     return list(database.scalars(statement))
+
+
+def _volume_message(
+    database,
+    athlete_profile_id: UUID,
+    week_start: date,
+) -> str | None:
+    """Signale un dépassement du volume déclaré sur la semaine N+1."""
+
+    profile = database.get(
+        AthleteProfile,
+        athlete_profile_id,
+    )
+    if profile is None:
+        return None
+
+    status = build_weekly_volume_status(
+        week_start=week_start,
+        declared_minutes=profile.weekly_duration_minutes,
+        sessions=SqlTrainingSessionRepository(
+            database
+        ).list_sessions_between(
+            athlete_profile_id,
+            week_start,
+            week_start + timedelta(days=6),
+        ),
+        plan=SqlWeeklyTrainingPlanRepository(
+            database
+        ).get_plan_for_week(
+            athlete_profile_id,
+            week_start,
+        ),
+    )
+    return format_volume_overrun_message(status)
 
 
 def _resolve_user_id(
@@ -119,6 +160,13 @@ def _run_notifications(
                 _resolve_user_id(
                     database,
                     athlete_profile_id,
+                )
+            ),
+            volume_message_resolver=lambda athlete_profile_id, start: (
+                _volume_message(
+                    database,
+                    athlete_profile_id,
+                    start,
                 )
             ),
         )

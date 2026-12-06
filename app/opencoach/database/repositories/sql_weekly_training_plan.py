@@ -174,6 +174,54 @@ class SqlWeeklyTrainingPlanRepository(
                 "le plan hebdomadaire."
             ) from exc
 
+    def set_volume_decision(
+        self,
+        athlete_profile_id: UUID,
+        week_start: date,
+        *,
+        decision: str | None,
+        cap_minutes: float | None,
+    ) -> WeeklyTrainingPlan | None:
+        """Enregistre la décision de l'athlète sur le volume de la semaine."""
+
+        try:
+            database_plan = self.session.scalar(
+                select(
+                    WeeklyTrainingPlanModel
+                ).where(
+                    WeeklyTrainingPlanModel.athlete_profile_id
+                    == athlete_profile_id,
+                    WeeklyTrainingPlanModel.week_start
+                    == week_start,
+                )
+            )
+
+            if database_plan is None:
+                return None
+
+            database_plan.volume_decision = decision
+            database_plan.volume_cap_minutes = cap_minutes
+            database_plan.updated_at = datetime.now(
+                timezone.utc
+            )
+
+            self.session.commit()
+            self.session.refresh(
+                database_plan
+            )
+
+            return self._to_domain(
+                database_plan
+            )
+
+        except SQLAlchemyError as exc:
+            self.session.rollback()
+
+            raise WeeklyTrainingPlanRepositoryError(
+                "Impossible d'enregistrer "
+                "la décision de volume."
+            ) from exc
+
     @staticmethod
     def _to_domain(
         plan: WeeklyTrainingPlanModel,
@@ -208,6 +256,8 @@ class SqlWeeklyTrainingPlanRepository(
             athlete_schedule_constrained=(
                 plan.athlete_schedule_constrained
             ),
+            volume_decision=plan.volume_decision,
+            volume_cap_minutes=plan.volume_cap_minutes,
             generated_at=plan.generated_at,
             updated_at=plan.updated_at,
         )

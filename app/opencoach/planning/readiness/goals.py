@@ -8,6 +8,9 @@ from opencoach.planning.readiness.race_readiness import (
 )
 
 
+_KEPT_STATUSES = frozenset({"planned", "completed"})
+
+
 def build_race_readiness_goals(
     *,
     primary_race: Race | None,
@@ -22,7 +25,9 @@ def build_race_readiness_goals(
 
     goals: dict[str, RaceReadinessGoal] = {}
     for race in races:
-        if race.status != "planned" or not race.distance_km:
+        # Les courses déjà courues restent utiles : la semaine qui
+        # suit une course est allégée.
+        if race.status not in _KEPT_STATUSES or not race.distance_km:
             continue
         race_id = str(race.id) if race.id is not None else f"{race.date}-{race.name}"
         goals[race_id] = RaceReadinessGoal(

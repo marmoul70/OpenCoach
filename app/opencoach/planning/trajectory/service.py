@@ -194,6 +194,9 @@ class CurrentWeekCoachingInput:
     # Date à laquelle la capacité de sortie longue est mesurée
     # (historique réel) : la progression se compte depuis cette semaine.
     readiness_reference_date: date | None = None
+    # Plafond de volume demandé par l'athlète (semaine « réduite ») :
+    # la semaine ne dépasse pas ce total, sortie longue comprise.
+    weekly_duration_cap_minutes: float | None = None
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -560,6 +563,11 @@ def build_current_week_coaching(
         input_data=input_data,
     )
 
+    coaching = _apply_weekly_duration_cap(
+        coaching=coaching,
+        cap_minutes=input_data.weekly_duration_cap_minutes,
+    )
+
     return CurrentWeekCoachingResult(
         baseline=trajectory_result.baseline,
         original_trajectory=original_trajectory,
@@ -694,5 +702,43 @@ def _apply_race_readiness(
                 readiness.long_run_elevation_gain_m
             ),
             notes=envelope.notes + readiness.notes,
+        ),
+    )
+
+
+# Part maximale de la sortie longue dans une semaine plafonnée.
+_CAPPED_WEEK_LONG_RUN_SHARE = 0.45
+
+
+def _apply_weekly_duration_cap(
+    *,
+    coaching,
+    cap_minutes: float | None,
+):
+    """Plafonne le volume d'une semaine que l'athlète a voulu réduire."""
+
+    if cap_minutes is None or cap_minutes <= 0:
+        return coaching
+
+    envelope = coaching.envelope
+    target = envelope.target_duration_minutes
+    if target is not None and target <= cap_minutes:
+        return coaching
+
+    long_reference = envelope.long_endurance_reference_minutes
+    long_cap = float(int(cap_minutes * _CAPPED_WEEK_LONG_RUN_SHARE / 5) * 5)
+    if long_reference is not None and long_reference > long_cap:
+        long_reference = long_cap
+
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            target_duration_minutes=float(cap_minutes),
+            long_endurance_reference_minutes=long_reference,
+            notes=envelope.notes + (
+                "Semaine réduite à ta demande : volume plafonné à "
+                f"{int(round(cap_minutes))} min.",
+            ),
         ),
     )

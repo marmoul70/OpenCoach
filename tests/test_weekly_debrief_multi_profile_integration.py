@@ -503,6 +503,7 @@ def test_default_composition_factories_resolve_real_profile_owners(
         *,
         planning_context_service,
         history_service,
+        db,
     ):
         assert planning_context_service is not None
         assert history_service is not None
@@ -715,6 +716,7 @@ def test_default_context_factory_failure_isolated_a_b_c(
         *,
         planning_context_service,
         history_service,
+        db,
     ):
         return FakeContextBuilder()
 

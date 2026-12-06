@@ -23,6 +23,23 @@ export interface CoachTrajectoryWeek {
   targetLoad: number
   loadMin: number
   loadMax: number
+
+  // Préparation des courses (objectif et préparatoires).
+  focusRaceName?: string
+  focusRaceDate?: string
+  focusRacePrimary: boolean
+  raceWeek: boolean
+  longRunTargetMinutes?: number
+  longRunElevationGainM?: number
+}
+
+
+export interface CoachTrajectoryRace {
+  name: string
+  date: string
+  priority: 'primary' | 'training'
+  distanceKm?: number
+  elevationGainM?: number
 }
 
 
@@ -33,6 +50,8 @@ export interface CoachTrajectory {
   preparationStartDate: string
 
   weeks: CoachTrajectoryWeek[]
+
+  races: CoachTrajectoryRace[]
 }
 
 
@@ -50,6 +69,22 @@ interface CoachTrajectoryWeekApiResponse {
   target_load: number
   load_min: number
   load_max: number
+
+  focus_race_name?: string | null
+  focus_race_date?: string | null
+  focus_race_primary?: boolean
+  race_week?: boolean
+  long_run_target_minutes?: number | null
+  long_run_elevation_gain_m?: number | null
+}
+
+
+interface CoachTrajectoryRaceApiResponse {
+  name: string
+  date: string
+  priority: 'primary' | 'training'
+  distance_km?: number | null
+  elevation_gain_m?: number | null
 }
 
 
@@ -60,6 +95,8 @@ interface CoachTrajectoryApiResponse {
   preparation_start_date: string
 
   weeks: CoachTrajectoryWeekApiResponse[]
+
+  races?: CoachTrajectoryRaceApiResponse[]
 }
 
 
@@ -124,6 +161,45 @@ Promise<CoachTrajectory | null> {
 
           loadMax:
             week.load_max,
+
+          focusRaceName:
+            week.focus_race_name
+            ?? undefined,
+
+          focusRaceDate:
+            week.focus_race_date
+            ?? undefined,
+
+          focusRacePrimary:
+            week.focus_race_primary
+            ?? false,
+
+          raceWeek:
+            week.race_week
+            ?? false,
+
+          longRunTargetMinutes:
+            week.long_run_target_minutes
+            ?? undefined,
+
+          longRunElevationGainM:
+            week.long_run_elevation_gain_m
+            ?? undefined,
+        }),
+      ),
+
+    races:
+      (data.races ?? []).map(
+        (race) => ({
+          name: race.name,
+          date: race.date,
+          priority: race.priority,
+          distanceKm:
+            race.distance_km
+            ?? undefined,
+          elevationGainM:
+            race.elevation_gain_m
+            ?? undefined,
         }),
       ),
   }

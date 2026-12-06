@@ -42,6 +42,13 @@ _MIN_WEEKLY_STEP_MINUTES = 5.0
 _LOADING_WEEK_SHARE = 0.75
 
 _RECOVERY_WEEK_FACTOR = 0.70
+# Semaine qui suit une course : sortie longue limitée à cette part du pic
+# de la course suivante.
+_POST_RACE_LONG_RUN_FACTOR = 0.60
+_POST_RACE_WINDOW_DAYS = 7
+# Deuxième semaine après une course : reprise progressive.
+_SECOND_POST_RACE_LONG_RUN_FACTOR = 0.80
+_SECOND_POST_RACE_WINDOW_DAYS = 14
 # La sortie longue représente au plus la moitié du volume d'une semaine
 # de charge : le plancher hebdomadaire en découle.
 _LONG_RUN_WEEKLY_SHARE = 0.50
@@ -258,6 +265,35 @@ def build_weekly_readiness_target(
     if recovery_week and not tapering:
         long_target = _round_to_five(long_target * _RECOVERY_WEEK_FACTOR)
 
+    # Semaine qui suit une course : on récupère avant de recharger.
+    recent_races = tuple(
+        goal
+        for goal in goals
+        if week_start - timedelta(days=_POST_RACE_WINDOW_DAYS)
+        <= goal.race_date
+        < week_start
+    )
+    post_race = bool(recent_races)
+    if post_race:
+        long_target = min(
+            long_target,
+            _round_to_five(peak * _POST_RACE_LONG_RUN_FACTOR),
+        )
+        notes.append(
+            f"Semaine qui suit {recent_races[-1].name} : récupération, "
+            f"sortie longue limitée à {_format_minutes(long_target)}."
+        )
+    elif any(
+        week_start - timedelta(days=_SECOND_POST_RACE_WINDOW_DAYS)
+        <= goal.race_date
+        < week_start
+        for goal in goals
+    ):
+        long_target = min(
+            long_target,
+            _round_to_five(peak * _SECOND_POST_RACE_LONG_RUN_FACTOR),
+        )
+
     reachable = _reachable(
         peak=peak,
         capacity=capacity,
@@ -277,7 +313,7 @@ def build_weekly_readiness_target(
             "prudente le jour de la course."
         )
 
-    if recovery_week or tapering:
+    if recovery_week or tapering or post_race:
         # Semaine allégée : la sortie longue pèse davantage dans le total.
         weekly_floor = _round_to_five(long_target / _LIGHT_WEEK_LONG_RUN_SHARE)
     else:

@@ -13,7 +13,7 @@ from opencoach.planning.readiness.goals import (
 )
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 
 from opencoach.coaching.replanning.goal_resolution import (
@@ -28,6 +28,9 @@ from opencoach.coaching.constraint_impact import (
     constraints_require_weekly_recovery,
 )
 
+from opencoach.database.repositories.weekly_training_plan import (
+    WeeklyTrainingPlanRepository,
+)
 from opencoach.planning.history.metrics import (
     calculate_training_history_metrics,
     resolve_weekly_duration_reference,
@@ -89,6 +92,9 @@ class WeeklyPlanningContextBuilder:
     planning_context_service: PlanningContextService
 
     history_service: TrainingHistorySnapshotService
+
+    # Lecture de la décision de volume de la semaine (optionnelle).
+    weekly_plan_repository: WeeklyTrainingPlanRepository | None = None
 
     def build(
         self,
@@ -333,9 +339,19 @@ class WeeklyPlanningContextBuilder:
                     readiness_reference_date=(
                         history_reference_date
                     ),
+                    weekly_duration_cap_minutes=(
+                        self._weekly_duration_cap(
+                            athlete_profile_id=athlete_profile_id,
+                            planning_date=planning_date,
+                        )
+                    ),
                     race_readiness_goals=(
                         build_race_readiness_goals(
-                            primary_race=primary_race,
+                            # Course objectif même lointaine : la
+                            # résolution d'objectif peut l'écarter tant
+                            # que la préparation spécifique n'a pas
+                            # commencé, mais elle reste à préparer.
+                            primary_race=context.primary_race,
                             training_races=(
                                 context.training_races
                             ),
@@ -344,6 +360,25 @@ class WeeklyPlanningContextBuilder:
                 )
             ),
         )
+
+    def _weekly_duration_cap(
+        self,
+        *,
+        athlete_profile_id: UUID,
+        planning_date: date,
+    ) -> float | None:
+        """Plafond demandé par l'athlète pour cette semaine, s'il existe."""
+
+        if self.weekly_plan_repository is None:
+            return None
+
+        plan = self.weekly_plan_repository.get_plan_for_week(
+            athlete_profile_id,
+            planning_date - timedelta(days=planning_date.weekday()),
+        )
+        if plan is None or plan.volume_decision != "reduced":
+            return None
+        return plan.volume_cap_minutes
 
     @staticmethod
     def _sport_disciplines(

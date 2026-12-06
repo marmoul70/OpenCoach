@@ -249,6 +249,9 @@ def get_weekly_planning_context_builder(
     history_service: TrainingHistorySnapshotService = Depends(
         get_training_history_snapshot_service
     ),
+    db: Session = Depends(
+        get_db
+    ),
 ) -> WeeklyPlanningContextBuilder:
     """Construit l'adaptateur vers le moteur hebdomadaire."""
 
@@ -258,6 +261,9 @@ def get_weekly_planning_context_builder(
         ),
         history_service=(
             history_service
+        ),
+        weekly_plan_repository=(
+            SqlWeeklyTrainingPlanRepository(db)
         ),
     )
 
@@ -463,6 +469,7 @@ def build_weekly_planning_services_for_user(
     context_builder = get_weekly_planning_context_builder(
         planning_context_service=planning_context_service,
         history_service=history_service,
+        db=db,
     )
 
     physiology_service = get_physiological_snapshot_service(db)
@@ -929,6 +936,7 @@ def build_weekly_debrief_application_service(
                     history_service=(
                         history_service
                     ),
+                    db=db,
                 )
             )
 

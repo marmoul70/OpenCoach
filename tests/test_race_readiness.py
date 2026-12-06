@@ -140,3 +140,23 @@ def test_goals_include_every_planned_race_sorted_by_date() -> None:
     )
     assert [goal.race_id for goal in goals] == ["prepa-1", "prepa-2", "objectif"]
     assert [goal.primary for goal in goals] == [False, False, True]
+
+
+def test_week_after_a_race_is_a_recovery_week() -> None:
+    first = _goal(race_id="a", race_date=date(2027, 2, 6))
+    second = _goal(
+        race_id="b",
+        name="Suivante",
+        race_date=date(2027, 3, 14),
+        elevation_gain_m=1550.0,
+    )
+    target = build_weekly_readiness_target(
+        week_start=date(2027, 2, 8),
+        ramp_start_week=date(2026, 12, 7),
+        goals=(first, second),
+        capacity_long_run_minutes=110.0,
+    )
+    assert target.focus is second
+    assert target.long_run_minutes == 120.0
+    assert target.weekly_minutes_floor == 200.0
+    assert any("Semaine qui suit" in note for note in target.notes)

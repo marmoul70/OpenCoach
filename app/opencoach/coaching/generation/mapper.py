@@ -19,6 +19,7 @@ from opencoach.planning.sessions.prescription.physiological import (
 )
 from opencoach.planning.stimulus.training import (
     TrainingModality,
+    TrainingStimulus,
 )
 
 from .models import (
@@ -52,8 +53,12 @@ def generated_session_to_training_session(
         duration_minutes=(
             proposal.duration_minutes
         ),
-        distance_km=None,
-        elevation_gain_m=None,
+        distance_km=_estimate_distance_km(
+            generated
+        ),
+        elevation_gain_m=_planned_elevation_gain_m(
+            generated
+        ),
         planning_key=planning_key,
         planning_importance=(
             generated.planning_importance
@@ -77,6 +82,50 @@ def generated_session_to_training_session(
         status="planned",
         activity_id=None,
     )
+
+
+# Allure de sortie longue : environ 62 % de la VMA en kilomètres-effort
+# (1 km-effort = 1 km à plat ou 100 m de D+).
+_LONG_RUN_VMA_SHARE = 0.62
+
+
+def _planned_elevation_gain_m(
+    generated: GeneratedTrainingSession,
+) -> float | None:
+    """D+ conseillé, somme des cibles des blocs."""
+
+    total = sum(
+        block.target_elevation_gain_meters or 0
+        for block in generated.proposal.blocks
+    )
+    return float(total) if total > 0 else None
+
+
+def _estimate_distance_km(
+    generated: GeneratedTrainingSession,
+) -> float | None:
+    """Distance estimée d'une sortie longue, D+ compris."""
+
+    proposal = generated.proposal
+    if (
+        generated.vma_kmh is None
+        or generated.vma_kmh <= 0
+        or proposal.covered_stimuli[0]
+        is not TrainingStimulus.LONG_ENDURANCE
+    ):
+        return None
+
+    km_effort = (
+        proposal.duration_minutes
+        / 60.0
+        * generated.vma_kmh
+        * _LONG_RUN_VMA_SHARE
+    )
+    elevation = _planned_elevation_gain_m(generated) or 0.0
+    distance = km_effort - elevation / 100.0
+    if distance <= 0:
+        return None
+    return round(distance * 2) / 2
 
 
 def _resolve_session_type(

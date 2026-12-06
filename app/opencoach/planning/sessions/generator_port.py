@@ -62,6 +62,9 @@ class SessionGenerationRequest:
         ...,
     ] = ()
 
+    # Dénivelé positif conseillé (sortie longue de préparation trail).
+    target_elevation_gain_m: float | None = None
+
     def __post_init__(
         self,
     ) -> None:

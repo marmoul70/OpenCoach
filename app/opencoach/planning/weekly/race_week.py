@@ -267,6 +267,37 @@ def apply_race_week_rules(
     )
 
 
+def cap_long_run_slot(
+    *,
+    slots: tuple[WeeklySessionIntentSlot, ...],
+    maximum_minutes: int,
+) -> tuple[WeeklySessionIntentSlot, ...]:
+    """Limite la durée de la sortie longue à sa cible de préparation."""
+
+    updated: list[WeeklySessionIntentSlot] = []
+    for slot in slots:
+        intent = slot.intent
+        if intent.primary_stimulus is TrainingStimulus.LONG_ENDURANCE:
+            maximum = (
+                maximum_minutes
+                if intent.duration_max_minutes is None
+                else min(intent.duration_max_minutes, maximum_minutes)
+            )
+            minimum = intent.duration_min_minutes
+            if minimum is not None and minimum > maximum:
+                minimum = maximum
+            slot = replace(
+                slot,
+                intent=replace(
+                    intent,
+                    duration_min_minutes=minimum,
+                    duration_max_minutes=maximum,
+                ),
+            )
+        updated.append(slot)
+    return tuple(updated)
+
+
 def ensure_long_run_slot(
     *,
     week_start: date,

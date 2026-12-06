@@ -378,6 +378,15 @@ _FUNCTIONAL_MINIMUM_BY_FAMILY = {
 }
 
 
+# Séances de côte et de descente : échauffement, travail et retour au
+# calme demandent davantage qu'une séance de renforcement classique.
+_FUNCTIONAL_MINIMUM_BY_STIMULUS = {
+    TrainingStimulus.UPHILL_STRENGTH: 50,
+    TrainingStimulus.UPHILL_STRENGTH_ENDURANCE: 55,
+    TrainingStimulus.DOWNHILL_SPECIFICITY: 50,
+}
+
+
 def _functional_minimum_duration(
     slot: WeeklySessionIntentSlot,
 ) -> int:
@@ -402,6 +411,10 @@ def _functional_minimum_duration(
         minimum,
         _FUNCTIONAL_MINIMUM_BY_FAMILY.get(
             family,
+            minimum,
+        ),
+        _FUNCTIONAL_MINIMUM_BY_STIMULUS.get(
+            slot.intent.primary_stimulus,
             minimum,
         ),
     )

@@ -12,6 +12,9 @@ from opencoach.planning.sessions.generator_port import (
     SessionGeneratorPort,
     SessionGenerationRequest,
 )
+from opencoach.planning.stimulus.training import (
+    TrainingStimulus,
+)
 from opencoach.planning.sessions.duration import (
     allocate_session_durations,
 )
@@ -106,6 +109,12 @@ class WeeklyTrainingGenerationService:
                 athlete_context=athlete_context,
                 additional_context=(
                     additional_context
+                ),
+                target_elevation_gain_m=(
+                    envelope.long_run_elevation_gain_m
+                    if slot.intent.primary_stimulus
+                    is TrainingStimulus.LONG_ENDURANCE
+                    else None
                 ),
             )
 

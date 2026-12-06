@@ -1,6 +1,6 @@
 # OpenCoach — Feuille de route et état du projet
 
-> Mise à jour : 3 décembre 2026. Remplace la feuille de route d'août 2026
+> Mise à jour : 6 décembre 2026. Remplace la feuille de route d'août 2026
 > (Suunto, Raspberry Pi, Telegram, moteur IA), devenue obsolète.
 
 ## 1. Vision
@@ -48,6 +48,20 @@ Open-Meteo ──────────┘                                    
 
 Le suivi détaillé est dans `CLAUDE.md` (section « Chantiers en cours »).
 
-1. Frontend : ajouter des tests et découper les composants de plus de 2 500 lignes.
-2. Sécurité : définir une Content-Security-Policy et la tester.
-3. Sauvegardes : copier les archives hors de la VM.
+Terminés :
+
+1. Frontend : tests Vitest et découpage des gros composants (PR #59 à #62).
+2. Sécurité : Content-Security-Policy injectée au build et testée (PR #64).
+3. Coach (PR #68 à #73) :
+   - préparation de chaque course, y compris les courses de préparation ;
+   - volume hebdomadaire indicatif, dépassement validé par l'athlète ;
+   - séances trail (côtes, descentes, D+ sur la sortie longue) ;
+   - séances plus variées ;
+   - fiche de séance détaillée ;
+   - envoi COROS des séances de côte.
+
+Ouverts :
+
+- Écran admin « Réglages → Comptes » : backend prêt, interface reportée.
+- Renforcement : non envoyable vers COROS (limite de l'API COROS MCP).
+- Sauvegardes : conservées en local sur la VM, puis copiées à la main sur le PC (choix de l'utilisateur).

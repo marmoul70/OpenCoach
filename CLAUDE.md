@@ -63,20 +63,25 @@ bash ./scripts/maintenance/shellcheck.sh
    DOM vérifié identique avant/après dans le navigateur. La modale `FeelingDetails`, devenue inaccessible (le widget ouvre la page Ressenti),
    a été supprimée. Tests frontend : Vitest + Testing Library (`npm test`, en CI), un fichier `*.test.tsx` à côté de chaque composant refactoré.
    Node 20 sur la VM : Vitest tourne mais n'affiche pas le détail des échecs (`Map.groupBy`) ; la CI est en Node 22.
+5. ✅ Coach (PR #68 à #73) : préparation de toutes les courses (`planning/readiness/`, `weekly/race_week.py`) ; volume déclaré
+   indicatif, dépassement validé ou semaine réduite (`coaching/volume_check.py`, `api/coaching/volume.py`, migration `a7d3e9b1c452`) ;
+   rotation trail (`weekly/trail_rotation.py`) ; variantes de séances et exercices de renforcement (`prescription/intervals.py`,
+   `prescription/strength.py`) ; la fiche de séance (`coaching/session_guidance.py`) reprend les blocs prescrits ; les séances
+   de côte et de descente partent vers COROS sans cible d'intensité. Le renforcement reste refusé par COROS MCP.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
-Branche `fix/mobile-sidepanel-ios` jamais fusionnée : ses 4 correctifs iOS sont repris dans la PR #52 (`fix/ios-safe-areas`) ; supprimer la branche après fusion.
+Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).
 
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `d4f7a9c2e610`). Fichiers DB en 644 (mettre 600) ; dernières sauvegardes
-   dans `data/backups/` datées du 2026-11-22. ✅ Nouveau `opencoach-backup.timer` (03:30, rétention 7 j, UMask 0077) — à installer ;
-   reste à copier les archives hors de la VM.
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `d4f7a9c2e610`). ✅ Fichiers DB en 600 ; dernières sauvegardes
+   dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
+   archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.
-8. nginx : identique au dépôt, écoute `0.0.0.0:80` (accès direct LAN possible en contournant Cloudflare, ce qui rend `CF-Connecting-IP` falsifiable),
-   aucun `add_header` de sécurité, `X-Forwarded-Proto $scheme` = toujours `http` derrière le tunnel `cloudflared` → impacte le cookie `Secure`.
+8. ✅ nginx (PR #54, #55, déployé) : écoute toujours `0.0.0.0:80`, mais `CF-Connecting-IP` et le schéma HTTPS ne sont crus
+   que pour les requêtes locales du tunnel `cloudflared` ; en-têtes de sécurité ajoutés.
 9. ✅ Déploiement : frontend redéployé (`0.8.5-c9b8370`). Tunnel `cloudflared` réparé le 2026-12-03 (token manquant, service en boucle).
 10. Tests/lint : `pytest -q` 2854 OK ; `npm run lint` et `npm run build` OK. ✅ ruff 0.17.6 ajouté aux dépendances `[dev]` avec `[tool.ruff]`
     (règles E4/E7/E9/F) : 0 alerte, ruff exécuté en CI.

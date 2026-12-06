@@ -347,3 +347,145 @@ def test_inconsistent_structured_blocks_keep_legacy_duration_fallback() -> None:
     assert guidance.warmup[0].duration_minutes == 10
     assert guidance.main_set[0].duration_minutes == 35
     assert guidance.cooldown[0].duration_minutes == 5
+
+
+def _block(name, phase, minutes, description, targets=(), guidance=()):
+    return {
+        "name": name,
+        "phase": phase,
+        "duration_minutes": minutes,
+        "description": description,
+        "intensity": {
+            "targets": list(targets),
+            "guidance": list(guidance),
+        },
+    }
+
+
+_RPE = {
+    "reference": "rpe",
+    "label": "Perception de l'effort",
+    "minimum": 7,
+    "maximum": 8,
+    "unit": "/10",
+}
+
+
+def test_uphill_session_shows_prescribed_blocks() -> None:
+    training_session = session("uphill_strength", duration_minutes=45)
+    training_session.title = "Force en montée"
+    training_session.prescription = {
+        "version": 2,
+        "blocks": [
+            _block("Échauffement", "warmup", 10, "Mise en route progressive."),
+            _block(
+                "Répétitions en montée",
+                "main",
+                22,
+                "Montées dynamiques. Structure : 6 × 2 min / récupération 2 min.",
+                targets=(_RPE,),
+                guidance=("La qualité gestuelle prime.",),
+            ),
+            _block("Footing facile", "easy", 8, "Course facile."),
+            _block("Retour au calme", "cooldown", 5, "Retour au calme."),
+        ],
+        "work_structure": {
+            "type": "repeats",
+            "intervals": [
+                {
+                    "repetitions": 6,
+                    "work_duration": 2,
+                    "work_unit": "minutes",
+                    "recovery_duration": 2,
+                    "recovery_unit": "minutes",
+                },
+            ],
+        },
+    }
+
+    guidance = build_session_guidance(training_session)
+
+    assert "montée" in guidance.objective
+    assert [step.title for step in guidance.warmup] == ["Échauffement"]
+    assert [step.title for step in guidance.main_set] == [
+        "Répétitions en montée",
+        "Footing facile",
+    ]
+    assert [step.title for step in guidance.cooldown] == ["Retour au calme"]
+
+    main = guidance.main_set[0]
+    assert main.duration_minutes == 22
+    assert "6 × 2 min" in main.description
+    assert "La qualité gestuelle prime." in main.description
+    assert main.repetitions == 6
+    assert main.recovery_description == "2 min"
+    assert main.intensity_targets[0].maximum == 8
+    assert "Respecter les consignes" not in main.description
+    assert guidance.execution_advice
+
+
+def test_strength_session_lists_prescribed_exercises() -> None:
+    training_session = session("strength_lower_body", duration_minutes=15)
+    training_session.prescription = {
+        "version": 2,
+        "blocks": [
+            _block(
+                "Renforcement jambes",
+                "main",
+                15,
+                "Exercices : 1) Fentes arrière 3 × 10 par jambe.",
+            ),
+        ],
+        "work_structure": {"type": "strength", "intervals": []},
+    }
+
+    guidance = build_session_guidance(training_session)
+
+    assert guidance.main_set[0].description.startswith("Exercices : 1)")
+    assert guidance.main_set[0].duration_minutes == 15
+
+
+def test_multi_interval_variant_keeps_block_description() -> None:
+    training_session = session("vo2max", duration_minutes=50)
+    training_session.prescription = {
+        "version": 2,
+        "blocks": [
+            _block("Échauffement", "warmup", 15, "Footing progressif."),
+            _block("Pyramide", "main", 25, "Pyramide 1-2-3-2-1 min."),
+            _block("Retour au calme", "cooldown", 10, "Très facile."),
+        ],
+        "work_structure": {
+            "type": "repeats",
+            "intervals": [
+                {"repetitions": 1, "work_distance_meters": 400},
+                {"repetitions": 1, "work_distance_meters": 800},
+            ],
+        },
+    }
+
+    main = build_session_guidance(training_session).main_set[0]
+
+    assert main.title == "Pyramide"
+    assert main.description == "Pyramide 1-2-3-2-1 min."
+    assert main.repetitions is None
+
+
+@pytest.mark.parametrize(
+    "session_type",
+    (
+        "uphill_strength",
+        "uphill_strength_endurance",
+        "uphill_threshold",
+        "downhill_specificity",
+        "pre_race_activation",
+        "recovery",
+        "strength_core",
+        "race_specific",
+    ),
+)
+def test_new_session_types_have_dedicated_guidance(session_type: str) -> None:
+    guidance = build_session_guidance(session(session_type))
+
+    assert guidance.objective != session_type
+    assert guidance.execution_advice
+    assert "Respecter les consignes" not in guidance.main_set[0].description

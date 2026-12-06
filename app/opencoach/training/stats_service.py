@@ -13,6 +13,7 @@ from opencoach.models import (
 from .load_estimation import (
     estimate_session_load,
 )
+from .load_scale import athlete_load_scale
 from .stats import TrainingStats
 
 
@@ -141,9 +142,19 @@ class TrainingStatsService:
             for activity in activities
         )
 
+        scale = (
+            athlete_load_scale(
+                self.activity_repository,
+                athlete_profile_id,
+                end_date,
+            )
+            if manual_sessions
+            else 1.0
+        )
         estimated_load = sum(
             estimate_session_load(
-                session
+                session,
+                scale,
             )
             for session in manual_sessions
         )

@@ -89,8 +89,13 @@ def estimate_load(
     *,
     duration_minutes: int,
     intensity: str | None,
+    scale: float = 1.0,
 ) -> float:
-    """Estime une charge à partir de la durée et de l'intensité."""
+    """Estime une charge à partir de la durée et de l'intensité.
+
+    ``scale`` ramène l'estimation à l'échelle de la charge mesurée
+    par la montre (voir ``training/load_scale.py``).
+    """
 
     if duration_minutes <= 0:
         return 0.0
@@ -100,13 +105,14 @@ def estimate_load(
     )
 
     return round(
-        duration_minutes * factor,
+        duration_minutes * factor * scale,
         2,
     )
 
 
 def estimate_prescribed_load(
     session: TrainingSession,
+    scale: float = 1.0,
 ) -> float:
     """Estime la charge théorique d'une séance prescrite."""
 
@@ -116,11 +122,13 @@ def estimate_prescribed_load(
     return estimate_load(
         duration_minutes=session.duration_minutes,
         intensity=session.intensity,
+        scale=scale,
     )
 
 
 def estimate_session_load(
     session: TrainingSession,
+    scale: float = 1.0,
 ) -> float:
     """Estime la charge d'une séance réellement effectuée manuellement."""
 
@@ -132,4 +140,5 @@ def estimate_session_load(
 
     return estimate_prescribed_load(
         session,
+        scale,
     )

@@ -10,6 +10,10 @@ import {
 } from 'lucide-react'
 
 import {
+  staleReadinessNote,
+} from './readinessNote'
+
+import {
   useCoachToday,
 } from './useCoachToday'
 
@@ -381,6 +385,21 @@ export function CoachTodayWidget({
             >
               {guidance.analysis}
             </p>
+
+            {readiness.dataStatus === 'stale' && (
+              <p
+                className="
+                  mt-2
+                  text-xs
+                  text-[var(--oc-muted)]
+                "
+              >
+                {staleReadinessNote(
+                  readiness.sourceDate,
+                  readiness.dataAgeDays,
+                )}
+              </p>
+            )}
           </div>
 
 
@@ -1364,3 +1383,4 @@ function SessionStatusBadge({
     </span>
   )
 }
+

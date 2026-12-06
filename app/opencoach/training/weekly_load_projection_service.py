@@ -13,6 +13,7 @@ from opencoach.database.repositories import (
 from .daily_load_service import (
     DailyTrainingLoadService,
 )
+from .load_scale import resolve_load_scale
 from .load_estimation import (
     estimate_prescribed_load,
 )
@@ -132,9 +133,19 @@ class WeeklyLoadProjectionService:
             if session.type == "supplementary"
         ]
 
+        scale = (
+            resolve_load_scale(
+                self.daily_training_load_service,
+                athlete_profile_id,
+                as_of_date,
+            )
+            if remaining_sessions
+            else 1.0
+        )
         remaining_planned_load = sum(
             estimate_prescribed_load(
                 session,
+                scale,
             )
             for session in remaining_sessions
             if session.type != "rest"

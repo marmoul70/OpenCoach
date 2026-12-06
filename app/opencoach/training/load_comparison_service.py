@@ -13,6 +13,7 @@ from .load_comparison import (
     TrainingLoadComparison,
     classify_training_load,
 )
+from .load_scale import resolve_load_scale
 from .load_estimation import (
     estimate_prescribed_load,
 )
@@ -79,9 +80,19 @@ class TrainingLoadComparisonService:
             if session.type != "rest"
         )
 
+        scale = (
+            resolve_load_scale(
+                self.daily_training_load_service,
+                athlete_profile_id,
+                target_date,
+            )
+            if planned_sessions
+            else 1.0
+        )
         planned_load = sum(
             estimate_prescribed_load(
                 session,
+                scale,
             )
             for session in planned_sessions
             if session.type != "rest"

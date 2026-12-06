@@ -42,6 +42,7 @@ def analyze_session_execution(
     volume_thresholds: VolumeAssessmentThresholds = (
         DEFAULT_VOLUME_THRESHOLDS
     ),
+    load_scale: float = 1.0,
 ) -> SessionExecutionAssessment:
     """Évalue l'exécution complète d'une séance.
 
@@ -71,6 +72,7 @@ def analyze_session_execution(
     load = assess_session_load(
         session,
         activity,
+        load_scale=load_scale,
     )
 
     structure = assess_session_structure(

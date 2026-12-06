@@ -434,3 +434,48 @@ def test_long_endurance_reference_is_robust_to_single_extreme_activity() -> None
         metrics.long_endurance_reference_minutes
         == 173.0
     )
+
+def test_long_endurance_reference_counts_coros_running_activities() -> None:
+    """Les libellés COROS (Trail, Course extérieure) sont de la course à pied."""
+
+    trail = create_activity(
+        name="Trail",
+        duration_minutes=118,
+        distance_km=18.8,
+        elevation_gain_m=424.0,
+        activity_id=uuid4(),
+        sport_type="Trail",
+    )
+
+    road = create_activity(
+        name="Course extérieure",
+        duration_minutes=117,
+        distance_km=20.6,
+        elevation_gain_m=133.0,
+        activity_id=uuid4(),
+        sport_type="Course extérieure",
+    )
+
+    strength = create_activity(
+        name="Renforcement",
+        duration_minutes=240,
+        distance_km=0.0,
+        elevation_gain_m=0.0,
+        activity_id=uuid4(),
+        sport_type="Renforcement musculaire",
+    )
+
+    metrics = calculate_training_history_metrics(
+        create_snapshot(
+            activities=(
+                trail,
+                road,
+                strength,
+            ),
+        )
+    )
+
+    assert (
+        metrics.long_endurance_reference_minutes
+        == 118.0
+    )

@@ -204,9 +204,14 @@ def allocate_coaching_phases(
     )
 
     if available_weeks < minimum_total:
-        raise InsufficientPreparationTimeError(
-            "Le délai disponible est insuffisant pour respecter "
-            "les durées minimales des phases."
+        # Course proche : on ne refuse plus de planifier. Les semaines
+        # restantes sont attribuées à rebours, en protégeant d'abord
+        # l'affûtage puis le travail spécifique.
+        return _allocate_short_horizon(
+            planning_date=planning_date,
+            target_race_date=target_race_date,
+            available_weeks=available_weeks,
+            policies=policies,
         )
 
     allocated = {
@@ -424,4 +429,75 @@ def calculate_preparation_start_date(
         - timedelta(
             weeks=preparation_weeks,
         )
+    )
+
+
+_SHORT_HORIZON_PRIORITY = (
+    TrainingPhase.TAPER,
+    TrainingPhase.SPECIFIC,
+    TrainingPhase.BUILD,
+    TrainingPhase.SPECIFIC,
+    TrainingPhase.TAPER,
+    TrainingPhase.BUILD,
+    TrainingPhase.BASE,
+    TrainingPhase.BASE,
+)
+
+
+def _allocate_short_horizon(
+    *,
+    planning_date: date,
+    target_race_date: date,
+    available_weeks: int,
+    policies: tuple[
+        PhaseDurationPolicy,
+        ...
+    ],
+) -> CoachingPhaseAllocation:
+    """Répartit un délai trop court pour les durées minimales."""
+
+    order = tuple(policy.phase for policy in policies)
+    preferred = {
+        policy.phase: policy.preferred_weeks
+        for policy in policies
+    }
+    allocated = {phase: 0 for phase in order}
+    remaining = available_weeks
+
+    for phase in _SHORT_HORIZON_PRIORITY:
+        if remaining == 0:
+            break
+        if phase not in allocated:
+            continue
+        if allocated[phase] >= preferred[phase]:
+            continue
+        allocated[phase] += 1
+        remaining -= 1
+
+    phases: list[AllocatedTrainingPhase] = []
+    current_start = planning_date
+    for phase in order:
+        weeks = allocated[phase]
+        if weeks == 0:
+            continue
+        phase_end = (
+            current_start
+            + timedelta(weeks=weeks)
+            - timedelta(days=1)
+        )
+        phases.append(
+            AllocatedTrainingPhase(
+                phase=phase,
+                start_date=current_start,
+                end_date=phase_end,
+                allocated_weeks=weeks,
+                compressed=True,
+            )
+        )
+        current_start = phase_end + timedelta(days=1)
+
+    return CoachingPhaseAllocation(
+        planning_date=planning_date,
+        target_race_date=target_race_date,
+        phases=tuple(phases),
     )

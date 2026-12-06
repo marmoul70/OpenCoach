@@ -132,6 +132,18 @@ class WeeklyTrainingPlan(Base):
         default=False,
     )
 
+    # Décision de l'athlète sur un dépassement du volume déclaré :
+    # None (pas de décision), "accepted" ou "reduced".
+    volume_decision: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
+    volume_cap_minutes: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
     generated_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=lambda: datetime.now(

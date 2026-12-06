@@ -75,7 +75,11 @@ from opencoach.schemas.coach import (
     CoachWeeklyDebriefResponse,
     CoachWeeklyPlanResponse,
     CoachTrajectoryResponse,
+    CoachTrajectoryRaceResponse,
     CoachTrajectoryWeekResponse,
+)
+from opencoach.planning.readiness.race_readiness import (
+    build_weekly_readiness_target,
 )
 
 from opencoach.coaching.generation.context import (
@@ -300,8 +304,72 @@ def get_coach_trajectory(
         preparation_start_date=(
             preparation_start
         ),
-        weeks=response_weeks,
+        weeks=_with_race_readiness(
+            response_weeks,
+            planning_input=planning_input,
+        ),
+        races=[
+            CoachTrajectoryRaceResponse(
+                name=goal.name,
+                date=goal.race_date,
+                priority=(
+                    "primary"
+                    if goal.primary
+                    else "training"
+                ),
+                distance_km=goal.distance_km,
+                elevation_gain_m=goal.elevation_gain_m,
+            )
+            for goal in planning_input.race_readiness_goals
+            if goal.race_date >= current_week_start
+        ],
     )
+
+
+def _with_race_readiness(
+    weeks: list[CoachTrajectoryWeekResponse],
+    *,
+    planning_input,
+) -> list[CoachTrajectoryWeekResponse]:
+    """Ajoute à chaque semaine la course préparée et la sortie longue visée."""
+
+    goals = planning_input.race_readiness_goals
+    if not goals:
+        return weeks
+
+    ramp_start = (
+        planning_input.readiness_reference_date
+        or planning_input.trajectory_start_date
+    )
+    enriched: list[CoachTrajectoryWeekResponse] = []
+    for week in weeks:
+        readiness = build_weekly_readiness_target(
+            week_start=week.week_start,
+            ramp_start_week=ramp_start,
+            goals=goals,
+            capacity_long_run_minutes=(
+                planning_input.long_endurance_reference_minutes
+            ),
+            recovery_week=week.week_type != "loading",
+        )
+        if readiness.focus is None:
+            enriched.append(week)
+            continue
+        enriched.append(
+            week.model_copy(
+                update={
+                    "focus_race_name": readiness.focus.name,
+                    "focus_race_date": readiness.focus.race_date,
+                    "focus_race_primary": readiness.focus.primary,
+                    "race_week": readiness.race_week,
+                    "long_run_target_minutes": readiness.long_run_minutes,
+                    "long_run_elevation_gain_m": (
+                        readiness.long_run_elevation_gain_m
+                    ),
+                }
+            )
+        )
+    return enriched
 
 
 @router.get(

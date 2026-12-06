@@ -94,7 +94,12 @@ class WeeklyDebriefNotificationService:
         push_service: WeeklyPushService,
         user_id_resolver: Callable[[UUID], UUID | None],
         now: Callable[[], datetime] | None = None,
+        volume_message_resolver: (
+            Callable[[UUID, date], str | None] | None
+        ) = None,
     ) -> None:
+        # Message de dépassement du volume déclaré pour la semaine N+1.
+        self._volume_message_resolver = volume_message_resolver
         self._debrief_repository = debrief_repository
         self._training_session_reader = training_session_reader
         self._push_service = push_service
@@ -102,6 +107,22 @@ class WeeklyDebriefNotificationService:
         self._now = now or (
             lambda: datetime.now(timezone.utc)
         )
+
+    def _volume_message(
+        self,
+        athlete_profile_id: UUID,
+        week_start: date,
+    ) -> str | None:
+        if self._volume_message_resolver is None:
+            return None
+        try:
+            return self._volume_message_resolver(
+                athlete_profile_id,
+                week_start,
+            )
+        except Exception:
+            # Le contrôle de volume ne doit jamais bloquer la notification.
+            return None
 
     def execute(
         self,
@@ -183,6 +204,13 @@ class WeeklyDebriefNotificationService:
                 "de la semaine prochaine est prêt et "
                 "synchronisé avec Intervals.icu."
             )
+
+        volume_message = self._volume_message(
+            athlete_profile_id,
+            next_week_start,
+        )
+        if volume_message:
+            body = f"{body} {volume_message}"
 
         try:
             report = (

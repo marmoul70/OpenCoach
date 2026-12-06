@@ -98,6 +98,8 @@ class WeeklyTrainingEnvelope:
     reference_duration_minutes: float | None = None
     target_duration_minutes: float | None = None
     long_endurance_reference_minutes: float | None = None
+    # Dénivelé conseillé pour la sortie longue (préparation des courses).
+    long_run_elevation_gain_m: float | None = None
 
     notes: tuple[
         str,

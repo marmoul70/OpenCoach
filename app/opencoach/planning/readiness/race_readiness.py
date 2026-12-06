@@ -1,0 +1,365 @@
+"""Préparation des courses : sortie longue et volume hebdomadaire.
+
+La course objectif (priorité ``primary``) est celle où l'athlète vise sa
+meilleure performance. Une course de préparation (``training``) n'est pas
+un pic de forme, mais l'athlète doit pouvoir la terminer dans un temps
+raisonnable : la sortie longue doit donc aussi progresser vers elle.
+
+Pour chaque course à venir, le module calcule :
+
+- la durée estimée de la course ;
+- la sortie longue « pic » à atteindre quelques semaines avant ;
+- une progression hebdomadaire prudente depuis la capacité actuelle ;
+- un plancher de volume hebdomadaire cohérent avec cette sortie longue.
+
+Le volume déclaré par l'athlète reste un repère : une grosse semaine peut
+le dépasser, le dépassement est alors signalé (voir ``volume_check``).
+
+Règles déterministes, aucun appel à un modèle de langage.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+
+# Allure moyenne par kilomètre-effort (km + D+/100) quand aucun temps
+# cible n'est saisi : 8 min en trail, 6 min sur route.
+_TRAIL_MINUTES_PER_KM_EFFORT = 8.0
+_ROAD_MINUTES_PER_KM_EFFORT = 6.0
+
+# Part de la durée de course visée par la sortie longue la plus longue.
+_PRIMARY_LONG_RUN_RATIO = 0.65
+_TRAINING_LONG_RUN_RATIO = 0.55
+_PRIMARY_LONG_RUN_CAP = 270.0
+_TRAINING_LONG_RUN_CAP = 210.0
+
+# Progression maximale de la sortie longue d'une semaine à l'autre.
+_MAX_WEEKLY_STEP_MINUTES = 20.0
+_MIN_WEEKLY_STEP_MINUTES = 5.0
+# Une semaine sur quatre environ est une semaine de récupération.
+_LOADING_WEEK_SHARE = 0.75
+
+_RECOVERY_WEEK_FACTOR = 0.70
+# Semaine qui suit une course : sortie longue limitée à cette part du pic
+# de la course suivante.
+_POST_RACE_LONG_RUN_FACTOR = 0.60
+_POST_RACE_WINDOW_DAYS = 7
+# Deuxième semaine après une course : reprise progressive.
+_SECOND_POST_RACE_LONG_RUN_FACTOR = 0.80
+_SECOND_POST_RACE_WINDOW_DAYS = 14
+# La sortie longue représente au plus la moitié du volume d'une semaine
+# de charge : le plancher hebdomadaire en découle.
+_LONG_RUN_WEEKLY_SHARE = 0.50
+_LIGHT_WEEK_LONG_RUN_SHARE = 0.60
+
+# Part du dénivelé de course reproduite, au prorata de la durée.
+_PRIMARY_ELEVATION_SHARE = 0.80
+_TRAINING_ELEVATION_SHARE = 0.70
+
+
+@dataclass(frozen=True, slots=True)
+class RaceReadinessGoal:
+    """Course à préparer, quelle que soit sa priorité."""
+
+    race_id: str
+    name: str
+    race_date: date
+    distance_km: float
+    elevation_gain_m: float | None = None
+    target_time_minutes: float | None = None
+    primary: bool = False
+
+    def __post_init__(self) -> None:
+        if self.distance_km <= 0:
+            raise ValueError(
+                "La distance d'une course doit être strictement positive."
+            )
+
+
+@dataclass(frozen=True, slots=True)
+class WeeklyReadinessTarget:
+    """Objectifs de préparation d'une semaine donnée."""
+
+    week_start: date
+    focus: RaceReadinessGoal | None = None
+    long_run_minutes: float | None = None
+    long_run_elevation_gain_m: float | None = None
+    weekly_minutes_floor: float | None = None
+    peak_long_run_minutes: float | None = None
+    peak_week_start: date | None = None
+    race_week: bool = False
+    notes: tuple[str, ...] = ()
+
+
+def week_start_of(value: date) -> date:
+    """Lundi de la semaine contenant la date."""
+
+    return value - timedelta(days=value.weekday())
+
+
+def estimate_race_duration_minutes(goal: RaceReadinessGoal) -> float:
+    """Durée estimée : temps cible, sinon kilomètres-effort."""
+
+    if goal.target_time_minutes is not None and goal.target_time_minutes > 0:
+        return float(goal.target_time_minutes)
+
+    elevation = goal.elevation_gain_m or 0.0
+    km_effort = goal.distance_km + elevation / 100.0
+    trail = elevation / goal.distance_km >= 10.0
+    pace = (
+        _TRAIL_MINUTES_PER_KM_EFFORT
+        if trail
+        else _ROAD_MINUTES_PER_KM_EFFORT
+    )
+    return km_effort * pace
+
+
+def peak_long_run_minutes(goal: RaceReadinessGoal) -> float:
+    """Sortie longue la plus longue à atteindre avant la course."""
+
+    duration = estimate_race_duration_minutes(goal)
+
+    if duration <= 120.0:
+        # Courses courtes : une sortie longue un peu plus longue que la
+        # course, entre 1 h et 1 h 45.
+        return _round_to_five(min(max(duration * 1.2, 60.0), 105.0))
+
+    ratio = (
+        _PRIMARY_LONG_RUN_RATIO
+        if goal.primary
+        else _TRAINING_LONG_RUN_RATIO
+    )
+    cap = (
+        _PRIMARY_LONG_RUN_CAP
+        if goal.primary
+        else _TRAINING_LONG_RUN_CAP
+    )
+    return _round_to_five(min(max(duration * ratio, 120.0), cap))
+
+
+def peak_week_start(goal: RaceReadinessGoal) -> date:
+    """Semaine où la sortie longue « pic » doit être réalisée."""
+
+    duration = estimate_race_duration_minutes(goal)
+    if duration >= 180.0:
+        lead_days = 21
+    elif duration >= 120.0:
+        lead_days = 14
+    else:
+        lead_days = 10
+    return week_start_of(goal.race_date - timedelta(days=lead_days))
+
+
+def long_run_elevation_gain_m(
+    goal: RaceReadinessGoal,
+    long_run_minutes: float,
+) -> float | None:
+    """Dénivelé conseillé pour une sortie longue de cette durée."""
+
+    if not goal.elevation_gain_m:
+        return None
+    duration = estimate_race_duration_minutes(goal)
+    share = (
+        _PRIMARY_ELEVATION_SHARE
+        if goal.primary
+        else _TRAINING_ELEVATION_SHARE
+    )
+    value = goal.elevation_gain_m * (long_run_minutes / duration) * share
+    return float(int(round(value / 50.0)) * 50)
+
+
+def build_weekly_readiness_target(
+    *,
+    week_start: date,
+    ramp_start_week: date,
+    goals: tuple[RaceReadinessGoal, ...],
+    capacity_long_run_minutes: float | None,
+    recovery_week: bool = False,
+) -> WeeklyReadinessTarget:
+    """Calcule les objectifs de préparation d'une semaine.
+
+    ``ramp_start_week`` est la semaine à partir de laquelle la capacité
+    actuelle est mesurée : la progression se compte depuis elle, ce qui
+    permet aussi de prévoir les semaines suivantes.
+    """
+
+    week_start = week_start_of(week_start)
+    ramp_start_week = week_start_of(ramp_start_week)
+    week_end = week_start + timedelta(days=6)
+    upcoming = tuple(
+        sorted(
+            (goal for goal in goals if goal.race_date >= week_start),
+            key=lambda goal: goal.race_date,
+        )
+    )
+    if not upcoming:
+        return WeeklyReadinessTarget(week_start=week_start)
+
+    capacity = max(capacity_long_run_minutes or 0.0, 45.0)
+
+    # Semaine de course : la course remplace la sortie longue.
+    in_week = tuple(
+        goal for goal in upcoming if goal.race_date <= week_end
+    )
+    if in_week:
+        goal = in_week[0]
+        return WeeklyReadinessTarget(
+            week_start=week_start,
+            focus=goal,
+            peak_long_run_minutes=peak_long_run_minutes(goal),
+            peak_week_start=peak_week_start(goal),
+            race_week=True,
+            notes=(
+                f"Semaine de course : {goal.name} "
+                f"({_format_date(goal.race_date)}). "
+                "Pas de sortie longue, séances courtes et faciles.",
+            ),
+        )
+
+    candidates: list[tuple[float, RaceReadinessGoal, bool]] = []
+    for goal in upcoming:
+        peak = peak_long_run_minutes(goal)
+        peak_week = peak_week_start(goal)
+        if week_start > peak_week:
+            # Entre le pic et la course : affûtage progressif.
+            weeks_to_race = (week_start_of(goal.race_date) - week_start).days // 7
+            factor = 0.60 if weeks_to_race <= 1 else 0.75
+            candidates.append((_round_to_five(peak * factor), goal, True))
+            continue
+        weeks_available = max(
+            (peak_week - ramp_start_week).days // 7,
+            0,
+        )
+        weeks_elapsed = max((week_start - ramp_start_week).days // 7, 0)
+        loading_weeks = max(weeks_available * _LOADING_WEEK_SHARE, 1.0)
+        needed_step = max(peak - capacity, 0.0) / loading_weeks
+        step = min(
+            max(needed_step, _MIN_WEEKLY_STEP_MINUTES),
+            _MAX_WEEKLY_STEP_MINUTES,
+        )
+        if peak <= capacity:
+            target = peak
+        else:
+            target = min(
+                peak,
+                capacity + step * (weeks_elapsed * _LOADING_WEEK_SHARE + 1),
+            )
+        candidates.append((_round_to_five(target), goal, False))
+
+    # Un affûtage proche l'emporte : on ne charge pas avant une course.
+    tapering = [item for item in candidates if item[2]]
+    if tapering:
+        long_target, focus, _ = min(
+            tapering,
+            key=lambda item: item[1].race_date,
+        )
+    else:
+        long_target, focus, _ = max(candidates, key=lambda item: item[0])
+
+    peak = peak_long_run_minutes(focus)
+    peak_week = peak_week_start(focus)
+    notes: list[str] = []
+
+    if recovery_week and not tapering:
+        long_target = _round_to_five(long_target * _RECOVERY_WEEK_FACTOR)
+
+    # Semaine qui suit une course : on récupère avant de recharger.
+    recent_races = tuple(
+        goal
+        for goal in goals
+        if week_start - timedelta(days=_POST_RACE_WINDOW_DAYS)
+        <= goal.race_date
+        < week_start
+    )
+    post_race = bool(recent_races)
+    if post_race:
+        long_target = min(
+            long_target,
+            _round_to_five(peak * _POST_RACE_LONG_RUN_FACTOR),
+        )
+        notes.append(
+            f"Semaine qui suit {recent_races[-1].name} : récupération, "
+            f"sortie longue limitée à {_format_minutes(long_target)}."
+        )
+    elif any(
+        week_start - timedelta(days=_SECOND_POST_RACE_WINDOW_DAYS)
+        <= goal.race_date
+        < week_start
+        for goal in goals
+    ):
+        long_target = min(
+            long_target,
+            _round_to_five(peak * _SECOND_POST_RACE_LONG_RUN_FACTOR),
+        )
+
+    reachable = _reachable(
+        peak=peak,
+        capacity=capacity,
+        ramp_start_week=ramp_start_week,
+        peak_week=peak_week,
+    )
+    notes.append(
+        f"Préparation de {focus.name} ({_format_date(focus.race_date)}) : "
+        f"sortie longue visée {_format_minutes(long_target)} cette semaine, "
+        f"objectif {_format_minutes(peak)} la semaine du "
+        f"{_format_date(peak_week)}."
+    )
+    if not reachable and not tapering:
+        notes.append(
+            f"Le délai est court pour atteindre {_format_minutes(peak)} "
+            "en sécurité : la progression est plafonnée, vise une gestion "
+            "prudente le jour de la course."
+        )
+
+    if recovery_week or tapering or post_race:
+        # Semaine allégée : la sortie longue pèse davantage dans le total.
+        weekly_floor = _round_to_five(long_target / _LIGHT_WEEK_LONG_RUN_SHARE)
+    else:
+        weekly_floor = _round_to_five(long_target / _LONG_RUN_WEEKLY_SHARE)
+
+    return WeeklyReadinessTarget(
+        week_start=week_start,
+        focus=focus,
+        long_run_minutes=long_target,
+        long_run_elevation_gain_m=long_run_elevation_gain_m(focus, long_target),
+        weekly_minutes_floor=weekly_floor,
+        peak_long_run_minutes=peak,
+        peak_week_start=peak_week,
+        notes=tuple(notes),
+    )
+
+
+def _reachable(
+    *,
+    peak: float,
+    capacity: float,
+    ramp_start_week: date,
+    peak_week: date,
+) -> bool:
+    weeks_available = max((peak_week - ramp_start_week).days // 7, 0)
+    loading_weeks = weeks_available * _LOADING_WEEK_SHARE + 1
+    return capacity + _MAX_WEEKLY_STEP_MINUTES * loading_weeks >= peak
+
+
+def _round_to_five(value: float) -> float:
+    return float(max(5, int(round(value / 5.0)) * 5))
+
+
+_MONTHS = (
+    "janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+)
+
+
+def _format_date(value: date) -> str:
+    return f"{value.day} {_MONTHS[value.month - 1]}"
+
+
+def _format_minutes(value: float) -> str:
+    minutes = int(round(value))
+    hours, rest = divmod(minutes, 60)
+    if hours == 0:
+        return f"{rest} min"
+    return f"{hours} h {rest:02d}" if rest else f"{hours} h"

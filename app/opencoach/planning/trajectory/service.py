@@ -18,6 +18,19 @@ Il ne génère aucune séance concrète.
 
 from __future__ import annotations
 
+from dataclasses import replace as _replace
+
+from opencoach.planning.readiness.race_readiness import (
+    RaceReadinessGoal,
+    build_weekly_readiness_target,
+)
+from opencoach.planning.weekly.race_week import (
+    ensure_long_run_slot,
+)
+from opencoach.planning.trajectory.multi_week import (
+    TrajectoryWeekType as _TrajectoryWeekType,
+)
+
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -172,6 +185,18 @@ class CurrentWeekCoachingInput:
     phase_transition_requires_recovery: bool = False
 
     athlete_schedule_constrained: bool = False
+    # Courses à préparer (objectif et préparation) : la sortie longue et
+    # le volume progressent vers chacune d'elles.
+    race_readiness_goals: tuple[
+        RaceReadinessGoal,
+        ...
+    ] = ()
+    # Date à laquelle la capacité de sortie longue est mesurée
+    # (historique réel) : la progression se compte depuis cette semaine.
+    readiness_reference_date: date | None = None
+    # Plafond de volume demandé par l'athlète (semaine « réduite ») :
+    # la semaine ne dépasse pas ce total, sortie longue comprise.
+    weekly_duration_cap_minutes: float | None = None
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -533,6 +558,16 @@ def build_current_week_coaching(
         )
     )
 
+    coaching = _apply_race_readiness(
+        coaching=coaching,
+        input_data=input_data,
+    )
+
+    coaching = _apply_weekly_duration_cap(
+        coaching=coaching,
+        cap_minutes=input_data.weekly_duration_cap_minutes,
+    )
+
     return CurrentWeekCoachingResult(
         baseline=trajectory_result.baseline,
         original_trajectory=original_trajectory,
@@ -599,4 +634,111 @@ def _build_previous_week_reconciliation(
         reconciliation,
         context,
         adjustment,
+    )
+
+
+def _apply_race_readiness(
+    *,
+    coaching,
+    input_data: CurrentWeekCoachingInput,
+):
+    """Fait progresser sortie longue et volume vers les courses à venir.
+
+    La trajectoire fixe la charge ; la préparation des courses impose en
+    plus une sortie longue suffisante et le volume hebdomadaire qui va
+    avec, quitte à dépasser le volume habituel de l'athlète.
+    """
+
+    envelope = coaching.envelope
+    if not input_data.race_readiness_goals:
+        return coaching
+
+    readiness = build_weekly_readiness_target(
+        week_start=envelope.week_start,
+        ramp_start_week=(
+            input_data.readiness_reference_date
+            or input_data.trajectory_start_date
+        ),
+        goals=input_data.race_readiness_goals,
+        capacity_long_run_minutes=(
+            input_data.long_endurance_reference_minutes
+        ),
+        recovery_week=(
+            envelope.week_type is not _TrajectoryWeekType.LOADING
+        ),
+    )
+    if readiness.focus is None:
+        return coaching
+
+    long_reference = envelope.long_endurance_reference_minutes
+    target_duration = envelope.target_duration_minutes
+    if readiness.long_run_minutes is not None:
+        long_reference = readiness.long_run_minutes
+    if readiness.weekly_minutes_floor is not None:
+        target_duration = max(
+            target_duration or 0.0,
+            readiness.weekly_minutes_floor,
+        )
+
+    slots = envelope.session_slots
+    if (
+        readiness.long_run_minutes is not None
+        and not readiness.race_week
+    ):
+        slots = ensure_long_run_slot(
+            week_start=envelope.week_start,
+            slots=slots,
+            minimum_minutes=int(readiness.long_run_minutes),
+        )
+
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            session_slots=slots,
+            long_endurance_reference_minutes=long_reference,
+            target_duration_minutes=target_duration,
+            long_run_elevation_gain_m=(
+                readiness.long_run_elevation_gain_m
+            ),
+            notes=envelope.notes + readiness.notes,
+        ),
+    )
+
+
+# Part maximale de la sortie longue dans une semaine plafonnée.
+_CAPPED_WEEK_LONG_RUN_SHARE = 0.45
+
+
+def _apply_weekly_duration_cap(
+    *,
+    coaching,
+    cap_minutes: float | None,
+):
+    """Plafonne le volume d'une semaine que l'athlète a voulu réduire."""
+
+    if cap_minutes is None or cap_minutes <= 0:
+        return coaching
+
+    envelope = coaching.envelope
+    target = envelope.target_duration_minutes
+    if target is not None and target <= cap_minutes:
+        return coaching
+
+    long_reference = envelope.long_endurance_reference_minutes
+    long_cap = float(int(cap_minutes * _CAPPED_WEEK_LONG_RUN_SHARE / 5) * 5)
+    if long_reference is not None and long_reference > long_cap:
+        long_reference = long_cap
+
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            target_duration_minutes=float(cap_minutes),
+            long_endurance_reference_minutes=long_reference,
+            notes=envelope.notes + (
+                "Semaine réduite à ta demande : volume plafonné à "
+                f"{int(round(cap_minutes))} min.",
+            ),
+        ),
     )

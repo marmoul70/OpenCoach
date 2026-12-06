@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -294,3 +294,51 @@ def test_zero_push_delivery_is_still_persisted_in_inbox() -> None:
     )
     assert len(repository.mark_calls) == 1
     assert stored.notification_sent_at is not None
+
+
+def test_volume_overrun_message_is_appended_to_body() -> None:
+    athlete_profile_id = uuid4()
+    calls = []
+    push = FakePush()
+
+    def resolver(profile_id, week_start):
+        calls.append((profile_id, week_start))
+        return "Semaine chargée : 6 h 40 prévues pour 5 h habituelles."
+
+    service = WeeklyDebriefNotificationService(
+        debrief_repository=FakeRepository(_ready_stored()),
+        training_session_reader=FakeSessionReader(statuses=("synced",)),
+        push_service=push,
+        user_id_resolver=lambda _: uuid4(),
+        volume_message_resolver=resolver,
+    )
+
+    service.execute(
+        athlete_profile_id=athlete_profile_id,
+        week_start=WEEK_START,
+    )
+
+    assert calls == [(athlete_profile_id, WEEK_START + timedelta(days=7))]
+    assert push.calls[0]["body"].endswith("5 h habituelles.")
+
+
+def test_volume_resolver_failure_does_not_block_notification() -> None:
+    push = FakePush()
+
+    def resolver(profile_id, week_start):
+        raise RuntimeError("boom")
+
+    service = WeeklyDebriefNotificationService(
+        debrief_repository=FakeRepository(_ready_stored()),
+        training_session_reader=FakeSessionReader(statuses=("synced",)),
+        push_service=push,
+        user_id_resolver=lambda _: uuid4(),
+        volume_message_resolver=resolver,
+    )
+
+    result = service.execute(
+        athlete_profile_id=uuid4(),
+        week_start=WEEK_START,
+    )
+
+    assert result.status is WeeklyDebriefNotificationStatus.SENT

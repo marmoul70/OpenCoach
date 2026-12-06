@@ -205,6 +205,24 @@ class CoachTrajectoryWeekResponse(BaseModel):
     load_min: float
     load_max: float
 
+    # Préparation des courses (objectif et préparatoires).
+    focus_race_name: str | None = None
+    focus_race_date: date | None = None
+    focus_race_primary: bool = False
+    race_week: bool = False
+    long_run_target_minutes: float | None = None
+    long_run_elevation_gain_m: float | None = None
+
+
+class CoachTrajectoryRaceResponse(BaseModel):
+    """Course planifiée affichée sur la trajectoire."""
+
+    name: str
+    date: date
+    priority: str
+    distance_km: float | None = None
+    elevation_gain_m: float | None = None
+
 
 class CoachTrajectoryResponse(BaseModel):
     """Progression continue jusqu'à la prochaine course principale."""
@@ -217,6 +235,10 @@ class CoachTrajectoryResponse(BaseModel):
     weeks: list[
         CoachTrajectoryWeekResponse
     ]
+
+    races: list[
+        CoachTrajectoryRaceResponse
+    ] = []
 
 
 class CoachTodayResponse(BaseModel):

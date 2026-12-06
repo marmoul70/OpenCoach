@@ -56,6 +56,9 @@ from opencoach.planning.weekly.schedule_capacity import (
 from opencoach.planning.weekly.schedule_types import (
     Weekday,
 )
+from opencoach.planning.weekly.race_week import (
+    apply_race_week_rules,
+)
 from opencoach.planning.weekly.session_intent_scheduler import (
     WeeklySessionIntentSchedule,
     schedule_session_intents,
@@ -281,10 +284,30 @@ def build_weekly_training_envelope(
         )
     )
 
+    race_week = apply_race_week_rules(
+        week_start=input_data.week_start,
+        slots=session_schedule.slots,
+        reserved_race_dates=input_data.reserved_race_dates,
+        protection_dates=input_data.race_protection_dates,
+        recovery_dates=input_data.race_recovery_dates,
+    )
+
     notes = _build_notes(
         schedule=session_schedule,
         recovery=input_data.recovery,
-    )
+    ) + race_week.notes
+
+    if any(
+        slot.intent.primary_stimulus
+        is TrainingStimulus.PRE_RACE_ACTIVATION
+        for slot in race_week.slots
+    ):
+        # L'activation a été placée par les règles de veille de course.
+        notes = tuple(
+            note
+            for note in notes
+            if "pre_race_activation" not in note
+        )
 
     return WeeklyTrainingEnvelope(
         week_start=input_data.week_start,
@@ -318,7 +341,7 @@ def build_weekly_training_envelope(
         load_min=adjusted_loads.load_min,
         load_max=adjusted_loads.load_max,
         available_days=effective_available_days,
-        session_slots=session_schedule.slots,
+        session_slots=race_week.slots,
         schedule_pressure=schedule_pressure,
         athlete_schedule_constrained=(
             input_data.athlete_schedule_constrained

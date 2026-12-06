@@ -823,14 +823,56 @@ def _build_speed_development(
         ),
     )
 
-    repetitions, distance_meters, recovery_seconds = (
-        candidates[
-            min(
-                phase_week_index - 1,
-                len(candidates) - 1,
-            )
-        ]
+    desired_index = min(
+        max(phase_week_index - 1, 0),
+        len(candidates) - 1,
     )
+
+    def _total_seconds(
+        repetitions: int,
+        distance_meters: int,
+        recovery_seconds: int,
+    ) -> float:
+        return (
+            repetitions
+            * _estimate_speed_repetition_seconds(
+                distance_meters
+            )
+            + max(repetitions - 1, 0) * recovery_seconds
+        )
+
+    # Variante prévue pour la semaine, sinon une variante plus courte,
+    # puis moins de répétitions : une séance réduite vaut mieux qu'une
+    # semaine sans plan.
+    chosen = None
+    for index in range(desired_index, -1, -1):
+        base_repetitions, distance_meters, recovery_seconds = (
+            candidates[index]
+        )
+        for repetitions in range(base_repetitions, 3, -1):
+            if (
+                _total_seconds(
+                    repetitions,
+                    distance_meters,
+                    recovery_seconds,
+                )
+                <= available_minutes * 60
+            ):
+                chosen = (
+                    repetitions,
+                    distance_meters,
+                    recovery_seconds,
+                )
+                break
+        if chosen is not None:
+            break
+
+    if chosen is None:
+        raise ValueError(
+            "La structure de vitesse dépasse le temps disponible."
+        )
+
+    repetitions, distance_meters, recovery_seconds = chosen
 
     interval = WorkInterval(
         repetitions=repetitions,
@@ -838,31 +880,6 @@ def _build_speed_development(
         recovery_duration=recovery_seconds,
         recovery_unit=WorkDurationUnit.SECONDS,
     )
-
-    estimated_work_seconds = (
-        repetitions
-        * _estimate_speed_repetition_seconds(
-            distance_meters
-        )
-    )
-
-    estimated_recovery_seconds = (
-        max(
-            repetitions - 1,
-            0,
-        )
-        * recovery_seconds
-    )
-
-    estimated_total_seconds = (
-        estimated_work_seconds
-        + estimated_recovery_seconds
-    )
-
-    if estimated_total_seconds > available_minutes * 60:
-        raise ValueError(
-            "La structure de vitesse dépasse le temps disponible."
-        )
 
     description = (
         f"{repetitions} × {distance_meters} m "

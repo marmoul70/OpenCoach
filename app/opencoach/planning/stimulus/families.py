@@ -66,6 +66,9 @@ _STIMULUS_FAMILIES: dict[
 
     TrainingStimulus.RECOVERY:
         StimulusFamily.RECOVERY,
+    # Footing de veille de course : sollicitation minimale.
+    TrainingStimulus.PRE_RACE_ACTIVATION:
+        StimulusFamily.RECOVERY,
 }
 
 

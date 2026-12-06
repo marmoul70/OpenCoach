@@ -248,14 +248,15 @@ class PlanningContextService:
         planning_date: date,
         primary_race: Race | None,
     ) -> tuple[Race, ...]:
-        """Charge les courses préparatoires pertinentes."""
+        """Charge les courses préparatoires pertinentes (y compris celles
+        des deux dernières semaines, pour alléger la reprise)."""
 
         if primary_race is None:
             return ()
 
         history_start_date = (
             planning_date
-            - timedelta(days=7)
+            - timedelta(days=14)
         )
 
         races = (

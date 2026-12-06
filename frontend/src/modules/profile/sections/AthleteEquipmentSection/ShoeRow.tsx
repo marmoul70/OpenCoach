@@ -1,6 +1,14 @@
 import {
+  useState,
+} from 'react'
+
+import {
   Route,
 } from 'lucide-react'
+
+import {
+  MiniInput,
+} from '../shared'
 
 import {
   shoeCategoryLabel,
@@ -30,6 +38,42 @@ export function ShoeRow({
     setShoes,
     togglePreferredShoe,
   } = editor
+
+  const [
+    expanded,
+    setExpanded,
+  ] = useState(false)
+
+  type Shoe = Equipment['shoes'][number]
+
+  function updateShoe(
+    changes: Partial<Shoe>,
+  ) {
+    setShoes(
+      current =>
+        current.map(
+          item =>
+            item.id === shoe.id
+              ? {
+                  ...item,
+                  ...changes,
+                }
+              : item,
+        ),
+    )
+  }
+
+  function optionalNumber(
+    value: string,
+  ): number | undefined {
+    if (!value.trim()) {
+      return undefined
+    }
+    const parsed = Number(value.replace(',', '.'))
+    return Number.isFinite(parsed) && parsed >= 0
+      ? parsed
+      : undefined
+  }
 
   const status =
     shoeUsageStatus(
@@ -300,6 +344,136 @@ export function ShoeRow({
           </div>
         )}
 
+        {editing && expanded && (
+          <div
+            className="
+              mt-2
+              grid
+              grid-cols-2
+              gap-1.5
+            "
+          >
+            <MiniInput
+              placeholder="Marque"
+              value={shoe.brand ?? ''}
+              onChange={
+                value =>
+                  updateShoe({
+                    brand: value,
+                  })
+              }
+            />
+
+            <MiniInput
+              placeholder="Modèle"
+              value={shoe.model}
+              onChange={
+                value =>
+                  updateShoe({
+                    model: value,
+                  })
+              }
+            />
+
+            <label className="col-span-2">
+              <span className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+                Catégorie
+              </span>
+              <select
+                aria-label="Catégorie"
+                value={shoe.category ?? 'road'}
+                onChange={
+                  event =>
+                    updateShoe({
+                      category:
+                        event.target.value as
+                          | 'road'
+                          | 'trail'
+                          | 'mixed',
+                    })
+                }
+                className="
+                  h-8
+                  w-full
+                  rounded-[8px]
+                  border
+                  border-black/[0.07]
+                  bg-white
+                  px-2
+                  text-[10px]
+                  text-slate-700
+                  outline-none
+                  dark:border-white/[0.07]
+                  dark:bg-white/[0.035]
+                  dark:text-slate-300
+                "
+              >
+                <option value="road">Route</option>
+                <option value="trail">Trail</option>
+                <option value="mixed">Mixte</option>
+              </select>
+            </label>
+
+            <label>
+              <span className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+                Km actuels
+              </span>
+              <MiniInput
+                placeholder="Km actuels"
+                type="number"
+                value={String(shoe.distanceKm)}
+                onChange={
+                  value =>
+                    updateShoe({
+                      distanceKm:
+                        optionalNumber(value) ?? 0,
+                    })
+                }
+              />
+            </label>
+
+            <label>
+              <span className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+                Alerte (km)
+              </span>
+              <MiniInput
+                placeholder="Alerte à partir de (km)"
+                type="number"
+                value={
+                  shoe.warningDistanceKm?.toString() ?? ''
+                }
+                onChange={
+                  value =>
+                    updateShoe({
+                      warningDistanceKm:
+                        optionalNumber(value),
+                    })
+                }
+              />
+            </label>
+
+            <label className="col-span-2">
+              <span className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+                Km maximum
+              </span>
+              <MiniInput
+                placeholder="Km maximum"
+                type="number"
+                value={
+                  shoe.maxDistanceKm?.toString() ?? ''
+                }
+                onChange={
+                  value =>
+                    updateShoe({
+                      maxDistanceKm:
+                        optionalNumber(value),
+                    })
+                }
+              />
+            </label>
+          </div>
+        )}
+
         {editing && (
           <div
             className="
@@ -309,6 +483,34 @@ export function ShoeRow({
               gap-1.5
             "
           >
+            <button
+              type="button"
+              onClick={() =>
+                setExpanded(
+                  value => !value,
+                )
+              }
+              className="
+                col-span-2
+                rounded-[7px]
+                border
+                border-emerald-500/20
+                bg-emerald-500/[0.06]
+                px-2
+                py-1.5
+                text-[8.5px]
+                font-semibold
+                text-emerald-700
+                transition
+                hover:bg-emerald-500/[0.1]
+                dark:text-emerald-300
+              "
+            >
+              {expanded
+                ? 'Fermer la modification'
+                : 'Modifier la paire'}
+            </button>
+
             <button
               type="button"
               onClick={() =>

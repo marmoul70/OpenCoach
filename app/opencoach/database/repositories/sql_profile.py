@@ -371,6 +371,13 @@ class SqlProfileRepository(ProfileRepository):
             database_shoe.active = shoe.active
             database_shoe.category = shoe.category
             database_shoe.preferred = shoe.preferred
+            # Les km saisis par l'athlète deviennent le kilométrage de
+            # départ : les activités rattachées s'y ajoutent au recalcul.
+            database_shoe.baseline_distance_km = _adjusted_baseline(
+                previous_distance=database_shoe.distance_km,
+                previous_baseline=database_shoe.baseline_distance_km,
+                new_distance=shoe.distance_km,
+            )
             database_shoe.distance_km = (
                 shoe.distance_km
             )
@@ -451,6 +458,13 @@ class SqlProfileRepository(ProfileRepository):
             database_bike.active = bike.active
             database_bike.category = bike.category
             database_bike.preferred = bike.preferred
+            # Les km saisis par l'athlète deviennent le kilométrage de
+            # départ : les activités rattachées s'y ajoutent au recalcul.
+            database_bike.baseline_distance_km = _adjusted_baseline(
+                previous_distance=database_bike.distance_km,
+                previous_baseline=database_bike.baseline_distance_km,
+                new_distance=bike.distance_km,
+            )
             database_bike.distance_km = (
                 bike.distance_km
             )
@@ -569,3 +583,20 @@ class SqlProfileRepository(ProfileRepository):
             return ""
 
         return value.isoformat()
+
+
+def _adjusted_baseline(
+    *,
+    previous_distance: float | None,
+    previous_baseline: float | None,
+    new_distance: float,
+) -> float:
+    """Reporte une modification manuelle des km sur la base de départ."""
+
+    if previous_distance is None:
+        # Nouvel équipement : aucune activité rattachée.
+        return float(new_distance)
+    baseline = float(previous_baseline or 0.0) + (
+        float(new_distance) - float(previous_distance)
+    )
+    return max(baseline, 0.0)

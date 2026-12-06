@@ -25,8 +25,15 @@ SPORT_NAMES = {
     204: "VTT",
     300: "Natation piscine",
     301: "Eau libre",
+    201: "Vélo d'intérieur",
+    400: "Cardio en salle",
     402: "Renforcement musculaire",
+    704: "Eau calme",
+    900: "Marche",
+    904: "Yoga",
+    1003: "Football",
     1005: "Tennis",
+    1200: "Entraînement hybride",
 }
 
 

@@ -29,6 +29,17 @@ from opencoach.models import (
     Watch,
 )
 from opencoach.services import ProfileService
+from opencoach.authentication.dependencies import (
+    get_current_athlete_profile_id,
+)
+from opencoach.database.models import (
+    Activity as ActivityRecord,
+    AthleteProfile as AthleteProfileRecord,
+)
+from opencoach.physiology.threshold_suggestion import suggest_threshold
+from opencoach.schemas.profile import ThresholdSuggestionResponse
+from datetime import date, datetime, timedelta
+from sqlalchemy import select
 
 
 router = APIRouter(
@@ -240,3 +251,51 @@ def reset_profile(
         return service.reset_profile()
     except ProfileRepositoryError as exc:
         _raise_profile_storage_unavailable(exc)
+
+
+_THRESHOLD_WINDOW_DAYS = 90
+
+
+@router.get(
+    "/threshold-suggestion",
+    response_model=ThresholdSuggestionResponse | None,
+)
+def get_threshold_suggestion(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> ThresholdSuggestionResponse | None:
+    """Seuil lactique mesuré par la montre, à valider par l'athlète."""
+
+    profile = db.get(AthleteProfileRecord, athlete_profile_id)
+    if profile is None:
+        return None
+
+    since = datetime.combine(
+        date.today() - timedelta(days=_THRESHOLD_WINDOW_DAYS),
+        datetime.min.time(),
+    )
+    measured = db.scalars(
+        select(ActivityRecord.lactate_threshold_heart_rate).where(
+            ActivityRecord.athlete_profile_id == athlete_profile_id,
+            ActivityRecord.start_at >= since,
+            ActivityRecord.lactate_threshold_heart_rate.is_not(None),
+        )
+    ).all()
+
+    suggestion = suggest_threshold(
+        measured_thresholds=measured,
+        current_threshold_bpm=profile.threshold_heart_rate_2,
+        current_zones=profile.heart_rate_zones,
+        max_heart_rate=profile.max_heart_rate,
+    )
+    if suggestion is None:
+        return None
+
+    return ThresholdSuggestionResponse(
+        lactate_threshold_bpm=suggestion.lactate_threshold_bpm,
+        activity_count=suggestion.activity_count,
+        current_threshold_bpm=suggestion.current_threshold_bpm,
+        current_zone_max_bpm=suggestion.current_zone_max_bpm,
+        proposed_zone_max_bpm=suggestion.proposed_zone_max_bpm,
+        reason=suggestion.reason,
+    )

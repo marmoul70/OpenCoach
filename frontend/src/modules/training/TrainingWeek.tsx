@@ -42,6 +42,10 @@ import {
 import {
   RaceReadinessLine,
 } from './RaceReadinessLine'
+
+import {
+  WeekOutlookCard,
+} from './WeekOutlookCard'
 import {
   fetchCoachTrajectory,
 } from './trajectoryApi'
@@ -771,6 +775,13 @@ phaseLabel={
           races={
             trajectory?.races
             ?? []
+          }
+        />
+
+
+        <WeekOutlookCard
+          weekStart={
+            weekStart
           }
         />
 

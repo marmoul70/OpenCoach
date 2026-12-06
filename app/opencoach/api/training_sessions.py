@@ -16,6 +16,13 @@ from opencoach.api.training_session_serializers import (
     to_response,
 )
 
+from opencoach.coaching.personal_advice import (
+    PersonalAdvice,
+    build_personal_advice,
+)
+from opencoach.coaching.personal_advice_context import (
+    load_personal_advice_context,
+)
 from opencoach.coaching.session_guidance import (
     SessionGuidanceStep,
     build_session_guidance,
@@ -50,6 +57,7 @@ from opencoach.schemas.training_session import (
     SessionGuidanceIntensityTargetResponse,
     SessionGuidanceStepResponse,
     SessionGuidanceResponse,
+    SessionPersonalAdviceResponse,
     SessionExecutionDebriefResponse,
     TrainingActivityCandidateResponse,
     TrainingEquipmentProposalResponse,
@@ -769,6 +777,43 @@ def get_training_session_guidance(
         analysis_targets=list(
             guidance.analysis_targets
         ),
+        personal_advice=[
+            SessionPersonalAdviceResponse(
+                category=advice.category,
+                title=advice.title,
+                message=advice.message,
+            )
+            for advice in _personal_advice(
+                db,
+                athlete_profile_id=athlete_profile_id,
+                session=session,
+            )
+        ],
+    )
+
+
+def _personal_advice(
+    db: Session,
+    *,
+    athlete_profile_id: UUID,
+    session,
+) -> tuple[PersonalAdvice, ...]:
+    """Conseils « Pour toi » d'une séance encore à faire."""
+
+    if session.status != "planned":
+        return ()
+
+    today = date.today()
+    context = load_personal_advice_context(
+        db,
+        athlete_profile_id=athlete_profile_id,
+        session_date=session.date,
+        today=today,
+    )
+    return build_personal_advice(
+        session,
+        context,
+        today=today,
     )
 
 

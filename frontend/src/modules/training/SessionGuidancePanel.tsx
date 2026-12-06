@@ -12,6 +12,10 @@ import {
   Target,
 } from 'lucide-react'
 
+import {
+  PersonalAdviceSection,
+} from './PersonalAdviceSection'
+
 import type {
   SessionGuidance,
   SessionGuidanceIntensityTarget,
@@ -69,6 +73,10 @@ export function SessionGuidancePanel({
             ),
           )}
       </div>
+
+      <PersonalAdviceSection
+        advice={guidance.personal_advice ?? []}
+      />
 
       <details
         className="

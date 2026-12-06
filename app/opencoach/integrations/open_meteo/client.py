@@ -40,6 +40,7 @@ class OpenMeteoClient:
         *,
         latitude: float,
         longitude: float,
+        forecast_days: int = 2,
     ) -> WeatherForecast:
         params = {
             "latitude":
@@ -58,7 +59,7 @@ class OpenMeteoClient:
                     "wind_speed_10m",
                 ]
             ),
-            "forecast_days": 2,
+            "forecast_days": forecast_days,
             "timezone": "auto",
         }
 

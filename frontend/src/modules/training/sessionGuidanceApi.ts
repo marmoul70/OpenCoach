@@ -42,6 +42,12 @@ export interface SessionGuidanceStep {
 }
 
 
+export interface SessionPersonalAdvice {
+  category: string
+  title: string
+  message: string
+}
+
 export interface SessionGuidance {
   session_type: string
 
@@ -64,6 +70,8 @@ export interface SessionGuidance {
   warnings: string[]
 
   analysis_targets: string[]
+
+  personal_advice?: SessionPersonalAdvice[]
 }
 
 

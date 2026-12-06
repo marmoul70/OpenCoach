@@ -1,0 +1,339 @@
+"""Chargement du contexte athlète utilisé par les conseils personnalisés.
+
+Toutes les requêtes sont filtrées par ``athlete_profile_id``. La météo est
+facultative : une erreur réseau ne bloque jamais la fiche de séance.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+from collections.abc import Callable
+from datetime import date, datetime, timedelta
+from statistics import mean
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from opencoach.coaching.personal_advice import (
+    AthleteAdviceContext,
+    CheckinSummary,
+    EasyPaceReference,
+    RaceSummary,
+    ShoeSummary,
+    WeatherSummary,
+)
+from opencoach.database.models import (
+    Activity,
+    AthleteProfile,
+    DailyCheckIn,
+    Race,
+    Shoe,
+    WellnessDaily,
+)
+from opencoach.weather.models import WeatherForecast
+
+
+# Activités de course sur route, quels que soient le fournisseur et la langue.
+ROAD_RUNNING_SPORT_TYPES = frozenset({"Run", "Course extérieure"})
+
+_EASY_PACE_WINDOW_DAYS = 42
+_EASY_PACE_MAX_ACTIVITIES = 6
+_EASY_PACE_MIN_ACTIVITIES = 3
+_EASY_PACE_MIN_DISTANCE_M = 5000
+_WEATHER_HORIZON_DAYS = 6
+_WEATHER_CACHE_SECONDS = 1800
+
+ForecastProvider = Callable[[float, float], WeatherForecast]
+
+_weather_cache: dict[tuple[float, float, date], tuple[float, WeatherForecast]] = {}
+_weather_lock = threading.Lock()
+
+
+def load_personal_advice_context(
+    db: Session,
+    *,
+    athlete_profile_id: UUID,
+    session_date: date,
+    today: date,
+    forecast_provider: ForecastProvider | None = None,
+) -> AthleteAdviceContext:
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    if profile is None:
+        return AthleteAdviceContext()
+
+    ctl, atl = _latest_form(db, athlete_profile_id, today)
+    return AthleteAdviceContext(
+        age_years=_age(profile.birth_date, today),
+        weight_kg=profile.weight_kg,
+        vma_kmh=profile.vma,
+        carbohydrates_per_hour=profile.carbohydrates_per_hour,
+        fluids_per_hour=profile.fluids_per_hour,
+        sodium_per_hour=profile.sodium_per_hour,
+        next_race=_next_race(db, athlete_profile_id, session_date),
+        shoes=_shoes(db, athlete_profile_id),
+        latest_checkin=_latest_checkin(db, athlete_profile_id, today),
+        fitness_ctl=ctl,
+        fatigue_atl=atl,
+        easy_pace=_easy_pace(db, profile, today),
+        weather=_weather(
+            profile,
+            session_date=session_date,
+            today=today,
+            forecast_provider=forecast_provider,
+        ),
+    )
+
+
+def _age(birth_date: date | None, today: date) -> int | None:
+    if birth_date is None:
+        return None
+    return today.year - birth_date.year - (
+        (today.month, today.day) < (birth_date.month, birth_date.day)
+    )
+
+
+def _next_race(
+    db: Session,
+    athlete_profile_id: UUID,
+    session_date: date,
+) -> RaceSummary | None:
+    race = db.scalars(
+        select(Race)
+        .where(
+            Race.athlete_profile_id == athlete_profile_id,
+            Race.date >= session_date,
+            Race.status == "planned",
+        )
+        .order_by(Race.date)
+        .limit(1)
+    ).first()
+    if race is None:
+        return None
+    return RaceSummary(
+        name=race.name,
+        date=race.date,
+        priority=str(race.priority or ""),
+        distance_km=race.distance_km,
+        elevation_gain_m=race.elevation_gain_m,
+        target_time_minutes=race.target_time_minutes,
+    )
+
+
+def _shoes(db: Session, athlete_profile_id: UUID) -> tuple[ShoeSummary, ...]:
+    shoes = db.scalars(
+        select(Shoe).where(
+            Shoe.athlete_profile_id == athlete_profile_id,
+            Shoe.active.is_(True),
+        )
+    ).all()
+    return tuple(
+        ShoeSummary(
+            label=f"{shoe.brand} {shoe.model}".strip(),
+            category=str(shoe.category or ""),
+            preferred=bool(shoe.preferred),
+            distance_km=float(shoe.distance_km or 0),
+            warning_distance_km=shoe.warning_distance_km,
+        )
+        for shoe in shoes
+    )
+
+
+def _latest_checkin(
+    db: Session,
+    athlete_profile_id: UUID,
+    today: date,
+) -> CheckinSummary | None:
+    checkin = db.scalars(
+        select(DailyCheckIn)
+        .where(
+            DailyCheckIn.athlete_profile_id == athlete_profile_id,
+            DailyCheckIn.date <= today,
+        )
+        .order_by(DailyCheckIn.date.desc())
+        .limit(1)
+    ).first()
+    if checkin is None:
+        return None
+    return CheckinSummary(
+        date=checkin.date,
+        energy_rating=checkin.energy_rating,
+        pain_wellness_rating=checkin.pain_wellness_rating,
+        illness=bool(checkin.illness),
+    )
+
+
+def _latest_form(
+    db: Session,
+    athlete_profile_id: UUID,
+    today: date,
+) -> tuple[float | None, float | None]:
+    """CTL/ATL les plus récentes, COROS d'abord (Intervals peut être figé)."""
+
+    rows = db.scalars(
+        select(WellnessDaily)
+        .where(
+            WellnessDaily.athlete_profile_id == athlete_profile_id,
+            WellnessDaily.date <= today,
+            WellnessDaily.date >= today - timedelta(days=3),
+            WellnessDaily.fitness_ctl.is_not(None),
+            WellnessDaily.fatigue_atl.is_not(None),
+        )
+        .order_by(WellnessDaily.date.desc())
+    ).all()
+    if not rows:
+        return None, None
+    rows = sorted(
+        rows,
+        key=lambda row: (row.provider != "coros", -row.date.toordinal()),
+    )
+    return rows[0].fitness_ctl, rows[0].fatigue_atl
+
+
+def _easy_pace(
+    db: Session,
+    profile: AthleteProfile,
+    today: date,
+) -> EasyPaceReference | None:
+    zone_max = _zone_two_max(profile)
+    if zone_max is None:
+        return None
+
+    since = datetime.combine(
+        today - timedelta(days=_EASY_PACE_WINDOW_DAYS),
+        datetime.min.time(),
+    )
+    activities = db.scalars(
+        select(Activity)
+        .where(
+            Activity.athlete_profile_id == profile.id,
+            Activity.sport_type.in_(ROAD_RUNNING_SPORT_TYPES),
+            Activity.start_at >= since,
+            Activity.distance_m >= _EASY_PACE_MIN_DISTANCE_M,
+            Activity.moving_time_seconds > 0,
+            Activity.average_heart_rate.is_not(None),
+            Activity.average_heart_rate <= zone_max,
+        )
+        .order_by(Activity.start_at.desc())
+    ).all()
+
+    # Une même sortie peut venir de deux fournisseurs : une par minute.
+    seen: set[datetime] = set()
+    samples: list[tuple[float, float]] = []
+    for activity in activities:
+        key = activity.start_at.replace(second=0, microsecond=0)
+        if key in seen:
+            continue
+        seen.add(key)
+        pace = activity.moving_time_seconds / (activity.distance_m / 1000)
+        samples.append((pace, float(activity.average_heart_rate)))
+        if len(samples) == _EASY_PACE_MAX_ACTIVITIES:
+            break
+
+    if len(samples) < _EASY_PACE_MIN_ACTIVITIES:
+        return None
+
+    paces = sorted(pace for pace, _ in samples)
+    # Au-delà de 3 sorties, on écarte la plus rapide et la plus lente.
+    if len(paces) > 3:
+        paces = paces[1:-1]
+    return EasyPaceReference(
+        fastest_seconds_per_km=paces[0],
+        slowest_seconds_per_km=paces[-1],
+        average_heart_rate=mean(heart_rate for _, heart_rate in samples),
+        activity_count=len(samples),
+    )
+
+
+def _zone_two_max(profile: AthleteProfile) -> float | None:
+    zones = profile.heart_rate_zones
+    if isinstance(zones, dict):
+        zone = zones.get("z2")
+        if isinstance(zone, dict) and isinstance(zone.get("max_bpm"), (int, float)):
+            return float(zone["max_bpm"])
+    return None
+
+
+def _weather(
+    profile: AthleteProfile,
+    *,
+    session_date: date,
+    today: date,
+    forecast_provider: ForecastProvider | None,
+) -> WeatherSummary | None:
+    if (
+        profile.latitude is None
+        or profile.longitude is None
+        or not 0 <= (session_date - today).days <= _WEATHER_HORIZON_DAYS
+    ):
+        return None
+
+    forecast = _cached_forecast(
+        latitude=round(profile.latitude, 2),
+        longitude=round(profile.longitude, 2),
+        today=today,
+        forecast_provider=forecast_provider or _default_forecast,
+    )
+    if forecast is None:
+        return None
+    return summarize_day_weather(forecast, session_date)
+
+
+def summarize_day_weather(
+    forecast: WeatherForecast,
+    target_date: date,
+) -> WeatherSummary | None:
+    """Résume la météo de la journée, entre 6 h et 21 h."""
+
+    hours = [
+        hour
+        for hour in forecast.hourly
+        if hour.time.date() == target_date and 6 <= hour.time.hour <= 21
+    ]
+    if not hours:
+        return None
+    return WeatherSummary(
+        min_temperature_c=min(hour.temperature for hour in hours),
+        max_temperature_c=max(hour.temperature for hour in hours),
+        max_precipitation_probability=max(
+            hour.precipitation_probability for hour in hours
+        ),
+        total_precipitation_mm=sum(hour.precipitation for hour in hours),
+        max_wind_kmh=max(hour.wind_speed for hour in hours),
+    )
+
+
+def _cached_forecast(
+    *,
+    latitude: float,
+    longitude: float,
+    today: date,
+    forecast_provider: ForecastProvider,
+) -> WeatherForecast | None:
+    key = (latitude, longitude, today)
+    now = time.monotonic()
+    with _weather_lock:
+        cached = _weather_cache.get(key)
+        if cached is not None and now - cached[0] < _WEATHER_CACHE_SECONDS:
+            return cached[1]
+    try:
+        forecast = forecast_provider(latitude, longitude)
+    except Exception:
+        # La météo est un bonus : la fiche reste disponible sans elle.
+        return None
+    with _weather_lock:
+        if len(_weather_cache) > 32:
+            _weather_cache.clear()
+        _weather_cache[key] = (now, forecast)
+    return forecast
+
+
+def _default_forecast(latitude: float, longitude: float) -> WeatherForecast:
+    from opencoach.integrations.open_meteo.client import OpenMeteoClient
+
+    return OpenMeteoClient(timeout_seconds=4.0).fetch_forecast(
+        latitude=latitude,
+        longitude=longitude,
+        forecast_days=_WEATHER_HORIZON_DAYS + 1,
+    )

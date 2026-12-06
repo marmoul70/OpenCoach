@@ -19,6 +19,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from opencoach.planning.sessions.prescription.strength import (
+    build_strength_exercises,
+    describe_strength_exercises,
+)
 from opencoach.planning.sessions.prescription.distance_target import (
     DistanceRepetitionTarget,
 )
@@ -648,9 +652,14 @@ def build_work_structure(
             stimulus=stimulus,
             available_minutes=available_minutes,
             continuous_minutes=available_minutes,
-            description=(
-                "Bloc de renforcement contrôlé pendant "
-                f"{available_minutes} min."
+            description=describe_strength_exercises(
+                build_strength_exercises(
+                    stimulus=stimulus,
+                    phase=phase,
+                    available_minutes=available_minutes,
+                    phase_week_index=phase_week_index,
+                ),
+                phase=phase,
             ),
         )
 
@@ -672,6 +681,14 @@ def _build_threshold(
             available_minutes=available_minutes,
             label="Seuil continu",
         )
+
+    rotating = _rotating_threshold(
+        phase=phase,
+        available_minutes=available_minutes,
+        phase_week_index=phase_week_index,
+    )
+    if rotating is not None:
+        return rotating
 
     if phase in {
         TrainingPhase.FOUNDATION,
@@ -920,12 +937,281 @@ def _estimate_speed_repetition_seconds(
     )
 
 
+# --------------------------------------------------------------------
+# Variantes VO2max : une forme différente chaque semaine de la phase.
+# Chaque variante remplit le temps disponible en ajustant le nombre de
+# répétitions (ou la taille de la pyramide), sans complément artificiel.
+# --------------------------------------------------------------------
+
+
+def _repeat_variant(
+    *,
+    work_seconds: int,
+    recovery_seconds: int,
+    minimum: int,
+    maximum: int,
+):
+    def build(available_seconds: int) -> tuple[WorkInterval, ...] | None:
+        cycle = work_seconds + recovery_seconds
+        repetitions = min(maximum, available_seconds // cycle)
+        if repetitions < minimum:
+            return None
+        return (
+            _duration_interval(
+                repetitions=repetitions,
+                work_seconds=work_seconds,
+                recovery_seconds=recovery_seconds,
+            ),
+        )
+
+    return build
+
+
+def _pyramid_variant(
+    *,
+    steps_by_size: tuple[tuple[int, ...], ...],
+    recovery_ratio: float,
+    max_rounds: int = 2,
+):
+    """Pyramide : paliers montants puis descendants (en minutes).
+
+    La plus grande pyramide qui tient est retenue, répétée deux fois
+    quand le temps le permet.
+    """
+
+    def build(available_seconds: int) -> tuple[WorkInterval, ...] | None:
+        options = []
+        for steps in steps_by_size:
+            pyramid = tuple(
+                _duration_interval(
+                    repetitions=1,
+                    work_seconds=step * 60,
+                    recovery_seconds=max(
+                        30,
+                        int(round(step * 60 * recovery_ratio / 15.0)) * 15,
+                    ),
+                )
+                for step in steps
+            )
+            seconds = sum(
+                interval.total_duration_seconds
+                for interval in pyramid
+            )
+            for rounds in range(1, max_rounds + 1):
+                if seconds * rounds <= available_seconds:
+                    options.append((seconds * rounds, pyramid * rounds))
+        if not options:
+            return None
+        return max(options, key=lambda item: item[0])[1]
+
+    return build
+
+
+def _fartlek_variant(available_seconds: int) -> tuple[WorkInterval, ...] | None:
+    """Fartlek 3-2-1 min répété : allures variées, récupération 1 min."""
+
+    block = (
+        _duration_interval(repetitions=1, work_seconds=180, recovery_seconds=60),
+        _duration_interval(repetitions=1, work_seconds=120, recovery_seconds=60),
+        _duration_interval(repetitions=1, work_seconds=60, recovery_seconds=90),
+    )
+    block_seconds = sum(
+        interval.total_duration_seconds
+        for interval in block
+    )
+    rounds = min(3, available_seconds // block_seconds)
+    if rounds < 2:
+        return None
+    return block * rounds
+
+
+_VO2MAX_BASE_VARIANTS = (
+    ("30/30", _repeat_variant(work_seconds=30, recovery_seconds=30, minimum=10, maximum=20)),
+    ("1 min / 1 min", _repeat_variant(work_seconds=60, recovery_seconds=60, minimum=6, maximum=12)),
+    ("Pyramide", _pyramid_variant(steps_by_size=((1, 2, 3, 2, 1), (1, 2, 1)), recovery_ratio=0.75)),
+)
+
+_VO2MAX_DEVELOPMENT_VARIANTS = (
+    ("3 min / 2 min", _repeat_variant(work_seconds=180, recovery_seconds=120, minimum=4, maximum=6)),
+    ("Pyramide", _pyramid_variant(steps_by_size=((1, 2, 3, 4, 3, 2, 1), (1, 2, 3, 2, 1)), recovery_ratio=0.6)),
+    ("30/30", _repeat_variant(work_seconds=30, recovery_seconds=30, minimum=12, maximum=24)),
+    ("Fartlek 3-2-1", _fartlek_variant),
+)
+
+
+def _duration_interval(
+    *,
+    repetitions: int,
+    work_seconds: int,
+    recovery_seconds: int,
+) -> WorkInterval:
+    if work_seconds % 60 == 0 and recovery_seconds % 60 == 0:
+        return _minutes_interval(
+            repetitions=repetitions,
+            work=work_seconds // 60,
+            recovery=recovery_seconds // 60,
+        )
+    return _seconds_interval(
+        repetitions=repetitions,
+        work=work_seconds,
+        recovery=recovery_seconds,
+    )
+
+
+def _rotating_vo2max(
+    *,
+    phase: TrainingPhase,
+    available_minutes: int,
+    phase_week_index: int,
+) -> WorkStructure | None:
+    if phase is TrainingPhase.BASE:
+        variants = _VO2MAX_BASE_VARIANTS
+    elif phase in {TrainingPhase.BUILD, TrainingPhase.SPECIFIC}:
+        variants = _VO2MAX_DEVELOPMENT_VARIANTS
+    else:
+        return None
+
+    return _first_fitting_variant(
+        stimulus=TrainingStimulus.VO2MAX,
+        variants=variants,
+        available_minutes=available_minutes,
+        phase_week_index=phase_week_index,
+    )
+
+
+_THRESHOLD_BASE_VARIANTS = (
+    ("Seuil fractionné", _repeat_variant(work_seconds=360, recovery_seconds=120, minimum=2, maximum=3)),
+    ("Seuil court", _repeat_variant(work_seconds=300, recovery_seconds=90, minimum=3, maximum=4)),
+    ("Seuil long", _repeat_variant(work_seconds=600, recovery_seconds=180, minimum=2, maximum=2)),
+)
+
+_THRESHOLD_DEVELOPMENT_VARIANTS = (
+    ("Seuil long", _repeat_variant(work_seconds=600, recovery_seconds=120, minimum=2, maximum=3)),
+    ("Seuil 2 × 15", _repeat_variant(work_seconds=900, recovery_seconds=180, minimum=2, maximum=2)),
+    ("Seuil 8 min", _repeat_variant(work_seconds=480, recovery_seconds=120, minimum=3, maximum=4)),
+    ("Seuil 5 min", _repeat_variant(work_seconds=300, recovery_seconds=60, minimum=4, maximum=6)),
+)
+
+
+def _rotating_threshold(
+    *,
+    phase: TrainingPhase,
+    available_minutes: int,
+    phase_week_index: int,
+) -> WorkStructure | None:
+    if phase is TrainingPhase.BASE:
+        variants = _THRESHOLD_BASE_VARIANTS
+    elif phase in {TrainingPhase.BUILD, TrainingPhase.SPECIFIC}:
+        variants = _THRESHOLD_DEVELOPMENT_VARIANTS
+    else:
+        return None
+    return _first_fitting_variant(
+        stimulus=TrainingStimulus.THRESHOLD,
+        variants=variants,
+        available_minutes=available_minutes,
+        phase_week_index=phase_week_index,
+    )
+
+
+def _first_fitting_variant(
+    *,
+    stimulus: TrainingStimulus,
+    variants,
+    available_minutes: int,
+    phase_week_index: int,
+) -> WorkStructure | None:
+    """Variante de la semaine, sinon la suivante qui tient dans le temps."""
+
+    available_seconds = available_minutes * 60
+    start = (phase_week_index - 1) % len(variants)
+    for offset in range(len(variants)):
+        name, build = variants[(start + offset) % len(variants)]
+        intervals = build(available_seconds)
+        if intervals is None:
+            continue
+        return WorkStructure(
+            structure_type=WorkStructureType.INTERVALS,
+            stimulus=stimulus,
+            available_minutes=available_minutes,
+            intervals=intervals,
+            description=_format_variant_description(name, intervals),
+        )
+    return None
+
+
+def _interval_seconds(
+    value: int | None,
+    unit: WorkDurationUnit | None,
+) -> int | None:
+    if value is None or unit is None:
+        return None
+    return value * 60 if unit is WorkDurationUnit.MINUTES else value
+
+
+def _format_seconds(seconds: int) -> str:
+    minutes, rest = divmod(seconds, 60)
+    if minutes == 0:
+        return f"{rest} s"
+    return f"{minutes} min {rest:02d}" if rest else f"{minutes} min"
+
+
+def _format_variant_description(
+    name: str,
+    intervals: tuple[WorkInterval, ...],
+) -> str:
+    # Motif répété (pyramide doublée, fartlek) : décrit une seule fois.
+    pattern = intervals
+    for size in range(1, len(intervals) // 2 + 1):
+        if len(intervals) % size == 0 and intervals[:size] * (
+            len(intervals) // size
+        ) == intervals:
+            pattern = intervals[:size]
+            break
+    rounds = len(intervals) // len(pattern)
+
+    parts = []
+    for interval in pattern:
+        work = _interval_seconds(interval.work_duration, interval.work_unit)
+        recovery = _interval_seconds(
+            interval.recovery_duration,
+            interval.recovery_unit,
+        )
+        text = _format_seconds(work or 0)
+        if recovery:
+            text += f" (récup. {_format_seconds(recovery)})"
+        parts.append(text)
+
+    if len(pattern) == 1:
+        interval = pattern[0]
+        work = _interval_seconds(interval.work_duration, interval.work_unit)
+        recovery = _interval_seconds(
+            interval.recovery_duration,
+            interval.recovery_unit,
+        )
+        text = f"{interval.repetitions * rounds} × {_format_seconds(work or 0)}"
+        if recovery:
+            text += f" / récupération {_format_seconds(recovery)}"
+        return f"{name} : {text}."
+
+    prefix = f"{rounds} × [" if rounds > 1 else ""
+    suffix = "]" if rounds > 1 else ""
+    return f"{name} : {prefix}" + ", ".join(parts) + f"{suffix}."
+
+
 def _build_vo2max(
     *,
     phase: TrainingPhase,
     available_minutes: int,
     phase_week_index: int,
 ) -> WorkStructure:
+    rotating = _rotating_vo2max(
+        phase=phase,
+        available_minutes=available_minutes,
+        phase_week_index=phase_week_index,
+    )
+    if rotating is not None:
+        return rotating
+
     if phase is TrainingPhase.BASE:
         base_candidates = (
             _seconds_interval(

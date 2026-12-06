@@ -1,0 +1,77 @@
+from opencoach.planning.sessions.prescription.strength import (
+    build_strength_exercises,
+    describe_strength_exercises,
+)
+from opencoach.planning.stimulus.training import TrainingStimulus
+from opencoach.planning.weekly.training_envelope import TrainingPhase
+
+
+def _names(exercises):
+    return [exercise.name for exercise in exercises]
+
+
+def test_exercises_follow_the_phase() -> None:
+    base = build_strength_exercises(
+        stimulus=TrainingStimulus.STRENGTH_LOWER_BODY,
+        phase=TrainingPhase.BASE,
+        available_minutes=20,
+    )
+    specific = build_strength_exercises(
+        stimulus=TrainingStimulus.STRENGTH_LOWER_BODY,
+        phase=TrainingPhase.SPECIFIC,
+        available_minutes=20,
+    )
+    assert "Squat gobelet" in _names(base)
+    assert "Descente de marche excentrique (step-down)" in _names(specific)
+    assert len(base) == 5
+
+
+def test_short_session_keeps_three_exercises() -> None:
+    exercises = build_strength_exercises(
+        stimulus=TrainingStimulus.STRENGTH_CORE,
+        phase=TrainingPhase.BUILD,
+        available_minutes=8,
+    )
+    assert len(exercises) == 3
+
+
+def test_rotation_and_progression_by_week() -> None:
+    week_one = build_strength_exercises(
+        stimulus=TrainingStimulus.STRENGTH_LOWER_BODY,
+        phase=TrainingPhase.BASE,
+        available_minutes=25,
+        phase_week_index=1,
+    )
+    week_three = build_strength_exercises(
+        stimulus=TrainingStimulus.STRENGTH_LOWER_BODY,
+        phase=TrainingPhase.BASE,
+        available_minutes=25,
+        phase_week_index=3,
+    )
+    assert _names(week_one)[0] != _names(week_three)[0]
+    assert all(exercise.sets == 4 for exercise in week_three)
+
+
+def test_taper_uses_light_maintenance() -> None:
+    exercises = build_strength_exercises(
+        stimulus=TrainingStimulus.STRENGTH_LOWER_BODY,
+        phase=TrainingPhase.TAPER,
+        available_minutes=20,
+        phase_week_index=4,
+    )
+    assert all(exercise.sets == 2 for exercise in exercises)
+
+
+def test_description_lists_sets_and_reps() -> None:
+    exercises = build_strength_exercises(
+        stimulus=TrainingStimulus.STRENGTH_LOWER_BODY,
+        phase=TrainingPhase.SPECIFIC,
+        available_minutes=12,
+    )
+    description = describe_strength_exercises(
+        exercises,
+        phase=TrainingPhase.SPECIFIC,
+    )
+    assert description.startswith("Exercices : 1) ")
+    assert "3 × " in description
+    assert "réceptions souples" in description

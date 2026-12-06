@@ -1,7 +1,9 @@
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import Boolean, Float, ForeignKey, String
+from datetime import datetime
+
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from opencoach.database.base import Base
@@ -72,6 +74,13 @@ class Shoe(Base):
 
     max_distance_km: Mapped[float | None] = mapped_column(
         Float,
+        nullable=True,
+    )
+
+    # Date de la dernière saisie des km : seules les sorties
+    # postérieures sont ajoutées automatiquement à la paire.
+    mileage_reference_at: Mapped[datetime | None] = mapped_column(
+        DateTime,
         nullable=True,
     )
 

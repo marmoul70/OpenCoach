@@ -326,6 +326,11 @@ def _sync_target(
 
         return False
 
+    _assign_new_activities_to_shoes(
+        session,
+        target.athlete_profile_id,
+    )
+
     SystemNotificationState().mark_success(
         _notification_key(
             target.user_id
@@ -343,6 +348,34 @@ def _sync_target(
     )
 
     return True
+
+
+def _assign_new_activities_to_shoes(
+    session: Session,
+    athlete_profile_id: UUID,
+) -> None:
+    """Ajoute les nouvelles sorties au compteur des chaussures.
+
+    Un échec n'interrompt jamais la synchronisation.
+    """
+
+    from opencoach.equipment.auto_assignment import (
+        assign_new_activities_to_shoes,
+    )
+
+    try:
+        assign_new_activities_to_shoes(
+            session,
+            athlete_profile_id,
+        )
+        session.commit()
+    except Exception as exc:  # noqa: BLE001
+        session.rollback()
+        print(
+            "[AVERTISSEMENT] Affectation automatique "
+            f"des chaussures impossible : {exc}",
+            file=sys.stderr,
+        )
 
 
 def main(

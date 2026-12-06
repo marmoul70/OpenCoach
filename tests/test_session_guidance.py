@@ -441,8 +441,14 @@ def test_strength_session_lists_prescribed_exercises() -> None:
 
     guidance = build_session_guidance(training_session)
 
-    assert guidance.main_set[0].description.startswith("Exercices : 1)")
-    assert guidance.main_set[0].duration_minutes == 15
+    main = guidance.main_set[0]
+    assert main.description == (
+        "Exercices :\n1) Fentes arrière 3 × 10 par jambe"
+    )
+    assert main.duration_minutes == 15
+    # Pas d'échauffement prescrit : la fiche propose une mobilité dynamique.
+    assert guidance.warmup[0].title == "Mobilité dynamique"
+    assert guidance.cooldown
 
 
 def test_multi_interval_variant_keeps_block_description() -> None:
@@ -489,3 +495,20 @@ def test_new_session_types_have_dedicated_guidance(session_type: str) -> None:
     assert guidance.objective != session_type
     assert guidance.execution_advice
     assert "Respecter les consignes" not in guidance.main_set[0].description
+
+
+def test_exercise_list_is_one_exercise_per_line() -> None:
+    from opencoach.coaching.session_guidance import _format_exercise_list
+
+    text = _format_exercise_list(
+        "Travail contrôlé. Structure : Exercices : 1) Fentes 3 × 10; "
+        "2) Chaise isométrique 3 × 45 s. Récupération 60 à 90 s."
+    )
+
+    assert text == (
+        "Travail contrôlé.\n"
+        "Exercices :\n"
+        "1) Fentes 3 × 10\n"
+        "2) Chaise isométrique 3 × 45 s\n"
+        "Récupération 60 à 90 s."
+    )

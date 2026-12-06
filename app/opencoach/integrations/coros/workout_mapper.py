@@ -6,6 +6,7 @@ import json
 import math
 import re
 import unicodedata
+from contextvars import ContextVar
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import Any
@@ -29,10 +30,43 @@ class CorosScheduledWorkoutPayload:
         return {"date": self.date, "course": self.course}
 
 
+# Séances guidées au ressenti : la fréquence cardiaque et l'allure n'y sont
+# pas des cibles pertinentes (côtes courtes, descentes techniques).
+_FEEL_BASED_SESSION_TYPES = frozenset(
+    {
+        "uphill_strength",
+        "uphill_strength_endurance",
+        "downhill_specificity",
+    }
+)
+
+_OPEN_INTENSITY: ContextVar[bool] = ContextVar(
+    "_OPEN_INTENSITY",
+    default=False,
+)
+
+
 def map_training_session_to_coros(
     session: TrainingSession,
 ) -> CorosScheduledWorkoutPayload:
-    """Convertit une séance planifiée sans inventer de prescription."""
+    """Convertit une séance planifiée sans inventer de prescription.
+
+    Pour une séance guidée au ressenti, une étape sans cible pilotable est
+    envoyée sans intensité plutôt que refusée.
+    """
+
+    token = _OPEN_INTENSITY.set(
+        session.type in _FEEL_BASED_SESSION_TYPES
+    )
+    try:
+        return _map_training_session_to_coros(session)
+    finally:
+        _OPEN_INTENSITY.reset(token)
+
+
+def _map_training_session_to_coros(
+    session: TrainingSession,
+) -> CorosScheduledWorkoutPayload:
 
     if session.id is None:
         raise CorosWorkoutMappingError(
@@ -751,10 +785,14 @@ def _select_intensity_source(
     """
     if isinstance(block_intensity, dict):
         candidate = {"intensity": block_intensity}
+        # Une cible pilotable de la séance reste préférée à une étape libre.
+        token = _OPEN_INTENSITY.set(False)
         try:
             _intensity_fields(candidate, sport_type)
         except CorosWorkoutMappingError:
             return fallback_prescription
+        finally:
+            _OPEN_INTENSITY.reset(token)
         return candidate
     return fallback_prescription
 
@@ -817,6 +855,16 @@ def _intensity_fields(
                 "intensityValueStart": fastest,
                 "intensityValueEnd": slowest,
             }
+
+    # Séance guidée au ressenti (côtes, descentes) : la fréquence cardiaque
+    # et l'allure n'y sont pas des cibles pertinentes. L'étape est envoyée
+    # sans cible d'intensité ; l'effort attendu figure dans la description.
+    if _OPEN_INTENSITY.get() and any(
+        isinstance(target, dict)
+        and str(target.get("reference") or "").strip().lower() == "rpe"
+        for target in targets
+    ):
+        return {}
 
     raise CorosWorkoutMappingError(
         "La prescription est uniquement exprimée en RPE ou dans une unité "

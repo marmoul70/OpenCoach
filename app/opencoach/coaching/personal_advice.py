@@ -181,10 +181,15 @@ def _race_advice(
             "Reproduis les conditions de course : terrain, matériel, "
             "ravitaillement et gestion des montées en marche active."
         )
-        if race.target_time_minutes:
+        if race.priority == "primary" and race.target_time_minutes:
             message += (
                 f" Visé : {_format_duration(race.target_time_minutes)} "
                 f"le jour J — {goal}."
+            )
+        else:
+            message += (
+                f" {goal[0].upper()}{goal[1:]} ; le temps conseillé est "
+                "dans le plan de course."
             )
     elif session.type in _UPHILL_TYPES and race.elevation_gain_m:
         message = (

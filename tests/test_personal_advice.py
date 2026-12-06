@@ -92,6 +92,8 @@ def test_long_run_gives_nutrition_totals_and_race_rehearsal() -> None:
     assert "La trace des maquisards" in nutrition
     assert "Repères par défaut" in nutrition
     assert "finir en gardant de la marge" in advice["race"].message
+    assert "Visé : 6 h" not in advice["race"].message
+    assert "plan de course" in advice["race"].message
 
 
 def test_profile_nutrition_values_replace_defaults() -> None:

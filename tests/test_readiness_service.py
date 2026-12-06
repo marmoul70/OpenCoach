@@ -844,3 +844,26 @@ def test_readiness_rejects_a_day_without_any_usable_recovery_metric():
         match="aucune mesure exploitable",
     ):
         service.calculate(uuid4(), TARGET_DATE)
+
+def test_readiness_uses_previous_night_when_today_only_has_load():
+    """La nuit n'est pas encore remontée : mesures de la veille, signalées."""
+
+    repository = FakeWellnessRepository(
+        current=WellnessDay(
+            provider="coros",
+            date=TARGET_DATE,
+            fitness_ctl=40.0,
+            fatigue_atl=35.0,
+        ),
+        history=create_history(days=20),
+    )
+    service = create_service(repository)
+
+    result = service.calculate(uuid4(), TARGET_DATE)
+
+    assert result.source_date == TARGET_DATE - timedelta(days=1)
+    assert result.data_status == "stale"
+    assert result.current.hrv == 50.0
+    assert all(
+        signal.level != "unavailable" for signal in result.readiness.signals
+    )

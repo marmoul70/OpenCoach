@@ -11,6 +11,7 @@ from .load_estimation import (
 from opencoach.models import Activity, TrainingSession
 
 from .daily_load import DailyTrainingLoad
+from .load_scale import athlete_load_scale
 
 
 class DailyTrainingLoadService:
@@ -25,6 +26,23 @@ class DailyTrainingLoadService:
         self.training_session_repository = (
             training_session_repository
         )
+        self._load_scales: dict[tuple[UUID, date], float] = {}
+
+    def load_scale(
+        self,
+        athlete_profile_id: UUID,
+        reference_date: date,
+    ) -> float:
+        """Échelle charge estimée → charge mesurée de l'athlète."""
+
+        key = (athlete_profile_id, reference_date)
+        if key not in self._load_scales:
+            self._load_scales[key] = athlete_load_scale(
+                self.activity_repository,
+                athlete_profile_id,
+                reference_date,
+            )
+        return self._load_scales[key]
 
     def calculate(
         self,
@@ -99,9 +117,15 @@ class DailyTrainingLoadService:
             for activity in activities
         )
 
+        scale = (
+            self.load_scale(athlete_profile_id, target_date)
+            if manual_sessions
+            else 1.0
+        )
         estimated_load = sum(
             estimate_session_load(
                 session,
+                scale,
             )
             for session in manual_sessions
         )

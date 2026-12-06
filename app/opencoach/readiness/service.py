@@ -24,6 +24,16 @@ from .models import DailyReadiness, ReadinessBaseline
 from .scoring import calculate_daily_readiness
 
 
+_PHYSIOLOGY_FALLBACK_DAYS = 1
+
+
+def _has_physiology(day: WellnessDay) -> bool:
+    return any(
+        value is not None
+        for value in (day.hrv, day.resting_hr, day.sleep_seconds, day.sleep_score)
+    )
+
+
 class ReadinessServiceError(RuntimeError):
     """Erreur métier du service Daily Readiness."""
 
@@ -91,13 +101,26 @@ class ReadinessService:
             )
 
         source_date = latest_import.date
-        current_imports = self.repository.list_range(
+        current_aggregation, current = self._aggregate_day(
             athlete_profile_id,
             source_date,
-            source_date,
         )
-        current_aggregation = aggregate_wellness_days(current_imports)
-        current = current_aggregation.days[-1] if current_aggregation.days else None
+        # La nuit n'est pas encore remontée de la montre (seule la charge
+        # est connue) : les mesures de la veille, signalées comme
+        # anciennes, valent mieux qu'un score parfait calculé sans mesure.
+        if (
+            current is not None
+            and not _has_physiology(current)
+            and (current.fitness_ctl is not None or current.fatigue_atl is not None)
+        ):
+            previous_date = source_date - timedelta(days=_PHYSIOLOGY_FALLBACK_DAYS)
+            previous_aggregation, previous = self._aggregate_day(
+                athlete_profile_id,
+                previous_date,
+            )
+            if previous is not None and _has_physiology(previous):
+                source_date = previous_date
+                current_aggregation, current = previous_aggregation, previous
         if current is None:
             raise ReadinessDataUnavailableError(
                 "Aucune donnée Wellness exploitable n'est disponible dans OpenCoach "
@@ -177,6 +200,15 @@ class ReadinessService:
             data_status=data_status,
             data_conflicts=tuple(sorted(set(data_conflicts))),
         )
+
+    def _aggregate_day(
+        self,
+        athlete_profile_id: UUID,
+        day: date,
+    ) -> tuple[WellnessAggregation, WellnessDay | None]:
+        imports = self.repository.list_range(athlete_profile_id, day, day)
+        aggregation = aggregate_wellness_days(imports)
+        return aggregation, (aggregation.days[-1] if aggregation.days else None)
 
     def describe_recovery(
         self,

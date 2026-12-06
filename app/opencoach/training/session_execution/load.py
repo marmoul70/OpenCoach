@@ -21,6 +21,8 @@ from .status import AssessmentStatus
 def assess_session_load(
     session: TrainingSession,
     activity: Activity | None,
+    *,
+    load_scale: float = 1.0,
 ) -> SessionExecutionLoadAssessment:
     """Compare la charge prescrite à la charge mesurée.
 
@@ -34,6 +36,7 @@ def assess_session_load(
 
     planned_load = estimate_prescribed_load(
         session,
+        load_scale,
     )
 
     metric = _assess_training_load(

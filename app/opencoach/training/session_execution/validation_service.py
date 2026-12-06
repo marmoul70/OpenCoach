@@ -20,6 +20,7 @@ from opencoach.planning.sessions.prescription.integrity import (
     validate_training_session_prescription,
 )
 from opencoach.models import Activity, ActivityDetail, TrainingSession
+from opencoach.training.load_scale import athlete_load_scale
 from opencoach.training.session_execution.models import SessionExecutionAssessment
 from opencoach.training.session_execution.analyzer import (
     analyze_session_execution,
@@ -151,6 +152,11 @@ class ValidateTrainingSessionService:
             session,
             activity,
             detail,
+            load_scale=athlete_load_scale(
+                self.activity_repository,
+                athlete_profile_id,
+                session.date,
+            ),
         )
         return TrainingSessionReviewResult(
             status="ok",
@@ -255,6 +261,11 @@ class ValidateTrainingSessionService:
             session,
             activity,
             detail,
+            load_scale=athlete_load_scale(
+                self.activity_repository,
+                athlete_profile_id,
+                session.date,
+            ),
         )
 
         validated_session = replace(

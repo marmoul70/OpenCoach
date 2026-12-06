@@ -949,3 +949,64 @@ def test_rejects_recovery_phase_on_continuous_workout_without_interval_recovery(
         match="phase recovery isolée",
     ):
         map_training_session_to_coros(session)
+
+
+def _uphill_rpe_prescription() -> dict:
+    rpe = {
+        "targets": [
+            {"reference": "rpe", "minimum": 7, "maximum": 8, "unit": "/10"},
+        ],
+    }
+    easy = {
+        "targets": [
+            {"reference": "heart_rate", "minimum": 132, "maximum": 149, "unit": "bpm"},
+        ],
+    }
+    return {
+        "version": 2,
+        "blocks": [
+            {"name": "Échauffement", "phase": "warmup", "duration_minutes": 10, "intensity": easy},
+            {"name": "Répétitions en montée", "phase": "main", "duration_minutes": 22, "intensity": rpe},
+            {"name": "Retour au calme", "phase": "cooldown", "duration_minutes": 5, "intensity": easy},
+        ],
+        "work_structure": {
+            "type": "repeats",
+            "intervals": [
+                {
+                    "repetitions": 6,
+                    "work_duration": 2,
+                    "work_unit": "minutes",
+                    "recovery_duration": 2,
+                    "recovery_unit": "minutes",
+                },
+            ],
+        },
+        "intensity": rpe,
+    }
+
+
+def test_feel_based_uphill_repeats_are_sent_without_intensity_target() -> None:
+    session = make_session(
+        sport_type="TrailRun",
+        prescription=_uphill_rpe_prescription(),
+    )
+    session.type = "uphill_strength"
+
+    payload = map_training_session_to_coros(session)
+
+    sections = payload.course["sections"]
+    assert sections[0]["intensityType"] == 1
+    group = sections[1]
+    assert group["repeats"] == 5
+    assert "intensityType" not in group["sets"][0]
+    # Sans bloc facile, la récupération reste elle aussi au ressenti.
+    assert "intensityType" not in group["sets"][1]
+    assert "intensityType" not in sections[2]
+    assert sections[-1]["intensityType"] == 1
+
+
+def test_rpe_only_easy_session_is_still_refused() -> None:
+    session = make_session(prescription=_uphill_rpe_prescription())
+
+    with pytest.raises(CorosWorkoutMappingError, match="uniquement exprimée en RPE"):
+        map_training_session_to_coros(session)

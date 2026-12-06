@@ -160,4 +160,21 @@ describe('AthleteEquipmentSection', () => {
 
     expect(screen.queryAllByRole('textbox').length).toBeGreaterThan(before)
   })
+
+  it('modifie une chaussure existante', () => {
+    render(<AthleteEquipmentSection equipment={EQUIPMENT} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /^Modifier$/ }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Modifier la paire' })[0])
+
+    fireEvent.change(screen.getByDisplayValue('Speedgoat'), {
+      target: { value: 'Speedgoat 6' },
+    })
+    fireEvent.change(screen.getByDisplayValue('300'), {
+      target: { value: '420' },
+    })
+
+    expect(screen.getAllByText(/Speedgoat 6/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/420/).length).toBeGreaterThan(0)
+  })
 })

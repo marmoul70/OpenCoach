@@ -35,30 +35,39 @@ export function SessionGuidancePanel({
           divide-black/[0.06] dark:divide-white/[0.07]
         "
       >
-        <ExecutionStage
-          number={1}
-          title="Échauffement"
-          steps={
-            guidance.warmup
-          }
-        />
-
-        <ExecutionStage
-          number={2}
-          title="Cœur de séance"
-          steps={
-            guidance.main_set
-          }
-          emphasized
-        />
-
-        <ExecutionStage
-          number={3}
-          title="Retour au calme"
-          steps={
-            guidance.cooldown
-          }
-        />
+        {[
+          {
+            title: 'Échauffement',
+            steps: guidance.warmup,
+            emphasized: false,
+          },
+          {
+            title: 'Cœur de séance',
+            steps: guidance.main_set,
+            emphasized: true,
+          },
+          {
+            title: 'Retour au calme',
+            steps: guidance.cooldown,
+            emphasized: false,
+          },
+        ]
+          // Une étape vide (renforcement sans échauffement prescrit…)
+          // n'est pas affichée ; le cœur de séance reste toujours visible.
+          .filter(
+            (stage) => stage.emphasized || stage.steps.length > 0,
+          )
+          .map(
+            (stage, index) => (
+              <ExecutionStage
+                key={stage.title}
+                number={index + 1}
+                title={stage.title}
+                steps={stage.steps}
+                emphasized={stage.emphasized}
+              />
+            ),
+          )}
       </div>
 
       <details
@@ -588,6 +597,7 @@ function GuidanceStepCard({
               className={[
                 (
                   'training-guidance-v3__step-description '
+                  + 'whitespace-pre-line '
                   + 'text-[10.5px] leading-[1.5] '
                   + 'text-[var(--oc-muted)] '
                   + 'text-[var(--oc-muted)]'

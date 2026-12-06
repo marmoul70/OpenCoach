@@ -14,6 +14,7 @@ Les explications riches sont dérivées dans cette couche dédiée.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, replace
 
 from opencoach.models import (
@@ -259,6 +260,12 @@ def _steps_from_prescription(
         else:
             main_set.append(step)
 
+    if session.type in _STRENGTH_TYPES:
+        if not warmup:
+            warmup.append(_STRENGTH_WARMUP)
+        if not cooldown:
+            cooldown.append(_STRENGTH_COOLDOWN)
+
     return (
         tuple(warmup),
         tuple(main_set),
@@ -266,11 +273,82 @@ def _steps_from_prescription(
     )
 
 
+_STRENGTH_TYPES = frozenset(
+    {
+        "strength_lower_body",
+        "strength_core",
+    }
+)
+
+_STRENGTH_WARMUP = SessionGuidanceStep(
+    title="Mobilité dynamique",
+    description=(
+        "2 à 3 min : cercles de chevilles et de hanches, montées de genoux, "
+        "quelques squats sans charge avant la première série."
+    ),
+)
+
+_STRENGTH_COOLDOWN = SessionGuidanceStep(
+    title="Retour au calme",
+    description=(
+        "Quelques minutes d'étirements doux des mollets, cuisses "
+        "et fessiers, sans forcer."
+    ),
+)
+
+_EXERCISE_ITEM_PATTERN = re.compile(r"\s*(\d+\))\s*")
+
+
+def _format_exercise_list(
+    description: str,
+) -> str:
+    """Met un exercice par ligne : « Exercices : 1) …; 2) … » → liste."""
+
+    marker = "Exercices :"
+    position = description.find(marker)
+
+    if position < 0:
+        return description
+
+    before = description[:position].strip()
+    rest = description[position + len(marker):]
+    end = rest.find(". ")
+    items_text = rest if end < 0 else rest[:end]
+    after = "" if end < 0 else rest[end + 2:].strip()
+
+    items = [
+        item.strip(" ;.")
+        for item in _EXERCISE_ITEM_PATTERN.split(items_text)
+        if item.strip(" ;.")
+    ]
+    lines = [
+        f"{items[index]} {items[index + 1]}"
+        for index in range(0, len(items) - 1, 2)
+        if re.fullmatch(r"\d+\)", items[index])
+    ]
+
+    if not lines:
+        return description
+
+    parts = [
+        part
+        for part in (
+            before.removesuffix("Structure :").strip(),
+            "Exercices :\n" + "\n".join(lines),
+            after,
+        )
+        if part
+    ]
+    return "\n".join(parts)
+
+
 def _step_from_block(
     block: dict,
 ) -> SessionGuidanceStep:
     duration = block.get("duration_minutes")
-    description = block["description"].strip()
+    description = _format_exercise_list(
+        block["description"].strip()
+    )
 
     intensity = block.get("intensity")
     raw_targets = (

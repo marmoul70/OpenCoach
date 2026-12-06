@@ -1,0 +1,95 @@
+from datetime import date
+
+from opencoach.planning.race_plan import (
+    RacePlanInput,
+    TrailReference,
+    build_race_plan,
+)
+
+
+TODAY = date(2026, 12, 6)
+
+
+def race(**overrides) -> RacePlanInput:
+    values = dict(
+        name="La trace des maquisards",
+        date=date(2027, 2, 6),
+        priority="training",
+        distance_km=42,
+        elevation_gain_m=1300,
+        target_time_minutes=360,
+        vma_kmh=15,
+        experience="intermediate",
+        zone_two_max_bpm=149,
+        zone_three_max_bpm=157,
+        zone_four_max_bpm=168,
+        trail_shoe="Asics Trabuco 14",
+    )
+    values.update(overrides)
+    return RacePlanInput(**values)
+
+
+def sections(plan):
+    return {section.title.split(" (")[0]: section.items for section in plan.sections}
+
+
+def test_km_effort_and_vma_estimate() -> None:
+    plan = build_race_plan(race(), today=TODAY)
+
+    assert plan.km_effort == 55
+    assert plan.days_until == 62
+    assert (plan.estimated_time_min_minutes, plan.estimated_time_max_minutes) == (400, 460)
+    assert plan.verdict == "ambitious"
+
+
+def test_recent_trail_runs_refine_the_estimate() -> None:
+    plan = build_race_plan(
+        race(trail_reference=TrailReference(km_effort=20.65, moving_minutes=106)),
+        today=TODAY,
+    )
+
+    assert (plan.estimated_time_min_minutes, plan.estimated_time_max_minutes) == (355, 400)
+    assert plan.verdict == "realistic"
+    assert "sorties trail récentes" in plan.summary
+
+
+def test_training_race_aims_for_controlled_finish_and_eats_for_it() -> None:
+    plan = build_race_plan(race(), today=TODAY)
+    content = sections(plan)
+
+    assert plan.recommended_time_minutes == 460
+    assert "Vise environ 7 h 40" in content["Stratégie"][0]
+    assert "Sur environ 7 h 40" in content["Alimentation"][0]
+    assert "finir en contrôle" in plan.summary
+
+
+def test_primary_race_keeps_target_and_higher_climb_cap() -> None:
+    plan = build_race_plan(race(priority="primary"), today=TODAY)
+    content = sections(plan)
+
+    assert plan.recommended_time_minutes == 360
+    assert any("168 bpm" in item for item in content["Intensité"])
+    assert "Sur environ 6 h" in content["Alimentation"][0]
+    assert "progression" in plan.summary
+
+
+def test_equipment_mentions_shoe_and_poles_for_big_climbs() -> None:
+    content = sections(build_race_plan(race(), today=TODAY))
+
+    assert content["Matériel"][0].startswith("Asics Trabuco 14")
+    assert any("Bâtons" in item for item in content["Matériel"])
+    assert "À tester d'ici là" in content
+
+
+def test_plan_without_physiology_still_gives_guidance() -> None:
+    plan = build_race_plan(
+        race(vma_kmh=None, zone_two_max_bpm=None, target_time_minutes=None),
+        today=TODAY,
+    )
+    content = sections(plan)
+
+    assert plan.estimated_time_min_minutes is None
+    assert plan.verdict is None
+    assert "Intensité" not in content
+    assert "Stratégie" in content
+    assert "Matériel" in content

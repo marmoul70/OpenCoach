@@ -32,6 +32,7 @@ from opencoach.database.models import (
     Shoe,
     WellnessDaily,
 )
+from opencoach.planning.race_plan import TrailReference
 from opencoach.weather.models import WeatherForecast
 
 
@@ -138,6 +139,64 @@ def _shoes(db: Session, athlete_profile_id: UUID) -> tuple[ShoeSummary, ...]:
         )
         for shoe in shoes
     )
+
+
+def load_trail_shoe_label(
+    db: Session,
+    *,
+    athlete_profile_id: UUID,
+) -> str | None:
+    """Chaussure de trail à privilégier (préférée, puis la moins usée)."""
+
+    trail = [
+        shoe
+        for shoe in _shoes(db, athlete_profile_id)
+        if shoe.category == "trail"
+    ]
+    if not trail:
+        return None
+    trail.sort(key=lambda shoe: (not shoe.preferred, shoe.distance_km))
+    return trail[0].label
+
+
+TRAIL_RUNNING_SPORT_TYPES = frozenset({"TrailRun", "Trail"})
+_TRAIL_REFERENCE_WINDOW_DAYS = 70
+_TRAIL_REFERENCE_MIN_SECONDS = 75 * 60
+
+
+def load_trail_reference(
+    db: Session,
+    *,
+    athlete_profile_id: UUID,
+    today: date,
+) -> TrailReference | None:
+    """Sortie trail récente la plus longue, en km-effort."""
+
+    since = datetime.combine(
+        today - timedelta(days=_TRAIL_REFERENCE_WINDOW_DAYS),
+        datetime.min.time(),
+    )
+    activities = db.scalars(
+        select(Activity).where(
+            Activity.athlete_profile_id == athlete_profile_id,
+            Activity.sport_type.in_(TRAIL_RUNNING_SPORT_TYPES),
+            Activity.start_at >= since,
+            Activity.moving_time_seconds >= _TRAIL_REFERENCE_MIN_SECONDS,
+            Activity.distance_m > 0,
+        )
+    ).all()
+    best: TrailReference | None = None
+    for activity in activities:
+        km_effort = (
+            activity.distance_m / 1000
+            + (activity.elevation_gain_m or 0) / 100
+        )
+        if best is None or km_effort > best.km_effort:
+            best = TrailReference(
+                km_effort=km_effort,
+                moving_minutes=activity.moving_time_seconds / 60,
+            )
+    return best
 
 
 def _latest_checkin(

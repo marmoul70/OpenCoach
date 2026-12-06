@@ -45,6 +45,10 @@ import {
 } from './RaceDetails/RaceActualResultPanel'
 
 import {
+  RacePlanSection,
+} from './RaceDetails/RacePlanSection'
+
+import {
   CompletedRace,
 } from './RaceDetails/CompletedRace'
 
@@ -267,6 +271,12 @@ export function RaceDetails({
       <RaceHeader
         race={race}
       />
+
+      {isPlanned && (
+        <RacePlanSection
+          raceId={race.id}
+        />
+      )}
 
       <RaceActivitySection
         race={race}

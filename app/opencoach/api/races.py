@@ -27,7 +27,16 @@ from opencoach.database.repositories import (
 from opencoach.database.session import (
     get_db,
 )
+from opencoach.coaching.personal_advice_context import (
+    load_trail_reference,
+    load_trail_shoe_label,
+)
+from opencoach.database.models import AthleteProfile
 from opencoach.models import Race
+from opencoach.planning.race_plan import (
+    RacePlanInput,
+    build_race_plan,
+)
 from opencoach.planning.trajectory.coaching_phase_allocation import (
     InsufficientPreparationTimeError,
     calculate_minimum_preparation_weeks,
@@ -41,6 +50,8 @@ from opencoach.schemas.race import (
     RaceActivityUpdate,
     RaceActualResultResponse,
     RaceCreate,
+    RacePlanResponse,
+    RacePlanSectionResponse,
     RaceResponse,
     RaceUpdate,
 )
@@ -483,6 +494,103 @@ def get_race(
         activity_repository=(
             activity_repository
         ),
+    )
+
+
+@router.get(
+    "/{race_id}/plan",
+    response_model=RacePlanResponse,
+)
+def get_race_plan(
+    race_id: UUID,
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    repository: SqlRaceRepository = Depends(
+        get_race_repository,
+    ),
+    db: Session = Depends(get_db),
+) -> RacePlanResponse:
+    """Plan de course personnalisé d'une course prévue."""
+
+    try:
+        race = repository.get_race(
+            athlete_profile_id,
+            race_id,
+        )
+    except RaceRepositoryError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Impossible de charger la course.",
+        ) from exc
+
+    if race is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Course introuvable.",
+        )
+
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    zones = (
+        profile.heart_rate_zones
+        if profile is not None
+        and isinstance(profile.heart_rate_zones, dict)
+        else {}
+    )
+
+    def zone_max(name: str) -> int | None:
+        zone = zones.get(name)
+        value = zone.get("max_bpm") if isinstance(zone, dict) else None
+        return int(value) if isinstance(value, (int, float)) else None
+
+    plan = build_race_plan(
+        RacePlanInput(
+            name=race.name,
+            date=race.date,
+            priority=str(race.priority),
+            distance_km=race.distance_km,
+            elevation_gain_m=race.elevation_gain_m,
+            target_time_minutes=race.target_time_minutes,
+            vma_kmh=profile.vma if profile else None,
+            experience=profile.experience if profile else None,
+            zone_two_max_bpm=zone_max("z2"),
+            zone_three_max_bpm=zone_max("z3"),
+            zone_four_max_bpm=zone_max("z4"),
+            carbohydrates_per_hour=(
+                profile.carbohydrates_per_hour if profile else None
+            ),
+            fluids_per_hour=profile.fluids_per_hour if profile else None,
+            sodium_per_hour=profile.sodium_per_hour if profile else None,
+            trail_shoe=load_trail_shoe_label(
+                db,
+                athlete_profile_id=athlete_profile_id,
+            ),
+            trail_reference=load_trail_reference(
+                db,
+                athlete_profile_id=athlete_profile_id,
+                today=date.today(),
+            ),
+        ),
+        today=date.today(),
+    )
+
+    return RacePlanResponse(
+        race_id=race_id,
+        km_effort=plan.km_effort,
+        days_until=plan.days_until,
+        estimated_time_min_minutes=plan.estimated_time_min_minutes,
+        estimated_time_max_minutes=plan.estimated_time_max_minutes,
+        recommended_time_minutes=plan.recommended_time_minutes,
+        required_vma_percent=plan.required_vma_percent,
+        verdict=plan.verdict,
+        summary=plan.summary,
+        sections=[
+            RacePlanSectionResponse(
+                title=section.title,
+                items=list(section.items),
+            )
+            for section in plan.sections
+        ],
     )
 
 

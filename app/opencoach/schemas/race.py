@@ -212,3 +212,20 @@ class RaceActivityCandidateResponse(BaseModel):
 
     training_load: float | None
     feel: int | None
+
+class RacePlanSectionResponse(BaseModel):
+    title: str
+    items: list[str]
+
+
+class RacePlanResponse(BaseModel):
+    race_id: UUID
+    km_effort: float | None = None
+    days_until: int
+    estimated_time_min_minutes: int | None = None
+    estimated_time_max_minutes: int | None = None
+    recommended_time_minutes: int | None = None
+    required_vma_percent: int | None = None
+    verdict: str | None = None
+    summary: str
+    sections: list[RacePlanSectionResponse]

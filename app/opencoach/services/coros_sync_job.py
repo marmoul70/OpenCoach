@@ -134,6 +134,22 @@ def _assign_new_activities_to_shoes(db, athlete_profile_id: UUID, logger) -> Non
         logger.exception("Affectation automatique des chaussures impossible.")
 
 
+def _remind_activities_to_link(db, athlete_profile_id: UUID, since, logger) -> None:
+    """Notifie les nouvelles sorties à associer à une séance prévue.
+
+    Rien n'est associé automatiquement ; un échec n'affecte pas la synchro.
+    """
+    from opencoach.coaching.activity_link_reminder import (
+        send_activity_link_reminders,
+    )
+
+    try:
+        send_activity_link_reminders(db, athlete_profile_id, imported_since=since)
+    except Exception:  # noqa: BLE001
+        db.rollback()
+        logger.exception("Rappel d'association des sorties impossible.")
+
+
 def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
     """Exécute l'import COROS dans une session DB dédiée."""
     import json
@@ -151,6 +167,7 @@ def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
     from opencoach.security import SecretCipher
 
     logger = logging.getLogger(__name__)
+    sync_started_at = datetime.now(timezone.utc)
     COROS_SYNC_JOBS.running(job_id)
     db = SessionLocal()
     try:
@@ -280,6 +297,7 @@ def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
         db.commit()
         # Après le commit de l'import : un échec ici ne touche pas aux données.
         _assign_new_activities_to_shoes(db, athlete_profile_id, logger)
+        _remind_activities_to_link(db, athlete_profile_id, sync_started_at, logger)
         if no_activities_error:
             COROS_SYNC_JOBS.failure(job_id, state["error"])
         else:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import datetime, timezone
 from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import UUID
@@ -295,6 +296,8 @@ def _sync_target(
 ) -> bool:
     """Synchronise un profil sans interrompre les autres."""
 
+    sync_started_at = datetime.now(timezone.utc)
+
     try:
         service = build_service(
             session,
@@ -329,6 +332,11 @@ def _sync_target(
     _assign_new_activities_to_shoes(
         session,
         target.athlete_profile_id,
+    )
+    _remind_activities_to_link(
+        session,
+        target.athlete_profile_id,
+        sync_started_at,
     )
 
     SystemNotificationState().mark_success(
@@ -374,6 +382,32 @@ def _assign_new_activities_to_shoes(
         print(
             "[AVERTISSEMENT] Affectation automatique "
             f"des chaussures impossible : {exc}",
+            file=sys.stderr,
+        )
+
+
+def _remind_activities_to_link(
+    session: Session,
+    athlete_profile_id: UUID,
+    since: datetime,
+) -> None:
+    """Notifie les nouvelles sorties à associer à une séance prévue."""
+
+    from opencoach.coaching.activity_link_reminder import (
+        send_activity_link_reminders,
+    )
+
+    try:
+        send_activity_link_reminders(
+            session,
+            athlete_profile_id,
+            imported_since=since,
+        )
+    except Exception as exc:  # noqa: BLE001
+        session.rollback()
+        print(
+            "[AVERTISSEMENT] Rappel d'association "
+            f"des sorties impossible : {exc}",
             file=sys.stderr,
         )
 

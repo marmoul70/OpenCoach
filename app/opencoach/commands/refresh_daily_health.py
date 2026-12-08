@@ -421,6 +421,44 @@ def _remind_checkin(
         )
 
 
+def _send_morning_briefing(
+    session,
+    *,
+    target: HealthTarget,
+    today: date,
+    now: datetime,
+) -> str:
+    """Notification du matin dès que la nuit est synchronisée."""
+
+    from opencoach.services.morning_briefing import send_morning_briefing
+
+    try:
+        status = send_morning_briefing(
+            session,
+            athlete_profile_id=target.athlete_profile_id,
+            user_id=target.user_id,
+            today=today,
+            now=now,
+            night_data_available=_health_data_available_today(
+                SqlWellnessRepository(session),
+                target.athlete_profile_id,
+                today,
+            ),
+            final_attempt=_is_final_check(now),
+        )
+    except Exception as exc:
+        rollback = getattr(session, "rollback", None)
+        if rollback is not None:
+            rollback()
+        print(
+            "[AVERTISSEMENT] Notification du matin impossible : "
+            f"{exc}"
+        )
+        return "failed"
+    print(f"[INFO] Notification du matin : {status}.")
+    return status
+
+
 def main(
     argv: Sequence[str] | None = None,
 ) -> int:
@@ -487,11 +525,19 @@ def main(
             ):
                 failures += 1
 
-            _remind_checkin(
+            morning = _send_morning_briefing(
                 session,
                 target=target,
                 today=today,
+                now=now,
             )
+            # Le briefing du matin reprend déjà l'invitation au check-in.
+            if morning == "failed":
+                _remind_checkin(
+                    session,
+                    target=target,
+                    today=today,
+                )
 
         if failures:
             print(

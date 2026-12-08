@@ -85,10 +85,10 @@ export function EventsCard({
             "
           />
         }
-        title="Séance du lendemain"
+        title="Séances et briefing du matin"
         description="
-          Rappel de la séance prévue
-          le lendemain à 20 h.
+          Rappel de la séance du lendemain à 20 h,
+          et chaque matin ta forme, la consigne du jour et la météo.
         "
         checked={
           preferences.trainingReminder

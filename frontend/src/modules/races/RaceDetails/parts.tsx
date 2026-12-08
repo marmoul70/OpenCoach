@@ -20,8 +20,8 @@ export function HeroMetric({
       <p
         className="
           text-[13px]
-          font-bold
-                              text-white/30
+          font-medium
+          text-[var(--oc-muted)]
         "
       >
         {label}
@@ -30,10 +30,11 @@ export function HeroMetric({
       <p
         className="
           mt-1
-          text-[17px]
-          font-bold
+          text-[20px]
+          font-extrabold
           tabular-nums
-          text-white
+          tracking-[-0.03em]
+          text-[var(--oc-text)]
         "
       >
         {value}
@@ -307,8 +308,8 @@ export function RacePriorityBadge({
               + 'text-[var(--oc-accent)]'
             )
           : (
-              'bg-white/[0.06] '
-              + 'text-white/45'
+              'bg-[var(--oc-surface-muted)] '
+              + 'text-[var(--oc-muted)]'
             ),
       ].join(' ')}
     >
@@ -331,8 +332,8 @@ export function RaceStatusBadge({
           label: 'À venir',
           className:
             (
-              'bg-sky-400/[0.10] '
-              + 'text-sky-300'
+              'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)]'
             ),
         }
       : status === 'completed'
@@ -349,16 +350,16 @@ export function RaceStatusBadge({
               label: 'Abandon',
               className:
                 (
-                  'bg-red-400/[0.10] '
-                  + 'text-red-300'
+                  'bg-[var(--oc-danger-soft)] '
+                  + 'text-[var(--oc-danger)]'
                 ),
             }
           : {
               label: 'Non participé',
               className:
                 (
-                  'bg-white/[0.06] '
-                  + 'text-white/45'
+                  'bg-[var(--oc-surface-muted)] '
+                  + 'text-[var(--oc-muted)]'
                 ),
             }
 

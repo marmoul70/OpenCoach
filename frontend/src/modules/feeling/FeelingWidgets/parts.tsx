@@ -167,17 +167,17 @@ export function CoachActionCard({
   }
 
   return (
-    <section className="relative overflow-hidden rounded-[14px] border border-white/[0.07] bg-[#141917] p-4 text-white">
+    <section className="relative overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-[var(--oc-text)]">
       <div className="relative">
         <span className="inline-flex rounded-full bg-[var(--oc-accent-soft)] px-2 py-0.5 text-[13px] font-bold text-[var(--oc-accent)]">
           Action requise
         </span>
 
-        <h2 className="mt-3 text-[15px] font-semibold tracking-[-0.02em] text-white">
+        <h2 className="mt-3 text-[15px] font-semibold tracking-[-0.02em] text-[var(--oc-text)]">
           Que veux-tu faire avec l’entraînement du jour ?
         </h2>
 
-        <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-white/50">
+        <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-[var(--oc-muted)]">
           {forcePainAdaptation
             ? (
                 'Une douleur évaluée à '
@@ -191,10 +191,10 @@ export function CoachActionCard({
           <button type="button" onClick={() => onOpen('reduce')} className="h-10 rounded-[9px] border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] px-3 text-[13px] font-semibold text-[var(--oc-accent)]">
             Réduire
           </button>
-          <button type="button" onClick={() => onOpen('move')} className="h-10 rounded-[9px] border border-sky-400/20 bg-sky-400/[0.07] px-3 text-[13px] font-semibold text-sky-300">
+          <button type="button" onClick={() => onOpen('move')} className="h-10 rounded-[9px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-3 text-[13px] font-semibold text-[var(--oc-text)]">
             Déplacer
           </button>
-          <button type="button" onClick={() => onOpen('cancel')} className="h-10 rounded-[9px] border border-rose-400/20 bg-rose-400/[0.07] px-3 text-[13px] font-semibold text-rose-300">
+          <button type="button" onClick={() => onOpen('cancel')} className="h-10 rounded-[9px] border border-[var(--oc-danger)]/25 bg-[var(--oc-danger-soft)] px-3 text-[13px] font-semibold text-[var(--oc-danger)]">
             Annuler
           </button>
         </div>

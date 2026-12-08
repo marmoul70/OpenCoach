@@ -120,7 +120,7 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null 
       {mode === 'pace' && (
         <div className="flex items-center gap-2 px-4 pt-2 text-[13px] text-[var(--oc-muted)]">
           <span>Lent</span>
-          <span className="h-1.5 flex-1 rounded-full bg-gradient-to-r from-blue-500 via-emerald-500 to-red-500" />
+          <span className="h-1.5 flex-1 rounded-full bg-[linear-gradient(90deg,var(--oc-zone-1),var(--oc-zone-2),var(--oc-zone-3),var(--oc-zone-4),var(--oc-zone-5))]" />
           <span>Rapide</span>
         </div>
       )}

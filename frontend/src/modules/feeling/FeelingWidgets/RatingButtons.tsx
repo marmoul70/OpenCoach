@@ -93,15 +93,8 @@ export function RatingButtons({
                   ),
                   active
                     ? (
-                        variant === 'energy'
-                          ? (
-                              'border-rose-300/25 '
-                              + 'bg-rose-300/[0.08]'
-                            )
-                          : (
-                              'border-[var(--oc-accent)]/30 '
-                              + 'bg-[var(--oc-accent-soft)]'
-                            )
+                        'border-[var(--oc-accent)]/30 '
+                        + 'bg-[var(--oc-accent-soft)]'
                       )
                     : (
                         'border-[var(--oc-border)] '
@@ -123,18 +116,8 @@ export function RatingButtons({
                     ),
                     active
                       ? (
-                          variant === 'energy'
-                            ? (
-                                'fill-rose-300 '
-                                + 'text-rose-300 '
-                                + 'dark:fill-rose-400/80 '
-                                + 'dark:text-rose-400/80'
-                              )
-                            : (
-                                'fill-[var(--oc-accent)] '
-                                + 'text-[var(--oc-accent)] '
-                                + ''
-                              )
+                          'fill-[var(--oc-accent)] '
+                          + 'text-[var(--oc-accent)]'
                         )
                       : (
                           'fill-transparent '

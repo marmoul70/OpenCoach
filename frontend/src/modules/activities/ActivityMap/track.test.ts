@@ -39,8 +39,8 @@ describe('track', () => {
   it("colore par allure, du plus lent au plus rapide", () => {
     const points = trackPoints([point(0, null, 420), point(1, null, 360), point(2, null, 300)])
     const colorOf = makeColorizer(points, 'pace', [])
-    expect(colorOf(points[0])).toBe('#3b82f6')
-    expect(colorOf(points[2])).toBe('#ef4444')
+    expect(colorOf(points[0])).toBe('#8fb8de')
+    expect(colorOf(points[2])).toBe('#e5383b')
   })
 
   it("construit le profil d'altitude", () => {

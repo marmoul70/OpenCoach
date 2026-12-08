@@ -220,6 +220,7 @@ def main() -> int:
 
     if not targets:
         print("[INFO] Aucune synchronisation COROS à effectuer.")
+        _run_watchdog()
         return 0
 
     print(f"[INFO] {len(targets)} profil(s) COROS éligible(s).")
@@ -236,8 +237,41 @@ def main() -> int:
             print(f"[ERREUR] Synchronisation COROS en échec pour {target.athlete_profile_id}.")
         else:
             print(f"[OK] Synchronisation COROS terminée pour {target.athlete_profile_id}.")
+        _notify_result(target.athlete_profile_id, status)
 
+    _run_watchdog()
     return 1 if failures else 0
+
+
+def _notify_result(profile_id: UUID, status: str) -> None:
+    """Alerte au premier échec (connexion expirée ou erreur)."""
+
+    from opencoach.services.sync_watchdog import notify_coros_sync_result
+
+    try:
+        with SessionLocal() as session:
+            profile = session.get(AthleteProfile, profile_id)
+            connection = session.scalar(select(IntegrationConnection).where(
+                IntegrationConnection.athlete_profile_id == profile_id,
+                IntegrationConnection.provider == PROVIDER,
+            ))
+            if profile is None or profile.user_id is None:
+                return
+            notify_coros_sync_result(
+                session,
+                user_id=profile.user_id,
+                status=status,
+                connection_disabled=connection is not None and not connection.enabled,
+            )
+    except Exception as exc:  # noqa: BLE001
+        print(f"[AVERTISSEMENT] Alerte de synchro COROS impossible : {exc}")
+
+
+def _run_watchdog() -> None:
+    from opencoach.services.sync_watchdog import run_watchdog_safely
+
+    with SessionLocal() as session:
+        run_watchdog_safely(session)
 
 
 if __name__ == "__main__":

@@ -68,6 +68,13 @@ bash ./scripts/maintenance/shellcheck.sh
    rotation trail (`weekly/trail_rotation.py`) ; variantes de séances et exercices de renforcement (`prescription/intervals.py`,
    `prescription/strength.py`) ; la fiche de séance (`coaching/session_guidance.py`) reprend les blocs prescrits ; les séances
    de côte et de descente partent vers COROS sans cible d'intensité. Le renforcement reste refusé par COROS MCP.
+6. ✅ Conseils et suivi (PR #75 à #86) : « Pour toi » (`coaching/personal_advice*.py`), plan de course (`planning/race_plan.py`),
+   seuil FC proposé, « Le mot du coach » (`coaching/week_outlook.py`) ; chaussures modifiables et affectation automatique des
+   nouvelles sorties (`equipment/auto_assignment.py`, migration `b8e2f4a6c913`) ; échelle de charge par athlète
+   (`training/load_scale.py`) ; briefing du jour (`coaching/daily_briefing.py`) ; rappels d'association de sortie
+   (`coaching/activity_link_reminder.py`, jamais d'association automatique : l'athlète garde la main) et de check-in
+   (`coaching/checkin_reminder.py`) ; encart « À régler » (`GET /api/coach/pending-sessions`) ; garde-fous de synchro COROS
+   (`services/sync_watchdog.py`, état anti-doublon dans `data/notifications/system-alerts.json`, isolé en test par `conftest.py`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

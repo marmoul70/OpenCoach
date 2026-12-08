@@ -44,6 +44,10 @@ import {
 } from '../coach/PendingSessionsCard'
 
 import {
+  SyncHealthBanner,
+} from '../coach/SyncHealthBanner'
+
+import {
   useTrainingSessions,
 } from '../training/trainingStore'
 
@@ -432,6 +436,8 @@ export function Dashboard({
 
 
         <PhysiologicalTestProposalCard />
+
+        <SyncHealthBanner />
 
         <PendingSessionsCard />
 

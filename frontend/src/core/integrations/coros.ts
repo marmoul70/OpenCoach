@@ -140,3 +140,29 @@ export async function syncCorosHistory(): Promise<CorosSyncResult> {
   )
   return waitForCorosSync(started.job_id)
 }
+
+export interface CorosRecoveryStatus {
+  recovery_percent: number | null
+  level: string | null
+  full_recovery_hours: number | null
+  fetched_at: string | null
+  stale: boolean
+}
+
+export interface CorosFitnessAssessment {
+  vo2max: number | null
+  running_level: number | null
+  threshold_pace_seconds_per_km: number | null
+  predictions: Partial<Record<'5k' | '10k' | 'half_marathon' | 'marathon', number>>
+  fetched_at: string | null
+  vo2max_change_90_days: number | null
+}
+
+export interface CorosFitnessStatus {
+  recovery: CorosRecoveryStatus | null
+  fitness: CorosFitnessAssessment | null
+}
+
+export function fetchCorosFitnessStatus(): Promise<CorosFitnessStatus> {
+  return corosRequest<CorosFitnessStatus>('/api/coros/fitness-status')
+}

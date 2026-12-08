@@ -207,6 +207,17 @@ def _save_secret(
     )
 
 
+@router.get("/fitness-status")
+def get_coros_fitness_status(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Récupération du moment et forme COROS (VO2max, seuil, prédictions)."""
+    from opencoach.services.coros_fitness_status import coros_fitness_status
+
+    return coros_fitness_status(db, athlete_profile_id)
+
+
 @router.get("/connection")
 def get_coros_connection(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),

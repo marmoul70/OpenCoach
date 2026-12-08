@@ -15,6 +15,7 @@ export {
 } from './api'
 export {
   fetchCorosConnection,
+  fetchCorosFitnessStatus,
   pollCorosOAuth,
   saveCorosSettings,
   startCorosOAuth,
@@ -22,6 +23,7 @@ export {
   syncCorosHistory,
   waitForCorosSync,
   type CorosConnection,
+  type CorosFitnessStatus,
   type CorosAvailableTool,
   type CorosSettingsUpdate,
   type CorosSyncResult,

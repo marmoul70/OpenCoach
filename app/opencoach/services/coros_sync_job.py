@@ -178,6 +178,28 @@ def _import_activity_details(
     )
 
 
+def _refresh_fitness_status(
+    db,
+    athlete_profile_id: UUID,
+    access_token: str,
+    logger,
+    *,
+    min_age=None,
+) -> None:
+    """Relève la récupération et la forme COROS (VO2max, seuil, prédictions)."""
+    from opencoach.services.coros_fitness_status import (
+        refresh_fitness_status_safely,
+    )
+
+    refresh_fitness_status_safely(
+        db,
+        athlete_profile_id,
+        access_token,
+        min_age=min_age,
+        log=logger,
+    )
+
+
 def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
     """Exécute l'import COROS dans une session DB dédiée."""
     import json
@@ -331,6 +353,12 @@ def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
             athlete_profile_id,
             refreshed["access_token"],
             FULL_SYNC_DOWNLOADS,
+            logger,
+        )
+        _refresh_fitness_status(
+            db,
+            athlete_profile_id,
+            refreshed["access_token"],
             logger,
         )
         if no_activities_error:

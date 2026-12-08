@@ -2,10 +2,11 @@
  * Navigation OpenCoach Allure.
  *
  * Quatre onglets : Aujourd'hui, Plan, Activités, Forme.
- * - Mobile : barre d'onglets en bas, en-tête avec l'avatar.
+ * - Mobile : barre flottante à 5 boutons (4 onglets + « Plus », qui ouvre
+ *   le panneau des raccourcis), en-tête avec l'avatar.
  * - PC : menu latéral épuré, raccourcis discrets sous les onglets.
  * L'avatar porte le compteur des notifications non lues ; il ouvre le
- * panneau du profil : notifications, raccourcis (mobile), compte, thème.
+ * panneau du profil : notifications, compte, thème.
  */
 
 import {
@@ -22,6 +23,7 @@ import {
   Gauge,
   HeartPulse,
   LogOut,
+  MoreHorizontal,
   MessageSquareQuote,
   Monitor,
   Moon,
@@ -180,11 +182,19 @@ export function AppNavigation({
     setAccountOpen,
   ] = useState(false)
 
+  const [
+    shortcutsOpen,
+    setShortcutsOpen,
+  ] = useState(false)
+
   const notifications =
     useNotificationFeed()
 
   const activeTab =
     tabForPage(activePage)
+
+  const onShortcutPage =
+    SHORTCUTS.some((item) => item.page === activePage)
 
   const initials =
     getInitials(firstName, lastName)
@@ -197,6 +207,7 @@ export function AppNavigation({
     page: NavigationPage,
   ) {
     setAccountOpen(false)
+    setShortcutsOpen(false)
     onNavigate(page)
 
     window.scrollTo({
@@ -316,7 +327,7 @@ export function AppNavigation({
             aria-label={
               notifications.unreadCount > 0
                 ? `Profil et notifications, ${notifications.unreadCount} non lue(s)`
-                : 'Profil, raccourcis et réglages'
+                : 'Profil, notifications et réglages'
             }
             onClick={() => setAccountOpen(true)}
             className="rounded-full"
@@ -334,52 +345,60 @@ export function AppNavigation({
         aria-label="Onglets"
         className="
           fixed inset-x-0 bottom-0 z-40
-          border-t border-[var(--oc-border)]
-          bg-[var(--oc-surface)]/95
-          pb-[env(safe-area-inset-bottom)]
-          backdrop-blur-md
+          px-2 pb-[calc(env(safe-area-inset-bottom)+8px)]
+          pointer-events-none
           lg:hidden
         "
       >
-        <div className="mx-auto grid h-16 max-w-lg grid-cols-4">
-          {TABS.map((item) => {
-            const active =
-              activeTab === item.tab
-
-            const Icon = item.icon
-
-            return (
-              <button
-                key={item.tab}
-                type="button"
-                aria-current={active ? 'page' : undefined}
-                onClick={() => navigate(item.page)}
-                className={[
-                  'flex flex-col items-center justify-center gap-1',
-                  'text-[13px] transition-colors',
-                  active
-                    ? 'font-semibold text-[var(--oc-accent)]'
-                    : 'font-medium text-[var(--oc-muted)]',
-                ].join(' ')}
-              >
-                <span
-                  className={[
-                    'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
-                    active ? 'bg-[var(--oc-accent-soft)]' : '',
-                  ].join(' ')}
-                >
-                  <Icon
-                    aria-hidden="true"
-                    className="h-[20px] w-[20px]"
-                    strokeWidth={active ? 2.3 : 1.9}
-                  />
-                </span>
-                {item.label}
-              </button>
-            )
-          })}
+        <div
+          className="
+            pointer-events-auto mx-auto grid h-[66px] max-w-md grid-cols-5 items-center
+            rounded-[24px] border border-[var(--oc-border)]
+            bg-[var(--oc-surface)]/90 px-0.5
+            shadow-[0_10px_30px_rgba(15,23,42,0.10)]
+            backdrop-blur-xl backdrop-saturate-150
+            dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)]
+          "
+        >
+          {TABS.map((item) => (
+            <MobileTab
+              key={item.tab}
+              icon={item.icon}
+              label={item.label}
+              active={!shortcutsOpen && !onShortcutPage && activeTab === item.tab}
+              onClick={() => navigate(item.page)}
+            />
+          ))}
+          <MobileTab
+            icon={MoreHorizontal}
+            label="Plus"
+            active={shortcutsOpen || onShortcutPage}
+            expanded={shortcutsOpen}
+            onClick={() => setShortcutsOpen(true)}
+          />
         </div>
       </nav>
+
+      {/* ================================================
+          Mobile : raccourcis (bouton « Plus »)
+         ================================================ */}
+      <SidePanel
+        open={shortcutsOpen}
+        eyebrow="OpenCoach"
+        title="Raccourcis"
+        onClose={() => setShortcutsOpen(false)}
+      >
+        <div className="grid grid-cols-2 gap-3">
+          {SHORTCUTS.map((item) => (
+            <ShortcutTile
+              key={item.page}
+              item={item}
+              active={activePage === item.page}
+              onClick={() => navigate(item.page)}
+            />
+          ))}
+        </div>
+      </SidePanel>
 
 
       {/* ================================================
@@ -396,17 +415,6 @@ export function AppNavigation({
             feed={notifications}
             onViewAll={() => navigate('notifications')}
           />
-
-          <PanelGroup title="Raccourcis" className="lg:hidden">
-            {SHORTCUTS.map((item) => (
-              <PanelLink
-                key={item.page}
-                item={item}
-                active={activePage === item.page}
-                onClick={() => navigate(item.page)}
-              />
-            ))}
-          </PanelGroup>
 
           <PanelGroup title="Compte">
             {ACCOUNT_LINKS.map((item) => (
@@ -546,6 +554,97 @@ function SidebarItem({
         strokeWidth={active ? 2.3 : 1.9}
       />
       {label}
+    </button>
+  )
+}
+
+
+function MobileTab({
+  icon: Icon,
+  label,
+  active,
+  expanded,
+  onClick,
+}: {
+  icon: LucideIcon
+  label: string
+  active: boolean
+  expanded?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={active && expanded === undefined ? 'page' : undefined}
+      aria-expanded={expanded}
+      onClick={onClick}
+      className="group flex h-full flex-col items-center justify-center gap-1"
+    >
+      <span
+        className={[
+          'flex h-8 w-12 items-center justify-center rounded-full transition-all duration-200',
+          active
+            ? 'bg-[var(--oc-accent)] text-white'
+            : 'text-[var(--oc-muted)] group-active:scale-95 group-active:bg-[var(--oc-surface-hover)]',
+        ].join(' ')}
+      >
+        <Icon
+          aria-hidden="true"
+          className="h-[20px] w-[20px]"
+          strokeWidth={active ? 2.4 : 1.9}
+        />
+      </span>
+      <span
+        className={[
+          'whitespace-nowrap text-[13px] leading-none tracking-[-0.03em] transition-colors',
+          active
+            ? 'font-semibold text-[var(--oc-text)]'
+            : 'font-medium text-[var(--oc-muted)]',
+        ].join(' ')}
+      >
+        {label}
+      </span>
+    </button>
+  )
+}
+
+
+function ShortcutTile({
+  item,
+  active,
+  onClick,
+}: {
+  item: ShortcutItem
+  active: boolean
+  onClick: () => void
+}) {
+  const Icon = item.icon
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={[
+        'flex flex-col items-start gap-3 rounded-[14px] border p-4 text-left transition-colors',
+        active
+          ? 'border-[var(--oc-accent)]/40 bg-[var(--oc-accent-soft)]'
+          : 'border-[var(--oc-border)] bg-[var(--oc-surface)] hover:bg-[var(--oc-surface-hover)]',
+      ].join(' ')}
+    >
+      <span
+        className={[
+          'flex h-10 w-10 items-center justify-center rounded-full',
+          active
+            ? 'bg-[var(--oc-accent)] text-white'
+            : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]',
+        ].join(' ')}
+      >
+        <Icon aria-hidden="true" className="h-5 w-5" />
+      </span>
+      <span className="text-[15px] font-semibold text-[var(--oc-text)]">
+        {item.label}
+      </span>
     </button>
   )
 }

@@ -157,6 +157,10 @@ def test_materiel_de_la_sortie_et_changement_de_paire(context):
     assert equipment["shoe_editable"] is True
     assert equipment["watch"] == "COROS PACE 4 Pro"
     assert {shoe["id"] for shoe in equipment["shoe_options"]} == {"trabuco", "nimbus"}
+    # Sans détail importé ni ressenti noté.
+    assert detail["climbs"] == []
+    assert detail["best_efforts"] == {"distances": [], "power": []}
+    assert detail["athlete_feel"] is None
 
     response = client.put(f"/api/activities/{recent.id}/shoe", json={"shoe_id": "nimbus"})
     assert response.status_code == 200
@@ -199,6 +203,29 @@ def test_meteo_sans_gps_utilise_le_lieu_du_profil(context, monkeypatch):
     assert body == {"available": True, "location": "profile", "weather": {"temperature_c": 3.0}}
     assert seen["latitude"] == 47.62
     assert seen["start_at"] == datetime(2026, 12, 8, 8, 47)
+
+
+def test_ressenti_de_la_montre_dans_la_page(context):
+    client, db, profile, recent, _ = context
+    from opencoach.database.models import CorosDailyData
+
+    db.add(CorosDailyData(
+        athlete_profile_id=profile.id,
+        metric_date=recent.start_at.date(),
+        category="activities",
+        payload={"activities": [{
+            "labelId": "recent",
+            "activity_detail": {"text": "Training Focus: Tempo\nPerceived Effort: Somewhat Tired"},
+        }]},
+    ))
+    db.commit()
+
+    detail = client.get(f"/api/activities/{recent.id}/detail").json()
+    assert detail["athlete_feel"] == {
+        "source": "coros", "level": 4, "label": "Plutôt fatigué", "raw": "Somewhat Tired",
+    }
+    assert detail["coros_record"]["labelId"] == "recent"
+    assert detail["coach_analysis"]["observations"] == ["Ressenti « Plutôt fatigué » en fin de sortie."]
 
 
 def test_meteo_sortie_inconnue(context):

@@ -132,6 +132,12 @@ def build_chart(detail: ActivityDetail) -> list[dict[str, Any]]:
     altitudes = _values(detail.streams.altitude)
     latitudes = _values(detail.streams.latitude)
     longitudes = _values(detail.streams.longitude)
+    cadences = _values(detail.streams.cadence)
+    watts = _values(detail.streams.watts)
+    adjusted = _values(detail.streams.grade_adjusted_speed)
+    # Certaines sources donnent la cadence par jambe (≈ 85) : la doubler.
+    typical_cadence = _median(cadences)
+    cadence_factor = 2 if typical_cadence is not None and typical_cadence < 120 else 1
     count = len(times)
     step = max(1, count // CHART_POINTS)
 
@@ -145,6 +151,9 @@ def build_chart(detail: ActivityDetail) -> list[dict[str, Any]]:
         speed = _mean(speeds, window)
         altitude = _mean(altitudes, window)
         latitude, longitude = _position(latitudes, longitudes, window)
+        cadence = _mean(cadences, window)
+        power = _mean(watts, window)
+        adjusted_speed = _mean(adjusted, window)
         points.append({
             "time_seconds": int(time),
             "distance_m": _at(distances, start),
@@ -157,8 +166,20 @@ def build_chart(detail: ActivityDetail) -> list[dict[str, Any]]:
                 if speed is not None and speed >= MIN_MOVING_SPEED_MPS
                 else None
             ),
+            "adjusted_pace_seconds_per_km": (
+                round(1000 / adjusted_speed)
+                if adjusted_speed is not None and adjusted_speed >= MIN_MOVING_SPEED_MPS
+                else None
+            ),
+            "cadence": round(cadence * cadence_factor) if cadence else None,
+            "power": round(power) if power is not None else None,
         })
     return points
+
+
+def _median(values: list[float | None]) -> float | None:
+    selected = sorted(value for value in values if value)
+    return selected[len(selected) // 2] if selected else None
 
 
 def _position(

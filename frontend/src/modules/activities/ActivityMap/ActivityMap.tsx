@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 
 import type { ActivityChartPoint, HeartRateZoneTime } from '../../../core/activities'
+import type { DistanceRange } from '../ActivityCharts/lanes'
 
 import {
   buildElevationProfile,
@@ -19,13 +20,19 @@ const PROFILE_HEIGHT = 70
 interface Props {
   chart: ActivityChartPoint[]
   zones: HeartRateZoneTime[]
+  /** Point survolé sur les courbes, repéré sur la trace. */
+  hoverPoint?: ActivityChartPoint | null
+  /** Tronçon surligné (montée, meilleur effort). */
+  highlight?: DistanceRange | null
 }
 
 /** Trace GPS sur fond OpenStreetMap, colorée par zone FC ou par allure. */
-export function ActivityMap({ chart, zones }: Props) {
+export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null }: Props) {
   const container = useRef<HTMLDivElement | null>(null)
   const map = useRef<L.Map | null>(null)
   const layer = useRef<L.LayerGroup | null>(null)
+  const overlay = useRef<L.LayerGroup | null>(null)
+  const cursor = useRef<L.CircleMarker | null>(null)
   const points = useMemo(() => trackPoints(chart), [chart])
   const [mode, setMode] = useState<TrackColorMode>(zones.length > 0 ? 'heart-rate' : 'pace')
   const profile = useMemo(() => buildElevationProfile(chart, PROFILE_WIDTH, PROFILE_HEIGHT), [chart])
@@ -40,10 +47,13 @@ export function ActivityMap({ chart, zones }: Props) {
     instance.fitBounds(L.latLngBounds(points.map(point => [point.latitude, point.longitude])), { padding: [16, 16] })
     map.current = instance
     layer.current = L.layerGroup().addTo(instance)
+    overlay.current = L.layerGroup().addTo(instance)
     return () => {
       instance.remove()
       map.current = null
       layer.current = null
+      overlay.current = null
+      cursor.current = null
     }
   }, [points])
 
@@ -62,6 +72,37 @@ export function ActivityMap({ chart, zones }: Props) {
     L.circleMarker([last.latitude, last.longitude], { radius: 6, color: '#ffffff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 })
       .bindTooltip('Arrivée').addTo(group)
   }, [points, mode, zones])
+
+  useEffect(() => {
+    const group = overlay.current
+    const instance = map.current
+    if (!group || !instance) return
+    group.clearLayers()
+    if (!highlight) return
+    const positions = points
+      .filter(point => point.distance != null && point.distance >= highlight.startMeters && point.distance <= highlight.endMeters)
+      .map(point => [point.latitude, point.longitude] as [number, number])
+    if (positions.length < 2) return
+    L.polyline(positions, { color: '#ffffff', weight: 9, opacity: 0.9 }).addTo(group)
+    L.polyline(positions, { color: '#f59e0b', weight: 5, opacity: 1 }).addTo(group)
+    instance.fitBounds(L.latLngBounds(positions), { padding: [32, 32], maxZoom: 16 })
+  }, [points, highlight])
+
+  useEffect(() => {
+    const instance = map.current
+    if (!instance) return
+    if (hoverPoint?.latitude == null || hoverPoint.longitude == null) {
+      cursor.current?.remove()
+      cursor.current = null
+      return
+    }
+    const position: [number, number] = [hoverPoint.latitude, hoverPoint.longitude]
+    if (cursor.current) {
+      cursor.current.setLatLng(position)
+    } else {
+      cursor.current = L.circleMarker(position, { radius: 7, color: '#ffffff', weight: 3, fillColor: '#f43f5e', fillOpacity: 1 }).addTo(instance)
+    }
+  }, [hoverPoint])
 
   if (points.length < 2) return null
 

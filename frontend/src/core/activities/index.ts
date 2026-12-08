@@ -16,4 +16,9 @@ export {
   type ActivityChartPoint,
   type ActivityStreamsView,
   type HeartRateZoneTime,
+  type ActivityClimb,
+  type ActivityBestEfforts,
+  type ActivityDistanceEffort,
+  type ActivityPowerEffort,
+  type AthleteFeel,
 } from './api'

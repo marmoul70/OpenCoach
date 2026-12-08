@@ -43,6 +43,10 @@ class ActivityAnalysisInput:
     detail: ActivityDetail | None
     heart_rate_zones: list[dict] = field(default_factory=list)
     session_type: str | None = None
+    # Ressenti noté par l'athlète : 1 (très facile) à 5 (épuisé).
+    feel_level: int | None = None
+    feel_label: str | None = None
+    climbs: list[dict] = field(default_factory=list)
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,11 +92,22 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
             "l'allure brute sous-estime l'effort réel."
         )
 
-    if not observations:
-        return None
+    climb_text = _climbs_observation(data.climbs)
+    if climb_text:
+        observations.append(climb_text)
 
     hard_share = zones.get("Z4", 0) + zones.get("Z5", 0)
     grey_share = zones.get("Z3", 0)
+    easy_share = zones.get("Z1", 0) + zones.get("Z2", 0)
+    feel = data.feel_level
+    tired_on_easy = feel is not None and feel >= 4 and bool(zones) and easy_share >= 70
+    feel_text = _feel_observation(data, zones, tired_on_easy)
+    if feel_text:
+        observations.append(feel_text)
+
+    if not observations:
+        return None
+
     duration = data.moving_time_seconds or 0
 
     if hard_share >= 10:
@@ -111,6 +126,17 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
             "Dérive cardiaque marquée : bois régulièrement dès la première "
             "heure et pars un peu plus lentement sur les sorties longues."
         )
+    if tired_on_easy:
+        advice.append(
+            "Ressenti difficile sur une sortie facile : allège les deux "
+            "prochains jours, soigne ton sommeil et signale-le dans ton "
+            "check-in si ça se répète."
+        )
+    elif feel == 5:
+        advice.append(
+            "Tu as fini épuisé : prévois une journée de repos ou de "
+            "récupération active avant la prochaine séance."
+        )
     if duration >= LONG_SESSION_SECONDS:
         advice.append(
             "Sortie longue : recharge en glucides et protéines dans l'heure "
@@ -127,7 +153,7 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
         )
 
     return ActivityAnalysis(
-        summary=_summary(zones, drift, data),
+        summary=_summary(zones, drift, data, tired_on_easy),
         observations=tuple(observations),
         advice=tuple(advice),
         metrics={
@@ -136,6 +162,7 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
             "elevation_per_km": round(climbing, 1) if climbing is not None else None,
             "easy_share_percent": round(zones.get("Z1", 0) + zones.get("Z2", 0), 1) if zones else None,
             "hard_share_percent": round(hard_share, 1) if zones else None,
+            "feel_level": float(feel) if feel is not None else None,
         },
     )
 
@@ -327,7 +354,57 @@ def _cadence_observation(cadence: float) -> str | None:
     return None
 
 
-def _summary(zones: dict[str, float], drift: float | None, data: ActivityAnalysisInput) -> str:
+def _climbs_observation(climbs: list[dict]) -> str | None:
+    ups = [climb for climb in climbs if climb.get("kind") == "climb"]
+    if not ups:
+        return None
+    longest = max(ups, key=lambda climb: climb.get("elevation_m") or 0)
+    total = sum(climb.get("elevation_m") or 0 for climb in ups)
+    count = "1 montée" if len(ups) == 1 else f"{len(ups)} montées"
+    text = (
+        f"{count} marquante{'s' if len(ups) > 1 else ''} ({total} m de D+), la plus "
+        f"grosse : {longest['elevation_m']} m à {_decimal(longest['grade_percent'])} %"
+    )
+    speed = longest.get("vertical_speed_m_per_hour")
+    if speed:
+        text += f", grimpée à {speed} m/h"
+    return text + "."
+
+
+def _feel_observation(
+    data: ActivityAnalysisInput,
+    zones: dict[str, float],
+    tired_on_easy: bool,
+) -> str | None:
+    feel = data.feel_level
+    if feel is None:
+        return None
+    label = data.feel_label or ""
+    hard = zones.get("Z4", 0) + zones.get("Z5", 0)
+    if tired_on_easy:
+        return (
+            f"Tu as noté la sortie « {label} » alors que ta FC est restée en "
+            "endurance : le corps fatigue plus que le cardio, signe de fatigue accumulée."
+        )
+    if feel <= 2 and hard >= 10:
+        return f"Séance intense mais ressentie « {label} » : tu es en forme."
+    if feel >= 4 and hard >= 10:
+        return f"Ressenti « {label} », cohérent avec l'intensité de la séance."
+    if feel <= 2:
+        return f"Ressenti « {label} » : bonnes sensations."
+    return f"Ressenti « {label} » en fin de sortie."
+
+
+def _decimal(value: float) -> str:
+    return f"{value:.1f}".replace(".", ",").replace(",0", "")
+
+
+def _summary(
+    zones: dict[str, float],
+    drift: float | None,
+    data: ActivityAnalysisInput,
+    tired_on_easy: bool = False,
+) -> str:
     hard = zones.get("Z4", 0) + zones.get("Z5", 0)
     grey = zones.get("Z3", 0)
     if hard >= 10:
@@ -340,6 +417,8 @@ def _summary(zones: dict[str, float], drift: float | None, data: ActivityAnalysi
         verdict = "Sortie"
     if drift is not None and drift > 10:
         return f"{verdict}, avec une fin difficile."
+    if tired_on_easy:
+        return f"{verdict}, mais ressentie difficile."
     if data.session_type and data.session_type in EASY_SESSION_TYPES and hard + grey >= 25:
         return f"{verdict}, plus appuyée que prévu."
     return f"{verdict}, bien maîtrisée." if verdict != "Sortie" else "Sortie analysée."

@@ -1,12 +1,13 @@
 import type {
-  ActivityChartPoint,
   ActivityLap,
   ActivityStreamsView,
   HeartRateZoneTime,
 } from '../../../core/activities'
 
+import { ActivityCharts } from '../ActivityCharts/ActivityCharts'
+import type { DistanceRange } from '../ActivityCharts/lanes'
+
 import {
-  buildChartPaths,
   formatClock,
   formatDistanceKm,
   formatPace,
@@ -50,35 +51,6 @@ function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
   )
 }
 
-const WIDTH = 320
-const HEIGHT = 120
-
-function ActivityChart({ points }: { points: ActivityChartPoint[] }) {
-  const paths = buildChartPaths(points, WIDTH, HEIGHT)
-  if (!paths.heartRate && !paths.pace) return null
-  return (
-    <section className={CARD} aria-label="Courbe fréquence cardiaque et allure">
-      <div className="flex items-center justify-between">
-        <h4 className={TITLE}>Courbe de la sortie</h4>
-        <div className="flex gap-3 text-[10px] text-[var(--oc-muted)]">
-          {paths.heartRate && <span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-rose-500" />FC</span>}
-          {paths.pace && <span className="flex items-center gap-1"><span className="h-0.5 w-3 bg-emerald-500" />Allure</span>}
-        </div>
-      </div>
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="mt-3 h-32 w-full" preserveAspectRatio="none" role="img" aria-label="Fréquence cardiaque et allure au fil de la sortie">
-        {paths.pace && <path d={paths.pace} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="text-emerald-500" data-series="pace" />}
-        {paths.heartRate && <path d={paths.heartRate} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="text-rose-500" data-series="heart-rate" />}
-      </svg>
-      <div className="mt-1 flex justify-between text-[10px] tabular-nums text-[var(--oc-muted-soft)]">
-        <span>0:00</span>
-        {paths.heartRateRange && <span className="text-rose-500">{Math.round(paths.heartRateRange[0])}–{Math.round(paths.heartRateRange[1])} bpm</span>}
-        {paths.paceRange && <span className="text-emerald-600 dark:text-emerald-400">{formatPace(paths.paceRange[1])} → {formatPace(paths.paceRange[0])}</span>}
-        <span>{formatClock(paths.duration)}</span>
-      </div>
-    </section>
-  )
-}
-
 function LapsTable({ laps }: { laps: ActivityLap[] }) {
   return (
     <section className={CARD} aria-label="Tours">
@@ -113,7 +85,14 @@ function LapsTable({ laps }: { laps: ActivityLap[] }) {
   )
 }
 
-export function ActivityStreamsSection({ view }: { view: ActivityStreamsView | null | undefined }) {
+interface Props {
+  view: ActivityStreamsView | null | undefined
+  hoverIndex?: number | null
+  onHover?: (index: number | null) => void
+  highlight?: DistanceRange | null
+}
+
+export function ActivityStreamsSection({ view, hoverIndex, onHover, highlight }: Props) {
   if (!view?.available) return null
   const hasZones = view.heart_rate_zones.length > 0
   const hasChart = view.chart.length > 1
@@ -121,7 +100,7 @@ export function ActivityStreamsSection({ view }: { view: ActivityStreamsView | n
   if (!hasZones && !hasChart && !hasLaps) return null
   return (
     <div className="space-y-4">
-      {hasChart && <ActivityChart points={view.chart} />}
+      {hasChart && <ActivityCharts points={view.chart} hoverIndex={hoverIndex} onHover={onHover} highlight={highlight} />}
       {hasZones && <HeartRateZones zones={view.heart_rate_zones} />}
       {hasLaps && <LapsTable laps={view.laps} />}
     </div>

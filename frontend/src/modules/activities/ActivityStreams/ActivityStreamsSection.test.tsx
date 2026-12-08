@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { ActivityStreamsView } from '../../../core/activities'
 import { ActivityStreamsSection } from './ActivityStreamsSection'
-import { buildChartPaths, formatClock, formatPace, paceFromSpeed } from './format'
+import { formatClock, formatPace, paceFromSpeed } from './format'
 
 afterEach(cleanup)
 
@@ -33,8 +33,7 @@ describe('ActivityStreamsSection', () => {
     expect(screen.getByText('Temps par zone FC')).toBeTruthy()
     expect(screen.getByText('≤ 144 bpm')).toBeTruthy()
     expect(screen.getByText('145–153 bpm')).toBeTruthy()
-    expect(screen.getByText('10:00')).toBeTruthy()
-    expect(screen.getByText('Tours')).toBeTruthy()
+        expect(screen.getByText('Tours')).toBeTruthy()
     expect(screen.getByText('5:00 /km')).toBeTruthy()
     expect(screen.getByText('5:30 /km')).toBeTruthy()
     expect(screen.getByText('140')).toBeTruthy()
@@ -57,11 +56,5 @@ describe('format', () => {
     expect(formatPace(null)).toBe('—')
     expect(paceFromSpeed(0.2)).toBeNull()
     expect(formatClock(3725)).toBe('1:02:05')
-  })
-
-  it("coupe la courbe d'allure aux arrêts", () => {
-    const paths = buildChartPaths(view.chart, 100, 50)
-    expect(paths.pace.split('M').length - 1).toBe(1)
-    expect(paths.duration).toBe(630)
   })
 })

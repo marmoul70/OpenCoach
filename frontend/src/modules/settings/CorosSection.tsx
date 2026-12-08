@@ -39,6 +39,12 @@ function errorMessage(reason: unknown): string {
     : 'Une erreur inattendue est survenue.'
 }
 
+// Les dates du backend sont en UTC, parfois sans fuseau explicite.
+function formatUtcDateTime(value: string): string {
+  const hasZone = /([zZ]|[+-]\d{2}:?\d{2})$/.test(value)
+  return new Date(hasZone ? value : `${value}Z`).toLocaleString('fr-FR')
+}
+
 export function CorosSection() {
   const [connection, setConnection] = useState<CorosConnection | null>(null)
   const [loading, setLoading] = useState(true)
@@ -309,7 +315,7 @@ export function CorosSection() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-[var(--oc-text-secondary)] dark:text-[var(--oc-text-secondary)]">Fréquence souhaitée</span>
+          <span className="mb-1.5 block text-xs font-medium text-[var(--oc-text-secondary)] dark:text-[var(--oc-text-secondary)]">Fréquence santé (sommeil, VFC, charge)</span>
           <select
             value={connection.sync_interval_hours}
             onChange={event => setConnection(current => current ? { ...current, sync_interval_hours: Number(event.target.value) } : current)}
@@ -323,7 +329,7 @@ export function CorosSection() {
             <option value={12}>Toutes les 12 heures</option>
             <option value={24}>Toutes les 24 heures</option>
           </select>
-          <span className="mt-1.5 block text-[11px] text-[var(--oc-muted)]">Le service vérifie les échéances toutes les 15 minutes et lance l’import lorsque la fréquence est atteinte.</span>
+          <span className="mt-1.5 block text-[11px] text-[var(--oc-muted)]">Les activités sont synchronisées toutes les 15 minutes, quelle que soit cette fréquence (sauf si elle est désactivée).</span>
         </label>
         <div className="rounded-lg bg-[var(--oc-surface-muted)] px-3 py-2.5 dark:bg-[var(--oc-surface)]/[0.04]">
           <span className="block text-xs font-medium text-[var(--oc-text-secondary)] dark:text-[var(--oc-text-secondary)]">Historique initial</span>
@@ -335,8 +341,14 @@ export function CorosSection() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--oc-border)] pt-4 dark:border-[var(--oc-border)]">
         <p className="text-[11px] text-[var(--oc-muted)]">
           {connection.last_synced_at
-            ? `Dernière synchronisation : ${new Date(connection.last_synced_at).toLocaleString('fr-FR')}`
+            ? `Dernière synchronisation complète : ${formatUtcDateTime(connection.last_synced_at)}`
             : 'Aucune synchronisation effectuée.'}
+          {connection.activities_synced_at && (
+            <>
+              <br />
+              {`Dernières activités : ${formatUtcDateTime(connection.activities_synced_at)}`}
+            </>
+          )}
         </p>
         <button
           type="button"

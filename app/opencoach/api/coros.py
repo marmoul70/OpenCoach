@@ -225,6 +225,7 @@ def get_coros_connection(
             "initial_import_months": 6,
             "sync_job": None,
             "sync_overdue_hours": None,
+            "activities_synced_at": None,
         }
 
     _recover_interrupted_coros_sync(db, athlete_profile_id, connection)
@@ -246,20 +247,23 @@ def get_coros_connection(
         # Garde-fou : heures écoulées depuis la dernière synchro réussie
         # quand elle dépasse la fréquence choisie (+ marge), sinon None.
         "sync_overdue_hours": _sync_overdue_hours(connection, config),
+        "activities_synced_at": (
+            (config.get("coros_activities_sync") or {}).get("finished_at")
+        ),
     }
 
 
 def _sync_overdue_hours(connection, config: dict) -> int | None:
-    from opencoach.services.sync_watchdog import overdue_duration
+    from opencoach.services.sync_watchdog import connection_overdue
 
     if not connection.enabled:
         return None
-    age = overdue_duration(
+    overdue = connection_overdue(
         last_synced_at=connection.last_synced_at,
-        interval_hours=int(config.get("sync_interval_hours", 12)),
+        config=config,
         now=datetime.now(timezone.utc),
     )
-    return int(age.total_seconds() // 3600) if age else None
+    return int(overdue[0].total_seconds() // 3600) if overdue else None
 
 
 @router.post("/oauth/start")

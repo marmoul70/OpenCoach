@@ -17,6 +17,7 @@ export interface CorosConnection {
     progress?: { category: string | null; next_date: string | null }
   } | null
   sync_overdue_hours?: number | null
+  activities_synced_at?: string | null
 }
 
 export interface CorosSettingsUpdate {

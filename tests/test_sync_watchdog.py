@@ -119,3 +119,45 @@ def test_connexion_expiree(db, state):
     [notification] = db.scalars(select(Notification)).all()
     assert notification.title == "Connexion COROS expirée"
     assert notification.url == "/settings"
+
+
+def test_retard_de_la_synchro_des_activites():
+    from opencoach.services.sync_watchdog import connection_overdue
+
+    config = {
+        "sync_interval_hours": 12,
+        "coros_initial_import_completed": True,
+        "coros_activities_sync": {
+            "status": "success",
+            "finished_at": (NOW - timedelta(minutes=20)).isoformat() + "+00:00",
+        },
+    }
+    # Synchro complète il y a 6 h, activités il y a 20 min : à l'heure.
+    assert connection_overdue(
+        last_synced_at=NOW - timedelta(hours=6), config=config, now=NOW
+    ) is None
+    # Activités bloquées depuis 3 h : alerte.
+    config["coros_activities_sync"]["finished_at"] = (
+        (NOW - timedelta(hours=3)).isoformat() + "+00:00"
+    )
+    overdue = connection_overdue(
+        last_synced_at=NOW - timedelta(hours=6), config=config, now=NOW
+    )
+    assert overdue is not None and overdue[0] == timedelta(hours=3)
+
+
+def test_cibles_de_la_synchro_des_activites(db):
+    from opencoach.commands.sync_coros import list_activity_sync_targets
+
+    _, ready = _connection(db, last_synced_at=NOW)
+    ready.config = {"sync_interval_hours": 12, "coros_initial_import_completed": True}
+    ready.encrypted_secret = b"x"
+    _, initial = _connection(db, last_synced_at=None)
+    initial.encrypted_secret = b"x"
+    _, disabled = _connection(db, last_synced_at=NOW, interval=0)
+    disabled.config = {"sync_interval_hours": 0, "coros_initial_import_completed": True}
+    disabled.encrypted_secret = b"x"
+    db.commit()
+
+    assert list_activity_sync_targets(db, exclude=set()) == [ready.athlete_profile_id]
+    assert list_activity_sync_targets(db, exclude={ready.athlete_profile_id}) == []

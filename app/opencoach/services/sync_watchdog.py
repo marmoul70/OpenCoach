@@ -21,6 +21,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 STALE_MARGIN = timedelta(hours=3)
+# Les activités sont relues toutes les 15 minutes.
+ACTIVITIES_STALE_AFTER = timedelta(hours=2)
 PROVIDER = "coros"
 
 
@@ -46,6 +48,44 @@ def overdue_duration(
     age = _naive(now) - _naive(last_synced_at)
     if age > timedelta(hours=interval_hours) + STALE_MARGIN:
         return age
+    return None
+
+
+def connection_overdue(
+    *,
+    last_synced_at: datetime | None,
+    config: dict | None,
+    now: datetime,
+) -> tuple[timedelta, int] | None:
+    """Retard de la synchro complète ou de celle des activités.
+
+    Retourne (âge de la dernière synchro réussie, fréquence de référence
+    en heures) ou None si tout est à l'heure.
+    """
+
+    from opencoach.services.coros_activities_sync import last_activities_sync_at
+
+    config = config or {}
+    interval = int(config.get("sync_interval_hours", 12))
+    full = overdue_duration(
+        last_synced_at=last_synced_at,
+        interval_hours=interval,
+        now=now,
+    )
+    if full is not None:
+        return full, interval
+    if interval <= 0 or not config.get("coros_initial_import_completed"):
+        return None
+    candidates = [
+        value
+        for value in (last_synced_at, last_activities_sync_at(config))
+        if value is not None
+    ]
+    if not candidates:
+        return None
+    age = _naive(now) - max(_naive(value) for value in candidates)
+    if age > ACTIVITIES_STALE_AFTER:
+        return age, 0
     return None
 
 
@@ -82,11 +122,12 @@ def list_coros_sync_health(
     health = []
     for user_id, profile_id, config, last_synced_at in rows:
         interval = int((config or {}).get("sync_interval_hours", 12))
-        age = overdue_duration(
+        overdue = connection_overdue(
             last_synced_at=last_synced_at,
-            interval_hours=interval,
+            config=config,
             now=now,
         )
+        age = overdue[0] if overdue else None
         health.append(
             CorosSyncHealth(
                 user_id=user_id,
@@ -126,8 +167,8 @@ def check_coros_sync_staleness(
             user_id=item.user_id,
             title="Synchronisation COROS en retard",
             body=(
-                f"Aucune synchro COROS réussie depuis {item.overdue_hours} h "
-                f"(fréquence choisie : toutes les {item.interval_hours} h). "
+                f"Aucune synchro COROS réussie depuis {item.overdue_hours} h : "
+                "tes sorties et tes données santé ne remontent plus. "
                 "Ouvre Réglages → COROS et lance une synchronisation."
             ),
         )

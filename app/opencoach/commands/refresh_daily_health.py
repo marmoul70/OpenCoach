@@ -206,12 +206,12 @@ def _send_final_failure_notification(
         .send_system_sync_error(
             user_id=user_id,
             title=(
-                "Données santé indisponibles"
+                "Données de la nuit absentes"
             ),
             body=(
-                "Un problème est survenu "
-                "pour collecter tes données santé. "
-                "Lance une synchronisation manuelle."
+                "Les mesures de ta nuit (VFC, sommeil) ne sont pas "
+                "arrivées. Ouvre l'app COROS pour synchroniser ta "
+                "montre, puis lance une synchro dans Réglages."
             ),
             url="/settings",
         )
@@ -467,6 +467,11 @@ def main(
         )
 
         failures = 0
+
+        # Garde-fou : signale une synchro COROS arrêtée.
+        from opencoach.services.sync_watchdog import run_watchdog_safely
+
+        run_watchdog_safely(session)
 
         for target in targets:
             print(

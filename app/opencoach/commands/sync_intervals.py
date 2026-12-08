@@ -504,6 +504,11 @@ def main(
             else:
                 failure_count += 1
 
+        # Garde-fou : signale aussi une synchro COROS arrêtée.
+        from opencoach.services.sync_watchdog import run_watchdog_safely
+
+        run_watchdog_safely(session)
+
     print()
     print(
         "Synchronisations réussies :",

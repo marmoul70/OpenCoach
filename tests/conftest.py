@@ -77,6 +77,34 @@ def protect_production_database(
 @pytest.fixture(
     autouse=True,
 )
+def isolate_system_alert_state(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+):
+    """Les tests n'écrivent jamais l'état réel des alertes système."""
+
+    from opencoach.services import system_notification_state
+
+    original_init = system_notification_state.SystemNotificationState.__init__
+    default_path = system_notification_state.STATE_PATH
+    isolated_path = tmp_path / "system-alerts.json"
+
+    def isolated_init(self, path=default_path):
+        original_init(
+            self,
+            isolated_path if path == default_path else path,
+        )
+
+    monkeypatch.setattr(
+        system_notification_state.SystemNotificationState,
+        "__init__",
+        isolated_init,
+    )
+
+
+@pytest.fixture(
+    autouse=True,
+)
 def authenticate_api_tests(
     monkeypatch: pytest.MonkeyPatch,
     request: pytest.FixtureRequest,

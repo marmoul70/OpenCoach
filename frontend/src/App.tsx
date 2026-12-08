@@ -97,6 +97,13 @@ function App() {
       return 'feeling'
     }
 
+    // Lien des alertes de synchronisation.
+    if (
+      url.pathname === '/settings'
+    ) {
+      return 'settings'
+    }
+
     if (
       url.pathname === '/training'
       || url.searchParams.has(
@@ -211,6 +218,32 @@ function App() {
     if (
       page !== 'feeling'
       && url.pathname === '/feeling'
+    ) {
+      window.history.replaceState(
+        null,
+        '',
+        '/',
+      )
+
+      return
+    }
+
+    if (
+      page === 'settings'
+      && url.pathname !== '/settings'
+    ) {
+      window.history.replaceState(
+        null,
+        '',
+        '/settings',
+      )
+
+      return
+    }
+
+    if (
+      page !== 'settings'
+      && url.pathname === '/settings'
     ) {
       window.history.replaceState(
         null,

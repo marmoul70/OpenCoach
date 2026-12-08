@@ -316,6 +316,9 @@ export function CorosSection() {
             className="w-full rounded-lg border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2.5 text-xs text-[var(--oc-text-secondary)] dark:border-[var(--oc-border)] dark:bg-[var(--oc-surface)] dark:text-white"
           >
             <option value={0}>Désactivée</option>
+            <option value={1}>Toutes les heures</option>
+            <option value={2}>Toutes les 2 heures</option>
+            <option value={3}>Toutes les 3 heures</option>
             <option value={6}>Toutes les 6 heures</option>
             <option value={12}>Toutes les 12 heures</option>
             <option value={24}>Toutes les 24 heures</option>

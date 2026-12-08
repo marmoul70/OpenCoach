@@ -9,11 +9,17 @@ import {
   useState,
 } from 'react'
 
+import { createPortal } from 'react-dom'
+
+import { SidePanel } from '../../../components/ui/SidePanel'
+
 import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
+  ChevronRight,
   Droplets,
+  ListOrdered,
   MapPin,
   Mountain,
   RefreshCw,
@@ -77,6 +83,7 @@ export function RaceCourseSection({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
+  const [panelOpen, setPanelOpen] = useState(false)
   const input = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
@@ -179,6 +186,7 @@ export function RaceCourseSection({
     )
   }
 
+  const selectedSection = course.sections.find(section => section.index === selected) ?? null
   const aidStations = course.waypoints.filter(waypoint => waypoint.kind === 'aid' || waypoint.kind === 'point')
 
   return (
@@ -235,29 +243,68 @@ export function RaceCourseSection({
 
       <RaceCourseMap course={course} selected={selected} />
 
-      <div>
-        <h4 className="text-[13px] font-bold text-[var(--oc-text)]">
-          Tronçons et temps de passage
-        </h4>
-        <p className="mb-2 text-[13px] text-[var(--oc-muted)]">
-          Temps de course à la fin de chaque tronçon. Touche un tronçon pour le voir sur la carte.
-        </p>
-        <ol className="space-y-1.5">
-          {course.sections.map(section => (
+      <div className="space-y-2">
+        {selectedSection && (
+          <ol aria-label="Tronçon sélectionné">
             <SectionRow
-              key={section.index}
-              section={section}
-              active={selected === section.index}
-              onClick={() => setSelected(selected === section.index ? null : section.index)}
+              section={selectedSection}
+              active
+              onClick={() => setSelected(null)}
             />
-          ))}
-        </ol>
-        {course.total_minutes == null && (
-          <p className="mt-2 text-[13px] text-[var(--oc-muted)]">
-            Renseigne un objectif de temps ou ta VMA pour obtenir les temps de passage.
-          </p>
+          </ol>
         )}
+        <button
+          type="button"
+          onClick={() => setPanelOpen(true)}
+          className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--oc-border)] px-3.5 py-3 text-left transition hover:bg-[var(--oc-surface-muted)]"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+            <ListOrdered className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold text-[var(--oc-text)]">
+              Tronçons et temps de passage
+            </span>
+            <span className="block text-[13px] text-[var(--oc-muted)]">
+              {course.sections.length} tronçon{course.sections.length > 1 ? 's' : ''}
+              {course.total_minutes == null ? ' · temps de passage indisponibles' : ' · consignes et temps de passage'}
+            </span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" />
+        </button>
       </div>
+
+      {createPortal(
+        <SidePanel
+          open={panelOpen}
+          eyebrow="Parcours"
+          title="Tronçons et temps de passage"
+          onClose={() => setPanelOpen(false)}
+        >
+          <p className="mb-3 text-[13px] text-[var(--oc-muted)]">
+            Temps de course à la fin de chaque tronçon. Touche un tronçon pour le repérer sur le profil et la carte.
+          </p>
+          <ol className="space-y-1.5">
+            {course.sections.map(section => (
+              <SectionRow
+                key={section.index}
+                section={section}
+                active={selected === section.index}
+                onClick={() => {
+                  setSelected(section.index)
+                  setPanelOpen(false)
+                }}
+              />
+            ))}
+          </ol>
+          {course.total_minutes == null && (
+            <p className="mt-3 text-[13px] text-[var(--oc-muted)]">
+              Renseigne un objectif de temps ou ta VMA pour obtenir les temps de passage.
+            </p>
+          )}
+        </SidePanel>,
+        document.body,
+      )}
 
       {aidStations.length > 0 && (
         <div>

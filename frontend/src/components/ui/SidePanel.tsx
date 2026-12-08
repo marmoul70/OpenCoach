@@ -24,6 +24,10 @@ interface SidePanelProps {
 
 const SIDE_PANEL_ANIMATION_MS = 280
 
+// Panneaux ouverts, du plus ancien au plus récent : Échap ne ferme
+// que celui du dessus quand un panneau s'ouvre par-dessus un autre.
+const openPanels: object[] = []
+
 
 export function SidePanel({
   open,
@@ -51,6 +55,25 @@ export function SidePanel({
     useRef<number | null>(
       null,
     )
+
+  const stackToken =
+    useRef<object>({})
+
+  useEffect(() => {
+    if (!mounted) {
+      return
+    }
+
+    const token = stackToken.current
+    openPanels.push(token)
+
+    return () => {
+      const index = openPanels.indexOf(token)
+      if (index >= 0) {
+        openPanels.splice(index, 1)
+      }
+    }
+  }, [mounted])
 
 
   useEffect(() => {
@@ -173,6 +196,8 @@ export function SidePanel({
       if (
         event.key === 'Escape'
         && visible
+        && openPanels[openPanels.length - 1]
+          === stackToken.current
       ) {
         requestClose()
       }

@@ -49,6 +49,10 @@ import {
 } from './RaceDetails/RacePlanSection'
 
 import {
+  RaceCourseSection,
+} from './RaceDetails/RaceCourseSection'
+
+import {
   CompletedRace,
 } from './RaceDetails/CompletedRace'
 
@@ -270,6 +274,10 @@ export function RaceDetails({
     <div className="space-y-3">
       <RaceHeader
         race={race}
+      />
+
+      <RaceCourseSection
+        raceId={race.id}
       />
 
       {isPlanned && (

@@ -470,6 +470,7 @@ function App() {
                 onOpenFitness={() => navigate('health')}
                 onOpenRaces={() => navigate('races')}
                 onOpenWeather={() => navigate('weather')}
+                onOpenFeeling={() => navigate('feeling')}
               />
             )}
             {page === 'coach' && <CoachPage />}

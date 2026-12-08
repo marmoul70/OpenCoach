@@ -150,6 +150,34 @@ def _remind_activities_to_link(db, athlete_profile_id: UUID, since, logger) -> N
         logger.exception("Rappel d'association des sorties impossible.")
 
 
+# Fichiers FIT par passage : rattrapage de l'historique (synchro
+# complète), nouvelles sorties (synchro légère des activités).
+FULL_SYNC_DOWNLOADS = 15
+LIGHT_SYNC_DOWNLOADS = 3
+
+
+def _import_activity_details(
+    db,
+    athlete_profile_id: UUID,
+    access_token: str,
+    max_downloads: int,
+    logger,
+) -> None:
+    """Complète les sorties COROS avec le détail de leur fichier FIT.
+
+    Un échec n'affecte jamais la synchronisation.
+    """
+    from opencoach.services.coros_activity_details import import_details_safely
+
+    import_details_safely(
+        db,
+        athlete_profile_id,
+        access_token,
+        max_downloads=max_downloads,
+        log=logger,
+    )
+
+
 def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
     """Exécute l'import COROS dans une session DB dédiée."""
     import json
@@ -298,6 +326,13 @@ def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
         # Après le commit de l'import : un échec ici ne touche pas aux données.
         _assign_new_activities_to_shoes(db, athlete_profile_id, logger)
         _remind_activities_to_link(db, athlete_profile_id, sync_started_at, logger)
+        _import_activity_details(
+            db,
+            athlete_profile_id,
+            refreshed["access_token"],
+            FULL_SYNC_DOWNLOADS,
+            logger,
+        )
         if no_activities_error:
             COROS_SYNC_JOBS.failure(job_id, state["error"])
         else:

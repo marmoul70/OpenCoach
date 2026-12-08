@@ -15,6 +15,7 @@ import {
   fetchActivityDetail,
   type ActivityDetailResponse,
 } from '../../core/activities'
+import { ActivityStreamsSection } from './ActivityStreams/ActivityStreamsSection'
 
 interface Props {
   provider: string
@@ -189,6 +190,8 @@ export function ActivityDetailPanel({ provider, providerActivityId }: Props) {
           </div>
         </section>
       )}
+
+      <ActivityStreamsSection view={detail.detail} />
 
       {!detail.coros_detail && (
         <p className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-3 text-xs text-amber-700 dark:text-amber-300">

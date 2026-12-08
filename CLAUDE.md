@@ -75,6 +75,10 @@ bash ./scripts/maintenance/shellcheck.sh
    (`coaching/activity_link_reminder.py`, jamais d'association automatique : l'athlète garde la main) et de check-in
    (`coaching/checkin_reminder.py`) ; encart « À régler » (`GET /api/coach/pending-sessions`) ; garde-fous de synchro COROS
    (`services/sync_watchdog.py`, état anti-doublon dans `data/notifications/system-alerts.json`, isolé en test par `conftest.py`).
+7. Données COROS complètes : détail des sorties lu dans le fichier FIT (`integrations/coros/fit_detail.py`, dépendance `fitdecode`),
+   téléchargé pendant les synchros (`services/coros_activity_details.py` : 3 FIT par synchro légère, 15 par synchro complète,
+   quota journalier COROS, 3 essais max) ; fiche de sortie avec courbe FC/allure, temps par zone FC et tours
+   (`training/activity_detail_view.py`, `modules/activities/ActivityStreams/`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

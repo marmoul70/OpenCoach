@@ -28,6 +28,10 @@ class FakeDatabase:
     def scalars(self, statement):
         return FakeScalarResult(self.snapshots)
 
+    def get(self, model, key):
+        # Ni détail (flux, tours) ni profil enregistrés.
+        return None
+
 
 def make_client(activity, snapshots, profile_id):
     db = FakeDatabase(activity, snapshots)
@@ -82,6 +86,7 @@ def test_coros_activity_detail_returns_saved_snapshot():
     assert payload["name"] == "Lyoffans Trail"
     assert payload["coros_detail"] == raw_detail
     assert payload["coros_record"]["labelId"] == "481446507948572982"
+    assert payload["detail"]["available"] is False
 
 
 def test_activity_detail_does_not_return_another_profile_activity():

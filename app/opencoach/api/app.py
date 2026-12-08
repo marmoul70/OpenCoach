@@ -24,6 +24,7 @@ from opencoach.api.races import router as races_router
 from opencoach.api.race_courses import router as race_courses_router
 from opencoach.api.race_debrief import router as race_debrief_router
 from opencoach.api.coaching.return_to_training import router as return_to_training_router
+from opencoach.api.admin_accounts import router as admin_accounts_router
 from opencoach.api.coaching.generation import router as coach_generation_router
 from opencoach.api.coaching.constraints import router as coach_constraints_router
 from opencoach.api.coaching.volume import router as coach_volume_router
@@ -69,6 +70,7 @@ def create_app() -> FastAPI:
     app.include_router(race_courses_router)
     app.include_router(race_debrief_router)
     app.include_router(return_to_training_router)
+    app.include_router(admin_accounts_router)
     app.include_router(training_stats_router)
     app.include_router(readiness_router)
     app.include_router(coach_router)

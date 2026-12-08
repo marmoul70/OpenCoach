@@ -3,6 +3,7 @@ import {
   Bell,
   ChevronRight,
   Database,
+  Users,
   Link2,
   ListChecks,
   MapPin,
@@ -22,6 +23,8 @@ import {
 import {
   useAthleteProfile,
 } from '../../core/profile'
+
+import { AccountsSection } from './AccountsSection'
 
 import {
   BackupSection,
@@ -55,6 +58,7 @@ type SettingsPage =
   | 'notifications'
   | 'tasks'
   | 'backup'
+  | 'accounts'
 
 
 interface SettingsNavigationItem {
@@ -123,12 +127,22 @@ SettingsNavigationItem[] = [
     group: 'Données',
     icon: Database,
   },
+  {
+    id: 'accounts',
+    label: 'Comptes',
+    shortLabel: 'Comptes',
+    description:
+      'Créer, désactiver les comptes et redéfinir un PIN.',
+    group: 'Administration',
+    icon: Users,
+  },
 ]
 
 
 const ADMIN_PAGES =
   new Set<SettingsPage>([
     'backup',
+    'accounts',
   ])
 
 
@@ -649,6 +663,11 @@ function renderSettingsPage(
     case 'backup':
       return (
         <BackupSection />
+      )
+
+    case 'accounts':
+      return (
+        <AccountsSection />
       )
 
     default:

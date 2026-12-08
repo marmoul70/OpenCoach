@@ -19,9 +19,12 @@ import {
   type ActivityDetailResponse,
 } from '../../../core/activities'
 import type { ActivityRef } from '../activityRoute'
+import { ActivityMap } from '../ActivityMap/ActivityMap'
 import { ActivityStreamsSection } from '../ActivityStreams/ActivityStreamsSection'
 
 import { buildActivityMetrics, type MetricIcon } from './activityMetrics'
+import { ActivityEquipmentCard } from './ActivityEquipmentCard'
+import { ActivityWeatherCard } from './ActivityWeatherCard'
 import { CoachAnalysisCard } from './CoachAnalysisCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { CARD, CARD_TITLE } from './styles'
@@ -104,7 +107,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
         <>
           <header className="rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.045] p-4 sm:p-5">
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
-              {detail.sport_type} · {detail.provider.toUpperCase()}{detail.device_name ? ` · ${detail.device_name}` : ''}
+              {detail.sport_type} · {detail.provider.toUpperCase()}{(detail.equipment?.watch ?? detail.device_name) ? ` · ${detail.equipment?.watch ?? detail.device_name}` : ''}
             </p>
             <h1 className="mt-1 text-2xl font-bold text-[var(--oc-text)] sm:text-3xl">{detail.name}</h1>
             <p className="mt-1 text-sm capitalize text-[var(--oc-muted)]">
@@ -134,6 +137,9 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="min-w-0 space-y-4">
+              {detail.detail?.available && (
+                <ActivityMap key={detail.id} chart={detail.detail.chart} zones={detail.detail.heart_rate_zones} />
+              )}
               <ActivityStreamsSection view={detail.detail} />
               {!detail.detail?.available && (
                 <p className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-3 text-xs text-amber-700 dark:text-amber-300">
@@ -144,6 +150,8 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
             <aside className="space-y-4">
               <CoachAnalysisCard analysis={detail.coach_analysis} />
               <LinkedSessionCard session={detail.training_session} />
+              <ActivityWeatherCard activityId={detail.id} />
+              <ActivityEquipmentCard key={detail.id} activityId={detail.id} equipment={detail.equipment} />
               {(built.effort.aerobic || built.effort.anaerobic || built.effort.focus || built.effort.effort || built.effort.movingPace) && (
                 <section className={CARD} aria-label="Bilan de la montre">
                   <h2 className={CARD_TITLE}>Bilan de la montre</h2>

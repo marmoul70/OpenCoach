@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('../../../core/activities', async importOriginal => ({
   ...await importOriginal<typeof import('../../../core/activities')>(),
   fetchActivityDetail: vi.fn(),
+  fetchActivityWeather: vi.fn(),
+  updateActivityShoe: vi.fn(),
 }))
 
 vi.mock('../../../core/training/api', async importOriginal => ({
@@ -27,6 +29,21 @@ import { buildActivityMetrics } from './activityMetrics'
 beforeEach(() => {
   // jsdom n'implémente pas le défilement.
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo
+  vi.mocked(activitiesApi.fetchActivityWeather).mockResolvedValue({
+    available: true,
+    location: 'gps',
+    weather: {
+      temperature_c: -2.2,
+      temperature_min_c: -2.3,
+      temperature_max_c: -2.1,
+      apparent_temperature_c: -5.4,
+      humidity_percent: 94,
+      precipitation_mm: 0,
+      wind_speed_kmh: 5,
+      wind_direction_deg: 267,
+      weather_code: 48,
+    },
+  })
 })
 
 afterEach(() => {
@@ -70,6 +87,15 @@ const detail: ActivityDetailResponse = {
     previous: { provider: 'coros', provider_activity_id: '481', name: 'Pool Swim' },
     next: null,
   },
+  equipment: {
+    shoe: { id: 'trabuco', model: 'Trabuco 14', brand: 'Asics', category: 'trail', distance_km: 895.9, active: true },
+    shoe_options: [
+      { id: 'nimbus', model: 'Gel-Nimbus 27', brand: 'Asics', category: 'road', distance_km: 503, active: true },
+      { id: 'trabuco', model: 'Trabuco 14', brand: 'Asics', category: 'trail', distance_km: 895.9, active: true },
+    ],
+    shoe_editable: true,
+    watch: 'COROS PACE 4 Pro',
+  },
 }
 
 describe('ActivityDetailPage', () => {
@@ -83,7 +109,7 @@ describe('ActivityDetailPage', () => {
     render(<ActivityDetailPage activity={{ provider: 'coros', providerActivityId: '482' }} onBack={onBack} onNavigate={onNavigate} />)
 
     await waitFor(() => expect(screen.getByText('Trail du matin')).toBeTruthy())
-    expect(screen.getByText(/COROS PACE 4 Pro/)).toBeTruthy()
+    expect(screen.getAllByText(/COROS PACE 4 Pro/).length).toBe(2)
     expect(screen.getByText('9,92 km')).toBeTruthy()
     expect(screen.getByText('5:52 /km')).toBeTruthy()
     expect(screen.getByText('Analyse du coach')).toBeTruthy()
@@ -95,6 +121,22 @@ describe('ActivityDetailPage', () => {
     expect(trainingApi.fetchTrainingSessionDebrief).toHaveBeenCalledWith('s1')
     fireEvent.click(screen.getByText('Consignes données par le coach'))
     expect(screen.getByText('Consignes indisponibles.')).toBeTruthy()
+
+    // Météo pendant la sortie.
+    await waitFor(() => expect(screen.getByText('-2 °C')).toBeTruthy())
+    expect(screen.getByText(/ressenti -5 °C/)).toBeTruthy()
+    expect(screen.getByText('5 km/h O')).toBeTruthy()
+    expect(activitiesApi.fetchActivityWeather).toHaveBeenCalledWith('a1')
+
+    // Matériel : changement de paire.
+    expect(screen.getByText('895,9 km au compteur')).toBeTruthy()
+    vi.mocked(activitiesApi.updateActivityShoe).mockResolvedValue({
+      ...detail.equipment!,
+      shoe: { id: 'nimbus', model: 'Gel-Nimbus 27', brand: 'Asics', category: 'road', distance_km: 512.9, active: true },
+    })
+    fireEvent.change(screen.getByLabelText('Chaussures de la sortie'), { target: { value: 'nimbus' } })
+    await waitFor(() => expect(screen.getByText('512,9 km au compteur')).toBeTruthy())
+    expect(activitiesApi.updateActivityShoe).toHaveBeenCalledWith('a1', 'nimbus')
 
     fireEvent.click(screen.getByLabelText('Sortie précédente'))
     expect(onNavigate).toHaveBeenCalledWith({ provider: 'coros', providerActivityId: '481' })

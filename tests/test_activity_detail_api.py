@@ -22,15 +22,21 @@ class FakeDatabase:
         self.activity = activity
         self.snapshots = snapshots
 
-    def scalar(self, statement):
-        # Aucune séance associée ; toute requête d'activité renvoie celle du test.
+    @staticmethod
+    def _entity(statement):
         entity = statement.column_descriptions[0].get("entity")
-        if getattr(entity, "__name__", "") == "TrainingSession":
-            return None
-        return self.activity
+        return getattr(entity, "__name__", "")
+
+    def scalar(self, statement):
+        # Seule l'activité du test existe (ni séance, ni matériel, ni montre).
+        if self._entity(statement) == "Activity":
+            return self.activity
+        return None
 
     def scalars(self, statement):
-        return FakeScalarResult(self.snapshots)
+        if self._entity(statement) == "CorosDailyData":
+            return FakeScalarResult(self.snapshots)
+        return FakeScalarResult([])
 
     def get(self, model, key):
         # Ni détail (flux, tours) ni profil enregistrés.

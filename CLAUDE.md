@@ -80,7 +80,9 @@ bash ./scripts/maintenance/shellcheck.sh
    3 derniers jours seulement (`services/coros_activity_details.py`, pas de rattrapage de l'historique, choix de l'athlète) ;
    récupération, VO2max, seuil et prédictions (`services/coros_fitness_status.py`, carte « Forme COROS », briefing).
    Page d'une sortie `/activities/<fournisseur>/<id>` (`modules/activities/ActivityDetailPage/`) : chiffres, courbe, zones,
-   tours, analyse du coach et conseils (`coaching/activity_analysis.py`), séance associée (débrief + consignes données).
+   tours, analyse du coach et conseils (`coaching/activity_analysis.py`), séance associée (débrief + consignes données),
+   carte Leaflet + fonds OpenStreetMap (CSP `img-src` : tile.openstreetmap.org), météo de la sortie
+   (`weather/activity_weather.py`, `GET /api/activities/{id}/weather`), matériel (`PUT /api/activities/{id}/shoe`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

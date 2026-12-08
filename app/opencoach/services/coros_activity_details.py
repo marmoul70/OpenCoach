@@ -37,7 +37,7 @@ from opencoach.database.repositories import SqlActivityDetailRepository
 from opencoach.database.repositories.errors import ActivityRepositoryError
 from opencoach.integrations.coros.activity_mapper import SPORT_NAMES
 from opencoach.integrations.coros.errors import CorosMcpToolError
-from opencoach.integrations.coros.fit_detail import CorosFitError, parse_coros_fit
+from opencoach.integrations.coros.fit_detail import CorosFitError, read_coros_fit
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +105,9 @@ def import_coros_activity_details(
             continue
         try:
             url = _fit_url(client, label_id, sport_code)
-            detail = parse_coros_fit(fetch(url), label_id)
+            detail, device = read_coros_fit(fetch(url), label_id)
+            if device and not activity.device_name:
+                activity.device_name = device[:120]
             repository.save_activity_detail(athlete_profile_id, detail)
         except CorosMcpToolError:
             # Quota journalier atteint ou refus : on reprendra plus tard.

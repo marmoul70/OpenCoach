@@ -206,3 +206,56 @@ def _missing_fields(
     ):
         missing.append("nutrition")
     return tuple(missing)
+
+
+# Séances passées restées « prévues » : ni associées à une sortie,
+# ni marquées non réalisées. L'athlète règle chacune lui-même.
+PENDING_SESSIONS_WINDOW_DAYS = 7
+
+
+class PendingSessionResponse(BaseModel):
+    id: UUID
+    date: date
+    type: str
+    title: str
+    duration_minutes: int
+
+
+@router.get(
+    "/pending-sessions",
+    response_model=list[PendingSessionResponse],
+)
+def get_pending_sessions(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> list[PendingSessionResponse]:
+    return list_pending_sessions(db, athlete_profile_id, date.today())
+
+
+def list_pending_sessions(
+    db: Session,
+    athlete_profile_id: UUID,
+    today: date,
+) -> list[PendingSessionResponse]:
+    sessions = db.scalars(
+        select(TrainingSession)
+        .where(
+            TrainingSession.athlete_profile_id == athlete_profile_id,
+            TrainingSession.status == "planned",
+            TrainingSession.activity_id.is_(None),
+            TrainingSession.type.not_in(("supplementary", "rest")),
+            TrainingSession.date >= today - timedelta(days=PENDING_SESSIONS_WINDOW_DAYS),
+            TrainingSession.date < today,
+        )
+        .order_by(TrainingSession.date)
+    ).all()
+    return [
+        PendingSessionResponse(
+            id=session.id,
+            date=session.date,
+            type=session.type,
+            title=session.title,
+            duration_minutes=session.duration_minutes,
+        )
+        for session in sessions
+    ]

@@ -40,6 +40,10 @@ import {
 } from '../coach/CoachTodayWidget'
 
 import {
+  PendingSessionsCard,
+} from '../coach/PendingSessionsCard'
+
+import {
   useTrainingSessions,
 } from '../training/trainingStore'
 
@@ -428,6 +432,8 @@ export function Dashboard({
 
 
         <PhysiologicalTestProposalCard />
+
+        <PendingSessionsCard />
 
 
         {/* ==================================================

@@ -1,7 +1,7 @@
 /**
  * Navigation OpenCoach Allure.
  *
- * Quatre onglets : Aujourd'hui, Plan, Activités, Forme.
+ * Quatre onglets : Coach (écran du jour), Plan, Activités, Forme.
  * - Mobile : barre flottante à 5 boutons (4 onglets + « Plus », qui ouvre
  *   le panneau des raccourcis), en-tête avec l'avatar.
  * - PC : menu latéral épuré, raccourcis discrets sous les onglets.
@@ -91,7 +91,7 @@ const TABS: TabItem[] = [
   {
     tab: 'today',
     page: 'dashboard',
-    label: 'Aujourd’hui',
+    label: 'Coach',
     icon: Sunrise,
   },
   {
@@ -345,7 +345,7 @@ export function AppNavigation({
         aria-label="Onglets"
         className="
           fixed inset-x-0 bottom-0 z-40
-          px-2 pb-[calc(env(safe-area-inset-bottom)+8px)]
+          px-2 pb-[max(6px,calc(env(safe-area-inset-bottom)-18px))]
           pointer-events-none
           lg:hidden
         "

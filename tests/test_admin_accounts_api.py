@@ -1,0 +1,70 @@
+from uuid import uuid4
+
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from opencoach.api.app import create_app
+from opencoach.authentication.dependencies import get_current_user_id
+from opencoach.authentication.user_credentials import verify_user_pin
+from opencoach.database.base import Base
+from opencoach.database.models import AthleteProfile, User
+from opencoach.database.session import get_db
+
+
+def _setup(current="admin"):
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    db = Session(engine)
+    admin = User(id=uuid4(), email="admin@example.test", username="admin", active=True, is_admin=True)
+    member = User(id=uuid4(), email="membre@example.test", username="membre", active=True, is_admin=False)
+    db.add_all([admin, member])
+    db.flush()
+    db.add(AthleteProfile(id=uuid4(), user_id=admin.id, first_name="Ada", last_name="Admin"))
+    db.add(AthleteProfile(id=uuid4(), user_id=member.id, first_name="Mona", last_name="Membre"))
+    db.commit()
+
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_user_id] = lambda: (admin if current == "admin" else member).id
+    return TestClient(app), db, admin, member
+
+
+def test_admin_lists_deactivates_and_resets_pin():
+    client, db, admin, member = _setup()
+
+    accounts = client.get("/api/admin/accounts").json()
+    assert [(item["username"], item["is_self"], item["first_name"]) for item in accounts] == [
+        ("admin", True, "Ada"),
+        ("membre", False, "Mona"),
+    ]
+
+    version = member.session_version
+    response = client.patch(f"/api/admin/accounts/{member.id}", json={"active": False})
+    assert response.status_code == 200
+    assert response.json()["active"] is False
+    db.refresh(member)
+    assert member.session_version == version + 1
+
+    assert client.patch(f"/api/admin/accounts/{member.id}", json={"active": True}).json()["active"] is True
+
+    assert client.post(f"/api/admin/accounts/{member.id}/pin", json={"pin": "12345"}).status_code == 422
+    assert client.post(f"/api/admin/accounts/{member.id}/pin", json={"pin": "246810"}).status_code == 200
+    db.refresh(member)
+    assert verify_user_pin("246810", pin_hash=member.pin_hash, pin_salt=member.pin_salt)
+    assert member.session_version == version + 2
+
+
+def test_admin_cannot_change_own_account_and_members_are_refused():
+    client, _, admin, member = _setup()
+    assert client.patch(f"/api/admin/accounts/{admin.id}", json={"active": False}).status_code == 409
+    assert client.patch(f"/api/admin/accounts/{uuid4()}", json={"active": False}).status_code == 404
+
+    client, _, _, member = _setup(current="member")
+    assert client.get("/api/admin/accounts").status_code == 403
+    assert client.post(f"/api/admin/accounts/{member.id}/pin", json={"pin": "246810"}).status_code == 403

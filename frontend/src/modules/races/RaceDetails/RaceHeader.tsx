@@ -31,29 +31,14 @@ export function RaceHeader({
       className="
         relative
         overflow-hidden
-        rounded-[15px]
+        rounded-[14px]
         border
-        border-white/[0.07]
-        bg-[#141917]
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         p-5
-        text-white
-        shadow-[0_14px_38px_rgba(4,12,8,0.12)]
         sm:p-6
       "
     >
-      <div
-        className="
-          pointer-events-none
-          absolute
-          -right-20
-          -top-24
-          h-56
-          w-56
-          rounded-full
-          bg-[var(--oc-accent-soft)]
-          blur-3xl
-        "
-      />
 
       <div className="relative">
         <div
@@ -86,7 +71,7 @@ export function RaceHeader({
             className="
               text-[13px]
               font-bold
-                                          text-white/30
+                                          text-[var(--oc-muted)]
             "
           >
             {formatRaceType(race.type)}
@@ -101,7 +86,7 @@ export function RaceHeader({
             font-bold
             leading-tight
             tracking-[-0.03em]
-            text-white
+            text-[var(--oc-text)]
             sm:text-[24px]
           "
         >
@@ -118,7 +103,7 @@ export function RaceHeader({
             gap-y-2
             text-[13px]
             font-medium
-            text-white/45
+            text-[var(--oc-muted)]
           "
         >
           <span
@@ -167,7 +152,7 @@ export function RaceHeader({
             gap-x-5
             gap-y-4
             border-t
-            border-white/[0.07]
+            border-[var(--oc-border)]
             pt-4
             sm:grid-cols-4
           "

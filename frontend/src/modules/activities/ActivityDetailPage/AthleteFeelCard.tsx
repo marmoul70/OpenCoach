@@ -6,11 +6,11 @@ import { CARD, CARD_TITLE } from './styles'
 
 // Échelle commune : 1 = très facile / en forme … 5 = épuisé.
 const FACES = [
-  { level: 1, Icon: Laugh, color: 'text-emerald-500', name: 'Très facile' },
-  { level: 2, Icon: Smile, color: 'text-lime-500', name: 'Facile' },
-  { level: 3, Icon: Meh, color: 'text-amber-500', name: 'Modéré' },
-  { level: 4, Icon: Frown, color: 'text-orange-500', name: 'Fatigué' },
-  { level: 5, Icon: Angry, color: 'text-red-500', name: 'Épuisé' },
+  { level: 1, Icon: Laugh, color: 'text-[var(--oc-zone-1)]', name: 'Très facile' },
+  { level: 2, Icon: Smile, color: 'text-[var(--oc-zone-2)]', name: 'Facile' },
+  { level: 3, Icon: Meh, color: 'text-[var(--oc-zone-3)]', name: 'Modéré' },
+  { level: 4, Icon: Frown, color: 'text-[var(--oc-zone-4)]', name: 'Fatigué' },
+  { level: 5, Icon: Angry, color: 'text-[var(--oc-zone-5)]', name: 'Épuisé' },
 ]
 
 const SOURCES: Record<AthleteFeel['source'], string> = {

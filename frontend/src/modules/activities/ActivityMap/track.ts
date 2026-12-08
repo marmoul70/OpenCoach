@@ -25,7 +25,8 @@ export const ZONE_HEX: Record<string, string> = {
 }
 const NEUTRAL = '#64748b'
 // Allure : du plus lent (bleu) au plus rapide (rouge).
-const PACE_SCALE = ['#3b82f6', '#06b6d4', '#10b981', '#fbbf24', '#f97316', '#ef4444']
+// Même rampe que les zones (lent = Z1, rapide = Z5), sans vert.
+const PACE_SCALE = ['#8fb8de', '#3c8dde', '#f2b33d', '#f07b2b', '#e5383b']
 
 export function trackPoints(chart: ActivityChartPoint[]): TrackPoint[] {
   return chart

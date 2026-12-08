@@ -40,29 +40,15 @@ export function FeelingPage() {
             relative
             mb-3
             overflow-hidden
-            rounded-[15px]
+            rounded-[14px]
             border
-            border-white/[0.07]
-            bg-[#141917]
+            border-[var(--oc-border)]
+            bg-[var(--oc-surface)]
             p-5
-            text-white
-            shadow-[0_12px_38px_rgba(4,12,8,0.10)]
-            sm:p-6
+            text-[var(--oc-text)]
+                        sm:p-6
           "
         >
-          <div
-            className="
-              pointer-events-none
-              absolute
-              -right-24
-              -top-28
-              h-64
-              w-64
-              rounded-full
-              bg-[var(--oc-accent-soft)]
-              blur-3xl
-            "
-          />
 
           <div
             className="
@@ -120,7 +106,7 @@ export function FeelingPage() {
                   text-[var(--oc-type-section-title)]
                   font-bold
                   tracking-[-0.03em]
-                  text-white
+                  text-[var(--oc-text)]
                 "
               >
                 Comment tu te sens aujourd’hui ?
@@ -132,7 +118,7 @@ export function FeelingPage() {
                   max-w-xl
                   text-[var(--oc-type-body)]
                   leading-5
-                  text-white/65
+                  text-[var(--oc-muted)]
                 "
               >
                 Ton énergie, ton confort et ta disponibilité
@@ -148,10 +134,10 @@ export function FeelingPage() {
                   items-center
                   gap-2
                   border-t
-                  border-white/[0.07]
+                  border-[var(--oc-border)]
                   pt-3
                   text-[var(--oc-type-secondary)]
-                  text-white/60
+                  text-[var(--oc-muted)]
                 "
               >
                 <ShieldCheck
@@ -178,8 +164,8 @@ export function FeelingPage() {
                 justify-center
                 rounded-full
                 border
-                border-white/[0.06]
-                bg-white/[0.025]
+                border-[var(--oc-border)]
+                bg-[var(--oc-surface-muted)]
                 lg:flex
               "
             >

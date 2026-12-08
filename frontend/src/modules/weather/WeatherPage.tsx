@@ -1,3 +1,4 @@
+import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import {
   useEffect,
   useMemo,
@@ -156,20 +157,7 @@ export function WeatherPage() {
             justify-center
           "
         >
-          <span
-            className="
-              h-8
-              w-8
-              animate-spin
-              rounded-full
-              border-[2.5px]
-              border-[var(--oc-border)]
-              border-t-[var(--oc-accent)]
-             
-              dark:border-t-[var(--oc-accent)]
-            "
-            aria-hidden="true"
-          />
+          <LoadingBar />
         </div>
       </WeatherPageShell>
     )

@@ -149,7 +149,7 @@ export function TasksSection() {
               h-4
               w-4
               animate-spin
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
             "
           />
 
@@ -195,7 +195,7 @@ export function TasksSection() {
               h-44
               w-44
               rounded-full
-              bg-[var(--oc-success-soft)]
+              bg-[var(--oc-accent-soft)]
               blur-3xl
             "
           />
@@ -226,8 +226,8 @@ export function TasksSection() {
                   items-center
                   justify-center
                   rounded-[11px]
-                  bg-[var(--oc-success-soft)]
-                  text-[var(--oc-success)]
+                  bg-[var(--oc-accent-soft)]
+                  text-[var(--oc-accent)]
                  
                  
                 "
@@ -300,14 +300,14 @@ export function TasksSection() {
                 gap-1.5
                 rounded-[8px]
                 border
-                border-[var(--oc-success)]/30
+                border-[var(--oc-accent)]/30
                 px-2.5
                 text-[13px]
                 font-semibold
-                text-[var(--oc-success)]
+                text-[var(--oc-accent)]
                 transition
-                hover:border-[var(--oc-success)]/30
-                hover:bg-[var(--oc-success-soft)]
+                hover:border-[var(--oc-accent)]/30
+                hover:bg-[var(--oc-accent-soft)]
                 disabled:opacity-40
                
                
@@ -683,7 +683,7 @@ function TaskRow({
             className="
               h-3
               w-3
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
             "
           />
 
@@ -817,8 +817,8 @@ function SummaryStatus({
   const className =
     status === 'ok'
       ? (
-          'bg-[var(--oc-success-soft)] '
-          + 'text-[var(--oc-success)] '
+          'bg-[var(--oc-accent-soft)] '
+          + 'text-[var(--oc-accent)] '
           + ' '
           + ''
         )
@@ -964,16 +964,16 @@ function getStatusConfig(
 
       badgeClassName:
         (
-          'bg-[var(--oc-success-soft)] '
-          + 'text-[var(--oc-success)] '
+          'bg-[var(--oc-accent-soft)] '
+          + 'text-[var(--oc-accent)] '
           + ' '
           + ''
         ),
 
       iconClassName:
         (
-          'bg-[var(--oc-success-soft)] '
-          + 'text-[var(--oc-success)] '
+          'bg-[var(--oc-accent-soft)] '
+          + 'text-[var(--oc-accent)] '
           + ' '
           + ''
         ),

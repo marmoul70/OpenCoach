@@ -92,12 +92,12 @@ export function DeviceRow({
                 items-center
                 gap-1
                 rounded-full
-                bg-[var(--oc-success-soft)]
+                bg-[var(--oc-accent-soft)]
                 px-1.5
                 py-0.5
                 text-[13px]
                 font-semibold
-                text-[var(--oc-success)]
+                text-[var(--oc-accent)]
                
                
               "

@@ -175,8 +175,8 @@ export function IntervalsDashboard({
             font-semibold
             text-[var(--oc-text-secondary)]
             transition
-            hover:border-[var(--oc-success)]/30
-            hover:text-[var(--oc-success)]
+            hover:border-[var(--oc-accent)]/30
+            hover:text-[var(--oc-accent)]
             disabled:cursor-not-allowed
             disabled:opacity-40
            

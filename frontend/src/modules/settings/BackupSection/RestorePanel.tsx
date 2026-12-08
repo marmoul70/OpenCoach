@@ -165,17 +165,17 @@ export function RestorePanel({
                 file:mr-3
                 file:rounded-[7px]
                 file:border-0
-                file:bg-[var(--oc-success-soft)]
+                file:bg-[var(--oc-accent-soft)]
                 file:px-2.5
                 file:py-1.5
                 file:text-[13px]
                 file:font-semibold
-                file:text-[var(--oc-success)]
+                file:text-[var(--oc-accent)]
                
                 dark:bg-[var(--oc-surface-muted)]
                 dark:text-[var(--oc-muted-soft)]
-                dark:file:bg-[var(--oc-success-soft)]
-                dark:file:text-[var(--oc-success)]
+                dark:file:bg-[var(--oc-accent-soft)]
+                dark:file:text-[var(--oc-accent)]
               "
             />
 

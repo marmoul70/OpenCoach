@@ -450,7 +450,7 @@ export function AccountIdentitySection() {
                       gap-2
                       rounded-[9px]
                       border
-                      border-[var(--oc-success)]/30
+                      border-[var(--oc-accent)]/30
                       bg-[var(--oc-surface-muted)]
                       px-3
                       ring-2
@@ -595,7 +595,7 @@ export function AccountIdentitySection() {
               gap-1
               text-[13px]
               font-semibold
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
              
             "
           >

@@ -58,7 +58,7 @@ export function NotificationsSection() {
               h-4
               w-4
               animate-spin
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
             "
           />
 

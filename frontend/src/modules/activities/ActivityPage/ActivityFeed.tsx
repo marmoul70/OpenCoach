@@ -1,3 +1,4 @@
+import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 /**
  * Fil des activités : cartes regroupées par semaine (tri chronologique),
  * ou liste simple pour les autres tris.
@@ -66,7 +67,7 @@ export function ActivityFeed({
   if (loading) {
     return (
       <div className="flex min-h-[240px] items-center justify-center" aria-label="Chargement des activités">
-        <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--oc-accent)]/20 border-t-[var(--oc-accent)]" />
+        <LoadingBar />
       </div>
     )
   }

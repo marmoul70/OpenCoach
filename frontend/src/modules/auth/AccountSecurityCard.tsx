@@ -178,8 +178,8 @@ export function AccountSecurityCard() {
               items-center
               justify-center
               rounded-[10px]
-              bg-[var(--oc-success-soft)]
-              text-[var(--oc-success)]
+              bg-[var(--oc-accent-soft)]
+              text-[var(--oc-accent)]
              
              
             "
@@ -303,13 +303,13 @@ export function AccountSecurityCard() {
               gap-2
               rounded-[9px]
               border
-              border-[var(--oc-success)]/30
-              bg-[var(--oc-success-soft)]
+              border-[var(--oc-accent)]/30
+              bg-[var(--oc-accent-soft)]
               px-3
               py-2
               text-[13px]
               font-medium
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
              
              
             "
@@ -442,7 +442,7 @@ function PinField({
           bg-[var(--oc-surface-muted)]
           px-3
           transition
-          focus-within:border-[var(--oc-success)]/30
+          focus-within:border-[var(--oc-accent)]/30
          
          
         "

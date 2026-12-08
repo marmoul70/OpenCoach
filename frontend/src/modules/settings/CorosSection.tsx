@@ -218,9 +218,9 @@ export function CorosSection() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-5 top-5 z-[100] flex max-w-sm items-start gap-3 rounded-xl border border-[var(--oc-success)]/30 bg-[#111b1a] px-4 py-3 text-white shadow-2xl"
+          className="fixed right-5 top-5 z-[100] flex max-w-sm items-start gap-3 rounded-xl border border-[var(--oc-accent)]/30 bg-[#0c0e10] px-4 py-3 text-white shadow-2xl"
         >
-          <LoaderCircle className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[var(--oc-success)]" />
+          <LoaderCircle className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[var(--oc-accent)]" />
           <div>
             <p className="text-sm font-semibold">Import COROS en cours</p>
             <p className="mt-1 text-[13px] leading-5 text-[var(--oc-muted-soft)]">
@@ -242,7 +242,7 @@ export function CorosSection() {
             </p>
           </div>
         </div>
-        <div className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium ${connection.connected ? 'bg-[var(--oc-success-soft)] text-[var(--oc-success)]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] dark:bg-[var(--oc-surface-muted)] dark:text-[var(--oc-muted-soft)]'}`}>
+        <div className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium ${connection.connected ? 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] dark:bg-[var(--oc-surface-muted)] dark:text-[var(--oc-muted-soft)]'}`}>
           {connection.connected ? <CheckCircle2 className="h-3.5 w-3.5" /> : <CircleAlert className="h-3.5 w-3.5" />}
           {connection.connected ? 'Connecté' : 'Non connecté'}
         </div>
@@ -250,7 +250,7 @@ export function CorosSection() {
 
       <div className="rounded-xl border border-[var(--oc-border)] p-4 dark:border-[var(--oc-border)]">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-success)]" />
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
           <div>
             <p className="text-sm font-medium text-[var(--oc-text-secondary)] dark:text-[var(--oc-text)]">Connexion sécurisée</p>
             <p className="mt-1 text-[13px] leading-5 text-[var(--oc-muted)]">
@@ -262,7 +262,7 @@ export function CorosSection() {
           type="button"
           onClick={handleConnect}
           disabled={connecting}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2.5 text-[13px] font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent)] px-3.5 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {connecting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
           {connecting ? 'En attente de l’autorisation COROS…' : connection.connected ? 'Reconnecter COROS' : 'Connecter mon compte COROS'}
@@ -281,7 +281,7 @@ export function CorosSection() {
       </div>
 
       {connection.connected && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--oc-success)]/30 bg-[var(--oc-success-soft)] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-4">
           <div>
             <p className="text-sm font-semibold text-[var(--oc-text)]">Importer l’historique COROS</p>
             <p className="mt-1 text-[13px] text-[var(--oc-muted)]">Import initial sur six mois, puis mise à jour des données disponibles.</p>
@@ -305,7 +305,7 @@ export function CorosSection() {
                 type="checkbox"
                 checked={Boolean(connection.categories[key])}
                 onChange={event => updateCategory(key, event.target.checked)}
-                className="h-4 w-4 rounded border-[var(--oc-border-strong)] text-[var(--oc-success)] focus:ring-[var(--oc-accent)]/20"
+                className="h-4 w-4 rounded border-[var(--oc-border-strong)] text-[var(--oc-accent)] focus:ring-[var(--oc-accent)]/20"
               />
               {label}
             </label>
@@ -361,9 +361,9 @@ export function CorosSection() {
         </button>
       </div>
 
-      {message && <p role="status" className="text-[13px] text-[var(--oc-success)]">{message}</p>}
+      {message && <p role="status" className="text-[13px] text-[var(--oc-accent)]">{message}</p>}
       {availableToolsCount !== null && (
-        <section aria-label="Diagnostic des outils COROS" className="rounded-lg border border-[var(--oc-success)]/30 bg-[var(--oc-success-soft)] p-3">
+        <section aria-label="Diagnostic des outils COROS" className="rounded-lg border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-3">
           <h3 className="text-[13px] font-semibold text-[var(--oc-text-secondary)] dark:text-[var(--oc-text)]">Outils COROS reçus : {availableToolsCount}</h3>
           {availableTools.length > 0 ? (
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">

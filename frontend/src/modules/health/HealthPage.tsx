@@ -1,3 +1,4 @@
+import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import {
   Activity,
   Heart,
@@ -207,7 +208,7 @@ export function HealthPage({
 
         {loading && (
           <div className="flex min-h-48 items-center justify-center">
-            <RefreshCw className="h-6 w-6 animate-spin text-[var(--oc-accent)]" aria-hidden="true" />
+            <LoadingBar />
           </div>
         )}
 

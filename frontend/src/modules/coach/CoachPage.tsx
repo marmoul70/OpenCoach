@@ -1,3 +1,4 @@
+import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import {
   Brain,
   Clock,
@@ -96,7 +97,7 @@ export function CoachPage() {
       <PageContainer>
         <div className="flex min-h-[420px] items-center justify-center">
           <div className="flex items-center gap-2 text-[13px] text-[var(--oc-muted)]">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--oc-success)]/30 border-t-[var(--oc-accent)]" />
+            <LoadingBar />
             Analyse de ta situation…
           </div>
         </div>

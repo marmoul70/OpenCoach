@@ -335,8 +335,8 @@ export function CreateAccountPage({
                 items-center
                 justify-center
                 rounded-[10px]
-                bg-[var(--oc-success-soft)]
-                text-[var(--oc-success)]
+                bg-[var(--oc-accent-soft)]
+                text-[var(--oc-accent)]
                
                
               "
@@ -442,8 +442,8 @@ export function CreateAccountPage({
               mt-3
               rounded-[10px]
               border
-              border-[var(--oc-success)]/30
-              bg-[var(--oc-success-soft)]
+              border-[var(--oc-accent)]/30
+              bg-[var(--oc-accent-soft)]
               px-3
               py-2.5
              
@@ -454,7 +454,7 @@ export function CreateAccountPage({
               className="
                 text-[13px]
                 font-bold
-                                                text-[var(--oc-success)]
+                                                text-[var(--oc-accent)]
                
               "
             >
@@ -563,12 +563,12 @@ export function CreateAccountPage({
                 mt-3
                 rounded-[9px]
                 border
-                border-[var(--oc-success)]/30
-                bg-[var(--oc-success-soft)]
+                border-[var(--oc-accent)]/30
+                bg-[var(--oc-accent-soft)]
                 px-3
                 py-2.5
                 text-[13px]
-                text-[var(--oc-success)]
+                text-[var(--oc-accent)]
                
                
               "

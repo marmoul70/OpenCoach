@@ -28,8 +28,8 @@ export function ConnectionStatus({
         ),
         connected
           ? (
-              'bg-[var(--oc-success-soft)] '
-              + 'text-[var(--oc-success)] '
+              'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)] '
               + ' '
               + ''
             )
@@ -173,7 +173,7 @@ export function ConnectionField({
           border-[var(--oc-border)]
           bg-[var(--oc-surface-muted)]
           px-3
-          focus-within:border-[var(--oc-success)]/30
+          focus-within:border-[var(--oc-accent)]/30
           focus-within:ring-2
           focus-within:ring-[var(--oc-accent)]/20
          
@@ -268,7 +268,7 @@ export function ModernToggle({
         ),
         checked
           ? (
-              'border-[var(--oc-success)]/30 '
+              'border-[var(--oc-accent)]/30 '
               + 'bg-[var(--oc-accent)] '
               + 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]'
             )
@@ -345,8 +345,8 @@ export function StatusMessage({
               + 'dark:text-red-400'
             )
           : (
-              'bg-[var(--oc-success-soft)] '
-              + 'text-[var(--oc-success)] '
+              'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)] '
               + ' '
               + ''
             ),

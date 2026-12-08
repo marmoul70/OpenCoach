@@ -42,7 +42,7 @@ export function IntervalsHero({
           h-44
           w-44
           rounded-full
-          bg-[var(--oc-success-soft)]
+          bg-[var(--oc-accent-soft)]
           blur-3xl
         "
       />
@@ -73,8 +73,8 @@ export function IntervalsHero({
               items-center
               justify-center
               rounded-[11px]
-              bg-[var(--oc-success-soft)]
-              text-[var(--oc-success)]
+              bg-[var(--oc-accent-soft)]
+              text-[var(--oc-accent)]
              
              
             "

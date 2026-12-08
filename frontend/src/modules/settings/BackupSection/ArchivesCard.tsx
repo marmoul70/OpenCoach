@@ -95,14 +95,14 @@ export function ArchivesCard({
             gap-1.5
             rounded-[8px]
             border
-            border-[var(--oc-success)]/30
+            border-[var(--oc-accent)]/30
             px-2.5
             text-[13px]
             font-semibold
-            text-[var(--oc-success)]
+            text-[var(--oc-accent)]
             transition
-            hover:border-[var(--oc-success)]/30
-            hover:bg-[var(--oc-success-soft)]
+            hover:border-[var(--oc-accent)]/30
+            hover:bg-[var(--oc-accent-soft)]
            
            
            
@@ -133,7 +133,7 @@ export function ArchivesCard({
               h-5
               w-5
               animate-spin
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
             "
           />
         </div>

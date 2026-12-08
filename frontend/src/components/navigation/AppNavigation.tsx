@@ -2,9 +2,10 @@
  * Navigation OpenCoach Allure.
  *
  * Quatre onglets : Aujourd'hui, Plan, Activités, Forme.
- * - Mobile : barre d'onglets en bas, en-tête avec cloche et avatar.
+ * - Mobile : barre d'onglets en bas, en-tête avec l'avatar.
  * - PC : menu latéral épuré, raccourcis discrets sous les onglets.
- * Profil, réglages, thème et écrans secondaires sont derrière l'avatar.
+ * L'avatar porte le compteur des notifications non lues ; il ouvre le
+ * panneau du profil : notifications, raccourcis (mobile), compte, thème.
  */
 
 import {
@@ -36,8 +37,12 @@ import {
 } from '../ui/SidePanel'
 
 import {
-  NotificationBell,
-} from './NotificationBell'
+  NotificationList,
+} from './NotificationList'
+
+import {
+  useNotificationFeed,
+} from './useNotificationFeed'
 
 import {
   tabForPage,
@@ -175,6 +180,9 @@ export function AppNavigation({
     setAccountOpen,
   ] = useState(false)
 
+  const notifications =
+    useNotificationFeed()
+
   const activeTab =
     tabForPage(activePage)
 
@@ -217,11 +225,6 @@ export function AppNavigation({
         <div className="flex h-[72px] items-center justify-between gap-2 px-5">
           <Brand
             onClick={() => navigate('dashboard')}
-          />
-
-          <NotificationBell
-            placement="sidebar"
-            onViewAll={() => navigate('notifications')}
           />
         </div>
 
@@ -271,7 +274,7 @@ export function AppNavigation({
             hover:bg-[var(--oc-surface-hover)]
           "
         >
-          <Avatar avatar={avatar} initials={initials} />
+          <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
 
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15px] font-semibold text-[var(--oc-text)]">
@@ -308,20 +311,18 @@ export function AppNavigation({
             onClick={() => navigate('dashboard')}
           />
 
-          <div className="flex items-center gap-1">
-            <NotificationBell
-              onViewAll={() => navigate('notifications')}
-            />
-
-            <button
-              type="button"
-              aria-label="Profil, raccourcis et réglages"
-              onClick={() => setAccountOpen(true)}
-              className="ml-1 rounded-full"
-            >
-              <Avatar avatar={avatar} initials={initials} size="small" />
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-label={
+              notifications.unreadCount > 0
+                ? `Profil et notifications, ${notifications.unreadCount} non lue(s)`
+                : 'Profil, raccourcis et réglages'
+            }
+            onClick={() => setAccountOpen(true)}
+            className="rounded-full"
+          >
+            <Avatar avatar={avatar} initials={initials} size="small" unread={notifications.unreadCount} />
+          </button>
         </div>
       </header>
 
@@ -391,7 +392,12 @@ export function AppNavigation({
         onClose={() => setAccountOpen(false)}
       >
         <div className="space-y-6">
-          <PanelGroup title="Raccourcis">
+          <NotificationList
+            feed={notifications}
+            onViewAll={() => navigate('notifications')}
+          />
+
+          <PanelGroup title="Raccourcis" className="lg:hidden">
             {SHORTCUTS.map((item) => (
               <PanelLink
                 key={item.page}
@@ -547,13 +553,15 @@ function SidebarItem({
 
 function PanelGroup({
   title,
+  className = '',
   children,
 }: {
   title: string
+  className?: string
   children: ReactNode
 }) {
   return (
-    <div>
+    <div className={className}>
       <p className="mb-2 text-[13px] font-medium text-[var(--oc-muted)]">
         {title}
       </p>
@@ -659,10 +667,42 @@ function Avatar({
   avatar,
   initials,
   size = 'normal',
+  unread = 0,
 }: {
   avatar?: string
   initials: string
   size?: 'small' | 'normal'
+  unread?: number
+}) {
+  return (
+    <span className="relative inline-flex shrink-0">
+      <AvatarImage avatar={avatar} initials={initials} size={size} />
+      {unread > 0 && (
+        <span
+          aria-hidden="true"
+          className="
+            absolute -right-2 -top-1.5 flex h-5 min-w-5
+            items-center justify-center rounded-full
+            border-2 border-[var(--oc-surface)] bg-[var(--oc-danger)]
+            px-1 text-[13px] font-bold leading-none tabular-nums text-white
+          "
+        >
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
+    </span>
+  )
+}
+
+
+function AvatarImage({
+  avatar,
+  initials,
+  size,
+}: {
+  avatar?: string
+  initials: string
+  size: 'small' | 'normal'
 }) {
   const sizeClass =
     size === 'small'

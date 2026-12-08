@@ -380,9 +380,7 @@ function App() {
 
   if (loading) {
     return (
-      <OpenCoachLoadingScreen
-        message="Chargement de votre profil…"
-      />
+      <OpenCoachLoadingScreen />
     )
   }
 

@@ -1,3 +1,4 @@
+import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 /**
  * Onglet Courses (OpenCoach Allure, lot 5) : l'objectif principal avec son
  * compte à rebours, le chemin de préparation, les autres courses à venir
@@ -121,7 +122,7 @@ export function RacePage() {
 
       {loading && (
         <div className="flex min-h-[240px] items-center justify-center" aria-label="Chargement des courses">
-          <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--oc-accent)]/20 border-t-[var(--oc-accent)]" />
+          <LoadingBar />
         </div>
       )}
 

@@ -113,7 +113,7 @@ export function IntervalsConfigForm({
         <div className="sm:col-span-2 -mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
           {connection?.web_cookie_configured ? (
             <>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--oc-success)]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--oc-accent)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--oc-accent)]" />
                 Cookie enregistré
               </span>

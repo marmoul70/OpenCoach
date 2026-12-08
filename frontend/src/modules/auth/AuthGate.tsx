@@ -146,9 +146,7 @@ export function AuthGate({
     state === 'loading'
   ) {
     return (
-      <OpenCoachLoadingScreen
-        message="Connexion à OpenCoach…"
-      />
+      <OpenCoachLoadingScreen />
     )
   }
 
@@ -344,7 +342,7 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
     <main className="pwa-safe-screen flex min-h-[100dvh] items-center justify-center bg-[var(--oc-page)] px-4 py-8">
       {loading && (
         <div role="status" aria-live="polite" className="fixed bottom-6 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-sm text-[var(--oc-text-secondary)] shadow-xl">
-          <RefreshCcw className="h-4 w-4 shrink-0 animate-spin text-[var(--oc-success)]" />
+          <RefreshCcw className="h-4 w-4 shrink-0 animate-spin text-[var(--oc-accent)]" />
           <span><strong className="block font-semibold">Restauration en cours…</strong><span className="text-[13px] text-[var(--oc-muted)]">Veuillez patienter et ne fermez pas cette page.</span></span>
         </div>
       )}
@@ -352,11 +350,11 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
         <img src="/opencoach-logo.png" alt="OpenCoach" className="mx-auto h-16 w-16 object-contain" />
         <h1 className="mt-3 text-center text-xl font-bold text-[var(--oc-text)]">Bienvenue sur OpenCoach</h1>
         <p className="mt-2 text-center text-sm text-[var(--oc-muted)]">Comment souhaitez-vous démarrer ?</p>
-        <button type="button" onClick={onCreate} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-[var(--oc-success)]/30 bg-[var(--oc-success-soft)] p-4 text-left"><Plus className="h-5 w-5 text-[var(--oc-success)]" /><span><strong className="block text-sm text-[var(--oc-text)]">Nouvelle installation</strong><small className="text-[13px] text-[var(--oc-muted)]">Créer un compte et commencer à zéro</small></span></button>
+        <button type="button" onClick={onCreate} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-4 text-left"><Plus className="h-5 w-5 text-[var(--oc-accent)]" /><span><strong className="block text-sm text-[var(--oc-text)]">Nouvelle installation</strong><small className="text-[13px] text-[var(--oc-muted)]">Créer un compte et commencer à zéro</small></span></button>
         <div className="mt-3 rounded-xl border border-[var(--oc-border)] p-4"><div className="flex items-center gap-3"><Archive className="h-5 w-5 text-[var(--oc-muted)]" /><div><strong className="block text-sm text-[var(--oc-text)]">Restaurer une sauvegarde</strong><small className="text-[13px] text-[var(--oc-muted)]">Importer un fichier ZIP OpenCoach</small></div></div>
           <input type="file" accept=".zip,application/zip" className="mt-4 block w-full text-[13px] text-[var(--oc-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--oc-surface-muted)] file:px-3 file:py-2 file:text-[13px] file:font-semibold dark:file:bg-white/10 dark:file:text-white" onChange={event => { setFile(event.target.files?.[0] ?? null); setError(null) }} />
           {error && <p className="mt-2 text-[13px] text-red-600">{error}</p>}
-          <button type="button" disabled={!file || loading} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 text-[13px] font-semibold text-white disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer le ZIP'}</button>
+          <button type="button" disabled={!file || loading} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--oc-accent)] hover:bg-[var(--oc-accent-hover)] text-[13px] font-semibold text-white disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer le ZIP'}</button>
         </div>
       </section>
     </main>

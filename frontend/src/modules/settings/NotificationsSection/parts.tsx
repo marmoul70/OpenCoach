@@ -49,8 +49,8 @@ export function NotificationPreference({
           ),
           checked
             ? (
-                'bg-[var(--oc-success-soft)] '
-                + 'text-[var(--oc-success)] '
+                'bg-[var(--oc-accent-soft)] '
+                + 'text-[var(--oc-accent)] '
                 + ' '
                 + ''
               )
@@ -281,7 +281,7 @@ function ModernToggle({
         ),
         checked
           ? (
-              'border-[var(--oc-success)]/30 '
+              'border-[var(--oc-accent)]/30 '
               + 'bg-[var(--oc-accent)]'
             )
           : (
@@ -378,8 +378,8 @@ export function NotificationStatus({
         ),
         enabled
           ? (
-              'bg-[var(--oc-success-soft)] '
-              + 'text-[var(--oc-success)] '
+              'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)] '
               + ' '
               + ''
             )

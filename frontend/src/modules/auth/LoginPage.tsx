@@ -160,7 +160,7 @@ export function LoginPage({
           w-80
           -translate-x-1/2
           rounded-full
-          bg-[var(--oc-success-soft)]
+          bg-[var(--oc-accent-soft)]
           blur-3xl
         "
       />
@@ -251,8 +251,8 @@ export function LoginPage({
                 items-center
                 justify-center
                 rounded-[10px]
-                bg-[var(--oc-success-soft)]
-                text-[var(--oc-success)]
+                bg-[var(--oc-accent-soft)]
+                text-[var(--oc-accent)]
                
                
               "
@@ -314,7 +314,7 @@ export function LoginPage({
                 border-[var(--oc-border)]
                 bg-[var(--oc-surface-muted)]
                 px-3
-                focus-within:border-[var(--oc-success)]/30
+                focus-within:border-[var(--oc-accent)]/30
                
                
               "
@@ -387,7 +387,7 @@ export function LoginPage({
                 border-[var(--oc-border)]
                 bg-[var(--oc-surface-muted)]
                 px-3
-                focus-within:border-[var(--oc-success)]/30
+                focus-within:border-[var(--oc-accent)]/30
                
                
               "
@@ -540,8 +540,8 @@ export function LoginPage({
               ml-1.5
               text-[13px]
               font-semibold
-              text-[var(--oc-success)]
-              hover:text-[var(--oc-success)]
+              text-[var(--oc-accent)]
+              hover:text-[var(--oc-accent)]
              
             "
           >

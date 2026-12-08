@@ -58,8 +58,8 @@ export function BackupRow({
           items-center
           justify-center
           rounded-[9px]
-          bg-[var(--oc-success-soft)]
-          text-[var(--oc-success)]
+          bg-[var(--oc-accent-soft)]
+          text-[var(--oc-accent)]
          
          
         "
@@ -135,8 +135,8 @@ export function BackupRow({
             rounded-[8px]
             text-[var(--oc-muted-soft)]
             transition
-            hover:bg-[var(--oc-success-soft)]
-            hover:text-[var(--oc-success)]
+            hover:bg-[var(--oc-accent-soft)]
+            hover:text-[var(--oc-accent)]
            
           "
         >

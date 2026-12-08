@@ -31,8 +31,8 @@ export function BackupStatus({
         ),
         success
           ? (
-              'bg-[var(--oc-success-soft)] '
-              + 'text-[var(--oc-success)] '
+              'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)] '
               + ' '
               + ''
             )

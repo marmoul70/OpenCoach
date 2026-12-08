@@ -62,3 +62,13 @@ export function PageLoadingIndicator({
     </div>
   )
 }
+
+
+/** Barre de chargement seule, pour une carte ou une section. */
+export function LoadingBar() {
+  return (
+    <span className="relative block h-1 w-32 overflow-hidden rounded-full bg-[var(--oc-border)]" aria-hidden="true">
+      <span className="oc-loading-bar absolute inset-y-0 left-0 w-2/5 rounded-full bg-[var(--oc-accent)]" />
+    </span>
+  )
+}

@@ -178,10 +178,31 @@ def _vma_estimate(
     low, high = _VMA_RATIO_BY_EXPERIENCE.get(
         race.experience or "", _DEFAULT_VMA_RATIO
     )
+    factor = _short_race_factor(km_effort)
+    low, high = low * factor, high * factor
     return (
         km_effort / (race.vma_kmh * high) * 60,
         km_effort / (race.vma_kmh * low) * 60,
     )
+
+
+# Les ratios ci-dessus valent pour 4 à 8 h d'effort. Sur un format
+# court, la part de VMA tenable est plus élevée : jusqu'à +35 % à
+# 12 km-effort, sans changement à partir de 40 km-effort.
+_SHORT_RACE_KM_EFFORT = 12.0
+_LONG_RACE_KM_EFFORT = 40.0
+_SHORT_RACE_BONUS = 0.35
+
+
+def _short_race_factor(km_effort: float) -> float:
+    if km_effort >= _LONG_RACE_KM_EFFORT:
+        return 1.0
+    if km_effort <= _SHORT_RACE_KM_EFFORT:
+        return 1.0 + _SHORT_RACE_BONUS
+    share = (_LONG_RACE_KM_EFFORT - km_effort) / (
+        _LONG_RACE_KM_EFFORT - _SHORT_RACE_KM_EFFORT
+    )
+    return 1.0 + _SHORT_RACE_BONUS * share
 
 
 # Extrapolation de Riegel, plus pénalisante en trail que sur route.

@@ -200,3 +200,26 @@ def test_unknown_training_race_elevation_is_not_used_as_zero() -> None:
     assert assessment.distance_ratio == 0.2
     assert assessment.elevation_ratio is None
     assert assessment.impact is EventImpact.LOW
+
+
+def test_completed_training_race_uses_actual_effort() -> None:
+    planned = race(distance_km=10.0, elevation_gain_m=100.0)
+    finished = Race(
+        id=planned.id,
+        date=planned.date,
+        name=planned.name,
+        location=planned.location,
+        race_type="trail",
+        priority="training",
+        distance_km=10.0,
+        elevation_gain_m=100.0,
+        status="completed",
+        actual_distance_km=42.0,
+        actual_elevation_gain_m=1800.0,
+    )
+
+    before = evaluate_training_race_impact(race=planned, history_metrics=metrics())
+    after = evaluate_training_race_impact(race=finished, history_metrics=metrics())
+
+    assert after.recovery_days > before.recovery_days
+    assert after.impact is EventImpact.CRITICAL

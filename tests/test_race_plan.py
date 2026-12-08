@@ -93,3 +93,32 @@ def test_plan_without_physiology_still_gives_guidance() -> None:
     assert "Intensité" not in content
     assert "Stratégie" in content
     assert "Matériel" in content
+
+
+def test_short_trail_estimate_uses_a_higher_share_of_vma():
+    from datetime import date
+
+    from opencoach.planning.race_plan import RacePlanInput, build_race_plan
+
+    def estimate(distance_km, elevation_gain_m):
+        plan = build_race_plan(
+            RacePlanInput(
+                name="Trail",
+                date=date(2027, 5, 1),
+                priority="training",
+                distance_km=distance_km,
+                elevation_gain_m=elevation_gain_m,
+                target_time_minutes=None,
+                vma_kmh=15.0,
+            ),
+            today=date(2027, 1, 1),
+        )
+        return plan.estimated_time_min_minutes, plan.estimated_time_max_minutes
+
+    short = estimate(10, 180)
+    long = estimate(46, 1560)
+    # 11,8 km-effort à 65-74 % de VMA : environ 1 h à 1 h 15.
+    assert 60 <= short[0] <= 70
+    assert 70 <= short[1] <= 80
+    # Format long inchangé : 61,6 km-effort à 48-55 % de VMA.
+    assert long == (450, 515)

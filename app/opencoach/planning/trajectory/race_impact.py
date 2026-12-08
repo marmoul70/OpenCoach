@@ -114,13 +114,26 @@ def evaluate_training_race_impact(
         .elevation_gain_m
     )
 
+    # Course terminée : l'effort réel prime sur le format annoncé.
+    completed = race.status == "completed"
+    distance_km = (
+        race.actual_distance_km
+        if completed and race.actual_distance_km
+        else race.distance_km
+    )
+    elevation_gain_m = (
+        race.actual_elevation_gain_m
+        if completed and race.actual_elevation_gain_m is not None
+        else race.elevation_gain_m
+    )
+
     distance_ratio = _safe_ratio(
-        race.distance_km,
+        distance_km,
         weekly_distance,
     )
 
     elevation_ratio = _safe_ratio(
-        race.elevation_gain_m,
+        elevation_gain_m,
         weekly_elevation,
     )
 

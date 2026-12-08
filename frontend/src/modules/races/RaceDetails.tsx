@@ -53,6 +53,10 @@ import {
 } from './RaceDetails/RaceCourseSection'
 
 import {
+  RaceDebriefSection,
+} from './RaceDetails/RaceDebriefSection'
+
+import {
   CompletedRace,
 } from './RaceDetails/CompletedRace'
 
@@ -275,6 +279,12 @@ export function RaceDetails({
       <RaceHeader
         race={race}
       />
+
+      {race.status === 'completed' && (
+        <RaceDebriefSection
+          raceId={race.id}
+        />
+      )}
 
       <RaceCourseSection
         raceId={race.id}

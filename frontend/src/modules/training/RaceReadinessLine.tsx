@@ -63,7 +63,7 @@ export function RaceReadinessLine({
     <div
       className="
         mt-3 rounded-xl
-        border border-slate-500/15 dark:border-slate-400/15
+        border border-[var(--oc-border)] bg-[var(--oc-surface)]
         px-4 py-3 text-sm
         text-slate-700 dark:text-slate-200
       "

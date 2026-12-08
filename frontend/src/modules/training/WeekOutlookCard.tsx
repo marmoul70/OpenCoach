@@ -44,6 +44,7 @@ export function WeekOutlookList({
     <section
       aria-label="Le mot du coach"
       className="
+        mt-3
         rounded-[12px]
         border
         border-[var(--oc-border)]

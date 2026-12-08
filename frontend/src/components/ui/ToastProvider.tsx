@@ -161,7 +161,7 @@ export function ToastProvider({
         className="
           pointer-events-none
           fixed
-          bottom-4
+          bottom-[calc(5rem+env(safe-area-inset-bottom))]
           right-4
           z-[100]
           flex
@@ -169,8 +169,8 @@ export function ToastProvider({
           max-w-[370px]
           flex-col
           gap-2.5
-          sm:bottom-5
           sm:right-5
+          lg:bottom-5
         "
         aria-live="polite"
         aria-atomic="false"

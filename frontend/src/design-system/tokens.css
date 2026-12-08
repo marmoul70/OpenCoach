@@ -1,54 +1,61 @@
 /*
- * OpenCoach Pulse — design tokens
+ * OpenCoach Allure — design tokens
  *
- * Tokens sémantiques communs. Les composants consomment ces variables
- * plutôt que de redéfinir leurs propres palettes.
- * Les styles existants ne sont pas remplacés tant que les composants
- * ne sont pas migrés sprint par sprint.
+ * Langage commun : fond blanc franc (nuit profonde en thème sombre),
+ * une seule couleur d'action (cobalt), le vert réservé à « bien »,
+ * la même rampe de zones Z1–Z5 partout, texte ≥ 13 px, trois arrondis
+ * (8 px, 14 px, rond), pas d'ombres : des filets fins.
  */
 
 :root {
   color-scheme: light;
 
-  /* Brand */
-  --oc-brand-50: #ecfdf5;
-  --oc-brand-100: #d1fae5;
-  --oc-brand-500: #10b981;
-  --oc-brand-600: #059669;
-  --oc-brand-700: #047857;
+  /* Marque : cobalt */
+  --oc-brand-50: #eef3ff;
+  --oc-brand-100: #dce6ff;
+  --oc-brand-500: #2e5bff;
+  --oc-brand-600: #1f47e6;
+  --oc-brand-700: #1a39b8;
 
-  /* Semantic status */
-  --oc-success: #15803d;
-  --oc-success-soft: #f0fdf4;
+  /* États */
+  --oc-success: #0f8a43;
+  --oc-success-soft: #ecf8f1;
   --oc-warning: #b45309;
-  --oc-warning-soft: #fffbeb;
-  --oc-danger: #b91c1c;
-  --oc-danger-soft: #fef2f2;
-  --oc-info: #0369a1;
-  --oc-info-soft: #f0f9ff;
+  --oc-warning-soft: #fff8eb;
+  --oc-danger: #c62828;
+  --oc-danger-soft: #fdeeee;
+  --oc-info: #1f47e6;
+  --oc-info-soft: #eef3ff;
 
-  /* Typography */
-  --oc-font-sans: Inter, ui-sans-serif, system-ui, -apple-system,
+  /* Zones d'intensité : mêmes couleurs sur la carte, les courbes et le plan */
+  --oc-zone-1: #8fb8de;
+  --oc-zone-2: #3c8dde;
+  --oc-zone-3: #f2b33d;
+  --oc-zone-4: #f07b2b;
+  --oc-zone-5: #e5383b;
+
+  /* Typographie : Geist, servie par l'application */
+  --oc-font-sans: "Geist Variable", Geist, ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
   --oc-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --oc-text-xs: 0.75rem;
+  --oc-text-xs: 0.8125rem;
   --oc-text-sm: 0.875rem;
   --oc-text-base: 1rem;
   --oc-text-lg: 1.125rem;
   --oc-text-xl: 1.25rem;
   --oc-text-2xl: 1.5rem;
-  /* Shared hierarchy: page / section / body / metadata / labels. */
-  --oc-type-page-title: clamp(1.5rem, 2.4vw, 1.875rem);
-  --oc-type-section-title: 1.125rem;
-  --oc-type-card-title: 1rem;
-  --oc-type-body: 0.8125rem;
-  --oc-type-secondary: 0.75rem;
-  --oc-type-label: 0.6875rem;
-  --oc-type-caption: 0.625rem;
-  --oc-leading-tight: 1.25;
+  /* Hiérarchie : page / section / carte / texte / détails. Rien sous 13 px. */
+  --oc-type-page-title: clamp(1.75rem, 2.6vw, 2.25rem);
+  --oc-type-section-title: 1.25rem;
+  --oc-type-card-title: 1.0625rem;
+  --oc-type-body: 0.9375rem;
+  --oc-type-secondary: 0.8125rem;
+  --oc-type-label: 0.8125rem;
+  --oc-type-caption: 0.8125rem;
+  --oc-leading-tight: 1.2;
   --oc-leading-normal: 1.5;
 
-  /* Spacing scale (4px base) */
+  /* Espacements (base 4 px) */
   --oc-space-1: 0.25rem;
   --oc-space-2: 0.5rem;
   --oc-space-3: 0.75rem;
@@ -59,39 +66,42 @@
   --oc-space-10: 2.5rem;
   --oc-space-12: 3rem;
 
-  /* Shape and motion */
-  --oc-radius-control: 0.625rem;
-  --oc-radius-card: 1rem;
-  --oc-radius-panel: 1.25rem;
+  /* Formes et mouvement : trois arrondis seulement */
+  --oc-radius-control: 0.5rem;
+  --oc-radius-card: 0.875rem;
+  --oc-radius-panel: 0.875rem;
   --oc-transition-fast: 160ms ease;
   --oc-transition-standard: 220ms ease;
 
-  /* Subtle light surfaces */
-  --oc-page: #eef2f0;
+  /* Surfaces claires : fond de page gris très léger pour que les cartes
+     blanches s'en détachent, filets assez marqués pour délimiter chaque
+     bloc sans recourir aux ombres. */
+  --oc-page: #eef1f5;
   --oc-surface: #ffffff;
   --oc-surface-raised: #ffffff;
-  --oc-surface-muted: #f1f4f3;
-  --oc-surface-hover: #f7f9f8;
-  --oc-border: rgba(15, 23, 42, 0.105);
-  --oc-border-strong: rgba(15, 23, 42, 0.18);
-  --oc-text: #121a18;
-  --oc-text-secondary: #34423e;
-  --oc-muted: #66756f;
-  --oc-muted-soft: #94a19c;
-  --oc-accent: var(--oc-brand-600);
-  --oc-accent-hover: var(--oc-brand-700);
-  --oc-accent-soft: rgba(16, 185, 129, 0.09);
-  --oc-shadow-card: 0 3px 12px rgba(15, 23, 42, 0.065), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --oc-shadow-popover: 0 16px 36px rgba(15, 23, 42, 0.14), 0 3px 8px rgba(15, 23, 42, 0.06);
+  --oc-surface-muted: #f3f5f8;
+  --oc-surface-hover: #f6f8fa;
+  --oc-border: #d2d8df;
+  --oc-border-strong: #b3bcc6;
+  --oc-text: #0e1113;
+  --oc-text-secondary: #2c3339;
+  --oc-muted: #5b646c;
+  --oc-muted-soft: #6f7881;
+  --oc-accent: var(--oc-brand-500);
+  --oc-accent-hover: var(--oc-brand-600);
+  --oc-accent-soft: rgba(46, 91, 255, 0.08);
+  /* Pas d'ombre sur les cartes ; une ombre légère pour ce qui flotte. */
+  --oc-shadow-card: none;
+  --oc-shadow-popover: 0 12px 32px rgba(14, 17, 19, 0.12), 0 2px 6px rgba(14, 17, 19, 0.05);
 
-  /* Chart palette */
-  --oc-chart-grid: rgba(100, 116, 139, 0.18);
-  --oc-chart-axis: #84918b;
-  --oc-chart-series-1: #059669;
-  --oc-chart-series-2: #0284c7;
-  --oc-chart-series-3: #d97706;
-  --oc-chart-series-4: #7c3aed;
-  --oc-chart-series-5: #db2777;
+  /* Graphiques */
+  --oc-chart-grid: rgba(91, 100, 108, 0.16);
+  --oc-chart-axis: #6f7881;
+  --oc-chart-series-1: #2e5bff;
+  --oc-chart-series-2: #3c8dde;
+  --oc-chart-series-3: #f2b33d;
+  --oc-chart-series-4: #7c5cff;
+  --oc-chart-series-5: #e5383b;
 }
 
 :root[data-theme="light"],
@@ -103,62 +113,66 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --oc-page: #0b1014;
-  --oc-surface: #12191d;
-  --oc-surface-raised: #172025;
-  --oc-surface-muted: #1a2429;
-  --oc-surface-hover: #202b30;
-  --oc-border: rgba(255, 255, 255, 0.075);
-  --oc-border-strong: rgba(255, 255, 255, 0.13);
-  --oc-text: #edf3f1;
-  --oc-text-secondary: #c7d2ce;
-  --oc-muted: #91a19a;
-  --oc-muted-soft: #718079;
-  --oc-accent: #10b981;
-  --oc-accent-hover: #34d399;
-  --oc-accent-soft: rgba(16, 185, 129, 0.12);
-  --oc-success: #4ade80;
-  --oc-success-soft: rgba(34, 197, 94, 0.12);
-  --oc-warning: #fbbf24;
-  --oc-warning-soft: rgba(245, 158, 11, 0.12);
-  --oc-danger: #f87171;
-  --oc-danger-soft: rgba(239, 68, 68, 0.12);
-  --oc-info: #38bdf8;
-  --oc-info-soft: rgba(14, 165, 233, 0.12);
-  --oc-chart-grid: rgba(148, 163, 184, 0.17);
-  --oc-chart-axis: #8b9a94;
-  --oc-chart-series-1: #34d399;
-  --oc-chart-series-2: #38bdf8;
-  --oc-chart-series-3: #fbbf24;
-  --oc-chart-series-4: #a78bfa;
-  --oc-chart-series-5: #f472b6;
-  --oc-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.12);
-  --oc-shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.32);
+  --oc-brand-50: rgba(91, 131, 255, 0.12);
+  --oc-brand-100: rgba(91, 131, 255, 0.2);
+  --oc-brand-500: #5b83ff;
+  --oc-brand-600: #7b9bff;
+  --oc-brand-700: #9db4ff;
+
+  --oc-page: #0c0e10;
+  --oc-surface: #14181b;
+  --oc-surface-raised: #1a1f23;
+  --oc-surface-muted: #1b2024;
+  --oc-surface-hover: #20262a;
+  --oc-border: #262c31;
+  --oc-border-strong: #353c42;
+  --oc-text: #eef1f3;
+  --oc-text-secondary: #cdd3d8;
+  --oc-muted: #9aa4ad;
+  --oc-muted-soft: #8a949d;
+  --oc-accent: #5b83ff;
+  --oc-accent-hover: #7b9bff;
+  --oc-accent-soft: rgba(91, 131, 255, 0.14);
+  --oc-success: #3ccf7a;
+  --oc-success-soft: rgba(60, 207, 122, 0.12);
+  --oc-warning: #f5b94a;
+  --oc-warning-soft: rgba(245, 185, 74, 0.12);
+  --oc-danger: #f26b6b;
+  --oc-danger-soft: rgba(242, 107, 107, 0.12);
+  --oc-info: #7b9bff;
+  --oc-info-soft: rgba(91, 131, 255, 0.12);
+  --oc-chart-grid: rgba(154, 164, 173, 0.16);
+  --oc-chart-axis: #8a949d;
+  --oc-chart-series-1: #5b83ff;
+  --oc-chart-series-2: #5aa6ea;
+  --oc-chart-series-3: #f5b94a;
+  --oc-chart-series-4: #a08bff;
+  --oc-chart-series-5: #f26b6b;
+  --oc-shadow-card: none;
+  --oc-shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
-/* Persistent dark focus surface for today's training cards.
- * Deliberately identical in light and dark application themes.
- */
+/* Carte « séance du jour » : surface encre, identique dans les deux thèmes. */
 .oc-today-focus-card,
 .oc-today-focus-card.training-polish__today {
-  color: #f2f8f5 !important;
-  background: linear-gradient(145deg, #14231f 0%, #1b3029 100%) !important;
-  border-color: rgba(52, 211, 153, 0.32) !important;
-  box-shadow: 0 12px 30px rgba(8, 24, 18, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.035) !important;
+  color: #f3f5f7 !important;
+  background: #111518 !important;
+  border-color: #262c31 !important;
+  box-shadow: none !important;
 }
 
 .oc-today-focus-card .oc-today-focus-title {
-  color: #f2f8f5 !important;
+  color: #f3f5f7 !important;
 }
 
 .oc-today-focus-card .oc-today-focus-muted {
-  color: #a8bdb4 !important;
+  color: #a3adb5 !important;
 }
 
 .oc-today-focus-card .oc-today-focus-metric {
-  color: #e5f1eb !important;
-  background: rgba(255, 255, 255, 0.055) !important;
-  border: 1px solid rgba(255, 255, 255, 0.075);
+  color: #eef1f3 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .oc-today-focus-card .oc-today-focus-divider {
@@ -167,30 +181,30 @@
 }
 
 .oc-today-focus-card .oc-today-focus-session {
-  color: #f2f8f5 !important;
-  background: rgba(255, 255, 255, 0.055) !important;
-  border-color: rgba(255, 255, 255, 0.10) !important;
+  color: #f3f5f7 !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 .oc-today-focus-card .oc-today-focus-session:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.09) !important;
-  border-color: rgba(52, 211, 153, 0.38) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(91, 131, 255, 0.5) !important;
 }
 
 .oc-today-focus-card .oc-today-focus-session-title,
 .oc-today-focus-card .oc-today-focus-session p:first-child {
-  color: #f2f8f5 !important;
+  color: #f3f5f7 !important;
 }
 
 .oc-today-focus-card .oc-today-focus-session-meta,
 .oc-today-focus-card .oc-today-focus-session p:nth-child(2) {
-  color: #a8bdb4 !important;
+  color: #a3adb5 !important;
 }
 
 .oc-today-focus-card .oc-today-focus-icon {
-  color: #6ee7b7 !important;
-  background: rgba(52, 211, 153, 0.12) !important;
-  border: 1px solid rgba(52, 211, 153, 0.16);
+  color: #9db4ff !important;
+  background: rgba(91, 131, 255, 0.14) !important;
+  border: 1px solid rgba(91, 131, 255, 0.22);
 }
 
 /* Alias class for components migrated to the shared surface contract. */
@@ -224,9 +238,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .oc-interactive-surface:hover {
-    transform: translateY(-2px);
     border-color: var(--oc-border-strong);
-    box-shadow: var(--oc-shadow-popover);
+    background-color: var(--oc-surface-hover);
   }
 }
 
@@ -265,7 +278,7 @@
   color: var(--oc-text);
   background: var(--oc-surface-raised);
   border: 1px solid var(--oc-border);
-  border-radius: 0.875rem;
+  border-radius: var(--oc-radius-card);
   box-shadow: var(--oc-shadow-popover);
 }
 

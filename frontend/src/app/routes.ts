@@ -1,0 +1,112 @@
+/**
+ * Adresses des écrans OpenCoach.
+ *
+ * Chaque écran a sa propre adresse : le geste retour du téléphone et
+ * le bouton précédent du navigateur ramènent à l'écran d'avant.
+ */
+
+import {
+  isActivitiesPath,
+} from '../modules/activities/activityRoute'
+
+
+export type Page =
+  | 'dashboard'
+  | 'coach'
+  | 'training'
+  | 'feeling'
+  | 'profile-personal'
+  | 'profile-sport'
+  | 'settings'
+  | 'races'
+  | 'activities'
+  | 'weather'
+  | 'health'
+  | 'notifications'
+
+
+/** Les quatre onglets principaux de la navigation. */
+export type Tab =
+  | 'today'
+  | 'plan'
+  | 'activities'
+  | 'fitness'
+
+
+const PAGE_PATHS: Record<Page, string> = {
+  dashboard: '/',
+  coach: '/coach',
+  training: '/training',
+  feeling: '/feeling',
+  'profile-personal': '/profile',
+  'profile-sport': '/profile/sport',
+  settings: '/settings',
+  races: '/races',
+  activities: '/activities',
+  weather: '/weather',
+  health: '/health',
+  notifications: '/notifications',
+}
+
+
+export function pathForPage(
+  page: Page,
+): string {
+  return PAGE_PATHS[page]
+}
+
+
+export function pageFromLocation(
+  location: Pick<Location, 'pathname' | 'search'>,
+): Page {
+  const pathname =
+    location.pathname.replace(/\/+$/, '')
+    || '/'
+
+  // Page d'une sortie : /activities/<fournisseur>/<identifiant>.
+  if (isActivitiesPath(pathname)) {
+    return 'activities'
+  }
+
+  // Lien d'une notification vers une séance précise.
+  if (
+    new URLSearchParams(location.search).has('session')
+  ) {
+    return 'training'
+  }
+
+  const match = (
+    Object.entries(PAGE_PATHS) as [Page, string][]
+  ).find(
+    ([, path]) => path === pathname,
+  )
+
+  return match?.[0] ?? 'dashboard'
+}
+
+
+/** Onglet mis en évidence pour un écran donné. */
+export function tabForPage(
+  page: Page,
+): Tab | null {
+  switch (page) {
+    case 'dashboard':
+    case 'coach':
+    case 'weather':
+      return 'today'
+
+    case 'training':
+    case 'races':
+      return 'plan'
+
+    case 'activities':
+      return 'activities'
+
+    case 'health':
+    case 'feeling':
+      return 'fitness'
+
+    default:
+      return null
+  }
+}

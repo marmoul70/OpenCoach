@@ -187,7 +187,45 @@ def _build_streams(
             "watts",
             [whole(_number(record.get("power"))) for record in records],
         ),
+        altitude=stream(
+            "altitude",
+            [rounded(_altitude(record)) for record in records],
+        ),
+        latitude=stream(
+            "latitude",
+            [_degrees(record.get("position_lat")) for record in records],
+        ),
+        longitude=stream(
+            "longitude",
+            [_degrees(record.get("position_long")) for record in records],
+        ),
+        grade_adjusted_speed=stream(
+            "grade_adjusted_speed",
+            [rounded(_number(record.get("Effort Pace")), 3) for record in records],
+        ),
     )
+
+
+# Les positions FIT sont en « semicircles » (2^31 = 180°).
+_SEMICIRCLE_TO_DEGREES = 180 / 2**31
+
+
+def _degrees(value: object) -> float | None:
+    number = _number(value)
+    if number is None:
+        return None
+    degrees = number * _SEMICIRCLE_TO_DEGREES
+    if not -180 <= degrees <= 180:
+        return None
+    return round(degrees, 6)
+
+
+def _altitude(values: dict[str, Any]) -> float | None:
+    for key in ("enhanced_altitude", "altitude"):
+        value = _number(values.get(key))
+        if value is not None:
+            return value
+    return None
 
 
 def _build_laps(

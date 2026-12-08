@@ -1,0 +1,88 @@
+import '../../training/TrainingDetailsV3.css'
+
+import { useEffect, useState } from 'react'
+import { ClipboardCheck } from 'lucide-react'
+
+import type { ActivityLinkedSession } from '../../../core/activities'
+import {
+  fetchTrainingSessionDebrief,
+  type SessionExecutionDebrief,
+} from '../../../core/training/api'
+import {
+  fetchSessionGuidance,
+  type SessionGuidance,
+} from '../../training/sessionGuidanceApi'
+import { DebriefSection } from '../../training/TrainingDetails/DebriefSection'
+import { TrainingGuidanceContent } from '../../training/TrainingDetails/parts'
+
+import { CARD, CARD_TITLE } from './styles'
+
+function formatDate(value: string): string {
+  return new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${value}T12:00:00`))
+}
+
+/** Séance du coach associée : débrief de l'exécution et consignes données. */
+export function LinkedSessionCard({ session }: { session: ActivityLinkedSession | null | undefined }) {
+  const [debrief, setDebrief] = useState<SessionExecutionDebrief | null>(null)
+  const [loadingDebrief, setLoadingDebrief] = useState(true)
+  const [guidance, setGuidance] = useState<SessionGuidance | null>(null)
+  const [guidanceError, setGuidanceError] = useState<string | null>(null)
+  const [loadingGuidance, setLoadingGuidance] = useState(true)
+  const [showGuidance, setShowGuidance] = useState(false)
+  const sessionId = session?.id
+
+  useEffect(() => {
+    if (!sessionId) return
+    let active = true
+    setLoadingDebrief(true)
+    setLoadingGuidance(true)
+    fetchTrainingSessionDebrief(sessionId)
+      .then(value => { if (active) setDebrief(value) })
+      .catch(() => { if (active) setDebrief(null) })
+      .finally(() => { if (active) setLoadingDebrief(false) })
+    fetchSessionGuidance(sessionId)
+      .then(value => { if (active) setGuidance(value) })
+      .catch(reason => { if (active) setGuidanceError(reason instanceof Error ? reason.message : 'Consignes indisponibles.') })
+      .finally(() => { if (active) setLoadingGuidance(false) })
+    return () => { active = false }
+  }, [sessionId])
+
+  if (!session) return null
+
+  return (
+    <section className={CARD} aria-label="Séance associée">
+      <div className="flex items-center gap-2">
+        <ClipboardCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+        <h2 className={CARD_TITLE}>Séance du coach</h2>
+      </div>
+      <p className="mt-3 text-base font-bold text-[var(--oc-text)]">{session.title}</p>
+      <p className="text-xs capitalize text-[var(--oc-muted)]">{formatDate(session.date)}</p>
+
+      <div className="mt-4">
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--oc-muted)]">Débrief de la séance</h3>
+        <div className="mt-2">
+          {loadingDebrief || debrief
+            ? <DebriefSection loading={loadingDebrief} debrief={debrief} />
+            : <p className="text-sm text-[var(--oc-muted)]">Pas encore de débrief pour cette séance.</p>}
+        </div>
+      </div>
+
+      <div className="mt-4 border-t border-[var(--oc-border)] pt-3">
+        <button
+          type="button"
+          onClick={() => setShowGuidance(value => !value)}
+          aria-expanded={showGuidance}
+          className="flex w-full items-center justify-between text-left text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--oc-muted)]"
+        >
+          Consignes données par le coach
+          <span aria-hidden="true">{showGuidance ? '−' : '+'}</span>
+        </button>
+        {showGuidance && (
+          <div className="mt-3">
+            <TrainingGuidanceContent loading={loadingGuidance} guidance={guidance} error={guidanceError} />
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -23,6 +23,10 @@ class FakeDatabase:
         self.snapshots = snapshots
 
     def scalar(self, statement):
+        # Aucune séance associée ; toute requête d'activité renvoie celle du test.
+        entity = statement.column_descriptions[0].get("entity")
+        if getattr(entity, "__name__", "") == "TrainingSession":
+            return None
         return self.activity
 
     def scalars(self, statement):
@@ -87,6 +91,8 @@ def test_coros_activity_detail_returns_saved_snapshot():
     assert payload["coros_detail"] == raw_detail
     assert payload["coros_record"]["labelId"] == "481446507948572982"
     assert payload["detail"]["available"] is False
+    assert payload["training_session"] is None
+    assert payload["coach_analysis"] is None
 
 
 def test_activity_detail_does_not_return_another_profile_activity():

@@ -29,6 +29,7 @@ from opencoach.training.activity_detail_view import build_activity_detail_view
 
 START = datetime(2026, 12, 8, 8, 47, tzinfo=timezone.utc)
 FIT_URL = "https://s3eu.coros.com/fit/v2/1/abc.fit"
+NOW = datetime(2026, 12, 8, 12, tzinfo=timezone.utc)
 
 
 def _sample_fit() -> bytes:
@@ -164,13 +165,14 @@ class FakeClient:
 
 
 def test_import_des_details_les_plus_recents(session, profile):
-    _activity(session, profile, "100", day=1)
-    _activity(session, profile, "200", day=5)
-    _activity(session, profile, "300", day=7, sport="Course extérieure")
+    _activity(session, profile, "ancienne", day=1)
+    _activity(session, profile, "100", day=6)
+    _activity(session, profile, "200", day=7)
+    _activity(session, profile, "300", day=8, sport="Course extérieure")
     session.add(
         CorosDailyData(
             athlete_profile_id=profile.id,
-            metric_date=datetime(2026, 12, 5).date(),
+            metric_date=datetime(2026, 12, 7).date(),
             category="activities",
             payload={"activities": [{"labelId": "200", "sportType": 104}]},
         )
@@ -184,6 +186,7 @@ def test_import_des_details_les_plus_recents(session, profile):
         profile.id,
         client,
         max_downloads=2,
+        now=NOW,
         download=lambda url: downloaded.append(url) or _sample_fit(),
     )
 
@@ -200,24 +203,26 @@ def test_import_des_details_les_plus_recents(session, profile):
         for activity in session.query(Activity).all()
     }
     assert stored["100"] is None
+    assert stored["ancienne"] is None
     assert len(stored["300"].intervals) == 2
     assert stored["300"].streams.heartrate is not None
 
-    # Le passage suivant ne reprend que la sortie restante.
+    # Le passage suivant ne reprend que la sortie récente restante :
+    # l'historique ancien n'est pas rattrapé.
     client.calls.clear()
     import_coros_activity_details(
-        session, profile.id, client, max_downloads=5, download=lambda url: _sample_fit(),
+        session, profile.id, client, max_downloads=5, download=lambda url: _sample_fit(), now=NOW,
     )
     assert [call[1]["labelId"] for call in client.calls] == ["100"]
 
 
 def test_fichier_illisible_abandonne_apres_plusieurs_essais(session, profile):
-    _activity(session, profile, "100", day=1)
+    _activity(session, profile, "100", day=7)
     client = FakeClient()
 
     for _ in range(MAX_ATTEMPTS + 1):
         import_coros_activity_details(
-            session, profile.id, client, max_downloads=3, download=lambda url: b"illisible",
+            session, profile.id, client, max_downloads=3, download=lambda url: b"illisible", now=NOW,
         )
 
     assert len(client.calls) == MAX_ATTEMPTS
@@ -226,12 +231,12 @@ def test_fichier_illisible_abandonne_apres_plusieurs_essais(session, profile):
 
 
 def test_refus_coros_arrete_le_passage(session, profile):
-    _activity(session, profile, "100", day=1)
-    _activity(session, profile, "200", day=2)
+    _activity(session, profile, "100", day=7)
+    _activity(session, profile, "200", day=8)
     client = FakeClient(refuse=True)
 
     result = import_coros_activity_details(
-        session, profile.id, client, max_downloads=5, download=lambda url: _sample_fit(),
+        session, profile.id, client, max_downloads=5, download=lambda url: _sample_fit(), now=NOW,
     )
 
     assert result.stopped is True
@@ -242,7 +247,7 @@ def test_refus_coros_arrete_le_passage(session, profile):
 
 
 def test_adresse_non_coros_refusee(session, profile):
-    _activity(session, profile, "100", day=1)
+    _activity(session, profile, "100", day=7)
 
     class OtherHost(FakeClient):
         def call_tool(self, name, arguments):
@@ -250,7 +255,7 @@ def test_adresse_non_coros_refusee(session, profile):
 
     downloaded = []
     result = import_coros_activity_details(
-        session, profile.id, OtherHost(), max_downloads=1,
+        session, profile.id, OtherHost(), max_downloads=1, now=NOW,
         download=lambda url: downloaded.append(url) or _sample_fit(),
     )
 

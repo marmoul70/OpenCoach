@@ -22,6 +22,10 @@ import {
   useActivityPage,
 } from './ActivityPage/useActivityPage'
 
+import {
+  ActivityDetailPage,
+} from './ActivityDetailPage/ActivityDetailPage'
+
 
 export function ActivityPage() {
   const page =
@@ -31,7 +35,23 @@ export function ActivityPage() {
     loading,
     error,
     summary,
+    selectedActivity,
+    setSelectedActivity,
   } = page
+
+  if (selectedActivity) {
+    return (
+      <main className="oc-app-shell min-h-screen">
+        <div className="mx-auto max-w-[1240px] px-3 py-4 sm:px-5 lg:py-5">
+          <ActivityDetailPage
+            activity={selectedActivity}
+            onBack={() => setSelectedActivity(null)}
+            onNavigate={setSelectedActivity}
+          />
+        </div>
+      </main>
+    )
+  }
 
 
   return (

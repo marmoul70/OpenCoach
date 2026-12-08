@@ -10,16 +10,12 @@ import {
   TrainingDetails,
 } from '../../training/TrainingDetails'
 
-import {
-  ActivityDetailPanel,
-} from '../ActivityDetailPanel'
-
 import type {
   ActivityPageState,
 } from './useActivityPage'
 
 
-/** Panneaux latéraux : fiche détaillée de l’activité et séance associée. */
+/** Panneau latéral de la séance associée (la sortie a sa propre page). */
 export function ActivityPanels({
   page,
 }: {
@@ -28,24 +24,11 @@ export function ActivityPanels({
   const {
     setTrainingSessions,
     setSelectedSessionId,
-    selectedActivity,
-    setSelectedActivity,
     selectedSession,
   } = page
 
   return (
     <>
-      <SidePanel
-        open={Boolean(selectedActivity)}
-        eyebrow="Données COROS"
-        title="Fiche détaillée de l'activité"
-        onClose={() => setSelectedActivity(null)}
-      >
-        {selectedActivity && (
-          <ActivityDetailPanel provider={selectedActivity.provider} providerActivityId={selectedActivity.providerActivityId} />
-        )}
-      </SidePanel>
-
       <SidePanel
         open={
           Boolean(

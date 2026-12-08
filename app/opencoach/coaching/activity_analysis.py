@@ -1,0 +1,350 @@
+"""Analyse du coach pour une sortie réalisée, et conseils pour la suite.
+
+Règles Python déterministes, calculées à partir des flux de la sortie
+(FC, allure, allure ajustée à la pente, cadence) et des zones FC du
+profil. Fonctionne que la sortie soit associée ou non à une séance.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from opencoach.models import ActivityDetail
+from opencoach.models.activity_detail import normalize_stream_number
+
+RUNNING_SPORTS = frozenset({
+    "Trail",
+    "Course extérieure",
+    "Course sur tapis",
+    "Piste",
+})
+EASY_SESSION_TYPES = frozenset({
+    "recovery",
+    "aerobic_easy",
+    "aerobic_endurance",
+    "long_endurance",
+})
+
+MIN_MOVING_SPEED_MPS = 0.5
+MAX_SAMPLE_GAP_SECONDS = 10
+DRIFT_MIN_SECONDS = 40 * 60
+LONG_SESSION_SECONDS = 90 * 60
+LOW_CADENCE_SPM = 165
+HILLY_METERS_PER_KM = 15
+
+
+@dataclass(frozen=True, slots=True)
+class ActivityAnalysisInput:
+    sport_type: str
+    moving_time_seconds: int | None
+    distance_m: float | None
+    elevation_gain_m: float | None
+    average_cadence: float | None
+    detail: ActivityDetail | None
+    heart_rate_zones: list[dict] = field(default_factory=list)
+    session_type: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ActivityAnalysis:
+    summary: str
+    observations: tuple[str, ...]
+    advice: tuple[str, ...]
+    metrics: dict[str, float | None]
+
+
+def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
+    """Analyse détaillée ; ``None`` sans donnée exploitable."""
+
+    running = data.sport_type in RUNNING_SPORTS
+    zones = _zone_shares(data.heart_rate_zones)
+    climbing = _meters_per_km(data.elevation_gain_m, data.distance_m)
+    # En terrain vallonné, l'allure brute dépend du relief : sans allure
+    # ajustée à la pente, dérive et gestion de l'allure seraient faussées.
+    pace_reliable = running and (
+        climbing is None
+        or climbing < HILLY_METERS_PER_KM
+        or (data.detail is not None and data.detail.streams.grade_adjusted_speed is not None)
+    )
+    drift = cardiac_drift_percent(data.detail) if pace_reliable else None
+    split = pace_split_percent(data.detail) if pace_reliable else None
+
+    observations: list[str] = []
+    advice: list[str] = []
+
+    if zones:
+        observations.append(_intensity_observation(zones))
+    if drift is not None:
+        observations.append(_drift_observation(drift))
+    if split is not None:
+        observations.append(_split_observation(split, data.detail))
+    if running and data.average_cadence:
+        cadence_text = _cadence_observation(data.average_cadence)
+        if cadence_text:
+            observations.append(cadence_text)
+    if running and climbing is not None and climbing >= HILLY_METERS_PER_KM:
+        observations.append(
+            f"Parcours vallonné : {round(climbing)} m de D+ par km, "
+            "l'allure brute sous-estime l'effort réel."
+        )
+
+    if not observations:
+        return None
+
+    hard_share = zones.get("Z4", 0) + zones.get("Z5", 0)
+    grey_share = zones.get("Z3", 0)
+    duration = data.moving_time_seconds or 0
+
+    if hard_share >= 10:
+        advice.append(
+            "Séance exigeante : laisse 48 h avant la prochaine intensité, "
+            "demain footing très facile ou repos."
+        )
+    if data.session_type in EASY_SESSION_TYPES and grey_share + hard_share >= 25:
+        ceiling = _zone_ceiling(data.heart_rate_zones, "Z2")
+        advice.append(
+            "Séance prévue facile mais trop souvent au-dessus de la Z2"
+            + (f" : la prochaine fois, reste sous {ceiling} bpm." if ceiling else ".")
+        )
+    if drift is not None and drift > 10:
+        advice.append(
+            "Dérive cardiaque marquée : bois régulièrement dès la première "
+            "heure et pars un peu plus lentement sur les sorties longues."
+        )
+    if duration >= LONG_SESSION_SECONDS:
+        advice.append(
+            "Sortie longue : recharge en glucides et protéines dans l'heure "
+            "qui suit, et dors bien cette nuit."
+        )
+    if running and data.average_cadence and data.average_cadence * _cadence_factor(data.average_cadence) < LOW_CADENCE_SPM:
+        advice.append(
+            "Ajoute quelques gammes (montées de genoux, foulées bondissantes) "
+            "et pense à des pas plus courts pour gagner en cadence."
+        )
+    if not advice:
+        advice.append(
+            "Récupération normale : tu peux suivre le programme prévu."
+        )
+
+    return ActivityAnalysis(
+        summary=_summary(zones, drift, data),
+        observations=tuple(observations),
+        advice=tuple(advice),
+        metrics={
+            "cardiac_drift_percent": drift,
+            "pace_split_percent": split,
+            "elevation_per_km": round(climbing, 1) if climbing is not None else None,
+            "easy_share_percent": round(zones.get("Z1", 0) + zones.get("Z2", 0), 1) if zones else None,
+            "hard_share_percent": round(hard_share, 1) if zones else None,
+        },
+    )
+
+
+# ----------------------------------------------------------------------
+# Calculs
+# ----------------------------------------------------------------------
+
+
+def _values(stream) -> list[float | None]:
+    if stream is None:
+        return []
+    return [normalize_stream_number(value) for value in stream.data]
+
+
+def _moving_samples(detail: ActivityDetail | None) -> list[tuple[float, float, float | None]]:
+    """(durée, vitesse, FC) des points en mouvement, pauses exclues.
+
+    La vitesse ajustée à la pente est préférée quand elle existe.
+    """
+
+    if detail is None:
+        return []
+    times = _values(detail.streams.time)
+    speeds = _values(detail.streams.grade_adjusted_speed) or _values(detail.streams.velocity_smooth)
+    heart_rates = _values(detail.streams.heartrate)
+    if len(times) < 2 or len(speeds) != len(times):
+        return []
+    samples = []
+    for index in range(len(times) - 1):
+        start, end, speed = times[index], times[index + 1], speeds[index]
+        if start is None or end is None or speed is None:
+            continue
+        gap = end - start
+        if gap <= 0 or gap > MAX_SAMPLE_GAP_SECONDS or speed < MIN_MOVING_SPEED_MPS:
+            continue
+        heart_rate = heart_rates[index] if index < len(heart_rates) else None
+        samples.append((gap, speed, heart_rate))
+    return samples
+
+
+def _halves(samples):
+    total = sum(duration for duration, _, _ in samples)
+    first, second, elapsed = [], [], 0.0
+    for sample in samples:
+        (first if elapsed < total / 2 else second).append(sample)
+        elapsed += sample[0]
+    return first, second
+
+
+def _mean_speed(samples) -> float | None:
+    duration = sum(item[0] for item in samples)
+    if duration <= 0:
+        return None
+    return sum(item[0] * item[1] for item in samples) / duration
+
+
+def _mean_heart_rate(samples) -> float | None:
+    weighted = [(item[0], item[2]) for item in samples if item[2] is not None]
+    duration = sum(item[0] for item in weighted)
+    if duration <= 0:
+        return None
+    return sum(gap * heart_rate for gap, heart_rate in weighted) / duration
+
+
+def cardiac_drift_percent(detail: ActivityDetail | None) -> float | None:
+    """Découplage FC / allure entre la 1re et la 2e moitié (en %)."""
+
+    samples = _moving_samples(detail)
+    if sum(item[0] for item in samples) < DRIFT_MIN_SECONDS:
+        return None
+    first, second = _halves(samples)
+    values = []
+    for half in (first, second):
+        speed, heart_rate = _mean_speed(half), _mean_heart_rate(half)
+        if not speed or not heart_rate:
+            return None
+        values.append(heart_rate / speed)
+    return round((values[1] / values[0] - 1) * 100, 1)
+
+
+def pace_split_percent(detail: ActivityDetail | None) -> float | None:
+    """Écart de vitesse 2e moitié / 1re moitié (en %, négatif = ralenti)."""
+
+    samples = _moving_samples(detail)
+    if sum(item[0] for item in samples) < 20 * 60:
+        return None
+    first, second = _halves(samples)
+    first_speed, second_speed = _mean_speed(first), _mean_speed(second)
+    if not first_speed or not second_speed:
+        return None
+    return round((second_speed / first_speed - 1) * 100, 1)
+
+
+def _zone_shares(zones: list[dict]) -> dict[str, float]:
+    return {
+        zone["zone"]: float(zone["percent"])
+        for zone in zones
+        if isinstance(zone.get("percent"), (int, float))
+    }
+
+
+def _zone_ceiling(zones: list[dict], name: str) -> int | None:
+    for zone in zones:
+        if zone.get("zone") == name:
+            return zone.get("max_bpm")
+    return None
+
+
+def _meters_per_km(elevation: float | None, distance: float | None) -> float | None:
+    if not elevation or not distance or distance < 1000:
+        return None
+    return elevation / (distance / 1000)
+
+
+def _cadence_factor(cadence: float) -> int:
+    # Certaines sources donnent la cadence par jambe (≈ 85) : la doubler.
+    return 2 if cadence < 120 else 1
+
+
+# ----------------------------------------------------------------------
+# Textes
+# ----------------------------------------------------------------------
+
+
+def _intensity_observation(zones: dict[str, float]) -> str:
+    easy = zones.get("Z1", 0) + zones.get("Z2", 0)
+    grey = zones.get("Z3", 0)
+    hard = zones.get("Z4", 0) + zones.get("Z5", 0)
+    if hard >= 10:
+        return (
+            f"Effort intense : {round(hard)} % du temps en Z4–Z5, au-dessus "
+            "du seuil. C'est ce qui fait progresser la vitesse, mais ça se paie en récupération."
+        )
+    if grey >= 30:
+        return (
+            f"{round(grey)} % du temps en Z3 : ni vraiment facile ni vraiment "
+            "intense. Trop de Z3 fatigue sans faire progresser autant que la Z2 ou le seuil."
+        )
+    if easy >= 80:
+        return (
+            f"Sortie en endurance : {round(easy)} % du temps en Z1–Z2. "
+            "C'est la base qui développe ton moteur aérobie."
+        )
+    return (
+        f"Effort varié : {round(easy)} % en Z1–Z2, {round(grey)} % en Z3, "
+        f"{round(hard)} % en Z4–Z5."
+    )
+
+
+def _drift_observation(drift: float) -> str:
+    if drift <= -5:
+        return (
+            f"FC plus basse en deuxième moitié à allure égale ({_signed(drift)} %) : "
+            "échauffement progressif ou fin de parcours plus roulante."
+        )
+    if drift < 5:
+        return (
+            f"Dérive cardiaque faible ({_signed(drift)} %) : ta FC est restée "
+            "stable pour la même allure, bonne endurance sur cette durée."
+        )
+    if drift <= 10:
+        return (
+            f"Dérive cardiaque modérée ({_signed(drift)} %) : la FC a monté en "
+            "fin de sortie à allure égale, la fatigue commence à se faire sentir."
+        )
+    return (
+        f"Dérive cardiaque marquée ({_signed(drift)} %) : chaleur, hydratation "
+        "ou départ trop rapide probables."
+    )
+
+
+def _split_observation(split: float, detail: ActivityDetail | None) -> str:
+    adjusted = detail is not None and detail.streams.grade_adjusted_speed is not None
+    basis = " (allure ajustée à la pente)" if adjusted else ""
+    if split >= 2:
+        return f"Deuxième moitié plus rapide de {round(split)} %{basis} : très bonne gestion de l'effort."
+    if split <= -5:
+        return f"Ralentissement de {round(-split)} % en deuxième moitié{basis} : départ sans doute trop rapide."
+    return f"Allure régulière d'une moitié à l'autre{basis}."
+
+
+def _cadence_observation(cadence: float) -> str | None:
+    steps = round(cadence * _cadence_factor(cadence))
+    if steps < LOW_CADENCE_SPM:
+        return f"Cadence moyenne de {steps} pas/min : un peu basse, la foulée est sans doute trop longue."
+    if steps >= 175:
+        return f"Cadence moyenne de {steps} pas/min : foulée dynamique et économique."
+    return None
+
+
+def _summary(zones: dict[str, float], drift: float | None, data: ActivityAnalysisInput) -> str:
+    hard = zones.get("Z4", 0) + zones.get("Z5", 0)
+    grey = zones.get("Z3", 0)
+    if hard >= 10:
+        verdict = "Séance intense"
+    elif grey >= 30:
+        verdict = "Sortie soutenue"
+    elif zones:
+        verdict = "Sortie d'endurance"
+    else:
+        verdict = "Sortie"
+    if drift is not None and drift > 10:
+        return f"{verdict}, avec une fin difficile."
+    if data.session_type and data.session_type in EASY_SESSION_TYPES and hard + grey >= 25:
+        return f"{verdict}, plus appuyée que prévu."
+    return f"{verdict}, bien maîtrisée." if verdict != "Sortie" else "Sortie analysée."
+
+
+def _signed(value: float) -> str:
+    text = f"{value:+.1f}".replace(".", ",")
+    return text

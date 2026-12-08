@@ -20,13 +20,19 @@ router = APIRouter(
 )
 
 
-def _detail_view(
+def _page_extras(
     db: Session,
     athlete_profile_id: UUID,
-    activity_id: UUID,
+    activity,
 ) -> dict:
-    """Tours, temps par zone FC et courbe issus des flux de la sortie."""
-    from opencoach.database.models import AthleteProfile
+    """Données de la page d'une sortie : détail, séance, analyse du coach."""
+    from sqlalchemy import select
+
+    from opencoach.coaching.activity_analysis import (
+        ActivityAnalysisInput,
+        analyze_activity,
+    )
+    from opencoach.database.models import AthleteProfile, TrainingSession
     from opencoach.database.repositories import SqlActivityDetailRepository
     from opencoach.training.activity_detail_view import (
         build_activity_detail_view,
@@ -34,13 +40,88 @@ def _detail_view(
 
     detail = SqlActivityDetailRepository(db).get_activity_detail(
         athlete_profile_id,
-        activity_id,
+        activity.id,
     )
     profile = db.get(AthleteProfile, athlete_profile_id)
-    return build_activity_detail_view(
+    view = build_activity_detail_view(
         detail,
         profile.heart_rate_zones if profile is not None else None,
     )
+    session = db.scalar(
+        select(TrainingSession).where(
+            TrainingSession.athlete_profile_id == athlete_profile_id,
+            TrainingSession.activity_id == activity.id,
+        )
+    )
+    analysis = analyze_activity(
+        ActivityAnalysisInput(
+            sport_type=activity.sport_type,
+            moving_time_seconds=(
+                activity.moving_time_seconds or activity.elapsed_time_seconds
+            ),
+            distance_m=activity.distance_m,
+            elevation_gain_m=activity.elevation_gain_m,
+            average_cadence=activity.average_cadence,
+            detail=detail,
+            heart_rate_zones=view["heart_rate_zones"],
+            session_type=session.type if session is not None else None,
+        )
+    )
+    return {
+        "device_name": getattr(activity, "device_name", None),
+        "detail": view,
+        "training_session": (
+            {
+                "id": str(session.id),
+                "title": session.title,
+                "type": session.type,
+                "date": session.date.isoformat(),
+                "status": session.status,
+            }
+            if session is not None
+            else None
+        ),
+        "coach_analysis": (
+            {
+                "summary": analysis.summary,
+                "observations": list(analysis.observations),
+                "advice": list(analysis.advice),
+                "metrics": analysis.metrics,
+            }
+            if analysis is not None
+            else None
+        ),
+        "navigation": _navigation(db, athlete_profile_id, activity),
+    }
+
+
+def _navigation(db: Session, athlete_profile_id: UUID, activity) -> dict:
+    """Sorties précédente et suivante (ordre chronologique)."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Activity as ActivityModel
+
+    def neighbour(newer: bool):
+        column = ActivityModel.start_at
+        row = db.scalar(
+            select(ActivityModel)
+            .where(
+                ActivityModel.athlete_profile_id == athlete_profile_id,
+                ActivityModel.id != activity.id,
+                column > activity.start_at if newer else column < activity.start_at,
+            )
+            .order_by(column.asc() if newer else column.desc())
+            .limit(1)
+        )
+        if row is None:
+            return None
+        return {
+            "provider": row.provider,
+            "provider_activity_id": row.provider_activity_id,
+            "name": row.name,
+        }
+
+    return {"previous": neighbour(False), "next": neighbour(True)}
 
 
 def get_activity_repository(
@@ -115,7 +196,7 @@ def get_activity_detail(
         "training_load": activity.training_load,
         "coros_detail": None,
         "coros_record": None,
-        "detail": _detail_view(db, athlete_profile_id, activity.id),
+        **_page_extras(db, athlete_profile_id, activity),
     }
 
     if activity.provider != "coros":
@@ -197,7 +278,7 @@ def get_activity_detail_by_provider_id(
         "training_load": activity.training_load,
         "coros_detail": None,
         "coros_record": None,
-        "detail": _detail_view(db, athlete_profile_id, activity.id),
+        **_page_extras(db, athlete_profile_id, activity),
     }
 
     if activity.provider != "coros":

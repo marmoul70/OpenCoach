@@ -56,6 +56,34 @@ export interface ActivityDetailResponse {
   coros_detail: unknown
   coros_record: Record<string, unknown> | null
   detail?: ActivityStreamsView | null
+  device_name?: string | null
+  training_session?: ActivityLinkedSession | null
+  coach_analysis?: ActivityCoachAnalysis | null
+  navigation?: {
+    previous: ActivityNeighbour | null
+    next: ActivityNeighbour | null
+  }
+}
+
+export interface ActivityLinkedSession {
+  id: string
+  title: string
+  type: string
+  date: string
+  status: string
+}
+
+export interface ActivityCoachAnalysis {
+  summary: string
+  observations: string[]
+  advice: string[]
+  metrics: Record<string, number | null>
+}
+
+export interface ActivityNeighbour {
+  provider: string
+  provider_activity_id: string
+  name: string
 }
 
 export interface ActivityLap {

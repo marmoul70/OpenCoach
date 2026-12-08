@@ -1,8 +1,15 @@
 import {
+  useCallback,
   useEffect,
   useMemo,
   useState,
 } from 'react'
+
+import {
+  activityPath,
+  parseActivityPath,
+  type ActivityRef,
+} from '../activityRoute'
 
 import {
   fetchActivities,
@@ -95,10 +102,35 @@ export function useActivityPage() {
     null,
   )
 
+  // La sortie ouverte suit l'adresse /activities/<fournisseur>/<id> :
+  // lien partageable et bouton retour du navigateur.
   const [
     selectedActivity,
-    setSelectedActivity,
-  ] = useState<{ provider: string; providerActivityId: string } | null>(null)
+    setSelectedActivityState,
+  ] = useState<ActivityRef | null>(
+    () => parseActivityPath(window.location.pathname),
+  )
+
+  const setSelectedActivity = useCallback(
+    (activity: ActivityRef | null) => {
+      const path = activityPath(activity)
+      if (window.location.pathname !== path) {
+        window.history.pushState(null, '', path)
+      }
+      setSelectedActivityState(activity)
+    },
+    [],
+  )
+
+  useEffect(() => {
+    const onPopState = () => {
+      setSelectedActivityState(
+        parseActivityPath(window.location.pathname),
+      )
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
 
   useEffect(() => {

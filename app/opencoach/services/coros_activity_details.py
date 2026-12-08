@@ -4,8 +4,10 @@ Pour chaque sortie COROS sans détail, OpenCoach demande à COROS MCP
 l'adresse du fichier FIT d'origine, le télécharge et en extrait les
 flux (FC, allure, cadence, puissance, distance) et les tours.
 
-COROS limite le nombre de fichiers FIT par jour : chaque passage
-n'en télécharge qu'un petit nombre, les plus récents d'abord. Une
+Seules les sorties récentes (``RECENT_DAYS``) sont concernées :
+l'historique ancien n'est pas rattrapé. COROS limite le nombre de
+fichiers FIT par jour : chaque passage n'en télécharge qu'un petit
+nombre, les plus récents d'abord. Une
 sortie dont le fichier reste illisible n'est retentée que
 ``MAX_ATTEMPTS`` fois (compteur dans ``config["coros_fit_failures"]``).
 """
@@ -14,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import re
+from datetime import datetime, timedelta, timezone
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -42,6 +45,7 @@ FAILURES_KEY = "coros_fit_failures"
 MAX_ATTEMPTS = 3
 MAX_FIT_BYTES = 20 * 1024 * 1024
 FIT_URL_TOOL = "queryActivityFitFileDownloadUrls"
+RECENT_DAYS = 3
 
 _FIT_URL = re.compile(r"https://[^\s\"'<>]+\.fit\b")
 _SPORT_CODES = {name: code for code, name in SPORT_NAMES.items()}
@@ -63,6 +67,7 @@ def import_coros_activity_details(
     *,
     max_downloads: int,
     download: Downloader | None = None,
+    now: datetime | None = None,
 ) -> FitImportResult:
     """Importe le détail des sorties COROS qui n'en ont pas encore."""
 
@@ -80,7 +85,10 @@ def import_coros_activity_details(
         else {}
     )
 
-    candidates = _activities_without_detail(db, athlete_profile_id, failures)
+    since = (now or datetime.now(timezone.utc)).replace(tzinfo=None) - timedelta(
+        days=RECENT_DAYS
+    )
+    candidates = _activities_without_detail(db, athlete_profile_id, failures, since)
     if not candidates:
         return result
 
@@ -128,6 +136,7 @@ def _activities_without_detail(
     db: Session,
     athlete_profile_id: UUID,
     failures: dict[str, int],
+    since: datetime,
 ) -> list[Activity]:
     activities = db.scalars(
         select(Activity)
@@ -139,6 +148,7 @@ def _activities_without_detail(
             Activity.athlete_profile_id == athlete_profile_id,
             Activity.provider == "coros",
             ActivityDetailModel.activity_id.is_(None),
+            Activity.start_at >= since,
         )
         .order_by(Activity.start_at.desc())
     ).all()

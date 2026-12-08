@@ -123,6 +123,13 @@ class ActivityStreams:
     cadence: ActivityStream | None = None
     watts: ActivityStream | None = None
 
+    # Flux d'affichage (carte, profil) : hors ``available_types``,
+    # ils ne servent pas à l'analyse d'exécution.
+    altitude: ActivityStream | None = None
+    latitude: ActivityStream | None = None
+    longitude: ActivityStream | None = None
+    grade_adjusted_speed: ActivityStream | None = None
+
     @property
     def available_types(self) -> tuple[str, ...]:
         values = []

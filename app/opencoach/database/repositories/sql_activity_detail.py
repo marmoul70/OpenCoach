@@ -249,6 +249,12 @@ class SqlActivityDetailRepository(
                     watts=mapped_streams.get(
                         "watts"
                     ),
+                    altitude=mapped_streams.get("altitude"),
+                    latitude=mapped_streams.get("latitude"),
+                    longitude=mapped_streams.get("longitude"),
+                    grade_adjusted_speed=mapped_streams.get(
+                        "grade_adjusted_speed"
+                    ),
                 ),
                 interval_summary=tuple(
                     database_detail.interval_summary
@@ -278,6 +284,10 @@ def _iter_streams(
         streams.velocity_smooth,
         streams.cadence,
         streams.watts,
+        streams.altitude,
+        streams.latitude,
+        streams.longitude,
+        streams.grade_adjusted_speed,
     ):
         if stream is not None:
             yield stream

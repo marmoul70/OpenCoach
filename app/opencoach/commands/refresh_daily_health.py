@@ -391,6 +391,36 @@ def _refresh_target(
     return sync_ok
 
 
+def _remind_checkin(
+    session,
+    *,
+    target: HealthTarget,
+    today: date,
+) -> None:
+    """Rappel de check-in si la nuit et la séance du jour le justifient."""
+
+    from opencoach.coaching.checkin_reminder import (
+        send_checkin_reminder_if_needed,
+    )
+
+    try:
+        if send_checkin_reminder_if_needed(
+            session,
+            athlete_profile_id=target.athlete_profile_id,
+            user_id=target.user_id,
+            today=today,
+        ):
+            print("[INFO] Rappel de check-in envoyé.")
+    except Exception as exc:
+        rollback = getattr(session, "rollback", None)
+        if rollback is not None:
+            rollback()
+        print(
+            "[AVERTISSEMENT] Rappel de check-in impossible : "
+            f"{exc}"
+        )
+
+
 def main(
     argv: Sequence[str] | None = None,
 ) -> int:
@@ -451,6 +481,12 @@ def main(
                 now=now,
             ):
                 failures += 1
+
+            _remind_checkin(
+                session,
+                target=target,
+                today=today,
+            )
 
         if failures:
             print(

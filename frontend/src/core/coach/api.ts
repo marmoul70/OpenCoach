@@ -261,6 +261,8 @@ interface CoachTodayApiResponse {
   }
 
   data_warning: string | null
+
+  briefing?: string[]
 }
 
 
@@ -796,7 +798,10 @@ Promise<CoachToday> {
 
     dataWarning:
       data.data_warning
-      ?? undefined
+      ?? undefined,
+
+    briefing:
+      data.briefing ?? [],
   }
 }
 

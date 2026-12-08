@@ -1,0 +1,217 @@
+"""Briefing du jour : la décision du coach expliquée avec les chiffres.
+
+Récupération (VFC, FC repos, sommeil comparés à la norme de
+l'athlète), ressenti déclaré, puis consigne concrète pour chaque
+séance du jour.
+
+Règles déterministes, aucun appel à un modèle de langage.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class BriefingSignal:
+    metric: str
+    level: str
+    current: float | None
+    reference: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class BriefingSession:
+    title: str
+    type: str
+    status: str
+    duration_minutes: int
+    heart_rate_zone: str | None
+    action: str
+    reason: str
+    recommended_duration_minutes: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class BriefingCheckIn:
+    energy_rating: int
+    pain_rating: int
+    illness: bool
+
+
+_EASY_TYPES = frozenset(
+    {"recovery", "aerobic_easy", "long_endurance", "aerobic_endurance", "pre_race_activation"}
+)
+_STRENGTH_TYPES = frozenset({"strength_lower_body", "strength_core"})
+_IGNORED_TYPES = frozenset({"rest", "supplementary"})
+
+
+def build_daily_briefing(
+    *,
+    signals: tuple[BriefingSignal, ...],
+    data_age_days: int,
+    sessions: tuple[BriefingSession, ...],
+    checkin: BriefingCheckIn | None,
+) -> tuple[str, ...]:
+    lines = [
+        _recovery_line(signals, data_age_days),
+        _checkin_line(checkin),
+    ]
+    caution = _needs_caution(signals, checkin)
+    planned = [s for s in sessions if s.type not in _IGNORED_TYPES]
+    if not planned:
+        lines.append(
+            "Pas de séance prévue aujourd'hui : profite du repos, "
+            "une marche ou de la mobilité suffisent."
+        )
+    for session in planned:
+        lines.append(_session_line(session, caution))
+    return tuple(line for line in lines if line)
+
+
+# ----------------------------------------------------------------------
+# Récupération
+# ----------------------------------------------------------------------
+
+
+def _recovery_line(
+    signals: tuple[BriefingSignal, ...],
+    data_age_days: int,
+) -> str | None:
+    by_metric = {signal.metric: signal for signal in signals}
+    parts = []
+    hrv = by_metric.get("hrv")
+    if hrv and hrv.current is not None:
+        parts.append(
+            f"VFC {round(hrv.current)} ms"
+            + (f" (ta norme {round(hrv.reference)})" if hrv.reference else "")
+        )
+    resting = by_metric.get("resting_hr")
+    if resting and resting.current is not None:
+        parts.append(
+            f"FC repos {round(resting.current)}"
+            + (f" (norme {round(resting.reference)})" if resting.reference else "")
+        )
+    sleep = by_metric.get("sleep_duration")
+    if sleep and sleep.current is not None:
+        parts.append(f"sommeil {_format_hours(sleep.current)}")
+    if not parts:
+        return None
+
+    alerts = [
+        _ALERT_LABELS[signal.metric]
+        for signal in signals
+        if signal.level in {"warning", "critical"} and signal.metric in _ALERT_LABELS
+    ]
+    if alerts:
+        verdict = "à surveiller : " + ", ".join(alerts)
+    else:
+        verdict = "tout est dans ta norme"
+    prefix = "Récupération (nuit précédente)" if data_age_days >= 1 else "Récupération"
+    return f"{prefix} : {', '.join(parts)} — {verdict}."
+
+
+_ALERT_LABELS = {
+    "hrv": "VFC basse",
+    "resting_hr": "FC repos élevée",
+    "sleep_duration": "sommeil court",
+    "sleep_score": "sommeil de mauvaise qualité",
+    "training_load": "fatigue accumulée",
+}
+
+
+def _format_hours(seconds: float) -> str:
+    total_minutes = round(seconds / 60)
+    hours, minutes = divmod(total_minutes, 60)
+    return f"{hours} h {minutes:02d}" if minutes else f"{hours} h"
+
+
+# ----------------------------------------------------------------------
+# Ressenti
+# ----------------------------------------------------------------------
+
+
+def _checkin_line(checkin: BriefingCheckIn | None) -> str | None:
+    if checkin is None:
+        return None
+    if checkin.illness:
+        return "Ressenti : maladie déclarée, le repos passe avant tout."
+    energy = {5: "en forme", 4: "légère fatigue", 3: "fatigue modérée"}.get(
+        checkin.energy_rating, "très fatigué"
+    )
+    pain = {5: "aucune douleur", 4: "petite gêne", 3: "douleur modérée"}.get(
+        checkin.pain_rating, "douleur importante"
+    )
+    return f"Ressenti du jour : {energy}, {pain}."
+
+
+def _needs_caution(
+    signals: tuple[BriefingSignal, ...],
+    checkin: BriefingCheckIn | None,
+) -> bool:
+    if any(signal.level in {"warning", "critical"} for signal in signals):
+        return True
+    return checkin is not None and (
+        checkin.energy_rating <= 4 or checkin.pain_rating <= 4
+    )
+
+
+# ----------------------------------------------------------------------
+# Séances
+# ----------------------------------------------------------------------
+
+
+def _session_line(session: BriefingSession, caution: bool) -> str:
+    label = f"{session.title} ({_format_duration(session.duration_minutes)})"
+    if session.status == "completed":
+        return (
+            f"{session.title} : faite, bravo. Recharge maintenant : "
+            "hydratation, un vrai repas et une bonne nuit."
+        )
+    if session.status == "skipped":
+        return f"{session.title} : marquée non réalisée, pas de rattrapage à faire."
+
+    if session.action == "reduce" and session.recommended_duration_minutes:
+        return (
+            f"Allège {session.title} : {_format_duration(session.recommended_duration_minutes)} "
+            f"au lieu de {_format_duration(session.duration_minutes)}, "
+            f"{_intensity_hint(session)}. {session.reason}"
+        )
+    if session.action in {"replace", "rest"}:
+        return f"{session.title} : {session.reason}"
+
+    start = "Feu vert prudent pour" if caution else "Feu vert pour"
+    advice = _intensity_hint(session)
+    if caution:
+        advice += " ; si l'échauffement est laborieux, raccourcis sans hésiter"
+    return f"{start} {label} : {advice}."
+
+
+def _intensity_hint(session: BriefingSession) -> str:
+    zone = _short_zone(session.heart_rate_zone)
+    if session.type in _STRENGTH_TYPES:
+        return "mouvements contrôlés, la qualité avant la charge"
+    if session.type in _EASY_TYPES:
+        hint = f"reste en {zone}" if zone else "reste en aisance respiratoire"
+        if session.type == "long_endurance":
+            hint += ", pars lentement et mange dès la première heure"
+        return hint
+    if zone:
+        return f"échauffe-toi bien puis vise {zone} sur les blocs"
+    return "échauffe-toi bien avant les blocs d'intensité"
+
+
+def _short_zone(zone: str | None) -> str | None:
+    if not zone:
+        return None
+    # « Z2: 132–149 bpm » → « Z2 (132–149 bpm) »
+    name, _, values = zone.partition(":")
+    values = values.strip()
+    return f"{name.strip()} ({values})" if values else name.strip()
+
+
+def _format_duration(minutes: int) -> str:
+    hours, rest = divmod(int(minutes), 60)
+    if hours == 0:
+        return f"{rest} min"
+    return f"{hours} h {rest:02d}" if rest else f"{hours} h"

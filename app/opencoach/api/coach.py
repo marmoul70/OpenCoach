@@ -1,6 +1,9 @@
 from datetime import date, timedelta
 from uuid import UUID
 
+from opencoach.database.repositories.sql_daily_checkin import (
+    SqlDailyCheckInRepository,
+)
 from fastapi import (
     APIRouter,
     Depends,
@@ -528,12 +531,72 @@ def get_today_coach_decision(
             ),
         ) from exc
 
-    return _to_response(
+    response = _to_response(
         assessment,
         weekly_assessment,
         weekly_plan,
         weekly_debrief,
         recovery_payload,
+    )
+    response.briefing = list(
+        _build_briefing(
+            response,
+            SqlDailyCheckInRepository(db).get_for_date(
+                athlete_profile_id,
+                reference_date,
+            ),
+        )
+    )
+    return response
+
+
+def _build_briefing(
+    response: CoachTodayResponse,
+    checkin,
+) -> tuple[str, ...]:
+    from opencoach.coaching.daily_briefing import (
+        BriefingCheckIn,
+        BriefingSession,
+        BriefingSignal,
+        build_daily_briefing,
+    )
+
+    return build_daily_briefing(
+        signals=tuple(
+            BriefingSignal(
+                metric=signal.metric,
+                level=signal.level,
+                current=signal.current_value,
+                reference=signal.reference_value,
+            )
+            for signal in response.readiness.signals
+        ),
+        data_age_days=response.readiness.data_age_days,
+        sessions=tuple(
+            BriefingSession(
+                title=item.session.title,
+                type=item.session.type,
+                status=item.session.status,
+                duration_minutes=item.session.duration_minutes,
+                heart_rate_zone=item.session.heart_rate_zone,
+                action=item.decision.action,
+                reason=item.decision.reason,
+                recommended_duration_minutes=(
+                    item.decision.recommended_duration_minutes
+                ),
+            )
+            for item in response.session_decisions
+            if item.session is not None
+        ),
+        checkin=(
+            BriefingCheckIn(
+                energy_rating=checkin.energy_rating,
+                pain_rating=checkin.pain_wellness_rating,
+                illness=checkin.illness,
+            )
+            if checkin is not None
+            else None
+        ),
     )
 
 

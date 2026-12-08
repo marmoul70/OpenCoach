@@ -1,0 +1,96 @@
+"""Briefing du jour : décision du coach expliquée avec les chiffres."""
+
+from opencoach.coaching.daily_briefing import (
+    BriefingCheckIn,
+    BriefingSession,
+    BriefingSignal,
+    build_daily_briefing,
+)
+
+NORMAL = (
+    BriefingSignal("hrv", "normal", 49.0, 41.0),
+    BriefingSignal("resting_hr", "normal", 51.0, 54.0),
+    BriefingSignal("sleep_duration", "normal", 34740.0, 30000.0),
+    BriefingSignal("training_load", "normal", 5.0, None),
+)
+
+
+def _session(**changes):
+    values = dict(
+        title="Endurance facile",
+        type="aerobic_easy",
+        status="planned",
+        duration_minutes=55,
+        heart_rate_zone="Z2: 145–153 bpm",
+        action="keep",
+        reason="Disponibilité suffisante pour conserver la séance planifiée.",
+        recommended_duration_minutes=55,
+    )
+    values.update(changes)
+    return BriefingSession(**values)
+
+
+def test_feu_vert_avec_les_chiffres():
+    lines = build_daily_briefing(
+        signals=NORMAL, data_age_days=0, sessions=(_session(),), checkin=None
+    )
+    assert lines == (
+        "Récupération : VFC 49 ms (ta norme 41), FC repos 51 (norme 54), "
+        "sommeil 9 h 39 — tout est dans ta norme.",
+        "Feu vert pour Endurance facile (55 min) : reste en Z2 (145–153 bpm).",
+    )
+
+
+def test_signal_d_alerte_et_ressenti_rendent_prudent():
+    signals = (BriefingSignal("hrv", "warning", 31.0, 41.0), *NORMAL[1:])
+    lines = build_daily_briefing(
+        signals=signals,
+        data_age_days=1,
+        sessions=(_session(type="vo2max", title="Fractionné", heart_rate_zone=None),),
+        checkin=BriefingCheckIn(energy_rating=4, pain_rating=5, illness=False),
+    )
+    assert lines[0].startswith("Récupération (nuit précédente) : VFC 31 ms")
+    assert lines[0].endswith("à surveiller : VFC basse.")
+    assert lines[1] == "Ressenti du jour : légère fatigue, aucune douleur."
+    assert lines[2].startswith("Feu vert prudent pour Fractionné")
+    assert "raccourcis sans hésiter" in lines[2]
+
+
+def test_seance_allegee():
+    [_, line] = build_daily_briefing(
+        signals=NORMAL,
+        data_age_days=0,
+        sessions=(
+            _session(
+                title="Sortie longue",
+                type="long_endurance",
+                duration_minutes=100,
+                action="reduce",
+                reason="Fatigue modérée déclarée.",
+                recommended_duration_minutes=70,
+            ),
+        ),
+        checkin=None,
+    )
+    assert line.startswith("Allège Sortie longue : 1 h 10 au lieu de 1 h 40")
+    assert line.endswith("Fatigue modérée déclarée.")
+
+
+def test_jour_sans_seance_et_sans_mesure():
+    lines = build_daily_briefing(
+        signals=(), data_age_days=0, sessions=(), checkin=None
+    )
+    assert lines == (
+        "Pas de séance prévue aujourd'hui : profite du repos, "
+        "une marche ou de la mobilité suffisent.",
+    )
+
+
+def test_seance_deja_faite():
+    [_, line] = build_daily_briefing(
+        signals=NORMAL,
+        data_age_days=0,
+        sessions=(_session(status="completed"),),
+        checkin=None,
+    )
+    assert line.startswith("Endurance facile : faite, bravo.")

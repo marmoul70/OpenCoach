@@ -269,3 +269,6 @@ class CoachTodayResponse(BaseModel):
     data_warning: str | None
 
     recovery: dict | None = None
+
+    # Décision du coach expliquée avec les chiffres de l'athlète.
+    briefing: list[str] = []

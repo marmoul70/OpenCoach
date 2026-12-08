@@ -46,15 +46,25 @@ _STRENGTH_TYPES = frozenset({"strength_lower_body", "strength_core"})
 _IGNORED_TYPES = frozenset({"rest", "supplementary"})
 
 
+@dataclass(frozen=True, slots=True)
+class BriefingCorosRecovery:
+    """Récupération du moment estimée par la montre COROS."""
+
+    percent: int
+    full_recovery_hours: float | None = None
+
+
 def build_daily_briefing(
     *,
     signals: tuple[BriefingSignal, ...],
     data_age_days: int,
     sessions: tuple[BriefingSession, ...],
     checkin: BriefingCheckIn | None,
+    coros_recovery: BriefingCorosRecovery | None = None,
 ) -> tuple[str, ...]:
     lines = [
         _recovery_line(signals, data_age_days),
+        _coros_recovery_line(coros_recovery),
         _checkin_line(checkin),
     ]
     caution = _needs_caution(signals, checkin)
@@ -109,6 +119,24 @@ def _recovery_line(
         verdict = "tout est dans ta norme"
     prefix = "Récupération (nuit précédente)" if data_age_days >= 1 else "Récupération"
     return f"{prefix} : {', '.join(parts)} — {verdict}."
+
+
+def _coros_recovery_line(recovery: BriefingCorosRecovery | None) -> str | None:
+    if recovery is None:
+        return None
+    line = f"Récupération COROS : {recovery.percent} %"
+    hours = recovery.full_recovery_hours
+    if hours:
+        line += f", pleine récupération dans {_format_recovery_hours(hours)}"
+    if recovery.percent < 50:
+        line += " — garde les intensités sous contrôle"
+    return line + "."
+
+
+def _format_recovery_hours(hours: float) -> str:
+    if hours >= 48:
+        return f"{round(hours / 24)} jours"
+    return f"{round(hours)} h"
 
 
 _ALERT_LABELS = {

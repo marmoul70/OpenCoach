@@ -36,10 +36,12 @@ def run_coros_activities_sync(athlete_profile_id: UUID) -> str:
     from opencoach.integrations.coros.sync import CorosImportService
     from opencoach.integrations.coros.tokens import refresh_secret_if_needed
     from opencoach.security import SecretCipher
+    from opencoach.services.coros_fitness_status import LIGHT_SYNC_MIN_AGE
     from opencoach.services.coros_sync_job import (
         LIGHT_SYNC_DOWNLOADS,
         _assign_new_activities_to_shoes,
         _import_activity_details,
+        _refresh_fitness_status,
         _remind_activities_to_link,
     )
 
@@ -119,6 +121,13 @@ def run_coros_activities_sync(athlete_profile_id: UUID) -> str:
             refreshed["access_token"],
             LIGHT_SYNC_DOWNLOADS,
             logger,
+        )
+        _refresh_fitness_status(
+            db,
+            athlete_profile_id,
+            refreshed["access_token"],
+            logger,
+            min_age=LIGHT_SYNC_MIN_AGE,
         )
         return "success"
     finally:

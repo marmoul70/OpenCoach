@@ -76,6 +76,8 @@ import {
   DashboardSection,
 } from './dashboard'
 
+import { CorosFitnessCard } from '../fitness/CorosFitnessCard'
+
 import './Dashboard.css'
 
 
@@ -582,6 +584,7 @@ export function Dashboard({
                 fitnessWidget.widget,
                 fitnessWidget.Component,
               )}
+              <CorosFitnessCard />
             </DashboardSection>
           )}
 

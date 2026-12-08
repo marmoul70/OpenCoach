@@ -545,14 +545,37 @@ def get_today_coach_decision(
                 athlete_profile_id,
                 reference_date,
             ),
+            _coros_recovery(db, athlete_profile_id),
         )
     )
     return response
 
 
+def _coros_recovery(db, athlete_profile_id):
+    """Récupération COROS récente, ou ``None`` (absente, ancienne, erreur)."""
+    from opencoach.coaching.daily_briefing import BriefingCorosRecovery
+    from opencoach.services.coros_fitness_status import coros_fitness_status
+
+    try:
+        recovery = coros_fitness_status(db, athlete_profile_id)["recovery"]
+    except Exception:  # noqa: BLE001
+        return None
+    if (
+        not recovery
+        or recovery["stale"]
+        or not isinstance(recovery["recovery_percent"], int)
+    ):
+        return None
+    return BriefingCorosRecovery(
+        percent=recovery["recovery_percent"],
+        full_recovery_hours=recovery["full_recovery_hours"],
+    )
+
+
 def _build_briefing(
     response: CoachTodayResponse,
     checkin,
+    coros_recovery=None,
 ) -> tuple[str, ...]:
     from opencoach.coaching.daily_briefing import (
         BriefingCheckIn,
@@ -597,6 +620,7 @@ def _build_briefing(
             if checkin is not None
             else None
         ),
+        coros_recovery=coros_recovery,
     )
 
 

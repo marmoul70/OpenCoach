@@ -5,8 +5,9 @@ import {
 
 import {
   ClipboardList,
-  LoaderCircle,
 } from 'lucide-react'
+
+import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 
 import {
   fetchRacePlan,
@@ -140,6 +141,19 @@ export function RacePlanSection({
   const [plan, setPlan] = useState<RacePlan | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  // Rechargé quand le parcours GPX change (distance et D+ réels).
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    const onCourse = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === raceId) {
+        setVersion((value) => value + 1)
+      }
+    }
+    window.addEventListener('opencoach:race-course-updated', onCourse)
+    return () => window.removeEventListener('opencoach:race-course-updated', onCourse)
+  }, [raceId])
+
   useEffect(() => {
     let cancelled = false
 
@@ -162,7 +176,7 @@ export function RacePlanSection({
     return () => {
       cancelled = true
     }
-  }, [raceId])
+  }, [raceId, version])
 
   if (error) {
     return (
@@ -174,9 +188,8 @@ export function RacePlanSection({
 
   if (!plan) {
     return (
-      <div className="flex items-center gap-2 text-[13px] text-[var(--oc-muted)]">
-        <LoaderCircle size={14} className="animate-spin" />
-        Préparation du plan de course…
+      <div className="py-2">
+        <LoadingBar />
       </div>
     )
   }

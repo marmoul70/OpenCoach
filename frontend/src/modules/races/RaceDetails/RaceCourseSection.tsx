@@ -1,0 +1,372 @@
+/**
+ * Parcours GPX d'une course : import du fichier, profil, carte,
+ * tronçons avec temps de passage et consignes, ravitaillements.
+ */
+
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  Droplets,
+  MapPin,
+  Mountain,
+  RefreshCw,
+  Trash2,
+  Upload,
+} from 'lucide-react'
+
+import {
+  SECTION_COLORS,
+  deleteRaceCourse,
+  fetchRaceCourse,
+  uploadRaceCourse,
+} from '../raceCourseApi'
+
+import type {
+  CourseSectionKind,
+  RaceCourse,
+  RaceCourseSection as Section,
+} from '../raceCourseApi'
+
+import {
+  formatPlanDuration,
+} from '../racePlanApi'
+
+import {
+  RaceCourseMap,
+} from './RaceCourseMap'
+
+import {
+  RaceCourseProfile,
+} from './RaceCourseProfile'
+
+
+const KIND_LABELS: Record<CourseSectionKind, string> = {
+  climb: 'Montée',
+  descent: 'Descente',
+  flat: 'Roulant',
+}
+
+const KIND_ICONS = {
+  climb: ArrowUpRight,
+  descent: ArrowDownRight,
+  flat: ArrowRight,
+}
+
+
+function km(value: number): string {
+  return value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
+}
+
+
+export function RaceCourseSection({
+  raceId,
+  canEdit = true,
+}: {
+  raceId: string
+  canEdit?: boolean
+}) {
+  const [course, setCourse] = useState<RaceCourse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [selected, setSelected] = useState<number | null>(null)
+  const input = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    fetchRaceCourse(raceId)
+      .then(data => {
+        if (!cancelled) setCourse(data)
+      })
+      .catch(reason => {
+        if (!cancelled) setError(reason instanceof Error ? reason.message : 'Parcours indisponible.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [raceId])
+
+  async function upload(file: File) {
+    setBusy(true)
+    setError(null)
+    try {
+      setCourse(await uploadRaceCourse(raceId, file))
+      setSelected(null)
+      window.dispatchEvent(new CustomEvent('opencoach:race-course-updated', { detail: raceId }))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Impossible d'importer le fichier.")
+    } finally {
+      setBusy(false)
+      if (input.current) input.current.value = ''
+    }
+  }
+
+  async function remove() {
+    if (!window.confirm('Supprimer le parcours importé ?')) return
+    setBusy(true)
+    setError(null)
+    try {
+      await deleteRaceCourse(raceId)
+      setCourse(null)
+      window.dispatchEvent(new CustomEvent('opencoach:race-course-updated', { detail: raceId }))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Suppression impossible.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (loading) {
+    return null
+  }
+
+  const fileInput = (
+    <input
+      ref={input}
+      type="file"
+      accept=".gpx,application/gpx+xml,application/xml,text/xml"
+      className="hidden"
+      aria-label="Fichier GPX du parcours"
+      onChange={event => {
+        const file = event.target.files?.[0]
+        if (file) void upload(file)
+      }}
+    />
+  )
+
+  if (!course) {
+    if (!canEdit) return null
+    return (
+      <section
+        aria-label="Parcours"
+        className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] bg-[var(--oc-surface)] p-4"
+      >
+        {fileInput}
+        <div className="flex items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+            <Mountain className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-bold text-[var(--oc-text)]">Parcours</p>
+            <p className="mt-0.5 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
+              Importe la trace GPX de la course (site de l'organisateur) : profil,
+              tronçons, temps de passage et ravitaillements.
+            </p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => input.current?.click()}
+              className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
+            >
+              <Upload className="h-4 w-4" />
+              {busy ? 'Import…' : 'Importer un GPX'}
+            </button>
+            {error && <p className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  const aidStations = course.waypoints.filter(waypoint => waypoint.kind === 'aid' || waypoint.kind === 'point')
+
+  return (
+    <section
+      aria-label="Parcours"
+      className="space-y-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5"
+    >
+      {fileInput}
+
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[15px] font-bold text-[var(--oc-text)]">Parcours</p>
+          <p className="truncate text-[13px] text-[var(--oc-muted)]">{course.file_name}</p>
+        </div>
+        {canEdit && (
+          <div className="flex shrink-0 gap-1.5">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => input.current?.click()}
+              aria-label="Remplacer le fichier GPX"
+              title="Remplacer le fichier GPX"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--oc-border)] text-[var(--oc-muted)] hover:text-[var(--oc-text)] disabled:opacity-50"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void remove()}
+              aria-label="Supprimer le parcours"
+              title="Supprimer le parcours"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--oc-border)] text-[var(--oc-muted)] hover:text-[var(--oc-danger)] disabled:opacity-50"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      {error && <p className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+
+      <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4">
+        <Figure label="Distance" value={`${km(course.distance_km)} km`} />
+        <Figure label="D+" value={course.elevation_gain_m != null ? `${Math.round(course.elevation_gain_m)} m` : '—'} />
+        <Figure label="D−" value={course.elevation_loss_m != null ? `${Math.round(course.elevation_loss_m)} m` : '—'} />
+        <Figure
+          label={course.time_basis === 'target' ? 'Objectif' : 'Temps estimé'}
+          value={course.total_minutes ? formatPlanDuration(course.total_minutes) : '—'}
+        />
+      </div>
+
+      <RaceCourseProfile course={course} selected={selected} onSelect={setSelected} />
+
+      <RaceCourseMap course={course} selected={selected} />
+
+      <div>
+        <h4 className="text-[13px] font-bold text-[var(--oc-text)]">
+          Tronçons et temps de passage
+        </h4>
+        <p className="mb-2 text-[13px] text-[var(--oc-muted)]">
+          Temps de course à la fin de chaque tronçon. Touche un tronçon pour le voir sur la carte.
+        </p>
+        <ol className="space-y-1.5">
+          {course.sections.map(section => (
+            <SectionRow
+              key={section.index}
+              section={section}
+              active={selected === section.index}
+              onClick={() => setSelected(selected === section.index ? null : section.index)}
+            />
+          ))}
+        </ol>
+        {course.total_minutes == null && (
+          <p className="mt-2 text-[13px] text-[var(--oc-muted)]">
+            Renseigne un objectif de temps ou ta VMA pour obtenir les temps de passage.
+          </p>
+        )}
+      </div>
+
+      {aidStations.length > 0 && (
+        <div>
+          <h4 className="mb-2 text-[13px] font-bold text-[var(--oc-text)]">
+            Points de passage
+          </h4>
+          <ul className="divide-y divide-[var(--oc-border)]">
+            {aidStations.map(waypoint => (
+              <li key={`${waypoint.name}-${waypoint.distance_km}`} className="flex gap-3 py-2.5">
+                <span
+                  className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                    waypoint.kind === 'aid'
+                      ? 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
+                      : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'
+                  }`}
+                >
+                  {waypoint.kind === 'aid' ? <Droplets className="h-3.5 w-3.5" /> : <MapPin className="h-3.5 w-3.5" />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p className="truncate text-[14px] font-semibold text-[var(--oc-text)]">{waypoint.name}</p>
+                    {waypoint.arrival_minutes != null && (
+                      <span className="shrink-0 text-[14px] font-bold tabular-nums text-[var(--oc-text)]">
+                        {formatPlanDuration(waypoint.arrival_minutes)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[13px] text-[var(--oc-muted)]">km {km(waypoint.distance_km)}</p>
+                  {waypoint.advice && (
+                    <p className="mt-1 text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">{waypoint.advice}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
+}
+
+
+function Figure({ label, value }: { label: string, value: string }) {
+  return (
+    <div>
+      <p className="text-[13px] font-medium text-[var(--oc-muted)]">{label}</p>
+      <p className="mt-0.5 text-[18px] font-extrabold tabular-nums tracking-[-0.02em] text-[var(--oc-text)]">{value}</p>
+    </div>
+  )
+}
+
+
+function SectionRow({
+  section,
+  active,
+  onClick,
+}: {
+  section: Section
+  active: boolean
+  onClick: () => void
+}) {
+  const Icon = KIND_ICONS[section.kind]
+  const elevation = [
+    section.elevation_gain_m > 0 ? `+${section.elevation_gain_m} m` : null,
+    section.elevation_loss_m > 0 ? `−${section.elevation_loss_m} m` : null,
+  ].filter(Boolean).join(' / ')
+  const grade = section.average_grade_percent != null && section.kind !== 'flat'
+    ? `${Math.abs(section.average_grade_percent).toLocaleString('fr-FR')} %`
+    : null
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-pressed={active}
+        className={`flex w-full gap-3 rounded-[12px] border px-3 py-2.5 text-left transition ${
+          active
+            ? 'border-[var(--oc-accent)]/40 bg-[var(--oc-accent-soft)]'
+            : 'border-[var(--oc-border)] hover:bg-[var(--oc-surface-muted)]'
+        }`}
+      >
+        <span
+          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"
+          style={{ background: SECTION_COLORS[section.kind] }}
+        >
+          <Icon className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="text-[14px] font-semibold text-[var(--oc-text)]">
+              {KIND_LABELS[section.kind]} · km {km(section.start_km)} → {km(section.end_km)}
+            </span>
+            {section.arrival_minutes != null && (
+              <span className="shrink-0 text-[14px] font-bold tabular-nums text-[var(--oc-text)]">
+                {formatPlanDuration(section.arrival_minutes)}
+              </span>
+            )}
+          </span>
+          <span className="block text-[13px] text-[var(--oc-muted)]">
+            {[`${km(section.distance_km)} km`, elevation || null, grade, section.minutes != null ? `${formatPlanDuration(section.minutes)} de tronçon` : null]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+          <span className="mt-1 block text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">
+            {section.advice}
+          </span>
+        </span>
+      </button>
+    </li>
+  )
+}

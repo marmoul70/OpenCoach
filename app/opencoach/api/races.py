@@ -32,6 +32,9 @@ from opencoach.coaching.personal_advice_context import (
     load_trail_shoe_label,
 )
 from opencoach.database.models import AthleteProfile
+from opencoach.database.repositories.race_course_repository import (
+    get_race_course,
+)
 from opencoach.models import Race
 from opencoach.planning.race_plan import (
     RacePlanInput,
@@ -497,6 +500,73 @@ def get_race(
     )
 
 
+def race_plan_input(
+    race: Race,
+    *,
+    db: Session,
+    athlete_profile_id: UUID,
+) -> RacePlanInput:
+    """Données du plan de course : profil, zones et parcours GPX éventuel."""
+
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    zones = (
+        profile.heart_rate_zones
+        if profile is not None
+        and isinstance(profile.heart_rate_zones, dict)
+        else {}
+    )
+
+    def zone_max(name: str) -> int | None:
+        zone = zones.get(name)
+        value = zone.get("max_bpm") if isinstance(zone, dict) else None
+        return int(value) if isinstance(value, (int, float)) else None
+
+    # Le parcours GPX, s'il existe, donne la distance et le D+ réels.
+    course = (
+        get_race_course(
+            db,
+            athlete_profile_id=athlete_profile_id,
+            race_id=race.id,
+        )
+        if race.id is not None
+        else None
+    )
+    distance_km = course.distance_km if course else race.distance_km
+    elevation_gain_m = (
+        course.elevation_gain_m
+        if course and course.elevation_gain_m is not None
+        else race.elevation_gain_m
+    )
+
+    return RacePlanInput(
+        name=race.name,
+        date=race.date,
+        priority=str(race.priority),
+        distance_km=distance_km,
+        elevation_gain_m=elevation_gain_m,
+        target_time_minutes=race.target_time_minutes,
+        vma_kmh=profile.vma if profile else None,
+        experience=profile.experience if profile else None,
+        zone_two_max_bpm=zone_max("z2"),
+        zone_three_max_bpm=zone_max("z3"),
+        zone_four_max_bpm=zone_max("z4"),
+        carbohydrates_per_hour=(
+            profile.carbohydrates_per_hour if profile else None
+        ),
+        fluids_per_hour=profile.fluids_per_hour if profile else None,
+        sodium_per_hour=profile.sodium_per_hour if profile else None,
+        trail_shoe=load_trail_shoe_label(
+            db,
+            athlete_profile_id=athlete_profile_id,
+        ),
+        trail_reference=load_trail_reference(
+            db,
+            athlete_profile_id=athlete_profile_id,
+            today=date.today(),
+        ),
+    )
+
+
 @router.get(
     "/{race_id}/plan",
     response_model=RacePlanResponse,
@@ -530,46 +600,11 @@ def get_race_plan(
             detail="Course introuvable.",
         )
 
-    profile = db.get(AthleteProfile, athlete_profile_id)
-    zones = (
-        profile.heart_rate_zones
-        if profile is not None
-        and isinstance(profile.heart_rate_zones, dict)
-        else {}
-    )
-
-    def zone_max(name: str) -> int | None:
-        zone = zones.get(name)
-        value = zone.get("max_bpm") if isinstance(zone, dict) else None
-        return int(value) if isinstance(value, (int, float)) else None
-
     plan = build_race_plan(
-        RacePlanInput(
-            name=race.name,
-            date=race.date,
-            priority=str(race.priority),
-            distance_km=race.distance_km,
-            elevation_gain_m=race.elevation_gain_m,
-            target_time_minutes=race.target_time_minutes,
-            vma_kmh=profile.vma if profile else None,
-            experience=profile.experience if profile else None,
-            zone_two_max_bpm=zone_max("z2"),
-            zone_three_max_bpm=zone_max("z3"),
-            zone_four_max_bpm=zone_max("z4"),
-            carbohydrates_per_hour=(
-                profile.carbohydrates_per_hour if profile else None
-            ),
-            fluids_per_hour=profile.fluids_per_hour if profile else None,
-            sodium_per_hour=profile.sodium_per_hour if profile else None,
-            trail_shoe=load_trail_shoe_label(
-                db,
-                athlete_profile_id=athlete_profile_id,
-            ),
-            trail_reference=load_trail_reference(
-                db,
-                athlete_profile_id=athlete_profile_id,
-                today=date.today(),
-            ),
+        race_plan_input(
+            race,
+            db=db,
+            athlete_profile_id=athlete_profile_id,
         ),
         today=date.today(),
     )

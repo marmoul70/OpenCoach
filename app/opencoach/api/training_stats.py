@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from datetime import date
 from uuid import UUID
 
@@ -20,8 +21,12 @@ from opencoach.database.repositories import (
 )
 from opencoach.database.session import get_db
 from opencoach.schemas.training_stats import (
+    FitnessPointResponse,
     TrainingStatsResponse,
+    TrainingTrendsResponse,
+    TrendWeekResponse,
 )
+from opencoach.services.training_trends import build_training_trends
 from opencoach.training import (
     TrainingStatsService,
 )
@@ -119,4 +124,37 @@ def get_training_stats(
         total_load=(
             stats.total_load
         ),
+    )
+
+
+@router.get(
+    "/trends",
+    response_model=TrainingTrendsResponse,
+)
+def get_training_trends(
+    weeks: int = Query(default=26, ge=8, le=52),
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    db: Session = Depends(get_db),
+) -> TrainingTrendsResponse:
+    """Tendances semaine par semaine sur 8 à 52 semaines."""
+
+    trends = build_training_trends(
+        db,
+        athlete_profile_id=athlete_profile_id,
+        today=date.today(),
+        weeks=weeks,
+    )
+    return TrainingTrendsResponse(
+        weeks=[
+            TrendWeekResponse(**asdict(week))
+            for week in trends.weeks
+        ],
+        fitness=[
+            FitnessPointResponse(**asdict(point))
+            for point in trends.fitness
+        ],
+        reference_hr=trends.reference_hr,
+        summary=list(trends.summary),
     )

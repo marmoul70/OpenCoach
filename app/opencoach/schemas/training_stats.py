@@ -20,3 +20,31 @@ class TrainingStatsResponse(BaseModel):
     measured_load: float
     estimated_load: float
     total_load: float
+
+
+class TrendWeekResponse(BaseModel):
+    week_start: date
+    running_km: float
+    elevation_gain_m: float
+    running_minutes: float
+    total_minutes: float
+    sessions: int
+    training_load: float | None
+    fitness_ctl: float | None
+    fatigue_atl: float | None
+    resting_hr: float | None
+    hrv: float | None
+    pace_at_reference_hr: float | None
+
+
+class FitnessPointResponse(BaseModel):
+    date: date
+    vo2max: float | None
+    threshold_pace_seconds_per_km: float | None
+
+
+class TrainingTrendsResponse(BaseModel):
+    weeks: list[TrendWeekResponse]
+    fitness: list[FitnessPointResponse]
+    reference_hr: int
+    summary: list[str]

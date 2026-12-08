@@ -35,6 +35,10 @@
   --oc-zone-4: #f07b2b;
   --oc-zone-5: #e5383b;
 
+  /* Séries des graphiques (validées daltonisme, voir LongTermTrends) */
+  --oc-chart-1: #2e5bff;
+  --oc-chart-2: #f07b2b;
+
   /* Typographie : Geist, servie par l'application */
   --oc-font-sans: "Geist Variable", Geist, ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -112,6 +116,8 @@
 
 :root[data-theme="dark"],
 [data-theme="dark"] {
+  --oc-chart-1: #5b83ff;
+  --oc-chart-2: #e8701f;
   color-scheme: dark;
 
   --oc-brand-50: rgba(91, 131, 255, 0.12);

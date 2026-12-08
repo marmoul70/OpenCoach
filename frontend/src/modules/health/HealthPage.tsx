@@ -26,6 +26,7 @@ import { SidePanel } from '../../components/ui/SidePanel'
 import { fetchCorosConnection } from '../../core/integrations/coros'
 import { useCoachToday } from '../coach/useCoachToday'
 import { CorosFitnessCard } from '../fitness/CorosFitnessCard'
+import { LongTermTrends } from './LongTermTrends/LongTermTrends'
 import { ReadinessHero } from '../today/parts'
 import { CheckInCard, MetricTrendTile } from './FormeParts'
 
@@ -270,6 +271,8 @@ export function HealthPage({
             </section>
 
             <CorosFitnessCard />
+
+            <LongTermTrends />
 
             <SidePanel
               open={selectedSection !== null}

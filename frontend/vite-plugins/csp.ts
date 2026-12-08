@@ -16,8 +16,8 @@ export const CONTENT_SECURITY_POLICY = [
   // fonds de carte OpenStreetMap de la page d'une sortie.
   "img-src 'self' data: blob: https://tile.openstreetmap.org",
   "font-src 'self' data:",
-  // Prévisions météo interrogées directement par le navigateur.
-  "connect-src 'self' https://api.open-meteo.com",
+  // Prévisions météo et recherche de ville interrogées par le navigateur.
+  "connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",

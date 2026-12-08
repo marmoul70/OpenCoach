@@ -55,9 +55,12 @@ import {
 export function WeatherContent({
   weather,
   alerts,
+  locationControl,
 }: {
   weather: WeatherData
   alerts: WeatherAlert[]
+  /** Sélecteur de ville affiché à la place du nom du lieu. */
+  locationControl?: React.ReactNode
 }) {
   const todayDate =
     weather.current.time.slice(
@@ -117,27 +120,29 @@ export function WeatherContent({
         "
       >
         <div>
-          <div
-            className="
-              flex
-              items-center
-              gap-2
-              text-[13px]
-              font-medium
-              text-[var(--oc-muted)]
+          {locationControl ?? (
+            <div
+              className="
+                flex
+                items-center
+                gap-2
+                text-[13px]
+                font-medium
+                text-[var(--oc-muted)]
              
-            "
-          >
-            <MapPin
-              className="h-3.5 w-3.5"
-              strokeWidth={1.8}
-            />
+              "
+            >
+              <MapPin
+                className="h-3.5 w-3.5"
+                strokeWidth={1.8}
+              />
 
-            {
-              weather.location.name
-              ?? 'Ma position'
-            }
-          </div>
+              {
+                weather.location.name
+                ?? 'Ma position'
+              }
+            </div>
+          )}
 
           <h1
             className="

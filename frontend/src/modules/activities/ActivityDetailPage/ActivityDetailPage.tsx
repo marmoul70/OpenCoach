@@ -118,7 +118,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
       {!loading && detail && built && (
         <>
           <header>
-            <p className="text-[15px] font-medium first-letter:uppercase text-[var(--oc-muted)]">
+            <p className="text-[15px] font-medium first-letter:text-[var(--oc-muted)]">
               {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(detail.start_at_local ?? detail.start_at))}
             </p>
             <h1 className="mt-1 text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[40px]">{detail.name}</h1>

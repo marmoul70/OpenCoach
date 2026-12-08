@@ -211,8 +211,8 @@ export function AccountIdentitySection() {
     <div
       className="
         border-t
-        border-black/[0.055]
-        dark:border-white/[0.06]
+        border-[var(--oc-border)]
+       
       "
     >
       <div
@@ -229,12 +229,10 @@ export function AccountIdentitySection() {
         >
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.09em]
-              text-slate-400
-              dark:text-slate-500
+                                          text-[var(--oc-muted)]
+             
             "
           >
             Compte OpenCoach
@@ -243,9 +241,9 @@ export function AccountIdentitySection() {
           <p
             className="
               mt-0.5
-              text-[10px]
-              text-slate-400
-              dark:text-slate-500
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             Informations utilisées pour
@@ -270,10 +268,10 @@ export function AccountIdentitySection() {
                 animate-spin
                 rounded-full
                 border-2
-                border-slate-200
-                border-t-emerald-500
-                dark:border-white/[0.10]
-                dark:border-t-emerald-400
+                border-[var(--oc-border)]
+                border-t-[var(--oc-accent)]
+               
+                dark:border-t-[var(--oc-accent)]
               "
             />
           </div>
@@ -289,12 +287,10 @@ export function AccountIdentitySection() {
               <p
                 className="
                   mb-1.5
-                  text-[9px]
+                  text-[13px]
                   font-semibold
-                  uppercase
-                  tracking-[0.07em]
-                  text-slate-400
-                  dark:text-slate-500
+                                                      text-[var(--oc-muted)]
+                 
                 "
               >
                 Identifiant OpenCoach
@@ -309,21 +305,21 @@ export function AccountIdentitySection() {
                   gap-2
                   rounded-[9px]
                   border
-                  border-black/[0.07]
-                  bg-slate-50/60
+                  border-[var(--oc-border)]
+                  bg-[var(--oc-surface-muted)]
                   px-3
-                  dark:border-white/[0.07]
-                  dark:bg-white/[0.025]
+                 
+                 
                 "
               >
                 <span
                   className="
                     truncate
                     font-mono
-                    text-[11.5px]
+                    text-[13px]
                     font-semibold
-                    text-slate-900
-                    dark:text-slate-100
+                    text-[var(--oc-text)]
+                   
                   "
                 >
                   {username || '—'}
@@ -334,8 +330,8 @@ export function AccountIdentitySection() {
                     shrink-0
                     text-[8.5px]
                     font-medium
-                    text-slate-400
-                    dark:text-slate-600
+                    text-[var(--oc-muted)]
+                   
                   "
                 >
                   Non modifiable
@@ -350,12 +346,10 @@ export function AccountIdentitySection() {
                   <p
                     className="
                       mb-1.5
-                      text-[9px]
+                      text-[13px]
                       font-semibold
-                      uppercase
-                      tracking-[0.07em]
-                      text-slate-400
-                      dark:text-slate-500
+                                                                  text-[var(--oc-muted)]
+                     
                     "
                   >
                     Adresse e-mail
@@ -369,11 +363,11 @@ export function AccountIdentitySection() {
                       gap-2
                       rounded-[9px]
                       border
-                      border-black/[0.07]
-                      bg-slate-50/60
+                      border-[var(--oc-border)]
+                      bg-[var(--oc-surface-muted)]
                       px-3
-                      dark:border-white/[0.07]
-                      dark:bg-white/[0.025]
+                     
+                     
                     "
                   >
                     <AtSign
@@ -381,7 +375,7 @@ export function AccountIdentitySection() {
                         h-3.5
                         w-3.5
                         shrink-0
-                        text-slate-400
+                        text-[var(--oc-muted)]
                       "
                     />
 
@@ -390,10 +384,10 @@ export function AccountIdentitySection() {
                         min-w-0
                         flex-1
                         truncate
-                        text-[11.5px]
+                        text-[13px]
                         font-medium
-                        text-slate-900
-                        dark:text-slate-100
+                        text-[var(--oc-text)]
+                       
                       "
                     >
                       {email || '—'}
@@ -417,12 +411,12 @@ export function AccountIdentitySection() {
                         items-center
                         justify-center
                         rounded-[7px]
-                        text-slate-400
+                        text-[var(--oc-muted)]
                         transition
-                        hover:bg-white
-                        hover:text-slate-700
-                        dark:hover:bg-white/[0.05]
-                        dark:hover:text-slate-200
+                        hover:bg-[var(--oc-surface)]
+                        hover:text-[var(--oc-text-secondary)]
+                       
+                       
                       "
                     >
                       <Pencil
@@ -439,12 +433,10 @@ export function AccountIdentitySection() {
                   <p
                     className="
                       mb-1.5
-                      text-[9px]
+                      text-[13px]
                       font-semibold
-                      uppercase
-                      tracking-[0.07em]
-                      text-slate-400
-                      dark:text-slate-500
+                                                                  text-[var(--oc-muted)]
+                     
                     "
                   >
                     Adresse e-mail
@@ -458,12 +450,12 @@ export function AccountIdentitySection() {
                       gap-2
                       rounded-[9px]
                       border
-                      border-emerald-500/30
-                      bg-slate-50/60
+                      border-[var(--oc-success)]/30
+                      bg-[var(--oc-surface-muted)]
                       px-3
                       ring-2
-                      ring-emerald-500/[0.06]
-                      dark:bg-white/[0.025]
+                      ring-[var(--oc-accent)]/20
+                     
                     "
                   >
                     <AtSign
@@ -471,7 +463,7 @@ export function AccountIdentitySection() {
                         h-3.5
                         w-3.5
                         shrink-0
-                        text-slate-400
+                        text-[var(--oc-muted)]
                       "
                     />
 
@@ -490,11 +482,11 @@ export function AccountIdentitySection() {
                         min-w-0
                         flex-1
                         bg-transparent
-                        text-[11.5px]
+                        text-[13px]
                         font-medium
-                        text-slate-900
+                        text-[var(--oc-text)]
                         outline-none
-                        dark:text-slate-100
+                       
                       "
                     />
 
@@ -513,12 +505,12 @@ export function AccountIdentitySection() {
                         items-center
                         justify-center
                         rounded-[7px]
-                        text-slate-400
+                        text-[var(--oc-muted)]
                         transition
-                        hover:bg-white
-                        hover:text-slate-700
+                        hover:bg-[var(--oc-surface)]
+                        hover:text-[var(--oc-text-secondary)]
                         disabled:opacity-40
-                        dark:hover:bg-white/[0.05]
+                       
                       "
                     >
                       <X
@@ -550,10 +542,10 @@ export function AccountIdentitySection() {
                         items-center
                         justify-center
                         rounded-[7px]
-                        bg-emerald-600
+                        bg-[var(--oc-accent)]
                         text-white
                         transition
-                        hover:bg-emerald-700
+                        hover:bg-[var(--oc-accent-hover)]
                         disabled:cursor-not-allowed
                         disabled:opacity-40
                       "
@@ -583,7 +575,7 @@ export function AccountIdentitySection() {
               bg-red-50
               px-2.5
               py-2
-              text-[10px]
+              text-[13px]
               text-red-600
               dark:bg-red-500/[0.06]
               dark:text-red-400
@@ -601,10 +593,10 @@ export function AccountIdentitySection() {
               inline-flex
               items-center
               gap-1
-              text-[10px]
+              text-[13px]
               font-semibold
-              text-emerald-600
-              dark:text-emerald-400
+              text-[var(--oc-success)]
+             
             "
           >
             <Check
@@ -631,13 +623,13 @@ export function AccountIdentitySection() {
               inline-flex
               items-center
               gap-1.5
-              text-[10px]
+              text-[13px]
               font-semibold
-              text-slate-500
+              text-[var(--oc-muted)]
               transition
               hover:text-red-600
               disabled:opacity-40
-              dark:text-slate-400
+             
               dark:hover:text-red-400
             "
           >

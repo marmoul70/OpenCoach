@@ -36,7 +36,7 @@ export function SessionGuidancePanel({
       <div
         className="
           divide-y
-          divide-black/[0.06] dark:divide-white/[0.07]
+          divide-[var(--oc-border)]
         "
       >
         {[
@@ -111,7 +111,7 @@ export function SessionGuidancePanel({
 
             <span
               className="
-                text-xs
+                text-[13px]
                 font-normal
                 text-[var(--oc-muted)] text-[var(--oc-muted)]
               "
@@ -134,8 +134,8 @@ export function SessionGuidancePanel({
               workout-objective-card
               rounded-xl
               border
-              border-emerald-500/20 dark:border-emerald-400/20
-              bg-emerald-500/[0.045] dark:bg-emerald-400/[0.055]
+              border-[var(--oc-success)]/30
+              bg-[var(--oc-success-soft)]
               p-4
             "
           >
@@ -151,18 +151,16 @@ export function SessionGuidancePanel({
                 className="
                   mt-0.5
                   shrink-0
-                  text-emerald-600 dark:text-emerald-400
+                  text-[var(--oc-success)]
                 "
               />
 
               <div>
                 <p
                   className="
-                    text-xs
+                    text-[13px]
                     font-semibold
-                    uppercase
-                    tracking-wide
-                    text-emerald-600 dark:text-emerald-400
+                                                            text-[var(--oc-success)]
                   "
                 >
                   Objectif
@@ -316,7 +314,7 @@ export function SessionGuidancePanel({
                           bg-[var(--oc-surface)]
                           px-2.5
                           py-1
-                          text-[10.5px]
+                          text-[13px]
                           font-medium
                           text-[var(--oc-muted)]
                           border-[var(--oc-border)]
@@ -376,12 +374,12 @@ function ExecutionStage({
               + 'flex size-6 shrink-0 '
               + 'items-center justify-center '
               + 'rounded-full border '
-              + 'text-[9.5px] font-bold'
+              + 'text-[13px] font-bold'
             ),
             emphasized
               ? (
-                  'border-emerald-500 '
-                  + 'bg-emerald-500 '
+                  'border-[var(--oc-success)]/30 '
+                  + 'bg-[var(--oc-accent)] '
                   + 'text-[var(--oc-text)]'
                 )
               : (
@@ -401,14 +399,14 @@ function ExecutionStage({
           className={[
             (
               'training-guidance-v3__stage-title '
-              + 'text-[11.5px] '
-              + 'font-bold uppercase '
-              + 'tracking-[0.055em]'
+              + 'text-[13px] '
+              + 'font-bold '
+              + ''
             ),
             emphasized
               ? (
-                  'text-emerald-700 '
-                  + 'dark:text-emerald-400'
+                  'text-[var(--oc-success)] '
+                  + ''
                 )
               : (
                   'text-[var(--oc-text)] '
@@ -464,7 +462,7 @@ function ExecutionStage({
         ) : (
           <p
             className="
-              text-[11px]
+              text-[13px]
               text-[var(--oc-muted)]
               text-[var(--oc-muted)]
             "
@@ -498,7 +496,7 @@ function GuidanceSection({
         {icon && (
           <span
             className="
-              text-emerald-600 dark:text-emerald-400
+              text-[var(--oc-success)]
             "
           >
             {icon}
@@ -565,11 +563,11 @@ function GuidanceStepCard({
         emphasized
           ? (
               'rounded-[10px] '
-              + 'border border-emerald-500/15 '
-              + 'bg-emerald-500/[0.025] '
+              + 'border border-[var(--oc-success)]/30 '
+              + 'bg-[var(--oc-success-soft)] '
               + 'px-3 py-2.5 '
-              + 'dark:border-emerald-400/15 '
-              + 'dark:bg-emerald-400/[0.03]'
+              + ' '
+              + ''
             )
           : (
               'py-1'
@@ -589,7 +587,7 @@ function GuidanceStepCard({
             <p
               className="
                 training-guidance-v3__step-title
-                text-[12px]
+                text-[13px]
                 font-semibold
                 leading-5
                 text-[var(--oc-text)]
@@ -606,7 +604,7 @@ function GuidanceStepCard({
                 (
                   'training-guidance-v3__step-description '
                   + 'whitespace-pre-line '
-                  + 'text-[10.5px] leading-[1.5] '
+                  + 'text-[13px] leading-[1.5] '
                   + 'text-[var(--oc-muted)] '
                   + 'text-[var(--oc-muted)]'
                 ),
@@ -632,7 +630,7 @@ function GuidanceStepCard({
               bg-[var(--oc-surface-muted)]
               px-1.5
               py-0.5
-              text-[9px]
+              text-[13px]
               font-semibold
               text-[var(--oc-muted)]
               bg-[var(--oc-surface)]/[0.055]
@@ -675,10 +673,8 @@ function GuidanceStepCard({
                 className="
                   text-[8.5px]
                   font-bold
-                  uppercase
-                  tracking-[0.09em]
-                  text-emerald-600
-                  dark:text-emerald-400
+                                                      text-[var(--oc-success)]
+                 
                 "
               >
                 Effort
@@ -687,7 +683,7 @@ function GuidanceStepCard({
               <p
                 className="
                   mt-0.5
-                  text-[12px]
+                  text-[13px]
                   font-semibold
                   text-[var(--oc-text)]
                   text-[var(--oc-text)]
@@ -703,7 +699,7 @@ function GuidanceStepCard({
             {hasRepetitionDuration && (
               <p
                 className="
-                  text-[11px]
+                  text-[13px]
                   font-semibold
                   text-[var(--oc-muted)]
                   text-[var(--oc-muted)]
@@ -790,16 +786,14 @@ function GuidanceStepCard({
               <span
                 className="
                   rounded-[5px]
-                  bg-emerald-500/[0.08]
+                  bg-[var(--oc-success-soft)]
                   px-1.5
                   py-0.5
                   text-[8.5px]
                   font-bold
-                  uppercase
-                  tracking-[0.035em]
-                  text-emerald-700
-                  dark:bg-emerald-400/[0.08]
-                  dark:text-emerald-400
+                                                      text-[var(--oc-success)]
+                 
+                 
                 "
               >
                 Récupération
@@ -807,7 +801,7 @@ function GuidanceStepCard({
 
               <span
                 className="
-                  text-[10.5px]
+                  text-[13px]
                   font-semibold
                   text-[var(--oc-text-secondary)]
                   text-[var(--oc-text-secondary)]
@@ -840,11 +834,9 @@ function GuidanceStepCard({
         >
           <span
             className="
-              text-[9px]
+              text-[13px]
               font-semibold
-              uppercase
-              tracking-[0.06em]
-              text-[var(--oc-muted)]
+                                          text-[var(--oc-muted)]
             "
           >
             Cible
@@ -852,7 +844,7 @@ function GuidanceStepCard({
 
           <span
             className="
-              text-[11.5px]
+              text-[13px]
               font-semibold
               text-[var(--oc-text)]
               text-[var(--oc-text-secondary)]
@@ -949,7 +941,7 @@ function CompactTarget({
   return (
     <span
       className="
-        text-[10px]
+        text-[13px]
         text-[var(--oc-muted)]
         text-[var(--oc-muted)]
       "
@@ -1167,7 +1159,7 @@ function IntensityTargets({
                 aria-hidden="true"
                 className="
                   hidden
-                  text-[9px]
+                  text-[13px]
                   text-[var(--oc-muted)]
                   sm:inline
                   text-[var(--oc-text-secondary)]
@@ -1217,9 +1209,7 @@ function IntensityValue({
           py-0.5
           text-[8.5px]
           font-bold
-          uppercase
-          tracking-[0.035em]
-          text-[var(--oc-muted)]
+                              text-[var(--oc-muted)]
           bg-[var(--oc-surface)]/[0.055]
           text-[var(--oc-muted)]
         "
@@ -1229,7 +1219,7 @@ function IntensityValue({
 
       <span
         className="
-          text-[10.5px]
+          text-[13px]
           font-semibold
           text-[var(--oc-text-secondary)]
           text-[var(--oc-text-secondary)]

@@ -64,7 +64,7 @@ export function WeatherIcon({
         strokeWidth={1.7}
         className={[
           commonClassName,
-          'text-slate-400',
+          'text-[var(--oc-muted)]',
         ].join(' ')}
       />
     )
@@ -80,7 +80,7 @@ export function WeatherIcon({
         strokeWidth={1.7}
         className={[
           commonClassName,
-          'text-slate-400',
+          'text-[var(--oc-muted)]',
         ].join(' ')}
       />
     )
@@ -182,7 +182,7 @@ export function WeatherIcon({
       strokeWidth={1.7}
       className={[
         commonClassName,
-        'text-slate-400',
+        'text-[var(--oc-muted)]',
       ].join(' ')}
     />
   )

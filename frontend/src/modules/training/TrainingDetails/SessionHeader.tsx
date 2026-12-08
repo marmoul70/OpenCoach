@@ -52,10 +52,10 @@ export function SessionHeader({
       >
         <span
           className="
-            text-[10.5px]
+            text-[13px]
             font-medium
-            text-slate-400
-            dark:text-slate-500
+            text-[var(--oc-muted)]
+           
           "
         >
           {formatDate(
@@ -65,8 +65,8 @@ export function SessionHeader({
 
         <span
           className="
-            text-slate-300
-            dark:text-slate-600
+            text-[var(--oc-muted-soft)]
+           
           "
         >
           ·
@@ -74,9 +74,9 @@ export function SessionHeader({
 
         <span
           className="
-            text-[10.5px]
-            text-slate-500
-            dark:text-slate-400
+            text-[13px]
+            text-[var(--oc-muted)]
+           
           "
         >
           {formatSportType(
@@ -89,14 +89,14 @@ export function SessionHeader({
             className="
               rounded-full
               border
-              border-black/[0.07]
+              border-[var(--oc-border)]
               px-1.5
               py-0.5
-              text-[9px]
+              text-[13px]
               font-semibold
-              text-slate-500
-              dark:border-white/[0.07]
-              dark:text-slate-400
+              text-[var(--oc-muted)]
+             
+             
             "
           >
             Supplémentaire
@@ -126,7 +126,7 @@ export function SessionHeader({
               inline-flex items-center gap-1
               rounded-full border border-sky-500/20
               bg-sky-500/[0.07] px-1.5 py-0.5
-              text-[10px] font-semibold text-sky-700
+              text-[13px] font-semibold text-sky-700
               dark:text-sky-300
             "
           >

@@ -237,10 +237,10 @@ export function AthleteNutritionSection({
             items-start
             gap-2
             rounded-[9px]
-            bg-emerald-50/60
+            bg-[var(--oc-accent-soft)]
             px-3
             py-2.5
-            dark:bg-emerald-500/[0.05]
+           
           "
         >
           <Gauge
@@ -249,17 +249,17 @@ export function AthleteNutritionSection({
               h-3.5
               w-3.5
               shrink-0
-              text-emerald-600
-              dark:text-emerald-400
+              text-[var(--oc-accent)]
+             
             "
           />
 
           <p
             className="
-              text-[10px]
+              text-[13px]
               leading-4
-              text-slate-500
-              dark:text-slate-400
+              text-[var(--oc-muted)]
+             
             "
           >
             Ces repères peuvent être
@@ -295,11 +295,11 @@ function NutritionMetric({
     <div
       className="
         rounded-[10px]
-        bg-slate-50
+        bg-[var(--oc-surface-muted)]
         px-3
         py-3
         text-center
-        dark:bg-white/[0.025]
+       
       "
     >
       <div>
@@ -308,8 +308,8 @@ function NutritionMetric({
             text-[16px]
             font-bold
             tabular-nums
-            text-slate-900
-            dark:text-slate-100
+            text-[var(--oc-text)]
+           
           "
         >
           {value}
@@ -320,7 +320,7 @@ function NutritionMetric({
             className="
               ml-1
               text-[8.5px]
-              text-slate-400
+              text-[var(--oc-muted)]
             "
           >
             {unit}
@@ -331,10 +331,10 @@ function NutritionMetric({
       <p
         className="
           mt-1
-          text-[9px]
+          text-[13px]
           font-semibold
-          text-slate-600
-          dark:text-slate-400
+          text-[var(--oc-text-secondary)]
+         
         "
       >
         {label}
@@ -344,8 +344,8 @@ function NutritionMetric({
         className="
           mt-0.5
           text-[8px]
-          text-slate-300
-          dark:text-slate-600
+          text-[var(--oc-muted-soft)]
+         
         "
       >
         {description}

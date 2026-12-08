@@ -18,7 +18,7 @@ export function OpenCoachLoadingScreen({
         overflow-hidden
         bg-[#f5f7f6]
         px-6
-        dark:bg-[#0b1014]
+       
       "
     >
       <div
@@ -31,7 +31,7 @@ export function OpenCoachLoadingScreen({
           w-72
           -translate-x-1/2
           rounded-full
-          bg-emerald-500/[0.055]
+          bg-[var(--oc-success-soft)]
           blur-3xl
         "
       />
@@ -76,10 +76,10 @@ export function OpenCoachLoadingScreen({
               animate-spin
               rounded-full
               border-[2.5px]
-              border-slate-200
-              border-t-emerald-500
-              dark:border-white/10
-              dark:border-t-emerald-400
+              border-[var(--oc-border)]
+              border-t-[var(--oc-accent)]
+             
+              dark:border-t-[var(--oc-accent)]
             "
           />
         </div>
@@ -87,10 +87,10 @@ export function OpenCoachLoadingScreen({
         <p
           className="
             mt-3
-            text-[12px]
+            text-[13px]
             font-medium
-            text-slate-500
-            dark:text-slate-400
+            text-[var(--oc-muted)]
+           
           "
         >
           {message}
@@ -99,12 +99,10 @@ export function OpenCoachLoadingScreen({
         <p
           className="
             mt-1
-            text-[9px]
+            text-[13px]
             font-semibold
-            uppercase
-            tracking-[0.16em]
-            text-slate-300
-            dark:text-slate-700
+                                    text-[var(--oc-muted-soft)]
+           
           "
         >
           OpenCoach

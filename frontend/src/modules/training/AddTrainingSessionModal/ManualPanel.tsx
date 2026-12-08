@@ -77,12 +77,10 @@ export function ManualPanel({
       <div>
         <p
           className="
-            text-[9px]
+            text-[13px]
             font-bold
-            uppercase
-            tracking-[0.11em]
-            text-emerald-600
-            dark:text-emerald-400
+                                    text-[var(--oc-success)]
+           
           "
         >
           Saisie manuelle
@@ -91,7 +89,7 @@ export function ManualPanel({
         <p
           className="
             mt-0.5
-            text-[11px]
+            text-[13px]
             text-[var(--oc-muted)]
             text-[var(--oc-muted)]
           "
@@ -139,18 +137,18 @@ export function ManualPanel({
                       + 'flex-col items-center '
                       + 'justify-center gap-1 '
                       + 'rounded-[9px] border '
-                      + 'text-[9.5px] '
+                      + 'text-[13px] '
                       + 'font-semibold transition'
                     ),
                     active
                       ? (
-                          'border-emerald-500/30 '
-                          + 'bg-emerald-500/[0.065] '
-                          + 'text-emerald-700 '
+                          'border-[var(--oc-success)]/30 '
+                          + 'bg-[var(--oc-success-soft)] '
+                          + 'text-[var(--oc-success)] '
                           + 'shadow-[inset_0_0_0_1px_rgba(16,185,129,0.04)] '
-                          + 'dark:border-emerald-400/25 '
-                          + 'dark:bg-emerald-400/[0.07] '
-                          + 'dark:text-emerald-400'
+                          + ' '
+                          + ' '
+                          + ''
                         )
                       : (
                           'border-[var(--oc-border)] '
@@ -178,7 +176,7 @@ export function ManualPanel({
                         h-1.5
                         w-1.5
                         rounded-full
-                        bg-emerald-500
+                        bg-[var(--oc-accent)]
                       "
                     />
                   )}
@@ -202,11 +200,9 @@ export function ManualPanel({
         <p
           className="
             mb-3
-            text-[9px]
+            text-[13px]
             font-bold
-            uppercase
-            tracking-[0.10em]
-            text-[var(--oc-muted)]
+                                    text-[var(--oc-muted)]
             text-[var(--oc-muted)]
           "
         >
@@ -251,9 +247,9 @@ export function ManualPanel({
                 border-[var(--oc-border)]
                 bg-[var(--oc-surface)]
                 transition
-                focus-within:border-emerald-500/40
+                focus-within:border-[var(--oc-success)]/30
                 focus-within:ring-2
-                focus-within:ring-emerald-500/[0.07]
+                focus-within:ring-[var(--oc-accent)]/20
                 border-[var(--oc-border)]
                 bg-[var(--oc-surface)]/[0.025]
               "
@@ -313,7 +309,7 @@ export function ManualPanel({
               <span
                 className="
                   pr-2
-                  text-[9.5px]
+                  text-[13px]
                   font-medium
                   text-[var(--oc-muted)]
                 "
@@ -483,15 +479,15 @@ export function ManualPanel({
             bg-[var(--oc-surface)]
             px-3
             py-2.5
-            text-[11.5px]
+            text-[13px]
             leading-5
             text-[var(--oc-text)]
             outline-none
             transition
             placeholder:text-[var(--oc-muted)]
-            focus:border-emerald-500/45
+            focus:border-[var(--oc-success)]/30
             focus:ring-2
-            focus:ring-emerald-500/[0.08]
+            focus:ring-[var(--oc-accent)]/20
             border-[var(--oc-border)]
             bg-[var(--oc-surface)]/[0.025]
             text-[var(--oc-text-secondary)]
@@ -532,18 +528,18 @@ export function ManualPanel({
             justify-center
             gap-1.5
             rounded-[9px]
-            bg-emerald-600
+            bg-[var(--oc-accent)]
             px-4
-            text-[11.5px]
+            text-[13px]
             font-semibold
             text-[var(--oc-text)]
             shadow-[0_4px_12px_rgba(5,150,105,0.14)]
             transition
-            hover:bg-emerald-700
+            hover:bg-[var(--oc-accent-hover)]
             disabled:pointer-events-none
             disabled:opacity-45
-            dark:bg-emerald-500
-            dark:hover:bg-emerald-400
+           
+           
             sm:ml-auto
             sm:w-auto
           "

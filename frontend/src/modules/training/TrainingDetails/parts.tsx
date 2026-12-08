@@ -44,10 +44,10 @@ export function SectionLoader() {
           animate-spin
           rounded-full
           border-2
-          border-slate-200
-          border-t-emerald-500
-          dark:border-white/15
-          dark:border-t-emerald-400
+          border-[var(--oc-border)]
+          border-t-[var(--oc-accent)]
+         
+          dark:border-t-[var(--oc-accent)]
         "
       />
     </div>
@@ -88,7 +88,7 @@ export function TrainingGuidanceContent({
           bg-amber-500/[0.05]
           px-3
           py-2.5
-          text-[11px]
+          text-[13px]
           leading-5
           text-amber-700
           dark:border-amber-400/20
@@ -141,10 +141,10 @@ export function SessionSummary({
         training-session-summary
         rounded-[12px]
         border
-        border-black/[0.065]
-        bg-white
-        dark:border-white/[0.065]
-        dark:bg-white/[0.02]
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
+       
+       
       "
     >
       <SessionMetric
@@ -196,8 +196,8 @@ export function SessionSummary({
           className="
             col-span-2
             border-t
-            border-black/[0.06]
-            dark:border-white/[0.06]
+            border-[var(--oc-border)]
+           
           "
         >
           <SessionMetric
@@ -239,14 +239,14 @@ function SessionMetric({
         ),
         left
           ? (
-              'border-l border-black/[0.06] '
-              + 'dark:border-white/[0.06]'
+              'border-l border-[var(--oc-border)] '
+              + ''
             )
           : '',
         top
           ? (
-              'border-t border-black/[0.06] '
-              + 'dark:border-white/[0.06]'
+              'border-t border-[var(--oc-border)] '
+              + ''
             )
           : '',
       ].join(' ')}
@@ -257,8 +257,8 @@ function SessionMetric({
           text-[14px]
           font-semibold
           leading-tight
-          text-slate-900
-          dark:text-slate-100
+          text-[var(--oc-text)]
+         
         "
       >
         {value}
@@ -268,12 +268,10 @@ function SessionMetric({
         className="
           training-session-metric__label
           mt-0.5
-          text-[9px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.08em]
-          text-slate-400
-          dark:text-slate-500
+                              text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -302,16 +300,14 @@ export function ActivityMetric({
       <span
         className="
           rounded-[5px]
-          bg-slate-100
+          bg-[var(--oc-surface-muted)]
           px-1.5
           py-0.5
           text-[8.5px]
           font-bold
-          uppercase
-          tracking-[0.03em]
-          text-slate-500
-          dark:bg-white/[0.055]
-          dark:text-slate-400
+                              text-[var(--oc-muted)]
+         
+         
         "
       >
         {label}
@@ -319,10 +315,10 @@ export function ActivityMetric({
 
       <span
         className="
-          text-[10.5px]
+          text-[13px]
           font-semibold
-          text-slate-700
-          dark:text-slate-200
+          text-[var(--oc-text-secondary)]
+         
         "
       >
         {value}
@@ -349,14 +345,14 @@ export function StatusBadge({
           gap-1
           rounded-full
           border
-          border-emerald-500/20
-          bg-emerald-500/[0.08]
+          border-[var(--oc-success)]/30
+          bg-[var(--oc-success-soft)]
           px-2
           py-0.5
-          text-[10.5px]
+          text-[13px]
           font-semibold
-          text-emerald-600
-          dark:text-emerald-400
+          text-[var(--oc-success)]
+         
         "
       >
         <Check
@@ -383,7 +379,7 @@ export function StatusBadge({
           bg-rose-500/[0.08]
           px-2
           py-0.5
-          text-[10.5px]
+          text-[13px]
           font-semibold
           text-rose-600
           dark:text-rose-400
@@ -409,7 +405,7 @@ export function StatusBadge({
         bg-amber-500/[0.08]
         px-2
         py-0.5
-        text-[10.5px]
+        text-[13px]
         font-semibold
         text-amber-600
         dark:text-amber-400
@@ -468,7 +464,7 @@ export function FeelStars({
                   + 'text-amber-600 dark:text-amber-400'
                 )
                 : (
-                  'text-slate-300 dark:text-slate-700'
+                  'text-[var(--oc-muted-soft)]'
                 ),
             ].join(' ')}
           />

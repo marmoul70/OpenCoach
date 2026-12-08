@@ -57,7 +57,7 @@ export function DeleteDeviceDialog({
           bg-[var(--oc-surface)]
           p-5
           shadow-2xl
-          dark:border-white/[0.08]
+         
           dark:bg-[var(--oc-surface)]
         "
         onClick={event => {
@@ -92,7 +92,7 @@ export function DeleteDeviceDialog({
             text-[15px]
             font-bold
             text-[var(--oc-text)]
-            dark:text-white
+           
           "
         >
           Supprimer cet appareil ?
@@ -101,7 +101,7 @@ export function DeleteDeviceDialog({
         <p
           className="
             mt-2
-            text-[11px]
+            text-[13px]
             leading-relaxed
             text-[var(--oc-muted)]
             dark:text-[var(--oc-muted-soft)]
@@ -134,13 +134,13 @@ export function DeleteDeviceDialog({
               border
               border-[var(--oc-border)]
               px-3
-              text-[10px]
+              text-[13px]
               font-semibold
               text-[var(--oc-text-secondary)]
               transition
               hover:bg-[var(--oc-surface-muted)]
               disabled:opacity-40
-              dark:border-white/[0.08]
+             
               dark:text-[var(--oc-muted-soft)]
               dark:hover:bg-[var(--oc-surface-hover)]
             "
@@ -162,7 +162,7 @@ export function DeleteDeviceDialog({
               rounded-[8px]
               bg-red-600
               px-3
-              text-[10px]
+              text-[13px]
               font-semibold
               text-white
               transition

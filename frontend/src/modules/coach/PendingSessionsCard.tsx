@@ -71,7 +71,7 @@ export function PendingSessionsList({
         À régler
       </div>
 
-      <p className="mt-1 text-[12px] leading-[1.5] text-[var(--oc-text-secondary)]">
+      <p className="mt-1 text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">
         {sessions.length > 1 ? 'Ces séances passées sont' : 'Cette séance passée est'}
         {' '}
         toujours « prévue ». Associe ta sortie si tu l’as faite, sinon

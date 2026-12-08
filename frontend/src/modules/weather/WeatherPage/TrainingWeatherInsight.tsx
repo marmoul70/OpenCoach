@@ -24,10 +24,10 @@ export function TrainingWeatherInsight({
   const toneClasses = {
     favorable:
       (
-        'border-emerald-500/12 '
-        + 'bg-emerald-500/[0.035] '
-        + 'dark:border-emerald-400/12 '
-        + 'dark:bg-emerald-400/[0.035]'
+        'border-[var(--oc-success)]/30 '
+        + 'bg-[var(--oc-success-soft)] '
+        + ' '
+        + ''
       ),
 
     caution:
@@ -50,8 +50,8 @@ export function TrainingWeatherInsight({
   const statusClasses = {
     favorable:
       (
-        'bg-emerald-500 '
-        + 'dark:bg-emerald-400'
+        'bg-[var(--oc-accent)] '
+        + ''
       ),
 
     caution:
@@ -94,12 +94,10 @@ export function TrainingWeatherInsight({
         <div className="min-w-0">
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.08em]
-              text-slate-500
-              dark:text-slate-400
+                                          text-[var(--oc-muted)]
+             
             "
           >
             Conditions pour l’entraînement
@@ -130,8 +128,8 @@ export function TrainingWeatherInsight({
               className="
                 text-[14px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-100
+                text-[var(--oc-text)]
+               
               "
             >
               {assessment.title}
@@ -142,10 +140,10 @@ export function TrainingWeatherInsight({
             className="
               mt-2
               max-w-3xl
-              text-[10.5px]
+              text-[13px]
               leading-[1.65]
-              text-slate-500
-              dark:text-slate-400
+              text-[var(--oc-muted)]
+             
             "
           >
             {assessment.message}
@@ -158,22 +156,20 @@ export function TrainingWeatherInsight({
             shrink-0
             rounded-[11px]
             border
-            border-black/[0.05]
+            border-[var(--oc-border)]
             bg-white/55
             px-4
             py-3
-            dark:border-white/[0.06]
-            dark:bg-white/[0.025]
+           
+           
           "
         >
           <p
             className="
               text-[8.5px]
               font-medium
-              uppercase
-              tracking-[0.06em]
-              text-slate-400
-              dark:text-slate-500
+                                          text-[var(--oc-muted)]
+             
             "
           >
             Meilleur créneau
@@ -182,10 +178,10 @@ export function TrainingWeatherInsight({
           <p
             className="
               mt-1
-              text-[12px]
+              text-[13px]
               font-semibold
-              text-slate-700
-              dark:text-slate-200
+              text-[var(--oc-text-secondary)]
+             
             "
           >
             {assessment.window}

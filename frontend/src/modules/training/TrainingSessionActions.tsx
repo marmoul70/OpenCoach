@@ -349,11 +349,9 @@ export function TrainingSessionActions({
             >
               <p
                 className="
-                  text-[9.5px]
+                  text-[13px]
                   font-bold
-                  uppercase
-                  tracking-[0.12em]
-                  text-[var(--oc-text-secondary)]
+                                                      text-[var(--oc-text-secondary)]
                 "
               >
                 Actions
@@ -363,7 +361,7 @@ export function TrainingSessionActions({
 
             {!moveOpen && (
               <div className="space-y-1">
-                <p className="px-2 pb-0.5 pt-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--oc-text-secondary)]">
+                <p className="px-2 pb-0.5 pt-1 text-[13px] font-bold text-[var(--oc-text-secondary)]">
                   Suivi de séance
                 </p>
                 <button
@@ -385,15 +383,15 @@ export function TrainingSessionActions({
                     px-2.5
                     py-2
                     text-left
-                    text-[11.5px]
+                    text-[13px]
                     font-medium
                     text-[var(--oc-text)]
                     transition
-                    hover:bg-emerald-500/[0.07]
-                    hover:text-emerald-700
+                    hover:bg-[var(--oc-success-soft)]
+                    hover:text-[var(--oc-success)]
                     disabled:opacity-40
-                     dark:hover:bg-emerald-400/[0.07]
-                    dark:hover:text-emerald-300
+                    
+                   
                   "
                 >
                   <span
@@ -404,9 +402,9 @@ export function TrainingSessionActions({
                       items-center
                       justify-center
                       rounded-[7px]
-                      bg-emerald-500/[0.08]
-                      text-emerald-600
-                      dark:text-emerald-400
+                      bg-[var(--oc-success-soft)]
+                      text-[var(--oc-success)]
+                     
                     "
                   >
                     <Check
@@ -433,7 +431,7 @@ export function TrainingSessionActions({
                     px-2.5
                     py-2
                     text-left
-                    text-[11.5px]
+                    text-[13px]
                     font-medium
                     text-[var(--oc-text)]
                     transition
@@ -465,7 +463,7 @@ export function TrainingSessionActions({
                 </button>
 
                 <div className="mx-2 my-1.5 border-t border-[var(--oc-border)]" />
-                <p className="px-2 pb-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--oc-text-secondary)]">
+                <p className="px-2 pb-0.5 text-[13px] font-bold text-[var(--oc-text-secondary)]">
                   Planification
                 </p>
                 <button
@@ -486,7 +484,7 @@ export function TrainingSessionActions({
                     px-2.5
                     py-2
                     text-left
-                    text-[11.5px]
+                    text-[13px]
                     font-medium
                     text-[var(--oc-text)]
                     transition
@@ -525,7 +523,7 @@ export function TrainingSessionActions({
                 </button>
 
                 <div className="mx-2 my-1.5 border-t border-[var(--oc-border)]" />
-                <p className="px-2 pb-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--oc-text-secondary)]">
+                <p className="px-2 pb-0.5 text-[13px] font-bold text-[var(--oc-text-secondary)]">
                   Synchronisation
                 </p>
                 <CorosWorkoutAction session={session} />
@@ -544,7 +542,7 @@ export function TrainingSessionActions({
                   bg-red-500/[0.045]
                   px-2.5
                   py-2
-                  text-[10.5px]
+                  text-[13px]
                   leading-4
                   text-red-600
                   dark:text-red-400
@@ -580,14 +578,14 @@ export function TrainingSessionActions({
                       h-3.5
                       w-3.5
                       shrink-0
-                      text-emerald-500
+                      text-[var(--oc-success)]
                     "
                   />
 
                   <div>
                     <p
                       className="
-                        text-[11px]
+                        text-[13px]
                         font-semibold
                         text-[var(--oc-text)]
                       "
@@ -598,7 +596,7 @@ export function TrainingSessionActions({
                     <p
                       className="
                         mt-0.5
-                        text-[9.5px]
+                        text-[13px]
                         leading-4
                         text-[var(--oc-text-secondary)]
                       "
@@ -625,9 +623,9 @@ export function TrainingSessionActions({
                         rounded-full
                         border-2
                         border-[var(--oc-border-strong)]
-                        border-t-emerald-500
+                        border-t-[var(--oc-accent)]
                         
-                        dark:border-t-emerald-400
+                        dark:border-t-[var(--oc-accent)]
                       "
                     />
                   </div>
@@ -698,7 +696,7 @@ export function TrainingSessionActions({
                             rounded-[8px]
                             px-2.5
                             py-1.5
-                            text-[10.5px]
+                            text-[13px]
                             font-medium
                             text-[var(--oc-text-secondary)]
                             transition
@@ -724,14 +722,14 @@ export function TrainingSessionActions({
                             items-center
                             gap-1
                             rounded-[8px]
-                            bg-emerald-600
+                            bg-[var(--oc-accent)]
                             px-2.5
                             py-1.5
-                            text-[10.5px]
+                            text-[13px]
                             font-semibold
                             text-white
                             transition
-                            hover:bg-emerald-700
+                            hover:bg-[var(--oc-accent-hover)]
                             disabled:cursor-not-allowed
                             disabled:opacity-40
                           "
@@ -751,7 +749,7 @@ export function TrainingSessionActions({
                         bg-amber-500/[0.05]
                         px-2.5
                         py-2
-                        text-[10.5px]
+                        text-[13px]
                         text-[var(--oc-text-secondary)]
                         
                       "
@@ -794,11 +792,9 @@ export function TrainingSessionActions({
         <div>
           <p
             className="
-              text-[10px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.12em]
-              text-[var(--oc-text-secondary)]
+                                          text-[var(--oc-text-secondary)]
             "
           >
             Actions
@@ -807,7 +803,7 @@ export function TrainingSessionActions({
           <p
             className="
               mt-0.5
-              text-[12px]
+              text-[13px]
               font-medium
               text-[var(--oc-text)]
               
@@ -869,7 +865,7 @@ export function TrainingSessionActions({
             bg-red-500/[0.045]
             px-3
             py-2
-            text-[11px]
+            text-[13px]
             leading-5
             text-red-600
             dark:text-red-400
@@ -904,14 +900,14 @@ export function TrainingSessionActions({
                 h-4
                 w-4
                 shrink-0
-                text-emerald-500
+                text-[var(--oc-success)]
               "
             />
 
             <div>
               <p
                 className="
-                  text-[12px]
+                  text-[13px]
                   font-semibold
                   text-[var(--oc-text)]
                   
@@ -923,7 +919,7 @@ export function TrainingSessionActions({
               <p
                 className="
                   mt-0.5
-                  text-[10.5px]
+                  text-[13px]
                   leading-4
                   text-[var(--oc-text-secondary)]
                 "
@@ -951,9 +947,9 @@ export function TrainingSessionActions({
                   rounded-full
                   border-2
                   border-[var(--oc-border-strong)]
-                  border-t-emerald-500
+                  border-t-[var(--oc-accent)]
                   
-                  dark:border-t-emerald-400
+                  dark:border-t-[var(--oc-accent)]
                 "
               />
             </div>
@@ -1024,7 +1020,7 @@ export function TrainingSessionActions({
                     rounded-[9px]
                     px-3
                     py-2
-                    text-[11.5px]
+                    text-[13px]
                     font-medium
                     text-[var(--oc-text-secondary)]
                     transition
@@ -1050,14 +1046,14 @@ export function TrainingSessionActions({
                     items-center
                     gap-1.5
                     rounded-[9px]
-                    bg-emerald-600
+                    bg-[var(--oc-accent)]
                     px-3
                     py-2
-                    text-[11.5px]
+                    text-[13px]
                     font-semibold
                     text-white
                     transition
-                    hover:bg-emerald-700
+                    hover:bg-[var(--oc-accent-hover)]
                     disabled:cursor-not-allowed
                     disabled:opacity-40
                   "
@@ -1085,7 +1081,7 @@ export function TrainingSessionActions({
               >
                 <p
                   className="
-                    text-[12px]
+                    text-[13px]
                     font-semibold
                     text-[var(--oc-text)]
                     
@@ -1097,7 +1093,7 @@ export function TrainingSessionActions({
                 <p
                   className="
                     mt-1
-                    text-[10.5px]
+                    text-[13px]
                     leading-4
                     text-[var(--oc-text-secondary)]
                     
@@ -1123,7 +1119,7 @@ export function TrainingSessionActions({
                       rounded-[9px]
                       px-3
                       py-2
-                      text-[11.5px]
+                      text-[13px]
                       font-medium
                       text-[var(--oc-text-secondary)]
                       transition
@@ -1172,20 +1168,20 @@ function ActionButton({
         border-[var(--oc-border)]
         bg-[var(--oc-surface-muted)]
         px-3
-        text-[11.5px]
+        text-[13px]
         font-semibold
         text-[var(--oc-text)]
         transition
-        hover:border-emerald-500/25
-        hover:bg-emerald-50/60
-        hover:text-emerald-700
+        hover:border-[var(--oc-success)]/30
+        hover:bg-[var(--oc-success-soft)]
+        hover:text-[var(--oc-success)]
         disabled:cursor-not-allowed
         disabled:opacity-40
         
         
         
-        dark:hover:bg-emerald-500/[0.06]
-        dark:hover:text-emerald-400
+       
+       
       "
     >
       {icon}
@@ -1241,9 +1237,9 @@ function MoveDayButton({
 
         selected
           ? (
-              'border-emerald-500/45 '
-              + 'bg-emerald-50 '
-              + 'dark:bg-emerald-500/[0.08]'
+              'border-[var(--oc-success)]/30 '
+              + 'bg-[var(--oc-success-soft)] '
+              + ''
             )
           : (
               'border-[var(--oc-border)] '
@@ -1255,8 +1251,8 @@ function MoveDayButton({
         !day.selectable
           ? 'cursor-not-allowed opacity-40'
           : (
-              'hover:border-emerald-500/30 '
-              + 'hover:bg-emerald-50/50'
+              'hover:border-[var(--oc-success)]/30 '
+              + 'hover:bg-[var(--oc-success-soft)]'
             ),
       ].join(' ')}
     >
@@ -1272,7 +1268,7 @@ function MoveDayButton({
             items-center
             justify-center
             rounded-full
-            bg-emerald-500
+            bg-[var(--oc-accent)]
             text-[8px]
             font-bold
             text-white
@@ -1284,10 +1280,9 @@ function MoveDayButton({
 
       <span
         className="
-          text-[9.5px]
+          text-[13px]
           font-semibold
-          uppercase
-          text-[var(--oc-text-secondary)]
+                    text-[var(--oc-text-secondary)]
           dark:text-[var(--oc-text-secondary)]
         "
       >
@@ -1309,7 +1304,7 @@ function MoveDayButton({
       <span
         className={[
           (
-            'mt-1 text-[10px] '
+            'mt-1 text-[13px] '
             + 'font-bold'
           ),
 
@@ -1358,7 +1353,7 @@ function SelectedDayAdvice({
         <div>
           <p
             className="
-              text-[12px]
+              text-[13px]
               font-semibold
               text-[var(--oc-text)]
             "
@@ -1371,7 +1366,7 @@ function SelectedDayAdvice({
           <p
             className="
               mt-0.5
-              text-[10.5px]
+              text-[13px]
               font-medium
               text-[var(--oc-text-secondary)]
             "
@@ -1407,7 +1402,7 @@ function SelectedDayAdvice({
             <p
               key={reason}
               className="
-                text-[10.5px]
+                text-[13px]
                 leading-4
                 text-[var(--oc-text-secondary)]
               "
@@ -1432,8 +1427,8 @@ function scoreClass(
 
   if (day.score >= 85) {
     return (
-      'text-emerald-600 '
-      + 'dark:text-emerald-400'
+      'text-[var(--oc-success)] '
+      + ''
     )
   }
 

@@ -69,18 +69,18 @@ export function DailyRow({
           + 'items-center '
           + 'gap-3 '
           + 'border-b '
-          + 'border-black/[0.05] '
+          + 'border-[var(--oc-border)] '
           + 'py-3 '
           + 'last:border-b-0 '
           + 'sm:grid-cols-[90px_34px_minmax(0,1fr)_150px] '
-          + 'dark:border-white/[0.055]'
+          + ''
         ),
         today
           ? (
               '-mx-2 rounded-[10px] '
-              + 'bg-emerald-500/[0.035] '
+              + 'bg-[var(--oc-success-soft)] '
               + 'px-2 '
-              + 'dark:bg-emerald-400/[0.035]'
+              + ''
             )
           : '',
       ].join(' ')}
@@ -88,17 +88,17 @@ export function DailyRow({
       <p
         className={[
           (
-            'text-[10.5px] '
+            'text-[13px] '
             + 'font-semibold'
           ),
           today
             ? (
-                'text-emerald-700 '
-                + 'dark:text-emerald-300'
+                'text-[var(--oc-success)] '
+                + ''
               )
             : (
-                'text-slate-700 '
-                + 'dark:text-slate-200'
+                'text-[var(--oc-text-secondary)] '
+                + ''
               ),
         ].join(' ')}
       >
@@ -123,9 +123,9 @@ export function DailyRow({
         <p
           className="
             truncate
-            text-[9.5px]
-            text-slate-500
-            dark:text-slate-400
+            text-[13px]
+            text-[var(--oc-muted)]
+           
           "
         >
           {description.label}
@@ -161,8 +161,8 @@ export function DailyRow({
 
           <span
             className="
-              text-slate-300
-              dark:text-slate-600
+              text-[var(--oc-muted-soft)]
+             
             "
           >
             ·
@@ -170,8 +170,8 @@ export function DailyRow({
 
           <span
             className="
-              text-slate-400
-              dark:text-slate-500
+              text-[var(--oc-muted)]
+             
             "
           >
             {day.precipitationSum.toFixed(
@@ -194,10 +194,10 @@ export function DailyRow({
           className="
             w-8
             text-right
-            text-[10px]
+            text-[13px]
             font-medium
-            text-slate-400
-            dark:text-slate-500
+            text-[var(--oc-muted)]
+           
           "
         >
           {Math.round(
@@ -213,8 +213,8 @@ export function DailyRow({
             flex-1
             overflow-hidden
             rounded-full
-            bg-slate-100
-            dark:bg-white/[0.06]
+            bg-[var(--oc-surface-muted)]
+           
           "
         >
           <div
@@ -243,10 +243,10 @@ export function DailyRow({
         <span
           className="
             w-8
-            text-[10px]
+            text-[13px]
             font-semibold
-            text-slate-700
-            dark:text-slate-200
+            text-[var(--oc-text-secondary)]
+           
           "
         >
           {Math.round(

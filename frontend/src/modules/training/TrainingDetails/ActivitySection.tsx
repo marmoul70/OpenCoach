@@ -103,10 +103,10 @@ export function ActivitySection({
         <div>
           <p
             className="
-              text-[11.5px]
+              text-[13px]
               font-medium
-              text-slate-600
-              dark:text-slate-300
+              text-[var(--oc-text-secondary)]
+             
             "
           >
             Association disponible
@@ -119,16 +119,16 @@ export function ActivitySection({
             shrink-0
             rounded-full
             border
-            border-slate-200
-            bg-slate-50
+            border-[var(--oc-border)]
+            bg-[var(--oc-surface-muted)]
             px-2
             py-0.5
-            text-[9px]
+            text-[13px]
             font-semibold
-            text-slate-500
-            dark:border-white/[0.08]
-            dark:bg-white/[0.04]
-            dark:text-slate-400
+            text-[var(--oc-muted)]
+           
+           
+           
           "
         >
           À venir
@@ -160,19 +160,19 @@ export function ActivitySection({
               animate-spin
               rounded-full
               border-2
-              border-slate-200
-              border-t-emerald-500
-              dark:border-white/15
-              dark:border-t-emerald-400
+              border-[var(--oc-border)]
+              border-t-[var(--oc-accent)]
+             
+              dark:border-t-[var(--oc-accent)]
             "
             aria-hidden="true"
           />
 
           <span
             className="
-              text-[11px]
-              text-slate-500
-              dark:text-slate-400
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             Recherche des activités…
@@ -190,7 +190,7 @@ export function ActivitySection({
             bg-rose-500/[0.05]
             px-3
             py-2.5
-            text-[11px]
+            text-[13px]
             text-rose-600
             dark:border-rose-400/20
             dark:bg-rose-400/[0.05]
@@ -212,10 +212,10 @@ export function ActivitySection({
           >
             <p
               className="
-                text-[11.5px]
+                text-[13px]
                 font-medium
-                text-slate-600
-                dark:text-slate-300
+                text-[var(--oc-text-secondary)]
+               
               "
             >
               Aucune activité détectée
@@ -224,10 +224,10 @@ export function ActivitySection({
             <p
               className="
                 mt-1
-                text-[10.5px]
+                text-[13px]
                 leading-4
-                text-slate-400
-                dark:text-slate-500
+                text-[var(--oc-muted)]
+               
               "
             >
               Une prochaine synchronisation
@@ -280,12 +280,12 @@ export function ActivitySection({
               gap-2
               rounded-[10px]
               border
-              border-slate-200/70
-              bg-slate-50/70
+              border-[var(--oc-border)]/70
+              bg-[var(--oc-surface-muted)]
               px-3
               py-2.5
-              dark:border-white/[0.06]
-              dark:bg-white/[0.025]
+             
+             
             "
           >
             <span
@@ -295,19 +295,19 @@ export function ActivitySection({
                 animate-spin
                 rounded-full
                 border-2
-                border-slate-200
-                border-t-emerald-500
-                dark:border-white/15
-                dark:border-t-emerald-400
+                border-[var(--oc-border)]
+                border-t-[var(--oc-accent)]
+               
+                dark:border-t-[var(--oc-accent)]
               "
               aria-hidden="true"
             />
 
             <span
               className="
-                text-[11px]
-                text-slate-500
-                dark:text-slate-400
+                text-[13px]
+                text-[var(--oc-muted)]
+               
               "
             >
               Sélection de la paire…
@@ -325,7 +325,7 @@ export function ActivitySection({
               bg-amber-500/[0.05]
               px-3
               py-2.5
-              text-[11px]
+              text-[13px]
               text-amber-700
               dark:border-amber-400/20
               dark:bg-amber-400/[0.05]
@@ -349,12 +349,12 @@ export function ActivitySection({
             className="
               rounded-[10px]
               border
-              border-slate-200/80
-              bg-slate-50/70
+              border-[var(--oc-border)]/80
+              bg-[var(--oc-surface-muted)]
               px-3
               py-2.5
-              dark:border-white/[0.06]
-              dark:bg-white/[0.025]
+             
+             
             "
           >
             <div
@@ -369,10 +369,10 @@ export function ActivitySection({
               <div>
                 <p
                   className="
-                    text-[11px]
+                    text-[13px]
                     font-semibold
-                    text-slate-700
-                    dark:text-slate-200
+                    text-[var(--oc-text-secondary)]
+                   
                   "
                 >
                   Chaussures
@@ -381,9 +381,9 @@ export function ActivitySection({
                 <p
                   className="
                     mt-0.5
-                    text-[10px]
-                    text-slate-400
-                    dark:text-slate-500
+                    text-[13px]
+                    text-[var(--oc-muted)]
+                   
                   "
                 >
                   Paire proposée par OpenCoach
@@ -402,7 +402,7 @@ export function ActivitySection({
                       bg-amber-500/10
                       px-2
                       py-1
-                      text-[9px]
+                      text-[13px]
                       font-semibold
                       text-amber-700
                       dark:text-amber-300
@@ -438,21 +438,21 @@ export function ActivitySection({
                   w-full
                   rounded-[9px]
                   border
-                  border-slate-200
-                  bg-white
+                  border-[var(--oc-border)]
+                  bg-[var(--oc-surface)]
                   px-2.5
-                  text-[11px]
+                  text-[13px]
                   font-medium
-                  text-slate-700
+                  text-[var(--oc-text-secondary)]
                   outline-none
                   transition
-                  focus:border-emerald-500
+                  focus:border-[var(--oc-success)]/30
                   focus:ring-2
-                  focus:ring-emerald-500/10
+                  focus:ring-[var(--oc-accent)]/20
                   disabled:opacity-60
-                  dark:border-white/[0.08]
-                  dark:bg-white/[0.035]
-                  dark:text-slate-200
+                 
+                 
+                 
                 "
               >
                 {!selectedShoeId && (
@@ -483,10 +483,10 @@ export function ActivitySection({
             ) : (
               <p
                 className="
-                  text-[10.5px]
+                  text-[13px]
                   leading-4
-                  text-slate-500
-                  dark:text-slate-400
+                  text-[var(--oc-muted)]
+                 
                 "
               >
                 Aucune paire active compatible.
@@ -506,7 +506,7 @@ export function ActivitySection({
             bg-rose-500/[0.05]
             px-3
             py-2.5
-            text-[11px]
+            text-[13px]
             text-rose-600
             dark:border-rose-400/20
             dark:bg-rose-400/[0.05]
@@ -537,18 +537,18 @@ export function ActivitySection({
                 justify-center
                 gap-2
                 rounded-[9px]
-                bg-emerald-600
+                bg-[var(--oc-accent)]
                 px-3
                 py-1.5
-                text-[11px]
+                text-[13px]
                 font-semibold
                 text-white
                 transition
-                hover:bg-emerald-700
+                hover:bg-[var(--oc-accent-hover)]
                 disabled:pointer-events-none
                 disabled:opacity-45
-                dark:bg-emerald-500
-                dark:hover:bg-emerald-400
+               
+               
               "
               disabled={
                 !selectedActivityId

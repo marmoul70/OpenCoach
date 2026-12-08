@@ -153,8 +153,7 @@
 }
 
 /* Carte « séance du jour » : surface encre, identique dans les deux thèmes. */
-.oc-today-focus-card,
-.oc-today-focus-card.training-polish__today {
+.oc-today-focus-card {
   color: #f3f5f7 !important;
   background: #111518 !important;
   border-color: #262c31 !important;
@@ -167,44 +166,6 @@
 
 .oc-today-focus-card .oc-today-focus-muted {
   color: #a3adb5 !important;
-}
-
-.oc-today-focus-card .oc-today-focus-metric {
-  color: #eef1f3 !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.oc-today-focus-card .oc-today-focus-divider {
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  --tw-divide-opacity: 0.12;
-}
-
-.oc-today-focus-card .oc-today-focus-session {
-  color: #f3f5f7 !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.oc-today-focus-card .oc-today-focus-session:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(91, 131, 255, 0.5) !important;
-}
-
-.oc-today-focus-card .oc-today-focus-session-title,
-.oc-today-focus-card .oc-today-focus-session p:first-child {
-  color: #f3f5f7 !important;
-}
-
-.oc-today-focus-card .oc-today-focus-session-meta,
-.oc-today-focus-card .oc-today-focus-session p:nth-child(2) {
-  color: #a3adb5 !important;
-}
-
-.oc-today-focus-card .oc-today-focus-icon {
-  color: #9db4ff !important;
-  background: rgba(91, 131, 255, 0.14) !important;
-  border: 1px solid rgba(91, 131, 255, 0.22);
 }
 
 /* Alias class for components migrated to the shared surface contract. */
@@ -224,37 +185,6 @@
   :root {
     --oc-transition-fast: 0ms;
     --oc-transition-standard: 0ms;
-  }
-}
-
-
-/* Interactive card surface shared by dashboard widgets and selectors. */
-.oc-interactive-surface {
-  transition:
-    transform var(--oc-transition-fast),
-    border-color var(--oc-transition-fast),
-    box-shadow var(--oc-transition-fast);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .oc-interactive-surface:hover {
-    border-color: var(--oc-border-strong);
-    background-color: var(--oc-surface-hover);
-  }
-}
-
-.oc-interactive-surface:focus-visible {
-  outline: 2px solid var(--oc-accent);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .oc-interactive-surface {
-    transition: none;
-  }
-
-  .oc-interactive-surface:hover {
-    transform: none;
   }
 }
 
@@ -284,10 +214,6 @@
 
 .oc-toast-title {
   color: var(--oc-text);
-}
-
-.oc-toast-message {
-  color: var(--oc-muted);
 }
 
 .oc-toast-close {

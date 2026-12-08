@@ -46,14 +46,14 @@ export function MetricTooltip({
           items-center
           justify-center
           rounded-full
-          text-slate-400
+          text-[var(--oc-muted)]
           transition-colors
-          hover:text-emerald-600
-          focus:text-emerald-600
+          hover:text-[var(--oc-success)]
+          focus:text-[var(--oc-success)]
           focus:outline-none
-          dark:text-slate-500
-          dark:hover:text-emerald-400
-          dark:focus:text-emerald-400
+         
+         
+         
         "
         onClick={(
           event,

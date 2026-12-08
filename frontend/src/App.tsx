@@ -479,7 +479,7 @@ function App() {
             {page === 'activities' && <ActivityPage />}
             {page === 'races' && <RacePage />}
             {page === 'weather' && <WeatherPage />}
-            {page === 'health' && <HealthPage />}
+            {page === 'health' && <HealthPage onOpenFeeling={() => navigate('feeling')} />}
             {page === 'notifications' && <NotificationsPage />}
             {page === 'profile-personal' && <PersonalProfile />}
             {page === 'profile-sport' && <Profile />}

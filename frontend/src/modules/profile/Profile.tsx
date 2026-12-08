@@ -510,16 +510,9 @@ export function Profile() {
         >
           <div>
             <p
-              className="
-                text-[10px]
-                font-bold
-                uppercase
-                tracking-[0.13em]
-                text-emerald-600
-                dark:text-emerald-400
-              "
+              className="oc-page-eyebrow"
             >
-              Athlète
+              Ton profil d'athlète
             </p>
 
             <h1
@@ -534,9 +527,9 @@ export function Profile() {
               className="
                 mt-1
                 max-w-2xl
-                text-[11.5px]
-                text-slate-400
-                dark:text-slate-500
+                text-[13px]
+                text-[var(--oc-muted)]
+               
               "
             >
               Les données utilisées par
@@ -554,20 +547,20 @@ export function Profile() {
             overflow-hidden
             rounded-[14px]
             border
-            border-black/[0.07]
-            bg-white
+            border-[var(--oc-border)]
+            bg-[var(--oc-surface)]
             shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-            dark:border-white/[0.075]
-            dark:bg-[#151b1f]
+           
+           
           "
         >
           <div
             className="
               border-b
-              border-black/[0.06]
+              border-[var(--oc-border)]
               px-3.5
               py-3
-              dark:border-white/[0.07]
+             
               sm:px-4
             "
           >
@@ -586,10 +579,10 @@ export function Profile() {
                   items-center
                   justify-center
                   rounded-[9px]
-                  bg-emerald-50
-                  text-emerald-600
-                  dark:bg-emerald-500/[0.08]
-                  dark:text-emerald-400
+                  bg-[var(--oc-accent-soft)]
+                  text-[var(--oc-accent)]
+                 
+                 
                 "
               >
                 <Activity
@@ -605,8 +598,8 @@ export function Profile() {
                   className="
                     text-[12.5px]
                     font-semibold
-                    text-slate-900
-                    dark:text-slate-100
+                    text-[var(--oc-text)]
+                   
                   "
                 >
                   Profil athlète
@@ -615,9 +608,9 @@ export function Profile() {
                 <p
                   className="
                     mt-0.5
-                    text-[9.5px]
-                    text-slate-400
-                    dark:text-slate-500
+                    text-[13px]
+                    text-[var(--oc-muted)]
+                   
                   "
                 >
                   Paramètres principaux
@@ -633,8 +626,8 @@ export function Profile() {
               grid-cols-2
               divide-x
               divide-y
-              divide-black/[0.055]
-              dark:divide-white/[0.06]
+              divide-[var(--oc-border)]
+             
               sm:grid-cols-4
               sm:divide-y-0
             "
@@ -1002,12 +995,12 @@ export function Profile() {
             mt-3
             rounded-[14px]
             border
-            border-black/[0.07]
-            bg-white
+            border-[var(--oc-border)]
+            bg-[var(--oc-surface)]
             p-3.5
             shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-            dark:border-white/[0.075]
-            dark:bg-[#151b1f]
+           
+           
             sm:p-4
           "
         >
@@ -1035,10 +1028,10 @@ export function Profile() {
                     items-center
                     justify-center
                     rounded-[9px]
-                    bg-emerald-50
-                    text-emerald-600
-                    dark:bg-emerald-500/[0.08]
-                    dark:text-emerald-400
+                    bg-[var(--oc-accent-soft)]
+                    text-[var(--oc-accent)]
+                   
+                   
                   "
                 >
                   <Gauge
@@ -1054,8 +1047,8 @@ export function Profile() {
                     className="
                       text-[12.5px]
                       font-semibold
-                      text-slate-900
-                      dark:text-slate-100
+                      text-[var(--oc-text)]
+                     
                     "
                   >
                     Zones cardiaques
@@ -1064,9 +1057,9 @@ export function Profile() {
                   <p
                     className="
                       mt-0.5
-                      text-[9.5px]
-                      text-slate-400
-                      dark:text-slate-500
+                      text-[13px]
+                      text-[var(--oc-muted)]
+                     
                     "
                   >
                     Limites supérieures

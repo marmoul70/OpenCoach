@@ -317,7 +317,7 @@ export function RaceDetails({
             <p
               className="
                 mt-1
-                text-[10px]
+                text-[13px]
                 text-[var(--oc-muted-soft)]
                 dark:text-[var(--oc-muted)]
               "
@@ -337,7 +337,7 @@ export function RaceDetails({
                 bg-red-50
                 px-3
                 py-2
-                text-[10px]
+                text-[13px]
                 text-red-600
                 dark:bg-red-500/[0.06]
                 dark:text-red-400
@@ -351,11 +351,9 @@ export function RaceDetails({
           <section className="space-y-3">
             <p
               className="
-                text-[10px]
+                text-[13px]
                 font-semibold
-                uppercase
-                tracking-[0.07em]
-                text-[var(--oc-muted-soft)]
+                                                text-[var(--oc-muted-soft)]
                 dark:text-[var(--oc-muted)]
               "
             >
@@ -491,11 +489,9 @@ export function RaceDetails({
                 className="
                   mb-1.5
                   block
-                  text-[10px]
+                  text-[13px]
                   font-semibold
-                  uppercase
-                  tracking-[0.07em]
-                  text-[var(--oc-muted-soft)]
+                                                      text-[var(--oc-muted-soft)]
                   dark:text-[var(--oc-muted)]
                 "
               >
@@ -520,12 +516,12 @@ export function RaceDetails({
                   bg-[var(--oc-surface-muted)]
                   px-3
                   py-2.5
-                  text-[11px]
+                  text-[13px]
                   text-[var(--oc-text-secondary)]
                   outline-none
                   transition
                   placeholder:text-[var(--oc-muted-soft)]
-                  focus:border-emerald-500/35
+                  focus:border-[var(--oc-success)]/30
                   focus:bg-[var(--oc-surface)]
                   dark:border-[var(--oc-border)]
                   dark:bg-[var(--oc-surface-muted)]
@@ -561,7 +557,7 @@ export function RaceDetails({
                 gap-1.5
                 rounded-[8px]
                 px-3
-                text-[10px]
+                text-[13px]
                 font-semibold
                 text-red-500
                 transition
@@ -597,7 +593,7 @@ export function RaceDetails({
                   h-9
                   rounded-[8px]
                   px-3
-                  text-[10px]
+                  text-[13px]
                   font-semibold
                   text-[var(--oc-muted-soft)]
                   transition
@@ -626,16 +622,16 @@ export function RaceDetails({
                   gap-1.5
                   rounded-[8px]
                   border
-                  border-emerald-500/25
-                  bg-emerald-500/[0.08]
+                  border-[var(--oc-success)]/30
+                  bg-[var(--oc-success-soft)]
                   px-3
-                  text-[10px]
+                  text-[13px]
                   font-semibold
-                  text-emerald-700
+                  text-[var(--oc-success)]
                   transition
-                  hover:bg-emerald-500/[0.13]
+                  hover:bg-[var(--oc-success-soft)]
                   disabled:opacity-40
-                  dark:text-emerald-400
+                 
                 "
                 disabled={
                   saving
@@ -738,7 +734,7 @@ export function RaceDetails({
             <p
               className="
                 mt-2
-                text-[11px]
+                text-[13px]
                 leading-5
                 text-[var(--oc-muted)]
                 dark:text-[var(--oc-muted-soft)]
@@ -760,7 +756,7 @@ export function RaceDetails({
                   bg-red-50
                   px-3
                   py-2
-                  text-[10px]
+                  text-[13px]
                   text-red-600
                   dark:bg-red-500/[0.06]
                   dark:text-red-400
@@ -784,7 +780,7 @@ export function RaceDetails({
                   h-9
                   rounded-[8px]
                   px-3
-                  text-[10px]
+                  text-[13px]
                   font-semibold
                   text-[var(--oc-muted)]
                   transition
@@ -810,7 +806,7 @@ export function RaceDetails({
                   rounded-[8px]
                   bg-red-600
                   px-3
-                  text-[10px]
+                  text-[13px]
                   font-semibold
                   text-white
                   transition

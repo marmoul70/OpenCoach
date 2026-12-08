@@ -215,10 +215,10 @@ export function AvailabilityWidget({
               + 'dark:bg-rose-400/[0.045]'
             )
           : (
-              'border-black/[0.065] '
-              + 'bg-white '
-              + 'dark:border-white/[0.065] '
-              + 'dark:bg-[#151b1f]'
+              'border-[var(--oc-border)] '
+              + 'bg-[var(--oc-surface)] '
+              + ' '
+              + ''
             ),
       ].join(' ')}
     >
@@ -255,10 +255,10 @@ export function AvailabilityWidget({
                   + 'dark:text-rose-400'
                 )
               : (
-                  'bg-slate-100 '
-                  + 'text-slate-400 '
-                  + 'dark:bg-white/[0.04] '
-                  + 'dark:text-slate-500'
+                  'bg-[var(--oc-surface-muted)] '
+                  + 'text-[var(--oc-muted)] '
+                  + ' '
+                  + ''
                 ),
           ].join(' ')}
         >
@@ -289,8 +289,8 @@ export function AvailabilityWidget({
               className="
                 text-[13px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-200
+                text-[var(--oc-text)]
+               
               "
             >
               Disponibilité
@@ -306,9 +306,7 @@ export function AvailabilityWidget({
                   py-0.5
                   text-[8px]
                   font-bold
-                  uppercase
-                  tracking-[0.06em]
-                  text-rose-700
+                                                      text-rose-700
                   dark:text-rose-400
                 "
               >
@@ -334,10 +332,10 @@ export function AvailabilityWidget({
           <p
             className="
               mt-1
-              text-[10px]
+              text-[13px]
               leading-4
-              text-slate-400
-              dark:text-slate-500
+              text-[var(--oc-muted)]
+             
             "
           >
             {current
@@ -370,11 +368,11 @@ export function AvailabilityWidget({
                   + 'text-white'
                 )
               : (
-                  'border-black/[0.10] '
+                  'border-[var(--oc-border)] '
                   + 'text-transparent '
-                  + 'group-hover:border-black/[0.18] '
-                  + 'dark:border-white/[0.12] '
-                  + 'dark:group-hover:border-white/[0.20]'
+                  + 'group-hover:border-[var(--oc-border)] '
+                  + ' '
+                  + ''
                 ),
           ].join(' ')}
         >
@@ -403,12 +401,10 @@ export function AvailabilityWidget({
               className="
                 mb-1.5
                 block
-                text-[9px]
+                text-[13px]
                 font-bold
-                uppercase
-                tracking-[0.07em]
-                text-slate-400
-                dark:text-slate-500
+                                                text-[var(--oc-muted)]
+               
               "
             >
               Motif
@@ -434,20 +430,20 @@ export function AvailabilityWidget({
                 resize-y
                 rounded-[9px]
                 border
-                border-black/[0.08]
+                border-[var(--oc-border)]
                 bg-white/70
                 px-3
                 py-2.5
-                text-[11px]
+                text-[13px]
                 leading-5
-                text-slate-700
+                text-[var(--oc-text-secondary)]
                 outline-none
                 transition
-                placeholder:text-slate-300
+                placeholder:text-[var(--oc-muted-soft)]
                 focus:border-rose-400/35
-                dark:border-white/[0.08]
-                dark:bg-white/[0.025]
-                dark:text-slate-200
+               
+               
+               
               "
             />
           </label>
@@ -464,10 +460,10 @@ export function AvailabilityWidget({
           >
             <span
               className="
-                text-[9px]
+                text-[13px]
                 tabular-nums
-                text-slate-400
-                dark:text-slate-500
+                text-[var(--oc-muted)]
+               
               "
             >
               {currentReason.length}/500
@@ -489,7 +485,7 @@ export function AvailabilityWidget({
                 border-rose-400/25
                 bg-rose-400/[0.07]
                 px-3
-                text-[9.5px]
+                text-[13px]
                 font-semibold
                 text-rose-700
                 transition

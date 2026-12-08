@@ -108,7 +108,7 @@ export function NotificationBell({
             absolute right-0.5 top-0.5 flex min-h-[17px] min-w-[17px]
             items-center justify-center rounded-full border-2
             border-[var(--oc-surface)] bg-rose-500 px-1
-            text-[9px] font-bold leading-none text-white
+            text-[13px] font-bold leading-none text-white
           ">
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
@@ -145,10 +145,10 @@ export function NotificationBell({
               <div className="flex min-w-0 items-center gap-2">
                 {embedded && <Bell className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" />}
                 <div className="min-w-0">
-                  <h2 className="text-[12px] font-semibold text-[var(--oc-text)]">
+                  <h2 className="text-[13px] font-semibold text-[var(--oc-text)]">
                     Notifications
                   </h2>
-                  <p className="mt-0.5 text-[10px] text-[var(--oc-muted)]">
+                  <p className="mt-0.5 text-[13px] text-[var(--oc-muted)]">
                     {unreadCount} non lue(s)
                   </p>
                 </div>
@@ -157,7 +157,7 @@ export function NotificationBell({
                 type="button"
                 onClick={viewAll}
                 className="
-                  shrink-0 text-[10px] font-semibold text-[var(--oc-accent)]
+                  shrink-0 text-[13px] font-semibold text-[var(--oc-accent)]
                   hover:underline
                 "
               >
@@ -167,16 +167,16 @@ export function NotificationBell({
 
             <div className={embedded ? "max-h-[26vh] overflow-y-auto rounded-xl bg-[var(--oc-surface-muted)]/45" : "max-h-[min(420px,65vh)] overflow-y-auto"}>
               {loading && items.length === 0 ? (
-                <p className="px-4 py-8 text-center text-xs text-[var(--oc-muted)]">
+                <p className="px-4 py-8 text-center text-[13px] text-[var(--oc-muted)]">
                   Chargement…
                 </p>
               ) : items.length === 0 ? (
                 <div className={embedded ? "flex flex-col items-center px-4 py-5 text-center" : "flex flex-col items-center px-5 py-9 text-center"}>
                   <Inbox className="h-7 w-7 text-[var(--oc-muted-soft)]" />
-                  <p className="mt-2 text-xs font-semibold text-[var(--oc-text)]">
+                  <p className="mt-2 text-[13px] font-semibold text-[var(--oc-text)]">
                     Aucune notification
                   </p>
-                  <p className="mt-1 text-[10px] text-[var(--oc-muted)]">
+                  <p className="mt-1 text-[13px] text-[var(--oc-muted)]">
                     Tes prochaines alertes apparaîtront ici.
                   </p>
                 </div>
@@ -200,13 +200,13 @@ export function NotificationBell({
                           item.read_at ? 'bg-transparent' : 'bg-[var(--oc-accent)]',
                         ].join(' ')} />
                         <span className="min-w-0 flex-1">
-                          <span className="block text-[11px] font-semibold text-[var(--oc-text)]">
+                          <span className="block text-[13px] font-semibold text-[var(--oc-text)]">
                             {item.title}
                           </span>
-                          <span className="mt-1 block text-[10px] leading-4 text-[var(--oc-muted)]">
+                          <span className="mt-1 block text-[13px] leading-4 text-[var(--oc-muted)]">
                             {item.body}
                           </span>
-                          <span className="mt-1.5 block text-[9px] text-[var(--oc-muted-soft)]">
+                          <span className="mt-1.5 block text-[13px] text-[var(--oc-muted-soft)]">
                             {formatNotificationDate(item.created_at)}
                           </span>
                         </span>
@@ -222,7 +222,7 @@ export function NotificationBell({
                 <button
                   type="button"
                   onClick={viewAll}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--oc-surface-muted)] px-3 py-2.5 text-[10px] font-semibold text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-hover)]"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--oc-surface-muted)] px-3 py-2.5 text-[13px] font-semibold text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-hover)]"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
                   Ouvrir le centre de notifications

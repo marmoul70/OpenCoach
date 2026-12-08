@@ -34,12 +34,12 @@ export function AthleteSection({
       className="
         rounded-[14px]
         border
-        border-black/[0.07]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         p-3.5
         shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-        dark:border-white/[0.075]
-        dark:bg-[#151b1f]
+       
+       
         sm:p-4
       "
     >
@@ -67,10 +67,10 @@ export function AthleteSection({
               items-center
               justify-center
               rounded-[9px]
-              bg-emerald-50
-              text-emerald-600
-              dark:bg-emerald-500/[0.08]
-              dark:text-emerald-400
+              bg-[var(--oc-accent-soft)]
+              text-[var(--oc-accent)]
+             
+             
             "
           >
             {icon}
@@ -81,8 +81,8 @@ export function AthleteSection({
               className="
                 text-[12.5px]
                 font-semibold
-                text-slate-900
-                dark:text-slate-100
+                text-[var(--oc-text)]
+               
               "
             >
               {title}
@@ -91,9 +91,9 @@ export function AthleteSection({
             <p
               className="
                 mt-0.5
-                text-[9.5px]
-                text-slate-400
-                dark:text-slate-500
+                text-[13px]
+                text-[var(--oc-muted)]
+               
               "
             >
               {description}
@@ -113,18 +113,18 @@ export function AthleteSection({
               gap-1.5
               rounded-[8px]
               border
-              border-black/[0.06]
+              border-[var(--oc-border)]
               px-2.5
-              text-[10px]
+              text-[13px]
               font-semibold
-              text-slate-500
+              text-[var(--oc-muted)]
               transition
-              hover:bg-slate-50
-              hover:text-slate-900
-              dark:border-white/[0.065]
-              dark:text-slate-400
-              dark:hover:bg-white/[0.04]
-              dark:hover:text-white
+              hover:bg-[var(--oc-surface-hover)]
+              hover:text-[var(--oc-text)]
+             
+             
+             
+             
             "
           >
             <Pencil
@@ -152,14 +152,14 @@ export function AthleteSection({
             items-center
             gap-1.5
             rounded-[8px]
-            bg-emerald-50
+            bg-[var(--oc-accent-soft)]
             px-2.5
             py-2
-            text-[10px]
+            text-[13px]
             font-semibold
-            text-emerald-700
-            dark:bg-emerald-500/[0.07]
-            dark:text-emerald-400
+            text-[var(--oc-accent)]
+           
+           
           "
         >
           <Check
@@ -181,9 +181,9 @@ export function AthleteSection({
             justify-end
             gap-2
             border-t
-            border-black/[0.055]
+            border-[var(--oc-border)]
             pt-3
-            dark:border-white/[0.06]
+           
           "
         >
           <button
@@ -193,13 +193,13 @@ export function AthleteSection({
               h-8
               rounded-[8px]
               px-3
-              text-[10.5px]
+              text-[13px]
               font-semibold
-              text-slate-400
-              hover:bg-slate-50
-              hover:text-slate-700
-              dark:hover:bg-white/[0.04]
-              dark:hover:text-slate-200
+              text-[var(--oc-muted)]
+              hover:bg-[var(--oc-surface-hover)]
+              hover:text-[var(--oc-text-secondary)]
+             
+             
             "
           >
             Annuler
@@ -213,13 +213,13 @@ export function AthleteSection({
             className="
               h-8
               rounded-[8px]
-              bg-emerald-600
+              bg-[var(--oc-accent)]
               px-3
-              text-[10.5px]
+              text-[13px]
               font-semibold
               text-white
               transition
-              hover:bg-emerald-700
+              hover:bg-[var(--oc-accent-hover)]
             "
           >
             Enregistrer
@@ -246,9 +246,9 @@ export function MetricTile({
     <div
       className="
         rounded-[10px]
-        bg-slate-50
+        bg-[var(--oc-surface-muted)]
         p-3
-        dark:bg-white/[0.025]
+       
       "
     >
       <div
@@ -256,7 +256,7 @@ export function MetricTile({
           flex
           items-center
           gap-1.5
-          text-slate-400
+          text-[var(--oc-muted)]
         "
       >
         {icon}
@@ -265,9 +265,7 @@ export function MetricTile({
           className="
             text-[8.5px]
             font-semibold
-            uppercase
-            tracking-[0.07em]
-          "
+                                  "
         >
           {label}
         </span>
@@ -286,8 +284,8 @@ export function MetricTile({
             text-[15px]
             font-bold
             tabular-nums
-            text-slate-900
-            dark:text-slate-100
+            text-[var(--oc-text)]
+           
           "
         >
           {value}
@@ -297,7 +295,7 @@ export function MetricTile({
           <span
             className="
               text-[8.5px]
-              text-slate-400
+              text-[var(--oc-muted)]
             "
           >
             {unit}
@@ -317,12 +315,10 @@ export function SmallHeading({
   return (
     <p
       className="
-        text-[9px]
+        text-[13px]
         font-bold
-        uppercase
-        tracking-[0.09em]
-        text-slate-400
-        dark:text-slate-500
+                        text-[var(--oc-muted)]
+       
       "
     >
       {children}
@@ -346,16 +342,16 @@ export function InfoRow({
         justify-between
         rounded-[9px]
         border
-        border-black/[0.055]
+        border-[var(--oc-border)]
         px-2.5
         py-2
-        dark:border-white/[0.055]
+       
       "
     >
       <span
         className="
-          text-[9.5px]
-          text-slate-400
+          text-[13px]
+          text-[var(--oc-muted)]
         "
       >
         {label}
@@ -363,10 +359,10 @@ export function InfoRow({
 
       <span
         className="
-          text-[10px]
+          text-[13px]
           font-semibold
-          text-slate-700
-          dark:text-slate-300
+          text-[var(--oc-text-secondary)]
+         
         "
       >
         {value}
@@ -392,23 +388,23 @@ export function ChoiceButton({
       className={[
         (
           'h-9 rounded-[8px] border '
-          + 'text-[10px] '
+          + 'text-[13px] '
           + 'font-semibold transition'
         ),
         active
           ? (
-              'border-emerald-500/30 '
-              + 'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/[0.08] '
-              + 'dark:text-emerald-400'
+              'border-[var(--oc-accent)]/30 '
+              + 'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)] '
+              + ' '
+              + ''
             )
           : (
-              'border-black/[0.06] '
-              + 'bg-slate-50 '
-              + 'text-slate-400 '
-              + 'dark:border-white/[0.06] '
-              + 'dark:bg-white/[0.02]'
+              'border-[var(--oc-border)] '
+              + 'bg-[var(--oc-surface-muted)] '
+              + 'text-[var(--oc-muted)] '
+              + ' '
+              + ''
             ),
       ].join(' ')}
     >
@@ -437,12 +433,10 @@ export function ModernNumberField({
         className="
           mb-1.5
           block
-          text-[9px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.07em]
-          text-slate-400
-          dark:text-slate-500
+                              text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -455,13 +449,13 @@ export function ModernNumberField({
           items-center
           rounded-[9px]
           border
-          border-black/[0.07]
-          bg-slate-50/60
-          focus-within:border-emerald-500/40
+          border-[var(--oc-border)]
+          bg-[var(--oc-surface-muted)]
+          focus-within:border-[var(--oc-accent)]/30
           focus-within:ring-2
-          focus-within:ring-emerald-500/[0.08]
-          dark:border-white/[0.07]
-          dark:bg-white/[0.025]
+          focus-within:ring-[var(--oc-accent)]/20
+         
+         
         "
       >
         <input
@@ -478,11 +472,11 @@ export function ModernNumberField({
             flex-1
             bg-transparent
             px-3
-            text-[11.5px]
+            text-[13px]
             font-medium
-            text-slate-900
+            text-[var(--oc-text)]
             outline-none
-            dark:text-slate-100
+           
           "
         />
 
@@ -490,8 +484,8 @@ export function ModernNumberField({
           <span
             className="
               pr-3
-              text-[9px]
-              text-slate-400
+              text-[13px]
+              text-[var(--oc-muted)]
             "
           >
             {unit}
@@ -532,18 +526,18 @@ export function MiniInput({
         w-full
         rounded-[7px]
         border
-        border-black/[0.06]
-        bg-slate-50
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface-muted)]
         px-2
-        text-[10px]
-        text-slate-700
+        text-[13px]
+        text-[var(--oc-text-secondary)]
         outline-none
-        placeholder:text-slate-300
-        focus:border-emerald-500/35
-        dark:border-white/[0.06]
-        dark:bg-white/[0.025]
-        dark:text-slate-300
-        dark:placeholder:text-slate-600
+        placeholder:text-[var(--oc-muted-soft)]
+        focus:border-[var(--oc-accent)]/30
+       
+       
+       
+        dark:placeholder:text-[var(--oc-text-secondary)]
       "
     />
   )

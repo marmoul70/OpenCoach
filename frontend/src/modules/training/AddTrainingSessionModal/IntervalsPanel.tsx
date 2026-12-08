@@ -58,8 +58,8 @@ export function IntervalsPanel({
             items-center
             justify-center
             rounded-full
-            bg-emerald-500/[0.07]
-            dark:bg-emerald-400/[0.07]
+            bg-[var(--oc-success-soft)]
+           
           "
         >
           <LoaderCircle
@@ -67,8 +67,8 @@ export function IntervalsPanel({
               h-5
               w-5
               animate-spin
-              text-emerald-600
-              dark:text-emerald-400
+              text-[var(--oc-success)]
+             
             "
           />
         </div>
@@ -76,7 +76,7 @@ export function IntervalsPanel({
         <div className="text-center">
           <p
             className="
-              text-[11.5px]
+              text-[13px]
               font-semibold
               text-[var(--oc-text-secondary)]
               text-[var(--oc-text-secondary)]
@@ -88,7 +88,7 @@ export function IntervalsPanel({
           <p
             className="
               mt-0.5
-              text-[10px]
+              text-[13px]
               text-[var(--oc-muted)]
               text-[var(--oc-muted)]
             "
@@ -114,12 +114,10 @@ export function IntervalsPanel({
         <div>
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.11em]
-              text-emerald-600
-              dark:text-emerald-400
+                                          text-[var(--oc-success)]
+             
             "
           >
             Activités disponibles
@@ -128,7 +126,7 @@ export function IntervalsPanel({
           <p
             className="
               mt-0.5
-              text-[11px]
+              text-[13px]
               text-[var(--oc-muted)]
               text-[var(--oc-muted)]
             "
@@ -153,7 +151,7 @@ export function IntervalsPanel({
             border-[var(--oc-border)]
             bg-[var(--oc-surface)]
             px-2.5
-            text-[10px]
+            text-[13px]
             font-semibold
             text-[var(--oc-muted)]
             transition
@@ -211,7 +209,7 @@ export function IntervalsPanel({
           <p
             className="
               mt-2
-              text-[11.5px]
+              text-[13px]
               font-semibold
               text-[var(--oc-text-secondary)]
               text-[var(--oc-muted)]
@@ -225,7 +223,7 @@ export function IntervalsPanel({
               mx-auto
               mt-1
               max-w-[300px]
-              text-[10px]
+              text-[13px]
               leading-4
               text-[var(--oc-muted)]
               text-[var(--oc-muted)]

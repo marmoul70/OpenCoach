@@ -163,10 +163,10 @@ export function WeatherPage() {
               animate-spin
               rounded-full
               border-[2.5px]
-              border-slate-200
-              border-t-emerald-500
-              dark:border-white/[0.10]
-              dark:border-t-emerald-400
+              border-[var(--oc-border)]
+              border-t-[var(--oc-accent)]
+             
+              dark:border-t-[var(--oc-accent)]
             "
             aria-hidden="true"
           />
@@ -218,8 +218,8 @@ export function WeatherPage() {
                 mt-3
                 text-[13px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-100
+                text-[var(--oc-text)]
+               
               "
             >
               Météo indisponible
@@ -228,10 +228,10 @@ export function WeatherPage() {
             <p
               className="
                 mt-1.5
-                text-[10.5px]
+                text-[13px]
                 leading-relaxed
-                text-slate-500
-                dark:text-slate-400
+                text-[var(--oc-muted)]
+               
               "
             >
               {error}

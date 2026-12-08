@@ -35,7 +35,7 @@ export function NotificationPreference({
         px-4
         py-3
         last:border-b-0
-        dark:border-white/[0.06]
+       
       "
     >
       <div
@@ -49,10 +49,10 @@ export function NotificationPreference({
           ),
           checked
             ? (
-                'bg-emerald-50 '
-                + 'text-emerald-600 '
-                + 'dark:bg-emerald-500/[0.07] '
-                + 'dark:text-emerald-400'
+                'bg-[var(--oc-success-soft)] '
+                + 'text-[var(--oc-success)] '
+                + ' '
+                + ''
               )
             : (
                 'bg-[var(--oc-surface-muted)] '
@@ -72,7 +72,7 @@ export function NotificationPreference({
       >
         <p
           className="
-            text-[10.5px]
+            text-[13px]
             font-semibold
             text-[var(--oc-text-secondary)]
             dark:text-[var(--oc-muted-soft)]
@@ -84,7 +84,7 @@ export function NotificationPreference({
         <p
           className="
             mt-0.5
-            text-[9px]
+            text-[13px]
             leading-4
             text-[var(--oc-muted-soft)]
             dark:text-[var(--oc-muted)]
@@ -140,7 +140,7 @@ export function SubPreference({
       <span
         className="
           flex-1
-          text-[9.5px]
+          text-[13px]
           font-medium
           text-[var(--oc-muted)]
           dark:text-[var(--oc-muted-soft)]
@@ -178,7 +178,7 @@ export function FutureNotification({
         px-4
         py-3
         opacity-55
-        dark:border-white/[0.06]
+       
       "
     >
       <div
@@ -200,7 +200,7 @@ export function FutureNotification({
       <div className="flex-1">
         <p
           className="
-            text-[10px]
+            text-[13px]
             font-semibold
             text-[var(--oc-muted)]
             dark:text-[var(--oc-muted-soft)]
@@ -275,19 +275,19 @@ function ModernToggle({
           + 'transition-all duration-200 '
           + 'focus-visible:outline-none '
           + 'focus-visible:ring-2 '
-          + 'focus-visible:ring-emerald-500/20 '
+          + 'focus-visible:ring-[var(--oc-accent)]/20 '
           + 'disabled:cursor-not-allowed '
           + 'disabled:opacity-35'
         ),
         checked
           ? (
-              'border-emerald-600 '
-              + 'bg-emerald-600'
+              'border-[var(--oc-success)]/30 '
+              + 'bg-[var(--oc-accent)]'
             )
           : (
               'border-[var(--oc-border)] '
               + 'bg-[var(--oc-surface-muted)] '
-              + 'dark:border-white/[0.08] '
+              + ' '
               + 'dark:bg-[var(--oc-surface-muted)]'
             ),
       ].join(' ')}
@@ -334,9 +334,7 @@ export function SummaryMetric({
         className="
           text-[8.5px]
           font-semibold
-          uppercase
-          tracking-[0.08em]
-          text-[var(--oc-muted-soft)]
+                              text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted)]
         "
       >
@@ -380,10 +378,10 @@ export function NotificationStatus({
         ),
         enabled
           ? (
-              'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/[0.08] '
-              + 'dark:text-emerald-400'
+              'bg-[var(--oc-success-soft)] '
+              + 'text-[var(--oc-success)] '
+              + ' '
+              + ''
             )
           : (
               'bg-[var(--oc-surface-muted)] '
@@ -400,7 +398,7 @@ export function NotificationStatus({
             + 'rounded-full'
           ),
           enabled
-            ? 'bg-emerald-500'
+            ? 'bg-[var(--oc-accent)]'
             : 'bg-[var(--oc-muted-soft)]',
         ].join(' ')}
       />
@@ -436,7 +434,7 @@ export function StateMessage({
         (
           'flex items-start gap-2 '
           + 'border-t px-4 py-2.5 '
-          + 'text-[9.5px]'
+          + 'text-[13px]'
         ),
         tone === 'warning'
           ? (
@@ -450,7 +448,7 @@ export function StateMessage({
               'border-[var(--oc-border)] '
               + 'bg-[var(--oc-surface-muted)] '
               + 'text-[var(--oc-muted-soft)] '
-              + 'dark:border-white/[0.06] '
+              + ' '
               + 'dark:bg-[var(--oc-surface-muted)]'
             ),
       ].join(' ')}

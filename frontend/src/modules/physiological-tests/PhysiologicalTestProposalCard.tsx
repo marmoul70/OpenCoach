@@ -223,11 +223,11 @@ export function PhysiologicalTestProposalCard() {
         overflow-hidden
         rounded-[14px]
         border
-        border-emerald-500/15
-        bg-white
+        border-[var(--oc-success)]/30
+        bg-[var(--oc-surface)]
         shadow-[0_1px_2px_rgba(15,23,42,0.02)]
-        dark:border-emerald-400/15
-        dark:bg-[#171d21]
+       
+       
         dark:shadow-none
       "
     >
@@ -258,12 +258,12 @@ export function PhysiologicalTestProposalCard() {
               justify-center
               rounded-[10px]
               border
-              border-emerald-500/10
-              bg-emerald-500/[0.08]
-              text-emerald-600
-              dark:border-emerald-400/10
-              dark:bg-emerald-400/[0.08]
-              dark:text-emerald-300
+              border-[var(--oc-success)]/30
+              bg-[var(--oc-success-soft)]
+              text-[var(--oc-success)]
+             
+             
+             
             "
           >
             <FlaskConical
@@ -281,12 +281,10 @@ export function PhysiologicalTestProposalCard() {
             >
               <span
                 className="
-                  text-[9.5px]
+                  text-[13px]
                   font-bold
-                  uppercase
-                  tracking-[0.07em]
-                  text-emerald-600
-                  dark:text-emerald-400
+                                                      text-[var(--oc-success)]
+                 
                 "
               >
                 Recommandation du coach
@@ -298,16 +296,16 @@ export function PhysiologicalTestProposalCard() {
                   items-center
                   rounded-full
                   border
-                  border-emerald-500/15
-                  bg-emerald-500/[0.06]
+                  border-[var(--oc-success)]/30
+                  bg-[var(--oc-success-soft)]
                   px-2
                   py-0.5
                   text-[8.5px]
                   font-semibold
-                  text-emerald-700
-                  dark:border-emerald-400/15
-                  dark:bg-emerald-400/[0.06]
-                  dark:text-emerald-300
+                  text-[var(--oc-success)]
+                 
+                 
+                 
                 "
               >
                 Test physiologique
@@ -319,7 +317,7 @@ export function PhysiologicalTestProposalCard() {
                 mt-1
                 text-lg
                 font-bold
-                text-slate-800 dark:text-slate-100
+                text-[var(--oc-text)]
                 sm:text-xl
               "
             >
@@ -332,7 +330,7 @@ export function PhysiologicalTestProposalCard() {
                 max-w-3xl
                 text-sm
                 leading-6
-                text-slate-500 dark:text-slate-400
+                text-[var(--oc-muted)]
               "
             >
               {
@@ -346,9 +344,9 @@ export function PhysiologicalTestProposalCard() {
                 flex flex-wrap
                 gap-x-4
                 gap-y-2
-                text-xs
+                text-[13px]
                 font-medium
-                text-slate-500 dark:text-slate-400
+                text-[var(--oc-muted)]
               "
             >
               <span
@@ -394,9 +392,9 @@ export function PhysiologicalTestProposalCard() {
               <p
                 className="
                   mt-3
-                  text-xs
+                  text-[13px]
                   leading-5
-                  text-slate-400 dark:text-slate-500
+                  text-[var(--oc-muted)]
                 "
               >
                 Pourquoi maintenant ?
@@ -426,20 +424,20 @@ export function PhysiologicalTestProposalCard() {
               justify-center
               rounded-[9px]
               border
-              border-black/[0.06]
+              border-[var(--oc-border)]
               bg-white/70
               px-3
-              text-[10.5px]
+              text-[13px]
               font-semibold
-              text-slate-600
+              text-[var(--oc-text-secondary)]
               transition
-              hover:border-black/[0.10]
-              hover:bg-slate-100
-              dark:border-white/[0.07]
-              dark:bg-white/[0.025]
-              dark:text-slate-300
-              dark:hover:border-white/[0.11]
-              dark:hover:bg-white/[0.05]
+              hover:border-[var(--oc-border-strong)]
+              hover:bg-[var(--oc-surface-hover)]
+             
+             
+             
+             
+             
             "
             onClick={() => {
               setShowProtocol(true)
@@ -458,21 +456,21 @@ export function PhysiologicalTestProposalCard() {
               gap-2
               rounded-[9px]
               border
-              border-emerald-500/15
-              bg-emerald-500/[0.09]
+              border-[var(--oc-success)]/30
+              bg-[var(--oc-success-soft)]
               px-3
-              text-[10.5px]
+              text-[13px]
               font-semibold
-              text-emerald-700
+              text-[var(--oc-success)]
               transition
-              hover:border-emerald-500/25
-              hover:bg-emerald-500/[0.14]
+              hover:border-[var(--oc-success)]/30
+              hover:bg-[var(--oc-success-soft)]
               disabled:cursor-not-allowed
               disabled:opacity-50
-              dark:border-emerald-400/15
-              dark:bg-emerald-400/[0.08]
-              dark:text-emerald-300
-              dark:hover:bg-emerald-400/[0.13]
+             
+             
+             
+             
             "
             disabled={
               action !== null
@@ -490,10 +488,10 @@ export function PhysiologicalTestProposalCard() {
                       animate-spin
                       rounded-full
                       border-2
-                      border-emerald-700/20
-                      border-t-emerald-700
-                      dark:border-emerald-300/20
-                      dark:border-t-emerald-300
+                      border-[var(--oc-success)]/30
+                      border-t-[var(--oc-accent)]
+                     
+                      dark:border-t-[var(--oc-accent)]
                     "
                     aria-hidden="true"
                   />
@@ -521,22 +519,22 @@ export function PhysiologicalTestProposalCard() {
               gap-2
               rounded-[9px]
               border
-              border-black/[0.06]
+              border-[var(--oc-border)]
               bg-white/70
               px-3
-              text-[10.5px]
+              text-[13px]
               font-semibold
-              text-slate-600
+              text-[var(--oc-text-secondary)]
               transition
-              hover:border-black/[0.10]
-              hover:bg-slate-100
+              hover:border-[var(--oc-border-strong)]
+              hover:bg-[var(--oc-surface-hover)]
               disabled:cursor-not-allowed
               disabled:opacity-50
-              dark:border-white/[0.07]
-              dark:bg-white/[0.025]
-              dark:text-slate-300
-              dark:hover:border-white/[0.11]
-              dark:hover:bg-white/[0.05]
+             
+             
+             
+             
+             
             "
             disabled={
               action !== null
@@ -554,9 +552,9 @@ export function PhysiologicalTestProposalCard() {
                       animate-spin
                       rounded-full
                       border-2
-                      border-slate-300
+                      border-[var(--oc-border-strong)]
                       border-t-slate-600
-                      dark:border-white/[0.12]
+                     
                       dark:border-t-slate-300
                     "
                     aria-hidden="true"

@@ -209,8 +209,8 @@ export function FeelingWidgets() {
             animate-spin
             rounded-full
             border-2
-            border-emerald-500/20
-            border-t-emerald-500
+            border-[var(--oc-accent)]/30
+            border-t-[var(--oc-accent)]
           "
         />
       </div>
@@ -233,12 +233,10 @@ export function FeelingWidgets() {
           <div>
             <p
               className="
-                text-[9px]
+                text-[13px]
                 font-bold
-                uppercase
-                tracking-[0.10em]
-                text-slate-400
-                dark:text-slate-500
+                                                text-[var(--oc-muted)]
+               
               "
             >
               Check-in
@@ -250,8 +248,8 @@ export function FeelingWidgets() {
                 text-[15px]
                 font-semibold
                 tracking-[-0.02em]
-                text-slate-800
-                dark:text-slate-200
+                text-[var(--oc-text)]
+               
               "
             >
               Ton état aujourd’hui
@@ -260,10 +258,10 @@ export function FeelingWidgets() {
 
           <span
             className="
-              text-[9px]
+              text-[13px]
               font-medium
-              text-emerald-600
-              dark:text-emerald-400
+              text-[var(--oc-accent)]
+             
             "
           >
             Sauvegarde auto

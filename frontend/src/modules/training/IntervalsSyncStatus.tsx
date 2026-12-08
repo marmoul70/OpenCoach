@@ -127,7 +127,7 @@ export function IntervalsSyncStatus({
       <div className="min-w-0">
         <p
           className={[
-            'text-[11.5px] font-semibold ',
+            'text-[13px] font-semibold ',
             presentation.className,
           ].join(' ')}
         >
@@ -155,7 +155,7 @@ export function IntervalsSyncStatus({
           <p
             className="
               mt-1
-              text-[10px]
+              text-[13px]
               leading-4
               text-red-500
               dark:text-red-400
@@ -185,7 +185,7 @@ function getSyncPresentation(
           ),
         icon: CheckCircle2,
         className:
-          'text-emerald-600 dark:text-emerald-400',
+          'text-[var(--oc-success)]',
       }
 
     case 'pending':
@@ -195,7 +195,7 @@ function getSyncPresentation(
           'La séance sera envoyée à Intervals.icu.',
         icon: Clock3,
         className:
-          'text-slate-500 dark:text-slate-400',
+          'text-[var(--oc-muted)]',
       }
 
     case 'update_required':
@@ -232,7 +232,7 @@ function getSyncPresentation(
             : undefined,
         icon: CheckCircle2,
         className:
-          'text-slate-400 dark:text-slate-500',
+          'text-[var(--oc-muted)]',
       }
 
     default:

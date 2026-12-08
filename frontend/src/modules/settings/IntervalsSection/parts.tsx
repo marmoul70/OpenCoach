@@ -28,10 +28,10 @@ export function ConnectionStatus({
         ),
         connected
           ? (
-              'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/[0.08] '
-              + 'dark:text-emerald-400'
+              'bg-[var(--oc-success-soft)] '
+              + 'text-[var(--oc-success)] '
+              + ' '
+              + ''
             )
           : (
               'bg-[var(--oc-surface-muted)] '
@@ -48,7 +48,7 @@ export function ConnectionStatus({
             + 'rounded-full'
           ),
           connected
-            ? 'bg-emerald-500'
+            ? 'bg-[var(--oc-accent)]'
             : 'bg-[var(--oc-muted-soft)]',
         ].join(' ')}
       />
@@ -105,9 +105,7 @@ export function ServiceMetric({
           className="
             text-[8.5px]
             font-semibold
-            uppercase
-            tracking-[0.07em]
-          "
+                                  "
         >
           {label}
         </span>
@@ -117,7 +115,7 @@ export function ServiceMetric({
         className="
           mt-1.5
           truncate
-          text-[11px]
+          text-[13px]
           font-semibold
           text-[var(--oc-text-secondary)]
           dark:text-[var(--oc-text-secondary)]
@@ -156,11 +154,9 @@ export function ConnectionField({
         className="
           mb-1.5
           block
-          text-[9px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.07em]
-          text-[var(--oc-muted-soft)]
+                              text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted)]
         "
       >
@@ -177,10 +173,10 @@ export function ConnectionField({
           border-[var(--oc-border)]
           bg-[var(--oc-surface-muted)]
           px-3
-          focus-within:border-emerald-500/40
+          focus-within:border-[var(--oc-success)]/30
           focus-within:ring-2
-          focus-within:ring-emerald-500/[0.08]
-          dark:border-white/[0.07]
+          focus-within:ring-[var(--oc-accent)]/20
+         
           dark:bg-[var(--oc-surface-muted)]
         "
       >
@@ -211,7 +207,7 @@ export function ConnectionField({
             min-w-0
             flex-1
             bg-transparent
-            text-[11px]
+            text-[13px]
             font-medium
             text-[var(--oc-text)]
             outline-none
@@ -227,7 +223,7 @@ export function ConnectionField({
             onClick={() => setVisible(current => !current)}
             aria-label={visible ? 'Masquer le cookie saisi' : 'Afficher le cookie saisi'}
             title={visible ? 'Masquer' : 'Afficher'}
-            className="ml-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--oc-muted-soft)] transition hover:bg-black/[0.04] hover:text-[var(--oc-text)] dark:hover:bg-white/[0.06]"
+            className="ml-2 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--oc-muted-soft)] transition hover:bg-black/[0.04] hover:text-[var(--oc-text)]"
           >
             {visible ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
           </button>
@@ -268,18 +264,18 @@ export function ModernToggle({
           + 'transition-all duration-200 '
           + 'focus-visible:outline-none '
           + 'focus-visible:ring-2 '
-          + 'focus-visible:ring-emerald-500/20'
+          + 'focus-visible:ring-[var(--oc-accent)]/20'
         ),
         checked
           ? (
-              'border-emerald-600 '
-              + 'bg-emerald-600 '
+              'border-[var(--oc-success)]/30 '
+              + 'bg-[var(--oc-accent)] '
               + 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]'
             )
           : (
               'border-[var(--oc-border)] '
               + 'bg-[var(--oc-surface-muted)] '
-              + 'dark:border-white/[0.08] '
+              + ' '
               + 'dark:bg-[var(--oc-surface-muted)]'
             ),
       ].join(' ')}
@@ -316,7 +312,7 @@ export function ModernToggle({
                 'right-[8px] '
                 + 'bg-slate-400/50 '
                 + 'opacity-70 '
-                + 'dark:bg-white/25'
+                + ''
               ),
         ].join(' ')}
       />
@@ -339,7 +335,7 @@ export function StatusMessage({
           'mt-3 flex items-start '
           + 'gap-2 rounded-[8px] '
           + 'px-2.5 py-2 '
-          + 'text-[9.5px]'
+          + 'text-[13px]'
         ),
         error
           ? (
@@ -349,10 +345,10 @@ export function StatusMessage({
               + 'dark:text-red-400'
             )
           : (
-              'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/[0.07] '
-              + 'dark:text-emerald-400'
+              'bg-[var(--oc-success-soft)] '
+              + 'text-[var(--oc-success)] '
+              + ' '
+              + ''
             ),
       ].join(' ')}
     >

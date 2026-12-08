@@ -69,10 +69,8 @@ export function SidePanelSection({
             className="
               text-[8.5px]
               font-bold
-              uppercase
-              tracking-[0.13em]
-              text-emerald-600
-              dark:text-emerald-400
+                                          text-[var(--oc-success)]
+             
             "
           >
             {eyebrow}
@@ -107,7 +105,7 @@ export function SidePanelSection({
                 (
                   'rounded-full border '
                   + 'px-2 py-0.5 '
-                  + 'text-[9px] font-semibold'
+                  + 'text-[13px] font-semibold'
                 ),
                 sectionId === 'training'
                   ? (
@@ -119,12 +117,12 @@ export function SidePanelSection({
                       + 'text-[var(--oc-muted)]'
                     )
                   : (
-                      'border-emerald-500/20 '
-                      + 'bg-emerald-500/[0.06] '
-                      + 'text-emerald-600 '
-                      + 'dark:border-emerald-400/20 '
-                      + 'dark:bg-emerald-400/[0.06] '
-                      + 'dark:text-emerald-400'
+                      'border-[var(--oc-success)]/30 '
+                      + 'bg-[var(--oc-success-soft)] '
+                      + 'text-[var(--oc-success)] '
+                      + ' '
+                      + ' '
+                      + ''
                     ),
               ].join(' ')}
             >

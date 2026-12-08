@@ -1,13 +1,9 @@
 import {
   Activity,
-  CalendarDays,
-  ChevronRight,
   Heart,
   Moon,
   CircleAlert,
-  HeartPulse,
   RefreshCw,
-  Waves,
 } from 'lucide-react'
 import {
   useEffect,
@@ -20,13 +16,17 @@ import {
   type RecoveryAssessment,
   type RecoveryMetricSummary,
   type WellnessMetricTrend,
+  type WellnessTrendPoint,
   type WellnessTrends,
 } from '../../core/wellness'
 
 import { LineChart } from '../../design-system/charts/LineChart'
 import { SidePanel } from '../../components/ui/SidePanel'
-import { PageHeader } from '../../design-system/components/PageHeader'
 import { fetchCorosConnection } from '../../core/integrations/coros'
+import { useCoachToday } from '../coach/useCoachToday'
+import { CorosFitnessCard } from '../fitness/CorosFitnessCard'
+import { ReadinessHero } from '../today/parts'
+import { CheckInCard, MetricTrendTile } from './FormeParts'
 
 type WindowSize = 7 | 14 | 30
 type HealthSectionKey = 'cardio' | 'recovery' | 'sleep'
@@ -59,6 +59,23 @@ const METRICS = [
 ] as const
 
 
+/** Tuiles « tendances » de l'onglet Forme, dans l'ordre d'affichage. */
+const TREND_TILES: Array<{
+  key: keyof WellnessTrends['metrics']
+  label: string
+  section: HealthSectionKey
+  color: string
+}> = [
+  { key: 'hrv', label: 'HRV nocturne', section: 'recovery', color: 'var(--oc-accent)' },
+  { key: 'resting_hr', label: 'FC au repos', section: 'cardio', color: 'var(--oc-zone-5)' },
+  { key: 'sleep_score', label: 'Score sommeil', section: 'sleep', color: 'var(--oc-zone-1)' },
+  { key: 'sleep_seconds', label: 'Durée de sommeil', section: 'sleep', color: 'var(--oc-zone-1)' },
+  { key: 'fitness_ctl', label: 'Forme (CTL)', section: 'recovery', color: 'var(--oc-zone-2)' },
+  { key: 'fatigue_atl', label: 'Fatigue (ATL)', section: 'recovery', color: 'var(--oc-zone-4)' },
+  { key: 'stress_avg', label: 'Stress moyen', section: 'recovery', color: 'var(--oc-zone-3)' },
+  { key: 'hrv_baseline', label: 'HRV de référence', section: 'recovery', color: 'var(--oc-accent)' },
+]
+
 const SERIES_LABELS: Record<string, string> = {
   sleep_hrv: 'HRV nocturne',
   heart_rate: 'Fréquence cardiaque',
@@ -68,7 +85,12 @@ const SERIES_LABELS: Record<string, string> = {
   temperature: 'Température',
 }
 
-export function HealthPage() {
+export function HealthPage({
+  onOpenFeeling,
+}: {
+  onOpenFeeling: () => void
+}) {
+  const { coach, loading: coachLoading } = useCoachToday()
   const [assessment, setAssessment] = useState<RecoveryAssessment | null>(null)
   const [trends, setTrends] = useState<WellnessTrends | null>(null)
   const [loading, setLoading] = useState(true)
@@ -127,148 +149,126 @@ export function HealthPage() {
     (item) => item.days === windowSize,
   )
 
+  const trendPoints = (key: keyof WellnessTrends['metrics']): WellnessTrendPoint[] => {
+    const points = trends?.metrics[key]?.points ?? []
+    if (!trends) return []
+    const end = new Date(`${trends.end_date}T12:00:00`)
+    end.setDate(end.getDate() - windowSize + 1)
+    const cutoff = end.toISOString().slice(0, 10)
+    return points.filter((point) => point.date >= cutoff)
+  }
+
   return (
-    <main className="oc-app-shell min-h-screen px-3 py-4 sm:px-5 lg:px-6">
-      <div className="mx-auto max-w-[1440px] space-y-4">
-        <PageHeader
-          eyebrow={<><HeartPulse className="h-4 w-4" /> Santé & récupération</>}
-          title="Suivi physiologique"
-          description="Données physiologiques centralisées, sommeil, fréquence cardiaque, HRV et charge d’entraînement."
-          actions={
+    <main
+      className="
+        mx-auto w-full max-w-[1180px]
+        px-4 pb-28 pt-6
+        sm:px-6
+        lg:px-10 lg:pb-16 lg:pt-10
+      "
+    >
+      <div className="space-y-6">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[15px] font-medium text-[var(--oc-muted)]">
+              Récupération et condition
+            </p>
+            <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+              Ta forme
+            </h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <p className="text-right text-[13px] text-[var(--oc-muted)]" aria-live="polite">
+              {lastCorosSyncAt
+                ? `Synchro COROS ${formatRelativeRefresh(lastCorosSyncAt, relativeTimeNow).toLowerCase()}`
+                : 'Synchro COROS inconnue'}
+            </p>
             <button
               type="button"
               onClick={() => setRefreshKey((value) => value + 1)}
               disabled={loading}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-sm font-semibold text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-hover)] disabled:opacity-50"
+              aria-label="Actualiser"
+              title="Actualiser"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-              Actualiser
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             </button>
-          }
-        />
-        <p className="mt-1 text-right text-xs text-[var(--oc-muted)]" aria-live="polite">
-          {lastCorosSyncAt
-            ? `Dernière synchro COROS : ${formatRelativeRefresh(lastCorosSyncAt, relativeTimeNow)}`
-            : 'Dernière synchro COROS : inconnue'}
-        </p>
+          </div>
+        </header>
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch">
+          <ReadinessHero
+            readiness={coach?.readiness ?? null}
+            loading={coachLoading}
+            onOpen={() => setSelectedSection('recovery')}
+          />
+          <CheckInCard onOpen={onOpenFeeling} />
+        </div>
 
         {loading && (
-          <div className="flex min-h-64 items-center justify-center oc-surface">
-            <RefreshCw className="h-7 w-7 animate-spin text-emerald-500" />
+          <div className="flex min-h-48 items-center justify-center">
+            <RefreshCw className="h-6 w-6 animate-spin text-[var(--oc-accent)]" aria-hidden="true" />
           </div>
         )}
 
         {!loading && error && (
-          <div className="flex items-start gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/5 p-5 text-sm text-rose-700 dark:text-rose-300">
-            <CircleAlert className="mt-0.5 h-5 w-5 shrink-0" />
+          <div className="flex items-start gap-3 rounded-[14px] border border-[var(--oc-danger)]/30 bg-[var(--oc-danger-soft)] p-5 text-[14px] text-[var(--oc-danger)]">
+            <CircleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
-              <p className="font-semibold">Données Santé indisponibles</p>
+              <p className="font-semibold">Données de santé indisponibles</p>
               <p className="mt-1">{error}</p>
-              <p className="mt-2 text-xs opacity-80">
-                Vérifie la connexion et l’authentification à l’API OpenCoach.
-              </p>
             </div>
           </div>
         )}
 
         {!loading && !error && assessment && trends && (
           <>
-            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <StatusCard
-                label="Source"
-                value={assessment.provider.toUpperCase()}
-                detail="Fournisseur des données quotidiennes"
-                icon={<Activity className="h-5 w-5" />}
-              />
-              <StatusCard
-                label="Dernière journée"
-                value={assessment.source_date ? formatDate(assessment.source_date) : 'Aucune'}
-                detail={statusLabel(assessment.data_status, assessment.data_age_days)}
-                icon={<CalendarDays className="h-5 w-5" />}
-              />
-              <StatusCard
-                label="Jours enregistrés · 30 j"
-                value={String(assessment.windows.find((item) => item.days === 30)?.recorded_days ?? 0)}
-                detail="Journées avec au moins une mesure"
-                icon={<HeartPulse className="h-5 w-5" />}
-              />
-              <StatusCard
-                label="Mesures détaillées"
-                value={String(assessment.time_series.reduce((total, item) => total + item.sample_count, 0))}
-                detail="Échantillons importés sur 30 jours"
-                icon={<Waves className="h-5 w-5" />}
-              />
-            </section>
-
-            <section className="grid gap-3 lg:grid-cols-3">
-              {HEALTH_SECTIONS.map((section) => {
-                const Icon = section.icon
-                const available = section.metrics
-                  .map((key) => ({ key, metric: selectedWindow?.metrics[key] }))
-                  .filter((item) => item.metric?.current != null)
-                return (
-                  <button
-                    key={section.key}
-                    type="button"
-                    onClick={() => setSelectedSection(section.key)}
-                    className="group min-w-0 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--oc-accent)] hover:shadow-md"
-                    aria-label={`Ouvrir le détail ${section.title}`}
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
-                          <Icon className="h-[18px] w-[18px]" />
-                        </span>
-                        <div>
-                          <h2 className="font-semibold text-[var(--oc-text)]">{section.title}</h2>
-                          <p className="text-xs text-[var(--oc-muted)]">{available.length} indicateurs disponibles</p>
-                        </div>
-                      </div>
-                      <ChevronRight className="h-5 w-5 shrink-0 text-[var(--oc-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--oc-accent)]" />
-                    </div>
-                    <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
-                      {section.metrics.slice(0, 4).map((key) => {
-                        const metric = selectedWindow?.metrics[key]
-                        const definition = METRICS.find((item) => item.key === key)
-                        return (
-                          <div key={key} className="min-w-0">
-                            <p className="truncate text-[11px] text-[var(--oc-muted)]">{definition?.label ?? key}</p>
-                            <p className="mt-0.5 truncate text-base font-semibold tabular-nums text-[var(--oc-text)]">
-                              {metric?.current == null ? '—' : formatMetric(metric.current, definition?.unit ?? '')}
-                            </p>
-                          </div>
-                        )
-                      })}
-                    </div>
-                    <p className="mt-3 border-t border-[var(--oc-border)] pt-2 text-xs text-[var(--oc-muted)]">
-                      {section.description}
-                    </p>
-                  </button>
-                )
-              })}
-            </section>
-
-            <section className="oc-surface flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
-              <div>
-                <h2 className="text-sm font-semibold text-[var(--oc-text)]">Période d’analyse</h2>
-                <p className="mt-0.5 text-xs text-[var(--oc-muted)]">
-                  {selectedWindow ? `${selectedWindow.recorded_days}/${selectedWindow.days} jours couverts · ${Math.round(selectedWindow.coverage_ratio * 100)} %` : 'Données indisponibles'}
-                </p>
+            <section aria-label="Tendances">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
+                <div>
+                  <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tendances</h2>
+                  <p className="text-[13px] text-[var(--oc-muted)]">
+                    {selectedWindow
+                      ? `${selectedWindow.recorded_days} jours mesurés sur ${selectedWindow.days}`
+                      : 'Données indisponibles'}
+                  </p>
+                </div>
+                <div role="group" aria-label="Période d’historique" className="flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
+                  {([7, 14, 30] as const).map((days) => (
+                    <button
+                      key={days}
+                      type="button"
+                      onClick={() => setWindowSize(days)}
+                      aria-pressed={windowSize === days}
+                      className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${windowSize === days ? 'bg-[var(--oc-surface)] text-[var(--oc-text)] shadow-sm ring-1 ring-[var(--oc-border)]' : 'text-[var(--oc-muted)] hover:text-[var(--oc-text)]'}`}
+                    >
+                      {days} j
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="inline-flex w-fit rounded-xl bg-[var(--oc-surface-muted)] p-1" aria-label="Période d’historique">
-                {([7, 14, 30] as const).map((days) => (
-                  <button
-                    key={days}
-                    type="button"
-                    onClick={() => setWindowSize(days)}
-                    aria-pressed={windowSize === days}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${windowSize === days ? 'bg-[var(--oc-surface)] text-emerald-700 shadow-sm ring-1 ring-[var(--oc-border)] dark:text-emerald-300' : 'text-[var(--oc-muted)] hover:text-[var(--oc-text)]'}`}
-                  >
-                    {days} j
-                  </button>
-                ))}
+
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {TREND_TILES.map((tile) => {
+                  const metric = selectedWindow?.metrics[tile.key]
+                  const definition = METRICS.find((item) => item.key === tile.key)
+                  const unit = definition?.unit ?? ''
+                  return (
+                    <MetricTrendTile
+                      key={tile.key}
+                      label={tile.label}
+                      value={metric?.current == null ? '—' : formatMetric(metric.current, unit)}
+                      detail={metric?.average == null ? 'Pas de moyenne' : `moy. ${windowSize} j : ${formatMetric(metric.average, unit)}`}
+                      points={trendPoints(tile.key)}
+                      color={tile.color}
+                      onOpen={() => setSelectedSection(tile.section)}
+                    />
+                  )
+                })}
               </div>
             </section>
+
+            <CorosFitnessCard />
 
             <SidePanel
               open={selectedSection !== null}
@@ -284,7 +284,7 @@ export function HealthPage() {
                   <div className="space-y-5">
                     <div>
                       <p className="text-sm text-[var(--oc-text-secondary)]">{section.description}</p>
-                      <div className="mt-2 flex flex-wrap gap-2 text-xs text-[var(--oc-muted)]">
+                      <div className="mt-2 flex flex-wrap gap-2 text-[13px] text-[var(--oc-muted)]">
                         <span className="rounded-lg bg-[var(--oc-surface-muted)] px-2.5 py-1">{windowSize} derniers jours</span>
                         <span className="rounded-lg bg-[var(--oc-surface-muted)] px-2.5 py-1">{selectedWindow.recorded_days}/{selectedWindow.days} jours couverts</span>
                       </div>
@@ -354,12 +354,12 @@ export function HealthPage() {
                             if (selectedSection === 'recovery') return series.metric === 'sleep_hrv' || series.metric === 'stress'
                             return series.metric === 'respiration_rate' || series.metric === 'temperature'
                           }).map((series) => (
-                            <div key={series.metric} className="rounded-xl border border-[var(--oc-border)] p-3">
+                            <div key={series.metric} className="rounded-[8px] border border-[var(--oc-border)] p-3">
                               <div className="flex items-center justify-between gap-2">
                                 <p className="text-sm font-semibold text-[var(--oc-text)]">{SERIES_LABELS[series.metric] ?? series.metric}</p>
-                                <span className="text-xs text-[var(--oc-muted)]">{series.sample_count} mesures</span>
+                                <span className="text-[13px] text-[var(--oc-muted)]">{series.sample_count} mesures</span>
                               </div>
-                              <p className="mt-2 text-xl font-bold text-[var(--oc-text)]">{formatNumber(series.current)} <span className="text-xs font-medium text-[var(--oc-muted)]">{series.unit ?? ''}</span></p>
+                              <p className="mt-2 text-xl font-bold text-[var(--oc-text)]">{formatNumber(series.current)} <span className="text-[13px] font-medium text-[var(--oc-muted)]">{series.unit ?? ''}</span></p>
                               <div className="mt-2 grid grid-cols-3 gap-2">
                                 <MiniValue label="Moyenne" value={formatNumber(series.average)} />
                                 <MiniValue label="Minimum" value={formatNumber(series.minimum)} />
@@ -375,20 +375,11 @@ export function HealthPage() {
               })()}
             </SidePanel>
 
-            {assessment.subjective && (
-              <section className="oc-surface p-4">
-                <h2 className="oc-type-card-title text-[var(--oc-text)]">Ressenti du jour</h2>
-                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-                  <MiniValue label="Fatigue" value={String(assessment.subjective.fatigue) + '/5'} />
-                  <MiniValue label="Douleur" value={String(assessment.subjective.pain) + '/5'} />
-                  <MiniValue label="Motivation" value={String(assessment.subjective.motivation) + '/5'} />
-                  <MiniValue label="État" value={assessment.subjective.illness_status} />
-                  <MiniValue label="Traitement" value={assessment.subjective.treatment_impact} />
-                </div>
-              </section>
-            )}
+            <p className="px-1 text-[13px] text-[var(--oc-muted)]">
+              Source {assessment.provider.toUpperCase()} · dernière journée {assessment.source_date ? formatDate(assessment.source_date) : 'aucune'} · {statusLabel(assessment.data_status, assessment.data_age_days)}
+            </p>
 
-            <p className="text-xs leading-relaxed text-[var(--oc-muted)]">
+            <p className="px-1 text-[13px] leading-relaxed text-[var(--oc-muted)]">
               Les valeurs absentes sont affichées « — » et ne sont jamais remplacées par zéro. Ces indicateurs décrivent les mesures enregistrées ; ils ne constituent pas un diagnostic médical et ne modifient pas automatiquement le score Readiness.
             </p>
           </>
@@ -454,30 +445,6 @@ function TrendChart({
   )
 }
 
-function StatusCard({
-  label,
-  value,
-  detail,
-  icon,
-}: {
-  label: string
-  value: string
-  detail: string
-  icon: React.ReactNode
-}) {
-  return (
-    <div className="relative min-w-0 overflow-hidden rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface-raised)] p-3 shadow-[var(--oc-shadow-card)]">
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500/80 via-teal-400/50 to-transparent" />
-      <div className="flex items-center justify-between gap-3">
-        <span className="oc-type-label font-semibold uppercase tracking-wide text-[var(--oc-muted)]">{label}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--oc-accent-soft)] text-[var(--oc-accent)] [&>svg]:h-4 [&>svg]:w-4">{icon}</span>
-      </div>
-      <p className="mt-2 break-words text-xl font-bold tracking-tight tabular-nums text-[var(--oc-text)]">{value}</p>
-      <p className="mt-1 oc-type-secondary leading-relaxed">{detail}</p>
-    </div>
-  )
-}
-
 function MetricTile({
   label,
   unit,
@@ -500,15 +467,15 @@ function MetricTile({
       <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[var(--oc-border)] pt-2">
         <div className="min-w-0">
           <p className="oc-type-caption">Moyenne</p>
-          <p className="mt-0.5 truncate text-[11px] font-semibold tabular-nums text-[var(--oc-text-secondary)]">{metric?.average == null ? '—' : formatMetric(metric.average, unit)}</p>
+          <p className="mt-0.5 truncate text-[13px] font-semibold tabular-nums text-[var(--oc-text-secondary)]">{metric?.average == null ? '—' : formatMetric(metric.average, unit)}</p>
         </div>
         <div className="min-w-0">
           <p className="oc-type-caption">Mesures</p>
-          <p className="mt-0.5 truncate text-[11px] font-semibold tabular-nums text-[var(--oc-text-secondary)]">{metric?.sample_count ?? 0}</p>
+          <p className="mt-0.5 truncate text-[13px] font-semibold tabular-nums text-[var(--oc-text-secondary)]">{metric?.sample_count ?? 0}</p>
         </div>
         <div className="min-w-0">
           <p className="oc-type-caption">Jours couverts</p>
-          <p className="mt-0.5 truncate text-[11px] font-semibold tabular-nums text-[var(--oc-text-secondary)]">{metric?.coverage_days ?? 0}</p>
+          <p className="mt-0.5 truncate text-[13px] font-semibold tabular-nums text-[var(--oc-text-secondary)]">{metric?.coverage_days ?? 0}</p>
         </div>
       </div>
     </article>
@@ -518,7 +485,7 @@ function MetricTile({
 function MiniValue({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] text-[var(--oc-muted)]">{label}</p>
+      <p className="text-[13px] text-[var(--oc-muted)]">{label}</p>
       <p className="mt-0.5 oc-type-body font-semibold text-[var(--oc-text-secondary)]">{value}</p>
     </div>
   )

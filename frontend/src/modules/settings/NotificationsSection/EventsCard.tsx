@@ -38,7 +38,7 @@ export function EventsCard({
         border
         border-[var(--oc-border)]
         bg-[var(--oc-surface)]
-        dark:border-white/[0.065]
+       
         dark:bg-[var(--oc-surface)]
       "
     >
@@ -48,16 +48,14 @@ export function EventsCard({
           border-[var(--oc-border)]
           px-4
           py-3
-          dark:border-white/[0.06]
+         
         "
       >
         <p
           className="
-            text-[9px]
+            text-[13px]
             font-bold
-            uppercase
-            tracking-[0.1em]
-            text-[var(--oc-muted-soft)]
+                                    text-[var(--oc-muted-soft)]
             dark:text-[var(--oc-muted)]
           "
         >
@@ -67,7 +65,7 @@ export function EventsCard({
         <p
           className="
             mt-1
-            text-[11.5px]
+            text-[13px]
             font-semibold
             text-[var(--oc-text-secondary)]
             dark:text-[var(--oc-text-secondary)]
@@ -144,7 +142,7 @@ export function EventsCard({
             bg-[var(--oc-surface-muted)]
             px-4
             py-2
-            dark:border-white/[0.06]
+           
             dark:bg-[var(--oc-surface-muted)]
           "
         >

@@ -35,8 +35,8 @@ export function SnapshotMetric({
             font-bold
             tabular-nums
             tracking-[-0.035em]
-            text-slate-950
-            dark:text-white
+            text-[var(--oc-text)]
+           
           "
         >
           {value}
@@ -45,10 +45,10 @@ export function SnapshotMetric({
         {unit && value !== '—' && (
           <span
             className="
-              text-[9px]
+              text-[13px]
               font-medium
-              text-slate-400
-              dark:text-slate-500
+              text-[var(--oc-muted)]
+             
             "
           >
             {unit}
@@ -59,12 +59,10 @@ export function SnapshotMetric({
       <p
         className="
           mt-1
-          text-[9px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.08em]
-          text-slate-400
-          dark:text-slate-500
+                              text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -88,11 +86,11 @@ export function ReadMetric({
       className="
         rounded-[10px]
         border
-        border-black/[0.055]
-        bg-slate-50
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface-muted)]
         p-3
-        dark:border-white/[0.055]
-        dark:bg-white/[0.022]
+       
+       
       "
     >
       <div
@@ -100,18 +98,16 @@ export function ReadMetric({
           flex
           items-center
           gap-1.5
-          text-slate-400
+          text-[var(--oc-muted)]
         "
       >
         {icon}
 
         <span
           className="
-            text-[9px]
+            text-[13px]
             font-semibold
-            uppercase
-            tracking-[0.07em]
-          "
+                                  "
         >
           {label}
         </span>
@@ -122,8 +118,8 @@ export function ReadMetric({
           mt-2
           text-[14px]
           font-semibold
-          text-slate-900
-          dark:text-slate-100
+          text-[var(--oc-text)]
+         
         "
       >
         {value}
@@ -144,20 +140,20 @@ export function CompactMetric({
     <div
       className="
         rounded-[9px]
-        bg-slate-50
+        bg-[var(--oc-surface-muted)]
         px-2.5
         py-2.5
         text-center
-        dark:bg-white/[0.025]
+       
       "
     >
       <p
         className="
-          text-[12px]
+          text-[13px]
           font-semibold
           tabular-nums
-          text-slate-900
-          dark:text-slate-100
+          text-[var(--oc-text)]
+         
         "
       >
         {value}
@@ -168,10 +164,8 @@ export function CompactMetric({
           mt-1
           text-[8.5px]
           font-semibold
-          uppercase
-          tracking-[0.07em]
-          text-slate-400
-          dark:text-slate-500
+                              text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -206,12 +200,10 @@ export function ModernField({
         className="
           mb-1.5
           block
-          text-[9.5px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.07em]
-          text-slate-400
-          dark:text-slate-500
+                              text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -225,14 +217,14 @@ export function ModernField({
           overflow-hidden
           rounded-[9px]
           border
-          border-black/[0.07]
-          bg-slate-50/60
+          border-[var(--oc-border)]
+          bg-[var(--oc-surface-muted)]
           transition
-          focus-within:border-emerald-500/40
+          focus-within:border-[var(--oc-accent)]/30
           focus-within:ring-2
-          focus-within:ring-emerald-500/[0.08]
-          dark:border-white/[0.07]
-          dark:bg-white/[0.025]
+          focus-within:ring-[var(--oc-accent)]/20
+         
+         
         "
       >
         <input
@@ -252,11 +244,11 @@ export function ModernField({
             flex-1
             bg-transparent
             px-3
-            text-[11.5px]
+            text-[13px]
             font-medium
-            text-slate-900
+            text-[var(--oc-text)]
             outline-none
-            dark:text-slate-100
+           
           "
         />
 
@@ -264,9 +256,9 @@ export function ModernField({
           <span
             className="
               pr-3
-              text-[9.5px]
-              text-slate-400
-              dark:text-slate-500
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             {unit}

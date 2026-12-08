@@ -42,7 +42,7 @@ export function WeeklyDebriefCard({
     <section className="border-t border-[var(--oc-border)] px-5 py-5 dark:border-[var(--oc-border)] sm:px-6 lg:px-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
+          <p className="text-[13px] font-bold text-[var(--oc-success)]">
             Bilan hebdomadaire
           </p>
 
@@ -50,7 +50,7 @@ export function WeeklyDebriefCard({
             {debrief.headline}
           </h3>
 
-          <p className="mt-1 text-[10px] font-medium text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+          <p className="mt-1 text-[13px] font-medium text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
             {formatDebriefPeriod(
               debrief.weekStart,
               debrief.weekEnd,
@@ -60,25 +60,25 @@ export function WeeklyDebriefCard({
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <p className="text-[8px] font-bold uppercase tracking-[0.08em] text-[var(--oc-muted)]">
+            <p className="text-[8px] font-bold text-[var(--oc-muted)]">
               Score
             </p>
 
-            <p className="mt-0.5 text-[25px] font-bold leading-none tracking-[-0.04em] text-[var(--oc-text)] dark:text-white">
+            <p className="mt-0.5 text-[25px] font-bold leading-none tracking-[-0.04em] text-[var(--oc-text)]">
               {Math.round(debrief.overallScore)}
-              <span className="ml-1 text-[10px] font-semibold text-[var(--oc-muted-soft)]">
+              <span className="ml-1 text-[13px] font-semibold text-[var(--oc-muted-soft)]">
                 /100
               </span>
             </p>
           </div>
 
-          <span className="rounded-full bg-amber-500/[0.09] px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.07em] text-amber-600 dark:text-amber-400">
+          <span className="rounded-full bg-amber-500/[0.09] px-2.5 py-1 text-[8px] font-bold text-amber-600 dark:text-amber-400">
             {verdict}
           </span>
         </div>
       </div>
 
-      <p className="mt-4 max-w-4xl text-[12px] leading-[1.7] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+      <p className="mt-4 max-w-4xl text-[13px] leading-[1.7] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
         {buildWeeklyDebriefSummary(
           debrief,
         )}
@@ -113,7 +113,7 @@ export function WeeklyDebriefCard({
       <div className="mt-5 grid gap-5 md:grid-cols-2">
         {debrief.strengths.length > 0 && (
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-emerald-600 dark:text-emerald-400">
+            <p className="text-[13px] font-bold text-[var(--oc-success)]">
               Points forts
             </p>
 
@@ -122,9 +122,9 @@ export function WeeklyDebriefCard({
                 (strength, index) => (
                   <p
                     key={`${strength}-${index}`}
-                    className="text-[11px] leading-5 text-[var(--oc-muted)] dark:text-[var(--oc-muted)]"
+                    className="text-[13px] leading-5 text-[var(--oc-muted)] dark:text-[var(--oc-muted)]"
                   >
-                    <span className="mr-2 text-emerald-500">
+                    <span className="mr-2 text-[var(--oc-success)]">
                       ✓
                     </span>
                     {strength}
@@ -137,7 +137,7 @@ export function WeeklyDebriefCard({
 
         {debrief.warnings.length > 0 && (
           <div>
-            <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-amber-600 dark:text-amber-400">
+            <p className="text-[13px] font-bold text-amber-600 dark:text-amber-400">
               Points de vigilance
             </p>
 
@@ -146,7 +146,7 @@ export function WeeklyDebriefCard({
                 (warning, index) => (
                   <p
                     key={`${warning}-${index}`}
-                    className="text-[11px] leading-5 text-[var(--oc-muted)] dark:text-[var(--oc-muted)]"
+                    className="text-[13px] leading-5 text-[var(--oc-muted)] dark:text-[var(--oc-muted)]"
                   >
                     <span className="mr-2 text-amber-500">
                       !
@@ -161,11 +161,11 @@ export function WeeklyDebriefCard({
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--oc-border)] pt-3 dark:border-[var(--oc-border)]">
-        <span className="text-[9px] font-medium text-[var(--oc-muted)]">
+        <span className="text-[13px] font-medium text-[var(--oc-muted)]">
           Décision OpenCoach pour la semaine suivante
         </span>
 
-        <span className="rounded-full bg-emerald-500/[0.08] px-2.5 py-1 text-[9px] font-bold text-emerald-600 dark:text-emerald-400">
+        <span className="rounded-full bg-[var(--oc-success-soft)] px-2.5 py-1 text-[13px] font-bold text-[var(--oc-success)]">
           {adaptation}
         </span>
       </div>

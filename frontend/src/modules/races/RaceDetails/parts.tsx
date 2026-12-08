@@ -19,11 +19,9 @@ export function HeroMetric({
     <div>
       <p
         className="
-          text-[9px]
+          text-[13px]
           font-bold
-          uppercase
-          tracking-[0.08em]
-          text-white/30
+                              text-white/30
         "
       >
         {label}
@@ -64,10 +62,10 @@ export function StatusButton({
   const activeClass =
     variant === 'success'
       ? (
-          'border-emerald-500/30 '
-          + 'bg-emerald-500/[0.10] '
-          + 'text-emerald-700 '
-          + 'dark:text-emerald-400'
+          'border-[var(--oc-success)]/30 '
+          + 'bg-[var(--oc-success-soft)] '
+          + 'text-[var(--oc-success)] '
+          + ''
         )
       : variant === 'error'
         ? (
@@ -106,7 +104,7 @@ export function StatusButton({
           + 'items-center justify-center '
           + 'gap-1.5 rounded-[9px] '
           + 'border px-3 '
-          + 'text-[10.5px] '
+          + 'text-[13px] '
           + 'font-semibold '
           + 'transition'
         ),
@@ -154,11 +152,9 @@ export function NumberField({
           flex
           items-center
           gap-1.5
-          text-[10px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.06em]
-          text-[var(--oc-muted-soft)]
+                              text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted)]
         "
       >
@@ -166,7 +162,7 @@ export function NumberField({
           className="
             h-3.5
             w-3.5
-            text-emerald-500
+            text-[var(--oc-success)]
           "
         />
 
@@ -183,7 +179,7 @@ export function NumberField({
           border-[var(--oc-border)]
           bg-[var(--oc-surface-muted)]
           transition
-          focus-within:border-emerald-500/35
+          focus-within:border-[var(--oc-success)]/30
           focus-within:bg-[var(--oc-surface)]
           dark:border-[var(--oc-border)]
           dark:bg-[var(--oc-surface-muted)]
@@ -206,7 +202,7 @@ export function NumberField({
             flex-1
             bg-transparent
             px-3
-            text-[12px]
+            text-[13px]
             font-medium
             text-[var(--oc-text-secondary)]
             outline-none
@@ -223,7 +219,7 @@ export function NumberField({
               border-l
               border-[var(--oc-border)]
               px-3
-              text-[10px]
+              text-[13px]
               font-semibold
               text-[var(--oc-muted-soft)]
               dark:border-[var(--oc-border)]
@@ -263,11 +259,9 @@ export function ResultItem({
     >
       <p
         className="
-          text-[9px]
+          text-[13px]
           font-bold
-          uppercase
-          tracking-[0.07em]
-          text-[var(--oc-muted-soft)]
+                              text-[var(--oc-muted-soft)]
         "
       >
         {label}
@@ -305,12 +299,12 @@ export function RacePriorityBadge({
           'inline-flex items-center '
           + 'rounded-full px-2 py-1 '
           + 'text-[8px] font-bold '
-          + 'uppercase tracking-[0.07em]'
+          + ''
         ),
         primary
           ? (
-              'bg-emerald-400/[0.12] '
-              + 'text-emerald-300'
+              'bg-[var(--oc-success-soft)] '
+              + 'text-[var(--oc-success)]'
             )
           : (
               'bg-white/[0.06] '
@@ -346,8 +340,8 @@ export function RaceStatusBadge({
             label: 'Terminée',
             className:
               (
-                'bg-emerald-400/[0.12] '
-                + 'text-emerald-300'
+                'bg-[var(--oc-success-soft)] '
+                + 'text-[var(--oc-success)]'
               ),
           }
         : status === 'abandoned'
@@ -375,7 +369,7 @@ export function RaceStatusBadge({
           'inline-flex items-center '
           + 'rounded-full px-2 py-1 '
           + 'text-[8px] font-bold '
-          + 'uppercase tracking-[0.07em]'
+          + ''
         ),
         config.className,
       ].join(' ')}

@@ -279,14 +279,14 @@ export function RaceForm({
                   border-[var(--oc-border)]
                   bg-[var(--oc-surface-muted)]
                   px-3
-                  text-[12px]
+                  text-[13px]
                   font-medium
                   text-[var(--oc-text-secondary)]
                   outline-none
                   transition
-                  focus:border-emerald-500/35
+                  focus:border-[var(--oc-success)]/30
                   focus:bg-[var(--oc-surface)]
-                  dark:border-white/[0.08]
+                 
                   dark:bg-[var(--oc-surface-muted)]
                   dark:text-[var(--oc-text-secondary)]
                 "
@@ -332,14 +332,14 @@ export function RaceForm({
                   border-[var(--oc-border)]
                   bg-[var(--oc-surface-muted)]
                   px-3
-                  text-[12px]
+                  text-[13px]
                   font-medium
                   text-[var(--oc-text-secondary)]
                   outline-none
                   transition
-                  focus:border-emerald-500/35
+                  focus:border-[var(--oc-success)]/30
                   focus:bg-[var(--oc-surface)]
-                  dark:border-white/[0.08]
+                 
                   dark:bg-[var(--oc-surface-muted)]
                   dark:text-[var(--oc-text-secondary)]
                 "
@@ -510,7 +510,7 @@ export function RaceForm({
                   flex
                   items-center
                   gap-1.5
-                  text-[9.5px]
+                  text-[13px]
                   text-[var(--oc-muted-soft)]
                   dark:text-[var(--oc-muted-soft)]
                 "
@@ -519,7 +519,7 @@ export function RaceForm({
                   className="
                     h-3
                     w-3
-                    text-emerald-500
+                    text-[var(--oc-success)]
                   "
                 />
 
@@ -544,7 +544,7 @@ export function RaceForm({
             border-t
             border-[var(--oc-border)]
             pt-3
-            dark:border-white/[0.055]
+           
           "
         >
           <button
@@ -557,7 +557,7 @@ export function RaceForm({
               h-9
               rounded-[8px]
               px-3
-              text-[10.5px]
+              text-[13px]
               font-semibold
               text-[var(--oc-muted-soft)]
               transition
@@ -582,16 +582,16 @@ export function RaceForm({
               gap-1.5
               rounded-[8px]
               border
-              border-emerald-500/25
-              bg-emerald-500/[0.08]
+              border-[var(--oc-success)]/30
+              bg-[var(--oc-success-soft)]
               px-3.5
-              text-[10.5px]
+              text-[13px]
               font-semibold
-              text-emerald-700
+              text-[var(--oc-success)]
               transition
-              hover:bg-emerald-500/[0.13]
+              hover:bg-[var(--oc-success-soft)]
               disabled:opacity-40
-              dark:text-emerald-400
+             
             "
           >
             {saving ? (
@@ -602,8 +602,8 @@ export function RaceForm({
                   animate-spin
                   rounded-full
                   border-2
-                  border-emerald-500/20
-                  border-t-emerald-500
+                  border-[var(--oc-success)]/30
+                  border-t-[var(--oc-accent)]
                 "
               />
             ) : (
@@ -645,8 +645,8 @@ function FormSection({
         border-[var(--oc-border)]
         bg-[var(--oc-surface)]
         p-4
-        dark:border-white/[0.065]
-        dark:bg-[#151b1f]
+       
+       
       "
     >
       <div className="mb-3">
@@ -654,9 +654,7 @@ function FormSection({
           className="
             text-[8.5px]
             font-bold
-            uppercase
-            tracking-[0.10em]
-            text-[var(--oc-muted-soft)]
+                                    text-[var(--oc-muted-soft)]
             dark:text-[var(--oc-muted-soft)]
           "
         >
@@ -718,11 +716,9 @@ function Field({
           flex
           items-center
           gap-1.5
-          text-[10px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.055em]
-          text-[var(--oc-muted-soft)]
+                              text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted-soft)]
         "
       >
@@ -730,7 +726,7 @@ function Field({
           className="
             h-3.5
             w-3.5
-            text-emerald-500
+            text-[var(--oc-success)]
           "
         />
 
@@ -789,15 +785,15 @@ function TextInput({
         border-[var(--oc-border)]
         bg-[var(--oc-surface-muted)]
         px-3
-        text-[12px]
+        text-[13px]
         font-medium
         text-[var(--oc-text-secondary)]
         outline-none
         transition
         placeholder:text-[var(--oc-muted-soft)]
-        focus:border-emerald-500/35
+        focus:border-[var(--oc-success)]/30
         focus:bg-[var(--oc-surface)]
-        dark:border-white/[0.08]
+       
         dark:bg-[var(--oc-surface-muted)]
         dark:text-[var(--oc-text-secondary)]
       "
@@ -842,9 +838,9 @@ function UnitInput({
         border-[var(--oc-border)]
         bg-[var(--oc-surface-muted)]
         transition
-        focus-within:border-emerald-500/35
+        focus-within:border-[var(--oc-success)]/30
         focus-within:bg-[var(--oc-surface)]
-        dark:border-white/[0.08]
+       
         dark:bg-[var(--oc-surface-muted)]
       "
     >
@@ -866,7 +862,7 @@ function UnitInput({
           flex-1
           bg-transparent
           px-3
-          text-[12px]
+          text-[13px]
           font-medium
           text-[var(--oc-text-secondary)]
           outline-none
@@ -882,10 +878,10 @@ function UnitInput({
           border-l
           border-[var(--oc-border)]
           px-3
-          text-[10px]
+          text-[13px]
           font-semibold
           text-[var(--oc-muted-soft)]
-          dark:border-white/[0.06]
+         
           dark:text-[var(--oc-muted-soft)]
         "
       >
@@ -928,17 +924,17 @@ function PriorityCard({
         ),
         active
           ? (
-              'border-emerald-500/30 '
-              + 'bg-emerald-500/[0.055] '
+              'border-[var(--oc-success)]/30 '
+              + 'bg-[var(--oc-success-soft)] '
               + 'shadow-[inset_0_0_0_1px_rgba(16,185,129,0.06)]'
             )
           : (
               'border-[var(--oc-border)] '
               + 'bg-[var(--oc-surface-muted)] '
               + 'hover:border-[var(--oc-border)] '
-              + 'dark:border-white/[0.065] '
+              + ' '
               + 'dark:bg-[var(--oc-surface-muted)] '
-              + 'dark:hover:border-white/[0.11]'
+              + ''
             ),
       ].join(' ')}
     >
@@ -959,9 +955,9 @@ function PriorityCard({
             ),
             active
               ? (
-                  'bg-emerald-500/[0.10] '
-                  + 'text-emerald-600 '
-                  + 'dark:text-emerald-400'
+                  'bg-[var(--oc-success-soft)] '
+                  + 'text-[var(--oc-success)] '
+                  + ''
                 )
               : (
                   'bg-[var(--oc-surface-muted)] '
@@ -980,14 +976,14 @@ function PriorityCard({
               + 'px-2 py-0.5 '
               + 'text-[8px] '
               + 'font-bold '
-              + 'uppercase '
-              + 'tracking-[0.07em]'
+              + ''
+              + ''
             ),
             active
               ? (
-                  'bg-emerald-500/[0.09] '
-                  + 'text-emerald-700 '
-                  + 'dark:text-emerald-400'
+                  'bg-[var(--oc-success-soft)] '
+                  + 'text-[var(--oc-success)] '
+                  + ''
                 )
               : (
                   'bg-[var(--oc-surface-muted)] '
@@ -1003,7 +999,7 @@ function PriorityCard({
       <p
         className="
           mt-3
-          text-[12px]
+          text-[13px]
           font-semibold
           text-[var(--oc-text-secondary)]
           dark:text-[var(--oc-text-secondary)]
@@ -1015,7 +1011,7 @@ function PriorityCard({
       <p
         className="
           mt-1
-          text-[10px]
+          text-[13px]
           leading-[1.6]
           text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted-soft)]

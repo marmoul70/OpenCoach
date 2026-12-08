@@ -44,7 +44,7 @@ export function IntervalsDashboard({
           grid-cols-2
           border-t
           border-[var(--oc-border)]
-          dark:border-white/[0.06]
+         
           sm:grid-cols-3
         "
       >
@@ -86,7 +86,7 @@ export function IntervalsDashboard({
             col-span-2
             border-t
             border-[var(--oc-border)]
-            dark:border-white/[0.06]
+           
             sm:col-span-1
             sm:border-t-0
           "
@@ -104,7 +104,7 @@ export function IntervalsDashboard({
           bg-[var(--oc-surface-muted)]
           px-4
           py-3
-          dark:border-white/[0.06]
+         
           dark:bg-[var(--oc-surface-muted)]
           sm:flex-row
           sm:items-center
@@ -114,11 +114,9 @@ export function IntervalsDashboard({
         <div>
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-semibold
-              uppercase
-              tracking-[0.08em]
-              text-[var(--oc-muted-soft)]
+                                          text-[var(--oc-muted-soft)]
               dark:text-[var(--oc-muted)]
             "
           >
@@ -128,7 +126,7 @@ export function IntervalsDashboard({
           <p
             className="
               mt-1
-              text-[11px]
+              text-[13px]
               font-semibold
               text-[var(--oc-text-secondary)]
               dark:text-[var(--oc-text-secondary)]
@@ -173,15 +171,15 @@ export function IntervalsDashboard({
             border-[var(--oc-border)]
             bg-[var(--oc-surface)]
             px-3
-            text-[10px]
+            text-[13px]
             font-semibold
             text-[var(--oc-text-secondary)]
             transition
-            hover:border-emerald-500/20
-            hover:text-emerald-700
+            hover:border-[var(--oc-success)]/30
+            hover:text-[var(--oc-success)]
             disabled:cursor-not-allowed
             disabled:opacity-40
-            dark:border-white/[0.07]
+           
             dark:bg-[var(--oc-surface-muted)]
             dark:text-[var(--oc-text-secondary)]
           "

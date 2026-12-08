@@ -135,7 +135,7 @@ export function LocationWidget({
         border
         border-[var(--oc-border)]
         bg-[var(--oc-surface)]
-        dark:border-white/[0.065]
+       
         dark:bg-[var(--oc-surface)]
       "
     >
@@ -159,7 +159,7 @@ export function LocationWidget({
             h-40
             w-40
             rounded-full
-            bg-emerald-500/[0.05]
+            bg-[var(--oc-accent-soft)]
             blur-3xl
           "
         />
@@ -190,10 +190,10 @@ export function LocationWidget({
                 items-center
                 justify-center
                 rounded-[11px]
-                bg-emerald-50
-                text-emerald-600
-                dark:bg-emerald-500/[0.08]
-                dark:text-emerald-400
+                bg-[var(--oc-accent-soft)]
+                text-[var(--oc-accent)]
+               
+               
               "
             >
               <MapPin
@@ -207,11 +207,9 @@ export function LocationWidget({
             <div className="min-w-0">
               <p
                 className="
-                  text-[9px]
+                  text-[13px]
                   font-bold
-                  uppercase
-                  tracking-[0.1em]
-                  text-[var(--oc-muted-soft)]
+                                                      text-[var(--oc-muted-soft)]
                   dark:text-[var(--oc-muted)]
                 "
               >
@@ -239,7 +237,7 @@ export function LocationWidget({
                 <p
                   className="
                     mt-1
-                    text-[10px]
+                    text-[13px]
                     text-[var(--oc-muted-soft)]
                     dark:text-[var(--oc-muted)]
                   "
@@ -272,16 +270,16 @@ export function LocationWidget({
                 border
                 border-[var(--oc-border)]
                 px-2.5
-                text-[10px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-muted)]
                 transition
                 hover:bg-[var(--oc-surface-muted)]
                 hover:text-[var(--oc-text)]
-                dark:border-white/[0.065]
+               
                 dark:text-[var(--oc-muted-soft)]
                 dark:hover:bg-[var(--oc-surface-hover)]
-                dark:hover:text-white
+               
               "
             >
               <Pencil
@@ -308,7 +306,7 @@ export function LocationWidget({
             border-[var(--oc-border)]
             px-4
             py-4
-            dark:border-white/[0.06]
+           
           "
         >
           <div
@@ -353,7 +351,7 @@ export function LocationWidget({
               border-t
               border-[var(--oc-border)]
               pt-3
-              dark:border-white/[0.06]
+             
             "
           >
             <button
@@ -363,7 +361,7 @@ export function LocationWidget({
                 h-8
                 rounded-[8px]
                 px-3
-                text-[10.5px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-muted-soft)]
                 hover:bg-[var(--oc-surface-muted)]
@@ -383,13 +381,13 @@ export function LocationWidget({
               className="
                 h-8
                 rounded-[8px]
-                bg-emerald-600
+                bg-[var(--oc-accent)]
                 px-3
-                text-[10.5px]
+                text-[13px]
                 font-semibold
                 text-white
                 transition
-                hover:bg-emerald-700
+                hover:bg-[var(--oc-accent-hover)]
               "
             >
               Enregistrer
@@ -407,7 +405,7 @@ export function LocationWidget({
             grid-cols-2
             border-t
             border-[var(--oc-border)]
-            dark:border-white/[0.06]
+           
           "
         >
           <LocationMetric
@@ -441,7 +439,7 @@ export function LocationWidget({
           bg-[var(--oc-surface-muted)]/60
           px-4
           py-2.5
-          dark:border-white/[0.06]
+         
           dark:bg-[var(--oc-surface-muted)]
         "
       >
@@ -455,10 +453,10 @@ export function LocationWidget({
             ),
             hasCoordinates
               ? (
-                  'bg-emerald-50 '
-                  + 'text-emerald-600 '
-                  + 'dark:bg-emerald-500/[0.07] '
-                  + 'dark:text-emerald-400'
+                  'bg-[var(--oc-accent-soft)] '
+                  + 'text-[var(--oc-accent)] '
+                  + ' '
+                  + ''
                 )
               : (
                   'bg-[var(--oc-surface-muted)] '
@@ -491,7 +489,7 @@ export function LocationWidget({
         <p
           className="
             flex-1
-            text-[9.5px]
+            text-[13px]
             text-[var(--oc-muted-soft)]
             dark:text-[var(--oc-muted)]
           "
@@ -515,10 +513,10 @@ export function LocationWidget({
               flex
               items-center
               gap-1
-              text-[9px]
+              text-[13px]
               font-semibold
-              text-emerald-600
-              dark:text-emerald-400
+              text-[var(--oc-accent)]
+             
             "
           >
             <Check
@@ -558,9 +556,7 @@ function LocationMetric({
         className="
           text-[8.5px]
           font-semibold
-          uppercase
-          tracking-[0.08em]
-          text-[var(--oc-muted-soft)]
+                              text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted)]
         "
       >
@@ -570,7 +566,7 @@ function LocationMetric({
       <p
         className="
           mt-1
-          text-[12px]
+          text-[13px]
           font-semibold
           tabular-nums
           text-[var(--oc-text-secondary)]
@@ -606,11 +602,9 @@ function LocationField({
         className="
           mb-1.5
           block
-          text-[9px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.07em]
-          text-[var(--oc-muted-soft)]
+                              text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted)]
         "
       >
@@ -635,16 +629,16 @@ function LocationField({
           border-[var(--oc-border)]
           bg-[var(--oc-surface-muted)]/60
           px-3
-          text-[11.5px]
+          text-[13px]
           font-medium
           text-[var(--oc-text)]
           outline-none
           transition
           placeholder:text-[var(--oc-muted-soft)]
-          focus:border-emerald-500/40
+          focus:border-[var(--oc-accent)]/30
           focus:ring-2
-          focus:ring-emerald-500/[0.08]
-          dark:border-white/[0.07]
+          focus:ring-[var(--oc-accent)]/20
+         
           dark:bg-[var(--oc-surface-muted)]
           dark:text-[var(--oc-text)]
           dark:placeholder:text-[var(--oc-text-secondary)]

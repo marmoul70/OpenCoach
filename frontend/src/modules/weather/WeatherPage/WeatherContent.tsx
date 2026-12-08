@@ -122,10 +122,10 @@ export function WeatherContent({
               flex
               items-center
               gap-2
-              text-[10px]
+              text-[13px]
               font-medium
-              text-slate-400
-              dark:text-slate-500
+              text-[var(--oc-muted)]
+             
             "
           >
             <MapPin
@@ -150,9 +150,9 @@ export function WeatherContent({
           <p
             className="
               mt-1
-              text-[10.5px]
-              text-slate-500
-              dark:text-slate-400
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             Prévisions locales pour
@@ -162,9 +162,9 @@ export function WeatherContent({
 
         <p
           className="
-            text-[9.5px]
-            text-slate-400
-            dark:text-slate-500
+            text-[13px]
+            text-[var(--oc-muted)]
+           
           "
         >
           Mis à jour à{' '}
@@ -190,13 +190,13 @@ export function WeatherContent({
             overflow-hidden
             rounded-[16px]
             border
-            border-black/[0.06]
-            bg-white
+            border-[var(--oc-border)]
+            bg-[var(--oc-surface)]
             p-5
             shadow-[0_1px_2px_rgba(15,23,42,0.02)]
             sm:p-5
-            dark:border-white/[0.07]
-            dark:bg-[#151b1f]
+           
+           
             dark:shadow-none
           "
         >
@@ -226,8 +226,8 @@ export function WeatherContent({
                   items-center
                   justify-center
                   rounded-[16px]
-                  bg-slate-50
-                  dark:bg-white/[0.035]
+                  bg-[var(--oc-surface-muted)]
+                 
                 "
               >
                 <WeatherIcon
@@ -252,8 +252,8 @@ export function WeatherContent({
                       font-semibold
                       leading-none
                       tracking-[-0.06em]
-                      text-slate-950
-                      dark:text-white
+                      text-[var(--oc-text)]
+                     
                     "
                   >
                     {Math.round(
@@ -266,8 +266,8 @@ export function WeatherContent({
                       mt-1
                       text-[18px]
                       font-medium
-                      text-slate-400
-                      dark:text-slate-500
+                      text-[var(--oc-muted)]
+                     
                     "
                   >
                     °C
@@ -279,8 +279,8 @@ export function WeatherContent({
                     mt-2
                     text-[13px]
                     font-semibold
-                    text-slate-700
-                    dark:text-slate-200
+                    text-[var(--oc-text-secondary)]
+                   
                   "
                 >
                   {description.label}
@@ -289,9 +289,9 @@ export function WeatherContent({
                 <p
                   className="
                     mt-1
-                    text-[9.5px]
-                    text-slate-400
-                    dark:text-slate-500
+                    text-[13px]
+                    text-[var(--oc-muted)]
+                   
                   "
                 >
                   Ressenti{' '}
@@ -317,11 +317,9 @@ export function WeatherContent({
                 <div>
                   <p
                     className="
-                      text-[9px]
-                      uppercase
-                      tracking-[0.07em]
-                      text-slate-400
-                      dark:text-slate-500
+                      text-[13px]
+                                                                  text-[var(--oc-muted)]
+                     
                     "
                   >
                     Minimum
@@ -332,8 +330,8 @@ export function WeatherContent({
                       mt-1
                       text-[17px]
                       font-semibold
-                      text-slate-700
-                      dark:text-slate-200
+                      text-[var(--oc-text-secondary)]
+                     
                     "
                   >
                     {Math.round(
@@ -348,18 +346,16 @@ export function WeatherContent({
                     h-8
                     w-px
                     bg-black/[0.06]
-                    dark:bg-white/[0.07]
+                   
                   "
                 />
 
                 <div>
                   <p
                     className="
-                      text-[9px]
-                      uppercase
-                      tracking-[0.07em]
-                      text-slate-400
-                      dark:text-slate-500
+                      text-[13px]
+                                                                  text-[var(--oc-muted)]
+                     
                     "
                   >
                     Maximum
@@ -370,8 +366,8 @@ export function WeatherContent({
                       mt-1
                       text-[17px]
                       font-semibold
-                      text-slate-700
-                      dark:text-slate-200
+                      text-[var(--oc-text-secondary)]
+                     
                     "
                   >
                     {Math.round(

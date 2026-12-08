@@ -41,7 +41,7 @@ export function ActivityRow({
         px-3
         py-3
         transition
-        hover:border-emerald-500/20
+        hover:border-[var(--oc-success)]/30
         hover:shadow-[0_3px_12px_rgba(15,23,42,0.035)]
         border-[var(--oc-border)]
         bg-[var(--oc-surface)]/[0.025]
@@ -72,10 +72,10 @@ export function ActivityRow({
               items-center
               justify-center
               rounded-[9px]
-              bg-emerald-500/[0.07]
-              text-emerald-600
-              dark:bg-emerald-400/[0.07]
-              dark:text-emerald-400
+              bg-[var(--oc-success-soft)]
+              text-[var(--oc-success)]
+             
+             
             "
           >
             <Dumbbell className="h-3.5 w-3.5" />
@@ -98,7 +98,7 @@ export function ActivityRow({
               <p
                 className="
                   mt-0.5
-                  text-[9.5px]
+                  text-[13px]
                   font-medium
                   text-[var(--oc-muted)]
                   text-[var(--oc-muted)]
@@ -130,20 +130,20 @@ export function ActivityRow({
             gap-1.5
             rounded-[8px]
             border
-            border-emerald-500/25
-            bg-emerald-500/[0.06]
+            border-[var(--oc-success)]/30
+            bg-[var(--oc-success-soft)]
             px-2.5
-            text-[10px]
+            text-[13px]
             font-semibold
-            text-emerald-700
+            text-[var(--oc-success)]
             transition
-            hover:border-emerald-500/40
-            hover:bg-emerald-500/[0.10]
+            hover:border-[var(--oc-success)]/30
+            hover:bg-[var(--oc-success-soft)]
             disabled:pointer-events-none
             disabled:opacity-45
-            dark:border-emerald-400/20
-            dark:bg-emerald-400/[0.06]
-            dark:text-emerald-400
+           
+           
+           
           "
         >
           {submitting ? (
@@ -174,7 +174,7 @@ export function ActivityRow({
       >
         <p
           className="
-            text-[10.5px]
+            text-[13px]
             leading-4
             text-[var(--oc-muted)]
             text-[var(--oc-muted)]

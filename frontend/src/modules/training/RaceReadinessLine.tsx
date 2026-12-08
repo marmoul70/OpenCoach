@@ -65,7 +65,7 @@ export function RaceReadinessLine({
         mt-3 rounded-xl
         border border-[var(--oc-border)] bg-[var(--oc-surface)]
         px-4 py-3 text-sm
-        text-slate-700 dark:text-slate-200
+        text-[var(--oc-text-secondary)]
       "
     >
       <p>
@@ -75,7 +75,7 @@ export function RaceReadinessLine({
         {' '}({formatShortDate(week.focusRaceDate)})
       </p>
 
-      <p className="mt-1 text-slate-500 dark:text-slate-400">
+      <p className="mt-1 text-[var(--oc-muted)]">
         {week.raceWeek
           ? 'Semaine de course : séances courtes et faciles, activation la veille.'
           : week.longRunTargetMinutes
@@ -91,7 +91,7 @@ export function RaceReadinessLine({
       </p>
 
       {otherRaces.length > 0 && (
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-[13px] text-[var(--oc-muted)]">
           Ensuite :{' '}
           {otherRaces
             .map(

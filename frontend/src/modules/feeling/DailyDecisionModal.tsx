@@ -297,7 +297,7 @@ export function DailyDecisionModal({
               setMoveOptions(null)
               setSelectedDate(null)
             }}
-            className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--oc-muted)] hover:text-[var(--oc-text-secondary)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Changer d’action
@@ -306,45 +306,45 @@ export function DailyDecisionModal({
 
         {!action && (
           <div className="grid gap-2">
-            <button type="button" onClick={() => setAction('reduce')} className="rounded-[11px] border border-black/[0.07] p-3 text-left dark:border-white/[0.07]">
+            <button type="button" onClick={() => setAction('reduce')} className="rounded-[11px] border border-[var(--oc-border)] p-3 text-left">
               <div className="flex items-center gap-3">
-                <Gauge className="h-4 w-4 text-emerald-500" />
-                <div><p className="text-[12px] font-semibold">Réduire</p><p className="text-[10px] text-slate-400">Alléger une séance du jour.</p></div>
+                <Gauge className="h-4 w-4 text-[var(--oc-accent)]" />
+                <div><p className="text-[13px] font-semibold">Réduire</p><p className="text-[13px] text-[var(--oc-muted)]">Alléger une séance du jour.</p></div>
               </div>
             </button>
-            <button type="button" onClick={() => setAction('move')} className="rounded-[11px] border border-black/[0.07] p-3 text-left dark:border-white/[0.07]">
-              <div className="flex items-center gap-3"><CalendarDays className="h-4 w-4 text-sky-500" /><div><p className="text-[12px] font-semibold">Déplacer</p><p className="text-[10px] text-slate-400">Reporter avec les règles du planning.</p></div></div>
+            <button type="button" onClick={() => setAction('move')} className="rounded-[11px] border border-[var(--oc-border)] p-3 text-left">
+              <div className="flex items-center gap-3"><CalendarDays className="h-4 w-4 text-sky-500" /><div><p className="text-[13px] font-semibold">Déplacer</p><p className="text-[13px] text-[var(--oc-muted)]">Reporter avec les règles du planning.</p></div></div>
             </button>
             <button type="button" onClick={() => setAction('cancel')} className="rounded-[11px] border border-rose-500/15 p-3 text-left">
-              <div className="flex items-center gap-3"><Ban className="h-4 w-4 text-rose-500" /><div><p className="text-[12px] font-semibold">Annuler</p><p className="text-[10px] text-slate-400">Marquer la séance comme non faite.</p></div></div>
+              <div className="flex items-center gap-3"><Ban className="h-4 w-4 text-rose-500" /><div><p className="text-[13px] font-semibold">Annuler</p><p className="text-[13px] text-[var(--oc-muted)]">Marquer la séance comme non faite.</p></div></div>
             </button>
           </div>
         )}
 
-        {loading && <div className="py-10 text-center text-[11px] text-slate-400">Chargement…</div>}
+        {loading && <div className="py-10 text-center text-[13px] text-[var(--oc-muted)]">Chargement…</div>}
 
         {!loading && action === 'reduce' && (
           <div className="space-y-3">
             {reductions.length === 0 && (
-              <p className="rounded-[10px] border border-black/[0.06] p-3 text-[10.5px] text-slate-500 dark:border-white/[0.07]">Aucune séance du jour ne peut être réduite.</p>
+              <p className="rounded-[10px] border border-[var(--oc-border)] p-3 text-[13px] text-[var(--oc-muted)]">Aucune séance du jour ne peut être réduite.</p>
             )}
             {reductions.map(option => (
-              <section key={option.source_session.id ?? option.source_session.title} className="rounded-[12px] border border-black/[0.07] p-3.5 dark:border-white/[0.07]">
-                <p className="text-[12px] font-semibold">{option.source_session.title}</p>
-                <div className="mt-2 grid grid-cols-2 gap-2 text-[10px]">
-                  <div className="rounded-lg bg-slate-50 p-2.5 dark:bg-white/[0.025]">
-                    <p className="font-semibold text-slate-400">Actuelle</p>
+              <section key={option.source_session.id ?? option.source_session.title} className="rounded-[12px] border border-[var(--oc-border)] p-3.5">
+                <p className="text-[13px] font-semibold">{option.source_session.title}</p>
+                <div className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
+                  <div className="rounded-lg bg-[var(--oc-surface-muted)] p-2.5">
+                    <p className="font-semibold text-[var(--oc-muted)]">Actuelle</p>
                     <p className="mt-1">{option.source_session.duration_minutes} min</p>
                     <p>{option.source_session.intensity}</p>
                   </div>
-                  <div className="rounded-lg bg-emerald-500/[0.05] p-2.5">
-                    <p className="font-semibold text-emerald-600 dark:text-emerald-400">Réduite</p>
+                  <div className="rounded-lg bg-[var(--oc-accent-soft)] p-2.5">
+                    <p className="font-semibold text-[var(--oc-accent)]">Réduite</p>
                     <p className="mt-1">{option.adapted_session.duration_minutes} min</p>
                     <p>{option.adapted_session.intensity}</p>
                   </div>
                 </div>
-                <p className="mt-2 text-[9.5px] text-slate-400">{option.adapted_session.type} · {option.adapted_session.sport_type}</p>
-                <button type="button" disabled={saving || !option.changed} onClick={() => void reduce(option)} className="mt-3 h-8 rounded-[8px] border border-emerald-500/20 bg-emerald-500/[0.08] px-3 text-[10px] font-semibold text-emerald-700 disabled:opacity-40 dark:text-emerald-300">Appliquer cette réduction</button>
+                <p className="mt-2 text-[13px] text-[var(--oc-muted)]">{option.adapted_session.type} · {option.adapted_session.sport_type}</p>
+                <button type="button" disabled={saving || !option.changed} onClick={() => void reduce(option)} className="mt-3 h-8 rounded-[8px] border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] px-3 text-[13px] font-semibold text-[var(--oc-accent)] disabled:opacity-40">Appliquer cette réduction</button>
               </section>
             ))}
           </div>
@@ -360,14 +360,14 @@ export function DailyDecisionModal({
                 className={[
                   'flex w-full items-center gap-3 rounded-[10px] border p-3 text-left transition',
                   selectedSessionId === session.id
-                    ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
-                    : 'border-black/[0.06] dark:border-white/[0.07]',
+                    ? 'border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)]'
+                    : 'border-[var(--oc-border)]',
                 ].join(' ')}
               >
-                <CalendarDays className="h-4 w-4 shrink-0 text-emerald-500" />
+                <CalendarDays className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
                 <div className="min-w-0">
-                  <p className="truncate text-[11.5px] font-semibold">{session.title}</p>
-                  <p className="mt-0.5 text-[9.5px] text-slate-400">
+                  <p className="truncate text-[13px] font-semibold">{session.title}</p>
+                  <p className="mt-0.5 text-[13px] text-[var(--oc-muted)]">
                     {session.durationMinutes} min · {session.sportType}
                   </p>
                 </div>
@@ -375,14 +375,14 @@ export function DailyDecisionModal({
             ))}
 
             {moveOptions && (
-              <div className="border-t border-black/[0.06] pt-3 dark:border-white/[0.06]">
+              <div className="border-t border-[var(--oc-border)] pt-3">
                 <div className="mb-3 flex items-start gap-2">
-                  <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                  <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
                   <div>
-                    <p className="text-[12px] font-semibold text-slate-800 dark:text-slate-200">
+                    <p className="text-[13px] font-semibold text-[var(--oc-text)]">
                       Choisir un nouveau jour
                     </p>
-                    <p className="mt-0.5 text-[10.5px] leading-4 text-slate-400 dark:text-slate-500">
+                    <p className="mt-0.5 text-[13px] leading-4 text-[var(--oc-muted)]">
                       Le score indique la qualité du placement selon votre semaine.
                     </p>
                   </div>
@@ -416,7 +416,7 @@ export function DailyDecisionModal({
                         type="button"
                         disabled={!selectedDate || saving}
                         onClick={() => void move()}
-                        className="inline-flex items-center gap-1.5 rounded-[9px] bg-emerald-600 px-3 py-2 text-[11.5px] font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex items-center gap-1.5 rounded-[9px] bg-[var(--oc-accent)] px-3 py-2 text-[13px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Déplacer ici
                         <ChevronRight className="h-3 w-3" />
@@ -425,10 +425,10 @@ export function DailyDecisionModal({
                   </>
                 ) : (
                   <div className="rounded-[10px] border border-amber-500/15 bg-amber-500/[0.045] px-3 py-3 dark:border-amber-400/15 dark:bg-amber-400/[0.04]">
-                    <p className="text-[12px] font-semibold text-slate-800 dark:text-slate-200">
+                    <p className="text-[13px] font-semibold text-[var(--oc-text)]">
                       Déplacement impossible
                     </p>
-                    <p className="mt-1 text-[10.5px] leading-4 text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 text-[13px] leading-4 text-[var(--oc-muted)]">
                       Cette séance ne peut plus être déplacée cette semaine.
                     </p>
                   </div>
@@ -443,7 +443,7 @@ export function DailyDecisionModal({
             {sessions.map(session => (
               <button key={session.id} type="button" disabled={saving} onClick={() => void cancel(session)} className="flex w-full items-center gap-3 rounded-[10px] border border-rose-500/15 p-3 text-left disabled:opacity-40">
                 <Ban className="h-4 w-4 text-rose-500" />
-                <div><p className="text-[11.5px] font-semibold">{session.title}</p><p className="text-[9.5px] text-slate-400">{session.durationMinutes} min · {session.sportType}</p></div>
+                <div><p className="text-[13px] font-semibold">{session.title}</p><p className="text-[13px] text-[var(--oc-muted)]">{session.durationMinutes} min · {session.sportType}</p></div>
               </button>
             ))}
           </div>
@@ -478,25 +478,25 @@ function MoveDayButton({
       className={[
         'relative flex min-w-0 flex-col items-center rounded-[9px] border px-1 py-2 transition',
         selected
-          ? 'border-emerald-500/45 bg-emerald-50 dark:bg-emerald-500/[0.08]'
-          : 'border-black/[0.06] bg-slate-50 dark:border-white/[0.06] dark:bg-white/[0.02]',
+          ? 'border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)]'
+          : 'border-[var(--oc-border)] bg-[var(--oc-surface-muted)]',
         !day.selectable
           ? 'cursor-not-allowed opacity-40'
-          : 'hover:border-emerald-500/30 hover:bg-emerald-50/50',
+          : 'hover:border-[var(--oc-accent)]/30 hover:bg-[var(--oc-accent-soft)]',
       ].join(' ')}
     >
       {day.recommended && (
-        <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-500 text-[8px] font-bold text-white">
+        <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--oc-accent)] text-[8px] font-bold text-white">
           ★
         </span>
       )}
-      <span className="text-[9.5px] font-semibold uppercase text-slate-400 dark:text-slate-500">
+      <span className="text-[13px] font-semibold text-[var(--oc-muted)]">
         {weekday}
       </span>
-      <span className="mt-0.5 text-[13px] font-bold text-slate-800 dark:text-slate-200">
+      <span className="mt-0.5 text-[13px] font-bold text-[var(--oc-text)]">
         {dayNumber}
       </span>
-      <span className={['mt-1 text-[10px] font-bold', scoreClass(day)].join(' ')}>
+      <span className={['mt-1 text-[13px] font-bold', scoreClass(day)].join(' ')}>
         {day.current ? 'Actuel' : `${day.score}%`}
       </span>
     </button>
@@ -512,13 +512,13 @@ function SelectedDayAdvice({
   if (!day) return null
 
   return (
-    <div className="mt-3 rounded-[10px] border border-black/[0.06] bg-slate-50 p-3 dark:border-white/[0.06] dark:bg-white/[0.02]">
+    <div className="mt-3 rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] p-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[12px] font-semibold text-slate-800 dark:text-slate-200">
+          <p className="text-[13px] font-semibold text-[var(--oc-text)]">
             {formatLongDate(day.date)}
           </p>
-          <p className="mt-0.5 text-[10.5px] font-medium text-slate-400 dark:text-slate-500">
+          <p className="mt-0.5 text-[13px] font-medium text-[var(--oc-muted)]">
             {levelLabel(day)}
           </p>
         </div>
@@ -528,7 +528,7 @@ function SelectedDayAdvice({
       </div>
       <div className="mt-2 space-y-1">
         {day.reasons.slice(0, 4).map(reason => (
-          <p key={reason} className="text-[10.5px] leading-4 text-slate-500 dark:text-slate-400">
+          <p key={reason} className="text-[13px] leading-4 text-[var(--oc-muted)]">
             • {reason}
           </p>
         ))}
@@ -539,8 +539,8 @@ function SelectedDayAdvice({
 
 
 function scoreClass(day: TrainingSessionMoveDay): string {
-  if (!day.selectable) return 'text-slate-400 dark:text-slate-600'
-  if (day.score >= 85) return 'text-emerald-600 dark:text-emerald-400'
+  if (!day.selectable) return 'text-[var(--oc-muted)]'
+  if (day.score >= 85) return 'text-[var(--oc-accent)]'
   if (day.score >= 70) return 'text-lime-600 dark:text-lime-400'
   if (day.score >= 50) return 'text-amber-600 dark:text-amber-400'
   return 'text-red-500 dark:text-red-400'

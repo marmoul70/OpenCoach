@@ -12,7 +12,7 @@ export function DebriefMetric({
 }) {
   return (
     <div className="rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-3 dark:bg-[var(--oc-surface)]/[0.025]">
-      <p className="text-[8px] font-bold uppercase tracking-[0.08em] text-[var(--oc-muted)]">
+      <p className="text-[8px] font-bold text-[var(--oc-muted)]">
         {label}
       </p>
 
@@ -35,7 +35,7 @@ export function CockpitDecisionPill({
 }) {
   const config =
     action === 'keep'
-      ? ['Maintenir', 'text-emerald-600 bg-emerald-500/[0.07] dark:text-emerald-400']
+      ? ['Maintenir', 'text-[var(--oc-success)] bg-[var(--oc-success-soft)]']
       : action === 'reduce'
         ? ['Alléger', 'text-amber-600 bg-amber-500/[0.08] dark:text-amber-400']
         : action === 'rest'
@@ -43,7 +43,7 @@ export function CockpitDecisionPill({
           : ['Adapter', 'text-[var(--oc-muted)] bg-[var(--oc-surface-muted)]0/[0.07]']
 
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.06em] ${config[1]}`}>
+    <span className={`rounded-full px-2 py-0.5 text-[7.5px] font-bold ${config[1]}`}>
       {config[0]}
     </span>
   )
@@ -61,7 +61,7 @@ export function RailMetric({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-[11px] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+      <span className="text-[13px] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
         {label}
       </span>
 
@@ -73,11 +73,11 @@ export function RailMetric({
               ? 'bg-red-500'
               : tone === 'warning'
                 ? 'bg-amber-500'
-                : 'bg-emerald-500',
+                : 'bg-[var(--oc-accent)]',
           ].join(' ')}
         />
 
-        <span className="text-[11px] font-semibold text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
+        <span className="text-[13px] font-semibold text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
           {value}
         </span>
       </div>
@@ -101,7 +101,7 @@ export function TrajectoryMetric({
         {value}
       </p>
 
-      <p className="mt-0.5 text-[8px] font-medium uppercase tracking-[0.07em] text-[var(--oc-muted)]">
+      <p className="mt-0.5 text-[8px] font-medium text-[var(--oc-muted)]">
         {label}
       </p>
     </div>
@@ -123,17 +123,17 @@ export function CockpitTrajectory({
     <div className="mt-4">
       <div className="relative h-[6px] rounded-full bg-[var(--oc-surface-muted)] dark:bg-[var(--oc-surface)]/[0.055]">
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
+          className="absolute inset-y-0 left-0 rounded-full bg-[var(--oc-accent)]"
           style={{ width: `${a}%` }}
         />
 
         <span
-          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[var(--oc-surface)] bg-emerald-500 shadow-sm dark:border-[var(--oc-surface)]"
+          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[var(--oc-surface)] bg-[var(--oc-accent)] shadow-sm dark:border-[var(--oc-surface)]"
           style={{ left: `${a}%` }}
         />
 
         <span
-          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-500 bg-[var(--oc-surface)] dark:border-slate-300 "
+          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-500 bg-[var(--oc-surface)] "
           style={{ left: `${p}%` }}
         />
 
@@ -173,22 +173,22 @@ export function DecisionFactor({
     <div className="grid grid-cols-[18px_105px_minmax(0,1fr)] items-start gap-2 border-b border-[var(--oc-border)] py-2.5 last:border-b-0 dark:border-[var(--oc-border)]">
       <div
         className={[
-          'mt-[2px] flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold',
+          'mt-[2px] flex h-4 w-4 items-center justify-center rounded-full text-[13px] font-bold',
           critical
             ? 'bg-red-500/[0.08] text-red-500'
             : warning
               ? 'bg-amber-500/[0.08] text-amber-500'
-              : 'bg-emerald-500/[0.08] text-emerald-600 dark:text-emerald-400',
+              : 'bg-[var(--oc-success-soft)] text-[var(--oc-success)]',
         ].join(' ')}
       >
         {critical || warning ? '!' : '✓'}
       </div>
 
-      <span className="text-[11px] font-semibold text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
+      <span className="text-[13px] font-semibold text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
         {label}
       </span>
 
-      <span className="text-[11px] leading-5 text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+      <span className="text-[13px] leading-5 text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
         {detail}
       </span>
     </div>
@@ -205,11 +205,11 @@ export function CockpitDetail({
 }) {
   return (
     <div className="rounded-[8px] bg-[var(--oc-surface-muted)] px-3 py-2 dark:bg-[var(--oc-surface)]/[0.025]">
-      <p className="text-[7.5px] font-medium uppercase tracking-[0.06em] text-[var(--oc-muted)]">
+      <p className="text-[7.5px] font-medium text-[var(--oc-muted)]">
         {label}
       </p>
 
-      <p className="mt-1 text-[10px] font-semibold tabular-nums text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
+      <p className="mt-1 text-[13px] font-semibold tabular-nums text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
         {value}
       </p>
     </div>
@@ -230,9 +230,9 @@ export function WeeklyStatusPill({
 
           className:
             (
-              'bg-emerald-500/[0.07] '
-              + 'text-emerald-700 '
-              + 'dark:text-emerald-400'
+              'bg-[var(--oc-success-soft)] '
+              + 'text-[var(--oc-success)] '
+              + ''
             ),
         }
       : status === 'over_target'
@@ -279,8 +279,8 @@ export function WeeklyStatusPill({
           + 'px-2 py-1 '
           + 'text-[7.5px] '
           + 'font-bold '
-          + 'uppercase '
-          + 'tracking-[0.06em]'
+          + ''
+          + ''
         ),
         config.className,
       ].join(' ')}
@@ -301,7 +301,7 @@ export function PageContainer({
       className="
         min-h-screen
         bg-[#f5f7f6]
-        dark:bg-[#0b1014]
+       
       "
     >
       <div
@@ -339,9 +339,9 @@ export function SessionStatusBadge({
     completed: {
       label: 'Réalisé',
       className: (
-        'border-emerald-400/20 '
-        + 'bg-emerald-400/[0.08] '
-        + 'text-emerald-300'
+        'border-[var(--oc-success)]/30 '
+        + 'bg-[var(--oc-success-soft)] '
+        + 'text-[var(--oc-success)]'
       ),
     },
     skipped: {
@@ -361,8 +361,8 @@ export function SessionStatusBadge({
           'inline-flex items-center '
           + 'rounded-full border '
           + 'px-2 py-0.5 '
-          + 'text-[9px] font-bold '
-          + 'uppercase tracking-[0.08em]'
+          + 'text-[13px] font-bold '
+          + ''
         ),
         presentation.className,
       ].join(' ')}

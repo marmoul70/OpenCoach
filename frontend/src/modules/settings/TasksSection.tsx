@@ -131,7 +131,7 @@ export function TasksSection() {
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
-          dark:border-white/[0.065]
+         
           dark:bg-[var(--oc-surface)]
         "
       >
@@ -140,7 +140,7 @@ export function TasksSection() {
             flex
             items-center
             gap-2
-            text-[10.5px]
+            text-[13px]
             text-[var(--oc-muted-soft)]
           "
         >
@@ -149,7 +149,7 @@ export function TasksSection() {
               h-4
               w-4
               animate-spin
-              text-emerald-500
+              text-[var(--oc-success)]
             "
           />
 
@@ -174,7 +174,7 @@ export function TasksSection() {
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
-          dark:border-white/[0.065]
+         
           dark:bg-[var(--oc-surface)]
         "
       >
@@ -195,7 +195,7 @@ export function TasksSection() {
               h-44
               w-44
               rounded-full
-              bg-emerald-500/[0.05]
+              bg-[var(--oc-success-soft)]
               blur-3xl
             "
           />
@@ -226,10 +226,10 @@ export function TasksSection() {
                   items-center
                   justify-center
                   rounded-[11px]
-                  bg-emerald-50
-                  text-emerald-600
-                  dark:bg-emerald-500/[0.08]
-                  dark:text-emerald-400
+                  bg-[var(--oc-success-soft)]
+                  text-[var(--oc-success)]
+                 
+                 
                 "
               >
                 <Clock3
@@ -274,7 +274,7 @@ export function TasksSection() {
                 <p
                   className="
                     mt-1
-                    text-[10px]
+                    text-[13px]
                     text-[var(--oc-muted-soft)]
                     dark:text-[var(--oc-muted)]
                   "
@@ -300,18 +300,18 @@ export function TasksSection() {
                 gap-1.5
                 rounded-[8px]
                 border
-                border-emerald-500/35
+                border-[var(--oc-success)]/30
                 px-2.5
-                text-[9.5px]
+                text-[13px]
                 font-semibold
-                text-emerald-700
+                text-[var(--oc-success)]
                 transition
-                hover:border-emerald-500/55
-                hover:bg-emerald-50
+                hover:border-[var(--oc-success)]/30
+                hover:bg-[var(--oc-success-soft)]
                 disabled:opacity-40
-                dark:border-emerald-400/30
-                dark:text-emerald-400
-                dark:hover:bg-emerald-500/[0.07]
+               
+               
+               
               "
             >
               {
@@ -347,7 +347,7 @@ export function TasksSection() {
             grid-cols-3
             border-t
             border-[var(--oc-border)]
-            dark:border-white/[0.06]
+           
           "
         >
           <SummaryMetric
@@ -390,7 +390,7 @@ export function TasksSection() {
             bg-red-50
             px-3
             py-2.5
-            text-[10px]
+            text-[13px]
             text-red-600
             dark:bg-red-500/[0.06]
             dark:text-red-400
@@ -422,7 +422,7 @@ export function TasksSection() {
             border
             border-[var(--oc-border)]
             bg-[var(--oc-surface)]
-            dark:border-white/[0.065]
+           
             dark:bg-[var(--oc-surface)]
           "
         >
@@ -436,17 +436,15 @@ export function TasksSection() {
               border-[var(--oc-border)]
               px-4
               py-3
-              dark:border-white/[0.06]
+             
             "
           >
             <div>
               <p
                 className="
-                  text-[9px]
+                  text-[13px]
                   font-bold
-                  uppercase
-                  tracking-[0.1em]
-                  text-[var(--oc-muted-soft)]
+                                                      text-[var(--oc-muted-soft)]
                   dark:text-[var(--oc-muted)]
                 "
               >
@@ -456,7 +454,7 @@ export function TasksSection() {
               <p
                 className="
                   mt-1
-                  text-[11.5px]
+                  text-[13px]
                   font-semibold
                   text-[var(--oc-text-secondary)]
                   dark:text-[var(--oc-text-secondary)]
@@ -468,7 +466,7 @@ export function TasksSection() {
 
             <span
               className="
-                text-[9px]
+                text-[13px]
                 text-[var(--oc-muted-soft)]
                 dark:text-[var(--oc-muted)]
               "
@@ -499,7 +497,7 @@ export function TasksSection() {
               <p
                 className="
                   mt-2
-                  text-[10px]
+                  text-[13px]
                   text-[var(--oc-muted-soft)]
                   dark:text-[var(--oc-muted)]
                 "
@@ -561,7 +559,7 @@ function TaskRow({
           ? (
               'border-t '
               + 'border-[var(--oc-border)] '
-              + 'dark:border-white/[0.06]'
+              + ''
             )
           : '',
       ].join(' ')}
@@ -611,7 +609,7 @@ function TaskRow({
             <p
               className="
                 truncate
-                text-[11px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-text-secondary)]
                 dark:text-[var(--oc-text-secondary)]
@@ -633,7 +631,7 @@ function TaskRow({
               flex
               items-center
               gap-1.5
-              text-[9px]
+              text-[13px]
               text-[var(--oc-muted-soft)]
               dark:text-[var(--oc-muted)]
             "
@@ -685,7 +683,7 @@ function TaskRow({
             className="
               h-3
               w-3
-              text-emerald-500
+              text-[var(--oc-success)]
             "
           />
 
@@ -693,9 +691,7 @@ function TaskRow({
             className="
               text-[8px]
               font-bold
-              uppercase
-              tracking-[0.08em]
-              text-[var(--oc-muted-soft)]
+                                          text-[var(--oc-muted-soft)]
               dark:text-[var(--oc-muted)]
             "
           >
@@ -706,7 +702,7 @@ function TaskRow({
         <p
           className="
             mt-1
-            text-[10.5px]
+            text-[13px]
             font-semibold
             tabular-nums
             text-[var(--oc-text-secondary)]
@@ -760,9 +756,7 @@ function SummaryMetric({
           mt-1
           text-[8px]
           font-semibold
-          uppercase
-          tracking-[0.07em]
-          text-[var(--oc-muted-soft)]
+                              text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted)]
         "
       >
@@ -823,10 +817,10 @@ function SummaryStatus({
   const className =
     status === 'ok'
       ? (
-          'bg-emerald-50 '
-          + 'text-emerald-700 '
-          + 'dark:bg-emerald-500/[0.08] '
-          + 'dark:text-emerald-400'
+          'bg-[var(--oc-success-soft)] '
+          + 'text-[var(--oc-success)] '
+          + ' '
+          + ''
         )
       : status === 'error'
         ? (
@@ -970,22 +964,22 @@ function getStatusConfig(
 
       badgeClassName:
         (
-          'bg-emerald-50 '
-          + 'text-emerald-700 '
-          + 'dark:bg-emerald-500/[0.08] '
-          + 'dark:text-emerald-400'
+          'bg-[var(--oc-success-soft)] '
+          + 'text-[var(--oc-success)] '
+          + ' '
+          + ''
         ),
 
       iconClassName:
         (
-          'bg-emerald-50 '
-          + 'text-emerald-600 '
-          + 'dark:bg-emerald-500/[0.07] '
-          + 'dark:text-emerald-400'
+          'bg-[var(--oc-success-soft)] '
+          + 'text-[var(--oc-success)] '
+          + ' '
+          + ''
         ),
 
       dotClassName:
-        'bg-emerald-500',
+        'bg-[var(--oc-accent)]',
 
       icon:
         CheckCircle2,

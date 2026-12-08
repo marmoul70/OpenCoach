@@ -26,15 +26,15 @@ export function WeatherAlertBanner({
           gap-2
           rounded-[11px]
           border
-          border-emerald-500/10
-          bg-emerald-500/[0.025]
+          border-[var(--oc-success)]/30
+          bg-[var(--oc-success-soft)]
           px-3.5
           py-2.5
-          text-[9.5px]
-          text-emerald-700
-          dark:border-emerald-400/10
-          dark:bg-emerald-400/[0.025]
-          dark:text-emerald-300
+          text-[13px]
+          text-[var(--oc-success)]
+         
+         
+         
         "
       >
         <ShieldCheck
@@ -125,10 +125,10 @@ export function WeatherAlertBanner({
           >
             <p
               className="
-                text-[10.5px]
+                text-[13px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-100
+                text-[var(--oc-text)]
+               
               "
             >
               {primary.title}
@@ -138,8 +138,8 @@ export function WeatherAlertBanner({
               <span
                 className="
                   text-[8.5px]
-                  text-slate-400
-                  dark:text-slate-500
+                  text-[var(--oc-muted)]
+                 
                 "
               >
                 {formatAlertRange(
@@ -152,10 +152,10 @@ export function WeatherAlertBanner({
           <p
             className="
               mt-1
-              text-[9.5px]
+              text-[13px]
               leading-relaxed
-              text-slate-500
-              dark:text-slate-400
+              text-[var(--oc-muted)]
+             
             "
           >
             {primary.message}
@@ -167,8 +167,8 @@ export function WeatherAlertBanner({
                 mt-1.5
                 text-[8.5px]
                 font-medium
-                text-slate-400
-                dark:text-slate-500
+                text-[var(--oc-muted)]
+               
               "
             >
               + {alerts.length - 1}

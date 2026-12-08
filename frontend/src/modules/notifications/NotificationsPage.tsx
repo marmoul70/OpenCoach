@@ -142,13 +142,13 @@ export function NotificationsPage() {
             <Bell className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--oc-muted)]">
+            <p className="text-[13px] font-bold text-[var(--oc-muted)]">
               OpenCoach
             </p>
             <h1 className="mt-1 text-xl font-bold tracking-tight text-[var(--oc-text)]">
               Centre de notifications
             </h1>
-            <p className="mt-1 text-xs text-[var(--oc-muted)]">
+            <p className="mt-1 text-[13px] text-[var(--oc-muted)]">
               Historique conservé dans OpenCoach, indépendamment de ton iPhone.
             </p>
           </div>
@@ -160,7 +160,7 @@ export function NotificationsPage() {
             onClick={() => void markAllRead()}
             className="
               inline-flex items-center gap-2 rounded-xl border
-              border-[var(--oc-border)] px-3 py-2 text-[11px]
+              border-[var(--oc-border)] px-3 py-2 text-[13px]
               font-semibold text-[var(--oc-text-secondary)]
               transition hover:bg-[var(--oc-surface-hover)]
               disabled:cursor-not-allowed disabled:opacity-40
@@ -175,7 +175,7 @@ export function NotificationsPage() {
             onClick={() => void clearAll()}
             className="
               inline-flex items-center gap-2 rounded-xl border
-              border-rose-500/20 px-3 py-2 text-[11px]
+              border-rose-500/20 px-3 py-2 text-[13px]
               font-semibold text-rose-600 transition
               hover:bg-rose-500/[0.06]
               disabled:cursor-not-allowed disabled:opacity-40
@@ -202,7 +202,7 @@ export function NotificationsPage() {
               onClick={() => setFilter('all')}
               aria-pressed={filter === 'all'}
               className={[
-                'rounded-full px-3 py-1.5 text-[10px] font-semibold transition',
+                'rounded-full px-3 py-1.5 text-[13px] font-semibold transition',
                 filter === 'all'
                   ? 'bg-[var(--oc-text)] text-[var(--oc-surface)]'
                   : 'text-[var(--oc-muted)] hover:bg-[var(--oc-surface-hover)]',
@@ -215,7 +215,7 @@ export function NotificationsPage() {
               onClick={() => setFilter('unread')}
               aria-pressed={filter === 'unread'}
               className={[
-                'rounded-full px-3 py-1.5 text-[10px] font-semibold transition',
+                'rounded-full px-3 py-1.5 text-[13px] font-semibold transition',
                 filter === 'unread'
                   ? 'bg-[var(--oc-text)] text-[var(--oc-surface)]'
                   : 'text-[var(--oc-muted)] hover:bg-[var(--oc-surface-hover)]',
@@ -227,13 +227,13 @@ export function NotificationsPage() {
               )}
             </button>
           </div>
-          <span className="text-[10px] text-[var(--oc-muted)]">
+          <span className="text-[13px] text-[var(--oc-muted)]">
             {total} notification(s)
           </span>
         </div>
 
         {error && (
-          <div role="alert" className="border-b border-rose-500/15 bg-rose-500/[0.05] px-4 py-3 text-xs text-rose-600 dark:text-rose-400">
+          <div role="alert" className="border-b border-rose-500/15 bg-rose-500/[0.05] px-4 py-3 text-[13px] text-rose-600 dark:text-rose-400">
             {error}
             <button type="button" onClick={() => void refresh()} className="ml-2 font-semibold underline">
               Réessayer
@@ -242,7 +242,7 @@ export function NotificationsPage() {
         )}
 
         {loading ? (
-          <p className="px-4 py-12 text-center text-xs text-[var(--oc-muted)]">
+          <p className="px-4 py-12 text-center text-[13px] text-[var(--oc-muted)]">
             Chargement des notifications…
           </p>
         ) : items.length === 0 ? (
@@ -251,7 +251,7 @@ export function NotificationsPage() {
             <p className="mt-3 text-sm font-semibold text-[var(--oc-text)]">
               {filter === 'unread' ? 'Aucune notification non lue' : 'Aucune notification pour le moment'}
             </p>
-            <p className="mt-1 max-w-sm text-xs leading-5 text-[var(--oc-muted)]">
+            <p className="mt-1 max-w-sm text-[13px] leading-5 text-[var(--oc-muted)]">
               Les alertes de synchronisation, les rappels et les informations du coach seront conservés ici.
             </p>
           </div>
@@ -272,7 +272,7 @@ export function NotificationsPage() {
                   type="button"
                   disabled={loadingMore || busy}
                   onClick={() => void loadMore()}
-                  className="text-[11px] font-semibold text-[var(--oc-accent)] hover:underline disabled:opacity-50"
+                  className="text-[13px] font-semibold text-[var(--oc-accent)] hover:underline disabled:opacity-50"
                 >
                   {loadingMore ? 'Chargement…' : 'Charger les notifications suivantes'}
                 </button>
@@ -319,19 +319,19 @@ function NotificationRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-xs font-semibold text-[var(--oc-text)]">
+          <h2 className="text-[13px] font-semibold text-[var(--oc-text)]">
             {item.title}
           </h2>
           {!item.read_at && (
-            <span className="rounded-full bg-[var(--oc-accent)]/10 px-2 py-0.5 text-[9px] font-semibold text-[var(--oc-accent)]">
+            <span className="rounded-full bg-[var(--oc-accent)]/10 px-2 py-0.5 text-[13px] font-semibold text-[var(--oc-accent)]">
               Non lue
             </span>
           )}
         </div>
-        <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-[var(--oc-muted)]">
+        <p className="mt-1 whitespace-pre-wrap text-[13px] leading-5 text-[var(--oc-muted)]">
           {item.body}
         </p>
-        <p className="mt-2 text-[9px] text-[var(--oc-muted-soft)]">
+        <p className="mt-2 text-[13px] text-[var(--oc-muted-soft)]">
           {formatNotificationDate(item.created_at)}
           <span className="mx-1.5">·</span>
           {item.category === 'training'
@@ -349,7 +349,7 @@ function NotificationRow({
             onClick={onRead}
             aria-label="Marquer comme lue"
             title="Marquer comme lue"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--oc-muted)] transition hover:bg-emerald-500/10 hover:text-emerald-600 disabled:opacity-40"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--oc-muted)] transition hover:bg-[var(--oc-success-soft)] hover:text-[var(--oc-success)] disabled:opacity-40"
           >
             <Check className="h-4 w-4" />
           </button>

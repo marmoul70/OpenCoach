@@ -96,7 +96,7 @@ export function CoachPage() {
       <PageContainer>
         <div className="flex min-h-[420px] items-center justify-center">
           <div className="flex items-center gap-2 text-[13px] text-[var(--oc-muted)]">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-500/20 border-t-emerald-500" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--oc-success)]/30 border-t-[var(--oc-accent)]" />
             Analyse de ta situation…
           </div>
         </div>
@@ -110,10 +110,10 @@ export function CoachPage() {
         <div className="flex min-h-[420px] items-center justify-center">
           <div className="max-w-md text-center">
             <Brain className="mx-auto h-6 w-6 text-[var(--oc-muted-soft)]" />
-            <h2 className="mt-3 text-[15px] font-semibold text-[var(--oc-text)] dark:text-white">
+            <h2 className="mt-3 text-[15px] font-semibold text-[var(--oc-text)]">
               Analyse indisponible
             </h2>
-            <p className="mt-1 text-[10.5px] leading-5 text-[var(--oc-muted)]">
+            <p className="mt-1 text-[13px] leading-5 text-[var(--oc-muted)]">
               {error ?? 'OpenCoach prépare encore ton analyse.'}
             </p>
           </div>
@@ -206,10 +206,10 @@ export function CoachPage() {
               items-center
               justify-center
               rounded-xl
-              bg-emerald-50
-              text-emerald-600
-              dark:bg-emerald-500/10
-              dark:text-emerald-400
+              bg-[var(--oc-success-soft)]
+              text-[var(--oc-success)]
+             
+             
             "
           >
             <CalendarDays
@@ -236,7 +236,7 @@ export function CoachPage() {
           >
             <p
               className="
-                text-[11px]
+                text-[13px]
                 font-medium
                 leading-none
                 text-[var(--oc-muted)]
@@ -265,7 +265,7 @@ export function CoachPage() {
       </header>
 
       {dataWarning && (
-        <div className="mb-3 flex items-center gap-2 rounded-[10px] border border-amber-500/15 bg-amber-50/70 px-3 py-2 text-[9px] text-amber-700 dark:bg-amber-500/[0.05] dark:text-amber-400">
+        <div className="mb-3 flex items-center gap-2 rounded-[10px] border border-amber-500/15 bg-amber-50/70 px-3 py-2 text-[13px] text-amber-700 dark:bg-amber-500/[0.05] dark:text-amber-400">
           <Info className="h-3.5 w-3.5 shrink-0" />
           {dataWarning}
         </div>
@@ -281,7 +281,7 @@ export function CoachPage() {
 
           <section className="relative min-w-0 p-5 sm:p-6 lg:p-7">
 
-            <div className="pointer-events-none absolute -left-24 -top-32 h-72 w-72 rounded-full bg-emerald-500/[0.045] blur-3xl" />
+            <div className="pointer-events-none absolute -left-24 -top-32 h-72 w-72 rounded-full bg-[var(--oc-success-soft)] blur-3xl" />
 
             <div className="relative">
               <div className="flex items-center gap-2">
@@ -292,16 +292,16 @@ export function CoachPage() {
                       ? 'bg-red-500'
                       : tone === 'warning'
                         ? 'bg-amber-500'
-                        : 'bg-emerald-500',
+                        : 'bg-[var(--oc-accent)]',
                   ].join(' ')}
                 />
 
-                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+                <span className="text-[13px] font-bold text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
                   Recommandation du jour
                 </span>
               </div>
 
-              <h2 className="mt-4 max-w-[720px] text-[27px] font-bold leading-[1.1] tracking-[-0.045em] text-[var(--oc-text)] dark:text-white sm:text-[30px]">
+              <h2 className="mt-4 max-w-[720px] text-[27px] font-bold leading-[1.1] tracking-[-0.045em] text-[var(--oc-text)] sm:text-[30px]">
                 {buildDailyDecisionHeadline(
                   readiness.score,
                   readiness.criticalCount,
@@ -349,7 +349,7 @@ export function CoachPage() {
                         h-44
                         w-44
                         rounded-full
-                        bg-emerald-500/[0.08]
+                        bg-[var(--oc-success-soft)]
                         blur-3xl
                       "
                     />
@@ -376,11 +376,9 @@ export function CoachPage() {
                         >
                           <span
                             className="
-                              text-[10px]
+                              text-[13px]
                               font-bold
-                              uppercase
-                              tracking-[0.11em]
-                              text-emerald-400
+                                                                                          text-[var(--oc-success)]
                             "
                           >
                             Séance du jour
@@ -422,7 +420,7 @@ export function CoachPage() {
                             items-center
                             gap-x-4
                             gap-y-2
-                            text-[12px]
+                            text-[13px]
                             font-medium
                             oc-today-focus-muted
                             text-white/55
@@ -439,7 +437,7 @@ export function CoachPage() {
                               className="
                                 h-3.5
                                 w-3.5
-                                text-emerald-400
+                                text-[var(--oc-success)]
                               "
                             />
 
@@ -501,16 +499,16 @@ export function CoachPage() {
                           justify-center
                           rounded-[8px]
                           border
-                          border-emerald-400/25
-                          bg-emerald-400/[0.09]
+                          border-[var(--oc-success)]/30
+                          bg-[var(--oc-success-soft)]
                           px-3
-                          text-[10px]
+                          text-[13px]
                           font-semibold
-                          text-emerald-300
+                          text-[var(--oc-success)]
                           transition
-                          hover:border-emerald-400/40
-                          hover:bg-emerald-400/[0.14]
-                          hover:text-emerald-200
+                          hover:border-[var(--oc-success)]/30
+                          hover:bg-[var(--oc-success-soft)]
+                          hover:text-[var(--oc-success)]
                           disabled:cursor-not-allowed
                           disabled:opacity-40
                         "
@@ -520,7 +518,7 @@ export function CoachPage() {
                         <span
                           className="
                             ml-1.5
-                            text-emerald-400
+                            text-[var(--oc-success)]
                           "
                         >
                           →
@@ -542,7 +540,7 @@ export function CoachPage() {
                         <p
                           className="
                             max-w-[680px]
-                            text-[12px]
+                            text-[13px]
                             leading-[1.65]
                             oc-today-focus-muted
                             text-white/45
@@ -565,7 +563,7 @@ export function CoachPage() {
                 </div>
               ) : (
                 <div className="mt-6 border-t border-[var(--oc-border)] pt-4 dark:border-[var(--oc-border)]">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-emerald-600 dark:text-emerald-400">
+                  <p className="text-[13px] font-bold text-[var(--oc-success)]">
                     Aujourd'hui
                   </p>
 
@@ -573,7 +571,7 @@ export function CoachPage() {
                     Journée de récupération
                   </p>
 
-                  <p className="mt-1 text-[9.5px] text-[var(--oc-muted)]">
+                  <p className="mt-1 text-[13px] text-[var(--oc-muted)]">
                     Aucune séance prévue. La récupération fait partie du plan.
                   </p>
                 </div>
@@ -588,28 +586,28 @@ export function CoachPage() {
 
           <aside className="border-t border-[var(--oc-border)] bg-[var(--oc-surface-muted)] p-5 dark:border-[var(--oc-border)] dark:bg-[var(--oc-surface)]/[0.018] lg:border-l lg:border-t-0">
 
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+            <p className="text-[13px] font-bold text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
               État du jour
             </p>
 
             <div className="mt-5 flex items-end gap-2">
-              <span className="text-[54px] font-bold leading-none tracking-[-0.07em] text-[var(--oc-text)] dark:text-white">
+              <span className="text-[54px] font-bold leading-none tracking-[-0.07em] text-[var(--oc-text)]">
                 {Math.round(readiness.score)}
               </span>
 
-              <span className="mb-1 text-[11px] font-semibold text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]">
+              <span className="mb-1 text-[13px] font-semibold text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]">
                 /100
               </span>
             </div>
 
             <p
               className={[
-                'mt-2 text-[12px] font-bold uppercase tracking-[0.08em]',
+                'mt-2 text-[13px] font-bold ',
                 tone === 'critical'
                   ? 'text-red-500'
                   : tone === 'warning'
                     ? 'text-amber-500'
-                    : 'text-emerald-600 dark:text-emerald-400',
+                    : 'text-[var(--oc-success)]',
               ].join(' ')}
             >
               {readinessStateLabel(
@@ -673,7 +671,7 @@ export function CoachPage() {
 
             <div className="mt-5 border-t border-[var(--oc-border)] pt-3 dark:border-[var(--oc-border)]">
               <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--oc-accent)]" />
                 <span className="text-[8.5px] font-medium text-[var(--oc-muted)]">
                   Données disponibles
                 </span>
@@ -698,7 +696,7 @@ export function CoachPage() {
 
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+              <p className="text-[13px] font-bold text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
                 Cette semaine
               </p>
 
@@ -761,7 +759,7 @@ export function CoachPage() {
 
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+              <p className="text-[13px] font-bold text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
                 Analyse
               </p>
 
@@ -770,7 +768,7 @@ export function CoachPage() {
               </h3>
             </div>
 
-            <Brain className="h-4 w-4 text-emerald-500" />
+            <Brain className="h-4 w-4 text-[var(--oc-success)]" />
           </div>
 
           <div className="mt-4 grid gap-x-8 gap-y-1 md:grid-cols-2">
@@ -820,12 +818,12 @@ export function CoachPage() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--oc-border)] pt-3 dark:border-[var(--oc-border)]">
-            <p className="max-w-2xl text-[11px] leading-5 text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+            <p className="max-w-2xl text-[13px] leading-5 text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
               {weeklyAssessment.instruction}
             </p>
 
             <details className="group relative">
-              <summary className="cursor-pointer list-none text-[8.5px] font-semibold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 [&::-webkit-details-marker]:hidden">
+              <summary className="cursor-pointer list-none text-[8.5px] font-semibold text-[var(--oc-success)] hover:text-[var(--oc-success)] [&::-webkit-details-marker]:hidden">
                 Détails de l'analyse
               </summary>
 
@@ -910,12 +908,10 @@ export function PageHeader() {
     <header className="mb-4">
       <p
         className="
-          text-[10px]
+          text-[13px]
           font-bold
-          uppercase
-          tracking-[0.13em]
-          text-emerald-600
-          dark:text-emerald-400
+                              text-[var(--oc-success)]
+         
         "
       >
         Analyse
@@ -928,7 +924,7 @@ export function PageHeader() {
           font-bold
           tracking-[-0.035em]
           text-[var(--oc-text)]
-          dark:text-white
+         
         "
       >
         Coach
@@ -938,7 +934,7 @@ export function PageHeader() {
         className="
           mt-1
           max-w-2xl
-          text-[11.5px]
+          text-[13px]
           text-[var(--oc-muted)]
           dark:text-[var(--oc-muted)]
         "

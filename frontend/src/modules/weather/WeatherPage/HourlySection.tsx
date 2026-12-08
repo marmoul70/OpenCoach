@@ -31,12 +31,12 @@ export function HourlySection({
         overflow-hidden
         rounded-[16px]
         border
-        border-black/[0.06]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         p-4
         sm:p-5
-        dark:border-white/[0.07]
-        dark:bg-[#151b1f]
+       
+       
       "
     >
       <div
@@ -50,12 +50,10 @@ export function HourlySection({
         <div>
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.08em]
-              text-emerald-600
-              dark:text-emerald-400
+                                          text-[var(--oc-success)]
+             
             "
           >
             Prochaines heures
@@ -67,8 +65,8 @@ export function HourlySection({
               text-[14px]
               font-semibold
               tracking-[-0.015em]
-              text-slate-800
-              dark:text-slate-100
+              text-[var(--oc-text)]
+             
             "
           >
             Évolution heure par heure
@@ -79,9 +77,9 @@ export function HourlySection({
           className="
             hidden
             text-[8.5px]
-            text-slate-400
+            text-[var(--oc-muted)]
             sm:block
-            dark:text-slate-500
+           
           "
         >
           Température · pluie · vent
@@ -128,8 +126,8 @@ export function HourlySection({
                       index !== 0
                         ? (
                             'border-l '
-                            + 'border-black/[0.045] '
-                            + 'dark:border-white/[0.05]'
+                            + 'border-[var(--oc-border)] '
+                            + ''
                           )
                         : ''
                     ),
@@ -139,8 +137,8 @@ export function HourlySection({
                     className="
                       text-[8.5px]
                       font-medium
-                      text-slate-400
-                      dark:text-slate-500
+                      text-[var(--oc-muted)]
+                     
                     "
                   >
                     {formatHour(
@@ -169,8 +167,8 @@ export function HourlySection({
                       text-[15px]
                       font-semibold
                       tracking-[-0.02em]
-                      text-slate-800
-                      dark:text-slate-100
+                      text-[var(--oc-text)]
+                     
                     "
                   >
                     {Math.round(
@@ -184,8 +182,8 @@ export function HourlySection({
                       mt-1
                       truncate
                       text-[7.5px]
-                      text-slate-400
-                      dark:text-slate-500
+                      text-[var(--oc-muted)]
+                     
                     "
                   >
                     {description.label}
@@ -230,8 +228,8 @@ export function HourlySection({
                         items-center
                         gap-1
                         text-[8px]
-                        text-slate-400
-                        dark:text-slate-500
+                        text-[var(--oc-muted)]
+                       
                       "
                     >
                       <Wind

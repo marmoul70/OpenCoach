@@ -55,6 +55,42 @@ export interface ActivityDetailResponse {
   training_load: number | null
   coros_detail: unknown
   coros_record: Record<string, unknown> | null
+  detail?: ActivityStreamsView | null
+}
+
+export interface ActivityLap {
+  label: string | null
+  type: string | null
+  distance_m: number | null
+  moving_time_seconds: number | null
+  elapsed_time_seconds: number | null
+  average_speed_mps: number | null
+  average_heart_rate: number | null
+  max_heart_rate: number | null
+  average_cadence: number | null
+  elevation_gain_m: number | null
+}
+
+export interface HeartRateZoneTime {
+  zone: string
+  min_bpm: number | null
+  max_bpm: number
+  seconds: number
+  percent: number
+}
+
+export interface ActivityChartPoint {
+  time_seconds: number
+  distance_m: number | null
+  heart_rate: number | null
+  pace_seconds_per_km: number | null
+}
+
+export interface ActivityStreamsView {
+  available: boolean
+  laps: ActivityLap[]
+  heart_rate_zones: HeartRateZoneTime[]
+  chart: ActivityChartPoint[]
 }
 
 export async function fetchActivityDetail(

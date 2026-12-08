@@ -1,0 +1,258 @@
+"""Détail des activités COROS lu dans leurs fichiers FIT."""
+
+from datetime import datetime, timezone
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from coros_fit_builder import build_fit
+from opencoach.database import models  # noqa: F401
+from opencoach.database.base import Base
+from opencoach.database.models import (
+    Activity,
+    AthleteProfile,
+    CorosDailyData,
+    IntegrationConnection,
+    User,
+)
+from opencoach.database.repositories import SqlActivityDetailRepository
+from opencoach.integrations.coros.errors import CorosMcpToolError
+from opencoach.integrations.coros.fit_detail import CorosFitError, parse_coros_fit
+from opencoach.services.coros_activity_details import (
+    FAILURES_KEY,
+    MAX_ATTEMPTS,
+    import_coros_activity_details,
+)
+from opencoach.training.activity_detail_view import build_activity_detail_view
+
+START = datetime(2026, 12, 8, 8, 47, tzinfo=timezone.utc)
+FIT_URL = "https://s3eu.coros.com/fit/v2/1/abc.fit"
+
+
+def _sample_fit() -> bytes:
+    records = [
+        # seconde, distance, FC, vitesse, cadence/jambe, puissance
+        (0, 0.0, 120, 3.0, 88, 250),
+        (1, 3.0, 125, 3.0, 88, 255),
+        (2, 6.0, 140, 3.2, 89, 260),
+        (3, 9.2, 150, 3.2, 89, 262),
+        # Pause de 60 s (montre arrêtée).
+        (63, 9.2, 150, 0.0, 0, 0),
+        (64, 12.0, 160, 2.8, 87, 270),
+    ]
+    laps = [
+        (0, 2, 6.0, 128, 140, 3.0, 2),
+        (2, 64, 6.0, 150, 160, 3.1, 5),
+    ]
+    return build_fit(start=START, records=records, laps=laps)
+
+
+def test_le_fit_donne_flux_et_tours():
+    detail = parse_coros_fit(_sample_fit(), "482")
+
+    streams = detail.streams
+    assert streams.available_types == (
+        "time", "distance", "heartrate", "velocity_smooth", "cadence", "watts",
+    )
+    assert streams.time.data == (0, 1, 2, 3, 63, 64)
+    assert streams.heartrate.data[2] == 140
+    assert streams.velocity_smooth.data[2] == 3.2
+    # Cadence en pas par minute, comme le résumé COROS.
+    assert streams.cadence.data[0] == 176
+    assert streams.watts.data[-1] == 270
+
+    assert detail.provider_lap_count == 2
+    first, second = detail.intervals
+    assert (first.start_index, first.end_index) == (0, 2)
+    assert (second.start_index, second.end_index) == (2, 6)
+    assert first.interval_type == "LAP"
+    assert first.label == "Tour 1"
+    assert first.distance_m == 6.0
+    assert first.average_heart_rate == 128
+    assert second.moving_time_seconds == 62
+    assert second.elevation_gain_m == 5
+
+
+def test_un_fichier_illisible_est_signale():
+    with pytest.raises(CorosFitError):
+        parse_coros_fit(b"pas un fit", "482")
+
+
+def test_vue_detaillee_zones_et_courbe():
+    detail = parse_coros_fit(_sample_fit(), "482")
+    zones = {"z1": {"max_bpm": 130}, "z2": {"max_bpm": 145}, "z3": {"max_bpm": 155}}
+
+    view = build_activity_detail_view(detail, zones)
+
+    assert view["available"] is True
+    assert [lap["label"] for lap in view["laps"]] == ["Tour 1", "Tour 2"]
+    by_zone = {zone["zone"]: zone for zone in view["heart_rate_zones"]}
+    # La pause de 60 s n'est pas comptée.
+    assert by_zone["Z1"]["seconds"] == 2
+    assert by_zone["Z2"]["seconds"] == 1
+    assert by_zone["Z3"]["seconds"] == 1
+    assert by_zone["Z2"]["min_bpm"] == 131
+    # Une FC au-dessus de la dernière zone compte dans celle-ci.
+    assert sum(zone["percent"] for zone in view["heart_rate_zones"]) == pytest.approx(100)
+    chart = view["chart"]
+    assert chart[0]["pace_seconds_per_km"] == 333
+    assert chart[4]["pace_seconds_per_km"] is None
+
+
+def test_vue_sans_detail_ni_zones():
+    assert build_activity_detail_view(None, {})["available"] is False
+    detail = parse_coros_fit(_sample_fit(), "482")
+    assert build_activity_detail_view(detail, {})["heart_rate_zones"] == []
+
+
+@pytest.fixture
+def session():
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        yield db
+    engine.dispose()
+
+
+@pytest.fixture
+def profile(session):
+    user = User(id=uuid4(), email=f"{uuid4()}@example.test")
+    session.add(user)
+    session.flush()
+    athlete = AthleteProfile(id=uuid4(), user_id=user.id)
+    session.add(athlete)
+    session.add(
+        IntegrationConnection(
+            id=uuid4(),
+            athlete_profile_id=athlete.id,
+            provider="coros",
+            enabled=True,
+            config={},
+        )
+    )
+    session.commit()
+    return athlete
+
+
+def _activity(session, profile, label, *, day, sport="Trail"):
+    session.add(
+        Activity(
+            id=uuid4(),
+            athlete_profile_id=profile.id,
+            provider="coros",
+            provider_activity_id=label,
+            name="Sortie",
+            sport_type=sport,
+            start_at=datetime(2026, 12, day, 8),
+        )
+    )
+    session.commit()
+
+
+class FakeClient:
+    def __init__(self, *, refuse=False):
+        self.calls = []
+        self.refuse = refuse
+
+    def call_tool(self, name, arguments):
+        self.calls.append((name, arguments))
+        if self.refuse:
+            raise CorosMcpToolError("limite journalière atteinte")
+        return {"content": [{"type": "text", "text": f"1. abc.fit\n   {FIT_URL}"}]}
+
+
+def test_import_des_details_les_plus_recents(session, profile):
+    _activity(session, profile, "100", day=1)
+    _activity(session, profile, "200", day=5)
+    _activity(session, profile, "300", day=7, sport="Course extérieure")
+    session.add(
+        CorosDailyData(
+            athlete_profile_id=profile.id,
+            metric_date=datetime(2026, 12, 5).date(),
+            category="activities",
+            payload={"activities": [{"labelId": "200", "sportType": 104}]},
+        )
+    )
+    session.commit()
+    client = FakeClient()
+    downloaded = []
+
+    result = import_coros_activity_details(
+        session,
+        profile.id,
+        client,
+        max_downloads=2,
+        download=lambda url: downloaded.append(url) or _sample_fit(),
+    )
+
+    assert result.imported == 2
+    # Plus récente d'abord ; le code sport vient du relevé COROS, sinon du nom.
+    assert [call[1] for call in client.calls] == [
+        {"labelId": "300", "sportType": 100},
+        {"labelId": "200", "sportType": 104},
+    ]
+    assert downloaded == [FIT_URL, FIT_URL]
+    repository = SqlActivityDetailRepository(session)
+    stored = {
+        activity.provider_activity_id: repository.get_activity_detail(profile.id, activity.id)
+        for activity in session.query(Activity).all()
+    }
+    assert stored["100"] is None
+    assert len(stored["300"].intervals) == 2
+    assert stored["300"].streams.heartrate is not None
+
+    # Le passage suivant ne reprend que la sortie restante.
+    client.calls.clear()
+    import_coros_activity_details(
+        session, profile.id, client, max_downloads=5, download=lambda url: _sample_fit(),
+    )
+    assert [call[1]["labelId"] for call in client.calls] == ["100"]
+
+
+def test_fichier_illisible_abandonne_apres_plusieurs_essais(session, profile):
+    _activity(session, profile, "100", day=1)
+    client = FakeClient()
+
+    for _ in range(MAX_ATTEMPTS + 1):
+        import_coros_activity_details(
+            session, profile.id, client, max_downloads=3, download=lambda url: b"illisible",
+        )
+
+    assert len(client.calls) == MAX_ATTEMPTS
+    connection = session.query(IntegrationConnection).one()
+    assert connection.config[FAILURES_KEY] == {"100": MAX_ATTEMPTS}
+
+
+def test_refus_coros_arrete_le_passage(session, profile):
+    _activity(session, profile, "100", day=1)
+    _activity(session, profile, "200", day=2)
+    client = FakeClient(refuse=True)
+
+    result = import_coros_activity_details(
+        session, profile.id, client, max_downloads=5, download=lambda url: _sample_fit(),
+    )
+
+    assert result.stopped is True
+    assert result.imported == 0
+    assert len(client.calls) == 1
+    connection = session.query(IntegrationConnection).one()
+    assert connection.config[FAILURES_KEY] == {}
+
+
+def test_adresse_non_coros_refusee(session, profile):
+    _activity(session, profile, "100", day=1)
+
+    class OtherHost(FakeClient):
+        def call_tool(self, name, arguments):
+            return {"content": [{"type": "text", "text": "https://evil.example/x.fit"}]}
+
+    downloaded = []
+    result = import_coros_activity_details(
+        session, profile.id, OtherHost(), max_downloads=1,
+        download=lambda url: downloaded.append(url) or _sample_fit(),
+    )
+
+    assert downloaded == []
+    assert result.failed == ["100"]

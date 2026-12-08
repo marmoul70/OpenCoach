@@ -46,6 +46,8 @@ cryptography==46.0.7
     #   pywebpush
 fastapi==0.141.1
     # via opencoach (pyproject.toml)
+fitdecode==0.11.0
+    # via opencoach (pyproject.toml)
 frozenlist==1.8.0
     # via
     #   aiohttp

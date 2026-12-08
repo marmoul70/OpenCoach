@@ -20,6 +20,29 @@ router = APIRouter(
 )
 
 
+def _detail_view(
+    db: Session,
+    athlete_profile_id: UUID,
+    activity_id: UUID,
+) -> dict:
+    """Tours, temps par zone FC et courbe issus des flux de la sortie."""
+    from opencoach.database.models import AthleteProfile
+    from opencoach.database.repositories import SqlActivityDetailRepository
+    from opencoach.training.activity_detail_view import (
+        build_activity_detail_view,
+    )
+
+    detail = SqlActivityDetailRepository(db).get_activity_detail(
+        athlete_profile_id,
+        activity_id,
+    )
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    return build_activity_detail_view(
+        detail,
+        profile.heart_rate_zones if profile is not None else None,
+    )
+
+
 def get_activity_repository(
     db: Session = Depends(get_db),
 ) -> SqlActivityRepository:
@@ -92,6 +115,7 @@ def get_activity_detail(
         "training_load": activity.training_load,
         "coros_detail": None,
         "coros_record": None,
+        "detail": _detail_view(db, athlete_profile_id, activity.id),
     }
 
     if activity.provider != "coros":
@@ -173,9 +197,10 @@ def get_activity_detail_by_provider_id(
         "training_load": activity.training_load,
         "coros_detail": None,
         "coros_record": None,
+        "detail": _detail_view(db, athlete_profile_id, activity.id),
     }
 
-    if provider != "coros":
+    if activity.provider != "coros":
         return response
 
     activity_date = activity.start_at.date()

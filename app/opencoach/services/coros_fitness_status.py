@@ -8,7 +8,7 @@ Relevés pendant les synchros et conservés un par jour dans
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID
 
@@ -133,6 +133,37 @@ def refresh_fitness_status_safely(
     except Exception:  # noqa: BLE001
         db.rollback()
         (log or logger).exception("Relevé des bilans COROS impossible.")
+
+
+def fresh_recovery_percent(
+    db: Session,
+    athlete_profile_id: UUID,
+    day: date,
+    *,
+    now: datetime | None = None,
+) -> float | None:
+    """Récupération COROS du jour demandé, si le relevé a moins de 12 h.
+
+    Utilisée par le score de forme : un relevé ancien ou d'un autre jour
+    ne doit pas décider de la séance du jour.
+    """
+
+    row = db.scalar(
+        select(CorosDailyData).where(
+            CorosDailyData.athlete_profile_id == athlete_profile_id,
+            CorosDailyData.category == RECOVERY_CATEGORY,
+            CorosDailyData.metric_date == day,
+        )
+    )
+    if row is None:
+        return None
+
+    fetched_at = _fetched_at(row)
+    if fetched_at is None or (now or _utc_now()) - fetched_at > RECOVERY_STALE_AFTER:
+        return None
+
+    percent = (row.payload or {}).get("recovery_percent")
+    return float(percent) if isinstance(percent, (int, float)) else None
 
 
 def coros_fitness_status(

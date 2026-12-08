@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from uuid import UUID
@@ -75,8 +76,11 @@ class ReadinessService:
         daily_checkin_repository: DailyCheckInRepository | None = None,
         thresholds: ThresholdSettings | None = None,
         reference_date_provider=date.today,
+        coros_recovery_provider: Callable[[UUID, date], float | None] | None = None,
     ) -> None:
         self.repository = repository
+        # Récupération COROS du jour (pourcentage), si un relevé récent existe.
+        self.coros_recovery_provider = coros_recovery_provider
         self.daily_context_repository = daily_context_repository
         self.daily_checkin_repository = daily_checkin_repository
         self.thresholds = thresholds if thresholds is not None else get_threshold_settings()
@@ -174,10 +178,16 @@ class ReadinessService:
             minimum_samples=baseline_thresholds.minimum_samples,
         )
         comparison = compare_with_baseline(current, baseline)
+        coros_recovery = (
+            self.coros_recovery_provider(athlete_profile_id, target_date)
+            if self.coros_recovery_provider is not None
+            else None
+        )
         readiness = calculate_daily_readiness(
             current=current,
             comparison=comparison,
             thresholds=self.thresholds.readiness,
+            coros_recovery_percent=coros_recovery,
         )
 
         context = self._get_daily_context(athlete_profile_id, target_date)

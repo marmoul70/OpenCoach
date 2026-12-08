@@ -166,7 +166,7 @@ def calculate(
 def test_good_recovery_produces_high_readiness() -> None:
     result = calculate()
 
-    assert result.score == 100.0
+    assert result.score == 95.3
     assert result.level == "high"
 
     assert result.warning_count == 0
@@ -191,8 +191,8 @@ def test_low_hrv_produces_warning() -> None:
 
     assert signal.level == "warning"
 
-    assert result.score == 90.0
-    assert result.level == "high"
+    assert result.score == 80.5
+    assert result.level == "good"
 
     assert result.warning_count == 1
     assert result.critical_count == 0
@@ -240,7 +240,7 @@ def test_high_resting_hr_produces_warning() -> None:
 
     assert signal.level == "warning"
 
-    assert result.score == 90.0
+    assert result.score == 82.8
     assert result.warning_count == 1
     assert result.critical_count == 0
 
@@ -270,7 +270,7 @@ def test_short_sleep_produces_warning() -> None:
 
     assert signal.level == "warning"
 
-    assert result.score == 90.0
+    assert result.score == 86.0
     assert result.warning_count == 1
 
 
@@ -324,7 +324,7 @@ def test_high_training_fatigue_produces_warning() -> None:
     assert signal.level == "warning"
 
     assert result.training_balance == -12.0
-    assert result.score == 90.0
+    assert result.score == 85.8
 
     assert result.warning_count == 1
     assert result.critical_count == 0
@@ -421,7 +421,7 @@ def test_missing_hrv_does_not_penalize_readiness() -> None:
 
     assert signal.level == "unavailable"
 
-    assert result.score == 100.0
+    assert result.score == 95.4
     assert result.level == "high"
 
     assert result.warning_count == 0
@@ -445,7 +445,7 @@ def test_missing_training_load_does_not_penalize_readiness() -> None:
 
     assert result.training_balance is None
 
-    assert result.score == 100.0
+    assert result.score == 94.5
     assert result.level == "high"
 
 
@@ -466,7 +466,7 @@ def test_low_sleep_score_produces_warning() -> None:
 
     assert signal.level == "warning"
 
-    assert result.score == 90.0
+    assert result.score == 86.5
     assert result.warning_count == 1
 
 

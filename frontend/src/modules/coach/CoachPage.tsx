@@ -176,7 +176,7 @@ export function CoachPage() {
 
   const reasons = [
     ...(readiness.signals.length > 0
-      ? readiness.signals.slice(0, 4).map((signal) => ({
+      ? readiness.signals.slice(0, 6).map((signal) => ({
           label: humanizeReadinessMetric(signal.metric),
           detail: signal.reason,
           tone: signalTone(signal.level),

@@ -290,7 +290,7 @@ def test_readiness_service_calculates_assessment() -> None:
         == 0.0
     )
 
-    assert result.readiness.score == 100.0
+    assert result.readiness.score == 95.0
     assert result.readiness.level == "high"
 
 
@@ -475,7 +475,7 @@ def test_readiness_service_works_without_daily_context_repository() -> None:
     )
 
     assert result.context is None
-    assert result.readiness.score == 100.0
+    assert result.readiness.score == 95.0
     assert result.readiness.level == "high"
 
 
@@ -524,7 +524,7 @@ def test_readiness_service_loads_daily_context() -> None:
         ]
     )
 
-    assert result.readiness.score == 100.0
+    assert result.readiness.score == 95.0
     assert result.readiness.level == "high"
 
 
@@ -611,7 +611,7 @@ def test_readiness_service_applies_multiple_context_signals() -> None:
 
     assert result.readiness.critical_count == 3
 
-    assert result.readiness.score == 25.0
+    assert result.readiness.score == 20.0
     assert result.readiness.level == "very_low"
 
     assert (
@@ -659,7 +659,7 @@ def test_readiness_service_keeps_physiological_result_when_context_missing() -> 
 
     assert result.context is None
 
-    assert result.readiness.score == 100.0
+    assert result.readiness.score == 95.0
     assert result.readiness.level == "high"
 
 def test_readiness_service_reports_three_day_old_wellness_as_stale() -> None:

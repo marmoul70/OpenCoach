@@ -15,6 +15,7 @@ from opencoach.database.repositories import (
 )
 from opencoach.database.session import get_db
 from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
+from opencoach.services.coros_fitness_status import fresh_recovery_percent
 from opencoach.readiness import (
     ReadinessAssessment,
     ReadinessDataUnavailableError,
@@ -56,6 +57,11 @@ def get_readiness_service(
             daily_context_repository
         ),
         daily_checkin_repository=SqlDailyCheckInRepository(db),
+        coros_recovery_provider=lambda athlete_profile_id, day: fresh_recovery_percent(
+            db,
+            athlete_profile_id,
+            day,
+        ),
     )
 
 

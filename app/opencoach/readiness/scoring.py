@@ -9,13 +9,45 @@ from .models import (
 )
 
 
+# Part de la récupération COROS dans la base du score, quand elle est
+# connue pour le jour même ; le reste vient des mesures physiologiques.
+COROS_RECOVERY_WEIGHT = 0.7
+
+# En dessous de ce pourcentage, la récupération COROS devient une alerte
+# (jamais critique : elle pèse déjà fortement dans la base du score).
+COROS_RECOVERY_WARNING_PERCENT = 50.0
+
+# Les alertes des mesures pèsent déjà dans la base progressive : seule
+# la moitié des pénalités configurées leur est retirée en plus. Le
+# contexte subjectif (ressenti) garde les pénalités entières.
+PHYSIOLOGY_PENALTY_FACTOR = 0.5
+
+# Poids de chaque mesure dans la note physiologique continue.
+_PHYSIOLOGY_WEIGHTS = {
+    "hrv": 0.30,
+    "resting_hr": 0.25,
+    "sleep_duration": 0.15,
+    "sleep_score": 0.15,
+    "training_load": 0.15,
+}
+
+
 def calculate_daily_readiness(
     *,
     current: WellnessDay,
     comparison: ReadinessComparison,
     thresholds: ReadinessThresholds,
+    coros_recovery_percent: float | None = None,
 ) -> DailyReadiness:
-    """Calcule l'état de disponibilité quotidien."""
+    """Calcule l'état de disponibilité quotidien.
+
+    Le score part d'une base progressive : la récupération COROS du jour
+    (70 %) mêlée à une note continue des mesures (VFC, FC repos, sommeil,
+    équilibre de charge). Chaque alerte retire ensuite la moitié de la
+    pénalité configurée et une
+    alerte critique plafonne le score. Sans récupération COROS, la base
+    est la note des mesures seule ; sans aucune mesure notable, 100.
+    """
 
     signals = [
         _evaluate_hrv(
@@ -40,6 +72,13 @@ def calculate_daily_readiness(
         ),
     ]
 
+    if coros_recovery_percent is not None:
+        # En tête : c'est la part principale du score.
+        signals.insert(
+            0,
+            _evaluate_coros_recovery(coros_recovery_percent),
+        )
+
     warning_count = sum(
         signal.level == "warning"
         for signal in signals
@@ -50,16 +89,23 @@ def calculate_daily_readiness(
         for signal in signals
     )
 
-    score = 100.0
+    score = _base_score(
+        current=current,
+        comparison=comparison,
+        thresholds=thresholds,
+        coros_recovery_percent=coros_recovery_percent,
+    )
 
     score -= (
         warning_count
         * thresholds.penalties.warning
+        * PHYSIOLOGY_PENALTY_FACTOR
     )
 
     score -= (
         critical_count
         * thresholds.penalties.critical
+        * PHYSIOLOGY_PENALTY_FACTOR
     )
 
     score = max(
@@ -469,3 +515,160 @@ def _append_unique(
 ) -> None:
     if value not in values:
         values.append(value)
+
+
+def _evaluate_coros_recovery(
+    percent: float,
+) -> ReadinessSignal:
+    level = (
+        "warning"
+        if percent < COROS_RECOVERY_WARNING_PERCENT
+        else "normal"
+    )
+
+    return ReadinessSignal(
+        metric="coros_recovery",
+        level=level,
+        reason=f"Récupération COROS : {percent:.0f} %.",
+        current_value=percent,
+    )
+
+
+def _ramp(
+    value: float,
+    points: list[tuple[float, float]],
+) -> float:
+    """Interpolation linéaire par morceaux, bornée aux extrémités."""
+
+    if value <= points[0][0]:
+        return points[0][1]
+
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        if value <= x1:
+            return y0 + (y1 - y0) * (value - x0) / (x1 - x0)
+
+    return points[-1][1]
+
+
+def _physiology_scores(
+    current: WellnessDay,
+    comparison: ReadinessComparison,
+    thresholds: ReadinessThresholds,
+) -> dict[str, float]:
+    """Note de 0 à 100 de chaque mesure disponible.
+
+    Dans la norme, la note varie entre 95 et 100 ; elle descend à 75 au
+    seuil d'alerte, 50 au seuil critique et 25 au-delà.
+    """
+
+    scores: dict[str, float] = {}
+
+    hrv = comparison.hrv
+    if hrv.reliable and hrv.percent_delta is not None:
+        warning = thresholds.hrv.warning_percent
+        critical = thresholds.hrv.critical_percent
+        scores["hrv"] = _ramp(
+            hrv.percent_delta,
+            [(critical * 2, 25), (critical, 50), (warning, 75), (0, 95), (10, 100)],
+        )
+
+    resting = comparison.resting_hr
+    if resting.reliable and resting.percent_delta is not None:
+        warning = thresholds.resting_hr.warning_percent
+        critical = thresholds.resting_hr.critical_percent
+        scores["resting_hr"] = _ramp(
+            resting.percent_delta,
+            [(-5, 100), (0, 95), (warning, 75), (critical, 50), (critical * 2, 25)],
+        )
+
+    sleep = comparison.sleep_seconds
+    if sleep.current is not None:
+        duration = thresholds.sleep_duration
+        hours = sleep.current / 3600
+        value = _ramp(
+            hours,
+            [
+                (duration.critical_hours - 1.5, 25),
+                (duration.critical_hours, 50),
+                (duration.warning_hours, 75),
+                (7.0, 90),
+                (8.0, 100),
+            ],
+        )
+        if sleep.reliable and sleep.percent_delta is not None:
+            value = min(
+                value,
+                _ramp(
+                    sleep.percent_delta,
+                    [
+                        (duration.critical_percent * 1.5, 25),
+                        (duration.critical_percent, 50),
+                        (duration.warning_percent, 75),
+                        (0, 95),
+                        (10, 100),
+                    ],
+                ),
+            )
+        scores["sleep_duration"] = value
+
+    sleep_score = comparison.sleep_score
+    if sleep_score.current is not None:
+        quality = thresholds.sleep_score
+        scores["sleep_score"] = _ramp(
+            sleep_score.current,
+            [
+                (quality.critical_value - 20, 25),
+                (quality.critical_value, 50),
+                (quality.warning_value, 75),
+                (80, 90),
+                (90, 100),
+            ],
+        )
+
+    if (
+        current.fitness_ctl is not None
+        and current.fatigue_atl is not None
+    ):
+        load = thresholds.training_load
+        scores["training_load"] = _ramp(
+            current.fitness_ctl - current.fatigue_atl,
+            [
+                (load.critical_balance * 2, 25),
+                (load.critical_balance, 50),
+                (load.warning_balance, 75),
+                (0, 95),
+                (5, 100),
+            ],
+        )
+
+    return scores
+
+
+def _base_score(
+    *,
+    current: WellnessDay,
+    comparison: ReadinessComparison,
+    thresholds: ReadinessThresholds,
+    coros_recovery_percent: float | None,
+) -> float:
+    scores = _physiology_scores(current, comparison, thresholds)
+
+    physiology = None
+    if scores:
+        total_weight = sum(_PHYSIOLOGY_WEIGHTS[name] for name in scores)
+        physiology = sum(
+            _PHYSIOLOGY_WEIGHTS[name] * value
+            for name, value in scores.items()
+        ) / total_weight
+
+    if coros_recovery_percent is None:
+        return physiology if physiology is not None else 100.0
+
+    recovery = max(0.0, min(100.0, float(coros_recovery_percent)))
+    if physiology is None:
+        return recovery
+
+    return (
+        COROS_RECOVERY_WEIGHT * recovery
+        + (1 - COROS_RECOVERY_WEIGHT) * physiology
+    )

@@ -64,6 +64,51 @@ export interface ActivityDetailResponse {
     next: ActivityNeighbour | null
   }
   equipment?: ActivityEquipment
+  climbs?: ActivityClimb[]
+  best_efforts?: ActivityBestEfforts
+  athlete_feel?: AthleteFeel | null
+}
+
+export interface ActivityClimb {
+  kind: 'climb' | 'descent'
+  start_distance_m: number
+  end_distance_m: number
+  distance_m: number
+  elevation_m: number
+  grade_percent: number
+  duration_seconds: number
+  pace_seconds_per_km: number | null
+  adjusted_pace_seconds_per_km: number | null
+  vertical_speed_m_per_hour: number | null
+  average_heart_rate: number | null
+}
+
+export interface ActivityDistanceEffort {
+  label: string
+  distance_m: number
+  duration_seconds: number
+  pace_seconds_per_km: number
+  start_distance_m: number
+  average_heart_rate: number | null
+}
+
+export interface ActivityPowerEffort {
+  label: string
+  duration_seconds: number
+  watts: number
+}
+
+export interface ActivityBestEfforts {
+  distances: ActivityDistanceEffort[]
+  power: ActivityPowerEffort[]
+}
+
+/** Ressenti noté par l'athlète : 1 (très facile, en forme) à 5 (épuisé). */
+export interface AthleteFeel {
+  source: 'coros' | 'intervals'
+  level: number | null
+  label: string
+  raw: string
 }
 
 export interface ActivityShoe {
@@ -176,6 +221,9 @@ export interface ActivityChartPoint {
   longitude?: number | null
   heart_rate: number | null
   pace_seconds_per_km: number | null
+  adjusted_pace_seconds_per_km?: number | null
+  cadence?: number | null
+  power?: number | null
 }
 
 export interface ActivityStreamsView {

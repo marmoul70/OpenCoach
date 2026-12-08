@@ -31,6 +31,16 @@ describe('ActivityMap', () => {
     expect(screen.getByText('Rapide')).toBeTruthy()
   })
 
+  it('repère le point survolé et surligne un tronçon', () => {
+    const { container, rerender } = render(<ActivityMap chart={chart} zones={[]} />)
+    const before = container.querySelectorAll('path.leaflet-interactive').length
+    rerender(<ActivityMap chart={chart} zones={[]} hoverPoint={chart[2]} highlight={{ startMeters: 30, endMeters: 90 }} />)
+    // Deux traits pour le tronçon (liseré + couleur) et le curseur.
+    expect(container.querySelectorAll('path.leaflet-interactive').length).toBe(before + 3)
+    rerender(<ActivityMap chart={chart} zones={[]} hoverPoint={null} highlight={null} />)
+    expect(container.querySelectorAll('path.leaflet-interactive').length).toBe(before)
+  })
+
   it("ne s'affiche pas sans trace GPS", () => {
     const { container } = render(
       <ActivityMap chart={chart.map(point => ({ ...point, latitude: null }))} zones={[]} />,

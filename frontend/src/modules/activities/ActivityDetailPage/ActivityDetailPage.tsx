@@ -19,11 +19,15 @@ import {
   type ActivityDetailResponse,
 } from '../../../core/activities'
 import type { ActivityRef } from '../activityRoute'
+import type { DistanceRange } from '../ActivityCharts/lanes'
 import { ActivityMap } from '../ActivityMap/ActivityMap'
 import { ActivityStreamsSection } from '../ActivityStreams/ActivityStreamsSection'
 
 import { buildActivityMetrics, type MetricIcon } from './activityMetrics'
 import { ActivityEquipmentCard } from './ActivityEquipmentCard'
+import { AthleteFeelCard } from './AthleteFeelCard'
+import { BestEffortsCard } from './BestEffortsCard'
+import { ClimbsCard } from './ClimbsCard'
 import { ActivityWeatherCard } from './ActivityWeatherCard'
 import { CoachAnalysisCard } from './CoachAnalysisCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
@@ -51,12 +55,16 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const [detail, setDetail] = useState<ActivityDetailResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null)
+  const [highlight, setHighlight] = useState<DistanceRange | null>(null)
   const { provider, providerActivityId } = activity
 
   useEffect(() => {
     let active = true
     setLoading(true)
     setError(null)
+    setHoverIndex(null)
+    setHighlight(null)
     fetchActivityDetail(provider, providerActivityId)
       .then(value => { if (active) setDetail(value) })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Impossible de charger la sortie.') })
@@ -69,6 +77,10 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
 
   const previous = detail?.navigation?.previous ?? null
   const next = detail?.navigation?.next ?? null
+  const chart = detail?.detail?.chart ?? []
+  const hoverPoint = hoverIndex != null ? chart[hoverIndex] ?? null : null
+  const feel = detail?.athlete_feel ?? null
+  const watchEffort = feel ? null : built?.effort.effort ?? null
 
   return (
     <div className="space-y-4 pb-10">
@@ -138,9 +150,11 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="min-w-0 space-y-4">
               {detail.detail?.available && (
-                <ActivityMap key={detail.id} chart={detail.detail.chart} zones={detail.detail.heart_rate_zones} />
+                <ActivityMap key={detail.id} chart={detail.detail.chart} zones={detail.detail.heart_rate_zones} hoverPoint={hoverPoint} highlight={highlight} />
               )}
-              <ActivityStreamsSection view={detail.detail} />
+              <ActivityStreamsSection view={detail.detail} hoverIndex={hoverIndex} onHover={setHoverIndex} highlight={highlight} />
+              <ClimbsCard climbs={detail.climbs ?? []} selected={highlight} onSelect={setHighlight} />
+              <BestEffortsCard efforts={detail.best_efforts} selected={highlight} onSelect={setHighlight} />
               {!detail.detail?.available && (
                 <p className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-3 text-xs text-amber-700 dark:text-amber-300">
                   Courbes, zones et tours indisponibles : le détail de cette sortie n'a pas été importé.
@@ -148,11 +162,12 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
               )}
             </div>
             <aside className="space-y-4">
+              <AthleteFeelCard feel={feel} />
               <CoachAnalysisCard analysis={detail.coach_analysis} />
               <LinkedSessionCard session={detail.training_session} />
               <ActivityWeatherCard activityId={detail.id} />
               <ActivityEquipmentCard key={detail.id} activityId={detail.id} equipment={detail.equipment} />
-              {(built.effort.aerobic || built.effort.anaerobic || built.effort.focus || built.effort.effort || built.effort.movingPace) && (
+              {(built.effort.aerobic || built.effort.anaerobic || built.effort.focus || watchEffort || built.effort.movingPace) && (
                 <section className={CARD} aria-label="Bilan de la montre">
                   <h2 className={CARD_TITLE}>Bilan de la montre</h2>
                   <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
@@ -160,7 +175,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
                     {built.effort.aerobic && <div><dt className="text-[var(--oc-muted-soft)]">Effet aérobie</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.aerobic}</dd></div>}
                     {built.effort.anaerobic && <div><dt className="text-[var(--oc-muted-soft)]">Effet anaérobie</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.anaerobic}</dd></div>}
                     {built.effort.focus && <div><dt className="text-[var(--oc-muted-soft)]">Objectif physiologique</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.focus}</dd></div>}
-                    {built.effort.effort && <div><dt className="text-[var(--oc-muted-soft)]">Effort perçu</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.effort}</dd></div>}
+                    {watchEffort && <div><dt className="text-[var(--oc-muted-soft)]">Effort perçu</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{watchEffort}</dd></div>}
                   </dl>
                 </section>
               )}

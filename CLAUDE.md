@@ -83,6 +83,10 @@ bash ./scripts/maintenance/shellcheck.sh
    tours, analyse du coach et conseils (`coaching/activity_analysis.py`), séance associée (débrief + consignes données),
    carte Leaflet + fonds OpenStreetMap (CSP `img-src` : tile.openstreetmap.org), météo de la sortie
    (`weather/activity_weather.py`, `GET /api/activities/{id}/weather`), matériel (`PUT /api/activities/{id}/shoe`).
+   Courbes synchronisées FC/allure (+ allure ajustée)/altitude/cadence/puissance avec curseur commun repéré sur la carte
+   (`modules/activities/ActivityCharts/`) ; montées/descentes et meilleurs efforts (`training/activity_segments.py`,
+   un clic surligne le tronçon) ; ressenti noté sur la montre (« Perceived Effort » du résumé COROS, ou `feel` Intervals)
+   affiché en bonhomme et lu par l'analyse du coach (`coaching/athlete_feel.py`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

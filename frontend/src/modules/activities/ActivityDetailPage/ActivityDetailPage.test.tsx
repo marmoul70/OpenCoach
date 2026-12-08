@@ -72,7 +72,8 @@ const detail: ActivityDetailResponse = {
   average_stride_m: null,
   calories: 678,
   training_load: 75,
-  coros_detail: { text: 'Average Pace: 5:52 /km\nAerobic TE: 3.1\nTraining Focus: Base aérobie' },
+  coros_detail: { text: 'Average Pace: 5:52 /km\nAerobic TE: 3.1\nTraining Focus: Base aérobie\nPerceived Effort: Easy' },
+  athlete_feel: { source: 'coros', level: 2, label: 'Facile', raw: 'Easy' },
   coros_record: null,
   device_name: 'COROS PACE 4 Pro',
   detail: { available: false, laps: [], heart_rate_zones: [], chart: [] },
@@ -116,6 +117,10 @@ describe('ActivityDetailPage', () => {
     expect(screen.getByText("Sortie d'endurance, bien maîtrisée.")).toBeTruthy()
     expect(screen.getByText('Conseils pour la suite')).toBeTruthy()
     expect(screen.getByText('Base aérobie')).toBeTruthy()
+    // Ressenti : le bonhomme remplace la ligne « Effort perçu » du bilan.
+    expect(screen.getByText('Ton ressenti')).toBeTruthy()
+    expect(screen.getByText('Facile')).toBeTruthy()
+    expect(screen.queryByText('Effort perçu')).toBeNull()
 
     await waitFor(() => expect(screen.getByText('Pas encore de débrief pour cette séance.')).toBeTruthy())
     expect(trainingApi.fetchTrainingSessionDebrief).toHaveBeenCalledWith('s1')

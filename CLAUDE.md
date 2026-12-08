@@ -87,6 +87,11 @@ bash ./scripts/maintenance/shellcheck.sh
    (`modules/activities/ActivityCharts/`) ; montées/descentes et meilleurs efforts (`training/activity_segments.py`,
    un clic surligne le tronçon) ; ressenti noté sur la montre (« Perceived Effort » du résumé COROS, ou `feel` Intervals)
    affiché en bonhomme et lu par l'analyse du coach (`coaching/athlete_feel.py`).
+8. ✅ Refonte « OpenCoach Allure » (PR #94, version 1.0.0) : 4 onglets (`app/routes.ts`, `components/navigation/`),
+   écrans Aujourd'hui (`modules/today/`), Activités (fil + vignettes `GET /api/activities/previews`), Plan (`training/plan/`),
+   Courses, Forme (`health/FormeParts.tsx`), Coach (`coach/CoachPage/`). Règles : jetons de `design-system/tokens.css`,
+   cobalt pour les actions et « réussi » (**aucun vert**), texte ≥ 13 px, en-têtes `oc-page-*`, chargement = barre fine
+   (`components/feedback/OpenCoachLoadingScreen.tsx`). Ancien tableau de bord et système de widgets supprimés.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -12,9 +12,16 @@ from opencoach.planning.readiness.goals import (
     build_race_readiness_goals,
 )
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from uuid import UUID
+
+from opencoach.coaching.return_to_training_plan import (
+    ReturnEngineSnapshot,
+    apply_athlete_answers,
+    merge_return_events,
+)
 
 from opencoach.coaching.replanning.goal_resolution import (
     resolve_coaching_goal,
@@ -95,6 +102,11 @@ class WeeklyPlanningContextBuilder:
 
     # Lecture de la décision de volume de la semaine (optionnelle).
     weekly_plan_repository: WeeklyTrainingPlanRepository | None = None
+
+    # Reprise suivie par l'athlète (optionnelle) : paliers et feu vert.
+    return_progress_provider: (
+        Callable[[UUID, date], ReturnEngineSnapshot | None] | None
+    ) = None
 
     def build(
         self,
@@ -260,10 +272,21 @@ class WeeklyPlanningContextBuilder:
             )
         )
 
-        constraint_return_events = (
+        return_snapshot = (
+            self.return_progress_provider(
+                athlete_profile_id,
+                planning_date,
+            )
+            if self.return_progress_provider is not None
+            else None
+        )
+
+        constraint_return_events = merge_return_events(
             self._constraint_return_events(
                 context
-            )
+            ),
+            return_snapshot,
+            planning_date,
         )
 
         return PreparedWeeklyPlanningContext(
@@ -324,8 +347,11 @@ class WeeklyPlanningContextBuilder:
                         history_metrics.long_endurance_reference_minutes
                     ),
                     return_to_training_readiness=(
-                        self._return_to_training_readiness(
-                            context
+                        apply_athlete_answers(
+                            self._return_to_training_readiness(
+                                context
+                            ),
+                            return_snapshot,
                         )
                     ),
                     fatigue_requires_recovery=(

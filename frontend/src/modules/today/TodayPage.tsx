@@ -5,6 +5,7 @@
  * coach, la semaine, le prochain objectif et la météo.
  */
 
+import { ReturnToTrainingBanner } from '../feeling/ReturnToTraining/ReturnToTrainingBanner'
 import {
   useEffect,
   useMemo,
@@ -74,6 +75,7 @@ interface TodayPageProps {
   onOpenFitness: () => void
   onOpenRaces: () => void
   onOpenWeather: () => void
+  onOpenFeeling: () => void
 }
 
 
@@ -84,6 +86,7 @@ export function TodayPage({
   onOpenFitness,
   onOpenRaces,
   onOpenWeather,
+  onOpenFeeling,
 }: TodayPageProps) {
   const profile =
     useAthleteProfile()
@@ -153,6 +156,7 @@ export function TodayPage({
       </header>
 
       <div className="mb-4 space-y-3 empty:hidden">
+        <ReturnToTrainingBanner onOpen={onOpenFeeling} />
         <PhysiologicalTestProposalCard />
         <SyncHealthBanner />
         <PendingSessionsCard />

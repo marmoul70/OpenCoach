@@ -9,6 +9,8 @@ import {
 
 import { PageHeader } from '../../design-system/components/PageHeader'
 
+import { ReturnToTrainingCard } from './ReturnToTraining/ReturnToTrainingCard'
+
 
 export function FeelingPage() {
   return (
@@ -181,6 +183,8 @@ export function FeelingPage() {
           </div>
         </section>
 
+
+        <ReturnToTrainingCard />
 
         <FeelingWidgets />
       </div>

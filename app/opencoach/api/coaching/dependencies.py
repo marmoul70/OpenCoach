@@ -9,8 +9,10 @@ aucune règle métier d'entraînement.
 
 from __future__ import annotations
 
+from functools import partial
 from uuid import UUID
 
+from opencoach.services.return_to_training import load_engine_snapshot
 from opencoach.database.repositories.sql_physiological_test_proposal import (
     SqlPhysiologicalTestProposalRepository,
 )
@@ -264,6 +266,10 @@ def get_weekly_planning_context_builder(
         ),
         weekly_plan_repository=(
             SqlWeeklyTrainingPlanRepository(db)
+        ),
+        return_progress_provider=partial(
+            load_engine_snapshot,
+            db,
         ),
     )
 

@@ -82,7 +82,7 @@ def build_training_trends(
     mondays = [first_monday + timedelta(weeks=index) for index in range(weeks)]
 
     reference_hr = _reference_hr(db, athlete_profile_id)
-    activities = _deduplicated(
+    activities = deduplicate_activities(
         db.scalars(
             select(Activity).where(
                 Activity.athlete_profile_id == athlete_profile_id,
@@ -153,7 +153,7 @@ def _minutes(activity: Activity) -> float:
     return seconds / 60
 
 
-def _deduplicated(activities) -> list[Activity]:
+def deduplicate_activities(activities) -> list[Activity]:
     """Une sortie présente chez deux fournisseurs n'est comptée qu'une fois."""
 
     ordered = sorted(

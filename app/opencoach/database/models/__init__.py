@@ -15,6 +15,7 @@ from opencoach.database.models.weekly_training_plan import WeeklyTrainingPlan
 from opencoach.database.models.daily_context import DailyContext
 from opencoach.database.models.race import Race
 from .race_course import RaceCourse
+from .return_to_training import ReturnToTrainingProgress
 from .athlete_constraint import AthleteConstraint
 from .physiological_measurement import PhysiologicalMeasurement
 from .notification import Notification
@@ -45,6 +46,7 @@ __all__ = [
     "DailyContext",
     "Race",
     "RaceCourse",
+    "ReturnToTrainingProgress",
     "AthleteConstraint",
     "PhysiologicalMeasurement",
     "Notification",

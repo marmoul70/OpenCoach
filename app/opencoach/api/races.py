@@ -505,6 +505,7 @@ def race_plan_input(
     *,
     db: Session,
     athlete_profile_id: UUID,
+    today: date | None = None,
 ) -> RacePlanInput:
     """Données du plan de course : profil, zones et parcours GPX éventuel."""
 
@@ -562,7 +563,7 @@ def race_plan_input(
         trail_reference=load_trail_reference(
             db,
             athlete_profile_id=athlete_profile_id,
-            today=date.today(),
+            today=today or date.today(),
         ),
     )
 

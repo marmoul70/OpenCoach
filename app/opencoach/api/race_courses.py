@@ -59,7 +59,7 @@ _PROFILE_POINTS = 400
 _TRACK_POINTS = 700
 
 
-def _load_race(
+def load_race(
     repository: SqlRaceRepository,
     athlete_profile_id: UUID,
     race_id: UUID,
@@ -176,7 +176,7 @@ def get_course(
 ) -> RaceCourseResponse:
     """Parcours GPX de la course, découpé avec les temps de passage."""
 
-    race = _load_race(repository, athlete_profile_id, race_id)
+    race = load_race(repository, athlete_profile_id, race_id)
     record = get_race_course(
         db,
         athlete_profile_id=athlete_profile_id,
@@ -209,7 +209,7 @@ async def upload_course(
 ) -> RaceCourseResponse:
     """Importe (ou remplace) le fichier GPX du parcours, envoyé brut."""
 
-    race = _load_race(repository, athlete_profile_id, race_id)
+    race = load_race(repository, athlete_profile_id, race_id)
 
     declared = request.headers.get("content-length")
     if declared and declared.isdigit() and int(declared) > MAX_GPX_BYTES:
@@ -256,7 +256,7 @@ def remove_course(
 ) -> Response:
     """Supprime le parcours importé."""
 
-    _load_race(repository, athlete_profile_id, race_id)
+    load_race(repository, athlete_profile_id, race_id)
     if not delete_race_course(
         db,
         athlete_profile_id=athlete_profile_id,

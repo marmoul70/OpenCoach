@@ -21,6 +21,8 @@ import { TrainingProvider } from './modules/training/trainingStore'
 import { RaceProvider } from './modules/races/raceStore'
 import { logout as logoutOpenCoach } from './modules/auth'
 
+import { isActivitiesPath } from './modules/activities/activityRoute'
+
 /**
  * Les pages sont chargées à la demande : le premier écran ne télécharge
  * pas les modules non visités (activités, météo, santé, réglages, etc.).
@@ -102,6 +104,13 @@ function App() {
       url.pathname === '/settings'
     ) {
       return 'settings'
+    }
+
+    // Page d'une sortie : /activities/<fournisseur>/<identifiant>.
+    if (
+      isActivitiesPath(url.pathname)
+    ) {
+      return 'activities'
     }
 
     if (
@@ -244,6 +253,33 @@ function App() {
     if (
       page !== 'settings'
       && url.pathname === '/settings'
+    ) {
+      window.history.replaceState(
+        null,
+        '',
+        '/',
+      )
+
+      return
+    }
+
+    // La page Activités gère elle-même /activities/<…>.
+    if (
+      page === 'activities'
+      && !isActivitiesPath(url.pathname)
+    ) {
+      window.history.replaceState(
+        null,
+        '',
+        '/activities',
+      )
+
+      return
+    }
+
+    if (
+      page !== 'activities'
+      && isActivitiesPath(url.pathname)
     ) {
       window.history.replaceState(
         null,

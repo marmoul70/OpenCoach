@@ -39,9 +39,19 @@ def parse_coros_fit(
 ) -> ActivityDetail:
     """Convertit un fichier FIT en ``ActivityDetail``."""
 
+    return read_coros_fit(content, provider_activity_id)[0]
+
+
+def read_coros_fit(
+    content: bytes,
+    provider_activity_id: str,
+) -> tuple[ActivityDetail, str | None]:
+    """Détail de la sortie et nom de la montre (« COROS PACE 4 Pro »)."""
+
     records: list[dict[str, Any]] = []
     laps: list[dict[str, Any]] = []
     sport: str | None = None
+    device: str | None = None
 
     try:
         with warnings.catch_warnings():
@@ -61,6 +71,10 @@ def parse_coros_fit(
                         laps.append(_fields(frame))
                     elif frame.name == "session" and sport is None:
                         sport = _text(_fields(frame).get("sport"))
+                    elif frame.name == "device_info" and device is None:
+                        product = _fields(frame).get("product_name")
+                        if isinstance(product, str) and product.strip():
+                            device = product.strip()
     except fitdecode.FitError as exc:
         raise CorosFitError("Fichier FIT COROS illisible.") from exc
 
@@ -75,13 +89,14 @@ def parse_coros_fit(
     streams = _build_streams(records, step_cadence=step_cadence)
     intervals = _build_laps(records, laps, step_cadence=step_cadence)
 
-    return ActivityDetail(
+    detail = ActivityDetail(
         provider_activity_id=provider_activity_id,
         intervals=intervals,
         streams=streams,
         interval_summary=(),
         provider_lap_count=len(laps),
     )
+    return detail, device
 
 
 def _fields(frame: Any) -> dict[str, Any]:
@@ -187,7 +202,45 @@ def _build_streams(
             "watts",
             [whole(_number(record.get("power"))) for record in records],
         ),
+        altitude=stream(
+            "altitude",
+            [rounded(_altitude(record)) for record in records],
+        ),
+        latitude=stream(
+            "latitude",
+            [_degrees(record.get("position_lat")) for record in records],
+        ),
+        longitude=stream(
+            "longitude",
+            [_degrees(record.get("position_long")) for record in records],
+        ),
+        grade_adjusted_speed=stream(
+            "grade_adjusted_speed",
+            [rounded(_number(record.get("Effort Pace")), 3) for record in records],
+        ),
     )
+
+
+# Les positions FIT sont en « semicircles » (2^31 = 180°).
+_SEMICIRCLE_TO_DEGREES = 180 / 2**31
+
+
+def _degrees(value: object) -> float | None:
+    number = _number(value)
+    if number is None:
+        return None
+    degrees = number * _SEMICIRCLE_TO_DEGREES
+    if not -180 <= degrees <= 180:
+        return None
+    return round(degrees, 6)
+
+
+def _altitude(values: dict[str, Any]) -> float | None:
+    for key in ("enhanced_altitude", "altitude"):
+        value = _number(values.get(key))
+        if value is not None:
+            return value
+    return None
 
 
 def _build_laps(

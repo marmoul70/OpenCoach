@@ -56,6 +56,95 @@ export interface ActivityDetailResponse {
   coros_detail: unknown
   coros_record: Record<string, unknown> | null
   detail?: ActivityStreamsView | null
+  device_name?: string | null
+  training_session?: ActivityLinkedSession | null
+  coach_analysis?: ActivityCoachAnalysis | null
+  navigation?: {
+    previous: ActivityNeighbour | null
+    next: ActivityNeighbour | null
+  }
+  equipment?: ActivityEquipment
+}
+
+export interface ActivityShoe {
+  id: string
+  model: string
+  brand: string | null
+  category: string | null
+  distance_km: number
+  active: boolean
+}
+
+export interface ActivityEquipment {
+  shoe: ActivityShoe | null
+  shoe_options: ActivityShoe[]
+  shoe_editable: boolean
+  watch: string | null
+}
+
+export interface ActivityWeather {
+  temperature_c: number | null
+  temperature_min_c: number | null
+  temperature_max_c: number | null
+  apparent_temperature_c: number | null
+  humidity_percent: number | null
+  precipitation_mm: number | null
+  wind_speed_kmh: number | null
+  wind_direction_deg: number | null
+  weather_code: number | null
+}
+
+export interface ActivityWeatherResponse {
+  available: boolean
+  location: 'gps' | 'profile' | null
+  weather: ActivityWeather | null
+}
+
+async function readError(response: Response): Promise<string> {
+  try {
+    const payload = await response.json() as { detail?: unknown }
+    if (typeof payload.detail === 'string') return payload.detail
+  } catch {
+    // Réponse non JSON.
+  }
+  return `Erreur HTTP ${response.status}`
+}
+
+export async function fetchActivityWeather(activityId: string): Promise<ActivityWeatherResponse> {
+  const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/weather`)
+  if (!response.ok) throw new Error(await readError(response))
+  return response.json() as Promise<ActivityWeatherResponse>
+}
+
+export async function updateActivityShoe(activityId: string, shoeId: string | null): Promise<ActivityEquipment> {
+  const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/shoe`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ shoe_id: shoeId }),
+  })
+  if (!response.ok) throw new Error(await readError(response))
+  return response.json() as Promise<ActivityEquipment>
+}
+
+export interface ActivityLinkedSession {
+  id: string
+  title: string
+  type: string
+  date: string
+  status: string
+}
+
+export interface ActivityCoachAnalysis {
+  summary: string
+  observations: string[]
+  advice: string[]
+  metrics: Record<string, number | null>
+}
+
+export interface ActivityNeighbour {
+  provider: string
+  provider_activity_id: string
+  name: string
 }
 
 export interface ActivityLap {
@@ -82,6 +171,9 @@ export interface HeartRateZoneTime {
 export interface ActivityChartPoint {
   time_seconds: number
   distance_m: number | null
+  altitude_m?: number | null
+  latitude?: number | null
+  longitude?: number | null
   heart_rate: number | null
   pace_seconds_per_km: number | null
 }

@@ -164,5 +164,5 @@ export interface CorosFitnessStatus {
 }
 
 export function fetchCorosFitnessStatus(): Promise<CorosFitnessStatus> {
-  return corosRequest<CorosFitnessStatus>('/api/coros/fitness-status')
+  return corosRequest<CorosFitnessStatus>('/api/integrations/coros/fitness-status')
 }

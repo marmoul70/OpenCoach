@@ -1,6 +1,7 @@
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from opencoach.authentication.dependencies import (
@@ -20,13 +21,19 @@ router = APIRouter(
 )
 
 
-def _detail_view(
+def _page_extras(
     db: Session,
     athlete_profile_id: UUID,
-    activity_id: UUID,
+    activity,
 ) -> dict:
-    """Tours, temps par zone FC et courbe issus des flux de la sortie."""
-    from opencoach.database.models import AthleteProfile
+    """Données de la page d'une sortie : détail, séance, analyse du coach."""
+    from sqlalchemy import select
+
+    from opencoach.coaching.activity_analysis import (
+        ActivityAnalysisInput,
+        analyze_activity,
+    )
+    from opencoach.database.models import AthleteProfile, TrainingSession
     from opencoach.database.repositories import SqlActivityDetailRepository
     from opencoach.training.activity_detail_view import (
         build_activity_detail_view,
@@ -34,13 +41,301 @@ def _detail_view(
 
     detail = SqlActivityDetailRepository(db).get_activity_detail(
         athlete_profile_id,
-        activity_id,
+        activity.id,
     )
     profile = db.get(AthleteProfile, athlete_profile_id)
-    return build_activity_detail_view(
+    view = build_activity_detail_view(
         detail,
         profile.heart_rate_zones if profile is not None else None,
     )
+    session = db.scalar(
+        select(TrainingSession).where(
+            TrainingSession.athlete_profile_id == athlete_profile_id,
+            TrainingSession.activity_id == activity.id,
+        )
+    )
+    analysis = analyze_activity(
+        ActivityAnalysisInput(
+            sport_type=activity.sport_type,
+            moving_time_seconds=(
+                activity.moving_time_seconds or activity.elapsed_time_seconds
+            ),
+            distance_m=activity.distance_m,
+            elevation_gain_m=activity.elevation_gain_m,
+            average_cadence=activity.average_cadence,
+            detail=detail,
+            heart_rate_zones=view["heart_rate_zones"],
+            session_type=session.type if session is not None else None,
+        )
+    )
+    return {
+        "device_name": getattr(activity, "device_name", None),
+        "detail": view,
+        "training_session": (
+            {
+                "id": str(session.id),
+                "title": session.title,
+                "type": session.type,
+                "date": session.date.isoformat(),
+                "status": session.status,
+            }
+            if session is not None
+            else None
+        ),
+        "coach_analysis": (
+            {
+                "summary": analysis.summary,
+                "observations": list(analysis.observations),
+                "advice": list(analysis.advice),
+                "metrics": analysis.metrics,
+            }
+            if analysis is not None
+            else None
+        ),
+        "navigation": _navigation(db, athlete_profile_id, activity),
+        "equipment": _equipment(db, athlete_profile_id, activity),
+    }
+
+
+def _shoe_payload(shoe) -> dict:
+    return {
+        "id": shoe.id,
+        "model": shoe.model,
+        "brand": shoe.brand,
+        "category": shoe.category,
+        "distance_km": round(shoe.distance_km or 0.0, 1),
+        "active": shoe.active,
+    }
+
+
+def _equipment(db: Session, athlete_profile_id: UUID, activity) -> dict:
+    """Chaussure utilisée (modifiable) et montre."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Shoe
+    from opencoach.database.repositories.sql_activity_equipment_assignment import (
+        SqlActivityEquipmentAssignmentRepository,
+    )
+
+    assignment = SqlActivityEquipmentAssignmentRepository(db).get_for_activity(
+        athlete_profile_id=athlete_profile_id,
+        activity_id=activity.id,
+    )
+    shoes = db.scalars(
+        select(Shoe)
+        .where(Shoe.athlete_profile_id == athlete_profile_id)
+        .order_by(Shoe.active.desc(), Shoe.model)
+    ).all()
+    current = next(
+        (shoe for shoe in shoes if assignment is not None and shoe.id == assignment.shoe_id),
+        None,
+    )
+    return {
+        "shoe": _shoe_payload(current) if current is not None else None,
+        "shoe_options": [
+            _shoe_payload(shoe)
+            for shoe in shoes
+            if shoe.active or shoe is current
+        ],
+        "shoe_editable": assignment is not None or any(
+            _counts_after_reference(activity, shoe) for shoe in shoes
+        ),
+        "watch": getattr(activity, "device_name", None) or _profile_watch(db, athlete_profile_id),
+    }
+
+
+def _profile_watch(db: Session, athlete_profile_id: UUID) -> str | None:
+    """Montre active du profil, à défaut du nom lu dans le fichier FIT."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Watch
+
+    watch = db.scalar(
+        select(Watch)
+        .where(Watch.athlete_profile_id == athlete_profile_id, Watch.active.is_(True))
+        .limit(1)
+    )
+    if watch is None:
+        return None
+    return " ".join(part for part in (watch.brand, watch.model) if part) or None
+
+
+def _counts_after_reference(activity, shoe) -> bool:
+    """Une sortie antérieure au kilométrage de départ y est déjà comptée."""
+    reference = shoe.mileage_reference_at
+    return reference is None or activity.start_at >= reference
+
+
+def _navigation(db: Session, athlete_profile_id: UUID, activity) -> dict:
+    """Sorties précédente et suivante (ordre chronologique)."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Activity as ActivityModel
+
+    def neighbour(newer: bool):
+        column = ActivityModel.start_at
+        row = db.scalar(
+            select(ActivityModel)
+            .where(
+                ActivityModel.athlete_profile_id == athlete_profile_id,
+                ActivityModel.id != activity.id,
+                column > activity.start_at if newer else column < activity.start_at,
+            )
+            .order_by(column.asc() if newer else column.desc())
+            .limit(1)
+        )
+        if row is None:
+            return None
+        return {
+            "provider": row.provider,
+            "provider_activity_id": row.provider_activity_id,
+            "name": row.name,
+        }
+
+    return {"previous": neighbour(False), "next": neighbour(True)}
+
+
+class ActivityShoeUpdate(BaseModel):
+    shoe_id: str | None = None
+
+
+@router.put("/{activity_id}/shoe")
+def update_activity_shoe(
+    activity_id: UUID,
+    payload: ActivityShoeUpdate,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Change (ou retire) la chaussure d'une sortie et recalcule les compteurs."""
+    from sqlalchemy import delete, select
+
+    from opencoach.database.models import Activity as ActivityModel
+    from opencoach.database.models import ActivityEquipmentAssignment, Shoe
+    from opencoach.database.repositories.sql_activity_equipment_assignment import (
+        ActivityEquipmentAssignmentError,
+        SqlActivityEquipmentAssignmentRepository,
+    )
+    from opencoach.equipment.mileage_service import (
+        EquipmentMileageError,
+        EquipmentMileageService,
+    )
+
+    activity = db.scalar(select(ActivityModel).where(
+        ActivityModel.id == activity_id,
+        ActivityModel.athlete_profile_id == athlete_profile_id,
+    ))
+    if activity is None:
+        raise HTTPException(status_code=404, detail="Activité introuvable.")
+
+    repository = SqlActivityEquipmentAssignmentRepository(db)
+    previous = repository.get_for_activity(
+        athlete_profile_id=athlete_profile_id,
+        activity_id=activity.id,
+    )
+    previous_shoe_id = previous.shoe_id if previous is not None else None
+
+    try:
+        if payload.shoe_id is None:
+            db.execute(delete(ActivityEquipmentAssignment).where(
+                ActivityEquipmentAssignment.athlete_profile_id == athlete_profile_id,
+                ActivityEquipmentAssignment.activity_id == activity.id,
+            ))
+            db.flush()
+        else:
+            shoe = db.scalar(select(Shoe).where(
+                Shoe.id == payload.shoe_id,
+                Shoe.athlete_profile_id == athlete_profile_id,
+            ))
+            if shoe is None:
+                raise HTTPException(status_code=404, detail="Chaussure introuvable.")
+            if previous is None and not _counts_after_reference(activity, shoe):
+                raise HTTPException(
+                    status_code=422,
+                    detail=(
+                        "Cette sortie est antérieure au kilométrage de départ "
+                        "de la paire : elle y est déjà comptée."
+                    ),
+                )
+            repository.assign_shoe(
+                athlete_profile_id=athlete_profile_id,
+                activity_id=activity.id,
+                shoe_id=shoe.id,
+                distance_km=(activity.distance_m or 0.0) / 1000.0,
+                assignment_source="manual",
+            )
+        mileage = EquipmentMileageService(db)
+        for shoe_id in {previous_shoe_id, payload.shoe_id} - {None}:
+            mileage.recalculate_shoe(
+                athlete_profile_id=athlete_profile_id,
+                shoe_id=shoe_id,
+            )
+        db.commit()
+    except (ActivityEquipmentAssignmentError, EquipmentMileageError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return _equipment(db, athlete_profile_id, activity)
+
+
+@router.get("/{activity_id}/weather")
+def get_activity_weather(
+    activity_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Météo pendant la sortie (point de départ GPS, sinon lieu du profil)."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Activity as ActivityModel
+    from opencoach.database.models import AthleteProfile
+    from opencoach.database.repositories import SqlActivityDetailRepository
+    from opencoach.training.activity_detail_view import first_position
+    from opencoach.weather.activity_weather import (
+        ActivityWeatherError,
+        activity_weather,
+    )
+
+    activity = db.scalar(select(ActivityModel).where(
+        ActivityModel.id == activity_id,
+        ActivityModel.athlete_profile_id == athlete_profile_id,
+    ))
+    if activity is None:
+        raise HTTPException(status_code=404, detail="Activité introuvable.")
+
+    position = first_position(
+        SqlActivityDetailRepository(db).get_activity_detail(
+            athlete_profile_id,
+            activity.id,
+        )
+    )
+    location = "gps"
+    if position is None:
+        profile = db.get(AthleteProfile, athlete_profile_id)
+        if profile is None or profile.latitude is None or profile.longitude is None:
+            return {"available": False, "location": None, "weather": None}
+        position = (profile.latitude, profile.longitude)
+        location = "profile"
+
+    try:
+        weather = activity_weather(
+            latitude=position[0],
+            longitude=position[1],
+            start_at=activity.start_at,
+            duration_seconds=(
+                activity.elapsed_time_seconds or activity.moving_time_seconds or 0
+            ),
+        )
+    except ActivityWeatherError:
+        raise HTTPException(
+            status_code=503,
+            detail="Météo indisponible pour le moment.",
+        ) from None
+
+    return {
+        "available": weather is not None,
+        "location": location,
+        "weather": weather,
+    }
 
 
 def get_activity_repository(
@@ -115,7 +410,7 @@ def get_activity_detail(
         "training_load": activity.training_load,
         "coros_detail": None,
         "coros_record": None,
-        "detail": _detail_view(db, athlete_profile_id, activity.id),
+        **_page_extras(db, athlete_profile_id, activity),
     }
 
     if activity.provider != "coros":
@@ -197,7 +492,7 @@ def get_activity_detail_by_provider_id(
         "training_load": activity.training_load,
         "coros_detail": None,
         "coros_record": None,
-        "detail": _detail_view(db, athlete_profile_id, activity.id),
+        **_page_extras(db, athlete_profile_id, activity),
     }
 
     if activity.provider != "coros":

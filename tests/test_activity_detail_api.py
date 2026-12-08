@@ -22,11 +22,21 @@ class FakeDatabase:
         self.activity = activity
         self.snapshots = snapshots
 
+    @staticmethod
+    def _entity(statement):
+        entity = statement.column_descriptions[0].get("entity")
+        return getattr(entity, "__name__", "")
+
     def scalar(self, statement):
-        return self.activity
+        # Seule l'activité du test existe (ni séance, ni matériel, ni montre).
+        if self._entity(statement) == "Activity":
+            return self.activity
+        return None
 
     def scalars(self, statement):
-        return FakeScalarResult(self.snapshots)
+        if self._entity(statement) == "CorosDailyData":
+            return FakeScalarResult(self.snapshots)
+        return FakeScalarResult([])
 
     def get(self, model, key):
         # Ni détail (flux, tours) ni profil enregistrés.
@@ -87,6 +97,8 @@ def test_coros_activity_detail_returns_saved_snapshot():
     assert payload["coros_detail"] == raw_detail
     assert payload["coros_record"]["labelId"] == "481446507948572982"
     assert payload["detail"]["available"] is False
+    assert payload["training_session"] is None
+    assert payload["coach_analysis"] is None
 
 
 def test_activity_detail_does_not_return_another_profile_activity():

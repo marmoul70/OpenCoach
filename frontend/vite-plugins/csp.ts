@@ -12,8 +12,9 @@ export const CONTENT_SECURITY_POLICY = [
   // pas concernés ; 'unsafe-inline' couvre les bibliothèques qui
   // injectent des balises <style>.
   "style-src 'self' 'unsafe-inline'",
-  // Avatars encodés en data: et aperçus d'images locales en blob:.
-  "img-src 'self' data: blob:",
+  // Avatars encodés en data: et aperçus d'images locales en blob: ;
+  // fonds de carte OpenStreetMap de la page d'une sortie.
+  "img-src 'self' data: blob: https://tile.openstreetmap.org",
   "font-src 'self' data:",
   // Prévisions météo interrogées directement par le navigateur.
   "connect-src 'self' https://api.open-meteo.com",

@@ -150,9 +150,8 @@ def _remind_activities_to_link(db, athlete_profile_id: UUID, since, logger) -> N
         logger.exception("Rappel d'association des sorties impossible.")
 
 
-# Fichiers FIT par passage : rattrapage de l'historique (synchro
-# complète), nouvelles sorties (synchro légère des activités).
-FULL_SYNC_DOWNLOADS = 15
+# Fichiers FIT par passage (sorties des 3 derniers jours seulement).
+FULL_SYNC_DOWNLOADS = 5
 LIGHT_SYNC_DOWNLOADS = 3
 
 

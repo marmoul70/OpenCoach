@@ -249,11 +249,9 @@ class ValidateTrainingSessionService:
             )
         )
 
-        if detail is None:
-            raise TrainingSessionMissingActivityDetailError(
-                "Les données détaillées de cette activité "
-                "ne sont pas encore disponibles."
-            )
+        # Les activités COROS n'ont pas de détail (tours, flux) : la
+        # validation reste possible, l'analyse est alors partielle
+        # (durée, distance, D+, charge, FC moyenne).
 
         # Important :
         # l'analyse est réalisée AVANT toute modification de la séance.

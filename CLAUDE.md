@@ -92,6 +92,17 @@ bash ./scripts/maintenance/shellcheck.sh
    Courses, Forme (`health/FormeParts.tsx`), Coach (`coach/CoachPage/`). Règles : jetons de `design-system/tokens.css`,
    cobalt pour les actions et « réussi » (**aucun vert**), texte ≥ 13 px, en-têtes `oc-page-*`, chargement = barre fine
    (`components/feedback/OpenCoachLoadingScreen.tsx`). Ancien tableau de bord et système de widgets supprimés.
+9. ✅ Évolutions de décembre (PR #101 à #108) : sélecteur de ville Météo (`weather/cityStorage.ts`, géocodage Open-Meteo,
+   CSP `connect-src`) ; parcours GPX des courses (`planning/race_course.py`, table `race_courses`, migration `c5e1a7d3f294`,
+   `GET/PUT/DELETE /api/races/{id}/course`) ; bilan après course (`planning/race_debrief.py`, `GET /api/races/{id}/debrief`) ;
+   progression multi-mois dans Forme (`services/training_trends.py`, `GET /api/training-stats/trends`, une source par mesure :
+   les échelles CTL COROS et Intervals diffèrent ; jetons `--oc-chart-1/2`) ; reprise après blessure ou maladie
+   (`coaching/return_to_training_plan.py`, `services/return_to_training.py`, `/api/coach/return-to-training`, table
+   `return_to_training_progress`, migration `d2b8f6a1c473` ; les réponses de l'athlète alimentent le feu vert RETURN_TO_TRAINING
+   via `WeeklyPlanningContextBuilder.return_progress_provider`) ; briefing du matin (`coaching/morning_briefing.py`,
+   `services/morning_briefing.py`, envoyé par `refresh_daily_health` 8 h–10 h, remplace le rappel de check-in) ; mode hors
+   ligne (`public/sw.js` cache `opencoach-data-v1`, effacé à chaque connexion/déconnexion, `modules/pwa/OfflineBanner.tsx`) ;
+   Réglages → Comptes (`api/admin_accounts.py`, `settings/AccountsSection.tsx`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -100,7 +111,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `d4f7a9c2e610`). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `d2b8f6a1c473` au 2026-12-08). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

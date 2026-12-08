@@ -45,6 +45,10 @@ Open-Meteo ──────────┘                                    
 - Préparation des courses et calendrier.
 - Notifications push et centre de notifications.
 - Sauvegarde et restauration ZIP, sauvegarde automatique quotidienne.
+- Courses : parcours GPX (profil, tronçons, temps de passage, ravitaillements), bilan après course.
+- Forme : progression sur 3, 6 ou 12 mois.
+- Reprise après blessure ou maladie, palier par palier.
+- Briefing du matin en notification, mode hors ligne, gestion des comptes par l'admin.
 
 ## 4. Chantiers
 
@@ -79,8 +83,18 @@ Terminés :
    - garde-fous de synchro COROS : alerte en cas d'échec, de connexion expirée ou de retard,
      bandeau sur l'accueil, fréquences de 1 à 3 h.
 
+7. Évolutions de décembre 2026 (PR #101 à #108) :
+   - Météo : choix de la ville (recherche Open-Meteo, villes récentes) ;
+   - Courses : import GPX, profil, carte, tronçons, temps de passage et ravitaillements ;
+     bilan après course (verdict, tronçons, gestion de l'allure, récupération, estimation recalée) ;
+   - Forme : progression sur 3, 6 ou 12 mois (volume, forme/fatigue, efficacité, FC repos, VFC, VO2max) ;
+   - Reprise après blessure ou maladie : arrêt déclaré dans Ressenti, paliers validés par l'athlète,
+     feu vert final transmis au moteur de plan ;
+   - Briefing du matin en notification (forme, consigne, météo), dès que la nuit est synchronisée ;
+   - Mode hors ligne : écran Coach, plan et séances lisibles sans réseau ;
+   - Réglages → Comptes : création, désactivation, nouveau PIN (admin).
+
 Ouverts :
 
-- Écran admin « Réglages → Comptes » : backend prêt, interface reportée.
 - Renforcement : non envoyable vers COROS (limite de l'API COROS MCP).
 - Sauvegardes : conservées en local sur la VM, puis copiées à la main sur le PC (choix de l'utilisateur).

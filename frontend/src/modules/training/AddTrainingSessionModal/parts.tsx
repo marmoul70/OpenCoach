@@ -65,7 +65,7 @@ export function TextField({
           outline-none
           transition
           placeholder:text-[var(--oc-muted)]
-          focus:border-[var(--oc-success)]/30
+          focus:border-[var(--oc-accent)]/30
           focus:ring-2
           focus:ring-[var(--oc-accent)]/20
           border-[var(--oc-border)]
@@ -185,7 +185,7 @@ export function SelectField({
           text-[13px]
           text-[var(--oc-text)]
           outline-none
-          focus:border-[var(--oc-success)]/30
+          focus:border-[var(--oc-accent)]/30
           focus:ring-2
           focus:ring-[var(--oc-accent)]/20
           border-[var(--oc-border)]

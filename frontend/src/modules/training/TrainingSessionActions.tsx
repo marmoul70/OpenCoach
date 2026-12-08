@@ -1269,7 +1269,7 @@ function MoveDayButton({
             justify-center
             rounded-full
             bg-[var(--oc-accent)]
-            text-[8px]
+            text-[13px]
             font-bold
             text-white
           "

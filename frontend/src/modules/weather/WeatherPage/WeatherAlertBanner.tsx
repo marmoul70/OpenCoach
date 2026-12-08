@@ -137,7 +137,7 @@ export function WeatherAlertBanner({
             {primary.time && (
               <span
                 className="
-                  text-[8.5px]
+                  text-[13px]
                   text-[var(--oc-muted)]
                  
                 "
@@ -165,7 +165,7 @@ export function WeatherAlertBanner({
             <p
               className="
                 mt-1.5
-                text-[8.5px]
+                text-[13px]
                 font-medium
                 text-[var(--oc-muted)]
                

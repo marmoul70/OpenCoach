@@ -596,7 +596,7 @@ export function Profile() {
               <div>
                 <h2
                   className="
-                    text-[12.5px]
+                    text-[13px]
                     font-semibold
                     text-[var(--oc-text)]
                    
@@ -1045,7 +1045,7 @@ export function Profile() {
                 <div>
                   <h2
                     className="
-                      text-[12.5px]
+                      text-[13px]
                       font-semibold
                       text-[var(--oc-text)]
                      

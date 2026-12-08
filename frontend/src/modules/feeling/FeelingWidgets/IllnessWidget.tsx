@@ -225,7 +225,7 @@ export function IllnessWidget({
                   bg-amber-400/[0.10]
                   px-2
                   py-0.5
-                  text-[8px]
+                  text-[13px]
                   font-bold
                                                       text-amber-700
                   dark:text-amber-400

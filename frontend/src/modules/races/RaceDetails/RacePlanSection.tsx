@@ -45,8 +45,8 @@ export function RacePlanView({
         space-y-4
         rounded-[12px]
         border
-        border-[var(--oc-success)]/30
-        bg-[var(--oc-success-soft)]
+        border-[var(--oc-accent)]/30
+        bg-[var(--oc-accent-soft)]
         p-4
       "
     >
@@ -58,7 +58,7 @@ export function RacePlanView({
           text-[var(--oc-text)]
         "
       >
-        <span className="text-[var(--oc-success)]">
+        <span className="text-[var(--oc-accent)]">
           <ClipboardList size={16} />
         </span>
         Plan de course
@@ -81,10 +81,10 @@ export function RacePlanView({
           <span
             className="
               rounded-full
-              bg-[var(--oc-success-soft)]
+              bg-[var(--oc-accent-soft)]
               px-2.5 py-1
               font-semibold
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
             "
           >
             {VERDICT_LABELS[plan.verdict] ?? plan.verdict}

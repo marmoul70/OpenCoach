@@ -400,7 +400,7 @@ export function AddTrainingSessionModal({
         >
           <p
             className="
-              text-[8.5px]
+              text-[13px]
               font-bold
                                           text-[var(--oc-muted)]
               text-[var(--oc-muted)]
@@ -462,7 +462,7 @@ export function AddTrainingSessionModal({
               text-left
               shadow-sm
               transition
-              hover:border-[var(--oc-success)]/30
+              hover:border-[var(--oc-accent)]/30
               hover:bg-[var(--oc-surface-hover)]
               focus:outline-none
               focus:ring-2
@@ -478,8 +478,8 @@ export function AddTrainingSessionModal({
                 items-center
                 justify-center
                 rounded-[9px]
-                bg-[var(--oc-success-soft)]
-                text-[var(--oc-success)]
+                bg-[var(--oc-accent-soft)]
+                text-[var(--oc-accent)]
                
               "
             >
@@ -543,7 +543,7 @@ export function AddTrainingSessionModal({
                 className={`
                   flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2.5 text-left transition
                   ${mode === 'intervals'
-                    ? 'bg-[var(--oc-success-soft)]'
+                    ? 'bg-[var(--oc-accent-soft)]'
                     : 'hover:bg-[var(--oc-surface-hover)]'}
                 `}
               >
@@ -559,7 +559,7 @@ export function AddTrainingSessionModal({
                   </span>
                 </span>
                 {mode === 'intervals' && (
-                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-success)]" />
+                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
                 )}
               </button>
 
@@ -574,7 +574,7 @@ export function AddTrainingSessionModal({
                 className={`
                   flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2.5 text-left transition
                   ${mode === 'coros'
-                    ? 'bg-[var(--oc-success-soft)]'
+                    ? 'bg-[var(--oc-accent-soft)]'
                     : 'hover:bg-[var(--oc-surface-hover)]'}
                 `}
               >
@@ -590,7 +590,7 @@ export function AddTrainingSessionModal({
                   </span>
                 </span>
                 {mode === 'coros' && (
-                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-success)]" />
+                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
                 )}
               </button>
 
@@ -605,7 +605,7 @@ export function AddTrainingSessionModal({
                 className={`
                   flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2.5 text-left transition
                   ${mode === 'manual'
-                    ? 'bg-[var(--oc-success-soft)]'
+                    ? 'bg-[var(--oc-accent-soft)]'
                     : 'hover:bg-[var(--oc-surface-hover)]'}
                 `}
               >
@@ -621,7 +621,7 @@ export function AddTrainingSessionModal({
                   </span>
                 </span>
                 {mode === 'manual' && (
-                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-success)]" />
+                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
                 )}
               </button>
             </div>

@@ -111,7 +111,7 @@ export function ShoesCard({
 
             <div
               className="
-                text-[8.5px]
+                text-[13px]
                 text-[var(--oc-accent)]/70
                
               "
@@ -179,7 +179,7 @@ export function ShoesCard({
                     className="
                       mb-1
                       block
-                      text-[8.5px]
+                      text-[13px]
                       font-semibold
                                                                   text-[var(--oc-muted)]
                     "

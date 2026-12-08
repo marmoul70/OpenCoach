@@ -304,7 +304,7 @@ export function AvailabilityWidget({
                   bg-rose-400/[0.10]
                   px-2
                   py-0.5
-                  text-[8px]
+                  text-[13px]
                   font-bold
                                                       text-rose-700
                   dark:text-rose-400
@@ -431,7 +431,7 @@ export function AvailabilityWidget({
                 rounded-[9px]
                 border
                 border-[var(--oc-border)]
-                bg-white/70
+                bg-[var(--oc-surface)]
                 px-3
                 py-2.5
                 text-[13px]

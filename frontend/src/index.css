@@ -263,3 +263,21 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Barre de l'écran de chargement : aller-retour continu. */
+@keyframes oc-loading-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+
+.oc-loading-bar {
+  animation: oc-loading-slide 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-loading-bar {
+    animation: none;
+    width: 100%;
+    opacity: 0.6;
+  }
+}

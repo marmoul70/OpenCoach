@@ -147,7 +147,7 @@ export function HeartRateZone({
           <span
             className="
               px-1.5
-              text-[8.5px]
+              text-[13px]
               text-[var(--oc-muted)]
             "
           >

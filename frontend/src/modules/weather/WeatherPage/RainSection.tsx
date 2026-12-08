@@ -179,7 +179,7 @@ export function RainSection({
           <div>
             <p
               className="
-                text-[8.5px]
+                text-[13px]
                                                 text-[var(--oc-muted)]
                
               "
@@ -207,7 +207,7 @@ export function RainSection({
             <div>
               <p
                 className="
-                  text-[8.5px]
+                  text-[13px]
                                                       text-[var(--oc-muted)]
                  
                 "
@@ -389,7 +389,7 @@ export function RainSection({
                 >
                   <p
                     className="
-                      text-[8px]
+                      text-[13px]
                       font-medium
                       text-[var(--oc-muted)]
                      
@@ -405,7 +405,7 @@ export function RainSection({
                   <p
                     className="
                       mt-0.5
-                      text-[7.5px]
+                      text-[13px]
                       text-[var(--oc-muted)]
                      
                     "

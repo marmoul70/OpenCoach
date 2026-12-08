@@ -486,7 +486,7 @@ function MoveDayButton({
       ].join(' ')}
     >
       {day.recommended && (
-        <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--oc-accent)] text-[8px] font-bold text-white">
+        <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[var(--oc-accent)] text-[13px] font-bold text-white">
           ★
         </span>
       )}

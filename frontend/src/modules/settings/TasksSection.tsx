@@ -689,7 +689,7 @@ function TaskRow({
 
           <p
             className="
-              text-[8px]
+              text-[13px]
               font-bold
                                           text-[var(--oc-muted-soft)]
               dark:text-[var(--oc-muted)]
@@ -754,7 +754,7 @@ function SummaryMetric({
       <p
         className="
           mt-1
-          text-[8px]
+          text-[13px]
           font-semibold
                               text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted)]
@@ -783,7 +783,7 @@ function TaskStatus({
           'inline-flex items-center '
           + 'gap-1 rounded-full '
           + 'px-1.5 py-0.5 '
-          + 'text-[8px] '
+          + 'text-[13px] '
           + 'font-semibold'
         ),
         config.badgeClassName,
@@ -849,7 +849,7 @@ function SummaryStatus({
         (
           'rounded-full '
           + 'px-1.5 py-0.5 '
-          + 'text-[8px] '
+          + 'text-[13px] '
           + 'font-semibold'
         ),
         className,

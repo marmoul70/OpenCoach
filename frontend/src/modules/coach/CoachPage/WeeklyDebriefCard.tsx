@@ -60,7 +60,7 @@ export function WeeklyDebriefCard({
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <p className="text-[8px] font-bold text-[var(--oc-muted)]">
+            <p className="text-[13px] font-bold text-[var(--oc-muted)]">
               Score
             </p>
 
@@ -72,7 +72,7 @@ export function WeeklyDebriefCard({
             </p>
           </div>
 
-          <span className="rounded-full bg-amber-500/[0.09] px-2.5 py-1 text-[8px] font-bold text-amber-600 dark:text-amber-400">
+          <span className="rounded-full bg-amber-500/[0.09] px-2.5 py-1 text-[13px] font-bold text-amber-600 dark:text-amber-400">
             {verdict}
           </span>
         </div>

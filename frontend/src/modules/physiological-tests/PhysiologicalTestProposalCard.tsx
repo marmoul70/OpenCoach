@@ -300,7 +300,7 @@ export function PhysiologicalTestProposalCard() {
                   bg-[var(--oc-success-soft)]
                   px-2
                   py-0.5
-                  text-[8.5px]
+                  text-[13px]
                   font-semibold
                   text-[var(--oc-success)]
                  

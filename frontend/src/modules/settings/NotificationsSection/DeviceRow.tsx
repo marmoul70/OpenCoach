@@ -95,7 +95,7 @@ export function DeviceRow({
                 bg-[var(--oc-success-soft)]
                 px-1.5
                 py-0.5
-                text-[8px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-success)]
                

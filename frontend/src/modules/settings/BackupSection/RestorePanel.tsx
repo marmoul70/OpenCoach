@@ -104,7 +104,7 @@ export function RestorePanel({
           >
             <p
               className="
-                text-[8.5px]
+                text-[13px]
                 font-semibold
                                                 text-[var(--oc-muted-soft)]
               "

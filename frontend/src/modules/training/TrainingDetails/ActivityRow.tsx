@@ -50,8 +50,8 @@ export function ActivityRow({
         selected
           ? (
               'workout-activity-card--selected '
-              + 'border-[var(--oc-success)]/30 '
-              + 'bg-[var(--oc-success-soft)] '
+              + 'border-[var(--oc-accent)]/30 '
+              + 'bg-[var(--oc-accent-soft)] '
               + 'ring-1 ring-[var(--oc-accent)]/20 '
               + ' '
               + ' '
@@ -88,7 +88,7 @@ export function ActivityRow({
             <p
               className="
                 truncate
-                text-[12.5px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-text)]
                
@@ -101,12 +101,12 @@ export function ActivityRow({
               <span
                 className="
                   rounded-[5px]
-                  bg-[var(--oc-success-soft)]
+                  bg-[var(--oc-accent-soft)]
                   px-1.5
                   py-0.5
-                  text-[8.5px]
+                  text-[13px]
                   font-bold
-                                                      text-[var(--oc-success)]
+                                                      text-[var(--oc-accent)]
                  
                  
                 "
@@ -224,7 +224,7 @@ export function ActivityRow({
                   bg-[var(--oc-surface-muted)]
                   px-1.5
                   py-0.5
-                  text-[8.5px]
+                  text-[13px]
                   font-bold
                                                       text-[var(--oc-muted)]
                  
@@ -261,7 +261,7 @@ export function ActivityRow({
           className="
             mt-2
             text-[13px]
-            text-[var(--oc-success)]
+            text-[var(--oc-accent)]
            
           "
         >

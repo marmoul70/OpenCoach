@@ -79,7 +79,7 @@ export function ProfileCard({
           <div>
             <h2
               className="
-                text-[12.5px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-text)]
                

@@ -319,7 +319,7 @@ function NutritionMetric({
           <span
             className="
               ml-1
-              text-[8.5px]
+              text-[13px]
               text-[var(--oc-muted)]
             "
           >
@@ -343,7 +343,7 @@ function NutritionMetric({
       <p
         className="
           mt-0.5
-          text-[8px]
+          text-[13px]
           text-[var(--oc-muted-soft)]
          
         "

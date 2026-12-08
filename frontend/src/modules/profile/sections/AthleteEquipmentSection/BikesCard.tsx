@@ -109,7 +109,7 @@ export function BikesCard({
 
             <div
               className="
-                text-[8.5px]
+                text-[13px]
                 text-sky-600/70
                 dark:text-sky-300/50
               "
@@ -177,7 +177,7 @@ export function BikesCard({
                     className="
                       mb-1
                       block
-                      text-[8.5px]
+                      text-[13px]
                       font-semibold
                                                                   text-[var(--oc-muted)]
                     "

@@ -97,7 +97,7 @@ export function BackupRow({
         <p
           className="
             mt-0.5
-            text-[8.5px]
+            text-[13px]
             text-[var(--oc-muted-soft)]
             dark:text-[var(--oc-muted)]
           "

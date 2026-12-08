@@ -67,7 +67,7 @@ export function HeroMetric({
           flex
           items-center
           gap-1.5
-          text-[8.5px]
+          text-[13px]
           text-[var(--oc-muted)]
          
         "
@@ -168,7 +168,7 @@ export function DailySection({
         <p
           className="
             hidden
-            text-[8.5px]
+            text-[13px]
             text-[var(--oc-muted)]
             sm:block
            
@@ -259,7 +259,7 @@ export function ConditionCard({
         <div className="min-w-0">
           <p
             className="
-              text-[8px]
+              text-[13px]
               text-[var(--oc-muted)]
              
             "

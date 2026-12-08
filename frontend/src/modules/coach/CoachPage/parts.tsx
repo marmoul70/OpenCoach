@@ -12,7 +12,7 @@ export function DebriefMetric({
 }) {
   return (
     <div className="rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-3 dark:bg-[var(--oc-surface)]/[0.025]">
-      <p className="text-[8px] font-bold text-[var(--oc-muted)]">
+      <p className="text-[13px] font-bold text-[var(--oc-muted)]">
         {label}
       </p>
 
@@ -20,7 +20,7 @@ export function DebriefMetric({
         {value}
       </p>
 
-      <p className="mt-0.5 text-[8.5px] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+      <p className="mt-0.5 text-[13px] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
         {detail}
       </p>
     </div>
@@ -43,7 +43,7 @@ export function CockpitDecisionPill({
           : ['Adapter', 'text-[var(--oc-muted)] bg-[var(--oc-surface-muted)]0/[0.07]']
 
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[7.5px] font-bold ${config[1]}`}>
+    <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${config[1]}`}>
       {config[0]}
     </span>
   )
@@ -101,7 +101,7 @@ export function TrajectoryMetric({
         {value}
       </p>
 
-      <p className="mt-0.5 text-[8px] font-medium text-[var(--oc-muted)]">
+      <p className="mt-0.5 text-[13px] font-medium text-[var(--oc-muted)]">
         {label}
       </p>
     </div>
@@ -140,7 +140,7 @@ export function CockpitTrajectory({
         <span className="absolute right-0 top-1/2 h-3.5 w-[2px] -translate-y-1/2 bg-[var(--oc-border-strong)] dark:bg-[var(--oc-muted)]" />
       </div>
 
-      <div className="relative mt-2 h-3 text-[7px] font-medium text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]">
+      <div className="relative mt-2 h-3 text-[13px] font-medium text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]">
         <span
           className="absolute -translate-x-1/2"
           style={{ left: `${a}%` }}
@@ -205,7 +205,7 @@ export function CockpitDetail({
 }) {
   return (
     <div className="rounded-[8px] bg-[var(--oc-surface-muted)] px-3 py-2 dark:bg-[var(--oc-surface)]/[0.025]">
-      <p className="text-[7.5px] font-medium text-[var(--oc-muted)]">
+      <p className="text-[13px] font-medium text-[var(--oc-muted)]">
         {label}
       </p>
 
@@ -277,7 +277,7 @@ export function WeeklyStatusPill({
         (
           'rounded-full '
           + 'px-2 py-1 '
-          + 'text-[7.5px] '
+          + 'text-[13px] '
           + 'font-bold '
           + ''
           + ''
@@ -300,7 +300,7 @@ export function PageContainer({
     <main
       className="
         min-h-screen
-        bg-[#f5f7f6]
+        bg-[var(--oc-page)]
        
       "
     >

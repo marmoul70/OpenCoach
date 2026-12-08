@@ -41,7 +41,7 @@ export function ActivityRow({
         px-3
         py-3
         transition
-        hover:border-[var(--oc-success)]/30
+        hover:border-[var(--oc-accent)]/30
         hover:shadow-[0_3px_12px_rgba(15,23,42,0.035)]
         border-[var(--oc-border)]
         bg-[var(--oc-surface)]/[0.025]
@@ -72,8 +72,8 @@ export function ActivityRow({
               items-center
               justify-center
               rounded-[9px]
-              bg-[var(--oc-success-soft)]
-              text-[var(--oc-success)]
+              bg-[var(--oc-accent-soft)]
+              text-[var(--oc-accent)]
              
              
             "
@@ -85,7 +85,7 @@ export function ActivityRow({
             <p
               className="
                 truncate
-                text-[12.5px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-text)]
                 text-[var(--oc-text)]
@@ -130,15 +130,15 @@ export function ActivityRow({
             gap-1.5
             rounded-[8px]
             border
-            border-[var(--oc-success)]/30
-            bg-[var(--oc-success-soft)]
+            border-[var(--oc-accent)]/30
+            bg-[var(--oc-accent-soft)]
             px-2.5
             text-[13px]
             font-semibold
-            text-[var(--oc-success)]
+            text-[var(--oc-accent)]
             transition
-            hover:border-[var(--oc-success)]/30
-            hover:bg-[var(--oc-success-soft)]
+            hover:border-[var(--oc-accent)]/30
+            hover:bg-[var(--oc-accent-soft)]
             disabled:pointer-events-none
             disabled:opacity-45
            

@@ -284,7 +284,7 @@ export function RaceForm({
                   text-[var(--oc-text-secondary)]
                   outline-none
                   transition
-                  focus:border-[var(--oc-success)]/30
+                  focus:border-[var(--oc-accent)]/30
                   focus:bg-[var(--oc-surface)]
                  
                   dark:bg-[var(--oc-surface-muted)]
@@ -337,7 +337,7 @@ export function RaceForm({
                   text-[var(--oc-text-secondary)]
                   outline-none
                   transition
-                  focus:border-[var(--oc-success)]/30
+                  focus:border-[var(--oc-accent)]/30
                   focus:bg-[var(--oc-surface)]
                  
                   dark:bg-[var(--oc-surface-muted)]
@@ -519,7 +519,7 @@ export function RaceForm({
                   className="
                     h-3
                     w-3
-                    text-[var(--oc-success)]
+                    text-[var(--oc-accent)]
                   "
                 />
 
@@ -582,14 +582,14 @@ export function RaceForm({
               gap-1.5
               rounded-[8px]
               border
-              border-[var(--oc-success)]/30
-              bg-[var(--oc-success-soft)]
+              border-[var(--oc-accent)]/30
+              bg-[var(--oc-accent-soft)]
               px-3.5
               text-[13px]
               font-semibold
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
               transition
-              hover:bg-[var(--oc-success-soft)]
+              hover:bg-[var(--oc-accent-soft)]
               disabled:opacity-40
              
             "
@@ -602,7 +602,7 @@ export function RaceForm({
                   animate-spin
                   rounded-full
                   border-2
-                  border-[var(--oc-success)]/30
+                  border-[var(--oc-accent)]/30
                   border-t-[var(--oc-accent)]
                 "
               />
@@ -652,7 +652,7 @@ function FormSection({
       <div className="mb-3">
         <p
           className="
-            text-[8.5px]
+            text-[13px]
             font-bold
                                     text-[var(--oc-muted-soft)]
             dark:text-[var(--oc-muted-soft)]
@@ -726,7 +726,7 @@ function Field({
           className="
             h-3.5
             w-3.5
-            text-[var(--oc-success)]
+            text-[var(--oc-accent)]
           "
         />
 
@@ -791,7 +791,7 @@ function TextInput({
         outline-none
         transition
         placeholder:text-[var(--oc-muted-soft)]
-        focus:border-[var(--oc-success)]/30
+        focus:border-[var(--oc-accent)]/30
         focus:bg-[var(--oc-surface)]
        
         dark:bg-[var(--oc-surface-muted)]
@@ -838,7 +838,7 @@ function UnitInput({
         border-[var(--oc-border)]
         bg-[var(--oc-surface-muted)]
         transition
-        focus-within:border-[var(--oc-success)]/30
+        focus-within:border-[var(--oc-accent)]/30
         focus-within:bg-[var(--oc-surface)]
        
         dark:bg-[var(--oc-surface-muted)]
@@ -924,8 +924,8 @@ function PriorityCard({
         ),
         active
           ? (
-              'border-[var(--oc-success)]/30 '
-              + 'bg-[var(--oc-success-soft)] '
+              'border-[var(--oc-accent)]/30 '
+              + 'bg-[var(--oc-accent-soft)] '
               + 'shadow-[inset_0_0_0_1px_rgba(16,185,129,0.06)]'
             )
           : (
@@ -955,8 +955,8 @@ function PriorityCard({
             ),
             active
               ? (
-                  'bg-[var(--oc-success-soft)] '
-                  + 'text-[var(--oc-success)] '
+                  'bg-[var(--oc-accent-soft)] '
+                  + 'text-[var(--oc-accent)] '
                   + ''
                 )
               : (
@@ -974,15 +974,15 @@ function PriorityCard({
             (
               'rounded-full '
               + 'px-2 py-0.5 '
-              + 'text-[8px] '
+              + 'text-[13px] '
               + 'font-bold '
               + ''
               + ''
             ),
             active
               ? (
-                  'bg-[var(--oc-success-soft)] '
-                  + 'text-[var(--oc-success)] '
+                  'bg-[var(--oc-accent-soft)] '
+                  + 'text-[var(--oc-accent)] '
                   + ''
                 )
               : (

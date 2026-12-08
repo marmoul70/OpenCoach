@@ -225,7 +225,7 @@ function OfflineScreen({
         min-h-[100dvh]
         items-center
         justify-center
-        bg-[#f5f7f6]
+        bg-[var(--oc-page)]
         px-4
        
       "
@@ -341,7 +341,7 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
     finally { setLoading(false) }
   }
   return (
-    <main className="pwa-safe-screen flex min-h-[100dvh] items-center justify-center bg-[#f5f7f6] px-4 py-8">
+    <main className="pwa-safe-screen flex min-h-[100dvh] items-center justify-center bg-[var(--oc-page)] px-4 py-8">
       {loading && (
         <div role="status" aria-live="polite" className="fixed bottom-6 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-sm text-[var(--oc-text-secondary)] shadow-xl">
           <RefreshCcw className="h-4 w-4 shrink-0 animate-spin text-[var(--oc-success)]" />

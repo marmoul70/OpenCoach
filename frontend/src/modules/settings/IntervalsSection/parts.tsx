@@ -23,7 +23,7 @@ export function ConnectionStatus({
           'inline-flex items-center '
           + 'gap-1 rounded-full '
           + 'px-1.5 py-0.5 '
-          + 'text-[8.5px] '
+          + 'text-[13px] '
           + 'font-semibold'
         ),
         connected
@@ -103,7 +103,7 @@ export function ServiceMetric({
 
         <span
           className="
-            text-[8.5px]
+            text-[13px]
             font-semibold
                                   "
         >

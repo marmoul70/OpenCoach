@@ -79,7 +79,7 @@ export function ManualPanel({
           className="
             text-[13px]
             font-bold
-                                    text-[var(--oc-success)]
+                                    text-[var(--oc-accent)]
            
           "
         >
@@ -142,9 +142,9 @@ export function ManualPanel({
                     ),
                     active
                       ? (
-                          'border-[var(--oc-success)]/30 '
-                          + 'bg-[var(--oc-success-soft)] '
-                          + 'text-[var(--oc-success)] '
+                          'border-[var(--oc-accent)]/30 '
+                          + 'bg-[var(--oc-accent-soft)] '
+                          + 'text-[var(--oc-accent)] '
                           + 'shadow-[inset_0_0_0_1px_rgba(16,185,129,0.04)] '
                           + ' '
                           + ' '
@@ -247,7 +247,7 @@ export function ManualPanel({
                 border-[var(--oc-border)]
                 bg-[var(--oc-surface)]
                 transition
-                focus-within:border-[var(--oc-success)]/30
+                focus-within:border-[var(--oc-accent)]/30
                 focus-within:ring-2
                 focus-within:ring-[var(--oc-accent)]/20
                 border-[var(--oc-border)]
@@ -485,7 +485,7 @@ export function ManualPanel({
             outline-none
             transition
             placeholder:text-[var(--oc-muted)]
-            focus:border-[var(--oc-success)]/30
+            focus:border-[var(--oc-accent)]/30
             focus:ring-2
             focus:ring-[var(--oc-accent)]/20
             border-[var(--oc-border)]

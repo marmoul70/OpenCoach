@@ -82,7 +82,7 @@ export function DebriefSection({
         <div className="min-w-0">
           <p
             className="
-              text-[12.5px]
+              text-[13px]
               font-semibold
               leading-5
               text-[var(--oc-text)]
@@ -138,7 +138,7 @@ export function DebriefSection({
             className="
               text-[13px]
               font-bold
-                                          text-[var(--oc-success)]
+                                          text-[var(--oc-accent)]
              
             "
           >
@@ -170,7 +170,7 @@ export function DebriefSection({
                     className="
                       mt-1
                       shrink-0
-                      text-[var(--oc-success)]
+                      text-[var(--oc-accent)]
                      
                     "
                   />

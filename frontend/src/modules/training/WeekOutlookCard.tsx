@@ -62,7 +62,7 @@ export function WeekOutlookList({
       >
         <MessageSquareQuote
           size={15}
-          className="text-[var(--oc-success)]"
+          className="text-[var(--oc-accent)]"
         />
         Le mot du coach
       </div>
@@ -76,7 +76,7 @@ export function WeekOutlookList({
             >
               <span
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 text-[var(--oc-success)]"
+                className="mt-0.5 shrink-0 text-[var(--oc-accent)]"
               >
                 {ICONS[item.category] ?? <Star size={14} />}
               </span>

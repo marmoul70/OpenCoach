@@ -303,7 +303,7 @@ export function ActivityMetric({
           bg-[var(--oc-surface-muted)]
           px-1.5
           py-0.5
-          text-[8.5px]
+          text-[13px]
           font-bold
                               text-[var(--oc-muted)]
          

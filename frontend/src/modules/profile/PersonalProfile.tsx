@@ -979,7 +979,7 @@ function IdentityMetric({
       <p
         className="
           mt-1
-          text-[8.5px]
+          text-[13px]
           font-semibold
                               text-[var(--oc-muted)]
          
@@ -1139,7 +1139,7 @@ function GenderField({
                     'h-[19px] '
                     + 'rounded-[6px] '
                     + 'border '
-                    + 'text-[8.5px] '
+                    + 'text-[13px] '
                     + 'font-semibold '
                     + 'transition'
                   ),

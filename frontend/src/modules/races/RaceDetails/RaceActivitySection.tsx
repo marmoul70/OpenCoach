@@ -236,12 +236,12 @@ export function RaceActivitySection({
           <span
             className="
               rounded-full
-              bg-[var(--oc-success-soft)]
+              bg-[var(--oc-accent-soft)]
               px-2
               py-0.5
-              text-[8px]
+              text-[13px]
               font-semibold
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
              
             "
           >
@@ -278,8 +278,8 @@ export function RaceActivitySection({
           className="
             rounded-[11px]
             border
-            border-[var(--oc-success)]/30
-            bg-[var(--oc-success-soft)]
+            border-[var(--oc-accent)]/30
+            bg-[var(--oc-accent-soft)]
             p-3
            
            
@@ -461,14 +461,14 @@ export function RaceActivitySection({
                         gap-1.5
                         rounded-[8px]
                         border
-                        border-[var(--oc-success)]/30
-                        bg-[var(--oc-success-soft)]
+                        border-[var(--oc-accent)]/30
+                        bg-[var(--oc-accent-soft)]
                         px-2.5
                         text-[13px]
                         font-semibold
-                        text-[var(--oc-success)]
+                        text-[var(--oc-accent)]
                         transition
-                        hover:bg-[var(--oc-success-soft)]
+                        hover:bg-[var(--oc-accent-soft)]
                        
                       "
                       disabled={saving}

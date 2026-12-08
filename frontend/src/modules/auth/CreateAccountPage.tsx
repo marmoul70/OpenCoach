@@ -225,7 +225,7 @@ export function CreateAccountPage({
         min-h-[100dvh]
         items-center
         justify-center
-        bg-[#f5f7f6]
+        bg-[var(--oc-page)]
         px-4
         py-8
        
@@ -452,7 +452,7 @@ export function CreateAccountPage({
           >
             <p
               className="
-                text-[8.5px]
+                text-[13px]
                 font-bold
                                                 text-[var(--oc-success)]
                
@@ -652,7 +652,7 @@ export function CreateAccountPage({
               gap-2
               rounded-[11px]
               bg-[var(--oc-accent)]
-              text-[12.5px]
+              text-[13px]
               font-semibold
               text-white
               hover:bg-[var(--oc-accent-hover)]

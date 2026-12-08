@@ -137,7 +137,7 @@ export function DailyRow({
             flex
             items-center
             gap-1.5
-            text-[8px]
+            text-[13px]
           "
         >
           <span

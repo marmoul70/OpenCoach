@@ -446,7 +446,7 @@ export function ActivitySection({
                   text-[var(--oc-text-secondary)]
                   outline-none
                   transition
-                  focus:border-[var(--oc-success)]/30
+                  focus:border-[var(--oc-accent)]/30
                   focus:ring-2
                   focus:ring-[var(--oc-accent)]/20
                   disabled:opacity-60

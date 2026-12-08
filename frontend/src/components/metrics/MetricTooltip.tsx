@@ -48,8 +48,8 @@ export function MetricTooltip({
           rounded-full
           text-[var(--oc-muted)]
           transition-colors
-          hover:text-[var(--oc-success)]
-          focus:text-[var(--oc-success)]
+          hover:text-[var(--oc-accent)]
+          focus:text-[var(--oc-accent)]
           focus:outline-none
          
          

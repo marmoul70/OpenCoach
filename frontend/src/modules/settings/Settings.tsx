@@ -457,7 +457,7 @@ function SettingsNavigation({
                     mb-1
                     mt-3
                     px-2
-                    text-[8px]
+                    text-[13px]
                     font-bold
                                                             text-[var(--oc-muted-soft)]
                     first:mt-1

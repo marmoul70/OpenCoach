@@ -76,7 +76,7 @@ export function HourlySection({
         <p
           className="
             hidden
-            text-[8.5px]
+            text-[13px]
             text-[var(--oc-muted)]
             sm:block
            
@@ -135,7 +135,7 @@ export function HourlySection({
                 >
                   <p
                     className="
-                      text-[8.5px]
+                      text-[13px]
                       font-medium
                       text-[var(--oc-muted)]
                      
@@ -181,7 +181,7 @@ export function HourlySection({
                     className="
                       mt-1
                       truncate
-                      text-[7.5px]
+                      text-[13px]
                       text-[var(--oc-muted)]
                      
                     "
@@ -204,7 +204,7 @@ export function HourlySection({
                         inline-flex
                         items-center
                         gap-1
-                        text-[8px]
+                        text-[13px]
                         font-medium
                         text-sky-500
                         dark:text-sky-400
@@ -227,7 +227,7 @@ export function HourlySection({
                         inline-flex
                         items-center
                         gap-1
-                        text-[8px]
+                        text-[13px]
                         text-[var(--oc-muted)]
                        
                       "

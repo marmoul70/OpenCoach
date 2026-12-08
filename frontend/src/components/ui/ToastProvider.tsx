@@ -263,7 +263,7 @@ function ToastNotification({
       <div className="min-w-0 flex-1 pt-0.5">
         <p
           className="
-            text-[12.5px]
+            text-[13px]
             font-semibold
             leading-[1.35]
             tracking-[-0.01em]

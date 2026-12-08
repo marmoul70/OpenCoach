@@ -169,7 +169,7 @@ export function CoachActionCard({
   return (
     <section className="relative overflow-hidden rounded-[14px] border border-white/[0.07] bg-[#141917] p-4 text-white">
       <div className="relative">
-        <span className="inline-flex rounded-full bg-[var(--oc-accent-soft)] px-2 py-0.5 text-[8px] font-bold text-[var(--oc-accent)]">
+        <span className="inline-flex rounded-full bg-[var(--oc-accent-soft)] px-2 py-0.5 text-[13px] font-bold text-[var(--oc-accent)]">
           Action requise
         </span>
 

@@ -67,9 +67,9 @@ export function SidePanelSection({
         <div className="min-w-0">
           <p
             className="
-              text-[8.5px]
+              text-[13px]
               font-bold
-                                          text-[var(--oc-success)]
+                                          text-[var(--oc-accent)]
              
             "
           >
@@ -117,9 +117,9 @@ export function SidePanelSection({
                       + 'text-[var(--oc-muted)]'
                     )
                   : (
-                      'border-[var(--oc-success)]/30 '
-                      + 'bg-[var(--oc-success-soft)] '
-                      + 'text-[var(--oc-success)] '
+                      'border-[var(--oc-accent)]/30 '
+                      + 'bg-[var(--oc-accent-soft)] '
+                      + 'text-[var(--oc-accent)] '
                       + ' '
                       + ' '
                       + ''

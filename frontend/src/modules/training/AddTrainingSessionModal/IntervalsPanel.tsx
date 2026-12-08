@@ -58,7 +58,7 @@ export function IntervalsPanel({
             items-center
             justify-center
             rounded-full
-            bg-[var(--oc-success-soft)]
+            bg-[var(--oc-accent-soft)]
            
           "
         >
@@ -67,7 +67,7 @@ export function IntervalsPanel({
               h-5
               w-5
               animate-spin
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
              
             "
           />
@@ -116,7 +116,7 @@ export function IntervalsPanel({
             className="
               text-[13px]
               font-bold
-                                          text-[var(--oc-success)]
+                                          text-[var(--oc-accent)]
              
             "
           >

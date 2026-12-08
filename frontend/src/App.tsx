@@ -10,6 +10,7 @@ import {
 
 import {
   OpenCoachLoadingScreen,
+  PageLoadingIndicator,
 } from './components/feedback/OpenCoachLoadingScreen'
 
 import {
@@ -388,7 +389,7 @@ function App() {
 
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#0b1014] px-4">
+      <main className="flex min-h-screen items-center justify-center bg-[var(--oc-page)] px-4">
         <div
           className="
             max-w-xl
@@ -457,7 +458,7 @@ function App() {
           />
 
 
-          <Suspense fallback={<OpenCoachLoadingScreen message="Chargement de la page…" />}>
+          <Suspense fallback={<PageLoadingIndicator />}>
             {page === 'dashboard' && (
               <TodayPage
                 onOpenSession={(session) => {

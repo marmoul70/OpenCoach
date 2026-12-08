@@ -80,7 +80,7 @@ export function ConditionsSection({
         <p
           className="
             hidden
-            text-[8.5px]
+            text-[13px]
             text-[var(--oc-muted)]
             sm:block
            

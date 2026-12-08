@@ -79,7 +79,7 @@ export function AthleteSection({
           <div>
             <h2
               className="
-                text-[12.5px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-text)]
                
@@ -263,7 +263,7 @@ export function MetricTile({
 
         <span
           className="
-            text-[8.5px]
+            text-[13px]
             font-semibold
                                   "
         >
@@ -294,7 +294,7 @@ export function MetricTile({
         {unit && (
           <span
             className="
-              text-[8.5px]
+              text-[13px]
               text-[var(--oc-muted)]
             "
           >

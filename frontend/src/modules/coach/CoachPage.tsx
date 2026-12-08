@@ -672,7 +672,7 @@ export function CoachPage() {
             <div className="mt-5 border-t border-[var(--oc-border)] pt-3 dark:border-[var(--oc-border)]">
               <div className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--oc-accent)]" />
-                <span className="text-[8.5px] font-medium text-[var(--oc-muted)]">
+                <span className="text-[13px] font-medium text-[var(--oc-muted)]">
                   Données disponibles
                 </span>
               </div>
@@ -735,7 +735,7 @@ export function CoachPage() {
             projected={projectedPercent}
           />
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[8.5px] font-medium text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
             <span>
               {weeklyPlan
                 ? `${humanizeTrainingPhaseV2(weeklyPlan.phase)} · semaine ${weeklyPlan.phaseWeekIndex}`
@@ -823,7 +823,7 @@ export function CoachPage() {
             </p>
 
             <details className="group relative">
-              <summary className="cursor-pointer list-none text-[8.5px] font-semibold text-[var(--oc-success)] hover:text-[var(--oc-success)] [&::-webkit-details-marker]:hidden">
+              <summary className="cursor-pointer list-none text-[13px] font-semibold text-[var(--oc-success)] hover:text-[var(--oc-success)] [&::-webkit-details-marker]:hidden">
                 Détails de l'analyse
               </summary>
 

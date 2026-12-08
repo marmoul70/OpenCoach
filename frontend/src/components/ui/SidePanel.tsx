@@ -321,9 +321,8 @@ export function SidePanel({
             <p
               className="
                 text-[13px]
-                font-bold
-                                                text-[var(--oc-success)]
-               
+                font-medium
+                text-[var(--oc-muted)]
               "
             >
               {eyebrow}
@@ -334,9 +333,9 @@ export function SidePanel({
                 className="
                   mt-0.5
                   truncate
-                  text-[14px]
-                  font-semibold
-                  text-[var(--oc-text)]
+                  text-[19px]
+                  font-extrabold
+                  tracking-[-0.025em]
                   text-[var(--oc-text)]
                 "
               >

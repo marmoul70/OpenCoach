@@ -89,7 +89,7 @@ export function RaceActualResultPanel({
               bg-[var(--oc-success-soft)]
               px-2
               py-0.5
-              text-[8px]
+              text-[13px]
               font-semibold
               text-[var(--oc-success)]
              

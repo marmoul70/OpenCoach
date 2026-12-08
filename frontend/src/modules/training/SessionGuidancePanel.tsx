@@ -134,8 +134,8 @@ export function SessionGuidancePanel({
               workout-objective-card
               rounded-xl
               border
-              border-[var(--oc-success)]/30
-              bg-[var(--oc-success-soft)]
+              border-[var(--oc-accent)]/30
+              bg-[var(--oc-accent-soft)]
               p-4
             "
           >
@@ -151,7 +151,7 @@ export function SessionGuidancePanel({
                 className="
                   mt-0.5
                   shrink-0
-                  text-[var(--oc-success)]
+                  text-[var(--oc-accent)]
                 "
               />
 
@@ -160,7 +160,7 @@ export function SessionGuidancePanel({
                   className="
                     text-[13px]
                     font-semibold
-                                                            text-[var(--oc-success)]
+                                                            text-[var(--oc-accent)]
                   "
                 >
                   Objectif
@@ -378,7 +378,7 @@ function ExecutionStage({
             ),
             emphasized
               ? (
-                  'border-[var(--oc-success)]/30 '
+                  'border-[var(--oc-accent)]/30 '
                   + 'bg-[var(--oc-accent)] '
                   + 'text-[var(--oc-text)]'
                 )
@@ -405,7 +405,7 @@ function ExecutionStage({
             ),
             emphasized
               ? (
-                  'text-[var(--oc-success)] '
+                  'text-[var(--oc-accent)] '
                   + ''
                 )
               : (
@@ -496,7 +496,7 @@ function GuidanceSection({
         {icon && (
           <span
             className="
-              text-[var(--oc-success)]
+              text-[var(--oc-accent)]
             "
           >
             {icon}
@@ -563,8 +563,8 @@ function GuidanceStepCard({
         emphasized
           ? (
               'rounded-[10px] '
-              + 'border border-[var(--oc-success)]/30 '
-              + 'bg-[var(--oc-success-soft)] '
+              + 'border border-[var(--oc-accent)]/30 '
+              + 'bg-[var(--oc-accent-soft)] '
               + 'px-3 py-2.5 '
               + ' '
               + ''
@@ -671,9 +671,9 @@ function GuidanceStepCard({
             <div>
               <p
                 className="
-                  text-[8.5px]
+                  text-[13px]
                   font-bold
-                                                      text-[var(--oc-success)]
+                                                      text-[var(--oc-accent)]
                  
                 "
               >
@@ -786,12 +786,12 @@ function GuidanceStepCard({
               <span
                 className="
                   rounded-[5px]
-                  bg-[var(--oc-success-soft)]
+                  bg-[var(--oc-accent-soft)]
                   px-1.5
                   py-0.5
-                  text-[8.5px]
+                  text-[13px]
                   font-bold
-                                                      text-[var(--oc-success)]
+                                                      text-[var(--oc-accent)]
                  
                  
                 "
@@ -1207,7 +1207,7 @@ function IntensityValue({
           bg-[var(--oc-surface-muted)]
           px-1.5
           py-0.5
-          text-[8.5px]
+          text-[13px]
           font-bold
                               text-[var(--oc-muted)]
           bg-[var(--oc-surface)]/[0.055]

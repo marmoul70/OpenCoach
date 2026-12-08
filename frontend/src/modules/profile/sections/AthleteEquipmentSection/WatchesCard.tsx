@@ -104,7 +104,7 @@ export function WatchesCard({
 
             <div
               className="
-                text-[8.5px]
+                text-[13px]
                 text-violet-600/70
                 dark:text-violet-300/50
               "
@@ -271,7 +271,7 @@ export function WatchesCard({
                         bg-[var(--oc-surface-muted)]
                         px-2
                         py-1.5
-                        text-[8.5px]
+                        text-[13px]
                         font-medium
                         text-[var(--oc-text-secondary)]
                        
@@ -303,7 +303,7 @@ export function WatchesCard({
                         bg-red-50/60
                         px-2
                         py-1.5
-                        text-[8.5px]
+                        text-[13px]
                         font-medium
                         text-red-500
                         dark:border-red-400/10

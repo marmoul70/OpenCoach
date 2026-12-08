@@ -62,9 +62,9 @@ export function StatusButton({
   const activeClass =
     variant === 'success'
       ? (
-          'border-[var(--oc-success)]/30 '
-          + 'bg-[var(--oc-success-soft)] '
-          + 'text-[var(--oc-success)] '
+          'border-[var(--oc-accent)]/30 '
+          + 'bg-[var(--oc-accent-soft)] '
+          + 'text-[var(--oc-accent)] '
           + ''
         )
       : variant === 'error'
@@ -162,7 +162,7 @@ export function NumberField({
           className="
             h-3.5
             w-3.5
-            text-[var(--oc-success)]
+            text-[var(--oc-accent)]
           "
         />
 
@@ -179,7 +179,7 @@ export function NumberField({
           border-[var(--oc-border)]
           bg-[var(--oc-surface-muted)]
           transition
-          focus-within:border-[var(--oc-success)]/30
+          focus-within:border-[var(--oc-accent)]/30
           focus-within:bg-[var(--oc-surface)]
           dark:border-[var(--oc-border)]
           dark:bg-[var(--oc-surface-muted)]
@@ -298,13 +298,13 @@ export function RacePriorityBadge({
         (
           'inline-flex items-center '
           + 'rounded-full px-2 py-1 '
-          + 'text-[8px] font-bold '
+          + 'text-[13px] font-bold '
           + ''
         ),
         primary
           ? (
-              'bg-[var(--oc-success-soft)] '
-              + 'text-[var(--oc-success)]'
+              'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)]'
             )
           : (
               'bg-white/[0.06] '
@@ -340,8 +340,8 @@ export function RaceStatusBadge({
             label: 'Terminée',
             className:
               (
-                'bg-[var(--oc-success-soft)] '
-                + 'text-[var(--oc-success)]'
+                'bg-[var(--oc-accent-soft)] '
+                + 'text-[var(--oc-accent)]'
               ),
           }
         : status === 'abandoned'
@@ -368,7 +368,7 @@ export function RaceStatusBadge({
         (
           'inline-flex items-center '
           + 'rounded-full px-2 py-1 '
-          + 'text-[8px] font-bold '
+          + 'text-[13px] font-bold '
           + ''
         ),
         config.className,

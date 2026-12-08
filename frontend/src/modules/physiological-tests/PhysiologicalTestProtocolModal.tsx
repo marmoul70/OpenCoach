@@ -406,7 +406,7 @@ function Section({
 
         <h3
           className="
-            text-[12.5px]
+            text-[13px]
             font-semibold
             text-[var(--oc-text)]
            
@@ -471,7 +471,7 @@ function StepsSection({
       <h3
         className="
           mb-3
-          text-[12.5px]
+          text-[13px]
           font-semibold
           text-[var(--oc-text)]
          
@@ -537,7 +537,7 @@ function StepsSection({
                         bg-white/70
                         px-2
                         py-0.5
-                        text-[8.5px]
+                        text-[13px]
                         font-semibold
                         text-[var(--oc-muted)]
                        

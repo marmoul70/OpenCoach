@@ -50,7 +50,7 @@ export function RaceHeader({
           h-56
           w-56
           rounded-full
-          bg-[var(--oc-success-soft)]
+          bg-[var(--oc-accent-soft)]
           blur-3xl
         "
       />
@@ -132,7 +132,7 @@ export function RaceHeader({
               className="
                 h-3.5
                 w-3.5
-                text-[var(--oc-success)]
+                text-[var(--oc-accent)]
               "
             />
 
@@ -150,7 +150,7 @@ export function RaceHeader({
               className="
                 h-3.5
                 w-3.5
-                text-[var(--oc-success)]
+                text-[var(--oc-accent)]
               "
             />
 

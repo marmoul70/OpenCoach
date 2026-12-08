@@ -157,7 +157,7 @@ export function TrainingWeatherInsight({
             rounded-[11px]
             border
             border-[var(--oc-border)]
-            bg-white/55
+            bg-[var(--oc-surface)]
             px-4
             py-3
            
@@ -166,7 +166,7 @@ export function TrainingWeatherInsight({
         >
           <p
             className="
-              text-[8.5px]
+              text-[13px]
               font-medium
                                           text-[var(--oc-muted)]
              

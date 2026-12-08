@@ -238,7 +238,7 @@ export function ShoeRow({
               bg-[var(--oc-accent-soft)]
               px-2
               py-0.5
-              text-[8.5px]
+              text-[13px]
               font-semibold
               text-[var(--oc-accent)]
              
@@ -259,7 +259,7 @@ export function ShoeRow({
               rounded-full
               px-2
               py-0.5
-              text-[8.5px]
+              text-[13px]
               font-semibold
               ${
                 status === 'critical'
@@ -376,7 +376,7 @@ export function ShoeRow({
             />
 
             <label className="col-span-2">
-              <span className="mb-1 block text-[8.5px] font-semibold text-[var(--oc-muted)]">
+              <span className="mb-1 block text-[13px] font-semibold text-[var(--oc-muted)]">
                 Catégorie
               </span>
               <select
@@ -415,7 +415,7 @@ export function ShoeRow({
             </label>
 
             <label>
-              <span className="mb-1 block text-[8.5px] font-semibold text-[var(--oc-muted)]">
+              <span className="mb-1 block text-[13px] font-semibold text-[var(--oc-muted)]">
                 Km actuels
               </span>
               <MiniInput
@@ -433,7 +433,7 @@ export function ShoeRow({
             </label>
 
             <label>
-              <span className="mb-1 block text-[8.5px] font-semibold text-[var(--oc-muted)]">
+              <span className="mb-1 block text-[13px] font-semibold text-[var(--oc-muted)]">
                 Alerte (km)
               </span>
               <MiniInput
@@ -453,7 +453,7 @@ export function ShoeRow({
             </label>
 
             <label className="col-span-2">
-              <span className="mb-1 block text-[8.5px] font-semibold text-[var(--oc-muted)]">
+              <span className="mb-1 block text-[13px] font-semibold text-[var(--oc-muted)]">
                 Km maximum
               </span>
               <MiniInput
@@ -498,7 +498,7 @@ export function ShoeRow({
                 bg-[var(--oc-accent-soft)]
                 px-2
                 py-1.5
-                text-[8.5px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-accent)]
                 transition
@@ -525,7 +525,7 @@ export function ShoeRow({
                 bg-[var(--oc-surface-muted)]
                 px-2
                 py-1.5
-                text-[8.5px]
+                text-[13px]
                 font-medium
                 text-[var(--oc-text-secondary)]
                 transition
@@ -565,7 +565,7 @@ export function ShoeRow({
                 bg-[var(--oc-surface-muted)]
                 px-2
                 py-1.5
-                text-[8.5px]
+                text-[13px]
                 font-medium
                 text-[var(--oc-text-secondary)]
                 transition
@@ -600,7 +600,7 @@ export function ShoeRow({
                 bg-red-50/60
                 px-2
                 py-1.5
-                text-[8.5px]
+                text-[13px]
                 font-medium
                 text-red-500
                 transition

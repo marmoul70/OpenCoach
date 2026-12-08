@@ -191,7 +191,7 @@ export function BikeRow({
             bg-sky-50
             px-2
             py-0.5
-            text-[8.5px]
+            text-[13px]
             font-semibold
             text-sky-700
             dark:border-sky-400/15
@@ -212,7 +212,7 @@ export function BikeRow({
             rounded-full
             px-2
             py-0.5
-            text-[8.5px]
+            text-[13px]
             font-semibold
             ${
               maintenanceDue
@@ -302,7 +302,7 @@ export function BikeRow({
               bg-[var(--oc-surface-muted)]
               px-2
               py-1.5
-              text-[8.5px]
+              text-[13px]
               font-medium
               text-[var(--oc-text-secondary)]
              
@@ -340,7 +340,7 @@ export function BikeRow({
               bg-[var(--oc-surface-muted)]
               px-2
               py-1.5
-              text-[8.5px]
+              text-[13px]
               font-medium
               text-[var(--oc-text-secondary)]
              
@@ -373,7 +373,7 @@ export function BikeRow({
               bg-red-50/60
               px-2
               py-1.5
-              text-[8.5px]
+              text-[13px]
               font-medium
               text-red-500
               dark:border-red-400/10

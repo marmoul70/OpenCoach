@@ -144,7 +144,7 @@ export function LoginPage({
         items-center
         justify-center
         overflow-hidden
-        bg-[#f5f7f6]
+        bg-[var(--oc-page)]
         px-4
         py-8
        
@@ -472,7 +472,7 @@ export function LoginPage({
               rounded-[11px]
               bg-[var(--oc-accent)]
               px-4
-              text-[12.5px]
+              text-[13px]
               font-semibold
               text-white
               transition

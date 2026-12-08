@@ -212,7 +212,7 @@ export function FutureNotification({
         <p
           className="
             mt-0.5
-            text-[8.5px]
+            text-[13px]
             text-[var(--oc-muted-soft)]
           "
         >
@@ -332,7 +332,7 @@ export function SummaryMetric({
     >
       <p
         className="
-          text-[8.5px]
+          text-[13px]
           font-semibold
                               text-[var(--oc-muted-soft)]
           dark:text-[var(--oc-muted)]
@@ -373,7 +373,7 @@ export function NotificationStatus({
           'inline-flex items-center '
           + 'gap-1 rounded-full '
           + 'px-1.5 py-0.5 '
-          + 'text-[8px] '
+          + 'text-[13px] '
           + 'font-semibold'
         ),
         enabled

@@ -521,7 +521,7 @@ export function RaceDetails({
                   outline-none
                   transition
                   placeholder:text-[var(--oc-muted-soft)]
-                  focus:border-[var(--oc-success)]/30
+                  focus:border-[var(--oc-accent)]/30
                   focus:bg-[var(--oc-surface)]
                   dark:border-[var(--oc-border)]
                   dark:bg-[var(--oc-surface-muted)]
@@ -622,14 +622,14 @@ export function RaceDetails({
                   gap-1.5
                   rounded-[8px]
                   border
-                  border-[var(--oc-success)]/30
-                  bg-[var(--oc-success-soft)]
+                  border-[var(--oc-accent)]/30
+                  bg-[var(--oc-accent-soft)]
                   px-3
                   text-[13px]
                   font-semibold
-                  text-[var(--oc-success)]
+                  text-[var(--oc-accent)]
                   transition
-                  hover:bg-[var(--oc-success-soft)]
+                  hover:bg-[var(--oc-accent-soft)]
                   disabled:opacity-40
                  
                 "

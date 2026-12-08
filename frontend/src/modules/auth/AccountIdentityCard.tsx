@@ -328,7 +328,7 @@ export function AccountIdentitySection() {
                 <span
                   className="
                     shrink-0
-                    text-[8.5px]
+                    text-[13px]
                     font-medium
                     text-[var(--oc-muted)]
                    

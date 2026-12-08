@@ -314,4 +314,7 @@ export interface CoachToday {
   weeklyDebrief: CoachWeeklyDebrief | null
 
   dataWarning?: string
+
+  // Décision du coach expliquée avec les chiffres du jour.
+  briefing?: string[]
 }

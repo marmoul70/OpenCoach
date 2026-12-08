@@ -14,6 +14,10 @@ import {
 } from './readinessNote'
 
 import {
+  CoachBriefing,
+} from './CoachBriefing'
+
+import {
   useCoachToday,
 } from './useCoachToday'
 
@@ -214,6 +218,9 @@ export function CoachTodayWidget({
     dataWarning,
   } = coach
 
+  const briefing =
+    coach.briefing ?? []
+
   const todayItem =
     sessionDecisions.find(
       item => (
@@ -373,20 +380,24 @@ export function CoachTodayWidget({
               {readinessPresentation.title}
             </h3>
 
-            <p
-              className="
-                mt-2
-                max-w-2xl
-                text-sm
-                leading-6
-                text-[var(--oc-muted)]
-                dark:text-[var(--oc-muted)]
-              "
-            >
-              {guidance.analysis}
-            </p>
+            {briefing.length > 0 ? (
+              <CoachBriefing lines={briefing} />
+            ) : (
+              <p
+                className="
+                  mt-2
+                  max-w-2xl
+                  text-sm
+                  leading-6
+                  text-[var(--oc-muted)]
+                  dark:text-[var(--oc-muted)]
+                "
+              >
+                {guidance.analysis}
+              </p>
+            )}
 
-            {readiness.dataStatus === 'stale' && (
+            {readiness.dataStatus === 'stale' && briefing.length === 0 && (
               <p
                 className="
                   mt-2

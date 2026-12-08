@@ -77,9 +77,15 @@ describe('RaceCourseSection', () => {
       .mockImplementationOnce(() => respond(422, { detail: "Le fichier n'est pas un GPX valide." }))
     render(<RaceCourseSection raceId="race-1" />)
 
-    const climb = await screen.findByRole('button', { name: /Montée · km 0/ })
-    fireEvent.click(climb)
-    expect(climb.getAttribute('aria-pressed')).toBe('true')
+    // La liste des tronçons s'ouvre dans un panneau latéral.
+    expect(screen.queryByRole('button', { name: /Montée · km 0/ })).toBeNull()
+    fireEvent.click(await screen.findByRole('button', { name: /Tronçons et temps de passage/ }))
+    expect(screen.getByText('Laisse rouler.')).toBeTruthy()
+    fireEvent.click(await screen.findByRole('button', { name: /Montée · km 0/ }))
+
+    // Le tronçon choisi reste affiché sous la carte.
+    const selected = await screen.findByRole('list', { name: 'Tronçon sélectionné' })
+    expect(selected.textContent).toContain('Course en petites foulées.')
 
     fireEvent.change(screen.getByLabelText('Fichier GPX du parcours'), {
       target: { files: [new File(['x'], 'x.gpx')] },

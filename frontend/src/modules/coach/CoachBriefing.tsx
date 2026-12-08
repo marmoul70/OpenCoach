@@ -24,7 +24,7 @@ export function CoachBriefing({
           >
             <span
               aria-hidden="true"
-              className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+              className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--oc-accent)]"
             />
             <span>{line}</span>
           </li>

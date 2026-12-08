@@ -143,9 +143,9 @@ export function WeeklyVolumeBanner({
         role="status"
         className="
           mt-3 rounded-xl
-          border border-slate-500/15 dark:border-slate-400/15
+          border border-[var(--oc-border)] bg-[var(--oc-surface)]
           px-4 py-3 text-sm
-          text-slate-600 dark:text-slate-300
+          text-[var(--oc-text-secondary)]
         "
       >
         Grosse semaine : {formatVolumeMinutes(volume.plannedMinutes)} prévues

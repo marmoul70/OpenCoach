@@ -147,7 +147,7 @@ export function getDebriefBadgeClass(
 ): string {
   switch (status) {
     case 'compliant':
-      return 'border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-600 dark:text-emerald-400'
+      return 'border-[var(--oc-success)]/30 bg-[var(--oc-success-soft)] text-[var(--oc-success)]'
 
     case 'partial':
       return 'border-amber-500/20 bg-amber-500/[0.08] text-amber-600 dark:text-amber-400'
@@ -156,7 +156,7 @@ export function getDebriefBadgeClass(
       return 'border-rose-500/20 bg-rose-500/[0.08] text-rose-600 dark:text-rose-400'
 
     default:
-      return 'border-slate-200 bg-slate-50 text-slate-500 dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-slate-400'
+      return 'border-[var(--oc-border)] bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'
   }
 }
 
@@ -184,7 +184,7 @@ export function getMatchBadgeClass(
   score: number,
 ): string {
   if (score >= 85) {
-    return 'border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-600 dark:text-emerald-400'
+    return 'border-[var(--oc-success)]/30 bg-[var(--oc-success-soft)] text-[var(--oc-success)]'
   }
 
   if (score >= 65) {

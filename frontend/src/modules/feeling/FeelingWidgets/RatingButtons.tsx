@@ -99,19 +99,19 @@ export function RatingButtons({
                               + 'bg-rose-300/[0.08]'
                             )
                           : (
-                              'border-emerald-500/25 '
-                              + 'bg-emerald-500/[0.08]'
+                              'border-[var(--oc-accent)]/30 '
+                              + 'bg-[var(--oc-accent-soft)]'
                             )
                       )
                     : (
-                        'border-black/[0.055] '
-                        + 'bg-slate-50 '
-                        + 'hover:border-black/[0.10] '
-                        + 'hover:bg-slate-100/70 '
-                        + 'dark:border-white/[0.055] '
-                        + 'dark:bg-white/[0.015] '
-                        + 'dark:hover:border-white/[0.10] '
-                        + 'dark:hover:bg-white/[0.035]'
+                        'border-[var(--oc-border)] '
+                        + 'bg-[var(--oc-surface-muted)] '
+                        + 'hover:border-[var(--oc-border-strong)] '
+                        + 'hover:bg-[var(--oc-surface-hover)] '
+                        + ' '
+                        + ' '
+                        + ' '
+                        + ''
                       ),
                 ].join(' ')}
               >
@@ -131,16 +131,15 @@ export function RatingButtons({
                                 + 'dark:text-rose-400/80'
                               )
                             : (
-                                'fill-emerald-500 '
-                                + 'text-emerald-500 '
-                                + 'dark:fill-emerald-400 '
-                                + 'dark:text-emerald-400'
+                                'fill-[var(--oc-accent)] '
+                                + 'text-[var(--oc-accent)] '
+                                + ''
                               )
                         )
                       : (
                           'fill-transparent '
-                          + 'text-slate-300 '
-                          + 'dark:text-slate-600'
+                          + 'text-[var(--oc-muted-soft)] '
+                          + ''
                         ),
                   ].join(' ')}
                   strokeWidth={2}
@@ -162,10 +161,10 @@ export function RatingButtons({
       >
         <span
           className="
-            text-[10px]
+            text-[13px]
             font-semibold
-            text-slate-700
-            dark:text-slate-300
+            text-[var(--oc-text-secondary)]
+           
           "
         >
           {currentLabel}
@@ -173,11 +172,11 @@ export function RatingButtons({
 
         <span
           className="
-            text-[9px]
+            text-[13px]
             font-medium
             tabular-nums
-            text-slate-400
-            dark:text-slate-500
+            text-[var(--oc-muted)]
+           
           "
         >
           {value}/5

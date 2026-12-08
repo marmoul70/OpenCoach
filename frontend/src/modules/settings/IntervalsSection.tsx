@@ -36,7 +36,7 @@ export function IntervalsSection() {
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
-          dark:border-white/[0.065]
+         
           dark:bg-[var(--oc-surface)]
         "
       >
@@ -45,7 +45,7 @@ export function IntervalsSection() {
             flex
             items-center
             gap-2
-            text-[10.5px]
+            text-[13px]
             text-[var(--oc-muted-soft)]
           "
         >
@@ -54,7 +54,7 @@ export function IntervalsSection() {
               h-4
               w-4
               animate-spin
-              text-emerald-500
+              text-[var(--oc-accent)]
             "
           />
 
@@ -73,7 +73,7 @@ export function IntervalsSection() {
         border
         border-[var(--oc-border)]
         bg-[var(--oc-surface)]
-        dark:border-white/[0.065]
+       
         dark:bg-[var(--oc-surface)]
       "
     >

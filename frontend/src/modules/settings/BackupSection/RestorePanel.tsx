@@ -66,7 +66,7 @@ export function RestorePanel({
           <div>
             <p
               className="
-                text-[10.5px]
+                text-[13px]
                 font-semibold
               "
             >
@@ -77,7 +77,7 @@ export function RestorePanel({
             <p
               className="
                 mt-1
-                text-[9.5px]
+                text-[13px]
                 leading-4
                 opacity-80
               "
@@ -98,17 +98,15 @@ export function RestorePanel({
               border-[var(--oc-border)]
               bg-[var(--oc-surface-muted)]
               p-3
-              dark:border-white/[0.06]
+             
               dark:bg-[var(--oc-surface-muted)]
             "
           >
             <p
               className="
-                text-[8.5px]
+                text-[13px]
                 font-semibold
-                uppercase
-                tracking-[0.08em]
-                text-[var(--oc-muted-soft)]
+                                                text-[var(--oc-muted-soft)]
               "
             >
               Sauvegarde sélectionnée
@@ -118,7 +116,7 @@ export function RestorePanel({
               className="
                 mt-1.5
                 break-all
-                text-[10.5px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-text-secondary)]
                 dark:text-[var(--oc-muted-soft)]
@@ -135,11 +133,9 @@ export function RestorePanel({
               className="
                 mb-1.5
                 block
-                text-[9px]
+                text-[13px]
                 font-semibold
-                uppercase
-                tracking-[0.07em]
-                text-[var(--oc-muted-soft)]
+                                                text-[var(--oc-muted-soft)]
               "
             >
               Archive OpenCoach
@@ -164,29 +160,29 @@ export function RestorePanel({
                 border-[var(--oc-border)]
                 bg-[var(--oc-surface-muted)]
                 p-2
-                text-[9.5px]
+                text-[13px]
                 text-[var(--oc-muted)]
                 file:mr-3
                 file:rounded-[7px]
                 file:border-0
-                file:bg-emerald-50
+                file:bg-[var(--oc-accent-soft)]
                 file:px-2.5
                 file:py-1.5
-                file:text-[9px]
+                file:text-[13px]
                 file:font-semibold
-                file:text-emerald-700
-                dark:border-white/[0.07]
+                file:text-[var(--oc-accent)]
+               
                 dark:bg-[var(--oc-surface-muted)]
                 dark:text-[var(--oc-muted-soft)]
-                dark:file:bg-emerald-500/[0.08]
-                dark:file:text-emerald-400
+                dark:file:bg-[var(--oc-accent-soft)]
+                dark:file:text-[var(--oc-accent)]
               "
             />
 
             <p
               className="
                 mt-1.5
-                text-[9px]
+                text-[13px]
                 text-[var(--oc-muted-soft)]
               "
             >
@@ -205,7 +201,7 @@ export function RestorePanel({
             border-t
             border-[var(--oc-border)]
             pt-3
-            dark:border-white/[0.06]
+           
           "
         >
           <button
@@ -216,7 +212,7 @@ export function RestorePanel({
               h-8
               rounded-[8px]
               px-3
-              text-[10px]
+              text-[13px]
               font-semibold
               text-[var(--oc-muted-soft)]
               hover:bg-[var(--oc-surface-muted)]
@@ -247,7 +243,7 @@ export function RestorePanel({
               rounded-[8px]
               bg-amber-500
               px-3
-              text-[10px]
+              text-[13px]
               font-semibold
               text-white
               transition

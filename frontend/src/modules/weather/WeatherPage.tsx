@@ -1,3 +1,4 @@
+import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import {
   useEffect,
   useMemo,
@@ -156,20 +157,7 @@ export function WeatherPage() {
             justify-center
           "
         >
-          <span
-            className="
-              h-8
-              w-8
-              animate-spin
-              rounded-full
-              border-[2.5px]
-              border-slate-200
-              border-t-emerald-500
-              dark:border-white/[0.10]
-              dark:border-t-emerald-400
-            "
-            aria-hidden="true"
-          />
+          <LoadingBar />
         </div>
       </WeatherPageShell>
     )
@@ -218,8 +206,8 @@ export function WeatherPage() {
                 mt-3
                 text-[13px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-100
+                text-[var(--oc-text)]
+               
               "
             >
               Météo indisponible
@@ -228,10 +216,10 @@ export function WeatherPage() {
             <p
               className="
                 mt-1.5
-                text-[10.5px]
+                text-[13px]
                 leading-relaxed
-                text-slate-500
-                dark:text-slate-400
+                text-[var(--oc-muted)]
+               
               "
             >
               {error}

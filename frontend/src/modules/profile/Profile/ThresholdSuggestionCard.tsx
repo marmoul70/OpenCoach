@@ -110,15 +110,15 @@ export function ThresholdSuggestionCard({
       className="
         rounded-[12px]
         border
-        border-emerald-500/25
-        bg-emerald-500/[0.05]
+        border-[var(--oc-accent)]/30
+        bg-[var(--oc-accent-soft)]
         p-4
-        text-[12px]
-        dark:border-emerald-400/25
+        text-[13px]
+       
       "
     >
       <div className="mb-2 flex items-center gap-2 font-bold text-[var(--oc-text)]">
-        <Activity size={15} className="text-emerald-600 dark:text-emerald-400" />
+        <Activity size={15} className="text-[var(--oc-accent)]" />
         Seuil lactique à mettre à jour
       </div>
 
@@ -126,7 +126,7 @@ export function ThresholdSuggestionCard({
         {suggestion.reason}
       </p>
 
-      <table className="mt-3 w-full text-left text-[11px]">
+      <table className="mt-3 w-full text-left text-[13px]">
         <thead>
           <tr className="text-[var(--oc-muted)]">
             <th className="font-medium">Zone (max)</th>
@@ -165,11 +165,11 @@ export function ThresholdSuggestionCard({
           className="
             inline-flex h-8 items-center gap-1.5
             rounded-[8px]
-            border border-emerald-500/25
-            bg-emerald-500/[0.1]
+            border border-[var(--oc-accent)]/30
+            bg-[var(--oc-accent-soft)]
             px-3
-            text-[11px] font-semibold
-            text-emerald-700 dark:text-emerald-400
+            text-[13px] font-semibold
+            text-[var(--oc-accent)]
             disabled:opacity-40
           "
         >
@@ -185,7 +185,7 @@ export function ThresholdSuggestionCard({
             rounded-[8px]
             border border-[var(--oc-border)]
             px-3
-            text-[11px]
+            text-[13px]
             text-[var(--oc-text-secondary)]
           "
         >

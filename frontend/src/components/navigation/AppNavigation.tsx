@@ -1,50 +1,57 @@
+/**
+ * Navigation OpenCoach Allure.
+ *
+ * Quatre onglets : Aujourd'hui, Plan, Activités, Forme.
+ * - Mobile : barre d'onglets en bas, en-tête avec l'avatar.
+ * - PC : menu latéral épuré, raccourcis discrets sous les onglets.
+ * L'avatar porte le compteur des notifications non lues ; il ouvre le
+ * panneau du profil : notifications, raccourcis (mobile), compte, thème.
+ */
+
+import {
+  useState,
+  type ReactNode,
+} from 'react'
+
+import {
+  Activity,
+  CalendarDays,
+  ChevronRight,
+  CloudSun,
+  Flag,
+  Gauge,
+  HeartPulse,
+  LogOut,
+  MessageSquareQuote,
+  Monitor,
+  Moon,
+  Settings,
+  Sun,
+  Sunrise,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react'
+
 import {
   SidePanel,
 } from '../ui/SidePanel'
 
 import {
-  NotificationBell,
-} from './NotificationBell'
+  NotificationList,
+} from './NotificationList'
 
 import {
-  Activity,
-  Bot,
-  CalendarDays,
-  ChevronRight,
-  CloudSun,
-  CircleUserRound,
-  Flag,
-  Gauge,
-  Home,
-  HeartPulse,
-  LogOut,
-  Monitor,
-  MoreHorizontal,
-  Moon,
-  Settings,
-  Sun,
-  UserRound,
-} from 'lucide-react'
+  useNotificationFeed,
+} from './useNotificationFeed'
 
 import {
-  useState,
-} from 'react'
+  tabForPage,
+  type Page,
+  type Tab,
+} from '../../app/routes'
 
 
-export type NavigationPage =
-  | 'dashboard'
-  | 'coach'
-  | 'training'
-  | 'feeling'
-  | 'profile-personal'
-  | 'profile-sport'
-  | 'settings'
-  | 'races'
-  | 'activities'
-  | 'weather'
-  | 'health'
-  | 'notifications'
-
+export type NavigationPage = Page
 
 export type NavigationTheme =
   | 'light'
@@ -54,53 +61,70 @@ export type NavigationTheme =
 
 interface AppNavigationProps {
   activePage: NavigationPage
-
   firstName: string
   lastName: string
   avatar?: string
-
   theme: NavigationTheme
-
   version?: string
   commit?: string
-
   onNavigate: (
     page: NavigationPage,
   ) => void
-
   onThemeChange: (
     theme: NavigationTheme,
   ) => void
-
   onLogout: () => void
 }
 
 
-const mainNavigation = [
+interface TabItem {
+  tab: Tab
+  page: NavigationPage
+  label: string
+  icon: LucideIcon
+}
+
+
+const TABS: TabItem[] = [
   {
+    tab: 'today',
     page: 'dashboard',
     label: 'Aujourd’hui',
-    icon: Home,
+    icon: Sunrise,
   },
   {
+    tab: 'plan',
     page: 'training',
-    label: 'Planning',
+    label: 'Plan',
     icon: CalendarDays,
   },
   {
-    page: 'coach',
-    label: 'Coach',
-    icon: Bot,
-  },
-  {
-    page: 'health',
-    label: 'Santé',
-    icon: HeartPulse,
-  },
-  {
+    tab: 'activities',
     page: 'activities',
     label: 'Activités',
     icon: Activity,
+  },
+  {
+    tab: 'fitness',
+    page: 'health',
+    label: 'Forme',
+    icon: HeartPulse,
+  },
+]
+
+
+interface ShortcutItem {
+  page: NavigationPage
+  label: string
+  icon: LucideIcon
+}
+
+
+const SHORTCUTS: ShortcutItem[] = [
+  {
+    page: 'coach',
+    label: 'Analyse du coach',
+    icon: MessageSquareQuote,
   },
   {
     page: 'races',
@@ -112,36 +136,31 @@ const mainNavigation = [
     label: 'Météo',
     icon: CloudSun,
   },
-] as const
+  {
+    page: 'feeling',
+    label: 'Ressenti',
+    icon: Gauge,
+  },
+]
 
 
-const mobileNavigation = [
+const ACCOUNT_LINKS: ShortcutItem[] = [
   {
-    page: 'dashboard',
-    label: 'Accueil',
-    icon: Home,
+    page: 'profile-personal',
+    label: 'Profil',
+    icon: UserRound,
   },
   {
-    page: 'training',
-    label: 'Planning',
-    icon: CalendarDays,
-  },
-  {
-    page: 'coach',
-    label: 'Coach',
-    icon: Bot,
-  },
-  {
-    page: 'activities',
-    label: 'Activités',
-    icon: Activity,
-  },
-  {
-    page: 'health',
-    label: 'Santé',
+    page: 'profile-sport',
+    label: 'Profil sportif',
     icon: HeartPulse,
   },
-] as const
+  {
+    page: 'settings',
+    label: 'Réglages',
+    icon: Settings,
+  },
+]
 
 
 export function AppNavigation({
@@ -157,39 +176,28 @@ export function AppNavigation({
   onLogout,
 }: AppNavigationProps) {
   const [
-    mobileMenuOpen,
-    setMobileMenuOpen,
+    accountOpen,
+    setAccountOpen,
   ] = useState(false)
 
-  const [
-    mobileNavigationOpen,
-    setMobileNavigationOpen,
-  ] = useState(false)
+  const notifications =
+    useNotificationFeed()
 
-  const [
-
-    desktopProfileOpen,
-
-    setDesktopProfileOpen,
-
-  ] = useState(false)
-
+  const activeTab =
+    tabForPage(activePage)
 
   const initials =
-    getInitials(
-      firstName,
-      lastName,
-    )
+    getInitials(firstName, lastName)
+
+  const fullName =
+    formatName(firstName, lastName)
 
 
   function navigate(
     page: NavigationPage,
   ) {
+    setAccountOpen(false)
     onNavigate(page)
-    
-            setDesktopProfileOpen(false)
-            setMobileMenuOpen(false)
-            setMobileNavigationOpen(false)
 
     window.scrollTo({
       top: 0,
@@ -202,1107 +210,525 @@ export function AppNavigation({
   return (
     <>
       {/* ================================================
-          Desktop sidebar
+          PC : menu latéral
          ================================================ */}
-
       <aside
+        aria-label="Navigation principale"
         className="
-          fixed
-          inset-y-0
-          left-0
-          z-50
-          hidden
-          w-56
-          flex-col
-          border-r
-          border-[var(--oc-border)]
+          fixed inset-y-0 left-0 z-50
+          hidden w-60 flex-col
+          border-r border-[var(--oc-border)]
           bg-[var(--oc-surface)]
           lg:flex
-          dark:border-[var(--oc-border)]
-          dark:bg-[var(--oc-surface)]
         "
       >
-        <div
-          className="
-            flex
-            h-20
-            items-center
-            px-6
-          "
-        >
-          <button
-            type="button"
-            onClick={() =>
-              navigate(
-                'dashboard',
-              )
-            }
-            className="
-              flex
-              items-center
-              gap-3
-              text-left
-            "
-          >
-            <img
-                      src="/opencoach-logo.png"
-                      alt="OpenCoach"
-                      className="
-                        h-10
-                        w-10
-                        shrink-0
-                        object-contain
-                      "
-                    />
-
-            <div>
-              <p
-                className="
-                  text-lg
-                  font-bold
-                  tracking-[-0.035em]
-                  text-[var(--oc-text)]
-                "
-              >
-                OpenCoach
-              </p>
-
-              <p
-                className="
-                  -mt-0.5
-                  text-[10px]
-                  font-semibold
-                  uppercase
-                  tracking-[0.16em]
-                  text-[var(--oc-accent)]
-                "
-              >
-                Performance
-              </p>
-            </div>
-          </button>
+        <div className="flex h-[72px] items-center justify-between gap-2 px-5">
+          <Brand
+            onClick={() => navigate('dashboard')}
+          />
         </div>
 
-
-        <nav
-          className="
-            flex-1
-            px-3
-            py-4
-          "
-          aria-label="Navigation principale"
-        >
-          <p
-            className="
-              mb-2
-              px-3
-              oc-type-label font-semibold uppercase tracking-[0.16em]
-            "
-          >
-            Planning
-          </p>
-
-          <div className="space-y-1">
-            {mainNavigation.map(
-              ({
-                page,
-                label,
-                icon: Icon,
-              }) => (
-                <DesktopNavigationItem
-                  key={page}
-                  active={
-                    activePage
-                    === page
-                  }
-                  label={label}
-                  icon={
-                    <Icon
-                      className="h-[18px] w-[18px]"
-                    />
-                  }
-                  onClick={() =>
-                    navigate(page)
-                  }
-                />
-              ),
-            )}
-          </div>
-
-
-          <p
-            className="
-              mb-2
-              mt-7
-              px-3
-              text-[10px]
-              font-semibold
-              uppercase
-              tracking-[0.16em]
-              text-[var(--oc-muted)]
-              dark:text-[var(--oc-muted-soft)]
-            "
-          >
-            Suivi
-          </p>
-
-          <div className="space-y-1">
-            <DesktopNavigationItem
-              active={
-                activePage
-                === 'feeling'
-              }
-              label="Ressenti"
-              icon={
-                <Gauge
-                  className="h-[18px] w-[18px]"
-                />
-              }
-              onClick={() =>
-                navigate(
-                  'feeling',
-                )
-              }
+        <nav className="flex flex-col gap-1 px-3 pt-2">
+          {TABS.map((item) => (
+            <SidebarItem
+              key={item.tab}
+              icon={item.icon}
+              label={item.label}
+              active={activeTab === item.tab}
+              onClick={() => navigate(item.page)}
             />
-
-            <DesktopNavigationItem
-              active={
-                activePage
-                === 'profile-sport'
-              }
-              label="Profil sportif"
-              icon={
-                <CircleUserRound
-                  className="h-[18px] w-[18px]"
-                />
-              }
-              onClick={() =>
-                navigate(
-                  'profile-sport',
-                )
-              }
-            />
-          </div>
+          ))}
         </nav>
 
+        <p
+          className="
+            mt-8 px-6 pb-2
+            text-[13px] font-medium
+            text-[var(--oc-muted-soft)]
+          "
+        >
+          Raccourcis
+        </p>
 
-        {/* Desktop profile trigger */}
-        <div className="
-          border-t border-[var(--oc-border)]
-          px-3 py-2.5 dark:border-[var(--oc-border)]
-        ">
-          <button
-            type="button"
-            onClick={() => setDesktopProfileOpen(true)}
-            aria-haspopup="dialog"
-            aria-expanded={desktopProfileOpen}
-            className="
-              flex w-full min-w-0 items-center gap-2.5
-              rounded-xl px-1.5 py-2 text-left
-              transition-colors hover:bg-[var(--oc-surface-hover)]
-              dark:hover:bg-[var(--oc-surface)]/[0.06]
-            "
-          >
-            <Avatar avatar={avatar} initials={initials} size="small" />
-            <span className="min-w-0 flex-1">
-              <span className="
-                block truncate text-[11.5px] font-semibold
-                leading-4 text-[var(--oc-text)]
-              ">
-                {formatName(firstName, lastName)}
-              </span>
-              <span className="
-                mt-0.5 block truncate text-[9px] leading-3
-                text-[var(--oc-muted)]
-              ">
-                Profil athlète
-              </span>
-            </span>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--oc-muted-soft)]" />
-          </button>
-        </div>
-
-              </aside>
-
-
-      {/* Desktop account and notifications in the shared SidePanel */}
-      <SidePanel
-        open={desktopProfileOpen}
-        eyebrow="Mon espace"
-        title="Compte et notifications"
-        onClose={() => setDesktopProfileOpen(false)}
-      >
-        <div className="flex min-h-full flex-col gap-4">
-          {/* Notifications stay at the top */}
-          <section className="shrink-0">
-            <NotificationBell
-              embedded
-              onViewAll={() => navigate('notifications')}
+        <nav className="flex flex-col gap-0.5 px-3">
+          {SHORTCUTS.map((item) => (
+            <SidebarItem
+              key={item.page}
+              icon={item.icon}
+              label={item.label}
+              active={activePage === item.page}
+              compact
+              onClick={() => navigate(item.page)}
             />
-          </section>
-
-          {/* Account actions are anchored to the bottom */}
-          <div className="mt-auto space-y-4 border-t border-[var(--oc-border)] pt-4">
-            <section className="flex items-center gap-3 px-1">
-              <Avatar avatar={avatar} initials={initials} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold text-[var(--oc-text)]">
-                  {formatName(firstName, lastName)}
-                </p>
-                <p className="mt-0.5 text-[10px] text-[var(--oc-muted)]">
-                  Profil athlète
-                </p>
-              </div>
-            </section>
-
-            <section>
-              <DropdownLabel>Mon compte</DropdownLabel>
-              <div className="mt-1 space-y-0.5">
-                <DropdownItem
-                  icon={<UserRound className="h-4 w-4" />}
-                  label="Profil personnel"
-                  active={activePage === 'profile-personal'}
-                  onClick={() => navigate('profile-personal')}
-                />
-                <DropdownItem
-                  icon={<CircleUserRound className="h-4 w-4" />}
-                  label="Profil sportif"
-                  active={activePage === 'profile-sport'}
-                  onClick={() => navigate('profile-sport')}
-                />
-                <DropdownItem
-                  icon={<Settings className="h-4 w-4" />}
-                  label="Réglages"
-                  active={activePage === 'settings'}
-                  onClick={() => navigate('settings')}
-                />
-              </div>
-            </section>
-
-            <section>
-              <div className="mb-2 flex items-center justify-between">
-                <DropdownLabel>Apparence</DropdownLabel>
-                <span className="text-[9px] text-[var(--oc-muted)]">
-                  {theme === 'system' ? 'Automatique' : theme === 'light' ? 'Clair' : 'Sombre'}
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <DropdownThemeButton
-                  active={theme === 'light'}
-                  icon={<Sun className="h-4 w-4" />}
-                  label="Clair"
-                  onClick={() => onThemeChange('light')}
-                />
-                <DropdownThemeButton
-                  active={theme === 'dark'}
-                  icon={<Moon className="h-4 w-4" />}
-                  label="Sombre"
-                  onClick={() => onThemeChange('dark')}
-                />
-                <DropdownThemeButton
-                  active={theme === 'system'}
-                  icon={<Monitor className="h-4 w-4" />}
-                  label="Auto"
-                  onClick={() => onThemeChange('system')}
-                />
-              </div>
-            </section>
-
-            <section className="
-              flex items-center justify-between gap-3
-              border-t border-[var(--oc-border)] pt-3
-            ">
-              <button
-                type="button"
-                onClick={() => {
-                  setDesktopProfileOpen(false)
-                  onLogout()
-                }}
-                className="
-                  inline-flex items-center gap-2 rounded-lg px-2 py-2
-                  text-[11px] font-medium text-rose-600
-                  transition-colors hover:bg-rose-500/[0.07]
-                  dark:text-rose-400
-                "
-              >
-                <LogOut className="h-4 w-4" />
-                Se déconnecter
-              </button>
-              <span className="text-right text-[8px] text-[var(--oc-muted-soft)]">
-                {version ? `v${version}` : 'dev'}
-                {commit ? ` · ${commit}` : ''}
-              </span>
-            </section>
-          </div>
-        </div>
-      </SidePanel>
-
-      {/* ================================================
-          Mobile top bar
-         ================================================ */}
-
-      <header
-        className="
-          sticky
-          top-0
-          z-40
-          flex
-          h-[calc(4rem+env(safe-area-inset-top))]
-          items-center
-          justify-between
-          pt-[env(safe-area-inset-top)]
-          border-b
-          border-[var(--oc-border)]
-          bg-[color-mix(in_srgb,var(--oc-surface)_90%,transparent)]
-          px-4
-          backdrop-blur-xl
-          lg:hidden
-          dark:border-[var(--oc-border)]
-          dark:bg-[color-mix(in_srgb,var(--oc-surface)_90%,transparent)]
-        "
-      >
-        <div className="flex min-w-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={() => navigate('dashboard')}
-            className="flex items-center gap-2.5"
-            aria-label="Accueil OpenCoach"
-          >
-            <img
-              src="/opencoach-logo.png"
-              alt="OpenCoach"
-              className="h-8 w-8 shrink-0 object-contain"
-            />
-            <span className="
-              text-lg font-bold tracking-[-0.035em]
-              text-[var(--oc-text)] dark:text-white
-            ">
-              OpenCoach
-            </span>
-          </button>
-
-
-        </div>
-
-
-
-        <div className="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={() => setMobileNavigationOpen(true)}
-            className="
-              flex h-9 w-9 items-center justify-center
-              rounded-xl text-[var(--oc-muted)]
-              transition-colors hover:bg-[var(--oc-surface-hover)]
-              hover:text-[var(--oc-text)]
-              dark:hover:bg-[var(--oc-surface)]/[0.06]
-            "
-            aria-label="Ouvrir la navigation OpenCoach"
-            aria-haspopup="dialog"
-            aria-expanded={mobileNavigationOpen}
-          >
-            <MoreHorizontal className="h-5 w-5" />
-          </button>
+          ))}
+        </nav>
 
         <button
           type="button"
-          onClick={() =>
-            setMobileMenuOpen(
-              true,
-            )
-          }
+          onClick={() => setAccountOpen(true)}
           className="
-            flex
-            h-10
-            w-10
-            items-center
-            justify-center
-            rounded-full
-            transition
+            mt-auto flex items-center gap-3
+            border-t border-[var(--oc-border)]
+            px-5 py-4 text-left
+            transition-colors
             hover:bg-[var(--oc-surface-hover)]
-            dark:hover:bg-[var(--oc-surface)]/[0.06]
           "
-          aria-label="Ouvrir le menu"
         >
-          <Avatar
-            avatar={avatar}
-            initials={initials}
-            size="small"
+          <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
+
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-semibold text-[var(--oc-text)]">
+              {fullName}
+            </span>
+            <span className="block text-[13px] text-[var(--oc-muted)]">
+              Profil et réglages
+            </span>
+          </span>
+
+          <ChevronRight
+            aria-hidden="true"
+            className="h-4 w-4 text-[var(--oc-muted-soft)]"
           />
         </button>
+      </aside>
+
+
+      {/* ================================================
+          Mobile : en-tête
+         ================================================ */}
+      <header
+        className="
+          sticky top-0 z-40
+          border-b border-[var(--oc-border)]
+          bg-[var(--oc-page)]/90
+          pt-[env(safe-area-inset-top)]
+          backdrop-blur-md
+          lg:hidden
+        "
+      >
+        <div className="flex h-14 items-center justify-between gap-3 px-4">
+          <Brand
+            onClick={() => navigate('dashboard')}
+          />
+
+          <button
+            type="button"
+            aria-label={
+              notifications.unreadCount > 0
+                ? `Profil et notifications, ${notifications.unreadCount} non lue(s)`
+                : 'Profil, raccourcis et réglages'
+            }
+            onClick={() => setAccountOpen(true)}
+            className="rounded-full"
+          >
+            <Avatar avatar={avatar} initials={initials} size="small" unread={notifications.unreadCount} />
+          </button>
         </div>
       </header>
 
 
       {/* ================================================
-          Mobile bottom navigation
+          Mobile : barre d'onglets
          ================================================ */}
-
       <nav
+        aria-label="Onglets"
         className="
-          pointer-events-none
-          fixed
-          inset-x-0
-          bottom-0
-          z-50
+          fixed inset-x-0 bottom-0 z-40
+          border-t border-[var(--oc-border)]
+          bg-[var(--oc-surface)]/95
+          pb-[env(safe-area-inset-bottom)]
+          backdrop-blur-md
           lg:hidden
         "
-        aria-label="Navigation mobile"
       >
-        <div
-          className="
-            relative
-            mx-auto
-            h-[88px]
-            max-w-lg
-          "
-        >
-          <div
-            className="
-              pointer-events-auto
-              absolute
-              bottom-[calc(8px+env(safe-area-inset-bottom))]
-              left-3
-              right-3
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-4">
+          {TABS.map((item) => {
+            const active =
+              activeTab === item.tab
 
-              grid
-              h-[68px]
-              grid-cols-5
+            const Icon = item.icon
 
-              rounded-[22px]
-
-              border
-              border-[var(--oc-border)]
-
-              bg-[color-mix(in_srgb,var(--oc-surface)_95%,transparent)]
-
-              px-1
-
-              shadow-[0_10px_30px_rgba(15,23,42,0.14)]
-
-              backdrop-blur-xl
-
-              dark:border-[var(--oc-border)]
-              dark:bg-[color-mix(in_srgb,var(--oc-surface)_95%,transparent)]
-              dark:shadow-[0_12px_34px_rgba(0,0,0,0.38)]
-            "
-          >
-            {mobileNavigation.map(
-              ({
-                page,
-                label,
-                icon: Icon,
-              }) => (
-                <MobileNavigationItem
-                  key={page}
-                  active={
-                    activePage === page
-                  }
-                  label={label}
-                  icon={
-                    <Icon
-                      className="h-5 w-5"
-                    />
-                  }
-                  onClick={() =>
-                    navigate(page)
-                  }
-                />
-              ),
-            )}
-
-          </div>
+            return (
+              <button
+                key={item.tab}
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => navigate(item.page)}
+                className={[
+                  'flex flex-col items-center justify-center gap-1',
+                  'text-[13px] transition-colors',
+                  active
+                    ? 'font-semibold text-[var(--oc-accent)]'
+                    : 'font-medium text-[var(--oc-muted)]',
+                ].join(' ')}
+              >
+                <span
+                  className={[
+                    'flex h-7 w-12 items-center justify-center rounded-full transition-colors',
+                    active ? 'bg-[var(--oc-accent-soft)]' : '',
+                  ].join(' ')}
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className="h-[20px] w-[20px]"
+                    strokeWidth={active ? 2.3 : 1.9}
+                  />
+                </span>
+                {item.label}
+              </button>
+            )
+          })}
         </div>
       </nav>
 
 
       {/* ================================================
-          Mobile account navigation
+          Profil, raccourcis, réglages
          ================================================ */}
-
       <SidePanel
-        open={mobileMenuOpen}
-        eyebrow="Mon espace"
-        title="Compte et notifications"
-        onClose={() =>
-          setMobileMenuOpen(false)
-        }
-      >
-        <div className="flex min-h-full flex-col gap-4">
-          {/* Notifications stay at the top */}
-          <section className="shrink-0">
-            <NotificationBell
-              embedded
-              onViewAll={() => navigate('notifications')}
-            />
-          </section>
-
-          {/* Account actions are anchored to the bottom */}
-          <div className="mt-auto space-y-4 border-t border-[var(--oc-border)] pt-4">
-            <section className="flex items-center gap-3 px-1">
-              <Avatar avatar={avatar} initials={initials} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold text-[var(--oc-text)]">
-                  {formatName(firstName, lastName)}
-                </p>
-                <p className="mt-0.5 text-[10px] text-[var(--oc-muted)]">
-                  Profil athlète
-                </p>
-              </div>
-            </section>
-
-            <section>
-              <DropdownLabel>Mon compte</DropdownLabel>
-              <div className="mt-1 space-y-0.5">
-                <DropdownItem
-                  icon={<UserRound className="h-4 w-4" />}
-                  label="Profil personnel"
-                  active={activePage === 'profile-personal'}
-                  onClick={() => navigate('profile-personal')}
-                />
-                <DropdownItem
-                  icon={<CircleUserRound className="h-4 w-4" />}
-                  label="Profil sportif"
-                  active={activePage === 'profile-sport'}
-                  onClick={() => navigate('profile-sport')}
-                />
-                <DropdownItem
-                  icon={<Settings className="h-4 w-4" />}
-                  label="Réglages"
-                  active={activePage === 'settings'}
-                  onClick={() => navigate('settings')}
-                />
-              </div>
-            </section>
-
-            <section>
-              <div className="mb-2 flex items-center justify-between">
-                <DropdownLabel>Apparence</DropdownLabel>
-                <span className="text-[9px] text-[var(--oc-muted)]">
-                  {theme === 'system' ? 'Automatique' : theme === 'light' ? 'Clair' : 'Sombre'}
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <DropdownThemeButton
-                  active={theme === 'light'}
-                  icon={<Sun className="h-4 w-4" />}
-                  label="Clair"
-                  onClick={() => onThemeChange('light')}
-                />
-                <DropdownThemeButton
-                  active={theme === 'dark'}
-                  icon={<Moon className="h-4 w-4" />}
-                  label="Sombre"
-                  onClick={() => onThemeChange('dark')}
-                />
-                <DropdownThemeButton
-                  active={theme === 'system'}
-                  icon={<Monitor className="h-4 w-4" />}
-                  label="Auto"
-                  onClick={() => onThemeChange('system')}
-                />
-              </div>
-            </section>
-
-            <section className="
-              flex items-center justify-between gap-3
-              border-t border-[var(--oc-border)] pt-3
-            ">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false)
-                  onLogout()
-                }}
-                className="
-                  inline-flex items-center gap-2 rounded-lg px-2 py-2
-                  text-[11px] font-medium text-rose-600
-                  transition-colors hover:bg-rose-500/[0.07]
-                  dark:text-rose-400
-                "
-              >
-                <LogOut className="h-4 w-4" />
-                Se déconnecter
-              </button>
-              <span className="text-right text-[8px] text-[var(--oc-muted-soft)]">
-                {version ? `v${version}` : 'dev'}
-                {commit ? ` · ${commit}` : ''}
-              </span>
-            </section>
-          </div>
-        </div>
-      </SidePanel>
-
-      {/* Mobile OpenCoach navigation in its own SidePanel */}
-      <SidePanel
-        open={mobileNavigationOpen}
+        open={accountOpen}
         eyebrow="OpenCoach"
-        title="Navigation"
-        onClose={() => setMobileNavigationOpen(false)}
+        title={fullName}
+        onClose={() => setAccountOpen(false)}
       >
-        <div className="space-y-5">
-          <section>
-            <p className="mb-2 px-1 oc-type-label font-bold uppercase tracking-[0.12em]">
-              Planning
-            </p>
-            <div className="overflow-hidden rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] dark:bg-[var(--oc-surface)]/[0.025]">
-              {mainNavigation.map(({ page, label, icon: Icon }, index) => (
-                <MobileDrawerItem
-                  key={page}
-                  icon={<Icon />}
-                  title={label}
-                  description={page === 'dashboard' ? 'Vue d’ensemble' : `Accéder à ${label.toLowerCase()}`}
-                  divider={index > 0}
-                  onClick={() => navigate(page)}
-                />
-              ))}
-            </div>
-          </section>
+        <div className="space-y-6">
+          <NotificationList
+            feed={notifications}
+            onViewAll={() => navigate('notifications')}
+          />
 
-          <section>
-            <p className="mb-2 px-1 oc-type-label font-bold uppercase tracking-[0.12em]">
-              Suivi
+          <PanelGroup title="Raccourcis" className="lg:hidden">
+            {SHORTCUTS.map((item) => (
+              <PanelLink
+                key={item.page}
+                item={item}
+                active={activePage === item.page}
+                onClick={() => navigate(item.page)}
+              />
+            ))}
+          </PanelGroup>
+
+          <PanelGroup title="Compte">
+            {ACCOUNT_LINKS.map((item) => (
+              <PanelLink
+                key={item.page}
+                item={item}
+                active={activePage === item.page}
+                onClick={() => navigate(item.page)}
+              />
+            ))}
+          </PanelGroup>
+
+          <div>
+            <p className="mb-2 text-[13px] font-medium text-[var(--oc-muted)]">
+              Thème
             </p>
-            <div className="overflow-hidden rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] dark:bg-[var(--oc-surface)]/[0.025]">
-              <MobileDrawerItem
-                icon={<Gauge />}
-                title="Ressenti"
-                description="État du jour"
-                onClick={() => navigate('feeling')}
+
+            <div
+              role="radiogroup"
+              aria-label="Thème"
+              className="
+                grid grid-cols-3 gap-1
+                rounded-full border border-[var(--oc-border)]
+                bg-[var(--oc-surface-muted)] p-1
+              "
+            >
+              <ThemeButton
+                label="Clair"
+                icon={Sun}
+                active={theme === 'light'}
+                onClick={() => onThemeChange('light')}
+              />
+              <ThemeButton
+                label="Sombre"
+                icon={Moon}
+                active={theme === 'dark'}
+                onClick={() => onThemeChange('dark')}
+              />
+              <ThemeButton
+                label="Auto"
+                icon={Monitor}
+                active={theme === 'system'}
+                onClick={() => onThemeChange('system')}
               />
             </div>
-          </section>
+          </div>
+
+          <button
+            type="button"
+            onClick={onLogout}
+            className="
+              flex w-full items-center justify-center gap-2
+              rounded-full border border-[var(--oc-border)]
+              px-4 py-2.5
+              text-[15px] font-semibold text-[var(--oc-danger)]
+              transition-colors
+              hover:bg-[var(--oc-danger-soft)]
+            "
+          >
+            <LogOut aria-hidden="true" className="h-4 w-4" />
+            Se déconnecter
+          </button>
+
+          <p className="text-center text-[13px] text-[var(--oc-muted-soft)]">
+            OpenCoach {version ? `v${version}` : 'dev'}
+            {commit ? ` · ${commit.slice(0, 7)}` : ''}
+          </p>
         </div>
       </SidePanel>
-
     </>
   )
 }
 
 
-
-
-        function DropdownLabel({
-          children,
-        }: {
-          children: React.ReactNode
-        }) {
-          return (
-            <p
-              className="
-                px-2
-                pb-0.5
-                pt-1
-                text-[7.5px]
-                font-semibold
-                uppercase
-                tracking-[0.14em]
-                text-[var(--oc-muted)]
-                dark:text-[var(--oc-muted-soft)]
-              "
-            >
-              {children}
-            </p>
-          )
-        }
-
-
-
-        function DropdownItem({
-          icon,
-          label,
-          active = false,
-          danger = false,
-          onClick,
-        }: {
-          icon: React.ReactNode
-          label: string
-          active?: boolean
-          danger?: boolean
-          onClick: () => void
-        }) {
-          return (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={onClick}
-              className={[
-                (
-                  'flex w-full items-center '
-                  + 'gap-2 rounded-[9px] '
-                  + 'px-2 py-[6px] '
-                  + 'text-[7.5px] '
-                  + 'font-medium transition-colors'
-                ),
-                danger
-                  ? (
-                      'text-red-500 '
-                      + 'hover:bg-red-50 '
-                      + 'dark:text-red-400 '
-                      + 'dark:hover:bg-red-500/10'
-                    )
-                  : active
-                    ? (
-                        'bg-emerald-50 '
-                        + 'text-emerald-700 '
-                        + 'dark:bg-emerald-500/10 '
-                        + 'dark:text-emerald-400'
-                      )
-                    : (
-                        'text-[var(--oc-text-secondary)] '
-                        + 'hover:bg-[var(--oc-surface-hover)] '
-                        + 'hover:text-[var(--oc-text)] '
-                        + 'dark:text-[var(--oc-text-secondary)] '
-                        + 'dark:hover:bg-[var(--oc-surface)]/[0.045] '
-                        + 'dark:hover:text-white'
-                      ),
-              ].join(' ')}
-            >
-              <span
-                className={[
-                  'shrink-0',
-                  danger
-                    ? 'text-red-400'
-                    : active
-                      ? (
-                          'text-emerald-600 '
-                          + 'dark:text-emerald-400'
-                        )
-                      : 'text-[var(--oc-muted)]',
-                ].join(' ')}
-              >
-                {icon}
-              </span>
-
-              <span className="flex-1 text-left">
-                {label}
-              </span>
-            </button>
-          )
-        }
-
-
-        function DropdownThemeButton({
-          active,
-          icon,
-          label,
-          onClick,
-        }: {
-          active: boolean
-          icon: React.ReactNode
-          label: string
-          onClick: () => void
-        }) {
-          return (
-            <button
-              type="button"
-              onClick={onClick}
-              className={[
-                (
-                  'flex flex-col '
-                  + 'items-center '
-                  + 'justify-center '
-                  + 'gap-1 rounded-[9px] '
-                  + 'border px-1 py-[6px] '
-                  + 'text-[7.5px] '
-                  + 'font-semibold '
-                  + 'transition-colors'
-                ),
-                active
-                  ? (
-                      'border-emerald-500/20 '
-                      + 'bg-emerald-50 '
-                      + 'text-emerald-700 '
-                      + 'dark:bg-emerald-500/10 '
-                      + 'dark:text-emerald-400'
-                    )
-                  : (
-                      'border-[var(--oc-border)] '
-                      + 'bg-[var(--oc-surface)] '
-                      + 'text-[var(--oc-muted)] '
-                      + 'hover:bg-[var(--oc-surface-hover)] '
-                      + 'dark:border-[var(--oc-border)] '
-                      + 'dark:bg-[var(--oc-surface)]/[0.025] '
-                      + 'dark:hover:bg-[var(--oc-surface)]/[0.05]'
-                    ),
-              ].join(' ')}
-            >
-              {icon}
-
-              {label}
-            </button>
-          )
-        }
-
-
-        function DesktopNavigationItem({
-  active,
-  label,
-  icon,
+function Brand({
   onClick,
 }: {
-  active: boolean
-  label: string
-  icon: React.ReactNode
   onClick: () => void
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      className="flex items-center gap-2.5 rounded-[8px]"
+    >
+      <span
+        aria-hidden="true"
+        className="
+          flex h-8 w-8 items-center justify-center
+          rounded-[8px] bg-[var(--oc-accent)]
+          text-[15px] font-extrabold tracking-[-0.04em] text-white
+        "
+      >
+        OC
+      </span>
+      <span className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
+        OpenCoach
+      </span>
+    </button>
+  )
+}
+
+
+function SidebarItem({
+  icon: Icon,
+  label,
+  active,
+  compact = false,
+  onClick,
+}: {
+  icon: LucideIcon
+  label: string
+  active: boolean
+  compact?: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-current={active ? 'page' : undefined}
+      onClick={onClick}
       className={[
-        (
-          'flex w-full items-center '
-          + 'gap-3 rounded-xl '
-          + 'px-3 py-2 '
-          + 'text-[0.82rem] font-medium '
-          + 'transition-colors'
-        ),
+        'flex w-full items-center gap-3 rounded-[8px] px-3 text-left transition-colors',
+        compact ? 'py-2 text-[14px]' : 'py-2.5 text-[15px]',
         active
-          ? (
-              'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/10 '
-              + 'dark:text-emerald-400'
-            )
+          ? 'bg-[var(--oc-accent-soft)] font-semibold text-[var(--oc-accent)]'
           : (
-              'text-[var(--oc-muted)] '
-              + 'hover:bg-[var(--oc-surface-hover)] '
-              + 'hover:text-[var(--oc-text)] '
-              + 'dark:text-[var(--oc-muted)] '
-              + 'dark:hover:bg-[var(--oc-surface)]/[0.045] '
-              + 'dark:hover:text-[var(--oc-text)]'
+              compact
+                ? 'font-medium text-[var(--oc-muted)] hover:bg-[var(--oc-surface-hover)] hover:text-[var(--oc-text)]'
+                : 'font-medium text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-hover)] hover:text-[var(--oc-text)]'
             ),
       ].join(' ')}
     >
-      <span
-        className={
-          active
-            ? (
-                'text-emerald-600 '
-                + 'dark:text-emerald-400'
-              )
-            : 'text-[var(--oc-muted)]'
-        }
-      >
-        {icon}
-      </span>
-
+      <Icon
+        aria-hidden="true"
+        className={compact ? 'h-4 w-4' : 'h-[19px] w-[19px]'}
+        strokeWidth={active ? 2.3 : 1.9}
+      />
       {label}
     </button>
   )
 }
 
 
-function MobileNavigationItem({
-  active,
-  label,
-  icon,
-  onClick,
-}: {
-  active: boolean
-  label: string
-  icon: React.ReactNode
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={[
-        (
-          'relative '
-          + 'flex h-full '
-          + 'flex-col '
-          + 'items-center '
-          + 'justify-center '
-          + 'gap-[5px] '
-          + 'text-[9px] '
-          + 'font-medium '
-          + 'transition-colors'
-        ),
-        active
-          ? (
-              'text-emerald-600 '
-              + 'dark:text-emerald-400'
-            )
-          : (
-              'text-[var(--oc-muted)] '
-              + 'dark:text-[var(--oc-muted)]'
-            ),
-      ].join(' ')}
-    >
-      <span
-        className="
-          [&>svg]:h-[19px]
-          [&>svg]:w-[19px]
-        "
-      >
-        {icon}
-      </span>
-
-      <span className="leading-none">
-        {label}
-      </span>
-
-      {active && (
-        <span
-          aria-hidden="true"
-          className="
-            absolute
-            bottom-[3px]
-            h-[4px]
-            w-[4px]
-            rounded-full
-            bg-emerald-500
-          "
-        />
-      )}
-    </button>
-  )
-}
-
-
-function MobileDrawerItem({
-  icon,
+function PanelGroup({
   title,
-  description,
-  divider = false,
+  className = '',
+  children,
+}: {
+  title: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <div className={className}>
+      <p className="mb-2 text-[13px] font-medium text-[var(--oc-muted)]">
+        {title}
+      </p>
+
+      <div
+        className="
+          divide-y divide-[var(--oc-border)]
+          overflow-hidden rounded-[14px]
+          border border-[var(--oc-border)]
+          bg-[var(--oc-surface)]
+        "
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+
+function PanelLink({
+  item,
+  active,
   onClick,
 }: {
-  icon: React.ReactNode
-  title: string
-  description: string
-  divider?: boolean
+  item: ShortcutItem
+  active: boolean
+  onClick: () => void
+}) {
+  const Icon = item.icon
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className="
+        flex w-full items-center gap-3
+        px-4 py-3 text-left
+        transition-colors
+        hover:bg-[var(--oc-surface-hover)]
+      "
+    >
+      <Icon
+        aria-hidden="true"
+        className={[
+          'h-[18px] w-[18px]',
+          active ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]',
+        ].join(' ')}
+      />
+
+      <span
+        className={[
+          'flex-1 text-[15px]',
+          active
+            ? 'font-semibold text-[var(--oc-accent)]'
+            : 'font-medium text-[var(--oc-text)]',
+        ].join(' ')}
+      >
+        {item.label}
+      </span>
+
+      <ChevronRight
+        aria-hidden="true"
+        className="h-4 w-4 text-[var(--oc-muted-soft)]"
+      />
+    </button>
+  )
+}
+
+
+function ThemeButton({
+  label,
+  icon: Icon,
+  active,
+  onClick,
+}: {
+  label: string
+  icon: LucideIcon
+  active: boolean
   onClick: () => void
 }) {
   return (
     <button
       type="button"
+      role="radio"
+      aria-checked={active}
       onClick={onClick}
       className={[
-        (
-          'flex w-full items-center '
-          + 'gap-3 px-3 py-3 '
-          + 'text-left transition '
-          + 'hover:bg-[var(--oc-surface-hover)] '
-          + 'dark:hover:bg-[var(--oc-surface)]/[0.04]'
-        ),
-        divider
-          ? (
-              'border-t '
-              + 'border-[var(--oc-border)] '
-              + 'dark:border-[var(--oc-border)]'
-            )
-          : '',
+        'flex items-center justify-center gap-1.5 rounded-full py-2 text-[14px] transition-colors',
+        active
+          ? 'bg-[var(--oc-surface)] font-semibold text-[var(--oc-text)] ring-1 ring-[var(--oc-border)]'
+          : 'font-medium text-[var(--oc-muted)] hover:text-[var(--oc-text)]',
       ].join(' ')}
     >
-      <span
-        className="
-          flex
-          h-9
-          w-9
-          shrink-0
-          items-center
-          justify-center
-          rounded-xl
-          bg-emerald-50
-          text-emerald-600
-          dark:bg-emerald-500/10
-          dark:text-emerald-400
-          [&>svg]:h-[17px]
-          [&>svg]:w-[17px]
-        "
-      >
-        {icon}
-      </span>
-
-      <span className="min-w-0 flex-1">
-        <span
-          className="
-            block
-            text-[11.5px]
-            font-semibold
-            text-[var(--oc-text)]
-            dark:text-[var(--oc-text)]
-          "
-        >
-          {title}
-        </span>
-
-        <span
-          className="
-            mt-0.5
-            block
-            text-[9px]
-            text-[var(--oc-muted)]
-            dark:text-[var(--oc-muted)]
-          "
-        >
-          {description}
-        </span>
-      </span>
-
-      <span
-        className="
-          text-lg
-          leading-none
-          text-[var(--oc-muted-soft)]
-          dark:text-[var(--oc-muted-soft)]
-        "
-      >
-        ›
-      </span>
+      <Icon aria-hidden="true" className="h-4 w-4" />
+      {label}
     </button>
   )
 }
-
 
 
 function Avatar({
   avatar,
   initials,
   size = 'normal',
+  unread = 0,
 }: {
   avatar?: string
   initials: string
   size?: 'small' | 'normal'
+  unread?: number
+}) {
+  return (
+    <span className="relative inline-flex shrink-0">
+      <AvatarImage avatar={avatar} initials={initials} size={size} />
+      {unread > 0 && (
+        <span
+          aria-hidden="true"
+          className="
+            absolute -right-2 -top-1.5 flex h-5 min-w-5
+            items-center justify-center rounded-full
+            border-2 border-[var(--oc-surface)] bg-[var(--oc-danger)]
+            px-1 text-[13px] font-bold leading-none tabular-nums text-white
+          "
+        >
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
+    </span>
+  )
+}
+
+
+function AvatarImage({
+  avatar,
+  initials,
+  size,
+}: {
+  avatar?: string
+  initials: string
+  size: 'small' | 'normal'
 }) {
   const sizeClass =
     size === 'small'
-      ? 'h-8 w-8 text-[10px]'
-      : 'h-11 w-11 text-xs'
+      ? 'h-9 w-9 text-[13px]'
+      : 'h-10 w-10 text-[13px]'
 
   if (avatar) {
     return (
       <img
         src={avatar}
         alt=""
-        className={
-          `${sizeClass} rounded-full object-cover`
-        }
+        className={`${sizeClass} shrink-0 rounded-full object-cover ring-1 ring-[var(--oc-border)]`}
       />
     )
   }
 
   return (
-    <div
+    <span
       className={[
         sizeClass,
-        (
-          'flex shrink-0 '
-          + 'items-center justify-center '
-          + 'rounded-full '
-          + 'bg-[var(--oc-surface-muted)] '
-          + 'font-bold '
-          + 'text-[var(--oc-text-secondary)] '
-          + 'dark:bg-[var(--oc-surface)]/[0.07] '
-          + 'dark:text-[var(--oc-text-secondary)]'
-        ),
+        'flex shrink-0 items-center justify-center rounded-full',
+        'bg-[var(--oc-accent-soft)] font-bold text-[var(--oc-accent)]',
       ].join(' ')}
     >
       {initials}
-    </div>
+    </span>
   )
 }
 
@@ -1311,11 +737,10 @@ function getInitials(
   firstName: string,
   lastName: string,
 ): string {
-  const result =
-    (
-      firstName.trim().charAt(0)
-      + lastName.trim().charAt(0)
-    ).toUpperCase()
+  const result = (
+    firstName.trim().charAt(0)
+    + lastName.trim().charAt(0)
+  ).toUpperCase()
 
   return result || 'OC'
 }
@@ -1326,8 +751,7 @@ function formatName(
   lastName: string,
 ): string {
   const value =
-    `${firstName} ${lastName}`
-      .trim()
+    `${firstName} ${lastName}`.trim()
 
   return value || 'Athlète OpenCoach'
 }

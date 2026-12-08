@@ -44,7 +44,7 @@ export function BackupRow({
           ? (
               'border-t '
               + 'border-[var(--oc-border)] '
-              + 'dark:border-white/[0.06]'
+              + ''
             )
           : '',
       ].join(' ')}
@@ -58,10 +58,10 @@ export function BackupRow({
           items-center
           justify-center
           rounded-[9px]
-          bg-emerald-50
-          text-emerald-600
-          dark:bg-emerald-500/[0.07]
-          dark:text-emerald-400
+          bg-[var(--oc-accent-soft)]
+          text-[var(--oc-accent)]
+         
+         
         "
       >
         <Archive
@@ -81,7 +81,7 @@ export function BackupRow({
       >
         <p
           className="
-            text-[10.5px]
+            text-[13px]
             font-semibold
             text-[var(--oc-text-secondary)]
             dark:text-[var(--oc-muted-soft)]
@@ -97,7 +97,7 @@ export function BackupRow({
         <p
           className="
             mt-0.5
-            text-[8.5px]
+            text-[13px]
             text-[var(--oc-muted-soft)]
             dark:text-[var(--oc-muted)]
           "
@@ -135,9 +135,9 @@ export function BackupRow({
             rounded-[8px]
             text-[var(--oc-muted-soft)]
             transition
-            hover:bg-emerald-50
-            hover:text-emerald-600
-            dark:hover:bg-emerald-500/[0.07]
+            hover:bg-[var(--oc-accent-soft)]
+            hover:text-[var(--oc-accent)]
+           
           "
         >
           <Download

@@ -78,10 +78,10 @@ export function WatchesCard({
               items-center
               justify-center
               rounded-[7px]
-              bg-white
+              bg-[var(--oc-surface)]
               text-violet-600
               shadow-sm
-              dark:bg-white/[0.06]
+             
               dark:text-violet-300
             "
           >
@@ -93,11 +93,9 @@ export function WatchesCard({
           <div>
             <div
               className="
-                text-[9.5px]
+                text-[13px]
                 font-bold
-                uppercase
-                tracking-[0.08em]
-                text-violet-800
+                                                text-violet-800
                 dark:text-violet-300
               "
             >
@@ -106,7 +104,7 @@ export function WatchesCard({
 
             <div
               className="
-                text-[8.5px]
+                text-[13px]
                 text-violet-600/70
                 dark:text-violet-300/50
               "
@@ -124,13 +122,13 @@ export function WatchesCard({
             items-center
             justify-center
             rounded-full
-            bg-white
+            bg-[var(--oc-surface)]
             px-1.5
-            text-[9px]
+            text-[13px]
             font-bold
             text-violet-700
             shadow-sm
-            dark:bg-white/[0.07]
+           
             dark:text-violet-300
           "
         >
@@ -149,12 +147,12 @@ export function WatchesCard({
                 className="
                   rounded-[11px]
                   border
-                  border-black/[0.055]
-                  bg-white
+                  border-[var(--oc-border)]
+                  bg-[var(--oc-surface)]
                   p-2.5
                   shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-                  dark:border-white/[0.06]
-                  dark:bg-white/[0.025]
+                 
+                 
                 "
               >
                 <div
@@ -200,10 +198,10 @@ export function WatchesCard({
                       <span
                         className="
                           truncate
-                          text-[10.5px]
+                          text-[13px]
                           font-semibold
-                          text-slate-800
-                          dark:text-slate-100
+                          text-[var(--oc-text)]
+                         
                         "
                       >
                         {gearName(
@@ -218,7 +216,7 @@ export function WatchesCard({
                             h-1.5
                             w-1.5
                             rounded-full
-                            bg-emerald-500
+                            bg-[var(--oc-accent)]
                           "
                         />
                       )}
@@ -227,9 +225,9 @@ export function WatchesCard({
                     <div
                       className="
                         mt-0.5
-                        text-[9px]
-                        text-slate-400
-                        dark:text-slate-500
+                        text-[13px]
+                        text-[var(--oc-muted)]
+                       
                       "
                     >
                       {watch.active
@@ -269,16 +267,16 @@ export function WatchesCard({
                       className="
                         rounded-[7px]
                         border
-                        border-black/[0.06]
-                        bg-slate-50
+                        border-[var(--oc-border)]
+                        bg-[var(--oc-surface-muted)]
                         px-2
                         py-1.5
-                        text-[8.5px]
+                        text-[13px]
                         font-medium
-                        text-slate-600
-                        dark:border-white/[0.06]
-                        dark:bg-white/[0.035]
-                        dark:text-slate-300
+                        text-[var(--oc-text-secondary)]
+                       
+                       
+                       
                       "
                     >
                       {watch.active
@@ -305,7 +303,7 @@ export function WatchesCard({
                         bg-red-50/60
                         px-2
                         py-1.5
-                        text-[8.5px]
+                        text-[13px]
                         font-medium
                         text-red-500
                         dark:border-red-400/10

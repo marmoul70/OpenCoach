@@ -700,24 +700,24 @@ export function AthleteTrainingSection({
                           + 'justify-center '
                           + 'rounded-[9px] '
                           + 'border '
-                          + 'text-[10.5px] '
+                          + 'text-[13px] '
                           + 'font-bold transition'
                         ),
                         active
                           ? (
-                              'border-emerald-500/35 '
-                              + 'bg-emerald-50 '
-                              + 'text-emerald-700 '
-                              + 'dark:bg-emerald-500/[0.08] '
-                              + 'dark:text-emerald-400'
+                              'border-[var(--oc-accent)]/30 '
+                              + 'bg-[var(--oc-accent-soft)] '
+                              + 'text-[var(--oc-accent)] '
+                              + ' '
+                              + ''
                             )
                           : (
-                              'border-black/[0.06] '
-                              + 'bg-slate-50 '
-                              + 'text-slate-400 '
-                              + 'dark:border-white/[0.06] '
-                              + 'dark:bg-white/[0.02] '
-                              + 'dark:text-slate-500'
+                              'border-[var(--oc-border)] '
+                              + 'bg-[var(--oc-surface-muted)] '
+                              + 'text-[var(--oc-muted)] '
+                              + ' '
+                              + ' '
+                              + ''
                             ),
                       ].join(' ')}
                     >
@@ -759,16 +759,16 @@ function DisciplineCard({
         ),
         active
           ? (
-              'border-emerald-500/20 '
-              + 'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/[0.06] '
-              + 'dark:text-emerald-400'
+              'border-[var(--oc-accent)]/30 '
+              + 'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)] '
+              + ' '
+              + ''
             )
           : (
-              'border-black/[0.055] '
-              + 'text-slate-400 '
-              + 'dark:border-white/[0.055]'
+              'border-[var(--oc-border)] '
+              + 'text-[var(--oc-muted)] '
+              + ''
             ),
       ].join(' ')}
     >
@@ -776,7 +776,7 @@ function DisciplineCard({
 
       <span
         className="
-          text-[10.5px]
+          text-[13px]
           font-semibold
         "
       >
@@ -812,19 +812,19 @@ function SelectableDiscipline({
         ),
         active
           ? (
-              'border-emerald-500/30 '
-              + 'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/[0.08] '
-              + 'dark:text-emerald-400'
+              'border-[var(--oc-accent)]/30 '
+              + 'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)] '
+              + ' '
+              + ''
             )
           : (
-              'border-black/[0.06] '
-              + 'bg-slate-50 '
-              + 'text-slate-500 '
-              + 'dark:border-white/[0.06] '
-              + 'dark:bg-white/[0.02] '
-              + 'dark:text-slate-400'
+              'border-[var(--oc-border)] '
+              + 'bg-[var(--oc-surface-muted)] '
+              + 'text-[var(--oc-muted)] '
+              + ' '
+              + ' '
+              + ''
             ),
       ].join(' ')}
     >
@@ -832,7 +832,7 @@ function SelectableDiscipline({
 
       <span
         className="
-          text-[10.5px]
+          text-[13px]
           font-semibold
         "
       >
@@ -874,19 +874,19 @@ function WeekDays({
                   + 'items-center '
                   + 'justify-center '
                   + 'rounded-[9px] '
-                  + 'text-[10px] '
+                  + 'text-[13px] '
                   + 'font-bold'
                 ),
                 active
                   ? (
-                      'bg-emerald-600 '
+                      'bg-[var(--oc-accent)] '
                       + 'text-white'
                     )
                   : (
-                      'bg-slate-50 '
-                      + 'text-slate-300 '
-                      + 'dark:bg-white/[0.025] '
-                      + 'dark:text-slate-600'
+                      'bg-[var(--oc-surface-muted)] '
+                      + 'text-[var(--oc-muted-soft)] '
+                      + ' '
+                      + ''
                     ),
               ].join(' ')}
             >

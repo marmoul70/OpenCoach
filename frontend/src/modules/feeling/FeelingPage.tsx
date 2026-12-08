@@ -59,7 +59,7 @@ export function FeelingPage() {
               h-64
               w-64
               rounded-full
-              bg-emerald-500/[0.11]
+              bg-[var(--oc-accent-soft)]
               blur-3xl
             "
           />
@@ -91,8 +91,8 @@ export function FeelingPage() {
                     items-center
                     justify-center
                     rounded-[9px]
-                    bg-emerald-400/[0.10]
-                    text-emerald-300
+                    bg-[var(--oc-accent-soft)]
+                    text-[var(--oc-accent)]
                   "
                 >
                   <HeartPulse
@@ -107,9 +107,7 @@ export function FeelingPage() {
                   className="
                     text-[var(--oc-type-label)]
                     font-bold
-                    uppercase
-                    tracking-[0.12em]
-                    text-emerald-400
+                                                            text-[var(--oc-accent)]
                   "
                 >
                   État du jour
@@ -160,7 +158,7 @@ export function FeelingPage() {
                   className="
                     h-3.5
                     w-3.5
-                    text-emerald-400
+                    text-[var(--oc-accent)]
                   "
                 />
 
@@ -189,7 +187,7 @@ export function FeelingPage() {
                 className="
                   h-8
                   w-8
-                  text-emerald-400
+                  text-[var(--oc-accent)]
                 "
                 strokeWidth={1.7}
               />

@@ -14,8 +14,8 @@ import {
 const WIDTH = 600
 const LANE_HEIGHT = 56
 
-const CARD = 'rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 dark:border-[var(--oc-border)] dark:bg-[var(--oc-surface)]/[0.025]'
-const TITLE = 'text-xs font-bold uppercase tracking-[0.1em] text-[var(--oc-muted)]'
+const CARD = 'rounded-[8px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 dark:border-[var(--oc-border)] dark:bg-[var(--oc-surface)]/[0.025]'
+const TITLE = 'text-[15px] font-bold text-[var(--oc-text)]'
 
 interface Props {
   points: ActivityChartPoint[]
@@ -47,7 +47,7 @@ export function ActivityCharts({ points, hoverIndex = null, onHover, highlight =
     <section className={CARD} aria-label="Courbes de la sortie">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className={TITLE}>Courbe de la sortie</h4>
-        <span className="text-[11px] tabular-nums text-[var(--oc-muted)]" aria-live="polite">
+        <span className="text-[13px] tabular-nums text-[var(--oc-muted)]" aria-live="polite">
           {hovered
             ? `${formatAxisValue(axis, hovered)}${axis.byDistance ? ` · ${formatAxisValue({ ...axis, byDistance: false }, hovered)}` : ''}`
             : 'Glisse sur les courbes pour lire les valeurs'}
@@ -64,7 +64,7 @@ export function ActivityCharts({ points, hoverIndex = null, onHover, highlight =
           const secondary = hovered && lane.secondaryValue ? lane.secondaryValue(hovered) : null
           return (
             <div key={lane.key}>
-              <div className="flex items-center justify-between gap-2 text-[10px] tabular-nums">
+              <div className="flex items-center justify-between gap-2 text-[13px] tabular-nums">
                 <span className={`font-semibold ${lane.color}`}>{lane.label}</span>
                 <span className={hovered ? 'font-semibold text-[var(--oc-text)]' : 'text-[var(--oc-muted-soft)]'}>
                   {hovered
@@ -95,7 +95,7 @@ export function ActivityCharts({ points, hoverIndex = null, onHover, highlight =
           <div className="pointer-events-none absolute inset-y-0 w-px bg-[var(--oc-text)] opacity-40" style={{ left: `${cursor}%` }} data-testid="chart-cursor" />
         )}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] tabular-nums text-[var(--oc-muted-soft)]">
+      <div className="mt-1 flex justify-between text-[13px] tabular-nums text-[var(--oc-muted-soft)]">
         <span>{axis.byDistance ? '0 km' : '0:00'}</span>
         {hasAdjusted && <span>Pointillés : allure ajustée à la pente</span>}
         <span>{points.length > 0 ? formatAxisValue(axis, points[points.length - 1]) : ''}</span>

@@ -1,0 +1,346 @@
+/**
+ * Écran Aujourd'hui (OpenCoach Allure, lot 3).
+ *
+ * Une seule réponse en haut (forme du jour), puis la séance, le mot du
+ * coach, la semaine, le prochain objectif et la météo.
+ */
+
+import {
+  useEffect,
+  useMemo,
+} from 'react'
+
+import {
+  useToast,
+} from '../../components/ui/ToastProvider'
+
+import {
+  useAthleteProfile,
+} from '../../core/profile'
+
+import {
+  PendingSessionsCard,
+} from '../coach/PendingSessionsCard'
+
+import {
+  SyncHealthBanner,
+} from '../coach/SyncHealthBanner'
+
+import {
+  useCoachToday,
+} from '../coach/useCoachToday'
+
+import {
+  PhysiologicalTestProposalCard,
+} from '../physiological-tests'
+
+import {
+  useRaces,
+} from '../races/raceStore'
+
+import type {
+  Race,
+} from '../races/types'
+
+import {
+  fetchBackupStatus,
+} from '../settings/backupApi'
+
+import {
+  useTrainingSessions,
+} from '../training/trainingStore'
+
+import type {
+  TrainingSession,
+} from '../training/types'
+
+import {
+  WeatherWidget,
+} from '../weather/WeatherWidget'
+
+import {
+  CoachWord,
+  NextRace,
+  ReadinessHero,
+  TodaySessionCard,
+  WeekRibbon,
+} from './parts'
+
+
+interface TodayPageProps {
+  onOpenSession: (session: TrainingSession) => void
+  onOpenPlan: () => void
+  onOpenCoach: () => void
+  onOpenFitness: () => void
+  onOpenRaces: () => void
+  onOpenWeather: () => void
+}
+
+
+export function TodayPage({
+  onOpenSession,
+  onOpenPlan,
+  onOpenCoach,
+  onOpenFitness,
+  onOpenRaces,
+  onOpenWeather,
+}: TodayPageProps) {
+  const profile =
+    useAthleteProfile()
+
+  const {
+    coach,
+    loading: coachLoading,
+  } = useCoachToday()
+
+  const {
+    sessions,
+    loading: sessionsLoading,
+    goToCurrentWeek,
+  } = useTrainingSessions()
+
+  const {
+    races,
+  } = useRaces()
+
+  useEffect(() => {
+    goToCurrentWeek()
+  }, [
+    goToCurrentWeek,
+  ])
+
+  useBackupFailureToast()
+
+  const today =
+    toLocalIsoDate(new Date())
+
+  const weekDays =
+    useMemo(
+      () => currentWeekDays(new Date()),
+      [],
+    )
+
+  const weekSessions = sessions.filter(
+    (session) => weekDays.includes(session.date),
+  )
+
+  const todaySessions = weekSessions.filter(
+    (session) => session.date === today,
+  )
+
+  const nextRace =
+    pickNextRace(races, today)
+
+  const firstName =
+    profile.identity.firstName.trim()
+
+  return (
+    <main
+      className="
+        mx-auto w-full max-w-[1180px]
+        px-4 pb-28 pt-6
+        sm:px-6
+        lg:px-10 lg:pb-16 lg:pt-10
+      "
+    >
+      <header className="mb-6 lg:mb-8">
+        <p className="text-[15px] font-medium text-[var(--oc-muted)]">
+          {formatLongDate(new Date())}
+        </p>
+        <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+          {firstName ? `Bonjour ${firstName}` : 'Bonjour'}
+        </h1>
+      </header>
+
+      <div className="mb-4 space-y-3 empty:hidden">
+        <PhysiologicalTestProposalCard />
+        <SyncHealthBanner />
+        <PendingSessionsCard />
+      </div>
+
+      <div
+        className="
+          flex flex-col gap-4
+          lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5
+        "
+      >
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <div className="order-1">
+            <ReadinessHero
+              readiness={coach?.readiness ?? null}
+              loading={coachLoading}
+              onOpen={onOpenFitness}
+            />
+          </div>
+
+          <div className="order-2">
+            <TodaySessionCard
+              sessions={todaySessions}
+              decisions={coach?.sessionDecisions ?? []}
+              loading={sessionsLoading && sessions.length === 0}
+              onOpenSession={onOpenSession}
+              onOpenPlan={onOpenPlan}
+            />
+          </div>
+
+          <div className="order-4">
+            <WeekRibbon
+              days={weekDays}
+              today={today}
+              sessions={weekSessions}
+              loading={sessionsLoading && sessions.length === 0}
+              onOpenPlan={onOpenPlan}
+            />
+          </div>
+        </div>
+
+        <div className="contents lg:flex lg:flex-col lg:gap-5">
+          <div className="order-3">
+            <CoachWord
+              lines={coach?.briefing ?? []}
+              loading={coachLoading}
+              onOpenCoach={onOpenCoach}
+            />
+          </div>
+
+          <div className="order-5">
+            <NextRace
+              race={nextRace}
+              today={today}
+              onOpenRaces={onOpenRaces}
+            />
+          </div>
+
+          <div className="order-6">
+            <WeatherWidget
+              onClick={onOpenWeather}
+            />
+          </div>
+        </div>
+      </div>
+    </main>
+  )
+}
+
+
+/**
+ * Alerte unique si la sauvegarde nocturne a échoué
+ * (reprise de l'ancien tableau de bord).
+ */
+function useBackupFailureToast() {
+  const {
+    toast,
+  } = useToast()
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function checkBackupStatus() {
+      try {
+        const status =
+          await fetchBackupStatus()
+
+        if (
+          cancelled
+          || status.status !== 'failed'
+          || !status.executedAt
+        ) {
+          return
+        }
+
+        const storageKey =
+          'opencoach.backup.failure.seen'
+
+        if (
+          window.localStorage.getItem(storageKey)
+          === status.executedAt
+        ) {
+          return
+        }
+
+        window.localStorage.setItem(
+          storageKey,
+          status.executedAt,
+        )
+
+        toast({
+          type: 'error',
+          title: 'Échec de la sauvegarde automatique',
+          message:
+            status.error
+            ?? 'La sauvegarde nocturne de la base OpenCoach a échoué.',
+          duration: null,
+        })
+      } catch {
+        // Le contrôle de la sauvegarde ne doit jamais bloquer l'écran.
+      }
+    }
+
+    void checkBackupStatus()
+
+    return () => {
+      cancelled = true
+    }
+  }, [
+    toast,
+  ])
+}
+
+
+function pickNextRace(
+  races: Race[],
+  today: string,
+): Race | null {
+  const upcoming = races
+    .filter((race) => race.date >= today)
+    .sort((left, right) => left.date.localeCompare(right.date))
+
+  return (
+    upcoming.find((race) => race.priority === 'primary')
+    ?? upcoming[0]
+    ?? null
+  )
+}
+
+
+function toLocalIsoDate(
+  date: Date,
+): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+
+function currentWeekDays(
+  reference: Date,
+): string[] {
+  const monday = new Date(reference)
+  const offset = (reference.getDay() + 6) % 7
+
+  monday.setDate(reference.getDate() - offset)
+
+  return Array.from(
+    { length: 7 },
+    (_, index) => {
+      const day = new Date(monday)
+      day.setDate(monday.getDate() + index)
+      return toLocalIsoDate(day)
+    },
+  )
+}
+
+
+function formatLongDate(
+  date: Date,
+): string {
+  const value = new Intl.DateTimeFormat('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(date)
+
+  return value.charAt(0).toUpperCase() + value.slice(1)
+}

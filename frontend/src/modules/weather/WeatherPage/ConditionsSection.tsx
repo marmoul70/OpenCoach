@@ -35,13 +35,13 @@ export function ConditionsSection({
       className="
         rounded-[16px]
         border
-        border-black/[0.06]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         p-4
         sm:p-5
         xl:col-span-4
-        dark:border-white/[0.07]
-        dark:bg-[#151b1f]
+       
+       
       "
     >
       <div
@@ -55,12 +55,10 @@ export function ConditionsSection({
         <div>
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.08em]
-              text-emerald-600
-              dark:text-emerald-400
+                                          text-[var(--oc-success)]
+             
             "
           >
             Conditions
@@ -71,8 +69,8 @@ export function ConditionsSection({
               mt-1
               text-[14px]
               font-semibold
-              text-slate-800
-              dark:text-slate-100
+              text-[var(--oc-text)]
+             
             "
           >
             Détails du jour
@@ -82,10 +80,10 @@ export function ConditionsSection({
         <p
           className="
             hidden
-            text-[8.5px]
-            text-slate-400
+            text-[13px]
+            text-[var(--oc-muted)]
             sm:block
-            dark:text-slate-500
+           
           "
         >
           Valeurs locales

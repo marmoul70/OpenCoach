@@ -42,7 +42,7 @@ export function IntervalsHero({
           h-44
           w-44
           rounded-full
-          bg-emerald-500/[0.05]
+          bg-[var(--oc-accent-soft)]
           blur-3xl
         "
       />
@@ -73,10 +73,10 @@ export function IntervalsHero({
               items-center
               justify-center
               rounded-[11px]
-              bg-emerald-50
-              text-emerald-600
-              dark:bg-emerald-500/[0.08]
-              dark:text-emerald-400
+              bg-[var(--oc-accent-soft)]
+              text-[var(--oc-accent)]
+             
+             
             "
           >
             <Activity
@@ -101,7 +101,7 @@ export function IntervalsHero({
                   font-bold
                   tracking-[-0.02em]
                   text-[var(--oc-text)]
-                  dark:text-white
+                 
                 "
               >
                 Intervals.icu
@@ -117,7 +117,7 @@ export function IntervalsHero({
             <p
               className="
                 mt-1
-                text-[10px]
+                text-[13px]
                 text-[var(--oc-muted-soft)]
                 dark:text-[var(--oc-muted)]
               "
@@ -145,16 +145,16 @@ export function IntervalsHero({
               border
               border-[var(--oc-border)]
               px-2.5
-              text-[10px]
+              text-[13px]
               font-semibold
               text-[var(--oc-muted)]
               transition
               hover:bg-[var(--oc-surface-muted)]
               hover:text-[var(--oc-text)]
-              dark:border-white/[0.065]
+             
               dark:text-[var(--oc-muted-soft)]
               dark:hover:bg-[var(--oc-surface-hover)]
-              dark:hover:text-white
+             
             "
           >
             <Pencil

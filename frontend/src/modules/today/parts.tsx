@@ -1,0 +1,791 @@
+/**
+ * Blocs de l'écran Aujourd'hui (OpenCoach Allure).
+ *
+ * Une réponse claire en haut (forme du jour), la séance avec son profil
+ * d'intensité, le mot du coach, la semaine en un coup d'œil.
+ */
+
+import type {
+  ReactNode,
+} from 'react'
+
+import {
+  ArrowRight,
+  Check,
+  Flag,
+  Moon,
+} from 'lucide-react'
+
+import type {
+  CoachReadiness,
+  CoachSessionDecision,
+} from '../coach/types'
+
+import type {
+  Race,
+} from '../races/types'
+
+import {
+  formatTrainingIntensity,
+} from '../training/intensity'
+
+import type {
+  TrainingSession,
+} from '../training/types'
+
+import {
+  sessionZone,
+  sessionZoneSegments,
+  zoneColor,
+} from './zones'
+
+
+/* ====================================================
+   Briques communes
+   ==================================================== */
+
+export function Panel({
+  children,
+  className = '',
+  ariaLabel,
+}: {
+  children: ReactNode
+  className?: string
+  ariaLabel?: string
+}) {
+  return (
+    <section
+      aria-label={ariaLabel}
+      className={[
+        'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5',
+        className,
+      ].join(' ')}
+    >
+      {children}
+    </section>
+  )
+}
+
+
+export function Kicker({
+  children,
+}: {
+  children: ReactNode
+}) {
+  return (
+    <p className="text-[13px] font-semibold text-[var(--oc-muted)]">
+      {children}
+    </p>
+  )
+}
+
+
+function TextLink({
+  children,
+  onClick,
+}: {
+  children: ReactNode
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="
+        inline-flex items-center gap-1.5
+        text-[14px] font-semibold text-[var(--oc-accent)]
+        hover:text-[var(--oc-accent-hover)]
+      "
+    >
+      {children}
+      <ArrowRight aria-hidden="true" className="h-4 w-4" />
+    </button>
+  )
+}
+
+
+function Skeleton({
+  className,
+}: {
+  className: string
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`animate-pulse rounded-[8px] bg-[var(--oc-surface-muted)] ${className}`}
+    />
+  )
+}
+
+
+/* ====================================================
+   Forme du jour
+   ==================================================== */
+
+const READINESS_LABELS: Record<string, string> = {
+  high: 'Prêt à t’entraîner',
+  good: 'En bonne forme',
+  moderate: 'Forme moyenne, reste à l’écoute',
+  low: 'Fatigue : séance allégée',
+  very_low: 'Récupération prioritaire',
+}
+
+
+function readinessColor(
+  level: string,
+): string {
+  if (level === 'high' || level === 'good') {
+    return 'var(--oc-success)'
+  }
+
+  if (level === 'moderate') {
+    return 'var(--oc-warning)'
+  }
+
+  return 'var(--oc-danger)'
+}
+
+
+function readinessSummary(
+  readiness: CoachReadiness,
+): string {
+  if (readiness.dataStatus === 'stale') {
+    return `Dernières mesures il y a ${readiness.dataAgeDays} j : synchronise ta montre.`
+  }
+
+  const alerts =
+    readiness.warningCount + readiness.criticalCount
+
+  if (alerts === 0) {
+    return 'Sommeil, VFC et FC de repos dans ta norme.'
+  }
+
+  return alerts === 1
+    ? 'Un indicateur à surveiller aujourd’hui.'
+    : `${alerts} indicateurs à surveiller aujourd’hui.`
+}
+
+
+export function ReadinessHero({
+  readiness,
+  loading,
+  onOpen,
+}: {
+  readiness: CoachReadiness | null
+  loading: boolean
+  onOpen: () => void
+}) {
+  if (loading) {
+    return (
+      <Panel className="flex items-center gap-5">
+        <Skeleton className="h-[104px] w-[104px] !rounded-full" />
+        <div className="flex-1 space-y-3">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-4 w-56" />
+        </div>
+      </Panel>
+    )
+  }
+
+  if (!readiness) {
+    return (
+      <Panel>
+        <Kicker>Forme du jour</Kicker>
+        <p className="mt-1 text-[20px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
+          Pas encore de mesure aujourd’hui
+        </p>
+        <p className="mt-1 text-[15px] text-[var(--oc-muted)]">
+          La note de forme apparaîtra après la synchronisation de ta montre.
+        </p>
+      </Panel>
+    )
+  }
+
+  const score =
+    Math.round(readiness.score)
+
+  const color =
+    readinessColor(readiness.level)
+
+  const circumference =
+    2 * Math.PI * 42
+
+  return (
+    <Panel ariaLabel="Forme du jour">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex w-full items-center gap-5 text-left"
+      >
+        <svg
+          viewBox="0 0 100 100"
+          role="img"
+          aria-label={`Forme du jour : ${score} sur 100`}
+          className="h-[104px] w-[104px] shrink-0"
+        >
+          <circle
+            cx="50"
+            cy="50"
+            r="42"
+            fill="none"
+            stroke="var(--oc-surface-muted)"
+            strokeWidth="9"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="42"
+            fill="none"
+            stroke={color}
+            strokeWidth="9"
+            strokeLinecap="round"
+            strokeDasharray={`${(circumference * score) / 100} ${circumference}`}
+            transform="rotate(-90 50 50)"
+          />
+          <text
+            x="50"
+            y="58"
+            textAnchor="middle"
+            fontSize="27"
+            fontWeight="800"
+            letterSpacing="-1"
+            fill="var(--oc-text)"
+          >
+            {score}
+          </text>
+        </svg>
+
+        <span className="min-w-0 flex-1">
+          <Kicker>Forme du jour</Kicker>
+          <span className="mt-1 block text-[20px] font-bold leading-tight tracking-[-0.02em] text-[var(--oc-text)] lg:text-[22px]">
+            {READINESS_LABELS[readiness.level] ?? 'Forme du jour'}
+          </span>
+          <span className="mt-1.5 block text-[14px] leading-snug text-[var(--oc-muted)]">
+            {readinessSummary(readiness)}
+          </span>
+        </span>
+
+        <ArrowRight
+          aria-hidden="true"
+          className="hidden h-5 w-5 shrink-0 text-[var(--oc-muted-soft)] sm:block"
+        />
+      </button>
+    </Panel>
+  )
+}
+
+
+/* ====================================================
+   Séance du jour
+   ==================================================== */
+
+const STATUS_CHIPS: Record<string, { label: string, className: string }> = {
+  completed: {
+    label: 'Réalisée',
+    className: 'bg-[var(--oc-success-soft)] text-[var(--oc-success)]',
+  },
+  skipped: {
+    label: 'Non faite',
+    className: 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]',
+  },
+  planned: {
+    label: 'Prévue',
+    className: 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]',
+  },
+}
+
+
+const DECISION_NOTES: Record<string, string> = {
+  reduce: 'Le coach l’a allégée selon ta forme du jour.',
+  replace: 'Le coach l’a remplacée selon ta forme du jour.',
+  rest: 'Le coach conseille plutôt du repos aujourd’hui.',
+}
+
+
+function formatDuration(
+  minutes: number,
+): string {
+  if (minutes < 60) {
+    return `${minutes} min`
+  }
+
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+
+  return rest === 0
+    ? `${hours} h`
+    : `${hours} h ${String(rest).padStart(2, '0')}`
+}
+
+
+function sessionMeta(
+  session: TrainingSession,
+): string {
+  const parts = [
+    formatDuration(session.durationMinutes),
+  ]
+
+  if (session.distanceKm) {
+    parts.push(`${session.distanceKm.toLocaleString('fr-FR')} km`)
+  }
+
+  if (session.elevationGainM) {
+    parts.push(`D+ ${session.elevationGainM} m`)
+  }
+
+  parts.push(
+    session.heartRateZone
+    ?? formatTrainingIntensity(session.intensity),
+  )
+
+  return parts.join(' · ')
+}
+
+
+export function ZoneBar({
+  session,
+}: {
+  session: TrainingSession
+}) {
+  const segments =
+    sessionZoneSegments(session)
+
+  return (
+    <div
+      role="img"
+      aria-label="Profil d’intensité de la séance"
+      className="flex h-2.5 gap-[3px] overflow-hidden rounded-full"
+    >
+      {segments.map((segment, index) => (
+        <span
+          key={index}
+          className="h-full first:rounded-l-full last:rounded-r-full"
+          style={{
+            flexGrow: segment.minutes,
+            background: zoneColor(segment.zone),
+          }}
+        />
+      ))}
+    </div>
+  )
+}
+
+
+export function TodaySessionCard({
+  sessions,
+  decisions,
+  loading,
+  onOpenSession,
+  onOpenPlan,
+}: {
+  sessions: TrainingSession[]
+  decisions: CoachSessionDecision[]
+  loading: boolean
+  onOpenSession: (session: TrainingSession) => void
+  onOpenPlan: () => void
+}) {
+  if (loading) {
+    return (
+      <Panel className="space-y-3">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="h-2.5 w-full" />
+        <Skeleton className="h-10 w-40 !rounded-full" />
+      </Panel>
+    )
+  }
+
+  const training = sessions.filter(
+    (session) => session.type !== 'rest',
+  )
+
+  if (training.length === 0) {
+    return (
+      <Panel ariaLabel="Séance du jour">
+        <Kicker>Séance du jour</Kicker>
+        <div className="mt-2 flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]">
+            <Moon aria-hidden="true" className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-[20px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
+              Jour de repos
+            </p>
+            <p className="text-[14px] text-[var(--oc-muted)]">
+              Récupère : c’est aussi là que tu progresses.
+            </p>
+          </div>
+        </div>
+        <div className="mt-4">
+          <TextLink onClick={onOpenPlan}>Voir le plan de la semaine</TextLink>
+        </div>
+      </Panel>
+    )
+  }
+
+  const [main, ...others] = training
+
+  const decision = decisions.find(
+    (item) => item.session?.id === main.id,
+  )?.decision
+
+  const decisionNote =
+    main.status === 'planned' && decision
+      ? DECISION_NOTES[decision.action]
+      : undefined
+
+  const chip =
+    STATUS_CHIPS[main.status] ?? STATUS_CHIPS.planned
+
+  return (
+    <Panel ariaLabel="Séance du jour">
+      <div className="flex items-center justify-between gap-3">
+        <Kicker>Séance du jour</Kicker>
+        <span className={`rounded-full px-2.5 py-1 text-[13px] font-semibold ${chip.className}`}>
+          {main.status === 'completed' && (
+            <Check aria-hidden="true" className="-mt-0.5 mr-1 inline h-3.5 w-3.5" />
+          )}
+          {chip.label}
+        </span>
+      </div>
+
+      <p className="mt-2 text-[24px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--oc-text)]">
+        {main.title}
+      </p>
+      <p className="mt-1 text-[15px] text-[var(--oc-muted)]">
+        {sessionMeta(main)}
+      </p>
+
+      <div className="mt-4">
+        <ZoneBar session={main} />
+      </div>
+
+      {decisionNote && (
+        <p className="mt-3 rounded-[8px] bg-[var(--oc-warning-soft)] px-3 py-2 text-[14px] text-[var(--oc-text-secondary)]">
+          {decisionNote}
+        </p>
+      )}
+
+      {others.map((session) => (
+        <button
+          key={session.id}
+          type="button"
+          onClick={() => onOpenSession(session)}
+          className="mt-3 flex w-full items-center gap-3 rounded-[8px] bg-[var(--oc-surface-muted)] px-3 py-2.5 text-left"
+        >
+          <span
+            aria-hidden="true"
+            className="h-8 w-1.5 shrink-0 rounded-full"
+            style={{ background: zoneColor(sessionZone(session)) }}
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[15px] font-semibold text-[var(--oc-text)]">
+              {session.title}
+            </span>
+            <span className="block text-[13px] text-[var(--oc-muted)]">
+              {sessionMeta(session)}
+            </span>
+          </span>
+          <ArrowRight aria-hidden="true" className="h-4 w-4 text-[var(--oc-muted-soft)]" />
+        </button>
+      ))}
+
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => onOpenSession(main)}
+          className="
+            inline-flex items-center gap-2 rounded-full
+            bg-[var(--oc-accent)] px-5 py-2.5
+            text-[15px] font-semibold text-white
+            transition-colors hover:bg-[var(--oc-accent-hover)]
+          "
+        >
+          {main.status === 'completed' ? 'Voir le débrief' : 'Voir la séance'}
+          <ArrowRight aria-hidden="true" className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenPlan}
+          className="rounded-full px-3 py-2.5 text-[15px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-hover)]"
+        >
+          Toute la semaine
+        </button>
+      </div>
+    </Panel>
+  )
+}
+
+
+/* ====================================================
+   Le mot du coach
+   ==================================================== */
+
+export function CoachWord({
+  lines,
+  loading,
+  onOpenCoach,
+}: {
+  lines: string[]
+  loading: boolean
+  onOpenCoach: () => void
+}) {
+  return (
+    <Panel ariaLabel="Le mot du coach">
+      <Kicker>Le mot du coach</Kicker>
+
+      {loading ? (
+        <div className="mt-3 space-y-2">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-5/6" />
+          <Skeleton className="h-4 w-4/6" />
+        </div>
+      ) : lines.length === 0 ? (
+        <p className="mt-2 text-[15px] text-[var(--oc-muted)]">
+          Le coach n’a rien de particulier à signaler aujourd’hui.
+        </p>
+      ) : (
+        <ul className="mt-3 space-y-3">
+          {lines.slice(0, 4).map((line) => {
+            const [head, ...rest] = line.split(' : ')
+            const hasHead = rest.length > 0 && head.length <= 28
+
+            return (
+              <li
+                key={line}
+                className="flex gap-3 text-[15px] leading-[1.5] text-[var(--oc-text-secondary)]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--oc-accent)]"
+                />
+                <span>
+                  {hasHead ? (
+                    <>
+                      <span className="font-semibold text-[var(--oc-text)]">{head}</span>
+                      {' : '}
+                      {rest.join(' : ')}
+                    </>
+                  ) : line}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      <div className="mt-4">
+        <TextLink onClick={onOpenCoach}>Analyse complète</TextLink>
+      </div>
+    </Panel>
+  )
+}
+
+
+/* ====================================================
+   La semaine
+   ==================================================== */
+
+const DAY_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+
+
+export function WeekRibbon({
+  days,
+  today,
+  sessions,
+  loading,
+  onOpenPlan,
+}: {
+  days: string[]
+  today: string
+  sessions: TrainingSession[]
+  loading: boolean
+  onOpenPlan: () => void
+}) {
+  const training = sessions.filter(
+    (session) => session.type !== 'rest' && session.type !== 'supplementary',
+  )
+
+  const done = training.filter(
+    (session) => session.status === 'completed',
+  )
+
+  const plannedMinutes = training.reduce(
+    (total, session) => total + session.durationMinutes,
+    0,
+  )
+
+  const doneMinutes = done.reduce(
+    (total, session) => total + session.durationMinutes,
+    0,
+  )
+
+  return (
+    <Panel ariaLabel="Cette semaine">
+      <button
+        type="button"
+        onClick={onOpenPlan}
+        className="block w-full text-left"
+      >
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <Kicker>Cette semaine</Kicker>
+            <p className="mt-1 text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
+              {formatDuration(doneMinutes)}
+              <span className="text-[16px] font-semibold text-[var(--oc-muted)]">
+                {' '}/ {formatDuration(plannedMinutes)}
+              </span>
+            </p>
+          </div>
+          <p className="text-[14px] text-[var(--oc-muted)]">
+            {done.length} / {training.length} séances
+          </p>
+        </div>
+
+        <div className="mt-4 grid grid-cols-7 gap-1.5">
+          {days.map((day, index) => {
+            const daySessions = training.filter(
+              (session) => session.date === day,
+            )
+
+            const main = daySessions[0]
+            const isToday = day === today
+            const isDone = daySessions.length > 0
+              && daySessions.every((session) => session.status === 'completed')
+            const isPast = day < today
+
+            const color =
+              main
+                ? zoneColor(sessionZone(main))
+                : undefined
+
+            const minutes = daySessions.reduce(
+              (total, session) => total + session.durationMinutes,
+              0,
+            )
+
+            return (
+              <div key={day} className="text-center">
+                <p
+                  className={[
+                    'text-[13px]',
+                    isToday ? 'font-bold text-[var(--oc-accent)]' : 'font-medium text-[var(--oc-muted)]',
+                  ].join(' ')}
+                >
+                  {DAY_LETTERS[index]}
+                </p>
+
+                <div
+                  className={[
+                    'relative mt-1.5 flex h-12 items-center justify-center rounded-[8px]',
+                    isToday ? 'ring-2 ring-[var(--oc-accent)] ring-offset-2 ring-offset-[var(--oc-surface)]' : '',
+                    !main ? 'bg-[var(--oc-surface-muted)]' : '',
+                  ].join(' ')}
+                  style={
+                    main
+                      ? {
+                          background: isDone
+                            ? color
+                            : `color-mix(in srgb, ${color} 22%, transparent)`,
+                          boxShadow: isDone ? undefined : `inset 0 0 0 1.5px ${color}`,
+                          opacity: isPast && !isDone ? 0.55 : 1,
+                        }
+                      : undefined
+                  }
+                >
+                  {isDone && (
+                    <Check aria-hidden="true" className="h-4 w-4 text-white" strokeWidth={3} />
+                  )}
+                </div>
+
+                <p className="mt-1.5 text-[13px] text-[var(--oc-muted)]">
+                  {loading ? '' : minutes > 0 ? `${minutes}′` : '—'}
+                </p>
+              </div>
+            )
+          })}
+        </div>
+      </button>
+    </Panel>
+  )
+}
+
+
+/* ====================================================
+   Prochain objectif
+   ==================================================== */
+
+export function NextRace({
+  race,
+  today,
+  onOpenRaces,
+}: {
+  race: Race | null
+  today: string
+  onOpenRaces: () => void
+}) {
+  if (!race) {
+    return (
+      <Panel ariaLabel="Prochain objectif">
+        <Kicker>Prochain objectif</Kicker>
+        <p className="mt-1 text-[15px] text-[var(--oc-muted)]">
+          Ajoute une course pour que le coach prépare ton plan.
+        </p>
+        <div className="mt-3">
+          <TextLink onClick={onOpenRaces}>Ajouter une course</TextLink>
+        </div>
+      </Panel>
+    )
+  }
+
+  const days = Math.round(
+    (Date.parse(`${race.date}T00:00:00`) - Date.parse(`${today}T00:00:00`))
+    / 86_400_000,
+  )
+
+  const date = new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date(`${race.date}T00:00:00`))
+
+  const details = [
+    `${race.distanceKm.toLocaleString('fr-FR')} km`,
+    race.elevationGainM ? `D+ ${race.elevationGainM.toLocaleString('fr-FR')} m` : null,
+    date,
+  ].filter(Boolean).join(' · ')
+
+  return (
+    <Panel ariaLabel="Prochain objectif">
+      <button
+        type="button"
+        onClick={onOpenRaces}
+        className="flex w-full items-center gap-4 text-left"
+      >
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+          <Flag aria-hidden="true" className="h-5 w-5" />
+        </span>
+
+        <span className="min-w-0 flex-1">
+          <Kicker>{race.priority === 'primary' ? 'Objectif principal' : 'Prochaine course'}</Kicker>
+          <span className="block truncate text-[17px] font-bold tracking-[-0.01em] text-[var(--oc-text)]">
+            {race.name}
+          </span>
+          <span className="block text-[14px] text-[var(--oc-muted)]">
+            {details}
+          </span>
+        </span>
+
+        <span className="shrink-0 text-right">
+          <span className="block text-[28px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
+            {days}
+          </span>
+          <span className="text-[13px] text-[var(--oc-muted)]">
+            {days > 1 ? 'jours' : 'jour'}
+          </span>
+        </span>
+      </button>
+    </Panel>
+  )
+}

@@ -50,21 +50,21 @@ export function ActivityRow({
         selected
           ? (
               'workout-activity-card--selected '
-              + 'border-emerald-500/30 '
-              + 'bg-emerald-500/[0.035] '
-              + 'ring-1 ring-emerald-500/10 '
-              + 'dark:border-emerald-400/25 '
-              + 'dark:bg-emerald-400/[0.04] '
-              + 'dark:ring-emerald-400/10'
+              + 'border-[var(--oc-accent)]/30 '
+              + 'bg-[var(--oc-accent-soft)] '
+              + 'ring-1 ring-[var(--oc-accent)]/20 '
+              + ' '
+              + ' '
+              + ''
             )
           : (
-              'border-black/[0.06] '
-              + 'hover:border-black/[0.09] '
-              + 'hover:bg-slate-50/70 '
-              + 'dark:border-white/[0.07] '
-              + 'dark:bg-white/[0.02] '
-              + 'dark:hover:border-white/[0.10] '
-              + 'dark:hover:bg-white/[0.035]'
+              'border-[var(--oc-border)] '
+              + 'hover:border-[var(--oc-border-strong)] '
+              + 'hover:bg-[var(--oc-surface-hover)] '
+              + ' '
+              + ' '
+              + ' '
+              + ''
             ),
       ].join(' ')}
     >
@@ -88,10 +88,10 @@ export function ActivityRow({
             <p
               className="
                 truncate
-                text-[12.5px]
+                text-[13px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-100
+                text-[var(--oc-text)]
+               
               "
             >
               {activity.name}
@@ -101,16 +101,14 @@ export function ActivityRow({
               <span
                 className="
                   rounded-[5px]
-                  bg-emerald-500/[0.08]
+                  bg-[var(--oc-accent-soft)]
                   px-1.5
                   py-0.5
-                  text-[8.5px]
+                  text-[13px]
                   font-bold
-                  uppercase
-                  tracking-[0.03em]
-                  text-emerald-700
-                  dark:bg-emerald-400/[0.08]
-                  dark:text-emerald-400
+                                                      text-[var(--oc-accent)]
+                 
+                 
                 "
               >
                 Meilleur choix
@@ -121,9 +119,9 @@ export function ActivityRow({
           <p
             className="
               mt-0.5
-              text-[10.5px]
-              text-slate-400
-              dark:text-slate-500
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             {formatSportType(
@@ -146,7 +144,7 @@ export function ActivityRow({
             (
               'shrink-0 rounded-[6px] '
               + 'border px-1.5 py-0.5 '
-              + 'text-[9px] font-bold'
+              + 'text-[13px] font-bold'
             ),
             getMatchBadgeClass(
               activity.matchScore,
@@ -223,16 +221,14 @@ export function ActivityRow({
               <span
                 className="
                   rounded-[5px]
-                  bg-slate-100
+                  bg-[var(--oc-surface-muted)]
                   px-1.5
                   py-0.5
-                  text-[8.5px]
+                  text-[13px]
                   font-bold
-                  uppercase
-                  tracking-[0.03em]
-                  text-slate-500
-                  dark:bg-white/[0.055]
-                  dark:text-slate-400
+                                                      text-[var(--oc-muted)]
+                 
+                 
                 "
               >
                 Ressenti
@@ -246,9 +242,9 @@ export function ActivityRow({
 
               <span
                 className="
-                  text-[9.5px]
-                  text-slate-400
-                  dark:text-slate-500
+                  text-[13px]
+                  text-[var(--oc-muted)]
+                 
                 "
               >
                 {formatFeelLabel(
@@ -264,9 +260,9 @@ export function ActivityRow({
         <p
           className="
             mt-2
-            text-[9.5px]
-            text-emerald-600
-            dark:text-emerald-400
+            text-[13px]
+            text-[var(--oc-accent)]
+           
           "
         >
           Sélectionnée · cliquer pour désélectionner

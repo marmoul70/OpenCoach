@@ -236,13 +236,13 @@ export function RaceActivitySection({
           <span
             className="
               rounded-full
-              bg-emerald-500/[0.08]
+              bg-[var(--oc-accent-soft)]
               px-2
               py-0.5
-              text-[8px]
+              text-[13px]
               font-semibold
-              text-emerald-700
-              dark:text-emerald-400
+              text-[var(--oc-accent)]
+             
             "
           >
             Intervals.icu
@@ -260,7 +260,7 @@ export function RaceActivitySection({
             bg-red-50
             px-3
             py-2
-            text-[10px]
+            text-[13px]
             text-red-600
             dark:bg-red-500/[0.06]
             dark:text-red-400
@@ -278,11 +278,11 @@ export function RaceActivitySection({
           className="
             rounded-[11px]
             border
-            border-emerald-500/15
-            bg-emerald-500/[0.045]
+            border-[var(--oc-accent)]/30
+            bg-[var(--oc-accent-soft)]
             p-3
-            dark:border-emerald-400/15
-            dark:bg-emerald-400/[0.04]
+           
+           
           "
         >
           <div
@@ -343,7 +343,7 @@ export function RaceActivitySection({
                 border
                 border-[var(--oc-border)]
                 px-2.5
-                text-[9.5px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-muted)]
                 transition
@@ -461,15 +461,15 @@ export function RaceActivitySection({
                         gap-1.5
                         rounded-[8px]
                         border
-                        border-emerald-500/25
-                        bg-emerald-500/[0.07]
+                        border-[var(--oc-accent)]/30
+                        bg-[var(--oc-accent-soft)]
                         px-2.5
-                        text-[9.5px]
+                        text-[13px]
                         font-semibold
-                        text-emerald-700
+                        text-[var(--oc-accent)]
                         transition
-                        hover:bg-emerald-500/[0.12]
-                        dark:text-emerald-400
+                        hover:bg-[var(--oc-accent-soft)]
+                       
                       "
                       disabled={saving}
                       onClick={() =>

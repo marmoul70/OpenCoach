@@ -161,7 +161,7 @@ export function ToastProvider({
         className="
           pointer-events-none
           fixed
-          bottom-4
+          bottom-[calc(5rem+env(safe-area-inset-bottom))]
           right-4
           z-[100]
           flex
@@ -169,8 +169,8 @@ export function ToastProvider({
           max-w-[370px]
           flex-col
           gap-2.5
-          sm:bottom-5
           sm:right-5
+          lg:bottom-5
         "
         aria-live="polite"
         aria-atomic="false"
@@ -263,7 +263,7 @@ function ToastNotification({
       <div className="min-w-0 flex-1 pt-0.5">
         <p
           className="
-            text-[12.5px]
+            text-[13px]
             font-semibold
             leading-[1.35]
             tracking-[-0.01em]
@@ -277,7 +277,7 @@ function ToastNotification({
           <p
             className="
               mt-1
-              text-[10.5px]
+              text-[13px]
               leading-[1.55]
               text-[var(--oc-muted)]
               dark:text-[var(--oc-muted-soft)]
@@ -299,7 +299,7 @@ function ToastNotification({
               'rounded-[8px]',
               'border',
               'px-2.5',
-              'text-[10.5px]',
+              'text-[13px]',
               'font-semibold',
               'outline-none',
               'transition',
@@ -395,15 +395,15 @@ function getToastTone(
   if (type === 'success') {
     return {
       iconBackground:
-        'bg-emerald-500/[0.10] dark:bg-emerald-400/[0.10]',
+        'bg-[var(--oc-success-soft)]',
       iconColor:
-        'text-emerald-600 dark:text-emerald-400',
+        'text-[var(--oc-success)]',
       action:
-        'border-emerald-500/15 bg-emerald-500/[0.08] '
-        + 'text-emerald-700 hover:bg-emerald-500/[0.13] '
-        + 'dark:border-emerald-400/15 '
-        + 'dark:bg-emerald-400/[0.08] '
-        + 'dark:text-emerald-300',
+        'border-[var(--oc-success)]/30 bg-[var(--oc-success-soft)] '
+        + 'text-[var(--oc-success)] hover:bg-[var(--oc-success-soft)] '
+        + ' '
+        + ' '
+        + '',
     }
   }
 

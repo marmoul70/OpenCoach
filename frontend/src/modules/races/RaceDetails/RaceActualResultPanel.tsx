@@ -74,7 +74,7 @@ export function RaceActualResultPanel({
           <p
             className="
               mt-0.5
-              text-xs
+              text-[13px]
               text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]
             "
           >
@@ -86,13 +86,13 @@ export function RaceActualResultPanel({
           <span
             className="
               rounded-full
-              bg-emerald-500/[0.08]
+              bg-[var(--oc-success-soft)]
               px-2
               py-0.5
-              text-[8px]
+              text-[13px]
               font-semibold
-              text-emerald-700
-              dark:text-emerald-400
+              text-[var(--oc-success)]
+             
             "
           >
             Données réelles

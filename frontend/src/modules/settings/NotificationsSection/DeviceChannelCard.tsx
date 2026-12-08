@@ -40,7 +40,7 @@ export function DeviceChannelCard({
         border
         border-[var(--oc-border)]
         bg-[var(--oc-surface)]
-        dark:border-white/[0.065]
+       
         dark:bg-[var(--oc-surface)]
       "
     >
@@ -61,7 +61,7 @@ export function DeviceChannelCard({
             h-44
             w-44
             rounded-full
-            bg-emerald-500/[0.05]
+            bg-[var(--oc-accent-soft)]
             blur-3xl
           "
         />
@@ -92,10 +92,10 @@ export function DeviceChannelCard({
                 items-center
                 justify-center
                 rounded-[11px]
-                bg-emerald-50
-                text-emerald-600
-                dark:bg-emerald-500/[0.08]
-                dark:text-emerald-400
+                bg-[var(--oc-accent-soft)]
+                text-[var(--oc-accent)]
+               
+               
               "
             >
               <Smartphone
@@ -121,7 +121,7 @@ export function DeviceChannelCard({
                     font-bold
                     tracking-[-0.02em]
                     text-[var(--oc-text)]
-                    dark:text-white
+                   
                   "
                 >
                   Cet appareil
@@ -135,7 +135,7 @@ export function DeviceChannelCard({
               <p
                 className="
                   mt-1
-                  text-[10px]
+                  text-[13px]
                   text-[var(--oc-muted-soft)]
                   dark:text-[var(--oc-muted)]
                 "
@@ -164,7 +164,7 @@ export function DeviceChannelCard({
                 border
                 border-red-500/20
                 px-2.5
-                text-[9.5px]
+                text-[13px]
                 font-semibold
                 text-red-500
                 transition
@@ -201,13 +201,13 @@ export function DeviceChannelCard({
                 items-center
                 gap-1.5
                 rounded-[8px]
-                bg-emerald-600
+                bg-[var(--oc-accent)]
                 px-3
-                text-[10px]
+                text-[13px]
                 font-semibold
                 text-white
                 transition
-                hover:bg-emerald-700
+                hover:bg-[var(--oc-accent-hover)]
                 disabled:cursor-not-allowed
                 disabled:bg-[var(--oc-surface-muted)]
                 disabled:text-[var(--oc-muted-soft)]
@@ -235,7 +235,7 @@ export function DeviceChannelCard({
           grid-cols-2
           border-t
           border-[var(--oc-border)]
-          dark:border-white/[0.06]
+         
         "
       >
         <SummaryMetric

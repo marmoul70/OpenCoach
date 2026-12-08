@@ -45,8 +45,8 @@ export function RacePlanView({
         space-y-4
         rounded-[12px]
         border
-        border-emerald-500/20 dark:border-emerald-400/20
-        bg-emerald-500/[0.045] dark:bg-emerald-400/[0.055]
+        border-[var(--oc-accent)]/30
+        bg-[var(--oc-accent-soft)]
         p-4
       "
     >
@@ -58,13 +58,13 @@ export function RacePlanView({
           text-[var(--oc-text)]
         "
       >
-        <span className="text-emerald-600 dark:text-emerald-400">
+        <span className="text-[var(--oc-accent)]">
           <ClipboardList size={16} />
         </span>
         Plan de course
       </div>
 
-      <div className="flex flex-wrap gap-2 text-[11px]">
+      <div className="flex flex-wrap gap-2 text-[13px]">
         {plan.km_effort != null && (
           <span className="rounded-full border border-[var(--oc-border)] px-2.5 py-1">
             {plan.km_effort.toLocaleString('fr-FR')} km-effort
@@ -81,10 +81,10 @@ export function RacePlanView({
           <span
             className="
               rounded-full
-              bg-emerald-500/[0.12]
+              bg-[var(--oc-accent-soft)]
               px-2.5 py-1
               font-semibold
-              text-emerald-700 dark:text-emerald-400
+              text-[var(--oc-accent)]
             "
           >
             {VERDICT_LABELS[plan.verdict] ?? plan.verdict}
@@ -92,7 +92,7 @@ export function RacePlanView({
         )}
       </div>
 
-      <p className="text-[12px] leading-[1.55] text-[var(--oc-text-secondary)]">
+      <p className="text-[13px] leading-[1.55] text-[var(--oc-text-secondary)]">
         {plan.summary}
       </p>
 
@@ -102,10 +102,8 @@ export function RacePlanView({
             <h4
               className="
                 mb-1.5
-                text-[11.5px]
-                font-bold uppercase
-                tracking-[0.05em]
-                text-[var(--oc-text)]
+                text-[13px]
+                font-bold                                 text-[var(--oc-text)]
               "
             >
               {section.title}
@@ -115,7 +113,7 @@ export function RacePlanView({
                 list-disc
                 space-y-1
                 pl-5
-                text-[12px]
+                text-[13px]
                 leading-[1.55]
                 text-[var(--oc-text-secondary)]
               "
@@ -168,7 +166,7 @@ export function RacePlanSection({
 
   if (error) {
     return (
-      <p className="text-[11px] text-[var(--oc-muted)]">
+      <p className="text-[13px] text-[var(--oc-muted)]">
         {error}
       </p>
     )
@@ -176,7 +174,7 @@ export function RacePlanSection({
 
   if (!plan) {
     return (
-      <div className="flex items-center gap-2 text-[11px] text-[var(--oc-muted)]">
+      <div className="flex items-center gap-2 text-[13px] text-[var(--oc-muted)]">
         <LoaderCircle size={14} className="animate-spin" />
         Préparation du plan de course…
       </div>

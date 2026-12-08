@@ -61,11 +61,9 @@ export function CompletedRace({
         <div>
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.08em]
-              text-[var(--oc-muted-soft)]
+                                          text-[var(--oc-muted-soft)]
             "
           >
             Résultat
@@ -74,7 +72,7 @@ export function CompletedRace({
           <p
             className="
               mt-1
-              text-[11px]
+              text-[13px]
               text-[var(--oc-muted)]
               dark:text-[var(--oc-muted-soft)]
             "
@@ -148,11 +146,9 @@ export function CompletedRace({
           >
             <p
               className="
-                text-[9px]
+                text-[13px]
                 font-bold
-                uppercase
-                tracking-[0.07em]
-                text-[var(--oc-muted-soft)]
+                                                text-[var(--oc-muted-soft)]
               "
             >
               Classement
@@ -187,11 +183,9 @@ export function CompletedRace({
         >
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.07em]
-              text-[var(--oc-muted-soft)]
+                                          text-[var(--oc-muted-soft)]
             "
           >
             Notes
@@ -201,7 +195,7 @@ export function CompletedRace({
             className="
               mt-1.5
               whitespace-pre-wrap
-              text-[12px]
+              text-[13px]
               leading-5
               text-[var(--oc-text-secondary)]
               dark:text-[var(--oc-muted-soft)]

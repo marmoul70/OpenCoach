@@ -539,9 +539,9 @@ export function TrainingDetails({
       <section
         className="
           border-b
-          border-black/[0.06]
+          border-[var(--oc-border)]
           pb-3
-          dark:border-white/[0.07]
+         
         "
       >
         <SessionHeader
@@ -564,9 +564,9 @@ export function TrainingDetails({
           className="
             mt-2.5
             border-t
-            border-slate-100
+            border-[var(--oc-border)]
             pt-2
-            dark:border-white/[0.055]
+           
           "
         >
           <IntervalsSyncStatus
@@ -605,10 +605,10 @@ export function TrainingDetails({
             ) : session.type === 'supplementary' ? (
               <p
                 className="
-                  text-[11.5px]
+                  text-[13px]
                   leading-5
-                  text-slate-500
-                  dark:text-slate-400
+                  text-[var(--oc-muted)]
+                 
                 "
               >
                 Cette activité a été réalisée en dehors
@@ -620,10 +620,10 @@ export function TrainingDetails({
             ) : (
               <p
                 className="
-                  text-[11.5px]
+                  text-[13px]
                   leading-5
-                  text-slate-500
-                  dark:text-slate-400
+                  text-[var(--oc-muted)]
+                 
                 "
               >
                 Aucun débriefing n'est disponible

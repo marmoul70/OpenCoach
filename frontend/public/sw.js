@@ -2,10 +2,10 @@ const CACHE_PREFIX =
   'opencoach'
 
 const SHELL_CACHE =
-  `${CACHE_PREFIX}-shell-v1`
+  `${CACHE_PREFIX}-shell-v2`
 
 const RUNTIME_CACHE =
-  `${CACHE_PREFIX}-runtime-v1`
+  `${CACHE_PREFIX}-runtime-v2`
 
 
 const SHELL_FILES = [

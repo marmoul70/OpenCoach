@@ -225,10 +225,10 @@ export function CreateAccountPage({
         min-h-[100dvh]
         items-center
         justify-center
-        bg-[#f5f7f6]
+        bg-[var(--oc-page)]
         px-4
         py-8
-        dark:bg-[#0b1014]
+       
       "
     >
       <div
@@ -247,11 +247,11 @@ export function CreateAccountPage({
             inline-flex
             items-center
             gap-1.5
-            text-[10.5px]
+            text-[13px]
             font-semibold
-            text-slate-400
-            hover:text-slate-700
-            dark:hover:text-slate-200
+            text-[var(--oc-muted)]
+            hover:text-[var(--oc-text-secondary)]
+           
           "
         >
           <ArrowLeft
@@ -285,8 +285,8 @@ export function CreateAccountPage({
               text-[22px]
               font-bold
               tracking-[-0.04em]
-              text-slate-950
-              dark:text-white
+              text-[var(--oc-text)]
+             
             "
           >
             Créer un compte
@@ -295,9 +295,9 @@ export function CreateAccountPage({
           <p
             className="
               mt-1
-              text-[11.5px]
-              text-slate-500
-              dark:text-slate-400
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             Configurez votre espace OpenCoach.
@@ -312,12 +312,12 @@ export function CreateAccountPage({
           className="
             rounded-[16px]
             border
-            border-black/[0.07]
-            bg-white
+            border-[var(--oc-border)]
+            bg-[var(--oc-surface)]
             p-4
             shadow-sm
-            dark:border-white/[0.075]
-            dark:bg-[#151b1f]
+           
+           
           "
         >
           <div
@@ -335,10 +335,10 @@ export function CreateAccountPage({
                 items-center
                 justify-center
                 rounded-[10px]
-                bg-emerald-50
-                text-emerald-600
-                dark:bg-emerald-500/10
-                dark:text-emerald-400
+                bg-[var(--oc-accent-soft)]
+                text-[var(--oc-accent)]
+               
+               
               "
             >
               <UserPlus
@@ -351,8 +351,8 @@ export function CreateAccountPage({
                 className="
                   text-[13px]
                   font-semibold
-                  text-slate-900
-                  dark:text-white
+                  text-[var(--oc-text)]
+                 
                 "
               >
                 Votre compte
@@ -360,8 +360,8 @@ export function CreateAccountPage({
 
               <p
                 className="
-                  text-[10px]
-                  text-slate-400
+                  text-[13px]
+                  text-[var(--oc-muted)]
                 "
               >
                 Informations personnelles
@@ -442,22 +442,20 @@ export function CreateAccountPage({
               mt-3
               rounded-[10px]
               border
-              border-emerald-500/15
-              bg-emerald-500/[0.05]
+              border-[var(--oc-accent)]/30
+              bg-[var(--oc-accent-soft)]
               px-3
               py-2.5
-              dark:border-emerald-400/15
-              dark:bg-emerald-400/[0.05]
+             
+             
             "
           >
             <p
               className="
-                text-[8.5px]
+                text-[13px]
                 font-bold
-                uppercase
-                tracking-[0.1em]
-                text-emerald-600
-                dark:text-emerald-400
+                                                text-[var(--oc-accent)]
+               
               "
             >
               Identifiant OpenCoach
@@ -476,8 +474,8 @@ export function CreateAccountPage({
                   font-mono
                   text-[15px]
                   font-semibold
-                  text-slate-900
-                  dark:text-white
+                  text-[var(--oc-text)]
+                 
                 "
               >
                 {identifier}
@@ -485,8 +483,8 @@ export function CreateAccountPage({
 
               <span
                 className="
-                  text-[9px]
-                  text-slate-400
+                  text-[13px]
+                  text-[var(--oc-muted)]
                 "
               >
                 automatique
@@ -496,8 +494,8 @@ export function CreateAccountPage({
             <p
               className="
                 mt-1
-                text-[9px]
-                text-slate-400
+                text-[13px]
+                text-[var(--oc-muted)]
               "
             >
               2 lettres du nom +
@@ -565,14 +563,14 @@ export function CreateAccountPage({
                 mt-3
                 rounded-[9px]
                 border
-                border-emerald-500/15
-                bg-emerald-50
+                border-[var(--oc-accent)]/30
+                bg-[var(--oc-accent-soft)]
                 px-3
                 py-2.5
-                text-[10.5px]
-                text-emerald-700
-                dark:bg-emerald-500/10
-                dark:text-emerald-400
+                text-[13px]
+                text-[var(--oc-accent)]
+               
+               
               "
             >
               <p
@@ -593,8 +591,7 @@ export function CreateAccountPage({
                   font-mono
                   text-[15px]
                   font-bold
-                  tracking-[0.08em]
-                "
+                                  "
               >
                 {createdUsername}
               </p>
@@ -627,7 +624,7 @@ export function CreateAccountPage({
                 bg-amber-50
                 px-3
                 py-2
-                text-[10.5px]
+                text-[13px]
                 font-medium
                 text-amber-700
                 dark:bg-amber-500/10
@@ -654,13 +651,13 @@ export function CreateAccountPage({
               justify-center
               gap-2
               rounded-[11px]
-              bg-emerald-600
-              text-[12.5px]
+              bg-[var(--oc-accent)]
+              text-[13px]
               font-semibold
               text-white
-              hover:bg-emerald-700
-              dark:bg-emerald-500
-              dark:hover:bg-emerald-400
+              hover:bg-[var(--oc-accent-hover)]
+             
+             
             "
           >
             <UserPlus
@@ -683,8 +680,8 @@ export function CreateAccountPage({
             items-center
             justify-center
             gap-1.5
-            text-[9.5px]
-            text-slate-400
+            text-[13px]
+            text-[var(--oc-muted)]
           "
         >
           <ShieldCheck
@@ -714,10 +711,10 @@ function Field({
         className="
           mb-1.5
           block
-          text-[10.5px]
+          text-[13px]
           font-semibold
-          text-slate-500
-          dark:text-slate-400
+          text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -731,11 +728,11 @@ function Field({
           gap-2
           rounded-[9px]
           border
-          border-slate-200
-          bg-slate-50
+          border-[var(--oc-border)]
+          bg-[var(--oc-surface-muted)]
           px-3
-          dark:border-white/[0.08]
-          dark:bg-white/[0.04]
+         
+         
         "
       >
         <Icon
@@ -743,7 +740,7 @@ function Field({
             h-3.5
             w-3.5
             shrink-0
-            text-slate-400
+            text-[var(--oc-muted)]
           "
         />
 

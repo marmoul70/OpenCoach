@@ -1,0 +1,75 @@
+/**
+ * Notifications récentes et compteur des non lues, partagés par le badge
+ * de l'avatar et la liste du panneau de profil.
+ */
+
+import {
+  useCallback,
+  useEffect,
+  useState,
+} from 'react'
+
+import {
+  fetchNotifications,
+  markNotificationRead,
+  type AppNotification,
+} from '../../modules/notifications/notificationsApi'
+
+
+export interface NotificationFeed {
+  items: AppNotification[]
+  unreadCount: number
+  loaded: boolean
+  refresh: () => Promise<void>
+  markRead: (notification: AppNotification) => Promise<void>
+}
+
+
+export function useNotificationFeed(): NotificationFeed {
+  const [items, setItems] = useState<AppNotification[]>([])
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [loaded, setLoaded] = useState(false)
+
+  const refresh = useCallback(async () => {
+    try {
+      const data = await fetchNotifications({ limit: 6 })
+      setItems(data.items)
+      setUnreadCount(data.unread_count)
+    } catch {
+      // Le centre complet affichera l'erreur si l'API est indisponible.
+    } finally {
+      setLoaded(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    void refresh()
+
+    const interval = window.setInterval(() => void refresh(), 60_000)
+    const onChange = () => void refresh()
+
+    window.addEventListener('focus', onChange)
+    window.addEventListener('opencoach:notifications-updated', onChange)
+
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', onChange)
+      window.removeEventListener('opencoach:notifications-updated', onChange)
+    }
+  }, [refresh])
+
+  const markRead = useCallback(async (notification: AppNotification) => {
+    if (notification.read_at) {
+      return
+    }
+
+    try {
+      await markNotificationRead(notification.id)
+      await refresh()
+    } catch {
+      // La notification reste non lue si la mise à jour échoue.
+    }
+  }, [refresh])
+
+  return { items, unreadCount, loaded, refresh, markRead }
+}

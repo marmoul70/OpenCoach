@@ -102,11 +102,11 @@ export function ShoeRow({
         overflow-hidden
         rounded-[11px]
         border
-        border-black/[0.055]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-        dark:border-white/[0.06]
-        dark:bg-white/[0.025]
+       
+       
       "
     >
       <div className="p-2.5">
@@ -126,10 +126,10 @@ export function ShoeRow({
               items-center
               justify-center
               rounded-[9px]
-              bg-emerald-50
-              text-emerald-600
-              dark:bg-emerald-400/10
-              dark:text-emerald-300
+              bg-[var(--oc-accent-soft)]
+              text-[var(--oc-accent)]
+             
+             
             "
           >
             <Route
@@ -155,10 +155,10 @@ export function ShoeRow({
               <span
                 className="
                   truncate
-                  text-[10.5px]
+                  text-[13px]
                   font-semibold
-                  text-slate-800
-                  dark:text-slate-100
+                  text-[var(--oc-text)]
+                 
                 "
               >
                 {gearName(
@@ -174,7 +174,7 @@ export function ShoeRow({
                     w-1.5
                     shrink-0
                     rounded-full
-                    bg-emerald-500
+                    bg-[var(--oc-accent)]
                   "
                 />
               )}
@@ -183,9 +183,9 @@ export function ShoeRow({
             <div
               className="
                 mt-0.5
-                text-[9px]
-                text-slate-400
-                dark:text-slate-500
+                text-[13px]
+                text-[var(--oc-muted)]
+               
               "
             >
               {shoe.distanceKm}
@@ -234,16 +234,16 @@ export function ShoeRow({
               inline-flex
               rounded-full
               border
-              border-emerald-200
-              bg-emerald-50
+              border-[var(--oc-accent)]/30
+              bg-[var(--oc-accent-soft)]
               px-2
               py-0.5
-              text-[8.5px]
+              text-[13px]
               font-semibold
-              text-emerald-700
-              dark:border-emerald-400/15
-              dark:bg-emerald-400/10
-              dark:text-emerald-300
+              text-[var(--oc-accent)]
+             
+             
+             
             "
           >
             {shoeCategoryLabel(
@@ -259,7 +259,7 @@ export function ShoeRow({
               rounded-full
               px-2
               py-0.5
-              text-[8.5px]
+              text-[13px]
               font-semibold
               ${
                 status === 'critical'
@@ -277,10 +277,10 @@ export function ShoeRow({
                       dark:text-amber-300
                     `
                     : `
-                      bg-emerald-50
-                      text-emerald-600
-                      dark:bg-emerald-400/10
-                      dark:text-emerald-300
+                      bg-[var(--oc-accent-soft)]
+                      text-[var(--oc-accent)]
+                     
+                     
                     `
               }
             `}
@@ -297,7 +297,7 @@ export function ShoeRow({
                     : status
                       === 'warning'
                       ? 'bg-amber-500'
-                      : 'bg-emerald-500'
+                      : 'bg-[var(--oc-accent)]'
                 }
               `}
             />
@@ -317,8 +317,8 @@ export function ShoeRow({
               h-1
               overflow-hidden
               rounded-full
-              bg-slate-100
-              dark:bg-white/[0.06]
+              bg-[var(--oc-surface-muted)]
+             
             "
           >
             <div
@@ -333,7 +333,7 @@ export function ShoeRow({
                     : status
                       === 'warning'
                       ? 'bg-amber-500'
-                      : 'bg-emerald-500'
+                      : 'bg-[var(--oc-accent)]'
                 }
               `}
               style={{
@@ -376,7 +376,7 @@ export function ShoeRow({
             />
 
             <label className="col-span-2">
-              <span className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+              <span className="mb-1 block text-[13px] font-semibold text-[var(--oc-muted)]">
                 Catégorie
               </span>
               <select
@@ -397,15 +397,15 @@ export function ShoeRow({
                   w-full
                   rounded-[8px]
                   border
-                  border-black/[0.07]
-                  bg-white
+                  border-[var(--oc-border)]
+                  bg-[var(--oc-surface)]
                   px-2
-                  text-[10px]
-                  text-slate-700
+                  text-[13px]
+                  text-[var(--oc-text-secondary)]
                   outline-none
-                  dark:border-white/[0.07]
-                  dark:bg-white/[0.035]
-                  dark:text-slate-300
+                 
+                 
+                 
                 "
               >
                 <option value="road">Route</option>
@@ -415,7 +415,7 @@ export function ShoeRow({
             </label>
 
             <label>
-              <span className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+              <span className="mb-1 block text-[13px] font-semibold text-[var(--oc-muted)]">
                 Km actuels
               </span>
               <MiniInput
@@ -433,7 +433,7 @@ export function ShoeRow({
             </label>
 
             <label>
-              <span className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+              <span className="mb-1 block text-[13px] font-semibold text-[var(--oc-muted)]">
                 Alerte (km)
               </span>
               <MiniInput
@@ -453,7 +453,7 @@ export function ShoeRow({
             </label>
 
             <label className="col-span-2">
-              <span className="mb-1 block text-[8.5px] font-semibold uppercase tracking-[0.06em] text-slate-400">
+              <span className="mb-1 block text-[13px] font-semibold text-[var(--oc-muted)]">
                 Km maximum
               </span>
               <MiniInput
@@ -494,16 +494,16 @@ export function ShoeRow({
                 col-span-2
                 rounded-[7px]
                 border
-                border-emerald-500/20
-                bg-emerald-500/[0.06]
+                border-[var(--oc-accent)]/30
+                bg-[var(--oc-accent-soft)]
                 px-2
                 py-1.5
-                text-[8.5px]
+                text-[13px]
                 font-semibold
-                text-emerald-700
+                text-[var(--oc-accent)]
                 transition
-                hover:bg-emerald-500/[0.1]
-                dark:text-emerald-300
+                hover:bg-[var(--oc-accent-soft)]
+               
               "
             >
               {expanded
@@ -521,18 +521,18 @@ export function ShoeRow({
               className="
                 rounded-[7px]
                 border
-                border-black/[0.06]
-                bg-slate-50
+                border-[var(--oc-border)]
+                bg-[var(--oc-surface-muted)]
                 px-2
                 py-1.5
-                text-[8.5px]
+                text-[13px]
                 font-medium
-                text-slate-600
+                text-[var(--oc-text-secondary)]
                 transition
-                hover:bg-slate-100
-                dark:border-white/[0.06]
-                dark:bg-white/[0.035]
-                dark:text-slate-300
+                hover:bg-[var(--oc-surface-hover)]
+               
+               
+               
               "
             >
               {shoe.preferred
@@ -561,18 +561,18 @@ export function ShoeRow({
               className="
                 rounded-[7px]
                 border
-                border-black/[0.06]
-                bg-slate-50
+                border-[var(--oc-border)]
+                bg-[var(--oc-surface-muted)]
                 px-2
                 py-1.5
-                text-[8.5px]
+                text-[13px]
                 font-medium
-                text-slate-600
+                text-[var(--oc-text-secondary)]
                 transition
-                hover:bg-slate-100
-                dark:border-white/[0.06]
-                dark:bg-white/[0.035]
-                dark:text-slate-300
+                hover:bg-[var(--oc-surface-hover)]
+               
+               
+               
               "
             >
               {shoe.active
@@ -600,7 +600,7 @@ export function ShoeRow({
                 bg-red-50/60
                 px-2
                 py-1.5
-                text-[8.5px]
+                text-[13px]
                 font-medium
                 text-red-500
                 transition

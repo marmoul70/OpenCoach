@@ -38,7 +38,7 @@
   background:
     linear-gradient(
       135deg,
-      rgb(16 185 129 / 0.055),
+      rgb(46 91 255 / 0.055),
       transparent 42%
     ),
     var(--oc-surface);
@@ -50,7 +50,7 @@
   background:
     linear-gradient(
       135deg,
-      rgb(16 185 129 / 0.07),
+      rgb(46 91 255 / 0.07),
       transparent 45%
     ),
     var(--oc-surface);
@@ -138,7 +138,7 @@
 
   text-align: center;
 
-  font-size: 11.5px !important;
+  font-size: 13px !important;
   line-height: 1.35;
   font-weight: 600 !important;
 
@@ -241,7 +241,7 @@
 }
 
 .training-details-v3 details > summary span:last-child {
-  font-size: 10px !important;
+  font-size: 13px !important;
   color: var(--oc-muted) !important;
 }
 
@@ -250,12 +250,12 @@
  * Fine accent line for open section
  */
 .training-details-v3 details[open] {
-  border-color: rgb(16 185 129 / 0.18) !important;
+  border-color: rgb(46 91 255 / 0.18) !important;
 }
 
 .training-details-v3 details[open] > summary {
   box-shadow:
-    inset 3px 0 0 rgb(16 185 129 / 0.8);
+    inset 3px 0 0 rgb(46 91 255 / 0.8);
 }
 
 
@@ -311,7 +311,7 @@
   background:
     linear-gradient(
       to bottom,
-      rgb(16 185 129 / 0.35),
+      rgb(46 91 255 / 0.35),
       rgb(148 163 184 / 0.15)
     );
 }
@@ -355,23 +355,23 @@
   align-items: center;
   justify-content: center;
 
-  border: 1px solid rgb(16 185 129 / 0.18);
+  border: 1px solid rgb(46 91 255 / 0.18);
 
-  background: #ecfdf5 !important;
+  background: var(--oc-accent-soft) !important;
 
-  color: #047857 !important;
+  color: var(--oc-accent) !important;
 
-  font-size: 10px !important;
+  font-size: 13px !important;
   font-weight: 750 !important;
 }
 
 [data-theme="dark"]
 .training-guidance-v3__stage > div:first-child > span:first-child {
-  border-color: rgb(16 185 129 / 0.22);
+  border-color: rgb(46 91 255 / 0.22);
 
-  background: rgb(16 185 129 / 0.09) !important;
+  background: rgb(46 91 255 / 0.09) !important;
 
-  color: #34d399 !important;
+  color: var(--oc-accent) !important;
 }
 
 
@@ -413,12 +413,12 @@
 }
 
 .training-guidance-v3__step p {
-  font-size: 11px !important;
+  font-size: 13px !important;
   line-height: 1.55 !important;
 }
 
 .training-guidance-v3__step p:first-child {
-  font-size: 12.5px !important;
+  font-size: 13px !important;
   font-weight: 650 !important;
 
   color: var(--oc-text) !important;
@@ -461,8 +461,8 @@
 }
 
 .training-guidance-v3 section[class*="border-emerald-500"] {
-  border-color: rgb(16 185 129 / 0.16) !important;
-  background: rgb(16 185 129 / 0.055) !important;
+  border-color: rgb(46 91 255 / 0.16) !important;
+  background: rgb(46 91 255 / 0.055) !important;
 }
 
 
@@ -493,12 +493,12 @@
 /* Selected activity */
 .training-details-v3
 button.workout-activity-card--selected {
-  border-color: rgb(16 185 129 / 0.45) !important;
+  border-color: rgb(46 91 255 / 0.45) !important;
 
-  background: rgb(16 185 129 / 0.055) !important;
+  background: rgb(46 91 255 / 0.055) !important;
 
   box-shadow:
-    inset 3px 0 0 #10b981 !important;
+    inset 3px 0 0 var(--oc-accent) !important;
 }
 
 
@@ -548,7 +548,7 @@ section[class*="border-t"] {
     min-height: 42px !important;
     padding: 7px 8px !important;
 
-    font-size: 11px !important;
+    font-size: 13px !important;
   }
 
   .training-details-v3__hero > div:nth-child(2) > span::after {
@@ -645,12 +645,12 @@ section[class*="border-t"] {
 .training-guidance-v3__stage:nth-child(2)
 .training-guidance-v3__step {
   border-color:
-    rgb(16 185 129 / 0.18) !important;
+    rgb(46 91 255 / 0.18) !important;
 
   background:
     linear-gradient(
       135deg,
-      rgb(16 185 129 / 0.06),
+      rgb(46 91 255 / 0.06),
       transparent 60%
     ),
     var(--oc-surface-muted) !important;
@@ -662,7 +662,7 @@ section[class*="border-t"] {
   background:
     linear-gradient(
       135deg,
-      rgb(16 185 129 / 0.07),
+      rgb(46 91 255 / 0.07),
       transparent 60%
     ),
     var(--oc-surface-muted) !important;
@@ -713,7 +713,7 @@ h3 {
 .training-guidance-v3__step
 > div:first-child
 > p {
-  font-size: 12.5px !important;
+  font-size: 13px !important;
 }
 
 
@@ -763,15 +763,15 @@ h3 {
   overflow: hidden;
 
   border:
-    1px solid rgb(16 185 129 / 0.16) !important;
+    1px solid rgb(46 91 255 / 0.16) !important;
 
   border-radius: 10px !important;
 
   background:
     linear-gradient(
       135deg,
-      rgb(16 185 129 / 0.08),
-      rgb(16 185 129 / 0.025)
+      rgb(46 91 255 / 0.08),
+      rgb(46 91 255 / 0.025)
     ) !important;
 
   padding:
@@ -783,8 +783,8 @@ h3 {
   background:
     linear-gradient(
       135deg,
-      rgb(16 185 129 / 0.09),
-      rgb(16 185 129 / 0.025)
+      rgb(46 91 255 / 0.09),
+      rgb(46 91 255 / 0.025)
     ) !important;
 }
 
@@ -900,10 +900,10 @@ h3 {
  */
 .workout-activity-card:hover:not(:disabled) {
   border-color:
-    rgb(16 185 129 / 0.28) !important;
+    rgb(46 91 255 / 0.28) !important;
 
   background:
-    rgb(16 185 129 / 0.035) !important;
+    rgb(46 91 255 / 0.035) !important;
 }
 
 
@@ -912,13 +912,13 @@ h3 {
  */
 .workout-activity-card--selected {
   border-color:
-    rgb(16 185 129 / 0.45) !important;
+    rgb(46 91 255 / 0.45) !important;
 
   background:
-    rgb(16 185 129 / 0.055) !important;
+    rgb(46 91 255 / 0.055) !important;
 
   box-shadow:
-    inset 3px 0 0 #10b981 !important;
+    inset 3px 0 0 var(--oc-accent) !important;
 }
 
 
@@ -928,7 +928,7 @@ h3 {
 .workout-activity-card
 p.font-semibold {
   font-size:
-    12.5px !important;
+    13px !important;
 
   color:
     var(--oc-text) !important;
@@ -948,7 +948,7 @@ p.font-semibold {
 .workout-activity-card
 .text-sm {
   font-size:
-    10.5px !important;
+    13px !important;
 }
 
 
@@ -973,13 +973,13 @@ p.font-semibold {
     0 !important;
 
   background:
-    #059669 !important;
+    var(--oc-accent) !important;
 
   color:
     var(--oc-surface) !important;
 
   font-size:
-    11.5px !important;
+    13px !important;
 
   font-weight:
     650 !important;
@@ -988,7 +988,7 @@ p.font-semibold {
 .workout-activity-panel
 .workout-activity-validate-button:hover:not(:disabled) {
   background:
-    #047857 !important;
+    var(--oc-accent) !important;
 }
 
 .workout-activity-panel
@@ -1016,7 +1016,7 @@ p.font-semibold {
     14px !important;
 
   border:
-    1px solid rgb(16 185 129 / 0.14) !important;
+    1px solid rgb(46 91 255 / 0.14) !important;
 
   border-radius:
     11px !important;
@@ -1024,7 +1024,7 @@ p.font-semibold {
   background:
     linear-gradient(
       145deg,
-      rgb(16 185 129 / 0.055),
+      rgb(46 91 255 / 0.055),
       transparent 46%
     ),
     var(--oc-surface) !important;
@@ -1035,7 +1035,7 @@ p.font-semibold {
   background:
     linear-gradient(
       145deg,
-      rgb(16 185 129 / 0.07),
+      rgb(46 91 255 / 0.07),
       transparent 48%
     ),
     var(--oc-surface-muted) !important;
@@ -1048,13 +1048,12 @@ p.font-semibold {
 .workout-debrief-card
 .text-xs.font-semibold.uppercase {
   font-size:
-    9px !important;
+    13px !important;
 
-  letter-spacing:
-    0.12em !important;
+  letter-spacing: normal !important;
 
   color:
-    #059669 !important;
+    var(--oc-accent) !important;
 }
 
 
@@ -1091,7 +1090,7 @@ p.font-semibold {
     12px !important;
 
   font-size:
-    11.5px !important;
+    13px !important;
 
   line-height:
     1.6 !important;
@@ -1114,7 +1113,7 @@ p.font-semibold {
 .workout-debrief-card
 ul {
   font-size:
-    11px !important;
+    13px !important;
 
   line-height:
     1.5;
@@ -1251,7 +1250,7 @@ ul {
 details[open]
 > summary {
   background:
-    rgb(16 185 129 / 0.018);
+    rgb(46 91 255 / 0.018);
 }
 
 [data-theme="dark"]
@@ -1259,7 +1258,7 @@ details[open]
 details[open]
 > summary {
   background:
-    rgb(16 185 129 / 0.022);
+    rgb(46 91 255 / 0.022);
 }
 
 
@@ -1286,7 +1285,7 @@ details[open]
 > div:first-child
 h3 {
   color:
-    #059669 !important;
+    var(--oc-accent) !important;
 }
 
 [data-theme="dark"]
@@ -1294,7 +1293,7 @@ h3 {
 > div:first-child
 h3 {
   color:
-    #34d399 !important;
+    var(--oc-accent) !important;
 }
 
 
@@ -1356,13 +1355,12 @@ h3 {
 .rounded-xl.border
 .text-xs.font-semibold.uppercase {
   font-size:
-    8.5px !important;
+    13px !important;
 
-  letter-spacing:
-    0.12em !important;
+  letter-spacing: normal !important;
 
   color:
-    #059669 !important;
+    var(--oc-accent) !important;
 }
 
 
@@ -1425,10 +1423,10 @@ section
     8px;
 
   background:
-    rgb(16 185 129 / 0.07);
+    rgb(46 91 255 / 0.07);
 
   color:
-    #059669;
+    var(--oc-accent);
 }
 
 [data-theme="dark"]
@@ -1437,10 +1435,10 @@ section
 > div:first-child
 > span:first-child {
   background:
-    rgb(16 185 129 / 0.08);
+    rgb(46 91 255 / 0.08);
 
   color:
-    #34d399;
+    var(--oc-accent);
 }
 
 
@@ -1451,7 +1449,7 @@ section p,
 .workout-coach-context
 section li {
   font-size:
-    11px !important;
+    13px !important;
 
   line-height:
     1.55 !important;
@@ -1531,7 +1529,7 @@ section[class*="border-amber-500"] {
     3px;
 
   background:
-    #10b981;
+    var(--oc-accent);
 }
 
 
@@ -1739,8 +1737,8 @@ svg {
 .training-session-metric__label {
   margin-top: 4px !important;
   color: var(--oc-muted) !important;
-  font-size: 10px !important;
-  letter-spacing: 0.09em !important;
+  font-size: 13px !important;
+  letter-spacing: normal !important;
 }
 
 
@@ -1757,7 +1755,7 @@ svg {
 }
 
 .workout-activity-card .text-sm {
-  font-size: 11.5px !important;
+  font-size: 13px !important;
 }
 
 .workout-activity-card > div:nth-child(2) {
@@ -1766,7 +1764,7 @@ svg {
 }
 
 .workout-activity-card > div:nth-child(2) > div > span:last-child {
-  font-size: 11.5px !important;
+  font-size: 13px !important;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1788,13 +1786,13 @@ svg {
 
 .workout-debrief-card > p {
   margin-top: 2px !important;
-  font-size: 12.5px !important;
+  font-size: 13px !important;
   line-height: 1.7 !important;
   color: var(--oc-text-secondary) !important;
 }
 
 .workout-debrief-card ul {
-  font-size: 12px !important;
+  font-size: 13px !important;
   line-height: 1.65 !important;
 }
 
@@ -1813,7 +1811,7 @@ svg {
   }
 
   .training-session-metric__label {
-    font-size: 9px !important;
+    font-size: 13px !important;
   }
 
   .workout-activity-card {
@@ -1834,7 +1832,7 @@ svg {
   color: var(--oc-text) !important;
   font-size: 13px !important;
   font-weight: 750 !important;
-  letter-spacing: 0.045em !important;
+  letter-spacing: normal !important;
 }
 
 .training-guidance-v3__stage:nth-child(2)
@@ -1855,7 +1853,7 @@ svg {
 
 .training-guidance-v3__step-description {
   color: var(--oc-text-secondary) !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   line-height: 1.65 !important;
 }
 
@@ -1873,7 +1871,7 @@ svg {
 
 .training-guidance-v3__interval > div:first-child > p {
   color: var(--oc-text-secondary) !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1884,13 +1882,13 @@ svg {
 
 .training-guidance-v3__target-value > span:last-child {
   color: var(--oc-text) !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums;
 }
 
 .training-guidance-v3__step > div > div > span {
-  font-size: 11px !important;
+  font-size: 13px !important;
 }
 
 .workout-coach-context > summary {
@@ -1899,7 +1897,7 @@ svg {
 }
 
 .workout-coach-context > summary > div > span:last-child {
-  font-size: 11px !important;
+  font-size: 13px !important;
 }
 
 .workout-coach-context > div {
@@ -1924,7 +1922,7 @@ svg {
 .workout-coach-context section > p,
 .workout-coach-context section ul {
   color: var(--oc-text-secondary) !important;
-  font-size: 12px !important;
+  font-size: 13px !important;
   line-height: 1.7 !important;
 }
 
@@ -1938,11 +1936,11 @@ svg {
   }
 
   .training-guidance-v3__step-title {
-    font-size: 12.5px !important;
+    font-size: 13px !important;
   }
 
   .training-guidance-v3__step-description {
-    font-size: 11.5px !important;
+    font-size: 13px !important;
   }
 
   .training-guidance-v3__interval > div:first-child > div > p:last-child {

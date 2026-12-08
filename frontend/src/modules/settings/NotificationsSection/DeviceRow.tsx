@@ -32,7 +32,7 @@ export function DeviceRow({
           ? (
               'border-t '
               + 'border-[var(--oc-border)] '
-              + 'dark:border-white/[0.06]'
+              + ''
             )
           : '',
       ].join(' ')}
@@ -76,7 +76,7 @@ export function DeviceRow({
           <p
             className="
               truncate
-              text-[10.5px]
+              text-[13px]
               font-semibold
               text-[var(--oc-text-secondary)]
               dark:text-[var(--oc-muted-soft)]
@@ -92,14 +92,14 @@ export function DeviceRow({
                 items-center
                 gap-1
                 rounded-full
-                bg-emerald-50
+                bg-[var(--oc-accent-soft)]
                 px-1.5
                 py-0.5
-                text-[8px]
+                text-[13px]
                 font-semibold
-                text-emerald-700
-                dark:bg-emerald-500/[0.08]
-                dark:text-emerald-400
+                text-[var(--oc-accent)]
+               
+               
               "
             >
               <span
@@ -107,7 +107,7 @@ export function DeviceRow({
                   h-1
                   w-1
                   rounded-full
-                  bg-emerald-500
+                  bg-[var(--oc-accent)]
                 "
               />
 
@@ -119,7 +119,7 @@ export function DeviceRow({
         <p
           className="
             mt-0.5
-            text-[9px]
+            text-[13px]
             text-[var(--oc-muted-soft)]
             dark:text-[var(--oc-muted)]
           "

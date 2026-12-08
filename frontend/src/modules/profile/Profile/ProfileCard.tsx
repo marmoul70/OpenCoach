@@ -34,12 +34,12 @@ export function ProfileCard({
       className="
         rounded-[14px]
         border
-        border-black/[0.07]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         p-3.5
         shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-        dark:border-white/[0.075]
-        dark:bg-[#151b1f]
+       
+       
         sm:p-4
       "
     >
@@ -67,10 +67,10 @@ export function ProfileCard({
               items-center
               justify-center
               rounded-[9px]
-              bg-emerald-50
-              text-emerald-600
-              dark:bg-emerald-500/[0.08]
-              dark:text-emerald-400
+              bg-[var(--oc-accent-soft)]
+              text-[var(--oc-accent)]
+             
+             
             "
           >
             {icon}
@@ -79,10 +79,10 @@ export function ProfileCard({
           <div>
             <h2
               className="
-                text-[12.5px]
+                text-[13px]
                 font-semibold
-                text-slate-900
-                dark:text-slate-100
+                text-[var(--oc-text)]
+               
               "
             >
               {title}
@@ -91,9 +91,9 @@ export function ProfileCard({
             <p
               className="
                 mt-0.5
-                text-[9.5px]
-                text-slate-400
-                dark:text-slate-500
+                text-[13px]
+                text-[var(--oc-muted)]
+               
               "
             >
               {description}
@@ -113,18 +113,18 @@ export function ProfileCard({
               gap-1.5
               rounded-[8px]
               border
-              border-black/[0.06]
+              border-[var(--oc-border)]
               px-2.5
-              text-[10px]
+              text-[13px]
               font-semibold
-              text-slate-500
+              text-[var(--oc-muted)]
               transition
-              hover:bg-slate-50
-              hover:text-slate-900
-              dark:border-white/[0.065]
-              dark:text-slate-400
-              dark:hover:bg-white/[0.04]
-              dark:hover:text-white
+              hover:bg-[var(--oc-surface-hover)]
+              hover:text-[var(--oc-text)]
+             
+             
+             
+             
             "
           >
             <Pencil
@@ -149,14 +149,14 @@ export function ProfileCard({
           className="
             mt-3
             rounded-[8px]
-            bg-emerald-50
+            bg-[var(--oc-accent-soft)]
             px-2.5
             py-2
-            text-[10px]
+            text-[13px]
             font-semibold
-            text-emerald-700
-            dark:bg-emerald-500/[0.07]
-            dark:text-emerald-400
+            text-[var(--oc-accent)]
+           
+           
           "
         >
           Modifications enregistrées
@@ -173,9 +173,9 @@ export function ProfileCard({
             justify-end
             gap-2
             border-t
-            border-black/[0.055]
+            border-[var(--oc-border)]
             pt-3
-            dark:border-white/[0.06]
+           
           "
         >
           <button
@@ -188,14 +188,14 @@ export function ProfileCard({
               gap-1.5
               rounded-[8px]
               px-2.5
-              text-[10.5px]
+              text-[13px]
               font-semibold
-              text-slate-400
+              text-[var(--oc-muted)]
               transition
-              hover:bg-slate-50
-              hover:text-slate-700
-              dark:hover:bg-white/[0.04]
-              dark:hover:text-slate-200
+              hover:bg-[var(--oc-surface-hover)]
+              hover:text-[var(--oc-text-secondary)]
+             
+             
             "
           >
             <Undo2
@@ -215,13 +215,13 @@ export function ProfileCard({
             className="
               h-8
               rounded-[8px]
-              bg-emerald-600
+              bg-[var(--oc-accent)]
               px-3
-              text-[10.5px]
+              text-[13px]
               font-semibold
               text-white
               transition
-              hover:bg-emerald-700
+              hover:bg-[var(--oc-accent-hover)]
             "
           >
             Enregistrer

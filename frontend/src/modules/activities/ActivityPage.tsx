@@ -1,18 +1,22 @@
-import {
-  PageHeader,
-} from '../../design-system/components/PageHeader'
+/**
+ * Onglet Activités (OpenCoach Allure, lot 4) : fil des sorties en cartes,
+ * regroupées par semaine, avec la période et les totaux en tête.
+ * Une sortie ouverte a sa propre page (/activities/<fournisseur>/<id>).
+ */
 
 import {
-  ActivitySummaryCard,
-} from './ActivityPage/ActivitySummaryCard'
+  ActivityDetailPage,
+} from './ActivityDetailPage/ActivityDetailPage'
 
 import {
-  ActivityFilterBar,
-} from './ActivityPage/ActivityFilterBar'
+  ActivityFeed,
+} from './ActivityPage/ActivityFeed'
 
 import {
-  ActivityList,
-} from './ActivityPage/ActivityList'
+  ActivityFilters,
+  PeriodPicker,
+  PeriodTotals,
+} from './ActivityPage/ActivityOverview'
 
 import {
   ActivityPanels,
@@ -22,9 +26,13 @@ import {
   useActivityPage,
 } from './ActivityPage/useActivityPage'
 
-import {
-  ActivityDetailPage,
-} from './ActivityDetailPage/ActivityDetailPage'
+
+const SHELL = `
+  mx-auto w-full max-w-[1180px]
+  px-4 pb-28 pt-6
+  sm:px-6
+  lg:px-10 lg:pb-16 lg:pt-10
+`
 
 
 export function ActivityPage() {
@@ -34,80 +42,48 @@ export function ActivityPage() {
   const {
     loading,
     error,
-    summary,
     selectedActivity,
     setSelectedActivity,
   } = page
 
   if (selectedActivity) {
     return (
-      <main className="oc-app-shell min-h-screen">
-        <div className="mx-auto max-w-[1240px] px-3 py-4 sm:px-5 lg:py-5">
-          <ActivityDetailPage
-            activity={selectedActivity}
-            onBack={() => setSelectedActivity(null)}
-            onNavigate={setSelectedActivity}
-          />
-        </div>
+      <main className={SHELL}>
+        <ActivityDetailPage
+          activity={selectedActivity}
+          onBack={() => setSelectedActivity(null)}
+          onNavigate={setSelectedActivity}
+        />
       </main>
     )
   }
 
+  const ready = !loading && !error
 
   return (
-    <main
-      className="
-        oc-app-shell
-        min-h-screen
-      "
-    >
-      <div
-        className="
-          mx-auto
-          max-w-[1240px]
-          px-3
-          py-4
-          sm:px-5
-          lg:py-5
-        "
-      >
-        <PageHeader eyebrow="Historique" title="Activités" description="Historique des activités synchronisées et séances associées." />
+    <main className={SHELL}>
+      <header className="mb-6 lg:mb-8">
+        <p className="text-[15px] font-medium text-[var(--oc-muted)]">
+          Tes sorties
+        </p>
+        <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+          Activités
+        </h1>
+      </header>
 
-
-        {!loading && !error && (
-          <ActivitySummaryCard
-            count={
-              summary.count
-            }
-            distanceM={
-              summary.distanceM
-            }
-            durationSeconds={
-              summary.durationSeconds
-            }
-            elevationM={
-              summary.elevationM
-            }
-          />
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+        {ready && (
+          <aside className="mb-6 space-y-3 lg:sticky lg:top-8 lg:order-2 lg:mb-0">
+            <PeriodPicker page={page} />
+            <PeriodTotals page={page} />
+            <ActivityFilters page={page} />
+          </aside>
         )}
 
-
-        {/* =================================================
-            FILTER BAR
-            ================================================= */}
-
-        {!loading && !error && (
-          <ActivityFilterBar page={page} />
-        )}
-
-
-        {/* =================================================
-            ACTIVITIES
-            ================================================= */}
-
-        <ActivityList page={page} />
+        <div className="min-w-0 lg:order-1">
+          <ActivityFeed page={page} />
+        </div>
       </div>
-
 
       <ActivityPanels page={page} />
     </main>

@@ -33,9 +33,9 @@ export function DebriefSection({
           items-center
           gap-2
           py-2
-          text-[11px]
-          text-slate-500
-          dark:text-slate-400
+          text-[13px]
+          text-[var(--oc-muted)]
+         
         "
       >
         <span
@@ -45,10 +45,10 @@ export function DebriefSection({
             animate-spin
             rounded-full
             border-2
-            border-slate-200
-            border-t-emerald-500
-            dark:border-white/15
-            dark:border-t-emerald-400
+            border-[var(--oc-border)]
+            border-t-[var(--oc-accent)]
+           
+            dark:border-t-[var(--oc-accent)]
           "
           aria-hidden="true"
         />
@@ -82,11 +82,11 @@ export function DebriefSection({
         <div className="min-w-0">
           <p
             className="
-              text-[12.5px]
+              text-[13px]
               font-semibold
               leading-5
-              text-slate-800
-              dark:text-slate-100
+              text-[var(--oc-text)]
+             
             "
           >
             {debrief.objective}
@@ -98,7 +98,7 @@ export function DebriefSection({
             (
               'shrink-0 rounded-full border '
               + 'px-2 py-0.5 '
-              + 'text-[9px] '
+              + 'text-[13px] '
               + 'font-semibold'
             ),
             getDebriefBadgeClass(
@@ -115,10 +115,10 @@ export function DebriefSection({
 
       <p
         className="
-          text-[11.5px]
+          text-[13px]
           leading-5
-          text-slate-600
-          dark:text-slate-300
+          text-[var(--oc-text-secondary)]
+         
         "
       >
         {debrief.debriefing}
@@ -129,19 +129,17 @@ export function DebriefSection({
         <div
           className="
             border-t
-            border-black/[0.055]
+            border-[var(--oc-border)]
             pt-2.5
-            dark:border-white/[0.06]
+           
           "
         >
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.08em]
-              text-emerald-600
-              dark:text-emerald-400
+                                          text-[var(--oc-accent)]
+             
             "
           >
             Points forts
@@ -151,10 +149,10 @@ export function DebriefSection({
             className="
               mt-1.5
               space-y-1.5
-              text-[11px]
+              text-[13px]
               leading-5
-              text-slate-600
-              dark:text-slate-300
+              text-[var(--oc-text-secondary)]
+             
             "
           >
             {debrief.strengths.map(
@@ -172,8 +170,8 @@ export function DebriefSection({
                     className="
                       mt-1
                       shrink-0
-                      text-emerald-600
-                      dark:text-emerald-400
+                      text-[var(--oc-accent)]
+                     
                     "
                   />
 
@@ -192,18 +190,16 @@ export function DebriefSection({
         <div
           className="
             border-t
-            border-black/[0.055]
+            border-[var(--oc-border)]
             pt-2.5
-            dark:border-white/[0.06]
+           
           "
         >
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.08em]
-              text-amber-600
+                                          text-amber-600
               dark:text-amber-400
             "
           >
@@ -214,10 +210,10 @@ export function DebriefSection({
             className="
               mt-1.5
               space-y-1.5
-              text-[11px]
+              text-[13px]
               leading-5
-              text-slate-600
-              dark:text-slate-300
+              text-[var(--oc-text-secondary)]
+             
             "
           >
             {debrief.attentionPoints.map(

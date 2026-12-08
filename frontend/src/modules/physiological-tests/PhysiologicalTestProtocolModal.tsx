@@ -115,10 +115,10 @@ export function PhysiologicalTestProtocolModal({
                 animate-spin
                 rounded-full
                 border-[2.5px]
-                border-slate-200
-                border-t-emerald-500
-                dark:border-white/[0.10]
-                dark:border-t-emerald-400
+                border-[var(--oc-border)]
+                border-t-[var(--oc-accent)]
+               
+                dark:border-t-[var(--oc-accent)]
               "
               aria-hidden="true"
             />
@@ -136,7 +136,7 @@ export function PhysiologicalTestProtocolModal({
                 bg-rose-500/[0.05]
                 px-4
                 py-3
-                text-[11px]
+                text-[13px]
                 font-medium
                 text-rose-700
                 dark:border-rose-400/15
@@ -160,7 +160,7 @@ export function PhysiologicalTestProtocolModal({
             <p
               className="
                 text-sm leading-6
-                text-slate-500 dark:text-slate-400
+                text-[var(--oc-muted)]
               "
             >
               {
@@ -279,14 +279,14 @@ export function PhysiologicalTestProtocolModal({
             <div
               className="
                 rounded-2xl
-                bg-emerald-500/[0.04] dark:bg-emerald-400/[0.04]
+                bg-[var(--oc-success-soft)]
                 p-4
               "
             >
               <p
                 className="
                   font-semibold
-                  text-slate-800 dark:text-slate-100
+                  text-[var(--oc-text)]
                 "
               >
                 Ce qu’OpenCoach analysera
@@ -296,7 +296,7 @@ export function PhysiologicalTestProtocolModal({
                 className="
                   mt-2 text-sm
                   leading-6
-                  text-slate-500 dark:text-slate-400
+                  text-[var(--oc-muted)]
                 "
               >
                 Distance, allure ou vitesse,
@@ -331,17 +331,17 @@ function InfoCard({
         gap-3
         rounded-[11px]
         border
-        border-black/[0.05]
-        bg-slate-50/70
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface-muted)]
         p-4
-        dark:border-white/[0.06]
-        dark:bg-white/[0.025]
+       
+       
       "
     >
       <span
         className="
-          text-emerald-600
-          dark:text-emerald-400
+          text-[var(--oc-success)]
+         
         "
       >
         {icon}
@@ -351,10 +351,10 @@ function InfoCard({
         <span
           className="
             block
-            text-[9.5px]
+            text-[13px]
             font-medium
-            text-slate-400
-            dark:text-slate-500
+            text-[var(--oc-muted)]
+           
           "
         >
           {title}
@@ -362,10 +362,10 @@ function InfoCard({
 
         <span
           className="
-            text-[12px]
+            text-[13px]
             font-semibold
-            text-slate-800
-            dark:text-slate-100
+            text-[var(--oc-text)]
+           
           "
         >
           {value}
@@ -396,8 +396,8 @@ function Section({
         {icon && (
           <span
             className="
-              text-emerald-600
-              dark:text-emerald-400
+              text-[var(--oc-success)]
+             
             "
           >
             {icon}
@@ -406,10 +406,10 @@ function Section({
 
         <h3
           className="
-            text-[12.5px]
+            text-[13px]
             font-semibold
-            text-slate-800
-            dark:text-slate-100
+            text-[var(--oc-text)]
+           
           "
         >
           {title}
@@ -418,10 +418,10 @@ function Section({
 
       <div
         className="
-          text-[10.5px]
+          text-[13px]
           leading-[1.65]
-          text-slate-500
-          dark:text-slate-400
+          text-[var(--oc-muted)]
+         
         "
       >
         {children}
@@ -471,10 +471,10 @@ function StepsSection({
       <h3
         className="
           mb-3
-          text-[12.5px]
+          text-[13px]
           font-semibold
-          text-slate-800
-          dark:text-slate-100
+          text-[var(--oc-text)]
+         
         "
       >
         {title}
@@ -494,16 +494,16 @@ function StepsSection({
                 'rounded-xl border p-4',
                 emphasized
                   ? (
-                      'border-emerald-500/18 '
-                      + 'bg-emerald-500/[0.045] '
-                      + 'dark:border-emerald-400/18 '
-                      + 'dark:bg-emerald-400/[0.04]'
+                      'border-[var(--oc-success)]/30 '
+                      + 'bg-[var(--oc-success-soft)] '
+                      + ' '
+                      + ''
                     )
                   : (
-                      'border-black/[0.06] '
-                      + 'bg-white '
-                      + 'dark:border-white/[0.07] '
-                      + 'dark:bg-[#171d21]'
+                      'border-[var(--oc-border)] '
+                      + 'bg-[var(--oc-surface)] '
+                      + ' '
+                      + ''
                     ),
               ].join(' ')}
             >
@@ -516,10 +516,10 @@ function StepsSection({
               >
                 <p
                   className="
-                    text-[11.5px]
+                    text-[13px]
                     font-semibold
-                    text-slate-800
-                    dark:text-slate-100
+                    text-[var(--oc-text)]
+                   
                   "
                 >
                   {step.title}
@@ -533,16 +533,16 @@ function StepsSection({
                         items-center
                         rounded-full
                         border
-                        border-black/[0.07]
+                        border-[var(--oc-border)]
                         bg-white/70
                         px-2
                         py-0.5
-                        text-[8.5px]
+                        text-[13px]
                         font-semibold
-                        text-slate-500
-                        dark:border-white/[0.08]
-                        dark:bg-white/[0.025]
-                        dark:text-slate-400
+                        text-[var(--oc-muted)]
+                       
+                       
+                       
                       "
                     >
                       {
@@ -555,10 +555,10 @@ function StepsSection({
               <p
                 className="
                   mt-2
-                  text-[10.5px]
+                  text-[13px]
                   leading-[1.6]
-                  text-slate-500
-                  dark:text-slate-400
+                  text-[var(--oc-muted)]
+                 
                 "
               >
                 {step.description}

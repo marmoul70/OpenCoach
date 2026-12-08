@@ -1,373 +1,237 @@
+/**
+ * Briques de la page Coach (OpenCoach Allure) : cartes, anneau de l'état
+ * du jour, voyants, lignes de raisonnement, trajectoire de la semaine et
+ * pastilles d'état. Pas de carte sombre ni de boîte imbriquée.
+ */
+
+import type {
+  ReactNode,
+} from 'react'
 
 
+import type {
+  Tone,
+} from './presentation'
 
-export function DebriefMetric({
-  label,
-  value,
-  detail,
-}: {
-  label: string
-  value: string
-  detail: string
-}) {
-  return (
-    <div className="rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-3 dark:bg-[var(--oc-surface)]/[0.025]">
-      <p className="text-[8px] font-bold uppercase tracking-[0.08em] text-[var(--oc-muted)]">
-        {label}
-      </p>
 
-      <p className="mt-1 text-[17px] font-bold tracking-[-0.025em] text-[var(--oc-text-secondary)] dark:text-[var(--oc-text-secondary)]">
-        {value}
-      </p>
-
-      <p className="mt-0.5 text-[8.5px] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
-        {detail}
-      </p>
-    </div>
-  )
+const TONE_TEXT: Record<Tone, string> = {
+  good: 'text-[var(--oc-accent)]',
+  warning: 'text-[var(--oc-warning)]',
+  critical: 'text-[var(--oc-danger)]',
+  neutral: 'text-[var(--oc-muted)]',
 }
 
-
-export function CockpitDecisionPill({
-  action,
-}: {
-  action: string
-}) {
-  const config =
-    action === 'keep'
-      ? ['Maintenir', 'text-emerald-600 bg-emerald-500/[0.07] dark:text-emerald-400']
-      : action === 'reduce'
-        ? ['Alléger', 'text-amber-600 bg-amber-500/[0.08] dark:text-amber-400']
-        : action === 'rest'
-          ? ['Récupération', 'text-sky-600 bg-sky-500/[0.08] dark:text-sky-400']
-          : ['Adapter', 'text-[var(--oc-muted)] bg-[var(--oc-surface-muted)]0/[0.07]']
-
-  return (
-    <span className={`rounded-full px-2 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.06em] ${config[1]}`}>
-      {config[0]}
-    </span>
-  )
+const TONE_SOFT: Record<Tone, string> = {
+  good: 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]',
+  warning: 'bg-[var(--oc-warning-soft)] text-[var(--oc-warning)]',
+  critical: 'bg-[var(--oc-danger-soft)] text-[var(--oc-danger)]',
+  neutral: 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]',
 }
 
-
-export function RailMetric({
-  label,
-  value,
-  tone,
-}: {
-  label: string
-  value: string
-  tone: 'good' | 'warning' | 'critical'
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-[11px] text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
-        {label}
-      </span>
-
-      <div className="flex items-center gap-1.5">
-        <span
-          className={[
-            'h-1.5 w-1.5 rounded-full',
-            tone === 'critical'
-              ? 'bg-red-500'
-              : tone === 'warning'
-                ? 'bg-amber-500'
-                : 'bg-emerald-500',
-          ].join(' ')}
-        />
-
-        <span className="text-[11px] font-semibold text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
-          {value}
-        </span>
-      </div>
-    </div>
-  )
-}
-
-
-export function TrajectoryMetric({
-  value,
-  label,
-  align = 'left',
-}: {
-  value: string
-  label: string
-  align?: 'left' | 'right'
-}) {
-  return (
-    <div className={align === 'right' ? 'text-right' : ''}>
-      <p className="text-[22px] font-bold tracking-[-0.035em] tabular-nums text-[var(--oc-text)] dark:text-[var(--oc-text-secondary)]">
-        {value}
-      </p>
-
-      <p className="mt-0.5 text-[8px] font-medium uppercase tracking-[0.07em] text-[var(--oc-muted)]">
-        {label}
-      </p>
-    </div>
-  )
-}
-
-
-export function CockpitTrajectory({
-  actual,
-  projected,
-}: {
-  actual: number
-  projected: number
-}) {
-  const a = Math.max(0, Math.min(100, actual))
-  const p = Math.max(0, Math.min(100, projected))
-
-  return (
-    <div className="mt-4">
-      <div className="relative h-[6px] rounded-full bg-[var(--oc-surface-muted)] dark:bg-[var(--oc-surface)]/[0.055]">
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
-          style={{ width: `${a}%` }}
-        />
-
-        <span
-          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[var(--oc-surface)] bg-emerald-500 shadow-sm dark:border-[var(--oc-surface)]"
-          style={{ left: `${a}%` }}
-        />
-
-        <span
-          className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-500 bg-[var(--oc-surface)] dark:border-slate-300 "
-          style={{ left: `${p}%` }}
-        />
-
-        <span className="absolute right-0 top-1/2 h-3.5 w-[2px] -translate-y-1/2 bg-[var(--oc-border-strong)] dark:bg-[var(--oc-muted)]" />
-      </div>
-
-      <div className="relative mt-2 h-3 text-[7px] font-medium text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]">
-        <span
-          className="absolute -translate-x-1/2"
-          style={{ left: `${a}%` }}
-        >
-          maintenant
-        </span>
-
-        <span className="absolute right-0">
-          cible
-        </span>
-      </div>
-    </div>
-  )
-}
-
-
-export function DecisionFactor({
-  label,
-  detail,
-  level,
-}: {
-  label: string
-  detail: string
-  level: string
-}) {
-  const warning = level === 'warning'
-  const critical = level === 'critical'
-
-  return (
-    <div className="grid grid-cols-[18px_105px_minmax(0,1fr)] items-start gap-2 border-b border-[var(--oc-border)] py-2.5 last:border-b-0 dark:border-[var(--oc-border)]">
-      <div
-        className={[
-          'mt-[2px] flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold',
-          critical
-            ? 'bg-red-500/[0.08] text-red-500'
-            : warning
-              ? 'bg-amber-500/[0.08] text-amber-500'
-              : 'bg-emerald-500/[0.08] text-emerald-600 dark:text-emerald-400',
-        ].join(' ')}
-      >
-        {critical || warning ? '!' : '✓'}
-      </div>
-
-      <span className="text-[11px] font-semibold text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
-        {label}
-      </span>
-
-      <span className="text-[11px] leading-5 text-[var(--oc-muted)] dark:text-[var(--oc-muted)]">
-        {detail}
-      </span>
-    </div>
-  )
-}
-
-
-export function CockpitDetail({
-  label,
-  value,
-}: {
-  label: string
-  value: string
-}) {
-  return (
-    <div className="rounded-[8px] bg-[var(--oc-surface-muted)] px-3 py-2 dark:bg-[var(--oc-surface)]/[0.025]">
-      <p className="text-[7.5px] font-medium uppercase tracking-[0.06em] text-[var(--oc-muted)]">
-        {label}
-      </p>
-
-      <p className="mt-1 text-[10px] font-semibold tabular-nums text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
-        {value}
-      </p>
-    </div>
-  )
-}
-
-
-export function WeeklyStatusPill({
-  status,
-}: {
-  status: string
-}) {
-  const config =
-    status === 'aligned'
-      ? {
-          label:
-            'Sous contrôle',
-
-          className:
-            (
-              'bg-emerald-500/[0.07] '
-              + 'text-emerald-700 '
-              + 'dark:text-emerald-400'
-            ),
-        }
-      : status === 'over_target'
-        ? {
-            label:
-              'Charge élevée',
-
-            className:
-              (
-                'bg-amber-500/[0.08] '
-                + 'text-amber-700 '
-                + 'dark:text-amber-400'
-              ),
-          }
-        : status === 'under_target'
-          ? {
-              label:
-                'Sous la cible',
-
-              className:
-                (
-                  'bg-sky-500/[0.08] '
-                  + 'text-sky-700 '
-                  + 'dark:text-sky-400'
-                ),
-            }
-          : {
-              label:
-                'Analyse en cours',
-
-              className:
-                (
-                  'bg-[var(--oc-surface-muted)]0/[0.07] '
-                  + 'text-[var(--oc-muted)] '
-                  + 'dark:text-[var(--oc-muted)]'
-                ),
-            }
-
-  return (
-    <span
-      className={[
-        (
-          'rounded-full '
-          + 'px-2 py-1 '
-          + 'text-[7.5px] '
-          + 'font-bold '
-          + 'uppercase '
-          + 'tracking-[0.06em]'
-        ),
-        config.className,
-      ].join(' ')}
-    >
-      {config.label}
-    </span>
-  )
+const TONE_COLOR: Record<Tone, string> = {
+  good: 'var(--oc-accent)',
+  warning: 'var(--oc-warning)',
+  critical: 'var(--oc-danger)',
+  neutral: 'var(--oc-muted-soft)',
 }
 
 
 export function PageContainer({
   children,
 }: {
-  children: React.ReactNode
+  children: ReactNode
 }) {
   return (
-    <main
-      className="
-        min-h-screen
-        bg-[#f5f7f6]
-        dark:bg-[#0b1014]
-      "
-    >
-      <div
-        className="
-          mx-auto
-          max-w-[1180px]
-          px-3
-          py-4
-          sm:px-5
-          lg:px-5
-          lg:py-[18px]
-        "
-      >
-        {children}
-      </div>
+    <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+      {children}
     </main>
   )
 }
 
 
-export function SessionStatusBadge({
-  status,
+export function Card({
+  title,
+  kicker,
+  aside,
+  className = '',
+  children,
 }: {
-  status: 'planned' | 'completed' | 'skipped'
+  title?: string
+  kicker?: ReactNode
+  aside?: ReactNode
+  className?: string
+  children: ReactNode
 }) {
-  const presentation = {
-    planned: {
-      label: 'À faire',
-      className: (
-        'border-sky-400/20 '
-        + 'bg-sky-400/[0.08] '
-        + 'text-sky-300'
-      ),
-    },
-    completed: {
-      label: 'Réalisé',
-      className: (
-        'border-emerald-400/20 '
-        + 'bg-emerald-400/[0.08] '
-        + 'text-emerald-300'
-      ),
-    },
-    skipped: {
-      label: 'Non réalisé',
-      className: (
-        'border-slate-400/20 '
-        + 'bg-[var(--oc-surface-muted)] '
-        + 'text-[var(--oc-muted-soft)]'
-      ),
-    },
-  }[status]
+  return (
+    <section
+      aria-label={title}
+      className={`min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:p-6 ${className}`}
+    >
+      {(title || kicker || aside) && (
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            {kicker && (
+              <p className="text-[13px] font-medium text-[var(--oc-muted)]">{kicker}</p>
+            )}
+            {title && (
+              <h2 className="text-[19px] font-extrabold tracking-[-0.025em] text-[var(--oc-text)]">
+                {title}
+              </h2>
+            )}
+          </div>
+          {aside}
+        </div>
+      )}
+      {children}
+    </section>
+  )
+}
+
+
+export function Pill({
+  tone,
+  children,
+}: {
+  tone: Tone
+  children: ReactNode
+}) {
+  return (
+    <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${TONE_SOFT[tone]}`}>
+      {children}
+    </span>
+  )
+}
+
+
+/** Anneau de l'état du jour : score sur 100, couleur selon le ton. */
+export function ScoreRing({
+  score,
+  tone,
+}: {
+  score: number
+  tone: Tone
+}) {
+  const radius = 42
+  const circumference = 2 * Math.PI * radius
+  const value = Math.max(0, Math.min(100, score))
 
   return (
-    <span
-      className={[
-        (
-          'inline-flex items-center '
-          + 'rounded-full border '
-          + 'px-2 py-0.5 '
-          + 'text-[9px] font-bold '
-          + 'uppercase tracking-[0.08em]'
-        ),
-        presentation.className,
-      ].join(' ')}
-    >
-      {presentation.label}
-    </span>
+    <div className="relative h-[104px] w-[104px] shrink-0">
+      <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90" aria-hidden="true">
+        <circle cx="50" cy="50" r={radius} fill="none" stroke="var(--oc-surface-muted)" strokeWidth="9" />
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="none"
+          stroke={TONE_COLOR[tone]}
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeDasharray={`${(value / 100) * circumference} ${circumference}`}
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-[30px] font-extrabold tabular-nums tracking-[-0.04em] text-[var(--oc-text)]">
+        {Math.round(value)}
+      </span>
+    </div>
+  )
+}
+
+
+/** Voyant : libellé à gauche, état coloré à droite. */
+export function Indicator({
+  label,
+  value,
+  tone,
+}: {
+  label: string
+  value: string
+  tone: Tone
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-2.5">
+      <dt className="text-[14px] text-[var(--oc-text-secondary)]">{label}</dt>
+      <dd className={`flex items-center gap-2 text-[14px] font-semibold ${TONE_TEXT[tone]}`}>
+        <span className="h-2 w-2 rounded-full" style={{ background: TONE_COLOR[tone] }} aria-hidden="true" />
+        {value}
+      </dd>
+    </div>
+  )
+}
+
+
+/** Une ligne du raisonnement du coach. */
+export function ReasonRow({
+  label,
+  detail,
+  tone,
+}: {
+  label: string
+  detail: string
+  tone: Tone
+}) {
+  return (
+    <li className="flex gap-3 py-3">
+      <span
+        aria-hidden="true"
+        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${TONE_SOFT[tone]}`}
+      >
+        {tone === 'good' ? '✓' : '!'}
+      </span>
+      <div className="min-w-0">
+        <p className="text-[15px] font-semibold text-[var(--oc-text)]">{label}</p>
+        <p className="mt-0.5 text-[14px] leading-[1.55] text-[var(--oc-muted)]">{detail}</p>
+      </div>
+    </li>
+  )
+}
+
+
+/** Chiffre clé : grande valeur, libellé et précision. */
+export function Figure({
+  label,
+  value,
+  detail,
+}: {
+  label: string
+  value: string
+  detail?: string
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[13px] font-medium text-[var(--oc-muted)]">{label}</dt>
+      <dd className="text-[22px] font-extrabold tabular-nums tracking-[-0.03em] text-[var(--oc-text)]">{value}</dd>
+      {detail && <dd className="text-[13px] text-[var(--oc-muted)]">{detail}</dd>}
+    </div>
+  )
+}
+
+
+/** Barre de la semaine : réalisé (plein), projeté (clair), repère de la cible. */
+export function WeekTrajectory({
+  actual,
+  projected,
+}: {
+  actual: number
+  projected: number
+}) {
+  const scale = Math.max(100, projected, actual) * 1.08
+  const done = (Math.max(0, actual) / scale) * 100
+  const planned = (Math.max(0, projected) / scale) * 100
+  const target = (100 / scale) * 100
+
+  return (
+    <div className="mt-4">
+      <div className="relative h-3 rounded-full bg-[var(--oc-surface-muted)]">
+        <span className="absolute inset-y-0 left-0 rounded-full bg-[var(--oc-accent-soft)] ring-1 ring-inset ring-[var(--oc-accent)]/25" style={{ width: `${planned}%` }} />
+        <span className="absolute inset-y-0 left-0 rounded-full bg-[var(--oc-accent)]" style={{ width: `${done}%` }} />
+        <span className="absolute -top-1 -bottom-1 w-[2px] rounded-full bg-[var(--oc-text)]" style={{ left: `${target}%` }} aria-hidden="true" />
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[var(--oc-muted)]">
+        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[var(--oc-accent)]" />réalisé</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[var(--oc-accent-soft)] ring-1 ring-[var(--oc-accent)]/30" />prévu d'ici dimanche</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-[2px] bg-[var(--oc-text)]" />cible</span>
+      </div>
+    </div>
   )
 }

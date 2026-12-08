@@ -142,14 +142,14 @@ export function IllnessWidget({
               + 'dark:bg-amber-400/[0.055]'
             )
           : (
-              'border-black/[0.065] '
-              + 'bg-white '
-              + 'hover:border-black/[0.11] '
-              + 'hover:bg-slate-50/70 '
-              + 'dark:border-white/[0.065] '
-              + 'dark:bg-[#151b1f] '
-              + 'dark:hover:border-white/[0.11] '
-              + 'dark:hover:bg-white/[0.025]'
+              'border-[var(--oc-border)] '
+              + 'bg-[var(--oc-surface)] '
+              + 'hover:border-[var(--oc-border-strong)] '
+              + 'hover:bg-[var(--oc-surface-hover)] '
+              + ' '
+              + ' '
+              + ' '
+              + ''
             ),
       ].join(' ')}
     >
@@ -176,10 +176,10 @@ export function IllnessWidget({
                   + 'dark:text-amber-400'
                 )
               : (
-                  'bg-slate-100 '
-                  + 'text-slate-400 '
-                  + 'dark:bg-white/[0.04] '
-                  + 'dark:text-slate-500'
+                  'bg-[var(--oc-surface-muted)] '
+                  + 'text-[var(--oc-muted)] '
+                  + ' '
+                  + ''
                 ),
           ].join(' ')}
         >
@@ -210,8 +210,8 @@ export function IllnessWidget({
               className="
                 text-[13px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-200
+                text-[var(--oc-text)]
+               
               "
             >
               Santé
@@ -225,11 +225,9 @@ export function IllnessWidget({
                   bg-amber-400/[0.10]
                   px-2
                   py-0.5
-                  text-[8px]
+                  text-[13px]
                   font-bold
-                  uppercase
-                  tracking-[0.06em]
-                  text-amber-700
+                                                      text-amber-700
                   dark:text-amber-400
                 "
               >
@@ -255,10 +253,10 @@ export function IllnessWidget({
           <p
             className="
               mt-1
-              text-[10px]
+              text-[13px]
               leading-4
-              text-slate-400
-              dark:text-slate-500
+              text-[var(--oc-muted)]
+             
             "
           >
             {current
@@ -290,11 +288,11 @@ export function IllnessWidget({
                   + 'text-white'
                 )
               : (
-                  'border-black/[0.10] '
+                  'border-[var(--oc-border)] '
                   + 'text-transparent '
-                  + 'group-hover:border-black/[0.18] '
-                  + 'dark:border-white/[0.12] '
-                  + 'dark:group-hover:border-white/[0.20]'
+                  + 'group-hover:border-[var(--oc-border)] '
+                  + ' '
+                  + ''
                 ),
           ].join(' ')}
         >

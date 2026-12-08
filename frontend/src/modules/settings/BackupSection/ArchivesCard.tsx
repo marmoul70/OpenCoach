@@ -40,7 +40,7 @@ export function ArchivesCard({
         border
         border-[var(--oc-border)]
         bg-[var(--oc-surface)]
-        dark:border-white/[0.065]
+       
         dark:bg-[var(--oc-surface)]
       "
     >
@@ -54,17 +54,15 @@ export function ArchivesCard({
           border-[var(--oc-border)]
           px-4
           py-3
-          dark:border-white/[0.06]
+         
         "
       >
         <div>
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.1em]
-              text-[var(--oc-muted-soft)]
+                                          text-[var(--oc-muted-soft)]
               dark:text-[var(--oc-muted)]
             "
           >
@@ -74,7 +72,7 @@ export function ArchivesCard({
           <p
             className="
               mt-1
-              text-[11.5px]
+              text-[13px]
               font-semibold
               text-[var(--oc-text-secondary)]
               dark:text-[var(--oc-muted-soft)]
@@ -97,17 +95,17 @@ export function ArchivesCard({
             gap-1.5
             rounded-[8px]
             border
-            border-emerald-500/35
+            border-[var(--oc-accent)]/30
             px-2.5
-            text-[9.5px]
+            text-[13px]
             font-semibold
-            text-emerald-700
+            text-[var(--oc-accent)]
             transition
-            hover:border-emerald-500/55
-            hover:bg-emerald-50
-            dark:border-emerald-400/30
-            dark:text-emerald-400
-            dark:hover:bg-emerald-500/[0.07]
+            hover:border-[var(--oc-accent)]/30
+            hover:bg-[var(--oc-accent-soft)]
+           
+           
+           
           "
         >
           <Upload
@@ -135,7 +133,7 @@ export function ArchivesCard({
               h-5
               w-5
               animate-spin
-              text-emerald-500
+              text-[var(--oc-accent)]
             "
           />
         </div>
@@ -162,7 +160,7 @@ export function ArchivesCard({
           <p
             className="
               mt-2
-              text-[10px]
+              text-[13px]
               text-[var(--oc-muted-soft)]
               dark:text-[var(--oc-muted)]
             "

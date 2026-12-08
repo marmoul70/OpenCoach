@@ -81,7 +81,7 @@ export function LineChart({
     <section className="oc-surface min-w-0 p-4" aria-label={title}>
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-sm font-semibold text-[var(--oc-text)]">{title}</h3>
-        <span className="text-[10px] text-[var(--oc-muted)]">
+        <span className="text-[13px] text-[var(--oc-muted)]">
           {headerMeta ?? `${points.length} mesures`}
         </span>
       </div>
@@ -154,7 +154,7 @@ export function LineChart({
         </text>
       </svg>
 
-      <div className="mt-1 flex items-center justify-end border-t border-[var(--oc-border)] pt-2 text-[10px] text-[var(--oc-muted)]">
+      <div className="mt-1 flex items-center justify-end border-t border-[var(--oc-border)] pt-2 text-[13px] text-[var(--oc-muted)]">
         <span>Moyenne {averageValue}</span>
       </div>
     </section>

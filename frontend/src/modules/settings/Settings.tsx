@@ -342,10 +342,10 @@ export function Settings() {
                     items-center
                     justify-center
                     rounded-[10px]
-                    bg-emerald-50
-                    text-emerald-600
-                    dark:bg-emerald-500/[0.08]
-                    dark:text-emerald-400
+                    bg-[var(--oc-accent-soft)]
+                    text-[var(--oc-accent)]
+                   
+                   
                   "
                 >
                   <activeItem.icon
@@ -457,11 +457,9 @@ function SettingsNavigation({
                     mb-1
                     mt-3
                     px-2
-                    text-[8px]
+                    text-[13px]
                     font-bold
-                    uppercase
-                    tracking-[0.11em]
-                    text-[var(--oc-muted-soft)]
+                                                            text-[var(--oc-muted-soft)]
                     first:mt-1
                     dark:text-[var(--oc-text-secondary)]
                   "
@@ -490,10 +488,10 @@ function SettingsNavigation({
                     === item.id
                   )
                     ? (
-                        'bg-emerald-50 '
-                        + 'text-emerald-700 '
-                        + 'dark:bg-emerald-500/[0.075] '
-                        + 'dark:text-emerald-400'
+                        'bg-[var(--oc-accent-soft)] '
+                        + 'text-[var(--oc-accent)] '
+                        + ' '
+                        + ''
                       )
                     : (
                         'text-[var(--oc-muted)] '
@@ -501,7 +499,7 @@ function SettingsNavigation({
                         + 'hover:text-[var(--oc-text)] '
                         + 'dark:text-[var(--oc-muted-soft)] '
                         + 'dark:hover:bg-[var(--oc-surface-hover)] '
-                        + 'dark:hover:text-white'
+                        + ''
                       ),
                 ].join(' ')}
               >
@@ -523,7 +521,7 @@ function SettingsNavigation({
                     className="
                       block
                       truncate
-                      text-[10.5px]
+                      text-[13px]
                       font-semibold
                     "
                   >
@@ -543,7 +541,7 @@ function SettingsNavigation({
                       === item.id
                     )
                       ? (
-                          'text-emerald-500'
+                          'text-[var(--oc-accent)]'
                         )
                       : (
                           'text-[var(--oc-muted-soft)] '
@@ -585,16 +583,16 @@ function MobileNavigationButton({
           + 'gap-1.5 whitespace-nowrap '
           + 'rounded-[9px] border '
           + 'px-2.5 '
-          + 'text-[10px] '
+          + 'text-[13px] '
           + 'font-semibold transition'
         ),
         active
           ? (
-              'border-emerald-500/25 '
-              + 'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/[0.08] '
-              + 'dark:text-emerald-400'
+              'border-[var(--oc-accent)]/30 '
+              + 'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)] '
+              + ' '
+              + ''
             )
           : (
               'border-[var(--oc-border)] '

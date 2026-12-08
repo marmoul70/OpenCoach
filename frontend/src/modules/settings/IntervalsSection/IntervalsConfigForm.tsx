@@ -52,7 +52,7 @@ export function IntervalsConfigForm({
         border-[var(--oc-border)]
         px-4
         py-4
-        dark:border-white/[0.06]
+       
       "
     >
       <div
@@ -110,16 +110,16 @@ export function IntervalsConfigForm({
           }}
         />
 
-        <div className="sm:col-span-2 -mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px]">
+        <div className="sm:col-span-2 -mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
           {connection?.web_cookie_configured ? (
             <>
-              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--oc-accent)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--oc-accent)]" />
                 Cookie enregistré
               </span>
               {connection.web_cookie_hint && (
                 <span className="text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]">
-                  · Terminaison : <code className="font-semibold tracking-[0.12em]">••••{connection.web_cookie_hint}</code>
+                  · Terminaison : <code className="font-semibold ">••••{connection.web_cookie_hint}</code>
                 </span>
               )}
               {webCookie.trim() && (
@@ -165,7 +165,7 @@ export function IntervalsConfigForm({
           <div className="min-w-0">
             <p
               className="
-                text-[10px]
+                text-[13px]
                 font-semibold
                 text-[var(--oc-text-secondary)]
                 dark:text-[var(--oc-text-secondary)]
@@ -180,7 +180,7 @@ export function IntervalsConfigForm({
                 list-decimal
                 space-y-1
                 pl-3.5
-                text-[9px]
+                text-[13px]
                 leading-relaxed
                 text-[var(--oc-muted-soft)]
                 dark:text-[var(--oc-muted)]
@@ -195,7 +195,7 @@ export function IntervalsConfigForm({
             <p
               className="
                 mt-2
-                text-[9px]
+                text-[13px]
                 font-medium
                 text-amber-700
                 dark:text-amber-400
@@ -209,7 +209,7 @@ export function IntervalsConfigForm({
 
 
       <p
-        className="mt-2 text-[9px] text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]"
+        className="mt-2 text-[13px] text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]"
       >
         Le cookie est stocké chiffré pour ce profil. Il sert à déclencher la synchronisation des fournisseurs connectés (ex. Suunto) avant la collecte santé matinale. Il n'est jamais renvoyé au navigateur.
       </p>
@@ -220,7 +220,7 @@ export function IntervalsConfigForm({
           <p
             className="
               mt-2
-              text-[9px]
+              text-[13px]
               text-[var(--oc-muted-soft)]
               dark:text-[var(--oc-muted)]
             "
@@ -248,7 +248,7 @@ export function IntervalsConfigForm({
         <div>
           <p
             className="
-              text-[10.5px]
+              text-[13px]
               font-semibold
               text-[var(--oc-text-secondary)]
               dark:text-[var(--oc-text-secondary)]
@@ -260,7 +260,7 @@ export function IntervalsConfigForm({
           <p
             className="
               mt-0.5
-              text-[9px]
+              text-[13px]
               text-[var(--oc-muted-soft)]
             "
           >
@@ -301,7 +301,7 @@ export function IntervalsConfigForm({
           border-t
           border-[var(--oc-border)]
           pt-3
-          dark:border-white/[0.06]
+         
         "
       >
         <button
@@ -311,7 +311,7 @@ export function IntervalsConfigForm({
             h-8
             rounded-[8px]
             px-3
-            text-[10px]
+            text-[13px]
             font-semibold
             text-[var(--oc-muted-soft)]
             hover:bg-[var(--oc-surface-muted)]
@@ -341,13 +341,13 @@ export function IntervalsConfigForm({
             border
             border-[var(--oc-border)]
             px-3
-            text-[10px]
+            text-[13px]
             font-semibold
             text-[var(--oc-text-secondary)]
             transition
             hover:bg-[var(--oc-surface-muted)]
             disabled:opacity-40
-            dark:border-white/[0.07]
+           
             dark:text-[var(--oc-text-secondary)]
             dark:hover:bg-[var(--oc-surface-hover)]
           "
@@ -382,13 +382,13 @@ export function IntervalsConfigForm({
             items-center
             gap-1.5
             rounded-[8px]
-            bg-emerald-600
+            bg-[var(--oc-accent)]
             px-3
-            text-[10px]
+            text-[13px]
             font-semibold
             text-white
             transition
-            hover:bg-emerald-700
+            hover:bg-[var(--oc-accent-hover)]
             disabled:cursor-not-allowed
             disabled:bg-[var(--oc-surface-muted)]
             disabled:text-[var(--oc-muted-soft)]
@@ -418,7 +418,7 @@ export function IntervalsConfigForm({
             className="
               mt-2
               text-right
-              text-[9px]
+              text-[13px]
               text-[var(--oc-muted-soft)]
             "
           >

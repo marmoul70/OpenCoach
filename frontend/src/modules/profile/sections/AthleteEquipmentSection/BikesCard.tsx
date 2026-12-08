@@ -83,10 +83,10 @@ export function BikesCard({
               items-center
               justify-center
               rounded-[7px]
-              bg-white
+              bg-[var(--oc-surface)]
               text-sky-600
               shadow-sm
-              dark:bg-white/[0.06]
+             
               dark:text-sky-300
             "
           >
@@ -98,11 +98,9 @@ export function BikesCard({
           <div>
             <div
               className="
-                text-[9.5px]
+                text-[13px]
                 font-bold
-                uppercase
-                tracking-[0.08em]
-                text-sky-800
+                                                text-sky-800
                 dark:text-sky-300
               "
             >
@@ -111,7 +109,7 @@ export function BikesCard({
 
             <div
               className="
-                text-[8.5px]
+                text-[13px]
                 text-sky-600/70
                 dark:text-sky-300/50
               "
@@ -129,13 +127,13 @@ export function BikesCard({
             items-center
             justify-center
             rounded-full
-            bg-white
+            bg-[var(--oc-surface)]
             px-1.5
-            text-[9px]
+            text-[13px]
             font-bold
             text-sky-700
             shadow-sm
-            dark:bg-white/[0.07]
+           
             dark:text-sky-300
           "
         >
@@ -179,11 +177,9 @@ export function BikesCard({
                     className="
                       mb-1
                       block
-                      text-[8.5px]
+                      text-[13px]
                       font-semibold
-                      uppercase
-                      tracking-[0.06em]
-                      text-slate-400
+                                                                  text-[var(--oc-muted)]
                     "
                   >
                     Catégorie
@@ -206,15 +202,15 @@ export function BikesCard({
                       w-full
                       rounded-[8px]
                       border
-                      border-black/[0.07]
-                      bg-white
+                      border-[var(--oc-border)]
+                      bg-[var(--oc-surface)]
                       px-2
-                      text-[10px]
-                      text-slate-700
+                      text-[13px]
+                      text-[var(--oc-text-secondary)]
                       outline-none
-                      dark:border-white/[0.07]
-                      dark:bg-white/[0.035]
-                      dark:text-slate-300
+                     
+                     
+                     
                     "
                   >
                     <option value="road">

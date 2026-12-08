@@ -13,9 +13,11 @@ import {
 
 import {
   fetchActivities,
+  fetchActivityPreviews,
 } from '../../../core/activities'
 
 import type {
+  ActivityPreview,
   ActivitySummary,
 } from '../../../core/activities'
 
@@ -87,6 +89,31 @@ export function useActivityPage() {
   )
 
 
+
+  // Vignettes (tracé ou profil cardiaque) : facultatives, la liste
+  // s'affiche sans elles si l'appel échoue.
+  const [
+    previews,
+    setPreviews,
+  ] = useState<Record<string, ActivityPreview>>({})
+
+  useEffect(() => {
+    let mounted = true
+
+    fetchActivityPreviews()
+      .then((data) => {
+        if (mounted) {
+          setPreviews(data)
+        }
+      })
+      .catch(() => {
+        // Sans vignettes, les cartes affichent l'icône du sport.
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   const [
     trainingSessions,
@@ -469,6 +496,7 @@ export function useActivityPage() {
     setSport,
     sort,
     setSort,
+    previews,
     trainingSessions,
     setTrainingSessions,
     selectedSessionId,

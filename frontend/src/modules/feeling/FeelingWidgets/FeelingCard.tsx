@@ -23,12 +23,12 @@ export function FeelingCard({
         overflow-hidden
         rounded-[13px]
         border
-        border-black/[0.065]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         p-4
         transition
-        dark:border-white/[0.065]
-        dark:bg-[#151b1f]
+       
+       
       "
     >
       <div
@@ -40,7 +40,7 @@ export function FeelingCard({
           h-28
           w-28
           rounded-full
-          bg-emerald-500/[0.05]
+          bg-[var(--oc-accent-soft)]
           blur-3xl
         "
       />
@@ -62,9 +62,9 @@ export function FeelingCard({
             items-center
             justify-center
             rounded-[9px]
-            bg-emerald-500/[0.08]
-            text-emerald-600
-            dark:text-emerald-400
+            bg-[var(--oc-accent-soft)]
+            text-[var(--oc-accent)]
+           
           "
         >
           <Icon
@@ -92,8 +92,8 @@ export function FeelingCard({
               className="
                 text-[13px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-200
+                text-[var(--oc-text)]
+               
               "
             >
               {title}
@@ -107,8 +107,8 @@ export function FeelingCard({
                   animate-spin
                   rounded-full
                   border-2
-                  border-emerald-500/20
-                  border-t-emerald-500
+                  border-[var(--oc-accent)]/30
+                  border-t-[var(--oc-accent)]
                 "
               />
             )}
@@ -117,10 +117,10 @@ export function FeelingCard({
           <p
             className="
               mt-0.5
-              text-[10px]
+              text-[13px]
               leading-4
-              text-slate-400
-              dark:text-slate-500
+              text-[var(--oc-muted)]
+             
             "
           >
             {description}

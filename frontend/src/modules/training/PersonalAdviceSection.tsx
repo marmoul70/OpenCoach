@@ -51,8 +51,8 @@ export function PersonalAdviceSection({
         personal-advice
         rounded-xl
         border
-        border-emerald-500/20 dark:border-emerald-400/20
-        bg-emerald-500/[0.045] dark:bg-emerald-400/[0.055]
+        border-[var(--oc-accent)]/30
+        bg-[var(--oc-accent-soft)]
         p-4
       "
     >
@@ -65,7 +65,7 @@ export function PersonalAdviceSection({
           text-[var(--oc-text)]
         "
       >
-        <span className="text-emerald-600 dark:text-emerald-400">
+        <span className="text-[var(--oc-accent)]">
           <Sparkles size={16} />
         </span>
         Pour toi
@@ -83,7 +83,7 @@ export function PersonalAdviceSection({
                 className="
                   mt-0.5
                   shrink-0
-                  text-emerald-600 dark:text-emerald-400
+                  text-[var(--oc-accent)]
                 "
               >
                 {ICONS[item.category] ?? <Sparkles size={15} />}
@@ -92,7 +92,7 @@ export function PersonalAdviceSection({
               <div className="min-w-0">
                 <p
                   className="
-                    text-[12px]
+                    text-[13px]
                     font-semibold
                     text-[var(--oc-text)]
                   "
@@ -101,7 +101,7 @@ export function PersonalAdviceSection({
                 </p>
                 <p
                   className="
-                    text-[12px]
+                    text-[13px]
                     leading-[1.55]
                     text-[var(--oc-text-secondary)]
                   "

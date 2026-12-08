@@ -136,9 +136,9 @@ export function EnergyWidget({
       <p
         className="
           mt-3
-          text-[10px]
-          text-slate-400
-          dark:text-slate-500
+          text-[13px]
+          text-[var(--oc-muted)]
+         
         "
       >
         1 = épuisé · 5 = très frais
@@ -169,7 +169,7 @@ export function CoachActionCard({
   return (
     <section className="relative overflow-hidden rounded-[14px] border border-white/[0.07] bg-[#141917] p-4 text-white">
       <div className="relative">
-        <span className="inline-flex rounded-full bg-emerald-400/[0.10] px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.08em] text-emerald-300">
+        <span className="inline-flex rounded-full bg-[var(--oc-accent-soft)] px-2 py-0.5 text-[13px] font-bold text-[var(--oc-accent)]">
           Action requise
         </span>
 
@@ -177,7 +177,7 @@ export function CoachActionCard({
           Que veux-tu faire avec l’entraînement du jour ?
         </h2>
 
-        <p className="mt-1.5 max-w-2xl text-[11px] leading-5 text-white/50">
+        <p className="mt-1.5 max-w-2xl text-[13px] leading-5 text-white/50">
           {forcePainAdaptation
             ? (
                 'Une douleur évaluée à '
@@ -188,13 +188,13 @@ export function CoachActionCard({
         </p>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-3">
-          <button type="button" onClick={() => onOpen('reduce')} className="h-10 rounded-[9px] border border-emerald-400/25 bg-emerald-400/[0.09] px-3 text-[10.5px] font-semibold text-emerald-300">
+          <button type="button" onClick={() => onOpen('reduce')} className="h-10 rounded-[9px] border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] px-3 text-[13px] font-semibold text-[var(--oc-accent)]">
             Réduire
           </button>
-          <button type="button" onClick={() => onOpen('move')} className="h-10 rounded-[9px] border border-sky-400/20 bg-sky-400/[0.07] px-3 text-[10.5px] font-semibold text-sky-300">
+          <button type="button" onClick={() => onOpen('move')} className="h-10 rounded-[9px] border border-sky-400/20 bg-sky-400/[0.07] px-3 text-[13px] font-semibold text-sky-300">
             Déplacer
           </button>
-          <button type="button" onClick={() => onOpen('cancel')} className="h-10 rounded-[9px] border border-rose-400/20 bg-rose-400/[0.07] px-3 text-[10.5px] font-semibold text-rose-300">
+          <button type="button" onClick={() => onOpen('cancel')} className="h-10 rounded-[9px] border border-rose-400/20 bg-rose-400/[0.07] px-3 text-[13px] font-semibold text-rose-300">
             Annuler
           </button>
         </div>

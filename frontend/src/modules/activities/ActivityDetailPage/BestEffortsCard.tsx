@@ -19,9 +19,9 @@ export function BestEffortsCard({ efforts, selected, onSelect }: Props) {
     <section className={CARD} aria-label="Meilleurs efforts">
       <h2 className={CARD_TITLE}>Meilleurs efforts</h2>
       {distances.length > 0 && (
-        <table className="mt-3 w-full text-xs tabular-nums">
+        <table className="mt-3 w-full text-[13px] tabular-nums">
           <thead>
-            <tr className="text-left text-[10px] uppercase tracking-[0.06em] text-[var(--oc-muted-soft)]">
+            <tr className="text-left text-[13px] text-[var(--oc-muted-soft)]">
               <th className="py-1 pr-2 font-semibold">Distance</th>
               <th className="py-1 pr-2 font-semibold">Temps</th>
               <th className="py-1 pr-2 font-semibold">Allure</th>
@@ -50,11 +50,11 @@ export function BestEffortsCard({ efforts, selected, onSelect }: Props) {
       )}
       {power.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--oc-muted-soft)]">Puissance maximale</h3>
-          <dl className="mt-2 grid grid-cols-4 gap-2 text-xs tabular-nums">
+          <h3 className="text-[13px] font-semibold text-[var(--oc-muted-soft)]">Puissance maximale</h3>
+          <dl className="mt-2 grid grid-cols-4 gap-2 text-[13px] tabular-nums">
             {power.map(effort => (
               <div key={effort.label} className="rounded-lg bg-amber-500/[0.07] px-2 py-1.5 text-center">
-                <dt className="text-[10px] text-[var(--oc-muted-soft)]">{effort.label}</dt>
+                <dt className="text-[13px] text-[var(--oc-muted-soft)]">{effort.label}</dt>
                 <dd className="font-bold text-[var(--oc-text)]">{effort.watts} W</dd>
               </div>
             ))}

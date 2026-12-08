@@ -264,10 +264,10 @@ export function WeatherWidget({
               animate-spin
               rounded-full
               border-2
-              border-slate-200
-              border-t-emerald-500
-              dark:border-white/[0.10]
-              dark:border-t-emerald-400
+              border-[var(--oc-border)]
+              border-t-[var(--oc-accent)]
+             
+              dark:border-t-[var(--oc-accent)]
             "
           />
         </div>
@@ -284,10 +284,10 @@ export function WeatherWidget({
           justify-center
           rounded-[14px]
           border
-          border-black/[0.06]
-          bg-white
-          dark:border-white/[0.07]
-          dark:bg-[#141a1e]
+          border-[var(--oc-border)]
+          bg-[var(--oc-surface)]
+         
+         
         "
       >
         <span
@@ -297,10 +297,10 @@ export function WeatherWidget({
             animate-spin
             rounded-full
             border-[2.5px]
-            border-slate-200
-            border-t-emerald-500
-            dark:border-white/[0.10]
-            dark:border-t-emerald-400
+            border-[var(--oc-border)]
+            border-t-[var(--oc-accent)]
+           
+            dark:border-t-[var(--oc-accent)]
           "
         />
       </div>
@@ -324,7 +324,7 @@ export function WeatherWidget({
             rounded-[9px]
             px-2.5
             py-2
-            text-[10.5px]
+            text-[13px]
             text-rose-500
             transition
             hover:bg-rose-500/[0.05]
@@ -349,22 +349,20 @@ export function WeatherWidget({
           rounded-[14px]
           border
           border-rose-500/15
-          bg-white
+          bg-[var(--oc-surface)]
           p-4
           text-left
           transition
           hover:border-rose-500/25
           dark:border-rose-400/15
-          dark:bg-[#141a1e]
+         
         "
       >
         <p
           className="
-            text-[9px]
+            text-[13px]
             font-bold
-            uppercase
-            tracking-[0.08em]
-            text-rose-500
+                                    text-rose-500
             dark:text-rose-400
           "
         >
@@ -374,10 +372,10 @@ export function WeatherWidget({
         <p
           className="
             mt-1
-            text-[12px]
+            text-[13px]
             font-semibold
-            text-slate-800
-            dark:text-slate-100
+            text-[var(--oc-text)]
+           
           "
         >
           Données indisponibles
@@ -433,8 +431,8 @@ export function WeatherWidget({
             className="
               text-[15px]
               font-semibold
-              text-slate-800
-              dark:text-slate-100
+              text-[var(--oc-text)]
+             
             "
           >
             {Math.round(
@@ -446,9 +444,9 @@ export function WeatherWidget({
           <p
             className="
               mt-0.5
-              text-[9px]
-              text-slate-400
-              dark:text-slate-500
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             {description.label}
@@ -477,19 +475,19 @@ export function WeatherWidget({
         flex-1
         rounded-[13px]
         border
-        border-black/[0.06]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         px-4
         py-3.5
         text-left
         shadow-[0_1px_2px_rgba(15,23,42,0.02)]
         transition
-        hover:border-black/[0.10]
+        hover:border-[var(--oc-border-strong)]
         
-        dark:border-white/[0.07]
-        dark:bg-[#141a1e]
+       
+       
         dark:shadow-none
-        dark:hover:border-white/[0.11]
+       
         
       "
       aria-label="Ouvrir la météo"
@@ -511,8 +509,8 @@ export function WeatherWidget({
             items-center
             justify-center
             rounded-[10px]
-            bg-slate-50
-            dark:bg-white/[0.035]
+            bg-[var(--oc-surface-muted)]
+           
           "
         >
           <WeatherIcon
@@ -542,8 +540,8 @@ export function WeatherWidget({
                 font-semibold
                 leading-none
                 tracking-[-0.035em]
-                text-slate-900
-                dark:text-white
+                text-[var(--oc-text)]
+               
               "
             >
               {Math.round(
@@ -556,10 +554,10 @@ export function WeatherWidget({
               className="
                 min-w-0
                 truncate
-                text-[10.5px]
+                text-[13px]
                 font-medium
-                text-slate-500
-                dark:text-slate-400
+                text-[var(--oc-muted)]
+               
               "
             >
               {description.label}
@@ -586,9 +584,9 @@ export function WeatherWidget({
               items-center
               gap-x-3
               gap-y-1
-              text-[9px]
-              text-slate-500
-              dark:text-slate-400
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             <span
@@ -627,7 +625,7 @@ export function WeatherWidget({
                 className="
                   h-3
                   w-3
-                  text-slate-400
+                  text-[var(--oc-muted)]
                 "
                 strokeWidth={1.8}
               />
@@ -641,8 +639,8 @@ export function WeatherWidget({
             {today && (
               <span
                 className="
-                  text-slate-400
-                  dark:text-slate-500
+                  text-[var(--oc-muted)]
+                 
                 "
               >
                 {Math.round(
@@ -663,12 +661,12 @@ export function WeatherWidget({
           className="
             shrink-0
             text-[16px]
-            text-slate-300
+            text-[var(--oc-muted-soft)]
             transition
             group-hover:translate-x-0.5
-            group-hover:text-slate-500
-            dark:text-slate-600
-            dark:group-hover:text-slate-400
+            group-hover:text-[var(--oc-muted)]
+           
+           
           "
           aria-hidden="true"
         >

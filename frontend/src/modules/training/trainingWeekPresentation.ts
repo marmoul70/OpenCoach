@@ -46,9 +46,9 @@ export function weekTypeBadgeClass(
   if (weekType === 'recovery') {
     return (
       base
-      + ' border-emerald-500/20'
-      + ' bg-emerald-500/[0.08]'
-      + ' text-emerald-600 dark:text-emerald-400'
+      + ' border-[var(--oc-accent)]/20'
+      + ' bg-[var(--oc-accent-soft)]'
+      + ' text-[var(--oc-accent)]'
     )
   }
 
@@ -81,9 +81,9 @@ export function weekTypeBadgeClass(
 
   return (
     base
-    + ' border-emerald-500/20'
-    + ' bg-emerald-500/[0.08]'
-    + ' text-emerald-600 dark:text-emerald-400'
+    + ' border-[var(--oc-accent)]/20'
+    + ' bg-[var(--oc-accent-soft)]'
+    + ' text-[var(--oc-accent)]'
   )
 }
 
@@ -108,7 +108,7 @@ export function phaseTextClass(
   if (phase === 'base') {
     return (
       base
-      + ' text-emerald-600 dark:text-emerald-400'
+      + ' text-[var(--oc-accent)]'
     )
   }
 
@@ -136,7 +136,7 @@ export function phaseTextClass(
   if (phase === 'recovery') {
     return (
       base
-      + ' text-emerald-600 dark:text-emerald-400'
+      + ' text-[var(--oc-accent)]'
     )
   }
 

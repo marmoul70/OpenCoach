@@ -39,9 +39,9 @@ export function ActivityEquipmentCard({ activityId, equipment }: { activityId: s
       <div className="mt-3 space-y-3 text-sm">
         {(current.shoe || current.shoe_options.length > 0) && (
           <div className="flex items-start gap-3">
-            <Footprints className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <Footprints className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] text-[var(--oc-muted-soft)]">Chaussures</p>
+              <p className="text-[13px] text-[var(--oc-muted-soft)]">Chaussures</p>
               {current.shoe_editable ? (
                 <select
                   aria-label="Chaussures de la sortie"
@@ -59,20 +59,20 @@ export function ActivityEquipmentCard({ activityId, equipment }: { activityId: s
                 <p className="mt-0.5 font-semibold text-[var(--oc-text)]">{current.shoe ? shoeLabel(current.shoe) : 'Aucune paire'}</p>
               )}
               {current.shoe && (
-                <p className="mt-1 text-xs tabular-nums text-[var(--oc-muted)]">{current.shoe.distance_km.toLocaleString('fr-FR')} km au compteur</p>
+                <p className="mt-1 text-[13px] tabular-nums text-[var(--oc-muted)]">{current.shoe.distance_km.toLocaleString('fr-FR')} km au compteur</p>
               )}
               {!current.shoe_editable && (
-                <p className="mt-1 text-[10px] text-[var(--oc-muted-soft)]">Sortie antérieure au kilométrage saisi : déjà comptée.</p>
+                <p className="mt-1 text-[13px] text-[var(--oc-muted-soft)]">Sortie antérieure au kilométrage saisi : déjà comptée.</p>
               )}
-              {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+              {error && <p className="mt-1 text-[13px] text-red-500">{error}</p>}
             </div>
           </div>
         )}
         {current.watch && (
           <div className="flex items-start gap-3">
-            <Watch className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <Watch className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
             <div>
-              <p className="text-[11px] text-[var(--oc-muted-soft)]">Montre</p>
+              <p className="text-[13px] text-[var(--oc-muted-soft)]">Montre</p>
               <p className="mt-0.5 font-semibold text-[var(--oc-text)]">{current.watch}</p>
             </div>
           </div>

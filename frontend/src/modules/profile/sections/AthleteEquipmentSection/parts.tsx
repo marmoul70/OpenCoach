@@ -20,9 +20,9 @@ export function AddGearCard({
         rounded-[10px]
         border
         border-dashed
-        border-black/[0.08]
+        border-[var(--oc-border)]
         p-2.5
-        dark:border-white/[0.07]
+       
       "
     >
       <div
@@ -46,13 +46,13 @@ export function AddGearCard({
           justify-center
           gap-1
           rounded-[8px]
-          bg-emerald-50
-          text-[9.5px]
+          bg-[var(--oc-accent-soft)]
+          text-[13px]
           font-semibold
-          text-emerald-700
-          hover:bg-emerald-100
-          dark:bg-emerald-500/[0.07]
-          dark:text-emerald-400
+          text-[var(--oc-accent)]
+          hover:bg-[var(--oc-accent-soft)]
+         
+         
         "
       >
         <Plus
@@ -75,14 +75,14 @@ export function EmptyEquipment() {
         rounded-[9px]
         border
         border-dashed
-        border-black/[0.06]
+        border-[var(--oc-border)]
         px-3
         py-4
         text-center
-        text-[9.5px]
-        text-slate-300
-        dark:border-white/[0.05]
-        dark:text-slate-600
+        text-[13px]
+        text-[var(--oc-muted-soft)]
+       
+       
       "
     >
       Aucun équipement

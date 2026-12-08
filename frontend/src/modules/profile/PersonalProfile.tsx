@@ -325,11 +325,11 @@ export function PersonalProfile() {
             overflow-hidden
             rounded-[14px]
             border
-            border-black/[0.07]
-            bg-white
+            border-[var(--oc-border)]
+            bg-[var(--oc-surface)]
             shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-            dark:border-white/[0.075]
-            dark:bg-[#151b1f]
+           
+           
           "
         >
 
@@ -340,10 +340,10 @@ export function PersonalProfile() {
               relative
               overflow-hidden
               border-b
-              border-black/[0.06]
+              border-[var(--oc-border)]
               px-4
               py-5
-              dark:border-white/[0.065]
+             
               sm:px-5
             "
           >
@@ -356,9 +356,9 @@ export function PersonalProfile() {
                 h-52
                 w-52
                 rounded-full
-                bg-emerald-500/[0.055]
+                bg-[var(--oc-accent-soft)]
                 blur-3xl
-                dark:bg-emerald-400/[0.035]
+               
               "
             />
 
@@ -394,8 +394,8 @@ export function PersonalProfile() {
                     text-[18px]
                     font-bold
                     tracking-[-0.025em]
-                    text-slate-950
-                    dark:text-white
+                    text-[var(--oc-text)]
+                   
                   "
                 >
                   {
@@ -409,9 +409,9 @@ export function PersonalProfile() {
                 <p
                   className="
                     mt-1
-                    text-[10.5px]
-                    text-slate-400
-                    dark:text-slate-500
+                    text-[13px]
+                    text-[var(--oc-muted)]
+                   
                   "
                 >
                   {
@@ -430,14 +430,14 @@ export function PersonalProfile() {
                       items-center
                       gap-1
                       rounded-full
-                      bg-emerald-50
+                      bg-[var(--oc-accent-soft)]
                       px-2
                       py-1
-                      text-[9px]
+                      text-[13px]
                       font-semibold
-                      text-emerald-700
-                      dark:bg-emerald-500/[0.08]
-                      dark:text-emerald-400
+                      text-[var(--oc-accent)]
+                     
+                     
                     "
                   >
                     <Check
@@ -469,18 +469,18 @@ export function PersonalProfile() {
                     gap-1.5
                     rounded-[8px]
                     border
-                    border-black/[0.06]
+                    border-[var(--oc-border)]
                     px-2.5
-                    text-[10px]
+                    text-[13px]
                     font-semibold
-                    text-slate-500
+                    text-[var(--oc-muted)]
                     transition
-                    hover:bg-slate-50
-                    hover:text-slate-900
-                    dark:border-white/[0.065]
-                    dark:text-slate-400
-                    dark:hover:bg-white/[0.04]
-                    dark:hover:text-white
+                    hover:bg-[var(--oc-surface-hover)]
+                    hover:text-[var(--oc-text)]
+                   
+                   
+                   
+                   
                   "
                 >
                   <Pencil
@@ -509,8 +509,8 @@ export function PersonalProfile() {
                 grid-cols-2
                 divide-x
                 divide-y
-                divide-black/[0.055]
-                dark:divide-white/[0.06]
+                divide-[var(--oc-border)]
+               
                 sm:grid-cols-4
                 sm:divide-y-0
               "
@@ -572,11 +572,11 @@ export function PersonalProfile() {
                   gap-3
                   rounded-[11px]
                   border
-                  border-black/[0.055]
-                  bg-slate-50
+                  border-[var(--oc-border)]
+                  bg-[var(--oc-surface-muted)]
                   p-3
-                  dark:border-white/[0.055]
-                  dark:bg-white/[0.022]
+                 
+                 
                   sm:flex-row
                   sm:items-center
                 "
@@ -590,10 +590,10 @@ export function PersonalProfile() {
                     items-center
                     justify-center
                     rounded-[9px]
-                    bg-emerald-50
-                    text-emerald-600
-                    dark:bg-emerald-500/[0.08]
-                    dark:text-emerald-400
+                    bg-[var(--oc-accent-soft)]
+                    text-[var(--oc-accent)]
+                   
+                   
                   "
                 >
                   <Camera
@@ -607,10 +607,10 @@ export function PersonalProfile() {
                 <div className="flex-1">
                   <p
                     className="
-                      text-[11px]
+                      text-[13px]
                       font-semibold
-                      text-slate-800
-                      dark:text-slate-200
+                      text-[var(--oc-text)]
+                     
                     "
                   >
                     Photo de profil
@@ -619,9 +619,9 @@ export function PersonalProfile() {
                   <p
                     className="
                       mt-0.5
-                      text-[9.5px]
-                      text-slate-400
-                      dark:text-slate-500
+                      text-[13px]
+                      text-[var(--oc-muted)]
+                     
                     "
                   >
                     JPG, PNG ou WebP
@@ -643,13 +643,13 @@ export function PersonalProfile() {
                       items-center
                       gap-1.5
                       rounded-[8px]
-                      bg-emerald-600
+                      bg-[var(--oc-accent)]
                       px-2.5
-                      text-[10px]
+                      text-[13px]
                       font-semibold
                       text-white
                       transition
-                      hover:bg-emerald-700
+                      hover:bg-[var(--oc-accent-hover)]
                     "
                   >
                     <Camera
@@ -694,7 +694,7 @@ export function PersonalProfile() {
                         items-center
                         justify-center
                         rounded-[8px]
-                        text-slate-400
+                        text-[var(--oc-muted)]
                         transition
                         hover:bg-red-50
                         hover:text-red-500
@@ -723,7 +723,7 @@ export function PersonalProfile() {
                     bg-red-50
                     px-2.5
                     py-2
-                    text-[10px]
+                    text-[13px]
                     text-red-600
                     dark:bg-red-500/[0.06]
                     dark:text-red-400
@@ -797,9 +797,9 @@ export function PersonalProfile() {
                   justify-end
                   gap-2
                   border-t
-                  border-black/[0.055]
+                  border-[var(--oc-border)]
                   pt-3
-                  dark:border-white/[0.06]
+                 
                 "
               >
                 <button
@@ -811,14 +811,14 @@ export function PersonalProfile() {
                     h-8
                     rounded-[8px]
                     px-3
-                    text-[10.5px]
+                    text-[13px]
                     font-semibold
-                    text-slate-400
+                    text-[var(--oc-muted)]
                     transition
-                    hover:bg-slate-50
-                    hover:text-slate-700
-                    dark:hover:bg-white/[0.04]
-                    dark:hover:text-slate-200
+                    hover:bg-[var(--oc-surface-hover)]
+                    hover:text-[var(--oc-text-secondary)]
+                   
+                   
                   "
                 >
                   Annuler
@@ -832,13 +832,13 @@ export function PersonalProfile() {
                   className="
                     h-8
                     rounded-[8px]
-                    bg-emerald-600
+                    bg-[var(--oc-accent)]
                     px-3
-                    text-[10.5px]
+                    text-[13px]
                     font-semibold
                     text-white
                     transition
-                    hover:bg-emerald-700
+                    hover:bg-[var(--oc-accent-hover)]
                   "
                 >
                   Enregistrer
@@ -878,10 +878,10 @@ function AvatarPreview({
           overflow-hidden
           rounded-full
           border
-          border-black/[0.08]
-          bg-slate-100
+          border-[var(--oc-border)]
+          bg-[var(--oc-surface-muted)]
           shadow-sm
-          dark:border-white/[0.08]
+         
         "
       >
         <img
@@ -909,7 +909,7 @@ function AvatarPreview({
         items-center
         justify-center
         rounded-full
-        bg-emerald-600
+        bg-[var(--oc-accent)]
         text-white
         shadow-sm
       "
@@ -967,10 +967,10 @@ function IdentityMetric({
       <p
         className="
           truncate
-          text-[12px]
+          text-[13px]
           font-semibold
-          text-slate-800
-          dark:text-slate-200
+          text-[var(--oc-text)]
+         
         "
       >
         {value}
@@ -979,12 +979,10 @@ function IdentityMetric({
       <p
         className="
           mt-1
-          text-[8.5px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.08em]
-          text-slate-400
-          dark:text-slate-500
+                              text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -1014,12 +1012,10 @@ function ModernField({
         className="
           mb-1.5
           block
-          text-[9px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.07em]
-          text-slate-400
-          dark:text-slate-500
+                              text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -1042,22 +1038,22 @@ function ModernField({
           w-full
           rounded-[9px]
           border
-          border-black/[0.07]
-          bg-slate-50/60
+          border-[var(--oc-border)]
+          bg-[var(--oc-surface-muted)]
           px-3
-          text-[11.5px]
+          text-[13px]
           font-medium
-          text-slate-900
+          text-[var(--oc-text)]
           outline-none
           transition
-          placeholder:text-slate-300
-          focus:border-emerald-500/40
+          placeholder:text-[var(--oc-muted-soft)]
+          focus:border-[var(--oc-accent)]/30
           focus:ring-2
-          focus:ring-emerald-500/[0.08]
-          dark:border-white/[0.07]
-          dark:bg-white/[0.025]
-          dark:text-slate-100
-          dark:placeholder:text-slate-600
+          focus:ring-[var(--oc-accent)]/20
+         
+         
+         
+          dark:placeholder:text-[var(--oc-text-secondary)]
         "
       />
     </label>
@@ -1105,12 +1101,10 @@ function GenderField({
       <p
         className="
           mb-1.5
-          text-[9px]
+          text-[13px]
           font-semibold
-          uppercase
-          tracking-[0.07em]
-          text-slate-400
-          dark:text-slate-500
+                              text-[var(--oc-muted)]
+         
         "
       >
         Sexe
@@ -1145,24 +1139,24 @@ function GenderField({
                     'h-[19px] '
                     + 'rounded-[6px] '
                     + 'border '
-                    + 'text-[8.5px] '
+                    + 'text-[13px] '
                     + 'font-semibold '
                     + 'transition'
                   ),
                   active
                     ? (
-                        'border-emerald-500/30 '
-                        + 'bg-emerald-50 '
-                        + 'text-emerald-700 '
-                        + 'dark:bg-emerald-500/[0.08] '
-                        + 'dark:text-emerald-400'
+                        'border-[var(--oc-accent)]/30 '
+                        + 'bg-[var(--oc-accent-soft)] '
+                        + 'text-[var(--oc-accent)] '
+                        + ' '
+                        + ''
                       )
                     : (
-                        'border-black/[0.06] '
-                        + 'bg-slate-50 '
-                        + 'text-slate-400 '
-                        + 'dark:border-white/[0.06] '
-                        + 'dark:bg-white/[0.02]'
+                        'border-[var(--oc-border)] '
+                        + 'bg-[var(--oc-surface-muted)] '
+                        + 'text-[var(--oc-muted)] '
+                        + ' '
+                        + ''
                       ),
                 ].join(' ')}
               >

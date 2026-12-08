@@ -146,20 +146,20 @@ export function AccountSecurityCard() {
         overflow-hidden
         rounded-[14px]
         border
-        border-black/[0.07]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-        dark:border-white/[0.075]
-        dark:bg-[#151b1f]
+       
+       
       "
     >
       <div
         className="
           border-b
-          border-black/[0.055]
+          border-[var(--oc-border)]
           px-4
           py-3.5
-          dark:border-white/[0.06]
+         
         "
       >
         <div
@@ -178,10 +178,10 @@ export function AccountSecurityCard() {
               items-center
               justify-center
               rounded-[10px]
-              bg-emerald-50
-              text-emerald-600
-              dark:bg-emerald-500/10
-              dark:text-emerald-400
+              bg-[var(--oc-accent-soft)]
+              text-[var(--oc-accent)]
+             
+             
             "
           >
             <ShieldCheck
@@ -194,8 +194,8 @@ export function AccountSecurityCard() {
               className="
                 text-[13px]
                 font-semibold
-                text-slate-900
-                dark:text-white
+                text-[var(--oc-text)]
+               
               "
             >
               Sécurité
@@ -204,9 +204,9 @@ export function AccountSecurityCard() {
             <p
               className="
                 mt-0.5
-                text-[10.5px]
-                text-slate-400
-                dark:text-slate-500
+                text-[13px]
+                text-[var(--oc-muted)]
+               
               "
             >
               Modifier le code PIN
@@ -282,7 +282,7 @@ export function AccountSecurityCard() {
               bg-red-50
               px-3
               py-2
-              text-[10.5px]
+              text-[13px]
               font-medium
               text-red-600
               dark:bg-red-500/10
@@ -303,15 +303,15 @@ export function AccountSecurityCard() {
               gap-2
               rounded-[9px]
               border
-              border-emerald-500/15
-              bg-emerald-50
+              border-[var(--oc-accent)]/30
+              bg-[var(--oc-accent-soft)]
               px-3
               py-2
-              text-[10.5px]
+              text-[13px]
               font-medium
-              text-emerald-700
-              dark:bg-emerald-500/10
-              dark:text-emerald-400
+              text-[var(--oc-accent)]
+             
+             
             "
           >
             <CheckCircle2
@@ -343,20 +343,20 @@ export function AccountSecurityCard() {
             justify-center
             gap-2
             rounded-[9px]
-            bg-emerald-600
+            bg-[var(--oc-accent)]
             px-4
-            text-[11px]
+            text-[13px]
             font-semibold
             text-white
             transition
-            hover:bg-emerald-700
+            hover:bg-[var(--oc-accent-hover)]
             disabled:cursor-not-allowed
             disabled:bg-slate-200
-            disabled:text-slate-400
-            dark:bg-emerald-500
-            dark:hover:bg-emerald-400
+            disabled:text-[var(--oc-muted)]
+           
+           
             dark:disabled:bg-white/[0.07]
-            dark:disabled:text-slate-600
+            dark:disabled:text-[var(--oc-text-secondary)]
           "
         >
           {loading ? (
@@ -421,10 +421,10 @@ function PinField({
         className="
           mb-1.5
           block
-          text-[10.5px]
+          text-[13px]
           font-semibold
-          text-slate-500
-          dark:text-slate-400
+          text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -438,13 +438,13 @@ function PinField({
           gap-2
           rounded-[9px]
           border
-          border-black/[0.07]
-          bg-slate-50
+          border-[var(--oc-border)]
+          bg-[var(--oc-surface-muted)]
           px-3
           transition
-          focus-within:border-emerald-500/40
-          dark:border-white/[0.07]
-          dark:bg-white/[0.035]
+          focus-within:border-[var(--oc-accent)]/30
+         
+         
         "
       >
         <Icon
@@ -452,7 +452,7 @@ function PinField({
             h-3.5
             w-3.5
             shrink-0
-            text-slate-400
+            text-[var(--oc-muted)]
           "
         />
 
@@ -475,10 +475,9 @@ function PinField({
             bg-transparent
             font-mono
             text-[14px]
-            tracking-[0.22em]
-            text-slate-900
+                        text-[var(--oc-text)]
             outline-none
-            dark:text-white
+           
           "
         />
       </div>

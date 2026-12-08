@@ -17,11 +17,11 @@ export function HeartRateZone({
   ) => void
 }) {
   const zoneBarColor = {
-    Z1: 'bg-blue-500',
-    Z2: 'bg-emerald-500',
-    Z3: 'bg-yellow-400',
-    Z4: 'bg-orange-500',
-    Z5: 'bg-red-500',
+    Z1: 'bg-[var(--oc-zone-1)]',
+    Z2: 'bg-[var(--oc-zone-2)]',
+    Z3: 'bg-[var(--oc-zone-3)]',
+    Z4: 'bg-[var(--oc-zone-4)]',
+    Z5: 'bg-[var(--oc-zone-5)]',
   }[
     zone as
       | 'Z1'
@@ -62,10 +62,10 @@ export function HeartRateZone({
     >
       <span
         className="
-          text-[10px]
+          text-[13px]
           font-bold
-          text-emerald-600
-          dark:text-emerald-400
+          text-[var(--oc-accent)]
+         
         "
       >
         {zone}
@@ -74,10 +74,10 @@ export function HeartRateZone({
       <span
         className="
           truncate
-          text-[10px]
+          text-[13px]
           font-medium
-          text-slate-500
-          dark:text-slate-400
+          text-[var(--oc-muted)]
+         
         "
       >
         {label}
@@ -88,8 +88,8 @@ export function HeartRateZone({
           h-[4px]
           overflow-hidden
           rounded-full
-          bg-slate-100
-          dark:bg-white/[0.055]
+          bg-[var(--oc-surface-muted)]
+         
         "
       >
         <div
@@ -112,10 +112,10 @@ export function HeartRateZone({
             items-center
             rounded-[8px]
             border
-            border-black/[0.07]
-            bg-slate-50
-            dark:border-white/[0.07]
-            dark:bg-white/[0.025]
+            border-[var(--oc-border)]
+            bg-[var(--oc-surface-muted)]
+           
+           
           "
         >
           <input
@@ -136,19 +136,19 @@ export function HeartRateZone({
               bg-transparent
               pl-2
               text-right
-              text-[10.5px]
+              text-[13px]
               font-semibold
-              text-slate-800
+              text-[var(--oc-text)]
               outline-none
-              dark:text-slate-200
+             
             "
           />
 
           <span
             className="
               px-1.5
-              text-[8.5px]
-              text-slate-400
+              text-[13px]
+              text-[var(--oc-muted)]
             "
           >
             bpm
@@ -158,11 +158,11 @@ export function HeartRateZone({
         <p
           className="
             text-right
-            text-[10.5px]
+            text-[13px]
             font-semibold
             tabular-nums
-            text-slate-700
-            dark:text-slate-300
+            text-[var(--oc-text-secondary)]
+           
           "
         >
           {

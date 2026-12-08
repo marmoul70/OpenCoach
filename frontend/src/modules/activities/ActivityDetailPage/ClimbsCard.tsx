@@ -28,7 +28,7 @@ export function ClimbsCard({ climbs, selected, onSelect }: Props) {
       <div className="flex items-baseline justify-between gap-2">
         <h2 className={CARD_TITLE}>Montées et descentes</h2>
         {selected && (
-          <button type="button" onClick={() => onSelect(null)} className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+          <button type="button" onClick={() => onSelect(null)} className="text-[13px] font-semibold text-[var(--oc-accent)]">
             Tout le parcours
           </button>
         )}
@@ -44,7 +44,7 @@ export function ClimbsCard({ climbs, selected, onSelect }: Props) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelect(active ? null : { startMeters: climb.start_distance_m, endMeters: climb.end_distance_m })}
-                className={`w-full rounded-xl border p-3 text-left text-xs transition-colors ${active ? 'border-amber-400 bg-amber-400/10' : 'border-[var(--oc-border)] hover:border-amber-400/60'}`}
+                className={`w-full rounded-[8px] border p-3 text-left text-[13px] transition-colors ${active ? 'border-amber-400 bg-amber-400/10' : 'border-[var(--oc-border)] hover:border-amber-400/60'}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 font-semibold text-[var(--oc-text)]">
@@ -54,15 +54,15 @@ export function ClimbsCard({ climbs, selected, onSelect }: Props) {
                   <span className="tabular-nums text-[var(--oc-muted)]">km {km(climb.start_distance_m)} → {km(climb.end_distance_m)}</span>
                 </div>
                 <dl className="mt-2 grid grid-cols-4 gap-2 tabular-nums">
-                  <div><dt className="text-[10px] text-[var(--oc-muted-soft)]">Pente</dt><dd className="font-semibold text-[var(--oc-text-secondary)]">{grade(climb.grade_percent)}</dd></div>
-                  <div><dt className="text-[10px] text-[var(--oc-muted-soft)]">Temps</dt><dd className="font-semibold text-[var(--oc-text-secondary)]">{formatClock(climb.duration_seconds)}</dd></div>
+                  <div><dt className="text-[13px] text-[var(--oc-muted-soft)]">Pente</dt><dd className="font-semibold text-[var(--oc-text-secondary)]">{grade(climb.grade_percent)}</dd></div>
+                  <div><dt className="text-[13px] text-[var(--oc-muted-soft)]">Temps</dt><dd className="font-semibold text-[var(--oc-text-secondary)]">{formatClock(climb.duration_seconds)}</dd></div>
                   <div>
-                    <dt className="text-[10px] text-[var(--oc-muted-soft)]">{up ? 'Vit. asc.' : 'Allure'}</dt>
+                    <dt className="text-[13px] text-[var(--oc-muted-soft)]">{up ? 'Vit. asc.' : 'Allure'}</dt>
                     <dd className="font-semibold text-[var(--oc-text-secondary)]">
                       {up && climb.vertical_speed_m_per_hour != null ? `${climb.vertical_speed_m_per_hour} m/h` : formatPace(climb.pace_seconds_per_km)}
                     </dd>
                   </div>
-                  <div><dt className="text-[10px] text-[var(--oc-muted-soft)]">FC moy.</dt><dd className="font-semibold text-[var(--oc-text-secondary)]">{climb.average_heart_rate ?? '—'}</dd></div>
+                  <div><dt className="text-[13px] text-[var(--oc-muted-soft)]">FC moy.</dt><dd className="font-semibold text-[var(--oc-text-secondary)]">{climb.average_heart_rate ?? '—'}</dd></div>
                 </dl>
               </button>
             </li>

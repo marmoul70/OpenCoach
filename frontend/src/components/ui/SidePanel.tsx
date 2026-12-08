@@ -272,7 +272,7 @@ export function SidePanel({
             + 'bg-slate-950/15 '
             + 'transition-opacity '
             + 'duration-[280ms] '
-            + 'dark:bg-black/30'
+            + ''
           ),
           visible
             ? 'opacity-100'
@@ -320,12 +320,9 @@ export function SidePanel({
           <div className="min-w-0">
             <p
               className="
-                text-[9px]
-                font-bold
-                uppercase
-                tracking-[0.12em]
-                text-emerald-600
-                dark:text-emerald-400
+                text-[13px]
+                font-medium
+                text-[var(--oc-muted)]
               "
             >
               {eyebrow}
@@ -336,9 +333,9 @@ export function SidePanel({
                 className="
                   mt-0.5
                   truncate
-                  text-[14px]
-                  font-semibold
-                  text-[var(--oc-text)]
+                  text-[19px]
+                  font-extrabold
+                  tracking-[-0.025em]
                   text-[var(--oc-text)]
                 "
               >

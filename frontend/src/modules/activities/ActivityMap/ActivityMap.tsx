@@ -67,7 +67,7 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null 
     }
     const first = points[0]
     const last = points[points.length - 1]
-    L.circleMarker([first.latitude, first.longitude], { radius: 6, color: '#ffffff', weight: 2, fillColor: '#10b981', fillOpacity: 1 })
+    L.circleMarker([first.latitude, first.longitude], { radius: 6, color: '#ffffff', weight: 2, fillColor: '#2e5bff', fillOpacity: 1 })
       .bindTooltip('Départ').addTo(group)
     L.circleMarker([last.latitude, last.longitude], { radius: 6, color: '#ffffff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 })
       .bindTooltip('Arrivée').addTo(group)
@@ -107,19 +107,18 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null 
   if (points.length < 2) return null
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] dark:bg-[var(--oc-surface)]/[0.025]" aria-label="Carte de la sortie">
-      <div className="flex items-center justify-between gap-2 px-4 pt-3">
-        <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--oc-muted)]">Parcours</h2>
-        <div className="flex rounded-full border border-[var(--oc-border)] p-0.5 text-[11px] font-semibold" role="group" aria-label="Couleur de la trace">
+    <section className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]" aria-label="Carte de la sortie">
+      <div className="relative">
+        <div ref={container} className="relative z-0 h-72 w-full sm:h-[440px]" data-testid="activity-map" />
+        <div className="absolute right-3 top-3 z-[500] flex rounded-full bg-[var(--oc-surface)]/95 p-1 text-[13px] font-semibold shadow-md ring-1 ring-[var(--oc-border)] backdrop-blur" role="group" aria-label="Couleur de la trace">
           {zones.length > 0 && (
-            <button type="button" onClick={() => setMode('heart-rate')} aria-pressed={mode === 'heart-rate'} className={`rounded-full px-2.5 py-1 ${mode === 'heart-rate' ? 'bg-emerald-500 text-white' : 'text-[var(--oc-muted)]'}`}>Zones FC</button>
+            <button type="button" onClick={() => setMode('heart-rate')} aria-pressed={mode === 'heart-rate'} className={`rounded-full px-3 py-1 ${mode === 'heart-rate' ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-muted)]'}`}>Zones FC</button>
           )}
-          <button type="button" onClick={() => setMode('pace')} aria-pressed={mode === 'pace'} className={`rounded-full px-2.5 py-1 ${mode === 'pace' ? 'bg-emerald-500 text-white' : 'text-[var(--oc-muted)]'}`}>Allure</button>
+          <button type="button" onClick={() => setMode('pace')} aria-pressed={mode === 'pace'} className={`rounded-full px-3 py-1 ${mode === 'pace' ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-muted)]'}`}>Allure</button>
         </div>
       </div>
-      <div ref={container} className="relative z-0 mt-3 h-64 w-full sm:h-96" data-testid="activity-map" />
       {mode === 'pace' && (
-        <div className="flex items-center gap-2 px-4 pt-2 text-[10px] text-[var(--oc-muted)]">
+        <div className="flex items-center gap-2 px-4 pt-2 text-[13px] text-[var(--oc-muted)]">
           <span>Lent</span>
           <span className="h-1.5 flex-1 rounded-full bg-gradient-to-r from-blue-500 via-emerald-500 to-red-500" />
           <span>Rapide</span>
@@ -127,13 +126,13 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null 
       )}
       {profile && (
         <div className="px-4 pb-3 pt-2">
-          <div className="flex justify-between text-[10px] tabular-nums text-[var(--oc-muted-soft)]">
+          <div className="flex justify-between text-[13px] tabular-nums text-[var(--oc-muted-soft)]">
             <span>Profil d'altitude</span>
             <span>{Math.round(profile.minimum)} – {Math.round(profile.maximum)} m</span>
           </div>
           <svg viewBox={`0 0 ${PROFILE_WIDTH} ${PROFILE_HEIGHT}`} preserveAspectRatio="none" className="mt-1 h-16 w-full" role="img" aria-label="Profil d'altitude de la sortie">
-            <path d={profile.area} className="fill-emerald-500/15" />
-            <path d={profile.path} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="text-emerald-600 dark:text-emerald-400" />
+            <path d={profile.area} className="fill-[var(--oc-accent)] opacity-15" />
+            <path d={profile.path} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" className="text-[var(--oc-accent)]" />
           </svg>
         </div>
       )}

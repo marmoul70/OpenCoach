@@ -110,12 +110,12 @@ export function RainSection({
         overflow-hidden
         rounded-[16px]
         border
-        border-black/[0.06]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         p-4
         sm:p-5
-        dark:border-white/[0.07]
-        dark:bg-[#151b1f]
+       
+       
       "
     >
       <div
@@ -131,11 +131,9 @@ export function RainSection({
         <div>
           <p
             className="
-              text-[9px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.08em]
-              text-sky-600
+                                          text-sky-600
               dark:text-sky-400
             "
           >
@@ -148,8 +146,8 @@ export function RainSection({
               text-[14px]
               font-semibold
               tracking-[-0.015em]
-              text-slate-800
-              dark:text-slate-100
+              text-[var(--oc-text)]
+             
             "
           >
             Risque de précipitations
@@ -158,9 +156,9 @@ export function RainSection({
           <p
             className="
               mt-1.5
-              text-[9.5px]
-              text-slate-400
-              dark:text-slate-500
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             Fenêtre la plus sèche :
@@ -181,11 +179,9 @@ export function RainSection({
           <div>
             <p
               className="
-                text-[8.5px]
-                uppercase
-                tracking-[0.06em]
-                text-slate-400
-                dark:text-slate-500
+                text-[13px]
+                                                text-[var(--oc-muted)]
+               
               "
             >
               Risque max
@@ -196,8 +192,8 @@ export function RainSection({
                 mt-1
                 text-[14px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-100
+                text-[var(--oc-text)]
+               
               "
             >
               {Math.round(
@@ -211,11 +207,9 @@ export function RainSection({
             <div>
               <p
                 className="
-                  text-[8.5px]
-                  uppercase
-                  tracking-[0.06em]
-                  text-slate-400
-                  dark:text-slate-500
+                  text-[13px]
+                                                      text-[var(--oc-muted)]
+                 
                 "
               >
                 Pic prévu
@@ -226,8 +220,8 @@ export function RainSection({
                   mt-1
                   text-[14px]
                   font-semibold
-                  text-slate-800
-                  dark:text-slate-100
+                  text-[var(--oc-text)]
+                 
                 "
               >
                 {formatHour(
@@ -248,10 +242,10 @@ export function RainSection({
           overflow-hidden
           rounded-[12px]
           border
-          border-black/[0.045]
-          bg-slate-50/70
-          dark:border-white/[0.055]
-          dark:bg-white/[0.02]
+          border-[var(--oc-border)]
+          bg-[var(--oc-surface-muted)]
+         
+         
         "
       >
         <div
@@ -262,8 +256,8 @@ export function RainSection({
             top-1/4
             border-t
             border-dashed
-            border-black/[0.04]
-            dark:border-white/[0.04]
+            border-[var(--oc-border)]
+           
           "
         />
 
@@ -275,8 +269,8 @@ export function RainSection({
             top-1/2
             border-t
             border-dashed
-            border-black/[0.04]
-            dark:border-white/[0.04]
+            border-[var(--oc-border)]
+           
           "
         />
 
@@ -288,8 +282,8 @@ export function RainSection({
             top-3/4
             border-t
             border-dashed
-            border-black/[0.04]
-            dark:border-white/[0.04]
+            border-[var(--oc-border)]
+           
           "
         />
 
@@ -368,7 +362,7 @@ export function RainSection({
                     border-white
                     bg-sky-500
                     shadow-sm
-                    dark:border-[#151b1f]
+                   
                     dark:bg-sky-400
                   "
                   style={{
@@ -395,10 +389,10 @@ export function RainSection({
                 >
                   <p
                     className="
-                      text-[8px]
+                      text-[13px]
                       font-medium
-                      text-slate-500
-                      dark:text-slate-400
+                      text-[var(--oc-muted)]
+                     
                     "
                   >
                     {Math.round(
@@ -411,9 +405,9 @@ export function RainSection({
                   <p
                     className="
                       mt-0.5
-                      text-[7.5px]
-                      text-slate-400
-                      dark:text-slate-500
+                      text-[13px]
+                      text-[var(--oc-muted)]
+                     
                     "
                   >
                     {formatHour(

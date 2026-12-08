@@ -443,6 +443,43 @@ def list_activities(
         ) from exc
 
 
+@router.get("/previews")
+def list_activity_previews(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict[str, dict]:
+    """Vignettes de la liste : tracé GPS ou profil cardiaque, par identifiant de sortie."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Activity as ActivityModel
+    from opencoach.database.models import ActivityStream as ActivityStreamModel
+    from opencoach.training.activity_preview import build_activity_preview
+
+    rows = db.execute(
+        select(
+            ActivityStreamModel.activity_id,
+            ActivityStreamModel.stream_type,
+            ActivityStreamModel.data,
+        )
+        .join(ActivityModel, ActivityModel.id == ActivityStreamModel.activity_id)
+        .where(
+            ActivityModel.athlete_profile_id == athlete_profile_id,
+            ActivityStreamModel.stream_type.in_(("latitude", "longitude", "heartrate")),
+        )
+    ).all()
+
+    streams: dict[str, dict[str, list]] = {}
+    for activity_id, stream_type, data in rows:
+        streams.setdefault(str(activity_id), {})[stream_type] = data if isinstance(data, list) else []
+
+    previews = {}
+    for activity_id, activity_streams in streams.items():
+        preview = build_activity_preview(activity_streams)
+        if preview is not None:
+            previews[activity_id] = preview
+    return previews
+
+
 @router.get("/{activity_id}/detail")
 def get_activity_detail(
     activity_id: UUID,

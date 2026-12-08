@@ -146,9 +146,7 @@ export function AuthGate({
     state === 'loading'
   ) {
     return (
-      <OpenCoachLoadingScreen
-        message="Connexion à OpenCoach…"
-      />
+      <OpenCoachLoadingScreen />
     )
   }
 
@@ -225,9 +223,9 @@ function OfflineScreen({
         min-h-[100dvh]
         items-center
         justify-center
-        bg-[#f5f7f6]
+        bg-[var(--oc-page)]
         px-4
-        dark:bg-[#0b1014]
+       
       "
     >
       <div
@@ -236,13 +234,13 @@ function OfflineScreen({
           max-w-[340px]
           rounded-[16px]
           border
-          border-black/[0.07]
-          bg-white
+          border-[var(--oc-border)]
+          bg-[var(--oc-surface)]
           p-5
           text-center
           shadow-[0_12px_36px_rgba(15,23,42,0.06)]
-          dark:border-white/[0.075]
-          dark:bg-[#151b1f]
+         
+         
           dark:shadow-[0_14px_42px_rgba(0,0,0,0.22)]
         "
       >
@@ -255,10 +253,10 @@ function OfflineScreen({
             items-center
             justify-center
             rounded-[11px]
-            bg-slate-100
-            text-slate-500
-            dark:bg-white/[0.055]
-            dark:text-slate-400
+            bg-[var(--oc-surface-muted)]
+            text-[var(--oc-muted)]
+           
+           
           "
         >
           <WifiOff
@@ -272,8 +270,8 @@ function OfflineScreen({
             text-[17px]
             font-bold
             tracking-[-0.025em]
-            text-slate-950
-            dark:text-white
+            text-[var(--oc-text)]
+           
           "
         >
           OpenCoach indisponible
@@ -282,10 +280,10 @@ function OfflineScreen({
         <p
           className="
             mt-1.5
-            text-[11.5px]
+            text-[13px]
             leading-[17px]
-            text-slate-500
-            dark:text-slate-400
+            text-[var(--oc-muted)]
+           
           "
         >
           Impossible de joindre OpenCoach.
@@ -303,15 +301,15 @@ function OfflineScreen({
             justify-center
             gap-2
             rounded-[10px]
-            bg-emerald-600
+            bg-[var(--oc-accent)]
             px-4
-            text-[12px]
+            text-[13px]
             font-semibold
             text-white
             transition
-            hover:bg-emerald-700
-            dark:bg-emerald-500
-            dark:hover:bg-emerald-400
+            hover:bg-[var(--oc-accent-hover)]
+           
+           
           "
           onClick={() => {
             void onRetry()
@@ -341,22 +339,22 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
     finally { setLoading(false) }
   }
   return (
-    <main className="pwa-safe-screen flex min-h-[100dvh] items-center justify-center bg-[#f5f7f6] px-4 py-8 dark:bg-[#0b1014]">
+    <main className="pwa-safe-screen flex min-h-[100dvh] items-center justify-center bg-[var(--oc-page)] px-4 py-8">
       {loading && (
-        <div role="status" aria-live="polite" className="fixed bottom-6 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-xl dark:border-white/10 dark:bg-[#20282e] dark:text-slate-100">
-          <RefreshCcw className="h-4 w-4 shrink-0 animate-spin text-emerald-600 dark:text-emerald-400" />
-          <span><strong className="block font-semibold">Restauration en cours…</strong><span className="text-xs text-slate-500 dark:text-slate-400">Veuillez patienter et ne fermez pas cette page.</span></span>
+        <div role="status" aria-live="polite" className="fixed bottom-6 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-sm text-[var(--oc-text-secondary)] shadow-xl">
+          <RefreshCcw className="h-4 w-4 shrink-0 animate-spin text-[var(--oc-accent)]" />
+          <span><strong className="block font-semibold">Restauration en cours…</strong><span className="text-[13px] text-[var(--oc-muted)]">Veuillez patienter et ne fermez pas cette page.</span></span>
         </div>
       )}
-      <section className="w-full max-w-[420px] rounded-2xl border border-black/[0.07] bg-white p-6 shadow-sm dark:border-white/[0.08] dark:bg-[#151b1f]">
+      <section className="w-full max-w-[420px] rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-6 shadow-sm">
         <img src="/opencoach-logo.png" alt="OpenCoach" className="mx-auto h-16 w-16 object-contain" />
-        <h1 className="mt-3 text-center text-xl font-bold text-slate-950 dark:text-white">Bienvenue sur OpenCoach</h1>
-        <p className="mt-2 text-center text-sm text-slate-500 dark:text-slate-400">Comment souhaitez-vous démarrer ?</p>
-        <button type="button" onClick={onCreate} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-emerald-500/30 bg-emerald-50 p-4 text-left dark:bg-emerald-500/10"><Plus className="h-5 w-5 text-emerald-600" /><span><strong className="block text-sm text-slate-900 dark:text-white">Nouvelle installation</strong><small className="text-xs text-slate-500 dark:text-slate-400">Créer un compte et commencer à zéro</small></span></button>
-        <div className="mt-3 rounded-xl border border-slate-200 p-4 dark:border-white/10"><div className="flex items-center gap-3"><Archive className="h-5 w-5 text-slate-500" /><div><strong className="block text-sm text-slate-900 dark:text-white">Restaurer une sauvegarde</strong><small className="text-xs text-slate-500 dark:text-slate-400">Importer un fichier ZIP OpenCoach</small></div></div>
-          <input type="file" accept=".zip,application/zip" className="mt-4 block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-xs file:font-semibold dark:file:bg-white/10 dark:file:text-white" onChange={event => { setFile(event.target.files?.[0] ?? null); setError(null) }} />
-          {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
-          <button type="button" disabled={!file || loading} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-slate-900 text-xs font-semibold text-white disabled:opacity-40 dark:bg-emerald-600"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer le ZIP'}</button>
+        <h1 className="mt-3 text-center text-xl font-bold text-[var(--oc-text)]">Bienvenue sur OpenCoach</h1>
+        <p className="mt-2 text-center text-sm text-[var(--oc-muted)]">Comment souhaitez-vous démarrer ?</p>
+        <button type="button" onClick={onCreate} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-4 text-left"><Plus className="h-5 w-5 text-[var(--oc-accent)]" /><span><strong className="block text-sm text-[var(--oc-text)]">Nouvelle installation</strong><small className="text-[13px] text-[var(--oc-muted)]">Créer un compte et commencer à zéro</small></span></button>
+        <div className="mt-3 rounded-xl border border-[var(--oc-border)] p-4"><div className="flex items-center gap-3"><Archive className="h-5 w-5 text-[var(--oc-muted)]" /><div><strong className="block text-sm text-[var(--oc-text)]">Restaurer une sauvegarde</strong><small className="text-[13px] text-[var(--oc-muted)]">Importer un fichier ZIP OpenCoach</small></div></div>
+          <input type="file" accept=".zip,application/zip" className="mt-4 block w-full text-[13px] text-[var(--oc-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--oc-surface-muted)] file:px-3 file:py-2 file:text-[13px] file:font-semibold dark:file:bg-white/10 dark:file:text-white" onChange={event => { setFile(event.target.files?.[0] ?? null); setError(null) }} />
+          {error && <p className="mt-2 text-[13px] text-red-600">{error}</p>}
+          <button type="button" disabled={!file || loading} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--oc-accent)] hover:bg-[var(--oc-accent-hover)] text-[13px] font-semibold text-white disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer le ZIP'}</button>
         </div>
       </section>
     </main>

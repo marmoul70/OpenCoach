@@ -12,11 +12,9 @@ export function FieldLabel({
     <p
       className="
         mb-1.5
-        text-[9.5px]
+        text-[13px]
         font-semibold
-        uppercase
-        tracking-[0.08em]
-        text-[var(--oc-muted)]
+                        text-[var(--oc-muted)]
         text-[var(--oc-muted)]
       "
     >
@@ -62,14 +60,14 @@ export function TextField({
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
           px-3
-          text-[11.5px]
+          text-[13px]
           text-[var(--oc-text)]
           outline-none
           transition
           placeholder:text-[var(--oc-muted)]
-          focus:border-emerald-500/45
+          focus:border-[var(--oc-accent)]/30
           focus:ring-2
-          focus:ring-emerald-500/[0.08]
+          focus:ring-[var(--oc-accent)]/20
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]/[0.025]
           text-[var(--oc-text-secondary)]
@@ -128,7 +126,7 @@ export function UnitField({
             flex-1
             bg-transparent
             px-3
-            text-[11.5px]
+            text-[13px]
             text-[var(--oc-text)]
             outline-none
             text-[var(--oc-text-secondary)]
@@ -138,7 +136,7 @@ export function UnitField({
         <span
           className="
             pr-3
-            text-[10px]
+            text-[13px]
             text-[var(--oc-muted)]
           "
         >
@@ -184,12 +182,12 @@ export function SelectField({
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
           px-3
-          text-[11.5px]
+          text-[13px]
           text-[var(--oc-text)]
           outline-none
-          focus:border-emerald-500/45
+          focus:border-[var(--oc-accent)]/30
           focus:ring-2
-          focus:ring-emerald-500/[0.08]
+          focus:ring-[var(--oc-accent)]/20
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
           text-[var(--oc-text-secondary)]

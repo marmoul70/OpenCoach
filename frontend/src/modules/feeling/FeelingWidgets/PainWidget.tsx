@@ -250,9 +250,9 @@ export function PainWidget({
       <p
         className="
           mt-3
-          text-[10px]
-          text-slate-400
-          dark:text-slate-500
+          text-[13px]
+          text-[var(--oc-muted)]
+         
         "
       >
         1 = douleur importante · 5 = aucune douleur
@@ -264,7 +264,7 @@ export function PainWidget({
             mt-4
             space-y-3
             border-t
-            border-black/[0.065] dark:border-white/[0.065]
+            border-[var(--oc-border)]
             pt-4
           "
         >
@@ -279,9 +279,9 @@ export function PainWidget({
               <span
                 className="
                   mb-1
-                  text-xs
+                  text-[13px]
                   font-medium
-                  text-slate-500 dark:text-slate-400
+                  text-[var(--oc-muted)]
                 "
               >
                 Zone
@@ -295,27 +295,27 @@ export function PainWidget({
                   appearance-none
                   rounded-[9px]
                   border
-                  border-black/[0.07]
-                  bg-slate-50
+                  border-[var(--oc-border)]
+                  bg-[var(--oc-surface-muted)]
                   px-3
                   pr-9
-                  text-[11px]
+                  text-[13px]
                   font-medium
-                  text-slate-700
+                  text-[var(--oc-text-secondary)]
                   outline-none
                   transition
-                  hover:border-black/[0.11]
-                  hover:bg-white
-                  focus:border-emerald-500/35
+                  hover:border-[var(--oc-border-strong)]
+                  hover:bg-[var(--oc-surface)]
+                  focus:border-[var(--oc-accent)]/30
                   focus:ring-2
-                  focus:ring-emerald-500/[0.08]
-                  dark:border-white/[0.07]
-                  dark:bg-[#1a2024]
-                  dark:text-slate-200
-                  dark:hover:border-white/[0.12]
-                  dark:hover:bg-[#1d2428]
-                  dark:focus:border-emerald-400/30
-                  dark:focus:ring-emerald-400/[0.08]
+                  focus:ring-[var(--oc-accent)]/20
+                 
+                 
+                 
+                 
+                 
+                 
+                 
                 "
                 value={area}
                 disabled={saving}
@@ -346,8 +346,8 @@ export function PainWidget({
                     h-3.5
                     w-3.5
                     -translate-y-1/2
-                    text-slate-400
-                    dark:text-slate-500
+                    text-[var(--oc-muted)]
+                   
                   "
                   strokeWidth={1.8}
                 />
@@ -358,9 +358,9 @@ export function PainWidget({
               <span
                 className="
                   mb-1
-                  text-xs
+                  text-[13px]
                   font-medium
-                  text-slate-500 dark:text-slate-400
+                  text-[var(--oc-muted)]
                 "
               >
                 Côté
@@ -374,27 +374,27 @@ export function PainWidget({
                   appearance-none
                   rounded-[9px]
                   border
-                  border-black/[0.07]
-                  bg-slate-50
+                  border-[var(--oc-border)]
+                  bg-[var(--oc-surface-muted)]
                   px-3
                   pr-9
-                  text-[11px]
+                  text-[13px]
                   font-medium
-                  text-slate-700
+                  text-[var(--oc-text-secondary)]
                   outline-none
                   transition
-                  hover:border-black/[0.11]
-                  hover:bg-white
-                  focus:border-emerald-500/35
+                  hover:border-[var(--oc-border-strong)]
+                  hover:bg-[var(--oc-surface)]
+                  focus:border-[var(--oc-accent)]/30
                   focus:ring-2
-                  focus:ring-emerald-500/[0.08]
-                  dark:border-white/[0.07]
-                  dark:bg-[#1a2024]
-                  dark:text-slate-200
-                  dark:hover:border-white/[0.12]
-                  dark:hover:bg-[#1d2428]
-                  dark:focus:border-emerald-400/30
-                  dark:focus:ring-emerald-400/[0.08]
+                  focus:ring-[var(--oc-accent)]/20
+                 
+                 
+                 
+                 
+                 
+                 
+                 
                 "
                 value={side}
                 disabled={saving}
@@ -425,8 +425,8 @@ export function PainWidget({
                     h-3.5
                     w-3.5
                     -translate-y-1/2
-                    text-slate-400
-                    dark:text-slate-500
+                    text-[var(--oc-muted)]
+                   
                   "
                   strokeWidth={1.8}
                 />
@@ -444,24 +444,24 @@ export function PainWidget({
               gap-2
               rounded-[9px]
               border
-              border-emerald-500/15
-              bg-emerald-500/[0.09]
+              border-[var(--oc-accent)]/30
+              bg-[var(--oc-accent-soft)]
               px-3.5
-              text-[11px]
+              text-[13px]
               font-semibold
-              text-emerald-700
+              text-[var(--oc-accent)]
               outline-none
               transition
-              hover:border-emerald-500/25
-              hover:bg-emerald-500/[0.14]
+              hover:border-[var(--oc-accent)]/30
+              hover:bg-[var(--oc-accent-soft)]
               active:scale-[0.98]
               disabled:cursor-not-allowed
               disabled:opacity-50
-              dark:border-emerald-400/15
-              dark:bg-emerald-400/[0.08]
-              dark:text-emerald-300
-              dark:hover:border-emerald-400/25
-              dark:hover:bg-emerald-400/[0.13]
+             
+             
+             
+             
+             
             "
             disabled={saving}
             onClick={() => {
@@ -476,8 +476,8 @@ export function PainWidget({
                   animate-spin
                   rounded-full
                   border-2
-                  border-emerald-500/20
-                  border-t-emerald-500
+                  border-[var(--oc-accent)]/30
+                  border-t-[var(--oc-accent)]
                 "
               />
             )}

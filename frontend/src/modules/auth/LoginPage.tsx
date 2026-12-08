@@ -144,10 +144,10 @@ export function LoginPage({
         items-center
         justify-center
         overflow-hidden
-        bg-[#f5f7f6]
+        bg-[var(--oc-page)]
         px-4
         py-8
-        dark:bg-[#0b1014]
+       
       "
     >
       <div
@@ -160,7 +160,7 @@ export function LoginPage({
           w-80
           -translate-x-1/2
           rounded-full
-          bg-emerald-500/[0.05]
+          bg-[var(--oc-accent-soft)]
           blur-3xl
         "
       />
@@ -195,8 +195,8 @@ export function LoginPage({
               text-[22px]
               font-bold
               tracking-[-0.04em]
-              text-slate-950
-              dark:text-white
+              text-[var(--oc-text)]
+             
             "
           >
             Bienvenue
@@ -205,10 +205,10 @@ export function LoginPage({
           <p
             className="
               mt-1
-              text-[12px]
+              text-[13px]
               leading-5
-              text-slate-500
-              dark:text-slate-400
+              text-[var(--oc-muted)]
+             
             "
           >
             Accédez à votre espace
@@ -227,12 +227,12 @@ export function LoginPage({
           className="
             rounded-[16px]
             border
-            border-black/[0.07]
-            bg-white
+            border-[var(--oc-border)]
+            bg-[var(--oc-surface)]
             p-4
             shadow-[0_12px_36px_rgba(15,23,42,0.06)]
-            dark:border-white/[0.075]
-            dark:bg-[#151b1f]
+           
+           
           "
         >
           <div
@@ -251,10 +251,10 @@ export function LoginPage({
                 items-center
                 justify-center
                 rounded-[10px]
-                bg-emerald-50
-                text-emerald-600
-                dark:bg-emerald-500/10
-                dark:text-emerald-400
+                bg-[var(--oc-accent-soft)]
+                text-[var(--oc-accent)]
+               
+               
               "
             >
               <LockKeyhole
@@ -267,8 +267,8 @@ export function LoginPage({
                 className="
                   text-[13px]
                   font-semibold
-                  text-slate-900
-                  dark:text-slate-100
+                  text-[var(--oc-text)]
+                 
                 "
               >
                 Connexion
@@ -277,9 +277,9 @@ export function LoginPage({
               <p
                 className="
                   mt-0.5
-                  text-[10.5px]
-                  text-slate-400
-                  dark:text-slate-500
+                  text-[13px]
+                  text-[var(--oc-muted)]
+                 
                 "
               >
                 Identifiant OpenCoach
@@ -294,10 +294,10 @@ export function LoginPage({
               className="
                 mb-1.5
                 block
-                text-[10.5px]
+                text-[13px]
                 font-semibold
-                text-slate-500
-                dark:text-slate-400
+                text-[var(--oc-muted)]
+               
               "
             >
               Identifiant OpenCoach
@@ -311,19 +311,19 @@ export function LoginPage({
                 gap-2
                 rounded-[10px]
                 border
-                border-slate-200
-                bg-slate-50
+                border-[var(--oc-border)]
+                bg-[var(--oc-surface-muted)]
                 px-3
-                focus-within:border-emerald-500/40
-                dark:border-white/[0.08]
-                dark:bg-white/[0.04]
+                focus-within:border-[var(--oc-accent)]/30
+               
+               
               "
             >
               <UserRound
                 className="
                   h-4
                   w-4
-                  text-slate-400
+                  text-[var(--oc-muted)]
                 "
               />
 
@@ -351,11 +351,11 @@ export function LoginPage({
                   bg-transparent
                   text-[13px]
                   font-semibold
-                  text-slate-900
+                  text-[var(--oc-text)]
                   outline-none
                   placeholder:font-normal
-                  placeholder:text-slate-300
-                  dark:text-white
+                  placeholder:text-[var(--oc-muted-soft)]
+                 
                 "
               />
             </div>
@@ -367,10 +367,10 @@ export function LoginPage({
               className="
                 mb-1.5
                 block
-                text-[10.5px]
+                text-[13px]
                 font-semibold
-                text-slate-500
-                dark:text-slate-400
+                text-[var(--oc-muted)]
+               
               "
             >
               Code PIN
@@ -384,19 +384,19 @@ export function LoginPage({
                 gap-2
                 rounded-[10px]
                 border
-                border-slate-200
-                bg-slate-50
+                border-[var(--oc-border)]
+                bg-[var(--oc-surface-muted)]
                 px-3
-                focus-within:border-emerald-500/40
-                dark:border-white/[0.08]
-                dark:bg-white/[0.04]
+                focus-within:border-[var(--oc-accent)]/30
+               
+               
               "
             >
               <KeyRound
                 className="
                   h-4
                   w-4
-                  text-slate-400
+                  text-[var(--oc-muted)]
                 "
               />
 
@@ -423,10 +423,9 @@ export function LoginPage({
                   font-mono
                   text-[16px]
                   font-semibold
-                  tracking-[0.32em]
-                  text-slate-900
+                                    text-[var(--oc-text)]
                   outline-none
-                  dark:text-white
+                 
                 "
               />
             </div>
@@ -443,7 +442,7 @@ export function LoginPage({
                 bg-red-50
                 px-3
                 py-2
-                text-[10.5px]
+                text-[13px]
                 font-medium
                 text-red-600
                 dark:bg-red-500/10
@@ -471,20 +470,20 @@ export function LoginPage({
               justify-center
               gap-2
               rounded-[11px]
-              bg-emerald-600
+              bg-[var(--oc-accent)]
               px-4
-              text-[12.5px]
+              text-[13px]
               font-semibold
               text-white
               transition
-              hover:bg-emerald-700
+              hover:bg-[var(--oc-accent-hover)]
               disabled:cursor-not-allowed
               disabled:bg-slate-200
-              disabled:text-slate-400
-              dark:bg-emerald-500
-              dark:hover:bg-emerald-400
+              disabled:text-[var(--oc-muted)]
+             
+             
               dark:disabled:bg-white/[0.07]
-              dark:disabled:text-slate-600
+              dark:disabled:text-[var(--oc-text-secondary)]
             "
           >
             {loading ? (
@@ -525,8 +524,8 @@ export function LoginPage({
         >
           <span
             className="
-              text-[10.5px]
-              text-slate-400
+              text-[13px]
+              text-[var(--oc-muted)]
             "
           >
             Pas encore de compte ?
@@ -539,11 +538,11 @@ export function LoginPage({
             }
             className="
               ml-1.5
-              text-[10.5px]
+              text-[13px]
               font-semibold
-              text-emerald-600
-              hover:text-emerald-700
-              dark:text-emerald-400
+              text-[var(--oc-accent)]
+              hover:text-[var(--oc-accent)]
+             
             "
           >
             Créer un compte
@@ -559,9 +558,9 @@ export function LoginPage({
             items-center
             justify-center
             gap-1.5
-            text-[9.5px]
-            text-slate-400
-            dark:text-slate-600
+            text-[13px]
+            text-[var(--oc-muted)]
+           
           "
         >
           <ShieldCheck

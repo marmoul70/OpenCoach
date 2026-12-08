@@ -50,7 +50,7 @@ export function RaceHeader({
           h-56
           w-56
           rounded-full
-          bg-emerald-500/[0.11]
+          bg-[var(--oc-accent-soft)]
           blur-3xl
         "
       />
@@ -84,11 +84,9 @@ export function RaceHeader({
 
           <span
             className="
-              text-[10px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.12em]
-              text-white/30
+                                          text-white/30
             "
           >
             {formatRaceType(race.type)}
@@ -118,7 +116,7 @@ export function RaceHeader({
             items-center
             gap-x-4
             gap-y-2
-            text-[12px]
+            text-[13px]
             font-medium
             text-white/45
           "
@@ -134,7 +132,7 @@ export function RaceHeader({
               className="
                 h-3.5
                 w-3.5
-                text-emerald-400
+                text-[var(--oc-accent)]
               "
             />
 
@@ -152,7 +150,7 @@ export function RaceHeader({
               className="
                 h-3.5
                 w-3.5
-                text-emerald-400
+                text-[var(--oc-accent)]
               "
             />
 

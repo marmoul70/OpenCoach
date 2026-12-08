@@ -26,15 +26,15 @@ export function BackupStatus({
           'inline-flex items-center '
           + 'gap-1 rounded-full '
           + 'px-1.5 py-0.5 '
-          + 'text-[8px] '
+          + 'text-[13px] '
           + 'font-semibold'
         ),
         success
           ? (
-              'bg-emerald-50 '
-              + 'text-emerald-700 '
-              + 'dark:bg-emerald-500/[0.08] '
-              + 'dark:text-emerald-400'
+              'bg-[var(--oc-accent-soft)] '
+              + 'text-[var(--oc-accent)] '
+              + ' '
+              + ''
             )
           : failed
             ? (
@@ -58,7 +58,7 @@ export function BackupStatus({
             + 'rounded-full'
           ),
           success
-            ? 'bg-emerald-500'
+            ? 'bg-[var(--oc-accent)]'
             : failed
               ? 'bg-red-500'
               : 'bg-[var(--oc-muted-soft)]',
@@ -113,11 +113,9 @@ export function DataMetric({
 
         <span
           className="
-            text-[8px]
+            text-[13px]
             font-semibold
-            uppercase
-            tracking-[0.07em]
-          "
+                                  "
         >
           {label}
         </span>
@@ -127,7 +125,7 @@ export function DataMetric({
         className="
           mt-1.5
           truncate
-          text-[10.5px]
+          text-[13px]
           font-semibold
           text-[var(--oc-text-secondary)]
           dark:text-[var(--oc-muted-soft)]
@@ -140,7 +138,7 @@ export function DataMetric({
         <p
           className="
             mt-0.5
-            text-[8.5px]
+            text-[13px]
             text-[var(--oc-muted-soft)]
           "
         >

@@ -1,0 +1,136 @@
+/**
+ * Profil d'intensité d'une séance : une suite de segments colorés par
+ * zone (Z1 à Z5), proportionnels à la durée de chaque bloc prescrit.
+ * Les couleurs de zones sont les mêmes partout (tokens --oc-zone-*).
+ */
+
+import type {
+  TrainingSession,
+} from '../training/types'
+
+
+export type Zone = 1 | 2 | 3 | 4 | 5
+
+
+export interface ZoneSegment {
+  zone: Zone
+  minutes: number
+}
+
+
+const INTENSITY_ZONES: Record<string, Zone> = {
+  very_easy: 1,
+  recovery: 1,
+  easy: 2,
+  moderate: 3,
+  hard: 4,
+  very_hard: 5,
+  high: 5,
+}
+
+
+export function zoneColor(
+  zone: Zone,
+): string {
+  return `var(--oc-zone-${zone})`
+}
+
+
+/** Lit « Z2 », « Z2: 145–153 bpm », « Z4-Z5 »… et garde la zone la plus haute. */
+export function parseZoneLabel(
+  label: string | null | undefined,
+): Zone | null {
+  if (!label) {
+    return null
+  }
+
+  const matches = [
+    ...label.matchAll(/Z\s?([1-5])/gi),
+  ].map(
+    (match) => Number(match[1]) as Zone,
+  )
+
+  if (matches.length === 0) {
+    return null
+  }
+
+  return Math.max(...matches) as Zone
+}
+
+
+export function sessionZone(
+  session: Pick<TrainingSession, 'heartRateZone' | 'intensity'>,
+): Zone {
+  return (
+    parseZoneLabel(session.heartRateZone)
+    ?? INTENSITY_ZONES[session.intensity]
+    ?? 2
+  )
+}
+
+
+interface PrescriptionTarget {
+  reference?: string
+  label?: string
+}
+
+
+interface PrescriptionBlock {
+  duration_minutes?: number | null
+  phase?: string
+  intensity?: {
+    targets?: PrescriptionTarget[]
+  }
+}
+
+
+export function sessionZoneSegments(
+  session: TrainingSession,
+): ZoneSegment[] {
+  const fallback: ZoneSegment[] = [
+    {
+      zone: sessionZone(session),
+      minutes: session.durationMinutes || 1,
+    },
+  ]
+
+  const blocks =
+    (session.prescription?.blocks ?? []) as PrescriptionBlock[]
+
+  if (!Array.isArray(blocks) || blocks.length === 0) {
+    return fallback
+  }
+
+  const segments = blocks
+    .map((block): ZoneSegment | null => {
+      const minutes = block.duration_minutes ?? 0
+
+      if (minutes <= 0) {
+        return null
+      }
+
+      const heartRate = block.intensity?.targets?.find(
+        (target) => target.reference === 'heart_rate',
+      )
+
+      const zone =
+        parseZoneLabel(heartRate?.label)
+        ?? (
+          block.phase === 'warmup' || block.phase === 'cooldown'
+            ? 1
+            : sessionZone(session)
+        )
+
+      return {
+        zone,
+        minutes,
+      }
+    })
+    .filter(
+      (segment): segment is ZoneSegment => segment !== null,
+    )
+
+  return segments.length > 0
+    ? segments
+    : fallback
+}

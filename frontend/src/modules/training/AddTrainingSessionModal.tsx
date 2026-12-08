@@ -400,11 +400,9 @@ export function AddTrainingSessionModal({
         >
           <p
             className="
-              text-[8.5px]
+              text-[13px]
               font-bold
-              uppercase
-              tracking-[0.12em]
-              text-[var(--oc-muted)]
+                                          text-[var(--oc-muted)]
               text-[var(--oc-muted)]
             "
           >
@@ -464,11 +462,11 @@ export function AddTrainingSessionModal({
               text-left
               shadow-sm
               transition
-              hover:border-emerald-500/35
+              hover:border-[var(--oc-accent)]/30
               hover:bg-[var(--oc-surface-hover)]
               focus:outline-none
               focus:ring-2
-              focus:ring-emerald-500/15
+              focus:ring-[var(--oc-accent)]/20
             "
           >
             <span
@@ -480,9 +478,9 @@ export function AddTrainingSessionModal({
                 items-center
                 justify-center
                 rounded-[9px]
-                bg-emerald-500/[0.09]
-                text-emerald-600
-                dark:text-emerald-400
+                bg-[var(--oc-accent-soft)]
+                text-[var(--oc-accent)]
+               
               "
             >
               {mode === 'intervals' ? (
@@ -495,10 +493,10 @@ export function AddTrainingSessionModal({
             </span>
 
             <span className="min-w-0 flex-1">
-              <span className="block text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--oc-muted)]">
+              <span className="block text-[13px] font-semibold text-[var(--oc-muted)]">
                 Mode d'ajout
               </span>
-              <span className="mt-0.5 block truncate text-[12px] font-semibold text-[var(--oc-text)]">
+              <span className="mt-0.5 block truncate text-[13px] font-semibold text-[var(--oc-text)]">
                 {mode === 'intervals'
                   ? 'Intervals.icu'
                   : mode === 'coros'
@@ -507,7 +505,7 @@ export function AddTrainingSessionModal({
               </span>
             </span>
 
-            <span className="flex items-center gap-2 text-[10px] font-medium text-[var(--oc-muted)]">
+            <span className="flex items-center gap-2 text-[13px] font-medium text-[var(--oc-muted)]">
               Modifier
               <ChevronDown
                 className={`h-4 w-4 transition-transform ${modeMenuOpen ? 'rotate-180' : ''}`}
@@ -545,7 +543,7 @@ export function AddTrainingSessionModal({
                 className={`
                   flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2.5 text-left transition
                   ${mode === 'intervals'
-                    ? 'bg-emerald-500/[0.08]'
+                    ? 'bg-[var(--oc-accent-soft)]'
                     : 'hover:bg-[var(--oc-surface-hover)]'}
                 `}
               >
@@ -553,15 +551,15 @@ export function AddTrainingSessionModal({
                   <Link2 className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11.5px] font-semibold text-[var(--oc-text)]">
+                  <span className="block text-[13px] font-semibold text-[var(--oc-text)]">
                     Intervals.icu
                   </span>
-                  <span className="mt-0.5 block text-[10px] text-[var(--oc-muted)]">
+                  <span className="mt-0.5 block text-[13px] text-[var(--oc-muted)]">
                     Importer une activité synchronisée
                   </span>
                 </span>
                 {mode === 'intervals' && (
-                  <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
                 )}
               </button>
 
@@ -576,7 +574,7 @@ export function AddTrainingSessionModal({
                 className={`
                   flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2.5 text-left transition
                   ${mode === 'coros'
-                    ? 'bg-emerald-500/[0.08]'
+                    ? 'bg-[var(--oc-accent-soft)]'
                     : 'hover:bg-[var(--oc-surface-hover)]'}
                 `}
               >
@@ -584,15 +582,15 @@ export function AddTrainingSessionModal({
                   <Footprints className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11.5px] font-semibold text-[var(--oc-text)]">
+                  <span className="block text-[13px] font-semibold text-[var(--oc-text)]">
                     COROS
                   </span>
-                  <span className="mt-0.5 block text-[10px] text-[var(--oc-muted)]">
+                  <span className="mt-0.5 block text-[13px] text-[var(--oc-muted)]">
                     Importer une activité depuis votre montre
                   </span>
                 </span>
                 {mode === 'coros' && (
-                  <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
                 )}
               </button>
 
@@ -607,7 +605,7 @@ export function AddTrainingSessionModal({
                 className={`
                   flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2.5 text-left transition
                   ${mode === 'manual'
-                    ? 'bg-emerald-500/[0.08]'
+                    ? 'bg-[var(--oc-accent-soft)]'
                     : 'hover:bg-[var(--oc-surface-hover)]'}
                 `}
               >
@@ -615,15 +613,15 @@ export function AddTrainingSessionModal({
                   <Plus className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11.5px] font-semibold text-[var(--oc-text)]">
+                  <span className="block text-[13px] font-semibold text-[var(--oc-text)]">
                     Saisie manuelle
                   </span>
-                  <span className="mt-0.5 block text-[10px] text-[var(--oc-muted)]">
+                  <span className="mt-0.5 block text-[13px] text-[var(--oc-muted)]">
                     Renseigner une séance soi-même
                   </span>
                 </span>
                 {mode === 'manual' && (
-                  <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
                 )}
               </button>
             </div>
@@ -640,7 +638,7 @@ export function AddTrainingSessionModal({
               bg-rose-500/[0.05]
               px-3
               py-2.5
-              text-[11px]
+              text-[13px]
               leading-5
               text-rose-600
               dark:border-rose-400/20

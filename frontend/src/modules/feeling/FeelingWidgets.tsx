@@ -1,3 +1,4 @@
+import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 
 import {
   useEffect,
@@ -202,17 +203,7 @@ export function FeelingWidgets() {
           justify-center
         "
       >
-        <span
-          className="
-            h-5
-            w-5
-            animate-spin
-            rounded-full
-            border-2
-            border-emerald-500/20
-            border-t-emerald-500
-          "
-        />
+        <LoadingBar />
       </div>
     )
   }
@@ -233,12 +224,10 @@ export function FeelingWidgets() {
           <div>
             <p
               className="
-                text-[9px]
+                text-[13px]
                 font-bold
-                uppercase
-                tracking-[0.10em]
-                text-slate-400
-                dark:text-slate-500
+                                                text-[var(--oc-muted)]
+               
               "
             >
               Check-in
@@ -250,8 +239,8 @@ export function FeelingWidgets() {
                 text-[15px]
                 font-semibold
                 tracking-[-0.02em]
-                text-slate-800
-                dark:text-slate-200
+                text-[var(--oc-text)]
+               
               "
             >
               Ton état aujourd’hui
@@ -260,10 +249,10 @@ export function FeelingWidgets() {
 
           <span
             className="
-              text-[9px]
+              text-[13px]
               font-medium
-              text-emerald-600
-              dark:text-emerald-400
+              text-[var(--oc-accent)]
+             
             "
           >
             Sauvegarde auto

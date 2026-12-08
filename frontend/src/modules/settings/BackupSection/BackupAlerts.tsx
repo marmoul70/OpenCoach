@@ -53,7 +53,7 @@ export function BackupAlerts({
         <div>
           <p
             className="
-              text-[10px]
+              text-[13px]
               font-semibold
             "
           >
@@ -65,7 +65,7 @@ export function BackupAlerts({
             <p
               className="
                 mt-1
-                text-[9px]
+                text-[13px]
                 opacity-75
               "
             >
@@ -81,7 +81,7 @@ export function BackupAlerts({
             <p
               className="
                 mt-1
-                text-[9px]
+                text-[13px]
                 opacity-75
               "
             >
@@ -105,7 +105,7 @@ export function BackupAlerts({
           bg-red-50
           px-3
           py-2.5
-          text-[10px]
+          text-[13px]
           text-red-600
           dark:bg-red-500/[0.06]
           dark:text-red-400

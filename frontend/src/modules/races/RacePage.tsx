@@ -1,12 +1,17 @@
+import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
+/**
+ * Onglet Courses (OpenCoach Allure, lot 5) : l'objectif principal avec son
+ * compte à rebours, le chemin de préparation, les autres courses à venir
+ * et l'historique. Une course s'ouvre dans le panneau latéral.
+ */
+
 import {
   useState,
+  type ReactNode,
 } from 'react'
 
 import {
-  PageHeader,
-} from '../../design-system/components/PageHeader'
-
-import {
+  Flag,
   Plus,
 } from 'lucide-react'
 
@@ -23,6 +28,12 @@ import {
 } from './RaceForm'
 
 import {
+  RaceCard,
+  RaceHero,
+  RaceTimeline,
+} from './RacePage/RaceCards'
+
+import {
   useRaces,
 } from './raceStore'
 
@@ -31,26 +42,21 @@ import {
   getTrainingRacesBeforeNextPrimary,
 } from './selectors'
 
-import {
-  PrimaryRaceHero,
-} from './RacePage/PrimaryRaceHero'
 
-import {
-  RaceOverview,
-  SectionHeader,
-  NoPrimaryRace,
-  EmptyState,
-  LoadingState,
-  ErrorState,
-} from './RacePage/parts'
+const SHELL = `
+  mx-auto w-full max-w-[1180px]
+  px-4 pb-28 pt-6
+  sm:px-6
+  lg:px-10 lg:pb-16 lg:pt-10
+`
 
-import {
-  PreparationRace,
-} from './RacePage/PreparationRace'
 
-import {
-  RaceResponsiveList,
-} from './RacePage/RaceResponsiveList'
+function byDate(
+  direction: 1 | -1,
+) {
+  return (first: { date: string }, second: { date: string }) =>
+    direction * first.date.localeCompare(second.date)
+}
 
 
 export function RacePage() {
@@ -64,410 +70,160 @@ export function RacePage() {
   const [
     selectedRaceId,
     setSelectedRaceId,
-  ] = useState<string | null>(
-    null,
-  )
+  ] = useState<string | null>(null)
 
   const [
     isAddModalOpen,
     setIsAddModalOpen,
   ] = useState(false)
 
+  const selectedRace = selectedRaceId
+    ? races.find((race) => race.id === selectedRaceId)
+    : undefined
 
-  const selectedRace =
-    selectedRaceId
-      ? races.find(
-          race =>
-            race.id
-            === selectedRaceId,
-        )
-      : undefined
+  const upcomingRaces = races
+    .filter((race) => race.status === 'planned')
+    .sort(byDate(1))
 
+  const pastRaces = races
+    .filter((race) => race.status !== 'planned')
+    .sort(byDate(-1))
 
-  const upcomingRaces =
-    races
-      .filter(
-        race =>
-          race.status === 'planned',
-      )
-      .sort(
-        (first, second) =>
-          new Date(
-            first.date,
-          ).getTime()
-          - new Date(
-              second.date,
-            ).getTime(),
-      )
+  const nextPrimaryRace = getNextPrimaryRace(races)
+  const preparationRaces = getTrainingRacesBeforeNextPrimary(races)
 
-
-  const pastRaces =
-    races
-      .filter(
-        race =>
-          race.status !== 'planned',
-      )
-      .sort(
-        (first, second) =>
-          new Date(
-            second.date,
-          ).getTime()
-          - new Date(
-              first.date,
-            ).getTime(),
-      )
-
-
-  const nextPrimaryRace =
-    getNextPrimaryRace(
-      races,
-    )
-
-  const preparationRaces =
-    getTrainingRacesBeforeNextPrimary(
-      races,
-    )
-
-
-  const otherUpcomingRaces =
-    upcomingRaces.filter(
-      race =>
-        race.id
-        !== nextPrimaryRace?.id
-        && !preparationRaces.some(
-          preparation =>
-            preparation.id
-            === race.id,
-        ),
-    )
-
-
-  const completedCount =
-    pastRaces.filter(
-      race =>
-        race.status === 'completed',
-    ).length
-
+  const otherUpcomingRaces = upcomingRaces.filter(
+    (race) =>
+      race.id !== nextPrimaryRace?.id
+      && !preparationRaces.some((preparation) => preparation.id === race.id),
+  )
 
   return (
-    <main
-      className="
-        oc-app-shell
-        min-h-screen
-      "
-    >
-      <div
-        className="
-          mx-auto
-          max-w-[1180px]
-          px-3
-          py-4
-          sm:px-5
-          lg:py-5
-        "
-      >
-        <PageHeader
-          eyebrow="Objectifs"
-          title="Courses"
-          description="Organise tes courses et tes objectifs sportifs."
-          actions={
-            <button
-              type="button"
-              onClick={() => setIsAddModalOpen(true)}
-              className="
-                inline-flex
-                h-9
-                items-center
-                gap-2
-                rounded-[9px]
-                bg-emerald-600
-                px-3
-                text-[11px]
-                font-semibold
-                text-white
-                shadow-sm
-                transition-colors
-                hover:bg-emerald-700
-                focus-visible:outline
-                focus-visible:outline-2
-                focus-visible:outline-offset-2
-                focus-visible:outline-emerald-600
-              "
-            >
-              <Plus className="h-4 w-4" />
-              Ajouter une course
-            </button>
-          }
-        />
+    <main className={SHELL}>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4 lg:mb-8">
+        <div>
+          <p className="text-[15px] font-medium text-[var(--oc-muted)]">
+            Tes objectifs
+          </p>
+          <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+            Courses
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsAddModalOpen(true)}
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[15px] font-semibold text-white hover:bg-[var(--oc-accent-hover)]"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span className="sm:hidden">Ajouter</span>
+          <span className="hidden sm:inline">Ajouter une course</span>
+        </button>
+      </header>
 
+      {loading && (
+        <div className="flex min-h-[240px] items-center justify-center" aria-label="Chargement des courses">
+          <LoadingBar />
+        </div>
+      )}
 
-        {loading && (
-          <LoadingState />
-        )}
+      {!loading && error && (
+        <div className="rounded-[14px] border border-[var(--oc-danger)]/30 bg-[var(--oc-danger-soft)] p-4 text-[14px] text-[var(--oc-danger)]">
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={() => void refreshRaces()}
+            className="mt-2 font-semibold underline"
+          >
+            Réessayer
+          </button>
+        </div>
+      )}
 
-
-        {!loading && error && (
-          <ErrorState
-            error={error}
-            onRetry={() =>
-              void refreshRaces()
-            }
-          />
-        )}
-
-
-        {!loading && !error && (
-          <div className="space-y-4">
-
-            {/* ==========================================
-                PRIMARY RACE HERO
-                ========================================== */}
-
-            {nextPrimaryRace ? (
-              <PrimaryRaceHero
-                race={
-                  nextPrimaryRace
-                }
-                preparationCount={
-                  preparationRaces.length
-                }
-                onOpen={() =>
-                  setSelectedRaceId(
-                    nextPrimaryRace.id,
-                  )
-                }
-              />
-            ) : (
-              <NoPrimaryRace
-                onAdd={() =>
-                  setIsAddModalOpen(
-                    true,
-                  )
-                }
-              />
-            )}
-
-
-            {/* ==========================================
-                OVERVIEW
-                ========================================== */}
-
-            <RaceOverview
-              upcomingCount={
-                upcomingRaces.length
-              }
-              completedCount={
-                completedCount
-              }
-              preparationCount={
-                preparationRaces.length
-              }
-            />
-
-
-            {/* ==========================================
-                PREPARATION TIMELINE
-                ========================================== */}
-
-            {nextPrimaryRace
-              && preparationRaces.length > 0
-              && (
-                <section
-                  className="
-                    overflow-hidden
-                    rounded-[14px]
-                    border
-                    border-[var(--oc-border)]
-                    bg-[var(--oc-surface)]
-                    dark:border-[var(--oc-border)]
-                    dark:bg-[var(--oc-surface)]
-                  "
-                >
-                  <SectionHeader
-                    eyebrow="Préparation"
-                    title="Chemin vers l’objectif"
-                  />
-
-                  <div
-                    className="
-                      px-4
-                      py-3
-                      sm:px-5
-                    "
+      {!loading && !error && (
+        <div className="space-y-8">
+          {nextPrimaryRace
+            ? (
+                <RaceHero
+                  race={nextPrimaryRace}
+                  preparationCount={preparationRaces.length}
+                  onOpen={() => setSelectedRaceId(nextPrimaryRace.id)}
+                />
+              )
+            : (
+                <section className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-10 text-center">
+                  <Flag className="mx-auto h-7 w-7 text-[var(--oc-accent)]" aria-hidden="true" />
+                  <p className="mt-3 text-[17px] font-bold text-[var(--oc-text)]">
+                    Aucun objectif principal
+                  </p>
+                  <p className="mt-1 text-[14px] text-[var(--oc-muted)]">
+                    Ajoute la course qui compte le plus : le coach construit ta préparation autour d'elle.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsAddModalOpen(true)}
+                    className="mt-4 rounded-full bg-[var(--oc-accent)] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-hover)]"
                   >
-                    {preparationRaces.map(
-                      (
-                        race,
-                        index,
-                      ) => (
-                        <PreparationRace
-                          key={
-                            race.id
-                          }
-                          race={
-                            race
-                          }
-                          first={
-                            index === 0
-                          }
-                          onOpen={() =>
-                            setSelectedRaceId(
-                              race.id,
-                            )
-                          }
-                        />
-                      ),
-                    )}
-
-                    <PreparationRace
-                      race={
-                        nextPrimaryRace
-                      }
-                      primary
-                      first={
-                        preparationRaces
-                          .length === 0
-                      }
-                      onOpen={() =>
-                        setSelectedRaceId(
-                          nextPrimaryRace.id,
-                        )
-                      }
-                    />
-                  </div>
+                    Ajouter un objectif
+                  </button>
                 </section>
               )}
 
-
-            {/* ==========================================
-                OTHER UPCOMING
-                ========================================== */}
-
-            {otherUpcomingRaces.length > 0 && (
-              <section
-                className="
-                  overflow-hidden
-                  rounded-[14px]
-                  border
-                  border-[var(--oc-border)]
-                  bg-[var(--oc-surface)]
-                  dark:border-[var(--oc-border)]
-                  dark:bg-[var(--oc-surface)]
-                "
-              >
-                <SectionHeader
-                  eyebrow="À venir"
-                  title="Autres courses"
-                />
-
-                <RaceResponsiveList
-                  races={
-                    otherUpcomingRaces
-                  }
-                  onOpen={
-                    setSelectedRaceId
-                  }
-                />
-              </section>
-            )}
-
-
-            {/* ==========================================
-                HISTORY
-                ========================================== */}
-
-            <section
-              className="
-                overflow-hidden
-                rounded-[14px]
-                border
-                border-[var(--oc-border)]
-                bg-[var(--oc-surface)]
-                dark:border-[var(--oc-border)]
-                dark:bg-[var(--oc-surface)]
-              "
-            >
-              <SectionHeader
-                eyebrow="Historique"
-                title="Courses passées"
-                trailing={
-                  <span
-                    className="
-                      text-[9px]
-                      font-semibold
-                      text-[var(--oc-muted-soft)]
-                    "
-                  >
-                    {
-                      pastRaces.length
-                    } course{
-                      pastRaces.length > 1
-                        ? 's'
-                        : ''
-                    }
-                  </span>
-                }
+          {nextPrimaryRace && preparationRaces.length > 0 && (
+            <RaceSection title="Chemin vers l'objectif">
+              <RaceTimeline
+                races={preparationRaces}
+                goal={nextPrimaryRace}
+                onOpen={setSelectedRaceId}
               />
+            </RaceSection>
+          )}
 
-              {pastRaces.length > 0 ? (
-                <RaceResponsiveList
-                  races={
-                    pastRaces
-                  }
-                  onOpen={
-                    setSelectedRaceId
-                  }
-                  history
-                />
-              ) : (
-                <EmptyState
-                  title="Aucune course terminée"
-                  description="
-                    Tes résultats apparaîtront
-                    ici après tes courses.
-                  "
-                />
-              )}
-            </section>
-          </div>
-        )}
-      </div>
+          {otherUpcomingRaces.length > 0 && (
+            <RaceSection title="Autres courses à venir">
+              <div className="grid gap-3 lg:grid-cols-2">
+                {otherUpcomingRaces.map((race) => (
+                  <RaceCard key={race.id} race={race} onOpen={() => setSelectedRaceId(race.id)} />
+                ))}
+              </div>
+            </RaceSection>
+          )}
 
+          <RaceSection
+            title="Courses passées"
+            trailing={`${pastRaces.length} course${pastRaces.length > 1 ? 's' : ''}`}
+          >
+            {pastRaces.length > 0
+              ? (
+                  <div className="grid gap-3 lg:grid-cols-2">
+                    {pastRaces.map((race) => (
+                      <RaceCard key={race.id} race={race} onOpen={() => setSelectedRaceId(race.id)} />
+                    ))}
+                  </div>
+                )
+              : (
+                  <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">
+                    Tes résultats apparaîtront ici après tes courses.
+                  </p>
+                )}
+          </RaceSection>
+        </div>
+      )}
 
       <RaceForm
-        open={
-          isAddModalOpen
-        }
-        onClose={() =>
-          setIsAddModalOpen(
-            false,
-          )
-        }
+        open={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
       />
-
 
       {selectedRace && (
         <SidePanel
-          eyebrow="Course"
-          title={
-            selectedRace.name
-          }
           open
-          onClose={() =>
-            setSelectedRaceId(
-              null,
-            )
-          }
+          eyebrow="Course"
+          title={selectedRace.name}
+          onClose={() => setSelectedRaceId(null)}
         >
           <RaceDetails
-            race={
-              selectedRace
-            }
-            onClose={() =>
-              setSelectedRaceId(
-                null,
-              )
-            }
+            race={selectedRace}
+            onClose={() => setSelectedRaceId(null)}
           />
         </SidePanel>
       )}
@@ -476,6 +232,28 @@ export function RacePage() {
 }
 
 
-/* ============================================================
-   PRIMARY HERO
-   ============================================================ */
+function RaceSection({
+  title,
+  trailing,
+  children,
+}: {
+  title: string
+  trailing?: string
+  children: ReactNode
+}) {
+  return (
+    <section aria-label={title}>
+      <header className="mb-3 flex items-baseline justify-between gap-3 px-1">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
+          {title}
+        </h2>
+        {trailing && (
+          <span className="text-[13px] font-medium text-[var(--oc-muted)]">
+            {trailing}
+          </span>
+        )}
+      </header>
+      {children}
+    </section>
+  )
+}

@@ -75,7 +75,7 @@ export function CorosWorkoutAction({
           bg-[var(--oc-surface)]/[0.025]
           px-3
           py-2
-          text-[10px]
+          text-[13px]
           leading-4
           text-[var(--oc-muted)]
         "
@@ -173,7 +173,7 @@ export function CorosWorkoutAction({
           border-sky-500/20
           bg-sky-500/[0.055]
           px-3
-          text-[11px]
+          text-[13px]
           font-semibold
           text-sky-700
           transition
@@ -208,7 +208,7 @@ export function CorosWorkoutAction({
           className="
             mt-1.5
             px-1
-            text-[10px]
+            text-[13px]
             leading-4
             text-[var(--oc-text-secondary)]
           "
@@ -259,7 +259,7 @@ export function CorosWorkoutAction({
                       ? 'Mettre à jour la séance COROS'
                       : 'Envoyer la séance vers COROS'}
                 </h2>
-                <p className="mt-1 text-xs leading-5 text-[var(--oc-text-secondary)]">
+                <p className="mt-1 text-[13px] leading-5 text-[var(--oc-text-secondary)]">
                   {session.title} · {formatDate(session.date)}
                 </p>
               </div>
@@ -280,15 +280,15 @@ export function CorosWorkoutAction({
                   <div className="flex items-start gap-2">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                     <div>
-                      <p className="text-xs font-semibold text-[var(--oc-text)]">
+                      <p className="text-[13px] font-semibold text-[var(--oc-text)]">
                         Le résultat du précédent envoi est incertain.
                       </p>
-                      <p className="mt-1 text-xs leading-5 text-[var(--oc-text-secondary)]">
+                      <p className="mt-1 text-[13px] leading-5 text-[var(--oc-text-secondary)]">
                         Consulte le calendrier COROS à cette date. Ne relance l’envoi que si cette séance est absente.
                       </p>
                     </div>
                   </div>
-                  <label className="mt-3 flex cursor-pointer items-start gap-2 border-t border-amber-500/15 pt-3 text-xs leading-5 text-[var(--oc-text)]">
+                  <label className="mt-3 flex cursor-pointer items-start gap-2 border-t border-amber-500/15 pt-3 text-[13px] leading-5 text-[var(--oc-text)]">
                     <input
                       type="checkbox"
                       checked={confirmedNoDuplicate}
@@ -300,13 +300,13 @@ export function CorosWorkoutAction({
                 </div>
               ) : (
                 <>
-                  <p className="text-xs leading-5 text-[var(--oc-text-secondary)]">
+                  <p className="text-[13px] leading-5 text-[var(--oc-text-secondary)]">
                     {alreadySynced
                       ? 'La version actuelle de la séance sera comparée à celle de COROS. Si elle a changé, la séance existante sera mise à jour sans en créer une seconde.'
                       : 'Cette séance sera ajoutée à ton calendrier COROS. Elle sera ensuite transférable vers ta montre après synchronisation avec l’application COROS.'}
                   </p>
                   <div className="flex items-center justify-between rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-3 py-2.5">
-                    <span className="text-xs text-[var(--oc-text-secondary)]">Durée prévue</span>
+                    <span className="text-[13px] text-[var(--oc-text-secondary)]">Durée prévue</span>
                     <span className="text-sm font-semibold tabular-nums text-[var(--oc-text)]">{session.durationMinutes} min</span>
                   </div>
                 </>
@@ -318,7 +318,7 @@ export function CorosWorkoutAction({
                 type="button"
                 disabled={saving}
                 onClick={() => setConfirmationOpen(false)}
-                className="rounded-lg px-3 py-2 text-xs font-medium text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-hover)]"
+                className="rounded-lg px-3 py-2 text-[13px] font-medium text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-hover)]"
               >
                 Annuler
               </button>
@@ -326,7 +326,7 @@ export function CorosWorkoutAction({
                 type="button"
                 disabled={saving || (needsConfirmation && !confirmedNoDuplicate)}
                 onClick={() => void sendToCoros()}
-                className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {saving
                   ? <RefreshCw className="h-3.5 w-3.5 animate-spin" />

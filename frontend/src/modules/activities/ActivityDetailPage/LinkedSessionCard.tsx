@@ -52,14 +52,14 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
   return (
     <section className={CARD} aria-label="Séance associée">
       <div className="flex items-center gap-2">
-        <ClipboardCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+        <ClipboardCheck className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
         <h2 className={CARD_TITLE}>Séance du coach</h2>
       </div>
       <p className="mt-3 text-base font-bold text-[var(--oc-text)]">{session.title}</p>
-      <p className="text-xs capitalize text-[var(--oc-muted)]">{formatDate(session.date)}</p>
+      <p className="text-[13px] capitalize text-[var(--oc-muted)]">{formatDate(session.date)}</p>
 
       <div className="mt-4">
-        <h3 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--oc-muted)]">Débrief de la séance</h3>
+        <h3 className="text-[13px] font-bold text-[var(--oc-muted)]">Débrief de la séance</h3>
         <div className="mt-2">
           {loadingDebrief || debrief
             ? <DebriefSection loading={loadingDebrief} debrief={debrief} />
@@ -72,7 +72,7 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
           type="button"
           onClick={() => setShowGuidance(value => !value)}
           aria-expanded={showGuidance}
-          className="flex w-full items-center justify-between text-left text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--oc-muted)]"
+          className="flex w-full items-center justify-between text-left text-[13px] font-bold text-[var(--oc-muted)]"
         >
           Consignes données par le coach
           <span aria-hidden="true">{showGuidance ? '−' : '+'}</span>

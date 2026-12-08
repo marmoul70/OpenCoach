@@ -57,12 +57,12 @@ export function BikeRow({
         relative
         rounded-[11px]
         border
-        border-black/[0.055]
-        bg-white
+        border-[var(--oc-border)]
+        bg-[var(--oc-surface)]
         p-2.5
         shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-        dark:border-white/[0.06]
-        dark:bg-white/[0.025]
+       
+       
       "
     >
       <div
@@ -109,10 +109,10 @@ export function BikeRow({
             <span
               className="
                 truncate
-                text-[10.5px]
+                text-[13px]
                 font-semibold
-                text-slate-800
-                dark:text-slate-100
+                text-[var(--oc-text)]
+               
               "
             >
               {gearName(
@@ -128,7 +128,7 @@ export function BikeRow({
                   w-1.5
                   shrink-0
                   rounded-full
-                  bg-emerald-500
+                  bg-[var(--oc-accent)]
                 "
               />
             )}
@@ -137,9 +137,9 @@ export function BikeRow({
           <div
             className="
               mt-0.5
-              text-[9px]
-              text-slate-400
-              dark:text-slate-500
+              text-[13px]
+              text-[var(--oc-muted)]
+             
             "
           >
             {bike.distanceKm}
@@ -191,7 +191,7 @@ export function BikeRow({
             bg-sky-50
             px-2
             py-0.5
-            text-[8.5px]
+            text-[13px]
             font-semibold
             text-sky-700
             dark:border-sky-400/15
@@ -212,7 +212,7 @@ export function BikeRow({
             rounded-full
             px-2
             py-0.5
-            text-[8.5px]
+            text-[13px]
             font-semibold
             ${
               maintenanceDue
@@ -223,10 +223,10 @@ export function BikeRow({
                   dark:text-amber-300
                 `
                 : `
-                  bg-emerald-50
-                  text-emerald-600
-                  dark:bg-emerald-400/10
-                  dark:text-emerald-300
+                  bg-[var(--oc-accent-soft)]
+                  text-[var(--oc-accent)]
+                 
+                 
                 `
             }
           `}
@@ -239,7 +239,7 @@ export function BikeRow({
               ${
                 maintenanceDue
                   ? 'bg-amber-500'
-                  : 'bg-emerald-500'
+                  : 'bg-[var(--oc-accent)]'
               }
             `}
           />
@@ -257,8 +257,8 @@ export function BikeRow({
             h-1
             overflow-hidden
             rounded-full
-            bg-slate-100
-            dark:bg-white/[0.06]
+            bg-[var(--oc-surface-muted)]
+           
           "
         >
           <div
@@ -298,16 +298,16 @@ export function BikeRow({
             className="
               rounded-[7px]
               border
-              border-black/[0.06]
-              bg-slate-50
+              border-[var(--oc-border)]
+              bg-[var(--oc-surface-muted)]
               px-2
               py-1.5
-              text-[8.5px]
+              text-[13px]
               font-medium
-              text-slate-600
-              dark:border-white/[0.06]
-              dark:bg-white/[0.035]
-              dark:text-slate-300
+              text-[var(--oc-text-secondary)]
+             
+             
+             
             "
           >
             {bike.preferred
@@ -336,16 +336,16 @@ export function BikeRow({
             className="
               rounded-[7px]
               border
-              border-black/[0.06]
-              bg-slate-50
+              border-[var(--oc-border)]
+              bg-[var(--oc-surface-muted)]
               px-2
               py-1.5
-              text-[8.5px]
+              text-[13px]
               font-medium
-              text-slate-600
-              dark:border-white/[0.06]
-              dark:bg-white/[0.035]
-              dark:text-slate-300
+              text-[var(--oc-text-secondary)]
+             
+             
+             
             "
           >
             {bike.active
@@ -373,7 +373,7 @@ export function BikeRow({
               bg-red-50/60
               px-2
               py-1.5
-              text-[8.5px]
+              text-[13px]
               font-medium
               text-red-500
               dark:border-red-400/10

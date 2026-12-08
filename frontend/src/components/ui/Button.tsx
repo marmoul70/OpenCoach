@@ -39,7 +39,7 @@ export function Button({
           'transition-colors duration-200',
           'focus-visible:outline-none',
           'focus-visible:ring-2',
-          'focus-visible:ring-emerald-500/40',
+          'focus-visible:ring-[var(--oc-accent)]/20',
           'disabled:pointer-events-none',
           'disabled:opacity-50',
         ],

@@ -108,7 +108,7 @@ const SPECS: LaneSpec[] = [
   {
     key: 'pace',
     label: 'Allure',
-    color: 'text-emerald-500',
+    color: 'text-[var(--oc-accent)]',
     value: point => point.pace_seconds_per_km,
     secondaryValue: point => point.adjusted_pace_seconds_per_km,
     format: formatPace,

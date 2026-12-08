@@ -44,6 +44,7 @@ export function WeekOutlookList({
     <section
       aria-label="Le mot du coach"
       className="
+        mt-3
         rounded-[12px]
         border
         border-[var(--oc-border)]
@@ -61,7 +62,7 @@ export function WeekOutlookList({
       >
         <MessageSquareQuote
           size={15}
-          className="text-emerald-600 dark:text-emerald-400"
+          className="text-[var(--oc-accent)]"
         />
         Le mot du coach
       </div>
@@ -75,11 +76,11 @@ export function WeekOutlookList({
             >
               <span
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
+                className="mt-0.5 shrink-0 text-[var(--oc-accent)]"
               >
                 {ICONS[item.category] ?? <Star size={14} />}
               </span>
-              <p className="text-[12px] leading-[1.55] text-[var(--oc-text-secondary)]">
+              <p className="text-[13px] leading-[1.55] text-[var(--oc-text-secondary)]">
                 <span className="font-semibold text-[var(--oc-text)]">
                   {item.title} :
                 </span>

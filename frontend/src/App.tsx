@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
 import {
   useToast,
@@ -10,6 +10,7 @@ import {
 
 import {
   OpenCoachLoadingScreen,
+  PageLoadingIndicator,
 } from './components/feedback/OpenCoachLoadingScreen'
 
 import {
@@ -21,13 +22,17 @@ import { TrainingProvider } from './modules/training/trainingStore'
 import { RaceProvider } from './modules/races/raceStore'
 import { logout as logoutOpenCoach } from './modules/auth'
 
-import { isActivitiesPath } from './modules/activities/activityRoute'
+import {
+  pageFromLocation,
+  pathForPage,
+  type Page,
+} from './app/routes'
 
 /**
  * Les pages sont chargées à la demande : le premier écran ne télécharge
  * pas les modules non visités (activités, météo, santé, réglages, etc.).
  */
-const Dashboard = lazy(() => import('./modules/dashboard/Dashboard').then(module => ({ default: module.Dashboard })))
+const TodayPage = lazy(() => import('./modules/today/TodayPage').then(module => ({ default: module.TodayPage })))
 const CoachPage = lazy(() => import('./modules/coach/CoachPage').then(module => ({ default: module.CoachPage })))
 const Profile = lazy(() => import('./modules/profile/Profile').then(module => ({ default: module.Profile })))
 const PersonalProfile = lazy(() => import('./modules/profile/PersonalProfile').then(module => ({ default: module.PersonalProfile })))
@@ -39,20 +44,6 @@ const Settings = lazy(() => import('./modules/settings').then(module => ({ defau
 const WeatherPage = lazy(() => import('./modules/weather/WeatherPage').then(module => ({ default: module.WeatherPage })))
 const HealthPage = lazy(() => import('./modules/health/HealthPage').then(module => ({ default: module.HealthPage })))
 const NotificationsPage = lazy(() => import('./modules/notifications/NotificationsPage').then(module => ({ default: module.NotificationsPage })))
-
-type Page =
-  | 'dashboard'
-  | 'coach'
-  | 'training'
-  | 'feeling'
-  | 'profile-personal'
-  | 'profile-sport'
-  | 'settings'
-  | 'races'
-  | 'activities'
-  | 'weather'
-  | 'health'
-  | 'notifications'
 
 type Theme = 'light' | 'dark' | 'system'
 
@@ -69,227 +60,57 @@ function App() {
     toast,
   } = useToast()
 
-  const [page, setPage] = useState<Page>(() => {
-    const url =
-      new URL(
-        window.location.href,
-      )
+  const [page, setPage] = useState<Page>(
+    () => pageFromLocation(window.location),
+  )
 
-    if (
-      url.pathname === '/health'
-    ) {
-      return 'health'
-    }
+  /*
+   * Une adresse par écran : naviguer ajoute une entrée à l'historique,
+   * le geste retour du téléphone revient à l'écran précédent.
+   */
+  const navigate = useCallback(
+    (
+      nextPage: Page,
+      search = '',
+    ) => {
+      const target =
+        `${pathForPage(nextPage)}${search}`
 
-    if (
-      url.pathname === '/notifications'
-    ) {
-      return 'notifications'
-    }
+      if (
+        `${window.location.pathname}${window.location.search}`
+        !== target
+      ) {
+        window.history.pushState(
+          null,
+          '',
+          target,
+        )
+      }
 
-    if (
-      url.pathname === '/weather'
-    ) {
-      return 'weather'
-    }
-
-    if (
-      url.pathname === '/feeling'
-    ) {
-      return 'feeling'
-    }
-
-    // Lien des alertes de synchronisation.
-    if (
-      url.pathname === '/settings'
-    ) {
-      return 'settings'
-    }
-
-    // Page d'une sortie : /activities/<fournisseur>/<identifiant>.
-    if (
-      isActivitiesPath(url.pathname)
-    ) {
-      return 'activities'
-    }
-
-    if (
-      url.pathname === '/training'
-      || url.searchParams.has(
-        'session',
-      )
-    ) {
-      return 'training'
-    }
-
-    return 'dashboard'
-  })
-
+      setPage(nextPage)
+    },
+    [],
+  )
 
   useEffect(() => {
-    const url =
-      new URL(
-        window.location.href,
-      )
-
-    if (
-      page === 'notifications'
-      && url.pathname !== '/notifications'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/notifications',
-      )
-
-      return
-    }
-
-    if (
-      page === 'health'
-      && url.pathname !== '/health'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/health',
-      )
-
-      return
-    }
-
-    if (
-      page === 'weather'
-      && url.pathname !== '/weather'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/weather',
-      )
-
-      return
-    }
-
-    if (
-      page !== 'notifications'
-      && url.pathname === '/notifications'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/',
-      )
-
-      return
-    }
-
-    if (
-      page !== 'health'
-      && url.pathname === '/health'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/',
-      )
-
-      return
-    }
-
-    if (
-      page !== 'weather'
-      && url.pathname === '/weather'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/',
-      )
-
-      return
-    }
-
-    // Lien direct depuis le rappel de check-in du matin.
-    if (
-      page === 'feeling'
-      && url.pathname !== '/feeling'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/feeling',
-      )
-
-      return
-    }
-
-    if (
-      page !== 'feeling'
-      && url.pathname === '/feeling'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/',
-      )
-
-      return
-    }
-
-    if (
-      page === 'settings'
-      && url.pathname !== '/settings'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/settings',
-      )
-
-      return
-    }
-
-    if (
-      page !== 'settings'
-      && url.pathname === '/settings'
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/',
-      )
-
-      return
-    }
-
-    // La page Activités gère elle-même /activities/<…>.
-    if (
-      page === 'activities'
-      && !isActivitiesPath(url.pathname)
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/activities',
-      )
-
-      return
-    }
-
-    if (
-      page !== 'activities'
-      && isActivitiesPath(url.pathname)
-    ) {
-      window.history.replaceState(
-        null,
-        '',
-        '/',
+    function syncWithLocation() {
+      setPage(
+        pageFromLocation(window.location),
       )
     }
-  }, [
-    page,
-  ])
+
+    window.addEventListener(
+      'popstate',
+      syncWithLocation,
+    )
+
+    return () => {
+      window.removeEventListener(
+        'popstate',
+        syncWithLocation,
+      )
+    }
+  }, [])
 
   const profile = useAthleteProfile()
   const [loading, setLoading] = useState(true)
@@ -512,7 +333,7 @@ function App() {
                   'Réglages',
 
                 onAction: () => {
-                  setPage(
+                  navigate(
                     'settings',
                   )
                 },
@@ -532,6 +353,7 @@ function App() {
       )
     }
   }, [
+    navigate,
     toast,
   ])
 
@@ -558,16 +380,14 @@ function App() {
 
   if (loading) {
     return (
-      <OpenCoachLoadingScreen
-        message="Chargement de votre profil…"
-      />
+      <OpenCoachLoadingScreen />
     )
   }
 
 
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#0b1014] px-4">
+      <main className="flex min-h-screen items-center justify-center bg-[var(--oc-page)] px-4">
         <div
           className="
             max-w-xl
@@ -601,7 +421,7 @@ function App() {
   return (
     <RaceProvider>
       <TrainingProvider>
-        <div className="min-h-screen bg-slate-50 dark:bg-[#0b1014] pb-16 lg:pb-0 lg:pl-56">
+        <div className="min-h-screen bg-[var(--oc-page)] pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-60">
 
           <AppNavigation
             activePage={page}
@@ -622,7 +442,7 @@ function App() {
               buildInfo?.commit
             }
             onNavigate={(nextPage) => {
-              setPage(nextPage)
+              navigate(nextPage)
             }}
             onThemeChange={(nextTheme) => {
               setTheme(nextTheme)
@@ -636,14 +456,20 @@ function App() {
           />
 
 
-          <Suspense fallback={<OpenCoachLoadingScreen message="Chargement de la page…" />}>
+          <Suspense fallback={<PageLoadingIndicator />}>
             {page === 'dashboard' && (
-              <Dashboard
-                onOpenTraining={() => setPage('training')}
-                onOpenCoach={() => setPage('coach')}
-                onOpenFeeling={() => setPage('feeling')}
-                onOpenRaces={() => setPage('races')}
-                onOpenWeather={() => setPage('weather')}
+              <TodayPage
+                onOpenSession={(session) => {
+                  navigate(
+                    'training',
+                    `?session=${encodeURIComponent(session.id)}&date=${session.date}`,
+                  )
+                }}
+                onOpenPlan={() => navigate('training')}
+                onOpenCoach={() => navigate('coach')}
+                onOpenFitness={() => navigate('health')}
+                onOpenRaces={() => navigate('races')}
+                onOpenWeather={() => navigate('weather')}
               />
             )}
             {page === 'coach' && <CoachPage />}
@@ -652,7 +478,7 @@ function App() {
             {page === 'activities' && <ActivityPage />}
             {page === 'races' && <RacePage />}
             {page === 'weather' && <WeatherPage />}
-            {page === 'health' && <HealthPage />}
+            {page === 'health' && <HealthPage onOpenFeeling={() => navigate('feeling')} />}
             {page === 'notifications' && <NotificationsPage />}
             {page === 'profile-personal' && <PersonalProfile />}
             {page === 'profile-sport' && <Profile />}

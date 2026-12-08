@@ -1,3 +1,4 @@
+import { OfflineBanner } from './modules/pwa/OfflineBanner'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
 import {
@@ -455,6 +456,8 @@ function App() {
             }}
           />
 
+
+          <OfflineBanner />
 
           <Suspense fallback={<PageLoadingIndicator />}>
             {page === 'dashboard' && (

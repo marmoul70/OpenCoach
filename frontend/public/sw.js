@@ -7,6 +7,40 @@ const SHELL_CACHE =
 const RUNTIME_CACHE =
   `${CACHE_PREFIX}-runtime-v2`
 
+/*
+ * Mode hors ligne : dernière réponse connue des lectures utiles
+ * (écran Coach, plan, fiches de séance, forme, courses).
+ * Servie seulement si le serveur est injoignable ; effacée à
+ * chaque connexion ou déconnexion (appareil partagé).
+ */
+const DATA_CACHE =
+  `${CACHE_PREFIX}-data-v1`
+
+const OFFLINE_API_PREFIXES = [
+  '/api/auth/session',
+  '/api/profile',
+  '/api/coach/today',
+  '/api/coach/weekly-plan',
+  '/api/coach/trajectory',
+  '/api/coach/weeks/',
+  '/api/coach/pending-sessions',
+  '/api/coach/check-in/today',
+  '/api/coach/return-to-training',
+  '/api/training-sessions',
+  '/api/readiness/today',
+  '/api/wellness/',
+  '/api/races',
+  '/api/integrations/coros/fitness-status',
+  '/api/training-stats',
+]
+
+const AUTH_CHANGES = [
+  '/api/auth/login',
+  '/api/auth/logout',
+  '/api/auth/logout-all',
+  '/api/auth/register',
+]
+
 
 const SHELL_FILES = [
   '/',
@@ -48,6 +82,7 @@ self.addEventListener(
       new Set([
         SHELL_CACHE,
         RUNTIME_CACHE,
+        DATA_CACHE,
       ])
 
     event.waitUntil(
@@ -93,6 +128,17 @@ self.addEventListener(
       request.method
       !== 'GET'
     ) {
+      // Changement de compte : plus aucune donnée hors ligne
+      // de l'utilisateur précédent ne doit rester sur l'appareil.
+      const path =
+        new URL(request.url).pathname
+
+      if (AUTH_CHANGES.includes(path)) {
+        event.waitUntil(
+          caches.delete(DATA_CACHE),
+        )
+      }
+
       return
     }
 
@@ -125,6 +171,20 @@ self.addEventListener(
         '/api/',
       )
     ) {
+      if (
+        OFFLINE_API_PREFIXES.some(
+          (prefix) =>
+            url.pathname.startsWith(prefix),
+        )
+      ) {
+        event.respondWith(
+          networkFirstData(
+            request,
+            url,
+          ),
+        )
+      }
+
       return
     }
 
@@ -235,6 +295,106 @@ async function networkFirstNavigation(
 
     throw new Error(
       'OpenCoach offline shell unavailable.',
+    )
+  }
+}
+
+
+let servingOffline = false
+
+
+async function notifyClients(
+  message,
+) {
+  const clients =
+    await self.clients.matchAll({
+      includeUncontrolled: true,
+    })
+
+  for (const client of clients) {
+    client.postMessage(message)
+  }
+}
+
+
+async function networkFirstData(
+  request,
+  url,
+) {
+  const cache =
+    await caches.open(
+      DATA_CACHE,
+    )
+
+  try {
+    const response =
+      await fetch(
+        request,
+      )
+
+    if (servingOffline) {
+      servingOffline = false
+      void notifyClients({
+        type: 'opencoach:online',
+      })
+    }
+
+    if (response.ok) {
+      const headers =
+        new Headers(response.headers)
+
+      headers.set(
+        'X-OpenCoach-Cached-At',
+        new Date().toISOString(),
+      )
+
+      await cache.put(
+        request,
+        new Response(
+          await response.clone().blob(),
+          {
+            status: response.status,
+            statusText: response.statusText,
+            headers,
+          },
+        ),
+      )
+    } else if (
+      response.status === 401
+      && url.pathname === '/api/auth/session'
+    ) {
+      await caches.delete(DATA_CACHE)
+    }
+
+    return response
+  } catch {
+    const cached =
+      await cache.match(
+        request,
+      )
+
+    servingOffline = true
+    void notifyClients({
+      type: 'opencoach:offline',
+      cachedAt:
+        cached?.headers.get('X-OpenCoach-Cached-At')
+        ?? null,
+    })
+
+    if (cached) {
+      return cached
+    }
+
+    return new Response(
+      JSON.stringify({
+        detail: 'Hors ligne : donnée non enregistrée sur cet appareil.',
+      }),
+      {
+        status: 503,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      },
     )
   }
 }

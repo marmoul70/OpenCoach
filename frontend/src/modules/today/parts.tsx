@@ -343,7 +343,7 @@ function sessionMeta(
 }
 
 
-function ZoneBar({
+export function ZoneBar({
   session,
 }: {
   session: TrainingSession

@@ -50,7 +50,7 @@ export function IntervalsSyncStatus({
           min-w-0
           items-center
           gap-1.5
-          text-[10.5px]
+          text-[13px]
         "
       >
         <Icon
@@ -92,13 +92,13 @@ export function IntervalsSyncStatus({
     return (
       <span
         className={[
-          'mt-1 flex items-center gap-1 ',
-          'text-[10.5px] font-medium ',
+          'flex items-center gap-1 ',
+          'text-[13px] font-medium ',
           presentation.className,
         ].join(' ')}
       >
         <Icon
-          className="h-3 w-3 shrink-0"
+          className="h-3.5 w-3.5 shrink-0"
         />
 
         <span>

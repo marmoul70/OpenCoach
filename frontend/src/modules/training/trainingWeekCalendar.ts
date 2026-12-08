@@ -3,6 +3,14 @@ import type {
 } from './types'
 
 
+export interface TrainingWeekDay {
+  label: string
+  date: string
+  sessions: TrainingSession[]
+  isToday: boolean
+}
+
+
 const dayLabels = [
   'Lundi',
   'Mardi',
@@ -17,7 +25,7 @@ const dayLabels = [
 export function getWeekSessions(
   sessions: TrainingSession[],
   weekStart: string,
-) {
+): TrainingWeekDay[] {
   const today =
     new Date()
 

@@ -23,17 +23,19 @@ import {
   TrainingDetails,
 } from './TrainingDetails'
 
-import {
-  TodayTrainingCard,
-} from './TodayTrainingCard'
 
 import {
-  TrainingWeekDays,
-} from './TrainingWeekDays'
+  PlanDayList,
+} from './plan/PlanDayList'
 
 import {
-  TrainingWeekHeader,
-} from './TrainingWeekHeader'
+  PlanHeader,
+} from './plan/PlanHeader'
+
+import {
+  dayLoad,
+  weekTotals,
+} from './plan/weekLoad'
 
 import {
   WeeklyVolumeBanner,
@@ -69,11 +71,9 @@ import {
 
 import {
   formatWeekType,
-  phaseTextClass,
   formatTrainingPhase,
   formatTrainingWeekRange,
   humanizeWeeklyTrainingStatus,
-  formatNumber,
 } from './trainingWeekPresentation'
 
 import {
@@ -88,7 +88,6 @@ import type {
   TrainingStats,
 } from './types'
 
-import './TrainingPolish.css'
 
 
 import {
@@ -365,25 +364,6 @@ export function TrainingWeek() {
     null,
   )
 
-  const [
-    stats,
-    setStats,
-  ] = useState<TrainingStats | null>(
-    null,
-  )
-
-  const [
-    statsLoading,
-    setStatsLoading,
-  ] = useState(true)
-
-  const [
-    statsError,
-    setStatsError,
-  ] = useState<string | null>(
-    null,
-  )
-
 
   const [
     weeklyStats,
@@ -393,51 +373,6 @@ export function TrainingWeek() {
   )
 
 
-  const loadStats = useCallback(
-    async () => {
-      const today = new Date()
-
-      const start =
-        `${today.getFullYear()}-01-01`
-
-      const end =
-        formatLocalDate(
-          today,
-        )
-
-      setStatsLoading(true)
-      setStatsError(null)
-
-      try {
-        const result =
-          await fetchTrainingStats(
-            start,
-            end,
-          )
-
-        setStats(result)
-      } catch (reason) {
-        setStatsError(
-          reason instanceof Error
-            ? reason.message
-            : (
-                'Impossible de charger '
-                + 'les statistiques.'
-              ),
-        )
-      } finally {
-        setStatsLoading(false)
-      }
-    },
-    [],
-  )
-
-
-  useEffect(() => {
-    void loadStats()
-  }, [
-    loadStats,
-  ])
 
 
 
@@ -480,18 +415,6 @@ export function TrainingWeek() {
       weekStart,
     )
 
-  const todayDay =
-    weekDays.find(
-      (day) =>
-        day.isToday,
-    )
-
-  const otherWeekDays =
-    weekDays.filter(
-      (day) =>
-        !day.isToday,
-    )
-
 
   const trajectoryWeek:
     CoachTrajectoryWeek | undefined =
@@ -521,55 +444,7 @@ export function TrainingWeek() {
         )
       : undefined
 
-  const trainingSessions =
-    sessions.filter(
-      (session) =>
-        session.type !== 'rest'
-        && session.type !== 'supplementary',
-    )
 
-  const completedCount =
-    trainingSessions.filter(
-      (session) =>
-        session.status === 'completed',
-    ).length
-
-  const remainingCount =
-    trainingSessions.filter(
-      (session) =>
-        session.status === 'planned',
-    ).length
-
-  const skippedCount =
-    trainingSessions.filter(
-      (session) =>
-        session.status === 'skipped',
-    ).length
-
-  const restCount =
-    sessions.filter(
-      (session) =>
-        session.type === 'rest',
-    ).length
-
-
-
-  const strengthCount =
-    sessions.filter(
-      (session) =>
-        session.type
-        === 'strength_lower_body',
-    ).length
-
-  const workCount =
-    sessions.filter(
-      (session) =>
-        session.type !== 'rest'
-        && session.type
-          !== 'strength_lower_body'
-        && session.type
-          !== 'supplementary',
-    ).length
 
 
 
@@ -630,215 +505,85 @@ export function TrainingWeek() {
   return (
     <main
       className="
-        oc-app-shell
-        min-h-screen
+        mx-auto w-full max-w-[1180px]
+        px-4 pb-28 pt-6
+        sm:px-6
+        lg:px-10 lg:pb-16 lg:pt-10
       "
     >
-      <div
-        className="
-          mx-auto
-          max-w-[1240px]
-          px-3
-          py-4
-          sm:px-5
-          lg:px-5
-          lg:py-[18px]
-        "
-      >
-        <TrainingWeekHeader
-          weekRange={
-            formatTrainingWeekRange(
-              weekStart,
-              weekEnd,
-            )
-          }
-          weekTypeLabel={
-            displayedWeeklyPlan?.weekType
-              ? formatWeekType(
-                  displayedWeeklyPlan.weekType,
-                )
-              : undefined
-          }
-phaseLabel={
-            trajectoryWeek
-              ? (
-                  trajectoryWeek.mode
-                  === 'maintenance'
-                    ? 'Base'
-                    : formatTrainingPhase(
-                        trajectoryWeek.phase,
-                      )
-                )
-              : undefined
-          }
-          phaseClass={
-            displayedWeeklyPlan
-              ? phaseTextClass(
-                  displayedWeeklyPlan.phase,
-                )
-              : undefined
-          }
-          phaseWeekIndex={
-            displayedWeeklyPlan?.phaseWeekIndex
-          }
-          workCount={
-            workCount
-          }
-          restCount={
-            restCount
-          }
-          strengthCount={
-            strengthCount
-          }
-          isCurrentWeek={
-            isCurrentWeek
-          }
-          onPreviousWeek={
-            goToPreviousWeek
-          }
-          onNextWeek={
-            goToNextWeek
-          }
-          onCurrentWeek={
-            goToCurrentWeek
-          }
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8">
+        <div className="min-w-0">
+          <PlanHeader
+            weekRange={formatTrainingWeekRange(weekStart, weekEnd)}
+            weekTypeLabel={
+              displayedWeeklyPlan?.weekType
+                ? formatWeekType(displayedWeeklyPlan.weekType)
+                : undefined
+            }
+            phaseLabel={
+              trajectoryWeek
+                ? (
+                    trajectoryWeek.mode === 'maintenance'
+                      ? 'Base'
+                      : formatTrainingPhase(trajectoryWeek.phase)
+                  )
+                : undefined
+            }
+            phaseWeekIndex={displayedWeeklyPlan?.phaseWeekIndex}
+            isCurrentWeek={isCurrentWeek}
+            isFutureWeek={isFutureWeek}
+            days={weekDays.map((day) => dayLoad(day.date, day.sessions, day.isToday))}
+            totals={weekTotals(sessions)}
+            actualPercent={weeklyActualPercent}
+            actualLoad={displayedWeeklyLoad}
+            statusLabel={humanizeWeeklyTrainingStatus(weeklyAssessment?.status ?? 'unavailable')}
+            onPreviousWeek={goToPreviousWeek}
+            onNextWeek={goToNextWeek}
+            onCurrentWeek={goToCurrentWeek}
+          />
+          <WeeklyVolumeBanner
+            weekStart={
+              weekStart
+            }
+            editable={
+              weekStart >= currentWeekStart
+            }
+            onWeekChanged={async () => {
+              await refreshSessions()
 
-          isFutureWeek={
-            isFutureWeek
-          }
-          actualPercent={
-            weeklyActualPercent
-          }
-          actualLoad={
-            displayedWeeklyLoad
-          }
-          statusLabel={
-            humanizeWeeklyTrainingStatus(
-              weeklyAssessment?.status
-              ?? 'unavailable',
-            )
-          }
-          completedCount={
-            completedCount
-          }
-          remainingCount={
-            remainingCount
-          }
-          skippedCount={
-            skippedCount
-          }
-          statsLoading={
-            statsLoading
-          }
-          totalDistanceLabel={
-            `${
-              formatNumber(
-                stats?.totalDistanceKm
-                ?? 0,
+              window.dispatchEvent(
+                new Event(
+                  'opencoach:training-changed',
+                ),
               )
-            } km`
-          }
-          sessionsCount={
-            stats?.sessionsCount
-            ?? 0
-          }
-          targetRaceName={
-            trajectory?.targetRaceName
-          }
-          targetRaceDate={
-            trajectory?.targetRaceDate
-          }
-        />
-
-
-        {statsError && (
-          <div
-            className="
-              mt-3
-              rounded-xl
-              border border-amber-500/20 dark:border-amber-400/20
-              bg-amber-500/[0.05] dark:bg-amber-400/[0.055]
-              px-4 py-3
-              text-sm
-              text-amber-600 dark:text-amber-400
-            "
-          >
-            {statsError}
-          </div>
-        )}
-
-
-        <RaceReadinessLine
-          week={
-            trajectoryWeek
-          }
-          races={
-            trajectory?.races
-            ?? []
-          }
-        />
-
-
-        <WeekOutlookCard
-          weekStart={
-            weekStart
-          }
-        />
-
-
-        <WeeklyVolumeBanner
-          weekStart={
-            weekStart
-          }
-          editable={
-            weekStart >= currentWeekStart
-          }
-          onWeekChanged={async () => {
-            await refreshSessions()
-
-            window.dispatchEvent(
-              new Event(
-                'opencoach:training-changed',
-              ),
-            )
-          }}
-        />
-
-
-        <section className="mt-4 space-y-3">
-
-          {todayDay && (
-            <TodayTrainingCard
-              sessions={
-                todayDay.sessions
-              }
-              onOpenSession={
-                openSession
-              }
-              onAddSession={() =>
-                openAddSession(
-                  todayDay.date,
-                )
-              }
+            }}
+          />
+          <div className="mt-6">
+            <PlanDayList
+              days={weekDays}
+              physiologicalTestProposals={physiologicalTestProposals}
+              onOpenSession={openSession}
+              onAddSession={openAddSession}
             />
-          )}
+          </div>
+        </div>
 
-
-          <TrainingWeekDays
-            days={
-              otherWeekDays
+        <aside className="mt-8 space-y-4 lg:sticky lg:top-8 lg:mt-0" aria-label="Le coach sur la semaine">
+          <RaceReadinessLine
+            week={
+              trajectoryWeek
             }
-            physiologicalTestProposals={
-              physiologicalTestProposals
-            }
-            onOpenSession={
-              openSession
-            }
-            onAddSession={
-              openAddSession
+            races={
+              trajectory?.races
+              ?? []
             }
           />
-        </section>
+          <WeekOutlookCard
+            weekStart={
+              weekStart
+            }
+          />
+        </aside>
       </div>
 
 
@@ -867,7 +612,7 @@ phaseLabel={
                   shoeId,
                 )
 
-              await loadStats()
+              await loadWeeklyStats()
 
               return analysis
             }}
@@ -903,7 +648,7 @@ phaseLabel={
           onClose={() => {
             closeAddSession()
 
-            void loadStats()
+            void loadWeeklyStats()
           }}
         />
       )}

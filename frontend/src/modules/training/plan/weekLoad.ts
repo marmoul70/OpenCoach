@@ -1,0 +1,132 @@
+/**
+ * Charge de chaque jour de la semaine, pour la bande « un trait par jour »
+ * de l'onglet Plan : durée prévue, durée réalisée, zone la plus haute et
+ * état du jour.
+ */
+
+import {
+  sessionZone,
+  type Zone,
+} from '../../today/zones'
+
+import type {
+  TrainingSession,
+} from '../types'
+
+
+export type DayState =
+  | 'done'
+  | 'partial'
+  | 'planned'
+  | 'skipped'
+  | 'rest'
+
+
+export interface DayLoad {
+  date: string
+  isToday: boolean
+  minutes: number
+  doneMinutes: number
+  zone: Zone | null
+  state: DayState
+}
+
+
+export interface WeekTotals {
+  sessions: number
+  doneSessions: number
+  plannedMinutes: number
+  doneMinutes: number
+}
+
+
+/** Séances qui comptent dans la charge (ni repos ni séance supplémentaire). */
+export function isTrainingSession(
+  session: TrainingSession,
+): boolean {
+  return session.type !== 'rest' && session.type !== 'supplementary'
+}
+
+
+export function dayLoad(
+  date: string,
+  sessions: TrainingSession[],
+  isToday: boolean,
+): DayLoad {
+  const training = sessions.filter(isTrainingSession)
+
+  if (training.length === 0) {
+    return {
+      date,
+      isToday,
+      minutes: 0,
+      doneMinutes: 0,
+      zone: null,
+      state: 'rest',
+    }
+  }
+
+  const minutes = training.reduce((sum, session) => sum + (session.durationMinutes || 0), 0)
+  const done = training.filter((session) => session.status === 'completed')
+  const skipped = training.filter((session) => session.status === 'skipped')
+  const doneMinutes = done.reduce((sum, session) => sum + (session.durationMinutes || 0), 0)
+  const zone = Math.max(...training.map((session) => sessionZone(session))) as Zone
+
+  let state: DayState = 'planned'
+  if (done.length === training.length) {
+    state = 'done'
+  } else if (skipped.length === training.length) {
+    state = 'skipped'
+  } else if (done.length > 0) {
+    state = 'partial'
+  }
+
+  return {
+    date,
+    isToday,
+    minutes,
+    doneMinutes,
+    zone,
+    state,
+  }
+}
+
+
+export function weekTotals(
+  sessions: TrainingSession[],
+): WeekTotals {
+  const training = sessions.filter(isTrainingSession)
+  const done = training.filter((session) => session.status === 'completed')
+
+  return {
+    sessions: training.length,
+    doneSessions: done.length,
+    plannedMinutes: training.reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
+    doneMinutes: done.reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
+  }
+}
+
+
+export function formatMinutes(
+  minutes: number,
+): string {
+  const rounded = Math.round(minutes)
+  const hours = Math.floor(rounded / 60)
+  const rest = rounded % 60
+
+  if (hours === 0) {
+    return `${rest} min`
+  }
+
+  return `${hours} h ${String(rest).padStart(2, '0')}`
+}
+
+
+/** Fait défiler la page jusqu'au jour (carte id="plan-day-<date>"). */
+export function scrollToDay(
+  date: string,
+) {
+  document
+    .getElementById(`plan-day-${date}`)
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}

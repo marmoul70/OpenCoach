@@ -92,6 +92,12 @@ function App() {
     }
 
     if (
+      url.pathname === '/feeling'
+    ) {
+      return 'feeling'
+    }
+
+    if (
       url.pathname === '/training'
       || url.searchParams.has(
         'session',
@@ -178,6 +184,33 @@ function App() {
     if (
       page !== 'weather'
       && url.pathname === '/weather'
+    ) {
+      window.history.replaceState(
+        null,
+        '',
+        '/',
+      )
+
+      return
+    }
+
+    // Lien direct depuis le rappel de check-in du matin.
+    if (
+      page === 'feeling'
+      && url.pathname !== '/feeling'
+    ) {
+      window.history.replaceState(
+        null,
+        '',
+        '/feeling',
+      )
+
+      return
+    }
+
+    if (
+      page !== 'feeling'
+      && url.pathname === '/feeling'
     ) {
       window.history.replaceState(
         null,

@@ -2,7 +2,7 @@
  * OpenCoach Allure — design tokens
  *
  * Langage commun : fond blanc franc (nuit profonde en thème sombre),
- * une seule couleur d'action (cobalt), le vert réservé à « bien »,
+ * une seule couleur (cobalt) pour les actions comme pour « réussi »,
  * la même rampe de zones Z1–Z5 partout, texte ≥ 13 px, trois arrondis
  * (8 px, 14 px, rond), pas d'ombres : des filets fins.
  */
@@ -18,8 +18,9 @@
   --oc-brand-700: #1a39b8;
 
   /* États */
-  --oc-success: #0f8a43;
-  --oc-success-soft: #ecf8f1;
+  /* « Réussi » suit le cobalt : plus de vert dans l'interface (Allure). */
+  --oc-success: var(--oc-brand-500);
+  --oc-success-soft: rgba(46, 91, 255, 0.08);
   --oc-warning: #b45309;
   --oc-warning-soft: #fff8eb;
   --oc-danger: #c62828;
@@ -133,8 +134,8 @@
   --oc-accent: #5b83ff;
   --oc-accent-hover: #7b9bff;
   --oc-accent-soft: rgba(91, 131, 255, 0.14);
-  --oc-success: #3ccf7a;
-  --oc-success-soft: rgba(60, 207, 122, 0.12);
+  --oc-success: #5b83ff;
+  --oc-success-soft: rgba(91, 131, 255, 0.14);
   --oc-warning: #f5b94a;
   --oc-warning-soft: rgba(245, 185, 74, 0.12);
   --oc-danger: #f26b6b;

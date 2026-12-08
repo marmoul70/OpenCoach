@@ -224,7 +224,7 @@ export function DailyRow({
               rounded-full
               bg-gradient-to-r
               from-sky-400/70
-              via-emerald-400/70
+              via-[var(--oc-zone-2)]
               to-amber-400/80
             "
             style={{

@@ -131,9 +131,8 @@ export function RatingButtons({
                                 + 'dark:text-rose-400/80'
                               )
                             : (
-                                'fill-emerald-500 '
+                                'fill-[var(--oc-accent)] '
                                 + 'text-[var(--oc-accent)] '
-                                + 'dark:fill-emerald-400 '
                                 + ''
                               )
                         )

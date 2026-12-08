@@ -1434,8 +1434,7 @@ function scoreClass(
 
   if (day.score >= 70) {
     return (
-      'text-lime-600 '
-      + 'dark:text-lime-400'
+      'text-[var(--oc-zone-2)]'
     )
   }
 

@@ -541,7 +541,7 @@ function SelectedDayAdvice({
 function scoreClass(day: TrainingSessionMoveDay): string {
   if (!day.selectable) return 'text-[var(--oc-muted)]'
   if (day.score >= 85) return 'text-[var(--oc-accent)]'
-  if (day.score >= 70) return 'text-lime-600 dark:text-lime-400'
+  if (day.score >= 70) return 'text-[var(--oc-zone-2)]'
   if (day.score >= 50) return 'text-amber-600 dark:text-amber-400'
   return 'text-red-500 dark:text-red-400'
 }

@@ -1,2 +1,2 @@
-export const CARD = 'rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5 dark:bg-[var(--oc-surface)]/[0.025]'
-export const CARD_TITLE = 'text-xs font-bold uppercase tracking-[0.1em] text-[var(--oc-muted)]'
+export const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5'
+export const CARD_TITLE = 'text-[15px] font-bold text-[var(--oc-text)]'

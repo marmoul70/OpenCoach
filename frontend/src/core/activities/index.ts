@@ -1,5 +1,7 @@
 export {
   fetchActivities,
+  fetchActivityPreviews,
+  type ActivityPreview,
   fetchActivityDetail,
   fetchActivityWeather,
   updateActivityShoe,

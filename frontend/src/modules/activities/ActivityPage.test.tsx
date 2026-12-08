@@ -19,6 +19,7 @@ import {
 vi.mock('../../core/activities', async importOriginal => ({
   ...await importOriginal<typeof import('../../core/activities')>(),
   fetchActivities: vi.fn(),
+  fetchActivityPreviews: vi.fn().mockResolvedValue({}),
 }))
 
 vi.mock('../../core/training/api', async importOriginal => ({

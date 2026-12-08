@@ -15,6 +15,21 @@ export interface ActivitySummary {
 
   distance_m?: number | null
   elevation_gain_m?: number | null
+  average_heart_rate?: number | null
+  training_load?: number | null
+}
+
+/** Vignette d'une sortie : tracé GPS (carré 0–100) ou profil de fréquence cardiaque. */
+export interface ActivityPreview {
+  track: Array<[number, number]> | null
+  heart_rate: number[] | null
+}
+
+/** Vignettes indexées par identifiant de sortie (seules les sorties au détail importé). */
+export async function fetchActivityPreviews(): Promise<Record<string, ActivityPreview>> {
+  const response = await fetch('/api/activities/previews')
+  if (!response.ok) throw new Error(`Erreur HTTP ${response.status}`)
+  return response.json() as Promise<Record<string, ActivityPreview>>
 }
 
 export async function fetchActivities(): Promise<ActivitySummary[]> {

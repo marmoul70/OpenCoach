@@ -15,15 +15,15 @@ import {
 } from './format'
 
 const ZONE_COLORS: Record<string, string> = {
-  Z1: 'bg-sky-400',
-  Z2: 'bg-emerald-500',
-  Z3: 'bg-amber-400',
-  Z4: 'bg-orange-500',
-  Z5: 'bg-red-500',
+  Z1: 'bg-[var(--oc-zone-1)]',
+  Z2: 'bg-[var(--oc-zone-2)]',
+  Z3: 'bg-[var(--oc-zone-3)]',
+  Z4: 'bg-[var(--oc-zone-4)]',
+  Z5: 'bg-[var(--oc-zone-5)]',
 }
 
-const CARD = 'rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 dark:border-[var(--oc-border)] dark:bg-[var(--oc-surface)]/[0.025]'
-const TITLE = 'text-xs font-bold uppercase tracking-[0.1em] text-[var(--oc-muted)]'
+const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5'
+const TITLE = 'text-[15px] font-bold text-[var(--oc-text)]'
 
 function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
   return (
@@ -34,7 +34,7 @@ function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
           <span key={zone.zone} className={ZONE_COLORS[zone.zone] ?? 'bg-slate-400'} style={{ width: `${zone.percent}%` }} />
         ))}
       </div>
-      <ul className="mt-3 space-y-1.5 text-xs">
+      <ul className="mt-3 space-y-1.5 text-[13px]">
         {zones.map(zone => (
           <li key={zone.zone} className="flex items-center gap-2">
             <span className={`h-2 w-2 shrink-0 rounded-full ${ZONE_COLORS[zone.zone] ?? 'bg-slate-400'}`} />
@@ -56,9 +56,9 @@ function LapsTable({ laps }: { laps: ActivityLap[] }) {
     <section className={CARD} aria-label="Tours">
       <h4 className={TITLE}>Tours</h4>
       <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-xs tabular-nums">
+        <table className="w-full text-[13px] tabular-nums">
           <thead>
-            <tr className="text-left text-[10px] uppercase tracking-[0.06em] text-[var(--oc-muted-soft)]">
+            <tr className="text-left text-[13px] text-[var(--oc-muted-soft)]">
               <th className="py-1 pr-2 font-semibold">Tour</th>
               <th className="py-1 pr-2 font-semibold">Dist.</th>
               <th className="py-1 pr-2 font-semibold">Temps</th>

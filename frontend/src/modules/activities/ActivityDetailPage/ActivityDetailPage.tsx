@@ -83,19 +83,19 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const watchEffort = feel ? null : built?.effort.effort ?? null
 
   return (
-    <div className="space-y-4 pb-10">
+    <div className="space-y-5 pb-10">
       <nav className="flex items-center justify-between gap-2" aria-label="Navigation entre les sorties">
-        <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-sm font-semibold text-[var(--oc-muted)] hover:text-[var(--oc-text)]">
+        <button type="button" onClick={onBack} className="-ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Activités
         </button>
-        <div className="flex gap-1">
+        <div className="flex gap-2">
           <button
             type="button"
             disabled={!previous}
             onClick={() => previous && onNavigate({ provider: previous.provider, providerActivityId: previous.provider_activity_id })}
             title={previous ? `Sortie précédente : ${previous.name}` : undefined}
             aria-label="Sortie précédente"
-            className="rounded-full border border-[var(--oc-border)] p-2 text-[var(--oc-muted)] disabled:opacity-30"
+            className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2 text-[var(--oc-text)] hover:border-[var(--oc-border-strong)] disabled:opacity-30"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -105,63 +105,71 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
             onClick={() => next && onNavigate({ provider: next.provider, providerActivityId: next.provider_activity_id })}
             title={next ? `Sortie suivante : ${next.name}` : undefined}
             aria-label="Sortie suivante"
-            className="rounded-full border border-[var(--oc-border)] p-2 text-[var(--oc-muted)] disabled:opacity-30"
+            className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2 text-[var(--oc-text)] hover:border-[var(--oc-border-strong)] disabled:opacity-30"
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </nav>
 
-      {loading && <div className="flex min-h-48 items-center justify-center text-sm text-[var(--oc-muted-soft)]">Chargement de la sortie…</div>}
-      {error && <div className="rounded-xl border border-red-500/20 bg-red-500/[0.06] p-4 text-sm text-red-500">{error}</div>}
+      {loading && <div className="flex min-h-48 items-center justify-center text-[14px] text-[var(--oc-muted)]">Chargement de la sortie…</div>}
+      {error && <div className="rounded-[14px] border border-[var(--oc-danger)]/30 bg-[var(--oc-danger-soft)] p-4 text-[14px] text-[var(--oc-danger)]">{error}</div>}
 
       {!loading && detail && built && (
         <>
-          <header className="rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.045] p-4 sm:p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-600 dark:text-emerald-400">
-              {detail.sport_type} · {detail.provider.toUpperCase()}{(detail.equipment?.watch ?? detail.device_name) ? ` · ${detail.equipment?.watch ?? detail.device_name}` : ''}
-            </p>
-            <h1 className="mt-1 text-2xl font-bold text-[var(--oc-text)] sm:text-3xl">{detail.name}</h1>
-            <p className="mt-1 text-sm capitalize text-[var(--oc-muted)]">
+          <header>
+            <p className="text-[15px] font-medium first-letter:uppercase text-[var(--oc-muted)]">
               {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(detail.start_at_local ?? detail.start_at))}
             </p>
-            {detail.training_session && (
-              <p className="mt-3 inline-flex rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                Séance du coach : {detail.training_session.title}
-              </p>
-            )}
+            <h1 className="mt-1 text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[40px]">{detail.name}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold">
+              <span className="rounded-full bg-[var(--oc-surface-muted)] px-3 py-1 text-[var(--oc-text-secondary)] ring-1 ring-[var(--oc-border)]">
+                {detail.sport_type}
+              </span>
+              {(detail.equipment?.watch ?? detail.device_name) && (
+                <span className="rounded-full bg-[var(--oc-surface-muted)] px-3 py-1 text-[var(--oc-muted)] ring-1 ring-[var(--oc-border)]">
+                  {detail.equipment?.watch ?? detail.device_name}
+                </span>
+              )}
+              {detail.training_session && (
+                <span className="rounded-full bg-[var(--oc-accent-soft)] px-3 py-1 text-[var(--oc-accent)]">
+                  Séance du coach : {detail.training_session.title}
+                </span>
+              )}
+            </div>
           </header>
 
-          <section aria-label="Chiffres clés" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-            {built.metrics.map(metric => {
+          {detail.detail?.available && (
+            <ActivityMap key={detail.id} chart={detail.detail.chart} zones={detail.detail.heart_rate_zones} hoverPoint={hoverPoint} highlight={highlight} />
+          )}
+
+          <section aria-label="Chiffres clés" className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:grid-cols-4">
+            {built.metrics.map((metric, index) => {
               const Icon = ICONS[metric.icon]
               return (
-                <div key={metric.label} className="rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3 dark:bg-[var(--oc-surface)]/[0.025]">
-                  <div className="flex items-center gap-1.5 text-[var(--oc-muted-soft)]">
-                    <Icon className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                    <span className="text-[9px] font-semibold uppercase tracking-[0.08em]">{metric.label}</span>
+                <div key={metric.label} className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-[var(--oc-muted)]">
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="text-[13px] font-medium">{metric.label}</span>
                   </div>
-                  <p className="mt-1.5 text-lg font-bold tabular-nums text-[var(--oc-text)]">{metric.value}</p>
+                  <p className={`mt-0.5 font-extrabold leading-tight tabular-nums tracking-[-0.03em] text-[var(--oc-text)] ${index < 4 ? 'text-[26px]' : 'text-[19px]'}`}>{metric.value}</p>
                 </div>
               )
             })}
           </section>
 
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-            <div className="min-w-0 space-y-4">
-              {detail.detail?.available && (
-                <ActivityMap key={detail.id} chart={detail.detail.chart} zones={detail.detail.heart_rate_zones} hoverPoint={hoverPoint} highlight={highlight} />
-              )}
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="min-w-0 space-y-5">
               <ActivityStreamsSection view={detail.detail} hoverIndex={hoverIndex} onHover={setHoverIndex} highlight={highlight} />
               <ClimbsCard climbs={detail.climbs ?? []} selected={highlight} onSelect={setHighlight} />
               <BestEffortsCard efforts={detail.best_efforts} selected={highlight} onSelect={setHighlight} />
               {!detail.detail?.available && (
-                <p className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-3 text-xs text-amber-700 dark:text-amber-300">
+                <p className="rounded-[8px] border border-amber-500/20 bg-amber-500/[0.06] p-3 text-[13px] text-amber-700 dark:text-amber-300">
                   Courbes, zones et tours indisponibles : le détail de cette sortie n'a pas été importé.
                 </p>
               )}
             </div>
-            <aside className="space-y-4">
+            <aside className="space-y-5">
               <AthleteFeelCard feel={feel} />
               <CoachAnalysisCard analysis={detail.coach_analysis} />
               <LinkedSessionCard session={detail.training_session} />
@@ -170,7 +178,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
               {(built.effort.aerobic || built.effort.anaerobic || built.effort.focus || watchEffort || built.effort.movingPace) && (
                 <section className={CARD} aria-label="Bilan de la montre">
                   <h2 className={CARD_TITLE}>Bilan de la montre</h2>
-                  <dl className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                  <dl className="mt-3 grid grid-cols-2 gap-3 text-[13px]">
                     {built.effort.movingPace && <div><dt className="text-[var(--oc-muted-soft)]">Allure en mouvement</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.movingPace}</dd></div>}
                     {built.effort.aerobic && <div><dt className="text-[var(--oc-muted-soft)]">Effet aérobie</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.aerobic}</dd></div>}
                     {built.effort.anaerobic && <div><dt className="text-[var(--oc-muted-soft)]">Effet anaérobie</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.anaerobic}</dd></div>}

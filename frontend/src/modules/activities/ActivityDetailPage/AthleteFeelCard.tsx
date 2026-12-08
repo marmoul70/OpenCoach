@@ -30,7 +30,7 @@ export function AthleteFeelCard({ feel }: { feel: AthleteFeel | null | undefined
         <Icon className={`h-12 w-12 shrink-0 ${face?.color ?? 'text-[var(--oc-muted)]'}`} strokeWidth={1.75} aria-hidden="true" />
         <div>
           <p className="text-lg font-bold text-[var(--oc-text)]">{feel.label}</p>
-          <p className="text-[11px] text-[var(--oc-muted-soft)]">{SOURCES[feel.source]}</p>
+          <p className="text-[13px] text-[var(--oc-muted-soft)]">{SOURCES[feel.source]}</p>
         </div>
       </div>
       {face && (

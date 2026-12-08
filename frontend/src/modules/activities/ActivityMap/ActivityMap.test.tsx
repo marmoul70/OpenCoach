@@ -21,7 +21,7 @@ describe('ActivityMap', () => {
     const { container } = render(
       <ActivityMap chart={chart} zones={[{ zone: 'Z1', min_bpm: null, max_bpm: 140, seconds: 0, percent: 0 }]} />,
     )
-    expect(screen.getByText('Parcours')).toBeTruthy()
+    expect(screen.getByLabelText('Carte de la sortie')).toBeTruthy()
     expect(screen.getByText(/contributeurs OpenStreetMap/)).toBeTruthy()
     expect(container.querySelectorAll('path.leaflet-interactive').length).toBeGreaterThan(0)
     expect(screen.getByText("Profil d'altitude")).toBeTruthy()

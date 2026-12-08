@@ -17,11 +17,11 @@ export interface TrackSegment {
 }
 
 export const ZONE_HEX: Record<string, string> = {
-  Z1: '#38bdf8',
-  Z2: '#10b981',
-  Z3: '#fbbf24',
-  Z4: '#f97316',
-  Z5: '#ef4444',
+  Z1: '#8fb8de',
+  Z2: '#3c8dde',
+  Z3: '#f2b33d',
+  Z4: '#f07b2b',
+  Z5: '#e5383b',
 }
 const NEUTRAL = '#64748b'
 // Allure : du plus lent (bleu) au plus rapide (rouge).

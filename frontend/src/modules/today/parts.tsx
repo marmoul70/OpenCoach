@@ -156,8 +156,15 @@ function readinessSummary(
   const alerts =
     readiness.warningCount + readiness.criticalCount
 
+  const coros = readiness.signals.find((signal) => signal.metric === 'coros_recovery')
+  const corosText = coros?.currentValue != null
+    ? `Récupération COROS ${Math.round(coros.currentValue)} %`
+    : null
+
   if (alerts === 0) {
-    return 'Sommeil, VFC et FC de repos dans ta norme.'
+    return corosText
+      ? `${corosText}, mesures dans ta norme.`
+      : 'Sommeil, VFC et FC de repos dans ta norme.'
   }
 
   return alerts === 1

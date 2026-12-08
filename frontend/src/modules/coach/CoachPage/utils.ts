@@ -198,6 +198,8 @@ export function humanizeReadinessMetric(
     string,
     string
   > = {
+    coros_recovery: 'Récupération COROS',
+
     hrv: 'HRV',
 
     resting_hr:

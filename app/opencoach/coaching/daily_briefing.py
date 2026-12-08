@@ -145,6 +145,7 @@ _ALERT_LABELS = {
     "sleep_duration": "sommeil court",
     "sleep_score": "sommeil de mauvaise qualité",
     "training_load": "fatigue accumulée",
+    "coros_recovery": "récupération COROS incomplète",
 }
 
 

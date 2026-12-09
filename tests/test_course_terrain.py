@@ -163,10 +163,11 @@ def test_service_picks_primary_race_with_course():
                 elevation += 20 * grade
         points.append([45.0, 3.0 + distance / 1e5, distance, elevation])
 
-        def add_race(name, day, priority, with_course=True):
+        def add_race(name, day, priority, with_course=True, distance=8, gain=None):
             race = Race(
                 id=uuid4(), athlete_profile_id=profile.id, date=day, name=name, location="",
-                race_type="trail", priority=priority, distance_km=8, status="planned", notes="",
+                race_type="trail", priority=priority, distance_km=distance, elevation_gain_m=gain,
+                status="planned", notes="",
             )
             db.add(race)
             db.flush()
@@ -179,7 +180,6 @@ def test_service_picks_primary_race_with_course():
 
         add_race("Préparation", date(2027, 1, 10), "training")
         add_race("Objectif", date(2027, 3, 1), "primary")
-        add_race("Sans GPX", date(2027, 1, 1), "primary", with_course=False)
         add_race("Trop loin", date(2028, 1, 1), "primary")
         db.flush()
 
@@ -187,5 +187,38 @@ def test_service_picks_primary_race_with_course():
         assert terrain is not None and terrain.race_name == "Objectif"
         assert terrain.main_climb.elevation_m == 300
         assert terrain.main_climb.minutes is not None
+        assert terrain.estimate is None
         assert load_course_terrain(db, athlete_profile_id=uuid4(), reference_date=date(2026, 12, 9)) is None
+
+        # Objectif principal plus proche, sans GPX : relief générique.
+        add_race("Sans GPX", date(2027, 1, 1), "primary", with_course=False, distance=46, gain=1560)
+        db.flush()
+        generic = load_course_terrain(db, athlete_profile_id=profile.id, reference_date=date(2026, 12, 9))
+        assert generic.race_name == "Sans GPX"
+        assert generic.estimate is not None
+        assert generic.climb_grade_range() == (6, 10)
     engine.dispose()
+
+
+def test_generic_terrain_from_distance_and_elevation():
+    from opencoach.planning.course_terrain import estimate_course_terrain
+
+    terrain = estimate_course_terrain(
+        race_name="VVX", race_date=RACE_DATE, distance_km=46, elevation_gain_m=1560,
+    )
+    # 34 m/km, 4 montées d'environ 390 m : longues montées et descentes.
+    assert terrain.estimate.climb_elevation_m == 390
+    assert terrain.long_climbs and terrain.long_descents
+    text = uphill_guidance(terrain)
+    assert "sans trace GPX" in text and "entre 6 et 10 %" in text
+    assert "descentes probables de 6 à 10 %" in downhill_guidance(terrain)
+
+    # Peu vallonné : montées courtes, structures habituelles.
+    rolling = estimate_course_terrain(race_name="Vallonné", race_date=RACE_DATE, distance_km=24, elevation_gain_m=300)
+    assert rolling.climb_grade_range() == (4, 8)
+    assert not rolling.long_climbs and not rolling.long_descents
+
+    # Course sur route ou D+ inconnu : aucun relief spécifique.
+    assert estimate_course_terrain(race_name="10 km", race_date=RACE_DATE, distance_km=10, elevation_gain_m=60) is None
+    assert estimate_course_terrain(race_name="Marathon", race_date=RACE_DATE, distance_km=42, elevation_gain_m=300) is None
+    assert estimate_course_terrain(race_name="?", race_date=RACE_DATE, distance_km=30, elevation_gain_m=None) is None

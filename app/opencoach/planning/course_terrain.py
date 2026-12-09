@@ -42,6 +42,8 @@ class CourseTerrain:
     race_date: date
     climbs: tuple[TerrainFeature, ...]
     descents: tuple[TerrainFeature, ...]
+    # Sans trace GPX : relief estimé depuis la distance et le D+ déclarés.
+    estimate: TerrainEstimate | None = None
 
     @property
     def main_climb(self) -> TerrainFeature | None:
@@ -53,19 +55,100 @@ class CourseTerrain:
 
     @property
     def long_climbs(self) -> bool:
+        if self.estimate is not None:
+            return self.estimate.climb_minutes >= LONG_CLIMB_MINUTES
         climb = self.main_climb
         return climb is not None and (climb.minutes or 0) >= LONG_CLIMB_MINUTES
 
     @property
     def long_descents(self) -> bool:
+        if self.estimate is not None:
+            return self.estimate.descent_minutes >= LONG_DESCENT_MINUTES
         descent = self.main_descent
         return descent is not None and (descent.minutes or 0) >= LONG_DESCENT_MINUTES
 
     def climb_grade_range(self) -> tuple[int, int] | None:
+        if self.estimate is not None:
+            return self.estimate.grades
         return _grade_range(self.climbs)
 
     def descent_grade_range(self) -> tuple[int, int] | None:
+        if self.estimate is not None:
+            return self.estimate.grades
         return _grade_range(self.descents)
+
+
+@dataclass(frozen=True, slots=True)
+class TerrainEstimate:
+    """Relief probable d'une course sans trace GPX."""
+
+    distance_km: float
+    elevation_gain_m: float
+    grades: tuple[int, int]
+    climb_elevation_m: float
+    climb_minutes: float
+    descent_minutes: float
+
+    @property
+    def meters_per_km(self) -> float:
+        return self.elevation_gain_m / self.distance_km
+
+
+# Course trop peu vallonnée pour des séances de relief spécifiques.
+_MIN_ESTIMATE_GAIN_M = 200.0
+_MIN_ESTIMATE_METERS_PER_KM = 10.0
+# Une grande montée environ tous les 12 km.
+_KM_PER_CLIMB = 12.0
+# Vitesses verticales prudentes d'un coureur de trail amateur.
+_CLIMB_VERTICAL_M_PER_HOUR = 600.0
+_DESCENT_VERTICAL_M_PER_HOUR = 1000.0
+# Pentes probables selon le dénivelé moyen par kilomètre.
+_GRADES_BY_DENSITY: tuple[tuple[float, tuple[int, int]], ...] = (
+    (20.0, (4, 8)),
+    (35.0, (6, 10)),
+    (50.0, (8, 14)),
+    (70.0, (10, 18)),
+)
+_STEEPEST_GRADES = (15, 25)
+
+
+def estimate_course_terrain(
+    *,
+    race_name: str,
+    race_date: date,
+    distance_km: float | None,
+    elevation_gain_m: float | None,
+) -> CourseTerrain | None:
+    """Relief générique à partir de la distance et du D+ de la course."""
+
+    if not distance_km or distance_km <= 0 or not elevation_gain_m:
+        return None
+    density = elevation_gain_m / distance_km
+    if (
+        elevation_gain_m < _MIN_ESTIMATE_GAIN_M
+        or density < _MIN_ESTIMATE_METERS_PER_KM
+    ):
+        return None
+    grades = next(
+        (grades for limit, grades in _GRADES_BY_DENSITY if density < limit),
+        _STEEPEST_GRADES,
+    )
+    climbs = max(1, round(distance_km / _KM_PER_CLIMB))
+    climb_elevation = elevation_gain_m / climbs
+    return CourseTerrain(
+        race_name=race_name,
+        race_date=race_date,
+        climbs=(),
+        descents=(),
+        estimate=TerrainEstimate(
+            distance_km=distance_km,
+            elevation_gain_m=elevation_gain_m,
+            grades=grades,
+            climb_elevation_m=round(climb_elevation),
+            climb_minutes=round(climb_elevation / _CLIMB_VERTICAL_M_PER_HOUR * 60),
+            descent_minutes=round(climb_elevation / _DESCENT_VERTICAL_M_PER_HOUR * 60),
+        ),
+    )
 
 
 def _grade_range(features: tuple[TerrainFeature, ...]) -> tuple[int, int] | None:
@@ -171,8 +254,26 @@ def _describe_feature(feature: TerrainFeature) -> str:
     return text
 
 
+def _estimate_intro(terrain: CourseTerrain, estimate: TerrainEstimate) -> str:
+    distance = f"{estimate.distance_km:.0f}"
+    return (
+        f"Spécifique « {terrain.race_name} » (sans trace GPX, d'après {distance} km "
+        f"et {estimate.elevation_gain_m:.0f} m de D+, soit {estimate.meters_per_km:.0f} m/km)"
+    )
+
+
 def uphill_guidance(terrain: CourseTerrain) -> str | None:
     """Phrase d'objectif pour une séance de côte."""
+
+    if terrain.estimate is not None:
+        estimate = terrain.estimate
+        low, high = estimate.grades
+        return (
+            f"{_estimate_intro(terrain, estimate)} — montées probables de {low} à {high} %, "
+            f"environ {estimate.climb_elevation_m:.0f} m chacune "
+            f"({_format_minutes(estimate.climb_minutes)} d'effort). "
+            f"Choisis une côte entre {low} et {high} %. Importe la trace GPX pour un travail calé sur le vrai parcours."
+        )
 
     grades = terrain.climb_grade_range()
     if grades is None:
@@ -187,6 +288,15 @@ def uphill_guidance(terrain: CourseTerrain) -> str | None:
 
 def downhill_guidance(terrain: CourseTerrain) -> str | None:
     """Phrase d'objectif pour une séance de descente."""
+
+    if terrain.estimate is not None:
+        estimate = terrain.estimate
+        low, high = estimate.grades
+        return (
+            f"{_estimate_intro(terrain, estimate)} — descentes probables de {low} à {high} %, "
+            f"environ {_format_minutes(estimate.descent_minutes)} chacune. "
+            f"Choisis une descente entre {low} et {high} %. Importe la trace GPX pour un travail calé sur le vrai parcours."
+        )
 
     grades = terrain.descent_grade_range()
     if grades is None:

@@ -1,6 +1,6 @@
 import {
   ChevronDown,
-  Heart,
+  Star,
 } from 'lucide-react'
 
 import {
@@ -31,6 +31,8 @@ import {
 import {
   RatingButtons,
 } from './RatingButtons'
+
+import { RATING_ICON_CLASSES } from './ratingStyles'
 
 
 export function PainWidget({
@@ -231,9 +233,9 @@ export function PainWidget({
 
   return (
     <FeelingCard
-      icon={Heart}
-      title="Douleur"
-      description="Votre confort physique aujourd’hui."
+      icon={Star}
+      iconClassName={RATING_ICON_CLASSES.pain}
+      title="Bien-être"
       saving={saving}
     >
       <RatingButtons
@@ -246,17 +248,6 @@ export function PainWidget({
           )
         }}
       />
-
-      <p
-        className="
-          mt-3
-          text-[13px]
-          text-[var(--oc-muted)]
-         
-        "
-      >
-        1 = douleur importante · 5 = aucune douleur
-      </p>
 
       {current < 5 && (
         <div

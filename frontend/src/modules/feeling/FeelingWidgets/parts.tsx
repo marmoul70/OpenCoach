@@ -1,5 +1,5 @@
 import {
-  Star,
+  Heart,
 } from 'lucide-react'
 
 import {
@@ -30,6 +30,8 @@ import {
 import {
   RatingButtons,
 } from './RatingButtons'
+
+import { RATING_ICON_CLASSES } from './ratingStyles'
 
 
 export function EnergyWidget({
@@ -117,9 +119,9 @@ export function EnergyWidget({
 
   return (
     <FeelingCard
-      icon={Star}
+      icon={Heart}
+      iconClassName={RATING_ICON_CLASSES.energy}
       title="Énergie"
-      description="Votre niveau de fraîcheur aujourd’hui."
       saving={saving}
     >
       <RatingButtons
@@ -132,17 +134,6 @@ export function EnergyWidget({
           )
         }}
       />
-
-      <p
-        className="
-          mt-3
-          text-[13px]
-          text-[var(--oc-muted)]
-         
-        "
-      >
-        1 = épuisé · 5 = très frais
-      </p>
     </FeelingCard>
   )
 }

@@ -17,6 +17,7 @@ import {
 } from 'react'
 
 import {
+  checkInStatus,
   fetchTodayCheckIn,
   type DailyCheckInState,
 } from '../../core/checkin'
@@ -88,30 +89,6 @@ export function MetricTrendTile({
       </span>
     </button>
   )
-}
-
-
-function checkInStatus(
-  state: DailyCheckInState | null,
-): { label: string, tone: 'muted' | 'warning' | 'success' } {
-  if (!state) {
-    return { label: 'Pas encore renseigné', tone: 'muted' }
-  }
-
-  if (state.adaptation?.awaiting_athlete_decision) {
-    return { label: 'Décision à prendre', tone: 'warning' }
-  }
-
-  const { checkin } = state
-  if (checkin.illness || checkin.unavailable || checkin.energy_rating <= 2 || checkin.pain_wellness_rating <= 2) {
-    return { label: 'À surveiller', tone: 'warning' }
-  }
-
-  if (state.adaptation?.decision === 'accepted') {
-    return { label: 'Séance adaptée', tone: 'success' }
-  }
-
-  return { label: 'Bon ressenti', tone: 'success' }
 }
 
 

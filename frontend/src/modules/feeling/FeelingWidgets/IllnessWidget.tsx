@@ -1,7 +1,8 @@
 import {
   Bed,
-  Check,
 } from 'lucide-react'
+
+import { ToggleSwitch } from './ToggleSwitch'
 
 import {
   useEffect,
@@ -128,8 +129,8 @@ export function IllnessWidget({
       className={[
         (
           'group w-full '
-          + 'rounded-[13px] '
-          + 'border p-4 '
+          + 'rounded-[20px] '
+          + 'border p-5 '
           + 'text-left '
           + 'transition '
           + 'disabled:cursor-wait'
@@ -163,11 +164,11 @@ export function IllnessWidget({
         <div
           className={[
             (
-              'flex h-9 w-9 '
+              'flex h-10 w-10 '
               + 'shrink-0 '
               + 'items-center '
               + 'justify-center '
-              + 'rounded-[9px]'
+              + 'rounded-[12px]'
             ),
             current
               ? (
@@ -208,32 +209,14 @@ export function IllnessWidget({
           >
             <h2
               className="
-                text-[13px]
-                font-semibold
+                text-[15px]
+                font-bold
                 text-[var(--oc-text)]
                
               "
             >
-              Santé
+              Je suis malade
             </h2>
-
-            {current && (
-              <span
-                className="
-                  inline-flex
-                  rounded-full
-                  bg-amber-400/[0.10]
-                  px-2
-                  py-0.5
-                  text-[13px]
-                  font-bold
-                                                      text-amber-700
-                  dark:text-amber-400
-                "
-              >
-                Malade
-              </span>
-            )}
 
             {saving && (
               <span
@@ -271,39 +254,7 @@ export function IllnessWidget({
         </div>
 
 
-        <div
-          className={[
-            (
-              'flex h-6 w-6 '
-              + 'shrink-0 '
-              + 'items-center '
-              + 'justify-center '
-              + 'rounded-full '
-              + 'border transition'
-            ),
-            current
-              ? (
-                  'border-amber-500/35 '
-                  + 'bg-amber-500 '
-                  + 'text-white'
-                )
-              : (
-                  'border-[var(--oc-border)] '
-                  + 'text-transparent '
-                  + 'group-hover:border-[var(--oc-border)] '
-                  + ' '
-                  + ''
-                ),
-          ].join(' ')}
-        >
-          <Check
-            className="
-              h-3.5
-              w-3.5
-            "
-            strokeWidth={3}
-          />
-        </div>
+        <ToggleSwitch on={current} tone="warning" />
       </div>
     </button>
   )

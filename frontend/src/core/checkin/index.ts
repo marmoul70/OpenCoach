@@ -5,7 +5,9 @@ export {
   declineDailyAdaptation,
   fetchDailyAdaptationOptions,
   fetchDailyReplanning,
+  fetchCheckInHistory,
   fetchTodayCheckIn,
+  type CheckInHistoryDay,
   saveDailyCheckIn,
   type AcceptAdaptationResponse,
   type AcceptReschedulingResponse,
@@ -29,3 +31,5 @@ export {
   type ReschedulingProposal,
   type SaveDailyCheckInPayload,
 } from './api'
+
+export { checkInCoachNote, checkInStatus, type CheckInTone } from './status'

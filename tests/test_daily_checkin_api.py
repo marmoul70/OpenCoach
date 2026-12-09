@@ -1267,3 +1267,21 @@ def test_unavailable_session_can_be_rescheduled_end_to_end() -> None:
             "rescheduled_session"
         ]["id"]
     )
+
+
+def test_history_returns_last_days_with_today_last() -> None:
+    client, _, _, _ = _client()
+    client.post(
+        "/api/coach/check-in",
+        json={"energy_rating": 4, "pain_wellness_rating": 5, "illness": False, "unavailable": False},
+    )
+
+    response = client.get("/api/coach/check-in/history?days=7")
+
+    assert response.status_code == 200
+    days = response.json()
+    assert len(days) == 7
+    assert days[-1]["day"] == date.today().isoformat()
+    assert days[-1]["energy_rating"] == 4 and days[-1]["pain_wellness_rating"] == 5
+    assert days[0]["energy_rating"] is None
+    assert client.get("/api/coach/check-in/history?days=40").status_code == 422

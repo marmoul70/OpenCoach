@@ -156,6 +156,7 @@ export interface CorosFitnessAssessment {
   predictions: Partial<Record<'5k' | '10k' | 'half_marathon' | 'marathon', number>>
   fetched_at: string | null
   vo2max_change_90_days: number | null
+  pace_zones?: CorosPaceZone[]
 }
 
 export interface CorosFitnessStatus {
@@ -165,4 +166,14 @@ export interface CorosFitnessStatus {
 
 export function fetchCorosFitnessStatus(): Promise<CorosFitnessStatus> {
   return corosRequest<CorosFitnessStatus>('/api/integrations/coros/fitness-status')
+}
+
+/** Zone d'allure « niveau de course », calée sur l'allure seuil COROS. */
+export interface CorosPaceZone {
+  key: 'endurance' | 'threshold' | 'speed' | 'sprint'
+  label: string
+  fastest_seconds_per_km: number | null
+  slowest_seconds_per_km: number
+  seconds_28_days: number
+  share_28_days: number
 }

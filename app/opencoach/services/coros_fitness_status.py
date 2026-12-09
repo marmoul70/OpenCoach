@@ -201,6 +201,12 @@ def coros_fitness_status(
             "predictions": fitness_row.payload.get("predictions") or {},
             "fetched_at": fetched_at.isoformat() if fetched_at else None,
             "vo2max_change_90_days": _vo2max_change(db, athlete_profile_id, fitness_row),
+            "pace_zones": _pace_zones(
+                db,
+                athlete_profile_id,
+                fitness_row.payload.get("threshold_pace_seconds_per_km"),
+                moment,
+            ),
         }
 
     return {"recovery": recovery, "fitness": fitness}
@@ -227,3 +233,69 @@ def _vo2max_change(
     if not isinstance(current, int) or not isinstance(previous, int):
         return None
     return current - previous
+
+
+# Fenêtre du temps passé par zone d'allure.
+PACE_ZONE_WINDOW = timedelta(days=28)
+
+
+def _pace_zones(
+    db: Session,
+    athlete_profile_id: UUID,
+    threshold: object,
+    moment: datetime,
+) -> list[dict[str, Any]]:
+    """Zones endurance / seuil / vitesse / sprint et temps passé sur 4 semaines."""
+
+    from opencoach.database.models import Activity, ActivityStream
+    from opencoach.services.training_trends import RUNNING_SPORT_TYPES, deduplicate_activities
+    from opencoach.training.running_pace_zones import pace_zones, seconds_in_zones
+
+    if not isinstance(threshold, (int, float)) or threshold <= 0:
+        return []
+    zones = pace_zones(int(threshold))
+    since = (moment - PACE_ZONE_WINDOW).astimezone(timezone.utc).replace(tzinfo=None)
+    activities = [
+        activity
+        for activity in deduplicate_activities(
+            db.scalars(
+                select(Activity).where(
+                    Activity.athlete_profile_id == athlete_profile_id,
+                    Activity.start_at >= since,
+                )
+            ).all()
+        )
+        if activity.sport_type in RUNNING_SPORT_TYPES
+    ]
+    streams: dict[Any, dict[str, list]] = {}
+    if activities:
+        for stream in db.scalars(
+            select(ActivityStream).where(
+                ActivityStream.activity_id.in_([activity.id for activity in activities]),
+                ActivityStream.stream_type.in_(("time", "velocity_smooth")),
+            )
+        ).all():
+            streams.setdefault(stream.activity_id, {})[stream.stream_type] = list(stream.data or [])
+
+    samples, fallbacks = [], []
+    running_seconds = 0.0
+    for activity in activities:
+        seconds = float(activity.moving_time_seconds or activity.elapsed_time_seconds or 0)
+        running_seconds += seconds
+        detail = streams.get(activity.id, {})
+        if detail.get("time") and detail.get("velocity_smooth"):
+            samples.append((detail["time"], detail["velocity_smooth"]))
+        elif activity.average_speed_mps:
+            fallbacks.append((activity.average_speed_mps, seconds))
+    totals = seconds_in_zones(zones, samples, fallbacks)
+    return [
+        {
+            "key": zone.key,
+            "label": zone.label,
+            "fastest_seconds_per_km": zone.fastest_seconds_per_km,
+            "slowest_seconds_per_km": zone.slowest_seconds_per_km,
+            "seconds_28_days": round(totals[zone.key]),
+            "share_28_days": round(totals[zone.key] / running_seconds, 3) if running_seconds else 0.0,
+        }
+        for zone in zones
+    ]

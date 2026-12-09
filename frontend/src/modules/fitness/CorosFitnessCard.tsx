@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { RunningLevelCard } from './RunningLevelCard'
 import {
   fetchCorosFitnessStatus,
   type CorosFitnessStatus,
@@ -50,6 +51,10 @@ export function CorosFitnessCard() {
   const predictions = PREDICTION_LABELS.filter(([key]) => fitness?.predictions[key] != null)
 
   return (
+    <>
+    {fitness?.running_level != null && (
+      <RunningLevelCard level={fitness.running_level} zones={fitness.pace_zones ?? []} />
+    )}
     <section
       aria-label="Forme COROS"
       className="mt-3 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5"
@@ -74,10 +79,9 @@ export function CorosFitnessCard() {
       )}
 
       {fitness && (
-        <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3">
           {fitness.vo2max != null && <Stat label="VO2max" value={String(fitness.vo2max)} hint={formatVo2maxChange(fitness.vo2max_change_90_days)} />}
           {threshold && <Stat label="Allure seuil" value={threshold} />}
-          {fitness.running_level != null && <Stat label="Niveau" value={String(fitness.running_level)} />}
         </div>
       )}
 
@@ -95,5 +99,6 @@ export function CorosFitnessCard() {
         </div>
       )}
     </section>
+    </>
   )
 }

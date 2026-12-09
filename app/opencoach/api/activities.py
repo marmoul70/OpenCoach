@@ -474,7 +474,7 @@ async def import_fit_file(
             file_name=file_name,
             name=name,
             sport=sport,
-            source="Archive Strava" if archive else "Fichier FIT",
+            source="Import en lot" if archive else "Fichier FIT",
         )
     except FitFileError as exc:
         db.rollback()

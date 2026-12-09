@@ -25,7 +25,7 @@ const CENTRAL = 0x02014b50
 const LOCAL = 0x04034b50
 const MAX = 0xffffffff
 
-function readBlob(blob: Blob): Promise<ArrayBuffer> {
+export function readBlob(blob: Blob): Promise<ArrayBuffer> {
   if (typeof blob.arrayBuffer === 'function') return blob.arrayBuffer()
   // Repli (anciens moteurs, jsdom) : FileReader.
   return new Promise((resolve, reject) => {

@@ -148,8 +148,8 @@ bash ./scripts/maintenance/shellcheck.sh
    `GET/POST /api/training-sessions/{id}/swap-options|swap`) : autres formes puis séances voisines jamais plus dures, choix marqué
    `prescription.athlete_swap` et conservé à la régénération (`planning/sessions/athlete_swap.py`) ; favoris / à éviter
    (table `session_preferences`, migration `b6d8f0a2c364`, `planning/sessions/variant_preferences.py` posé par ContextVar pendant
-   la génération, `GET/PUT /api/coach/library/preferences`) ; archive Strava complète (Réglages → Archive Strava : le navigateur lit
-   le ZIP, `core/zip/zipReader.ts`, et envoie les sorties une par une à `/api/activities/import-fit` ; GPX/TCX dans
+   la génération, `GET/PUT /api/coach/library/preferences`) ; import en lot (Réglages → Strava : archive Strava, ZIP quelconques, .fit ; le navigateur lit
+   les ZIP, `core/zip/zipReader.ts`, et envoie les sorties une par une à `/api/activities/import-fit` ; GPX/TCX dans
    `integrations/track_file.py`) ; bilan de saison (`coaching/season_review.py`, `GET /api/season-review`, page `/season`) ;
    copie des sauvegardes vers un dossier externe (`backup/export.py`, `OPENCOACH_BACKUP_EXPORT_DIR`, en attente du NAS).
 

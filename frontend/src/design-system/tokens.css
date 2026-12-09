@@ -29,7 +29,7 @@
   --oc-info-soft: #eef3ff;
 
   /* Zones d'intensité : mêmes couleurs sur la carte, les courbes et le plan */
-  --oc-zone-1: #8fb8de;
+  --oc-zone-1: #9aa3b2; /* gris ardoise : distinct du bleu de la zone 2 */
   --oc-zone-2: #3c8dde;
   --oc-zone-3: #f2b33d;
   --oc-zone-4: #f07b2b;

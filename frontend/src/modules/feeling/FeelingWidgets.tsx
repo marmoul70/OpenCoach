@@ -219,6 +219,35 @@ export function FeelingWidgets() {
     <div className="space-y-4">
       <CheckInStatusCard state={state} />
 
+      {state
+        && (
+          state.adaptation
+            ?.awaiting_athlete_decision
+          || (
+            state.checkin
+              .pain_wellness_rating
+            <= 3
+          )
+        )
+        && (
+          <CoachActionCard
+            state={state}
+            forcePainAdaptation={
+              !state.adaptation
+                ?.awaiting_athlete_decision
+              && (
+                state.checkin
+                  .pain_wellness_rating
+                <= 3
+              )
+            }
+            onOpen={(action) => {
+              setDecisionAction(action)
+              setDecisionModalOpen(true)
+            }}
+          />
+        )}
+
       <section aria-label="Ton état aujourd’hui">
         <div
           className="
@@ -310,36 +339,6 @@ export function FeelingWidgets() {
           />
         </div>
       </section>
-
-      {state
-        && (
-          state.adaptation
-            ?.awaiting_athlete_decision
-          || (
-            state.checkin
-              .pain_wellness_rating
-            <= 3
-          )
-        )
-        && (
-          <CoachActionCard
-            state={state}
-            forcePainAdaptation={
-              !state.adaptation
-                ?.awaiting_athlete_decision
-              && (
-                state.checkin
-                  .pain_wellness_rating
-                <= 3
-              )
-            }
-            onOpen={(action) => {
-              setDecisionAction(action)
-              setDecisionModalOpen(true)
-            }}
-          />
-        )}
-
 
       <CheckInHistoryCard reloadKey={state} />
 

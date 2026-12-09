@@ -31,6 +31,7 @@ import {
   Settings,
   Sun,
   Sunrise,
+  Trophy,
   UserRound,
   type LucideIcon,
 } from 'lucide-react'
@@ -138,6 +139,11 @@ const SHORTCUTS: ShortcutItem[] = [
     page: 'library',
     label: 'Bibliothèque de séances',
     icon: BookOpen,
+  },
+  {
+    page: 'season',
+    label: 'Bilan de saison',
+    icon: Trophy,
   },
   {
     page: 'weather',

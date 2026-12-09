@@ -44,6 +44,7 @@ const FeelingPage = lazy(() => import('./modules/feeling/FeelingPage').then(modu
 const Settings = lazy(() => import('./modules/settings').then(module => ({ default: module.Settings })))
 const WeatherPage = lazy(() => import('./modules/weather/WeatherPage').then(module => ({ default: module.WeatherPage })))
 const HealthPage = lazy(() => import('./modules/health/HealthPage').then(module => ({ default: module.HealthPage })))
+const SeasonReviewPage = lazy(() => import('./modules/season/SeasonReviewPage').then(module => ({ default: module.SeasonReviewPage })))
 const LibraryPage = lazy(() => import('./modules/library/LibraryPage').then(module => ({ default: module.LibraryPage })))
 const NotificationsPage = lazy(() => import('./modules/notifications/NotificationsPage').then(module => ({ default: module.NotificationsPage })))
 
@@ -486,6 +487,7 @@ function App() {
             {page === 'health' && <HealthPage onOpenFeeling={() => navigate('feeling')} />}
             {page === 'notifications' && <NotificationsPage />}
             {page === 'library' && <LibraryPage />}
+            {page === 'season' && <SeasonReviewPage />}
             {page === 'profile-personal' && <PersonalProfile />}
             {page === 'profile-sport' && <Profile />}
             {page === 'settings' && <Settings />}

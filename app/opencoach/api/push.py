@@ -443,3 +443,30 @@ def update_push_preferences(
     return {
         "updated": True,
     }
+
+
+@router.post("/test")
+def send_test_notification(
+    user_id: UUID = Depends(get_current_user_id),
+    session: Session = Depends(get_db),
+) -> dict:
+    """Envoie une notification de test sur tous les appareils du compte."""
+    from fastapi import HTTPException
+
+    from opencoach.services.push_notification import (
+        PushConfigurationError,
+        PushNotificationService,
+    )
+
+    try:
+        report = PushNotificationService(session).send_test(user_id=user_id)
+    except PushConfigurationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    session.commit()
+    if report.sent == 0 and report.failed == 0 and report.removed == 0:
+        message = "Aucun appareil enregistré : active d'abord les notifications."
+    elif report.sent == 0:
+        message = "L'envoi a été refusé par le service de notifications."
+    else:
+        message = f"Notification envoyée sur {report.sent} appareil{'s' if report.sent > 1 else ''}."
+    return {"sent": report.sent, "failed": report.failed, "removed": report.removed, "message": message}

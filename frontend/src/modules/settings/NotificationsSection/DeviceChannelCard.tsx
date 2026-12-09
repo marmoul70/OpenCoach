@@ -17,6 +17,8 @@ import type {
 
 
 /** Canal « cet appareil » : état de l’abonnement push et bouton d’activation. */
+import { TestNotificationButton } from './TestNotificationButton'
+
 export function DeviceChannelCard({
   notifications,
 }: {
@@ -248,6 +250,8 @@ export function DeviceChannelCard({
 
       </div>
 
+
+      {enabled && <TestNotificationButton />}
 
       {state === 'denied' && (
         <StateMessage

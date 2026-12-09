@@ -28,6 +28,7 @@ vi.mock('../pwa/pushApi', async importOriginal => ({
   fetchPushPreferences: vi.fn(),
   fetchPushPublicKey: vi.fn(),
   savePushSubscription: vi.fn(),
+  sendTestNotification: vi.fn(),
   updatePushPreferences: vi.fn(),
 }))
 
@@ -180,6 +181,20 @@ describe('NotificationsSection', () => {
       ),
     )
     expect(screen.getByRole('switch', { name: 'Bilan du mois' }).getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('envoie une notification de test', async () => {
+    installPush('granted', true)
+    vi.mocked(api.sendTestNotification).mockResolvedValue('Notification envoyée sur 2 appareils.')
+
+    render(<NotificationsSection />)
+    fireEvent.click(await screen.findByRole('button', { name: /notification de test/ }))
+
+    await waitFor(() =>
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'Notification envoyée sur 2 appareils.' }),
+      ),
+    )
   })
 
   it('supprime un autre appareil après confirmation', async () => {

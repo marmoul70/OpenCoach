@@ -242,3 +242,15 @@ def test_push_badge_is_the_unread_count(monkeypatch):
     service.send_training_reminder(user_id="test-user-id", title="Ce matin", body="", url="/")
 
     assert payloads[0]["badge"] == 3
+
+
+def test_send_test_reaches_every_device_without_persisting(monkeypatch):
+    configure_push(monkeypatch)
+    service = create_service([FakeSubscription(endpoint="iphone"), FakeSubscription(endpoint="pc")])
+    sent = capture_sent(service, monkeypatch)
+
+    report = service.send_test(user_id="test-user-id")
+
+    assert sent == ["iphone", "pc"]
+    assert report.sent == 2
+    assert service.notification_repository.created == []

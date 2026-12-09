@@ -227,6 +227,20 @@ class PushNotificationService:
                 persisted=True,
             )
 
+    def send_test(self, *, user_id: UUID) -> PushDeliveryReport:
+        """Notification de test sur tous les appareils du compte.
+
+        Non enregistrée dans le centre : elle ne sert qu'à vérifier la
+        réception, le son et le badge.
+        """
+
+        return self._send_to_subscriptions(
+            subscriptions=self.repository.list_for_user(user_id),
+            title="Test OpenCoach",
+            body="Les notifications arrivent bien sur cet appareil.",
+            url="/settings",
+        )
+
     def send_training_reminder(
         self,
         *,

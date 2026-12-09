@@ -81,6 +81,7 @@ class SqlRaceRepository(
             database_race.target_time_minutes = (
                 race.target_time_minutes
             )
+            database_race.start_time = race.start_time
 
             database_race.status = race.status
 
@@ -555,6 +556,7 @@ class SqlRaceRepository(
             target_time_minutes=(
                 race.target_time_minutes
             ),
+            start_time=race.start_time,
             status=race.status,
             actual_distance_km=(
                 race.actual_distance_km

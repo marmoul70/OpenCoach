@@ -7,6 +7,7 @@ import type { Race } from '../types'
 const race = {
   id: 'race-1', name: 'Trail test', location: 'Volvic', date: '2027-02-06', type: 'trail',
   priority: 'primary', distanceKm: 12, elevationGainM: 500, targetTimeMinutes: 90, status: 'planned',
+  startTime: '07:30',
 } as unknown as Race
 
 function json(body: unknown, status = 200) {
@@ -58,10 +59,24 @@ describe('RaceSheet', () => {
     expect(screen.getByText('Un gel toutes les 40 min.')).toBeTruthy()
     expect(screen.queryByText('Dors bien.')).toBeNull()
     expect(screen.getByText(/objectif 1 h 30/)).toBeTruthy()
+    // Heure de passage : départ 7 h 30 + 40 min.
+    expect(screen.getAllByText(/8 h 10/).length).toBeGreaterThan(0)
+    expect(screen.getByText(/départ 7 h 30/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /Imprimer ou PDF/ }))
     expect(print).toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Fermer la fiche' }))
     expect(onClose).toHaveBeenCalled()
+  })
+})
+
+
+describe('clockTime', () => {
+  it('ajoute le temps de course à l’heure de départ', async () => {
+    const { clockTime } = await import('./utils')
+    expect(clockTime('07:30', 40)).toBe('8 h 10')
+    expect(clockTime('22:00', 150)).toBe('0 h 30')
+    expect(clockTime(undefined, 40)).toBeNull()
+    expect(clockTime('07:30', null)).toBeNull()
   })
 })

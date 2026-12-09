@@ -43,6 +43,9 @@ export function toRaceWritePayload(
     targetTimeMinutes:
       race.targetTimeMinutes,
 
+    startTime:
+      race.startTime,
+
     status:
       race.status,
 
@@ -199,4 +202,14 @@ export function formatRaceType(
     default:
       return 'Autre'
   }
+}
+
+
+/** Heure de passage « 11 h 42 » depuis l'heure de départ « HH:MM ». */
+export function clockTime(start: string | undefined, minutes: number | null | undefined): string | null {
+  if (!start || minutes == null) return null
+  const [hours, mins] = start.split(':').map(Number)
+  if (!Number.isFinite(hours) || !Number.isFinite(mins)) return null
+  const total = Math.round(hours * 60 + mins + minutes) % (24 * 60)
+  return `${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')}`
 }

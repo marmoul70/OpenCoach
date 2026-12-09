@@ -70,6 +70,8 @@ export interface Race {
   distanceKm: number
   elevationGainM?: number
   targetTimeMinutes?: number
+  /** Heure de départ « HH:MM ». */
+  startTime?: string
 
   // Résultat
   status: RaceStatus

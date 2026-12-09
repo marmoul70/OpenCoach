@@ -15,7 +15,7 @@ const LOCATION_NOTES: Record<string, string> = {
 }
 
 /** Météo prévue le jour J (à partir de J-16) et consignes associées. */
-export function RaceWeatherSection({ raceId }: { raceId: string }) {
+export function RaceWeatherSection({ raceId, startTime }: { raceId: string, startTime?: string }) {
   const [data, setData] = useState<RaceWeatherResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
@@ -34,7 +34,7 @@ export function RaceWeatherSection({ raceId }: { raceId: string }) {
       .then(value => { if (active) setData(value) })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Prévisions indisponibles.') })
     return () => { active = false }
-  }, [raceId, version])
+  }, [raceId, version, startTime])
 
   if (error) {
     return (
@@ -110,7 +110,7 @@ export function RaceWeatherSection({ raceId }: { raceId: string }) {
         </ul>
       )}
       <p className="text-[13px] text-[var(--oc-muted-soft)]">
-        Départ supposé à 8 h. {data.location ? LOCATION_NOTES[data.location] : ''}
+        {data.start_time_known ? '' : 'Départ supposé à 8 h. '}{data.location ? LOCATION_NOTES[data.location] : ''}
       </p>
     </section>
   )

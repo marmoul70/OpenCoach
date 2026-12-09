@@ -83,11 +83,12 @@ def race_forecast(
     longitude: float,
     race_date: date,
     duration_minutes: float | None,
+    start_time: time | None = None,
     fetch: Fetcher | None = None,
 ) -> dict[str, Any] | None:
     """Conditions prévues pendant la course, ou None sans donnée."""
 
-    start = datetime.combine(race_date, DEFAULT_START)
+    start = datetime.combine(race_date, start_time or DEFAULT_START)
     end = start + timedelta(minutes=duration_minutes or DEFAULT_DURATION_MINUTES)
     payload = (fetch or _http_get)(FORECAST_URL, {
         "latitude": round(latitude, 2),

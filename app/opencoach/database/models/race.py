@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, time, timezone
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    Time,
 )
 from sqlalchemy.orm import (
     Mapped,
@@ -86,6 +87,12 @@ class Race(Base):
 
     target_time_minutes: Mapped[int | None] = mapped_column(
         Integer,
+        nullable=True,
+    )
+
+    # Heure de départ locale (optionnelle) : météo, fiche, agenda.
+    start_time: Mapped[time | None] = mapped_column(
+        Time,
         nullable=True,
     )
 

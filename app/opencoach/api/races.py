@@ -201,6 +201,7 @@ def to_response(
         target_time_minutes=(
             race.target_time_minutes
         ),
+        start_time=race.start_time,
         status=race.status,
         actual_distance_km=(
             race.actual_distance_km
@@ -271,6 +272,7 @@ def create_domain_race(
         target_time_minutes=(
             payload.target_time_minutes
         ),
+        start_time=payload.start_time,
         status=payload.status,
         actual_distance_km=(
             payload.actual_distance_km

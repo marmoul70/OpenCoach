@@ -37,6 +37,7 @@ interface RaceApiResponse {
   distance_km: number
   elevation_gain_m: number | null
   target_time_minutes: number | null
+  start_time?: string | null
 
   status: RaceStatus
 
@@ -89,6 +90,8 @@ export interface RaceWritePayload {
   distanceKm: number
   elevationGainM?: number
   targetTimeMinutes?: number
+  /** Heure de départ « HH:MM ». */
+  startTime?: string
 
   status: RaceStatus
 
@@ -158,6 +161,9 @@ function mapRace(
 
     targetTimeMinutes:
       data.target_time_minutes ?? undefined,
+
+    startTime:
+      data.start_time ? data.start_time.slice(0, 5) : undefined,
 
     status:
       data.status,
@@ -258,6 +264,9 @@ function toApiPayload(
 
     target_time_minutes:
       payload.targetTimeMinutes ?? null,
+
+    start_time:
+      payload.startTime || null,
 
     status:
       payload.status,

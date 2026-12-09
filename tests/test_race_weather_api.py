@@ -30,8 +30,8 @@ def test_weather_waits_for_forecast_horizon_then_uses_gpx_start(monkeypatch):
 
     calls = {}
 
-    def fake_forecast(*, latitude, longitude, race_date, duration_minutes):
-        calls.update(latitude=latitude, longitude=longitude, duration=duration_minutes)
+    def fake_forecast(*, latitude, longitude, race_date, duration_minutes, start_time=None):
+        calls.update(latitude=latitude, longitude=longitude, duration=duration_minutes, start=start_time)
         return {
             "temperature_c": 26.0, "temperature_min_c": 20.0, "temperature_max_c": 29.0,
             "apparent_temperature_c": 27.0, "humidity_percent": 50.0, "precipitation_mm": 0.0,
@@ -47,6 +47,7 @@ def test_weather_waits_for_forecast_horizon_then_uses_gpx_start(monkeypatch):
     payload = client.get(f"/api/races/{race_id}/weather").json()
     assert payload["status"] == "ok" and payload["location"] == "location"
     assert calls["latitude"] == 45.87 and calls["duration"] == 90
+    assert calls["start"] is None and payload["start_time_known"] is False
     assert payload["fluids_per_hour_ml"] is not None
     assert payload["advice"][0].startswith("Chaleur jusqu'à 29 °C")
 

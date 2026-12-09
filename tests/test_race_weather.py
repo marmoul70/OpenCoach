@@ -78,3 +78,15 @@ def test_geocode_first_result():
     assert geocode("Volvic", fetch=lambda url, params: {"results": [{"latitude": 45.87, "longitude": 3.04}]}) == (45.87, 3.04)
     assert geocode("Nulle part", fetch=lambda url, params: {}) is None
     assert geocode("  ", fetch=lambda url, params: {"results": []}) is None
+
+
+def test_forecast_uses_race_start_time():
+    from datetime import time
+
+    temperatures = [float(hour) for hour in range(24)]
+    weather = race_forecast(
+        latitude=45.9, longitude=3.05, race_date=RACE_DAY, duration_minutes=120,
+        start_time=time(6, 30), fetch=lambda url, params: _payload(temperatures),
+    )
+    assert (weather["start_time"], weather["end_time"]) == ("06:30", "08:30")
+    assert weather["temperature_min_c"] == 6.0 and weather["temperature_max_c"] == 8.0

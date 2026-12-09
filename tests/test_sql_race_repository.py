@@ -609,3 +609,19 @@ def test_sql_race_repository_lists_candidate_activities() -> None:
 
     finally:
         db.close()
+
+def test_sql_race_repository_keeps_start_time() -> None:
+    from dataclasses import replace
+    from datetime import time
+
+    db = create_session()
+    try:
+        profile = create_profile(db)
+        repository = SqlRaceRepository(db)
+        saved = repository.save_race(profile.id, replace(create_race(), start_time=time(7, 15)))
+        assert repository.get_race(profile.id, saved.id).start_time == time(7, 15)
+
+        repository.save_race(profile.id, replace(saved, start_time=None))
+        assert repository.get_race(profile.id, saved.id).start_time is None
+    finally:
+        db.close()

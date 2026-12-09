@@ -98,6 +98,11 @@ export function RaceForm({
   ] = useState('')
 
   const [
+    startTime,
+    setStartTime,
+  ] = useState('')
+
+  const [
     saving,
     setSaving,
   ] = useState(false)
@@ -112,6 +117,7 @@ export function RaceForm({
     setDistanceKm('')
     setElevationGainM('')
     setTargetTime('')
+    setStartTime('')
   }
 
 
@@ -175,6 +181,9 @@ export function RaceForm({
               targetTime,
             )
           : undefined,
+
+      startTime:
+        startTime || undefined,
 
       status:
         'planned',
@@ -291,6 +300,25 @@ export function RaceForm({
                   dark:text-[var(--oc-text-secondary)]
                 "
                 required
+              />
+            </Field>
+
+
+            <Field
+              label="Heure de départ"
+              icon={Clock3}
+            >
+              <input
+                type="time"
+                aria-label="Heure de départ"
+                value={startTime}
+                onChange={
+                  event =>
+                    setStartTime(
+                      event.target.value,
+                    )
+                }
+                className="h-10 w-full rounded-[9px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-3 text-[13px] font-medium text-[var(--oc-text-secondary)] outline-none transition focus:border-[var(--oc-accent)]/30 focus:bg-[var(--oc-surface)]"
               />
             </Field>
 

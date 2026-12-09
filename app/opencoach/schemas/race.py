@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, time
 from uuid import UUID
 
 from pydantic import (
@@ -56,6 +56,9 @@ class RaceCreate(BaseModel):
         default=None,
         ge=1,
     )
+
+    # Heure de départ locale (« 08:30 »), optionnelle.
+    start_time: time | None = None
 
     status: str = Field(
         default="planned",
@@ -174,6 +177,7 @@ class RaceResponse(BaseModel):
     distance_km: float
     elevation_gain_m: float | None
     target_time_minutes: int | None
+    start_time: time | None = None
 
     status: str
 

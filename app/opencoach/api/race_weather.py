@@ -91,6 +91,7 @@ def get_race_weather(
             longitude=position[1],
             race_date=race.date,
             duration_minutes=duration,
+            start_time=race.start_time,
         )
     except RaceWeatherError:
         raise HTTPException(status_code=503, detail="Prévisions indisponibles pour le moment.") from None
@@ -102,6 +103,7 @@ def get_race_weather(
         **base,
         "status": "ok",
         "location": source,
+        "start_time_known": race.start_time is not None,
         "weather": weather,
         "advice": list(advice.lines),
         "fluids_per_hour_ml": advice.fluids_per_hour_ml,

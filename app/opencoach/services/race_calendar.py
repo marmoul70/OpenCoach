@@ -94,6 +94,8 @@ def calendar_for_token(db: Session, token: str, *, today: date | None = None) ->
                 elevation_gain_m=race.elevation_gain_m,
                 target_time_minutes=race.target_time_minutes,
                 actual_time_minutes=race.actual_time_minutes,
+                start_time=race.start_time,
+                expected_minutes=race.target_time_minutes,
             )
             for race in races
         ],

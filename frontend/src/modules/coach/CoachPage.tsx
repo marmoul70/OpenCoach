@@ -154,6 +154,38 @@ export function CoachPage() {
   const trainingSession = session?.id
     ? trainingSessions.find((item) => item.id === session.id) ?? null
     : null
+  // Autres séances du jour (renforcement, double séance…), sous la principale.
+  const otherSessionsToday = trainingSessions.filter(
+    (item) => item.date === coach.date && item.id !== session?.id && item.type !== 'rest',
+  )
+  const otherSessionsList = otherSessionsToday.length > 0 ? (
+
+                  <div className="mt-5 border-t border-[var(--oc-border)] pt-4">
+                    <p className="text-[13px] font-medium text-[var(--oc-muted)]">
+                      Aussi aujourd'hui
+                    </p>
+                    <ul className="mt-2 space-y-2">
+                      {otherSessionsToday.map((item) => (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedSessionId(item.id)}
+                            className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--oc-border)] px-3.5 py-3 text-left transition-colors hover:bg-[var(--oc-surface-hover)]"
+                          >
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-[15px] font-semibold text-[var(--oc-text)]">{item.title}</span>
+                              <span className="block text-[13px] text-[var(--oc-muted)]">
+                                {[`${item.durationMinutes} min`, humanizeSessionType(item.type)].join(' · ')}
+                              </span>
+                            </span>
+                            <Pill tone={sessionStatusPill(item.status).tone}>{sessionStatusPill(item.status).label}</Pill>
+                            <ArrowRight className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+  ) : null
 
   const attentionSignals = [
     ...readiness.signals.filter((signal) => signal.level !== 'normal'),
@@ -283,16 +315,20 @@ export function CoachPage() {
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
+                {otherSessionsList}
               </>
             ) : (
               <>
                 <p className="text-[13px] font-medium text-[var(--oc-muted)]">Aujourd'hui</p>
                 <h3 className="mt-1 text-[22px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)]">
-                  Journée de récupération
+                  {otherSessionsToday.length > 0 ? 'Pas de course aujourd’hui' : 'Journée de récupération'}
                 </h3>
                 <p className="mt-0.5 text-[15px] text-[var(--oc-muted)]">
-                  Aucune séance prévue. La récupération fait partie du plan.
+                  {otherSessionsToday.length > 0
+                    ? 'Seulement la séance ci-dessous.'
+                    : 'Aucune séance prévue. La récupération fait partie du plan.'}
                 </p>
+                {otherSessionsList}
               </>
             )}
           </div>

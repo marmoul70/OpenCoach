@@ -7,7 +7,6 @@ import {
 } from './components/ui/ToastProvider'
 import App from './App.tsx'
 import {
-  AppBadgeManager,
   VersionWatcher,
   registerServiceWorker,
 } from './modules/pwa'
@@ -67,7 +66,6 @@ createRoot(document.getElementById('root')!).render(
     <ToastProvider>
       <VersionWatcher />
       <AuthGate>
-        <AppBadgeManager />
         <App />
       </AuthGate>
     </ToastProvider>

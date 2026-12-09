@@ -15,6 +15,7 @@ import {
   markNotificationRead,
   type AppNotification,
 } from '../../modules/notifications/notificationsApi'
+import { syncAppBadge } from '../../modules/pwa/appBadge'
 
 
 export interface NotificationFeed {
@@ -36,6 +37,7 @@ export function useNotificationFeed(): NotificationFeed {
       const data = await fetchNotifications({ unreadOnly: true, limit: 20 })
       setItems(data.items)
       setUnreadCount(data.unread_count)
+      void syncAppBadge(data.unread_count)
     } catch {
       // Le centre complet affichera l'erreur si l'API est indisponible.
     } finally {
@@ -49,13 +51,19 @@ export function useNotificationFeed(): NotificationFeed {
     const interval = window.setInterval(() => void refresh(), 60_000)
     const onChange = () => void refresh()
 
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+
     window.addEventListener('focus', onChange)
     window.addEventListener('opencoach:notifications-updated', onChange)
+    document.addEventListener('visibilitychange', onVisible)
 
     return () => {
       window.clearInterval(interval)
       window.removeEventListener('focus', onChange)
       window.removeEventListener('opencoach:notifications-updated', onChange)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [refresh])
 

@@ -296,7 +296,7 @@ class PushNotificationService:
         removed = 0
         for subscription in subscriptions:
             try:
-                badge_count = subscription.badge_count + 1
+                badge_count = self._badge_for(subscription)
                 payload = json.dumps(
                     {
                         "title": title,
@@ -339,6 +339,20 @@ class PushNotificationService:
             removed=removed,
             persisted=persisted,
         )
+
+    def _badge_for(self, subscription: PushSubscription) -> int:
+        """Badge de l'icône : notifications non lues du compte.
+
+        Repli sur le compteur de l'appareil si le centre est indisponible.
+        """
+
+        counter = getattr(self.notification_repository, "unread_count", None)
+        if counter is not None:
+            try:
+                return max(1, int(counter(subscription.user_id)))
+            except Exception:  # noqa: BLE001
+                pass
+        return subscription.badge_count + 1
 
     @staticmethod
     def _send_one(

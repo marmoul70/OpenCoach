@@ -228,3 +228,17 @@ def test_local_vapid_subject_is_replaced():
     assert effective_vapid_subject("n'importe quoi") == FALLBACK_VAPID_SUBJECT
     assert effective_vapid_subject("mailto:moi@exemple.fr") == "mailto:moi@exemple.fr"
     assert effective_vapid_subject("https://coach.exemple.fr") == "https://coach.exemple.fr"
+
+
+def test_push_badge_is_the_unread_count(monkeypatch):
+    import json
+
+    configure_push(monkeypatch)
+    service = create_service([FakeSubscription(endpoint="iphone")])
+    service.notification_repository.unread_count = lambda user_id: 3
+    payloads = []
+    monkeypatch.setattr(service, "_send_one", lambda **kwargs: payloads.append(json.loads(kwargs["payload"])))
+
+    service.send_training_reminder(user_id="test-user-id", title="Ce matin", body="", url="/")
+
+    assert payloads[0]["badge"] == 3

@@ -1,6 +1,8 @@
-"""Relief de la prochaine course dotée d'un parcours GPX.
+"""Relief de la course visée, pour les séances de côte et de descente.
 
-L'objectif principal passe en premier, puis la course la plus proche.
+Course visée : l'objectif principal, sinon la course la plus proche.
+Avec une trace GPX, les vraies montées et descentes ; sinon un relief
+générique estimé à partir de la distance et du D+ renseignés.
 Les durées des montées et descentes suivent le temps visé (objectif,
 sinon une estimation à partir de la VMA) et le profil personnel de
 montée/descente quand il existe.
@@ -17,7 +19,11 @@ from sqlalchemy.orm import Session
 from opencoach.database.models import AthleteProfile
 from opencoach.database.models.race import Race
 from opencoach.database.models.race_course import RaceCourse
-from opencoach.planning.course_terrain import CourseTerrain, build_course_terrain
+from opencoach.planning.course_terrain import (
+    CourseTerrain,
+    build_course_terrain,
+    estimate_course_terrain,
+)
 from opencoach.planning.race_course import (
     build_course_plan,
     points_from_json,
@@ -48,24 +54,35 @@ def load_course_terrain(
 ) -> CourseTerrain | None:
     """Relief de la course visée, ou None sans parcours importé."""
 
-    rows = db.execute(
-        select(Race, RaceCourse)
-        .join(RaceCourse, RaceCourse.race_id == Race.id)
+    races = db.scalars(
+        select(Race)
         .where(
             Race.athlete_profile_id == athlete_profile_id,
-            RaceCourse.athlete_profile_id == athlete_profile_id,
             Race.status == "planned",
             Race.date >= reference_date,
             Race.date <= reference_date + timedelta(days=_HORIZON_DAYS),
         )
         .order_by(Race.date)
     ).all()
-    if not rows:
+    if not races:
         return None
-    race, course = min(
-        rows,
-        key=lambda row: (row[0].priority != "primary", row[0].date),
+    # Course visée : l'objectif principal, sinon la plus proche.
+    race = min(races, key=lambda item: (item.priority != "primary", item.date))
+
+    course = db.scalar(
+        select(RaceCourse).where(
+            RaceCourse.race_id == race.id,
+            RaceCourse.athlete_profile_id == athlete_profile_id,
+        )
     )
+    if course is None:
+        # Pas de trace GPX : programme générique d'après km et D+.
+        return estimate_course_terrain(
+            race_name=race.name,
+            race_date=race.date,
+            distance_km=race.distance_km,
+            elevation_gain_m=race.elevation_gain_m,
+        )
 
     profile = db.get(AthleteProfile, athlete_profile_id)
     plan = build_course_plan(

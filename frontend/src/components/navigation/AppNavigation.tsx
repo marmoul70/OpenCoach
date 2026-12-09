@@ -16,6 +16,7 @@ import {
 
 import {
   Activity,
+  Backpack,
   BookOpen,
   CalendarDays,
   ChevronRight,
@@ -139,6 +140,11 @@ const SHORTCUTS: ShortcutItem[] = [
     page: 'library',
     label: 'Bibliothèque de séances',
     icon: BookOpen,
+  },
+  {
+    page: 'equipment',
+    label: 'Matériel',
+    icon: Backpack,
   },
   {
     page: 'season',

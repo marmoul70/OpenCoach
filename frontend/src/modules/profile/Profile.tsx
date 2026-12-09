@@ -19,9 +19,6 @@ import {
   useAthleteProfile,
 } from '../../core/profile'
 
-import {
-  AthleteEquipmentSection,
-} from './sections/AthleteEquipmentSection'
 
 import {
   AthleteNutritionSection,
@@ -1151,12 +1148,6 @@ export function Profile() {
           <AthleteTrainingSection
             training={
               profile.training
-            }
-          />
-
-          <AthleteEquipmentSection
-            equipment={
-              profile.equipment
             }
           />
 

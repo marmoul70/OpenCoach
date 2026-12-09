@@ -44,8 +44,8 @@ export function AthleteEquipmentSection({
 
   return (
     <AthleteSection
-      title="Matériel"
-      description="Équipement utilisé à l'entraînement"
+      title="Chaussures, vélos et montres"
+      description="Kilométrage suivi à chaque sortie"
       icon={
         <Backpack
           className="h-4 w-4"

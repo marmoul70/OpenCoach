@@ -175,6 +175,12 @@ bash ./scripts/maintenance/shellcheck.sh
    `long_run_rehearsal` (semaine du pic) et `weekend_shock` (`api/coach._weekend_shock_week`, mêmes règles que
    `apply_weekend_shock`). Les prédictions COROS ne sont gardées que depuis le 2026-12-08 (`fitness_assessment`) :
    courbe des prédictions à faire quand l'historique sera suffisant.
+17. ✅ Page Matériel (PR #158, `/equipment`, `modules/equipment/`) : chaussures, vélos, montres sortis du profil sportif
+   (même enregistrement via le profil) + « Autre matériel » (table `athlete_gear`, migration `e8a0c2d4f6b1`, catalogue
+   `equipment/gear_catalog.py`, `api/equipment_gear.py` : `GET/POST/PUT/DELETE /api/equipment/gear`). Matériel conseillé
+   par course (`planning/race_gear.py`, `GET /api/races/{id}/gear`, `RaceGearSection.tsx`) : règles fixes (trail, durée,
+   nuit d'après lever/coucher du soleil approximatifs, froid/pluie/chaleur prévus dès J-16, saison sinon), coché si possédé,
+   « souvent obligatoire » + renvoi au règlement. Affectation des chaussures à l'historique Strava : abandonnée (choix de l'athlète).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -183,7 +189,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `d4f6b8c0e2a7` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `e8a0c2d4f6b1` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

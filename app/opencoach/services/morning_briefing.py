@@ -164,6 +164,10 @@ def send_morning_briefing(
     from opencoach.database.models import AthleteProfile
     from opencoach.services.push_notification import PushNotificationService
 
+    from opencoach.services.notification_preferences import notification_enabled
+
+    if not notification_enabled(db, user_id, "morning_briefing"):
+        return "disabled"
     if morning_briefing_already_sent(db, user_id=user_id):
         return "already_sent"
     if not night_data_available and not final_attempt:
@@ -201,6 +205,10 @@ def send_morning_briefing(
         title=briefing.title,
         body=briefing.body,
         url=briefing.url,
+        kind="morning_briefing",
     )
-    print(f"[INFO] Notification du matin : {report.sent} appareil(s).")
+    print(
+        f"[INFO] Notification du matin : {report.sent} appareil(s), "
+        f"{report.failed} refus."
+    )
     return "sent"

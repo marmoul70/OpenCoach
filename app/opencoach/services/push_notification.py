@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from dataclasses import dataclass
 from uuid import UUID
@@ -16,6 +17,33 @@ from opencoach.database.repositories.sql_notification import (
 from opencoach.database.repositories.sql_push_subscription import (
     SqlPushSubscriptionRepository,
 )
+from opencoach.services.notification_preferences import notification_enabled
+
+logger = logging.getLogger(__name__)
+
+# Apple refuse (403 BadJwtToken) un contact VAPID sur un domaine local
+# comme « admin@opencoach.local », valeur posée par les anciennes installations.
+FALLBACK_VAPID_SUBJECT = "mailto:opencoach@example.com"
+
+
+def effective_vapid_subject(subject: str) -> str:
+    """Contact VAPID accepté par les services push (Apple compris)."""
+
+    value = subject.strip()
+    if value.startswith("https://"):
+        host = value[len("https://"):].split("/", 1)[0]
+    elif value.startswith("mailto:") and "@" in value:
+        host = value.rsplit("@", 1)[1]
+    else:
+        return FALLBACK_VAPID_SUBJECT
+    host = host.lower().split(":", 1)[0]
+    if (
+        "." not in host
+        or host == "localhost"
+        or host.endswith((".local", ".localhost", ".lan", ".internal", ".home"))
+    ):
+        return FALLBACK_VAPID_SUBJECT
+    return value
 
 
 @dataclass(frozen=True)
@@ -31,7 +59,11 @@ class PushConfigurationError(RuntimeError):
 
 
 class PushNotificationService:
-    """Persiste les événements puis tente leur livraison Web Push."""
+    """Persiste les événements puis tente leur livraison Web Push.
+
+    Le choix des types reçus se fait par compte (``notification_preferences``) ;
+    les anciens réglages par appareil ne sont plus consultés.
+    """
 
     def __init__(self, session: Session) -> None:
         self.session = session
@@ -104,6 +136,8 @@ class PushNotificationService:
         body: str,
         url: str = "/settings",
     ) -> PushDeliveryReport:
+        if not notification_enabled(self.session, user_id, "sync_errors"):
+            return PushDeliveryReport(sent=0, failed=0, removed=0)
         self._persist_for_users(
             user_ids={user_id},
             title=title,
@@ -112,14 +146,7 @@ class PushNotificationService:
             category="system",
             severity="error",
         )
-        subscriptions = [
-            subscription
-            for subscription in self.repository.list_for_user(user_id)
-            if (
-                subscription.system_notifications_enabled
-                and subscription.system_sync_errors_enabled
-            )
-        ]
+        subscriptions = self.repository.list_for_user(user_id)
         return self._send_to_subscriptions(
             subscriptions=subscriptions,
             title=title,
@@ -136,9 +163,13 @@ class PushNotificationService:
         url: str = "/settings",
     ) -> PushDeliveryReport:
         all_subscriptions = self.repository.list_all()
-        user_ids = self._active_user_ids(
-            {subscription.user_id for subscription in all_subscriptions}
-        )
+        user_ids = {
+            user_id
+            for user_id in self._active_user_ids(
+                {subscription.user_id for subscription in all_subscriptions}
+            )
+            if notification_enabled(self.session, user_id, "backup_errors")
+        }
         self._persist_for_users(
             user_ids=user_ids,
             title=title,
@@ -150,10 +181,7 @@ class PushNotificationService:
         subscriptions = [
             subscription
             for subscription in all_subscriptions
-            if (
-                subscription.system_notifications_enabled
-                and subscription.system_backup_errors_enabled
-            )
+            if subscription.user_id in user_ids
         ]
         return self._send_to_subscriptions(
             subscriptions=subscriptions,
@@ -171,6 +199,8 @@ class PushNotificationService:
         body: str,
         url: str = "/training",
     ) -> PushDeliveryReport:
+        if not notification_enabled(self.session, user_id, "weekly_program"):
+            return PushDeliveryReport(sent=0, failed=0, removed=0)
         self._persist_for_users(
             user_ids={user_id},
             title=title,
@@ -178,11 +208,7 @@ class PushNotificationService:
             url=url,
             category="coaching",
         )
-        subscriptions = [
-            subscription
-            for subscription in self.repository.list_for_user(user_id)
-            if subscription.system_notifications_enabled
-        ]
+        subscriptions = self.repository.list_for_user(user_id)
         try:
             return self._send_to_subscriptions(
                 subscriptions=subscriptions,
@@ -208,7 +234,12 @@ class PushNotificationService:
         title: str,
         body: str,
         url: str,
+        kind: str | None = None,
     ) -> PushDeliveryReport:
+        """``kind`` : type de notification (préférences de l'athlète)."""
+
+        if not notification_enabled(self.session, user_id, kind):
+            return PushDeliveryReport(sent=0, failed=0, removed=0)
         self._persist_for_users(
             user_ids={user_id},
             title=title,
@@ -216,11 +247,7 @@ class PushNotificationService:
             url=url,
             category="training",
         )
-        subscriptions = [
-            subscription
-            for subscription in self.repository.list_for_user(user_id)
-            if subscription.training_reminder_enabled
-        ]
+        subscriptions = self.repository.list_for_user(user_id)
         return self._send_to_subscriptions(
             subscriptions=subscriptions,
             title=title,
@@ -297,6 +324,13 @@ class PushNotificationService:
                     self.repository.delete_by_endpoint(subscription.endpoint)
                     removed += 1
                     continue
+                reason = ""
+                if exc.response is not None:
+                    reason = (exc.response.text or "")[:200]
+                # Ex. Apple : 403 BadJwtToken si OPENCOACH_VAPID_SUBJECT est invalide.
+                logger.warning(
+                    "Notification push refusée (%s) %s", status_code, reason
+                )
                 failed += 1
 
         return PushDeliveryReport(
@@ -324,6 +358,6 @@ class PushNotificationService:
             },
             data=payload,
             vapid_private_key=private_key,
-            vapid_claims={"sub": subject},
+            vapid_claims={"sub": effective_vapid_subject(subject)},
             timeout=15,
         )

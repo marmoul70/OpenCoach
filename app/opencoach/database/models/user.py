@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, DateTime, Integer, String
+from sqlalchemy import JSON, Boolean, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from opencoach.database.base import Base
@@ -80,6 +80,12 @@ class User(Base):
         default=False,
         server_default="0",
         nullable=False,
+    )
+
+    # Types de notifications coupés par l'athlète ({"monthly_summary": false}).
+    notification_preferences: Mapped[dict | None] = mapped_column(
+        JSON,
+        nullable=True,
     )
 
     # Incrémenté pour révoquer toutes les sessions ouvertes du compte.

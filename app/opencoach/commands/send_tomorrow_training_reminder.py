@@ -281,6 +281,7 @@ def main() -> int:
                             title=reminder.title,
                             body=reminder_body,
                             url=reminder.url,
+                            kind="tomorrow_session",
                         )
                     )
 

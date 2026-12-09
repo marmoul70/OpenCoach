@@ -91,11 +91,11 @@ def test_send_once_and_wait_for_night(db, monkeypatch):
         def __init__(self, session):
             self.session = session
 
-        def send_training_reminder(self, *, user_id, title, body, url):
+        def send_training_reminder(self, *, user_id, title, body, url, kind=None):
             sent.append((title, body, url))
             self.session.add(Notification(user_id=user_id, title=title, body=body, category="training", severity="info", url=url))
             self.session.commit()
-            return SimpleNamespace(sent=1)
+            return SimpleNamespace(sent=1, failed=0)
 
     monkeypatch.setattr("opencoach.services.push_notification.PushNotificationService", _Push)
     kwargs = dict(athlete_profile_id=profile.id, user_id=user.id, today=TODAY, now=datetime(2026, 12, 9, 8, 0))
@@ -130,9 +130,9 @@ def test_stop_in_progress_is_not_repeated(db, monkeypatch):
         def __init__(self, session):
             pass
 
-        def send_training_reminder(self, *, user_id, title, body, url):
+        def send_training_reminder(self, *, user_id, title, body, url, kind=None):
             sent.append(body)
-            return SimpleNamespace(sent=1)
+            return SimpleNamespace(sent=1, failed=0)
 
     monkeypatch.setattr("opencoach.services.push_notification.PushNotificationService", _Push)
 

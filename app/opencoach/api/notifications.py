@@ -80,6 +80,44 @@ def list_notifications(
     )
 
 
+@router.get("/preferences")
+def get_notification_preferences(
+    user_id: UUID = Depends(get_current_user_id),
+    session: Session = Depends(get_db),
+) -> dict:
+    """Types de notifications et leur état (activé ou coupé)."""
+    from opencoach.services.notification_preferences import (
+        NOTIFICATION_KINDS,
+        preferences_for,
+    )
+
+    enabled = preferences_for(session, user_id)
+    return {
+        "kinds": [
+            {
+                "key": kind.key,
+                "label": kind.label,
+                "description": kind.description,
+                "enabled": enabled[kind.key],
+            }
+            for kind in NOTIFICATION_KINDS
+        ]
+    }
+
+
+@router.put("/preferences")
+def put_notification_preferences(
+    payload: dict[str, bool],
+    user_id: UUID = Depends(get_current_user_id),
+    session: Session = Depends(get_db),
+) -> dict:
+    """Active ou coupe des types de notifications ({"monthly_summary": false})."""
+    from opencoach.services.notification_preferences import update_preferences
+
+    update_preferences(session, user_id, payload)
+    return get_notification_preferences(user_id=user_id, session=session)
+
+
 @router.get("/unread-count")
 def unread_count(
     user_id: UUID = Depends(get_current_user_id),

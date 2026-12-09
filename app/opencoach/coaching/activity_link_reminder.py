@@ -236,6 +236,7 @@ def send_activity_link_reminders(
             title=reminder.title,
             body=reminder.body,
             url=reminder.url,
+            kind="activity_link",
         )
     db.commit()
     return len(reminders)

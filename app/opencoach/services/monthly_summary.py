@@ -131,6 +131,10 @@ def send_monthly_summary(
 
     if today.day not in SEND_DAYS:
         return "not_today"
+    from opencoach.services.notification_preferences import notification_enabled
+
+    if not notification_enabled(db, user_id, "monthly_summary"):
+        return "disabled"
     if monthly_summary_already_sent(db, user_id=user_id, today=today):
         return "already_sent"
     summary = build_summary_for(db, athlete_profile_id=athlete_profile_id, today=today)
@@ -144,6 +148,7 @@ def send_monthly_summary(
         title=summary.title,
         body=summary.body,
         url=summary.url,
+        kind="monthly_summary",
     )
     print(f"[INFO] Bilan du mois : {report.sent} appareil(s).")
     return "sent"

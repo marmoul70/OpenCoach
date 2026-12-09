@@ -1,5 +1,6 @@
 /**
- * Liste des notifications récentes, affichée en tête du panneau de profil.
+ * Notifications à lire, en tête du panneau de profil : une notification
+ * touchée est marquée lue et disparaît de la liste.
  * Le compteur des non lues est porté par l'avatar (AppNavigation).
  */
 
@@ -52,30 +53,21 @@ export function NotificationList({
           <div className="flex flex-col items-center px-4 py-6 text-center">
             <Inbox className="h-6 w-6 text-[var(--oc-muted-soft)]" aria-hidden="true" />
             <p className="mt-2 text-[14px] font-semibold text-[var(--oc-text)]">
-              Aucune notification
+              Tout est lu
             </p>
             <p className="mt-0.5 text-[13px] text-[var(--oc-muted)]">
-              Tes prochaines alertes apparaîtront ici.
+              Les anciennes notifications restent dans « Tout afficher ».
             </p>
           </div>
         ) : (
-          items.map((item) => (
+          items.filter(item => !item.read_at).map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => void markRead(item)}
-              className={[
-                'flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-[var(--oc-surface-hover)]',
-                item.read_at ? 'opacity-70' : '',
-              ].join(' ')}
+              className="flex w-full items-start gap-2.5 px-4 py-3 text-left transition-colors hover:bg-[var(--oc-surface-hover)]"
             >
-              <span
-                aria-hidden="true"
-                className={[
-                  'mt-1.5 h-2 w-2 shrink-0 rounded-full',
-                  item.read_at ? 'bg-transparent' : 'bg-[var(--oc-accent)]',
-                ].join(' ')}
-              />
+              <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--oc-accent)]" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-semibold text-[var(--oc-text)]">
                   {item.title}

@@ -22,9 +22,12 @@ import {
   getWeather,
 } from './api'
 
+import { isNotificationKindEnabled } from '../notifications/notificationPreferencesApi'
+
 import {
   getWeatherAlerts,
   isAlertRelevant,
+  weatherAlertDigest,
 } from './alerts'
 
 import type {
@@ -176,68 +179,30 @@ export function WeatherWidget({
         ),
       )
 
-    for (const alert of alerts) {
-      const key = [
-        'opencoach',
-        'weather-alert',
-        today,
-        alert.type,
-        alert.severity,
-        alert.time ?? 'no-time',
-        alert.endTime ?? 'no-end',
-      ].join(':')
-
-      let alreadyNotified =
-        false
-
+    // Une seule notification par jour regroupant toutes les alertes ;
+    // une nouvelle n'apparaît que si la liste des vigilances change.
+    const digest = weatherAlertDigest(alerts)
+    if (digest) {
+      const key = `opencoach:weather-digest:${today}:${digest.signature}`
+      let alreadyNotified = false
       try {
-        alreadyNotified =
-          window.localStorage.getItem(
-            key,
-          ) !== null
+        alreadyNotified = window.localStorage.getItem(key) !== null
+        if (!alreadyNotified) window.localStorage.setItem(key, new Date().toISOString())
       } catch {
-        alreadyNotified =
-          false
+        // Stockage indisponible : la notification reste possible.
       }
-
-      if (alreadyNotified) {
-        continue
+      if (!alreadyNotified) {
+        // L'athlète peut couper les alertes météo (Réglages → Notifications).
+        void isNotificationKindEnabled('weather_alerts').then(enabled => {
+          if (!enabled) return
+          toast({
+            type: mapAlertSeverityToToastType(digest.severity),
+            title: digest.title,
+            message: digest.message,
+            duration: digest.severity === 'danger' ? null : 8000,
+          })
+        })
       }
-
-      try {
-        window.localStorage.setItem(
-          key,
-          new Date().toISOString(),
-        )
-      } catch {
-        // Notification toujours possible
-        // si localStorage est indisponible.
-      }
-
-      toast({
-        type:
-          mapAlertSeverityToToastType(
-            alert.severity,
-          ),
-
-        title:
-          alert.title,
-
-        message:
-          alert.time
-            ? (
-                `${formatAlertPeriod(
-                  alert.time,
-                  alert.endTime,
-                )} · ${alert.message}`
-              )
-            : alert.message,
-
-        duration:
-          alert.severity === 'info'
-            ? 5000
-            : null,
-      })
     }
   }, [
     weather,
@@ -738,51 +703,3 @@ function mapAlertSeverityToToastType(
 }
 
 
-function formatAlertPeriod(
-  startTime: string,
-  endTime?: string,
-): string {
-  const start =
-    formatAlertTime(
-      startTime,
-    )
-
-  if (!endTime) {
-    return start
-  }
-
-  return (
-    `${start}–`
-    + formatAlertTime(
-      endTime,
-    )
-  )
-}
-
-
-function formatAlertTime(
-  value: string,
-): string {
-  const date =
-    new Date(
-      value,
-    )
-
-  if (
-    Number.isNaN(
-      date.getTime(),
-    )
-  ) {
-    return value
-  }
-
-  return new Intl.DateTimeFormat(
-    'fr-FR',
-    {
-      hour: '2-digit',
-      minute: '2-digit',
-    },
-  ).format(
-    date,
-  )
-}

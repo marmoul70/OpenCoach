@@ -97,6 +97,10 @@ export function useActivityPage() {
     setPreviews,
   ] = useState<Record<string, ActivityPreview>>({})
 
+  // Incrémenté après un import de fichier FIT pour relire la liste.
+  const [reloadKey, setReloadKey] = useState(0)
+  const reloadActivities = useCallback(() => setReloadKey(key => key + 1), [])
+
   useEffect(() => {
     let mounted = true
 
@@ -113,7 +117,7 @@ export function useActivityPage() {
     return () => {
       mounted = false
     }
-  }, [])
+  }, [reloadKey])
 
   const [
     trainingSessions,
@@ -196,7 +200,7 @@ export function useActivityPage() {
     return () => {
       mounted = false
     }
-  }, [])
+  }, [reloadKey])
 
 
   useEffect(() => {
@@ -510,6 +514,7 @@ export function useActivityPage() {
     selectedSession,
     filtersAreActive,
     resetFilters,
+    reloadActivities,
   }
 }
 

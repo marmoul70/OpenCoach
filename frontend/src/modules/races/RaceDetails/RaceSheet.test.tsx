@@ -45,6 +45,9 @@ describe('RaceSheet', () => {
           waypoints: [{ name: 'Ravito sommet', kind: 'aid', distance_km: 4, latitude: 0, longitude: 0, arrival_minutes: 40, advice: 'Remplis les flasques.' }],
         })
       }
+      if (url.endsWith('/previous-edition')) {
+        return json({ previous: { id: 'old', name: 'Trail test 2026', date: '2026-02-07', status: 'completed', time_minutes: 95, ranking: 12, distance_km: 12, elevation_gain_m: 500 }, lines: ['Édition 2026 : 1 h 35 (12e), soit 7:55 /km.'] })
+      }
       return json({ status: 'ok', days_until: 5, horizon_days: 16, advice: ['Pluie probable : veste imperméable.'] })
     }))
     const print = vi.fn()
@@ -62,6 +65,7 @@ describe('RaceSheet', () => {
     // Heure de passage : départ 7 h 30 + 40 min.
     expect(screen.getAllByText(/8 h 10/).length).toBeGreaterThan(0)
     expect(screen.getByText(/départ 7 h 30/)).toBeTruthy()
+    expect(screen.getByText('Édition 2026 : 1 h 35 (12e), soit 7:55 /km.')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /Imprimer ou PDF/ }))
     expect(print).toHaveBeenCalled()

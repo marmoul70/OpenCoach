@@ -56,6 +56,7 @@ import {
 import { RaceWeatherSection } from './RaceDetails/RaceWeatherSection'
 import { RaceSheet } from './RaceDetails/RaceSheet'
 import { RaceStartTime } from './RaceDetails/RaceStartTime'
+import { PreviousEditionSection } from './RaceDetails/PreviousEditionSection'
 import {
   RaceDebriefSection,
 } from './RaceDetails/RaceDebriefSection'
@@ -288,6 +289,12 @@ export function RaceDetails({
 
       {race.status === 'completed' && (
         <RaceDebriefSection
+          raceId={race.id}
+        />
+      )}
+
+      {(isPlanned || race.status === 'completed') && (
+        <PreviousEditionSection
           raceId={race.id}
         />
       )}

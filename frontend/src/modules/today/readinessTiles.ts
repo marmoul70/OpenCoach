@@ -43,7 +43,7 @@ function tile(signal: CoachReadinessSignal, sleepSeconds: number | undefined): R
     case 'resting_hr':
       return { ...base, label: 'FC repos', value: String(Math.round(value)), unit: 'bpm', note: norm(signal) }
     case 'sleep_score':
-      return { ...base, label: 'Sommeil', value: String(Math.round(value)), unit: '/100', note: sleepSeconds ? hours(sleepSeconds) : norm(signal) }
+      return { ...base, label: 'Sommeil', value: String(Math.round(value)), unit: '%', note: sleepSeconds ? hours(sleepSeconds) : norm(signal) }
     case 'sleep_duration':
       return { ...base, label: 'Sommeil', value: hours(value), unit: '', note: signal.referenceValue ? `norme ${hours(signal.referenceValue)}` : null }
     default:

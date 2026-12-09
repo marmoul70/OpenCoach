@@ -30,7 +30,7 @@ describe('readinessTiles', () => {
       ['Récup', '100', '%', 'complète', 'normal'],
       ['VFC nuit', '42', 'ms', 'norme 41', 'normal'],
       ['FC repos', '58', 'bpm', 'norme 53', 'warning'],
-      ['Sommeil', '85', '/100', '10 h 26', 'normal'],
+      ['Sommeil', '85', '%', '10 h 26', 'normal'],
     ])
   })
 

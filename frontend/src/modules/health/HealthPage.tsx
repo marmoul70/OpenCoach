@@ -47,7 +47,7 @@ const METRICS = [
   { key: 'min_hr', label: 'FC minimale', unit: 'bpm', group: 'Cardiaque' },
   { key: 'max_hr', label: 'FC maximale', unit: 'bpm', group: 'Cardiaque' },
   { key: 'avg_sleeping_hr', label: 'FC moyenne sommeil', unit: 'bpm', group: 'Cardiaque' },
-  { key: 'sleep_score', label: 'Score sommeil', unit: '/100', group: 'Sommeil' },
+  { key: 'sleep_score', label: 'Score sommeil', unit: '%', group: 'Sommeil' },
   { key: 'sleep_seconds', label: 'Durée sommeil', unit: 'duration', group: 'Sommeil' },
   { key: 'sleep_deep_seconds', label: 'Sommeil profond', unit: 'duration', group: 'Sommeil' },
   { key: 'sleep_light_seconds', label: 'Sommeil léger', unit: 'duration', group: 'Sommeil' },
@@ -325,7 +325,7 @@ export function HealthPage({
                             stress_avg: 'Stress moyen',
                           }
                           const trendUnit: Record<string, string> = {
-                            hrv: 'ms', resting_hr: 'bpm', sleep_score: '/100',
+                            hrv: 'ms', resting_hr: 'bpm', sleep_score: '%',
                             sleep_seconds: 'duration', fitness_ctl: 'load',
                             fatigue_atl: 'load', stress_avg: 'score',
                           }

@@ -5,7 +5,9 @@
 
 import {
   ChevronRight,
+  Heart,
   MessageCircleHeart,
+  Star,
 } from 'lucide-react'
 
 import {
@@ -165,11 +167,19 @@ export function CheckInCard({
         <dl className="mt-3 grid grid-cols-2 gap-3">
           <div>
             <dt className="text-[13px] text-[var(--oc-muted)]">Énergie</dt>
-            <dd className="text-[19px] font-bold tabular-nums text-[var(--oc-text)]">{checkin.energy_rating}/5</dd>
+            <dd className="flex items-center gap-1.5 text-[19px] font-bold tabular-nums text-[var(--oc-text)]">
+              {checkin.energy_rating}
+              <Heart className="h-5 w-5 fill-rose-300 text-rose-300 dark:fill-rose-400/80 dark:text-rose-400/80" aria-hidden="true" />
+              <span className="sr-only">sur 5</span>
+            </dd>
           </div>
           <div>
             <dt className="text-[13px] text-[var(--oc-muted)]">Bien-être</dt>
-            <dd className="text-[19px] font-bold tabular-nums text-[var(--oc-text)]">{checkin.pain_wellness_rating}/5</dd>
+            <dd className="flex items-center gap-1.5 text-[19px] font-bold tabular-nums text-[var(--oc-text)]">
+              {checkin.pain_wellness_rating}
+              <Star className="h-5 w-5 fill-[var(--oc-accent)] text-[var(--oc-accent)]" aria-hidden="true" />
+              <span className="sr-only">sur 5</span>
+            </dd>
           </div>
         </dl>
       )}

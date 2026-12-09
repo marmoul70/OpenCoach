@@ -103,6 +103,17 @@ bash ./scripts/maintenance/shellcheck.sh
    `services/morning_briefing.py`, envoyé par `refresh_daily_health` 8 h–10 h, remplace le rappel de check-in) ; mode hors
    ligne (`public/sw.js` cache `opencoach-data-v1`, effacé à chaque connexion/déconnexion, `modules/pwa/OfflineBanner.tsx`) ;
    Réglages → Comptes (`api/admin_accounts.py`, `settings/AccountsSection.tsx`).
+10. ✅ Évolutions du 9 décembre (PR #110 à #120) : tronçons du parcours en panneau latéral ; arrêt blessure/maladie déclaré
+   seulement depuis le check-in (`ReturnToTraining/StopSuggestion.tsx`, la carte de reprise ne sert qu'au suivi) ; renforcement
+   léger (RPE 3–4) en reprise (`prescription/physiological.py`) ; temps de passage calés sur l'allure réelle en relief
+   (`training/climb_profile.py`, flux FIT, dès 3 sorties) ; séances de côte/descente calées sur la prochaine course
+   (`planning/course_terrain.py`, `services/course_terrain.py` : trace GPX, sinon relief estimé d'après km et D+) ;
+   météo du jour J dès J-16 (`weather/race_weather.py`, `GET /api/races/{id}/weather`) ; fiche de course imprimable
+   (`RaceDetails/RaceSheet.tsx`, CSS print dans `index.css`) ; bilan du mois en notification du 1er au 3
+   (`coaching/monthly_summary.py`, `services/monthly_summary.py`) ; agenda iCalendar des courses seulement
+   (`planning/race_calendar.py`, `api/race_calendar.py`, table `calendar_feeds`, migration `e4a9c2f7b158`, préfixe public
+   `/api/calendar/feed/` dans `AuthenticationMiddleware.PUBLIC_PREFIXES`, Réglages → Agenda des courses).
+   Usure des chaussures : déjà couverte (`shoes.max_distance_km`, Matériel, « Pour toi »), ne pas la refaire.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -111,7 +122,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `d2b8f6a1c473` au 2026-12-08). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `e4a9c2f7b158` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

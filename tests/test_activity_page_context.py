@@ -231,3 +231,27 @@ def test_ressenti_de_la_montre_dans_la_page(context):
 def test_meteo_sortie_inconnue(context):
     client = context[0]
     assert client.get(f"/api/activities/{uuid4()}/weather").status_code == 404
+
+
+def test_recuperer_le_detail_d_une_sortie_ancienne(context, monkeypatch):
+    from opencoach.integrations.coros import client as client_module
+    from opencoach.services import coros_activity_details as details
+
+    client, db, profile, _recent, old = context
+    statuses = iter(["imported", "quota"])
+    monkeypatch.setattr(details, "coros_access_token", lambda db, profile_id: "jeton")
+    monkeypatch.setattr(client_module, "CorosMcpClient", lambda token: object())
+    monkeypatch.setattr(
+        details, "import_single_activity_detail",
+        lambda db, profile_id, activity, coros_client: next(statuses),
+    )
+
+    response = client.post(f"/api/activities/{old.id}/detail/fetch")
+    assert response.status_code == 200 and response.json() == {"status": "imported"}
+
+    response = client.post(f"/api/activities/{old.id}/detail/fetch")
+    assert response.status_code == 429 and "Réessaie demain" in response.json()["detail"]
+
+    monkeypatch.setattr(details, "coros_access_token", lambda db, profile_id: None)
+    assert client.post(f"/api/activities/{old.id}/detail/fetch").status_code == 409
+    assert client.post(f"/api/activities/{uuid4()}/detail/fetch").status_code == 404

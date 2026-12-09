@@ -3,6 +3,7 @@ export {
   fetchActivityPreviews,
   type ActivityPreview,
   fetchActivityDetail,
+  requestActivityDetailImport,
   fetchActivityWeather,
   updateActivityShoe,
   type ActivitySummary,

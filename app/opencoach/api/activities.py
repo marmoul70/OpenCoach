@@ -503,6 +503,53 @@ def get_activity_detail(
     return _activity_response(db, athlete_profile_id, activity)
 
 
+_FETCH_MESSAGES = {
+    "unsupported": (422, "Le détail de ce type de sortie n'est pas disponible."),
+    "quota": (429, "COROS refuse pour l'instant : limite de fichiers du jour atteinte. Réessaie demain."),
+    "failed": (502, "Le fichier de la montre est illisible pour cette sortie."),
+}
+
+
+@router.post("/{activity_id}/detail/fetch")
+def fetch_activity_detail(
+    activity_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Récupère à la demande le détail COROS d'une sortie plus ancienne."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Activity as ActivityModel
+    from opencoach.integrations.coros.client import CorosMcpClient
+    from opencoach.integrations.coros.errors import CorosMcpAuthenticationError
+    from opencoach.services import coros_activity_details as details
+
+    activity = db.scalar(
+        select(ActivityModel).where(
+            ActivityModel.id == activity_id,
+            ActivityModel.athlete_profile_id == athlete_profile_id,
+        )
+    )
+    if activity is None:
+        raise HTTPException(status_code=404, detail="Activité introuvable.")
+    if activity.provider != "coros":
+        raise HTTPException(status_code=422, detail=_FETCH_MESSAGES["unsupported"][1])
+
+    try:
+        token = details.coros_access_token(db, athlete_profile_id)
+        if token is None:
+            raise HTTPException(status_code=409, detail="Reconnecte COROS dans les réglages.")
+        status = details.import_single_activity_detail(
+            db, athlete_profile_id, activity, CorosMcpClient(token)
+        )
+    except CorosMcpAuthenticationError as exc:
+        raise HTTPException(status_code=409, detail="Reconnecte COROS dans les réglages.") from exc
+    if status in _FETCH_MESSAGES:
+        code, message = _FETCH_MESSAGES[status]
+        raise HTTPException(status_code=code, detail=message)
+    return {"status": status}
+
+
 @router.get("/provider/{provider}/{provider_activity_id}/detail")
 def get_activity_detail_by_provider_id(
     provider: str,

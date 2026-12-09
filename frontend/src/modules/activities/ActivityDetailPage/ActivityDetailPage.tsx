@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
   ArrowLeft,
@@ -31,6 +31,7 @@ import { ClimbsCard } from './ClimbsCard'
 import { ActivityWeatherCard } from './ActivityWeatherCard'
 import { CoachAnalysisCard } from './CoachAnalysisCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
+import { MissingDetailNotice } from './MissingDetailNotice'
 import { CARD, CARD_TITLE } from './styles'
 
 const ICONS: Record<MetricIcon, typeof Activity> = {
@@ -57,6 +58,8 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const [highlight, setHighlight] = useState<DistanceRange | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const shownActivity = useRef<string | null>(null)
   const { provider, providerActivityId } = activity
 
   useEffect(() => {
@@ -69,9 +72,12 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
       .then(value => { if (active) setDetail(value) })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Impossible de charger la sortie.') })
       .finally(() => { if (active) setLoading(false) })
-    window.scrollTo({ top: 0 })
+    // Remonter en haut seulement quand on change de sortie (pas après une récupération).
+    const key = `${provider}/${providerActivityId}`
+    if (shownActivity.current !== key) window.scrollTo({ top: 0 })
+    shownActivity.current = key
     return () => { active = false }
-  }, [provider, providerActivityId])
+  }, [provider, providerActivityId, reloadKey])
 
   const built = useMemo(() => (detail ? buildActivityMetrics(detail) : null), [detail])
 
@@ -164,9 +170,11 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
               <ClimbsCard climbs={detail.climbs ?? []} selected={highlight} onSelect={setHighlight} />
               <BestEffortsCard efforts={detail.best_efforts} selected={highlight} onSelect={setHighlight} />
               {!detail.detail?.available && (
-                <p className="rounded-[8px] border border-amber-500/20 bg-amber-500/[0.06] p-3 text-[13px] text-amber-700 dark:text-amber-300">
-                  Courbes, zones et tours indisponibles : le détail de cette sortie n'a pas été importé.
-                </p>
+                <MissingDetailNotice
+                  activityId={detail.id}
+                  provider={detail.provider}
+                  onImported={() => setReloadKey(key => key + 1)}
+                />
               )}
             </div>
             <aside className="space-y-5">

@@ -263,3 +263,19 @@ export async function fetchActivityDetail(
 
   return response.json() as Promise<ActivityDetailResponse>
 }
+
+
+/** Récupère à la demande le détail COROS (fichier de la montre) d'une sortie. */
+export async function requestActivityDetailImport(activityId: string): Promise<void> {
+  const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/detail/fetch`, { method: 'POST' })
+  if (!response.ok) {
+    let message = 'Récupération impossible pour le moment.'
+    try {
+      const body = await response.json()
+      if (typeof body?.detail === 'string') message = body.detail
+    } catch {
+      // réponse sans JSON : message par défaut
+    }
+    throw new Error(message)
+  }
+}

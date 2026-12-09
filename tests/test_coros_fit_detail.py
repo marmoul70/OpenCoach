@@ -24,6 +24,7 @@ from opencoach.services.coros_activity_details import (
     FAILURES_KEY,
     MAX_ATTEMPTS,
     import_coros_activity_details,
+    import_single_activity_detail,
 )
 from opencoach.training.activity_detail_view import build_activity_detail_view
 
@@ -261,3 +262,37 @@ def test_adresse_non_coros_refusee(session, profile):
 
     assert downloaded == []
     assert result.failed == ["100"]
+
+
+def test_import_a_la_demande_d_une_sortie_ancienne(session, profile):
+    from sqlalchemy import select
+
+    _activity(session, profile, "ancienne", day=1)
+    activity = session.scalar(select(Activity).where(Activity.provider_activity_id == "ancienne"))
+    client = FakeClient()
+
+    status = import_single_activity_detail(
+        session, profile.id, activity, client, download=lambda url: _sample_fit()
+    )
+    assert status == "imported"
+    assert client.calls[0][0] == "queryActivityFitFileDownloadUrls"
+    assert client.calls[0][1]["labelId"] == "ancienne"
+    assert SqlActivityDetailRepository(session).get_activity_detail(profile.id, activity.id) is not None
+
+    # Déjà présent : aucun nouvel appel à COROS.
+    assert import_single_activity_detail(session, profile.id, activity, client) == "already"
+    assert len(client.calls) == 1
+
+
+def test_import_a_la_demande_quota_et_fichier_illisible(session, profile):
+    from sqlalchemy import select
+
+    _activity(session, profile, "ancienne", day=1)
+    activity = session.scalar(select(Activity).where(Activity.provider_activity_id == "ancienne"))
+
+    assert import_single_activity_detail(session, profile.id, activity, FakeClient(refuse=True)) == "quota"
+    assert import_single_activity_detail(
+        session, profile.id, activity, FakeClient(), download=lambda url: b"pas un fit"
+    ) == "failed"
+    # Une sortie d'un autre athlète n'est jamais traitée.
+    assert import_single_activity_detail(session, uuid4(), activity, FakeClient()) == "unsupported"

@@ -1,6 +1,7 @@
 import {
   Check,
   Clock3,
+  FileText,
   Flag,
   LoaderCircle,
   Mountain,
@@ -53,6 +54,7 @@ import {
 } from './RaceDetails/RaceCourseSection'
 
 import { RaceWeatherSection } from './RaceDetails/RaceWeatherSection'
+import { RaceSheet } from './RaceDetails/RaceSheet'
 import {
   RaceDebriefSection,
 } from './RaceDetails/RaceDebriefSection'
@@ -76,6 +78,8 @@ export function RaceDetails({
     updateRace,
     removeRace,
   } = useRaces()
+
+  const [sheetOpen, setSheetOpen] = useState(false)
 
   const [
     status,
@@ -290,6 +294,29 @@ export function RaceDetails({
       <RaceCourseSection
         raceId={race.id}
       />
+
+      {isPlanned && (
+        <button
+          type="button"
+          onClick={() => setSheetOpen(true)}
+          className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-left transition hover:bg-[var(--oc-surface-muted)]"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+            <FileText className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold text-[var(--oc-text)]">Fiche de course</span>
+            <span className="block text-[13px] text-[var(--oc-muted)]">Ravitos, temps de passage et consignes, à imprimer ou garder sur le téléphone</span>
+          </span>
+        </button>
+      )}
+
+      {sheetOpen && (
+        <RaceSheet
+          race={race}
+          onClose={() => setSheetOpen(false)}
+        />
+      )}
 
       {isPlanned && (
         <RaceWeatherSection

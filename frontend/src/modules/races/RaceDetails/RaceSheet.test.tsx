@@ -1,0 +1,67 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { RaceSheet } from './RaceSheet'
+import type { Race } from '../types'
+
+const race = {
+  id: 'race-1', name: 'Trail test', location: 'Volvic', date: '2027-02-06', type: 'trail',
+  priority: 'primary', distanceKm: 12, elevationGainM: 500, targetTimeMinutes: 90, status: 'planned',
+} as unknown as Race
+
+function json(body: unknown, status = 200) {
+  return Promise.resolve({ ok: status < 400, status, json: async () => body })
+}
+
+describe('RaceSheet', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('réunit ravitos, tronçons, météo et plan, et lance l’impression', async () => {
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.endsWith('/plan')) {
+        return json({
+          race_id: 'race-1', km_effort: 17, days_until: 5, estimated_time_min_minutes: 85,
+          estimated_time_max_minutes: 95, recommended_time_minutes: 90, required_vma_percent: null,
+          verdict: 'realistic', summary: '',
+          sections: [
+            { title: 'Alimentation', items: ['Un gel toutes les 40 min.'] },
+            { title: 'Derniers jours', items: ['Dors bien.'] },
+          ],
+        })
+      }
+      if (url.endsWith('/course')) {
+        return json({
+          race_id: 'race-1', file_name: 'x.gpx', distance_km: 12, elevation_gain_m: 520, elevation_loss_m: 520,
+          total_minutes: 90, time_basis: 'target', profile: [], track: [],
+          sections: [{
+            index: 1, kind: 'climb', start_km: 0, end_km: 4, distance_km: 4, elevation_gain_m: 300, elevation_loss_m: 0,
+            start_elevation_m: 400, end_elevation_m: 700, average_grade_percent: 7.5, minutes: 40, arrival_minutes: 40,
+            advice: 'Petites foulées.',
+          }],
+          waypoints: [{ name: 'Ravito sommet', kind: 'aid', distance_km: 4, latitude: 0, longitude: 0, arrival_minutes: 40, advice: 'Remplis les flasques.' }],
+        })
+      }
+      return json({ status: 'ok', days_until: 5, horizon_days: 16, advice: ['Pluie probable : veste imperméable.'] })
+    }))
+    const print = vi.fn()
+    vi.stubGlobal('print', print)
+    const onClose = vi.fn()
+
+    render(<RaceSheet race={race} onClose={onClose} />)
+
+    expect(await screen.findByText('Ravito sommet')).toBeTruthy()
+    expect(screen.getByText('Montée 8 %')).toBeTruthy()
+    expect(screen.getByText('Pluie probable : veste imperméable.')).toBeTruthy()
+    expect(screen.getByText('Un gel toutes les 40 min.')).toBeTruthy()
+    expect(screen.queryByText('Dors bien.')).toBeNull()
+    expect(screen.getByText(/objectif 1 h 30/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: /Imprimer ou PDF/ }))
+    expect(print).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer la fiche' }))
+    expect(onClose).toHaveBeenCalled()
+  })
+})

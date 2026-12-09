@@ -8,8 +8,10 @@ identifiant est renvoyé pour que l'athlète puisse l'utiliser.
 
 from __future__ import annotations
 
+import gzip
 import hashlib
-from dataclasses import dataclass
+import io
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -19,10 +21,12 @@ from sqlalchemy.orm import Session
 
 from opencoach.database.models import Activity as ActivityModel
 from opencoach.database.repositories.sql_activity_detail import SqlActivityDetailRepository
-from opencoach.integrations.fit_file import read_fit_activity
+from opencoach.integrations.fit_file import FitFileError, read_fit_activity
+from opencoach.integrations.track_file import read_gpx_activity, read_tcx_activity
 
 PROVIDER = "fit"
 MAX_FIT_BYTES = 25 * 1024 * 1024
+MAX_UNCOMPRESSED_BYTES = 60 * 1024 * 1024
 ATHLETE_TIMEZONE = ZoneInfo("Europe/Paris")
 # Même fenêtre que le dédoublonnage des statistiques.
 _DUPLICATE_WINDOW = timedelta(minutes=10)
@@ -30,7 +34,7 @@ _DUPLICATE_WINDOW = timedelta(minutes=10)
 PROVIDER_LABELS = {
     "coros": "synchronisée depuis COROS",
     "intervals": "synchronisée depuis Intervals.icu",
-    "fit": "importée depuis un fichier FIT",
+    "fit": "importée depuis un fichier",
 }
 
 
@@ -54,8 +58,58 @@ def import_fit_activity(
 ) -> FitImportResult:
     """Crée la sortie du fichier (ou retrouve celle qui existe déjà)."""
 
+    return import_activity_file(db, athlete_profile_id, content, file_name=file_name)
+
+
+def _decompress(content: bytes) -> bytes:
+    """Décompresse un .gz (archives Strava) sans dépasser la taille maximale."""
+
+    if content[:2] != b"\x1f\x8b":
+        return content
+    try:
+        with gzip.GzipFile(fileobj=io.BytesIO(content)) as stream:
+            data = stream.read(MAX_UNCOMPRESSED_BYTES + 1)
+    except (OSError, EOFError) as exc:
+        raise FitFileError("Fichier compressé illisible.") from exc
+    if len(data) > MAX_UNCOMPRESSED_BYTES:
+        raise FitFileError("Le fichier décompressé est trop volumineux.")
+    return data
+
+
+def _reader(content: bytes, file_name: str | None):
+    name = (file_name or "").lower().removesuffix(".gz")
+    head = content[:512].lstrip().lower()
+    if name.endswith(".fit") or content[8:12] == b".FIT":
+        return read_fit_activity
+    if name.endswith(".gpx") or b"<gpx" in head:
+        return read_gpx_activity
+    if name.endswith(".tcx") or b"<trainingcenterdatabase" in head:
+        return read_tcx_activity
+    raise FitFileError("Format non reconnu : seuls les fichiers FIT, GPX et TCX sont importés.")
+
+
+def import_activity_file(
+    db: Session,
+    athlete_profile_id: UUID,
+    content: bytes,
+    *,
+    file_name: str | None = None,
+    name: str | None = None,
+    sport: str | None = None,
+    source: str = "Fichier FIT",
+) -> FitImportResult:
+    """Crée la sortie d'un fichier FIT, GPX ou TCX (éventuellement .gz).
+
+    ``name`` et ``sport`` (libellés de l'archive Strava) priment sur ceux
+    du fichier. Une sortie déjà présente à ±10 min est réutilisée.
+    """
+
+    content = _decompress(content)
     identifier = _identifier(athlete_profile_id, content)
-    parsed = read_fit_activity(content, identifier)
+    parsed = _reader(content, file_name)(content, identifier)
+    sport_label = strava_sport_label(sport)
+    if sport_label:
+        parsed = replace(parsed, sport_type=sport_label)
 
     existing = db.scalars(
         select(ActivityModel).where(
@@ -68,12 +122,13 @@ def import_fit_activity(
         return FitImportResult(activity=existing, created=False)
 
     local = parsed.start_at.replace(tzinfo=ZoneInfo("UTC")).astimezone(ATHLETE_TIMEZONE)
-    name = (file_name or "").rsplit(".", 1)[0].strip() or f"{parsed.sport_type} du {local:%d/%m}"
+    base_name = (file_name or "").rsplit("/", 1)[-1].removesuffix(".gz").rsplit(".", 1)[0].strip()
+    name = (name or "").strip() or base_name or f"{parsed.sport_type} du {local:%d/%m}"
     activity = ActivityModel(
         athlete_profile_id=athlete_profile_id,
         provider=PROVIDER,
         provider_activity_id=identifier,
-        source="Fichier FIT",
+        source=source[:100],
         source_file_name=(file_name or None) and file_name[:255],
         name=name[:200],
         sport_type=parsed.sport_type,
@@ -99,3 +154,39 @@ def import_fit_activity(
     SqlActivityDetailRepository(db).save_activity_detail(athlete_profile_id, parsed.detail)
     db.commit()
     return FitImportResult(activity=activity, created=True)
+
+
+# Types d'activité de l'export Strava (anglais et français) → libellé OpenCoach.
+_STRAVA_SPORTS = {
+    "run": "Course extérieure",
+    "course à pied": "Course extérieure",
+    "course": "Course extérieure",
+    "trail run": "Trail",
+    "trail": "Trail",
+    "virtual run": "Course sur tapis",
+    "course virtuelle": "Course sur tapis",
+    "ride": "Vélo",
+    "vélo": "Vélo",
+    "sortie vélo": "Vélo",
+    "virtual ride": "Vélo d'intérieur",
+    "vélo virtuel": "Vélo d'intérieur",
+    "mountain bike ride": "VTT",
+    "vtt": "VTT",
+    "gravel ride": "Gravel",
+    "walk": "Marche",
+    "marche": "Marche",
+    "hike": "Randonnée",
+    "randonnée": "Randonnée",
+    "swim": "Natation piscine",
+    "natation": "Natation piscine",
+    "weight training": "Renforcement musculaire",
+    "musculation": "Renforcement musculaire",
+    "workout": "Renforcement musculaire",
+    "entraînement": "Renforcement musculaire",
+}
+
+
+def strava_sport_label(sport: str | None) -> str | None:
+    if not sport:
+        return None
+    return _STRAVA_SPORTS.get(sport.strip().casefold())

@@ -312,3 +312,31 @@ export async function importFitActivity(file: File, raceId?: string): Promise<Fi
   }
   return response.json() as Promise<FitImportResult>
 }
+
+/** Envoie une sortie lue dans une archive Strava (FIT, GPX ou TCX, éventuellement .gz). */
+export async function importArchiveActivity(
+  content: Uint8Array,
+  fileName: string,
+  metadata: { name?: string; sport?: string },
+): Promise<FitImportResult> {
+  const params = new URLSearchParams({ file_name: fileName.slice(0, 255), archive: 'true' })
+  if (metadata.name) params.set('name', metadata.name.slice(0, 200))
+  if (metadata.sport) params.set('sport', metadata.sport.slice(0, 100))
+  const response = await fetch(`/api/activities/import-fit?${params.toString()}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: new Blob([content as BlobPart]),
+  })
+  if (!response.ok) {
+    let message = `Fichier refusé (${response.status}).`
+    try {
+      const body = await response.json()
+      if (typeof body?.detail === 'string') message = body.detail
+    } catch {
+      // réponse sans JSON : message par défaut
+    }
+    throw new Error(message)
+  }
+  return response.json() as Promise<FitImportResult>
+}

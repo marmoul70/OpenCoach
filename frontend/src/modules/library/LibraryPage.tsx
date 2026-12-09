@@ -6,6 +6,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 
+import { Eye } from 'lucide-react'
+
 import {
   fetchSessionLibrary,
   fetchSessionPreferences,
@@ -141,31 +143,54 @@ function ExerciseList({
   preferences: SessionPreferences
   onChange: (name: string, next: SessionPreference | null) => void
 }) {
+  const [open, setOpen] = useState<Set<string>>(() => new Set())
+
+  function toggle(label: string) {
+    setOpen(current => {
+      const next = new Set(current)
+      if (next.has(label)) next.delete(label)
+      else next.add(label)
+      return next
+    })
+  }
+
   return (
     <ul className="mt-2 space-y-1.5">
-      {exercises.map(exercise => (
-        <li key={exercise.label} className="flex items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
-          {exercise.how ? (
-            <details className="group">
-              <summary className="cursor-pointer list-none text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">
-                · {exercise.label}
-                <span className="ml-1 text-[var(--oc-accent)] group-open:hidden">· comment faire</span>
-              </summary>
+      {exercises.map(exercise => {
+        const shown = open.has(exercise.label)
+        return (
+          <li key={exercise.label}>
+            <div className="flex items-start justify-between gap-2">
+              <p className="min-w-0 flex-1 text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">· {exercise.label}</p>
+              <span className="inline-flex shrink-0 gap-1">
+                {exercise.how && (
+                  <button
+                    type="button"
+                    aria-label={`Comment faire : ${exercise.name || exercise.label}`}
+                    aria-expanded={shown}
+                    title="Comment faire"
+                    onClick={() => toggle(exercise.label)}
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${shown
+                      ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
+                      : 'border-[var(--oc-border)] text-[var(--oc-muted)] hover:text-[var(--oc-accent)]'}`}
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                {exercise.name && (
+                  <PreferenceToggles name={exercise.name} value={preferences[exercise.name]} onChange={onChange} />
+                )}
+              </span>
+            </div>
+            {shown && (
               <p className="mt-1 pl-3 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
                 {exercise.how}
                 <span className="block text-[var(--oc-warning)]">À éviter : {exercise.avoid}</span>
               </p>
-            </details>
-          ) : (
-            <p className="text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">· {exercise.label}</p>
-          )}
-          </div>
-          {exercise.name && (
-            <PreferenceToggles name={exercise.name} value={preferences[exercise.name]} onChange={onChange} />
-          )}
-        </li>
-      ))}
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }

@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ChevronRight,
   Database,
+  FileArchive,
   Users,
   Link2,
   ListChecks,
@@ -27,6 +28,7 @@ import {
 
 import { AccountsSection } from './AccountsSection'
 import { CalendarSection } from './CalendarSection'
+import { StravaArchiveSection } from './StravaArchiveSection'
 
 import {
   BackupSection,
@@ -58,6 +60,7 @@ type SettingsPage =
   | 'intervals'
   | 'coros'
   | 'notifications'
+  | 'strava'
   | 'tasks'
   | 'calendar'
   | 'backup'
@@ -102,6 +105,15 @@ SettingsNavigationItem[] = [
       'Connexion et synchronisation des données.',
     group: 'Connexions',
     icon: Link2,
+  },
+  {
+    id: 'strava',
+    label: 'Archive Strava',
+    shortLabel: 'Strava',
+    description:
+      'Importer tout ton historique Strava.',
+    group: 'Connexions',
+    icon: FileArchive,
   },
   {
     id: 'notifications',
@@ -665,6 +677,11 @@ function renderSettingsPage(
     case 'notifications':
       return (
         <NotificationsSection />
+      )
+
+    case 'strava':
+      return (
+        <StravaArchiveSection />
       )
 
     case 'calendar':

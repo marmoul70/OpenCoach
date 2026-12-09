@@ -442,9 +442,10 @@ def test_strength_session_lists_prescribed_exercises() -> None:
     guidance = build_session_guidance(training_session)
 
     main = guidance.main_set[0]
-    assert main.description == (
-        "Exercices :\n1) Fentes arrière 3 × 10 par jambe"
-    )
+    lines = main.description.splitlines()
+    assert lines[:2] == ["Exercices :", "1) Fentes arrière 3 × 10 par jambe"]
+    # Fiche d'exécution sous l'exercice.
+    assert lines[2].startswith("   → Grand pas en arrière") and "À éviter :" in lines[2]
     assert main.duration_minutes == 15
     # Pas d'échauffement prescrit : la fiche propose une mobilité dynamique.
     assert guidance.warmup[0].title == "Mobilité dynamique"
@@ -510,5 +511,7 @@ def test_exercise_list_is_one_exercise_per_line() -> None:
         "Exercices :\n"
         "1) Fentes 3 × 10\n"
         "2) Chaise isométrique 3 × 45 s\n"
+        "   → Dos contre un mur, cuisses parallèles au sol, genoux au-dessus des chevilles, "
+        "tiens la position. À éviter : bloquer la respiration.\n"
         "Récupération 60 à 90 s."
     )

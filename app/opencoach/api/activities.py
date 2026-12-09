@@ -414,6 +414,22 @@ def update_activity_shoe(
     return _equipment(db, athlete_profile_id, activity)
 
 
+@router.get("/{activity_id}/passages")
+def get_activity_passages(
+    activity_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Tes autres passages sur les montées, descentes et la boucle de cette sortie."""
+    from opencoach.database.models import Activity as ActivityModel
+    from opencoach.services.route_passages import activity_passages
+
+    activity = db.get(ActivityModel, activity_id)
+    if activity is None or activity.athlete_profile_id != athlete_profile_id:
+        raise HTTPException(status_code=404, detail="Activité introuvable.")
+    return activity_passages(db, athlete_profile_id, activity)
+
+
 @router.get("/{activity_id}/weather")
 def get_activity_weather(
     activity_id: UUID,

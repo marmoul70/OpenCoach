@@ -62,7 +62,8 @@ export function PeriodPicker({
     <div
       role="group"
       aria-label="Période"
-      className="flex gap-1 overflow-x-auto rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]"
+      // Six périodes à largeur égale : tiennent dans la colonne de 340 px sans défilement.
+      className="grid grid-cols-6 gap-0.5 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]"
     >
       {PERIODS.map(([value, label]) => {
         const active = period === value
@@ -74,7 +75,7 @@ export function PeriodPicker({
             aria-pressed={active}
             onClick={() => setPeriod(value)}
             className={[
-              'flex-1 whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] font-semibold transition',
+              'min-w-0 whitespace-nowrap rounded-full px-1 py-1.5 text-[13px] font-semibold transition',
               active
                 ? 'bg-[var(--oc-surface)] text-[var(--oc-text)] shadow-sm ring-1 ring-[var(--oc-border)]'
                 : 'text-[var(--oc-muted)] hover:text-[var(--oc-text)]',

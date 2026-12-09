@@ -143,6 +143,15 @@ bash ./scripts/maintenance/shellcheck.sh
    2 et 4 semaines avant la semaine du pic (`apply_weekend_shock`, `WeeklySessionIntentSlot.weekend_shock_day`) ;
    renforcement « tronc » en alternance tronc / haut du corps / corps entier (`strength.core_session_focus`), 5 exercices
    au plus ; page catalogue `/library` générée depuis le moteur (`planning/sessions/library.py`, `GET /api/coach/library`).
+14. ✅ Évolutions du 9 décembre (PR #140 à #146) : fiche d'exécution des 59 exercices (`prescription/exercise_guide.py`,
+   sous chaque exercice de la fiche de séance, icône d'œil dans la bibliothèque) ; « Changer la séance » (`services/session_swap.py`,
+   `GET/POST /api/training-sessions/{id}/swap-options|swap`) : autres formes puis séances voisines jamais plus dures, choix marqué
+   `prescription.athlete_swap` et conservé à la régénération (`planning/sessions/athlete_swap.py`) ; favoris / à éviter
+   (table `session_preferences`, migration `b6d8f0a2c364`, `planning/sessions/variant_preferences.py` posé par ContextVar pendant
+   la génération, `GET/PUT /api/coach/library/preferences`) ; archive Strava complète (Réglages → Archive Strava : le navigateur lit
+   le ZIP, `core/zip/zipReader.ts`, et envoie les sorties une par une à `/api/activities/import-fit` ; GPX/TCX dans
+   `integrations/track_file.py`) ; bilan de saison (`coaching/season_review.py`, `GET /api/season-review`, page `/season`) ;
+   copie des sauvegardes vers un dossier externe (`backup/export.py`, `OPENCOACH_BACKUP_EXPORT_DIR`, en attente du NAS).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -151,7 +160,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `a3c5e7f9b142` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `b6d8f0a2c364` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

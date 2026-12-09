@@ -66,3 +66,31 @@ export function resetAccountPin(id: string, pin: string): Promise<AdminAccount> 
 export function createAccount(account: NewAccount): Promise<{ username: string, email: string }> {
   return send('/api/auth/register', json('POST', account))
 }
+
+
+export interface AccountIdentity {
+  first_name: string
+  last_name: string
+  email: string
+  username: string
+}
+
+
+export function updateAccount(id: string, identity: AccountIdentity): Promise<AdminAccount> {
+  return send(`/api/admin/accounts/${id}`, json('PUT', identity))
+}
+
+
+export async function deleteAccount(id: string): Promise<void> {
+  const response = await fetch(`/api/admin/accounts/${id}`, { method: 'DELETE' })
+  if (!response.ok) {
+    let detail = 'Suppression impossible pour le moment.'
+    try {
+      const data = await response.json()
+      if (typeof data?.detail === 'string') detail = data.detail
+    } catch {
+      // Réponse sans JSON : message générique.
+    }
+    throw new Error(detail)
+  }
+}

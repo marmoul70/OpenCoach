@@ -68,3 +68,70 @@ def test_admin_cannot_change_own_account_and_members_are_refused():
     client, _, _, member = _setup(current="member")
     assert client.get("/api/admin/accounts").status_code == 403
     assert client.post(f"/api/admin/accounts/{member.id}/pin", json={"pin": "246810"}).status_code == 403
+
+
+def test_admin_edits_account_identity():
+    client, db, admin, member = _setup()
+    payload = {"first_name": "Monique", "last_name": "Martin", "email": "Monique@Example.test", "username": "MoMartin"}
+
+    response = client.put(f"/api/admin/accounts/{member.id}", json=payload)
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["first_name"], body["email"], body["username"]) == ("Monique", "monique@example.test", "momartin")
+
+    clash = {**payload, "username": "admin"}
+    assert client.put(f"/api/admin/accounts/{member.id}", json=clash).status_code == 409
+    assert client.put(f"/api/admin/accounts/{member.id}", json={**payload, "username": "a b"}).status_code == 422
+    assert client.put(f"/api/admin/accounts/{admin.id}", json=payload).status_code == 409
+
+
+def test_admin_deletes_account_and_all_its_data():
+    from datetime import date, datetime
+
+    from sqlalchemy import event, func, select, text
+
+    from opencoach.database.models import (
+        Activity,
+        ActivityEquipmentAssignment,
+        IntegrationConnection,
+        Notification,
+        Race,
+        Shoe,
+    )
+
+    client, db, admin, member = _setup()
+    engine = db.get_bind()
+    event.listen(engine, "connect", lambda connection, _: connection.execute("PRAGMA foreign_keys=ON"))
+    db.execute(text("PRAGMA foreign_keys=ON"))
+
+    def add_data(user):
+        profile = user.athlete_profile
+        activity = Activity(
+            id=uuid4(), athlete_profile_id=profile.id, provider="coros", provider_activity_id=str(uuid4()),
+            name="Sortie", sport_type="Trail", start_at=datetime(2026, 12, 1, 8),
+        )
+        shoe = Shoe(id=f"shoe-{user.username}", athlete_profile_id=profile.id, model="X", brand="Y", active=True,
+                    category="trail", preferred=False, distance_km=0, baseline_distance_km=0,
+                    mileage_reference_at=datetime(2026, 1, 1))
+        db.add_all([activity, shoe])
+        db.flush()
+        db.add(ActivityEquipmentAssignment(athlete_profile_id=profile.id, activity_id=activity.id, shoe_id=shoe.id,
+                                           distance_km=10, assignment_source="manual"))
+        db.add(Race(athlete_profile_id=profile.id, date=date(2027, 2, 6), name="Trail", location="Volvic",
+                    race_type="trail", priority="primary", distance_km=20, status="planned", activity_id=activity.id))
+        db.add(IntegrationConnection(id=uuid4(), athlete_profile_id=profile.id, provider="coros", enabled=True, config={}))
+        db.add(Notification(user_id=user.id, title="Coucou", body="", category="training"))
+        db.commit()
+
+    add_data(admin)
+    add_data(member)
+
+    assert client.delete(f"/api/admin/accounts/{admin.id}").status_code == 409
+    assert client.delete(f"/api/admin/accounts/{member.id}").status_code == 204
+
+    db.expire_all()
+    assert db.get(User, member.id) is None
+    for model in (AthleteProfile, Activity, Shoe, Race, IntegrationConnection, Notification):
+        assert db.scalar(select(func.count()).select_from(model)) == 1, model
+    assert db.execute(text("PRAGMA foreign_key_check")).all() == []
+    assert client.delete(f"/api/admin/accounts/{member.id}").status_code == 404

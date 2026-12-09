@@ -160,6 +160,12 @@ bash ./scripts/maintenance/shellcheck.sh
    (`activity_mapper.DEFAULT_NAME_TRANSLATIONS`) ; migrations de données `c7e9a1b3d582` et `d4f6b8c0e2a7` ; page Activités
    chargée par période (7 j par défaut, `?since=` sur `/api/activities` et `/previews`, paquets de 50) ; progression Forme
    sur 2 ans / tout (`?all=true`) ; montées-descentes et tours repliés.
+16. ✅ Interface du 9 décembre (PR #151 à #155) : carte « Forme du jour » en jauge + 4 indicateurs (`today/readinessTiles.ts`) ;
+   score de sommeil en % ; ressenti en cœurs (énergie) et étoiles (bien-être). Page Ressenti refaite : statut partagé
+   (`core/checkin/status.ts`, aussi utilisé par Forme), boutons de décision juste sous le statut, interrupteurs maladie /
+   disponibilité, « Tes 7 derniers jours » (`GET /api/coach/check-in/history`). Enchaînements inchangés : zones de douleur,
+   `StopSuggestion`, `CoachActionCard` → `DailyDecisionModal`. Les 42 doublons Intervals/COROS restent en base
+   (filtrés à la lecture ; ils portent le `feel` Intervals et des détails FIT) : ne pas les supprimer.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

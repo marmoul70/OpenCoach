@@ -28,6 +28,7 @@ from opencoach.planning.physiology.snapshot import (
 from opencoach.planning.sessions.proposal import (
     SessionProposal,
 )
+from opencoach.planning.course_terrain import CourseTerrain
 from opencoach.planning.weekly.session_intent_slot import (
     WeeklySessionIntentSlot,
 )
@@ -64,6 +65,9 @@ class SessionGenerationRequest:
 
     # Dénivelé positif conseillé (sortie longue de préparation trail).
     target_elevation_gain_m: float | None = None
+
+    # Relief de la course visée (séances de côte et de descente).
+    course_terrain: CourseTerrain | None = None
 
     def __post_init__(
         self,

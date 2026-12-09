@@ -553,14 +553,27 @@ class WorkStructure:
         )
 
 
+# Phases où les séances de relief suivent le parcours de la course.
+_COURSE_SPECIFIC_PHASES = frozenset({
+    TrainingPhase.BUILD,
+    TrainingPhase.SPECIFIC,
+})
+
+
 def build_work_structure(
     *,
     stimulus: TrainingStimulus,
     phase: TrainingPhase,
     available_minutes: int,
     phase_week_index: int = 1,
+    long_climbs: bool = False,
+    long_descents: bool = False,
 ) -> WorkStructure:
-    """Construit une structure compatible avec le stimulus."""
+    """Construit une structure compatible avec le stimulus.
+
+    ``long_climbs`` / ``long_descents`` : la course visée a de longues
+    montées ou descentes ; les répétitions s'allongent en conséquence.
+    """
 
     if available_minutes <= 0:
         raise ValueError(
@@ -602,6 +615,7 @@ def build_work_structure(
         return _build_uphill_threshold(
             phase=phase,
             available_minutes=available_minutes,
+            long_climbs=long_climbs,
         )
 
     if stimulus is TrainingStimulus.UPHILL_STRENGTH:
@@ -618,7 +632,9 @@ def build_work_structure(
 
     if stimulus is TrainingStimulus.DOWNHILL_SPECIFICITY:
         return _build_downhill(
+            phase=phase,
             available_minutes=available_minutes,
+            long_descents=long_descents,
         )
 
     if stimulus in {
@@ -1303,6 +1319,7 @@ def _build_uphill_threshold(
     *,
     phase: TrainingPhase,
     available_minutes: int,
+    long_climbs: bool = False,
 ) -> WorkStructure:
     if phase in {
         TrainingPhase.FOUNDATION,
@@ -1337,6 +1354,23 @@ def _build_uphill_threshold(
                 repetitions=3,
                 work=10,
                 recovery=4,
+            ),
+        )
+
+    # Course aux longues montées : blocs plus longs en développement et
+    # en spécifique, pour tenir l'effort aussi longtemps que le jour J.
+    if long_climbs and phase in _COURSE_SPECIFIC_PHASES:
+        candidates = (
+            *candidates,
+            _minutes_interval(
+                repetitions=2,
+                work=15,
+                recovery=4,
+            ),
+            _minutes_interval(
+                repetitions=2,
+                work=20,
+                recovery=5,
             ),
         )
 
@@ -1480,8 +1514,10 @@ def _build_uphill_strength_endurance(
 def _build_downhill(
     *,
     available_minutes: int,
+    phase: TrainingPhase | None = None,
+    long_descents: bool = False,
 ) -> WorkStructure:
-    candidates = (
+    candidates: tuple[WorkInterval, ...] = (
         _minutes_interval(
             repetitions=4,
             work=3,
@@ -1498,6 +1534,23 @@ def _build_downhill(
             recovery=4,
         ),
     )
+
+    # Course aux longues descentes : descentes plus longues pour habituer
+    # les cuisses à l'excentrique prolongé.
+    if long_descents and phase in _COURSE_SPECIFIC_PHASES:
+        candidates = (
+            *candidates,
+            _minutes_interval(
+                repetitions=3,
+                work=6,
+                recovery=5,
+            ),
+            _minutes_interval(
+                repetitions=3,
+                work=8,
+                recovery=6,
+            ),
+        )
 
     return _best_interval_structure(
         stimulus=TrainingStimulus.DOWNHILL_SPECIFICITY,

@@ -5,6 +5,7 @@ from math import ceil
 
 from dataclasses import dataclass, replace
 
+from opencoach.planning.course_terrain import downhill_guidance, uphill_guidance
 from opencoach.planning.sessions.generator_port import (
     SessionGenerationRequest,
 )
@@ -163,7 +164,10 @@ class DeterministicSessionGenerator:
                 intent.stimuli
             ),
             blocks=blocks,
-            objective=recipe.objective,
+            objective=_course_objective(
+                recipe.objective,
+                request,
+            ),
             intensity_prescription=(
                 intensity_prescription
             ),
@@ -473,6 +477,7 @@ def _build_session_content(
         )
     )
 
+    terrain = request.course_terrain
     work_structure = (
         build_work_structure(
             stimulus=stimulus,
@@ -483,6 +488,8 @@ def _build_session_content(
             available_minutes=(
                 main_available
             ),
+            long_climbs=terrain is not None and terrain.long_climbs,
+            long_descents=terrain is not None and terrain.long_descents,
         )
     )
 
@@ -744,6 +751,32 @@ def _fueling_guidance(
     return (
         "Ravitaillement : 400–600 ml/h, 30–60 g de glucides/h après 1 h.",
     )
+
+
+_UPHILL_STIMULI = frozenset({
+    TrainingStimulus.UPHILL_THRESHOLD,
+    TrainingStimulus.UPHILL_STRENGTH,
+    TrainingStimulus.UPHILL_STRENGTH_ENDURANCE,
+})
+
+
+def _course_objective(
+    objective: str,
+    request: SessionGenerationRequest,
+) -> str:
+    """Objectif complété par le relief de la course visée."""
+
+    terrain = request.course_terrain
+    if terrain is None:
+        return objective
+    stimulus = request.slot.intent.primary_stimulus
+    if stimulus in _UPHILL_STIMULI:
+        guidance = uphill_guidance(terrain)
+    elif stimulus is TrainingStimulus.DOWNHILL_SPECIFICITY:
+        guidance = downhill_guidance(terrain)
+    else:
+        guidance = None
+    return f"{objective} {guidance}" if guidance else objective
 
 
 def _build_coach_notes(

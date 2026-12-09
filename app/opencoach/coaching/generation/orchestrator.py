@@ -15,10 +15,12 @@ ces responsabilités restent dans ``planning``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
 
+from opencoach.planning.course_terrain import CourseTerrain
 from opencoach.database.repositories.profile import (
     ProfileRepository,
 )
@@ -50,6 +52,12 @@ class AthleteWeeklyTrainingGenerationService:
     generation_service: (
         WeeklyTrainingGenerationService
     )
+
+    # Relief de la course visée (optionnel) : séances de côte et de
+    # descente calées sur le parcours GPX.
+    course_terrain_provider: (
+        Callable[[UUID, date], CourseTerrain | None] | None
+    ) = None
 
     def generate(
         self,
@@ -95,6 +103,14 @@ class AthleteWeeklyTrainingGenerationService:
                 physiology=physiology,
                 additional_context=(
                     additional_context
+                ),
+                course_terrain=(
+                    self.course_terrain_provider(
+                        athlete_profile_id,
+                        envelope.week_start,
+                    )
+                    if self.course_terrain_provider is not None
+                    else None
                 ),
             )
         )

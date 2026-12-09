@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from opencoach.planning.course_terrain import CourseTerrain
 from opencoach.planning.physiology.snapshot import (
     PhysiologicalCalibrationSnapshot,
 )
@@ -29,6 +30,15 @@ from .models import (
     GeneratedTrainingSession,
     GeneratedTrainingWeek,
 )
+
+
+# Séances qui suivent le relief de la course visée.
+_TERRAIN_STIMULI = frozenset({
+    TrainingStimulus.UPHILL_THRESHOLD,
+    TrainingStimulus.UPHILL_STRENGTH,
+    TrainingStimulus.UPHILL_STRENGTH_ENDURANCE,
+    TrainingStimulus.DOWNHILL_SPECIFICITY,
+})
 
 
 class WeeklyTrainingGenerationError(
@@ -56,6 +66,7 @@ class WeeklyTrainingGenerationService:
             str,
             ...,
         ] = (),
+        course_terrain: CourseTerrain | None = None,
     ) -> GeneratedTrainingWeek:
         """Génère toutes les séances de la semaine."""
 
@@ -114,6 +125,12 @@ class WeeklyTrainingGenerationService:
                     envelope.long_run_elevation_gain_m
                     if slot.intent.primary_stimulus
                     is TrainingStimulus.LONG_ENDURANCE
+                    else None
+                ),
+                course_terrain=(
+                    course_terrain
+                    if slot.intent.primary_stimulus
+                    in _TERRAIN_STIMULI
                     else None
                 ),
             )

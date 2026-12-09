@@ -29,6 +29,7 @@ from opencoach.planning.sessions.proposal import (
     SessionProposal,
 )
 from opencoach.planning.course_terrain import CourseTerrain
+from opencoach.planning.sessions.variant_preferences import VariantPreferences
 from opencoach.planning.weekly.session_intent_slot import (
     WeeklySessionIntentSlot,
 )
@@ -71,6 +72,9 @@ class SessionGenerationRequest:
 
     # Sortie longue « pic » avant la course : répétition générale.
     long_run_rehearsal: bool = False
+
+    # Séances favorites / à éviter choisies dans la bibliothèque.
+    variant_preferences: VariantPreferences | None = None
 
     def __post_init__(
         self,

@@ -1,6 +1,8 @@
 """Générateur déterministe de séances OpenCoach."""
 
 from __future__ import annotations
+
+from opencoach.planning.sessions.variant_preferences import rotation, using_preferences
 from math import ceil
 
 from dataclasses import dataclass, replace
@@ -77,6 +79,16 @@ class DeterministicSessionGenerator:
         validate_session_recipe_catalog()
 
     def generate_session(
+        self,
+        *,
+        request: SessionGenerationRequest,
+    ) -> SessionProposal:
+        """Séance concrète, avec les favoris / à éviter de l'athlète."""
+
+        with using_preferences(request.variant_preferences):
+            return self._generate_session(request=request)
+
+    def _generate_session(
         self,
         *,
         request: SessionGenerationRequest,
@@ -751,7 +763,7 @@ def _with_long_run_variant(
     else:
         if duration_minutes < _LONG_RUN_VARIANT_MINIMUM_MINUTES:
             return blocks
-        variants = _LONG_RUN_VARIANTS.get(request.phase)
+        variants = rotation(_LONG_RUN_VARIANTS.get(request.phase) or (), lambda text: text)
         if not variants:
             return blocks
         variant = variants[(request.phase_week_index - 1) % len(variants)]

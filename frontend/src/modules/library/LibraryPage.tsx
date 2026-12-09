@@ -6,7 +6,16 @@
 
 import { useEffect, useMemo, useState } from 'react'
 
-import { fetchSessionLibrary, type LibraryExercise, type LibraryFamily } from './libraryApi'
+import {
+  fetchSessionLibrary,
+  fetchSessionPreferences,
+  saveSessionPreference,
+  type LibraryExercise,
+  type LibraryFamily,
+  type SessionPreference,
+  type SessionPreferences,
+} from './libraryApi'
+import { PreferenceToggles } from './PreferenceToggles'
 
 const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
 
@@ -14,14 +23,32 @@ export function LibraryPage() {
   const [families, setFamilies] = useState<LibraryFamily[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<string>('all')
+  const [preferences, setPreferences] = useState<SessionPreferences>({})
 
   useEffect(() => {
     let active = true
     fetchSessionLibrary()
       .then(result => { if (active) setFamilies(result) })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Chargement impossible.') })
+    fetchSessionPreferences()
+      .then(result => { if (active) setPreferences(result) })
+      .catch(() => { /* préférences indisponibles : la page reste consultable */ })
     return () => { active = false }
   }, [])
+
+  function changePreference(name: string, next: SessionPreference | null) {
+    const previous = preferences
+    const optimistic = { ...preferences }
+    if (next) optimistic[name] = next
+    else delete optimistic[name]
+    setPreferences(optimistic)
+    saveSessionPreference(name, next)
+      .then(setPreferences)
+      .catch(reason => {
+        setPreferences(previous)
+        setError(reason instanceof Error ? reason.message : 'Préférence non enregistrée.')
+      })
+  }
 
   const total = useMemo(
     () => (families ?? []).reduce((sum, family) => sum + family.sessions.length, 0),
@@ -39,7 +66,8 @@ export function LibraryPage() {
         {families && (
           <p className="mt-2 text-[15px] text-[var(--oc-muted)]">
             {total} séances dans {families.length} familles. Le coach choisit selon ta phase,
-            ta prochaine course et le temps disponible.
+            ta prochaine course et le temps disponible. ♥ : il la proposera plus souvent ;
+            ⊘ : il ne la proposera plus.
           </p>
         )}
       </header>
@@ -76,7 +104,12 @@ export function LibraryPage() {
                 <ul className="mt-3 grid gap-2.5 md:grid-cols-2">
                   {family.sessions.map(session => (
                     <li key={session.name} className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3.5">
-                      <p className="text-[15px] font-semibold text-[var(--oc-text)]">{session.name}</p>
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-[15px] font-semibold text-[var(--oc-text)]">{session.name}</p>
+                        {session.preferable && (
+                          <PreferenceToggles name={session.name} value={preferences[session.name]} onChange={changePreference} />
+                        )}
+                      </div>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {session.phases.map(phase => (
                           <span key={phase} className="rounded-full bg-[var(--oc-accent-soft)] px-2 py-0.5 text-[13px] font-medium text-[var(--oc-accent)]">
@@ -85,7 +118,7 @@ export function LibraryPage() {
                         ))}
                       </div>
                       {session.exercises && session.exercises.length > 0
-                        ? <ExerciseList exercises={session.exercises} />
+                        ? <ExerciseList exercises={session.exercises} preferences={preferences} onChange={changePreference} />
                         : session.example && <SessionExample example={session.example} />}
                     </li>
                   ))}
@@ -99,11 +132,20 @@ export function LibraryPage() {
   )
 }
 
-function ExerciseList({ exercises }: { exercises: LibraryExercise[] }) {
+function ExerciseList({
+  exercises,
+  preferences,
+  onChange,
+}: {
+  exercises: LibraryExercise[]
+  preferences: SessionPreferences
+  onChange: (name: string, next: SessionPreference | null) => void
+}) {
   return (
     <ul className="mt-2 space-y-1.5">
       {exercises.map(exercise => (
-        <li key={exercise.label}>
+        <li key={exercise.label} className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
           {exercise.how ? (
             <details className="group">
               <summary className="cursor-pointer list-none text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">
@@ -117,6 +159,10 @@ function ExerciseList({ exercises }: { exercises: LibraryExercise[] }) {
             </details>
           ) : (
             <p className="text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">· {exercise.label}</p>
+          )}
+          </div>
+          {exercise.name && (
+            <PreferenceToggles name={exercise.name} value={preferences[exercise.name]} onChange={onChange} />
           )}
         </li>
       ))}

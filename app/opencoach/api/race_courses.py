@@ -77,6 +77,47 @@ def load_race(
     return race
 
 
+def race_day_heat(
+    race: Race,
+    points: list,
+    *,
+    duration_minutes: float | None,
+    usual_fluids_per_hour_ml: float | None,
+    today: date | None = None,
+) -> tuple[int | None, float | None]:
+    """Eau par heure majorée et température maximale prévues au départ du GPX.
+
+    Seulement pour une course prévue dans l'horizon des prévisions ;
+    Open-Meteo indisponible : quantités habituelles.
+    """
+    from opencoach.weather.race_weather import (
+        FORECAST_HORIZON_DAYS,
+        RaceWeatherError,
+        heat_adjusted_fluids,
+        race_forecast,
+    )
+
+    days_until = (race.date - (today or date.today())).days
+    if (
+        not points
+        or str(race.status) != "planned"
+        or not 0 <= days_until < FORECAST_HORIZON_DAYS
+    ):
+        return None, None
+    try:
+        weather = race_forecast(
+            latitude=points[0].latitude,
+            longitude=points[0].longitude,
+            race_date=race.date,
+            duration_minutes=duration_minutes,
+            start_time=race.start_time,
+        )
+    except RaceWeatherError:
+        return None, None
+    fluids = heat_adjusted_fluids(weather, usual_fluids_per_hour_ml)
+    return fluids, (weather or {}).get("temperature_max_c") if fluids else None
+
+
 def build_course_response(
     race: Race,
     record: RaceCourse,
@@ -102,6 +143,12 @@ def build_course_response(
 
     points = points_from_json(record.points)
     waypoints = waypoints_from_json(record.waypoints)
+    heat_fluids, heat_max = race_day_heat(
+        race,
+        points,
+        duration_minutes=total,
+        usual_fluids_per_hour_ml=plan_input.fluids_per_hour,
+    )
     plan = build_course_plan(
         points,
         waypoints,
@@ -111,7 +158,7 @@ def build_course_response(
             zone_three_max_bpm=plan_input.zone_three_max_bpm,
             zone_four_max_bpm=plan_input.zone_four_max_bpm,
             primary=plan_input.priority == "primary",
-            fluids_per_hour=plan_input.fluids_per_hour,
+            fluids_per_hour=heat_fluids or plan_input.fluids_per_hour,
             carbohydrates_per_hour=plan_input.carbohydrates_per_hour,
         ),
         climb_profile=load_climb_profile(db, athlete_profile_id=athlete_profile_id),
@@ -126,6 +173,8 @@ def build_course_response(
         total_minutes=total,
         time_basis=time_basis,
         pace_activity_count=plan.personal_activity_count,
+        heat_fluids_per_hour_ml=heat_fluids,
+        heat_temperature_max_c=heat_max,
         profile=[
             [round(point.distance_m / 1000, 3), point.elevation_m]
             for point in downsample(points, _PROFILE_POINTS)

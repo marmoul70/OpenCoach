@@ -31,6 +31,8 @@ export interface CoachTrajectoryWeek {
   raceWeek: boolean
   longRunTargetMinutes?: number
   longRunElevationGainM?: number
+  longRunRehearsal: boolean
+  weekendShock: boolean
 }
 
 
@@ -76,6 +78,8 @@ interface CoachTrajectoryWeekApiResponse {
   race_week?: boolean
   long_run_target_minutes?: number | null
   long_run_elevation_gain_m?: number | null
+  long_run_rehearsal?: boolean
+  weekend_shock?: boolean
 }
 
 
@@ -185,6 +189,9 @@ Promise<CoachTrajectory | null> {
           longRunElevationGainM:
             week.long_run_elevation_gain_m
             ?? undefined,
+
+          longRunRehearsal: week.long_run_rehearsal ?? false,
+          weekendShock: week.weekend_shock ?? false,
         }),
       ),
 

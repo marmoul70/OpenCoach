@@ -421,6 +421,34 @@ def _remind_checkin(
         )
 
 
+def _send_monthly_summary(
+    session,
+    *,
+    target: HealthTarget,
+    today: date,
+) -> str:
+    """Bilan du mois écoulé, du 1er au 3 du mois."""
+
+    from opencoach.services.monthly_summary import send_monthly_summary
+
+    try:
+        status = send_monthly_summary(
+            session,
+            athlete_profile_id=target.athlete_profile_id,
+            user_id=target.user_id,
+            today=today,
+        )
+    except Exception as exc:
+        rollback = getattr(session, "rollback", None)
+        if rollback is not None:
+            rollback()
+        print(f"[AVERTISSEMENT] Bilan du mois impossible : {exc}")
+        return "failed"
+    if status != "not_today":
+        print(f"[INFO] Bilan du mois : {status}.")
+    return status
+
+
 def _send_morning_briefing(
     session,
     *,
@@ -538,6 +566,12 @@ def main(
                     target=target,
                     today=today,
                 )
+
+            _send_monthly_summary(
+                session,
+                target=target,
+                today=today,
+            )
 
         if failures:
             print(

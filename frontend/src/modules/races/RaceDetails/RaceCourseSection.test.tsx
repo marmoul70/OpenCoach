@@ -81,6 +81,7 @@ describe('RaceCourseSection', () => {
     expect(screen.queryByRole('button', { name: /Montée · km 0/ })).toBeNull()
     fireEvent.click(await screen.findByRole('button', { name: /Tronçons et temps de passage/ }))
     expect(screen.getByText('Laisse rouler.')).toBeTruthy()
+    expect(screen.getByText(/modèle général/)).toBeTruthy()
     fireEvent.click(await screen.findByRole('button', { name: /Montée · km 0/ }))
 
     // Le tronçon choisi reste affiché sous la carte.

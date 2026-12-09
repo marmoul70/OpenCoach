@@ -13,6 +13,7 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
+from opencoach.services.climb_profile import load_climb_profile
 from opencoach.api.races import (
     get_race_repository,
     race_plan_input,
@@ -113,6 +114,7 @@ def build_course_response(
             fluids_per_hour=plan_input.fluids_per_hour,
             carbohydrates_per_hour=plan_input.carbohydrates_per_hour,
         ),
+        climb_profile=load_climb_profile(db, athlete_profile_id=athlete_profile_id),
     )
 
     return RaceCourseResponse(
@@ -123,6 +125,7 @@ def build_course_response(
         elevation_loss_m=record.elevation_loss_m,
         total_minutes=total,
         time_basis=time_basis,
+        pace_activity_count=plan.personal_activity_count,
         profile=[
             [round(point.distance_m / 1000, 3), point.elevation_m]
             for point in downsample(points, _PROFILE_POINTS)

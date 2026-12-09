@@ -14,6 +14,8 @@ import re
 import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass
 
+from opencoach.training.climb_profile import ClimbProfile
+
 
 MAX_GPX_BYTES = 15 * 1024 * 1024
 
@@ -99,6 +101,8 @@ class CoursePlan:
     total_minutes: float | None
     sections: tuple[CourseSection, ...]
     waypoints: tuple[WaypointPass, ...]
+    # Sorties ayant servi à caler les montées et descentes (None : modèle général).
+    personal_activity_count: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -416,8 +420,13 @@ def build_course_plan(
     *,
     total_minutes: float | None,
     context: PaceContext | None = None,
+    climb_profile: ClimbProfile | None = None,
 ) -> CoursePlan:
-    """Tronçons, temps de passage et consignes pour un temps visé."""
+    """Tronçons, temps de passage et consignes pour un temps visé.
+
+    Avec ``climb_profile``, le poids de chaque tronçon suit l'allure
+    réelle de l'athlète selon la pente ; sinon le modèle général.
+    """
 
     context = context or PaceContext()
     points = list(points)
@@ -426,12 +435,18 @@ def build_course_plan(
         _measure(points, start, end) for start, end in bounds
     ]
 
-    efforts = [
-        section["distance_km"]
-        + section["gain"] / 100
-        + section["loss"] / _DESCENT_EFFORT_DIVISOR
-        for section in raw_sections
-    ]
+    if climb_profile is not None:
+        efforts = [
+            _personal_effort(points, start, end, climb_profile)
+            for start, end in bounds
+        ]
+    else:
+        efforts = [
+            section["distance_km"]
+            + section["gain"] / 100
+            + section["loss"] / _DESCENT_EFFORT_DIVISOR
+            for section in raw_sections
+        ]
     total_distance = points[-1].distance_m / 1000 if points else 0.0
     weights = []
     for section, effort in zip(raw_sections, efforts):
@@ -473,7 +488,38 @@ def build_course_plan(
         total_minutes=total_minutes,
         sections=tuple(sections),
         waypoints=tuple(passes),
+        personal_activity_count=(
+            climb_profile.activity_count if climb_profile is not None else None
+        ),
     )
+
+
+# Longueur des pas pour appliquer le profil personnel.
+_PERSONAL_STEP_M = 100.0
+
+
+def _personal_effort(
+    points: list[CoursePoint],
+    start: int,
+    end: int,
+    profile: ClimbProfile,
+) -> float:
+    """Effort d'un tronçon en km à plat, pas de 100 m selon la pente."""
+
+    effort = 0.0
+    anchor = start
+    for index in range(start + 1, end + 1):
+        length = points[index].distance_m - points[anchor].distance_m
+        if length < _PERSONAL_STEP_M and index < end:
+            continue
+        if length <= 0:
+            continue
+        first = points[anchor].elevation_m
+        last = points[index].elevation_m
+        grade = 0.0 if first is None or last is None else (last - first) / length
+        effort += length / 1000 * profile.factor(grade)
+        anchor = index
+    return effort
 
 
 def _section_bounds(points: list[CoursePoint]) -> list[tuple[int, int]]:

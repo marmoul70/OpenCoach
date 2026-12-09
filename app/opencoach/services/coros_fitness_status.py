@@ -134,6 +134,11 @@ def refresh_fitness_status_safely(
         db.rollback()
         (log or logger).exception("Relevé des bilans COROS impossible.")
 
+    # Seuil 1 : aucune source ne le donne, on l'estime s'il manque.
+    from opencoach.services.aerobic_threshold import fill_missing_aerobic_threshold_safely
+
+    fill_missing_aerobic_threshold_safely(db, athlete_profile_id)
+
 
 def fresh_recovery_percent(
     db: Session,

@@ -71,8 +71,8 @@ const TREND_TILES: Array<{
 }> = [
   { key: 'hrv', label: 'HRV nocturne', section: 'recovery', color: 'var(--oc-accent)' },
   { key: 'resting_hr', label: 'FC au repos', section: 'cardio', color: 'var(--oc-zone-5)' },
-  { key: 'sleep_score', label: 'Score sommeil', section: 'sleep', color: 'var(--oc-zone-1)' },
-  { key: 'sleep_seconds', label: 'Durée de sommeil', section: 'sleep', color: 'var(--oc-zone-1)' },
+  { key: 'sleep_score', label: 'Score sommeil', section: 'sleep', color: 'var(--oc-neutral-mark)' },
+  { key: 'sleep_seconds', label: 'Durée de sommeil', section: 'sleep', color: 'var(--oc-neutral-mark)' },
   { key: 'fitness_ctl', label: 'Forme (CTL)', section: 'recovery', color: 'var(--oc-zone-2)' },
   { key: 'fatigue_atl', label: 'Fatigue (ATL)', section: 'recovery', color: 'var(--oc-zone-4)' },
   { key: 'stress_avg', label: 'Stress moyen', section: 'recovery', color: 'var(--oc-zone-3)' },

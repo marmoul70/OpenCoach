@@ -12,7 +12,7 @@ import { fetchFeelingLoad, type FeelingLoad } from './feelingLoadApi'
 import { dayTitle } from './dayTitle'
 import { RatingStrips } from './RatingStrips'
 
-const LOAD_COLOR = 'var(--oc-zone-1)'
+const LOAD_COLOR = 'var(--oc-neutral-mark)'
 export function FeelingLoadCard() {
   const [data, setData] = useState<FeelingLoad | null>(null)
 

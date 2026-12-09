@@ -1,18 +1,29 @@
 /**
- * Archive Strava (« Télécharger vos données ») : liste des sorties à
- * importer, avec leur nom et leur type lus dans activities.csv.
+ * Import en lot depuis Strava ou n'importe quels fichiers ZIP : toutes
+ * les sorties (FIT, GPX, TCX, éventuellement .gz) trouvées dans les
+ * archives, où qu'elles soient. Pour une archive Strava, nom et type
+ * sont lus dans activities.csv.
  */
 
 import type { ZipEntry } from '../../../core/zip/zipReader'
 
 export interface ArchiveActivity {
-  entry: ZipEntry
+  // Archive ZIP qui contient la sortie, ou le fichier lui-même.
+  source: Blob
+  entry?: ZipEntry
+  size: number
   fileName: string
   name?: string
   sport?: string
 }
 
-const ACTIVITY_FILE = /^(?:.*\/)?activities\/[^/]+\.(?:fit|gpx|tcx)(?:\.gz)?$/i
+const ACTIVITY_FILE = /\.(?:fit|gpx|tcx)(?:\.gz)?$/i
+// Fichiers parasites des archives créées sur Mac.
+const JUNK = /(?:^|\/)(?:__MACOSX\/|\.)/
+
+export function isActivityFile(name: string): boolean {
+  return ACTIVITY_FILE.test(name) && !JUNK.test(name)
+}
 // Au-delà, le serveur refuse le fichier (25 Mo).
 export const MAX_ACTIVITY_BYTES = 25 * 1024 * 1024
 
@@ -68,13 +79,13 @@ export function activityMetadata(csv: string): Map<string, { name?: string; spor
   return metadata
 }
 
-export function archiveActivities(entries: ZipEntry[], csv: string | null): ArchiveActivity[] {
+export function archiveActivities(source: Blob, entries: ZipEntry[], csv: string | null): ArchiveActivity[] {
   const metadata = csv ? activityMetadata(csv) : new Map()
   return entries
-    .filter(entry => ACTIVITY_FILE.test(entry.name))
+    .filter(entry => isActivityFile(entry.name) && !entry.name.endsWith('/'))
     .map(entry => {
       const fileName = entry.name.split('/').pop()!
-      return { entry, fileName, ...metadata.get(fileName.toLowerCase()) }
+      return { source, entry, size: entry.compressedSize, fileName, ...metadata.get(fileName.toLowerCase()) }
     })
 }
 

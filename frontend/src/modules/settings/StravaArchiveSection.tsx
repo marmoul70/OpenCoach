@@ -1,8 +1,9 @@
 /**
- * Réglages → Archive Strava : importe tout l'historique d'un coup.
- * Le navigateur ouvre l'archive et envoie les sorties une par une
- * (pas de limite de taille d'envoi) ; une sortie déjà présente
- * (COROS, Intervals.icu, import précédent) n'est jamais dupliquée.
+ * Réglages → Strava : import en lot de l'archive Strava ou de
+ * n'importe quels fichiers ZIP (tous les .fit, .gpx, .tcx trouvés) et
+ * de fichiers de sortie déposés tels quels. Le navigateur ouvre les
+ * archives et envoie les sorties une par une (pas de limite de taille
+ * d'envoi) ; une sortie déjà présente n'est jamais dupliquée.
  */
 
 import { useRef } from 'react'
@@ -26,21 +27,27 @@ export function StravaArchiveSection() {
       <div className={CARD}>
         <div className="flex items-center gap-2">
           <FileArchive className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
-          <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Importer tout ton historique Strava</h3>
+          <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Importer tes sorties en lot</h3>
         </div>
         <p className="text-[13px] leading-[1.55] text-[var(--oc-muted)]">
-          Sur strava.com : Paramètres → Mon compte → « Télécharger ou supprimer votre compte » →
-          « Demander une archive ». Strava t’envoie un lien vers un fichier ZIP : choisis-le ici.
-          Les sorties déjà présentes (COROS, Intervals.icu) ne sont pas dupliquées, et tu peux
-          relancer l’import sans risque.
+          Choisis un ou plusieurs fichiers ZIP : tous les fichiers .fit (et .gpx, .tcx) qu’ils
+          contiennent sont extraits et importés, où qu’ils soient rangés. Tu peux aussi choisir
+          directement des fichiers .fit. Pour tout ton historique Strava : sur strava.com,
+          Paramètres → Mon compte → « Télécharger ou supprimer votre compte » → « Demander une
+          archive ». Les sorties déjà présentes (COROS, Intervals.icu) ne sont pas dupliquées,
+          et tu peux relancer l’import sans risque.
         </p>
         <input
           ref={input}
           type="file"
-          accept=".zip,application/zip"
-          aria-label="Archive Strava"
+          multiple
+          accept=".zip,.fit,.gpx,.tcx,.gz,application/zip"
+          aria-label="Fichiers ZIP ou FIT"
           className="hidden"
-          onChange={event => void state.chooseArchive(event.target.files?.[0])}
+          onChange={event => {
+            void state.chooseFiles(event.target.files)
+            event.target.value = ''
+          }}
         />
         <button
           type="button"
@@ -49,7 +56,7 @@ export function StravaArchiveSection() {
           onClick={() => input.current?.click()}
         >
           <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-          {state.reading ? 'Lecture de l’archive…' : 'Choisir l’archive (.zip)'}
+          {state.reading ? 'Lecture des fichiers…' : 'Choisir des fichiers ZIP ou FIT'}
         </button>
         {state.error && <p className="text-[13px] text-[var(--oc-danger)]">{state.error}</p>}
       </div>
@@ -57,7 +64,8 @@ export function StravaArchiveSection() {
       {state.activities && total > 0 && (
         <div className={CARD}>
           <p className="text-[14px] font-semibold text-[var(--oc-text)]">
-            {total} sortie{total > 1 ? 's' : ''} trouvée{total > 1 ? 's' : ''} dans {state.archive?.name}
+            {total} sortie{total > 1 ? 's' : ''} trouvée{total > 1 ? 's' : ''} dans{' '}
+            {state.sources.length === 1 ? state.sources[0] : `${state.sources.length} fichiers`}
           </p>
           {(state.running || state.finished) && (
             <>

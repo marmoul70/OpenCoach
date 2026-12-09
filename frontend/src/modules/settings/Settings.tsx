@@ -108,10 +108,10 @@ SettingsNavigationItem[] = [
   },
   {
     id: 'strava',
-    label: 'Archive Strava',
+    label: 'Strava',
     shortLabel: 'Strava',
     description:
-      'Importer tout ton historique Strava.',
+      'Import en lot : archive Strava, fichiers ZIP ou FIT.',
     group: 'Connexions',
     icon: FileArchive,
   },

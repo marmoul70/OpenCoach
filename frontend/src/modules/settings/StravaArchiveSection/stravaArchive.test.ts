@@ -16,6 +16,7 @@ describe('archive Strava', () => {
     const entry = (name: string) => ({ name, method: 0, compressedSize: 1, size: 1, localHeaderOffset: 0 })
     const csv = 'Activity ID,Activity Name,Activity Type,Filename\n2,Footing,Run,activities/2.fit.gz\n'
     const found = archiveActivities(
+      new Blob([]),
       [entry('activities/2.fit.gz'), entry('activities/3.tcx'), entry('media/photo.jpg'), entry('profile.csv')],
       csv,
     )

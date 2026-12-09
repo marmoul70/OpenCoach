@@ -299,6 +299,21 @@ _STRENGTH_COOLDOWN = SessionGuidanceStep(
 _EXERCISE_ITEM_PATTERN = re.compile(r"\s*(\d+\))\s*")
 
 
+_EXERCISE_NAME_PATTERN = re.compile(r"^\d+\)\s*(.+?)\s+\d+\s×\s")
+
+
+def _with_exercise_guide(line: str) -> str:
+    """Ajoute sous l'exercice comment le faire et l'erreur à éviter."""
+
+    from opencoach.planning.sessions.prescription.exercise_guide import guide_for
+
+    match = _EXERCISE_NAME_PATTERN.match(line)
+    guide = guide_for(match.group(1)) if match else None
+    if guide is None:
+        return line
+    return f"{line}\n   → {guide.describe()}"
+
+
 def _format_exercise_list(
     description: str,
 ) -> str:
@@ -322,7 +337,7 @@ def _format_exercise_list(
         if item.strip(" ;.")
     ]
     lines = [
-        f"{items[index]} {items[index + 1]}"
+        _with_exercise_guide(f"{items[index]} {items[index + 1]}")
         for index in range(0, len(items) - 1, 2)
         if re.fullmatch(r"\d+\)", items[index])
     ]

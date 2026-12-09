@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 
-import { fetchSessionLibrary, type LibraryFamily } from './libraryApi'
+import { fetchSessionLibrary, type LibraryExercise, type LibraryFamily } from './libraryApi'
 
 const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
 
@@ -84,7 +84,9 @@ export function LibraryPage() {
                           </span>
                         ))}
                       </div>
-                      {session.example && <SessionExample example={session.example} />}
+                      {session.exercises && session.exercises.length > 0
+                        ? <ExerciseList exercises={session.exercises} />
+                        : session.example && <SessionExample example={session.example} />}
                     </li>
                   ))}
                 </ul>
@@ -94,6 +96,31 @@ export function LibraryPage() {
         </>
       )}
     </main>
+  )
+}
+
+function ExerciseList({ exercises }: { exercises: LibraryExercise[] }) {
+  return (
+    <ul className="mt-2 space-y-1.5">
+      {exercises.map(exercise => (
+        <li key={exercise.label}>
+          {exercise.how ? (
+            <details className="group">
+              <summary className="cursor-pointer list-none text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">
+                · {exercise.label}
+                <span className="ml-1 text-[var(--oc-accent)] group-open:hidden">· comment faire</span>
+              </summary>
+              <p className="mt-1 pl-3 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
+                {exercise.how}
+                <span className="block text-[var(--oc-warning)]">À éviter : {exercise.avoid}</span>
+              </p>
+            </details>
+          ) : (
+            <p className="text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">· {exercise.label}</p>
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }
 

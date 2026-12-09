@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from opencoach.planning.sessions.generators import deterministic
 from opencoach.planning.sessions.prescription import intervals as iv
 from opencoach.planning.sessions.prescription import strength as st
+from opencoach.planning.sessions.prescription.exercise_guide import guide_for
 from opencoach.planning.weekly import variety_rotation as vr
 from opencoach.planning.weekly.training_envelope import TrainingPhase
 
@@ -33,10 +34,18 @@ _LEVEL_LABELS = {
 
 
 @dataclass(frozen=True, slots=True)
+class LibraryExercise:
+    label: str
+    how: str
+    avoid: str
+
+
+@dataclass(frozen=True, slots=True)
 class LibrarySession:
     name: str
     phases: tuple[str, ...]
     example: str
+    exercises: tuple[LibraryExercise, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +93,14 @@ def _strength_sessions(library: dict, title: str) -> tuple[LibrarySession, ...]:
             name=f"{title} · {_LEVEL_LABELS[level]}",
             phases=(_LEVEL_LABELS[level],),
             example="; ".join(exercise.describe() for exercise in exercises),
+            exercises=tuple(
+                LibraryExercise(
+                    label=exercise.describe(),
+                    how=guide.how if (guide := guide_for(exercise.name)) else "",
+                    avoid=guide.avoid if guide else "",
+                )
+                for exercise in exercises
+            ),
         )
         for level, exercises in library.items()
     )

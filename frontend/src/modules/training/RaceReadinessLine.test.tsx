@@ -36,6 +36,8 @@ function week(
     focusRaceDate: '2027-02-06',
     focusRacePrimary: false,
     raceWeek: false,
+    longRunRehearsal: false,
+    weekendShock: false,
     longRunTargetMinutes: 200,
     longRunElevationGainM: 500,
     ...overrides,

@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from opencoach.planning.weekly.variety_rotation import WEEKEND_SHOCK_DAYS_BEFORE_PEAK, is_long_trail
 from uuid import UUID
 
 from opencoach.database.repositories.sql_daily_checkin import (
@@ -369,10 +370,28 @@ def _with_race_readiness(
                     "long_run_elevation_gain_m": (
                         readiness.long_run_elevation_gain_m
                     ),
+                    "long_run_rehearsal": (
+                        readiness.peak_week_start == week.week_start
+                    ),
+                    "weekend_shock": _weekend_shock_week(week, readiness),
                 }
             )
         )
     return enriched
+
+
+def _weekend_shock_week(week: CoachTrajectoryWeekResponse, readiness) -> bool:
+    """Mêmes règles que ``apply_weekend_shock`` : long trail, 2 et 4 semaines avant le pic."""
+
+    focus = readiness.focus
+    return bool(
+        focus is not None
+        and readiness.peak_week_start is not None
+        and week.week_type == "loading"
+        and week.phase in {"build", "specific"}
+        and is_long_trail(distance_km=focus.distance_km, elevation_gain_m=focus.elevation_gain_m)
+        and (readiness.peak_week_start - week.week_start).days in WEEKEND_SHOCK_DAYS_BEFORE_PEAK
+    )
 
 
 @router.get(

@@ -170,6 +170,11 @@ bash ./scripts/maintenance/shellcheck.sh
    baisse ≥ 0,8 point sur 5 jours, charge 7 j ≥ +20 % vs 3 semaines d'avant), `GET /api/training-stats/feeling-load`,
    `DailyTrainingLoadService.calculate_range` (2 requêtes pour toute la période), `health/FeelingLoad/` (barres de charge +
    cases de notes alignées jour par jour, pas de double axe).
+   « Ta préparation » dans la fiche d'une course à venir (PR #157, `RaceDetails/RacePreparationSection.tsx`) : semaines de
+   `/api/coach/trajectory` dont la course préparée est celle-ci, sortie longue visée, J-x ; la trajectoire expose
+   `long_run_rehearsal` (semaine du pic) et `weekend_shock` (`api/coach._weekend_shock_week`, mêmes règles que
+   `apply_weekend_shock`). Les prédictions COROS ne sont gardées que depuis le 2026-12-08 (`fitness_assessment`) :
+   courbe des prédictions à faire quand l'historique sera suffisant.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

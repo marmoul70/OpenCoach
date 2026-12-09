@@ -212,6 +212,10 @@ class CoachTrajectoryWeekResponse(BaseModel):
     race_week: bool = False
     long_run_target_minutes: float | None = None
     long_run_elevation_gain_m: float | None = None
+    # Semaine de la sortie longue « pic », jouée en répétition générale.
+    long_run_rehearsal: bool = False
+    # Week-end choc (long trail) : deux sorties longues deux jours de suite.
+    weekend_shock: bool = False
 
 
 class CoachTrajectoryRaceResponse(BaseModel):

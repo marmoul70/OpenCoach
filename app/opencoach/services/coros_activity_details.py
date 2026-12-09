@@ -134,6 +134,85 @@ def import_coros_activity_details(
     return result
 
 
+def import_single_activity_detail(
+    db: Session,
+    athlete_profile_id: UUID,
+    activity: Activity,
+    client: Any,
+    *,
+    download: Downloader | None = None,
+) -> str:
+    """Importe à la demande le détail d'une sortie COROS, quelle que soit sa date.
+
+    Retourne ``imported``, ``already`` (détail déjà présent),
+    ``unsupported`` (sport inconnu), ``quota`` (COROS refuse, souvent le
+    quota journalier) ou ``failed`` (fichier illisible).
+    """
+
+    if activity.provider != "coros" or activity.athlete_profile_id != athlete_profile_id:
+        return "unsupported"
+    repository = SqlActivityDetailRepository(db)
+    if repository.get_activity_detail(athlete_profile_id, activity.id) is not None:
+        return "already"
+    label_id = activity.provider_activity_id
+    sport_code = (
+        _sport_codes_from_snapshots(db, athlete_profile_id).get(label_id)
+        or _SPORT_CODES.get(activity.sport_type)
+    )
+    if sport_code is None:
+        return "unsupported"
+    try:
+        url = _fit_url(client, label_id, sport_code)
+        detail, device = read_coros_fit((download or download_fit)(url), label_id)
+        if device and not activity.device_name:
+            activity.device_name = device[:120]
+        repository.save_activity_detail(athlete_profile_id, detail)
+    except CorosMcpToolError:
+        logger.warning("COROS refuse le fichier FIT de %s.", label_id)
+        return "quota"
+    except (CorosFitError, ActivityRepositoryError, httpx.HTTPError, ValueError) as exc:
+        db.rollback()
+        logger.warning("Détail FIT COROS %s impossible : %s", label_id, exc)
+        return "failed"
+    db.commit()
+    return "imported"
+
+
+def coros_access_token(db: Session, athlete_profile_id: UUID) -> str | None:
+    """Jeton COROS valide (renouvelé et conservé si besoin), ou None."""
+
+    import json
+    import os
+
+    from opencoach.integrations.coros.oauth import CorosOAuthClientService
+    from opencoach.integrations.coros.tokens import refresh_secret_if_needed
+    from opencoach.security import SecretCipher
+
+    connection = db.scalar(select(IntegrationConnection).where(
+        IntegrationConnection.athlete_profile_id == athlete_profile_id,
+        IntegrationConnection.provider == "coros",
+    ))
+    if connection is None or not connection.enabled or connection.encrypted_secret is None:
+        return None
+    cipher = SecretCipher.from_env()
+    secret = json.loads(cipher.decrypt(connection.encrypted_secret))
+    if secret.get("status") != "connected":
+        return None
+    oauth = CorosOAuthClientService(
+        redirect_uri=os.getenv("OPENCOACH_COROS_REDIRECT_URI", "http://127.0.0.1:43123/callback")
+    )
+    refreshed = refresh_secret_if_needed(
+        secret, oauth, now=datetime.now(timezone.utc).timestamp()
+    )
+    # Un jeton renouvelé doit être conservé, sinon le suivant échoue.
+    if refreshed != secret:
+        connection.encrypted_secret = cipher.encrypt(
+            json.dumps(refreshed, separators=(",", ":"))
+        )
+        db.commit()
+    return refreshed.get("access_token")
+
+
 def _activities_without_detail(
     db: Session,
     athlete_profile_id: UUID,

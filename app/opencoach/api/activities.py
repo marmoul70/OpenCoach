@@ -432,12 +432,17 @@ async def import_fit_file(
     request: Request,
     file_name: str = Query(default="sortie.fit", max_length=255),
     race_id: UUID | None = Query(default=None),
+    name: str | None = Query(default=None, max_length=200),
+    sport: str | None = Query(default=None, max_length=100),
+    archive: bool = Query(default=False),
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Importe une sortie depuis un fichier FIT envoyé brut (export Strava…).
+    """Importe une sortie depuis un fichier FIT, GPX ou TCX envoyé brut.
 
     ``race_id`` : associe aussitôt la sortie à cette course.
+    ``name``, ``sport``, ``archive`` : sortie lue dans une archive Strava
+    (le navigateur ouvre le ZIP et envoie les sorties une par une).
     """
     from opencoach.database.repositories.sql_race import (
         RaceRepositoryError,
@@ -447,7 +452,7 @@ async def import_fit_file(
     from opencoach.services.fit_import import (
         MAX_FIT_BYTES,
         PROVIDER_LABELS,
-        import_fit_activity,
+        import_activity_file,
     )
 
     declared = request.headers.get("content-length")
@@ -462,7 +467,15 @@ async def import_fit_file(
         raise HTTPException(status_code=422, detail="Le fichier est vide.")
 
     try:
-        result = import_fit_activity(db, athlete_profile_id, bytes(data), file_name=file_name)
+        result = import_activity_file(
+            db,
+            athlete_profile_id,
+            bytes(data),
+            file_name=file_name,
+            name=name,
+            sport=sport,
+            source="Archive Strava" if archive else "Fichier FIT",
+        )
     except FitFileError as exc:
         db.rollback()
         raise HTTPException(status_code=422, detail=str(exc)) from exc

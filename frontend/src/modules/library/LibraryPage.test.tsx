@@ -33,6 +33,8 @@ describe('LibraryPage', () => {
     render(<LibraryPage />)
     expect(await screen.findByText('Seuil 1 long')).toBeTruthy()
     expect(screen.getByText('2 séances dans 2 familles.', { exact: false })).toBeTruthy()
+    expect(screen.queryByText('À éviter : arrondir le dos.')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Comment faire : Rowing élastique' }))
     expect(screen.getByText('Serre les omoplates.', { exact: false })).toBeTruthy()
     expect(screen.getByText('À éviter : arrondir le dos.')).toBeTruthy()
 

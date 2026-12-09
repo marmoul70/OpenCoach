@@ -9,7 +9,13 @@ vi.mock('./libraryApi', () => ({
     },
     {
       key: 'strength_body', title: 'Renforcement tronc, haut du corps, corps entier', description: 'Alternance.',
-      sessions: [{ name: 'Haut du corps · Base', phases: ['Base'], example: 'Pompes 3 × 10; Rowing élastique 3 × 12' }],
+      sessions: [{
+        name: 'Haut du corps · Base', phases: ['Base'], example: 'Pompes 3 × 10; Rowing élastique 3 × 12',
+        exercises: [
+          { label: 'Pompes 3 × 10', how: 'Corps gainé.', avoid: 'les fesses en l’air.' },
+          { label: 'Rowing élastique 3 × 12', how: 'Serre les omoplates.', avoid: 'arrondir le dos.' },
+        ],
+      }],
     },
   ]),
 }))
@@ -23,7 +29,8 @@ describe('LibraryPage', () => {
     render(<LibraryPage />)
     expect(await screen.findByText('Seuil 1 long')).toBeTruthy()
     expect(screen.getByText('2 séances dans 2 familles.', { exact: false })).toBeTruthy()
-    expect(screen.getByText('· Rowing élastique 3 × 12')).toBeTruthy()
+    expect(screen.getByText('Serre les omoplates.', { exact: false })).toBeTruthy()
+    expect(screen.getByText('À éviter : arrondir le dos.')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('tab', { name: 'Seuil 1 (SV1)' }))
     expect(screen.queryByText('Haut du corps · Base')).toBeNull()

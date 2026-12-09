@@ -1,9 +1,16 @@
 /** Bibliothèque des séances du coach (catalogue construit par le moteur). */
 
+export interface LibraryExercise {
+  label: string
+  how: string
+  avoid: string
+}
+
 export interface LibrarySession {
   name: string
   phases: string[]
   example: string
+  exercises?: LibraryExercise[]
 }
 
 export interface LibraryFamily {

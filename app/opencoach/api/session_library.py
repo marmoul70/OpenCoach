@@ -18,7 +18,15 @@ def get_session_library() -> dict:
                 "title": family.title,
                 "description": family.description,
                 "sessions": [
-                    {"name": session.name, "phases": list(session.phases), "example": session.example}
+                    {
+                        "name": session.name,
+                        "phases": list(session.phases),
+                        "example": session.example,
+                        "exercises": [
+                            {"label": item.label, "how": item.how, "avoid": item.avoid}
+                            for item in session.exercises
+                        ],
+                    }
                     for session in family.sessions
                 ],
             }

@@ -616,12 +616,14 @@ def build_work_structure(
             phase=phase,
             available_minutes=available_minutes,
             long_climbs=long_climbs,
+            phase_week_index=phase_week_index,
         )
 
     if stimulus is TrainingStimulus.UPHILL_STRENGTH:
         return _build_uphill_strength(
             phase=phase,
             available_minutes=available_minutes,
+            phase_week_index=phase_week_index,
         )
 
     if stimulus is TrainingStimulus.UPHILL_STRENGTH_ENDURANCE:
@@ -635,7 +637,19 @@ def build_work_structure(
             phase=phase,
             available_minutes=available_minutes,
             long_descents=long_descents,
+            phase_week_index=phase_week_index,
         )
+
+    if stimulus is TrainingStimulus.AEROBIC_ENDURANCE and available_minutes >= 30:
+        # Endurance active : blocs au seuil 1 (SV1), forme tournante.
+        rotating = _first_fitting_variant(
+            stimulus=stimulus,
+            variants=_SV1_VARIANTS,
+            available_minutes=available_minutes,
+            phase_week_index=phase_week_index,
+        )
+        if rotating is not None:
+            return rotating
 
     if stimulus in {
         TrainingStimulus.AEROBIC_EASY,
@@ -1045,6 +1059,8 @@ _VO2MAX_BASE_VARIANTS = (
     ("30/30", _repeat_variant(work_seconds=30, recovery_seconds=30, minimum=10, maximum=20)),
     ("1 min / 1 min", _repeat_variant(work_seconds=60, recovery_seconds=60, minimum=6, maximum=12)),
     ("Pyramide", _pyramid_variant(steps_by_size=((1, 2, 3, 2, 1), (1, 2, 1)), recovery_ratio=0.75)),
+    ("40/20", _repeat_variant(work_seconds=40, recovery_seconds=20, minimum=10, maximum=16)),
+    ("2 min / 1 min 30", _repeat_variant(work_seconds=120, recovery_seconds=90, minimum=5, maximum=8)),
 )
 
 _VO2MAX_DEVELOPMENT_VARIANTS = (
@@ -1052,6 +1068,9 @@ _VO2MAX_DEVELOPMENT_VARIANTS = (
     ("Pyramide", _pyramid_variant(steps_by_size=((1, 2, 3, 4, 3, 2, 1), (1, 2, 3, 2, 1)), recovery_ratio=0.6)),
     ("30/30", _repeat_variant(work_seconds=30, recovery_seconds=30, minimum=12, maximum=24)),
     ("Fartlek 3-2-1", _fartlek_variant),
+    ("4 min / 2 min", _repeat_variant(work_seconds=240, recovery_seconds=120, minimum=4, maximum=5)),
+    ("45/15", _repeat_variant(work_seconds=45, recovery_seconds=15, minimum=12, maximum=20)),
+    ("1 min 30 / 1 min", _repeat_variant(work_seconds=90, recovery_seconds=60, minimum=6, maximum=10)),
 )
 
 
@@ -1095,10 +1114,12 @@ def _rotating_vo2max(
     )
 
 
+# Seuil 2 (SV2) : effort soutenu, environ l'allure tenue une heure en course.
 _THRESHOLD_BASE_VARIANTS = (
     ("Seuil fractionné", _repeat_variant(work_seconds=360, recovery_seconds=120, minimum=2, maximum=3)),
     ("Seuil court", _repeat_variant(work_seconds=300, recovery_seconds=90, minimum=3, maximum=4)),
     ("Seuil long", _repeat_variant(work_seconds=600, recovery_seconds=180, minimum=2, maximum=2)),
+    ("Seuil moyen", _repeat_variant(work_seconds=480, recovery_seconds=120, minimum=2, maximum=3)),
 )
 
 _THRESHOLD_DEVELOPMENT_VARIANTS = (
@@ -1106,6 +1127,51 @@ _THRESHOLD_DEVELOPMENT_VARIANTS = (
     ("Seuil 2 × 15", _repeat_variant(work_seconds=900, recovery_seconds=180, minimum=2, maximum=2)),
     ("Seuil 8 min", _repeat_variant(work_seconds=480, recovery_seconds=120, minimum=3, maximum=4)),
     ("Seuil 5 min", _repeat_variant(work_seconds=300, recovery_seconds=60, minimum=4, maximum=6)),
+    ("Seuil très long", _repeat_variant(work_seconds=720, recovery_seconds=150, minimum=2, maximum=3)),
+    ("Seuil en courtes fractions", _repeat_variant(work_seconds=240, recovery_seconds=60, minimum=5, maximum=6)),
+    ("Pyramide au seuil", _pyramid_variant(steps_by_size=((6, 8, 10, 8, 6), (5, 8, 5)), recovery_ratio=0.25, max_rounds=1)),
+)
+
+# Seuil 1 (SV1) : endurance active, nettement plus soutenue que le footing
+# mais encore loin de l'essoufflement ; blocs longs, récupérations courtes.
+_SV1_VARIANTS = (
+    ("Seuil 1 en blocs", _repeat_variant(work_seconds=600, recovery_seconds=120, minimum=2, maximum=3)),
+    ("Seuil 1 long", _repeat_variant(work_seconds=900, recovery_seconds=180, minimum=2, maximum=2)),
+    ("Seuil 1 court", _repeat_variant(work_seconds=480, recovery_seconds=90, minimum=3, maximum=4)),
+    ("Seuil 1 très long", _repeat_variant(work_seconds=1200, recovery_seconds=180, minimum=2, maximum=2)),
+)
+
+# Côtes et descentes : une forme différente chaque semaine de la phase.
+_UPHILL_THRESHOLD_BASE_VARIANTS = (
+    ("Montées moyennes", _repeat_variant(work_seconds=240, recovery_seconds=120, minimum=3, maximum=4)),
+    ("Montées longues", _repeat_variant(work_seconds=360, recovery_seconds=180, minimum=2, maximum=3)),
+    ("Montées courtes", _repeat_variant(work_seconds=180, recovery_seconds=120, minimum=4, maximum=5)),
+)
+_UPHILL_THRESHOLD_DEVELOPMENT_VARIANTS = (
+    ("Montées moyennes", _repeat_variant(work_seconds=300, recovery_seconds=180, minimum=3, maximum=4)),
+    ("Montées longues", _repeat_variant(work_seconds=480, recovery_seconds=180, minimum=2, maximum=3)),
+    ("Montées très longues", _repeat_variant(work_seconds=600, recovery_seconds=240, minimum=2, maximum=3)),
+    ("Montées courtes", _repeat_variant(work_seconds=180, recovery_seconds=120, minimum=5, maximum=6)),
+)
+_UPHILL_THRESHOLD_LONG_CLIMB_VARIANTS = (
+    ("Longues montées", _repeat_variant(work_seconds=900, recovery_seconds=240, minimum=2, maximum=2)),
+    ("Très longues montées", _repeat_variant(work_seconds=1200, recovery_seconds=300, minimum=2, maximum=2)),
+)
+_UPHILL_STRENGTH_VARIANTS = (
+    ("Côtes courtes", _repeat_variant(work_seconds=30, recovery_seconds=60, minimum=6, maximum=10)),
+    ("Côtes moyennes", _repeat_variant(work_seconds=45, recovery_seconds=75, minimum=6, maximum=10)),
+    ("Côtes longues", _repeat_variant(work_seconds=60, recovery_seconds=90, minimum=5, maximum=8)),
+    ("Côtes très longues", _repeat_variant(work_seconds=120, recovery_seconds=120, minimum=4, maximum=6)),
+    ("Sprints en côte", _repeat_variant(work_seconds=15, recovery_seconds=90, minimum=6, maximum=10)),
+)
+_DOWNHILL_VARIANTS = (
+    ("Descentes moyennes", _repeat_variant(work_seconds=180, recovery_seconds=180, minimum=3, maximum=5)),
+    ("Descentes longues", _repeat_variant(work_seconds=300, recovery_seconds=240, minimum=3, maximum=4)),
+    ("Descentes courtes", _repeat_variant(work_seconds=90, recovery_seconds=120, minimum=6, maximum=8)),
+)
+_DOWNHILL_LONG_VARIANTS = (
+    ("Longues descentes", _repeat_variant(work_seconds=360, recovery_seconds=300, minimum=3, maximum=3)),
+    ("Très longues descentes", _repeat_variant(work_seconds=480, recovery_seconds=360, minimum=2, maximum=3)),
 )
 
 
@@ -1135,6 +1201,7 @@ def _first_fitting_variant(
     variants,
     available_minutes: int,
     phase_week_index: int,
+    structure_type: WorkStructureType = WorkStructureType.INTERVALS,
 ) -> WorkStructure | None:
     """Variante de la semaine, sinon la suivante qui tient dans le temps."""
 
@@ -1146,7 +1213,7 @@ def _first_fitting_variant(
         if intervals is None:
             continue
         return WorkStructure(
-            structure_type=WorkStructureType.INTERVALS,
+            structure_type=structure_type,
             stimulus=stimulus,
             available_minutes=available_minutes,
             intervals=intervals,
@@ -1320,7 +1387,31 @@ def _build_uphill_threshold(
     phase: TrainingPhase,
     available_minutes: int,
     long_climbs: bool = False,
+    phase_week_index: int = 1,
 ) -> WorkStructure:
+    if phase in {TrainingPhase.FOUNDATION, TrainingPhase.BASE}:
+        variants = _UPHILL_THRESHOLD_BASE_VARIANTS
+    elif phase in _COURSE_SPECIFIC_PHASES:
+        variants = _UPHILL_THRESHOLD_DEVELOPMENT_VARIANTS
+        if long_climbs:
+            # Course aux longues montées : une semaine sur deux, des blocs
+            # aussi longs que les montées du jour J.
+            variants = tuple(
+                item
+                for pair in zip(_UPHILL_THRESHOLD_LONG_CLIMB_VARIANTS * 2, variants)
+                for item in pair
+            )
+    else:
+        variants = ()
+    if variants:
+        rotating = _first_fitting_variant(
+            stimulus=TrainingStimulus.UPHILL_THRESHOLD,
+            variants=variants,
+            available_minutes=available_minutes,
+            phase_week_index=phase_week_index,
+        )
+        if rotating is not None:
+            return rotating
     if phase in {
         TrainingPhase.FOUNDATION,
         TrainingPhase.BASE,
@@ -1386,8 +1477,18 @@ def _build_uphill_strength(
     *,
     phase: TrainingPhase,
     available_minutes: int,
+    phase_week_index: int = 1,
 ) -> WorkStructure:
     del phase
+    rotating = _first_fitting_variant(
+        stimulus=TrainingStimulus.UPHILL_STRENGTH,
+        variants=_UPHILL_STRENGTH_VARIANTS,
+        available_minutes=available_minutes,
+        phase_week_index=phase_week_index,
+        structure_type=WorkStructureType.REPEATS,
+    )
+    if rotating is not None:
+        return rotating
 
     candidates = (
         _seconds_interval(
@@ -1516,7 +1617,24 @@ def _build_downhill(
     available_minutes: int,
     phase: TrainingPhase | None = None,
     long_descents: bool = False,
+    phase_week_index: int = 1,
 ) -> WorkStructure:
+    variants = _DOWNHILL_VARIANTS
+    if long_descents and phase in _COURSE_SPECIFIC_PHASES:
+        variants = tuple(
+            item
+            for pair in zip(_DOWNHILL_LONG_VARIANTS, variants)
+            for item in pair
+        ) + variants[len(_DOWNHILL_LONG_VARIANTS):]
+    rotating = _first_fitting_variant(
+        stimulus=TrainingStimulus.DOWNHILL_SPECIFICITY,
+        variants=variants,
+        available_minutes=available_minutes,
+        phase_week_index=phase_week_index,
+        structure_type=WorkStructureType.TECHNICAL,
+    )
+    if rotating is not None:
+        return rotating
     candidates: tuple[WorkInterval, ...] = (
         _minutes_interval(
             repetitions=4,

@@ -42,6 +42,9 @@ class WeeklySessionIntentSlot:
 
     notes: str | None = None
 
+    # Week-end choc : 1 = première sortie longue, 2 = seconde (jambes fatiguées).
+    weekend_shock_day: int | None = None
+
     def __post_init__(self) -> None:
         if not self.slot_id.strip():
             raise ValueError(

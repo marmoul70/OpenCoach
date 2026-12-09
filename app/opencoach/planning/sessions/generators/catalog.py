@@ -97,17 +97,17 @@ SESSION_RECIPES: dict[
 
     TrainingStimulus.AEROBIC_ENDURANCE: (
         SessionRecipe(
-            title="Endurance aérobie",
+            title="Endurance active (seuil 1)",
             objective=(
-                "Développer la capacité à soutenir un effort "
-                "aérobie régulier."
+                "Repousser le seuil 1 (SV1) : tenir longtemps une allure "
+                "soutenue sans s'essouffler."
             ),
             structure=SessionStructure.ENDURANCE,
             default_modality=TrainingModality.RUNNING,
-            main_block_name="Endurance continue",
+            main_block_name="Blocs au seuil 1",
             main_block_description=(
-                "Course continue régulière à intensité "
-                "aérobie maîtrisée."
+                "Blocs en endurance active, au seuil 1 : respiration "
+                "plus marquée mais phrases courtes encore possibles."
             ),
         )
     ),

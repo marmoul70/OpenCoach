@@ -16,6 +16,7 @@ import {
 
 import {
   Activity,
+  BookOpen,
   CalendarDays,
   ChevronRight,
   CloudSun,
@@ -132,6 +133,11 @@ const SHORTCUTS: ShortcutItem[] = [
     page: 'races',
     label: 'Courses',
     icon: Flag,
+  },
+  {
+    page: 'library',
+    label: 'Bibliothèque de séances',
+    icon: BookOpen,
   },
   {
     page: 'weather',

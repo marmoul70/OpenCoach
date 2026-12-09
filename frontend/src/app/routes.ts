@@ -23,6 +23,7 @@ export type Page =
   | 'weather'
   | 'health'
   | 'notifications'
+  | 'library'
 
 
 /** Les quatre onglets principaux de la navigation. */
@@ -46,6 +47,7 @@ const PAGE_PATHS: Record<Page, string> = {
   weather: '/weather',
   health: '/health',
   notifications: '/notifications',
+  library: '/library',
 }
 
 
@@ -97,6 +99,7 @@ export function tabForPage(
 
     case 'training':
     case 'races':
+    case 'library':
       return 'plan'
 
     case 'activities':

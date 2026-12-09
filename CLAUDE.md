@@ -135,6 +135,14 @@ bash ./scripts/maintenance/shellcheck.sh
    ignorée par toutes les tâches planifiées (`tests/test_disabled_integrations.py`) ; import d'une sortie depuis un fichier
    FIT (export Strava : `integrations/fit_file.py`, `services/fit_import.py`, `POST /api/activities/import-fit`, fournisseur
    `fit`, doublon à ±10 min réutilisé), aussi depuis la fiche de course. Bilan de saison : reporté par l'athlète.
+13. ✅ Bibliothèque de séances (PR #137 à #139) : badge de l'icône = notifications non lues (`modules/pwa/appBadge.ts`) ;
+   bouton de notification de test (`POST /api/push/test`) ; variantes tournantes ajoutées (seuil 2, VMA, côtes, descentes,
+   sorties longues dans `prescription/intervals.py` et `generators/deterministic.py`) ; seuil 1 (SV1) = stimulus
+   `AEROBIC_ENDURANCE`, une semaine ISO impaire sur deux un footing devient « Endurance active (seuil 1) »
+   (`weekly/variety_rotation.py` `apply_sv1_rotation`) ; week-end choc pour un long trail (≥ 40 km ou ≥ 2 000 m D+),
+   2 et 4 semaines avant la semaine du pic (`apply_weekend_shock`, `WeeklySessionIntentSlot.weekend_shock_day`) ;
+   renforcement « tronc » en alternance tronc / haut du corps / corps entier (`strength.core_session_focus`), 5 exercices
+   au plus ; page catalogue `/library` générée depuis le moteur (`planning/sessions/library.py`, `GET /api/coach/library`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

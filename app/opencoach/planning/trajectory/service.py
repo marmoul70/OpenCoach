@@ -28,6 +28,11 @@ from opencoach.planning.weekly.trail_rotation import (
     apply_trail_rotation,
     is_trail_race,
 )
+from opencoach.planning.weekly.variety_rotation import (
+    apply_sv1_rotation,
+    apply_weekend_shock,
+    is_long_trail,
+)
 from opencoach.planning.weekly.race_week import (
     cap_long_run_slot,
     ensure_long_run_slot,
@@ -568,6 +573,8 @@ def build_current_week_coaching(
         input_data=input_data,
     )
 
+    coaching = _apply_sv1_rotation(coaching)
+
     coaching = _apply_weekly_duration_cap(
         coaching=coaching,
         cap_minutes=input_data.weekly_duration_cap_minutes,
@@ -731,6 +738,21 @@ def _apply_race_readiness(
             ),
         )
 
+    if is_long_trail(
+        distance_km=focus.distance_km,
+        elevation_gain_m=focus.elevation_gain_m,
+    ) and not readiness.race_week:
+        shock = apply_weekend_shock(
+            week_start=envelope.week_start,
+            peak_week_start=readiness.peak_week_start,
+            phase=envelope.phase,
+            slots=slots,
+            long_run_minutes=readiness.long_run_minutes,
+            light_week=envelope.week_type is not _TrajectoryWeekType.LOADING,
+        )
+        slots = shock.slots
+        notes = notes + shock.notes
+
     return _replace(
         coaching,
         envelope=_replace(
@@ -752,6 +774,28 @@ def _apply_race_readiness(
 
 # Part maximale de la sortie longue dans une semaine plafonnée.
 _CAPPED_WEEK_LONG_RUN_SHARE = 0.45
+
+
+def _apply_sv1_rotation(coaching):
+    """Une semaine sur deux, un footing devient une séance au seuil 1."""
+
+    envelope = coaching.envelope
+    rotation = apply_sv1_rotation(
+        week_start=envelope.week_start,
+        phase=envelope.phase,
+        slots=envelope.session_slots,
+        light_week=envelope.week_type is not _TrajectoryWeekType.LOADING,
+    )
+    if rotation.slots == envelope.session_slots:
+        return coaching
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            session_slots=rotation.slots,
+            notes=envelope.notes + rotation.notes,
+        ),
+    )
 
 
 def _apply_weekly_duration_cap(

@@ -2,7 +2,8 @@
 
 La création passe par `POST /api/auth/register` (réservé à l'admin une
 fois l'instance installée). Ces routes listent les comptes, les
-désactivent ou les réactivent et définissent un nouveau PIN.
+désactivent ou les réactivent, définissent un nouveau PIN, modifient
+l'identité d'un compte ou le suppriment avec toutes ses données.
 """
 
 from __future__ import annotations
@@ -44,6 +45,15 @@ class UpdateAccountStatusRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     active: bool
+
+
+class UpdateAccountRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
+    email: str = Field(min_length=3, max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    username: str = Field(min_length=3, max_length=32, pattern=r"^[A-Za-z0-9]+$")
 
 
 class ResetPinRequest(BaseModel):
@@ -121,3 +131,54 @@ def reset_pin(
     user.session_version += 1
     db.commit()
     return _response(user, admin_id)
+
+
+@router.put("/{user_id}", response_model=AdminAccountResponse)
+def update_account(
+    user_id: UUID,
+    payload: UpdateAccountRequest,
+    admin_id: UUID = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> AdminAccountResponse:
+    """Modifie le nom, l'e-mail et l'identifiant de connexion d'un compte."""
+
+    user = _other_user(db, admin_id, user_id)
+    email = payload.email.strip().lower()
+    username = payload.username.strip().lower()
+    taken = db.scalar(
+        select(User.id).where(
+            User.id != user.id,
+            (User.email == email) | (User.username == username),
+        )
+    )
+    if taken is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Cet e-mail ou cet identifiant est déjà utilisé.",
+        )
+    user.email = email
+    user.username = username
+    if user.athlete_profile is not None:
+        user.athlete_profile.first_name = payload.first_name.strip()
+        user.athlete_profile.last_name = payload.last_name.strip()
+    db.commit()
+    return _response(user, admin_id)
+
+
+@router.delete("/{user_id}", status_code=204)
+def delete_account(
+    user_id: UUID,
+    admin_id: UUID = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> None:
+    """Supprime définitivement le compte et toutes ses données."""
+    from opencoach.services.account_deletion import delete_account as erase
+
+    user = _other_user(db, admin_id, user_id)
+    if user.is_admin:
+        raise HTTPException(
+            status_code=409,
+            detail="Un compte administrateur ne peut pas être supprimé.",
+        )
+    db.expunge_all()
+    erase(db, user_id)

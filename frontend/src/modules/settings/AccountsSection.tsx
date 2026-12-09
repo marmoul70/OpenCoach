@@ -1,19 +1,24 @@
 /**
- * Réglages → Comptes : l'administrateur crée des comptes, les désactive
- * ou les réactive, et définit un nouveau PIN en cas d'oubli.
+ * Réglages → Comptes : l'administrateur crée des comptes, les modifie,
+ * les désactive ou les réactive, définit un nouveau PIN en cas d'oubli
+ * et supprime un compte (avec toutes ses données, après confirmation).
  */
 
 import { useCallback, useEffect, useState } from 'react'
 
-import { CircleAlert, KeyRound, UserPlus } from 'lucide-react'
+import { CircleAlert, KeyRound, Pencil, Trash2, UserPlus } from 'lucide-react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 
 import {
   createAccount,
+  deleteAccount,
   fetchAccounts,
+  updateAccount,
   resetAccountPin,
   setAccountActive,
+  type AccountIdentity,
   type AdminAccount,
 } from './AccountsSection/accountsApi'
 
@@ -122,6 +127,14 @@ function AccountRow({
 }) {
   const [pinOpen, setPinOpen] = useState(false)
   const [pin, setPin] = useState('')
+  const [editOpen, setEditOpen] = useState(false)
+  const [confirm, setConfirm] = useState<'deactivate' | 'delete' | null>(null)
+  const [typed, setTyped] = useState('')
+  const name = displayName(account)
+  const closeConfirm = () => {
+    setConfirm(null)
+    setTyped('')
+  }
 
   return (
     <li className="px-3.5 py-3">
@@ -146,6 +159,15 @@ function AccountRow({
               type="button"
               className={SECONDARY}
               disabled={busy}
+              onClick={() => setEditOpen(value => !value)}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              Modifier
+            </button>
+            <button
+              type="button"
+              className={SECONDARY}
+              disabled={busy}
               onClick={() => setPinOpen(value => !value)}
             >
               <KeyRound className="h-3.5 w-3.5" />
@@ -156,20 +178,84 @@ function AccountRow({
               className={SECONDARY}
               disabled={busy}
               onClick={() => {
-                const name = displayName(account)
-                if (!account.active || window.confirm(`Désactiver le compte de ${name} ? Ses sessions seront fermées ; ses données sont conservées.`)) {
+                if (account.active) {
+                  setConfirm('deactivate')
+                } else {
                   run(async () => {
-                    await setAccountActive(account.id, !account.active)
-                    return account.active ? `Compte de ${name} désactivé.` : `Compte de ${name} réactivé.`
+                    await setAccountActive(account.id, true)
+                    return `Compte de ${name} réactivé.`
                   })
                 }
               }}
             >
               {account.active ? 'Désactiver' : 'Réactiver'}
             </button>
+            {!account.is_admin && (
+              <button
+                type="button"
+                className={`${SECONDARY} text-[var(--oc-danger)]`}
+                disabled={busy}
+                onClick={() => setConfirm('delete')}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Supprimer
+              </button>
+            )}
           </div>
         )}
       </div>
+      {editOpen && (
+        <EditAccountForm
+          account={account}
+          busy={busy}
+          onSave={identity => run(async () => {
+            await updateAccount(account.id, identity)
+            setEditOpen(false)
+            return `Compte de ${identity.first_name} ${identity.last_name} modifié.`
+          })}
+        />
+      )}
+      <ConfirmDialog
+        open={confirm === 'deactivate'}
+        title={`Désactiver le compte de ${name} ?`}
+        confirmLabel="Désactiver"
+        busy={busy}
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          closeConfirm()
+          run(async () => {
+            await setAccountActive(account.id, false)
+            return `Compte de ${name} désactivé.`
+          })
+        }}
+      >
+        <p>Ses sessions seront fermées et il ne pourra plus se connecter. Ses données sont conservées : tu pourras le réactiver.</p>
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={confirm === 'delete'}
+        title={`Supprimer le compte de ${name} ?`}
+        confirmLabel="Supprimer définitivement"
+        tone="danger"
+        busy={busy}
+        confirmDisabled={typed.trim().toLowerCase() !== (account.username ?? '').toLowerCase()}
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          closeConfirm()
+          run(async () => {
+            await deleteAccount(account.id)
+            return `Compte de ${name} supprimé avec toutes ses données.`
+          })
+        }}
+      >
+        <p>
+          Profil, sorties, plan, courses, matériel, notifications et connexions COROS ou Intervals sont effacés.
+          <strong className="font-semibold text-[var(--oc-text)]"> C’est irréversible.</strong> Pour seulement bloquer l’accès, désactive le compte.
+        </p>
+        <label className="block text-[13px] font-medium text-[var(--oc-muted)]">
+          Tape l’identifiant « {account.username} » pour confirmer
+          <input className={FIELD} value={typed} onChange={event => setTyped(event.target.value)} autoComplete="off" />
+        </label>
+      </ConfirmDialog>
       {pinOpen && (
         <form
           className="mt-2 flex flex-wrap items-end gap-2"
@@ -200,6 +286,57 @@ function AccountRow({
         </form>
       )}
     </li>
+  )
+}
+
+
+function EditAccountForm({
+  account,
+  busy,
+  onSave,
+}: {
+  account: AdminAccount
+  busy: boolean
+  onSave: (identity: AccountIdentity) => void
+}) {
+  const [form, setForm] = useState<AccountIdentity>({
+    first_name: account.first_name ?? '',
+    last_name: account.last_name ?? '',
+    email: account.email,
+    username: account.username ?? '',
+  })
+  const update = (key: keyof AccountIdentity) => (event: React.ChangeEvent<HTMLInputElement>) =>
+    setForm(current => ({ ...current, [key]: key === 'username' ? event.target.value.replace(/[^A-Za-z0-9]/g, '') : event.target.value }))
+
+  return (
+    <form
+      aria-label={`Modifier le compte de ${displayName(account)}`}
+      className="mt-3 grid gap-3 sm:grid-cols-2"
+      onSubmit={event => {
+        event.preventDefault()
+        onSave(form)
+      }}
+    >
+      <label className="text-[13px] font-medium text-[var(--oc-muted)]">
+        Prénom
+        <input className={FIELD} value={form.first_name} onChange={update('first_name')} maxLength={100} required />
+      </label>
+      <label className="text-[13px] font-medium text-[var(--oc-muted)]">
+        Nom
+        <input className={FIELD} value={form.last_name} onChange={update('last_name')} maxLength={100} required />
+      </label>
+      <label className="text-[13px] font-medium text-[var(--oc-muted)]">
+        E-mail
+        <input className={FIELD} type="email" value={form.email} onChange={update('email')} maxLength={320} required />
+      </label>
+      <label className="text-[13px] font-medium text-[var(--oc-muted)]">
+        Identifiant de connexion
+        <input className={FIELD} value={form.username} onChange={update('username')} minLength={3} maxLength={32} required />
+      </label>
+      <div className="sm:col-span-2">
+        <button type="submit" className={PRIMARY} disabled={busy}>Enregistrer</button>
+      </div>
+    </form>
   )
 }
 

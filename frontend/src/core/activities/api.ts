@@ -279,3 +279,36 @@ export async function requestActivityDetailImport(activityId: string): Promise<v
     throw new Error(message)
   }
 }
+
+export interface FitImportResult {
+  activity_id: string
+  provider: string
+  provider_activity_id: string
+  name: string
+  created: boolean
+  linked_race: boolean
+  message: string
+}
+
+/** Importe une sortie depuis un fichier FIT (export Strava…), liée ou non à une course. */
+export async function importFitActivity(file: File, raceId?: string): Promise<FitImportResult> {
+  const params = new URLSearchParams({ file_name: file.name.slice(0, 255) })
+  if (raceId) params.set('race_id', raceId)
+  const response = await fetch(`/api/activities/import-fit?${params.toString()}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: file,
+  })
+  if (!response.ok) {
+    let message = 'Import du fichier FIT impossible.'
+    try {
+      const body = await response.json()
+      if (typeof body?.detail === 'string') message = body.detail
+    } catch {
+      // réponse sans JSON : message par défaut
+    }
+    throw new Error(message)
+  }
+  return response.json() as Promise<FitImportResult>
+}

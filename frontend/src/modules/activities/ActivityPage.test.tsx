@@ -16,6 +16,10 @@ import {
   vi,
 } from 'vitest'
 
+vi.mock('../../components/ui/ToastProvider', () => ({
+  useToast: () => ({ toast: vi.fn() }),
+}))
+
 vi.mock('../../core/activities', async importOriginal => ({
   ...await importOriginal<typeof import('../../core/activities')>(),
   fetchActivities: vi.fn(),

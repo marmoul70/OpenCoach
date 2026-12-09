@@ -28,7 +28,7 @@ ROAD_SPORT_TYPES = frozenset({"Run", "Course extérieure", "Piste"})
 
 # Deux sorties de fournisseurs différents à moins de 10 min : la même.
 _DUPLICATE_WINDOW = timedelta(minutes=10)
-_PROVIDER_PRIORITY = {"coros": 0, "intervals": 1}
+_PROVIDER_PRIORITY = {"coros": 0, "intervals": 1, "fit": 2}
 
 # Sorties retenues pour l'efficacité : route, 5 km mini, peu de D+.
 _EFFICIENCY_MIN_DISTANCE_M = 5000

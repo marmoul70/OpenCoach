@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -219,7 +219,11 @@ def _equipment(db: Session, athlete_profile_id: UUID, activity) -> dict:
         "shoe_editable": assignment is not None or any(
             _counts_after_reference(activity, shoe) for shoe in shoes
         ),
-        "watch": getattr(activity, "device_name", None) or _profile_watch(db, athlete_profile_id),
+        # Un fichier importé (Strava…) peut venir d'un autre appareil :
+        # pas de repli sur la montre du profil.
+        "watch": getattr(activity, "device_name", None) or (
+            None if getattr(activity, "provider", None) == "fit" else _profile_watch(db, athlete_profile_id)
+        ),
     }
 
 
@@ -421,6 +425,80 @@ def get_activity_repository(
     db: Session = Depends(get_db),
 ) -> SqlActivityRepository:
     return SqlActivityRepository(db)
+
+
+@router.post("/import-fit")
+async def import_fit_file(
+    request: Request,
+    file_name: str = Query(default="sortie.fit", max_length=255),
+    race_id: UUID | None = Query(default=None),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Importe une sortie depuis un fichier FIT envoyé brut (export Strava…).
+
+    ``race_id`` : associe aussitôt la sortie à cette course.
+    """
+    from opencoach.database.repositories.sql_race import (
+        RaceRepositoryError,
+        SqlRaceRepository,
+    )
+    from opencoach.integrations.fit_file import FitFileError
+    from opencoach.services.fit_import import (
+        MAX_FIT_BYTES,
+        PROVIDER_LABELS,
+        import_fit_activity,
+    )
+
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > MAX_FIT_BYTES:
+        raise HTTPException(status_code=413, detail="Le fichier dépasse 25 Mo.")
+    data = bytearray()
+    async for chunk in request.stream():
+        data.extend(chunk)
+        if len(data) > MAX_FIT_BYTES:
+            raise HTTPException(status_code=413, detail="Le fichier dépasse 25 Mo.")
+    if not data:
+        raise HTTPException(status_code=422, detail="Le fichier est vide.")
+
+    try:
+        result = import_fit_activity(db, athlete_profile_id, bytes(data), file_name=file_name)
+    except FitFileError as exc:
+        db.rollback()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    activity = result.activity
+    if result.created:
+        try:
+            from opencoach.equipment.auto_assignment import assign_new_activities_to_shoes
+
+            assign_new_activities_to_shoes(db, athlete_profile_id)
+            db.commit()
+        except Exception:  # noqa: BLE001  (le compteur des chaussures est secondaire)
+            db.rollback()
+
+    linked = False
+    if race_id is not None:
+        try:
+            SqlRaceRepository(db).link_activity(athlete_profile_id, race_id, activity.id)
+            linked = True
+        except RaceRepositoryError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    if result.created:
+        message = "Sortie importée."
+    else:
+        source = PROVIDER_LABELS.get(activity.provider, activity.provider)
+        message = f"Cette sortie existe déjà ({source}) : elle est réutilisée."
+    return {
+        "activity_id": str(activity.id),
+        "provider": activity.provider,
+        "provider_activity_id": activity.provider_activity_id,
+        "name": activity.name,
+        "created": result.created,
+        "linked_race": linked,
+        "message": message,
+    }
 
 
 @router.get("")

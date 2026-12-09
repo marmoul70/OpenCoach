@@ -26,6 +26,8 @@ import {
   useActivityPage,
 } from './ActivityPage/useActivityPage'
 
+import { FitImportButton } from './FitImportButton'
+
 
 const SHELL = `
   mx-auto w-full max-w-[1180px]
@@ -62,13 +64,21 @@ export function ActivityPage() {
 
   return (
     <main className={SHELL}>
-      <header className="mb-6 lg:mb-8">
-        <p className="text-[15px] font-medium text-[var(--oc-muted)]">
-          Tes sorties
-        </p>
-        <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
-          Activités
-        </h1>
+      <header className="mb-6 flex items-end justify-between gap-3 lg:mb-8">
+        <div>
+          <p className="text-[15px] font-medium text-[var(--oc-muted)]">
+            Tes sorties
+          </p>
+          <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+            Activités
+          </h1>
+        </div>
+        <FitImportButton
+          onImported={(result) => {
+            page.reloadActivities()
+            setSelectedActivity({ provider: result.provider, providerActivityId: result.provider_activity_id })
+          }}
+        />
       </header>
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">

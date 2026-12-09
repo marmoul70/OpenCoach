@@ -18,6 +18,8 @@ import {
   useRaces,
 } from '../raceStore'
 
+import { FitImportButton } from '../../activities/FitImportButton'
+
 import type {
   Race,
   RaceActivityCandidate,
@@ -53,6 +55,9 @@ export function RaceActivitySection({
     saving,
     setSaving,
   ] = useState(false)
+
+  // Relit les sorties du jour après l'import d'un fichier FIT.
+  const [reloadKey, setReloadKey] = useState(0)
 
   const [
     error,
@@ -105,7 +110,7 @@ export function RaceActivitySection({
         cancelled = true
       }
     },
-    [race.id],
+    [race.id, reloadKey],
   )
 
 
@@ -225,9 +230,10 @@ export function RaceActivitySection({
                 text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]
               "
             >
-              Une activité Intervals.icu
-              associée devient la source
-              prioritaire du résultat réel.
+              La sortie associée (COROS,
+              Intervals.icu ou fichier FIT)
+              devient la source prioritaire
+              du résultat réel.
             </p>
           </div>
         </div>
@@ -245,11 +251,27 @@ export function RaceActivitySection({
              
             "
           >
-            Intervals.icu
+            Associée
           </span>
         )}
       </div>
 
+
+      {!race.activityId && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[13px] text-[var(--oc-muted)]">
+            Sortie absente ? Importe le fichier FIT exporté de Strava.
+          </p>
+          <FitImportButton
+            raceId={race.id}
+            label="Importer la sortie (FIT)"
+            onImported={(result) => {
+              setReloadKey(key => key + 1)
+              void handleLink(result.activity_id)
+            }}
+          />
+        </div>
+      )}
 
       {error && (
         <div

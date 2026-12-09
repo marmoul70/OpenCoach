@@ -1,3 +1,5 @@
+import { fetchActivityPassages, type ActivityPassages } from '../../../core/activities/passagesApi'
+import { RoutePassagesCard } from './Passages'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SportPicker } from './SportPicker'
 import {
@@ -81,6 +83,19 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   }, [provider, providerActivityId, reloadKey])
 
   const built = useMemo(() => (detail ? buildActivityMetrics(detail) : null), [detail])
+
+  // Passages au même endroit : calcul plus long, chargé après la page.
+  const [passages, setPassages] = useState<ActivityPassages | null>(null)
+  const detailId = detail?.id
+  useEffect(() => {
+    setPassages(null)
+    if (!detailId) return
+    let active = true
+    fetchActivityPassages(detailId)
+      .then(value => { if (active) setPassages(value) })
+      .catch(() => { if (active) setPassages(null) })
+    return () => { active = false }
+  }, [detailId])
 
   const previous = detail?.navigation?.previous ?? null
   const next = detail?.navigation?.next ?? null
@@ -170,7 +185,14 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0 space-y-5">
               <ActivityStreamsSection view={detail.detail} hoverIndex={hoverIndex} onHover={setHoverIndex} highlight={highlight} />
-              <ClimbsCard climbs={detail.climbs ?? []} selected={highlight} onSelect={setHighlight} />
+              <ClimbsCard
+                climbs={detail.climbs ?? []}
+                selected={highlight}
+                onSelect={setHighlight}
+                passages={passages?.segments}
+                onOpenActivity={onNavigate}
+              />
+              <RoutePassagesCard route={passages?.route ?? null} onOpen={onNavigate} />
               <BestEffortsCard efforts={detail.best_efforts} selected={highlight} onSelect={setHighlight} />
               {!detail.detail?.available && (
                 <MissingDetailNotice

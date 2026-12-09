@@ -2,15 +2,21 @@ import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 
 import type { ActivityClimb } from '../../../core/activities'
+import type { SegmentPassages } from '../../../core/activities/passagesApi'
+import type { ActivityRef } from '../activityRoute'
 import type { DistanceRange } from '../ActivityCharts/lanes'
 import { formatClock, formatPace } from '../ActivityStreams/format'
 
+import { PassagesSummary } from './Passages'
 import { CARD, CARD_TITLE } from './styles'
 
 interface Props {
   climbs: ActivityClimb[]
   selected: DistanceRange | null
   onSelect: (range: DistanceRange | null) => void
+  /** Tes autres passages sur chaque montée/descente (chargés à part). */
+  passages?: SegmentPassages[]
+  onOpenActivity?: (ref: ActivityRef) => void
 }
 
 function km(meters: number): string {
@@ -25,7 +31,7 @@ function grade(value: number): string {
 const FIRST_SHOWN = 8
 
 /** Montées et descentes marquantes ; un clic surligne le tronçon. */
-export function ClimbsCard({ climbs, selected, onSelect }: Props) {
+export function ClimbsCard({ climbs, selected, onSelect, passages = [], onOpenActivity }: Props) {
   const [showAll, setShowAll] = useState(false)
   if (climbs.length === 0) return null
   const biggest = new Set(
@@ -48,6 +54,7 @@ export function ClimbsCard({ climbs, selected, onSelect }: Props) {
           const up = climb.kind === 'climb'
           const active = selected?.startMeters === climb.start_distance_m && selected.endMeters === climb.end_distance_m
           const Icon = up ? ArrowUpRight : ArrowDownRight
+          const ranking = passages.find(item => item.kind === climb.kind && item.start_distance_m === climb.start_distance_m)
           return (
             <li key={`${climb.kind}-${climb.start_distance_m}`}>
               <button
@@ -75,6 +82,7 @@ export function ClimbsCard({ climbs, selected, onSelect }: Props) {
                   <div><dt className="text-[13px] text-[var(--oc-muted-soft)]">FC moy.</dt><dd className="font-semibold text-[var(--oc-text-secondary)]">{climb.average_heart_rate ?? '—'}</dd></div>
                 </dl>
               </button>
+              {ranking && onOpenActivity && <PassagesSummary ranking={ranking} onOpen={onOpenActivity} />}
             </li>
           )
         })}

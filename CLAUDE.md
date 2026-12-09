@@ -62,7 +62,7 @@ bash ./scripts/maintenance/shellcheck.sh
    (`useNotifications`), `ActivityPage` (`useActivityPage`), `AthleteEquipmentSection` (`useEquipmentEditor`). JSX déplacé à l'identique,
    DOM vérifié identique avant/après dans le navigateur. La modale `FeelingDetails`, devenue inaccessible (le widget ouvre la page Ressenti),
    a été supprimée. Tests frontend : Vitest + Testing Library (`npm test`, en CI), un fichier `*.test.tsx` à côté de chaque composant refactoré.
-   Node 20 sur la VM : Vitest tourne mais n'affiche pas le détail des échecs (`Map.groupBy`) ; la CI est en Node 22.
+   Node 22 (utilisateur, `~/.local/bin`) comme la CI ; Node 20 système encore présent pour `sudo upgrade.sh`.
 5. ✅ Coach (PR #68 à #73) : préparation de toutes les courses (`planning/readiness/`, `weekly/race_week.py`) ; volume déclaré
    indicatif, dépassement validé ou semaine réduite (`coaching/volume_check.py`, `api/coaching/volume.py`, migration `a7d3e9b1c452`) ;
    rotation trail (`weekly/trail_rotation.py`) ; variantes de séances et exercices de renforcement (`prescription/intervals.py`,
@@ -181,6 +181,13 @@ bash ./scripts/maintenance/shellcheck.sh
    par course (`planning/race_gear.py`, `GET /api/races/{id}/gear`, `RaceGearSection.tsx`) : règles fixes (trail, durée,
    nuit d'après lever/coucher du soleil approximatifs, froid/pluie/chaleur prévus dès J-16, saison sinon), coché si possédé,
    « souvent obligatoire » + renvoi au règlement. Affectation des chaussures à l'historique Strava : abandonnée (choix de l'athlète).
+18. ✅ Tes passages (PR #159) : sur la page d'une sortie, classement sur chaque montée/descente et sur la boucle entière
+   parmi tes autres sorties au même endroit (`training/route_passages.py` : départ/arrivée à 30 m, même sens, distance
+   −20/+25 % ; boucle = départ, arrivée, 25/50/75 % à 150 m et distance ±7 %), `services/route_passages.py` (emprise GPS
+   de chaque sortie calculée en SQL `json_each`, gardée en mémoire par athlète ; marche et course séparées ; doublons
+   inter-fournisseurs écartés), `GET /api/activities/{id}/passages`, `ActivityDetailPage/Passages.tsx` (chargé après la page).
+   **Node 22** installé sans sudo dans `~/.local/opt` (liens dans `~/.local/bin`, prioritaire dans le PATH) : Vitest affiche
+   le détail des échecs. `sudo upgrade.sh` construit encore avec le Node 20 du système (sans gêne).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

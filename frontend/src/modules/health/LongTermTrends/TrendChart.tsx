@@ -28,6 +28,8 @@ export function TrendChart({
   invert = false,
   details,
   ariaLabel,
+  pointTitle = week => `Semaine du ${formatWeek(week)}`,
+  domain,
 }: {
   weeks: string[]
   series: TrendSeries[]
@@ -38,19 +40,23 @@ export function TrendChart({
   /** Lignes supplémentaires de l'infobulle pour une semaine. */
   details?: (index: number) => string[]
   ariaLabel: string
+  /** Titre de l'infobulle pour un point (par défaut « Semaine du … »). */
+  pointTitle?: (point: string) => string
+  /** Échelle fixe [bas, haut] (ex. notes de 1 à 5) au lieu de l'étendue des valeurs. */
+  domain?: [number, number]
 }) {
   const [hover, setHover] = useState<number | null>(null)
 
   const scale = useMemo(() => {
     const values = series.flatMap(item => item.values).filter((value): value is number => value !== null)
     if (values.length === 0) return null
-    let low = kind === 'bar' ? 0 : Math.min(...values)
-    let high = Math.max(...values)
+    let low = domain ? domain[0] : kind === 'bar' ? 0 : Math.min(...values)
+    let high = domain ? domain[1] : Math.max(...values)
     if (high === low) {
       high += 1
       low = kind === 'bar' ? 0 : low - 1
     }
-    const margin = kind === 'bar' ? 0 : (high - low) * 0.12
+    const margin = kind === 'bar' ? 0 : (high - low) * (domain ? 0.08 : 0.12)
     low -= margin
     high += margin
     const y = (value: number) => {
@@ -59,7 +65,7 @@ export function TrendChart({
     }
     const ticks = [high - margin, (high + low) / 2, low + (kind === 'bar' ? 0 : margin)]
     return { y, ticks }
-  }, [series, kind, invert])
+  }, [series, kind, invert, domain])
 
   const count = weeks.length
   const step = WIDTH / count
@@ -188,7 +194,7 @@ export function TrendChart({
               className="pointer-events-none absolute top-0 z-10 min-w-[140px] rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2.5 py-2 text-[13px] shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
               style={hoverLeft > 55 ? { right: `${100 - hoverLeft + 2}%` } : { left: `${hoverLeft + 2}%` }}
             >
-              <p className="font-semibold text-[var(--oc-text)]">Semaine du {formatWeek(weeks[hover])}</p>
+              <p className="font-semibold text-[var(--oc-text)]">{pointTitle(weeks[hover])}</p>
               {series.map(item => (
                 <p key={item.key} className="flex items-center gap-1.5 text-[var(--oc-text-secondary)]">
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.color }} />

@@ -48,3 +48,15 @@ class TrainingTrendsResponse(BaseModel):
     fitness: list[FitnessPointResponse]
     reference_hr: int
     summary: list[str]
+
+
+class FeelingLoadDayResponse(BaseModel):
+    day: date
+    load: float
+    energy: int | None = None
+    wellness: int | None = None
+
+
+class FeelingLoadResponse(BaseModel):
+    days: list[FeelingLoadDayResponse]
+    insight: str | None = None

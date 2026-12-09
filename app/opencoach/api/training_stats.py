@@ -1,5 +1,5 @@
 from dataclasses import asdict
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 
 from fastapi import (
@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from opencoach.authentication.dependencies import (
     get_current_athlete_profile_id,
 )
+from opencoach.coaching.feeling_load import FeelingLoadDay, feeling_load_insight
 from opencoach.database.repositories import (
     ActivityRepositoryError,
     SqlActivityRepository,
@@ -27,7 +28,10 @@ from opencoach.schemas.training_stats import (
     TrendWeekResponse,
 )
 from opencoach.services.training_trends import build_training_trends
+from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
+from opencoach.schemas.training_stats import FeelingLoadDayResponse, FeelingLoadResponse
 from opencoach.training import (
+    DailyTrainingLoadService,
     TrainingStatsService,
 )
 
@@ -160,6 +164,44 @@ def get_training_trends(
         ],
         reference_hr=trends.reference_hr,
         summary=list(trends.summary),
+    )
+
+
+@router.get(
+    "/feeling-load",
+    response_model=FeelingLoadResponse,
+)
+def get_feeling_load(
+    days: int = Query(default=56, ge=14, le=90),
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    db: Session = Depends(get_db),
+) -> FeelingLoadResponse:
+    """Charge et notes du check-in jour par jour, avec la remarque du coach."""
+
+    loads = DailyTrainingLoadService(
+        activity_repository=SqlActivityRepository(db),
+        training_session_repository=SqlTrainingSessionRepository(db),
+    )
+    checkins = SqlDailyCheckInRepository(db)
+    today = date.today()
+    daily_loads = loads.calculate_range(athlete_profile_id, today - timedelta(days=days - 1), today)
+    series: list[FeelingLoadDay] = []
+    for daily in daily_loads:
+        day = daily.date
+        checkin = checkins.get_for_date(athlete_profile_id, day)
+        series.append(
+            FeelingLoadDay(
+                day=day,
+                load=daily.total_load,
+                energy=checkin.energy_rating if checkin else None,
+                wellness=checkin.pain_wellness_rating if checkin else None,
+            )
+        )
+    return FeelingLoadResponse(
+        days=[FeelingLoadDayResponse(**asdict(day)) for day in series],
+        insight=feeling_load_insight(series),
     )
 
 

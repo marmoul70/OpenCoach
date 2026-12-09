@@ -58,8 +58,10 @@ def suggest_threshold(
         current_threshold_bpm is None
         or abs(current_threshold_bpm - lthr) >= _MINIMUM_DIFFERENCE_BPM
     )
+    # Zone 4 nettement sous celle qu'on proposerait (99 % du seuil) : la
+    # comparer au seuil lui-même signalerait des zones déjà correctes.
     zone_four_below = (
-        current.get("z4") is not None and current["z4"] < lthr - 1
+        current.get("z4") is not None and current["z4"] < proposed["z4"] - 1
     )
     if not threshold_differs and not zone_four_below:
         return None

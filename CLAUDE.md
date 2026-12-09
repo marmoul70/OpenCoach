@@ -188,6 +188,12 @@ bash ./scripts/maintenance/shellcheck.sh
    inter-fournisseurs écartés), `GET /api/activities/{id}/passages`, `ActivityDetailPage/Passages.tsx` (chargé après la page).
    **Node 22** installé sans sudo dans `~/.local/opt` (liens dans `~/.local/bin`, prioritaire dans le PATH) : Vitest affiche
    le détail des échecs. `sudo upgrade.sh` construit encore avec le Node 20 du système (sans gêne).
+19. ✅ Seuils (PR #160) : la carte « Seuil lactique à mettre à jour » ne s'affiche plus quand les zones sont déjà calées
+   (Z4 comparée à 99 % du seuil, plus au seuil lui-même : elle revenait sans fin) ; seuil 1 (SV1) estimé s'il est vide
+   (`physiology/aerobic_threshold.py` : haut de la zone 2, sinon 89 % du seuil lactique ; `services/aerobic_threshold.py`,
+   appelé après chaque relevé COROS, mesure historisée `source="estimated"`, jamais d'écrasement d'une valeur présente) —
+   aucune source (COROS, Intervals) ne fournit SV1. Zone 1 en vert (`--oc-zone-1: #3fae6a`, seule exception à « aucun vert »,
+   demandée par l'athlète) ; barres et courbes neutres sur `--oc-neutral-mark`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

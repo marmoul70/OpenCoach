@@ -25,6 +25,10 @@ import {
   useRaces,
 } from './raceStore'
 
+import {
+  uploadRaceCourse,
+} from './raceCourseApi'
+
 import type {
   RacePriority,
   RaceType,
@@ -103,6 +107,11 @@ export function RaceForm({
   ] = useState('')
 
   const [
+    gpxFile,
+    setGpxFile,
+  ] = useState<File | null>(null)
+
+  const [
     saving,
     setSaving,
   ] = useState(false)
@@ -118,6 +127,7 @@ export function RaceForm({
     setElevationGainM('')
     setTargetTime('')
     setStartTime('')
+    setGpxFile(null)
   }
 
 
@@ -198,6 +208,25 @@ export function RaceForm({
       const createdRace = await addRace(
         payload,
       )
+
+      if (gpxFile) {
+        try {
+          await uploadRaceCourse(
+            createdRace.id,
+            gpxFile,
+          )
+        } catch (gpxError) {
+          toast({
+            type: 'warning',
+            title: 'Course enregistrée, trace GPX refusée',
+            message:
+              gpxError instanceof Error
+                ? `${gpxError.message} Ajoute-la depuis la fiche de la course.`
+                : 'Ajoute-la depuis la fiche de la course.',
+            duration: 9000,
+          })
+        }
+      }
 
       if (createdRace.planningWarning) {
         toast({
@@ -554,6 +583,29 @@ export function RaceForm({
                 Exemple :
                 300 min = 5 h 00.
               </div>
+            </Field>
+
+
+            <Field
+              label="Trace GPX (facultatif)"
+              icon={Route}
+              wide
+            >
+              <input
+                type="file"
+                accept=".gpx,application/gpx+xml,application/xml,text/xml"
+                aria-label="Trace GPX"
+                onChange={
+                  event =>
+                    setGpxFile(
+                      event.target.files?.[0] ?? null,
+                    )
+                }
+                className="block w-full text-[13px] text-[var(--oc-text-secondary)] file:mr-3 file:rounded-full file:border-0 file:bg-[var(--oc-accent-soft)] file:px-3.5 file:py-1.5 file:text-[13px] file:font-semibold file:text-[var(--oc-accent)]"
+              />
+              <p className="mt-2 text-[13px] text-[var(--oc-muted-soft)]">
+                Tronçons, ravitaillements et temps de passage calculés dès l’enregistrement. Tu pourras aussi l’ajouter plus tard.
+              </p>
             </Field>
           </div>
         </FormSection>

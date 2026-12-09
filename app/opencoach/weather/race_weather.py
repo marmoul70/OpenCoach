@@ -1,8 +1,9 @@
 """Météo prévue le jour d'une course et consignes associées.
 
 Open-Meteo donne des prévisions horaires à 16 jours. Les heures sont
-demandées dans le fuseau du lieu de course (départ supposé à 8 h, la
-fiche de course ne précise pas l'heure). Les consignes sont des règles
+demandées dans le fuseau du lieu de course (départ à l'heure saisie,
+sinon 8 h). Les prévisions sont gardées une heure en mémoire : la page
+météo et le parcours (eau aux ravitaillements) les partagent. Les consignes sont des règles
 fixes : hydratation selon la chaleur, vêtements selon le froid, la
 pluie et le vent.
 
@@ -41,6 +42,13 @@ _HOURLY = (
 _MAX_FLUIDS_ML = 1000
 
 Fetcher = Callable[[str, dict[str, Any]], dict[str, Any]]
+
+_CACHE_SECONDS = 3600
+_cache: dict[tuple, tuple[float, dict[str, Any] | None]] = {}
+
+
+def clear_cache() -> None:
+    _cache.clear()
 
 
 class RaceWeatherError(RuntimeError):
@@ -88,9 +96,23 @@ def race_forecast(
 ) -> dict[str, Any] | None:
     """Conditions prévues pendant la course, ou None sans donnée."""
 
+    if fetch is None:
+        import time as clock
+
+        key = (round(latitude, 2), round(longitude, 2), race_date, start_time, duration_minutes)
+        cached = _cache.get(key)
+        if cached is not None and clock.monotonic() - cached[0] < _CACHE_SECONDS:
+            return cached[1]
+        value = race_forecast(
+            latitude=latitude, longitude=longitude, race_date=race_date,
+            duration_minutes=duration_minutes, start_time=start_time, fetch=_http_get,
+        )
+        _cache[key] = (clock.monotonic(), value)
+        return value
+
     start = datetime.combine(race_date, start_time or DEFAULT_START)
     end = start + timedelta(minutes=duration_minutes or DEFAULT_DURATION_MINUTES)
-    payload = (fetch or _http_get)(FORECAST_URL, {
+    payload = fetch(FORECAST_URL, {
         "latitude": round(latitude, 2),
         "longitude": round(longitude, 2),
         "hourly": ",".join(_HOURLY),
@@ -158,6 +180,21 @@ def heat_factor(temperature_max_c: float | None, humidity_percent: float | None)
     return factor
 
 
+def heat_adjusted_fluids(
+    weather: dict[str, Any] | None,
+    usual_fluids_per_hour_ml: float | None,
+) -> int | None:
+    """Eau par heure majorée pour la chaleur prévue, ou None s'il ne fait pas chaud."""
+
+    if not weather:
+        return None
+    factor = heat_factor(weather.get("temperature_max_c"), weather.get("humidity_percent"))
+    if factor <= 1.0:
+        return None
+    base = usual_fluids_per_hour_ml or 500.0
+    return int(min(_MAX_FLUIDS_ML, round(base * factor / 50) * 50))
+
+
 def race_weather_advice(
     weather: dict[str, Any],
     *,
@@ -169,16 +206,12 @@ def race_weather_advice(
     high = weather.get("temperature_max_c")
     low = weather.get("temperature_min_c")
     feels = weather.get("apparent_temperature_c")
-    humidity = weather.get("humidity_percent")
     wind = weather.get("wind_speed_kmh")
     rain = weather.get("precipitation_mm")
     rain_chance = weather.get("precipitation_probability")
 
-    factor = heat_factor(high, humidity)
-    base = usual_fluids_per_hour_ml or 500.0
-    fluids = None
-    if factor > 1.0:
-        fluids = int(min(_MAX_FLUIDS_ML, round(base * factor / 50) * 50))
+    fluids = heat_adjusted_fluids(weather, usual_fluids_per_hour_ml)
+    if fluids is not None:
         usual = (
             f" (au lieu de {usual_fluids_per_hour_ml:.0f})"
             if usual_fluids_per_hour_ml

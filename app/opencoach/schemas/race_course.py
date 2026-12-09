@@ -40,6 +40,9 @@ class RaceCourseResponse(BaseModel):
     time_basis: str | None
     # Sorties détaillées ayant calé les montées/descentes (None : modèle général).
     pace_activity_count: int | None = None
+    # Eau par heure majorée pour la chaleur prévue le jour J (dès J-16).
+    heat_fluids_per_hour_ml: int | None = None
+    heat_temperature_max_c: float | None = None
     # [[km, altitude]] pour le profil.
     profile: list[list[float | None]]
     # [[latitude, longitude, km]] pour la carte.

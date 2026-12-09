@@ -213,3 +213,14 @@ export function clockTime(start: string | undefined, minutes: number | null | un
   const total = Math.round(hours * 60 + mins + minutes) % (24 * 60)
   return `${Math.floor(total / 60)} h ${String(total % 60).padStart(2, '0')}`
 }
+
+
+/** Mention de la chaleur prévue quand l'eau des ravitos a été majorée. */
+export function heatFluidsNote(course: {
+  heat_fluids_per_hour_ml?: number | null
+  heat_temperature_max_c?: number | null
+} | null | undefined): string | null {
+  if (!course?.heat_fluids_per_hour_ml) return null
+  const heat = course.heat_temperature_max_c != null ? ` (jusqu’à ${Math.round(course.heat_temperature_max_c)} °C)` : ''
+  return `Chaleur prévue${heat} : quantités d’eau calculées sur ${course.heat_fluids_per_hour_ml} ml par heure.`
+}

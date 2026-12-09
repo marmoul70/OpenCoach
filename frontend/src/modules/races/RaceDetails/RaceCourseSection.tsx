@@ -51,6 +51,7 @@ import {
 import {
   RaceCourseProfile,
 } from './RaceCourseProfile'
+import { heatFluidsNote } from './utils'
 
 
 const KIND_LABELS: Record<CourseSectionKind, string> = {
@@ -322,6 +323,11 @@ export function RaceCourseSection({
           <h4 className="mb-2 text-[13px] font-bold text-[var(--oc-text)]">
             Points de passage
           </h4>
+          {heatFluidsNote(course) && (
+            <p className="mb-2 rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2 text-[13px] text-[var(--oc-text-secondary)]">
+              {heatFluidsNote(course)}
+            </p>
+          )}
           <ul className="divide-y divide-[var(--oc-border)]">
             {aidStations.map(waypoint => (
               <li key={`${waypoint.name}-${waypoint.distance_km}`} className="flex gap-3 py-2.5">

@@ -48,6 +48,9 @@ export interface RaceCourse {
   time_basis: 'target' | 'estimate' | null
   /** Sorties détaillées ayant calé montées et descentes ; null = modèle général. */
   pace_activity_count?: number | null
+  /** Eau par heure majorée pour la chaleur prévue (dès J-16), sinon null. */
+  heat_fluids_per_hour_ml?: number | null
+  heat_temperature_max_c?: number | null
   profile: [number, number | null][]
   /** [latitude, longitude, km] */
   track: [number, number, number][]

@@ -80,3 +80,14 @@ describe('clockTime', () => {
     expect(clockTime('07:30', null)).toBeNull()
   })
 })
+
+describe('heatFluidsNote', () => {
+  it('signale la majoration d’eau pour la chaleur', async () => {
+    const { heatFluidsNote } = await import('./utils')
+    expect(heatFluidsNote({ heat_fluids_per_hour_ml: 650, heat_temperature_max_c: 26.4 })).toBe(
+      'Chaleur prévue (jusqu’à 26 °C) : quantités d’eau calculées sur 650 ml par heure.',
+    )
+    expect(heatFluidsNote({ heat_fluids_per_hour_ml: null })).toBeNull()
+    expect(heatFluidsNote(null)).toBeNull()
+  })
+})

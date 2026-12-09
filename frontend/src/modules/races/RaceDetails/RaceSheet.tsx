@@ -14,7 +14,7 @@ import { fetchRaceCourse, type CourseSectionKind, type RaceCourse } from '../rac
 import { fetchRacePlan, formatPlanDuration, type RacePlan } from '../racePlanApi'
 import { fetchRaceWeather, type RaceWeatherResponse } from '../raceWeatherApi'
 import type { Race } from '../types'
-import { clockTime, formatDate } from './utils'
+import { clockTime, formatDate, heatFluidsNote } from './utils'
 
 const KIND_LABELS: Record<CourseSectionKind, string> = {
   climb: 'Montée',
@@ -123,6 +123,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
           {aidStations.length > 0 && (
             <section>
               <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Ravitaillements</h2>
+              {heatFluidsNote(course) && <p className="mt-1 text-[13px] text-[var(--oc-text-secondary)]">{heatFluidsNote(course)}</p>}
               <ol className="mt-1 text-[13px]">
                 {aidStations.map(station => (
                   <li key={`${station.name}-${station.distance_km}`} className="oc-sheet-row border-b border-[var(--oc-border)] py-1.5">

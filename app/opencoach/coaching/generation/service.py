@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from opencoach.planning.course_terrain import CourseTerrain
+from opencoach.planning.sessions.variant_preferences import VariantPreferences
 from opencoach.planning.physiology.snapshot import (
     PhysiologicalCalibrationSnapshot,
 )
@@ -67,6 +68,7 @@ class WeeklyTrainingGenerationService:
             ...,
         ] = (),
         course_terrain: CourseTerrain | None = None,
+        variant_preferences: VariantPreferences | None = None,
     ) -> GeneratedTrainingWeek:
         """Génère toutes les séances de la semaine."""
 
@@ -140,6 +142,7 @@ class WeeklyTrainingGenerationService:
                     and slot.intent.primary_stimulus
                     is TrainingStimulus.LONG_ENDURANCE
                 ),
+                variant_preferences=variant_preferences,
             )
 
             proposal = (

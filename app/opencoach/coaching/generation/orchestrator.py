@@ -21,6 +21,7 @@ from datetime import date
 from uuid import UUID
 
 from opencoach.planning.course_terrain import CourseTerrain
+from opencoach.planning.sessions.variant_preferences import VariantPreferences
 from opencoach.database.repositories.profile import (
     ProfileRepository,
 )
@@ -57,6 +58,11 @@ class AthleteWeeklyTrainingGenerationService:
     # descente calées sur le parcours GPX.
     course_terrain_provider: (
         Callable[[UUID, date], CourseTerrain | None] | None
+    ) = None
+
+    # Séances favorites / à éviter de l'athlète (bibliothèque).
+    variant_preferences_provider: (
+        Callable[[UUID], VariantPreferences] | None
     ) = None
 
     def generate(
@@ -110,6 +116,11 @@ class AthleteWeeklyTrainingGenerationService:
                         envelope.week_start,
                     )
                     if self.course_terrain_provider is not None
+                    else None
+                ),
+                variant_preferences=(
+                    self.variant_preferences_provider(athlete_profile_id)
+                    if self.variant_preferences_provider is not None
                     else None
                 ),
             )

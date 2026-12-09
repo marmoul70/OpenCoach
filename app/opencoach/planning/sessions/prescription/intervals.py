@@ -16,6 +16,8 @@ approximation.
 
 from __future__ import annotations
 
+from opencoach.planning.sessions.variant_preferences import rotation
+
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -1206,6 +1208,8 @@ def _first_fitting_variant(
     """Variante de la semaine, sinon la suivante qui tient dans le temps."""
 
     available_seconds = available_minutes * 60
+    # Préférences de l'athlète : à éviter retirés, favoris plus fréquents.
+    variants = rotation(variants, lambda variant: variant[0])
     start = (phase_week_index - 1) % len(variants)
     for offset in range(len(variants)):
         name, build = variants[(start + offset) % len(variants)]

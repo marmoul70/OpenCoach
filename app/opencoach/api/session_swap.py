@@ -19,6 +19,7 @@ from opencoach.planning.physiology.snapshot_service import (
 )
 from opencoach.services import ProfileService
 from opencoach.services.course_terrain import load_course_terrain
+from opencoach.services.session_preferences import load_variant_preferences
 from opencoach.services.session_swap import SessionSwapError, SessionSwapService, main_summary
 
 router = APIRouter(prefix="/api/training-sessions", tags=["training"])
@@ -58,6 +59,7 @@ def _service(
         athlete_profile_id=athlete_profile_id,
         physiology_provider=physiology_provider,
         course_terrain_provider=terrain_provider,
+        preferences_provider=lambda: load_variant_preferences(db, athlete_profile_id),
     )
 
 

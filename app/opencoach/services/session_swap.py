@@ -26,6 +26,7 @@ from opencoach.database.repositories.sql_training_session import SqlTrainingSess
 from opencoach.models import TrainingSession
 from opencoach.planning.course_terrain import CourseTerrain
 from opencoach.planning.sessions.athlete_swap import SWAP_MARKER
+from opencoach.planning.sessions.variant_preferences import VariantPreferences
 from opencoach.planning.physiology.snapshot import PhysiologicalCalibrationSnapshot
 from opencoach.planning.sessions.generator_port import SessionGenerationRequest
 from opencoach.planning.sessions.generators import DeterministicSessionGenerator
@@ -92,6 +93,7 @@ class SessionSwapService:
     physiology_provider: Callable[[date], PhysiologicalCalibrationSnapshot | None]
     course_terrain_provider: Callable[[date], CourseTerrain | None] = lambda _day: None
     today: Callable[[], date] = date.today
+    preferences_provider: Callable[[], VariantPreferences | None] = lambda: None
 
     def options(self, session_id: UUID) -> list[SwapOption]:
         session = self._swappable(session_id)
@@ -225,6 +227,7 @@ class SessionSwapService:
                     phase_week_index=week_index,
                     physiology=physiology,
                     course_terrain=terrain,
+                    variant_preferences=self.preferences_provider(),
                 )
             )
             mapped = generated_session_to_training_session(

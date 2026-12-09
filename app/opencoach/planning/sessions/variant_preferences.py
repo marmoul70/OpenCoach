@@ -1,0 +1,95 @@
+"""Préférences de l'athlète appliquées à la rotation des variantes.
+
+Les séances « à éviter » sortent de la rotation (sauf s'il ne reste plus
+rien), les favorites y reviennent deux fois plus souvent. Les
+préférences sont posées pour la durée d'une génération de séance
+(``using_preferences``) : les constructeurs de séances les lisent sans
+qu'on ait à les faire descendre dans chaque fonction. Règles
+déterministes, aucun appel à un modèle de langage.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
+from typing import TypeVar
+
+T = TypeVar("T")
+
+
+def normalize_name(name: str) -> str:
+    return name.strip().rstrip(".").strip().casefold()
+
+
+@dataclass(frozen=True, slots=True)
+class VariantPreferences:
+    favorites: frozenset[str] = field(default_factory=frozenset)
+    avoided: frozenset[str] = field(default_factory=frozenset)
+
+    @classmethod
+    def of(cls, favorites=(), avoided=()) -> "VariantPreferences":
+        return cls(
+            favorites=frozenset(normalize_name(name) for name in favorites),
+            avoided=frozenset(normalize_name(name) for name in avoided),
+        )
+
+    def likes(self, name: str) -> bool:
+        return normalize_name(name) in self.favorites
+
+    def avoids(self, name: str) -> bool:
+        return normalize_name(name) in self.avoided
+
+    def __bool__(self) -> bool:
+        return bool(self.favorites or self.avoided)
+
+
+_CURRENT: ContextVar[VariantPreferences | None] = ContextVar("variant_preferences", default=None)
+
+
+@contextmanager
+def using_preferences(preferences: VariantPreferences | None) -> Iterator[None]:
+    token = _CURRENT.set(preferences)
+    try:
+        yield
+    finally:
+        _CURRENT.reset(token)
+
+
+def current_preferences() -> VariantPreferences | None:
+    return _CURRENT.get()
+
+
+def without_avoided(items: Sequence[T], name_of: Callable[[T], str], minimum: int = 1) -> list[T]:
+    """Retire les éléments à éviter, s'il en reste assez."""
+
+    preferences = current_preferences()
+    if not preferences:
+        return list(items)
+    kept = [item for item in items if not preferences.avoids(name_of(item))]
+    return kept if len(kept) >= min(minimum, len(items)) else list(items)
+
+
+def rotation(items: Sequence[T], name_of: Callable[[T], str]) -> list[T]:
+    """Ordre de rotation : à éviter retirés, favoris présents deux fois."""
+
+    kept = without_avoided(items, name_of)
+    preferences = current_preferences()
+    if not preferences:
+        return kept
+    return kept + [item for item in kept if preferences.likes(name_of(item))]
+
+
+def favorites_first(items: Sequence[T], name_of: Callable[[T], str]) -> list[T]:
+    preferences = current_preferences()
+    if not preferences:
+        return list(items)
+    return [item for item in items if preferences.likes(name_of(item))] + [
+        item for item in items if not preferences.likes(name_of(item))
+    ]
+
+
+def is_favorite(name: str) -> bool:
+    preferences = current_preferences()
+    return bool(preferences) and preferences.likes(name)

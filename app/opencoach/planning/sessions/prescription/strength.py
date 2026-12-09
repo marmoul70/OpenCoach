@@ -13,6 +13,11 @@ Règles déterministes, aucun appel à un modèle de langage.
 
 from __future__ import annotations
 
+from opencoach.planning.sessions.variant_preferences import (
+    is_favorite,
+    without_avoided,
+)
+
 from dataclasses import dataclass, replace
 
 from opencoach.planning.stimulus.training import TrainingStimulus
@@ -202,7 +207,8 @@ def build_strength_exercises(
         else _LOWER_BODY
     )
     level = _LEVEL_BY_PHASE.get(phase, "maintenance")
-    exercises = library[level]
+    # Exercices à éviter retirés (s'il en reste au moins 3).
+    exercises = without_avoided(library[level], lambda exercise: exercise.name, minimum=3)
 
     count = max(
         min(3, len(exercises)),
@@ -213,11 +219,13 @@ def build_strength_exercises(
         ),
     )
     # Rotation : on ne commence pas toujours par le même exercice.
-    start = (phase_week_index - 1) % len(exercises)
-    selected = tuple(
-        exercises[(start + offset) % len(exercises)]
-        for offset in range(count)
-    )
+    # Les exercices favoris sont toujours au programme, en premier ;
+    # les autres tournent d'une semaine à l'autre.
+    liked = [exercise for exercise in exercises if is_favorite(exercise.name)]
+    others = [exercise for exercise in exercises if not is_favorite(exercise.name)]
+    start = (phase_week_index - 1) % len(others) if others else 0
+    rotated = [others[(start + offset) % len(others)] for offset in range(len(others))]
+    selected = tuple((liked + rotated)[:count])
 
     # Progression : une série de plus à partir de la 3e semaine, si le
     # temps disponible le permet.

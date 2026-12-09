@@ -35,6 +35,7 @@ _LEVEL_LABELS = {
 
 @dataclass(frozen=True, slots=True)
 class LibraryExercise:
+    name: str
     label: str
     how: str
     avoid: str
@@ -46,6 +47,9 @@ class LibrarySession:
     phases: tuple[str, ...]
     example: str
     exercises: tuple[LibraryExercise, ...] = ()
+    # Le moteur fait tourner cette séance : on peut la mettre en favori
+    # ou l'éviter (préférence enregistrée sous ``name``).
+    preferable: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,7 +73,14 @@ def _interval_sessions(variants, phases: tuple[str, ...], minutes: int) -> list[
             if intervals is not None
             else "Selon le temps disponible."
         )
-        sessions.append(LibrarySession(name=name, phases=phases, example=f"Exemple en {duration} min : {example}"))
+        sessions.append(
+            LibrarySession(
+                name=name,
+                phases=phases,
+                example=f"Exemple en {duration} min : {example}",
+                preferable=True,
+            )
+        )
     return sessions
 
 
@@ -83,7 +94,13 @@ def _merge(sessions: list[LibrarySession]) -> tuple[LibrarySession, ...]:
             merged[session.name] = session
         else:
             phases = known.phases + tuple(p for p in session.phases if p not in known.phases)
-            merged[session.name] = LibrarySession(name=known.name, phases=phases, example=known.example)
+            merged[session.name] = LibrarySession(
+                name=known.name,
+                phases=phases,
+                example=known.example,
+                exercises=known.exercises,
+                preferable=known.preferable,
+            )
     return tuple(merged.values())
 
 
@@ -95,6 +112,7 @@ def _strength_sessions(library: dict, title: str) -> tuple[LibrarySession, ...]:
             example="; ".join(exercise.describe() for exercise in exercises),
             exercises=tuple(
                 LibraryExercise(
+                    name=exercise.name,
                     label=exercise.describe(),
                     how=guide.how if (guide := guide_for(exercise.name)) else "",
                     avoid=guide.avoid if guide else "",
@@ -109,7 +127,7 @@ def _strength_sessions(library: dict, title: str) -> tuple[LibrarySession, ...]:
 def build_session_library() -> tuple[LibraryFamily, ...]:
     base, dev = ("Base",), ("Développement", "Spécifique")
     long_runs = [
-        LibrarySession(name=text.rstrip("."), phases=(PHASE_LABELS[phase],), example="")
+        LibrarySession(name=text.rstrip("."), phases=(PHASE_LABELS[phase],), example="", preferable=True)
         for phase, texts in deterministic._LONG_RUN_VARIANTS.items()
         for text in texts
     ]

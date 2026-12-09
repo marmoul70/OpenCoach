@@ -13,6 +13,7 @@ from functools import partial
 from uuid import UUID
 
 from opencoach.services.course_terrain import load_course_terrain
+from opencoach.services.session_preferences import load_variant_preferences
 from opencoach.services.return_to_training import load_engine_snapshot
 from opencoach.database.repositories.sql_physiological_test_proposal import (
     SqlPhysiologicalTestProposalRepository,
@@ -349,6 +350,9 @@ def get_athlete_weekly_training_generation_service(
                 athlete_profile_id=athlete_profile_id,
                 reference_date=reference_date,
             )
+        ),
+        variant_preferences_provider=lambda athlete_profile_id: (
+            load_variant_preferences(db, athlete_profile_id)
         ),
     )
 

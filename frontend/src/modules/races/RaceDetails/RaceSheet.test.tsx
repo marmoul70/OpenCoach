@@ -67,8 +67,17 @@ describe('RaceSheet', () => {
     expect(screen.getByText(/départ 7 h 30/)).toBeTruthy()
     expect(screen.getByText('Édition 2026 : 1 h 35 (12e), soit 7:55 /km.')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: /Imprimer ou PDF/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Imprimer$/ }))
     expect(print).toHaveBeenCalled()
+
+    // PDF : menu de partage quand il accepte les fichiers.
+    const share = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { ...navigator, canShare: () => true, share })
+    fireEvent.click(screen.getByRole('button', { name: /PDF/ }))
+    await vi.waitFor(() => expect(share).toHaveBeenCalled())
+    const shared = share.mock.calls[0][0].files[0] as File
+    expect(shared.name).toBe('fiche-trail-test.pdf')
+    expect(shared.type).toBe('application/pdf')
     fireEvent.click(screen.getByRole('button', { name: 'Fermer la fiche' }))
     expect(onClose).toHaveBeenCalled()
   })

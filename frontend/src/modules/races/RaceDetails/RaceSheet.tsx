@@ -6,33 +6,18 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { Printer, X } from 'lucide-react'
+import { FileDown, Printer, X } from 'lucide-react'
 
 import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 
-import { fetchRaceCourse, type CourseSectionKind, type RaceCourse } from '../raceCourseApi'
-import { fetchRacePlan, formatPlanDuration, type RacePlan } from '../racePlanApi'
+import { buildPdf, isStandaloneApp, sharePdf } from '../../../core/pdf/simplePdf'
+import { fetchRaceCourse, type RaceCourse } from '../raceCourseApi'
+import { fetchRacePlan, type RacePlan } from '../racePlanApi'
 import { fetchPreviousEdition, type PreviousEditionResponse } from '../raceEditionApi'
 import { fetchRaceWeather, type RaceWeatherResponse } from '../raceWeatherApi'
 import type { Race } from '../types'
 import { clockTime, formatDate, heatFluidsNote } from './utils'
-
-const KIND_LABELS: Record<CourseSectionKind, string> = {
-  climb: 'Montée',
-  descent: 'Descente',
-  flat: 'Roulant',
-}
-
-// Rubriques du plan reprises sur la fiche.
-const PLAN_SECTIONS = ['Stratégie', 'Alimentation', 'Matériel']
-
-function km(value: number): string {
-  return value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
-}
-
-function time(minutes: number | null | undefined): string {
-  return minutes != null ? formatPlanDuration(minutes) : '—'
-}
+import { KIND_LABELS, PLAN_SECTIONS, km, raceSheetBlocks, sheetFileName, time } from './raceSheetPdf'
 
 function Passage({ start, minutes }: { start: string | undefined, minutes: number | null }) {
   const clock = clockTime(start, minutes)
@@ -71,6 +56,13 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  const standalone = isStandaloneApp()
+
+  async function exportPdf() {
+    const bytes = buildPdf(raceSheetBlocks({ race, plan, course, weather, edition }))
+    await sharePdf(bytes, sheetFileName(race), `Fiche de course · ${race.name}`)
+  }
+
   const total = course?.total_minutes ?? plan?.recommended_time_minutes ?? race.targetTimeMinutes ?? null
   const elevation = course?.elevation_gain_m ?? race.elevationGainM
   const aidStations = course?.waypoints.filter(item => item.kind === 'aid' || item.kind === 'point') ?? []
@@ -80,13 +72,23 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
     <div id="oc-race-sheet" role="dialog" aria-modal="true" aria-label="Fiche de course" className="fixed inset-0 z-[90] overflow-y-auto bg-[var(--oc-surface)]">
       <div className="oc-no-print sticky top-0 z-10 flex items-center gap-2 border-b border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3">
         <p className="flex-1 text-[14px] font-semibold text-[var(--oc-text)]">Fiche de course</p>
+        {!standalone && (
+          <button
+            type="button"
+            onClick={() => window.print()}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--oc-border)] px-3.5 py-2 text-[14px] font-semibold text-[var(--oc-text)] transition hover:bg-[var(--oc-surface-muted)] disabled:opacity-50"
+          >
+            <Printer className="h-4 w-4" /> Imprimer
+          </button>
+        )}
         <button
           type="button"
-          onClick={() => window.print()}
+          onClick={() => void exportPdf()}
           disabled={loading}
           className="inline-flex items-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
         >
-          <Printer className="h-4 w-4" /> Imprimer ou PDF
+          <FileDown className="h-4 w-4" /> PDF
         </button>
         <button
           type="button"

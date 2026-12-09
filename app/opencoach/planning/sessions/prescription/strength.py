@@ -40,6 +40,8 @@ _LOWER_BODY: dict[str, tuple[StrengthExercise, ...]] = {
         _exercise("Pont fessier unipodal", 3, "12 par jambe"),
         _exercise("Mollets excentriques sur marche", 3, "15"),
         _exercise("Montées sur banc (step-up)", 3, "10 par jambe"),
+        _exercise("Fentes latérales", 3, "8 par côté"),
+        _exercise("Hip thrust", 3, "12"),
     ),
     "strength": (
         _exercise("Squat bulgare chargé", 4, "8 par jambe"),
@@ -47,6 +49,8 @@ _LOWER_BODY: dict[str, tuple[StrengthExercise, ...]] = {
         _exercise("Step-up chargé", 3, "8 par jambe"),
         _exercise("Mollets lestés", 4, "12"),
         _exercise("Squats sautés", 3, "6"),
+        _exercise("Nordic hamstring (ischios)", 3, "5"),
+        _exercise("Squat sumo chargé", 3, "10"),
     ),
     "specific": (
         _exercise("Descente de marche excentrique (step-down)", 3, "10 par jambe"),
@@ -54,6 +58,8 @@ _LOWER_BODY: dict[str, tuple[StrengthExercise, ...]] = {
         _exercise("Chaise isométrique", 3, "45 s"),
         _exercise("Bonds alternés", 3, "20 m"),
         _exercise("Squats sautés", 3, "8"),
+        _exercise("Fentes marchées lentes (excentrique)", 3, "10 par jambe"),
+        _exercise("Sauts sur un pied", 3, "10 par jambe"),
     ),
     "maintenance": (
         _exercise("Squat au poids du corps", 2, "10"),
@@ -88,6 +94,86 @@ _CORE: dict[str, tuple[StrengthExercise, ...]] = {
     ),
 }
 
+# Haut du corps (bras, dos, épaules) : posture et bras qui travaillent en
+# côte et aux bâtons, sans prise de masse inutile.
+_UPPER_BODY: dict[str, tuple[StrengthExercise, ...]] = {
+    "general": (
+        _exercise("Pompes (sur les genoux si besoin)", 3, "10"),
+        _exercise("Rowing élastique", 3, "12"),
+        _exercise("Y-T-W au sol (dos)", 3, "8 de chaque"),
+        _exercise("Dips sur chaise", 3, "10"),
+        _exercise("Développé épaules léger", 3, "12"),
+    ),
+    "strength": (
+        _exercise("Pompes", 4, "12"),
+        _exercise("Rowing haltère unilatéral", 3, "10 par bras"),
+        _exercise("Développé militaire haltères", 3, "10"),
+        _exercise("Tirage élastique buste penché", 3, "12"),
+        _exercise("Curl biceps + extension triceps", 3, "12"),
+    ),
+    "specific": (
+        _exercise("Pompes explosives", 3, "8"),
+        _exercise("Tirage bâtons à l'élastique (gestuelle trail)", 3, "20"),
+        _exercise("Rowing inversé sous une table", 3, "10"),
+        _exercise("Gainage avec toucher d'épaule", 3, "20"),
+        _exercise("Dips", 3, "10"),
+    ),
+    "maintenance": (
+        _exercise("Pompes", 2, "8"),
+        _exercise("Rowing élastique", 2, "12"),
+        _exercise("Y-T-W au sol (dos)", 2, "6 de chaque"),
+    ),
+}
+
+# Corps entier : mouvements globaux qui enchaînent jambes, tronc et bras.
+_FULL_BODY: dict[str, tuple[StrengthExercise, ...]] = {
+    "general": (
+        _exercise("Squat + développé (thruster léger)", 3, "10"),
+        _exercise("Fente arrière + rowing élastique", 3, "8 par jambe"),
+        _exercise("Soulevé de terre roumain", 3, "10"),
+        _exercise("Pompes", 3, "10"),
+        _exercise("Gainage ventral", 3, "30 s"),
+    ),
+    "strength": (
+        _exercise("Kettlebell swing", 4, "15"),
+        _exercise("Squat goblet + développé", 3, "10"),
+        _exercise("Soulevé de terre roumain unipodal", 3, "8 par jambe"),
+        _exercise("Rowing renegade (planche + rowing)", 3, "8 par bras"),
+        _exercise("Fentes marchées chargées", 3, "10 par jambe"),
+    ),
+    "specific": (
+        _exercise("Burpees", 3, "10"),
+        _exercise("Fentes sautées", 3, "6 par jambe"),
+        _exercise("Mountain climbers", 3, "30 s"),
+        _exercise("Thruster", 3, "10"),
+        _exercise("Gainage dynamique (planche-pompe)", 3, "10"),
+    ),
+    "maintenance": (
+        _exercise("Squat au poids du corps", 2, "12"),
+        _exercise("Pompes", 2, "8"),
+        _exercise("Gainage ventral", 2, "30 s"),
+    ),
+}
+
+# La séance « tronc » alterne d'une semaine à l'autre : tronc, haut du
+# corps, corps entier (les phases d'entretien restent sur le tronc).
+CORE_SESSION_FOCUSES = ("core", "upper", "full")
+CORE_SESSION_TITLES = {
+    "core": "Renforcement du tronc",
+    "upper": "Renforcement haut du corps (bras, dos)",
+    "full": "Renforcement corps entier",
+}
+_CORE_LIBRARIES = {"core": _CORE, "upper": _UPPER_BODY, "full": _FULL_BODY}
+
+
+def core_session_focus(phase: TrainingPhase, phase_week_index: int) -> str:
+    """Contenu de la séance « tronc » de la semaine."""
+
+    if _LEVEL_BY_PHASE.get(phase, "maintenance") == "maintenance":
+        return "core"
+    return CORE_SESSION_FOCUSES[(phase_week_index - 1) % len(CORE_SESSION_FOCUSES)]
+
+
 _LEVEL_BY_PHASE = {
     TrainingPhase.FOUNDATION: "general",
     TrainingPhase.BASE: "general",
@@ -97,6 +183,8 @@ _LEVEL_BY_PHASE = {
 
 # Durée moyenne d'un exercice (séries + récupération).
 _MINUTES_PER_EXERCISE = 4
+# Au-delà, la séance devient trop longue pour un coureur.
+_MAX_EXERCISES = 5
 
 
 def build_strength_exercises(
@@ -109,7 +197,7 @@ def build_strength_exercises(
     """Exercices adaptés à la phase et au temps disponible."""
 
     library = (
-        _CORE
+        _CORE_LIBRARIES[core_session_focus(phase, phase_week_index)]
         if stimulus is TrainingStimulus.STRENGTH_CORE
         else _LOWER_BODY
     )
@@ -118,7 +206,11 @@ def build_strength_exercises(
 
     count = max(
         min(3, len(exercises)),
-        min(len(exercises), available_minutes // _MINUTES_PER_EXERCISE),
+        min(
+            len(exercises),
+            _MAX_EXERCISES,
+            available_minutes // _MINUTES_PER_EXERCISE,
+        ),
     )
     # Rotation : on ne commence pas toujours par le même exercice.
     start = (phase_week_index - 1) % len(exercises)

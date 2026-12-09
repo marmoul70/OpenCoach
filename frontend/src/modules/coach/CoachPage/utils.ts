@@ -281,6 +281,16 @@ export function humanizeSessionType(
     speed_development: 'Développement de la vitesse',
     strength_lower_body: 'Renforcement jambes',
     long_endurance: 'Sortie longue',
+    aerobic_endurance: 'Endurance active (seuil 1)',
+    vo2max: 'VMA',
+    strength_core: 'Renforcement',
+    uphill_threshold: 'Seuil en montée',
+    uphill_strength: 'Force en côte',
+    uphill_strength_endurance: 'Force-endurance en côte',
+    downhill_specificity: 'Descentes',
+    recovery: 'Récupération',
+    pre_race_activation: 'Activation avant course',
+    race_specific: 'Spécifique course',
   }
 
   return (

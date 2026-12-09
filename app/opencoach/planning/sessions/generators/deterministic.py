@@ -161,7 +161,7 @@ class DeterministicSessionGenerator:
         )
 
         return SessionProposal(
-            title=recipe.title,
+            title=_session_title(recipe.title, request),
             modality=modality,
             duration_minutes=duration,
             covered_stimuli=(
@@ -684,20 +684,54 @@ _LONG_RUN_VARIANTS = {
     TrainingPhase.BASE: (
         "Allure régulière et facile.",
         "Fin progressive : 15 dernières min en endurance active.",
+        "Sur sentier vallonné, marche active dans les fortes pentes.",
+        "6 × 20 s d'accélérations souples dans la dernière demi-heure.",
     ),
     TrainingPhase.BUILD: (
         "Fin progressive : 20 dernières min en endurance active.",
         "3 × 10 min de montée régulière en endurance active.",
         "Allure régulière, travaille ton ravitaillement.",
+        "2 × 15 min au seuil 1 (SV1) au milieu de la sortie.",
+        "Négatif : seconde moitié un peu plus rapide que la première.",
     ),
     TrainingPhase.SPECIFIC: (
         "3 × 15 min à l'effort du jour J, surtout en montée.",
         "Répétition générale : matériel et ravitaillement de course.",
         "30 dernières min à l'effort du jour J.",
+        "Descentes à l'allure du jour J, montées en marche rapide aux bâtons.",
+        "Sortie sur un parcours proche de la course (terrain, pentes).",
     ),
 }
 
 _LONG_RUN_VARIANT_MINIMUM_MINUTES = 75
+
+# Week-end choc : deux sorties longues de suite.
+_WEEKEND_SHOCK_VARIANTS = {
+    1: "Week-end choc, jour 1 : allure facile et régulière, garde de la réserve pour demain.",
+    2: (
+        "Week-end choc, jour 2 : sur jambes fatiguées, allure facile, marche "
+        "en montée ; mange et bois comme en course."
+    ),
+}
+
+
+def _session_title(default: str, request: SessionGenerationRequest) -> str:
+    """Titre de la séance : variante de la semaine quand il y en a une."""
+
+    stimulus = request.slot.intent.primary_stimulus
+    if stimulus is TrainingStimulus.STRENGTH_CORE:
+        from opencoach.planning.sessions.prescription.strength import (
+            CORE_SESSION_TITLES,
+            core_session_focus,
+        )
+
+        return CORE_SESSION_TITLES[
+            core_session_focus(request.phase, request.phase_week_index)
+        ]
+    shock_day = getattr(request.slot, "weekend_shock_day", None)
+    if stimulus is TrainingStimulus.LONG_ENDURANCE and shock_day:
+        return f"Week-end choc · jour {shock_day}"
+    return default
 
 
 def _with_long_run_variant(
@@ -708,17 +742,19 @@ def _with_long_run_variant(
 ) -> tuple[SessionBlock, ...]:
     """Précise la forme de la sortie longue de la semaine."""
 
-    if (
-        request.slot.intent.primary_stimulus
-        is not TrainingStimulus.LONG_ENDURANCE
-        or duration_minutes < _LONG_RUN_VARIANT_MINIMUM_MINUTES
-    ):
+    if request.slot.intent.primary_stimulus is not TrainingStimulus.LONG_ENDURANCE:
         return blocks
 
-    variants = _LONG_RUN_VARIANTS.get(request.phase)
-    if not variants:
-        return blocks
-    variant = variants[(request.phase_week_index - 1) % len(variants)]
+    shock_day = getattr(request.slot, "weekend_shock_day", None)
+    if shock_day:
+        variant = _WEEKEND_SHOCK_VARIANTS[shock_day]
+    else:
+        if duration_minutes < _LONG_RUN_VARIANT_MINIMUM_MINUTES:
+            return blocks
+        variants = _LONG_RUN_VARIANTS.get(request.phase)
+        if not variants:
+            return blocks
+        variant = variants[(request.phase_week_index - 1) % len(variants)]
 
     updated: list[SessionBlock] = []
     assigned = False

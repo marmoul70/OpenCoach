@@ -13,6 +13,7 @@ from opencoach.planning.sessions.prescription.models import (
     IntensityReference,
     SessionIntensityPrescription,
 )
+from opencoach.planning.weekly.training_envelope import TrainingPhase
 from opencoach.planning.stimulus.training import (
     TrainingStimulus,
 )
@@ -279,14 +280,44 @@ INTENSITY_POLICIES: dict[
 }
 
 
+# Reprise après blessure ou maladie : le renforcement reste léger
+# (entretien, sans charge lourde ni échec), quel que soit le stimulus.
+RETURN_TO_TRAINING_STRENGTH_POLICY = StimulusIntensityPolicy(
+    rpe_min=3,
+    rpe_max=4,
+    guidance=(
+        "Reprise : charge légère, aucune douleur pendant ni après.",
+        "Arrêter l'exercice à la moindre gêne sur la zone touchée.",
+    ),
+)
+
+_STRENGTH_STIMULI = frozenset({
+    TrainingStimulus.STRENGTH_LOWER_BODY,
+    TrainingStimulus.STRENGTH_CORE,
+})
+
+
+def intensity_policy_for(
+    stimulus: TrainingStimulus,
+    phase: TrainingPhase | None = None,
+) -> StimulusIntensityPolicy:
+    """Politique d'intensité du stimulus, ajustée à la phase."""
+
+    if (
+        phase is TrainingPhase.RETURN_TO_TRAINING
+        and stimulus in _STRENGTH_STIMULI
+    ):
+        return RETURN_TO_TRAINING_STRENGTH_POLICY
+    return INTENSITY_POLICIES[stimulus]
+
+
 def canonical_intensity_for_stimulus(
     stimulus: TrainingStimulus,
+    phase: TrainingPhase | None = None,
 ) -> str:
     """Retourne le niveau d'intensité canonique d'un stimulus."""
 
-    policy = INTENSITY_POLICIES[
-        stimulus
-    ]
+    policy = intensity_policy_for(stimulus, phase)
 
     rpe_max = policy.rpe_max
 
@@ -309,12 +340,11 @@ def build_intensity_prescription(
     *,
     stimulus: TrainingStimulus,
     physiology: PhysiologicalCalibrationSnapshot | None,
+    phase: TrainingPhase | None = None,
 ) -> SessionIntensityPrescription:
     """Construit une prescription adaptée aux données disponibles."""
 
-    policy = INTENSITY_POLICIES[
-        stimulus
-    ]
+    policy = intensity_policy_for(stimulus, phase)
 
     rpe = _build_rpe_target(
         policy

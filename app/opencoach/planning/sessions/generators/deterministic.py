@@ -109,6 +109,7 @@ class DeterministicSessionGenerator:
                 physiology=(
                     request.physiology
                 ),
+                phase=request.phase,
             )
         )
 

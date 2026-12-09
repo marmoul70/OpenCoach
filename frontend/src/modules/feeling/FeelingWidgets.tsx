@@ -1,3 +1,4 @@
+import { StopSuggestion } from './ReturnToTraining/StopSuggestion'
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 
 import {
@@ -317,6 +318,12 @@ export function FeelingWidgets() {
                   value,
               })
             }}
+          />
+
+          <StopSuggestion
+            illness={state?.checkin.illness ?? false}
+            painRating={state?.checkin.pain_wellness_rating ?? 5}
+            painLocations={state?.checkin.pain_locations ?? []}
           />
 
           <AvailabilityWidget

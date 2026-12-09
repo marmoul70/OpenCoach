@@ -41,22 +41,14 @@ describe('ReturnToTrainingCard', () => {
     vi.unstubAllGlobals()
   })
 
-  it('déclare un arrêt', async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(respond(null))
-      .mockResolvedValueOnce(respond({ ...returning, status: 'stopped', headline: 'Arrêt pour blessure depuis 1 jour : le plan est en pause.' }))
+  it('ne s’affiche pas sans arrêt : la déclaration passe par le check-in', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(respond(null))
     vi.stubGlobal('fetch', fetchMock)
 
-    render(<ReturnToTrainingCard />)
-    fireEvent.click(await screen.findByRole('button', { name: /Déclarer un arrêt/ }))
-    fireEvent.change(screen.getByPlaceholderText('Ex. : mollet droit'), { target: { value: 'Mollet' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Mettre le plan en pause' }))
+    const { container } = render(<ReturnToTrainingCard />)
 
-    expect(await screen.findByText(/le plan est en pause/)).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Je me sens rétabli/ })).toBeTruthy()
-    const [url, init] = fetchMock.mock.calls[1]
-    expect(url).toBe('/api/coach/return-to-training/declare')
-    expect(JSON.parse(init.body)).toMatchObject({ kind: 'injury', notes: 'Mollet' })
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(container.textContent).toBe('')
   })
 
   it('affiche les paliers et valide le palier en cours', async () => {

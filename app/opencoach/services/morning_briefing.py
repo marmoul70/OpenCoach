@@ -124,15 +124,23 @@ def _checkin_hint(db: Session, athlete_profile_id: UUID, today: date, response) 
     )
 
 
-def _return_headline(db: Session, athlete_profile_id: UUID, today: date) -> str | None:
+def _return_status(
+    db: Session,
+    athlete_profile_id: UUID,
+    today: date,
+) -> tuple[str | None, str | None]:
+    """Titre et état de l'arrêt ou de la reprise en cours."""
+
     from opencoach.coaching.return_to_training_plan import build_return_plan
     from opencoach.services.return_to_training import find_current_episode
 
     found = find_current_episode(db, athlete_profile_id=athlete_profile_id, today=today)
     if found is None:
-        return None
+        return None, None
     plan = build_return_plan(*found, today=today, usual_weekly_minutes=None)
-    return None if plan.status == "completed" else plan.headline
+    if plan.status == "completed":
+        return None, None
+    return plan.headline, plan.status
 
 
 def send_morning_briefing(
@@ -168,15 +176,23 @@ def send_morning_briefing(
         print(f"[INFO] Forme du jour indisponible : {exc.detail}")
         response = None
 
+    return_headline, return_status = _return_status(db, athlete_profile_id, today)
+    briefing_lines = tuple(response.briefing) if response is not None else ()
+    if return_status == "stopped":
+        # L'arrêt est déjà annoncé : pas de seconde ligne « maladie déclarée ».
+        briefing_lines = tuple(
+            line for line in briefing_lines if not line.startswith("Ressenti")
+        )
+
     briefing = build_morning_briefing(
         score=response.readiness.score if response is not None else None,
-        briefing_lines=tuple(response.briefing) if response is not None else (),
+        briefing_lines=briefing_lines,
         weather_hours=_weather_hours(db.get(AthleteProfile, athlete_profile_id), today),
         current_hour=now.hour,
         checkin_hint=_checkin_hint(db, athlete_profile_id, today, response),
         night_missing=not night_data_available,
-        return_headline=_return_headline(db, athlete_profile_id, today),
-        rest_day=response is not None and not any(
+        return_headline=return_headline,
+        rest_day=return_status != "stopped" and response is not None and not any(
             item.session is not None for item in response.session_decisions
         ),
     )

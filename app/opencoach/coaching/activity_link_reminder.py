@@ -17,6 +17,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.database.repositories.activity_dedup import deduplicate_activities
 from opencoach.database.models.activity import Activity as ActivityModel
 from opencoach.database.models.training_session import (
     TrainingSession as TrainingSessionModel,
@@ -155,7 +156,9 @@ def load_activity_link_reminders(
     ).all()
     activities = [
         candidate
-        for candidate in (_to_candidate_activity(item) for item in new_activities)
+        for candidate in (
+            _to_candidate_activity(item) for item in deduplicate_activities(new_activities)
+        )
         if candidate is not None
     ]
     if not activities:

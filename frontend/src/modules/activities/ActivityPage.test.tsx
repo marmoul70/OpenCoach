@@ -85,10 +85,11 @@ describe('useActivityPage', () => {
     vi.useRealTimers()
   })
 
-  it('filtre sur 30 jours par défaut, du plus récent au plus ancien', async () => {
+  it('charge et filtre les 7 derniers jours par défaut, du plus récent au plus ancien', async () => {
     const { result } = renderHook(() => useActivityPage())
 
     await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(activitiesApi.fetchActivities).toHaveBeenCalledWith('2026-11-26')
 
     expect(result.current.filteredActivities.map(a => a.name)).toEqual([
       'Footing matinal',
@@ -108,6 +109,8 @@ describe('useActivityPage', () => {
     await waitFor(() => expect(result.current.loading).toBe(false))
 
     act(() => result.current.setPeriod('all'))
+    await waitFor(() => expect(result.current.refreshing).toBe(false))
+    expect(activitiesApi.fetchActivities).toHaveBeenLastCalledWith(null)
     expect(result.current.filteredActivities).toHaveLength(3)
 
     act(() => result.current.setSearch('  FOOTING '))
@@ -131,6 +134,19 @@ describe('useActivityPage', () => {
     act(() => result.current.resetFilters())
     expect(result.current.filteredActivities).toHaveLength(2)
     expect(result.current.filtersAreActive).toBe(false)
+  })
+
+  it('ne recharge pas une période plus courte que celle déjà chargée', async () => {
+    const { result } = renderHook(() => useActivityPage())
+    await waitFor(() => expect(result.current.loading).toBe(false))
+
+    act(() => result.current.setPeriod('1y'))
+    await waitFor(() => expect(activitiesApi.fetchActivities).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(result.current.refreshing).toBe(false))
+
+    act(() => result.current.setPeriod('30d'))
+    expect(result.current.refreshing).toBe(false)
+    expect(activitiesApi.fetchActivities).toHaveBeenCalledTimes(2)
   })
 
   it('charge les séances sur la plage des activités et les associe', async () => {

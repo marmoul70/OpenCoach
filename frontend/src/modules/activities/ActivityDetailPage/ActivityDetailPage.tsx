@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { SportPicker } from './SportPicker'
 import {
   Activity,
   ArrowLeft,
@@ -129,9 +130,11 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
             </p>
             <h1 className="mt-1 text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[40px]">{detail.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold">
-              <span className="rounded-full bg-[var(--oc-surface-muted)] px-3 py-1 text-[var(--oc-text-secondary)] ring-1 ring-[var(--oc-border)]">
-                {detail.sport_type}
-              </span>
+              <SportPicker
+                activityId={detail.id}
+                sportType={detail.sport_type}
+                onChange={sportType => setDetail(current => current && { ...current, sport_type: sportType })}
+              />
               {(detail.equipment?.watch ?? detail.device_name) && (
                 <span className="rounded-full bg-[var(--oc-surface-muted)] px-3 py-1 text-[var(--oc-muted)] ring-1 ring-[var(--oc-border)]">
                   {detail.equipment?.watch ?? detail.device_name}

@@ -26,14 +26,19 @@ export interface ActivityPreview {
 }
 
 /** Vignettes indexées par identifiant de sortie (seules les sorties au détail importé). */
-export async function fetchActivityPreviews(): Promise<Record<string, ActivityPreview>> {
-  const response = await fetch('/api/activities/previews')
+export async function fetchActivityPreviews(since?: string | null): Promise<Record<string, ActivityPreview>> {
+  const response = await fetch(`/api/activities/previews${sinceQuery(since)}`)
   if (!response.ok) throw new Error(`Erreur HTTP ${response.status}`)
   return response.json() as Promise<Record<string, ActivityPreview>>
 }
 
-export async function fetchActivities(): Promise<ActivitySummary[]> {
-  const response = await fetch('/api/activities')
+/** ``?since=AAAA-MM-JJ`` : seules les sorties de la période sont chargées. */
+function sinceQuery(since?: string | null): string {
+  return since ? `?since=${encodeURIComponent(since)}` : ''
+}
+
+export async function fetchActivities(since?: string | null): Promise<ActivitySummary[]> {
+  const response = await fetch(`/api/activities${sinceQuery(since)}`)
 
   if (!response.ok) {
     const message = await response.text()
@@ -339,4 +344,14 @@ export async function importArchiveActivity(
     throw new Error(message)
   }
   return response.json() as Promise<FitImportResult>
+}
+
+export async function updateActivitySport(activityId: string, sportType: string): Promise<{ sport_type: string }> {
+  const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/sport`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sport_type: sportType }),
+  })
+  if (!response.ok) throw new Error(await readError(response))
+  return response.json() as Promise<{ sport_type: string }>
 }

@@ -36,6 +36,36 @@ SPORT_NAMES = {
     1200: "Entraînement hybride",
 }
 
+# Noms par défaut des sorties COROS (en anglais) → libellés français.
+# Même table dans la migration d4f6b8c0e2a7 pour les sorties déjà enregistrées.
+DEFAULT_NAME_TRANSLATIONS = {
+    "Outdoor Run": "Course extérieure",
+    "Indoor Run": "Course sur tapis",
+    "Treadmill": "Course sur tapis",
+    "Trail Run": "Trail",
+    "Track Run": "Piste",
+    "Hike": "Randonnée",
+    "Walk": "Marche",
+    "Road Bike": "Vélo",
+    "Bike": "Vélo",
+    "Indoor Cycling": "Vélo d'intérieur",
+    "Indoor Bike": "Vélo d'intérieur",
+    "Gravel Bike": "Gravel",
+    "Mountain Bike": "VTT",
+    "Pool Swim": "Natation piscine",
+    "Open Water": "Eau libre",
+    "Gym Cardio": "Cardio en salle",
+    "Strength": "Renforcement musculaire",
+    "Flatwater": "Eau calme",
+    "Soccer": "Football",
+    "Hybrid Fitness": "Entraînement hybride",
+}
+
+
+def french_activity_name(name: object, fallback: str) -> str:
+    text = str(name or "").strip() or fallback
+    return DEFAULT_NAME_TRANSLATIONS.get(text, text)
+
 
 
 def _report_number(text: str, pattern: str) -> float | None:
@@ -190,13 +220,13 @@ def upsert_coros_activity(db: Session, profile_id: UUID, record: dict[str, Any])
             athlete_profile_id=profile_id,
             provider="coros",
             provider_activity_id=str(label_id),
-            name=str(record.get("name") or sport_type),
+            name=french_activity_name(record.get("name"), sport_type),
             sport_type=sport_type,
             start_at=start_at,
             start_at_local=start_at_local,
         )
         db.add(activity)
-    activity.name = str(record.get("name") or sport_type)
+    activity.name = french_activity_name(record.get("name"), sport_type)
     activity.sport_type = sport_type
     activity.start_at = start_at
     activity.start_at_local = start_at_local

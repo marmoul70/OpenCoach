@@ -42,6 +42,20 @@ import type {
 } from './utils'
 
 
+const DEFAULT_PERIOD: PeriodFilter = '7d'
+
+/** Premier jour chargé pour une période (``null`` : tout l'historique). */
+function periodSince(period: PeriodFilter): string | null {
+  const cutoff = getPeriodCutoff(period)
+  return cutoff ? formatIsoDate(cutoff) : null
+}
+
+/** Vrai si les sorties chargées depuis ``loaded`` couvrent ``wanted``. */
+function covers(loaded: string | null, wanted: string | null): boolean {
+  if (loaded === null) return true
+  return wanted !== null && wanted >= loaded
+}
+
 /**
  * Données de la page Activités : chargement, séances associées,
  * filtres (recherche, période, sport, tri) et résumé des activités filtrées.
@@ -73,7 +87,7 @@ export function useActivityPage() {
     period,
     setPeriod,
   ] = useState<PeriodFilter>(
-    '30d',
+    DEFAULT_PERIOD,
   )
 
   const [
@@ -101,10 +115,19 @@ export function useActivityPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const reloadActivities = useCallback(() => setReloadKey(key => key + 1), [])
 
+  // Seules les sorties de la période choisie sont demandées au serveur ;
+  // une période plus courte que celle déjà chargée réutilise les données.
+  const since = periodSince(period)
+  const [loadedSince, setLoadedSince] = useState<string | null | undefined>(undefined)
+  const fetchSince =
+    loadedSince !== undefined && covers(loadedSince, since)
+      ? loadedSince
+      : since
+
   useEffect(() => {
     let mounted = true
 
-    fetchActivityPreviews()
+    fetchActivityPreviews(fetchSince)
       .then((data) => {
         if (mounted) {
           setPreviews(data)
@@ -117,7 +140,7 @@ export function useActivityPage() {
     return () => {
       mounted = false
     }
-  }, [reloadKey])
+  }, [reloadKey, fetchSince])
 
   const [
     trainingSessions,
@@ -167,12 +190,13 @@ export function useActivityPage() {
   useEffect(() => {
     let mounted = true
 
-    fetchActivities()
+    fetchActivities(fetchSince)
       .then((data) => {
         if (mounted) {
           setActivities(
             data,
           )
+          setLoadedSince(fetchSince)
         }
       })
       .catch((reason: unknown) => {
@@ -200,7 +224,7 @@ export function useActivityPage() {
     return () => {
       mounted = false
     }
-  }, [reloadKey])
+  }, [reloadKey, fetchSince])
 
 
   useEffect(() => {
@@ -475,7 +499,7 @@ export function useActivityPage() {
 
   const filtersAreActive = (
     search.trim() !== ''
-    || period !== '30d'
+    || period !== DEFAULT_PERIOD
     || sport !== 'all'
     || sort !== 'recent'
   )
@@ -483,7 +507,7 @@ export function useActivityPage() {
 
   function resetFilters() {
     setSearch('')
-    setPeriod('30d')
+    setPeriod(DEFAULT_PERIOD)
     setSport('all')
     setSort('recent')
   }
@@ -491,6 +515,8 @@ export function useActivityPage() {
   return {
     activities,
     loading,
+    // Une période plus longue est en cours de chargement : la liste reste affichée.
+    refreshing: loadedSince !== undefined && fetchSince !== loadedSince,
     error,
     search,
     setSearch,

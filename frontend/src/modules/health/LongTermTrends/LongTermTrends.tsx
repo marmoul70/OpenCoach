@@ -20,6 +20,9 @@ const PERIODS = [
   { weeks: 13, label: '3 mois' },
   { weeks: 26, label: '6 mois' },
   { weeks: 52, label: '12 mois' },
+  { weeks: 104, label: '2 ans' },
+  // 0 : depuis la première sortie (historique importé compris).
+  { weeks: 0, label: 'Tout' },
 ] as const
 
 const CHART_1 = 'var(--oc-chart-1)'

@@ -132,14 +132,17 @@ def get_training_stats(
     response_model=TrainingTrendsResponse,
 )
 def get_training_trends(
-    weeks: int = Query(default=26, ge=8, le=52),
+    weeks: int = Query(default=26, ge=8, le=520),
+    all_history: bool = Query(default=False, alias="all"),
     athlete_profile_id: UUID = Depends(
         get_current_athlete_profile_id,
     ),
     db: Session = Depends(get_db),
 ) -> TrainingTrendsResponse:
-    """Tendances semaine par semaine sur 8 à 52 semaines."""
+    """Tendances semaine par semaine (8 semaines à 10 ans, ou tout l'historique)."""
 
+    if all_history:
+        weeks = _weeks_since_first_activity(db, athlete_profile_id, date.today())
     trends = build_training_trends(
         db,
         athlete_profile_id=athlete_profile_id,
@@ -158,3 +161,19 @@ def get_training_trends(
         reference_hr=trends.reference_hr,
         summary=list(trends.summary),
     )
+
+
+def _weeks_since_first_activity(db: Session, athlete_profile_id: UUID, today: date) -> int:
+    """Nombre de semaines depuis la première sortie (entre 8 et 520)."""
+    from sqlalchemy import func, select
+
+    from opencoach.database.models import Activity as ActivityModel
+
+    first = db.scalar(
+        select(func.min(ActivityModel.start_at)).where(
+            ActivityModel.athlete_profile_id == athlete_profile_id
+        )
+    )
+    if first is None:
+        return 26
+    return max(8, min(520, (today - first.date()).days // 7 + 1))

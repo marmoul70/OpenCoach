@@ -42,7 +42,7 @@ def test_import_creates_activity_with_detail_and_reuses_duplicates():
     assert activity.name == "Trail des Crêtes"
     assert activity.start_at == START.replace(tzinfo=None)
     assert activity.start_at_local == datetime(2026, 11, 29, 9, 30)
-    assert activity.sport_type == "Course extérieure"
+    assert activity.sport_type == "Trail"  # nom contenant « trail »
     assert activity.distance_m == 3600.0
     assert activity.elapsed_time_seconds == 1200
     assert activity.average_heart_rate is not None
@@ -81,3 +81,29 @@ def test_api_imports_and_links_race():
     assert body["created"] is True and body["linked_race"] is True
     db.refresh(race)
     assert str(race.activity_id) == body["activity_id"]
+
+
+def test_api_change_le_sport_et_limite_la_liste_a_la_periode():
+    from opencoach.api.app import create_app
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id
+    from opencoach.database.session import get_db
+
+    db, profile = _db()
+    activity = import_fit_activity(db, profile.id, _fit(), file_name="ski.fit").activity
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile.id
+    client = TestClient(app)
+
+    assert client.put(f"/api/activities/{activity.id}/sport", json={"sport_type": "Licorne"}).status_code == 422
+    response = client.put(f"/api/activities/{activity.id}/sport", json={"sport_type": "Ski de fond"})
+    assert response.status_code == 200 and response.json() == {"sport_type": "Ski de fond"}
+    db.refresh(activity)
+    assert activity.sport_type == "Ski de fond"
+    assert client.put(f"/api/activities/{uuid4()}/sport", json={"sport_type": "Trail"}).status_code == 404
+
+    assert len(client.get("/api/activities?since=2026-11-20").json()) == 1
+    assert client.get("/api/activities?since=2026-11-30").json() == []
+    assert len(client.get("/api/activities").json()) == 1
+    assert client.get("/api/activities/previews?since=2026-12-05").json() == {}
+    assert str(activity.id) in client.get("/api/activities/previews?since=2026-11-20").json()

@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from opencoach.database.models import Activity, AthleteProfile, WellnessDaily
 from opencoach.database.models.coros_daily_data import CorosDailyData
+from opencoach.database.repositories.activity_dedup import deduplicate_activities as _deduplicate
 
 
 RUNNING_SPORT_TYPES = frozenset(
@@ -156,20 +157,7 @@ def _minutes(activity: Activity) -> float:
 def deduplicate_activities(activities) -> list[Activity]:
     """Une sortie présente chez deux fournisseurs n'est comptée qu'une fois."""
 
-    ordered = sorted(
-        activities,
-        key=lambda item: (_PROVIDER_PRIORITY.get(item.provider, 9), item.start_at),
-    )
-    kept: list[Activity] = []
-    for activity in ordered:
-        if any(
-            other.provider != activity.provider
-            and abs(other.start_at - activity.start_at) <= _DUPLICATE_WINDOW
-            for other in kept
-        ):
-            continue
-        kept.append(activity)
-    return sorted(kept, key=lambda item: item.start_at)
+    return sorted(_deduplicate(list(activities)), key=lambda item: item.start_at)
 
 
 _WELLNESS_METRICS = ("fitness_ctl", "resting_hr", "hrv")

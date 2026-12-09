@@ -32,7 +32,7 @@ export interface TrainingTrends {
 
 
 export async function fetchTrainingTrends(weeks: number): Promise<TrainingTrends> {
-  const response = await fetch(`/api/training-stats/trends?weeks=${weeks}`)
+  const response = await fetch(`/api/training-stats/trends?${weeks > 0 ? `weeks=${weeks}` : 'all=true'}`)
 
   if (!response.ok) {
     throw new Error('Impossible de charger les tendances.')

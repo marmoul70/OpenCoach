@@ -23,6 +23,7 @@ import {
 
 
 const PERIODS: Array<[PeriodFilter, string]> = [
+  ['7d', '7 j'],
   ['30d', '30 j'],
   ['3m', '3 mois'],
   ['6m', '6 mois'],

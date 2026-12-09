@@ -1,3 +1,4 @@
+from datetime import date, datetime, time, timedelta
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -282,6 +283,59 @@ class ActivityShoeUpdate(BaseModel):
     shoe_id: str | None = None
 
 
+# Sports proposés quand l'athlète corrige le type d'une sortie (libellés COROS,
+# même liste dans frontend/src/core/activities/sportLabels.ts).
+ACTIVITY_SPORT_LABELS = (
+    "Course extérieure",
+    "Trail",
+    "Course sur tapis",
+    "Piste",
+    "Marche",
+    "Randonnée",
+    "Vélo",
+    "Vélo d'intérieur",
+    "Natation piscine",
+    "Eau libre",
+    "Renforcement musculaire",
+    "Entraînement hybride",
+    "Cardio en salle",
+    "Yoga",
+    "Football",
+    "Ski de fond",
+    "Ski",
+    "Autre",
+)
+
+
+class ActivitySportUpdate(BaseModel):
+    sport_type: str
+
+
+@router.put("/{activity_id}/sport")
+def update_activity_sport(
+    activity_id: UUID,
+    payload: ActivitySportUpdate,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Corrige le sport d'une sortie (ex. du ski de fond importé comme course)."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Activity as ActivityModel
+
+    if payload.sport_type not in ACTIVITY_SPORT_LABELS:
+        raise HTTPException(status_code=422, detail="Sport inconnu.")
+    activity = db.scalar(select(ActivityModel).where(
+        ActivityModel.id == activity_id,
+        ActivityModel.athlete_profile_id == athlete_profile_id,
+    ))
+    if activity is None:
+        raise HTTPException(status_code=404, detail="Activité introuvable.")
+    activity.sport_type = payload.sport_type
+    db.commit()
+    return {"sport_type": activity.sport_type}
+
+
 @router.put("/{activity_id}/shoe")
 def update_activity_shoe(
     activity_id: UUID,
@@ -516,6 +570,7 @@ async def import_fit_file(
 
 @router.get("")
 def list_activities(
+    since: date | None = None,
     athlete_profile_id: UUID = Depends(
         get_current_athlete_profile_id,
     ),
@@ -523,7 +578,14 @@ def list_activities(
         get_activity_repository,
     ),
 ) -> list[Activity]:
+    """Sorties, sans doublon ; ``since`` limite à la période affichée."""
     try:
+        if since is not None:
+            return repository.list_activities_between(
+                athlete_profile_id,
+                since,
+                date.today() + timedelta(days=1),
+            )
         return repository.list_activities(
             athlete_profile_id,
         )
@@ -536,6 +598,7 @@ def list_activities(
 
 @router.get("/previews")
 def list_activity_previews(
+    since: date | None = None,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
 ) -> dict[str, dict]:
@@ -546,6 +609,15 @@ def list_activity_previews(
     from opencoach.database.models import ActivityStream as ActivityStreamModel
     from opencoach.training.activity_preview import build_activity_preview
 
+    conditions = [
+        ActivityModel.athlete_profile_id == athlete_profile_id,
+        ActivityStreamModel.stream_type.in_(("latitude", "longitude", "heartrate")),
+    ]
+    if since is not None:
+        # Marge d'un jour : ``start_at`` est en UTC, la période en heure locale.
+        conditions.append(
+            ActivityModel.start_at >= datetime.combine(since - timedelta(days=1), time.min)
+        )
     rows = db.execute(
         select(
             ActivityStreamModel.activity_id,
@@ -553,10 +625,7 @@ def list_activity_previews(
             ActivityStreamModel.data,
         )
         .join(ActivityModel, ActivityModel.id == ActivityStreamModel.activity_id)
-        .where(
-            ActivityModel.athlete_profile_id == athlete_profile_id,
-            ActivityStreamModel.stream_type.in_(("latitude", "longitude", "heartrate")),
-        )
+        .where(*conditions)
     ).all()
 
     streams: dict[str, dict[str, list]] = {}

@@ -72,8 +72,12 @@ export function TrendChart({
   const months = weeks
     .map((week, index) => ({ week, index }))
     .filter(({ week, index }) => index === 0 || week.slice(5, 7) !== weeks[index - 1].slice(5, 7))
-    // Sur 12 mois, un mois sur deux pour que les libellés ne se chevauchent pas.
-    .filter((_, position) => count <= 30 || position % 2 === 0)
+    // Sur 12 mois, un mois sur deux ; sur 2 ans, janvier et juillet ; au-delà, l'année en janvier.
+    .filter(({ week }, position) => {
+      if (count <= 30) return true
+      if (count <= 60) return position % 2 === 0
+      return (count <= 110 ? ['01', '07'] : ['01']).includes(week.slice(5, 7))
+    })
 
   function pointer(event: React.PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect()
@@ -212,7 +216,9 @@ export function TrendChart({
             className="absolute whitespace-nowrap"
             style={{ left: `${(index / count) * 100}%` }}
           >
-            {new Date(`${week}T12:00:00`).toLocaleDateString('fr-FR', { month: 'short' })}
+            {count > 110
+              ? week.slice(0, 4)
+              : new Date(`${week}T12:00:00`).toLocaleDateString('fr-FR', count > 60 ? { month: 'short', year: '2-digit' } : { month: 'short' })}
           </span>
         ))}
       </div>

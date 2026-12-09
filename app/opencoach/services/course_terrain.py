@@ -1,8 +1,8 @@
 """Relief de la course visée, pour les séances de côte et de descente.
 
-Course visée : l'objectif principal, sinon la course la plus proche.
-Avec une trace GPX, les vraies montées et descentes ; sinon un relief
-générique estimé à partir de la distance et du D+ renseignés.
+Course de référence : la prochaine course planifiée. Avec sa trace GPX,
+les vraies montées et descentes ; sinon un relief générique estimé à
+partir de la distance et du D+ renseignés pour cette course.
 Les durées des montées et descentes suivent le temps visé (objectif,
 sinon une estimation à partir de la VMA) et le profil personnel de
 montée/descente quand il existe.
@@ -66,8 +66,8 @@ def load_course_terrain(
     ).all()
     if not races:
         return None
-    # Course visée : l'objectif principal, sinon la plus proche.
-    race = min(races, key=lambda item: (item.priority != "primary", item.date))
+    # Course de référence : la prochaine course, quelle que soit sa priorité.
+    race = races[0]
 
     course = db.scalar(
         select(RaceCourse).where(

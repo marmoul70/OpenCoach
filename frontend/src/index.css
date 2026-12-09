@@ -281,3 +281,31 @@ select {
     opacity: 0.6;
   }
 }
+
+/* Fiche de course : seule la fiche s'imprime, en noir sur blanc. */
+@media print {
+  body:has(#oc-race-sheet) > *:not(#oc-race-sheet) {
+    display: none !important;
+  }
+
+  #oc-race-sheet {
+    position: static !important;
+    overflow: visible !important;
+    --oc-text: #000;
+    --oc-text-secondary: #222;
+    --oc-muted: #444;
+    --oc-muted-soft: #555;
+    --oc-surface: #fff;
+    --oc-border: #bbb;
+    background: #fff !important;
+    color: #000;
+  }
+
+  #oc-race-sheet .oc-no-print {
+    display: none !important;
+  }
+
+  #oc-race-sheet .oc-sheet-row {
+    break-inside: avoid;
+  }
+}

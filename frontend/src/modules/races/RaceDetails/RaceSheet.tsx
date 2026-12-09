@@ -1,0 +1,170 @@
+/**
+ * Fiche de course à emporter : une page compacte, imprimable ou à
+ * enregistrer en PDF (ou en capture sur le téléphone).
+ */
+
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+import { Printer, X } from 'lucide-react'
+
+import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
+
+import { fetchRaceCourse, type CourseSectionKind, type RaceCourse } from '../raceCourseApi'
+import { fetchRacePlan, formatPlanDuration, type RacePlan } from '../racePlanApi'
+import { fetchRaceWeather, type RaceWeatherResponse } from '../raceWeatherApi'
+import type { Race } from '../types'
+import { formatDate } from './utils'
+
+const KIND_LABELS: Record<CourseSectionKind, string> = {
+  climb: 'Montée',
+  descent: 'Descente',
+  flat: 'Roulant',
+}
+
+// Rubriques du plan reprises sur la fiche.
+const PLAN_SECTIONS = ['Stratégie', 'Alimentation', 'Matériel']
+
+function km(value: number): string {
+  return value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
+}
+
+function time(minutes: number | null | undefined): string {
+  return minutes != null ? formatPlanDuration(minutes) : '—'
+}
+
+export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }) {
+  const [plan, setPlan] = useState<RacePlan | null>(null)
+  const [course, setCourse] = useState<RaceCourse | null>(null)
+  const [weather, setWeather] = useState<RaceWeatherResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    Promise.allSettled([fetchRacePlan(race.id), fetchRaceCourse(race.id), fetchRaceWeather(race.id)])
+      .then(([planResult, courseResult, weatherResult]) => {
+        if (!active) return
+        if (planResult.status === 'fulfilled') setPlan(planResult.value)
+        if (courseResult.status === 'fulfilled') setCourse(courseResult.value)
+        if (weatherResult.status === 'fulfilled') setWeather(weatherResult.value)
+        setLoading(false)
+      })
+    return () => { active = false }
+  }, [race.id])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const total = course?.total_minutes ?? plan?.recommended_time_minutes ?? race.targetTimeMinutes ?? null
+  const elevation = course?.elevation_gain_m ?? race.elevationGainM
+  const aidStations = course?.waypoints.filter(item => item.kind === 'aid' || item.kind === 'point') ?? []
+  const planSections = plan?.sections.filter(section => PLAN_SECTIONS.includes(section.title)) ?? []
+
+  return createPortal(
+    <div id="oc-race-sheet" role="dialog" aria-modal="true" aria-label="Fiche de course" className="fixed inset-0 z-[90] overflow-y-auto bg-[var(--oc-surface)]">
+      <div className="oc-no-print sticky top-0 z-10 flex items-center gap-2 border-b border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3">
+        <p className="flex-1 text-[14px] font-semibold text-[var(--oc-text)]">Fiche de course</p>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          disabled={loading}
+          className="inline-flex items-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+        >
+          <Printer className="h-4 w-4" /> Imprimer ou PDF
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Fermer la fiche"
+          className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-[var(--oc-border)] text-[var(--oc-muted)]"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {loading ? <LoadingBar /> : (
+        <article className="mx-auto max-w-[720px] space-y-4 px-4 py-5 text-[var(--oc-text)]">
+          <header className="border-b-2 border-[var(--oc-text)] pb-3">
+            <h1 className="text-[22px] font-bold leading-tight">{race.name}</h1>
+            <p className="text-[14px] text-[var(--oc-text-secondary)]">
+              {formatDate(race.date)}{race.location ? ` · ${race.location}` : ''}
+            </p>
+            <p className="mt-1 text-[14px] font-semibold">
+              {km(course?.distance_km ?? race.distanceKm)} km
+              {elevation != null ? ` · ${Math.round(elevation)} m D+` : ''}
+              {total != null ? ` · ${race.targetTimeMinutes && total === race.targetTimeMinutes ? 'objectif' : 'temps visé'} ${time(total)}` : ''}
+            </p>
+          </header>
+
+          {weather?.status === 'ok' && weather.advice && (
+            <section>
+              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Météo prévue</h2>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px]">
+                {weather.advice.map(line => <li key={line}>{line}</li>)}
+              </ul>
+            </section>
+          )}
+
+          {aidStations.length > 0 && (
+            <section>
+              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Ravitaillements</h2>
+              <ol className="mt-1 text-[13px]">
+                {aidStations.map(station => (
+                  <li key={`${station.name}-${station.distance_km}`} className="oc-sheet-row border-b border-[var(--oc-border)] py-1.5">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-semibold">{station.name}</span>
+                      <span className="tabular-nums text-[var(--oc-text-secondary)]">km {km(station.distance_km)}</span>
+                      <span className="ml-auto font-semibold tabular-nums">{time(station.arrival_minutes)}</span>
+                    </div>
+                    {station.advice && <p className="text-[var(--oc-text-secondary)]">{station.advice}</p>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {course && course.sections.length > 0 && (
+            <section>
+              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Tronçons et temps de passage</h2>
+              <ol className="mt-1 text-[13px]">
+                {course.sections.map(section => (
+                  <li key={section.index} className="oc-sheet-row border-b border-[var(--oc-border)] py-1.5">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-semibold">
+                        {KIND_LABELS[section.kind]}
+                        {section.average_grade_percent != null && section.kind !== 'flat' ? ` ${Math.abs(Math.round(section.average_grade_percent))} %` : ''}
+                      </span>
+                      <span className="tabular-nums text-[var(--oc-text-secondary)]">km {km(section.start_km)} → {km(section.end_km)}</span>
+                      <span className="ml-auto font-semibold tabular-nums">{time(section.arrival_minutes)}</span>
+                    </div>
+                    <p className="text-[var(--oc-text-secondary)]">{section.advice}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {planSections.map(section => (
+            <section key={section.title}>
+              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">{section.title}</h2>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px]">
+                {section.items.map(item => <li key={item}>{item}</li>)}
+              </ul>
+            </section>
+          ))}
+
+          {!course && (
+            <p className="oc-no-print text-[13px] text-[var(--oc-muted)]">
+              Importe la trace GPX pour ajouter les tronçons, les ravitaillements et les temps de passage.
+            </p>
+          )}
+          <p className="text-[13px] text-[var(--oc-muted-soft)]">Temps de course depuis le départ · OpenCoach</p>
+        </article>
+      )}
+    </div>,
+    document.body,
+  )
+}

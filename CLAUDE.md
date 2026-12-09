@@ -114,6 +114,10 @@ bash ./scripts/maintenance/shellcheck.sh
    (`planning/race_calendar.py`, `api/race_calendar.py`, table `calendar_feeds`, migration `e4a9c2f7b158`, préfixe public
    `/api/calendar/feed/` dans `AuthenticationMiddleware.PUBLIC_PREFIXES`, Réglages → Agenda des courses).
    Usure des chaussures : déjà couverte (`shoes.max_distance_km`, Matériel, « Pour toi »), ne pas la refaire.
+11. ✅ Heure de départ des courses (PR #122, `races.start_time`, migration `f1b3d5c7a926`) : météo du jour J, heures de passage
+   de la fiche, créneau horaire dans l'agenda (rappel veille 18 h) ; sans heure, départ supposé à 8 h. Détail d'une sortie COROS
+   récupérable à la demande (PR #123, `POST /api/activities/{id}/detail/fetch`, `MissingDetailNotice.tsx`) : l'automatique reste
+   limité aux 3 derniers jours, jamais de rattrapage global.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -122,7 +126,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `e4a9c2f7b158` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `f1b3d5c7a926` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

@@ -118,6 +118,11 @@ bash ./scripts/maintenance/shellcheck.sh
    de la fiche, créneau horaire dans l'agenda (rappel veille 18 h) ; sans heure, départ supposé à 8 h. Détail d'une sortie COROS
    récupérable à la demande (PR #123, `POST /api/activities/{id}/detail/fetch`, `MissingDetailNotice.tsx`) : l'automatique reste
    limité aux 3 derniers jours, jamais de rattrapage global.
+   Eau des ravitos majorée pour la chaleur prévue dès J-16 (PR #125, `race_day_heat` dans `api/race_courses.py`, prévisions
+   en cache 1 h dans `weather/race_weather.py`) ; édition précédente d'une course (PR #126, `planning/race_editions.py`,
+   `GET /api/races/{id}/previous-edition`) ; sortie longue : pentes de la prochaine course et répétition générale la semaine
+   du pic (PR #127, `long_run_guidance`, `TrainingWeekEnvelope.long_run_rehearsal`). Alerte de charge : NON faite, doublon
+   du briefing du matin (« fatigue accumulée ») et de « Pour toi » (ATL − CTL ≥ 15).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

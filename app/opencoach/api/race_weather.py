@@ -1,0 +1,108 @@
+"""Météo prévue le jour d'une course (à partir de J-16)."""
+
+from datetime import date
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from opencoach.api.race_courses import load_race
+from opencoach.api.races import get_race_repository, race_plan_input
+from opencoach.authentication.dependencies import get_current_athlete_profile_id
+from opencoach.database.models import AthleteProfile
+from opencoach.database.repositories import SqlRaceRepository
+from opencoach.database.repositories.race_course_repository import get_race_course
+from opencoach.database.session import get_db
+from opencoach.planning.race_course import points_from_json
+from opencoach.planning.race_plan import build_race_plan
+from opencoach.weather.race_weather import (
+    FORECAST_HORIZON_DAYS,
+    RaceWeatherError,
+    geocode,
+    race_forecast,
+    race_weather_advice,
+)
+
+router = APIRouter(
+    prefix="/api/races",
+    tags=["races"],
+)
+
+
+def _position(
+    db: Session,
+    *,
+    athlete_profile_id: UUID,
+    race_id: UUID,
+    location_name: str,
+) -> tuple[tuple[float, float] | None, str | None]:
+    """Départ de la trace GPX, sinon lieu de la course, sinon ville du profil."""
+
+    course = get_race_course(db, athlete_profile_id=athlete_profile_id, race_id=race_id)
+    if course is not None:
+        points = points_from_json(course.points)
+        if points:
+            return (points[0].latitude, points[0].longitude), "gpx"
+    try:
+        found = geocode(location_name)
+    except RaceWeatherError:
+        found = None
+    if found is not None:
+        return found, "location"
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    if profile is not None and profile.latitude is not None and profile.longitude is not None:
+        return (profile.latitude, profile.longitude), "profile"
+    return None, None
+
+
+@router.get("/{race_id}/weather")
+def get_race_weather(
+    race_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    repository: SqlRaceRepository = Depends(get_race_repository),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Prévisions du jour J et consignes (hydratation, tenue)."""
+
+    race = load_race(repository, athlete_profile_id, race_id)
+    today = date.today()
+    days_until = (race.date - today).days
+    base = {"days_until": days_until, "horizon_days": FORECAST_HORIZON_DAYS}
+    if days_until < 0 or str(race.status) != "planned":
+        return {**base, "status": "past"}
+    if days_until >= FORECAST_HORIZON_DAYS:
+        return {**base, "status": "too_early"}
+
+    position, source = _position(
+        db,
+        athlete_profile_id=athlete_profile_id,
+        race_id=race_id,
+        location_name=race.location or "",
+    )
+    if position is None:
+        return {**base, "status": "no_location"}
+
+    plan_input = race_plan_input(race, db=db, athlete_profile_id=athlete_profile_id)
+    plan = build_race_plan(plan_input, today=today)
+    duration = plan.recommended_time_minutes or race.target_time_minutes
+    try:
+        weather = race_forecast(
+            latitude=position[0],
+            longitude=position[1],
+            race_date=race.date,
+            duration_minutes=duration,
+        )
+    except RaceWeatherError:
+        raise HTTPException(status_code=503, detail="Prévisions indisponibles pour le moment.") from None
+    if weather is None:
+        return {**base, "status": "unavailable"}
+
+    advice = race_weather_advice(weather, usual_fluids_per_hour_ml=plan_input.fluids_per_hour)
+    return {
+        **base,
+        "status": "ok",
+        "location": source,
+        "weather": weather,
+        "advice": list(advice.lines),
+        "fluids_per_hour_ml": advice.fluids_per_hour_ml,
+    }

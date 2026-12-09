@@ -52,6 +52,7 @@ import {
   RaceCourseSection,
 } from './RaceDetails/RaceCourseSection'
 
+import { RaceWeatherSection } from './RaceDetails/RaceWeatherSection'
 import {
   RaceDebriefSection,
 } from './RaceDetails/RaceDebriefSection'
@@ -289,6 +290,12 @@ export function RaceDetails({
       <RaceCourseSection
         raceId={race.id}
       />
+
+      {isPlanned && (
+        <RaceWeatherSection
+          raceId={race.id}
+        />
+      )}
 
       {isPlanned && (
         <RacePlanSection

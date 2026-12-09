@@ -1,6 +1,6 @@
 """Bilan d'une course terminée."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from uuid import UUID
 
 from fastapi import (
@@ -11,6 +11,7 @@ from fastapi import (
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.services.climb_profile import load_climb_profile
 from opencoach.api.race_courses import load_race
 from opencoach.api.races import (
     get_race_repository,
@@ -183,6 +184,11 @@ def get_race_debrief(
             waypoints_from_json(course.waypoints),
             total_minutes=planned_total,
             context=PaceContext(primary=race.priority == "primary"),
+            climb_profile=load_climb_profile(
+                db,
+                athlete_profile_id=athlete_profile_id,
+                before=datetime.combine(race.date, time.min),
+            ),
         ).sections
 
     debrief = build_race_debrief(

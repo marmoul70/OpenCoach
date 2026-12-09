@@ -38,6 +38,8 @@ class RaceCourseResponse(BaseModel):
     total_minutes: float | None
     # target : objectif de l'athlète ; estimate : estimation du coach.
     time_basis: str | None
+    # Sorties détaillées ayant calé les montées/descentes (None : modèle général).
+    pace_activity_count: int | None = None
     # [[km, altitude]] pour le profil.
     profile: list[list[float | None]]
     # [[latitude, longitude, km]] pour la carte.

@@ -267,7 +267,11 @@ export function RaceCourseSection({
             </span>
             <span className="block text-[13px] text-[var(--oc-muted)]">
               {course.sections.length} tronçon{course.sections.length > 1 ? 's' : ''}
-              {course.total_minutes == null ? ' · temps de passage indisponibles' : ' · consignes et temps de passage'}
+              {course.total_minutes == null
+                ? ' · temps de passage indisponibles'
+                : course.pace_activity_count
+                  ? ' · calés sur ton allure en relief'
+                  : ' · consignes et temps de passage'}
             </span>
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" />
@@ -284,6 +288,13 @@ export function RaceCourseSection({
           <p className="mb-3 text-[13px] text-[var(--oc-muted)]">
             Temps de course à la fin de chaque tronçon. Touche un tronçon pour le repérer sur le profil et la carte.
           </p>
+          {course.total_minutes != null && (
+            <p className="mb-3 rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2 text-[13px] text-[var(--oc-text-secondary)]">
+              {course.pace_activity_count
+                ? `Montées et descentes calées sur ton allure réelle, mesurée sur ${course.pace_activity_count} sorties détaillées.`
+                : 'Montées et descentes estimées avec le modèle général (100 m de D+ ≈ 1 km). Il sera calé sur ton allure réelle dès 3 sorties en relief avec le détail de la montre.'}
+            </p>
+          )}
           <ol className="space-y-1.5">
             {course.sections.map(section => (
               <SectionRow

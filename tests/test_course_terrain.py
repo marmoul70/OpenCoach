@@ -131,7 +131,7 @@ def test_generator_targets_race_terrain_for_uphill_session():
     assert specific.work_structure.intervals[0].total_work_seconds > usual.work_structure.intervals[0].total_work_seconds
 
 
-def test_service_picks_primary_race_with_course():
+def test_service_uses_next_race_gpx_or_its_figures():
     from datetime import datetime
     from uuid import uuid4
 
@@ -179,22 +179,23 @@ def test_service_picks_primary_race_with_course():
                 ))
 
         add_race("Préparation", date(2027, 1, 10), "training")
-        add_race("Objectif", date(2027, 3, 1), "primary")
+        add_race("Objectif", date(2027, 3, 1), "primary", with_course=False, distance=46, gain=1560)
         add_race("Trop loin", date(2028, 1, 1), "primary")
         db.flush()
 
+        # Prochaine course avec trace GPX : on s'entraîne sur la trace,
+        # même si l'objectif principal arrive plus tard.
         terrain = load_course_terrain(db, athlete_profile_id=profile.id, reference_date=date(2026, 12, 9))
-        assert terrain is not None and terrain.race_name == "Objectif"
+        assert terrain is not None and terrain.race_name == "Préparation"
         assert terrain.main_climb.elevation_m == 300
         assert terrain.main_climb.minutes is not None
         assert terrain.estimate is None
         assert load_course_terrain(db, athlete_profile_id=uuid4(), reference_date=date(2026, 12, 9)) is None
 
-        # Objectif principal plus proche, sans GPX : relief générique.
-        add_race("Sans GPX", date(2027, 1, 1), "primary", with_course=False, distance=46, gain=1560)
-        db.flush()
-        generic = load_course_terrain(db, athlete_profile_id=profile.id, reference_date=date(2026, 12, 9))
-        assert generic.race_name == "Sans GPX"
+        # Une fois la préparation passée, la prochaine course n'a pas de
+        # trace : relief générique d'après ses km et son D+.
+        generic = load_course_terrain(db, athlete_profile_id=profile.id, reference_date=date(2027, 1, 11))
+        assert generic.race_name == "Objectif"
         assert generic.estimate is not None
         assert generic.climb_grade_range() == (6, 10)
     engine.dispose()

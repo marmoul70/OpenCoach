@@ -4,13 +4,10 @@
 
 import { useEffect, useState } from 'react'
 
-import { Check, CircleAlert, Lock, Pause, Stethoscope } from 'lucide-react'
-
-import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
+import { Check, CircleAlert, Lock, Stethoscope } from 'lucide-react'
 
 import {
   addDays,
-  declareStop,
   extendStop,
   fetchReturnPlan,
   formatMinutes,
@@ -19,6 +16,7 @@ import {
   markRecovered,
   recordFinalCheck,
   recordStep,
+  RETURN_UPDATED_EVENT,
   type ReturnPlan,
   type ReturnStep,
 } from './returnToTrainingApi'
@@ -37,6 +35,15 @@ export function ReturnToTrainingCard() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    // Arrêt déclaré depuis le check-in (Malade ou Douleur) : on recharge.
+    const refresh = () => setVersion(value => value + 1)
+    window.addEventListener(RETURN_UPDATED_EVENT, refresh)
+    return () => window.removeEventListener(RETURN_UPDATED_EVENT, refresh)
+  }, [])
+
   useEffect(() => {
     let cancelled = false
     fetchReturnPlan()
@@ -52,7 +59,7 @@ export function ReturnToTrainingCard() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [version])
 
   async function run(action: () => Promise<ReturnPlan | null>) {
     setBusy(true)
@@ -64,6 +71,12 @@ export function ReturnToTrainingCard() {
     } finally {
       setBusy(false)
     }
+  }
+
+  // Pas d'arrêt en cours : la déclaration passe par le check-in
+  // (widgets Malade et Douleur), sans doublon sur cette page.
+  if (!loaded || (!plan && !error)) {
+    return null
   }
 
   return (
@@ -80,14 +93,10 @@ export function ReturnToTrainingCard() {
             {plan ? `${KIND_LABEL[plan.kind]} · ${plan.status === 'stopped' ? 'arrêt' : 'reprise'}` : 'Blessure ou maladie'}
           </h2>
           <p className="text-[13px] text-[var(--oc-muted)]">
-            {plan
-              ? plan.headline
-              : 'Le plan se met en pause, puis le coach te guide palier par palier pour reprendre.'}
+            {plan ? plan.headline : 'Reprise indisponible pour le moment.'}
           </p>
         </div>
       </div>
-
-      {!loaded && <LoadingBar />}
 
       {error && (
         <p role="alert" className="flex items-start gap-2 rounded-[10px] bg-[var(--oc-danger-soft)] px-3 py-2 text-[13px] text-[var(--oc-danger)]">
@@ -95,8 +104,6 @@ export function ReturnToTrainingCard() {
           {error}
         </p>
       )}
-
-      {loaded && !plan && <DeclareForm busy={busy} onSubmit={payload => run(() => declareStop(payload))} />}
 
       {plan?.status === 'stopped' && (
         <StoppedView
@@ -163,89 +170,6 @@ export function ReturnToTrainingCard() {
         </ul>
       )}
     </section>
-  )
-}
-
-
-function DeclareForm({
-  busy,
-  onSubmit,
-}: {
-  busy: boolean
-  onSubmit: (payload: { kind: 'injury' | 'illness', start_date: string, expected_end_date: string, notes: string | null }) => void
-}) {
-  const today = isoDate(new Date())
-  const [open, setOpen] = useState(false)
-  const [kind, setKind] = useState<'injury' | 'illness'>('injury')
-  const [start, setStart] = useState(today)
-  const [end, setEnd] = useState(addDays(today, 3))
-  const [notes, setNotes] = useState('')
-
-  if (!open) {
-    return (
-      <button type="button" className={SECONDARY} onClick={() => setOpen(true)}>
-        <Pause className="h-4 w-4" />
-        Déclarer un arrêt
-      </button>
-    )
-  }
-
-  return (
-    <form
-      className="space-y-3"
-      onSubmit={event => {
-        event.preventDefault()
-        onSubmit({ kind, start_date: start, expected_end_date: end, notes: notes.trim() || null })
-      }}
-    >
-      <div role="group" aria-label="Type d’arrêt" className="flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)] sm:w-fit">
-        {(['injury', 'illness'] as const).map(value => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={kind === value}
-            onClick={() => setKind(value)}
-            className={`flex-1 rounded-full px-4 py-1.5 text-[14px] font-semibold transition ${
-              kind === value
-                ? 'bg-[var(--oc-surface)] text-[var(--oc-text)] shadow-sm ring-1 ring-[var(--oc-border)]'
-                : 'text-[var(--oc-muted)]'
-            }`}
-          >
-            {KIND_LABEL[value]}
-          </button>
-        ))}
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-[13px] font-medium text-[var(--oc-muted)]">
-          Depuis le
-          <input type="date" className={`${FIELD} mt-1`} value={start} max={today} onChange={event => setStart(event.target.value)} required />
-        </label>
-        <label className="block text-[13px] font-medium text-[var(--oc-muted)]">
-          Fin prévue (tu pourras ajuster)
-          <input type="date" className={`${FIELD} mt-1`} value={end} min={start > today ? start : today} onChange={event => setEnd(event.target.value)} required />
-        </label>
-      </div>
-      <label className="block text-[13px] font-medium text-[var(--oc-muted)]">
-        {kind === 'injury' ? 'Zone touchée (facultatif)' : 'Symptômes (facultatif)'}
-        <input
-          type="text"
-          className={`${FIELD} mt-1`}
-          value={notes}
-          maxLength={500}
-          placeholder={kind === 'injury' ? 'Ex. : mollet droit' : 'Ex. : fièvre, toux'}
-          onChange={event => setNotes(event.target.value)}
-        />
-      </label>
-      <p className="text-[13px] text-[var(--oc-muted)]">
-        {kind === 'injury'
-          ? 'Pas de course pendant l’arrêt ; vélo ou natation restent possibles si ça ne fait pas mal.'
-          : 'Pas d’entraînement pendant l’arrêt : repos complet.'}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <button type="submit" className={PRIMARY} disabled={busy}>Mettre le plan en pause</button>
-        <button type="button" className={SECONDARY} disabled={busy} onClick={() => setOpen(false)}>Annuler</button>
-      </div>
-    </form>
   )
 }
 

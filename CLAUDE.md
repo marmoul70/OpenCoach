@@ -166,6 +166,10 @@ bash ./scripts/maintenance/shellcheck.sh
    disponibilité, « Tes 7 derniers jours » (`GET /api/coach/check-in/history`). Enchaînements inchangés : zones de douleur,
    `StopSuggestion`, `CoachActionCard` → `DailyDecisionModal`. Les 42 doublons Intervals/COROS restent en base
    (filtrés à la lecture ; ils portent le `feel` Intervals et des détails FIT) : ne pas les supprimer.
+   « Ressenti et charge » dans Forme (PR #156) : `coaching/feeling_load.py` (remarque déterministe : énergie/bien-être en
+   baisse ≥ 0,8 point sur 5 jours, charge 7 j ≥ +20 % vs 3 semaines d'avant), `GET /api/training-stats/feeling-load`,
+   `DailyTrainingLoadService.calculate_range` (2 requêtes pour toute la période), `health/FeelingLoad/` (barres de charge +
+   cases de notes alignées jour par jour, pas de double axe).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

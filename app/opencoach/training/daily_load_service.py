@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 
 from opencoach.database.repositories import (
@@ -67,6 +67,58 @@ class DailyTrainingLoadService:
                 target_date,
             )
         )
+
+        return self._summarize(
+            athlete_profile_id,
+            target_date,
+            activities,
+            sessions,
+        )
+
+    def calculate_range(
+        self,
+        athlete_profile_id: UUID,
+        start_date: date,
+        end_date: date,
+    ) -> list[DailyTrainingLoad]:
+        """Charge de chaque jour de la période, en deux requêtes au total."""
+
+        activities = self.activity_repository.list_activities_between(
+            athlete_profile_id,
+            start_date,
+            end_date,
+        )
+        sessions = self.training_session_repository.list_sessions_between(
+            athlete_profile_id,
+            start_date,
+            end_date,
+        )
+        activities_by_day: dict[date, list[Activity]] = {}
+        for activity in activities:
+            day = (activity.start_at_local or activity.start_at).date()
+            activities_by_day.setdefault(day, []).append(activity)
+        sessions_by_day: dict[date, list[TrainingSession]] = {}
+        for session in sessions:
+            sessions_by_day.setdefault(session.date, []).append(session)
+        days = (end_date - start_date).days + 1
+        return [
+            self._summarize(
+                athlete_profile_id,
+                day,
+                activities_by_day.get(day, []),
+                sessions_by_day.get(day, []),
+            )
+            for day in (start_date + timedelta(days=offset) for offset in range(days))
+        ]
+
+    def _summarize(
+        self,
+        athlete_profile_id: UUID,
+        target_date: date,
+        activities: list[Activity],
+        sessions: list[TrainingSession],
+    ) -> DailyTrainingLoad:
+        """Synthèse d'une journée à partir de ses sorties et séances."""
 
         manual_sessions = [
             session

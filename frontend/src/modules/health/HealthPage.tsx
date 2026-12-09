@@ -1,3 +1,4 @@
+import { FeelingLoadCard } from './FeelingLoad/FeelingLoadCard'
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import {
   Activity,
@@ -271,6 +272,8 @@ export function HealthPage({
             </section>
 
             <CorosFitnessCard />
+
+            <FeelingLoadCard />
 
             <LongTermTrends />
 

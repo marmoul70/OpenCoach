@@ -123,6 +123,18 @@ bash ./scripts/maintenance/shellcheck.sh
    `GET /api/races/{id}/previous-edition`) ; sortie longue : pentes de la prochaine course et répétition générale la semaine
    du pic (PR #127, `long_run_guidance`, `TrainingWeekEnvelope.long_run_rehearsal`). Alerte de charge : NON faite, doublon
    du briefing du matin (« fatigue accumulée ») et de « Pour toi » (ATL − CTL ≥ 15).
+12. ✅ Corrections du 9 décembre (PR #129 à #135) : fiche de course en PDF sans dépendance (`core/pdf/simplePdf.ts`, partage iOS,
+   `window.print()` ignoré en PWA) ; comptes modifiables et supprimables (`services/account_deletion.py`, parcours générique des FK,
+   `components/ui/ConfirmDialog.tsx`) ; GPX dès la création de la course ; ville choisie dans Réglages → Localisation, coordonnées
+   déduites (toujours utiles au backend : briefing, météo des courses et sorties) ; alertes météo regroupées en une seule
+   notification par jour (`weather/alerts.ts` `weatherAlertDigest`) ; panneau du profil = notifications non lues seulement ;
+   un interrupteur par type de notification, pour tout le compte (`users.notification_preferences`, migration `a3c5e7f9b142`,
+   `services/notification_preferences.py`, `GET/PUT /api/notifications/preferences`, `kind=` dans `send_training_reminder`),
+   les anciens réglages par appareil ne filtrent plus ; **push iPhone** : Apple refuse (403 BadJwtToken) un contact VAPID
+   sur un domaine local (`admin@opencoach.local`), repli dans `effective_vapid_subject` ; une intégration désactivée est
+   ignorée par toutes les tâches planifiées (`tests/test_disabled_integrations.py`) ; import d'une sortie depuis un fichier
+   FIT (export Strava : `integrations/fit_file.py`, `services/fit_import.py`, `POST /api/activities/import-fit`, fournisseur
+   `fit`, doublon à ±10 min réutilisé), aussi depuis la fiche de course. Bilan de saison : reporté par l'athlète.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -131,7 +143,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `f1b3d5c7a926` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `a3c5e7f9b142` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

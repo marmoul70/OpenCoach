@@ -347,3 +347,83 @@ export function isAlertRelevant(
       === tomorrow.getTime()
   )
 }
+
+
+// ----------------------------------------------------------------------
+// Regroupement : une ligne par type d'alerte, avec toutes ses périodes.
+// ----------------------------------------------------------------------
+
+const SEVERITY_RANK: Record<WeatherAlertSeverity, number> = { info: 0, warning: 1, danger: 2 }
+
+export interface GroupedWeatherAlert {
+  type: WeatherAlertType
+  severity: WeatherAlertSeverity
+  title: string
+  message: string
+  periods: { time?: string, endTime?: string }[]
+}
+
+/** Alertes regroupées par type (ordre : plus grave d'abord, puis première heure). */
+export function groupWeatherAlerts(alerts: WeatherAlert[]): GroupedWeatherAlert[] {
+  const groups = new Map<WeatherAlertType, GroupedWeatherAlert>()
+  for (const alert of alerts) {
+    const group = groups.get(alert.type)
+    if (!group) {
+      groups.set(alert.type, {
+        type: alert.type,
+        severity: alert.severity,
+        title: alert.title,
+        message: alert.message,
+        periods: [{ time: alert.time, endTime: alert.endTime }],
+      })
+      continue
+    }
+    group.periods.push({ time: alert.time, endTime: alert.endTime })
+    if (SEVERITY_RANK[alert.severity] > SEVERITY_RANK[group.severity]) {
+      group.severity = alert.severity
+      group.title = alert.title
+      group.message = alert.message
+    }
+  }
+  return [...groups.values()].sort((first, second) => SEVERITY_RANK[second.severity] - SEVERITY_RANK[first.severity])
+}
+
+function formatClock(value: string): string {
+  if (!value.includes('T')) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  const minutes = date.getMinutes()
+  return minutes ? `${date.getHours()} h ${String(minutes).padStart(2, '0')}` : `${date.getHours()} h`
+}
+
+/** « 0 h–7 h, 14 h–18 h » (vide pour une alerte sur la journée). */
+export function formatAlertPeriods(periods: GroupedWeatherAlert['periods']): string {
+  return periods
+    .filter(period => period.time?.includes('T'))
+    .map(period => {
+      const start = formatClock(period.time ?? '')
+      return period.endTime ? `${start}–${formatClock(period.endTime)}` : start
+    })
+    .join(', ')
+}
+
+/** Une seule notification pour toutes les alertes : titre et texte. */
+export function weatherAlertDigest(alerts: WeatherAlert[]): {
+  severity: WeatherAlertSeverity
+  title: string
+  message: string
+  signature: string
+} | null {
+  const groups = groupWeatherAlerts(alerts)
+  if (groups.length === 0) return null
+  const lines = groups.map(group => {
+    const periods = formatAlertPeriods(group.periods)
+    return periods ? `${group.title} (${periods})` : group.title
+  })
+  return {
+    severity: groups[0].severity,
+    title: groups.length === 1 ? groups[0].title : `Météo : ${groups.length} vigilances aujourd’hui`,
+    message: groups.length === 1 ? `${lines[0]}. ${groups[0].message}` : `${lines.join(' · ')}.`,
+    signature: groups.map(group => `${group.type}:${group.severity}`).join('|'),
+  }
+}

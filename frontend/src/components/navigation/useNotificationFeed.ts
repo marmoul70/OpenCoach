@@ -1,6 +1,7 @@
 /**
- * Notifications récentes et compteur des non lues, partagés par le badge
- * de l'avatar et la liste du panneau de profil.
+ * Notifications non lues et leur compteur, partagés par le badge de
+ * l'avatar et la liste du panneau de profil (une notification lue
+ * disparaît du panneau ; l'historique reste dans le centre complet).
  */
 
 import {
@@ -32,7 +33,7 @@ export function useNotificationFeed(): NotificationFeed {
 
   const refresh = useCallback(async () => {
     try {
-      const data = await fetchNotifications({ limit: 6 })
+      const data = await fetchNotifications({ unreadOnly: true, limit: 20 })
       setItems(data.items)
       setUnreadCount(data.unread_count)
     } catch {

@@ -93,7 +93,7 @@ def test_send_once_on_first_days_of_month(db, monkeypatch):
         def __init__(self, session):
             self.session = session
 
-        def send_training_reminder(self, *, user_id, title, body, url):
+        def send_training_reminder(self, *, user_id, title, body, url, kind=None):
             from opencoach.database.models import Notification
 
             self.session.add(Notification(user_id=user_id, title=title, body=body, url=url, category="training"))

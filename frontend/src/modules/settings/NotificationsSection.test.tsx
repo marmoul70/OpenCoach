@@ -31,6 +31,12 @@ vi.mock('../pwa/pushApi', async importOriginal => ({
   updatePushPreferences: vi.fn(),
 }))
 
+vi.mock('../notifications/notificationPreferencesApi', () => ({
+  fetchNotificationKinds: vi.fn(),
+  saveNotificationKind: vi.fn(),
+}))
+
+import * as kindsApi from '../notifications/notificationPreferencesApi'
 import * as api from '../pwa/pushApi'
 import type {
   PushDevice,
@@ -102,6 +108,10 @@ describe('NotificationsSection', () => {
       backupErrors: false,
       trainingReminder: false,
     })
+    vi.mocked(kindsApi.fetchNotificationKinds).mockResolvedValue([
+      { key: 'morning_briefing', label: 'Briefing du matin', description: '', enabled: true },
+      { key: 'monthly_summary', label: 'Bilan du mois', description: '', enabled: false },
+    ])
   })
 
   afterEach(() => {
@@ -138,39 +148,38 @@ describe('NotificationsSection', () => {
     expect(screen.getByText('Ancien PC')).toBeTruthy()
     expect(api.fetchPushDevices).toHaveBeenCalledWith(ENDPOINT)
 
+    await screen.findByRole('switch', { name: 'Briefing du matin' })
     const switches = screen.getAllByRole('switch')
-    expect(switches.map(s => s.getAttribute('aria-checked'))).toEqual(
-      ['false', 'true', 'true', 'false'],
-    )
+    expect(switches.map(s => s.getAttribute('aria-checked'))).toEqual(['true', 'false'])
   })
 
-  it('enregistre une préférence et la rétablit en cas d’échec', async () => {
+  it('coupe un type de notification et le rétablit en cas d’échec', async () => {
     installPush('granted', true)
-    vi.mocked(api.updatePushPreferences)
-      .mockResolvedValueOnce(undefined as never)
+    vi.mocked(kindsApi.saveNotificationKind)
+      .mockResolvedValueOnce([
+        { key: 'morning_briefing', label: 'Briefing du matin', description: '', enabled: false },
+        { key: 'monthly_summary', label: 'Bilan du mois', description: '', enabled: false },
+      ])
       .mockRejectedValueOnce(new Error('Réseau coupé'))
 
     render(<NotificationsSection />)
-    await screen.findByText('iPhone de test')
+    const briefing = await screen.findByRole('switch', { name: 'Briefing du matin' })
 
-    fireEvent.click(screen.getAllByRole('switch')[0])
-
+    fireEvent.click(briefing)
     await waitFor(() =>
-      expect(api.updatePushPreferences).toHaveBeenCalledWith(
-        ENDPOINT,
-        expect.objectContaining({ trainingReminder: true }),
-      ),
+      expect(kindsApi.saveNotificationKind).toHaveBeenCalledWith('morning_briefing', false),
     )
-    expect(screen.getAllByRole('switch')[0].getAttribute('aria-checked')).toBe('true')
+    await waitFor(() =>
+      expect(screen.getByRole('switch', { name: 'Briefing du matin' }).getAttribute('aria-checked')).toBe('false'),
+    )
 
-    fireEvent.click(screen.getAllByRole('switch')[0])
-
+    fireEvent.click(screen.getByRole('switch', { name: 'Bilan du mois' }))
     await waitFor(() =>
       expect(toast).toHaveBeenCalledWith(
         expect.objectContaining({ type: 'error', message: 'Réseau coupé' }),
       ),
     )
-    expect(screen.getAllByRole('switch')[0].getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByRole('switch', { name: 'Bilan du mois' }).getAttribute('aria-checked')).toBe('false')
   })
 
   it('supprime un autre appareil après confirmation', async () => {

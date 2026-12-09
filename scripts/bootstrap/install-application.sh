@@ -413,7 +413,7 @@ values = {
         public_value,
 
     "OPENCOACH_VAPID_SUBJECT":
-        "mailto:admin@opencoach.local",
+        "mailto:opencoach@example.com",
 }
 
 

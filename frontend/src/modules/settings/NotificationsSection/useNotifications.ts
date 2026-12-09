@@ -26,7 +26,6 @@ import type {
 
 import {
   DEFAULT_PREFERENCES,
-  countActivePreferences,
 } from './utils'
 
 import type {
@@ -431,11 +430,6 @@ export function useNotifications() {
   const enabled =
     state === 'enabled'
 
-  const activeCount =
-    countActivePreferences(
-      preferences,
-    )
-
   return {
     state,
     busy,
@@ -450,7 +444,6 @@ export function useNotifications() {
     confirmDeleteDevice,
     savePreferences,
     enabled,
-    activeCount,
   }
 }
 

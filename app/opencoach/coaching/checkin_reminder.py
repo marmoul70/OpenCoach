@@ -182,6 +182,7 @@ def send_checkin_reminder_if_needed(
         title=reminder.title,
         body=reminder.body,
         url=reminder.url,
+        kind="checkin",
     )
     db.commit()
     return True

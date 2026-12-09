@@ -77,7 +77,7 @@ def capture_sent(service, monkeypatch):
     return sent
 
 
-def test_sync_error_persists_once_and_sends_only_to_enabled_devices(
+def test_sync_error_persists_once_and_ignores_legacy_device_flags(
     monkeypatch,
 ):
     configure_push(monkeypatch)
@@ -99,8 +99,10 @@ def test_sync_error_persists_once_and_sends_only_to_enabled_devices(
         body="Erreur sync",
     )
 
-    assert sent == ["enabled"]
-    assert report.sent == 1
+    # Les types reçus se règlent par compte : les anciens réglages
+    # par appareil ne bloquent plus l'envoi.
+    assert sent == ["enabled", "disabled-sync", "disabled-system"]
+    assert report.sent == 3
     assert report.failed == 0
     assert report.removed == 0
     assert len(service.notification_repository.created) == 1
@@ -130,8 +132,8 @@ def test_backup_error_persists_once_per_user_even_with_multiple_devices(
         body="Échec de sauvegarde",
     )
 
-    assert sent == ["device-a", "device-a2", "device-b"]
-    assert report.sent == 3
+    assert sent == ["device-a", "device-a2", "device-b", "device-c-disabled"]
+    assert report.sent == 4
     assert {
         item["user_id"]
         for item in service.notification_repository.created
@@ -154,23 +156,28 @@ def test_sync_error_is_persisted_when_user_has_no_push_device(
     assert service.notification_repository.created[0]["user_id"] == "test-user-id"
 
 
-def test_training_reminder_is_persisted_even_when_push_preference_disabled(
+def test_training_reminder_is_persisted_even_when_push_unconfigured(
     monkeypatch,
 ):
+    monkeypatch.delenv("OPENCOACH_VAPID_PRIVATE_KEY", raising=False)
     subscription = FakeSubscription(
         endpoint="disabled-training",
         training_reminder_enabled=False,
     )
     service = create_service([subscription])
 
-    report = service.send_training_reminder(
-        user_id="test-user-id",
-        title="Séance demain",
-        body="Sortie facile",
-        url="/training",
-    )
+    import pytest
 
-    assert report.sent == 0
+    from opencoach.services.push_notification import PushConfigurationError
+
+    with pytest.raises(PushConfigurationError):
+        service.send_training_reminder(
+            user_id="test-user-id",
+            title="Séance demain",
+            body="Sortie facile",
+            url="/training",
+        )
+
     assert len(service.notification_repository.created) == 1
     assert service.notification_repository.created[0]["category"] == "training"
 
@@ -187,26 +194,6 @@ def test_weekly_debrief_is_persisted_without_push_devices():
     assert report.sent == 0
     assert len(service.notification_repository.created) == 1
     assert service.notification_repository.created[0]["category"] == "coaching"
-
-
-def test_no_eligible_sync_device_still_persists_notification(monkeypatch):
-    configure_push(monkeypatch)
-    subscription = FakeSubscription(
-        endpoint="disabled",
-        system_sync_errors_enabled=False,
-    )
-    service = create_service([subscription])
-    sent = capture_sent(service, monkeypatch)
-
-    report = service.send_system_sync_error(
-        user_id="test-user-id",
-        title="Test",
-        body="Erreur",
-    )
-
-    assert sent == []
-    assert report.sent == 0
-    assert len(service.notification_repository.created) == 1
 
 
 def test_push_failure_does_not_remove_persisted_notification(monkeypatch):
@@ -227,3 +214,17 @@ def test_push_failure_does_not_remove_persisted_notification(monkeypatch):
 
     assert report.failed == 1
     assert len(service.notification_repository.created) == 1
+
+
+def test_local_vapid_subject_is_replaced():
+    from opencoach.services.push_notification import (
+        FALLBACK_VAPID_SUBJECT,
+        effective_vapid_subject,
+    )
+
+    # Apple répond 403 BadJwtToken à un contact sur un domaine local.
+    assert effective_vapid_subject("mailto:admin@opencoach.local") == FALLBACK_VAPID_SUBJECT
+    assert effective_vapid_subject("mailto:root@localhost") == FALLBACK_VAPID_SUBJECT
+    assert effective_vapid_subject("n'importe quoi") == FALLBACK_VAPID_SUBJECT
+    assert effective_vapid_subject("mailto:moi@exemple.fr") == "mailto:moi@exemple.fr"
+    assert effective_vapid_subject("https://coach.exemple.fr") == "https://coach.exemple.fr"

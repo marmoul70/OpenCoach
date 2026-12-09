@@ -29,7 +29,6 @@ export function DeviceChannelCard({
     enableNotifications,
     disableNotifications,
     enabled,
-    activeCount,
   } = notifications
 
   return (
@@ -232,7 +231,7 @@ export function DeviceChannelCard({
       <div
         className="
           grid
-          grid-cols-2
+          grid-cols-1
           border-t
           border-[var(--oc-border)]
          
@@ -247,16 +246,6 @@ export function DeviceChannelCard({
           }
         />
 
-        <SummaryMetric
-          label="Alertes actives"
-          value={
-            enabled
-              ? String(
-                  activeCount,
-                )
-              : '0'
-          }
-        />
       </div>
 
 

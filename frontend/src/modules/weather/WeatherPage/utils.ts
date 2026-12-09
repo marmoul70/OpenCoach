@@ -1,8 +1,4 @@
 import type {
-  WeatherAlert,
-} from '../alerts'
-
-import type {
   HourlyWeather,
   WeatherData,
 } from '../types'
@@ -282,27 +278,6 @@ export function formatDay(
 }
 
 
-export function formatAlertRange(
-  alert: WeatherAlert,
-): string {
-  if (!alert.time) {
-    return ''
-  }
-
-  if (!alert.endTime) {
-    return formatHour(
-      alert.time,
-    )
-  }
-
-  return (
-    `${formatHour(
-      alert.time,
-    )} – ${formatHour(
-      alert.endTime,
-    )}`
-  )
-}
 
 
 /** « 00:00 → 08:00 » devient « 0 h–8 h ». */

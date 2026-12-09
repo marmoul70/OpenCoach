@@ -15,8 +15,8 @@ import {
 } from './NotificationsSection/DevicesCard'
 
 import {
-  EventsCard,
-} from './NotificationsSection/EventsCard'
+  NotificationKindsCard,
+} from './NotificationsSection/NotificationKindsCard'
 
 import {
   useNotifications,
@@ -84,10 +84,10 @@ export function NotificationsSection() {
 
 
       {/* =================================================
-          EVENTS
+          TYPES DE NOTIFICATIONS (tout le compte)
           ================================================= */}
 
-      <EventsCard notifications={notifications} />
+      <NotificationKindsCard />
 
 
       {/* =================================================

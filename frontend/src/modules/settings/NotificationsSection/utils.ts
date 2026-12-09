@@ -20,35 +20,6 @@ PushPreferences = {
 }
 
 
-export function countActivePreferences(
-  preferences: PushPreferences,
-): number {
-  let count = 0
-
-  if (
-    preferences.trainingReminder
-  ) {
-    count += 1
-  }
-
-  if (
-    preferences.systemEnabled
-  ) {
-    count += 1
-
-    if (preferences.syncErrors) {
-      count += 1
-    }
-
-    if (preferences.backupErrors) {
-      count += 1
-    }
-  }
-
-  return count
-}
-
-
 export function formatDate(
   value: string,
 ): string {

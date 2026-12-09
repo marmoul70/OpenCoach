@@ -326,3 +326,18 @@ export async function updatePushPreferences(
     )
   }
 }
+
+/** Envoie une notification de test sur tous les appareils du compte. */
+export async function sendTestNotification(): Promise<string> {
+  const response = await fetch('/api/push/test', { method: 'POST', credentials: 'include' })
+  let message = 'Envoi de la notification de test impossible.'
+  try {
+    const body = await response.json()
+    if (typeof body?.message === 'string') message = body.message
+    else if (typeof body?.detail === 'string') message = body.detail
+  } catch {
+    // réponse sans JSON : message par défaut
+  }
+  if (!response.ok) throw new Error(message)
+  return message
+}

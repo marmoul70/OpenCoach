@@ -131,7 +131,14 @@ class WeeklyTrainingGenerationService:
                     course_terrain
                     if slot.intent.primary_stimulus
                     in _TERRAIN_STIMULI
+                    or slot.intent.primary_stimulus
+                    is TrainingStimulus.LONG_ENDURANCE
                     else None
+                ),
+                long_run_rehearsal=(
+                    envelope.long_run_rehearsal
+                    and slot.intent.primary_stimulus
+                    is TrainingStimulus.LONG_ENDURANCE
                 ),
             )
 

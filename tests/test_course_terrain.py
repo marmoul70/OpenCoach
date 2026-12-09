@@ -223,3 +223,57 @@ def test_generic_terrain_from_distance_and_elevation():
     assert estimate_course_terrain(race_name="10 km", race_date=RACE_DATE, distance_km=10, elevation_gain_m=60) is None
     assert estimate_course_terrain(race_name="Marathon", race_date=RACE_DATE, distance_km=42, elevation_gain_m=300) is None
     assert estimate_course_terrain(race_name="?", race_date=RACE_DATE, distance_km=30, elevation_gain_m=None) is None
+
+
+def test_long_run_guidance_terrain_and_rehearsal():
+    from opencoach.planning.course_terrain import long_run_guidance
+
+    text = long_run_guidance(_terrain(), rehearsal=True)
+    assert "montées de 7 à 14 %" in text and "Répétition générale" in text
+    assert "Répétition" not in long_run_guidance(_terrain())
+    assert long_run_guidance(None, rehearsal=True).startswith("Répétition générale")
+    assert long_run_guidance(None) is None
+
+
+def test_generator_long_run_mentions_course_and_rehearsal():
+    from dataclasses import replace
+
+    from opencoach.planning.sessions.generator_port import SessionGenerationRequest
+    from opencoach.planning.sessions.generators import DeterministicSessionGenerator
+    from opencoach.planning.sessions.intent import SessionIntent, SessionIntentImportance
+    from opencoach.planning.stimulus.training import (
+        SpecificityLevel,
+        SubstitutionPolicy,
+        TrainingModality,
+    )
+    from opencoach.planning.weekly.schedule_types import FatigueBudget, Weekday
+    from opencoach.planning.weekly.session_intent_slot import WeeklySessionIntentSlot
+
+    intent = SessionIntent(
+        primary_stimulus=TrainingStimulus.LONG_ENDURANCE,
+        secondary_stimuli=(),
+        importance=SessionIntentImportance.KEY,
+        specificity=SpecificityLevel.HIGH,
+        substitution=SubstitutionPolicy.FORBIDDEN,
+        preferred_modalities=(),
+        required_modalities=(TrainingModality.TRAIL_RUNNING,),
+        duration_min_minutes=120,
+        duration_max_minutes=150,
+    )
+    request = SessionGenerationRequest(
+        phase=TrainingPhase.SPECIFIC,
+        slot=WeeklySessionIntentSlot(
+            slot_id="sunday-long", day=Weekday.SUNDAY, intent=intent,
+            fatigue_budget=FatigueBudget.HIGH, duration_available_minutes=150,
+        ),
+        target_load=400.0,
+    )
+    generator = DeterministicSessionGenerator()
+    usual = generator.generate_session(request=request)
+    peak = generator.generate_session(
+        request=replace(request, course_terrain=_terrain(), long_run_rehearsal=True)
+    )
+
+    assert "Trail test" not in usual.objective and "Répétition" not in usual.objective
+    assert "montées de 7 à 14 %" in peak.objective
+    assert "Répétition générale" in peak.objective

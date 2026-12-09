@@ -5,7 +5,11 @@ from math import ceil
 
 from dataclasses import dataclass, replace
 
-from opencoach.planning.course_terrain import downhill_guidance, uphill_guidance
+from opencoach.planning.course_terrain import (
+    downhill_guidance,
+    long_run_guidance,
+    uphill_guidance,
+)
 from opencoach.planning.sessions.generator_port import (
     SessionGenerationRequest,
 )
@@ -767,9 +771,12 @@ def _course_objective(
     """Objectif complété par le relief de la course visée."""
 
     terrain = request.course_terrain
+    stimulus = request.slot.intent.primary_stimulus
+    if stimulus is TrainingStimulus.LONG_ENDURANCE:
+        guidance = long_run_guidance(terrain, rehearsal=request.long_run_rehearsal)
+        return f"{objective} {guidance}" if guidance else objective
     if terrain is None:
         return objective
-    stimulus = request.slot.intent.primary_stimulus
     if stimulus in _UPHILL_STIMULI:
         guidance = uphill_guidance(terrain)
     elif stimulus is TrainingStimulus.DOWNHILL_SPECIFICITY:

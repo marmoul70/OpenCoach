@@ -286,6 +286,28 @@ def uphill_guidance(terrain: CourseTerrain) -> str | None:
     )
 
 
+def long_run_guidance(terrain: CourseTerrain | None, *, rehearsal: bool = False) -> str | None:
+    """Phrase d'objectif pour la sortie longue : terrain proche de la course.
+
+    ``rehearsal`` : sortie longue la plus longue avant la course,
+    à vivre comme une répétition générale du jour J.
+    """
+
+    parts: list[str] = []
+    grades = terrain.climb_grade_range() if terrain is not None else None
+    if terrain is not None and grades is not None:
+        parts.append(
+            f"Pour « {terrain.race_name} » : choisis un parcours aux montées de "
+            f"{grades[0]} à {grades[1]} %, comme celles de la course."
+        )
+    if rehearsal:
+        parts.append(
+            "Répétition générale : petit-déjeuner, tenue, chaussures, sac, boisson "
+            "et alimentation du jour J, au rythme prévu pour la course."
+        )
+    return " ".join(parts) or None
+
+
 def downhill_guidance(terrain: CourseTerrain) -> str | None:
     """Phrase d'objectif pour une séance de descente."""
 

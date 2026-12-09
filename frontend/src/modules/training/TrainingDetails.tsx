@@ -45,6 +45,7 @@ import {
   SessionSummary,
 } from './TrainingDetails/parts'
 
+import { SessionSwapButton } from './TrainingDetails/SessionSwapButton'
 import {
   SessionHeader,
 } from './TrainingDetails/SessionHeader'
@@ -71,6 +72,8 @@ interface TrainingDetailsProps {
   onMoveSession?: (
     targetDate: string,
   ) => Promise<void>
+
+  onSwapSession?: () => Promise<void>
 }
 
 
@@ -79,6 +82,7 @@ export function TrainingDetails({
   onValidateSession,
   onSkipSession,
   onMoveSession,
+  onSwapSession,
 }: TrainingDetailsProps) {
   const {
     toast,
@@ -267,6 +271,9 @@ export function TrainingDetails({
     }
   }, [
     session.id,
+    // Séance changée : mêmes identifiant et date, nouvelles consignes.
+    session.title,
+    session.description,
   ])
 
 
@@ -559,6 +566,13 @@ export function TrainingDetails({
           session={session}
           guidance={guidance}
         />
+
+        {onSwapSession && session.status === 'planned' && session.type !== 'rest' && (
+          <SessionSwapButton
+            session={session}
+            onSwapped={onSwapSession}
+          />
+        )}
 
         <div
           className="

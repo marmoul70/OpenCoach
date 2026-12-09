@@ -634,6 +634,12 @@ export function TrainingWeek() {
                 targetDate,
               )
             }}
+
+            onSwapSession={async () => {
+              await refreshSessions()
+
+              await loadWeeklyStats()
+            }}
           />
         </SidePanel>
       )}

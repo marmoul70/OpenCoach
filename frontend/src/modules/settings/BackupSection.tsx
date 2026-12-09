@@ -1,6 +1,7 @@
 import {
   ArchivesCard,
 } from './BackupSection/ArchivesCard'
+import { ExportCard } from './BackupSection/ExportCard'
 
 import {
   BackupAlerts,
@@ -53,6 +54,8 @@ export function BackupSection() {
         {/* =============================================
             ARCHIVES
             ============================================= */}
+
+        <ExportCard />
 
         <ArchivesCard
           backups={backup.backups}

@@ -13,6 +13,10 @@ from pathlib import Path
 from opencoach.backup import (
     BackupService,
 )
+from opencoach.backup.export import (
+    BackupExportError,
+    run_export,
+)
 from opencoach.database.session import (
     PROJECT_ROOT,
     SessionLocal,
@@ -142,6 +146,33 @@ def main() -> None:
         "Sauvegarde créée : "
         f"{backup.path}"
     )
+
+    export_copy(backup.path)
+
+
+def export_copy(path: Path) -> None:
+    """Copie vers le dossier externe (NAS) ; un échec ne fait pas échouer la sauvegarde."""
+
+    notification_state = SystemNotificationState()
+    try:
+        result = run_export(path)
+    except BackupExportError as exc:
+        print(f"ERREUR copie de la sauvegarde : {exc}")
+        if notification_state.should_notify("backup_export"):
+            try:
+                with SessionLocal() as session:
+                    PushNotificationService(session).send_system_backup_error(
+                        title="Copie de la sauvegarde",
+                        body=f"La copie vers le dossier d'export a échoué : {exc}",
+                        url="/settings",
+                    )
+                notification_state.mark_failed("backup_export")
+            except Exception as notification_exc:
+                print(f"AVERTISSEMENT notification Push : {notification_exc}")
+        return
+    if result is not None:
+        notification_state.mark_success("backup_export")
+        print(f"Sauvegarde copiée : {result.path} ({result.deleted} ancienne(s) supprimée(s))")
 
 
 if __name__ == "__main__":

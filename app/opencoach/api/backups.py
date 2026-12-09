@@ -338,6 +338,48 @@ def create_backup() -> BackupResponse:
 
 
 @router.get(
+    "/export",
+    dependencies=[Depends(require_admin)],
+)
+def get_backup_export() -> dict:
+    """Dossier d'export (NAS) configuré et résultat de la dernière copie."""
+
+    from opencoach.backup.export import export_directory, export_retention_days, read_export_status
+
+    directory = export_directory()
+    return {
+        "configured": directory is not None,
+        "directory": str(directory) if directory else None,
+        "retention_days": export_retention_days(),
+        "last": read_export_status(),
+    }
+
+
+@router.post(
+    "/export",
+    dependencies=[Depends(require_admin)],
+)
+def run_backup_export() -> dict:
+    """Copie tout de suite la dernière sauvegarde vers le dossier d'export."""
+
+    from opencoach.backup.export import BackupExportError, export_directory, run_export
+
+    if export_directory() is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Aucun dossier d'export configuré (OPENCOACH_BACKUP_EXPORT_DIR).",
+        )
+    backups = _service().list_backups()
+    if not backups:
+        raise HTTPException(status_code=409, detail="Aucune sauvegarde à copier : crée-en une d'abord.")
+    try:
+        result = run_export(backups[0].path)
+    except BackupExportError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return {"filename": result.path.name, "directory": str(result.path.parent), "deleted": result.deleted}
+
+
+@router.get(
     "/status",
     response_model=BackupStatusResponse,
     dependencies=[Depends(require_admin)],

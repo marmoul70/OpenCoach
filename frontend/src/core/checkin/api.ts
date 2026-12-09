@@ -430,3 +430,18 @@ export async function applyDailyReplanning(
     ApplyReplanningResponse
   >
 }
+
+export interface CheckInHistoryDay {
+  day: string
+  energy_rating: number | null
+  pain_wellness_rating: number | null
+  illness: boolean
+  unavailable: boolean
+}
+
+/** Ressenti des derniers jours, du plus ancien à aujourd'hui. */
+export async function fetchCheckInHistory(days = 7): Promise<CheckInHistoryDay[]> {
+  const response = await fetch(`/api/coach/check-in/history?days=${days}`)
+  if (!response.ok) throw await apiError(response)
+  return response.json() as Promise<CheckInHistoryDay[]>
+}

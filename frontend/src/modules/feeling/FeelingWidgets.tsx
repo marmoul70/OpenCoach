@@ -39,6 +39,11 @@ import {
   AvailabilityWidget,
 } from './FeelingWidgets/AvailabilityWidget'
 
+import {
+  CheckInHistoryCard,
+  CheckInStatusCard,
+} from './FeelingWidgets/CheckInSummary'
+
 
 export function FeelingWidgets() {
   const {
@@ -212,55 +217,9 @@ export function FeelingWidgets() {
 
   return (
     <div className="space-y-4">
-      <section>
-        <div
-          className="
-            mb-3
-            flex
-            items-end
-            justify-between
-            gap-3
-          "
-        >
-          <div>
-            <p
-              className="
-                text-[13px]
-                font-bold
-                                                text-[var(--oc-muted)]
-               
-              "
-            >
-              Check-in
-            </p>
+      <CheckInStatusCard state={state} />
 
-            <h2
-              className="
-                mt-0.5
-                text-[15px]
-                font-semibold
-                tracking-[-0.02em]
-                text-[var(--oc-text)]
-               
-              "
-            >
-              Ton état aujourd’hui
-            </h2>
-          </div>
-
-          <span
-            className="
-              text-[13px]
-              font-medium
-              text-[var(--oc-accent)]
-             
-            "
-          >
-            Sauvegarde auto
-          </span>
-        </div>
-
-
+      <section aria-label="Ton état aujourd’hui">
         <div
           className="
             grid
@@ -381,6 +340,8 @@ export function FeelingWidgets() {
           />
         )}
 
+
+      <CheckInHistoryCard reloadKey={state} />
 
       <DailyDecisionModal
         open={decisionModalOpen}

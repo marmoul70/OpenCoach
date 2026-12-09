@@ -1,7 +1,8 @@
 import {
   Activity,
-  Check,
 } from 'lucide-react'
+
+import { ToggleSwitch } from './ToggleSwitch'
 
 import {
   useEffect,
@@ -204,8 +205,8 @@ export function AvailabilityWidget({
     <section
       className={[
         (
-          'rounded-[13px] '
-          + 'border p-4 '
+          'rounded-[20px] '
+          + 'border p-5 '
           + 'transition'
         ),
         current
@@ -225,7 +226,7 @@ export function AvailabilityWidget({
       <button
         type="button"
         disabled={saving}
-        aria-pressed={current}
+        aria-pressed={!current}
         onClick={() => {
           void toggleAvailability()
         }}
@@ -242,11 +243,11 @@ export function AvailabilityWidget({
         <div
           className={[
             (
-              'flex h-9 w-9 '
+              'flex h-10 w-10 '
               + 'shrink-0 '
               + 'items-center '
               + 'justify-center '
-              + 'rounded-[9px]'
+              + 'rounded-[12px]'
             ),
             current
               ? (
@@ -287,13 +288,13 @@ export function AvailabilityWidget({
           >
             <h2
               className="
-                text-[13px]
-                font-semibold
+                text-[15px]
+                font-bold
                 text-[var(--oc-text)]
                
               "
             >
-              Disponibilité
+              Disponible aujourd’hui
             </h2>
 
             {current && (
@@ -351,39 +352,7 @@ export function AvailabilityWidget({
         </div>
 
 
-        <div
-          className={[
-            (
-              'flex h-6 w-6 '
-              + 'shrink-0 '
-              + 'items-center '
-              + 'justify-center '
-              + 'rounded-full '
-              + 'border transition'
-            ),
-            current
-              ? (
-                  'border-rose-500/35 '
-                  + 'bg-rose-500 '
-                  + 'text-white'
-                )
-              : (
-                  'border-[var(--oc-border)] '
-                  + 'text-transparent '
-                  + 'group-hover:border-[var(--oc-border)] '
-                  + ' '
-                  + ''
-                ),
-          ].join(' ')}
-        >
-          <Check
-            className="
-              h-3.5
-              w-3.5
-            "
-            strokeWidth={3}
-          />
-        </div>
+        <ToggleSwitch on={!current} />
       </button>
 
 

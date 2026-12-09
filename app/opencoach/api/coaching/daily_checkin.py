@@ -9,7 +9,7 @@ mais cet endpoint ne modifie pas encore directement une séance.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 
 from fastapi import (
@@ -17,6 +17,7 @@ from fastapi import (
     Body,
     Depends,
     HTTPException,
+    Query,
     status,
 )
 from pydantic import (
@@ -483,6 +484,49 @@ def get_today_daily_checkin(
         checkin=checkin,
         proposal=proposal,
     )
+
+
+class DailyCheckInHistoryDay(BaseModel):
+    day: date
+    energy_rating: int | None = None
+    pain_wellness_rating: int | None = None
+    illness: bool = False
+    unavailable: bool = False
+
+
+@router.get(
+    "/history",
+    response_model=list[DailyCheckInHistoryDay],
+)
+def get_daily_checkin_history(
+    days: int = Query(default=7, ge=1, le=31),
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id
+    ),
+    checkin_repository: DailyCheckInRepository = Depends(
+        get_daily_checkin_repository
+    ),
+) -> list[DailyCheckInHistoryDay]:
+    """Ressenti des derniers jours (du plus ancien à aujourd'hui), vide si non renseigné."""
+
+    today = date.today()
+    history: list[DailyCheckInHistoryDay] = []
+    for offset in range(days - 1, -1, -1):
+        day = today - timedelta(days=offset)
+        checkin = checkin_repository.get_for_date(athlete_profile_id, day)
+        if checkin is None:
+            history.append(DailyCheckInHistoryDay(day=day))
+            continue
+        history.append(
+            DailyCheckInHistoryDay(
+                day=day,
+                energy_rating=checkin.energy_rating,
+                pain_wellness_rating=checkin.pain_wellness_rating,
+                illness=checkin.illness,
+                unavailable=checkin.unavailable,
+            )
+        )
+    return history
 
 
 def _change_adaptation_decision(

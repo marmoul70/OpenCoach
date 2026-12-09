@@ -3,7 +3,22 @@ import {
   Star,
 } from 'lucide-react'
 
+import { RATING_ICON_CLASSES } from './ratingStyles'
 
+const LABELS = {
+  energy: ['Épuisé', 'Fatigué', 'Correct', 'Bien', 'Très frais'],
+  pain: ['Très gêné', 'Gêné', 'Moyen', 'Bien', 'Aucune gêne'],
+} as const
+
+const ACTIVE_BUTTON = {
+  energy: 'border-rose-200 bg-rose-50 dark:border-rose-400/25 dark:bg-rose-400/10',
+  pain: 'border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)]',
+} as const
+
+/**
+ * Note de 1 à 5 : la réponse en grand, cinq gros boutons (cœurs pour
+ * l'énergie, étoiles pour le bien-être) et l'échelle rappelée dessous.
+ */
 export function RatingButtons({
   value,
   disabled,
@@ -17,170 +32,50 @@ export function RatingButtons({
     value: number,
   ) => void
 }) {
-  const Icon =
-    variant === 'energy'
-      ? Heart
-      : Star
-
-  const labels =
-    variant === 'energy'
-      ? [
-          'Épuisé',
-          'Fatigué',
-          'Correct',
-          'Bien',
-          'Très frais',
-        ]
-      : [
-          'Très gêné',
-          'Gêné',
-          'Moyen',
-          'Bien',
-          'Aucune gêne',
-        ]
-
-  const currentLabel =
-    labels[
-      Math.max(
-        0,
-        Math.min(
-          4,
-          value - 1,
-        ),
-      )
-    ]
+  const Icon = variant === 'energy' ? Heart : Star
+  const labels = LABELS[variant]
+  const currentLabel = labels[Math.max(0, Math.min(4, value - 1))]
 
   return (
     <div>
-      <div
-        className="
-          grid
-          grid-cols-5
-          gap-1.5
-        "
-      >
-        {[
-          1,
-          2,
-          3,
-          4,
-          5,
-        ].map(
-          rating => {
-            const active =
-              rating <= value
+      <p className="text-[22px] font-extrabold tracking-[-0.02em] text-[var(--oc-text)]" aria-live="polite">
+        {currentLabel}
+        <span className="sr-only"> ({value} sur 5)</span>
+      </p>
 
-            return (
-              <button
-                key={rating}
-                type="button"
-                disabled={disabled}
-                aria-label={
-                  `${rating} sur 5`
-                }
-                onClick={() => {
-                  onChange(rating)
-                }}
-                className={[
-                  (
-                    'flex h-10 '
-                    + 'items-center '
-                    + 'justify-center '
-                    + 'rounded-[9px] '
-                    + 'border '
-                    + 'transition '
-                    + 'disabled:opacity-40'
-                  ),
-                  active
-                    ? (
-                        variant === 'energy'
-                          ? (
-                              'border-rose-300/25 '
-                              + 'bg-rose-300/[0.08]'
-                            )
-                          : (
-                              'border-[var(--oc-accent)]/30 '
-                              + 'bg-[var(--oc-accent-soft)]'
-                            )
-                      )
-                    : (
-                        'border-[var(--oc-border)] '
-                        + 'bg-[var(--oc-surface-muted)] '
-                        + 'hover:border-[var(--oc-border-strong)] '
-                        + 'hover:bg-[var(--oc-surface-hover)] '
-                        + ' '
-                        + ' '
-                        + ' '
-                        + ''
-                      ),
-                ].join(' ')}
-              >
-                <Icon
-                  className={[
-                    (
-                      'h-5 w-5 '
-                      + 'transition-all'
-                    ),
-                    active
-                      ? (
-                          variant === 'energy'
-                            ? (
-                                'fill-rose-300 '
-                                + 'text-rose-300 '
-                                + 'dark:fill-rose-400/80 '
-                                + 'dark:text-rose-400/80'
-                              )
-                            : (
-                                'fill-[var(--oc-accent)] '
-                                + 'text-[var(--oc-accent)] '
-                                + ''
-                              )
-                        )
-                      : (
-                          'fill-transparent '
-                          + 'text-[var(--oc-muted-soft)] '
-                          + ''
-                        ),
-                  ].join(' ')}
-                  strokeWidth={2}
-                />
-              </button>
-            )
-          },
-        )}
+      <div className="mt-3 grid grid-cols-5 gap-2">
+        {[1, 2, 3, 4, 5].map(rating => {
+          const active = rating <= value
+          return (
+            <button
+              key={rating}
+              type="button"
+              disabled={disabled}
+              aria-label={`${rating} sur 5`}
+              aria-pressed={rating === value}
+              onClick={() => {
+                onChange(rating)
+              }}
+              className={[
+                'flex h-12 items-center justify-center rounded-[14px] border transition disabled:opacity-40',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--oc-accent)]',
+                active
+                  ? ACTIVE_BUTTON[variant]
+                  : 'border-[var(--oc-border)] bg-[var(--oc-surface-muted)] hover:border-[var(--oc-border-strong)]',
+              ].join(' ')}
+            >
+              <Icon
+                className={`h-6 w-6 transition-all ${active ? RATING_ICON_CLASSES[variant] : 'fill-transparent text-[var(--oc-muted-soft)]'}`}
+                strokeWidth={2}
+              />
+            </button>
+          )
+        })}
       </div>
 
-      <div
-        className="
-          mt-2.5
-          flex
-          items-center
-          justify-between
-          gap-3
-        "
-      >
-        <span
-          className="
-            text-[13px]
-            font-semibold
-            text-[var(--oc-text-secondary)]
-           
-          "
-        >
-          {currentLabel}
-        </span>
-
-        <span
-          className="
-            text-[13px]
-            font-medium
-            tabular-nums
-            text-[var(--oc-muted)]
-           
-          "
-        >
-          {value}/5
-        </span>
+      <div className="mt-2 flex justify-between gap-3 text-[13px] text-[var(--oc-muted)]">
+        <span>{labels[0]}</span>
+        <span>{labels[4]}</span>
       </div>
     </div>
   )

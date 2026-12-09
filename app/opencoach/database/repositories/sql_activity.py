@@ -14,6 +14,7 @@ from opencoach.database.repositories.errors import (
     ActivityRepositoryError,
 )
 from opencoach.models import Activity
+from opencoach.database.repositories.activity_dedup import deduplicate_activities
 
 
 class SqlActivityRepository(ActivityRepository):
@@ -220,7 +221,7 @@ class SqlActivityRepository(ActivityRepository):
 
             return [
                 self._to_domain(activity)
-                for activity in database_activities
+                for activity in deduplicate_activities(database_activities)
             ]
 
         except SQLAlchemyError as exc:
@@ -297,7 +298,7 @@ class SqlActivityRepository(ActivityRepository):
                     activity,
                 )
                 for activity
-                in database_activities
+                in deduplicate_activities(database_activities)
             ]
 
         except SQLAlchemyError as exc:

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type {
   ActivityLap,
   ActivityStreamsView,
@@ -51,7 +52,11 @@ function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
   )
 }
 
+const FIRST_LAPS = 10
+
 function LapsTable({ laps }: { laps: ActivityLap[] }) {
+  const [showAll, setShowAll] = useState(false)
+  const shown = showAll ? laps : laps.slice(0, FIRST_LAPS)
   return (
     <section className={CARD} aria-label="Tours">
       <h4 className={TITLE}>Tours</h4>
@@ -68,7 +73,7 @@ function LapsTable({ laps }: { laps: ActivityLap[] }) {
             </tr>
           </thead>
           <tbody>
-            {laps.map((lap, index) => (
+            {shown.map((lap, index) => (
               <tr key={`${lap.label ?? 'tour'}-${index}`} className="border-t border-[var(--oc-border)] text-[var(--oc-text-secondary)]">
                 <td className="py-1.5 pr-2 font-semibold">{index + 1}</td>
                 <td className="py-1.5 pr-2">{formatDistanceKm(lap.distance_m)}</td>
@@ -81,6 +86,15 @@ function LapsTable({ laps }: { laps: ActivityLap[] }) {
           </tbody>
         </table>
       </div>
+      {laps.length > FIRST_LAPS && (
+        <button
+          type="button"
+          onClick={() => setShowAll(value => !value)}
+          className="mt-3 text-[13px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]"
+        >
+          {showAll ? `Voir les ${FIRST_LAPS} premiers` : `Tout voir (${laps.length} tours)`}
+        </button>
+      )}
     </section>
   )
 }

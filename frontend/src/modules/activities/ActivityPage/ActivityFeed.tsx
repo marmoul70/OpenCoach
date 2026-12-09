@@ -1,8 +1,11 @@
-import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 /**
  * Fil des activités : cartes regroupées par semaine (tri chronologique),
  * ou liste simple pour les autres tris.
  */
+
+import { useState } from 'react'
+
+import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 
 import type {
   ActivitySummary,
@@ -25,6 +28,9 @@ import {
   formatSummaryDistance,
   formatSummaryDuration,
 } from './utils'
+
+
+const PAGE_SIZE = 50
 
 
 function weekTotals(
@@ -51,9 +57,13 @@ export function ActivityFeed({
 }: {
   page: ActivityPageState
 }) {
+  const [paging, setPaging] = useState<{ source: ActivitySummary[]; count: number }>({ source: [], count: PAGE_SIZE })
   const {
     activities,
     loading,
+    refreshing,
+    period,
+    setPeriod,
     error,
     sort,
     previews,
@@ -80,6 +90,16 @@ export function ActivityFeed({
     )
   }
 
+  if (activities.length === 0 && period !== 'all') {
+    return (
+      <EmptyState
+        title="Aucune sortie sur cette période"
+        description="Choisis une période plus longue pour voir tes sorties plus anciennes."
+        action={{ label: 'Tout afficher', onClick: () => setPeriod('all') }}
+      />
+    )
+  }
+
   if (activities.length === 0) {
     return (
       <EmptyState
@@ -99,6 +119,27 @@ export function ActivityFeed({
     )
   }
 
+  // Affichage par paquets : une longue période ne dessine pas des centaines de cartes d'un coup.
+  const count = paging.source === filteredActivities ? paging.count : PAGE_SIZE
+  const visible = filteredActivities.slice(0, count)
+  const remaining = filteredActivities.length - visible.length
+  const more = (
+    <>
+      {remaining > 0 && (
+        <button
+          type="button"
+          onClick={() => setPaging({ source: filteredActivities, count: count + PAGE_SIZE })}
+          className="mt-4 w-full rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-[15px] font-semibold text-[var(--oc-accent)] hover:border-[var(--oc-border-strong)]"
+        >
+          Voir plus ({remaining} sortie{remaining > 1 ? 's' : ''})
+        </button>
+      )}
+    </>
+  )
+  const refreshBar = refreshing && (
+    <div className="mb-3" aria-label="Chargement de la période"><LoadingBar /></div>
+  )
+
   const renderCard = (activity: ActivitySummary) => (
     <ActivityFeedCard
       key={`${activity.provider}-${activity.provider_activity_id}`}
@@ -115,15 +156,21 @@ export function ActivityFeed({
 
   if (sort !== 'recent' && sort !== 'oldest') {
     return (
-      <div className="space-y-3">
-        {filteredActivities.map(renderCard)}
+      <div>
+        {refreshBar}
+        <div className="space-y-3">
+          {visible.map(renderCard)}
+        </div>
+        {more}
       </div>
     )
   }
 
   return (
+    <div>
+    {refreshBar}
     <div className="space-y-7">
-      {groupByWeek(filteredActivities).map((week) => (
+      {groupByWeek(visible).map((week) => (
         <section key={week.monday} aria-label={weekTitle(week.monday)}>
           <header className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1">
             <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
@@ -139,6 +186,8 @@ export function ActivityFeed({
           </div>
         </section>
       ))}
+    </div>
+    {more}
     </div>
   )
 }

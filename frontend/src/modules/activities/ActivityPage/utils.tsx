@@ -4,6 +4,7 @@ import {
 
 
 export type PeriodFilter =
+  | '7d'
   | '30d'
   | '3m'
   | '6m'
@@ -61,6 +62,12 @@ export function getPeriodCutoff(
     new Date(
       now,
     )
+
+  if (period === '7d') {
+    cutoff.setDate(
+      cutoff.getDate() - 7,
+    )
+  }
 
   if (period === '30d') {
     cutoff.setDate(

@@ -152,6 +152,14 @@ bash ./scripts/maintenance/shellcheck.sh
    les ZIP, `core/zip/zipReader.ts`, et envoie les sorties une par une à `/api/activities/import-fit` ; GPX/TCX dans
    `integrations/track_file.py`) ; bilan de saison (`coaching/season_review.py`, `GET /api/season-review`, page `/season`) ;
    copie des sauvegardes vers un dossier externe (`backup/export.py`, `OPENCOACH_BACKUP_EXPORT_DIR`, en attente du NAS).
+15. ✅ Historique Strava importé (PR #148 à #150) : carte « Niveau de course à pied » (`training/running_pace_zones.py`, zones
+   calées sur l'allure seuil COROS, qui ne transmet pas les sous-niveaux) ; doublons inter-fournisseurs filtrés à la lecture
+   (`database/repositories/activity_dedup.py`, appliqué dans `SqlActivityRepository.list_activities*`, priorité COROS >
+   Intervals > fichier, rien supprimé en base) ; trail reconnu à l'import (`fit_import.refine_trail_sport` : nom « trail » ou
+   ≥ 25 m D+/km) ; sport modifiable (`PUT /api/activities/{id}/sport`, `SportPicker.tsx`) ; noms COROS par défaut traduits
+   (`activity_mapper.DEFAULT_NAME_TRANSLATIONS`) ; migrations de données `c7e9a1b3d582` et `d4f6b8c0e2a7` ; page Activités
+   chargée par période (7 j par défaut, `?since=` sur `/api/activities` et `/previews`, paquets de 50) ; progression Forme
+   sur 2 ans / tout (`?all=true`) ; montées-descentes et tours repliés.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -160,7 +168,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `b6d8f0a2c364` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `d4f6b8c0e2a7` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

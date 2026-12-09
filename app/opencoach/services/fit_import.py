@@ -110,6 +110,11 @@ def import_activity_file(
     sport_label = strava_sport_label(sport)
     if sport_label:
         parsed = replace(parsed, sport_type=sport_label)
+    trail_label = refine_trail_sport(
+        parsed.sport_type, name or file_name, parsed.distance_m, parsed.elevation_gain_m
+    )
+    if trail_label != parsed.sport_type:
+        parsed = replace(parsed, sport_type=trail_label)
 
     existing = db.scalars(
         select(ActivityModel).where(
@@ -134,7 +139,8 @@ def import_activity_file(
         sport_type=parsed.sport_type,
         start_at=parsed.start_at,
         start_at_local=local.replace(tzinfo=None),
-        device_name=parsed.device_name,
+        # Strava réécrit les fichiers FIT : « Strava » n'est pas la montre.
+        device_name=None if parsed.device_name == "Strava" else parsed.device_name,
         elapsed_time_seconds=parsed.elapsed_time_seconds,
         moving_time_seconds=parsed.moving_time_seconds,
         distance_m=parsed.distance_m,
@@ -184,6 +190,34 @@ _STRAVA_SPORTS = {
     "workout": "Renforcement musculaire",
     "entraînement": "Renforcement musculaire",
 }
+
+
+# L'export Strava ne distingue pas toujours le trail de la course sur route.
+TRAIL_MIN_GAIN_PER_KM = 25
+TRAIL_MIN_DISTANCE_M = 2000
+_ROAD_LABELS = frozenset({"Course extérieure", "Run"})
+
+
+def refine_trail_sport(
+    sport_type: str,
+    name: str | None,
+    distance_m: float | None,
+    elevation_gain_m: float | None,
+) -> str:
+    """« Trail » pour une course nommée trail ou à au moins 25 m de D+ par km."""
+
+    if sport_type not in _ROAD_LABELS:
+        return sport_type
+    if name and "trail" in name.lower():
+        return "Trail"
+    if (
+        distance_m
+        and distance_m >= TRAIL_MIN_DISTANCE_M
+        and elevation_gain_m
+        and elevation_gain_m * 1000 / distance_m >= TRAIL_MIN_GAIN_PER_KM
+    ):
+        return "Trail"
+    return sport_type
 
 
 def strava_sport_label(sport: str | None) -> str | None:

@@ -1,0 +1,52 @@
+/** Pastille du sport d'une sortie, modifiable (ex. ski de fond importé comme course). */
+
+import { useState } from 'react'
+
+import { updateActivitySport } from '../../../core/activities/api'
+import { ACTIVITY_SPORT_LABELS } from '../../../core/activities/sportLabels'
+
+export function SportPicker({ activityId, sportType, onChange }: {
+  activityId: string
+  sportType: string
+  onChange: (sportType: string) => void
+}) {
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const options: string[] = ACTIVITY_SPORT_LABELS.includes(sportType as never)
+    ? [...ACTIVITY_SPORT_LABELS]
+    : [sportType, ...ACTIVITY_SPORT_LABELS]
+
+  async function choose(value: string) {
+    if (value === sportType) return
+    setSaving(true)
+    setError(null)
+    try {
+      const result = await updateActivitySport(activityId, value)
+      onChange(result.sport_type)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Modification impossible.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <>
+      {/* Sélecteur natif invisible posé sur la pastille : largeur du texte affiché. */}
+      <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[var(--oc-surface-muted)] px-3 py-1 text-[var(--oc-text-secondary)] ring-1 ring-[var(--oc-border)] focus-within:ring-[var(--oc-accent)]">
+        <span>{sportType}</span>
+        <span aria-hidden="true" className="text-[13px] text-[var(--oc-muted)]">▾</span>
+        <select
+          aria-label="Sport de la sortie"
+          value={sportType}
+          disabled={saving}
+          onChange={event => void choose(event.target.value)}
+          className="absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0 disabled:cursor-wait"
+        >
+          {options.map(label => <option key={label} value={label}>{label}</option>)}
+        </select>
+      </span>
+      {error && <span role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</span>}
+    </>
+  )
+}

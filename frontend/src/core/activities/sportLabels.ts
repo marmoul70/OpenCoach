@@ -1,0 +1,21 @@
+/** Sports proposés pour corriger une sortie (même liste que ACTIVITY_SPORT_LABELS côté serveur). */
+export const ACTIVITY_SPORT_LABELS = [
+  'Course extérieure',
+  'Trail',
+  'Course sur tapis',
+  'Piste',
+  'Marche',
+  'Randonnée',
+  'Vélo',
+  "Vélo d'intérieur",
+  'Natation piscine',
+  'Eau libre',
+  'Renforcement musculaire',
+  'Entraînement hybride',
+  'Cardio en salle',
+  'Yoga',
+  'Football',
+  'Ski de fond',
+  'Ski',
+  'Autre',
+] as const

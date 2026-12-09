@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { useState } from 'react'
 
 import type { ActivityClimb } from '../../../core/activities'
 import type { DistanceRange } from '../ActivityCharts/lanes'
@@ -20,9 +21,18 @@ function grade(value: number): string {
   return `${value > 0 ? '+' : ''}${value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`
 }
 
+// Au-delà, seuls les plus gros dénivelés sont montrés, dans l'ordre du parcours.
+const FIRST_SHOWN = 8
+
 /** Montées et descentes marquantes ; un clic surligne le tronçon. */
 export function ClimbsCard({ climbs, selected, onSelect }: Props) {
+  const [showAll, setShowAll] = useState(false)
   if (climbs.length === 0) return null
+  const biggest = new Set(
+    [...climbs].sort((left, right) => right.elevation_m - left.elevation_m).slice(0, FIRST_SHOWN),
+  )
+  const shown = showAll ? climbs : climbs.filter(climb => biggest.has(climb))
+  const hidden = climbs.length - shown.length
   return (
     <section className={CARD} aria-label="Montées et descentes">
       <div className="flex items-baseline justify-between gap-2">
@@ -34,7 +44,7 @@ export function ClimbsCard({ climbs, selected, onSelect }: Props) {
         )}
       </div>
       <ul className="mt-3 space-y-2">
-        {climbs.map(climb => {
+        {shown.map(climb => {
           const up = climb.kind === 'climb'
           const active = selected?.startMeters === climb.start_distance_m && selected.endMeters === climb.end_distance_m
           const Icon = up ? ArrowUpRight : ArrowDownRight
@@ -69,6 +79,15 @@ export function ClimbsCard({ climbs, selected, onSelect }: Props) {
           )
         })}
       </ul>
+      {(hidden > 0 || showAll) && climbs.length > FIRST_SHOWN && (
+        <button
+          type="button"
+          onClick={() => setShowAll(value => !value)}
+          className="mt-3 text-[13px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]"
+        >
+          {showAll ? 'Voir les principales' : `Tout voir (${climbs.length})`}
+        </button>
+      )}
     </section>
   )
 }

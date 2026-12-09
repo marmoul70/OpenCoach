@@ -1,9 +1,5 @@
 import {
-  ArrowUpRight,
-  CloudRain,
-  Droplets,
   MapPin,
-  Wind,
 } from 'lucide-react'
 
 import type {
@@ -23,7 +19,6 @@ import {
 } from '../components/WeatherIcon'
 
 import {
-  HeroMetric,
   DailySection,
 } from './parts'
 
@@ -55,12 +50,9 @@ import {
 export function WeatherContent({
   weather,
   alerts,
-  locationControl,
 }: {
   weather: WeatherData
   alerts: WeatherAlert[]
-  /** Sélecteur de ville affiché à la place du nom du lieu. */
-  locationControl?: React.ReactNode
 }) {
   const todayDate =
     weather.current.time.slice(
@@ -120,29 +112,13 @@ export function WeatherContent({
         "
       >
         <div>
-          {locationControl ?? (
-            <div
-              className="
-                flex
-                items-center
-                gap-2
-                text-[13px]
-                font-medium
-                text-[var(--oc-muted)]
-             
-              "
-            >
-              <MapPin
-                className="h-3.5 w-3.5"
-                strokeWidth={1.8}
-              />
-
-              {
-                weather.location.name
-                ?? 'Ma position'
-              }
-            </div>
-          )}
+          <div className="flex items-center gap-2 text-[14px] font-medium text-[var(--oc-muted)]">
+            <MapPin className="h-3.5 w-3.5" strokeWidth={1.8} />
+            {weather.location.name ?? 'Ma position'}
+            <a href="/settings" className="text-[13px] font-semibold text-[var(--oc-accent)] hover:underline">
+              Changer
+            </a>
+          </div>
 
           <h1
             className="
@@ -386,60 +362,7 @@ export function WeatherContent({
           </div>
 
 
-          <div
-            className="
-              mt-6
-              grid
-              grid-cols-2
-              gap-2
-              sm:grid-cols-4
-            "
-          >
-            <HeroMetric
-              icon={Droplets}
-              label="Humidité"
-              value={
-                `${Math.round(
-                  weather.current.humidity,
-                )}%`
-              }
-            />
 
-            <HeroMetric
-              icon={CloudRain}
-              label="Pluie"
-              value={
-                today
-                  ? (
-                      `${Math.round(
-                        today
-                          .precipitationProbabilityMax,
-                      )}%`
-                    )
-                  : '—'
-              }
-            />
-
-            <HeroMetric
-              icon={Wind}
-              label="Vent"
-              value={
-                `${Math.round(
-                  weather.current.windSpeed,
-                )} km/h`
-              }
-            />
-
-            <HeroMetric
-              icon={ArrowUpRight}
-              label="Rafales"
-              value={
-                `${Math.round(
-                  weather.current.windGusts,
-                )} km/h`
-              }
-            />
-          </div>
         </section>
       </div>
 

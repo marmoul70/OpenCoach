@@ -3,8 +3,14 @@
  */
 
 import type {
-  WeatherCity,
-} from './cityStorage'
+  WeatherLocation,
+} from './types'
+
+
+export interface WeatherCity extends WeatherLocation {
+  name: string
+  region?: string
+}
 
 
 const GEOCODING_URL =

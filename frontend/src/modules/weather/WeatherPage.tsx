@@ -27,17 +27,6 @@ import type {
 } from './types'
 
 import {
-  loadRecentCities,
-  loadSelectedCity,
-  saveSelectedCity,
-  type WeatherCity,
-} from './cityStorage'
-
-import {
-  CitySelector,
-} from './WeatherPage/CitySelector'
-
-import {
   WeatherPageShell,
 } from './WeatherPage/parts'
 
@@ -69,32 +58,9 @@ export function WeatherPage() {
     null,
   )
 
-  // Ville choisie sur cet appareil ; null = position du profil.
-  const [
-    city,
-    setCity,
-  ] = useState<WeatherCity | null>(
-    loadSelectedCity,
-  )
-
-  const [
-    recentCities,
-    setRecentCities,
-  ] = useState<WeatherCity[]>(
-    loadRecentCities,
-  )
-
   const profileName =
     profile.location.name
     || 'Ma position'
-
-  function selectCity(
-    next: WeatherCity | null,
-  ) {
-    saveSelectedCity(next)
-    setCity(next)
-    setRecentCities(loadRecentCities())
-  }
 
 
   useEffect(() => {
@@ -106,27 +72,24 @@ export function WeatherPage() {
         setError(null)
 
         const latitude =
-          city?.latitude
-          ?? profile.location.latitude
+          profile.location.latitude
 
         const longitude =
-          city?.longitude
-          ?? profile.location.longitude
+          profile.location.longitude
 
         if (
           latitude == null
           || longitude == null
         ) {
           throw new Error(
-            'La localisation du profil est incomplète.',
+            'Choisis ta ville dans Réglages → Localisation.',
           )
         }
 
         const data =
           await getWeather({
             name:
-              city?.name
-              ?? profileName,
+              profileName,
 
             latitude,
             longitude,
@@ -163,25 +126,10 @@ export function WeatherPage() {
       cancelled = true
     }
   }, [
-    city,
     profile.location.latitude,
     profile.location.longitude,
     profileName,
   ])
-
-
-  const citySelector = (
-    <CitySelector
-      currentName={
-        city?.name
-        ?? profileName
-      }
-      selected={city}
-      profileName={profileName}
-      recent={recentCities}
-      onSelect={selectCity}
-    />
-  )
 
 
   const alerts =
@@ -280,9 +228,12 @@ export function WeatherPage() {
               {error}
             </p>
 
-            <div className="mt-4 flex justify-center">
-              {citySelector}
-            </div>
+            <a
+              href="/settings"
+              className="mt-4 inline-flex rounded-full bg-[var(--oc-accent)] px-4 py-2 text-[14px] font-semibold text-white"
+            >
+              Choisir ma ville
+            </a>
           </div>
         </div>
       </WeatherPageShell>
@@ -295,7 +246,6 @@ export function WeatherPage() {
       <WeatherContent
         weather={weather}
         alerts={alerts}
-        locationControl={citySelector}
       />
     </WeatherPageShell>
   )

@@ -1,21 +1,16 @@
-import {
-  Check,
-  CloudSun,
-  MapPin,
-  Navigation,
-  Pencil,
-} from 'lucide-react'
+/**
+ * Réglages → Localisation : choix de la ville par son nom. Les
+ * coordonnées (nécessaires aux prévisions Open-Meteo du serveur :
+ * météo, briefing du matin, météo des courses et des sorties) sont
+ * enregistrées automatiquement avec la ville.
+ */
 
-import {
-  useState,
-} from 'react'
+import { useEffect, useState } from 'react'
 
-import {
-  updateAthleteProfile,
-} from '../../core/profile'
+import { Check, CloudSun, MapPin, Search } from 'lucide-react'
 
-import { parseOptionalNumber } from '../../lib/number'
-
+import { updateAthleteProfile } from '../../core/profile'
+import { searchCities, type WeatherCity } from '../weather/geocoding'
 
 interface LocationWidgetProps {
   location: {
@@ -25,642 +20,127 @@ interface LocationWidgetProps {
   }
 }
 
+export function LocationWidget({ location }: LocationWidgetProps) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<WeatherCity[]>([])
+  const [searching, setSearching] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState<string | null>(null)
 
-export function LocationWidget({
-  location,
-}: LocationWidgetProps) {
-  const [
-    editing,
-    setEditing,
-  ] = useState(false)
+  // Recherche différée pendant la saisie.
+  useEffect(() => {
+    if (query.trim().length < 2) {
+      setResults([])
+      setSearching(false)
+      return
+    }
+    const controller = new AbortController()
+    setSearching(true)
+    const timer = window.setTimeout(() => {
+      searchCities(query, controller.signal)
+        .then(found => {
+          setResults(found)
+          setError(null)
+        })
+        .catch(reason => {
+          if (!controller.signal.aborted) {
+            setResults([])
+            setError(reason instanceof Error ? reason.message : 'Recherche impossible.')
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setSearching(false)
+        })
+    }, 300)
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
+  }, [query])
 
-  const [
-    saved,
-    setSaved,
-  ] = useState(false)
-
-  const [
-    name,
-    setName,
-  ] = useState(
-    location.name ?? '',
-  )
-
-  const [
-    latitude,
-    setLatitude,
-  ] = useState(
-    location.latitude
-      ?.toString()
-    ?? '',
-  )
-
-  const [
-    longitude,
-    setLongitude,
-  ] = useState(
-    location.longitude
-      ?.toString()
-    ?? '',
-  )
-
-
-  async function handleSave() {
-    await updateAthleteProfile(
-      current => ({
+  async function choose(city: WeatherCity) {
+    setError(null)
+    try {
+      await updateAthleteProfile(current => ({
         ...current,
-
-        location: {
-          name:
-            name.trim()
-            || undefined,
-
-          latitude:
-            parseOptionalNumber(
-              latitude,
-            ),
-
-          longitude:
-            parseOptionalNumber(
-              longitude,
-            ),
-        },
-      }),
-    )
-
-    setEditing(false)
-    setSaved(true)
-
-    window.setTimeout(
-      () => setSaved(false),
-      2000,
-    )
+        location: { name: city.name, latitude: city.latitude, longitude: city.longitude },
+      }))
+      setQuery('')
+      setResults([])
+      setSaved(city.name)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Enregistrement impossible.')
+    }
   }
 
-
-  function handleCancel() {
-    setName(
-      location.name ?? '',
-    )
-
-    setLatitude(
-      location.latitude
-        ?.toString()
-      ?? '',
-    )
-
-    setLongitude(
-      location.longitude
-        ?.toString()
-      ?? '',
-    )
-
-    setSaved(false)
-    setEditing(false)
-  }
-
-
-  const hasCoordinates =
-    Boolean(
-      latitude.trim()
-      && longitude.trim(),
-    )
-
+  const hasCity = location.latitude != null && location.longitude != null
 
   return (
-    <div
-      className="
-        overflow-hidden
-        rounded-[12px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface)]
-       
-        dark:bg-[var(--oc-surface)]
-      "
-    >
-
-      {/* HERO */}
-
-      <div
-        className="
-          relative
-          overflow-hidden
-          px-4
-          py-4
-        "
-      >
-        <div
-          className="
-            pointer-events-none
-            absolute
-            -right-14
-            -top-20
-            h-40
-            w-40
-            rounded-full
-            bg-[var(--oc-accent-soft)]
-            blur-3xl
-          "
-        />
-
-        <div
-          className="
-            relative
-            flex
-            items-start
-            justify-between
-            gap-3
-          "
-        >
-          <div
-            className="
-              flex
-              min-w-0
-              items-start
-              gap-3
-            "
-          >
-            <div
-              className="
-                flex
-                h-10
-                w-10
-                shrink-0
-                items-center
-                justify-center
-                rounded-[11px]
-                bg-[var(--oc-accent-soft)]
-                text-[var(--oc-accent)]
-               
-               
-              "
-            >
-              <MapPin
-                className="
-                  h-[18px]
-                  w-[18px]
-                "
-              />
-            </div>
-
-            <div className="min-w-0">
-              <p
-                className="
-                  text-[13px]
-                  font-bold
-                                                      text-[var(--oc-muted-soft)]
-                  dark:text-[var(--oc-muted)]
-                "
-              >
-                Lieu principal
-              </p>
-
-              <p
-                className="
-                  mt-1
-                  truncate
-                  text-[18px]
-                  font-bold
-                  tracking-[-0.025em]
-                  text-[var(--oc-text)]
-                  dark:text-[var(--oc-text)]
-                "
-              >
-                {
-                  name.trim()
-                  || 'Non configuré'
-                }
-              </p>
-
-              {!editing && (
-                <p
-                  className="
-                    mt-1
-                    text-[13px]
-                    text-[var(--oc-muted-soft)]
-                    dark:text-[var(--oc-muted)]
-                  "
-                >
-                  {
-                    formatCoordinates(
-                      latitude,
-                      longitude,
-                    )
-                  }
-                </p>
-              )}
-            </div>
-          </div>
-
-
-          {!editing && (
-            <button
-              type="button"
-              onClick={() =>
-                setEditing(true)
-              }
-              className="
-                flex
-                h-8
-                shrink-0
-                items-center
-                gap-1.5
-                rounded-[8px]
-                border
-                border-[var(--oc-border)]
-                px-2.5
-                text-[13px]
-                font-semibold
-                text-[var(--oc-muted)]
-                transition
-                hover:bg-[var(--oc-surface-muted)]
-                hover:text-[var(--oc-text)]
-               
-                dark:text-[var(--oc-muted-soft)]
-                dark:hover:bg-[var(--oc-surface-hover)]
-               
-              "
-            >
-              <Pencil
-                className="
-                  h-3
-                  w-3
-                "
-              />
-
-              Modifier
-            </button>
-          )}
-        </div>
-      </div>
-
-
-      {editing ? (
-
-        /* EDIT */
-
-        <div
-          className="
-            border-t
-            border-[var(--oc-border)]
-            px-4
-            py-4
-           
-          "
-        >
-          <div
-            className="
-              grid
-              gap-3
-              sm:grid-cols-2
-            "
-          >
-            <LocationField
-              label="Lieu"
-              value={name}
-              onChange={setName}
-              placeholder="Lure"
-              className="sm:col-span-2"
-            />
-
-            <LocationField
-              label="Latitude"
-              value={latitude}
-              onChange={setLatitude}
-              placeholder="47.685"
-              type="number"
-            />
-
-            <LocationField
-              label="Longitude"
-              value={longitude}
-              onChange={setLongitude}
-              placeholder="6.496"
-              type="number"
-            />
-          </div>
-
-
-          <div
-            className="
-              mt-4
-              flex
-              justify-end
-              gap-2
-              border-t
-              border-[var(--oc-border)]
-              pt-3
-             
-            "
-          >
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="
-                h-8
-                rounded-[8px]
-                px-3
-                text-[13px]
-                font-semibold
-                text-[var(--oc-muted-soft)]
-                hover:bg-[var(--oc-surface-muted)]
-                hover:text-[var(--oc-text-secondary)]
-                dark:hover:bg-[var(--oc-surface-hover)]
-                dark:hover:text-[var(--oc-text-secondary)]
-              "
-            >
-              Annuler
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                void handleSave()
-              }
-              className="
-                h-8
-                rounded-[8px]
-                bg-[var(--oc-accent)]
-                px-3
-                text-[13px]
-                font-semibold
-                text-white
-                transition
-                hover:bg-[var(--oc-accent-hover)]
-              "
-            >
-              Enregistrer
-            </button>
-          </div>
-        </div>
-
-      ) : (
-
-        /* READ */
-
-        <div
-          className="
-            grid
-            grid-cols-2
-            border-t
-            border-[var(--oc-border)]
-           
-          "
-        >
-          <LocationMetric
-            label="Latitude"
-            value={
-              latitude.trim()
-              || '—'
-            }
-          />
-
-          <LocationMetric
-            label="Longitude"
-            value={
-              longitude.trim()
-              || '—'
-            }
-          />
-        </div>
-      )}
-
-
-      {/* STATUS */}
-
-      <div
-        className="
-          flex
-          items-center
-          gap-2
-          border-t
-          border-[var(--oc-border)]
-          bg-[var(--oc-surface-muted)]/60
-          px-4
-          py-2.5
-         
-          dark:bg-[var(--oc-surface-muted)]
-        "
-      >
-        <div
-          className={[
-            (
-              'flex h-6 w-6 '
-              + 'items-center '
-              + 'justify-center '
-              + 'rounded-[7px]'
-            ),
-            hasCoordinates
-              ? (
-                  'bg-[var(--oc-accent-soft)] '
-                  + 'text-[var(--oc-accent)] '
-                  + ' '
-                  + ''
-                )
-              : (
-                  'bg-[var(--oc-surface-muted)] '
-                  + 'text-[var(--oc-muted-soft)] '
-                  + 'dark:bg-[var(--oc-surface-muted)]'
-                ),
-          ].join(' ')}
-        >
-          {
-            hasCoordinates
-              ? (
-                  <CloudSun
-                    className="
-                      h-3.5
-                      w-3.5
-                    "
-                  />
-                )
-              : (
-                  <Navigation
-                    className="
-                      h-3.5
-                      w-3.5
-                    "
-                  />
-                )
-          }
-        </div>
-
-        <p
-          className="
-            flex-1
-            text-[13px]
-            text-[var(--oc-muted-soft)]
-            dark:text-[var(--oc-muted)]
-          "
-        >
-          {
-            hasCoordinates
-              ? (
-                  'Utilisée pour la météo '
-                  + 'et le contexte local.'
-                )
-              : (
-                  'Ajoute les coordonnées '
-                  + 'pour activer le contexte local.'
-                )
-          }
-        </p>
-
-        {saved && (
-          <span
-            className="
-              flex
-              items-center
-              gap-1
-              text-[13px]
-              font-semibold
-              text-[var(--oc-accent)]
-             
-            "
-          >
-            <Check
-              className="
-                h-3
-                w-3
-              "
-            />
-
-            Enregistré
+    <div className="space-y-3">
+      <section className="rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+            <MapPin className="h-5 w-5" />
           </span>
+          <div className="min-w-0">
+            <p className="text-[13px] text-[var(--oc-muted)]">Ta ville</p>
+            <p className="truncate text-[17px] font-bold text-[var(--oc-text)]">
+              {hasCity ? location.name || 'Position enregistrée' : 'Aucune ville choisie'}
+            </p>
+          </div>
+        </div>
+        <p className="mt-3 flex items-start gap-2 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
+          <CloudSun className="mt-0.5 h-4 w-4 shrink-0" />
+          Sert à la météo, au briefing du matin, aux alertes météo et à la météo des courses sans trace GPX.
+        </p>
+        {saved && (
+          <p role="status" className="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-[var(--oc-accent)]">
+            <Check className="h-4 w-4" /> {saved} enregistrée.
+          </p>
         )}
-      </div>
+      </section>
+
+      <section className="rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+        <label className="block text-[13px] font-semibold text-[var(--oc-text)]">
+          {hasCity ? 'Changer de ville' : 'Choisir ta ville'}
+          <span className="relative mt-2 block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--oc-muted)]" />
+            <input
+              type="search"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              placeholder="Nom de la ville"
+              aria-label="Rechercher une ville"
+              autoComplete="off"
+              className="h-11 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] pl-9 pr-3 text-[15px] font-normal text-[var(--oc-text)] outline-none focus:border-[var(--oc-accent)]"
+            />
+          </span>
+        </label>
+        {searching && <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Recherche…</p>}
+        {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+        {!searching && query.trim().length >= 2 && results.length === 0 && !error && (
+          <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Aucune ville trouvée.</p>
+        )}
+        {results.length > 0 && (
+          <ul className="mt-2 divide-y divide-[var(--oc-border)] rounded-[10px] border border-[var(--oc-border)]" aria-label="Villes trouvées">
+            {results.map(city => (
+              <li key={`${city.latitude},${city.longitude}`}>
+                <button
+                  type="button"
+                  onClick={() => void choose(city)}
+                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left hover:bg-[var(--oc-surface-muted)]"
+                >
+                  <MapPin className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" />
+                  <span className="min-w-0">
+                    <span className="block text-[14px] font-semibold text-[var(--oc-text)]">{city.name}</span>
+                    {city.region && <span className="block truncate text-[13px] text-[var(--oc-muted)]">{city.region}</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
-  )
-}
-
-
-function LocationMetric({
-  label,
-  value,
-}: {
-  label: string
-  value: string
-}) {
-  return (
-    <div
-      className="
-        px-4
-        py-3
-        first:border-r
-        first:border-[var(--oc-border)]
-        dark:first:border-white/[0.06]
-      "
-    >
-      <p
-        className="
-          text-[13px]
-          font-semibold
-                              text-[var(--oc-muted-soft)]
-          dark:text-[var(--oc-muted)]
-        "
-      >
-        {label}
-      </p>
-
-      <p
-        className="
-          mt-1
-          text-[13px]
-          font-semibold
-          tabular-nums
-          text-[var(--oc-text-secondary)]
-          dark:text-[var(--oc-text-secondary)]
-        "
-      >
-        {value}
-      </p>
-    </div>
-  )
-}
-
-
-function LocationField({
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = 'text',
-  className = '',
-}: {
-  label: string
-  value: string
-  onChange:
-    (value: string) => void
-  placeholder?: string
-  type?: string
-  className?: string
-}) {
-  return (
-    <label className={className}>
-      <span
-        className="
-          mb-1.5
-          block
-          text-[13px]
-          font-semibold
-                              text-[var(--oc-muted-soft)]
-          dark:text-[var(--oc-muted)]
-        "
-      >
-        {label}
-      </span>
-
-      <input
-        type={type}
-        value={value}
-        placeholder={placeholder}
-        onChange={
-          event =>
-            onChange(
-              event.target.value,
-            )
-        }
-        className="
-          h-10
-          w-full
-          rounded-[9px]
-          border
-          border-[var(--oc-border)]
-          bg-[var(--oc-surface-muted)]/60
-          px-3
-          text-[13px]
-          font-medium
-          text-[var(--oc-text)]
-          outline-none
-          transition
-          placeholder:text-[var(--oc-muted-soft)]
-          focus:border-[var(--oc-accent)]/30
-          focus:ring-2
-          focus:ring-[var(--oc-accent)]/20
-         
-          dark:bg-[var(--oc-surface-muted)]
-          dark:text-[var(--oc-text)]
-          dark:placeholder:text-[var(--oc-text-secondary)]
-        "
-      />
-    </label>
-  )
-}
-
-
-function formatCoordinates(
-  latitude: string,
-  longitude: string,
-): string {
-  if (
-    !latitude.trim()
-    || !longitude.trim()
-  ) {
-    return 'Coordonnées non renseignées'
-  }
-
-  return (
-    `${latitude}° · ${longitude}°`
   )
 }

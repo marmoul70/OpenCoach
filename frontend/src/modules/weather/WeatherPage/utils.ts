@@ -303,3 +303,12 @@ export function formatAlertRange(
     )}`
   )
 }
+
+
+/** « 00:00 → 08:00 » devient « 0 h–8 h ». */
+export function shortWindow(value: string): string {
+  if (!/\d{2}:\d{2}/.test(value)) return 'aucun'
+  return value
+    .replace(/(\d{2}):(\d{2})/g, (_, hours: string, minutes: string) => `${Number(hours)} h${minutes === '00' ? '' : ` ${minutes}`}`)
+    .replace(' → ', '–')
+}

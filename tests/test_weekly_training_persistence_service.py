@@ -697,3 +697,22 @@ def test_past_generated_session_is_not_overwritten_on_refresh() -> None:
         stored.duration_minutes
         == original_duration
     )
+
+
+def test_session_swapped_by_athlete_is_kept_on_regeneration() -> None:
+    existing = create_existing_session()
+    existing.prescription = {
+        "version": 2,
+        "blocks": [],
+        "athlete_swap": {"original_type": "threshold", "key": "aerobic_easy:1"},
+    }
+    repository = FakeTrainingSessionRepository((existing,))
+
+    persisted = create_persistence_service(repository).persist(
+        athlete_profile_id=uuid4(),
+        week=create_week(),
+        envelope=create_envelope_for_week(create_week()),
+    )
+
+    assert persisted[0].id == existing.id
+    assert persisted[0].title == "Ancienne séance"

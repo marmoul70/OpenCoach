@@ -26,6 +26,8 @@ from opencoach.planning.sessions.prescription.integrity import (
 from .mapper import (
     generated_session_to_training_session,
 )
+from opencoach.planning.sessions.athlete_swap import is_athlete_swap
+
 from .models import (
     GeneratedTrainingWeek,
 )
@@ -201,6 +203,11 @@ class WeeklyTrainingPersistenceService:
                         )
                     )
                 )
+
+            # Séance échangée par l'athlète : son choix est conservé.
+            if existing is not None and is_athlete_swap(existing):
+                persisted.append(existing)
+                continue
 
             mapped = (
                 generated_session_to_training_session(

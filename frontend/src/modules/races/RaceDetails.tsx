@@ -55,6 +55,7 @@ import {
 
 import { RaceWeatherSection } from './RaceDetails/RaceWeatherSection'
 import { RaceSheet } from './RaceDetails/RaceSheet'
+import { RaceStartTime } from './RaceDetails/RaceStartTime'
 import {
   RaceDebriefSection,
 } from './RaceDetails/RaceDebriefSection'
@@ -296,6 +297,12 @@ export function RaceDetails({
       />
 
       {isPlanned && (
+        <RaceStartTime
+          race={race}
+        />
+      )}
+
+      {isPlanned && (
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
@@ -321,6 +328,7 @@ export function RaceDetails({
       {isPlanned && (
         <RaceWeatherSection
           raceId={race.id}
+          startTime={race.startTime}
         />
       )}
 

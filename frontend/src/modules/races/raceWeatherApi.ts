@@ -18,6 +18,7 @@ export interface RaceWeatherResponse {
   days_until: number
   horizon_days: number
   location?: 'gpx' | 'location' | 'profile'
+  start_time_known?: boolean
   weather?: RaceWeather
   advice?: string[]
   fluids_per_hour_ml?: number | null

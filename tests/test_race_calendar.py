@@ -150,3 +150,19 @@ def test_feed_is_the_only_public_calendar_path(monkeypatch):
     assert client.post("/api/calendar/races-feed").status_code == 401
     # Flux : pas de session demandée, un jeton inconnu donne 404.
     assert client.get("/api/calendar/feed/inconnu.ics").status_code == 404
+
+
+def test_start_time_gives_timed_event_and_eve_reminder():
+    from datetime import time
+
+    document = build_race_calendar(
+        [_race(start_time=time(7, 30), target_time_minutes=360)],
+        now=datetime(2026, 12, 9, 10, 0, tzinfo=timezone.utc),
+    ).replace("\r\n ", "")
+    assert "BEGIN:VTIMEZONE" in document and "TZID:Europe/Paris" in document
+    assert "DTSTART;TZID=Europe/Paris:20270206T073000" in document
+    assert "DTEND;TZID=Europe/Paris:20270206T133000" in document
+    assert "VALUE=DATE" not in document
+    # Veille 18 h → départ 7 h 30 : 13 h 30 avant.
+    assert "TRIGGER:-PT13H30M" in document
+    assert "départ à 7 h 30" in document

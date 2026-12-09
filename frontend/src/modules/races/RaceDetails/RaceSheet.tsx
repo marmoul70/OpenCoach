@@ -14,7 +14,7 @@ import { fetchRaceCourse, type CourseSectionKind, type RaceCourse } from '../rac
 import { fetchRacePlan, formatPlanDuration, type RacePlan } from '../racePlanApi'
 import { fetchRaceWeather, type RaceWeatherResponse } from '../raceWeatherApi'
 import type { Race } from '../types'
-import { formatDate } from './utils'
+import { clockTime, formatDate } from './utils'
 
 const KIND_LABELS: Record<CourseSectionKind, string> = {
   climb: 'Montée',
@@ -31,6 +31,16 @@ function km(value: number): string {
 
 function time(minutes: number | null | undefined): string {
   return minutes != null ? formatPlanDuration(minutes) : '—'
+}
+
+function Passage({ start, minutes }: { start: string | undefined, minutes: number | null }) {
+  const clock = clockTime(start, minutes)
+  return (
+    <span className="ml-auto text-right font-semibold tabular-nums">
+      {time(minutes)}
+      {clock && <span className="font-normal text-[var(--oc-text-secondary)]"> · {clock}</span>}
+    </span>
+  )
 }
 
 export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }) {
@@ -90,7 +100,9 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
           <header className="border-b-2 border-[var(--oc-text)] pb-3">
             <h1 className="text-[22px] font-bold leading-tight">{race.name}</h1>
             <p className="text-[14px] text-[var(--oc-text-secondary)]">
-              {formatDate(race.date)}{race.location ? ` · ${race.location}` : ''}
+              {formatDate(race.date)}
+              {race.startTime ? ` · départ ${clockTime(race.startTime, 0)}` : ''}
+              {race.location ? ` · ${race.location}` : ''}
             </p>
             <p className="mt-1 text-[14px] font-semibold">
               {km(course?.distance_km ?? race.distanceKm)} km
@@ -117,7 +129,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
                     <div className="flex items-baseline gap-2">
                       <span className="font-semibold">{station.name}</span>
                       <span className="tabular-nums text-[var(--oc-text-secondary)]">km {km(station.distance_km)}</span>
-                      <span className="ml-auto font-semibold tabular-nums">{time(station.arrival_minutes)}</span>
+                      <Passage start={race.startTime} minutes={station.arrival_minutes} />
                     </div>
                     {station.advice && <p className="text-[var(--oc-text-secondary)]">{station.advice}</p>}
                   </li>
@@ -138,7 +150,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
                         {section.average_grade_percent != null && section.kind !== 'flat' ? ` ${Math.abs(Math.round(section.average_grade_percent))} %` : ''}
                       </span>
                       <span className="tabular-nums text-[var(--oc-text-secondary)]">km {km(section.start_km)} → {km(section.end_km)}</span>
-                      <span className="ml-auto font-semibold tabular-nums">{time(section.arrival_minutes)}</span>
+                      <Passage start={race.startTime} minutes={section.arrival_minutes} />
                     </div>
                     <p className="text-[var(--oc-text-secondary)]">{section.advice}</p>
                   </li>
@@ -161,7 +173,9 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
               Importe la trace GPX pour ajouter les tronçons, les ravitaillements et les temps de passage.
             </p>
           )}
-          <p className="text-[13px] text-[var(--oc-muted-soft)]">Temps de course depuis le départ · OpenCoach</p>
+          <p className="text-[13px] text-[var(--oc-muted-soft)]">
+            {race.startTime ? 'Temps de course · heure de passage' : 'Temps de course depuis le départ'} · OpenCoach
+          </p>
         </article>
       )}
     </div>,

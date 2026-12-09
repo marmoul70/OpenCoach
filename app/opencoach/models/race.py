@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, time
 from uuid import UUID
 
 
@@ -21,6 +21,9 @@ class Race:
     elevation_gain_m: float | None = None
 
     target_time_minutes: int | None = None
+
+    # Heure de départ locale, si connue.
+    start_time: time | None = None
 
     status: str = "planned"
 

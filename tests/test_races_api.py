@@ -875,3 +875,28 @@ def test_training_race_deletion_does_not_refresh_current_week(
         planning_service.calls
         == []
     )
+
+
+def test_races_api_keeps_start_time() -> None:
+    from datetime import time
+
+    repository = FakeRaceRepository()
+    client, _ = create_client(repository)
+
+    response = client.post(
+        "/api/races",
+        json={
+            "date": "2027-07-10",
+            "name": "Ultra objectif",
+            "location": "Jura",
+            "race_type": "trail",
+            "priority": "primary",
+            "distance_km": 65.0,
+            "start_time": "06:30",
+            "status": "planned",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["start_time"] == "06:30:00"
+    assert repository.saved[0][1].start_time == time(6, 30)

@@ -12,6 +12,7 @@ import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 
 import { fetchRaceCourse, type CourseSectionKind, type RaceCourse } from '../raceCourseApi'
 import { fetchRacePlan, formatPlanDuration, type RacePlan } from '../racePlanApi'
+import { fetchPreviousEdition, type PreviousEditionResponse } from '../raceEditionApi'
 import { fetchRaceWeather, type RaceWeatherResponse } from '../raceWeatherApi'
 import type { Race } from '../types'
 import { clockTime, formatDate, heatFluidsNote } from './utils'
@@ -47,16 +48,18 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
   const [plan, setPlan] = useState<RacePlan | null>(null)
   const [course, setCourse] = useState<RaceCourse | null>(null)
   const [weather, setWeather] = useState<RaceWeatherResponse | null>(null)
+  const [edition, setEdition] = useState<PreviousEditionResponse | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let active = true
-    Promise.allSettled([fetchRacePlan(race.id), fetchRaceCourse(race.id), fetchRaceWeather(race.id)])
-      .then(([planResult, courseResult, weatherResult]) => {
+    Promise.allSettled([fetchRacePlan(race.id), fetchRaceCourse(race.id), fetchRaceWeather(race.id), fetchPreviousEdition(race.id)])
+      .then(([planResult, courseResult, weatherResult, editionResult]) => {
         if (!active) return
         if (planResult.status === 'fulfilled') setPlan(planResult.value)
         if (courseResult.status === 'fulfilled') setCourse(courseResult.value)
         if (weatherResult.status === 'fulfilled') setWeather(weatherResult.value)
+        if (editionResult.status === 'fulfilled') setEdition(editionResult.value)
         setLoading(false)
       })
     return () => { active = false }
@@ -110,6 +113,15 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
               {total != null ? ` · ${race.targetTimeMinutes && total === race.targetTimeMinutes ? 'objectif' : 'temps visé'} ${time(total)}` : ''}
             </p>
           </header>
+
+          {edition?.previous && edition.lines.length > 0 && (
+            <section>
+              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Édition précédente</h2>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px]">
+                {edition.lines.map(line => <li key={line}>{line}</li>)}
+              </ul>
+            </section>
+          )}
 
           {weather?.status === 'ok' && weather.advice && (
             <section>

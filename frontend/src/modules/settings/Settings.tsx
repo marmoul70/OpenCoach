@@ -1,6 +1,7 @@
 import {
   Activity,
   Bell,
+  CalendarDays,
   ChevronRight,
   Database,
   Users,
@@ -25,6 +26,7 @@ import {
 } from '../../core/profile'
 
 import { AccountsSection } from './AccountsSection'
+import { CalendarSection } from './CalendarSection'
 
 import {
   BackupSection,
@@ -57,6 +59,7 @@ type SettingsPage =
   | 'coros'
   | 'notifications'
   | 'tasks'
+  | 'calendar'
   | 'backup'
   | 'accounts'
 
@@ -108,6 +111,15 @@ SettingsNavigationItem[] = [
       'Canaux et préférences de communication.',
     group: 'Automatisation',
     icon: Bell,
+  },
+  {
+    id: 'calendar',
+    label: 'Agenda des courses',
+    shortLabel: 'Agenda',
+    description:
+      'Tes courses dans l’agenda du téléphone.',
+    group: 'Automatisation',
+    icon: CalendarDays,
   },
   {
     id: 'tasks',
@@ -653,6 +665,11 @@ function renderSettingsPage(
     case 'notifications':
       return (
         <NotificationsSection />
+      )
+
+    case 'calendar':
+      return (
+        <CalendarSection />
       )
 
     case 'tasks':

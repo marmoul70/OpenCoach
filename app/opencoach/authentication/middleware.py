@@ -32,6 +32,11 @@ PUBLIC_PATHS = {
     "/api/health/ready",
 }
 
+# Chemins publics par préfixe (jeton secret dans l'adresse).
+PUBLIC_PREFIXES = (
+    "/api/calendar/feed/",
+)
+
 PROTECTED_EXACT_PATHS = {
     "/docs",
     "/redoc",
@@ -105,6 +110,10 @@ class AuthenticationMiddleware(
                 )
                 and path
                 not in PUBLIC_PATHS
+                # Flux d'agenda : le jeton secret de l'adresse fait foi.
+                and not path.startswith(
+                    PUBLIC_PREFIXES
+                )
             )
             or path
             in PROTECTED_EXACT_PATHS

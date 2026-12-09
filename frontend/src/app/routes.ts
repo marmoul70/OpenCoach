@@ -24,6 +24,7 @@ export type Page =
   | 'health'
   | 'notifications'
   | 'library'
+  | 'season'
 
 
 /** Les quatre onglets principaux de la navigation. */
@@ -48,6 +49,7 @@ const PAGE_PATHS: Record<Page, string> = {
   health: '/health',
   notifications: '/notifications',
   library: '/library',
+  season: '/season',
 }
 
 
@@ -107,6 +109,7 @@ export function tabForPage(
 
     case 'health':
     case 'feeling':
+    case 'season':
       return 'fitness'
 
     default:

@@ -66,8 +66,11 @@ class SessionGenerationRequest:
     # Dénivelé positif conseillé (sortie longue de préparation trail).
     target_elevation_gain_m: float | None = None
 
-    # Relief de la course visée (séances de côte et de descente).
+    # Relief de la course visée (côte, descente, sortie longue).
     course_terrain: CourseTerrain | None = None
+
+    # Sortie longue « pic » avant la course : répétition générale.
+    long_run_rehearsal: bool = False
 
     def __post_init__(
         self,

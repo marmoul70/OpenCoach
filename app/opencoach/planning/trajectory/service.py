@@ -741,6 +741,10 @@ def _apply_race_readiness(
             long_run_elevation_gain_m=(
                 readiness.long_run_elevation_gain_m
             ),
+            long_run_rehearsal=(
+                readiness.peak_week_start is not None
+                and readiness.peak_week_start == readiness.week_start
+            ),
             notes=envelope.notes + notes,
         ),
     )

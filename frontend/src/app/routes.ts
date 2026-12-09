@@ -25,6 +25,7 @@ export type Page =
   | 'notifications'
   | 'library'
   | 'season'
+  | 'equipment'
 
 
 /** Les quatre onglets principaux de la navigation. */
@@ -50,6 +51,7 @@ const PAGE_PATHS: Record<Page, string> = {
   notifications: '/notifications',
   library: '/library',
   season: '/season',
+  equipment: '/equipment',
 }
 
 

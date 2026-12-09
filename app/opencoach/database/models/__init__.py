@@ -17,6 +17,7 @@ from opencoach.database.models.race import Race
 from .race_course import RaceCourse
 from .calendar_feed import CalendarFeed
 from .session_preference import SessionPreference
+from .athlete_gear import AthleteGear
 from .return_to_training import ReturnToTrainingProgress
 from .athlete_constraint import AthleteConstraint
 from .physiological_measurement import PhysiologicalMeasurement
@@ -25,6 +26,7 @@ from .notification import Notification
 __all__ = [
     "CalendarFeed",
     "SessionPreference",
+    "AthleteGear",
     "DailyAdaptationProposal",
     "DailyCheckIn",
     "PhysiologicalTestProposal",

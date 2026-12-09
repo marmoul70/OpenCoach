@@ -1,4 +1,5 @@
 import { RacePreparationSection } from './RaceDetails/RacePreparationSection'
+import { RaceGearSection } from './RaceDetails/RaceGearSection'
 import {
   Check,
   Clock3,
@@ -337,6 +338,12 @@ export function RaceDetails({
         <RaceWeatherSection
           raceId={race.id}
           startTime={race.startTime}
+        />
+      )}
+
+      {isPlanned && (
+        <RaceGearSection
+          raceId={race.id}
         />
       )}
 

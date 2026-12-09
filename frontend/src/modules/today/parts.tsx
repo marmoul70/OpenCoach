@@ -5,8 +5,9 @@
  * d'intensité, le mot du coach, la semaine en un coup d'œil.
  */
 
-import type {
-  ReactNode,
+import {
+  useId,
+  type ReactNode,
 } from 'react'
 
 import {
@@ -32,6 +33,8 @@ import {
 import type {
   TrainingSession,
 } from '../training/types'
+
+import { readinessTiles } from './readinessTiles'
 
 import {
   sessionZone,
@@ -185,7 +188,7 @@ export function ReadinessHero({
   if (loading) {
     return (
       <Panel className="flex items-center gap-5">
-        <Skeleton className="h-[104px] w-[104px] !rounded-full" />
+        <Skeleton className="h-[86px] w-[136px]" />
         <div className="flex-1 space-y-3">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-6 w-48" />
@@ -215,8 +218,7 @@ export function ReadinessHero({
   const color =
     readinessColor(readiness.level)
 
-  const circumference =
-    2 * Math.PI * 42
+  const tiles = readinessTiles(readiness)
 
   return (
     <Panel ariaLabel="Forme du jour">
@@ -225,43 +227,7 @@ export function ReadinessHero({
         onClick={onOpen}
         className="flex w-full items-center gap-5 text-left"
       >
-        <svg
-          viewBox="0 0 100 100"
-          role="img"
-          aria-label={`Forme du jour : ${score} sur 100`}
-          className="h-[104px] w-[104px] shrink-0"
-        >
-          <circle
-            cx="50"
-            cy="50"
-            r="42"
-            fill="none"
-            stroke="var(--oc-surface-muted)"
-            strokeWidth="9"
-          />
-          <circle
-            cx="50"
-            cy="50"
-            r="42"
-            fill="none"
-            stroke={color}
-            strokeWidth="9"
-            strokeLinecap="round"
-            strokeDasharray={`${(circumference * score) / 100} ${circumference}`}
-            transform="rotate(-90 50 50)"
-          />
-          <text
-            x="50"
-            y="58"
-            textAnchor="middle"
-            fontSize="27"
-            fontWeight="800"
-            letterSpacing="-1"
-            fill="var(--oc-text)"
-          >
-            {score}
-          </text>
-        </svg>
+        <ReadinessGauge score={score} color={color} />
 
         <span className="min-w-0 flex-1">
           <Kicker>Forme du jour</Kicker>
@@ -278,7 +244,70 @@ export function ReadinessHero({
           className="hidden h-5 w-5 shrink-0 text-[var(--oc-muted-soft)] sm:block"
         />
       </button>
+
+      {tiles.length > 0 && (
+        <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4" aria-label="Ce qui fait ta note">
+          {tiles.map(tile => (
+            <li key={tile.metric} className="rounded-[14px] bg-[var(--oc-surface-muted)] px-3 py-2.5">
+              <p className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-[var(--oc-muted)]">
+                <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${TILE_DOTS[tile.tone]}`} />
+                {tile.label}
+                {tile.tone !== 'normal' && <span className="sr-only"> : {tile.tone === 'critical' ? 'en alerte' : 'à surveiller'}</span>}
+              </p>
+              <p className="mt-1 text-[19px] font-bold tabular-nums tracking-[-0.01em] text-[var(--oc-text)]">
+                {tile.value}
+                {tile.unit && <span className="ml-1 text-[13px] font-semibold text-[var(--oc-muted)]">{tile.unit}</span>}
+              </p>
+              {tile.note && <p className="text-[13px] text-[var(--oc-muted-soft)]">{tile.note}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
     </Panel>
+  )
+}
+
+
+const TILE_DOTS = {
+  normal: 'bg-[var(--oc-accent)]',
+  warning: 'bg-[var(--oc-warning)]',
+  critical: 'bg-[var(--oc-danger)]',
+} as const
+
+
+/** Jauge en demi-cercle, dégradé de la couleur du niveau. */
+function ReadinessGauge({ score, color }: { score: number, color: string }) {
+  // Identifiant utilisable dans url(#…) : sans les caractères spéciaux de useId.
+  const gradientId = `forme-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const length = Math.PI * 50
+  return (
+    <svg
+      viewBox="0 0 120 76"
+      role="img"
+      aria-label={`Forme du jour : ${score} sur 100`}
+      className="h-[86px] w-[136px] shrink-0"
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" x2="1">
+          <stop offset="0" stopColor={color} stopOpacity="0.45" />
+          <stop offset="1" stopColor={color} />
+        </linearGradient>
+      </defs>
+      <path d="M10 66 A50 50 0 0 1 110 66" fill="none" stroke="var(--oc-surface-muted)" strokeWidth="11" strokeLinecap="round" />
+      {score > 0 && (
+        <path
+          d="M10 66 A50 50 0 0 1 110 66"
+          fill="none"
+          stroke={`url(#${gradientId})`}
+          strokeWidth="11"
+          strokeLinecap="round"
+          strokeDasharray={`${(length * Math.min(score, 100)) / 100} ${length + 1}`}
+        />
+      )}
+      <text x="60" y="63" textAnchor="middle" fontSize="34" fontWeight="800" letterSpacing="-1.5" fill="var(--oc-text)">
+        {score}
+      </text>
+    </svg>
   )
 }
 

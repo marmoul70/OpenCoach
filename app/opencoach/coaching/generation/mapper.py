@@ -65,7 +65,8 @@ def generated_session_to_training_session(
         ),
         intensity=(
             canonical_intensity_for_stimulus(
-                proposal.covered_stimuli[0]
+                proposal.covered_stimuli[0],
+                generated.phase,
             )
         ),
         heart_rate_zone=(

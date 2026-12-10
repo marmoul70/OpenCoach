@@ -40,7 +40,7 @@ def test_weather_waits_for_forecast_horizon_then_uses_gpx_start(monkeypatch):
     )
     payload = client.get(f"/api/races/{race_id}/weather").json()
     assert payload["status"] == "too_early"
-    assert payload["climate_lines"][0].startswith("En mi-mars (5 dernières années) : 2 à 12 °C")
+    assert payload["climate_lines"][0].startswith("Mi-mars, sur les 5 dernières années : 2 à 12 °C")
 
     calls = {}
 

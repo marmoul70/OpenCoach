@@ -619,41 +619,13 @@ def list_activity_previews(
     db: Session = Depends(get_db),
 ) -> dict[str, dict]:
     """Vignettes de la liste : tracé GPS ou profil cardiaque, par identifiant de sortie."""
-    from sqlalchemy import select
+    from opencoach.services.activity_previews import activity_previews
 
-    from opencoach.database.models import Activity as ActivityModel
-    from opencoach.database.models import ActivityStream as ActivityStreamModel
-    from opencoach.training.activity_preview import build_activity_preview
-
-    conditions = [
-        ActivityModel.athlete_profile_id == athlete_profile_id,
-        ActivityStreamModel.stream_type.in_(("latitude", "longitude", "heartrate")),
-    ]
+    started_after = None
     if since is not None:
         # Marge d'un jour : ``start_at`` est en UTC, la période en heure locale.
-        conditions.append(
-            ActivityModel.start_at >= datetime.combine(since - timedelta(days=1), time.min)
-        )
-    rows = db.execute(
-        select(
-            ActivityStreamModel.activity_id,
-            ActivityStreamModel.stream_type,
-            ActivityStreamModel.data,
-        )
-        .join(ActivityModel, ActivityModel.id == ActivityStreamModel.activity_id)
-        .where(*conditions)
-    ).all()
-
-    streams: dict[str, dict[str, list]] = {}
-    for activity_id, stream_type, data in rows:
-        streams.setdefault(str(activity_id), {})[stream_type] = data if isinstance(data, list) else []
-
-    previews = {}
-    for activity_id, activity_streams in streams.items():
-        preview = build_activity_preview(activity_streams)
-        if preview is not None:
-            previews[activity_id] = preview
-    return previews
+        started_after = datetime.combine(since - timedelta(days=1), time.min)
+    return activity_previews(db, athlete_profile_id, started_after=started_after)
 
 
 @router.get("/{activity_id}/detail")

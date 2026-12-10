@@ -4,9 +4,9 @@
  * Quatre onglets : Coach (écran du jour), Plan, Activités, Forme.
  * - Mobile : barre flottante à 5 boutons (4 onglets + « Plus », qui ouvre
  *   le panneau des raccourcis), en-tête avec l'avatar.
- * - PC : menu latéral flottant (panneau nuit) en trois rubriques —
- *   principal, raccourcis, compte —, repliable en colonne d'icônes
- *   (choix gardé sur l'appareil), carte du profil en bas.
+ * - PC : menu latéral nuit sur toute la hauteur, rubriques Principal et
+ *   Raccourcis ; la zone du titre le replie en colonne d'icônes (choix
+ *   gardé sur l'appareil) ; carte du profil en bas.
  * L'avatar porte le compteur des notifications non lues ; il ouvre le
  * panneau du profil : notifications, compte, thème.
  */
@@ -32,8 +32,6 @@ import {
   MessageSquareQuote,
   Monitor,
   Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
   Settings,
   Sun,
   Sunrise,
@@ -269,43 +267,18 @@ export function AppNavigation({
       <aside
         aria-label="Navigation principale"
         className={[
-          'fixed bottom-4 left-4 top-4 z-50 hidden flex-col rounded-[20px]',
-          'border border-[var(--oc-nav-border)] bg-[var(--oc-nav-bg)] text-[var(--oc-nav-text)]',
+          'fixed inset-y-0 left-0 z-50 hidden flex-col',
+          'border-r border-[var(--oc-nav-border)] bg-[var(--oc-nav-bg)] text-[var(--oc-nav-text)]',
           'transition-[width] duration-200 lg:flex',
           collapsed ? 'w-[5.5rem]' : 'w-[15.5rem]',
         ].join(' ')}
       >
-        <div className={`flex h-[76px] shrink-0 items-center gap-2 ${collapsed ? 'justify-center px-3' : 'justify-between pl-5 pr-3'}`}>
-          <Brand
-            collapsed={collapsed}
-            onClick={() => navigate('dashboard')}
-          />
-          {!collapsed && (
-            <button
-              type="button"
-              aria-label="Replier le menu"
-              title="Replier le menu"
-              onClick={() => setCollapsed(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--oc-nav-muted)] transition-colors hover:bg-[var(--oc-nav-hover)] hover:text-[var(--oc-nav-text)]"
-            >
-              <PanelLeftClose className="h-[18px] w-[18px]" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        <Brand
+          collapsed={collapsed}
+          onClick={() => setCollapsed(value => !value)}
+        />
 
         <div className="oc-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
-          {collapsed && (
-            <button
-              type="button"
-              aria-label="Déplier le menu"
-              title="Déplier le menu"
-              onClick={() => setCollapsed(false)}
-              className="mx-auto mb-1 flex h-10 w-10 items-center justify-center rounded-[10px] text-[var(--oc-nav-muted)] transition-colors hover:bg-[var(--oc-nav-hover)] hover:text-[var(--oc-nav-text)]"
-            >
-              <PanelLeftOpen className="h-[18px] w-[18px]" aria-hidden="true" />
-            </button>
-          )}
-
           <SidebarGroup title="Principal" collapsed={collapsed}>
             {TABS.map((item) => (
               <SidebarItem
@@ -332,18 +305,6 @@ export function AppNavigation({
             ))}
           </SidebarGroup>
 
-          <SidebarGroup title="Compte" collapsed={collapsed}>
-            {ACCOUNT_LINKS.map((item) => (
-              <SidebarItem
-                key={item.page}
-                icon={item.icon}
-                label={item.label}
-                collapsed={collapsed}
-                active={activePage === item.page}
-                onClick={() => navigate(item.page)}
-              />
-            ))}
-          </SidebarGroup>
         </div>
 
         <div className="shrink-0 p-3 pt-0">
@@ -391,7 +352,7 @@ export function AppNavigation({
         "
       >
         <div className="flex h-14 items-center justify-between gap-3 px-4">
-          <Brand
+          <MobileBrand
             onClick={() => navigate('dashboard')}
           />
 
@@ -563,23 +524,29 @@ export function AppNavigation({
 
 
 function Brand({
-  collapsed = false,
+  collapsed,
   onClick,
 }: {
-  collapsed?: boolean
+  collapsed: boolean
   onClick: () => void
 }) {
+  // Toute la zone du titre plie et déplie le menu.
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={collapsed ? 'OpenCoach : écran du jour' : undefined}
-      className="flex items-center gap-2.5 rounded-full"
+      aria-expanded={!collapsed}
+      aria-label={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+      title={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+      className={[
+        'flex h-[76px] w-full shrink-0 items-center gap-2.5 transition-colors hover:bg-[var(--oc-nav-hover)]',
+        collapsed ? 'justify-center px-3' : 'px-5',
+      ].join(' ')}
     >
       <span
         aria-hidden="true"
         className="
-          flex h-10 w-10 items-center justify-center
+          flex h-10 w-10 shrink-0 items-center justify-center
           rounded-full bg-[linear-gradient(135deg,var(--oc-accent),#6d5bff)]
           text-[15px] font-extrabold tracking-[-0.04em] text-white
         "
@@ -591,6 +558,35 @@ function Brand({
           OpenCoach
         </span>
       )}
+    </button>
+  )
+}
+
+
+function MobileBrand({
+  onClick,
+}: {
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center gap-2.5 rounded-[8px]"
+    >
+      <span
+        aria-hidden="true"
+        className="
+          flex h-8 w-8 items-center justify-center
+          rounded-full bg-[linear-gradient(135deg,var(--oc-accent),#6d5bff)]
+          text-[13px] font-extrabold tracking-[-0.04em] text-white
+        "
+      >
+        OC
+      </span>
+      <span className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
+        OpenCoach
+      </span>
     </button>
   )
 }

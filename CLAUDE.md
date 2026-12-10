@@ -208,10 +208,10 @@ bash ./scripts/maintenance/shellcheck.sh
    matériel, résultat — et une colonne réordonnée en mobile via `contents` + `order-*`) ; le prochain objectif
    d'Aujourd'hui ouvre sa page ; `navigate` d'`App.tsx` émet `popstate` pour que les sous-pages suivent l'adresse.
    Page Nutrition `/nutrition` (`modules/nutrition/NutritionPage.tsx` : objectifs par heure, produits, quantités de la
-   prochaine course), sortie du profil sportif, dans les raccourcis. Menu latéral PC refait : panneau nuit flottant
-   (jetons `--oc-nav-*`), rubriques Principal / Raccourcis / Compte, élément actif en pastille claire, carte du profil
-   en bas, repliable en icônes (`opencoach.sidebar.collapsed`, `data-sidebar` sur `<html>`, décalage
-   `--oc-sidebar-offset` dans `index.css`). Météo habituelle aussi dans la carte météo de la page d'une course.
+   prochaine course), sortie du profil sportif, dans les raccourcis. Menu latéral PC refait (PR #162, #163) : bandeau
+   nuit sur toute la hauteur (jetons `--oc-nav-*`, pas d'effet carte), rubriques Principal / Raccourcis (pas de rubrique
+   Compte : la carte du profil en bas y mène), élément actif en pastille claire ; la zone du titre plie/déplie le menu
+   en icônes (`opencoach.sidebar.collapsed`, `data-sidebar` sur `<html>`, décalage `--oc-sidebar-offset` dans `index.css`). Météo habituelle aussi dans la carte météo de la page d'une course.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

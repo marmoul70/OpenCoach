@@ -333,8 +333,8 @@ export function AppNavigation({
           <button
             type="button"
             onClick={() => setAccountOpen(true)}
-            aria-label={notifications.unreadCount > 0 ? `Profil, ${notifications.unreadCount} notification${notifications.unreadCount > 1 ? 's' : ''} non lue${notifications.unreadCount > 1 ? 's' : ''}` : 'Profil'}
-            onMouseEnter={event => showTooltip(event.currentTarget, 'Profil')}
+            aria-label={notifications.unreadCount > 0 ? `Profil de ${fullName}, ${notifications.unreadCount} notification${notifications.unreadCount > 1 ? 's' : ''} non lue${notifications.unreadCount > 1 ? 's' : ''}` : `Profil de ${fullName}`}
+            onMouseEnter={event => showTooltip(event.currentTarget, `${fullName} · Profil`)}
             onMouseLeave={hideTooltip}
             className={[
               'flex w-full items-center gap-3 text-left transition',
@@ -345,8 +345,13 @@ export function AppNavigation({
           >
             <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
             {!collapsed && (
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
-                Profil
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold">
+                  {fullName}
+                </span>
+                <span className="block text-[13px] opacity-70">
+                  Profil
+                </span>
               </span>
             )}
           </button>

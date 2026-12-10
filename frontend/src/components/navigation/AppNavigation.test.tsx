@@ -50,7 +50,7 @@ describe('AppNavigation (menu latéral)', () => {
     expect(sidebar.getByRole('tooltip').textContent).toBe('Nutrition')
     fireEvent.mouseLeave(sidebar.getByRole('button', { name: 'Nutrition' }))
     expect(sidebar.queryByRole('tooltip')).toBeNull()
-    expect(sidebar.getByRole('button', { name: 'Profil' })).toBeTruthy()
+    expect(sidebar.getByRole('button', { name: 'Profil de Eva Murphy' })).toBeTruthy()
     fireEvent.click(sidebar.getByRole('button', { name: 'Déplier le menu' }))
     expect(document.documentElement.dataset.sidebar).toBe('expanded')
   })

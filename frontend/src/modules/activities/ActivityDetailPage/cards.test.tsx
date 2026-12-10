@@ -43,6 +43,22 @@ describe('ClimbsCard', () => {
     fireEvent.click(screen.getByText('Montée · +45 m'))
     expect(onSelect).toHaveBeenCalledWith({ startMeters: 1904, endMeters: 2596 })
   })
+
+  it('ouvre la liste complète dans un panneau latéral', async () => {
+    const onSelect = vi.fn()
+    const climbs = [45, 30, 60, 20, 80].map((elevation, index) => ({
+      kind: 'climb' as const, start_distance_m: index * 1000, end_distance_m: index * 1000 + 500, distance_m: 500,
+      elevation_m: elevation, grade_percent: 6, duration_seconds: 200, pace_seconds_per_km: 400,
+      adjusted_pace_seconds_per_km: 300, vertical_speed_m_per_hour: 500, average_heart_rate: 150,
+    }))
+    render(<ClimbsCard climbs={climbs} selected={null} onSelect={onSelect} />)
+    // Sur la page : les 3 plus gros dénivelés.
+    expect(screen.getByText('5 montées · +235 m', { exact: false })).toBeTruthy()
+    expect(screen.queryByText('Montée · +20 m')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Voir les 5 montées et descentes/ }))
+    const panel = await screen.findByRole('dialog', { name: 'Montées et descentes' })
+    expect(panel.textContent).toContain('Montée · +20 m')
+  })
 })
 
 describe('BestEffortsCard', () => {

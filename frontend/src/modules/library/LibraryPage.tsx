@@ -8,6 +8,8 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { Eye } from 'lucide-react'
 
+import { SidePanel } from '../../components/ui/SidePanel'
+
 import {
   fetchSessionLibrary,
   fetchSessionPreferences,
@@ -17,6 +19,7 @@ import {
   type SessionPreference,
   type SessionPreferences,
 } from './libraryApi'
+import { FamilySelect } from './FamilySelect'
 import { PreferenceToggles } from './PreferenceToggles'
 
 const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
@@ -79,23 +82,20 @@ export function LibraryPage() {
 
       {families && (
         <>
-          <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist" aria-label="Familles de séances">
-            {[{ key: 'all', title: 'Tout' }, ...families].map(family => (
-              <button
-                key={family.key}
-                type="button"
-                role="tab"
-                aria-selected={selected === family.key}
-                onClick={() => setSelected(family.key)}
-                className={`shrink-0 rounded-full border px-3.5 py-2 text-[14px] font-semibold transition-colors ${
-                  selected === family.key
-                    ? 'border-[var(--oc-accent)] bg-[var(--oc-accent)] text-white'
-                    : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-hover)]'
-                }`}
-              >
-                {shortTitle(family.title)}
-              </button>
-            ))}
+          <div className="mb-6">
+            <FamilySelect
+              value={selected}
+              onChange={setSelected}
+              options={[
+                { key: 'all', short: 'Tout', title: 'Toutes les familles', count: total },
+                ...families.map(family => ({
+                  key: family.key,
+                  short: FAMILY_SHORT[family.key] ?? shortTitle(family.title),
+                  title: family.title.split(' — ')[0],
+                  count: family.sessions.length,
+                })),
+              ]}
+            />
           </div>
 
           <div className="space-y-6">
@@ -143,22 +143,12 @@ function ExerciseList({
   preferences: SessionPreferences
   onChange: (name: string, next: SessionPreference | null) => void
 }) {
-  const [open, setOpen] = useState<Set<string>>(() => new Set())
-
-  function toggle(label: string) {
-    setOpen(current => {
-      const next = new Set(current)
-      if (next.has(label)) next.delete(label)
-      else next.add(label)
-      return next
-    })
-  }
+  const [guide, setGuide] = useState<LibraryExercise | null>(null)
 
   return (
-    <ul className="mt-2 space-y-1.5">
-      {exercises.map(exercise => {
-        const shown = open.has(exercise.label)
-        return (
+    <>
+      <ul className="mt-2 space-y-1.5">
+        {exercises.map(exercise => (
           <li key={exercise.label}>
             <div className="flex items-start justify-between gap-2">
               <p className="min-w-0 flex-1 text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">· {exercise.label}</p>
@@ -167,10 +157,9 @@ function ExerciseList({
                   <button
                     type="button"
                     aria-label={`Comment faire : ${exercise.name || exercise.label}`}
-                    aria-expanded={shown}
                     title="Comment faire"
-                    onClick={() => toggle(exercise.label)}
-                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${shown
+                    onClick={() => setGuide(exercise)}
+                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${guide?.label === exercise.label
                       ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
                       : 'border-[var(--oc-border)] text-[var(--oc-muted)] hover:text-[var(--oc-accent)]'}`}
                   >
@@ -182,17 +171,40 @@ function ExerciseList({
                 )}
               </span>
             </div>
-            {shown && (
-              <p className="mt-1 pl-3 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
-                {exercise.how}
-                <span className="block text-[var(--oc-warning)]">À éviter : {exercise.avoid}</span>
-              </p>
-            )}
           </li>
-        )
-      })}
-    </ul>
+        ))}
+      </ul>
+
+      {guide && (
+        <SidePanel open eyebrow="Comment faire" title={guide.name || guide.label} onClose={() => setGuide(null)}>
+          <ExerciseGuide exercise={guide} />
+        </SidePanel>
+      )}
+    </>
   )
+}
+
+/** Fiche d'un exercice : ce qu'il faut faire, ce qu'il faut éviter (illustrations à venir). */
+function ExerciseGuide({ exercise }: { exercise: LibraryExercise }) {
+  return (
+    <div className="space-y-4">
+      <p className="text-[15px] font-semibold text-[var(--oc-text)]">{exercise.label}</p>
+      <section aria-label="À faire" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+        <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-accent)]">À faire</h3>
+        <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{exercise.how}</p>
+      </section>
+      {exercise.avoid && (
+        <section aria-label="À éviter" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+          <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-warning)]">À éviter</h3>
+          <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{capitalize(exercise.avoid)}</p>
+        </section>
+      )}
+    </div>
+  )
+}
+
+function capitalize(text: string): string {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text
 }
 
 function SessionExample({ example }: { example: string }) {
@@ -206,6 +218,19 @@ function SessionExample({ example }: { example: string }) {
     )
   }
   return <p className="mt-2 text-[13px] leading-[1.5] text-[var(--oc-muted)]">{example}</p>
+}
+
+// Sigles des familles dans le choix.
+const FAMILY_SHORT: Record<string, string> = {
+  easy: 'EF',
+  sv1: 'SV1',
+  sv2: 'SV2',
+  vo2max: 'VMA',
+  uphill: 'D+',
+  downhill: 'D−',
+  long: 'SL',
+  strength_legs: 'Renfo',
+  strength_body: 'Tronc',
 }
 
 function shortTitle(title: string): string {

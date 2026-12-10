@@ -219,6 +219,21 @@ export function AppNavigation({
     setCollapsed,
   ] = useState(readCollapsed)
 
+  // Menu replié : le nom de l'élément survolé apparaît à côté de l'icône.
+  const [
+    tooltip,
+    setTooltip,
+  ] = useState<{ label: string, top: number } | null>(null)
+
+  function showTooltip(target: HTMLElement, label: string) {
+    const rect = target.getBoundingClientRect()
+    setTooltip({ label, top: rect.top + rect.height / 2 })
+  }
+
+  function hideTooltip() {
+    setTooltip(null)
+  }
+
   useEffect(() => {
     document.documentElement.dataset.sidebar = collapsed ? 'collapsed' : 'expanded'
     try {
@@ -275,10 +290,13 @@ export function AppNavigation({
       >
         <Brand
           collapsed={collapsed}
-          onClick={() => setCollapsed(value => !value)}
+          onClick={() => {
+            hideTooltip()
+            setCollapsed(value => !value)
+          }}
         />
 
-        <div className="oc-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <div className="oc-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3" onScroll={hideTooltip}>
           <SidebarGroup title="Principal" collapsed={collapsed}>
             {TABS.map((item) => (
               <SidebarItem
@@ -287,6 +305,8 @@ export function AppNavigation({
                 label={item.label}
                 collapsed={collapsed}
                 active={activeTab === item.tab && !SHORTCUTS.some(shortcut => shortcut.page === activePage)}
+                onHover={showTooltip}
+                onLeave={hideTooltip}
                 onClick={() => navigate(item.page)}
               />
             ))}
@@ -300,6 +320,8 @@ export function AppNavigation({
                 label={item.label}
                 collapsed={collapsed}
                 active={activePage === item.page}
+                onHover={showTooltip}
+                onLeave={hideTooltip}
                 onClick={() => navigate(item.page)}
               />
             ))}
@@ -311,8 +333,9 @@ export function AppNavigation({
           <button
             type="button"
             onClick={() => setAccountOpen(true)}
-            aria-label={collapsed ? `${fullName} : notifications, profil et réglages` : undefined}
-            title={collapsed ? fullName : undefined}
+            aria-label={notifications.unreadCount > 0 ? `Profil, ${notifications.unreadCount} notification${notifications.unreadCount > 1 ? 's' : ''} non lue${notifications.unreadCount > 1 ? 's' : ''}` : 'Profil'}
+            onMouseEnter={event => showTooltip(event.currentTarget, 'Profil')}
+            onMouseLeave={hideTooltip}
             className={[
               'flex w-full items-center gap-3 text-left transition',
               collapsed
@@ -322,19 +345,22 @@ export function AppNavigation({
           >
             <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
             {!collapsed && (
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-semibold">
-                  {fullName}
-                </span>
-                <span className="block text-[13px] opacity-70">
-                  {notifications.unreadCount > 0
-                    ? `${notifications.unreadCount} notification${notifications.unreadCount > 1 ? 's' : ''}`
-                    : 'Notifications et thème'}
-                </span>
+              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+                Profil
               </span>
             )}
           </button>
         </div>
+
+        {collapsed && tooltip && (
+          <span
+            role="tooltip"
+            style={{ top: tooltip.top }}
+            className="pointer-events-none fixed left-[calc(5.5rem+8px)] z-[60] -translate-y-1/2 whitespace-nowrap rounded-[8px] bg-[var(--oc-nav-bg)] px-2.5 py-1.5 text-[13px] font-semibold text-[var(--oc-nav-text)] shadow-[0_8px_24px_rgba(15,23,42,0.25)] ring-1 ring-white/10"
+          >
+            {tooltip.label}
+          </span>
+        )}
       </aside>
 
 
@@ -619,12 +645,16 @@ function SidebarItem({
   label,
   active,
   collapsed,
+  onHover,
+  onLeave,
   onClick,
 }: {
   icon: LucideIcon
   label: string
   active: boolean
   collapsed: boolean
+  onHover: (target: HTMLElement, label: string) => void
+  onLeave: () => void
   onClick: () => void
 }) {
   return (
@@ -632,7 +662,10 @@ function SidebarItem({
       type="button"
       aria-current={active ? 'page' : undefined}
       aria-label={collapsed ? label : undefined}
-      title={collapsed ? label : undefined}
+      onMouseEnter={event => onHover(event.currentTarget, label)}
+      onMouseLeave={onLeave}
+      onFocus={event => onHover(event.currentTarget, label)}
+      onBlur={onLeave}
       onClick={onClick}
       className={[
         'flex items-center rounded-[10px] text-[14px] transition-colors',

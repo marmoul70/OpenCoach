@@ -45,6 +45,12 @@ describe('AppNavigation (menu latéral)', () => {
     expect(window.localStorage.getItem('opencoach.sidebar.collapsed')).toBe('1')
     expect(sidebar.queryByText('Raccourcis')).toBeNull()
     expect(sidebar.getByRole('button', { name: 'Nutrition' })).toBeTruthy()
+    // Survol d'une icône : bulle avec le nom.
+    fireEvent.mouseEnter(sidebar.getByRole('button', { name: 'Nutrition' }))
+    expect(sidebar.getByRole('tooltip').textContent).toBe('Nutrition')
+    fireEvent.mouseLeave(sidebar.getByRole('button', { name: 'Nutrition' }))
+    expect(sidebar.queryByRole('tooltip')).toBeNull()
+    expect(sidebar.getByRole('button', { name: 'Profil' })).toBeTruthy()
     fireEvent.click(sidebar.getByRole('button', { name: 'Déplier le menu' }))
     expect(document.documentElement.dataset.sidebar).toBe('expanded')
   })

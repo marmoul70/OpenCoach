@@ -225,6 +225,10 @@ bash ./scripts/maintenance/shellcheck.sh
    GPX via `races/useRaceProfile.ts`), chiffres clés d'une sortie (altitude de la sortie), Matériel et Bilan de saison ;
    ondes pour Aujourd'hui et Plan (régulières), Forme et Météo (vives), Coach, Nutrition et Ressenti (calmes).
    Maquettes : planche « OpenCoach — filigranes des cartes » (artefact, version 2 retenue : strates + ondes).
+23. ✅ Rappel du ressenti à midi (PR #168) : type de notification `checkin_noon` (« Ressenti oublié à midi », interrupteur
+   dans Réglages → Notifications, activé par défaut), `services/noon_checkin_reminder.py` : entre 12 h et 13 h (Paris),
+   une fois par jour, si aucun check-in du jour. Porté par la tâche COROS des 15 min (`sync_coros._run_watchdog`), pas de
+   nouveau timer systemd. Le rappel du matin (`checkin`, conditionnel) reste à part.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

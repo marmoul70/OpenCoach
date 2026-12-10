@@ -336,10 +336,16 @@ def _notify_result(profile_id: UUID, status: str) -> None:
 
 
 def _run_watchdog() -> None:
+    from opencoach.services.noon_checkin_reminder import (
+        send_noon_checkin_reminders_safely,
+    )
     from opencoach.services.sync_watchdog import run_watchdog_safely
 
     with SessionLocal() as session:
         run_watchdog_safely(session)
+        # Tâche lancée toutes les 15 minutes : elle porte aussi le rappel
+        # de ressenti de midi (envoyé une fois, entre 12 h et 13 h).
+        send_noon_checkin_reminders_safely(session)
 
 
 if __name__ == "__main__":

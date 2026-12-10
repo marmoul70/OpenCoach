@@ -14,12 +14,11 @@ const ranking: PassageRanking = { count: 24, rank: 3, efforts: [effort('a', 420)
 describe('Passages', () => {
   afterEach(() => { cleanup() })
 
-  it('annonce le rang et ouvre une autre sortie depuis la liste', () => {
+  it('annonce le rang et ouvre la liste dans un panneau latéral', async () => {
     const onOpen = vi.fn()
-    render(<PassagesSummary ranking={ranking} onOpen={onOpen} />)
-    const toggle = screen.getByRole('button', { name: /3e temps sur 24 passages/ })
-    fireEvent.click(toggle)
-    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    render(<PassagesSummary ranking={ranking} onOpen={onOpen} title="Montée +45 m" />)
+    fireEvent.click(screen.getByRole('button', { name: /3e temps sur 24 passages/ }))
+    expect(await screen.findByRole('dialog', { name: 'Montée +45 m' })).toBeTruthy()
     expect(screen.getByText(/cette sortie/)).toBeTruthy()
     expect(screen.getByText('+0:25')).toBeTruthy()
     expect(screen.getByText('Les 3 meilleurs temps sur 24.')).toBeTruthy()
@@ -27,10 +26,10 @@ describe('Passages', () => {
     expect(onOpen).toHaveBeenCalledWith({ provider: 'fit', providerActivityId: 'p-a' })
   })
 
-  it('signale quand cette sortie est ajoutée après les meilleurs temps', () => {
+  it('signale quand cette sortie est ajoutée après les meilleurs temps', async () => {
     render(<PassagesSummary ranking={{ count: 24, rank: 14, efforts: [effort('a', 420), effort('b', 431), effort('c', 500, true)] }} onOpen={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: /14e temps sur 24 passages/ }))
-    expect(screen.getByText('Les 2 meilleurs temps, puis cette sortie.')).toBeTruthy()
+    expect(await screen.findByText('Les 2 meilleurs temps, puis cette sortie.')).toBeTruthy()
   })
 
   it('met en avant le meilleur temps sur la boucle', () => {

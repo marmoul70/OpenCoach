@@ -20,17 +20,26 @@ import {
   RaceStatusBadge,
 } from './parts'
 
+import {
+  CardWatermark,
+} from '../../../components/ui/CardWatermark'
+
+import {
+  useRaceProfile,
+} from '../useRaceProfile'
+
 
 export function RaceHeader({
   race,
 }: {
   race: Race
 }) {
+  const profile = useRaceProfile(race.id)
+
   return (
     <section
       className="
-        relative
-        overflow-hidden
+        oc-watermarked
         rounded-[14px]
         border
         border-[var(--oc-border)]
@@ -39,6 +48,7 @@ export function RaceHeader({
         sm:p-6
       "
     >
+      <CardWatermark variant="strata" profile={profile} />
 
       <div className="relative">
         <div

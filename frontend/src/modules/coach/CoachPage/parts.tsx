@@ -54,19 +54,23 @@ export function Card({
   kicker,
   aside,
   className = '',
+  watermark,
   children,
 }: {
   title?: string
   kicker?: ReactNode
   aside?: ReactNode
   className?: string
+  /** Filigrane de la carte principale (CardWatermark). */
+  watermark?: ReactNode
   children: ReactNode
 }) {
   return (
     <section
       aria-label={title}
-      className={`min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:p-6 ${className}`}
+      className={`min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:p-6 ${watermark ? 'oc-watermarked' : ''} ${className}`}
     >
+      {watermark}
       {(title || kicker || aside) && (
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">

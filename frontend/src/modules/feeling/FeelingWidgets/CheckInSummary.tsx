@@ -3,6 +3,7 @@
  * coach en fait) et les notes des 7 derniers jours.
  */
 
+import { CardWatermark } from '../../../components/ui/CardWatermark'
 import { AlertTriangle, Check, CircleDashed, Heart, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -28,8 +29,9 @@ export function CheckInStatusCard({ state }: { state: DailyCheckInState | null }
   return (
     <section
       aria-label="Résultat du check-in"
-      className="flex items-center gap-4 rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5"
+      className="oc-watermarked flex items-center gap-4 rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5"
     >
+      <CardWatermark variant="waves" rhythm="calm" />
       <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-[18px] ${style.badge}`}>
         <style.Icon className="h-7 w-7" aria-hidden="true" />
       </span>

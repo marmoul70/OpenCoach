@@ -3,6 +3,7 @@
  * et tout le reste du matériel (bâtons, sac, frontale…).
  */
 
+import { CardWatermark } from '../../components/ui/CardWatermark'
 import { useAthleteProfile } from '../../core/profile'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { AthleteEquipmentSection } from '../profile/sections/AthleteEquipmentSection'
@@ -19,7 +20,10 @@ export function EquipmentPage() {
           title="Matériel"
           description="Ce que tu possèdes : le coach te dit ce qu’il faut emporter pour chaque course."
         />
-        <AthleteEquipmentSection equipment={profile.equipment} />
+        <AthleteEquipmentSection
+          equipment={profile.equipment}
+          watermark={<CardWatermark variant="strata" />}
+        />
         <GearSection />
       </div>
     </main>

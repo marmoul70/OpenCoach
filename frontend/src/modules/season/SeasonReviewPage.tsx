@@ -3,6 +3,7 @@
  * les courses terminées et les conseils du coach pour la suite.
  */
 
+import { CardWatermark } from '../../components/ui/CardWatermark'
 import { useEffect, useState } from 'react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
@@ -94,7 +95,8 @@ export function SeasonReviewPage() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             {review.highlights.length > 0 && (
-              <section className={CARD}>
+              <section className={`oc-watermarked ${CARD}`}>
+                <CardWatermark variant="strata" />
                 <h2 className={TITLE}>Ce qu’il faut retenir</h2>
                 <ul className="mt-2 space-y-1.5 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">
                   {review.highlights.map(item => <li key={item}>{item}</li>)}

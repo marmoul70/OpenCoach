@@ -4,6 +4,7 @@
  * prochaine course.
  */
 
+import { CardWatermark } from '../../components/ui/CardWatermark'
 import { ChevronRight, Flag } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -38,7 +39,8 @@ function NextRaceNutrition() {
 
   if (!next) return null
   return (
-    <section aria-label="Prochaine course" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+    <section aria-label="Prochaine course" className="oc-watermarked rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+      <CardWatermark variant="waves" rhythm="calm" />
       <button type="button" onClick={() => openRacePage(next.id)} className="flex w-full items-center gap-3 text-left">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
           <Flag className="h-4 w-4" aria-hidden="true" />

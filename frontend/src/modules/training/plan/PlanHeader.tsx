@@ -22,6 +22,10 @@ import {
   WeekLoadStrip,
 } from './WeekLoadStrip'
 
+import {
+  CardWatermark,
+} from '../../../components/ui/CardWatermark'
+
 
 interface PlanHeaderProps {
   weekRange: string
@@ -124,8 +128,9 @@ export function PlanHeader({
 
       <section
         aria-label="La semaine en un coup d'œil"
-        className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5"
+        className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5"
       >
+        <CardWatermark variant="waves" rhythm="steady" />
         <WeekLoadStrip days={days} />
 
         <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-[var(--oc-border)] pt-4">

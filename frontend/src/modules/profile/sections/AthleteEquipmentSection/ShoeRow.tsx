@@ -188,7 +188,7 @@ export function ShoeRow({
                
               "
             >
-              {shoe.distanceKm}
+              {Math.round(shoe.distanceKm).toLocaleString('fr-FR')}
               {shoe.maxDistanceKm
                 ? ` / ${shoe.maxDistanceKm}`
                 : ''}

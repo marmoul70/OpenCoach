@@ -38,6 +38,11 @@ import type {
 import { readinessTiles } from './readinessTiles'
 
 import {
+  CardWatermark,
+  type WatermarkRhythm,
+} from '../../components/ui/CardWatermark'
+
+import {
   sessionZone,
   sessionZoneSegments,
   zoneColor,
@@ -52,19 +57,24 @@ export function Panel({
   children,
   className = '',
   ariaLabel,
+  watermark,
 }: {
   children: ReactNode
   className?: string
   ariaLabel?: string
+  /** Filigrane de la carte principale (CardWatermark). */
+  watermark?: ReactNode
 }) {
   return (
     <section
       aria-label={ariaLabel}
       className={[
         'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5',
+        watermark ? 'oc-watermarked' : '',
         className,
       ].join(' ')}
     >
+      {watermark}
       {children}
     </section>
   )
@@ -181,10 +191,13 @@ export function ReadinessHero({
   readiness,
   loading,
   onOpen,
+  rhythm = 'steady',
 }: {
   readiness: CoachReadiness | null
   loading: boolean
   onOpen: () => void
+  /** Rythme des ondes du filigrane : régulier sur Aujourd'hui, vif sur Forme. */
+  rhythm?: WatermarkRhythm
 }) {
   if (loading) {
     return (
@@ -222,7 +235,10 @@ export function ReadinessHero({
   const tiles = readinessTiles(readiness)
 
   return (
-    <Panel ariaLabel="Forme du jour">
+    <Panel
+      ariaLabel="Forme du jour"
+      watermark={<CardWatermark variant="waves" rhythm={rhythm} />}
+    >
       <button
         type="button"
         onClick={onOpen}

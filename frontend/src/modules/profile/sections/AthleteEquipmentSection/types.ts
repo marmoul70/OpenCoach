@@ -1,4 +1,6 @@
 export interface AthleteEquipmentSectionProps {
+  /** Filigrane quand la section est la carte principale (page Matériel). */
+  watermark?: import('react').ReactNode
   equipment: {
     shoes: Array<{
       id: string

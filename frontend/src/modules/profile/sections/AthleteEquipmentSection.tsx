@@ -29,6 +29,7 @@ import type {
 
 export function AthleteEquipmentSection({
   equipment,
+  watermark,
 }: AthleteEquipmentSectionProps) {
   const editor =
     useEquipmentEditor(equipment)
@@ -44,6 +45,7 @@ export function AthleteEquipmentSection({
 
   return (
     <AthleteSection
+      watermark={watermark}
       title="Chaussures, vélos et montres"
       description="Kilométrage suivi à chaque sortie"
       icon={

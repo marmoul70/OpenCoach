@@ -142,7 +142,7 @@ export function BikeRow({
              
             "
           >
-            {bike.distanceKm}
+            {Math.round(bike.distanceKm).toLocaleString('fr-FR')}
             {bike.maintenanceDistanceKm
               ? ` / ${bike.maintenanceDistanceKm}`
               : ''}

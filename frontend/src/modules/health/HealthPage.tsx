@@ -201,6 +201,7 @@ export function HealthPage({
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch">
           <ReadinessHero
+            rhythm="lively"
             readiness={coach?.readiness ?? null}
             loading={coachLoading}
             onOpen={() => setSelectedSection('recovery')}

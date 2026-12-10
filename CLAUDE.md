@@ -219,6 +219,12 @@ bash ./scripts/maintenance/shellcheck.sh
    (`library/FamilySelect.tsx`, EF, SV1, SV2, VMA, D+, D−, SL…) et fiche d'exercice « À faire / À éviter » en `SidePanel`
    (prévue pour accueillir des images). Cartes Leaflet isolées (`.leaflet-container { isolation: isolate }`) pour rester
    sous les panneaux. Météo habituelle aussi dans la carte météo de la page d'une course.
+22. ✅ Filigranes (PR #167) : la carte principale de chaque page porte un dessin en cobalt pâle, effacé vers le texte
+   (`components/ui/CardWatermark.tsx`, tracés lisses dans `cardWatermarkPaths.ts`, règles `.oc-watermarked` /
+   `.oc-watermark` dans `index.css`, masqué à l'impression). Strates de relief pour Courses (liste et page, vrai profil
+   GPX via `races/useRaceProfile.ts`), chiffres clés d'une sortie (altitude de la sortie), Matériel et Bilan de saison ;
+   ondes pour Aujourd'hui et Plan (régulières), Forme et Météo (vives), Coach, Nutrition et Ressenti (calmes).
+   Maquettes : planche « OpenCoach — filigranes des cartes » (artefact, version 2 retenue : strates + ondes).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

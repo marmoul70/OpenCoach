@@ -23,6 +23,14 @@ import {
   resultText,
 } from './utils'
 
+import {
+  CardWatermark,
+} from '../../../components/ui/CardWatermark'
+
+import {
+  useRaceProfile,
+} from '../useRaceProfile'
+
 
 function raceFacts(
   race: Race,
@@ -61,6 +69,7 @@ export function RaceHero({
   preparationCount: number
   onOpen: () => void
 }) {
+  const profile = useRaceProfile(race.id)
   const days = Math.max(0, daysUntil(race.date))
   const weeks = Math.floor(days / 7)
 
@@ -73,8 +82,9 @@ export function RaceHero({
   return (
     <section
       aria-label="Objectif principal"
-      className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]"
+      className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]"
     >
+      <CardWatermark variant="strata" profile={profile} />
       <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-10">
         <div className="flex items-baseline gap-2 lg:flex-col lg:items-start lg:gap-0">
           <span className="text-[64px] font-extrabold leading-none tabular-nums tracking-[-0.05em] text-[var(--oc-accent)] lg:text-[88px]">

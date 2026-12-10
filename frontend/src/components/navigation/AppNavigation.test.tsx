@@ -27,18 +27,18 @@ describe('AppNavigation (menu latéral)', () => {
     delete document.documentElement.dataset.sidebar
   })
 
-  it('range les liens en trois rubriques, avec Nutrition dans les raccourcis', () => {
+  it('range les liens en deux rubriques, avec Nutrition dans les raccourcis', () => {
     const onNavigate = vi.fn()
     const sidebar = renderNavigation(onNavigate)
     const shortcuts = within(sidebar.getByRole('group', { name: 'Raccourcis' }))
     expect(shortcuts.getByRole('button', { name: /Nutrition/ }).getAttribute('aria-current')).toBe('page')
     expect(sidebar.getByRole('group', { name: 'Principal' })).toBeTruthy()
-    expect(sidebar.getByRole('group', { name: 'Compte' })).toBeTruthy()
+    expect(sidebar.queryByRole('group', { name: 'Compte' })).toBeNull()
     fireEvent.click(shortcuts.getByRole('button', { name: /Courses/ }))
     expect(onNavigate).toHaveBeenCalledWith('races')
   })
 
-  it('se replie en icônes et garde le choix', () => {
+  it('se replie en icônes par la zone du titre et garde le choix', () => {
     const sidebar = renderNavigation()
     fireEvent.click(sidebar.getByRole('button', { name: 'Replier le menu' }))
     expect(document.documentElement.dataset.sidebar).toBe('collapsed')

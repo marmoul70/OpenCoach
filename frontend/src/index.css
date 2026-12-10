@@ -312,11 +312,11 @@ select {
 
 /* Largeur réservée au menu latéral flottant (PC), replié ou non. */
 :root {
-  --oc-sidebar-offset: 17.5rem;
+  --oc-sidebar-offset: 15.5rem;
 }
 
 :root[data-sidebar="collapsed"] {
-  --oc-sidebar-offset: 7rem;
+  --oc-sidebar-offset: 5.5rem;
 }
 
 .oc-sidebar-scroll {

@@ -2,22 +2,22 @@ import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 /**
  * Onglet Courses (OpenCoach Allure, lot 5) : l'objectif principal avec son
  * compte à rebours, le chemin de préparation, les autres courses à venir
- * et l'historique. Une course s'ouvre dans le panneau latéral.
+ * et l'historique. Une course s'ouvre sur sa propre page (/races/<id>).
  */
 
 import {
+  useEffect,
   useState,
   type ReactNode,
 } from 'react'
 
 import {
+  ArrowLeft,
   Flag,
   Plus,
 } from 'lucide-react'
 
-import {
-  SidePanel,
-} from '../../components/ui/SidePanel'
+import { parseRacePath, racePath } from './raceRoute'
 
 import {
   RaceDetails,
@@ -67,10 +67,24 @@ export function RacePage() {
     refreshRaces,
   } = useRaces()
 
+  // Une adresse par course : le geste retour revient à la liste.
   const [
     selectedRaceId,
-    setSelectedRaceId,
-  ] = useState<string | null>(null)
+    setSelectedRace,
+  ] = useState<string | null>(() => parseRacePath(window.location.pathname))
+
+  useEffect(() => {
+    const onPopState = () => setSelectedRace(parseRacePath(window.location.pathname))
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  function setSelectedRaceId(raceId: string | null) {
+    const path = racePath(raceId)
+    if (window.location.pathname !== path) window.history.pushState(null, '', path)
+    setSelectedRace(raceId)
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }
 
   const [
     isAddModalOpen,
@@ -97,6 +111,34 @@ export function RacePage() {
       race.id !== nextPrimaryRace?.id
       && !preparationRaces.some((preparation) => preparation.id === race.id),
   )
+
+  if (selectedRaceId) {
+    return (
+      <main className={SHELL}>
+        <button
+          type="button"
+          onClick={() => setSelectedRaceId(null)}
+          className="mb-4 inline-flex h-10 items-center gap-2 rounded-full px-3 text-[14px] font-semibold text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-muted)] hover:text-[var(--oc-text)]"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Courses
+        </button>
+        {loading && <LoadingBar />}
+        {!loading && selectedRace && (
+          <RaceDetails
+            key={selectedRace.id}
+            race={selectedRace}
+            onClose={() => setSelectedRaceId(null)}
+          />
+        )}
+        {!loading && !selectedRace && (
+          <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">
+            {error ?? 'Cette course est introuvable.'}
+          </p>
+        )}
+      </main>
+    )
+  }
 
   return (
     <main className={SHELL}>
@@ -214,19 +256,6 @@ export function RacePage() {
         onClose={() => setIsAddModalOpen(false)}
       />
 
-      {selectedRace && (
-        <SidePanel
-          open
-          eyebrow="Course"
-          title={selectedRace.name}
-          onClose={() => setSelectedRaceId(null)}
-        >
-          <RaceDetails
-            race={selectedRace}
-            onClose={() => setSelectedRaceId(null)}
-          />
-        </SidePanel>
-      )}
     </main>
   )
 }

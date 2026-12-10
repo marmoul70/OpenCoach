@@ -136,8 +136,8 @@ export function AthleteNutritionSection({
 
   return (
     <AthleteSection
-      title="Nutrition"
-      description="Stratégie d'apport pendant l'effort"
+      title="Objectifs par heure"
+      description="Ce que tu supportes bien pendant l'effort"
       icon={
         <Utensils
           className="h-4 w-4"

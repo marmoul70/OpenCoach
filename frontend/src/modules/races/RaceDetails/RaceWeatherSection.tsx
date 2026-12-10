@@ -45,6 +45,20 @@ export function RaceWeatherSection({ raceId, startTime }: { raceId: string, star
   }
   if (!data || data.status === 'past' || data.status === 'no_location') return null
 
+  if (data.status === 'too_early' && data.climate_lines && data.climate_lines.length > 0) {
+    return (
+      <section aria-label="Météo habituelle" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+        <div className="flex items-center gap-2">
+          <CloudSun className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+          <h3 className="text-[15px] font-semibold text-[var(--oc-text)]">Météo habituelle à cette période</h3>
+        </div>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-[var(--oc-text-secondary)]">
+          {data.climate_lines.map(line => <li key={line}>{line}</li>)}
+        </ul>
+      </section>
+    )
+  }
+
   if (data.status !== 'ok' || !data.weather) {
     const daysLeft = data.days_until - data.horizon_days + 1
     return (

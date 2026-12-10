@@ -377,15 +377,15 @@ def _nutrition_section(
         items = [*products_plan.lines, fluids_line]
         if not race.carbohydrates_per_hour:
             items.append(
-                "Objectif de glucides par défaut (70 g/h) : note dans ton "
-                "profil ce que tu supportes bien pour un plan sur mesure."
+                "Objectif de glucides par défaut (70 g/h) : note dans la page "
+                "Nutrition ce que tu supportes bien pour un plan sur mesure."
             )
         return RacePlanSection(title="Alimentation", items=tuple(items))
     items = [
         f"Sur environ {format_duration(minutes)} : {carbs_total[0]} à "
         f"{carbs_total[1]} g de glucides, soit {gels[0]} à {gels[1]} gels "
         "ou l'équivalent (boisson, barres, compote) : enregistre tes "
-        "produits dans Profil → Nutrition pour des quantités précises.",
+        "produits dans la page Nutrition pour des quantités précises.",
         fluids_line,
         f"Sodium : {sodium[0]:g} à {sodium[1]:g} mg par heure, davantage "
         "s'il fait chaud ou si tu transpires beaucoup.",
@@ -396,7 +396,7 @@ def _nutrition_section(
         (race.carbohydrates_per_hour, race.fluids_per_hour, race.sodium_per_hour)
     ):
         items.append(
-            "Repères par défaut : note dans ton profil ce que tu "
+            "Repères par défaut : note dans la page Nutrition ce que tu "
             "supportes bien pour un plan sur mesure."
         )
     return RacePlanSection(title="Alimentation", items=tuple(items))

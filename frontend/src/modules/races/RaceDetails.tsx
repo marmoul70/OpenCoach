@@ -283,90 +283,47 @@ export function RaceDetails({
   }
 
 
+  const sheetButton = (
+    <button
+      type="button"
+      onClick={() => setSheetOpen(true)}
+      className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-left transition hover:bg-[var(--oc-surface-muted)]"
+    >
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+        <FileText className="h-4 w-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[14px] font-semibold text-[var(--oc-text)]">Fiche de course</span>
+        <span className="block text-[13px] text-[var(--oc-muted)]">Ravitos, temps de passage, météo et matériel, à imprimer ou en PDF</span>
+      </span>
+    </button>
+  )
+
+  // Page d'une course : le parcours et la préparation dans la colonne
+  // principale ; jour J (heure, fiche, météo, matériel) et résultat à côté.
   return (
-    <div className="space-y-3">
-      <RaceHeader
-        race={race}
-      />
+    <div className="space-y-4">
+      <RaceHeader race={race} />
 
-      {race.status === 'completed' && (
-        <RaceDebriefSection
-          raceId={race.id}
-        />
-      )}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start">
+        {/* Mobile : une colonne réordonnée (parcours, jour J, préparation) ;
+            PC : deux vraies colonnes. */}
+        <div className="contents lg:block lg:min-w-0 lg:space-y-4">
+          {race.status === 'completed' && <div className="order-1 min-w-0"><RaceDebriefSection raceId={race.id} /></div>}
+          <div className="order-2 min-w-0"><RaceCourseSection raceId={race.id} /></div>
+          {isPlanned && <div className="order-6 min-w-0"><RacePreparationSection race={race} /></div>}
+          {isPlanned && <div className="order-7 min-w-0"><RacePlanSection raceId={race.id} /></div>}
+          {(isPlanned || race.status === 'completed') && <div className="order-9 min-w-0"><PreviousEditionSection raceId={race.id} /></div>}
+          <div className="order-10 min-w-0"><RaceActivitySection race={race} /></div>
+          <div className="order-11 min-w-0"><RaceActualResultPanel race={race} /></div>
+        </div>
 
-      {(isPlanned || race.status === 'completed') && (
-        <PreviousEditionSection
-          raceId={race.id}
-        />
-      )}
-
-      <RaceCourseSection
-        raceId={race.id}
-      />
-
-      {isPlanned && (
-        <RaceStartTime
-          race={race}
-        />
-      )}
-
-      {isPlanned && (
-        <button
-          type="button"
-          onClick={() => setSheetOpen(true)}
-          className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-left transition hover:bg-[var(--oc-surface-muted)]"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
-            <FileText className="h-4 w-4" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-semibold text-[var(--oc-text)]">Fiche de course</span>
-            <span className="block text-[13px] text-[var(--oc-muted)]">Ravitos, temps de passage et consignes, à imprimer ou garder sur le téléphone</span>
-          </span>
-        </button>
-      )}
-
-      {sheetOpen && (
-        <RaceSheet
-          race={race}
-          onClose={() => setSheetOpen(false)}
-        />
-      )}
-
-      {isPlanned && (
-        <RaceWeatherSection
-          raceId={race.id}
-          startTime={race.startTime}
-        />
-      )}
-
-      {isPlanned && (
-        <RaceGearSection
-          raceId={race.id}
-        />
-      )}
-
-      {isPlanned && (
-        <RacePreparationSection
-          race={race}
-        />
-      )}
-
-      {isPlanned && (
-        <RacePlanSection
-          raceId={race.id}
-        />
-      )}
-
-      <RaceActivitySection
-        race={race}
-      />
-
-      <RaceActualResultPanel
-        race={race}
-      />
-
+        <div className="contents lg:block lg:min-w-0 lg:space-y-4">
+          {isPlanned && <div className="order-3 min-w-0"><RaceStartTime race={race} /></div>}
+          {isPlanned && <div className="order-4 min-w-0">{sheetButton}</div>}
+          {isPlanned && <div className="order-5 min-w-0"><RaceWeatherSection raceId={race.id} startTime={race.startTime} /></div>}
+          {isPlanned && <div className="order-8 min-w-0"><RaceGearSection raceId={race.id} /></div>}
+          <div className="order-12 min-w-0">
       {isPlanned ? (
         <form
           onSubmit={
@@ -738,6 +695,16 @@ export function RaceDetails({
       ) : (
         <CompletedRace
           race={race}
+        />
+      )}
+          </div>
+        </div>
+      </div>
+
+      {sheetOpen && (
+        <RaceSheet
+          race={race}
+          onClose={() => setSheetOpen(false)}
         />
       )}
 

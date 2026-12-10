@@ -8,6 +8,7 @@
 import {
   isActivitiesPath,
 } from '../modules/activities/activityRoute'
+import { isRacesPath } from '../modules/races/raceRoute'
 
 
 export type Page =
@@ -26,6 +27,7 @@ export type Page =
   | 'library'
   | 'season'
   | 'equipment'
+  | 'nutrition'
 
 
 /** Les quatre onglets principaux de la navigation. */
@@ -52,6 +54,7 @@ const PAGE_PATHS: Record<Page, string> = {
   library: '/library',
   season: '/season',
   equipment: '/equipment',
+  nutrition: '/nutrition',
 }
 
 
@@ -72,6 +75,11 @@ export function pageFromLocation(
   // Page d'une sortie : /activities/<fournisseur>/<identifiant>.
   if (isActivitiesPath(pathname)) {
     return 'activities'
+  }
+
+  // Page d'une course : /races/<identifiant>.
+  if (isRacesPath(pathname)) {
+    return 'races'
   }
 
   // Lien d'une notification vers une séance précise.

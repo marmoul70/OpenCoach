@@ -20,10 +20,6 @@ import {
 } from '../../core/profile'
 
 
-import {
-  AthleteNutritionSection,
-} from './sections/AthleteNutritionSection'
-import { NutritionProductsSection } from './sections/NutritionProductsSection'
 
 import {
   AthleteTrainingSection,
@@ -1151,14 +1147,6 @@ export function Profile() {
               profile.training
             }
           />
-
-          <AthleteNutritionSection
-            nutrition={
-              profile.nutrition
-            }
-          />
-
-          <NutritionProductsSection />
         </div>
       </div>
     </main>

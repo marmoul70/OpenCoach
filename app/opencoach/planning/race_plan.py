@@ -15,6 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
+from opencoach.planning.race_nutrition import NutritionProductInput, plan_race_nutrition
+
 
 @dataclass(frozen=True, slots=True)
 class TrailReference:
@@ -42,6 +44,8 @@ class RacePlanInput:
     sodium_per_hour: float | None = None
     trail_shoe: str | None = None
     trail_reference: TrailReference | None = None
+    nutrition_products: tuple[NutritionProductInput, ...] = ()
+    aid_station_count: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -355,13 +359,34 @@ def _nutrition_section(
     fed_hours = max(hours - 0.5, 0.5)
     carbs_total = (_round_to(carbs[0] * fed_hours, 10), _round_to(carbs[1] * fed_hours, 10))
     gels = (round(carbs_total[0] / _GEL_CARBS_G), round(carbs_total[1] / _GEL_CARBS_G))
+    fluids_line = (
+        f"Boire {fluids[0]:g} à {fluids[1]:g} ml par heure, soit "
+        f"{_liters(fluids[0] * hours)} à {_liters(fluids[1] * hours)} L au "
+        "total : repère où remplir aux ravitaillements."
+    )
+    # Produits enregistrés : quantités précises de chacun.
+    products_plan = plan_race_nutrition(
+        minutes=minutes,
+        products=race.nutrition_products,
+        carbs_per_hour=race.carbohydrates_per_hour,
+        fluids_per_hour_ml=race.fluids_per_hour,
+        sodium_per_hour_mg=race.sodium_per_hour,
+        aid_station_count=race.aid_station_count,
+    )
+    if products_plan is not None:
+        items = [*products_plan.lines, fluids_line]
+        if not race.carbohydrates_per_hour:
+            items.append(
+                "Objectif de glucides par défaut (70 g/h) : note dans ton "
+                "profil ce que tu supportes bien pour un plan sur mesure."
+            )
+        return RacePlanSection(title="Alimentation", items=tuple(items))
     items = [
         f"Sur environ {format_duration(minutes)} : {carbs_total[0]} à "
         f"{carbs_total[1]} g de glucides, soit {gels[0]} à {gels[1]} gels "
-        "ou l'équivalent (boisson, barres, compote).",
-        f"Boire {fluids[0]:g} à {fluids[1]:g} ml par heure, soit "
-        f"{_liters(fluids[0] * hours)} à {_liters(fluids[1] * hours)} L au "
-        "total : repère où remplir aux ravitaillements.",
+        "ou l'équivalent (boisson, barres, compote) : enregistre tes "
+        "produits dans Profil → Nutrition pour des quantités précises.",
+        fluids_line,
         f"Sodium : {sodium[0]:g} à {sodium[1]:g} mg par heure, davantage "
         "s'il fait chaud ou si tu transpires beaucoup.",
         "Une prise toutes les 20 à 30 min dès la 30e minute, sans "

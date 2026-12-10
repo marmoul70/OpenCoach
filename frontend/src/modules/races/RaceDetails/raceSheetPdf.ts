@@ -1,6 +1,7 @@
 /** Contenu de la fiche de course pour le PDF (mêmes textes que l'écran). */
 
 import type { PdfBlock } from '../../../core/pdf/simplePdf'
+import type { RaceGear } from '../../../core/equipment/gearApi'
 import type { CourseSectionKind, RaceCourse } from '../raceCourseApi'
 import { formatPlanDuration, type RacePlan } from '../racePlanApi'
 import type { PreviousEditionResponse } from '../raceEditionApi'
@@ -14,8 +15,40 @@ export const KIND_LABELS: Record<CourseSectionKind, string> = {
   flat: 'Roulant',
 }
 
-// Rubriques du plan reprises sur la fiche.
+// Rubriques du plan reprises sur la fiche (le matériel vient de la liste conseillée).
 export const PLAN_SECTIONS = ['Stratégie', 'Alimentation', 'Matériel']
+
+const GEAR_LEVELS = [
+  { level: 'essential', title: 'Indispensable' },
+  { level: 'advised', title: 'Conseillé' },
+  { level: 'useful', title: 'Utile' },
+] as const
+
+/** Météo de la fiche : prévisions dès J-16, sinon météo habituelle de la période. */
+export function sheetWeather(weather: RaceWeatherResponse | null): { title: string, lines: string[] } | null {
+  if (weather?.status === 'ok' && weather.advice && weather.advice.length > 0) {
+    return { title: 'Météo prévue', lines: weather.advice }
+  }
+  if (weather?.climate_lines && weather.climate_lines.length > 0) {
+    return { title: 'Météo habituelle à cette période', lines: weather.climate_lines }
+  }
+  return null
+}
+
+/** Matériel à cocher, groupé par niveau ; ce que l'athlète possède est nommé. */
+export function sheetGear(gear: RaceGear | null): { title: string, lines: string[] }[] {
+  if (!gear?.items?.length) return []
+  return GEAR_LEVELS.map(({ level, title }) => ({
+    title,
+    lines: gear.items
+      .filter(item => item.level === level)
+      .map(item => [
+        item.label,
+        item.owned.length > 0 ? ` : ${item.owned.join(', ')}` : '',
+        item.often_mandatory ? ' (souvent obligatoire)' : '',
+      ].join('')),
+  })).filter(group => group.lines.length > 0)
+}
 
 export function km(value: number): string {
   return value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })
@@ -36,9 +69,10 @@ export interface SheetData {
   course: RaceCourse | null
   weather: RaceWeatherResponse | null
   edition: PreviousEditionResponse | null
+  gear?: RaceGear | null
 }
 
-export function raceSheetBlocks({ race, plan, course, weather, edition }: SheetData): PdfBlock[] {
+export function raceSheetBlocks({ race, plan, course, weather, edition, gear = null }: SheetData): PdfBlock[] {
   const total = course?.total_minutes ?? plan?.recommended_time_minutes ?? race.targetTimeMinutes ?? null
   const elevation = course?.elevation_gain_m ?? race.elevationGainM
   const blocks: PdfBlock[] = [
@@ -61,8 +95,9 @@ export function raceSheetBlocks({ race, plan, course, weather, edition }: SheetD
   if (edition?.previous && edition.lines.length > 0) {
     blocks.push({ kind: 'heading', text: 'Édition précédente' }, ...edition.lines.map(text => ({ kind: 'bullet' as const, text })))
   }
-  if (weather?.status === 'ok' && weather.advice) {
-    blocks.push({ kind: 'heading', text: 'Météo prévue' }, ...weather.advice.map(text => ({ kind: 'bullet' as const, text })))
+  const forecast = sheetWeather(weather)
+  if (forecast) {
+    blocks.push({ kind: 'heading', text: forecast.title }, ...forecast.lines.map(text => ({ kind: 'bullet' as const, text })))
   }
   const aidStations = course?.waypoints.filter(item => item.kind === 'aid' || item.kind === 'point') ?? []
   if (aidStations.length > 0) {
@@ -94,8 +129,16 @@ export function raceSheetBlocks({ race, plan, course, weather, edition }: SheetD
       })
     }
   }
+  const gearGroups = sheetGear(gear)
   for (const section of plan?.sections.filter(item => PLAN_SECTIONS.includes(item.title)) ?? []) {
+    if (section.title === 'Matériel' && gearGroups.length > 0) continue
     blocks.push({ kind: 'heading', text: section.title }, ...section.items.map(text => ({ kind: 'bullet' as const, text })))
+  }
+  if (gearGroups.length > 0) {
+    blocks.push({ kind: 'heading', text: 'Matériel à préparer' })
+    for (const group of gearGroups) {
+      blocks.push({ kind: 'text', text: group.title }, ...group.lines.map(text => ({ kind: 'bullet' as const, text: `[  ] ${text}` })))
+    }
   }
   blocks.push({
     kind: 'text',

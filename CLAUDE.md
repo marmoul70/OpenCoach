@@ -194,6 +194,15 @@ bash ./scripts/maintenance/shellcheck.sh
    appelé après chaque relevé COROS, mesure historisée `source="estimated"`, jamais d'écrasement d'une valeur présente) —
    aucune source (COROS, Intervals) ne fournit SV1. Zone 1 en vert (`--oc-zone-1: #3fae6a`, seule exception à « aucun vert »,
    demandée par l'athlète) ; barres et courbes neutres sur `--oc-neutral-mark`.
+20. ✅ Ravitaillement et fiche de course (PR #161) : produits de course de l'athlète (table `nutrition_products`, migration
+   `f0b2d4e6a8c3`, `api/nutrition_products.py` `GET/POST/PUT/DELETE /api/nutrition/products`, Profil sportif → « Mes produits
+   de course ») ; quantités par course (`planning/race_nutrition.py` : poudre selon les ravitos du GPX — toutes les flasques,
+   une par ravito, un ravito sur deux… —, compote toutes les 2 h, barre toutes les 3 h, gels pour le reste, caféinés en
+   seconde moitié, bilan glucides/sodium et sodium manquant), reprises dans la rubrique Alimentation du plan ; les conseils
+   des ravitos utilisent les glucides du gel de l'athlète (`PaceContext.gel_carbs_g`). Météo habituelle avant J-16
+   (`weather/race_climate.py`, archive Open-Meteo, même période ± 7 j sur 5 ans, cache 24 h, `climate_lines` dans
+   `GET /api/races/{id}/weather`). Fiche de course et PDF : météo (prévue ou habituelle) et matériel conseillé à cocher
+   (`sheetWeather`, `sheetGear` dans `raceSheetPdf.ts`), à la place de la liste générique du plan.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -202,7 +211,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `e8a0c2d4f6b1` au 2026-12-09). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `f0b2d4e6a8c3` au 2026-12-10). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

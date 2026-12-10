@@ -36,6 +36,7 @@ from opencoach.database.repositories.race_course_repository import (
     get_race_course,
 )
 from opencoach.models import Race
+from opencoach.api.nutrition_products import load_nutrition_products
 from opencoach.planning.race_plan import (
     RacePlanInput,
     build_race_plan,
@@ -541,7 +542,16 @@ def race_plan_input(
         else race.elevation_gain_m
     )
 
+    aid_station_count = None
+    if course is not None and isinstance(course.waypoints, list):
+        aid_station_count = sum(
+            1 for item in course.waypoints
+            if isinstance(item, dict) and item.get("kind") == "aid"
+        )
+
     return RacePlanInput(
+        nutrition_products=load_nutrition_products(db, athlete_profile_id),
+        aid_station_count=aid_station_count,
         name=race.name,
         date=race.date,
         priority=str(race.priority),

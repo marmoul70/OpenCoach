@@ -15,6 +15,7 @@ from opencoach.database.repositories.race_course_repository import get_race_cour
 from opencoach.database.session import get_db
 from opencoach.planning.race_course import points_from_json
 from opencoach.planning.race_plan import build_race_plan
+from opencoach.weather.race_climate import race_climate, race_climate_lines
 from opencoach.weather.race_weather import (
     FORECAST_HORIZON_DAYS,
     RaceWeatherError,
@@ -70,15 +71,23 @@ def get_race_weather(
     base = {"days_until": days_until, "horizon_days": FORECAST_HORIZON_DAYS}
     if days_until < 0 or str(race.status) != "planned":
         return {**base, "status": "past"}
-    if days_until >= FORECAST_HORIZON_DAYS:
-        return {**base, "status": "too_early"}
-
     position, source = _position(
         db,
         athlete_profile_id=athlete_profile_id,
         race_id=race_id,
         location_name=race.location or "",
     )
+    if days_until >= FORECAST_HORIZON_DAYS:
+        # Trop tôt pour les prévisions : météo habituelle de la période.
+        climate = None
+        if position is not None:
+            try:
+                climate = race_climate(latitude=position[0], longitude=position[1], race_date=race.date)
+            except RaceWeatherError:
+                climate = None
+        if climate is None:
+            return {**base, "status": "too_early"}
+        return {**base, "status": "too_early", "climate": climate, "climate_lines": race_climate_lines(climate)}
     if position is None:
         return {**base, "status": "no_location"}
 

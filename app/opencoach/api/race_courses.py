@@ -160,6 +160,14 @@ def build_course_response(
             primary=plan_input.priority == "primary",
             fluids_per_hour=heat_fluids or plan_input.fluids_per_hour,
             carbohydrates_per_hour=plan_input.carbohydrates_per_hour,
+            gel_carbs_g=next(
+                (
+                    item.carbohydrates_g
+                    for item in plan_input.nutrition_products
+                    if item.kind == "gel" and not item.caffeine_mg
+                ),
+                None,
+            ),
         ),
         climb_profile=load_climb_profile(db, athlete_profile_id=athlete_profile_id),
     )

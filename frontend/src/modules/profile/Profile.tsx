@@ -23,6 +23,7 @@ import {
 import {
   AthleteNutritionSection,
 } from './sections/AthleteNutritionSection'
+import { NutritionProductsSection } from './sections/NutritionProductsSection'
 
 import {
   AthleteTrainingSection,
@@ -1156,6 +1157,8 @@ export function Profile() {
               profile.nutrition
             }
           />
+
+          <NutritionProductsSection />
         </div>
       </div>
     </main>

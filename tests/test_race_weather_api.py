@@ -24,9 +24,23 @@ def test_weather_waits_for_forecast_horizon_then_uses_gpx_start(monkeypatch):
     app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile_id
     client = TestClient(app)
 
-    # Course dans 60 jours : trop tôt.
+    # Course dans 60 jours : trop tôt, météo habituelle de la période.
+    monkeypatch.setattr("opencoach.api.race_weather.geocode", lambda name: None)
     payload = client.get(f"/api/races/{race_id}/weather").json()
     assert payload["status"] == "too_early" and payload["days_until"] == 60
+    assert "climate" not in payload
+
+    monkeypatch.setattr("opencoach.api.race_weather.geocode", lambda name: (45.87, 3.04))
+    monkeypatch.setattr(
+        "opencoach.api.race_weather.race_climate",
+        lambda **kwargs: {
+            "period": "mi-mars", "years": 5, "temperature_min_c": 2, "temperature_max_c": 12,
+            "coldest_c": -3, "hottest_c": 19, "rain_day_share": 0.4, "wind_max_kmh": 22,
+        },
+    )
+    payload = client.get(f"/api/races/{race_id}/weather").json()
+    assert payload["status"] == "too_early"
+    assert payload["climate_lines"][0].startswith("Mi-mars, sur les 5 dernières années : 2 à 12 °C")
 
     calls = {}
 

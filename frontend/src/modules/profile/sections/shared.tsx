@@ -17,6 +17,7 @@ export function AthleteSection({
   onEdit,
   onCancel,
   onSave,
+  watermark,
   children,
 }: {
   title: string
@@ -27,11 +28,13 @@ export function AthleteSection({
   onEdit: () => void
   onCancel: () => void
   onSave: () => void | Promise<void>
+  /** Filigrane quand la section est la carte principale d'une page. */
+  watermark?: ReactNode
   children: ReactNode
 }) {
   return (
     <section
-      className="
+      className={`${watermark ? 'oc-watermarked' : ''}
         rounded-[14px]
         border
         border-[var(--oc-border)]
@@ -41,8 +44,9 @@ export function AthleteSection({
        
        
         sm:p-4
-      "
+      `}
     >
+      {watermark}
       <div
         className="
           flex

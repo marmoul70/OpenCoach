@@ -359,3 +359,34 @@ select {
   isolation: isolate;
   z-index: 0;
 }
+
+/* Filigrane de la carte principale de chaque page (CardWatermark) :
+   dessiné sous le contenu, au-dessus du fond de la carte, et effacé vers
+   la gauche pour laisser le texte lisible. */
+.oc-watermarked {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.oc-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.42;
+  -webkit-mask-image: linear-gradient(100deg, transparent 22%, #000 72%);
+  mask-image: linear-gradient(100deg, transparent 22%, #000 72%);
+}
+
+[data-theme="dark"] .oc-watermark {
+  opacity: 0.5;
+}
+
+@media print {
+  .oc-watermark {
+    display: none;
+  }
+}

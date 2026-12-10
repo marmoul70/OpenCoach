@@ -5,6 +5,10 @@
  */
 
 import {
+  CardWatermark,
+} from '../../components/ui/CardWatermark'
+
+import {
   ArrowRight,
   Brain,
   Info,
@@ -254,7 +258,7 @@ export function CoachPage() {
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* Décision du jour */}
-        <Card className="lg:row-span-1">
+        <Card className="lg:row-span-1" watermark={<CardWatermark variant="waves" rhythm="calm" />}>
           <p className="flex items-center gap-2 text-[13px] font-medium text-[var(--oc-muted)]">
             <span className="h-2 w-2 rounded-full" style={{ background: tone === 'good' ? 'var(--oc-accent)' : tone === 'warning' ? 'var(--oc-warning)' : 'var(--oc-danger)' }} aria-hidden="true" />
             Décision du jour

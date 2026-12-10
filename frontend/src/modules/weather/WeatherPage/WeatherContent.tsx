@@ -2,6 +2,7 @@ import {
   MapPin,
 } from 'lucide-react'
 
+import { CardWatermark } from '../../../components/ui/CardWatermark'
 import type {
   WeatherAlert,
 } from '../alerts'
@@ -168,7 +169,7 @@ export function WeatherContent({
       <div>
         <section
           className="
-            overflow-hidden
+            oc-watermarked
             rounded-[16px]
             border
             border-[var(--oc-border)]
@@ -181,6 +182,7 @@ export function WeatherContent({
             dark:shadow-none
           "
         >
+          <CardWatermark variant="waves" rhythm="lively" />
           <div
             className="
               flex

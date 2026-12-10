@@ -36,6 +36,7 @@ import { CoachAnalysisCard } from './CoachAnalysisCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { MissingDetailNotice } from './MissingDetailNotice'
 import { CARD, CARD_TITLE } from './styles'
+import { CardWatermark } from '../../../components/ui/CardWatermark'
 
 const ICONS: Record<MetricIcon, typeof Activity> = {
   distance: Footprints,
@@ -100,6 +101,12 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const previous = detail?.navigation?.previous ?? null
   const next = detail?.navigation?.next ?? null
   const chart = detail?.detail?.chart ?? []
+  // Vrai profil de la sortie pour le filigrane des chiffres clés.
+  const chartPoints = detail?.detail?.chart
+  const altitudeProfile = useMemo(
+    () => (chartPoints ?? []).map(point => point.altitude_m).filter((value): value is number => value != null),
+    [chartPoints],
+  )
   const hoverPoint = hoverIndex != null ? chart[hoverIndex] ?? null : null
   const feel = detail?.athlete_feel ?? null
   const watchEffort = feel ? null : built?.effort.effort ?? null
@@ -167,7 +174,8 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
             <ActivityMap key={detail.id} chart={detail.detail.chart} zones={detail.detail.heart_rate_zones} hoverPoint={hoverPoint} highlight={highlight} />
           )}
 
-          <section aria-label="Chiffres clés" className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:grid-cols-4">
+          <section aria-label="Chiffres clés" className="oc-watermarked grid grid-cols-2 gap-x-4 gap-y-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:grid-cols-4">
+            <CardWatermark variant="strata" profile={altitudeProfile} />
             {built.metrics.map((metric, index) => {
               const Icon = ICONS[metric.icon]
               return (

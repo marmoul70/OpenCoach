@@ -399,8 +399,8 @@ def _nutrition_advice(
         )
     ):
         message += (
-            " Repères par défaut : note ce qui te réussit dans ton profil "
-            "pour des quantités sur mesure."
+            " Repères par défaut : note ce qui te réussit dans la page "
+            "Nutrition pour des quantités sur mesure."
         )
     return PersonalAdvice(
         category="nutrition",

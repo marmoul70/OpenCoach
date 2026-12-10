@@ -46,6 +46,7 @@ const WeatherPage = lazy(() => import('./modules/weather/WeatherPage').then(modu
 const HealthPage = lazy(() => import('./modules/health/HealthPage').then(module => ({ default: module.HealthPage })))
 const SeasonReviewPage = lazy(() => import('./modules/season/SeasonReviewPage').then(module => ({ default: module.SeasonReviewPage })))
 const EquipmentPage = lazy(() => import('./modules/equipment/EquipmentPage').then(module => ({ default: module.EquipmentPage })))
+const NutritionPage = lazy(() => import('./modules/nutrition/NutritionPage').then(module => ({ default: module.NutritionPage })))
 const LibraryPage = lazy(() => import('./modules/library/LibraryPage').then(module => ({ default: module.LibraryPage })))
 const NotificationsPage = lazy(() => import('./modules/notifications/NotificationsPage').then(module => ({ default: module.NotificationsPage })))
 
@@ -89,6 +90,8 @@ function App() {
           '',
           target,
         )
+        // Les écrans à sous-pages (une course, une sortie) suivent l'adresse.
+        window.dispatchEvent(new PopStateEvent('popstate'))
       }
 
       setPage(nextPage)
@@ -425,7 +428,7 @@ function App() {
   return (
     <RaceProvider>
       <TrainingProvider>
-        <div className="min-h-screen bg-[var(--oc-page)] pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-60">
+        <div className="min-h-screen bg-[var(--oc-page)] pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-[var(--oc-sidebar-offset)] lg:transition-[padding] lg:duration-200">
 
           <AppNavigation
             activePage={page}
@@ -489,6 +492,7 @@ function App() {
             {page === 'notifications' && <NotificationsPage />}
             {page === 'library' && <LibraryPage />}
             {page === 'equipment' && <EquipmentPage />}
+            {page === 'nutrition' && <NutritionPage />}
             {page === 'season' && <SeasonReviewPage />}
             {page === 'profile-personal' && <PersonalProfile />}
             {page === 'profile-sport' && <Profile />}

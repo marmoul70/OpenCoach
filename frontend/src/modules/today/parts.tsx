@@ -5,6 +5,7 @@
  * d'intensité, le mot du coach, la semaine en un coup d'œil.
  */
 
+import { openRacePage } from '../races/raceRoute'
 import {
   useId,
   type ReactNode,
@@ -796,7 +797,7 @@ export function NextRace({
     <Panel ariaLabel="Prochain objectif">
       <button
         type="button"
-        onClick={onOpenRaces}
+        onClick={() => openRacePage(race.id)}
         className="flex w-full items-center gap-4 text-left"
       >
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">

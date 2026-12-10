@@ -4,12 +4,15 @@
  * Quatre onglets : Coach (écran du jour), Plan, Activités, Forme.
  * - Mobile : barre flottante à 5 boutons (4 onglets + « Plus », qui ouvre
  *   le panneau des raccourcis), en-tête avec l'avatar.
- * - PC : menu latéral épuré, raccourcis discrets sous les onglets.
+ * - PC : menu latéral flottant (panneau nuit) en trois rubriques —
+ *   principal, raccourcis, compte —, repliable en colonne d'icônes
+ *   (choix gardé sur l'appareil), carte du profil en bas.
  * L'avatar porte le compteur des notifications non lues ; il ouvre le
  * panneau du profil : notifications, compte, thème.
  */
 
 import {
+  useEffect,
   useState,
   type ReactNode,
 } from 'react'
@@ -29,11 +32,14 @@ import {
   MessageSquareQuote,
   Monitor,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   Sun,
   Sunrise,
   Trophy,
   UserRound,
+  Utensils,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -147,6 +153,11 @@ const SHORTCUTS: ShortcutItem[] = [
     icon: Backpack,
   },
   {
+    page: 'nutrition',
+    label: 'Nutrition',
+    icon: Utensils,
+  },
+  {
     page: 'season',
     label: 'Bilan de saison',
     icon: Trophy,
@@ -205,6 +216,20 @@ export function AppNavigation({
     setShortcutsOpen,
   ] = useState(false)
 
+  const [
+    collapsed,
+    setCollapsed,
+  ] = useState(readCollapsed)
+
+  useEffect(() => {
+    document.documentElement.dataset.sidebar = collapsed ? 'collapsed' : 'expanded'
+    try {
+      window.localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0')
+    } catch {
+      // Stockage indisponible : le choix vaut pour la session.
+    }
+  }, [collapsed])
+
   const notifications =
     useNotificationFeed()
 
@@ -243,82 +268,112 @@ export function AppNavigation({
          ================================================ */}
       <aside
         aria-label="Navigation principale"
-        className="
-          fixed inset-y-0 left-0 z-50
-          hidden w-60 flex-col
-          border-r border-[var(--oc-border)]
-          bg-[var(--oc-surface)]
-          lg:flex
-        "
+        className={[
+          'fixed bottom-4 left-4 top-4 z-50 hidden flex-col rounded-[20px]',
+          'border border-[var(--oc-nav-border)] bg-[var(--oc-nav-bg)] text-[var(--oc-nav-text)]',
+          'transition-[width] duration-200 lg:flex',
+          collapsed ? 'w-[5.5rem]' : 'w-[15.5rem]',
+        ].join(' ')}
       >
-        <div className="flex h-[72px] items-center justify-between gap-2 px-5">
+        <div className={`flex h-[76px] shrink-0 items-center gap-2 ${collapsed ? 'justify-center px-3' : 'justify-between pl-5 pr-3'}`}>
           <Brand
+            collapsed={collapsed}
             onClick={() => navigate('dashboard')}
           />
+          {!collapsed && (
+            <button
+              type="button"
+              aria-label="Replier le menu"
+              title="Replier le menu"
+              onClick={() => setCollapsed(true)}
+              className="flex h-9 w-9 items-center justify-center rounded-[10px] text-[var(--oc-nav-muted)] transition-colors hover:bg-[var(--oc-nav-hover)] hover:text-[var(--oc-nav-text)]"
+            >
+              <PanelLeftClose className="h-[18px] w-[18px]" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <nav className="flex flex-col gap-1 px-3 pt-2">
-          {TABS.map((item) => (
-            <SidebarItem
-              key={item.tab}
-              icon={item.icon}
-              label={item.label}
-              active={activeTab === item.tab}
-              onClick={() => navigate(item.page)}
-            />
-          ))}
-        </nav>
+        <div className="oc-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+          {collapsed && (
+            <button
+              type="button"
+              aria-label="Déplier le menu"
+              title="Déplier le menu"
+              onClick={() => setCollapsed(false)}
+              className="mx-auto mb-1 flex h-10 w-10 items-center justify-center rounded-[10px] text-[var(--oc-nav-muted)] transition-colors hover:bg-[var(--oc-nav-hover)] hover:text-[var(--oc-nav-text)]"
+            >
+              <PanelLeftOpen className="h-[18px] w-[18px]" aria-hidden="true" />
+            </button>
+          )}
 
-        <p
-          className="
-            mt-8 px-6 pb-2
-            text-[13px] font-medium
-            text-[var(--oc-muted-soft)]
-          "
-        >
-          Raccourcis
-        </p>
+          <SidebarGroup title="Principal" collapsed={collapsed}>
+            {TABS.map((item) => (
+              <SidebarItem
+                key={item.tab}
+                icon={item.icon}
+                label={item.label}
+                collapsed={collapsed}
+                active={activeTab === item.tab && !SHORTCUTS.some(shortcut => shortcut.page === activePage)}
+                onClick={() => navigate(item.page)}
+              />
+            ))}
+          </SidebarGroup>
 
-        <nav className="flex flex-col gap-0.5 px-3">
-          {SHORTCUTS.map((item) => (
-            <SidebarItem
-              key={item.page}
-              icon={item.icon}
-              label={item.label}
-              active={activePage === item.page}
-              compact
-              onClick={() => navigate(item.page)}
-            />
-          ))}
-        </nav>
+          <SidebarGroup title="Raccourcis" collapsed={collapsed}>
+            {SHORTCUTS.map((item) => (
+              <SidebarItem
+                key={item.page}
+                icon={item.icon}
+                label={item.label}
+                collapsed={collapsed}
+                active={activePage === item.page}
+                onClick={() => navigate(item.page)}
+              />
+            ))}
+          </SidebarGroup>
 
-        <button
-          type="button"
-          onClick={() => setAccountOpen(true)}
-          className="
-            mt-auto flex items-center gap-3
-            border-t border-[var(--oc-border)]
-            px-5 py-4 text-left
-            transition-colors
-            hover:bg-[var(--oc-surface-hover)]
-          "
-        >
-          <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
+          <SidebarGroup title="Compte" collapsed={collapsed}>
+            {ACCOUNT_LINKS.map((item) => (
+              <SidebarItem
+                key={item.page}
+                icon={item.icon}
+                label={item.label}
+                collapsed={collapsed}
+                active={activePage === item.page}
+                onClick={() => navigate(item.page)}
+              />
+            ))}
+          </SidebarGroup>
+        </div>
 
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-semibold text-[var(--oc-text)]">
-              {fullName}
-            </span>
-            <span className="block text-[13px] text-[var(--oc-muted)]">
-              Profil et réglages
-            </span>
-          </span>
-
-          <ChevronRight
-            aria-hidden="true"
-            className="h-4 w-4 text-[var(--oc-muted-soft)]"
-          />
-        </button>
+        <div className="shrink-0 p-3 pt-0">
+          <button
+            type="button"
+            onClick={() => setAccountOpen(true)}
+            aria-label={collapsed ? `${fullName} : notifications, profil et réglages` : undefined}
+            title={collapsed ? fullName : undefined}
+            className={[
+              'flex w-full items-center gap-3 text-left transition',
+              collapsed
+                ? 'justify-center rounded-full p-1 hover:bg-[var(--oc-nav-hover)]'
+                : 'rounded-[14px] bg-[var(--oc-nav-active-bg)] px-3 py-2.5 text-[var(--oc-nav-active-text)] hover:opacity-95',
+            ].join(' ')}
+          >
+            <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
+            {!collapsed && (
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold">
+                  {fullName}
+                </span>
+                <span className="block text-[13px] opacity-70">
+                  {notifications.unreadCount > 0
+                    ? `${notifications.unreadCount} notification${notifications.unreadCount > 1 ? 's' : ''}`
+                    : 'Notifications et thème'}
+                </span>
+              </span>
+            )}
+          </button>
+        </div>
       </aside>
 
 
@@ -508,30 +563,57 @@ export function AppNavigation({
 
 
 function Brand({
+  collapsed = false,
   onClick,
 }: {
+  collapsed?: boolean
   onClick: () => void
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-2.5 rounded-[8px]"
+      aria-label={collapsed ? 'OpenCoach : écran du jour' : undefined}
+      className="flex items-center gap-2.5 rounded-full"
     >
       <span
         aria-hidden="true"
         className="
-          flex h-8 w-8 items-center justify-center
-          rounded-[8px] bg-[var(--oc-accent)]
+          flex h-10 w-10 items-center justify-center
+          rounded-full bg-[linear-gradient(135deg,var(--oc-accent),#6d5bff)]
           text-[15px] font-extrabold tracking-[-0.04em] text-white
         "
       >
         OC
       </span>
-      <span className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
-        OpenCoach
-      </span>
+      {!collapsed && (
+        <span className="text-[18px] font-bold tracking-[-0.02em] text-[var(--oc-nav-text)]">
+          OpenCoach
+        </span>
+      )}
     </button>
+  )
+}
+
+
+function SidebarGroup({
+  title,
+  collapsed,
+  children,
+}: {
+  title: string
+  collapsed: boolean
+  children: ReactNode
+}) {
+  return (
+    <div role="group" aria-label={title} className="mt-3 first:mt-1">
+      {collapsed
+        ? <div aria-hidden="true" className="mx-auto my-3 h-px w-8 bg-[var(--oc-nav-divider)]" />
+        : <p className="px-3 pb-1.5 pt-2 text-[14px] font-medium text-[var(--oc-nav-text)]">{title}</p>}
+      <nav className="flex flex-col gap-0.5">
+        {children}
+      </nav>
+    </div>
   )
 }
 
@@ -540,38 +622,36 @@ function SidebarItem({
   icon: Icon,
   label,
   active,
-  compact = false,
+  collapsed,
   onClick,
 }: {
   icon: LucideIcon
   label: string
   active: boolean
-  compact?: boolean
+  collapsed: boolean
   onClick: () => void
 }) {
   return (
     <button
       type="button"
       aria-current={active ? 'page' : undefined}
+      aria-label={collapsed ? label : undefined}
+      title={collapsed ? label : undefined}
       onClick={onClick}
       className={[
-        'flex w-full items-center gap-3 rounded-[8px] px-3 text-left transition-colors',
-        compact ? 'py-2 text-[14px]' : 'py-2.5 text-[15px]',
+        'flex items-center rounded-[10px] text-[14px] transition-colors',
+        collapsed ? 'mx-auto h-10 w-12 justify-center' : 'w-full gap-3 px-3 py-2 text-left',
         active
-          ? 'bg-[var(--oc-accent-soft)] font-semibold text-[var(--oc-accent)]'
-          : (
-              compact
-                ? 'font-medium text-[var(--oc-muted)] hover:bg-[var(--oc-surface-hover)] hover:text-[var(--oc-text)]'
-                : 'font-medium text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-hover)] hover:text-[var(--oc-text)]'
-            ),
+          ? 'bg-[var(--oc-nav-active-bg)] font-semibold text-[var(--oc-nav-active-text)]'
+          : 'font-medium text-[var(--oc-nav-text)]/85 hover:bg-[var(--oc-nav-hover)] hover:text-[var(--oc-nav-text)]',
       ].join(' ')}
     >
       <Icon
         aria-hidden="true"
-        className={compact ? 'h-4 w-4' : 'h-[19px] w-[19px]'}
-        strokeWidth={active ? 2.3 : 1.9}
+        className="h-[18px] w-[18px] shrink-0"
+        strokeWidth={active ? 2.2 : 1.8}
       />
-      {label}
+      {!collapsed && <span className="truncate">{label}</span>}
     </button>
   )
 }
@@ -847,6 +927,17 @@ function AvatarImage({
       {initials}
     </span>
   )
+}
+
+
+const COLLAPSED_KEY = 'opencoach.sidebar.collapsed'
+
+function readCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
 }
 
 

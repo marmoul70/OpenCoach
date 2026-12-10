@@ -19,6 +19,16 @@ describe('RaceWeatherSection', () => {
     expect(await screen.findByText(/disponible 16 jours avant la course \(dans 15 jours\)/)).toBeTruthy()
   })
 
+  it('montre la météo habituelle avant l’ouverture des prévisions', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond({
+      status: 'too_early', days_until: 60, horizon_days: 16,
+      climate_lines: ['Début février, sur les 5 dernières années : 1 à 8 °C en moyenne.'],
+    })))
+    render(<RaceWeatherSection raceId="race-1" />)
+    expect(await screen.findByText('Météo habituelle à cette période')).toBeTruthy()
+    expect(screen.getByText(/1 à 8 °C en moyenne/)).toBeTruthy()
+  })
+
   it('affiche les prévisions et les consignes', async () => {
     vi.stubGlobal('fetch', vi.fn(() => respond({
       status: 'ok',

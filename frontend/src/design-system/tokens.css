@@ -31,6 +31,16 @@
   /* Zones d'intensité : mêmes couleurs sur la carte, les courbes et le plan */
   --oc-zone-1: #3fae6a; /* vert : choix de l'athlète, seule exception à la règle « aucun vert » */
   --oc-neutral-mark: #9aa3b2; /* gris ardoise des barres et courbes neutres */
+
+  /* Menu latéral (PC) : panneau nuit flottant, élément actif en pastille claire. */
+  --oc-nav-bg: #141a2b;
+  --oc-nav-border: transparent;
+  --oc-nav-text: #eef1f7;
+  --oc-nav-muted: #9aa2b6;
+  --oc-nav-hover: rgba(255, 255, 255, 0.08);
+  --oc-nav-divider: rgba(255, 255, 255, 0.14);
+  --oc-nav-active-bg: #ffffff;
+  --oc-nav-active-text: #141a2b;
   --oc-zone-2: #3c8dde;
   --oc-zone-3: #f2b33d;
   --oc-zone-4: #f07b2b;
@@ -128,6 +138,8 @@
   --oc-brand-700: #9db4ff;
 
   --oc-page: #0c0e10;
+  --oc-nav-bg: #151a26;
+  --oc-nav-border: #262c31;
   --oc-surface: #14181b;
   --oc-surface-raised: #1a1f23;
   --oc-surface-muted: #1b2024;

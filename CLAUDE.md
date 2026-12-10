@@ -203,6 +203,15 @@ bash ./scripts/maintenance/shellcheck.sh
    (`weather/race_climate.py`, archive Open-Meteo, même période ± 7 j sur 5 ans, cache 24 h, `climate_lines` dans
    `GET /api/races/{id}/weather`). Fiche de course et PDF : météo (prévue ou habituelle) et matériel conseillé à cocher
    (`sheetWeather`, `sheetGear` dans `raceSheetPdf.ts`), à la place de la liste générique du plan.
+21. ✅ Navigation et pages (PR #162) : page d'une course `/races/<id>` (`modules/races/raceRoute.ts`, `openRacePage`,
+   panneau latéral supprimé ; `RaceDetails` sur deux colonnes en PC — parcours, préparation, plan / heure, fiche, météo,
+   matériel, résultat — et une colonne réordonnée en mobile via `contents` + `order-*`) ; le prochain objectif
+   d'Aujourd'hui ouvre sa page ; `navigate` d'`App.tsx` émet `popstate` pour que les sous-pages suivent l'adresse.
+   Page Nutrition `/nutrition` (`modules/nutrition/NutritionPage.tsx` : objectifs par heure, produits, quantités de la
+   prochaine course), sortie du profil sportif, dans les raccourcis. Menu latéral PC refait : panneau nuit flottant
+   (jetons `--oc-nav-*`), rubriques Principal / Raccourcis / Compte, élément actif en pastille claire, carte du profil
+   en bas, repliable en icônes (`opencoach.sidebar.collapsed`, `data-sidebar` sur `<html>`, décalage
+   `--oc-sidebar-offset` dans `index.css`). Météo habituelle aussi dans la carte météo de la page d'une course.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

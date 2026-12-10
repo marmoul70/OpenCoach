@@ -1,6 +1,6 @@
 /**
- * Fiche de course à emporter : une page compacte, imprimable ou à
- * enregistrer en PDF (ou en capture sur le téléphone).
+ * Fiche de course à emporter, ouverte dans un panneau latéral : une page
+ * compacte, imprimable ou à enregistrer en PDF (ou en capture sur le téléphone).
  */
 
 import { useEffect, useState } from 'react'
@@ -74,7 +74,14 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
   const planSections = plan?.sections.filter(section => PLAN_SECTIONS.includes(section.title) && !(section.title === 'Matériel' && gearGroups.length > 0)) ?? []
 
   return createPortal(
-    <div id="oc-race-sheet" role="dialog" aria-modal="true" aria-label="Fiche de course" className="fixed inset-0 z-[90] overflow-y-auto bg-[var(--oc-surface)]">
+    <div id="oc-race-sheet" role="dialog" aria-modal="true" aria-label="Fiche de course" className="fixed inset-0 z-[90]">
+      <button
+        type="button"
+        aria-label="Fermer"
+        onClick={onClose}
+        className="oc-no-print absolute inset-0 bg-slate-950/25"
+      />
+      <div className="oc-sheet-panel absolute inset-y-0 right-0 flex h-[100dvh] w-full flex-col overflow-y-auto bg-[var(--oc-surface)] shadow-[-12px_0_32px_rgba(15,23,42,0.12)] md:w-[min(760px,56vw)] md:min-w-[520px]">
       <div className="oc-no-print sticky top-0 z-10 flex items-center gap-2 border-b border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3">
         <p className="flex-1 text-[14px] font-semibold text-[var(--oc-text)]">Fiche de course</p>
         {!standalone && (
@@ -217,6 +224,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
           </p>
         </article>
       )}
+      </div>
     </div>,
     document.body,
   )

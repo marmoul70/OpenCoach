@@ -33,12 +33,16 @@ describe('LibraryPage', () => {
     render(<LibraryPage />)
     expect(await screen.findByText('Seuil 1 long')).toBeTruthy()
     expect(screen.getByText('2 séances dans 2 familles.', { exact: false })).toBeTruthy()
-    expect(screen.queryByText('À éviter : arrondir le dos.')).toBeNull()
+    // Fiche d'exécution dans un panneau latéral : à faire / à éviter.
     fireEvent.click(screen.getByRole('button', { name: 'Comment faire : Rowing élastique' }))
-    expect(screen.getByText('Serre les omoplates.', { exact: false })).toBeTruthy()
-    expect(screen.getByText('À éviter : arrondir le dos.')).toBeTruthy()
+    const panel = await screen.findByRole('dialog', { name: 'Rowing élastique' })
+    expect(panel.textContent).toContain('Serre les omoplates.')
+    expect(panel.textContent).toContain('Arrondir le dos.')
+    fireEvent.click(screen.getAllByRole('button', { name: 'Fermer' })[0])
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Seuil 1 (SV1)' }))
+    // Choix de la famille : liste avec sigles.
+    fireEvent.click(screen.getByRole('button', { name: /Famille de séances/ }))
+    fireEvent.click(screen.getByRole('option', { name: /SV1/ }))
     expect(screen.queryByText('Haut du corps · Base')).toBeNull()
     expect(screen.getByText('Seuil 1 long')).toBeTruthy()
   })

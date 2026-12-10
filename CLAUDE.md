@@ -211,7 +211,14 @@ bash ./scripts/maintenance/shellcheck.sh
    prochaine course), sortie du profil sportif, dans les raccourcis. Menu latéral PC refait (PR #162, #163) : bandeau
    nuit sur toute la hauteur (jetons `--oc-nav-*`, pas d'effet carte), rubriques Principal / Raccourcis (pas de rubrique
    Compte : la carte du profil en bas y mène), élément actif en pastille claire ; la zone du titre plie/déplie le menu
-   en icônes (`opencoach.sidebar.collapsed`, `data-sidebar` sur `<html>`, décalage `--oc-sidebar-offset` dans `index.css`). Météo habituelle aussi dans la carte météo de la page d'une course.
+   en icônes (`opencoach.sidebar.collapsed`, `data-sidebar` sur `<html>`, décalage `--oc-sidebar-offset` dans `index.css`).
+   Carte du profil en bas du menu réduite à « Profil » (avatar + badge des non lues) ; menu replié : bulle avec le nom au
+   survol (position fixe calculée, la liste défile). Fiche de course dans un panneau latéral (`.oc-sheet-panel`, règles
+   d'impression ajustées) ; montées/descentes d'une sortie : résumé + 3 plus marquantes, liste complète en `SidePanel`
+   (choisir un tronçon referme et remonte à la carte) ; bibliothèque : choix de famille en liste déroulante à sigles
+   (`library/FamilySelect.tsx`, EF, SV1, SV2, VMA, D+, D−, SL…) et fiche d'exercice « À faire / À éviter » en `SidePanel`
+   (prévue pour accueillir des images). Cartes Leaflet isolées (`.leaflet-container { isolation: isolate }`) pour rester
+   sous les panneaux. Météo habituelle aussi dans la carte météo de la page d'une course.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

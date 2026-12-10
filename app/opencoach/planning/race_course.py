@@ -115,6 +115,8 @@ class PaceContext:
     primary: bool = True
     fluids_per_hour: float | None = None
     carbohydrates_per_hour: float | None = None
+    # Glucides du gel habituel de l'athlète (sinon 25 g).
+    gel_carbs_g: float | None = None
 
 
 # --------------------------------------------------------------------------
@@ -778,7 +780,7 @@ def _waypoint_passes(
             )
             gap = max(0.0, (next_arrival or total) - arrival)
             if gap >= 10:
-                gels = max(1, round(carbs * gap / 60 / _GEL_CARBS_G))
+                gels = max(1, round(carbs * gap / 60 / (context.gel_carbs_g or _GEL_CARBS_G)))
                 destination = (
                     "la prochaine" if next_arrival != total else "l'arrivée"
                 )

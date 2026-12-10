@@ -11,13 +11,14 @@ import { FileDown, Printer, X } from 'lucide-react'
 import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 
 import { buildPdf, isStandaloneApp, sharePdf } from '../../../core/pdf/simplePdf'
+import { fetchRaceGear, type RaceGear } from '../../../core/equipment/gearApi'
 import { fetchRaceCourse, type RaceCourse } from '../raceCourseApi'
 import { fetchRacePlan, type RacePlan } from '../racePlanApi'
 import { fetchPreviousEdition, type PreviousEditionResponse } from '../raceEditionApi'
 import { fetchRaceWeather, type RaceWeatherResponse } from '../raceWeatherApi'
 import type { Race } from '../types'
 import { clockTime, formatDate, heatFluidsNote } from './utils'
-import { KIND_LABELS, PLAN_SECTIONS, km, raceSheetBlocks, sheetFileName, time } from './raceSheetPdf'
+import { KIND_LABELS, PLAN_SECTIONS, km, raceSheetBlocks, sheetFileName, sheetGear, sheetWeather, time } from './raceSheetPdf'
 
 function Passage({ start, minutes }: { start: string | undefined, minutes: number | null }) {
   const clock = clockTime(start, minutes)
@@ -34,17 +35,19 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
   const [course, setCourse] = useState<RaceCourse | null>(null)
   const [weather, setWeather] = useState<RaceWeatherResponse | null>(null)
   const [edition, setEdition] = useState<PreviousEditionResponse | null>(null)
+  const [gear, setGear] = useState<RaceGear | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let active = true
-    Promise.allSettled([fetchRacePlan(race.id), fetchRaceCourse(race.id), fetchRaceWeather(race.id), fetchPreviousEdition(race.id)])
-      .then(([planResult, courseResult, weatherResult, editionResult]) => {
+    Promise.allSettled([fetchRacePlan(race.id), fetchRaceCourse(race.id), fetchRaceWeather(race.id), fetchPreviousEdition(race.id), fetchRaceGear(race.id)])
+      .then(([planResult, courseResult, weatherResult, editionResult, gearResult]) => {
         if (!active) return
         if (planResult.status === 'fulfilled') setPlan(planResult.value)
         if (courseResult.status === 'fulfilled') setCourse(courseResult.value)
         if (weatherResult.status === 'fulfilled') setWeather(weatherResult.value)
         if (editionResult.status === 'fulfilled') setEdition(editionResult.value)
+        if (gearResult.status === 'fulfilled') setGear(gearResult.value)
         setLoading(false)
       })
     return () => { active = false }
@@ -59,14 +62,16 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
   const standalone = isStandaloneApp()
 
   async function exportPdf() {
-    const bytes = buildPdf(raceSheetBlocks({ race, plan, course, weather, edition }))
+    const bytes = buildPdf(raceSheetBlocks({ race, plan, course, weather, edition, gear }))
     await sharePdf(bytes, sheetFileName(race), `Fiche de course · ${race.name}`)
   }
 
   const total = course?.total_minutes ?? plan?.recommended_time_minutes ?? race.targetTimeMinutes ?? null
   const elevation = course?.elevation_gain_m ?? race.elevationGainM
   const aidStations = course?.waypoints.filter(item => item.kind === 'aid' || item.kind === 'point') ?? []
-  const planSections = plan?.sections.filter(section => PLAN_SECTIONS.includes(section.title)) ?? []
+  const gearGroups = sheetGear(gear)
+  const forecast = sheetWeather(weather)
+  const planSections = plan?.sections.filter(section => PLAN_SECTIONS.includes(section.title) && !(section.title === 'Matériel' && gearGroups.length > 0)) ?? []
 
   return createPortal(
     <div id="oc-race-sheet" role="dialog" aria-modal="true" aria-label="Fiche de course" className="fixed inset-0 z-[90] overflow-y-auto bg-[var(--oc-surface)]">
@@ -125,11 +130,11 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
             </section>
           )}
 
-          {weather?.status === 'ok' && weather.advice && (
+          {forecast && (
             <section>
-              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Météo prévue</h2>
+              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">{forecast.title}</h2>
               <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px]">
-                {weather.advice.map(line => <li key={line}>{line}</li>)}
+                {forecast.lines.map(line => <li key={line}>{line}</li>)}
               </ul>
             </section>
           )}
@@ -182,6 +187,25 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
               </ul>
             </section>
           ))}
+
+          {gearGroups.length > 0 && (
+            <section>
+              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Matériel à préparer</h2>
+              {gearGroups.map(group => (
+                <div key={group.title} className="mt-1">
+                  <p className="text-[13px] font-semibold">{group.title}</p>
+                  <ul className="mt-0.5 space-y-0.5 text-[13px]">
+                    {group.lines.map(line => (
+                      <li key={line} className="flex items-start gap-2">
+                        <span aria-hidden="true" className="mt-[3px] inline-block h-3.5 w-3.5 shrink-0 rounded-[3px] border border-[var(--oc-text-secondary)]" />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          )}
 
           {!course && (
             <p className="oc-no-print text-[13px] text-[var(--oc-muted)]">

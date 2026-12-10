@@ -22,6 +22,8 @@ export interface RaceWeatherResponse {
   weather?: RaceWeather
   advice?: string[]
   fluids_per_hour_ml?: number | null
+  // Avant J-16 : météo habituelle de la période (5 dernières années).
+  climate_lines?: string[]
 }
 
 export async function fetchRaceWeather(raceId: string): Promise<RaceWeatherResponse> {

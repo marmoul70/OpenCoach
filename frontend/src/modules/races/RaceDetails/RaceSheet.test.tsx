@@ -29,6 +29,7 @@ describe('RaceSheet', () => {
           verdict: 'realistic', summary: '',
           sections: [
             { title: 'Alimentation', items: ['Un gel toutes les 40 min.'] },
+            { title: 'Matériel', items: ['Liste générique.'] },
             { title: 'Derniers jours', items: ['Dors bien.'] },
           ],
         })
@@ -43,6 +44,15 @@ describe('RaceSheet', () => {
             advice: 'Petites foulées.',
           }],
           waypoints: [{ name: 'Ravito sommet', kind: 'aid', distance_km: 4, latitude: 0, longitude: 0, arrival_minutes: 40, advice: 'Remplis les flasques.' }],
+        })
+      }
+      if (url.endsWith('/gear')) {
+        return json({
+          duration_minutes: 90, weather_used: false,
+          items: [
+            { category: 'poles', label: 'Bâtons', level: 'advised', reason: '', often_mandatory: false, owned: ['Leki Ultratrail'] },
+            { category: 'jacket', label: 'Veste imperméable', level: 'essential', reason: '', often_mandatory: true, owned: [] },
+          ],
         })
       }
       if (url.endsWith('/previous-edition')) {
@@ -61,6 +71,10 @@ describe('RaceSheet', () => {
     expect(screen.getByText('Pluie probable : veste imperméable.')).toBeTruthy()
     expect(screen.getByText('Un gel toutes les 40 min.')).toBeTruthy()
     expect(screen.queryByText('Dors bien.')).toBeNull()
+    // Matériel conseillé à cocher, à la place de la liste générique du plan.
+    expect(screen.getByText('Bâtons : Leki Ultratrail')).toBeTruthy()
+    expect(screen.getByText('Veste imperméable (souvent obligatoire)')).toBeTruthy()
+    expect(screen.queryByText('Liste générique.')).toBeNull()
     expect(screen.getByText(/objectif 1 h 30/)).toBeTruthy()
     // Heure de passage : départ 7 h 30 + 40 min.
     expect(screen.getAllByText(/8 h 10/).length).toBeGreaterThan(0)
@@ -83,6 +97,22 @@ describe('RaceSheet', () => {
   })
 })
 
+
+describe('raceSheetBlocks', () => {
+  it('reprend la météo habituelle avant J-16 et le matériel à cocher', async () => {
+    const { raceSheetBlocks } = await import('./raceSheetPdf')
+    const blocks = raceSheetBlocks({
+      race, plan: null, course: null, edition: null,
+      weather: { status: 'too_early', days_until: 60, horizon_days: 16, climate_lines: ['En mi-mars : 2 à 12 °C.'] },
+      gear: { duration_minutes: 90, weather_used: false, items: [{ category: 'lamp', label: 'Frontale', level: 'essential', reason: '', often_mandatory: true, owned: [] }] },
+    })
+    const texts = blocks.map(block => ('text' in block ? block.text : ''))
+    expect(texts).toContain('Météo habituelle à cette période')
+    expect(texts).toContain('En mi-mars : 2 à 12 °C.')
+    expect(texts).toContain('Matériel à préparer')
+    expect(texts).toContain('[  ] Frontale (souvent obligatoire)')
+  })
+})
 
 describe('clockTime', () => {
   it('ajoute le temps de course à l’heure de départ', async () => {

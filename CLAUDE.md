@@ -214,8 +214,8 @@ bash ./scripts/maintenance/shellcheck.sh
    en icônes (`opencoach.sidebar.collapsed`, `data-sidebar` sur `<html>`, décalage `--oc-sidebar-offset` dans `index.css`).
    Carte du profil en bas du menu réduite à « Profil » (avatar + badge des non lues) ; menu replié : bulle avec le nom au
    survol (position fixe calculée, la liste défile). Fiche de course dans un panneau latéral (`.oc-sheet-panel`, règles
-   d'impression ajustées) ; montées/descentes d'une sortie : résumé + 3 plus marquantes, liste complète en `SidePanel`
-   (choisir un tronçon referme et remonte à la carte) ; bibliothèque : choix de famille en liste déroulante à sigles
+   d'impression ajustées) ; « Tes passages » (classement sous chaque montée/descente et « Même boucle ») ouvre la
+   liste des passages dans un `SidePanel` titré par le tronçon (PR #165, la carte des montées est restée telle quelle) ; bibliothèque : choix de famille en liste déroulante à sigles
    (`library/FamilySelect.tsx`, EF, SV1, SV2, VMA, D+, D−, SL…) et fiche d'exercice « À faire / À éviter » en `SidePanel`
    (prévue pour accueillir des images). Cartes Leaflet isolées (`.leaflet-container { isolation: isolate }`) pour rester
    sous les panneaux. Météo habituelle aussi dans la carte météo de la page d'une course.

@@ -1,7 +1,9 @@
 /** Classement d'une sortie parmi tes passages au même endroit (montée, descente ou boucle). */
 
-import { Trophy } from 'lucide-react'
+import { ChevronRight, Trophy } from 'lucide-react'
 import { useState } from 'react'
+
+import { SidePanel } from '../../../components/ui/SidePanel'
 
 import type { PassageEffort, PassageRanking } from '../../../core/activities/passagesApi'
 import type { ActivityRef } from '../activityRoute'
@@ -43,35 +45,51 @@ function EffortRow({ effort, best, onOpen }: { effort: PassageEffort, best: numb
   )
 }
 
-/** Ligne de classement et liste dépliable des passages. */
-export function PassagesSummary({ ranking, onOpen }: { ranking: PassageRanking, onOpen: (ref: ActivityRef) => void }) {
+/** Ligne de classement ; la liste des passages s'ouvre dans un panneau latéral. */
+export function PassagesSummary({
+  ranking,
+  onOpen,
+  title = 'Tes passages',
+}: {
+  ranking: PassageRanking
+  onOpen: (ref: ActivityRef) => void
+  /** Nom du tronçon, en titre du panneau. */
+  title?: string
+}) {
   const [open, setOpen] = useState(false)
   const best = Math.min(...ranking.efforts.map(effort => effort.duration_seconds))
   return (
     <div className="mt-1.5">
       <button
         type="button"
-        aria-expanded={open}
-        onClick={() => setOpen(value => !value)}
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
         className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[13px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-accent-soft)]"
       >
         {ranking.rank === 1 && <Trophy className="h-3.5 w-3.5" aria-hidden="true" />}
         {rankLabel(ranking)}
-        <span className="font-normal text-[var(--oc-muted)]">· {open ? 'masquer' : 'voir'}</span>
+        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {open && (
-        <div className="mt-1 space-y-0.5">
-          {ranking.efforts.map(effort => (
-            <EffortRow key={`${effort.activity_id}-${effort.current}`} effort={effort} best={best} onOpen={onOpen} />
-          ))}
+        <SidePanel open eyebrow="Tes passages" title={title} onClose={() => setOpen(false)}>
+          <p className="mb-3 flex items-center gap-1.5 text-[15px] font-semibold text-[var(--oc-text)]">
+            {ranking.rank === 1 && <Trophy className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />}
+            {rankLabel(ranking)}
+          </p>
+          <div className="space-y-0.5 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2">
+            {ranking.efforts.map(effort => (
+              <EffortRow key={`${effort.activity_id}-${effort.current}`} effort={effort} best={best} onOpen={onOpen} />
+            ))}
+          </div>
           {ranking.count > ranking.efforts.length && (
-            <p className="px-2 pt-1 text-[13px] text-[var(--oc-muted)]">
+            <p className="mt-2 px-1 text-[13px] text-[var(--oc-muted)]">
               {ranking.efforts.findIndex(effort => effort.current) + 1 !== ranking.rank
                 ? `Les ${ranking.efforts.length - 1} meilleurs temps, puis cette sortie.`
                 : `Les ${ranking.efforts.length} meilleurs temps sur ${ranking.count}.`}
             </p>
           )}
-        </div>
+          <p className="mt-3 px-1 text-[13px] text-[var(--oc-muted)]">Touche une date pour ouvrir la sortie correspondante.</p>
+        </SidePanel>
       )}
     </div>
   )
@@ -84,7 +102,7 @@ export function RoutePassagesCard({ route, onOpen }: { route: PassageRanking | n
     <section className={CARD} aria-label="Même boucle">
       <h2 className={CARD_TITLE}>Même boucle</h2>
       <p className="mt-1 text-[13px] text-[var(--oc-muted)]">Tes sorties sur ce parcours, temps en mouvement.</p>
-      <PassagesSummary ranking={route} onOpen={onOpen} />
+      <PassagesSummary ranking={route} onOpen={onOpen} title="Même boucle" />
     </section>
   )
 }

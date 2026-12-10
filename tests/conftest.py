@@ -77,6 +77,19 @@ def protect_production_database(
 @pytest.fixture(
     autouse=True,
 )
+def clear_activity_preview_cache():
+    """Chaque test part d'un cache de vignettes vide."""
+
+    from opencoach.services.activity_previews import clear_preview_cache
+
+    clear_preview_cache()
+    yield
+    clear_preview_cache()
+
+
+@pytest.fixture(
+    autouse=True,
+)
 def isolate_system_alert_state(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

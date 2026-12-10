@@ -229,6 +229,12 @@ bash ./scripts/maintenance/shellcheck.sh
    dans Réglages → Notifications, activé par défaut), `services/noon_checkin_reminder.py` : entre 12 h et 13 h (Paris),
    une fois par jour, si aucun check-in du jour. Porté par la tâche COROS des 15 min (`sync_coros._run_watchdog`), pas de
    nouveau timer systemd. Le rappel du matin (`checkin`, conditionnel) reste à part.
+24. ✅ Audit du 2026-12-10 (PR #169) : vignettes de la liste des activités gardées en mémoire
+   (`services/activity_previews.py`, empreinte = id + taille de chaque flux lue sans charger les données ; période « Tout »
+   3,1 s → 0,05 s ; cache vidé à chaque test par `conftest.py`) ; faille npm `source-map-js` corrigée, dépendances
+   frontend mises à jour dans leurs plages ; **oxlint figé en 1.78.0** (les versions récentes plantent en « Illegal
+   instruction » sur le processeur de la VM). `data/backups` en 700. Restent à décider par l'athlète : purge des copies
+   d'avant migration (`data/backups/avant-*.db`, ~390 Mo, jamais purgées), 7 séances de test de novembre encore « prévues ».
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

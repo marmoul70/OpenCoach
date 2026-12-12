@@ -1,3 +1,5 @@
+import { PriceTag } from '../../../budget/PriceTag'
+
 import {
   Bike,
 } from 'lucide-react'
@@ -248,6 +250,8 @@ export function BikeRow({
             ? 'Entretien à prévoir'
             : 'OK'}
         </span>
+
+        {!editing && <PriceTag kind="bike" refId={bike.id} name={gearName(bike.brand, bike.model)} />}
       </div>
 
       {progress !== undefined && (

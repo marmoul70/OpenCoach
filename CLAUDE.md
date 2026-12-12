@@ -257,6 +257,15 @@ bash ./scripts/maintenance/shellcheck.sh
    comparaison (sorties de même sport, durée, relief et FC sur 90 jours, allure équivalente à plat ; répétitions de même format)
    et « Et maintenant » lié à la prochaine séance ; `services/session_debrief.py` rassemble les données (météo lue avant toute
    écriture). Stocké dans `session_execution_analyses.insights` (JSON, migration `b2d4f6a8c0e3`, NULL pour les anciens).
+29. ✅ Page Budget (PR #174, `/budget`, `modules/budget/`) : une seule table de dépenses `budget_entries` (migration
+   `c4e6a8b0d2f5`, `kind` + `ref_id` sans clé étrangère : plusieurs achats par élément, la dépense survit à la suppression de
+   l'élément), `services/budget.py`, `api/budget.py` (`GET /api/budget`, `POST/PUT/DELETE /api/budget/entries`, `new_item` crée
+   l'élément au bon endroit ; une course se choisit dans la liste). Année = date d'achat, sinon date de la course. Panneau
+   `BudgetPanel` monté une fois dans `App.tsx` (`openBudgetPanel`), étiquette `PriceTag` sur chaque chaussure, vélo, montre,
+   matériel, produit et course ; état partagé `core/budget/budgetStore.ts`. Catégories d'habillement ajoutées au catalogue
+   (`CLOTHING_CATEGORIES`, liste reprise dans `BudgetPanel.tsx`). Péremption des produits (`expires_on` par achat, « Je n'en ai
+   plus » = `finished`) : encart sur Budget et Nutrition, notification `nutrition_expiry` à 30 jours puis une fois périmé
+   (`services/nutrition_expiry.py`, portée par la tâche COROS des 15 min, 9 h–20 h, un seul message groupé).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -265,7 +274,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `b2d4f6a8c0e3` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `c4e6a8b0d2f5` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

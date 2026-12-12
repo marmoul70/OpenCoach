@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { useToast } from '../../../components/ui/ToastProvider'
+import { createBudgetEntry, type EntryFields } from '../../../core/budget/budgetStore'
 import {
   createProduct,
   deleteProduct,
@@ -17,6 +18,9 @@ import {
   type ProductInput,
   type ProductKind,
 } from '../../../core/nutrition/productsApi'
+import { ExpiryNote, PriceTag } from '../../budget/PriceTag'
+import { emptyPurchase, purchaseToFields } from '../../budget/purchase'
+import { PurchaseFields } from '../../budget/PurchaseFields'
 
 const KINDS: { key: ProductKind, label: string }[] = [
   { key: 'gel', label: 'Gel' },
@@ -85,16 +89,20 @@ function details(item: NutritionProduct): string {
   ].filter(Boolean).join(' · ')
 }
 
-function ProductForm({ initial, submitLabel, onSubmit, onCancel }: {
+function ProductForm({ initial, submitLabel, withPurchase = false, onSubmit, onCancel }: {
   initial: Draft
   submitLabel: string
-  onSubmit: (input: ProductInput) => Promise<void>
+  /** Création : tarif et péremption se saisissent avec le reste. */
+  withPurchase?: boolean
+  onSubmit: (input: ProductInput, purchase: EntryFields | null) => Promise<void>
   onCancel: () => void
 }) {
   const [draft, setDraft] = useState<Draft>(initial)
   const [busy, setBusy] = useState(false)
+  const [purchase, setPurchase] = useState(() => emptyPurchase())
+  const fields = withPurchase ? purchaseToFields(purchase) : null
   const carbs = number(draft.carbs)
-  const valid = draft.name.trim() !== '' && carbs != null && carbs > 0
+  const valid = fields !== undefined && draft.name.trim() !== '' && carbs != null && carbs > 0
   const portion = draft.kind === 'drink' ? 'par dose' : 'par portion'
 
   async function submit(event: React.FormEvent) {
@@ -102,7 +110,7 @@ function ProductForm({ initial, submitLabel, onSubmit, onCancel }: {
     if (!valid) return
     setBusy(true)
     try {
-      await onSubmit(toInput(draft))
+      await onSubmit(toInput(draft), fields ?? null)
     } finally {
       setBusy(false)
     }
@@ -143,6 +151,7 @@ function ProductForm({ initial, submitLabel, onSubmit, onCancel }: {
             <input className={`${FIELD} mt-1`} inputMode="decimal" value={draft.volume} placeholder="Ex. 500 (une flasque)" onChange={event => setDraft({ ...draft, volume: event.target.value })} />
           </label>
         )}
+        {withPurchase && <PurchaseFields draft={purchase} onChange={setPurchase} nutrition />}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button type="button" onClick={onCancel} className="h-10 rounded-[10px] px-4 text-[14px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface)]">
@@ -174,12 +183,16 @@ export function NutritionProductsSection() {
   const order = new Map(KINDS.map((kind, index) => [kind.key, index]))
   const sorted = [...(items ?? [])].sort((a, b) => (order.get(a.kind) ?? 9) - (order.get(b.kind) ?? 9) || a.name.localeCompare(b.name))
 
-  async function add(input: ProductInput) {
+  async function add(input: ProductInput, purchase: EntryFields | null) {
     try {
       const created = await createProduct(input)
       setItems(current => [...(current ?? []), created])
       setAdding(false)
       toast({ type: 'success', title: 'Produit ajouté', message: created.name })
+      if (purchase) {
+        await createBudgetEntry({ ...purchase, kind: 'nutrition', ref_id: created.id })
+          .catch(() => toast({ type: 'error', title: 'Tarif non enregistré', message: 'Ajoute-le depuis la ligne du produit.' }))
+      }
     } catch (error) {
       toast({ type: 'error', title: 'Ajout impossible', message: error instanceof Error ? error.message : '' })
     }
@@ -227,7 +240,7 @@ export function NutritionProductsSection() {
 
       {adding && (
         <div className="mt-4">
-          <ProductForm initial={EMPTY} submitLabel="Ajouter" onSubmit={add} onCancel={() => setAdding(false)} />
+          <ProductForm initial={EMPTY} submitLabel="Ajouter" withPurchase onSubmit={add} onCancel={() => setAdding(false)} />
         </div>
       )}
 
@@ -243,13 +256,15 @@ export function NutritionProductsSection() {
             {editingId === item.id ? (
               <ProductForm initial={toDraft(item)} submitLabel="Enregistrer" onSubmit={input => save(item.id, input)} onCancel={() => setEditingId(null)} />
             ) : (
-              <div className={`flex items-center gap-3 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 ${item.active ? '' : 'opacity-60'}`}>
-                <div className="min-w-0 flex-1">
+              <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 ${item.active ? '' : 'opacity-60'}`}>
+                <div className="min-w-[60%] flex-1 sm:min-w-0">
                   <p className="break-words text-[15px] font-semibold text-[var(--oc-text)]">
                     {[item.brand, item.name].filter(Boolean).join(' ')}
                   </p>
                   <p className="text-[13px] text-[var(--oc-muted)]">{item.kind_label} · {details(item)}</p>
+                  <ExpiryNote refId={item.id} />
                 </div>
+                <PriceTag kind="nutrition" refId={item.id} name={item.name} />
                 <button
                   type="button"
                   onClick={() => void save(item.id, { ...toInput(toDraft(item)), active: !item.active })}

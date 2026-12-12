@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { useToast } from '../../components/ui/ToastProvider'
+import { createBudgetEntry, type EntryFields } from '../../core/budget/budgetStore'
 import {
   createGear,
   deleteGear,
@@ -18,6 +19,9 @@ import {
   type GearInput,
   type GearItem,
 } from '../../core/equipment/gearApi'
+import { PriceTag } from '../budget/PriceTag'
+import { emptyPurchase, purchaseToFields } from '../budget/purchase'
+import { PurchaseFields } from '../budget/PurchaseFields'
 
 const EMPTY: GearInput = { category: 'poles', name: '', brand: '', notes: '', active: true }
 
@@ -27,24 +31,29 @@ function GearForm({
   categories,
   initial,
   submitLabel,
+  withPurchase = false,
   onSubmit,
   onCancel,
 }: {
   categories: GearCategory[]
   initial: GearInput
   submitLabel: string
-  onSubmit: (input: GearInput) => Promise<void>
+  onSubmit: (input: GearInput, purchase: EntryFields | null) => Promise<void>
+  /** Création : le tarif se saisit avec le reste. */
+  withPurchase?: boolean
   onCancel: () => void
 }) {
   const [draft, setDraft] = useState<GearInput>(initial)
   const [busy, setBusy] = useState(false)
+  const [purchase, setPurchase] = useState(() => emptyPurchase())
+  const fields = withPurchase ? purchaseToFields(purchase) : null
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    if (!draft.name.trim()) return
+    if (!draft.name.trim() || fields === undefined) return
     setBusy(true)
     try {
-      await onSubmit(draft)
+      await onSubmit(draft, fields)
     } finally {
       setBusy(false)
     }
@@ -71,12 +80,13 @@ function GearForm({
           Note (facultatif)
           <input className={`${FIELD} mt-1`} value={draft.notes ?? ''} maxLength={300} placeholder="Ex. 125 cm, pliables" onChange={event => setDraft({ ...draft, notes: event.target.value })} />
         </label>
+        {withPurchase && <PurchaseFields draft={purchase} onChange={setPurchase} optional />}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button type="button" onClick={onCancel} className="h-10 rounded-[10px] px-4 text-[14px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface)]">
           Annuler
         </button>
-        <button type="submit" disabled={busy || !draft.name.trim()} className="h-10 rounded-[10px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white disabled:opacity-50">
+        <button type="submit" disabled={busy || !draft.name.trim() || fields === undefined} className="h-10 rounded-[10px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white disabled:opacity-50">
           {submitLabel}
         </button>
       </div>
@@ -110,12 +120,16 @@ export function GearSection() {
     groups.set(item.category_label, [...(groups.get(item.category_label) ?? []), item])
   }
 
-  async function add(input: GearInput) {
+  async function add(input: GearInput, purchase: EntryFields | null) {
     try {
       const created = await createGear(input)
       setItems(current => [...(current ?? []), created])
       setAdding(false)
       toast({ type: 'success', title: 'Matériel ajouté', message: created.name })
+      if (purchase) {
+        await createBudgetEntry({ ...purchase, kind: 'gear', ref_id: created.id })
+          .catch(() => toast({ type: 'error', title: 'Tarif non enregistré', message: 'Ajoute-le depuis la ligne du matériel.' }))
+      }
     } catch (error) {
       toast({ type: 'error', title: 'Ajout impossible', message: error instanceof Error ? error.message : '' })
     }
@@ -163,7 +177,7 @@ export function GearSection() {
 
       {adding && categories.length > 0 && (
         <div className="mt-4">
-          <GearForm categories={categories} initial={EMPTY} submitLabel="Ajouter" onSubmit={add} onCancel={() => setAdding(false)} />
+          <GearForm categories={categories} initial={EMPTY} submitLabel="Ajouter" withPurchase onSubmit={add} onCancel={() => setAdding(false)} />
         </div>
       )}
 
@@ -189,8 +203,8 @@ export function GearSection() {
                       onCancel={() => setEditingId(null)}
                     />
                   ) : (
-                    <div className={`flex items-center gap-3 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 ${item.active ? '' : 'opacity-60'}`}>
-                      <div className="min-w-0 flex-1">
+                    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 ${item.active ? '' : 'opacity-60'}`}>
+                      <div className="min-w-[60%] flex-1 sm:min-w-0">
                         <p className="truncate text-[15px] font-semibold text-[var(--oc-text)]">
                           {[item.brand, item.name].filter(Boolean).join(' ')}
                         </p>
@@ -200,6 +214,7 @@ export function GearSection() {
                           </p>
                         )}
                       </div>
+                      <PriceTag kind="gear" refId={item.id} name={item.name} />
                       <button
                         type="button"
                         onClick={() => void save(item.id, { category: item.category, name: item.name, brand: item.brand, notes: item.notes, active: !item.active })}

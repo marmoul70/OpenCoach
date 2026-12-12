@@ -339,6 +339,9 @@ def _run_watchdog() -> None:
     from opencoach.services.noon_checkin_reminder import (
         send_noon_checkin_reminders_safely,
     )
+    from opencoach.services.nutrition_expiry import (
+        send_expiry_reminders_safely,
+    )
     from opencoach.services.sync_watchdog import run_watchdog_safely
 
     with SessionLocal() as session:
@@ -346,6 +349,7 @@ def _run_watchdog() -> None:
         # Tâche lancée toutes les 15 minutes : elle porte aussi le rappel
         # de ressenti de midi (envoyé une fois, entre 12 h et 13 h).
         send_noon_checkin_reminders_safely(session)
+        send_expiry_reminders_safely(session)
 
 
 if __name__ == "__main__":

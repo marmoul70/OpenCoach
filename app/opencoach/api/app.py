@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from opencoach.api.budget import router as budget_router
 from opencoach.api.auth import router as auth_router
 from opencoach.api.push import router as push_router
 from opencoach.api.notifications import router as notifications_router
@@ -87,6 +88,7 @@ def create_app() -> FastAPI:
     app.include_router(session_swap_router)
     app.include_router(season_review_router)
     app.include_router(race_calendar_router)
+    app.include_router(budget_router)
     app.include_router(return_to_training_router)
     app.include_router(admin_accounts_router)
     app.include_router(training_stats_router)

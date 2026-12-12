@@ -29,6 +29,7 @@ export type Page =
   | 'season'
   | 'equipment'
   | 'nutrition'
+  | 'budget'
   | 'admin'
 
 
@@ -57,6 +58,7 @@ const PAGE_PATHS: Record<Page, string> = {
   season: '/season',
   equipment: '/equipment',
   nutrition: '/nutrition',
+  budget: '/budget',
   admin: '/admin',
 }
 

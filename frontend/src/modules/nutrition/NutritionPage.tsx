@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 
 import { useAthleteProfile } from '../../core/profile'
 import { PageHeader } from '../../design-system/components/PageHeader'
+import { ExpiringProducts } from '../budget/ExpiringProducts'
 import { AthleteNutritionSection } from '../profile/sections/AthleteNutritionSection'
 import { NutritionProductsSection } from '../profile/sections/NutritionProductsSection'
 import { fetchRacePlan } from '../races/racePlanApi'
@@ -75,6 +76,7 @@ export function NutritionPage() {
           title="Nutrition"
           description="Tes repères par heure et tes produits : le coach calcule ce qu’il faut emporter pour chaque course."
         />
+        <ExpiringProducts />
         <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
           <div className="space-y-3">
             <AthleteNutritionSection nutrition={profile.nutrition} />

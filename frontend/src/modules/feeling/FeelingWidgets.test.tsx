@@ -68,7 +68,7 @@ describe('FeelingWidgets', () => {
     expect(within(panel).queryByText(/L’inverser/)).toBeNull()
     fireEvent.click(within(panel).getByRole('button', { name: 'Déplacer à mercredi' }))
 
-    await waitFor(() => expect(changes()[0].body).toEqual({ action: 'move', target_date: '2026-12-16', mode: 'day' }))
+    await waitFor(() => expect(changes()[0].body).toEqual({ action: 'move', target_date: '2026-12-16', kind: 'move', mode: 'day' }))
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Changer ma séance' })).toBeNull())
   })
 

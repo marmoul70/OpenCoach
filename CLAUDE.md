@@ -307,6 +307,10 @@ bash ./scripts/maintenance/shellcheck.sh
    Journal : nouvelles erreurs notifiées aux admins (`services/problem_alerts.py`, type `journal_errors`, colonne `notified_at`,
    migration `e8a0d2f4c6b9`), à la fin de chaque tâche planifiée, 8 h–21 h, un message groupé par heure au plus, sans doubler les
    alertes de synchro et de sauvegarde. Tâches nommées en français (`api/tasks._task_label`), prochain passage toujours affiché.
+36. ✅ Même panneau : pourcentage de placement par jour (`_score_day` dans `coaching/session_change.py`, barème de l'ancien déplacement,
+   demandé par l'athlète : **ne pas le retirer**) et badge du type de séance déjà prévu (`core/training/sessionTypeLabel.ts`). Un jour
+   déjà pris peut servir à ajouter la séance (renforcement le jour d'un footing, jamais celui d'une grosse séance) ou à inverser les deux
+   (`kind` dans `POST .../change`). Côtes, descentes et spécifique course comptent comme grosses séances (`session_load.py`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

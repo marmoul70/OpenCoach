@@ -61,6 +61,11 @@ def classify_session_load(
         "vo2max",
         "speed_development",
         "tempo",
+        "uphill_threshold",
+        "uphill_strength",
+        "uphill_strength_endurance",
+        "downhill_specificity",
+        "race_specific",
     }:
         return "quality"
 

@@ -75,9 +75,9 @@ class Env:
     def add(self, offset, type_="threshold", title="Seuil", minutes=60, **values):
         row = TrainingSession(
             id=uuid4(), athlete_profile_id=self.profile.id, date=day(offset), type=type_,
-            sport_type="Run", title=title, description="", duration_minutes=minutes,
+            title=title, description="", duration_minutes=minutes,
             intensity="hard" if type_ == "threshold" else "easy",
-            **{"status": "planned", "prescription": {"blocks": []}, **values},
+            **{"sport_type": "Run", "status": "planned", "prescription": {"blocks": []}, **values},
         )
         self.db.add(row)
         self.db.commit()
@@ -270,20 +270,48 @@ def test_plan_jours_libres_et_inversions_sans_condition_de_forme(env):
 
     options = plan_options(env, footing)
 
-    assert summary(options) == [
-        ("move", day(0).isoformat()),
-        ("move", day(2).isoformat()),
-        # Même une séance plus dure : c'est une organisation, pas une fatigue.
-        ("exchange", day(3).isoformat()),
-        ("move", day(4).isoformat()),
-        ("move", day(5).isoformat()),
-        ("move", day(6).isoformat()),
+    assert ("exchange", day(3).isoformat()) in summary(options)
+    assert [item["date"] for item in options if item["kind"] == "move"] == [
+        day(offset).isoformat() for offset in (0, 2, 3, 4, 5, 6)
     ]
     assert sum(item["recommended"] for item in options) == 1
 
-    response = env.change(footing, action="move", target_date=day(3).isoformat(), mode="plan")
+    response = env.change(
+        footing, action="move", target_date=day(3).isoformat(), mode="plan", kind="exchange"
+    )
     assert response.status_code == 200
+    assert response.json()["other"]["title"] == "Seuil"
     assert response.json()["watch_updated"] == ["Seuil"]
+
+
+def test_plan_renforcement_le_jour_du_footing_pas_du_fractionne(env):
+    strength = env.add(0, "strength_lower_body", "Renfo", 40, sport_type="Strength")
+    env.add(2, "aerobic_easy", "Footing", 45)
+    env.add(4, "vo2max", "VMA", 50)
+
+    options = plan_options(env, strength)
+    moves = {item["date"]: item for item in options if item["kind"] == "move"}
+
+    assert moves[day(2).isoformat()]["planned_types"] == ["aerobic_easy"]
+    assert day(4).isoformat() not in moves
+    assert moves[day(1).isoformat()]["planned_types"] == []
+    # La veille du fractionné, le renforcement est mal placé.
+    assert moves[day(3).isoformat()]["score"] < 50 < moves[day(2).isoformat()]["score"]
+    assert moves[day(3).isoformat()]["warnings"] == ["Grosse séance le lendemain."]
+
+    # Ajoutée au footing, sans le déplacer.
+    result = env.change(
+        strength, action="move", target_date=day(2).isoformat(), mode="plan", kind="move"
+    ).json()
+    assert result["other"] is None
+    assert result["session"]["date"] == day(2).isoformat()
+
+
+def test_plan_le_jour_conseille_a_la_meilleure_note(env):
+    options = plan_options(env, env.add(1))
+    best = max(item["score"] for item in options)
+    assert [item["score"] for item in options if item["recommended"]] == [best]
+    assert all(1 <= item["score"] <= 100 for item in options)
 
 
 def test_plan_seance_envoyee_a_coros_deplacable(env):

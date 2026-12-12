@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from opencoach.coaching.session_change import (
     HORIZON_DAYS,
+    ChangeKind,
     ChangeOption,
     DayState,
     build_change_options,
@@ -116,12 +117,21 @@ class SessionChangeService:
         )
 
     def move(
-        self, session_id: UUID, target: date, mode: ChangeMode = "day"
+        self,
+        session_id: UUID,
+        target: date,
+        mode: ChangeMode = "day",
+        kind: ChangeKind | None = None,
     ) -> SessionChangeResult:
-        """Place la séance ce jour-là, ou l'inverse avec la séance prévue."""
+        """Place la séance ce jour-là, ou l'inverse avec la séance prévue.
+
+        ``kind`` départage les deux quand le même jour permet l'un et l'autre.
+        """
 
         session, options = self.options(session_id, mode)
-        option = next((item for item in options if item.date == target), None)
+        option = next(
+            (item for item in options if item.date == target and kind in (None, item.kind)), None
+        )
         if option is None:
             raise SessionChangeError("Ce jour n'est plus possible : choisis-en un autre.")
 

@@ -12,7 +12,7 @@ from opencoach.api.coaching.dependencies import build_intervals_workout_sync_ser
 from opencoach.api.coros import CorosWorkoutPushRequest, push_training_session_to_coros
 from opencoach.api.profile import get_profile_service
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
-from opencoach.coaching.session_change import is_major
+from opencoach.coaching.session_change import ChangeKind, is_major
 from opencoach.database.repositories.sql_training_session import SqlTrainingSessionRepository
 from opencoach.database.session import get_db
 from opencoach.models import TrainingSession
@@ -31,6 +31,7 @@ class SessionChangePayload(BaseModel):
     action: Literal["move", "cancel"]
     target_date: date | None = None
     mode: ChangeMode = "day"
+    kind: ChangeKind | None = None
 
     @model_validator(mode="after")
     def _target_required(self):
@@ -110,6 +111,8 @@ def get_change_options(
                 "other": _session(option.other) if option.other is not None else None,
                 "warnings": list(option.warnings),
                 "recommended": option.recommended,
+                "score": option.score,
+                "planned_types": [item.type for item in option.planned],
             }
             for option in options
         ],
@@ -127,7 +130,7 @@ def change_session(
     if payload.action == "cancel":
         result = _call(lambda: service.cancel(session_id, payload.mode))
     else:
-        result = _call(lambda: service.move(session_id, payload.target_date, payload.mode))
+        result = _call(lambda: service.move(session_id, payload.target_date, payload.mode, payload.kind))
     return {
         "session": _session(result.session),
         "other": _session(result.other) if result.other is not None else None,

@@ -27,8 +27,8 @@ describe('TrainingSessionActions', () => {
       unavailable: false,
       cancel_recommended: false,
       options: [
-        { kind: 'move', date: '2026-12-17', other: null, warnings: [], recommended: true },
-        { kind: 'exchange', date: '2026-12-18', other: item('Footing', '2026-12-18'), warnings: ['Grosse séance le lendemain.'], recommended: false },
+        { kind: 'move', date: '2026-12-17', other: null, warnings: [], recommended: true, score: 91, planned_types: [] },
+        { kind: 'exchange', date: '2026-12-18', other: item('Footing', '2026-12-18'), warnings: ['Grosse séance le lendemain.'], recommended: false, score: 45, planned_types: ['aerobic_easy'] },
       ],
     })
   })
@@ -48,14 +48,16 @@ describe('TrainingSessionActions', () => {
       </ToastProvider>,
     )
     fireEvent.click(screen.getByRole('button', { name: 'Déplacer, inverser ou annuler' }))
-    expect(await screen.findByText('La déplacer sur un jour libre')).toBeTruthy()
+    expect(await screen.findByText('La déplacer')).toBeTruthy()
+    expect(screen.getByText('91 %')).toBeTruthy()
+    expect(screen.getByText('Endurance')).toBeTruthy()
     expect(screen.getByText('Grosse séance le lendemain.')).toBeTruthy()
     expect(fetchChangeOptions).toHaveBeenCalledWith('s1', 'plan')
 
-    fireEvent.click(screen.getByRole('button', { name: /À la place de « Footing »/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Vendredi 18 décembre.*Endurance/i }))
     fireEvent.click(screen.getByRole('button', { name: 'Inverser avec vendredi' }))
     await waitFor(() => expect(onChanged).toHaveBeenCalled())
-    expect(changeSession).toHaveBeenCalledWith('s1', { action: 'move', target_date: '2026-12-18' }, 'plan')
+    expect(changeSession).toHaveBeenCalledWith('s1', { action: 'move', target_date: '2026-12-18', kind: 'exchange' }, 'plan')
     expect(screen.getByText(/Mercredi 16 décembre : Footing/)).toBeTruthy()
   })
 })

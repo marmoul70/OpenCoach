@@ -16,6 +16,7 @@ import {
   Check,
   Flag,
   Moon,
+  X,
 } from 'lucide-react'
 
 import type {
@@ -335,13 +336,17 @@ function ReadinessGauge({ score, color }: { score: number, color: string }) {
    Séance du jour
    ==================================================== */
 
+/** Séance annulée : titre barré, comme dans le Plan. */
+const STRUCK = 'line-through decoration-[var(--oc-muted)]'
+
+
 const STATUS_CHIPS: Record<string, { label: string, className: string }> = {
   completed: {
     label: 'Réalisée',
     className: 'bg-[var(--oc-success-soft)] text-[var(--oc-success)]',
   },
   skipped: {
-    label: 'Non faite',
+    label: 'Annulée',
     className: 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]',
   },
   planned: {
@@ -493,7 +498,7 @@ export function TodaySessionCard({
         </span>
       </div>
 
-      <p className="mt-2 text-[24px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--oc-text)]">
+      <p className={`mt-2 text-[24px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--oc-text)] ${main.status === 'skipped' ? `${STRUCK} opacity-70` : ''}`}>
         {main.title}
       </p>
       <p className="mt-1 text-[15px] text-[var(--oc-muted)]">
@@ -524,7 +529,7 @@ export function TodaySessionCard({
             style={{ background: zoneColor(sessionZone(session)) }}
           />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-semibold text-[var(--oc-text)]">
+            <span className={`block truncate text-[15px] font-semibold text-[var(--oc-text)] ${session.status === 'skipped' ? `${STRUCK} opacity-70` : ''}`}>
               {session.title}
             </span>
             <span className="block text-[13px] text-[var(--oc-muted)]">
@@ -698,6 +703,8 @@ export function WeekRibbon({
             const isToday = day === today
             const isDone = daySessions.length > 0
               && daySessions.every((session) => session.status === 'completed')
+            const isSkipped = daySessions.length > 0
+              && daySessions.every((session) => session.status === 'skipped')
             const isPast = day < today
 
             const color =
@@ -742,9 +749,12 @@ export function WeekRibbon({
                   {isDone && (
                     <Check aria-hidden="true" className="h-4 w-4 text-white" strokeWidth={3} />
                   )}
+                  {isSkipped && (
+                    <X aria-label="Annulée" className="h-4 w-4 text-[var(--oc-muted)]" strokeWidth={2.5} />
+                  )}
                 </div>
 
-                <p className="mt-1.5 text-[13px] text-[var(--oc-muted)]">
+                <p className={`mt-1.5 text-[13px] text-[var(--oc-muted)] ${isSkipped ? STRUCK : ''}`}>
                   {loading ? '' : minutes > 0 ? `${minutes}′` : '—'}
                 </p>
               </div>

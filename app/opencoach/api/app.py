@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from opencoach.api.budget import router as budget_router
 from opencoach.api.auth import router as auth_router
@@ -36,6 +37,11 @@ from opencoach.api.season_review import router as season_review_router
 from opencoach.api.coaching.return_to_training import router as return_to_training_router
 from opencoach.api.admin_accounts import router as admin_accounts_router
 from opencoach.api.admin_mail import router as admin_mail_router
+from opencoach.api.problem_middleware import (
+    ProblemLogMiddleware,
+    http_exception_with_cause,
+)
+from opencoach.api.problems import router as problems_router
 from opencoach.api.coaching.generation import router as coach_generation_router
 from opencoach.api.coaching.constraints import router as coach_constraints_router
 from opencoach.api.coaching.volume import router as coach_volume_router
@@ -44,6 +50,7 @@ from opencoach.api.coaching.daily_checkin import router as coach_daily_checkin_r
 from opencoach.api.coaching.physiological_tests import (
     router as coach_physiological_tests_router,
 )
+from opencoach.services.problem_log import install_log_handler
 
 
 def _application_version() -> str:
@@ -63,6 +70,10 @@ def create_app() -> FastAPI:
         version=_application_version(),
     )
     app.add_middleware(AuthenticationMiddleware)
+    # Ajouté en dernier, donc exécuté en premier : il voit tous les échecs.
+    app.add_middleware(ProblemLogMiddleware)
+    app.add_exception_handler(StarletteHTTPException, http_exception_with_cause)
+    install_log_handler()
 
     app.include_router(health_router)
     app.include_router(auth_router)
@@ -86,6 +97,7 @@ def create_app() -> FastAPI:
     app.include_router(equipment_gear_router)
     app.include_router(nutrition_products_router)
     app.include_router(admin_mail_router)
+    app.include_router(problems_router)
     app.include_router(session_change_router)
     app.include_router(session_swap_router)
     app.include_router(season_review_router)

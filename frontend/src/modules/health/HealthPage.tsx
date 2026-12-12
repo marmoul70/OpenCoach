@@ -24,7 +24,9 @@ import {
 
 import { LineChart } from '../../design-system/charts/LineChart'
 import { SidePanel } from '../../components/ui/SidePanel'
-import { fetchCorosConnection } from '../../core/integrations/coros'
+import { useToast } from '../../components/ui/ToastProvider'
+import { notifyTrainingSessionUpdated } from '../../core/events'
+import { fetchCorosConnection, syncCorosHistory } from '../../core/integrations/coros'
 import { useCoachToday } from '../coach/useCoachToday'
 import { CorosFitnessCard } from '../fitness/CorosFitnessCard'
 import { LongTermTrends } from './LongTermTrends/LongTermTrends'
@@ -100,6 +102,8 @@ export function HealthPage({
   const [error, setError] = useState<string | null>(null)
   const [windowSize, setWindowSize] = useState<WindowSize>(7)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [syncing, setSyncing] = useState(false)
+  const { toast } = useToast()
   const [lastCorosSyncAt, setLastCorosSyncAt] = useState<Date | null>(null)
   const [relativeTimeNow, setRelativeTimeNow] = useState(() => Date.now())
   const [selectedSection, setSelectedSection] = useState<HealthSectionKey | null>(null)
@@ -148,6 +152,32 @@ export function HealthPage({
     }
   }, [refreshKey])
 
+  /** Vraie synchro COROS (une quinzaine de secondes), puis relecture de la page. */
+  async function handleSync() {
+    setSyncing(true)
+    try {
+      const result = await syncCorosHistory()
+      toast({
+        type: 'success',
+        title: 'Synchro COROS terminée',
+        message: result.skipped.length
+          ? `Données reçues, sauf : ${result.skipped.join(', ')}.`
+          : 'Tes données santé et tes sorties sont à jour.',
+      })
+      setRefreshKey((value) => value + 1)
+      // Le score de forme dépend de ces mesures.
+      notifyTrainingSessionUpdated()
+    } catch (reason) {
+      toast({
+        type: 'error',
+        title: 'Synchro COROS impossible',
+        message: reason instanceof Error ? reason.message : 'Réessaie dans quelques minutes.',
+      })
+    } finally {
+      setSyncing(false)
+    }
+  }
+
   const selectedWindow = assessment?.windows.find(
     (item) => item.days === windowSize,
   )
@@ -182,19 +212,21 @@ export function HealthPage({
           </div>
           <div className="flex items-center gap-3">
             <p className="text-right text-[13px] text-[var(--oc-muted)]" aria-live="polite">
-              {lastCorosSyncAt
-                ? `Synchro COROS ${formatRelativeRefresh(lastCorosSyncAt, relativeTimeNow).toLowerCase()}`
-                : 'Synchro COROS inconnue'}
+              {syncing
+                ? 'Synchro en cours…'
+                : lastCorosSyncAt
+                  ? formatRelativeRefresh(lastCorosSyncAt, relativeTimeNow)
+                  : 'Jamais synchronisé'}
             </p>
             <button
               type="button"
-              onClick={() => setRefreshKey((value) => value + 1)}
-              disabled={loading}
-              aria-label="Actualiser"
-              title="Actualiser"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50"
+              onClick={() => void handleSync()}
+              disabled={syncing}
+              aria-busy={syncing}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-60"
             >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Synchro COROS
             </button>
           </div>
         </header>
@@ -209,7 +241,7 @@ export function HealthPage({
           <CheckInCard onOpen={onOpenFeeling} />
         </div>
 
-        {loading && (
+        {loading && !assessment && (
           <div className="flex min-h-48 items-center justify-center">
             <LoadingBar />
           </div>
@@ -225,7 +257,7 @@ export function HealthPage({
           </div>
         )}
 
-        {!loading && !error && assessment && trends && (
+        {!error && assessment && trends && (
           <>
             <section aria-label="Tendances">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
@@ -272,11 +304,11 @@ export function HealthPage({
               </div>
             </section>
 
-            <CorosFitnessCard />
+            <CorosFitnessCard key={`coros-${refreshKey}`} />
 
-            <FeelingLoadCard />
+            <FeelingLoadCard key={`charge-${refreshKey}`} />
 
-            <LongTermTrends />
+            <LongTermTrends key={`tendances-${refreshKey}`} />
 
             <SidePanel
               open={selectedSection !== null}

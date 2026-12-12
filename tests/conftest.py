@@ -77,6 +77,19 @@ def protect_production_database(
 @pytest.fixture(
     autouse=True,
 )
+def disable_problem_log(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """Les tests n'écrivent jamais dans le journal de la base réelle."""
+
+    from opencoach.services import problem_log
+
+    monkeypatch.setattr(problem_log, "ENABLED", False)
+
+
+@pytest.fixture(
+    autouse=True,
+)
 def clear_activity_preview_cache():
     """Chaque test part d'un cache de vignettes vide."""
 

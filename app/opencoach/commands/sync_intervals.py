@@ -557,15 +557,6 @@ def _print_result(
 
 
 if __name__ == "__main__":
-    try:
-        raise SystemExit(
-            main()
-        )
+    from opencoach.services.problem_log import run_logged_task
 
-    except Exception as exc:
-        print(
-            f"[ERREUR] {exc}",
-            file=sys.stderr,
-        )
-
-        raise SystemExit(1)
+    raise SystemExit(run_logged_task("Synchronisation Intervals.icu", main))

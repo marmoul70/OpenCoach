@@ -272,4 +272,6 @@ def main(
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from opencoach.services.problem_log import run_logged_task
+
+    raise SystemExit(run_logged_task("Débrief de la semaine", main))

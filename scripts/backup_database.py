@@ -176,4 +176,6 @@ def export_copy(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    from opencoach.services.problem_log import run_logged_task
+
+    raise SystemExit(run_logged_task("Sauvegarde", main))

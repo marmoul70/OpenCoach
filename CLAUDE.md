@@ -290,6 +290,14 @@ bash ./scripts/maintenance/shellcheck.sh
    ouvert (`html:has([aria-modal="true"])`) ; champs date et heure contenus dans leur carte sur iOS. La règle globale
    `button, input… { font: inherit }` (hors calque) est supprimée : les classes Tailwind de taille et de graisse s'appliquent de nouveau
    directement sur les boutons. `.oc-tap` agrandit la zone tactile d'un petit lien. Textes au « tu » partout.
+33. ✅ Journal des problèmes (Administration → Journal) : table `problem_reports` (migration `d6f8b0c2e4a7`, problèmes regroupés,
+   60 jours et 500 lignes au plus, rouverts s'ils reviennent), `services/problem_log.py` (secrets, e-mails et valeurs masqués,
+   écriture dans un fil à part), alimentée par `api/problem_middleware.py` (exceptions, 5xx, actions refusées 4xx ; jamais 401, 403
+   ni 404 en lecture), les journaux Python `opencoach.*` (avertissement et plus), les tâches planifiées (`run_logged_task` : leurs
+   lignes `[ERREUR]` / `[AVERTISSEMENT]`) et le navigateur (`core/problems/reporter.ts`, `ErrorBoundary`,
+   `POST /api/problems/browser`). **Pour traiter avec l'athlète : `python -m opencoach.commands.show_problems`** (lecture seule,
+   `.env` chargé). En test, `conftest.py` coupe l'écriture. Forme : le bouton lance la vraie synchro COROS (il ne faisait que relire
+   la page). Séance annulée barrée sur Aujourd'hui et Coach comme dans le Plan.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -298,7 +306,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `c4e6a8b0d2f5` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `d6f8b0c2e4a7` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

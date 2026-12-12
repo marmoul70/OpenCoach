@@ -58,3 +58,18 @@ def test_preferences_api():
     response = client.put("/api/notifications/preferences", json={"weather_alerts": False})
     assert response.status_code == 200
     assert next(kind for kind in response.json()["kinds"] if kind["key"] == "weather_alerts")["enabled"] is False
+
+
+def test_backup_alert_is_offered_to_admins_only():
+    from opencoach.services.notification_preferences import visible_kinds
+
+    db, user = _db()
+    assert "backup_errors" not in {kind.key for kind in visible_kinds(db, user.id)}
+    assert notification_enabled(db, user.id, "backup_errors") is False
+
+    user.is_admin = True
+    db.commit()
+    assert "backup_errors" in {kind.key for kind in visible_kinds(db, user.id)}
+    assert notification_enabled(db, user.id, "backup_errors") is True
+    update_preferences(db, user.id, {"backup_errors": False})
+    assert notification_enabled(db, user.id, "backup_errors") is False

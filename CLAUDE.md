@@ -240,6 +240,12 @@ bash ./scripts/maintenance/shellcheck.sh
    (`AppNavigation` prop `isAdmin`, lu par `App.tsx` via `fetchAccount`) ; un autre compte voit « Réservé à
    l'administrateur ». `GET /api/system/tasks` réservé à l'admin (`require_admin`) comme comptes et sauvegardes ;
    les alertes d'échec de sauvegarde ouvrent `/admin`.
+26. ✅ Administration, suite (PR #171) : notifications propres à l'instance (`NotificationKind.admin_only`, aujourd'hui
+   `backup_errors`) proposées et envoyées aux seuls admins ; droit administrateur donné ou retiré depuis Comptes
+   (`PUT /api/admin/accounts/{id}/admin`, jamais sur soi-même : il reste toujours un admin) ; serveur d'e-mails en base
+   (table `mail_settings`, une ligne, migration `a1c3e5f7b9d2`, `services/mail_settings.py`, `GET/PUT /api/admin/mail`,
+   `POST /api/admin/mail/test`, `modules/admin/MailSection.tsx`) : mot de passe chiffré, jamais renvoyé, redemandé si le
+   serveur ou l'identifiant change ; les variables `SMTP_*` ne sont lues que si la table est vide.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -248,7 +254,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `f0b2d4e6a8c3` au 2026-12-10). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `a1c3e5f7b9d2` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

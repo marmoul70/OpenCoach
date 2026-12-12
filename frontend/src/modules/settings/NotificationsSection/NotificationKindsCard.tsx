@@ -50,7 +50,12 @@ export function NotificationKindsCard() {
           {kinds.map(kind => (
             <li key={kind.key} className="flex items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="text-[14px] font-semibold text-[var(--oc-text)]">{kind.label}</p>
+                <p className="flex flex-wrap items-center gap-1.5 text-[14px] font-semibold text-[var(--oc-text)]">
+                  {kind.label}
+                  {kind.admin_only && (
+                    <span className="rounded-full bg-[var(--oc-accent-soft)] px-2 py-0.5 text-[13px] text-[var(--oc-accent)]">Admin</span>
+                  )}
+                </p>
                 <p className="mt-0.5 text-[13px] leading-[18px] text-[var(--oc-muted)]">{kind.description}</p>
               </div>
               <button

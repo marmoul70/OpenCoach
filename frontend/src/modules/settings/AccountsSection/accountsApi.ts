@@ -58,6 +58,11 @@ export function setAccountActive(id: string, active: boolean): Promise<AdminAcco
 }
 
 
+export function setAccountAdmin(id: string, isAdmin: boolean): Promise<AdminAccount> {
+  return send(`/api/admin/accounts/${id}/admin`, json('PUT', { is_admin: isAdmin }))
+}
+
+
 export function resetAccountPin(id: string, pin: string): Promise<AdminAccount> {
   return send(`/api/admin/accounts/${id}/pin`, json('POST', { pin }))
 }

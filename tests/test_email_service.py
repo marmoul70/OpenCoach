@@ -6,6 +6,13 @@ import smtplib
 
 import pytest
 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+from opencoach import email_service
+from opencoach.database.base import Base
+from opencoach.services.mail_settings import environment_config
+
 from opencoach.email_service import (
     send_welcome_email,
     send_welcome_email_safely,
@@ -44,7 +51,7 @@ class FakeSMTP:
     def ehlo(self):
         return None
 
-    def starttls(self):
+    def starttls(self, context=None):
         self.started_tls = True
 
     def login(
@@ -62,6 +69,15 @@ class FakeSMTP:
         message,
     ):
         self.message = message
+
+
+@pytest.fixture(autouse=True)
+def empty_database(monkeypatch: pytest.MonkeyPatch):
+    """Base sans configuration : repli sur les variables SMTP_*."""
+
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    monkeypatch.setattr(email_service, "SessionLocal", sessionmaker(engine))
 
 
 @pytest.fixture
@@ -95,6 +111,7 @@ def test_welcome_email_contains_username_but_not_pin(
     )
 
     send_welcome_email(
+        environment_config(),
         recipient_email="athlete@example.test",
         first_name="Sébastien",
         username="mar123",

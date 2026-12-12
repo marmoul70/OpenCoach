@@ -5,6 +5,8 @@ export interface NotificationKindPreference {
   label: string
   description: string
   enabled: boolean
+  /** Concerne l'instance : proposé aux seuls administrateurs. */
+  admin_only?: boolean
 }
 
 async function call(options: RequestInit = {}): Promise<NotificationKindPreference[]> {

@@ -3,32 +3,71 @@
 from __future__ import annotations
 
 import logging
-import os
 import smtplib
+import ssl
 
+from email.headerregistry import Address
 from email.message import EmailMessage
+
+from opencoach.database.session import SessionLocal
+from opencoach.services.mail_settings import (
+    MailNotConfiguredError,
+    SmtpConfig,
+    load_smtp_config,
+)
 
 
 logger = logging.getLogger(__name__)
 
+SMTP_TIMEOUT_SECONDS = 20
 
-def _required_env(
-    name: str,
-) -> str:
-    value = os.getenv(
-        name,
-        "",
-    ).strip()
 
-    if not value:
-        raise RuntimeError(
-            f"Variable SMTP absente : {name}"
+def _connect(config: SmtpConfig) -> smtplib.SMTP:
+    if config.security == "ssl":
+        return smtplib.SMTP_SSL(
+            config.host,
+            config.port,
+            timeout=SMTP_TIMEOUT_SECONDS,
+            context=ssl.create_default_context(),
         )
+    return smtplib.SMTP(
+        config.host,
+        config.port,
+        timeout=SMTP_TIMEOUT_SECONDS,
+    )
 
-    return value
+
+def send_email(
+    config: SmtpConfig,
+    *,
+    recipient_email: str,
+    subject: str,
+    body: str,
+) -> None:
+    """Envoie un e-mail en texte simple ; lève l'erreur SMTP d'origine."""
+
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = Address(
+        display_name=config.from_name,
+        addr_spec=config.from_email,
+    )
+    message["To"] = recipient_email
+    message.set_content(body)
+
+    with _connect(config) as smtp:
+        if config.security == "starttls":
+            smtp.ehlo()
+            # Certificat vérifié : le mot de passe ne part qu'au bon serveur.
+            smtp.starttls(context=ssl.create_default_context())
+        smtp.ehlo()
+        if config.username and config.password:
+            smtp.login(config.username, config.password)
+        smtp.send_message(message)
 
 
 def send_welcome_email(
+    config: SmtpConfig,
     *,
     recipient_email: str,
     first_name: str,
@@ -39,71 +78,22 @@ def send_welcome_email(
     Le code PIN n'est volontairement jamais transmis par e-mail.
     """
 
-    smtp_host = _required_env(
-        "SMTP_HOST"
+    display_name = first_name.strip() or "athlète"
+    send_email(
+        config,
+        recipient_email=recipient_email,
+        subject="Bienvenue sur OpenCoach",
+        body=(
+            f"Bonjour {display_name},\n\n"
+            "Votre compte OpenCoach a bien été créé.\n\n"
+            "Votre identifiant de connexion est :\n\n"
+            f"{username}\n\n"
+            "Conservez cet identifiant.\n"
+            "Votre code PIN reste celui que vous avez choisi "
+            "lors de votre inscription.\n\n"
+            "OpenCoach\n"
+        ),
     )
-    smtp_port = int(
-        _required_env(
-            "SMTP_PORT"
-        )
-    )
-    smtp_username = _required_env(
-        "SMTP_USERNAME"
-    )
-    smtp_password = _required_env(
-        "SMTP_PASSWORD"
-    )
-    from_email = _required_env(
-        "SMTP_FROM_EMAIL"
-    )
-    from_name = (
-        os.getenv(
-            "SMTP_FROM_NAME",
-            "OpenCoach",
-        ).strip()
-        or "OpenCoach"
-    )
-
-    message = EmailMessage()
-    message["Subject"] = (
-        "Bienvenue sur OpenCoach"
-    )
-    message["From"] = (
-        f"{from_name} <{from_email}>"
-    )
-    message["To"] = recipient_email
-
-    display_name = (
-        first_name.strip()
-        or "athlète"
-    )
-
-    message.set_content(
-        f"Bonjour {display_name},\n\n"
-        "Votre compte OpenCoach a bien été créé.\n\n"
-        "Votre identifiant de connexion est :\n\n"
-        f"{username}\n\n"
-        "Conservez cet identifiant.\n"
-        "Votre code PIN reste celui que vous avez choisi "
-        "lors de votre inscription.\n\n"
-        "OpenCoach\n"
-    )
-
-    with smtplib.SMTP(
-        smtp_host,
-        smtp_port,
-        timeout=20,
-    ) as smtp:
-        smtp.ehlo()
-        smtp.starttls()
-        smtp.ehlo()
-        smtp.login(
-            smtp_username,
-            smtp_password,
-        )
-        smtp.send_message(
-            message
-        )
 
 
 def send_welcome_email_safely(
@@ -115,11 +105,21 @@ def send_welcome_email_safely(
     """Envoie le mail sans invalider un compte déjà créé."""
 
     try:
+        with SessionLocal() as db:
+            config = load_smtp_config(db)
         send_welcome_email(
+            config,
             recipient_email=recipient_email,
             first_name=first_name,
             username=username,
         )
+
+    except MailNotConfiguredError:
+        logger.warning(
+            "E-mail de bienvenue non envoyé : aucun serveur d'e-mails "
+            "n'est configuré (Administration → E-mail)."
+        )
+        return False
 
     except Exception:
         logger.exception(
@@ -132,3 +132,47 @@ def send_welcome_email_safely(
         return False
 
     return True
+
+
+def send_test_email(
+    config: SmtpConfig,
+    *,
+    recipient_email: str,
+) -> None:
+    send_email(
+        config,
+        recipient_email=recipient_email,
+        subject="Test OpenCoach",
+        body=(
+            "Bonjour,\n\n"
+            "Cet e-mail confirme que le serveur d'envoi d'OpenCoach "
+            "est bien configuré.\n\n"
+            "OpenCoach\n"
+        ),
+    )
+
+
+def describe_mail_error(exc: Exception) -> str:
+    """Cause d'un échec d'envoi, en clair pour l'administrateur."""
+
+    if isinstance(exc, smtplib.SMTPAuthenticationError):
+        return "Le serveur refuse l'identifiant ou le mot de passe."
+    if isinstance(exc, smtplib.SMTPSenderRefused):
+        return "Le serveur refuse l'adresse d'expéditeur : vérifie qu'elle est autorisée chez ton fournisseur."
+    if isinstance(exc, smtplib.SMTPRecipientsRefused):
+        return "Le serveur refuse l'adresse du destinataire."
+    if isinstance(exc, smtplib.SMTPNotSupportedError):
+        return "Le serveur ne propose pas cette sécurité ou l'authentification : essaie un autre mode."
+    if isinstance(exc, ssl.SSLCertVerificationError):
+        return "Le certificat du serveur n'est pas valide pour cette adresse."
+    if isinstance(exc, ssl.SSLError):
+        return "Connexion sécurisée impossible : vérifie le port et le mode (587 STARTTLS, 465 SSL/TLS)."
+    if isinstance(exc, TimeoutError):
+        return "Le serveur ne répond pas : vérifie l'adresse, le port et le mode de sécurité."
+    if isinstance(exc, smtplib.SMTPServerDisconnected):
+        return "Le serveur a coupé la connexion : vérifie le port et le mode de sécurité."
+    if isinstance(exc, smtplib.SMTPException):
+        return "Le serveur a refusé l'envoi."
+    if isinstance(exc, OSError):
+        return "Serveur injoignable : vérifie son adresse et le port."
+    return "Envoi impossible : vérifie la configuration."

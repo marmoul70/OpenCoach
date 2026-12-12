@@ -139,11 +139,13 @@ def test_unread_filter_and_pagination():
 
 
 
-def test_global_backup_notification_is_persisted_for_active_users_without_push_devices():
+def test_backup_notification_is_persisted_for_admins_only_without_push_devices():
     session = create_session()
     try:
         user_a = create_user(session, "a@example.test")
         user_b = create_user(session, "b@example.test")
+        user_a.is_admin = True
+        session.commit()
         report = PushNotificationService(session).send_system_backup_error(
             title="Sauvegarde OpenCoach",
             body="La sauvegarde a échoué.",
@@ -153,7 +155,7 @@ def test_global_backup_notification_is_persisted_for_active_users_without_push_d
         assert report.persisted is True
         repository = SqlNotificationRepository(session)
         assert repository.list_for_user(user_a.id)[1] == 1
-        assert repository.list_for_user(user_b.id)[1] == 1
+        assert repository.list_for_user(user_b.id)[1] == 0
     finally:
         session.close()
 

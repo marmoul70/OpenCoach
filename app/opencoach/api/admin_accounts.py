@@ -3,7 +3,8 @@
 La création passe par `POST /api/auth/register` (réservé à l'admin une
 fois l'instance installée). Ces routes listent les comptes, les
 désactivent ou les réactivent, définissent un nouveau PIN, modifient
-l'identité d'un compte ou le suppriment avec toutes ses données.
+l'identité d'un compte, donnent ou retirent le droit administrateur, ou
+suppriment un compte avec toutes ses données.
 """
 
 from __future__ import annotations
@@ -45,6 +46,12 @@ class UpdateAccountStatusRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     active: bool
+
+
+class UpdateAdminRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    is_admin: bool
 
 
 class UpdateAccountRequest(BaseModel):
@@ -117,6 +124,30 @@ def update_account_status(
     return _response(user, admin_id)
 
 
+@router.put("/{user_id}/admin", response_model=AdminAccountResponse)
+def update_admin_right(
+    user_id: UUID,
+    payload: UpdateAdminRequest,
+    admin_id: UUID = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> AdminAccountResponse:
+    """Donne ou retire le droit administrateur à un autre compte.
+
+    Personne ne peut se le retirer à soi-même : il reste toujours au
+    moins un administrateur.
+    """
+
+    user = _other_user(db, admin_id, user_id)
+    if payload.is_admin and not user.active:
+        raise HTTPException(
+            status_code=409,
+            detail="Réactive ce compte avant de le rendre administrateur.",
+        )
+    user.is_admin = payload.is_admin
+    db.commit()
+    return _response(user, admin_id)
+
+
 @router.post("/{user_id}/pin", response_model=AdminAccountResponse)
 def reset_pin(
     user_id: UUID,
@@ -178,7 +209,7 @@ def delete_account(
     if user.is_admin:
         raise HTTPException(
             status_code=409,
-            detail="Un compte administrateur ne peut pas être supprimé.",
+            detail="Retire d'abord le droit administrateur de ce compte.",
         )
     db.expunge_all()
     erase(db, user_id)

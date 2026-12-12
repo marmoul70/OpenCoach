@@ -1,12 +1,13 @@
 /**
- * Réglages → Comptes : l'administrateur crée des comptes, les modifie,
+ * Administration → Comptes : l'administrateur crée des comptes, les modifie,
  * les désactive ou les réactive, définit un nouveau PIN en cas d'oubli
+ * nomme ou retire d'autres administrateurs,
  * et supprime un compte (avec toutes ses données, après confirmation).
  */
 
 import { useCallback, useEffect, useState } from 'react'
 
-import { CircleAlert, KeyRound, Pencil, Trash2, UserPlus } from 'lucide-react'
+import { CircleAlert, KeyRound, Pencil, ShieldCheck, Trash2, UserPlus } from 'lucide-react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -18,6 +19,7 @@ import {
   updateAccount,
   resetAccountPin,
   setAccountActive,
+  setAccountAdmin,
   type AccountIdentity,
   type AdminAccount,
 } from './AccountsSection/accountsApi'
@@ -84,7 +86,7 @@ export function AccountsSection() {
       <section className={CARD}>
         <p className="text-[13px] leading-[1.5] text-[var(--oc-muted)]">
           Chaque compte a son propre profil, son plan et ses données. Les inscriptions publiques sont fermées :
-          toi seul peux créer un compte.
+          seul un administrateur peut créer un compte.
         </p>
 
         {error && (
@@ -128,7 +130,7 @@ function AccountRow({
   const [pinOpen, setPinOpen] = useState(false)
   const [pin, setPin] = useState('')
   const [editOpen, setEditOpen] = useState(false)
-  const [confirm, setConfirm] = useState<'deactivate' | 'delete' | null>(null)
+  const [confirm, setConfirm] = useState<'admin' | 'deactivate' | 'delete' | null>(null)
   const [typed, setTyped] = useState('')
   const name = displayName(account)
   const closeConfirm = () => {
@@ -190,6 +192,17 @@ function AccountRow({
             >
               {account.active ? 'Désactiver' : 'Réactiver'}
             </button>
+            {(account.is_admin || account.active) && (
+              <button
+                type="button"
+                className={SECONDARY}
+                disabled={busy}
+                onClick={() => setConfirm('admin')}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {account.is_admin ? 'Retirer admin' : 'Nommer admin'}
+              </button>
+            )}
             {!account.is_admin && (
               <button
                 type="button"
@@ -215,6 +228,28 @@ function AccountRow({
           })}
         />
       )}
+      <ConfirmDialog
+        open={confirm === 'admin'}
+        title={account.is_admin ? `Retirer le droit administrateur à ${name} ?` : `Nommer ${name} administrateur ?`}
+        confirmLabel={account.is_admin ? 'Retirer' : 'Nommer'}
+        busy={busy}
+        onCancel={closeConfirm}
+        onConfirm={() => {
+          closeConfirm()
+          run(async () => {
+            await setAccountAdmin(account.id, !account.is_admin)
+            return account.is_admin
+              ? `${name} n’est plus administrateur.`
+              : `${name} est maintenant administrateur.`
+          })
+        }}
+      >
+        <p>
+          {account.is_admin
+            ? 'La page Administration et les notifications de l’instance ne lui seront plus accessibles. Son compte et ses données ne changent pas.'
+            : 'Cette personne pourra gérer tous les comptes (le tien aussi), les e-mails et les sauvegardes, qui contiennent les données de tout le monde.'}
+        </p>
+      </ConfirmDialog>
       <ConfirmDialog
         open={confirm === 'deactivate'}
         title={`Désactiver le compte de ${name} ?`}

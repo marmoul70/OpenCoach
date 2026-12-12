@@ -28,7 +28,7 @@ describe('PendingSessionsList', () => {
     expect(screen.getByText(/Cette séance passée est/)).toBeTruthy()
     expect(
       screen.getByRole('link', { name: /Endurance facile/ }).getAttribute('href'),
-    ).toBe('/training?session=abc&date=2026-12-04')
+    ).toBe('/training/abc')
     expect(screen.getByText(/vendredi 4 décembre/)).toBeTruthy()
   })
 })

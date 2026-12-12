@@ -490,8 +490,8 @@ export function ActivitySection({
                 "
               >
                 Aucune paire active compatible.
-                Ajoutez ou activez une paire dans
-                votre profil.
+                Ajoute ou active une paire dans
+                Matériel.
               </p>
             )}
           </div>

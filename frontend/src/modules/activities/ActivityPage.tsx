@@ -19,10 +19,6 @@ import {
 } from './ActivityPage/ActivityOverview'
 
 import {
-  ActivityPanels,
-} from './ActivityPage/ActivityPanels'
-
-import {
   useActivityPage,
 } from './ActivityPage/useActivityPage'
 
@@ -95,7 +91,6 @@ export function ActivityPage() {
         </div>
       </div>
 
-      <ActivityPanels page={page} />
     </main>
   )
 }

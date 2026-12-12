@@ -165,9 +165,6 @@ describe('useActivityPage', () => {
       '2026-12-02',
     )
     expect(result.current.sessionsByActivityId.get('a1')?.id).toBe('s1')
-
-    act(() => result.current.setSelectedSessionId('s1'))
-    expect(result.current.selectedSession?.title).toBe('Seuil')
   })
 })
 

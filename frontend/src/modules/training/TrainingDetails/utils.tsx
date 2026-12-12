@@ -303,6 +303,9 @@ export function formatSportType(
         'Randonnée',
       Swim:
         'Natation',
+      Strength:
+        'Renforcement',
+
       StrengthTraining:
         'Renforcement',
       WeightTraining:

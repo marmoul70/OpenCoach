@@ -8,6 +8,7 @@ describe('routes', () => {
     expect(pageFromLocation({ pathname: '/profile/sport', search: '' })).toBe('profile-sport')
     expect(pageFromLocation({ pathname: '/races/', search: '' })).toBe('races')
     expect(pageFromLocation({ pathname: '/activities/coros/42', search: '' })).toBe('activities')
+    expect(pageFromLocation({ pathname: '/training/abc', search: '' })).toBe('training')
     expect(pageFromLocation({ pathname: '/', search: '?session=abc' })).toBe('training')
     expect(pageFromLocation({ pathname: '/inconnue', search: '' })).toBe('dashboard')
   })

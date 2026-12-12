@@ -8,267 +8,37 @@
    Root
    --------------------------------------------------------- */
 
-.training-details-v3 {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-
-  font-size: 13px;
-  color: var(--oc-text-secondary);
-}
-
-[data-theme="dark"] .training-details-v3 {
-  color: var(--oc-text-secondary);
-}
-
 
 /* ---------------------------------------------------------
    HERO
    --------------------------------------------------------- */
 
-.training-details-v3__hero {
-  position: relative;
-  overflow: hidden;
-
-  padding: 16px;
-
-  border: 1px solid var(--oc-border);
-  border-radius: 14px;
-
-  background:
-    linear-gradient(
-      135deg,
-      rgb(46 91 255 / 0.055),
-      transparent 42%
-    ),
-    var(--oc-surface);
-}
-
-[data-theme="dark"] .training-details-v3__hero {
-  border-color: var(--oc-border);
-
-  background:
-    linear-gradient(
-      135deg,
-      rgb(46 91 255 / 0.07),
-      transparent 45%
-    ),
-    var(--oc-surface);
-}
-
 
 /* Header session */
-
-.training-details-v3__hero > div:first-child {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.training-details-v3__hero h2 {
-  margin-top: 5px;
-
-  font-size: 20px !important;
-  line-height: 1.2;
-  font-weight: 700;
-
-  letter-spacing: -0.035em;
-
-  color: var(--oc-text) !important;
-}
-
-[data-theme="dark"]
-.training-details-v3__hero h2 {
-  color: var(--oc-text) !important;
-}
 
 
 /* ---------------------------------------------------------
    SUMMARY METRICS
    --------------------------------------------------------- */
 
-.training-details-v3__hero > div:nth-child(2) {
-  display: flex !important;
-  flex-wrap: wrap;
-  align-items: stretch;
-
-  width: 100%;
-
-  gap: 0 !important;
-
-  margin-top: 14px;
-
-  padding: 0;
-
-  overflow: hidden;
-
-  border: 1px solid var(--oc-border);
-  border-radius: 10px;
-
-  background: var(--oc-surface-muted);
-}
-
-[data-theme="dark"]
-.training-details-v3__hero > div:nth-child(2) {
-  border-color: var(--oc-border);
-  background: var(--oc-surface-muted);
-}
-
-
-.training-details-v3__hero > div:nth-child(2) > span {
-  position: relative;
-
-  display: flex !important;
-  flex: 1 1 120px;
-
-  min-width: 0;
-  min-height: 44px !important;
-
-  align-items: center;
-  justify-content: center;
-
-  margin: 0 !important;
-  padding: 8px 10px !important;
-
-  border: 0 !important;
-  border-radius: 0 !important;
-
-  background: transparent !important;
-
-  text-align: center;
-
-  font-size: 13px !important;
-  line-height: 1.35;
-  font-weight: 600 !important;
-
-  white-space: normal;
-
-  color: var(--oc-text-secondary) !important;
-}
-
-[data-theme="dark"]
-.training-details-v3__hero > div:nth-child(2) > span {
-  background: transparent !important;
-  color: var(--oc-text-secondary) !important;
-}
-
 
 /* Séparateurs entre métriques */
-.training-details-v3__hero > div:nth-child(2) > span:not(:last-child)::after {
-  content: "";
-
-  position: absolute;
-
-  top: 10px;
-  right: 0;
-  bottom: 10px;
-
-  width: 1px;
-
-  background: var(--oc-border-strong);
-}
-
-[data-theme="dark"]
-.training-details-v3__hero > div:nth-child(2) > span:not(:last-child)::after {
-  background: var(--oc-border);
-}
 
 
 /* ---------------------------------------------------------
    MAIN DISCLOSURE SECTIONS
    --------------------------------------------------------- */
 
-.training-details-v3 > details,
-.training-details-v3__section {
-  overflow: hidden;
-
-  margin: 0 !important;
-
-  border: 1px solid var(--oc-border) !important;
-  border-radius: 12px !important;
-
-  background: var(--oc-surface) !important;
-
-  box-shadow: none !important;
-}
-
-[data-theme="dark"]
-.training-details-v3 > details,
-[data-theme="dark"]
-.training-details-v3__section {
-  border-color: var(--oc-border) !important;
-  background: var(--oc-surface) !important;
-}
-
 
 /* Summary */
-
-.training-details-v3 details > summary {
-  min-height: 52px;
-
-  padding: 11px 13px !important;
-
-  display: flex;
-  align-items: center;
-
-  cursor: pointer;
-
-  list-style: none;
-}
-
-.training-details-v3 details > summary::-webkit-details-marker {
-  display: none;
-}
-
-.training-details-v3 details > summary > div {
-  width: 100%;
-}
-
-.training-details-v3 details > summary span:first-child,
-.training-details-v3 details > summary p:first-child {
-  font-size: 13px !important;
-  font-weight: 650 !important;
-
-  color: var(--oc-text) !important;
-}
-
-[data-theme="dark"]
-.training-details-v3 details > summary span:first-child,
-[data-theme="dark"]
-.training-details-v3 details > summary p:first-child {
-  color: var(--oc-text) !important;
-}
-
-.training-details-v3 details > summary span:last-child {
-  font-size: 13px !important;
-  color: var(--oc-muted) !important;
-}
 
 
 /*
  * Fine accent line for open section
  */
-.training-details-v3 details[open] {
-  border-color: rgb(46 91 255 / 0.18) !important;
-}
-
-.training-details-v3 details[open] > summary {
-  box-shadow:
-    inset 3px 0 0 rgb(46 91 255 / 0.8);
-}
 
 
 /* Content */
-
-.training-details-v3 details > div {
-  border-color: var(--oc-border) !important;
-}
-
-[data-theme="dark"]
-.training-details-v3 details > div {
-  border-color: var(--oc-border) !important;
-}
 
 
 /* ---------------------------------------------------------
@@ -470,52 +240,16 @@
    ACTIVITY MATCHING
    --------------------------------------------------------- */
 
-.training-details-v3__activity {
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-
-  border: 0 !important;
-}
-
-.training-details-v3__activity > details {
-  border-radius: 12px !important;
-}
-
 
 /* Activity cards */
-.training-details-v3 button[class*="rounded-xl"][class*="border"] {
-  border-radius: 10px !important;
-
-  box-shadow: none !important;
-}
 
 
 /* Selected activity */
-.training-details-v3
-button.workout-activity-card--selected {
-  border-color: rgb(46 91 255 / 0.45) !important;
-
-  background: rgb(46 91 255 / 0.055) !important;
-
-  box-shadow:
-    inset 3px 0 0 var(--oc-accent) !important;
-}
 
 
 /* ---------------------------------------------------------
    Debrief
    --------------------------------------------------------- */
-
-.training-details-v3
-section[class*="border-t"] {
-  border-color: var(--oc-border) !important;
-}
-
-[data-theme="dark"]
-.training-details-v3
-section[class*="border-t"] {
-  border-color: var(--oc-border) !important;
-}
 
 
 /* ---------------------------------------------------------
@@ -523,47 +257,6 @@ section[class*="border-t"] {
    --------------------------------------------------------- */
 
 @media (max-width: 639px) {
-
-  .training-details-v3 {
-    gap: 10px;
-  }
-
-  .training-details-v3__hero {
-    padding: 13px;
-
-    border-radius: 12px;
-  }
-
-  .training-details-v3__hero h2 {
-    font-size: 18px !important;
-  }
-
-  .training-details-v3__hero > div:nth-child(2) {
-    display: grid !important;
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-  }
-
-  .training-details-v3__hero > div:nth-child(2) > span {
-    min-height: 42px !important;
-    padding: 7px 8px !important;
-
-    font-size: 13px !important;
-  }
-
-  .training-details-v3__hero > div:nth-child(2) > span::after {
-    display: none;
-  }
-
-  .training-details-v3__hero > div:nth-child(2) > span:nth-child(odd) {
-    border-right:
-      1px solid rgb(148 163 184 / 0.18) !important;
-  }
-
-  .training-details-v3__hero > div:nth-child(2) > span:nth-child(n+3) {
-    border-top:
-      1px solid rgb(148 163 184 / 0.18) !important;
-  }
 
   .training-guidance-v3__stage {
     padding-left: 38px !important;
@@ -581,14 +274,6 @@ section[class*="border-t"] {
 /* ---------------------------------------------------------
    Desktop
    --------------------------------------------------------- */
-
-@media (min-width: 640px) {
-
-  .training-details-v3__hero {
-    padding: 18px;
-  }
-
-}
 
 
 /* =========================================================
@@ -1173,28 +858,10 @@ ul {
    TYPOGRAPHIE GLOBALE
    --------------------------------------------------------- */
 
-.training-details-v3 {
-  font-size: 13px;
-}
-
-.training-details-v3 p {
-  text-wrap: pretty;
-}
-
 
 /* ---------------------------------------------------------
    HERO : meilleure hiérarchie
    --------------------------------------------------------- */
-
-.training-details-v3__hero {
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.025);
-}
-
-.training-details-v3__hero
-> div:first-child {
-  align-items: flex-start;
-}
 
 
 /* Statut séance */
@@ -1203,63 +870,10 @@ ul {
    BARRE MÉTRIQUES
    --------------------------------------------------------- */
 
-.training-details-v3__hero
-> div:nth-child(2) {
-  min-height:
-    46px;
-}
-
-.training-details-v3__hero
-> div:nth-child(2)
-> span {
-  transition:
-    background-color 140ms ease;
-}
-
-.training-details-v3__hero
-> div:nth-child(2)
-> span:hover {
-  background:
-    rgb(15 23 42 / 0.025) !important;
-}
-
-[data-theme="dark"]
-.training-details-v3__hero
-> div:nth-child(2)
-> span:hover {
-  background:
-    var(--oc-surface-muted) !important;
-}
-
 
 /* ---------------------------------------------------------
    ACCORDÉONS
    --------------------------------------------------------- */
-
-.training-details-v3 details {
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-.training-details-v3 details > summary {
-  user-select: none;
-}
-
-.training-details-v3
-details[open]
-> summary {
-  background:
-    rgb(46 91 255 / 0.018);
-}
-
-[data-theme="dark"]
-.training-details-v3
-details[open]
-> summary {
-  background:
-    rgb(46 91 255 / 0.022);
-}
 
 
 /* ---------------------------------------------------------
@@ -1626,38 +1240,10 @@ svg {
    EMPTY STATES
    --------------------------------------------------------- */
 
-.training-details-v3
-.workout-empty-state {
-  border:
-    1px dashed rgb(15 23 42 / 0.09) !important;
-
-  background:
-    rgb(248 250 252 / 0.7) !important;
-}
-
-[data-theme="dark"]
-.training-details-v3
-.workout-empty-state {
-  border-color:
-    var(--oc-border) !important;
-
-  background:
-    rgb(255 255 255 / 0.018) !important;
-}
-
 
 /* ---------------------------------------------------------
    SCROLL
    --------------------------------------------------------- */
-
-.training-details-v3 {
-  scrollbar-width:
-    thin;
-
-  scrollbar-color:
-    rgb(148 163 184 / 0.35)
-    transparent;
-}
 
 
 /* ---------------------------------------------------------
@@ -1665,13 +1251,6 @@ svg {
    --------------------------------------------------------- */
 
 @media (max-width: 639px) {
-
-  .training-details-v3__hero
-  > div:nth-child(2)
-  > span {
-    min-height:
-      43px !important;
-  }
 
   .training-guidance-v3__stage {
     padding-bottom:
@@ -1703,7 +1282,6 @@ svg {
 
 @media (prefers-reduced-motion: reduce) {
 
-  .training-details-v3 *,
   .training-guidance-v3 * {
     transition:
       none !important;
@@ -1715,31 +1293,6 @@ svg {
 /* ---------------------------------------------------------
    SESSION SUMMARY — métriques lisibles
    --------------------------------------------------------- */
-
-.training-session-summary {
-  background: var(--oc-surface) !important;
-  border-color: var(--oc-border) !important;
-}
-
-.training-session-metric {
-  min-height: 68px !important;
-  padding: 12px 14px !important;
-}
-
-.training-session-metric__value {
-  color: var(--oc-text) !important;
-  font-size: 16px !important;
-  font-weight: 700 !important;
-  line-height: 1.25 !important;
-  font-variant-numeric: tabular-nums;
-}
-
-.training-session-metric__label {
-  margin-top: 4px !important;
-  color: var(--oc-muted) !important;
-  font-size: 13px !important;
-  letter-spacing: normal !important;
-}
 
 
 /* ---------------------------------------------------------
@@ -1801,18 +1354,6 @@ svg {
 }
 
 @media (max-width: 639px) {
-  .training-session-metric {
-    min-height: 62px !important;
-    padding: 10px 8px !important;
-  }
-
-  .training-session-metric__value {
-    font-size: 15px !important;
-  }
-
-  .training-session-metric__label {
-    font-size: 13px !important;
-  }
 
   .workout-activity-card {
     padding: 11px !important;

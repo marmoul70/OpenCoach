@@ -5,13 +5,6 @@ import {
 } from 'react'
 
 import {
-} from 'lucide-react'
-
-import {
-  SidePanel,
-} from '../../components/ui/SidePanel'
-
-import {
   fetchTrainingStats,
 } from '../../core/training/api'
 
@@ -20,8 +13,8 @@ import {
 } from './AddTrainingSessionModal'
 
 import {
-  TrainingDetails,
-} from './TrainingDetails'
+  openSessionPage,
+} from './sessionRoute'
 
 
 import {
@@ -165,15 +158,11 @@ export function TrainingWeek() {
 
   const {
     sessions,
-    updateSessionStatus,
-    moveSession,
-    validateSession,
     weekStart,
     weekEnd,
     goToPreviousWeek,
     goToNextWeek,
     goToCurrentWeek,
-    goToDate,
     refreshSessions,
   } = useTrainingSessions()
 
@@ -257,107 +246,6 @@ export function TrainingWeek() {
 
 
   const [
-    selectedSessionId,
-    setSelectedSessionId,
-  ] = useState<string | null>(
-    null,
-  )
-
-  const [
-    deepLinkSessionId,
-    setDeepLinkSessionId,
-  ] = useState<string | null>(
-    null,
-  )
-
-
-  useEffect(() => {
-    const url =
-      new URL(
-        window.location.href,
-      )
-
-    const sessionId =
-      url.searchParams.get(
-        'session',
-      )
-
-    const sessionDate =
-      url.searchParams.get(
-        'date',
-      )
-
-    if (!sessionId) {
-      return
-    }
-
-    setDeepLinkSessionId(
-      sessionId,
-    )
-
-    if (sessionDate) {
-      goToDate(
-        sessionDate,
-      )
-    }
-  }, [
-    goToDate,
-  ])
-
-
-  useEffect(() => {
-    if (!deepLinkSessionId) {
-      return
-    }
-
-    const exists =
-      sessions.some(
-        (session) =>
-          session.id
-          === deepLinkSessionId,
-      )
-
-    if (!exists) {
-      return
-    }
-
-    setSelectedSessionId(
-      deepLinkSessionId,
-    )
-
-    const url =
-      new URL(
-        window.location.href,
-      )
-
-    url.searchParams.delete(
-      'session',
-    )
-
-    url.searchParams.delete(
-      'date',
-    )
-
-    window.history.replaceState(
-      {},
-      '',
-      (
-        url.pathname
-        + url.search
-        + url.hash
-      ),
-    )
-
-    setDeepLinkSessionId(
-      null,
-    )
-  }, [
-    sessions,
-    deepLinkSessionId,
-  ])
-
-
-  const [
     addSessionDate,
     setAddSessionDate,
   ] = useState<string | null>(
@@ -435,19 +323,6 @@ export function TrainingWeek() {
     weekStart > currentWeekStart
 
 
-  const selectedSession =
-    selectedSessionId
-      ? sessions.find(
-          (session) =>
-            session.id
-            === selectedSessionId,
-        )
-      : undefined
-
-
-
-
-
   const weeklyAssessment =
     coach?.weeklyAssessment
 
@@ -468,22 +343,6 @@ export function TrainingWeek() {
           weeklyStats?.totalLoad
           ?? 0
         )
-
-
-  function openSession(
-    sessionId: string,
-  ) {
-    setSelectedSessionId(
-      sessionId,
-    )
-  }
-
-
-  function closeSession() {
-    setSelectedSessionId(
-      null,
-    )
-  }
 
 
   function openAddSession(
@@ -562,7 +421,7 @@ export function TrainingWeek() {
             <PlanDayList
               days={weekDays}
               physiologicalTestProposals={physiologicalTestProposals}
-              onOpenSession={openSession}
+              onOpenSession={openSessionPage}
               onAddSession={openAddSession}
             />
           </div>
@@ -585,64 +444,6 @@ export function TrainingWeek() {
           />
         </aside>
       </div>
-
-
-      {selectedSession && (
-        <SidePanel
-          title={
-            selectedSession.title
-          }
-          open
-          onClose={
-            closeSession
-          }
-        >
-          <TrainingDetails
-            session={
-              selectedSession
-            }
-            onValidateSession={async (
-              activityId,
-              shoeId,
-            ) => {
-              const analysis =
-                await validateSession(
-                  selectedSession.id,
-                  activityId,
-                  shoeId,
-                )
-
-              await loadWeeklyStats()
-
-              return analysis
-            }}
-
-            onSkipSession={async () => {
-              await updateSessionStatus(
-                selectedSession.id,
-                'skipped',
-              )
-
-              await loadWeeklyStats()
-            }}
-
-            onMoveSession={async (
-              targetDate,
-            ) => {
-              await moveSession(
-                selectedSession.id,
-                targetDate,
-              )
-            }}
-
-            onSwapSession={async () => {
-              await refreshSessions()
-
-              await loadWeeklyStats()
-            }}
-          />
-        </SidePanel>
-      )}
 
 
       {addSessionDate && (

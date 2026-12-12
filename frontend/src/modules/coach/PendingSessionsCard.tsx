@@ -1,3 +1,4 @@
+import { sessionPath } from '../training/sessionRoute'
 import {
   useEffect,
   useState,
@@ -83,7 +84,7 @@ export function PendingSessionsList({
           (session) => (
             <li key={session.id}>
               <a
-                href={`/training?session=${session.id}&date=${session.date}`}
+                href={sessionPath(session.id)}
                 className="
                   flex items-center justify-between gap-3
                   rounded-lg

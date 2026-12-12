@@ -126,7 +126,7 @@ def _reminder(
             f"Pense à l'associer à « {session.title} » {session_day} "
             "si c'est bien elle."
         ),
-        url=f"/training?session={session.id}&date={session.day.isoformat()}",
+        url=f"/training/{session.id}",
     )
 
 

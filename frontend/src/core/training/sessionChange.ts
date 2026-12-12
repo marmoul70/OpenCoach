@@ -1,4 +1,8 @@
-/** Changer une séance prévue : l'inverser, l'annuler, ou la déplacer si indisponible. */
+/** Changer une séance prévue : l'inverser, l'annuler ou la déplacer. */
+
+/** « day » : ça ne va pas aujourd'hui. « plan » : l'athlète organise sa semaine. */
+export type ChangeMode = 'day' | 'plan'
+
 
 export interface ChangeSession {
   id: string
@@ -40,17 +44,18 @@ async function read<T>(response: Response): Promise<T> {
   return response.json() as Promise<T>
 }
 
-export async function fetchChangeOptions(sessionId: string): Promise<ChangeOptions> {
-  return read(await fetch(`/api/training-sessions/${sessionId}/change-options`))
+export async function fetchChangeOptions(sessionId: string, mode: ChangeMode = 'day'): Promise<ChangeOptions> {
+  return read(await fetch(`/api/training-sessions/${sessionId}/change-options?mode=${mode}`))
 }
 
 export async function changeSession(
   sessionId: string,
   change: { action: 'cancel' } | { action: 'move', target_date: string },
+  mode: ChangeMode = 'day',
 ): Promise<ChangeResult> {
   return read(await fetch(`/api/training-sessions/${sessionId}/change`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(change),
+    body: JSON.stringify({ ...change, mode }),
   }))
 }

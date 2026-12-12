@@ -18,6 +18,7 @@ from opencoach.database.session import get_db
 from opencoach.models import TrainingSession
 from opencoach.services import ProfileService
 from opencoach.services.session_change import (
+    ChangeMode,
     SessionChangeError,
     SessionChangeService,
     is_on_watch,
@@ -29,6 +30,7 @@ router = APIRouter(prefix="/api/training-sessions", tags=["training"])
 class SessionChangePayload(BaseModel):
     action: Literal["move", "cancel"]
     target_date: date | None = None
+    mode: ChangeMode = "day"
 
     @model_validator(mode="after")
     def _target_required(self):
@@ -88,15 +90,19 @@ def _session(session: TrainingSession) -> dict:
 
 
 @router.get("/{session_id}/change-options")
-def get_change_options(session_id: UUID, service: SessionChangeService = Depends(_service)) -> dict:
-    """Séances plus faciles avec lesquelles inverser, ou jours libres si indisponible."""
+def get_change_options(
+    session_id: UUID,
+    mode: ChangeMode = "day",
+    service: SessionChangeService = Depends(_service),
+) -> dict:
+    """Jours possibles : selon la forme du jour, ou pour organiser la semaine."""
 
-    session, options = _call(lambda: service.options(session_id))
+    session, options = _call(lambda: service.options(session_id, mode))
     state = service.day_state()
     return {
         "session": _session(session),
         "unavailable": state.unavailable,
-        "cancel_recommended": state.unwell and not state.unavailable,
+        "cancel_recommended": mode == "day" and state.unwell and not state.unavailable,
         "options": [
             {
                 "kind": option.kind,
@@ -119,9 +125,9 @@ def change_session(
     """Applique le choix ; les jours possibles sont recalculés avant d'écrire."""
 
     if payload.action == "cancel":
-        result = _call(lambda: service.cancel(session_id))
+        result = _call(lambda: service.cancel(session_id, payload.mode))
     else:
-        result = _call(lambda: service.move(session_id, payload.target_date))
+        result = _call(lambda: service.move(session_id, payload.target_date, payload.mode))
     return {
         "session": _session(result.session),
         "other": _session(result.other) if result.other is not None else None,

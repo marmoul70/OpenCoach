@@ -30,6 +30,7 @@ NOTIFICATION_KINDS: tuple[NotificationKind, ...] = (
     NotificationKind("nutrition_expiry", "Produits bientôt périmés", "Gels, barres, poudres : 30 jours avant la date, puis une fois périmés."),
     NotificationKind("sync_errors", "Problèmes de synchronisation", "COROS, Intervals.icu ou données santé indisponibles."),
     NotificationKind("backup_errors", "Échec de sauvegarde", "La sauvegarde automatique de la nuit a échoué.", admin_only=True),
+    NotificationKind("journal_errors", "Erreurs d'OpenCoach", "Nouvelle erreur notée dans Administration → Journal, entre 8 h et 21 h.", admin_only=True),
     NotificationKind("weather_alerts", "Alertes météo", "Vigilances du jour (neige, orage, vent…) dans l'application."),
 )
 _KEYS = {kind.key for kind in NOTIFICATION_KINDS}

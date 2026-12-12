@@ -32,7 +32,7 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   else if (url === '/api/coach/check-in/today') data = state()
   else if (url === '/api/coach/check-in') { checkin = body; data = state() }
   else if (url.startsWith('/api/coach/return-to-training')) data = { plan: null }
-  else if (url.endsWith('/change-options')) {
+  else if (url.includes('/change-options')) {
     data = {
       session: full,
       unavailable: checkin.unavailable,
@@ -68,7 +68,7 @@ describe('FeelingWidgets', () => {
     expect(within(panel).queryByText(/L’inverser/)).toBeNull()
     fireEvent.click(within(panel).getByRole('button', { name: 'Déplacer à mercredi' }))
 
-    await waitFor(() => expect(changes()[0].body).toEqual({ action: 'move', target_date: '2026-12-16' }))
+    await waitFor(() => expect(changes()[0].body).toEqual({ action: 'move', target_date: '2026-12-16', mode: 'day' }))
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Changer ma séance' })).toBeNull())
   })
 
@@ -82,7 +82,7 @@ describe('FeelingWidgets', () => {
     fireEvent.click(within(panel).getByRole('button', { name: /Ne pas la faire/ }))
     fireEvent.click(within(panel).getByRole('button', { name: 'Annuler la séance' }))
 
-    await waitFor(() => expect(changes()[0].body).toEqual({ action: 'cancel' }))
+    await waitFor(() => expect(changes()[0].body).toEqual({ action: 'cancel', mode: 'day' }))
   })
 
   it('douleur : la zone se choisit dans le panneau', async () => {

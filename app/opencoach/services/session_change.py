@@ -6,6 +6,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, timedelta
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import select
@@ -16,6 +17,7 @@ from opencoach.coaching.session_change import (
     ChangeOption,
     DayState,
     build_change_options,
+    build_plan_options,
 )
 from opencoach.database.models import Race
 from opencoach.database.repositories.sql_athlete_constraint import SqlAthleteConstraintRepository
@@ -27,6 +29,9 @@ from opencoach.planning.athlete.weekly_availability import build_weekly_availabi
 from opencoach.planning.sessions.athlete_swap import mark_moved
 
 logger = logging.getLogger(__name__)
+
+# « day » : ça ne va pas aujourd'hui. « plan » : l'athlète organise sa semaine.
+ChangeMode = Literal["day", "plan"]
 
 _ON_WATCH = {"synced", "unknown", "pending"}
 
@@ -67,12 +72,18 @@ class SessionChangeService:
         self.sync_intervals = sync_intervals
         self.repository = SqlTrainingSessionRepository(db)
 
-    def options(self, session_id: UUID) -> tuple[TrainingSession, tuple[ChangeOption, ...]]:
-        session = self._changeable(session_id)
+    def options(
+        self, session_id: UUID, mode: ChangeMode = "day"
+    ) -> tuple[TrainingSession, tuple[ChangeOption, ...]]:
+        session = self._changeable(session_id, mode)
         # La veille du premier jour et le lendemain du dernier comptent aussi.
         first = self.today
         last = self.today + timedelta(days=HORIZON_DAYS + 1)
-        week_start = first - timedelta(days=first.weekday())
+        if mode == "plan":
+            start = max(self.today, session.date - timedelta(days=session.date.weekday()))
+            first, last = start - timedelta(days=1), start + timedelta(days=HORIZON_DAYS + 1)
+        reference = session.date if mode == "plan" else self.today
+        week_start = reference - timedelta(days=reference.weekday())
         constraints = tuple(
             SqlAthleteConstraintRepository(self.db).list_overlapping(
                 self.athlete_profile_id, week_start, week_start + timedelta(days=13)
@@ -94,7 +105,8 @@ class SessionChangeService:
                 Race.status != "cancelled",
             )
         ).all()
-        return session, build_change_options(
+        build = build_plan_options if mode == "plan" else build_change_options
+        return session, build(
             session=session,
             sessions=self.repository.list_sessions_between(self.athlete_profile_id, first, last),
             days=days,
@@ -103,10 +115,12 @@ class SessionChangeService:
             state=self.day_state(),
         )
 
-    def move(self, session_id: UUID, target: date) -> SessionChangeResult:
+    def move(
+        self, session_id: UUID, target: date, mode: ChangeMode = "day"
+    ) -> SessionChangeResult:
         """Place la séance ce jour-là, ou l'inverse avec la séance prévue."""
 
-        session, options = self.options(session_id)
+        session, options = self.options(session_id, mode)
         option = next((item for item in options if item.date == target), None)
         if option is None:
             raise SessionChangeError("Ce jour n'est plus possible : choisis-en un autre.")
@@ -126,21 +140,23 @@ class SessionChangeService:
         updated, manual = self._update_watch(changed)
         return SessionChangeResult(session, other, updated, manual)
 
-    def cancel(self, session_id: UUID) -> SessionChangeResult:
-        session = self._changeable(session_id)
+    def cancel(self, session_id: UUID, mode: ChangeMode = "day") -> SessionChangeResult:
+        session = self._changeable(session_id, mode)
         on_watch = is_on_watch(session)
         session = self.repository.update_status(self.athlete_profile_id, session_id, "skipped")
         self._after_change([session], session.date, session.date)
         # COROS ne permet pas de retirer une séance à distance.
         return SessionChangeResult(session, None, (), (session.title,) if on_watch else ())
 
-    def _changeable(self, session_id: UUID) -> TrainingSession:
+    def _changeable(self, session_id: UUID, mode: ChangeMode) -> TrainingSession:
         session = self.repository.get_session(self.athlete_profile_id, session_id)
         if session is None:
             raise LookupError("Séance introuvable.")
         if session.status != "planned" or session.activity_id is not None or session.type == "rest":
             raise SessionChangeError("Seule une séance prévue peut être changée.")
-        if session.date < self.today:
+        # Une séance manquée plus tôt dans la semaine peut encore être replacée.
+        monday = self.today - timedelta(days=self.today.weekday())
+        if session.date < (monday if mode == "plan" else self.today):
             raise SessionChangeError("Cette séance est passée.")
         return session
 

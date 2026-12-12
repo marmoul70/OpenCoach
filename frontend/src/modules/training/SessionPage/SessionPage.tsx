@@ -174,7 +174,7 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                   session={session}
                   onRealized={() => activityRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
                   onSkipped={page.skip}
-                  onMoved={page.move}
+                  onChanged={page.swapped}
                 />
                 <SessionSwapButton session={session} onSwapped={page.swapped} />
               </section>

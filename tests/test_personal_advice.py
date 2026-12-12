@@ -131,7 +131,7 @@ def test_short_easy_run_has_no_nutrition_but_road_shoe_and_pace() -> None:
     assert "5:41 à 5:50/km" in advice["pace"].message
 
 
-def test_low_energy_today_reduces_the_quality_session() -> None:
+def test_low_energy_today_suggests_swapping_or_cancelling() -> None:
     advice = by_category(
         build_personal_advice(
             session("uphill_strength", prescription=uphill_prescription(6)),
@@ -146,7 +146,9 @@ def test_low_energy_today_reduces_the_quality_session() -> None:
         )
     )
 
-    assert "fais 4 répétitions au lieu de 6" in advice["form"].message
+    assert advice["form"].message == (
+        "Tu as signalé peu d'énergie : inverse la séance avec une plus facile, ou annule-la."
+    )
 
 
 def test_form_advice_ignores_distant_sessions_and_old_checkins() -> None:
@@ -172,7 +174,7 @@ def test_form_advice_ignores_distant_sessions_and_old_checkins() -> None:
     assert "form" not in by_category(stale)
 
 
-def test_illness_recommends_rest() -> None:
+def test_illness_recommends_cancelling() -> None:
     advice = by_category(
         build_personal_advice(
             session("aerobic_easy", day=TODAY),
@@ -188,7 +190,7 @@ def test_illness_recommends_rest() -> None:
         )
     )
 
-    assert "repos" in advice["form"].message
+    assert "annule la séance" in advice["form"].message
 
 
 def test_cold_and_rain_produce_weather_advice() -> None:

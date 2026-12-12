@@ -29,7 +29,6 @@ class BriefingSession:
     heart_rate_zone: str | None
     action: str
     reason: str
-    recommended_duration_minutes: int | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,19 +199,16 @@ def _session_line(session: BriefingSession, caution: bool) -> str:
     if session.status == "skipped":
         return f"{session.title} : marquée non réalisée, pas de rattrapage à faire."
 
-    if session.action == "reduce" and session.recommended_duration_minutes:
+    if session.action == "caution":
         return (
-            f"Allège {session.title} : {_format_duration(session.recommended_duration_minutes)} "
-            f"au lieu de {_format_duration(session.duration_minutes)}, "
-            f"{_intensity_hint(session)}. {session.reason}"
+            f"{session.reason} Garde {label} seulement si tu te sens bien ; "
+            "sinon, inverse-la avec une séance plus facile ou annule-la."
         )
-    if session.action in {"replace", "rest"}:
-        return f"{session.title} : {session.reason}"
 
     start = "Feu vert prudent pour" if caution else "Feu vert pour"
     advice = _intensity_hint(session)
     if caution:
-        advice += " ; si l'échauffement est laborieux, raccourcis sans hésiter"
+        advice += " ; si tu n'es pas en forme, inverse-la avec une plus facile ou annule-la"
     return f"{start} {label} : {advice}."
 
 

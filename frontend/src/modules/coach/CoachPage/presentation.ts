@@ -13,9 +13,7 @@ export function decisionPill(
   action: string,
 ): { label: string, tone: Tone } {
   if (action === 'keep') return { label: 'Maintenue', tone: 'good' }
-  if (action === 'reduce') return { label: 'Allégée', tone: 'warning' }
-  if (action === 'rest') return { label: 'Récupération', tone: 'neutral' }
-  return { label: 'Adaptée', tone: 'neutral' }
+  return { label: 'À surveiller', tone: 'warning' }
 }
 
 

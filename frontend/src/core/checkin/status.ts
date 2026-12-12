@@ -30,7 +30,9 @@ export function checkInStatus(
 /** Ce que le coach fait du ressenti, en une phrase. */
 export function checkInCoachNote(state: DailyCheckInState | null): string {
   if (!state) return 'Renseigne ton énergie et ton bien-être : si ça ne va pas, tu pourras changer ta séance.'
-  if (state.adaptation?.awaiting_athlete_decision) return 'Une séance est prévue aujourd’hui : déplace-la, inverse-la, annule-la ou garde-la.'
+  if (state.adaptation?.awaiting_athlete_decision) return state.checkin.unavailable
+    ? 'Une séance est prévue aujourd’hui : déplace-la ou annule-la.'
+    : 'Une séance est prévue aujourd’hui : inverse-la avec une plus facile, annule-la ou garde-la.'
   if (state.adaptation?.decision === 'accepted') return 'C’est noté : ton plan est à jour.'
   if (state.adaptation?.decision === 'declined') return 'Tu as choisi de garder ta séance prévue.'
   const { checkin } = state

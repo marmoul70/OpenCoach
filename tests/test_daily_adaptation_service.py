@@ -115,7 +115,7 @@ def test_three_hearts_creates_pending_adaptation_proposal() -> None:
     )
 
     assert (
-        "déplace-la"
+        "inverse-la"
         in proposal.recommendation
     )
 

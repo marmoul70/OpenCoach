@@ -102,7 +102,7 @@ def test_aligned_week_keeps_program() -> None:
     )
 
     assert (
-        "Conservez le programme prévu"
+        "Garde le programme prévu"
         in assessment.instruction
     )
 
@@ -112,7 +112,7 @@ def test_aligned_week_keeps_program() -> None:
     )
 
 
-def test_under_target_can_propose_adaptation() -> None:
+def test_under_target_keeps_the_remaining_program() -> None:
     assessment = (
         build_coach_weekly_assessment(
             projection=(
@@ -145,12 +145,12 @@ def test_under_target_can_propose_adaptation() -> None:
     )
 
     assert (
-        "validation"
+        "Ne cherche pas à rattraper"
         in assessment.instruction
     )
 
 
-def test_over_target_can_propose_reduction() -> None:
+def test_over_target_suggests_swapping_or_cancelling() -> None:
     assessment = (
         build_coach_weekly_assessment(
             projection=(
@@ -178,7 +178,7 @@ def test_over_target_can_propose_reduction() -> None:
     )
 
     assert (
-        "allègement"
+        "plus facile ou annule-la"
         in assessment.instruction
     )
 

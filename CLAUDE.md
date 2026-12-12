@@ -277,6 +277,13 @@ bash ./scripts/maintenance/shellcheck.sh
    (zone de gêne, motif, `SessionChanger`, pause du plan), ouvert tout seul si malade, gêne ≤ 3 ou indisponible. La page d'une séance
    garde l'ancien déplacement (`manual_session_move*`, refusé si envoyée à COROS).
    **Tests sur copie de base** : l'environnement ne survit pas d'une commande à l'autre ; vérifier `engine.url` avant tout serveur d'essai.
+31. ✅ Conseil du jour simplifié (choix de l'athlète) : le coach ne propose plus **jamais** de séance allégée, adaptée ou remplacée.
+   `coaching/decision.py` ne rend que `keep`, `caution` (score < `coach_decision.readiness.keep_min`, ou surcharge répétée) ou `rest`
+   (pas de séance) ; facteurs de réduction retirés de `thresholds.toml` et de `/api/coach/today`. Même règle dans le briefing,
+   « Pour toi » et la carte « Cette semaine ». Pas en forme : **inverser avec une plus facile ou annuler** ; « déplacer » n'est proposé
+   que si l'athlète est indisponible (`coaching/session_change.py`) ; malade ou douleur forte : annuler est conseillé
+   (`cancel_recommended`). Alerte avec le même panneau sur Aujourd'hui et Coach : `modules/feeling/SessionAlert.tsx`.
+   Le dosage du plan (récupération, affûtage, reprise, semaine suivante du débrief hebdo) reste inchangé.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

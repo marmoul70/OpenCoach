@@ -100,7 +100,7 @@ class SessionChangeService:
             days=days,
             race_dates=frozenset(races),
             today=self.today,
-            state=self._day_state(),
+            state=self.day_state(),
         )
 
     def move(self, session_id: UUID, target: date) -> SessionChangeResult:
@@ -144,7 +144,7 @@ class SessionChangeService:
             raise SessionChangeError("Cette séance est passée.")
         return session
 
-    def _day_state(self) -> DayState:
+    def day_state(self) -> DayState:
         checkin = SqlDailyCheckInRepository(self.db).get_for_date(self.athlete_profile_id, self.today)
         if checkin is None:
             return DayState()

@@ -24,7 +24,6 @@ def _session(**changes):
         heart_rate_zone="Z2: 145–153 bpm",
         action="keep",
         reason="Disponibilité suffisante pour conserver la séance planifiée.",
-        recommended_duration_minutes=55,
     )
     values.update(changes)
     return BriefingSession(**values)
@@ -53,10 +52,10 @@ def test_signal_d_alerte_et_ressenti_rendent_prudent():
     assert lines[0].endswith("à surveiller : VFC basse.")
     assert lines[1] == "Ressenti du jour : légère fatigue, aucune douleur."
     assert lines[2].startswith("Feu vert prudent pour Fractionné")
-    assert "raccourcis sans hésiter" in lines[2]
+    assert "inverse-la avec une plus facile ou annule-la" in lines[2]
 
 
-def test_seance_allegee():
+def test_alerte_sans_reecrire_la_seance():
     [_, line] = build_daily_briefing(
         signals=NORMAL,
         data_age_days=0,
@@ -65,15 +64,16 @@ def test_seance_allegee():
                 title="Sortie longue",
                 type="long_endurance",
                 duration_minutes=100,
-                action="reduce",
-                reason="Fatigue modérée déclarée.",
-                recommended_duration_minutes=70,
+                action="caution",
+                reason="Ta récupération est basse aujourd'hui.",
             ),
         ),
         checkin=None,
     )
-    assert line.startswith("Allège Sortie longue : 1 h 10 au lieu de 1 h 40")
-    assert line.endswith("Fatigue modérée déclarée.")
+    assert line == (
+        "Ta récupération est basse aujourd'hui. Garde Sortie longue (1 h 40) seulement si "
+        "tu te sens bien ; sinon, inverse-la avec une séance plus facile ou annule-la."
+    )
 
 
 def test_jour_sans_seance_et_sans_mesure():

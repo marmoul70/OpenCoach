@@ -31,7 +31,7 @@ export function FeelingPage() {
         <PageHeader
           eyebrow={`Check-in du jour · ${TODAY_LABEL.format(new Date())}`}
           title="Ressenti"
-          description="Quelques secondes : si ça ne va pas, tu déplaces, inverses ou annules ta séance."
+          description="Quelques secondes : si ça ne va pas, tu inverses ta séance avec une plus facile ou tu l’annules."
         />
 
 

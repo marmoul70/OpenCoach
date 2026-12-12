@@ -35,6 +35,8 @@ import type {
   TrainingSession,
 } from '../training/types'
 
+import { SessionAlert } from '../feeling/SessionAlert'
+
 import { readinessTiles } from './readinessTiles'
 
 import {
@@ -140,7 +142,7 @@ const READINESS_LABELS: Record<string, string> = {
   high: 'Prêt à t’entraîner',
   good: 'En bonne forme',
   moderate: 'Forme moyenne, reste à l’écoute',
-  low: 'Fatigue : séance allégée',
+  low: 'Fatigue : écoute-toi',
   very_low: 'Récupération prioritaire',
 }
 
@@ -349,13 +351,6 @@ const STATUS_CHIPS: Record<string, { label: string, className: string }> = {
 }
 
 
-const DECISION_NOTES: Record<string, string> = {
-  reduce: 'Le coach l’a allégée selon ta forme du jour.',
-  replace: 'Le coach l’a remplacée selon ta forme du jour.',
-  rest: 'Le coach conseille plutôt du repos aujourd’hui.',
-}
-
-
 function formatDuration(
   minutes: number,
 ): string {
@@ -483,11 +478,6 @@ export function TodaySessionCard({
     (item) => item.session?.id === main.id,
   )?.decision
 
-  const decisionNote =
-    main.status === 'planned' && decision
-      ? DECISION_NOTES[decision.action]
-      : undefined
-
   const chip =
     STATUS_CHIPS[main.status] ?? STATUS_CHIPS.planned
 
@@ -514,10 +504,11 @@ export function TodaySessionCard({
         <ZoneBar session={main} />
       </div>
 
-      {decisionNote && (
-        <p className="mt-3 rounded-[8px] bg-[var(--oc-warning-soft)] px-3 py-2 text-[14px] text-[var(--oc-text-secondary)]">
-          {decisionNote}
-        </p>
+      {main.status === 'planned' && decision?.action === 'caution' && (
+        <SessionAlert
+          session={{ id: main.id, title: main.title, duration_minutes: main.durationMinutes }}
+          reason={decision.reason}
+        />
       )}
 
       {others.map((session) => (

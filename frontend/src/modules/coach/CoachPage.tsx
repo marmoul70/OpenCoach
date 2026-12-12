@@ -19,6 +19,10 @@ import {
 } from '../../components/feedback/OpenCoachLoadingScreen'
 
 import {
+  SessionAlert,
+} from '../feeling/SessionAlert'
+
+import {
   openSessionPage,
 } from '../training/sessionRoute'
 
@@ -65,7 +69,6 @@ import {
   formatSigned,
   humanizeIntensity,
   humanizeReadinessMetric,
-  humanizeSessionDecision,
   humanizeSessionType,
   humanizeTrainingPhaseV2,
   percentageOfTarget,
@@ -267,7 +270,7 @@ export function CoachPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="mr-auto text-[13px] font-medium text-[var(--oc-muted)]">Séance du jour</p>
                   <Pill tone={sessionStatusPill(session.status).tone}>{sessionStatusPill(session.status).label}</Pill>
-                  {todayItem && (
+                  {session.status === 'planned' && todayItem && (
                     <Pill tone={decisionPill(todayItem.decision.action).tone}>
                       {decisionPill(todayItem.decision.action).label}
                     </Pill>
@@ -289,11 +292,18 @@ export function CoachPage() {
                     <ZoneBar session={trainingSession} />
                   </div>
                 )}
-                {todayItem && (
-                  <p className="mt-4 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">
-                    {humanizeSessionDecision(todayItem.decision.action, todayItem.decision.reason)}
-                  </p>
-                )}
+                {todayItem && (todayItem.decision.action === 'caution' && session.id
+                  ? (
+                    <SessionAlert
+                      session={{ id: session.id, title: session.title, duration_minutes: session.durationMinutes }}
+                      reason={todayItem.decision.reason}
+                    />
+                  )
+                  : (
+                    <p className="mt-4 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">
+                      {todayItem.decision.reason}
+                    </p>
+                  ))}
                 {session.id && (
                   <button
                     type="button"

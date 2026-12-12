@@ -1,4 +1,7 @@
-/** Choix pour une séance du jour : déplacer, inverser ou annuler. */
+/**
+ * Choix pour une séance du jour : l'inverser avec une plus facile ou
+ * l'annuler ; indisponible, la déplacer ou l'annuler.
+ */
 
 import { useEffect, useState } from 'react'
 
@@ -73,9 +76,8 @@ function Choice({ icon: Icon, title, details, recommended = false, danger = fals
   )
 }
 
-export function SessionChanger({ session, unavailable, onChanged }: {
+export function SessionChanger({ session, onChanged }: {
   session: PlannedSession
-  unavailable: boolean
   onChanged: () => Promise<void>
 }) {
   const { toast } = useToast()
@@ -92,8 +94,6 @@ export function SessionChanger({ session, unavailable, onChanged }: {
     return () => { active = false }
   }, [session.id])
 
-  const moves = data?.options.filter(option => option.kind === 'move') ?? []
-  const exchanges = data?.options.filter(option => option.kind === 'exchange') ?? []
   const selected = data?.options.find(option => option.date === choice)
 
   async function apply() {
@@ -147,17 +147,17 @@ export function SessionChanger({ session, unavailable, onChanged }: {
       {data && (
         <>
           <div>
-            <h4 className="text-[14px] font-semibold text-[var(--oc-text)]">La déplacer</h4>
-            {moves.length > 0
-              ? <ul className="mt-2 space-y-2">{moves.map(option)}</ul>
-              : <p className="mt-1 text-[14px] text-[var(--oc-muted)]">Plus aucun jour libre dans ton plan actuel.</p>}
+            <h4 className="text-[14px] font-semibold text-[var(--oc-text)]">
+              {data.unavailable ? 'La déplacer' : 'L’inverser avec une plus facile'}
+            </h4>
+            {data.options.length > 0
+              ? <ul className="mt-2 space-y-2">{data.options.map(option)}</ul>
+              : (
+                <p className="mt-1 text-[14px] text-[var(--oc-muted)]">
+                  {data.unavailable ? 'Plus aucun jour libre dans ton plan actuel.' : 'Aucune séance plus facile dans les prochains jours.'}
+                </p>
+              )}
           </div>
-          {!unavailable && exchanges.length > 0 && (
-            <div>
-              <h4 className="text-[14px] font-semibold text-[var(--oc-text)]">L’inverser avec plus léger</h4>
-              <ul className="mt-2 space-y-2">{exchanges.map(option)}</ul>
-            </div>
-          )}
           <div>
             <h4 className="text-[14px] font-semibold text-[var(--oc-text)]">L’annuler</h4>
             <div className="mt-2">
@@ -165,6 +165,7 @@ export function SessionChanger({ session, unavailable, onChanged }: {
                 icon={X}
                 title="Ne pas la faire"
                 details={['Elle reste notée comme non faite, sans report.']}
+                recommended={data.cancel_recommended}
                 danger
                 selected={choice === CANCEL}
                 onSelect={() => setChoice(CANCEL)}

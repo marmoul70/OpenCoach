@@ -1,4 +1,4 @@
-/** Changer une séance prévue : la déplacer, l'inverser ou l'annuler. */
+/** Changer une séance prévue : l'inverser, l'annuler, ou la déplacer si indisponible. */
 
 export interface ChangeSession {
   id: string
@@ -19,6 +19,9 @@ export interface ChangeOption {
 
 export interface ChangeOptions {
   session: ChangeSession
+  unavailable: boolean
+  /** Malade ou douleur forte : mieux vaut annuler. */
+  cancel_recommended: boolean
   options: ChangeOption[]
 }
 

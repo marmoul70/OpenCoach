@@ -54,16 +54,6 @@ class CoachDecisionResponse(BaseModel):
     action: str
     reason: str
 
-    original_duration_minutes: int | None
-    recommended_duration_minutes: int | None
-
-    duration_factor: float | None
-    intensity_factor: float | None
-
-    original_intensity: str | None
-    recommended_intensity: str | None
-
-    constraints: list[str]
 
 class CoachSessionDecisionResponse(BaseModel):
     """Décision du coach associée à une séance."""

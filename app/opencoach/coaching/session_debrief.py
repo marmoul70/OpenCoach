@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from statistics import median
 
+from opencoach.coaching.endurance import EnduranceOuting, compare_outing
 from opencoach.models import Activity, TrainingSession
 from opencoach.training.session_execution.goal_analysis.models import (
     GoalComplianceStatus,
@@ -107,6 +108,8 @@ class DebriefContext:
     recent_activities: tuple[Activity, ...] = ()
     previous_repetitions: tuple[RepetitionSummary, ...] = ()
     next_session: TrainingSession | None = None
+    # Sorties longues d'avant, pour juger la tenue sur la durée.
+    earlier_outings: tuple[EnduranceOuting, ...] = ()
 
 
 def build_session_debrief(
@@ -152,7 +155,15 @@ def build_session_debrief(
             comparison=(
                 _compare_repetitions(session, metrics, context.previous_repetitions)
                 if goal.goal_type is GoalType.INTERVALS
-                else _compare_outings(session, activity, context.recent_activities)
+                else _join(
+                    _compare_outings(session, activity, context.recent_activities),
+                    compare_outing(
+                        drift_percent=context.drift_percent,
+                        moving_seconds=activity.moving_time_seconds,
+                        temperature_c=(context.weather or {}).get("temperature_c"),
+                        earlier=context.earlier_outings,
+                    ),
+                )
                 if goal.goal_type is GoalType.ENDURANCE
                 else None
             ),
@@ -165,6 +176,10 @@ def build_session_debrief(
 # ----------------------------------------------------------------------
 # Verdict et points marquants
 # ----------------------------------------------------------------------
+
+
+def _join(*sentences: str | None) -> str | None:
+    return " ".join(sentence for sentence in sentences if sentence) or None
 
 
 def _endurance_goal(

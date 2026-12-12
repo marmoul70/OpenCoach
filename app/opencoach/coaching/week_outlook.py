@@ -13,6 +13,11 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 
+from opencoach.coaching.endurance import (
+    LONG_RUN_SECONDS,
+    EnduranceSummary,
+    long_run_advice,
+)
 from opencoach.planning.readiness.race_readiness import (
     RaceReadinessGoal,
     peak_long_run_minutes,
@@ -109,10 +114,11 @@ def build_week_outlook(
     previous_week_activities: tuple[OutlookActivity, ...],
     next_race: OutlookRace | None,
     missing_profile_fields: tuple[str, ...] = (),
+    endurance: EnduranceSummary | None = None,
 ) -> tuple[OutlookItem, ...]:
     items = (
         _key_session(sessions),
-        _long_run(sessions, previous_long_run_minutes, next_race),
+        _long_run(sessions, previous_long_run_minutes, next_race, endurance),
         _cross_training(previous_week_activities),
         _missing_data(missing_profile_fields),
     )
@@ -146,6 +152,7 @@ def _long_run(
     sessions: tuple[OutlookSession, ...],
     previous_minutes: int | None,
     race: OutlookRace | None,
+    endurance: EnduranceSummary | None,
 ) -> OutlookItem | None:
     long_runs = [s for s in sessions if s.type == "long_endurance"]
     if not long_runs:
@@ -183,6 +190,8 @@ def _long_run(
                 f"jusqu'à {_format_duration(peak)}, la semaine du "
                 f"{peak_week.day} {_MONTHS[peak_week.month - 1]}."
             )
+    if endurance is not None and long_run.duration_minutes * 60 >= LONG_RUN_SECONDS:
+        message += f" {long_run_advice(endurance)}"
     return OutlookItem(
         category="long_run",
         title="Sortie longue",

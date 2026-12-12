@@ -29,7 +29,14 @@ from opencoach.schemas.training_stats import (
 )
 from opencoach.services.training_trends import build_training_trends
 from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
-from opencoach.schemas.training_stats import FeelingLoadDayResponse, FeelingLoadResponse
+from opencoach.coaching.endurance import summarize_endurance
+from opencoach.schemas.training_stats import (
+    EnduranceOutingResponse,
+    EnduranceResponse,
+    FeelingLoadDayResponse,
+    FeelingLoadResponse,
+)
+from opencoach.services.endurance import load_endurance_outings, refresh_endurance
 from opencoach.training import (
     DailyTrainingLoadService,
     TrainingStatsService,
@@ -202,6 +209,39 @@ def get_feeling_load(
     return FeelingLoadResponse(
         days=[FeelingLoadDayResponse(**asdict(day)) for day in series],
         insight=feeling_load_insight(series),
+    )
+
+
+@router.get(
+    "/endurance",
+    response_model=EnduranceResponse,
+)
+def get_endurance(
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    db: Session = Depends(get_db),
+) -> EnduranceResponse:
+    """Tenue sur la durée, sortie longue après sortie longue."""
+
+    refresh_endurance(db, athlete_profile_id)
+    today = date.today()
+    outings = load_endurance_outings(db, athlete_profile_id, today=today)
+    summary = summarize_endurance(outings, today=today)
+    return EnduranceResponse(
+        outings=[
+            EnduranceOutingResponse(
+                day=item.day,
+                minutes=item.minutes,
+                drift_percent=item.drift_percent,
+                temperature_c=item.temperature_c,
+                hot=item.hot,
+            )
+            for item in outings
+        ],
+        recent_percent=summary.recent_percent if summary else None,
+        previous_percent=summary.previous_percent if summary else None,
+        message=summary.message if summary else None,
     )
 
 

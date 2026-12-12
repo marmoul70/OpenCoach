@@ -316,6 +316,13 @@ bash ./scripts/maintenance/shellcheck.sh
    (`localStorage`, oubliée si les exercices changent). Exercices relus dans la description enregistrée
    (`strength.parse_strength_exercises`, champ `exercises` de `/guidance`, vide si la séance n'est pas détaillée). À la fin :
    « Marquer comme faite » (terminée sans sortie) ou fermer et associer la sortie de la montre ; jamais validable avant son jour.
+38. ✅ Endurance en sortie longue : `training/durability.py` (hausse du rapport FC / vitesse en 2e moitié, pentes corrigées par l'altitude,
+   10 min d'échauffement exclues, None si le résultat n'est pas fiable : fractionné, montagne, capteur, découpages en désaccord ;
+   `METHOD_VERSION` à augmenter si le calcul change). C'est aussi **la seule** dérive cardiaque affichée (page d'une sortie, débrief).
+   Mesures gardées dans `activity_durability` (migration `f2b4d6a8c0e1`, sorties ≥ 1 h 15, `services/endurance.py`), température
+   Open-Meteo complétée par la tâche COROS des 15 min. Règles `coaching/endurance.py` (≥ 24 °C mis à part, 3 sorties minimum) reprises
+   par la carte de Forme (`health/Endurance/`, `GET /api/training-stats/endurance`), l'analyse d'une sortie, le débrief, « Pour toi »
+   et le mot du coach. L'athlète ne veut pas de saisie à la main (suivi du ravitaillement refusé).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -324,7 +331,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `e8a0d2f4c6b9` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `f2b4d6a8c0e1` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

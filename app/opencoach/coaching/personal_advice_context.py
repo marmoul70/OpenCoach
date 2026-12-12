@@ -32,6 +32,7 @@ from opencoach.database.models import (
     Shoe,
     WellnessDaily,
 )
+from opencoach.services.endurance import load_endurance_summary
 from opencoach.planning.race_plan import TrailReference
 from opencoach.weather.models import WeatherForecast
 
@@ -84,6 +85,7 @@ def load_personal_advice_context(
             today=today,
             forecast_provider=forecast_provider,
         ),
+        endurance=load_endurance_summary(db, athlete_profile_id, today=today),
     )
 
 

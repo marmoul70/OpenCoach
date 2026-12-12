@@ -336,6 +336,7 @@ def _notify_result(profile_id: UUID, status: str) -> None:
 
 
 def _run_watchdog() -> None:
+    from opencoach.services.endurance import update_endurance_safely
     from opencoach.services.noon_checkin_reminder import (
         send_noon_checkin_reminders_safely,
     )
@@ -350,6 +351,7 @@ def _run_watchdog() -> None:
         # de ressenti de midi (envoyé une fois, entre 12 h et 13 h).
         send_noon_checkin_reminders_safely(session)
         send_expiry_reminders_safely(session)
+        update_endurance_safely(session)
 
 
 if __name__ == "__main__":

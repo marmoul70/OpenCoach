@@ -9,8 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from opencoach.coaching.endurance import EnduranceOuting, compare_outing
 from opencoach.models import ActivityDetail
 from opencoach.models.activity_detail import normalize_stream_number
+from opencoach.training.durability import measure_drift
 
 RUNNING_SPORTS = frozenset({
     "Trail",
@@ -27,7 +29,6 @@ EASY_SESSION_TYPES = frozenset({
 
 MIN_MOVING_SPEED_MPS = 0.5
 MAX_SAMPLE_GAP_SECONDS = 10
-DRIFT_MIN_SECONDS = 40 * 60
 LONG_SESSION_SECONDS = 90 * 60
 LOW_CADENCE_SPM = 165
 HILLY_METERS_PER_KM = 15
@@ -47,6 +48,9 @@ class ActivityAnalysisInput:
     feel_level: int | None = None
     feel_label: str | None = None
     climbs: list[dict] = field(default_factory=list)
+    # Sorties longues d'avant, pour situer celle-ci.
+    earlier_outings: tuple[EnduranceOuting, ...] = ()
+    temperature_c: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,13 +68,13 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
     zones = _zone_shares(data.heart_rate_zones)
     climbing = _meters_per_km(data.elevation_gain_m, data.distance_m)
     # En terrain vallonné, l'allure brute dépend du relief : sans allure
-    # ajustée à la pente, dérive et gestion de l'allure seraient faussées.
+    # ajustée à la pente, la gestion de l'allure serait faussée.
     pace_reliable = running and (
         climbing is None
         or climbing < HILLY_METERS_PER_KM
         or (data.detail is not None and data.detail.streams.grade_adjusted_speed is not None)
     )
-    drift = cardiac_drift_percent(data.detail) if pace_reliable else None
+    drift = cardiac_drift_percent(data.detail, climbing) if running else None
     split = pace_split_percent(data.detail) if pace_reliable else None
 
     observations: list[str] = []
@@ -80,6 +84,14 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
         observations.append(_intensity_observation(zones))
     if drift is not None:
         observations.append(_drift_observation(drift))
+        comparison = compare_outing(
+            drift_percent=drift,
+            moving_seconds=data.moving_time_seconds,
+            temperature_c=data.temperature_c,
+            earlier=data.earlier_outings,
+        )
+        if comparison:
+            observations.append(comparison)
     if split is not None:
         observations.append(_split_observation(split, data.detail))
     if running and data.average_cadence:
@@ -228,20 +240,24 @@ def _mean_heart_rate(samples) -> float | None:
     return sum(gap * heart_rate for gap, heart_rate in weighted) / duration
 
 
-def cardiac_drift_percent(detail: ActivityDetail | None) -> float | None:
-    """Découplage FC / allure entre la 1re et la 2e moitié (en %)."""
+def cardiac_drift_percent(
+    detail: ActivityDetail | None,
+    climb_per_km: float | None = None,
+) -> float | None:
+    """Hausse de la FC à effort égal en 2e moitié (en %), si c'est fiable."""
 
-    samples = _moving_samples(detail)
-    if sum(item[0] for item in samples) < DRIFT_MIN_SECONDS:
+    if detail is None:
         return None
-    first, second = _halves(samples)
-    values = []
-    for half in (first, second):
-        speed, heart_rate = _mean_speed(half), _mean_heart_rate(half)
-        if not speed or not heart_rate:
-            return None
-        values.append(heart_rate / speed)
-    return round((values[1] / values[0] - 1) * 100, 1)
+    streams = detail.streams
+    return measure_drift(
+        time_s=_values(streams.time),
+        heart_rate=_values(streams.heartrate),
+        distance_m=_values(streams.distance),
+        speed_mps=_values(streams.velocity_smooth),
+        altitude_m=_values(streams.altitude),
+        adjusted_speed_mps=_values(streams.grade_adjusted_speed),
+        climb_per_km=climb_per_km,
+    )
 
 
 def pace_split_percent(detail: ActivityDetail | None) -> float | None:

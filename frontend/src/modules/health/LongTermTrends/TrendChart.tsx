@@ -30,6 +30,7 @@ export function TrendChart({
   ariaLabel,
   pointTitle = week => `Semaine du ${formatWeek(week)}`,
   domain,
+  irregular = false,
 }: {
   weeks: string[]
   series: TrendSeries[]
@@ -44,6 +45,8 @@ export function TrendChart({
   pointTitle?: (point: string) => string
   /** Échelle fixe [bas, haut] (ex. notes de 1 à 5) au lieu de l'étendue des valeurs. */
   domain?: [number, number]
+  /** Points à dates irrégulières, sur plusieurs années : repères espacés, avec l'année. */
+  irregular?: boolean
 }) {
   const [hover, setHover] = useState<number | null>(null)
 
@@ -75,11 +78,17 @@ export function TrendChart({
     return <p className="py-8 text-center text-[13px] text-[var(--oc-muted)]">Pas encore de données.</p>
   }
 
+  let lastLabel = -Infinity
   const months = weeks
     .map((week, index) => ({ week, index }))
     .filter(({ week, index }) => index === 0 || week.slice(5, 7) !== weeks[index - 1].slice(5, 7))
     // Sur 12 mois, un mois sur deux ; sur 2 ans, janvier et juillet ; au-delà, l'année en janvier.
-    .filter(({ week }, position) => {
+    .filter(({ week, index }, position) => {
+      if (irregular) {
+        if ((index - lastLabel) / count < 0.25 || index / count > 0.85) return false
+        lastLabel = index
+        return true
+      }
       if (count <= 30) return true
       if (count <= 60) return position % 2 === 0
       return (count <= 110 ? ['01', '07'] : ['01']).includes(week.slice(5, 7))
@@ -224,7 +233,7 @@ export function TrendChart({
           >
             {count > 110
               ? week.slice(0, 4)
-              : new Date(`${week}T12:00:00`).toLocaleDateString('fr-FR', count > 60 ? { month: 'short', year: '2-digit' } : { month: 'short' })}
+              : new Date(`${week}T12:00:00`).toLocaleDateString('fr-FR', count > 60 || irregular ? { month: 'short', year: '2-digit' } : { month: 'short' })}
           </span>
         ))}
       </div>

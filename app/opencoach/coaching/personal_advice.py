@@ -14,6 +14,11 @@ import math
 from dataclasses import dataclass
 from datetime import date
 
+from opencoach.coaching.endurance import (
+    LONG_RUN_SECONDS,
+    EnduranceSummary,
+    long_run_advice,
+)
 from opencoach.models import TrainingSession
 
 
@@ -87,6 +92,7 @@ class AthleteAdviceContext:
     fatigue_atl: float | None = None
     easy_pace: EasyPaceReference | None = None
     weather: WeatherSummary | None = None
+    endurance: EnduranceSummary | None = None
 
 
 _UPHILL_TYPES = frozenset(
@@ -137,6 +143,7 @@ def build_personal_advice(
         _weather_advice,
         _form_advice,
         _pace_advice,
+        _endurance_advice,
         _profile_advice,
     )
     advice: list[PersonalAdvice] = []
@@ -636,6 +643,24 @@ def _pace_advice(
 
 
 # --- Profil -------------------------------------------------------------------
+
+
+def _endurance_advice(
+    session: TrainingSession,
+    context: AthleteAdviceContext,
+    today: date,
+) -> PersonalAdvice | None:
+    if (
+        context.endurance is None
+        or session.type != "long_endurance"
+        or session.duration_minutes * 60 < LONG_RUN_SECONDS
+    ):
+        return None
+    return PersonalAdvice(
+        category="endurance",
+        title="Tenir la durée",
+        message=long_run_advice(context.endurance),
+    )
 
 
 def _profile_advice(

@@ -12,6 +12,7 @@ import {
   fetchSessionGuidance,
   type SessionGuidance,
 } from '../../training/sessionGuidanceApi'
+import { openSessionPage } from '../../training/sessionRoute'
 import { DebriefSection } from '../../training/TrainingDetails/DebriefSection'
 import { TrainingGuidanceContent } from '../../training/TrainingDetails/parts'
 
@@ -57,6 +58,13 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
       </div>
       <p className="mt-3 text-base font-bold text-[var(--oc-text)]">{session.title}</p>
       <p className="text-[13px] capitalize text-[var(--oc-muted)]">{formatDate(session.date)}</p>
+      <button
+        type="button"
+        onClick={() => openSessionPage(session.id)}
+        className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]"
+      >
+        Voir la séance
+      </button>
 
       <div className="mt-4">
         <h3 className="text-[13px] font-bold text-[var(--oc-muted)]">Débrief de la séance</h3>

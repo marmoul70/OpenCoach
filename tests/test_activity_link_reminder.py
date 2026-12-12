@@ -40,7 +40,7 @@ def test_sortie_proche_d_une_seance_prevue():
     [reminder] = build_activity_link_reminders([_activity(SATURDAY)], [session])
 
     assert reminder.session_id == session.id
-    assert reminder.url == f"/training?session={session.id}&date=2026-12-03"
+    assert reminder.url == f"/training/{session.id}"
     assert "samedi 5 décembre (10,2 km)" in reminder.body
     assert "« Endurance facile » de jeudi 3 décembre" in reminder.body
 

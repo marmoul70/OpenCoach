@@ -3,6 +3,7 @@
  * ou liste simple pour les autres tris.
  */
 
+import { openSessionPage } from '../../training/sessionRoute'
 import { useState } from 'react'
 
 import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
@@ -70,7 +71,6 @@ export function ActivityFeed({
     filteredActivities,
     sessionsByActivityId,
     setSelectedActivity,
-    setSelectedSessionId,
     resetFilters,
   } = page
 
@@ -146,7 +146,7 @@ export function ActivityFeed({
       activity={activity}
       preview={activity.id ? previews[activity.id] : undefined}
       session={activity.id ? sessionsByActivityId.get(activity.id) : undefined}
-      onOpenSession={setSelectedSessionId}
+      onOpenSession={openSessionPage}
       onOpenActivity={(item) => setSelectedActivity({
         provider: item.provider,
         providerActivityId: item.provider_activity_id,

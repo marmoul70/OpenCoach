@@ -149,13 +149,6 @@ export function useActivityPage() {
     [],
   )
 
-  const [
-    selectedSessionId,
-    setSelectedSessionId,
-  ] = useState<string | null>(
-    null,
-  )
-
   // La sortie ouverte suit l'adresse /activities/<fournisseur>/<id> :
   // lien partageable et bouton retour du navigateur.
   const [
@@ -487,16 +480,6 @@ export function useActivityPage() {
     )
 
 
-  const selectedSession =
-    selectedSessionId
-      ? trainingSessions.find(
-          (session) =>
-            session.id
-            === selectedSessionId,
-        )
-      : undefined
-
-
   const filtersAreActive = (
     search.trim() !== ''
     || period !== DEFAULT_PERIOD
@@ -528,16 +511,12 @@ export function useActivityPage() {
     setSort,
     previews,
     trainingSessions,
-    setTrainingSessions,
-    selectedSessionId,
-    setSelectedSessionId,
     selectedActivity,
     setSelectedActivity,
     sportOptions,
     filteredActivities,
     summary,
     sessionsByActivityId,
-    selectedSession,
     filtersAreActive,
     resetFilters,
     reloadActivities,

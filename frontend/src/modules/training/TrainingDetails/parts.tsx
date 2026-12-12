@@ -16,16 +16,6 @@ import {
   SessionGuidancePanel,
 } from '../SessionGuidancePanel'
 
-import {
-  formatTrainingIntensity,
-} from '../intensity'
-
-import {
-  estimateSessionDistance,
-  formatHeartRateZone,
-  formatSessionType,
-  formatNumber,
-} from './utils'
 
 
 export function SectionLoader() {
@@ -59,10 +49,13 @@ export function TrainingGuidanceContent({
   loading,
   guidance,
   error,
+  contextOpen = false,
 }: {
   loading: boolean
   guidance: SessionGuidance | null
   error: string | null
+  /** Objectif, terrain et conseils dépliés (page de la séance). */
+  contextOpen?: boolean
 }) {
   if (loading) {
     return (
@@ -74,6 +67,7 @@ export function TrainingGuidanceContent({
     return (
       <SessionGuidancePanel
         guidance={guidance}
+        contextOpen={contextOpen}
       />
     )
   }
@@ -102,182 +96,6 @@ export function TrainingGuidanceContent({
   }
 
   return null
-}
-
-
-export function SessionSummary({
-  session,
-  guidance,
-}: {
-  session: TrainingSession
-  guidance: SessionGuidance | null
-}) {
-  const estimatedDistance =
-    estimateSessionDistance(
-      session.durationMinutes,
-      guidance,
-    )
-
-  const distanceLabel =
-    session.distanceKm !== undefined
-      ? `${
-          formatNumber(
-            session.distanceKm,
-          )
-        } km`
-      : (
-          estimatedDistance
-            ? `≈ ${estimatedDistance}`
-            : '—'
-        )
-
-  return (
-    <div
-      className="
-        mt-3
-        grid
-        grid-cols-2
-        overflow-hidden
-        training-session-summary
-        rounded-[12px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface)]
-       
-       
-      "
-    >
-      <SessionMetric
-        value={
-          session.type === 'rest'
-            ? 'Repos'
-            : `${session.durationMinutes} min`
-        }
-        label="Durée"
-      />
-
-      <SessionMetric
-        value={
-          distanceLabel
-        }
-        label="Distance"
-        left
-      />
-
-      <SessionMetric
-        value={
-          session.intensity
-            ? formatTrainingIntensity(
-                session.intensity,
-              )
-            : formatSessionType(
-                session.type,
-              )
-        }
-        label="Intensité"
-        top
-      />
-
-      <SessionMetric
-        value={
-          session.heartRateZone
-            ? formatHeartRateZone(
-                session.heartRateZone,
-              )
-            : '—'
-        }
-        label="Zone FC"
-        left
-        top
-      />
-
-      {session.elevationGainM !== undefined && (
-        <div
-          className="
-            col-span-2
-            border-t
-            border-[var(--oc-border)]
-           
-          "
-        >
-          <SessionMetric
-            value={
-              `+${
-                Math.round(
-                  session.elevationGainM,
-                )
-              } m`
-            }
-            label="Dénivelé positif"
-          />
-        </div>
-      )}
-    </div>
-  )
-}
-
-
-function SessionMetric({
-  value,
-  label,
-  left = false,
-  top = false,
-}: {
-  value: string
-  label: string
-  left?: boolean
-  top?: boolean
-}) {
-  return (
-    <div
-      className={[
-        (
-          'training-session-metric '
-          + 'flex min-h-[58px] flex-col '
-          + 'items-center justify-center '
-          + 'px-2.5 py-2 text-center'
-        ),
-        left
-          ? (
-              'border-l border-[var(--oc-border)] '
-              + ''
-            )
-          : '',
-        top
-          ? (
-              'border-t border-[var(--oc-border)] '
-              + ''
-            )
-          : '',
-      ].join(' ')}
-    >
-      <p
-        className="
-          training-session-metric__value
-          text-[14px]
-          font-semibold
-          leading-tight
-          text-[var(--oc-text)]
-         
-        "
-      >
-        {value}
-      </p>
-
-      <p
-        className="
-          training-session-metric__label
-          mt-0.5
-          text-[13px]
-          font-semibold
-                              text-[var(--oc-muted)]
-         
-        "
-      >
-        {label}
-      </p>
-    </div>
-  )
 }
 
 

@@ -15,20 +15,12 @@ import {
 } from 'lucide-react'
 
 import {
-  useState,
-} from 'react'
-
-import {
   LoadingBar,
 } from '../../components/feedback/OpenCoachLoadingScreen'
 
 import {
-  SidePanel,
-} from '../../components/ui/SidePanel'
-
-import {
-  TrainingDetails,
-} from '../training/TrainingDetails'
+  openSessionPage,
+} from '../training/sessionRoute'
 
 import {
   useTrainingSessions,
@@ -97,14 +89,7 @@ function formatToday(): string {
 export function CoachPage() {
   const {
     sessions: trainingSessions,
-    validateSession,
   } = useTrainingSessions()
-
-  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null)
-
-  const selectedTrainingSession = selectedSessionId
-    ? trainingSessions.find((item) => item.id === selectedSessionId) ?? null
-    : null
 
   const {
     coach,
@@ -173,7 +158,7 @@ export function CoachPage() {
                         <li key={item.id}>
                           <button
                             type="button"
-                            onClick={() => setSelectedSessionId(item.id)}
+                            onClick={() => openSessionPage(item.id)}
                             className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--oc-border)] px-3.5 py-3 text-left transition-colors hover:bg-[var(--oc-surface-hover)]"
                           >
                             <span className="min-w-0 flex-1">
@@ -312,7 +297,7 @@ export function CoachPage() {
                 {session.id && (
                   <button
                     type="button"
-                    onClick={() => setSelectedSessionId(session.id ?? null)}
+                    onClick={() => openSessionPage(session.id ?? null)}
                     className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 py-2.5 text-[15px] font-semibold text-white hover:bg-[var(--oc-accent-hover)]"
                   >
                     Voir la séance
@@ -413,24 +398,6 @@ export function CoachPage() {
           <WeeklyDebrief debrief={weeklyDebrief} />
         )}
       </div>
-
-      <SidePanel
-        open={Boolean(selectedTrainingSession)}
-        eyebrow="Coach"
-        title={selectedTrainingSession?.title ?? 'Détail de la séance'}
-        onClose={() => setSelectedSessionId(null)}
-      >
-        {selectedTrainingSession && (
-          <TrainingDetails
-            session={selectedTrainingSession}
-            onValidateSession={async (activityId, shoeId) => validateSession(
-              selectedTrainingSession.id,
-              activityId,
-              shoeId,
-            )}
-          />
-        )}
-      </SidePanel>
     </PageContainer>
   )
 }

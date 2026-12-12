@@ -25,11 +25,13 @@ import type {
 
 interface Props {
   guidance: SessionGuidance
+  contextOpen?: boolean
 }
 
 
 export function SessionGuidancePanel({
   guidance,
+  contextOpen = false,
 }: Props) {
   return (
     <div className="training-guidance-v3">
@@ -79,6 +81,7 @@ export function SessionGuidancePanel({
       />
 
       <details
+        open={contextOpen}
         className="
           workout-coach-context
           overflow-hidden
@@ -435,7 +438,6 @@ function ExecutionStage({
 
       <div
         className="
-          ml-8
           mt-1.5
         "
       >
@@ -577,9 +579,12 @@ function GuidanceStepCard({
       <div
         className="
           flex
+          flex-col-reverse
           items-start
-          justify-between
-          gap-3
+          gap-x-3
+          gap-y-1
+          sm:flex-row
+          sm:justify-between
         "
       >
         <div className="min-w-0">
@@ -624,6 +629,7 @@ function GuidanceStepCard({
             className="
               inline-flex
               shrink-0
+              self-start
               items-center
               gap-1
               rounded-[6px]

@@ -9,6 +9,7 @@ import {
   isActivitiesPath,
 } from '../modules/activities/activityRoute'
 import { isRacesPath } from '../modules/races/raceRoute'
+import { isTrainingPath } from '../modules/training/sessionRoute'
 
 
 export type Page =
@@ -84,9 +85,11 @@ export function pageFromLocation(
     return 'races'
   }
 
-  // Lien d'une notification vers une séance précise.
+  // Plan ou page d'une séance (/training/<identifiant>) ; les anciennes
+  // notifications visent encore la séance par ?session=.
   if (
-    new URLSearchParams(location.search).has('session')
+    isTrainingPath(pathname)
+    || new URLSearchParams(location.search).has('session')
   ) {
     return 'training'
   }

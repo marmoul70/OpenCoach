@@ -20,6 +20,7 @@ import {
 } from './core/profile'
 
 import { TrainingProvider } from './modules/training/trainingStore'
+import { openSessionPage } from './modules/training/sessionRoute'
 import { RaceProvider } from './modules/races/raceStore'
 import { logout as logoutOpenCoach } from './modules/auth'
 import { fetchAccount } from './modules/auth/api'
@@ -38,7 +39,7 @@ const TodayPage = lazy(() => import('./modules/today/TodayPage').then(module => 
 const CoachPage = lazy(() => import('./modules/coach/CoachPage').then(module => ({ default: module.CoachPage })))
 const Profile = lazy(() => import('./modules/profile/Profile').then(module => ({ default: module.Profile })))
 const PersonalProfile = lazy(() => import('./modules/profile/PersonalProfile').then(module => ({ default: module.PersonalProfile })))
-const TrainingWeek = lazy(() => import('./modules/training/TrainingWeek').then(module => ({ default: module.TrainingWeek })))
+const TrainingPage = lazy(() => import('./modules/training/TrainingPage').then(module => ({ default: module.TrainingPage })))
 const RacePage = lazy(() => import('./modules/races/RacePage').then(module => ({ default: module.RacePage })))
 const ActivityPage = lazy(() => import('./modules/activities/ActivityPage').then(module => ({ default: module.ActivityPage })))
 const FeelingPage = lazy(() => import('./modules/feeling/FeelingPage').then(module => ({ default: module.FeelingPage })))
@@ -481,12 +482,7 @@ function App() {
           <Suspense fallback={<PageLoadingIndicator />}>
             {page === 'dashboard' && (
               <TodayPage
-                onOpenSession={(session) => {
-                  navigate(
-                    'training',
-                    `?session=${encodeURIComponent(session.id)}&date=${session.date}`,
-                  )
-                }}
+                onOpenSession={(session) => openSessionPage(session.id)}
                 onOpenPlan={() => navigate('training')}
                 onOpenCoach={() => navigate('coach')}
                 onOpenFitness={() => navigate('health')}
@@ -496,7 +492,7 @@ function App() {
               />
             )}
             {page === 'coach' && <CoachPage />}
-            {page === 'training' && <TrainingWeek />}
+            {page === 'training' && <TrainingPage />}
             {page === 'feeling' && <FeelingPage />}
             {page === 'activities' && <ActivityPage />}
             {page === 'races' && <RacePage />}

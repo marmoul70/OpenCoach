@@ -180,6 +180,27 @@ export async function fetchTrainingSessions(
   return data.map(mapTrainingSession)
 }
 
+export async function fetchTrainingSession(
+  sessionId: string,
+): Promise<TrainingSession> {
+  const response = await fetch(
+    `/api/training-sessions/${encodeURIComponent(sessionId)}`,
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      response.status === 404 || response.status === 422
+        ? 'Cette séance est introuvable : elle a peut-être été remplacée dans ton plan.'
+        : `Impossible de charger la séance (${response.status}).`,
+    )
+  }
+
+  return mapTrainingSession(
+    (await response.json()) as TrainingSessionApiResponse,
+  )
+}
+
+
 export async function updateTrainingSessionStatus(
   sessionId: string,
   status: TrainingSessionStatus,

@@ -246,6 +246,10 @@ bash ./scripts/maintenance/shellcheck.sh
    (table `mail_settings`, une ligne, migration `a1c3e5f7b9d2`, `services/mail_settings.py`, `GET/PUT /api/admin/mail`,
    `POST /api/admin/mail/test`, `modules/admin/MailSection.tsx`) : mot de passe chiffré, jamais renvoyé, redemandé si le
    serveur ou l'identifiant change ; les variables `SMTP_*` ne sont lues que si la table est vide.
+27. ✅ Page d'une séance (PR #172) : `/training/<id>` (`modules/training/sessionRoute.ts`, `openSessionPage`, `TrainingPage.tsx`,
+   `SessionPage/`) remplace les panneaux latéraux du Plan, du Coach et des Activités (`TrainingDetails.tsx` et `SidePanelSection`
+   supprimés). Deux colonnes comme une course : débrief, courbes, entraînement prévu / prévu et réalisé, actions, sortie
+   associée, météo, ressenti, matériel ; séance précédente/suivante. Anciens liens `?session=` toujours acceptés.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

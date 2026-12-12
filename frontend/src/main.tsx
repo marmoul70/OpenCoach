@@ -9,9 +9,11 @@ import App from './App.tsx'
 import {
   VersionWatcher,
   registerServiceWorker,
+  registerViewportGuard,
 } from './modules/pwa'
 import { AuthGate } from './modules/auth'
 registerServiceWorker()
+registerViewportGuard()
 
 
 type InitialTheme =

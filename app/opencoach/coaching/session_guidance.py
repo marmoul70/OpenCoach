@@ -1757,7 +1757,7 @@ _PROFILES: dict[str, _SessionProfile] = {
             "bonne que la première.",
             "Alterner course et marche active dès que la pente l'impose, "
             "comme en course.",
-            "Utiliser les bâtons si vous comptez les prendre le jour J.",
+            "Utiliser les bâtons si tu comptes les prendre le jour J.",
         ),
         warnings=(
             "Ne pas transformer les descentes de récupération en "

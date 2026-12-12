@@ -59,7 +59,7 @@ function analyseHourlyWeather(
         severity: 'danger',
         title: 'Orage prévu',
         message:
-          'Risque d’orage pendant cette période. Évitez les sorties trail exposées.',
+          'Risque d’orage pendant cette période. Évite les sorties trail exposées.',
         time: hour.time,
       })
     }
@@ -81,7 +81,7 @@ function analyseHourlyWeather(
         severity: 'warning',
         title: 'Neige prévue',
         message:
-          'Des conditions neigeuses sont prévues. Adaptez votre parcours et votre allure.',
+          'Des conditions neigeuses sont prévues. Adapte ton parcours et ton allure.',
         time: hour.time,
       })
     }
@@ -95,7 +95,7 @@ function analyseHourlyWeather(
         severity: 'info',
         title: 'Pluie probable',
         message:
-          'Une forte probabilité de pluie est prévue. Prévoyez une protection adaptée.',
+          'Une forte probabilité de pluie est prévue. Prévois une veste imperméable.',
         time: hour.time,
       })
     }
@@ -117,7 +117,7 @@ function analyseHourlyWeather(
         severity: 'danger',
         title: 'Vent très fort',
         message:
-          'Vent très fort prévu. Évitez les secteurs exposés et les crêtes.',
+          'Vent très fort prévu. Évite les secteurs exposés et les crêtes.',
         time: hour.time,
       })
     } else if (hour.windSpeed >= 35) {
@@ -126,7 +126,7 @@ function analyseHourlyWeather(
         severity: 'warning',
         title: 'Vent fort',
         message:
-          'Vent fort prévu. Soyez prudent sur les secteurs exposés.',
+          'Vent fort prévu. Prudence sur les secteurs exposés.',
         time: hour.time,
       })
     }
@@ -157,7 +157,7 @@ function analyseDailyWeather(
         severity: 'danger',
         title: 'Forte chaleur',
         message:
-          'Températures élevées prévues. Privilégiez les horaires frais et adaptez hydratation et intensité.',
+          'Températures élevées prévues. Privilégie les heures fraîches, bois plus et lève le pied.',
         time: day.date,
       })
     } else if (day.temperatureMax >= 28) {
@@ -166,7 +166,7 @@ function analyseDailyWeather(
         severity: 'warning',
         title: 'Chaleur importante',
         message:
-          'Températures élevées prévues. Privilégiez les horaires frais et adaptez l’intensité.',
+          'Températures élevées prévues. Privilégie les heures fraîches et lève le pied.',
         time: day.date,
       })
     }
@@ -177,7 +177,7 @@ function analyseDailyWeather(
         severity: 'danger',
         title: 'Froid important',
         message:
-          'Températures très basses prévues. Adaptez votre équipement et soyez attentif au risque de verglas.',
+          'Températures très basses prévues. Couvre-toi bien et attention au risque de verglas.',
         time: day.date,
       })
     } else if (day.temperatureMin <= 0) {
@@ -186,7 +186,7 @@ function analyseDailyWeather(
         severity: 'warning',
         title: 'Températures froides',
         message:
-          'Températures proches ou inférieures à 0 °C. Adaptez votre équipement.',
+          'Températures proches ou inférieures à 0 °C. Couvre-toi bien.',
         time: day.date,
       })
     }
@@ -416,14 +416,16 @@ export function weatherAlertDigest(alerts: WeatherAlert[]): {
 } | null {
   const groups = groupWeatherAlerts(alerts)
   if (groups.length === 0) return null
+  const single = groups.length === 1 ? groups[0] : null
+  const singlePeriods = single ? formatAlertPeriods(single.periods) : ''
   const lines = groups.map(group => {
     const periods = formatAlertPeriods(group.periods)
     return periods ? `${group.title} (${periods})` : group.title
   })
   return {
     severity: groups[0].severity,
-    title: groups.length === 1 ? groups[0].title : `Météo : ${groups.length} vigilances aujourd’hui`,
-    message: groups.length === 1 ? `${lines[0]}. ${groups[0].message}` : `${lines.join(' · ')}.`,
+    title: single ? single.title : `Météo : ${groups.length} vigilances aujourd’hui`,
+    message: single ? `${singlePeriods ? `${singlePeriods} : ` : ''}${single.message}` : `${lines.join(' · ')}.`,
     signature: groups.map(group => `${group.type}:${group.severity}`).join('|'),
   }
 }

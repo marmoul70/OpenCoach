@@ -127,7 +127,7 @@ export function ActivityFeedCard({
           <button
             type="button"
             onClick={() => onOpenSession(session.id)}
-            className="inline-flex max-w-full items-center gap-2 text-[13px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]"
+            className="oc-tap inline-flex max-w-full items-center gap-2 text-[13px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]"
           >
             <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">Séance du coach : {session.title}</span>

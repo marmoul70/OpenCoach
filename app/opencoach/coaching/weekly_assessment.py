@@ -269,7 +269,7 @@ def _build_analysis(
     if status is CoachWeeklyStatus.ALIGNED:
         return (
             "En tenant compte de la charge déjà réalisée "
-            "et des séances encore prévues, votre projection "
+            "et des séances encore prévues, ta projection "
             f"termine à {abs(gap_percent):.1f} % de la cible. "
             "La trajectoire actuelle est cohérente. "
             + history_note

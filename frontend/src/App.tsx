@@ -345,7 +345,7 @@ function App() {
                   'Activer les notifications ?',
 
                 message:
-                  'Recevez les séances, alertes '
+                  'Reçois les séances, alertes '
                   + 'et informations importantes '
                   + 'd’OpenCoach sur cet appareil.',
 
@@ -432,7 +432,7 @@ function App() {
               {error}
             </p>
             <p className="mt-2 text-xs opacity-70">
-              Vérifiez que l'API FastAPI est démarrée sur le port 8000.
+              Réessaie dans quelques instants.
             </p>
           </div>
         </div>

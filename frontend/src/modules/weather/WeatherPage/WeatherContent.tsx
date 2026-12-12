@@ -116,7 +116,7 @@ export function WeatherContent({
           <div className="flex items-center gap-2 text-[14px] font-medium text-[var(--oc-muted)]">
             <MapPin className="h-3.5 w-3.5" strokeWidth={1.8} />
             {weather.location.name ?? 'Ma position'}
-            <a href="/settings" className="text-[13px] font-semibold text-[var(--oc-accent)] hover:underline">
+            <a href="/settings" className="oc-tap text-[13px] font-semibold text-[var(--oc-accent)] hover:underline">
               Changer
             </a>
           </div>

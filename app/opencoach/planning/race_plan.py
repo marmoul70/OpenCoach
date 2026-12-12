@@ -346,6 +346,12 @@ def _intensity_section(
     return RacePlanSection(title="Intensité", items=tuple(items))
 
 
+def _span(low: str, high: str) -> str:
+    """« 5 à 6 », ou « 5 » quand les deux bornes sont égales."""
+
+    return low if low == high else f"{low} à {high}"
+
+
 def _nutrition_section(
     race: RacePlanInput,
     minutes: int | None,
@@ -360,8 +366,8 @@ def _nutrition_section(
     carbs_total = (_round_to(carbs[0] * fed_hours, 10), _round_to(carbs[1] * fed_hours, 10))
     gels = (round(carbs_total[0] / _GEL_CARBS_G), round(carbs_total[1] / _GEL_CARBS_G))
     fluids_line = (
-        f"Boire {fluids[0]:g} à {fluids[1]:g} ml par heure, soit "
-        f"{_liters(fluids[0] * hours)} à {_liters(fluids[1] * hours)} L au "
+        f"Boire {_span(f'{fluids[0]:g}', f'{fluids[1]:g}')} ml par heure, soit "
+        f"{_span(_liters(fluids[0] * hours), _liters(fluids[1] * hours))} L au "
         "total : repère où remplir aux ravitaillements."
     )
     # Produits enregistrés : quantités précises de chacun.

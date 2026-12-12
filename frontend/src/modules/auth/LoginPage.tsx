@@ -85,7 +85,7 @@ export function LoginPage({
       normalizedUsername.length < 3
     ) {
       setError(
-        'Saisissez votre identifiant OpenCoach.',
+        'Saisis ton identifiant OpenCoach.',
       )
       return
     }
@@ -96,7 +96,7 @@ export function LoginPage({
       )
     ) {
       setError(
-        'Saisissez les 6 chiffres du code PIN.',
+        'Saisis les 6 chiffres du code PIN.',
       )
       return
     }
@@ -211,7 +211,7 @@ export function LoginPage({
              
             "
           >
-            Accédez à votre espace
+            Accède à ton espace
             d'entraînement OpenCoach.
           </p>
         </div>

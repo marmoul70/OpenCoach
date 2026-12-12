@@ -47,7 +47,7 @@ function readAvatarFile(
         reject(
           new Error(
             'Format non pris en charge. '
-            + 'Utilisez une image JPG, PNG ou WebP.',
+            + 'Utilise une image JPG, PNG ou WebP.',
           ),
         )
 

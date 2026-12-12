@@ -106,7 +106,7 @@ export function RaceHero({
             {race.name}
           </h2>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-[15px] text-[var(--oc-muted)]">
-            <span className="first-letter:">{formatDateLong(race.date)}</span>
+            <span>{formatDateLong(race.date)}</span>
             {race.location && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
@@ -218,7 +218,7 @@ export function RaceCard({
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-2 min-w-0 text-[16px] font-bold tracking-[-0.015em] text-[var(--oc-text)]">
+          <h3 className="min-w-0 break-words text-[16px] font-bold tracking-[-0.015em] text-[var(--oc-text)]">
             {race.name}
           </h3>
           <RaceBadge race={race} />

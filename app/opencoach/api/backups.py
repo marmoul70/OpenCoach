@@ -469,7 +469,7 @@ async def restore_uploaded_backup(
 
     if has_users:
         if not getattr(request.state, "user_id", None):
-            raise HTTPException(status_code=401, detail="Connectez-vous pour restaurer une sauvegarde.")
+            raise HTTPException(status_code=401, detail="Connecte-toi pour restaurer une sauvegarde.")
         db = SessionLocal()
         try:
             require_admin(_session_user_uuid(request), db)

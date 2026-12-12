@@ -170,18 +170,18 @@ export function CorosWorkoutAction({
           gap-2
           rounded-[9px]
           border
-          border-sky-500/20
-          bg-sky-500/[0.055]
+          border-[var(--oc-accent)]/20
+          bg-[var(--oc-accent)]/[0.055]
           px-3
           text-[13px]
           font-semibold
-          text-sky-700
+          text-[var(--oc-accent)]
           transition
-          hover:border-sky-500/35
-          hover:bg-sky-500/[0.09]
+          hover:border-[var(--oc-accent)]/35
+          hover:bg-[var(--oc-accent)]/[0.09]
           disabled:cursor-not-allowed
           disabled:opacity-45
-          dark:text-sky-300
+          
         "
       >
         {saving || pendingInProgress ? (
@@ -246,7 +246,7 @@ export function CorosWorkoutAction({
             "
           >
             <header className="flex items-start gap-3 border-b border-[var(--oc-border)] px-5 py-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-300">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--oc-accent)]/10 text-[var(--oc-accent)] ">
                 {needsConfirmation
                   ? <ShieldAlert className="h-5 w-5" />
                   : <CloudUpload className="h-5 w-5" />}
@@ -326,7 +326,7 @@ export function CorosWorkoutAction({
                 type="button"
                 disabled={saving || (needsConfirmation && !confirmedNoDuplicate)}
                 onClick={() => void sendToCoros()}
-                className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent)] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {saving
                   ? <RefreshCw className="h-3.5 w-3.5 animate-spin" />

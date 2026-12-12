@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { formatAlertPeriods, groupWeatherAlerts, weatherAlertDigest, type WeatherAlert } from './alerts'
 
 const snow = (time: string, endTime: string): WeatherAlert => ({
-  type: 'snow', severity: 'warning', title: 'Neige prévue', message: 'Adaptez votre parcours.', time, endTime,
+  type: 'snow', severity: 'warning', title: 'Neige prévue', message: 'Adapte ton parcours.', time, endTime,
 })
 
 describe('alertes météo regroupées', () => {
@@ -26,5 +26,7 @@ describe('alertes météo regroupées', () => {
     expect(digest.message).toBe('Neige prévue (0 h–7 h, 14 h–18 h, 21 h–23 h) · Pluie probable (10 h–20 h).')
     expect(digest.severity).toBe('warning')
     expect(weatherAlertDigest([])).toBeNull()
+    // Seule : le titre n'est pas répété dans le message.
+    expect(weatherAlertDigest([alerts[0]])!.message).toBe('0 h–7 h : Adapte ton parcours.')
   })
 })

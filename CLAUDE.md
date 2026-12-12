@@ -284,6 +284,12 @@ bash ./scripts/maintenance/shellcheck.sh
    que si l'athlète est indisponible (`coaching/session_change.py`) ; malade ou douleur forte : annuler est conseillé
    (`cancel_recommended`). Alerte avec le même panneau sur Aujourd'hui et Coach : `modules/feeling/SessionAlert.tsx`.
    Le dosage du plan (récupération, affûtage, reprise, semaine suivante du débrief hebdo) reste inchangé.
+32. ✅ Corrections mobiles (revue de toutes les pages en 360/390/1280 px, clair et sombre) : champs de saisie à 16 px sur écran
+   tactile (`index.css`), sinon Safari iOS zoome et la barre d'onglets fixe défile avec la page — **ne jamais passer un champ sous
+   16 px sur mobile** ; `modules/pwa/viewportGuard.ts` recale l'écran après la fermeture du clavier ; page bloquée sous un panneau
+   ouvert (`html:has([aria-modal="true"])`) ; champs date et heure contenus dans leur carte sur iOS. La règle globale
+   `button, input… { font: inherit }` (hors calque) est supprimée : les classes Tailwind de taille et de graisse s'appliquent de nouveau
+   directement sur les boutons. `.oc-tap` agrandit la zone tactile d'un petit lien. Textes au « tu » partout.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

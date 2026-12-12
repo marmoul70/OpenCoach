@@ -56,7 +56,7 @@ export function NotificationList({
               Tout est lu
             </p>
             <p className="mt-0.5 text-[13px] text-[var(--oc-muted)]">
-              Les anciennes notifications restent dans « Tout afficher ».
+              Les anciennes notifications restent dans « Tout afficher ».
             </p>
           </div>
         ) : (

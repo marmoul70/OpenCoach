@@ -10,7 +10,7 @@ import { Pause } from 'lucide-react'
 
 import type { PainLocation } from '../../../core/checkin'
 
-import { BODY_SIDES, PAIN_AREAS } from '../FeelingWidgets/utils'
+import { painLabel } from '../FeelingWidgets/utils'
 
 import {
   addDays,
@@ -19,18 +19,6 @@ import {
   isoDate,
   RETURN_UPDATED_EVENT,
 } from './returnToTrainingApi'
-
-
-function painNotes(locations: PainLocation[]): string | null {
-  const labels = locations.map(location => {
-    const area = PAIN_AREAS.find(item => item.value === location.area)?.label ?? 'Autre'
-    const side = location.side === 'left' || location.side === 'right'
-      ? ` ${BODY_SIDES.find(item => item.value === location.side)?.label.toLowerCase()}`
-      : ''
-    return `${area}${side}`
-  })
-  return labels.length ? labels.join(', ') : null
-}
 
 
 export function StopSuggestion({
@@ -77,7 +65,7 @@ export function StopSuggestion({
   return (
     <form
       aria-label="Mettre le plan en pause"
-      className="space-y-3 rounded-[13px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 md:col-span-2"
+      className="space-y-3 border-t border-[var(--oc-border)] pt-5"
       onSubmit={event => {
         event.preventDefault()
         setBusy(true)
@@ -86,7 +74,7 @@ export function StopSuggestion({
           kind,
           start_date: today,
           expected_end_date: end,
-          notes: kind === 'injury' ? painNotes(painLocations) : null,
+          notes: kind === 'injury' ? painLabel(painLocations) || null : null,
         })
           .catch(reason => setError(reason instanceof Error ? reason.message : 'Action impossible pour le moment.'))
           .finally(() => setBusy(false))
@@ -103,7 +91,7 @@ export function StopSuggestion({
           <p className="text-[13px] leading-[1.5] text-[var(--oc-muted)]">
             Mets le plan en pause : plus de séance jusqu’à la date prévue
             {illness ? '' : ' (vélo ou natation possibles sans douleur)'}, puis le coach te guide palier par palier pour
-            reprendre. Pour une seule journée, le check-in suffit : la séance du jour est déjà adaptée.
+            reprendre. Pour une seule journée, change simplement ta séance.
           </p>
         </div>
       </div>

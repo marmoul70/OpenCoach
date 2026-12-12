@@ -20,14 +20,15 @@ const checkin = {
 
 describe('CheckInStatusCard', () => {
   it('annonce un bon ressenti et la séance gardée', () => {
-    render(<CheckInStatusCard state={{ checkin, adaptation: null }} />)
+    render(<CheckInStatusCard state={{ checkin, planned_sessions: [], adaptation: null }} />)
     expect(screen.getByText('Bon ressenti')).toBeTruthy()
     expect(screen.getByText(/garde ta séance prévue/)).toBeTruthy()
   })
 
-  it('invite à décider quand le coach propose une adaptation', () => {
+  it('invite à décider quand une séance est prévue et que ça ne va pas', () => {
     const state: DailyCheckInState = {
       checkin: { ...checkin, pain_wellness_rating: 3 },
+      planned_sessions: [{ id: 's1', title: 'Seuil', duration_minutes: 60 }],
       adaptation: {
         id: 'a1', checkin_id: 'c1', reason: '', recommendation: '', decision: 'pending',
         awaiting_athlete_decision: true, adaptation_authorized: false,

@@ -115,7 +115,7 @@ def test_three_hearts_creates_pending_adaptation_proposal() -> None:
     )
 
     assert (
-        "Veux-tu adapter"
+        "déplace-la"
         in proposal.recommendation
     )
 
@@ -135,7 +135,7 @@ def test_severe_pain_creates_strong_recommendation() -> None:
     assert proposal is not None
 
     assert (
-        "fortement recommandée"
+        "Mieux vaut ne pas faire la séance"
         in proposal.recommendation
     )
 

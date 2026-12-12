@@ -31,7 +31,7 @@ export function FeelingPage() {
         <PageHeader
           eyebrow={`Check-in du jour · ${TODAY_LABEL.format(new Date())}`}
           title="Ressenti"
-          description="Quelques secondes : le coach ajuste la séance du jour si besoin."
+          description="Quelques secondes : si ça ne va pas, tu déplaces, inverses ou annules ta séance."
         />
 
 

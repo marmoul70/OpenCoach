@@ -29,6 +29,7 @@ from opencoach.database.repositories import (
     AthleteConstraintRepositoryError,
     SqlAthleteConstraintRepository,
 )
+from opencoach.database.repositories.sql_training_session import SqlTrainingSessionRepository
 from opencoach.database.session import get_db
 from opencoach.models import AthleteConstraint
 from opencoach.services.return_to_training import (
@@ -155,6 +156,24 @@ def _load(
     return found
 
 
+def _cancel_sessions_during_stop(
+    db: Session,
+    athlete_profile_id: UUID,
+    today: date,
+    end: date,
+) -> None:
+    """Annule les séances restées au plan pendant l'arrêt.
+
+    Le recalcul de la semaine ne retire ni les séances envoyées à COROS,
+    ni celles que l'athlète a déplacées, ni les semaines suivantes.
+    """
+
+    repository = SqlTrainingSessionRepository(db)
+    for session in repository.list_sessions_between(athlete_profile_id, today, end):
+        if session.status == "planned" and session.activity_id is None and session.type != "rest":
+            repository.update_status(athlete_profile_id, session.id, "skipped")
+
+
 def _save_constraint(
     service: AthleteConstraintPlanningService,
     athlete_profile_id: UUID,
@@ -220,6 +239,7 @@ def declare_stop(
         notes=payload.notes or None,
     )
     _save_constraint(service, athlete_profile_id, constraint, today)
+    _cancel_sessions_during_stop(db, athlete_profile_id, today, constraint.end_date)
     episode, progress = _load(db, athlete_profile_id, constraint.id)
     return _response(db, athlete_profile_id, episode, progress, today)
 
@@ -295,6 +315,7 @@ def extend_stop(
         replace(constraint, end_date=payload.end_date),
         today,
     )
+    _cancel_sessions_during_stop(db, athlete_profile_id, today, payload.end_date)
     episode, progress = _load(db, athlete_profile_id, constraint_id)
     return _response(db, athlete_profile_id, episode, progress, today)
 

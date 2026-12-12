@@ -52,11 +52,14 @@ from opencoach.database.repositories.sql_training_session_validation import (
     TrainingSessionValidationPersistenceError,
 )
 from opencoach.database.session import get_db
+from opencoach.planning.sessions.prescription.exercise_guide import guide_for
+from opencoach.planning.sessions.prescription.strength import parse_strength_exercises
 from opencoach.schemas.training_session import (
     SessionGuidanceIntensityTargetResponse,
     SessionGuidanceStepResponse,
     SessionGuidanceResponse,
     SessionPersonalAdviceResponse,
+    StrengthExerciseResponse,
     SessionExecutionDebriefResponse,
     TrainingActivityCandidateResponse,
     TrainingEquipmentProposalResponse,
@@ -772,7 +775,30 @@ def get_training_session_guidance(
                 session=session,
             )
         ],
+        exercises=_strength_exercises(session),
     )
+
+
+def _strength_exercises(session) -> list[StrengthExerciseResponse]:
+    """Exercices d'une séance de renforcement (vide si elle n'est pas détaillée)."""
+
+    if not session.type.startswith("strength"):
+        return []
+    structure = (session.prescription or {}).get("work_structure")
+    description = structure.get("description") if isinstance(structure, dict) else None
+    exercises = []
+    for exercise in parse_strength_exercises(description or ""):
+        guide = guide_for(exercise.name)
+        exercises.append(
+            StrengthExerciseResponse(
+                name=exercise.name,
+                sets=exercise.sets,
+                reps=exercise.reps,
+                how=guide.how if guide else None,
+                avoid=guide.avoid if guide else None,
+            )
+        )
+    return exercises
 
 
 def _personal_advice(

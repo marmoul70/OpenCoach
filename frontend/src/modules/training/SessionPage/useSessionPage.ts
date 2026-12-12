@@ -227,6 +227,12 @@ export function useSessionPage(sessionId: string) {
     notifyChange()
   }
 
+  /** Faite sans sortie enregistrée (renforcement guidé). */
+  async function complete() {
+    setSession(await updateTrainingSessionStatus(sessionId, 'completed'))
+    notifyChange()
+  }
+
   async function swapped() {
     await load()
     notifyChange()
@@ -258,6 +264,7 @@ export function useSessionPage(sessionId: string) {
     validationError,
     validate,
     skip,
+    complete,
     swapped,
   }
 }

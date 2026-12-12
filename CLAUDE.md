@@ -311,6 +311,11 @@ bash ./scripts/maintenance/shellcheck.sh
    demandé par l'athlète : **ne pas le retirer**) et badge du type de séance déjà prévu (`core/training/sessionTypeLabel.ts`). Un jour
    déjà pris peut servir à ajouter la séance (renforcement le jour d'un footing, jamais celui d'une grosse séance) ou à inverser les deux
    (`kind` dans `POST .../change`). Côtes, descentes et spécifique course comptent comme grosses séances (`session_load.py`).
+37. ✅ Renforcement guidé (`modules/training/GuidedStrength/`, bouton « Lancer la séance guidée » sur la page d'une séance) : plein écran,
+   séries, chrono des exercices tenus (côté par côté), récupération de 75 s (+15 s), bips, écran gardé allumé, reprise sous 6 h
+   (`localStorage`, oubliée si les exercices changent). Exercices relus dans la description enregistrée
+   (`strength.parse_strength_exercises`, champ `exercises` de `/guidance`, vide si la séance n'est pas détaillée). À la fin :
+   « Marquer comme faite » (terminée sans sortie) ou fermer et associer la sortie de la montre ; jamais validable avant son jour.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

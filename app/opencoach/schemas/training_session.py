@@ -282,6 +282,14 @@ class SessionPersonalAdviceResponse(
     message: str
 
 
+class StrengthExerciseResponse(BaseModel):
+    name: str
+    sets: int
+    reps: str
+    how: str | None = None
+    avoid: str | None = None
+
+
 class SessionGuidanceResponse(
     BaseModel
 ):
@@ -317,4 +325,7 @@ class SessionGuidanceResponse(
     ] = Field(
         default_factory=list
     )
+
+    # Séance de renforcement détaillée : sert au mode guidé.
+    exercises: list[StrengthExerciseResponse] = Field(default_factory=list)
 

@@ -17,6 +17,7 @@ import { AthleteFeelCard } from '../../activities/ActivityDetailPage/AthleteFeel
 import { CARD, CARD_TITLE } from '../../activities/ActivityDetailPage/styles'
 import { activityPath, type ActivityRef } from '../../activities/activityRoute'
 import { ActivityStreamsSection } from '../../activities/ActivityStreams/ActivityStreamsSection'
+import { GuidedStrengthButton } from '../GuidedStrength/GuidedStrengthButton'
 import { openSessionPage } from '../sessionRoute'
 import { ActivitySection } from '../TrainingDetails/ActivitySection'
 import { DebriefSection } from '../TrainingDetails/DebriefSection'
@@ -128,6 +129,14 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
             <section className={CARD} aria-label={isRest ? 'Consignes' : 'Entraînement prévu'}>
               <h2 className={CARD_TITLE}>{isRest ? 'Consignes' : 'Entraînement prévu'}</h2>
               <div className="mt-3">
+                <GuidedStrengthButton
+                  session={session}
+                  exercises={page.guidance?.exercises ?? []}
+                  onComplete={async () => {
+                    await page.complete()
+                    toast({ type: 'success', title: 'Séance faite', message: 'Elle compte dans ta semaine.' })
+                  }}
+                />
                 <TrainingGuidanceContent
                   loading={page.loadingGuidance}
                   guidance={page.guidance}

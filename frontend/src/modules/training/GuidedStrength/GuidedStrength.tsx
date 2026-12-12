@@ -1,0 +1,233 @@
+/**
+ * Renforcement guidé, en plein écran : un exercice à la fois, les séries,
+ * le chrono des exercices tenus et la récupération.
+ */
+
+import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+
+import type { StrengthExercise } from '../sessionGuidanceApi'
+
+import {
+  buildSteps, completeStep, goTo, loadProgress, nextExercise, saveProgress, START, tick, type GuidedState,
+} from './guidedSteps'
+import { useCues, useScreenAwake } from './useCues'
+
+
+const PRIMARY = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-[14px] bg-[var(--oc-accent)] px-4 text-[17px] font-bold text-white disabled:opacity-50'
+const SECONDARY = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[15px] font-semibold text-[var(--oc-text)] disabled:opacity-30'
+const ICON_BUTTON = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'
+
+function clock(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+}
+
+
+export function GuidedStrength({ sessionId, title, exercises, canComplete, onComplete, onClose }: {
+  sessionId: string
+  title: string
+  exercises: StrengthExercise[]
+  /** Faux pour une séance à venir : on peut l'essayer, pas la valider. */
+  canComplete: boolean
+  onComplete: () => Promise<void>
+  onClose: () => void
+}) {
+  const steps = useMemo(() => buildSteps(exercises), [exercises])
+  const [state, setState] = useState<GuidedState>(() => loadProgress(sessionId, exercises) ?? START)
+  const [now, setNow] = useState(() => Date.now())
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const dialog = useRef<HTMLDivElement | null>(null)
+  const { sound, toggleSound, unlock, cue } = useCues()
+  useScreenAwake()
+
+  const step = steps[state.index]
+  const exercise = exercises[step.exercise]
+  const remaining = state.endsAt === null ? null : Math.max(0, Math.ceil((state.endsAt - now) / 1000))
+
+  useEffect(() => { saveProgress(sessionId, exercises, state) }, [sessionId, exercises, state])
+  useEffect(() => { dialog.current?.focus() }, [])
+
+  useEffect(() => {
+    if (state.endsAt === null) return
+    const timer = window.setInterval(() => {
+      const time = Date.now()
+      setNow(time)
+      const next = tick(state, steps, time)
+      if (next !== state) {
+        cue('end')
+        setState(next)
+      }
+    }, 200)
+    return () => window.clearInterval(timer)
+  }, [state, steps, cue])
+
+  // Trois derniers bips avant la fin d'un chrono.
+  useEffect(() => {
+    if (remaining !== null && remaining >= 1 && remaining <= 3) cue('tick')
+  }, [remaining, cue])
+
+  function change(next: GuidedState) {
+    unlock()
+    setNow(Date.now())
+    setState(next)
+  }
+
+  async function complete() {
+    setSaving(true)
+    setError(null)
+    try {
+      await onComplete()
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Impossible d’enregistrer la séance.')
+      setSaving(false)
+    }
+  }
+
+  const upcoming = steps[state.index + 1]
+  const skipTo = nextExercise(state.index, steps)
+  const done = state.phase === 'done'
+
+  return createPortal(
+    <div
+      ref={dialog}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Séance guidée : ${title}`}
+      tabIndex={-1}
+      onKeyDown={event => { if (event.key === 'Escape') onClose() }}
+      className="fixed inset-0 z-[90] flex flex-col bg-[var(--oc-page)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] text-[var(--oc-text)] outline-none"
+    >
+      <header className="mx-auto flex w-full max-w-[560px] items-center gap-2 px-4 pt-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-bold">{title}</p>
+          <p className="text-[13px] text-[var(--oc-muted)]">
+            {done ? 'Terminée' : `Exercice ${step.exercise + 1} sur ${exercises.length}`}
+          </p>
+        </div>
+        <button type="button" className={ICON_BUTTON} aria-label="Sons" aria-pressed={sound} onClick={toggleSound}>
+          {sound ? <Volume2 className="h-5 w-5" aria-hidden="true" /> : <VolumeX className="h-5 w-5" aria-hidden="true" />}
+        </button>
+        <button type="button" className={ICON_BUTTON} aria-label="Quitter la séance guidée" onClick={onClose}>
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </header>
+
+      <div className="mx-auto mt-3 flex w-full max-w-[560px] gap-1 px-4" aria-hidden="true">
+        {exercises.map((item, index) => (
+          <span
+            key={`${item.name}-${index}`}
+            className={`h-1.5 flex-1 rounded-full ${done || index < step.exercise ? 'bg-[var(--oc-accent)]' : index === step.exercise ? 'bg-[var(--oc-accent)] opacity-50' : 'bg-[var(--oc-border-strong)]'}`}
+          />
+        ))}
+      </div>
+
+      <div className="mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-6">
+        <div className="my-auto text-center">
+          {done && (
+            <>
+              <h2 className="text-[28px] font-extrabold tracking-[-0.025em]">Bien joué, c’est fini</h2>
+              <p className="mt-3 text-[15px] leading-[1.6] text-[var(--oc-text-secondary)]">
+                {canComplete
+                  ? 'Si tu l’as enregistrée avec ta montre, ferme cet écran et associe ta sortie après la synchro. Sinon, marque-la comme faite.'
+                  : 'Cette séance est prévue plus tard : elle reste dans ton plan.'}
+              </p>
+            </>
+          )}
+
+          {state.phase === 'rest' && (
+            <>
+              <p className="text-[17px] font-semibold text-[var(--oc-muted)]">Récupération</p>
+              <p role="timer" className="mt-1 text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? 0)}</p>
+              <button type="button" className={`${SECONDARY} mt-5`} onClick={() => change({ ...state, endsAt: (state.endsAt ?? now) + 15000 })}>+ 15 s</button>
+              {upcoming && (
+                <div className="mt-8 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left">
+                  <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Ensuite</p>
+                  <p className="mt-0.5 text-[17px] font-bold">{exercises[upcoming.exercise].name}</p>
+                  <p className="text-[15px] text-[var(--oc-text-secondary)]">
+                    Série {upcoming.set} sur {exercises[upcoming.exercise].sets} · {exercises[upcoming.exercise].reps}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {state.phase === 'work' && (
+            <>
+              <p className="text-[15px] font-semibold text-[var(--oc-accent)]">
+                Série {step.set} sur {exercise.sets}{step.side ? ` · ${step.side === 1 ? 'premier' : 'deuxième'} côté` : ''}
+              </p>
+              <h2 className="mt-1 text-[28px] font-extrabold leading-tight tracking-[-0.025em]">{exercise.name}</h2>
+              {step.seconds !== null
+                ? <p role="timer" className="mt-5 text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? step.seconds)}</p>
+                : <Reps text={exercise.reps} />}
+              {(exercise.how || exercise.avoid) && (
+                <div className="mt-8 space-y-2 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left text-[15px] leading-[1.6]">
+                  {exercise.how && <p>{exercise.how}</p>}
+                  {exercise.avoid && <p className="text-[var(--oc-text-secondary)]"><b>À éviter :</b> {exercise.avoid}</p>}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      <footer className="mx-auto w-full max-w-[560px] space-y-2 px-4 pb-4">
+        {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+        {done ? (
+          <>
+            {canComplete && <button type="button" className={PRIMARY} disabled={saving} onClick={() => void complete()}>{saving ? 'Enregistrement…' : 'Marquer comme faite'}</button>}
+            <button type="button" className={`${SECONDARY} w-full`} disabled={saving} onClick={onClose}>Fermer</button>
+          </>
+        ) : (
+          <>
+            {state.phase === 'rest' ? (
+              <button type="button" className={PRIMARY} onClick={() => change(goTo(state.index + 1))}>Reprendre maintenant</button>
+            ) : step.seconds !== null && state.endsAt === null ? (
+              <button type="button" className={PRIMARY} onClick={() => change({ ...state, endsAt: Date.now() + (step.seconds ?? 0) * 1000 })}>
+                <Play className="h-5 w-5" aria-hidden="true" />Démarrer le chrono
+              </button>
+            ) : (
+              <button type="button" className={PRIMARY} onClick={() => change(completeStep(state, steps, Date.now()))}>
+                {step.seconds !== null ? 'Arrêter là' : 'Série terminée'}
+              </button>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className={SECONDARY}
+                disabled={state.index === 0 && state.phase === 'work'}
+                onClick={() => change(goTo(state.phase === 'rest' ? state.index : state.index - 1))}
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />Revenir
+              </button>
+              <button
+                type="button"
+                className={SECONDARY}
+                onClick={() => change(skipTo === null ? { index: state.index, phase: 'done', endsAt: null } : goTo(skipTo))}
+              >
+                {skipTo === null ? 'Terminer' : 'Exercice suivant'}<ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </>
+        )}
+      </footer>
+    </div>,
+    document.body,
+  )
+}
+
+
+/** « 10 par jambe » : le nombre en grand, la précision dessous. */
+function Reps({ text }: { text: string }) {
+  const [, count = text, detail = ''] = /^(\d+(?: m)?)\s*(.*)$/.exec(text) ?? []
+  return (
+    <p className="mt-5">
+      <span className="block text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{count}</span>
+      <span className="mt-1 block text-[17px] text-[var(--oc-text-secondary)]">
+        {count.endsWith('m') ? detail : `répétitions ${detail}`.trim()}
+      </span>
+    </p>
+  )
+}

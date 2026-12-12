@@ -235,6 +235,11 @@ bash ./scripts/maintenance/shellcheck.sh
    frontend mises à jour dans leurs plages ; **oxlint figé en 1.78.0** (les versions récentes plantent en « Illegal
    instruction » sur le processeur de la VM). `data/backups` en 700. Restent à décider par l'athlète : purge des copies
    d'avant migration (`data/backups/avant-*.db`, ~390 Mo, jamais purgées), 7 séances de test de novembre encore « prévues ».
+25. ✅ Page Administration (PR #170) : `/admin` (`modules/admin/AdminPage.tsx`) regroupe Comptes, Tâches et Sauvegardes,
+   retirés des Réglages ; lien « Administration » sous « Réglages » dans le panneau du profil, pour l'admin seulement
+   (`AppNavigation` prop `isAdmin`, lu par `App.tsx` via `fetchAccount`) ; un autre compte voit « Réservé à
+   l'administrateur ». `GET /api/system/tasks` réservé à l'admin (`require_admin`) comme comptes et sauvegardes ;
+   les alertes d'échec de sauvegarde ouvrent `/admin`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

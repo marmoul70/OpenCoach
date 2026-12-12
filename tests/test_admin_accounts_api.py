@@ -135,3 +135,14 @@ def test_admin_deletes_account_and_all_its_data():
         assert db.scalar(select(func.count()).select_from(model)) == 1, model
     assert db.execute(text("PRAGMA foreign_key_check")).all() == []
     assert client.delete(f"/api/admin/accounts/{member.id}").status_code == 404
+
+
+def test_taches_planifiees_reservees_a_l_admin(monkeypatch):
+    from opencoach.api import tasks
+
+    monkeypatch.setattr(tasks, "_list_opencoach_timers", lambda: [])
+    client, _, _, _ = _setup()
+    assert client.get("/api/system/tasks").json() == {"tasks": [], "count": 0}
+
+    client, _, _, _ = _setup(current="member")
+    assert client.get("/api/system/tasks").status_code == 403

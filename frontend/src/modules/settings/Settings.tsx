@@ -3,44 +3,27 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
-  Database,
   FileArchive,
-  Users,
   Link2,
-  ListChecks,
   MapPin,
   type LucideIcon,
 } from 'lucide-react'
 
 import { PageHeader } from '../../design-system/components/PageHeader'
 import {
-  useEffect,
   useState,
 } from 'react'
-
-import {
-  fetchAccount,
-} from '../auth/api'
 
 import {
   useAthleteProfile,
 } from '../../core/profile'
 
-import { AccountsSection } from './AccountsSection'
 import { CalendarSection } from './CalendarSection'
 import { StravaArchiveSection } from './StravaArchiveSection'
 
 import {
-  BackupSection,
-} from './BackupSection'
-
-import {
   NotificationsSection,
 } from './NotificationsSection'
-
-import {
-  TasksSection,
-} from './TasksSection'
 
 import {
   LocationWidget,
@@ -61,10 +44,7 @@ type SettingsPage =
   | 'coros'
   | 'notifications'
   | 'strava'
-  | 'tasks'
   | 'calendar'
-  | 'backup'
-  | 'accounts'
 
 
 interface SettingsNavigationItem {
@@ -133,41 +113,8 @@ SettingsNavigationItem[] = [
     group: 'Automatisation',
     icon: CalendarDays,
   },
-  {
-    id: 'tasks',
-    label: 'Tâches',
-    shortLabel: 'Tâches',
-    description:
-      'Actions automatiques exécutées par OpenCoach.',
-    group: 'Automatisation',
-    icon: ListChecks,
-  },
-  {
-    id: 'backup',
-    label: 'Données & sauvegarde',
-    shortLabel: 'Données',
-    description:
-      'Sauvegardes, export et restauration.',
-    group: 'Données',
-    icon: Database,
-  },
-  {
-    id: 'accounts',
-    label: 'Comptes',
-    shortLabel: 'Comptes',
-    description:
-      'Créer, désactiver les comptes et redéfinir un PIN.',
-    group: 'Administration',
-    icon: Users,
-  },
 ]
 
-
-const ADMIN_PAGES =
-  new Set<SettingsPage>([
-    'backup',
-    'accounts',
-  ])
 
 
 export function Settings() {
@@ -181,37 +128,9 @@ export function Settings() {
     'location',
   )
 
-  const [
-    isAdmin,
-    setIsAdmin,
-  ] = useState(false)
-
-  useEffect(() => {
-    let cancelled = false
-
-    void fetchAccount()
-      .then((account) => {
-        if (!cancelled) {
-          setIsAdmin(account.is_admin)
-        }
-      })
-      .catch(() => {
-        // Sans compte chargé, les sections admin restent masquées.
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  // Les sauvegardes contiennent les secrets de l'instance :
-  // la section n'est proposée qu'à l'administrateur.
+  // Comptes, tâches et sauvegardes sont dans la page Administration.
   const navigation =
-    SETTINGS_NAVIGATION.filter(
-      item =>
-        isAdmin
-        || !ADMIN_PAGES.has(item.id),
-    )
+    SETTINGS_NAVIGATION
 
   const activeItem =
     navigation.find(
@@ -687,21 +606,6 @@ function renderSettingsPage(
     case 'calendar':
       return (
         <CalendarSection />
-      )
-
-    case 'tasks':
-      return (
-        <TasksSection />
-      )
-
-    case 'backup':
-      return (
-        <BackupSection />
-      )
-
-    case 'accounts':
-      return (
-        <AccountsSection />
       )
 
     default:

@@ -33,6 +33,7 @@ import {
   Monitor,
   Moon,
   Settings,
+  ShieldCheck,
   Sun,
   Sunrise,
   Trophy,
@@ -83,6 +84,8 @@ interface AppNavigationProps {
     theme: NavigationTheme,
   ) => void
   onLogout: () => void
+  /** Compte administrateur : le lien Administration apparaît sous Réglages. */
+  isAdmin?: boolean
 }
 
 
@@ -192,6 +195,14 @@ const ACCOUNT_LINKS: ShortcutItem[] = [
 ]
 
 
+// Réservé à l'administrateur de l'instance, juste sous Réglages.
+const ADMIN_LINK: ShortcutItem = {
+  page: 'admin',
+  label: 'Administration',
+  icon: ShieldCheck,
+}
+
+
 export function AppNavigation({
   activePage,
   firstName,
@@ -203,7 +214,10 @@ export function AppNavigation({
   onNavigate,
   onThemeChange,
   onLogout,
+  isAdmin = false,
 }: AppNavigationProps) {
+  const accountLinks = isAdmin ? [...ACCOUNT_LINKS, ADMIN_LINK] : ACCOUNT_LINKS
+
   const [
     accountOpen,
     setAccountOpen,
@@ -482,7 +496,7 @@ export function AppNavigation({
           />
 
           <PanelGroup title="Compte">
-            {ACCOUNT_LINKS.map((item) => (
+            {accountLinks.map((item) => (
               <PanelLink
                 key={item.page}
                 item={item}

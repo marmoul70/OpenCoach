@@ -36,3 +36,6 @@ class PersistedSessionExecutionAnalysis:
     ]
 
     analyzed_at: datetime
+
+    # Absent des débriefs antérieurs au 2026-12-12.
+    insights: dict | None = None

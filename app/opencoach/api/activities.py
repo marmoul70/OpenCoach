@@ -14,6 +14,7 @@ from opencoach.database.repositories import (
 )
 from opencoach.database.session import get_db
 from opencoach.models import Activity
+from opencoach.services.coros_activity_record import coros_activity_record
 
 
 router = APIRouter(
@@ -22,41 +23,8 @@ router = APIRouter(
 )
 
 
-def _coros_record(db: Session, athlete_profile_id: UUID, activity) -> dict | None:
-    """Fiche COROS de la sortie (résumé texte de la montre), si synchronisée."""
-    from datetime import timedelta
-
-    from sqlalchemy import select
-
-    from opencoach.database.models import CorosDailyData
-
-    if activity.provider != "coros":
-        return None
-    activity_date = activity.start_at.date()
-    snapshots = db.scalars(
-        select(CorosDailyData).where(
-            CorosDailyData.athlete_profile_id == athlete_profile_id,
-            CorosDailyData.category == "activities",
-            CorosDailyData.metric_date >= activity_date - timedelta(days=1),
-            CorosDailyData.metric_date <= activity_date + timedelta(days=1),
-        )
-    ).all()
-    for snapshot in snapshots:
-        payload = snapshot.payload if isinstance(snapshot.payload, dict) else {}
-        records = payload.get("activities")
-        if not isinstance(records, list):
-            records = [payload] if payload else []
-        for record in records:
-            if not isinstance(record, dict):
-                continue
-            label_id = record.get("labelId") or record.get("label_id")
-            if str(label_id) == activity.provider_activity_id:
-                return record
-    return None
-
-
 def _activity_response(db: Session, athlete_profile_id: UUID, activity) -> dict:
-    record = _coros_record(db, athlete_profile_id, activity)
+    record = coros_activity_record(db, athlete_profile_id, activity)
     return {
         "id": str(activity.id),
         "provider": activity.provider,

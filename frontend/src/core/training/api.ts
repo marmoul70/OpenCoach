@@ -546,6 +546,14 @@ export interface SessionExecutionMetric {
 }
 
 
+/** Absent des débriefs antérieurs au 12/12/2026. */
+export interface SessionDebriefInsights {
+  context: string[]
+  comparison?: string
+  nextStep?: string
+}
+
+
 export interface SessionExecutionDebrief {
   id: string
 
@@ -571,6 +579,8 @@ export interface SessionExecutionDebrief {
   }>
 
   analyzedAt: string
+
+  insights?: SessionDebriefInsights
 }
 
 
@@ -618,6 +628,12 @@ interface SessionExecutionDebriefApiResponse {
   }>
 
   analyzed_at: string
+
+  insights?: {
+    context: string[]
+    comparison: string | null
+    next_step: string | null
+  } | null
 }
 
 
@@ -715,6 +731,15 @@ function mapSessionExecutionDebrief(
 
     analyzedAt:
       data.analyzed_at,
+
+    insights:
+      data.insights
+        ? {
+            context: data.insights.context,
+            comparison: data.insights.comparison ?? undefined,
+            nextStep: data.insights.next_step ?? undefined,
+          }
+        : undefined,
   }
 }
 

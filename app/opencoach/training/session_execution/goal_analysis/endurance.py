@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from .models import (
     GoalAnalysisPlan,
     GoalMetricDefinition,
@@ -78,4 +80,39 @@ def build_endurance_goal_plan(
                 ),
             ),
         ),
+    )
+
+
+def build_easy_endurance_goal_plan(
+    ceiling_label: str,
+) -> GoalAnalysisPlan:
+    """Séance facile : seul le dépassement du haut de la zone compte."""
+
+    base = build_endurance_goal_plan()
+    metrics = [
+        GoalMetricDefinition(
+            key="time_under_heart_rate_ceiling",
+            label=ceiling_label,
+            importance=MetricImportance.PRIMARY,
+            reason=(
+                "Une séance facile reste utile en dessous de la zone : "
+                "seul le temps passé au-dessus en change l'effet."
+            ),
+        ),
+    ]
+    for metric in base.metrics:
+        if metric.key == "time_in_heart_rate_target":
+            metric = replace(
+                metric,
+                importance=MetricImportance.INFORMATIONAL,
+            )
+        metrics.append(metric)
+
+    return replace(
+        base,
+        objective=(
+            "Accumuler du temps de course facile, sans dépasser "
+            "le haut de la zone cardiaque prévue."
+        ),
+        metrics=tuple(metrics),
     )

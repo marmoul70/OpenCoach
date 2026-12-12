@@ -142,4 +142,5 @@ def _debrief_response(
         analyzed_at=(
             analysis.analyzed_at
         ),
+        insights=analysis.insights,
     )

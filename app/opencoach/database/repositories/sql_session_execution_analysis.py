@@ -152,6 +152,12 @@ class SqlSessionExecutionAnalysisRepository:
                 in goal.derived_results
             ]
 
+            database_analysis.insights = (
+                goal.insights.to_dict()
+                if goal.insights is not None
+                else None
+            )
+
             database_analysis.analyzed_at = (
                 datetime.now(
                     timezone.utc
@@ -292,4 +298,5 @@ def _to_domain(
             )
         ),
         analyzed_at=model.analyzed_at,
+        insights=model.insights,
     )

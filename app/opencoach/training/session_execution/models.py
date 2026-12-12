@@ -44,6 +44,12 @@ class SessionExecutionIntensityAssessment:
         NumericMetricAssessment | None
     ) = None
 
+    # Séances faciles seulement : temps passé sans dépasser le haut de la
+    # zone cardiaque prévue. Courir plus doucement n'est pas une faute.
+    time_under_heart_rate_ceiling: (
+        NumericMetricAssessment | None
+    ) = None
+
 
 @dataclass(frozen=True, slots=True)
 class SessionExecutionLoadAssessment:

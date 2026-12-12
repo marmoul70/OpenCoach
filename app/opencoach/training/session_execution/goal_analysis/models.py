@@ -130,6 +130,22 @@ class GoalMetricAssessment:
 
 
 @dataclass(frozen=True, slots=True)
+class SessionDebriefInsights:
+    """Ce qui éclaire le verdict et prépare la suite."""
+
+    context: tuple[str, ...] = ()
+    comparison: str | None = None
+    next_step: str | None = None
+
+    def to_dict(self) -> dict:
+        return {
+            "context": list(self.context),
+            "comparison": self.comparison,
+            "next_step": self.next_step,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class SessionGoalAnalysis:
     """Débriefing d'une séance par rapport à son objectif."""
 
@@ -152,6 +168,9 @@ class SessionGoalAnalysis:
         tuple[str, float],
         ...,
     ] = ()
+
+    # Contexte, comparaison et suite, ajoutés par le débrief du coach.
+    insights: SessionDebriefInsights | None = None
 
     @property
     def primary_metrics(

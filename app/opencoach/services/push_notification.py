@@ -160,7 +160,7 @@ class PushNotificationService:
         *,
         title: str,
         body: str,
-        url: str = "/settings",
+        url: str = "/admin",
     ) -> PushDeliveryReport:
         all_subscriptions = self.repository.list_all()
         user_ids = {

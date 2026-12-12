@@ -3,12 +3,17 @@ from __future__ import annotations
 import subprocess
 from dataclasses import dataclass
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+
+from opencoach.authentication.dependencies import require_admin
 
 
+# Page Administration : les tâches planifiées de la machine ne sont
+# montrées qu'à l'administrateur de l'instance.
 router = APIRouter(
     prefix="/api/system",
     tags=["system"],
+    dependencies=[Depends(require_admin)],
 )
 
 

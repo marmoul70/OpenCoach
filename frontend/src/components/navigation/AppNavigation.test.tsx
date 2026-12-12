@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { AppNavigation } from './AppNavigation'
 
-function renderNavigation(onNavigate = vi.fn()) {
+function renderNavigation(onNavigate = vi.fn(), isAdmin = false) {
   vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, json: async () => [] })))
   render(
     <AppNavigation
@@ -14,6 +14,7 @@ function renderNavigation(onNavigate = vi.fn()) {
       onNavigate={onNavigate}
       onThemeChange={vi.fn()}
       onLogout={vi.fn()}
+      isAdmin={isAdmin}
     />,
   )
   return within(screen.getByRole('complementary', { name: 'Navigation principale' }))
@@ -53,5 +54,25 @@ describe('AppNavigation (menu latéral)', () => {
     expect(sidebar.getByRole('button', { name: 'Profil de Eva Murphy' })).toBeTruthy()
     fireEvent.click(sidebar.getByRole('button', { name: 'Déplier le menu' }))
     expect(document.documentElement.dataset.sidebar).toBe('expanded')
+  })
+
+  it('propose Administration sous Réglages au seul administrateur', () => {
+    const onNavigate = vi.fn()
+    const sidebar = renderNavigation(onNavigate, true)
+    fireEvent.click(sidebar.getByRole('button', { name: /Profil de Eva Murphy/ }))
+    const panel = within(screen.getByRole('dialog', { name: 'Eva Murphy' }))
+    const labels = panel.getAllByRole('button').map(button => button.textContent ?? '')
+    const settings = labels.findIndex(label => label.includes('Réglages'))
+    expect(labels[settings + 1]).toContain('Administration')
+    fireEvent.click(panel.getByRole('button', { name: /Administration/ }))
+    expect(onNavigate).toHaveBeenCalledWith('admin')
+  })
+
+  it('cache Administration aux autres comptes', () => {
+    const sidebar = renderNavigation()
+    fireEvent.click(sidebar.getByRole('button', { name: /Profil de Eva Murphy/ }))
+    const panel = within(screen.getByRole('dialog', { name: 'Eva Murphy' }))
+    expect(panel.getByRole('button', { name: /Réglages/ })).toBeTruthy()
+    expect(panel.queryByRole('button', { name: /Administration/ })).toBeNull()
   })
 })

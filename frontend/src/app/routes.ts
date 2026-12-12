@@ -28,6 +28,7 @@ export type Page =
   | 'season'
   | 'equipment'
   | 'nutrition'
+  | 'admin'
 
 
 /** Les quatre onglets principaux de la navigation. */
@@ -55,6 +56,7 @@ const PAGE_PATHS: Record<Page, string> = {
   season: '/season',
   equipment: '/equipment',
   nutrition: '/nutrition',
+  admin: '/admin',
 }
 
 

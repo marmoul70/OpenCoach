@@ -22,6 +22,7 @@ import {
 import { TrainingProvider } from './modules/training/trainingStore'
 import { RaceProvider } from './modules/races/raceStore'
 import { logout as logoutOpenCoach } from './modules/auth'
+import { fetchAccount } from './modules/auth/api'
 
 import {
   pageFromLocation,
@@ -48,6 +49,7 @@ const SeasonReviewPage = lazy(() => import('./modules/season/SeasonReviewPage').
 const EquipmentPage = lazy(() => import('./modules/equipment/EquipmentPage').then(module => ({ default: module.EquipmentPage })))
 const NutritionPage = lazy(() => import('./modules/nutrition/NutritionPage').then(module => ({ default: module.NutritionPage })))
 const LibraryPage = lazy(() => import('./modules/library/LibraryPage').then(module => ({ default: module.LibraryPage })))
+const AdminPage = lazy(() => import('./modules/admin/AdminPage').then(module => ({ default: module.AdminPage })))
 const NotificationsPage = lazy(() => import('./modules/notifications/NotificationsPage').then(module => ({ default: module.NotificationsPage })))
 
 type Theme = 'light' | 'dark' | 'system'
@@ -120,6 +122,7 @@ function App() {
   }, [])
 
   const profile = useAthleteProfile()
+  const [isAdmin, setIsAdmin] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -142,6 +145,15 @@ function App() {
 
       return 'system'
   })
+
+  // Statut administrateur : affiche le lien vers la page Administration.
+  useEffect(() => {
+    let active = true
+    fetchAccount()
+      .then(account => { if (active) setIsAdmin(account.is_admin) })
+      .catch(() => { /* lien masqué si le compte est illisible */ })
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     let mounted = true
@@ -442,6 +454,7 @@ function App() {
               profile.identity.avatar
             }
             theme={theme}
+            isAdmin={isAdmin}
             version={
               buildInfo?.version
             }
@@ -497,6 +510,7 @@ function App() {
             {page === 'profile-personal' && <PersonalProfile />}
             {page === 'profile-sport' && <Profile />}
             {page === 'settings' && <Settings />}
+            {page === 'admin' && <AdminPage />}
           </Suspense>
 
         </div>

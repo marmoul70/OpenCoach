@@ -225,15 +225,6 @@ class CoachDecisionService:
             decision = CoachDecision(
                 action="rest",
                 reason=reason,
-                original_duration_minutes=None,
-                recommended_duration_minutes=None,
-                duration_factor=None,
-                intensity_factor=None,
-                constraints=(
-                    readiness.readiness.training_constraints
-                ),
-                original_intensity=None,
-                recommended_intensity=None,
             )
 
             return CoachDecisionAssessment(

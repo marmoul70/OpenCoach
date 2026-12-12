@@ -114,42 +114,46 @@ def summary(options):
     return [(item["kind"], item["date"]) for item in options]
 
 
-def test_jours_libres_et_seances_plus_legeres(env):
+def test_pas_en_forme_seulement_inverser_avec_plus_facile(env):
     hard = env.add(0)
     env.add(1, "aerobic_easy", "Footing", 45)
     env.add(3, "long_endurance", "Sortie longue", 120)
+    env.checkin(energy_rating=2)
 
     options = env.options(hard)
 
-    assert summary(options) == [
-        ("exchange", day(1).isoformat()),
-        ("move", day(2).isoformat()),
-        ("move", day(4).isoformat()),
-        ("move", day(5).isoformat()),
-        ("move", day(6).isoformat()),
-    ]
+    assert summary(options) == [("exchange", day(1).isoformat())]
     assert options[0]["recommended"] is True
     assert options[0]["other"]["title"] == "Footing"
-    assert "Grosse séance le lendemain." in options[1]["warnings"]
+    # Un jour libre n'est pas un choix tant que l'athlète est disponible.
+    assert env.change(hard, action="move", target_date=day(2).isoformat()).status_code == 409
 
 
-def test_malade_le_coach_conseille_de_reporter_plutot_que_d_inverser(env):
+def test_malade_annuler_est_conseille(env):
     hard = env.add(0)
     env.add(1, "aerobic_easy", "Footing", 45)
     env.checkin(illness=True)
 
-    options = env.options(hard)
+    data = env.client.get(f"/api/training-sessions/{hard.id}/change-options").json()
 
-    assert [item["kind"] for item in options if item["recommended"]] == ["move"]
-    assert any("capable" in text for text in options[0]["warnings"])
+    assert data["cancel_recommended"] is True
+    assert [item["recommended"] for item in data["options"]] == [False]
+    assert any("capable" in text for text in data["options"][0]["warnings"])
 
 
-def test_indisponible_aucune_inversion(env):
+def test_indisponible_seulement_deplacer(env):
     hard = env.add(0)
     env.add(1, "aerobic_easy", "Footing", 45)
+    env.add(3, "long_endurance", "Sortie longue", 120)
     env.checkin(unavailable=True)
 
-    assert {item["kind"] for item in env.options(hard)} == {"move"}
+    options = env.options(hard)
+
+    assert summary(options) == [
+        ("move", day(offset).isoformat()) for offset in (2, 4, 5, 6)
+    ]
+    assert [item["date"] for item in options if item["recommended"]] == [day(5).isoformat()]
+    assert "Grosse séance le lendemain." in options[0]["warnings"]
 
 
 def test_footing_jamais_inverse_avec_plus_dur(env):
@@ -173,6 +177,7 @@ def test_jours_indisponibles_et_course_ecartes(env):
         location="Ici", race_type="trail", distance_km=20, priority="A", status="planned",
     ))
     env.db.commit()
+    env.checkin(unavailable=True)
 
     # Vendredi est la veille de la course : pas de grosse séance.
     assert [item["date"] for item in env.options(hard)] == [day(3).isoformat(), day(6).isoformat()]
@@ -180,18 +185,17 @@ def test_jours_indisponibles_et_course_ecartes(env):
 
 def test_semaine_suivante_proposee_seulement_si_planifiee(env):
     env.today = day(6)
+    env.checkin(unavailable=True)
     long_run = env.add(6, "long_endurance", "Sortie longue", 120)
     assert env.options(long_run) == []
 
     env.add(8, "aerobic_easy", "Footing", 45)
-    assert summary(env.options(long_run))[:2] == [
-        ("move", day(7).isoformat()), ("exchange", day(8).isoformat()),
-    ]
+    assert summary(env.options(long_run))[0] == ("move", day(7).isoformat())
 
 
 def test_deplacer_met_la_montre_a_jour_et_clot_la_decision(env):
     hard = env.add(0, coros_workout_id="7", coros_sync_status="synced", coros_scheduled_date=day(0))
-    checkin = env.checkin(energy_rating=2)
+    checkin = env.checkin(unavailable=True)
 
     response = env.change(hard, action="move", target_date=day(2).isoformat())
 
@@ -220,6 +224,7 @@ def test_inverser_echange_les_deux_jours(env):
 
 def test_coros_en_panne_le_plan_change_quand_meme(env):
     hard = env.add(0, coros_workout_id="7", coros_sync_status="synced")
+    env.checkin(unavailable=True)
     env.push_error = RuntimeError("COROS indisponible")
 
     response = env.change(hard, action="move", target_date=day(2).isoformat())

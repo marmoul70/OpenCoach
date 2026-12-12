@@ -7,7 +7,7 @@ Conditions, toutes requises :
 - l'athlète n'a pas encore rempli son check-in du jour ;
 - aucun rappel de ce type n'a déjà été envoyé aujourd'hui.
 
-L'athlète peut alors déplacer, inverser ou annuler sa séance.
+L'athlète peut alors inverser ou annuler sa séance.
 
 Règles déterministes, aucun appel à un modèle de langage.
 """
@@ -93,7 +93,7 @@ def build_checkin_reminder(
         body=(
             f"Ce matin, {reason}, et « {demanding[0].title} » est prévue. "
             "Dis au coach comment tu te sens : tu pourras "
-            "déplacer, inverser ou annuler la séance."
+            "inverser ou annuler la séance."
         ),
         url=CHECKIN_REMINDER_URL,
     )

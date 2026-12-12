@@ -41,14 +41,14 @@ def build_daily_adaptation_proposal(
         is CheckInCoachAction.OFFER_ADAPTATION
     ):
         recommendation = (
-            "Si la séance prévue te semble de trop, déplace-la, "
+            "Si la séance prévue te semble de trop, "
             "inverse-la avec une plus légère ou annule-la."
         )
 
     else:
         recommendation = (
             "Mieux vaut ne pas faire la séance prévue aujourd'hui : "
-            "déplace-la, inverse-la avec une plus légère ou annule-la."
+            "inverse-la avec une plus légère ou annule-la."
         )
 
     return CoachAdaptationProposal(

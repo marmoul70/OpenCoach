@@ -53,7 +53,7 @@ def test_briefing_content():
     assert briefing.title == "Ce matin · forme 93/100"
     assert briefing.body.startswith("Nuit correcte. Footing 45 min en Z2 : maintenu. A. B. Météo : 6 °C, temps sec.")
     assert "Ligne en trop" not in briefing.body
-    assert briefing.body.endswith("tu pourras déplacer, inverser ou annuler la séance.")
+    assert briefing.body.endswith("tu pourras inverser ou annuler la séance.")
     assert briefing.url == "/feeling"
 
     fallback = build_morning_briefing(score=None, briefing_lines=(), night_missing=True, return_headline="Reprise après blessure : palier 1 sur 3.")

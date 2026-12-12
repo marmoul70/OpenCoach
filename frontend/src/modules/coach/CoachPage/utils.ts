@@ -146,8 +146,8 @@ export function buildDailyDecisionHeadline(
   }
 
   return (
-    'Adapte l’effort à tes '
-    + 'sensations aujourd’hui'
+    'Écoute tes sensations '
+    + 'aujourd’hui'
   )
 }
 
@@ -263,8 +263,8 @@ export function readinessSummary(
   }
 
   return (
-    'Plusieurs indicateurs invitent à réduire la contrainte '
-    + 'et à favoriser la récupération.'
+    'Plusieurs indicateurs invitent à favoriser '
+    + 'la récupération.'
   )
 }
 
@@ -318,35 +318,6 @@ export function humanizeIntensity(
     labels[intensity]
     ?? intensity
   )
-}
-
-
-export function humanizeSessionDecision(
-  action: string,
-  reason: string,
-): string {
-  if (action === 'keep') {
-    return (
-      'Cette séance est cohérente avec ton état actuel '
-      + 'et peut être réalisée comme prévu.'
-    )
-  }
-
-  if (action === 'reduce') {
-    return (
-      'OpenCoach recommande d’alléger cette séance. '
-      + reason
-    )
-  }
-
-  if (action === 'rest') {
-    return (
-      'La récupération est prioritaire aujourd’hui. '
-      + reason
-    )
-  }
-
-  return reason
 }
 
 

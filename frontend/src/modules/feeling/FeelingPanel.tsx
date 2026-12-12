@@ -146,7 +146,6 @@ export function FeelingPanel({ open, state, onClose, onPainLocation, onNote, onC
                 <SessionChanger
                   key={`${session.id}-${checkin.illness}-${checkin.unavailable}-${checkin.pain_wellness_rating}`}
                   session={session}
-                  unavailable={checkin.unavailable}
                   onChanged={onChanged}
                 />
                 <button type="button" onClick={() => void onKeep()} className="h-11 w-full rounded-[12px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-muted)]">

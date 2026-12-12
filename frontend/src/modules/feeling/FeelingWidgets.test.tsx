@@ -35,10 +35,11 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   else if (url.endsWith('/change-options')) {
     data = {
       session: full,
-      options: [
-        { kind: 'exchange', date: '2026-12-15', other: easy, warnings: [], recommended: false },
-        { kind: 'move', date: '2026-12-16', other: null, warnings: ['Pas un de tes jours habituels.'], recommended: true },
-      ],
+      unavailable: checkin.unavailable,
+      cancel_recommended: checkin.illness && !checkin.unavailable,
+      options: checkin.unavailable
+        ? [{ kind: 'move', date: '2026-12-16', other: null, warnings: ['Pas un de tes jours habituels.'], recommended: true }]
+        : [{ kind: 'exchange', date: '2026-12-15', other: easy, warnings: [], recommended: false }],
     }
   } else if (url.endsWith('/change')) { planned = []; data = { session: full, other: null, watch_updated: ['Travail au seuil'], watch_manual: [] } }
   return { ok: true, status: 200, json: async () => data }
@@ -59,24 +60,25 @@ describe('FeelingWidgets', () => {
     vi.unstubAllGlobals()
   })
 
-  it('malade : le panneau s’ouvre et la séance se déplace', async () => {
-    fireEvent.click(await screen.findByRole('button', { name: /Je suis malade/ }))
+  it('indisponible : la séance se déplace', async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /Disponible aujourd’hui/ }))
     const panel = await screen.findByRole('dialog', { name: 'Ça ne va pas aujourd’hui' })
 
     fireEvent.click(await within(panel).findByRole('button', { name: /mercredi 16 décembre/ }))
-    expect(within(panel).queryByText(/Réduire/)).toBeNull()
+    expect(within(panel).queryByText(/L’inverser/)).toBeNull()
     fireEvent.click(within(panel).getByRole('button', { name: 'Déplacer à mercredi' }))
 
     await waitFor(() => expect(changes()[0].body).toEqual({ action: 'move', target_date: '2026-12-16' }))
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Changer ma séance' })).toBeNull())
   })
 
-  it('propose d’inverser et d’annuler', async () => {
+  it('malade : inverser ou annuler, rien d’autre', async () => {
     fireEvent.click(await screen.findByRole('button', { name: /Je suis malade/ }))
     const panel = await screen.findByRole('dialog', { name: 'Ça ne va pas aujourd’hui' })
 
     fireEvent.click(await within(panel).findByRole('button', { name: /mardi 15 décembre.*Footing/ }))
     expect(within(panel).getByRole('button', { name: 'Inverser avec mardi' })).toBeTruthy()
+    expect(within(panel).queryByText(/La déplacer/)).toBeNull()
     fireEvent.click(within(panel).getByRole('button', { name: /Ne pas la faire/ }))
     fireEvent.click(within(panel).getByRole('button', { name: 'Annuler la séance' }))
 

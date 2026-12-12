@@ -1,7 +1,6 @@
 export type CoachAction =
   | 'keep'
-  | 'reduce'
-  | 'replace'
+  | 'caution'
   | 'rest'
 
 
@@ -73,17 +72,6 @@ export interface CoachReadiness {
 export interface CoachDecision {
   action: CoachAction
   reason: string
-
-  originalDurationMinutes?: number
-  recommendedDurationMinutes?: number
-
-  durationFactor?: number
-  intensityFactor?: number
-
-  originalIntensity?: string
-  recommendedIntensity?: string
-
-  constraints: string[]
 }
 
 

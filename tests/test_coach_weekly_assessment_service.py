@@ -322,6 +322,6 @@ def test_service_exposes_weekly_context_for_coach_text() -> None:
     )
 
     assert (
-        "Conservez le programme prévu"
+        "Garde le programme prévu"
         in result.instruction
     )

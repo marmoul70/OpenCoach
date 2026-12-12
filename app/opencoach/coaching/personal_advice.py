@@ -550,8 +550,8 @@ def _form_advice(
             category="form",
             title="Ta forme",
             message=(
-                "Tu as signalé être malade : remplace la séance par du "
-                "repos ou une marche tranquille. On reprend quand ça va mieux."
+                "Tu as signalé être malade : annule la séance ou "
+                "inverse-la avec une plus facile. On reprend quand ça va mieux."
             ),
         )
 
@@ -566,7 +566,10 @@ def _form_advice(
         return PersonalAdvice(
             category="form",
             title="Ta forme",
-            message=f"{reason} : {_reduced_version(session)}",
+            message=(
+                f"{reason} : inverse la séance avec une plus facile, "
+                "ou annule-la."
+            ),
         )
 
     fresh = (
@@ -586,48 +589,6 @@ def _form_advice(
             ),
         )
     return None
-
-
-def _reduced_version(session: TrainingSession) -> str:
-    if session.type in _QUALITY_TYPES:
-        repetitions = _main_repetitions(session)
-        if repetitions and repetitions >= 3:
-            reduced = max(2, math.ceil(repetitions * 2 / 3))
-            return (
-                f"fais {reduced} répétitions au lieu de {repetitions}, "
-                "dans le bas de la fourchette d'effort, ou transforme la "
-                "séance en footing facile."
-            )
-        return (
-            "reste dans le bas de la fourchette d'effort, ou transforme "
-            "la séance en footing facile."
-        )
-    if session.type == "long_endurance":
-        shorter = _round_to((session.duration_minutes or 0) * 0.7, 5)
-        return (
-            f"raccourcis à {_format_duration(shorter)} et reste bien en "
-            "endurance ; la régularité compte plus qu'une sortie forcée."
-        )
-    if session.type in _STRENGTH_TYPES:
-        return (
-            "fais une série de moins par exercice et évite toute zone "
-            "douloureuse."
-        )
-    return "raccourcis la séance et garde une allure très facile."
-
-
-def _main_repetitions(session: TrainingSession) -> int | None:
-    prescription = session.prescription
-    structure = (
-        prescription.get("work_structure")
-        if isinstance(prescription, dict)
-        else None
-    )
-    intervals = structure.get("intervals") if isinstance(structure, dict) else None
-    if not isinstance(intervals, list) or len(intervals) != 1:
-        return None
-    repetitions = intervals[0].get("repetitions") if isinstance(intervals[0], dict) else None
-    return repetitions if isinstance(repetitions, int) else None
 
 
 # --- Allures de référence -----------------------------------------------------

@@ -412,11 +412,6 @@ def test_coach_decision_service_keeps_session() -> None:
 
     assert result.decision.action == "keep"
 
-    assert (
-        result.decision.recommended_duration_minutes
-        == 60
-    )
-
     assert repository.list_calls == [
         (
             profile_id,
@@ -433,7 +428,7 @@ def test_coach_decision_service_keeps_session() -> None:
     ]
 
 
-def test_coach_decision_service_reduces_session() -> None:
+def test_coach_decision_service_alerts_when_recovery_is_low() -> None:
     service, _, _ = create_service(
         sessions=[
             create_session(),
@@ -449,66 +444,7 @@ def test_coach_decision_service_reduces_session() -> None:
         TARGET_DATE,
     )
 
-    assert result.decision.action == "reduce"
-
-    assert (
-        result.decision.recommended_intensity
-        == "easy"
-    )
-
-    assert (
-        result.decision.recommended_duration_minutes
-        == 36
-    )
-
-
-def test_coach_decision_service_replaces_session() -> None:
-    service, _, _ = create_service(
-        sessions=[
-            create_session(
-                duration_minutes=75,
-            ),
-        ],
-        readiness_score=40.0,
-    )
-
-    result = service.calculate(
-        uuid4(),
-        TARGET_DATE,
-    )
-
-    assert result.decision.action == "replace"
-
-    assert (
-        result.decision.recommended_duration_minutes
-        == 45
-    )
-
-    assert (
-        result.decision.recommended_intensity
-        == "very_easy"
-    )
-
-
-def test_coach_decision_service_rests() -> None:
-    service, _, _ = create_service(
-        sessions=[
-            create_session(),
-        ],
-        readiness_score=20.0,
-    )
-
-    result = service.calculate(
-        uuid4(),
-        TARGET_DATE,
-    )
-
-    assert result.decision.action == "rest"
-
-    assert (
-        result.decision.recommended_duration_minutes
-        is None
-    )
+    assert result.decision.action == "caution"
 
 
 def test_coach_decision_service_keeps_completed_session_context() -> None:
@@ -571,26 +507,6 @@ def test_coach_decision_service_returns_rest_when_no_session() -> None:
             "Aucune séance n'est planifiée aujourd'hui. "
             "Journée de repos maintenue."
         )
-    )
-
-    assert (
-        result.decision.original_duration_minutes
-        is None
-    )
-
-    assert (
-        result.decision.recommended_duration_minutes
-        is None
-    )
-
-    assert (
-        result.decision.original_intensity
-        is None
-    )
-
-    assert (
-        result.decision.recommended_intensity
-        is None
     )
 
     assert readiness_service.calls == [
@@ -752,17 +668,7 @@ def test_coach_decision_service_uses_recent_overload() -> None:
         TARGET_DATE,
     )
 
-    assert result.decision.action == "reduce"
-
-    assert (
-        result.decision.recommended_intensity
-        == "easy"
-    )
-
-    assert (
-        "repeated_overload"
-        in result.decision.constraints
-    )
+    assert result.decision.action == "caution"
 
     assert result.recent_load is not None
 

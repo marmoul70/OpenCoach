@@ -112,7 +112,6 @@ def build_coach_weekly_assessment(
     )
 
     instruction = _build_instruction(
-        projection=projection,
         status=status,
     )
 
@@ -300,44 +299,23 @@ def _build_analysis(
 
 def _build_instruction(
     *,
-    projection: WeeklyLoadProjection,
     status: CoachWeeklyStatus,
 ) -> str:
     if status is CoachWeeklyStatus.ALIGNED:
-        return (
-            "Conservez le programme prévu. "
-            "Aucune adaptation de charge n'est nécessaire "
-            "pour le moment."
-        )
+        return "Garde le programme prévu."
 
     if status is CoachWeeklyStatus.UNDER_TARGET:
-        if projection.adaptation_opportunity:
-            return (
-                "Une adaptation de la fin de semaine peut être "
-                "envisagée. OpenCoach ne modifiera pas les séances "
-                "sans votre validation."
-            )
-
-        return (
-            "Ne cherchez pas à rattraper artificiellement le déficit. "
-            "Conservez le programme restant."
-        )
+        return "Ne cherche pas à rattraper : garde le programme restant."
 
     if status is CoachWeeklyStatus.OVER_TARGET:
-        if projection.adaptation_opportunity:
-            return (
-                "Un allègement de la fin de semaine peut être "
-                "envisagé afin de revenir vers la zone cible."
-            )
-
         return (
-            "Conservez le programme restant sans ajouter "
-            "de charge supplémentaire."
+            "N'ajoute rien d'ici dimanche. Si tu n'es pas en forme, "
+            "inverse une séance avec une plus facile ou annule-la."
         )
 
     return (
-        "Conservez le programme actuel pendant qu'OpenCoach "
-        "consolide votre référence hebdomadaire."
+        "Garde le programme prévu, le temps qu'OpenCoach "
+        "connaisse tes semaines habituelles."
     )
 
 

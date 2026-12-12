@@ -8,6 +8,10 @@ import {
   fetchCoachToday,
 } from '../../core/coach/api'
 
+import {
+  TRAINING_SESSION_UPDATED_EVENT,
+} from '../../core/events'
+
 import type {
   CoachToday,
 } from './types'
@@ -94,8 +98,13 @@ export function useCoachToday(): CoachTodayState {
 
     void load()
 
+    // Séance inversée ou annulée : le conseil du jour change.
+    const reload = () => void load()
+    window.addEventListener(TRAINING_SESSION_UPDATED_EVENT, reload)
+
     return () => {
       active = false
+      window.removeEventListener(TRAINING_SESSION_UPDATED_EVENT, reload)
     }
   }, [])
 

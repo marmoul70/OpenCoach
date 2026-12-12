@@ -33,31 +33,10 @@ interface CoachTodayApiResponse {
     decision: {
       action:
         | 'keep'
-        | 'reduce'
-        | 'replace'
+        | 'caution'
         | 'rest'
 
       reason: string
-
-      original_duration_minutes:
-        number | null
-
-      recommended_duration_minutes:
-        number | null
-
-      duration_factor:
-        number | null
-
-      intensity_factor:
-        number | null
-
-      original_intensity:
-        string | null
-
-      recommended_intensity:
-        string | null
-
-      constraints: string[]
     }
   }>
 
@@ -385,36 +364,6 @@ Promise<CoachToday> {
 
             reason:
               item.decision.reason,
-
-            originalDurationMinutes:
-              item.decision
-                .original_duration_minutes
-              ?? undefined,
-
-            recommendedDurationMinutes:
-              item.decision
-                .recommended_duration_minutes
-              ?? undefined,
-
-            durationFactor:
-              item.decision.duration_factor
-              ?? undefined,
-
-            intensityFactor:
-              item.decision.intensity_factor
-              ?? undefined,
-
-            originalIntensity:
-              item.decision.original_intensity
-              ?? undefined,
-
-            recommendedIntensity:
-              item.decision
-                .recommended_intensity
-              ?? undefined,
-
-            constraints:
-              item.decision.constraints,
           },
         }),
       ),

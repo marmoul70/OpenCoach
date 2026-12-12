@@ -1,8 +1,9 @@
-"""Changer une séance quand ça ne va pas : la déplacer, l'inverser, l'annuler.
+"""Changer une séance quand ça ne va pas.
 
-Règles pures, sans base ni réseau. Le coach ne réécrit jamais la séance :
-il liste les jours possibles, en signale les défauts et en conseille un ;
-l'athlète choisit.
+Pas en forme : l'inverser avec une plus facile, ou l'annuler. Indisponible :
+la déplacer sur un jour libre, ou l'annuler. Règles pures, sans base ni
+réseau. Le coach ne réécrit jamais la séance : il liste les jours possibles,
+en signale les défauts et en conseille un ; l'athlète choisit.
 """
 
 from __future__ import annotations
@@ -64,7 +65,7 @@ def build_change_options(
     today: date,
     state: DayState,
 ) -> tuple[ChangeOption, ...]:
-    """Jours où déplacer la séance, et séances plus légères à faire à sa place."""
+    """Séances plus faciles à faire à la place, ou jours libres si indisponible."""
 
     active = [
         item
@@ -86,6 +87,8 @@ def build_change_options(
         same_day = [item for item in active if item.date == day.date]
         warnings, cost = _placement(session, day, active, major, today, state)
         if not same_day:
+            if not state.unavailable:
+                continue
             ranked.append((cost, ChangeOption("move", day.date, None, warnings)))
             continue
         # Inverser n'a de sens que pour faire plus léger à la place ; un
@@ -97,12 +100,16 @@ def build_change_options(
             continue
         if state.unwell:
             warnings = (*warnings, "Seulement si tu te sens capable de faire cette séance aujourd'hui.")
-            cost += 30
         ranked.append((cost, ChangeOption("exchange", day.date, other, warnings)))
 
     if not ranked:
         return ()
-    best = min(range(len(ranked)), key=lambda index: (ranked[index][0], ranked[index][1].date))
+    # Malade ou douleur forte : s'entraîner n'est pas conseillé, même plus facile.
+    best = (
+        None
+        if state.unwell and not state.unavailable
+        else min(range(len(ranked)), key=lambda index: (ranked[index][0], ranked[index][1].date))
+    )
     return tuple(
         ChangeOption(option.kind, option.date, option.other, option.warnings, index == best)
         for index, (_, option) in enumerate(ranked)

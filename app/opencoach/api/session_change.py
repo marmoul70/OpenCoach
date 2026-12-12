@@ -89,11 +89,14 @@ def _session(session: TrainingSession) -> dict:
 
 @router.get("/{session_id}/change-options")
 def get_change_options(session_id: UUID, service: SessionChangeService = Depends(_service)) -> dict:
-    """Jours libres et séances plus légères avec lesquelles inverser."""
+    """Séances plus faciles avec lesquelles inverser, ou jours libres si indisponible."""
 
     session, options = _call(lambda: service.options(session_id))
+    state = service.day_state()
     return {
         "session": _session(session),
+        "unavailable": state.unavailable,
+        "cancel_recommended": state.unwell and not state.unavailable,
         "options": [
             {
                 "kind": option.kind,

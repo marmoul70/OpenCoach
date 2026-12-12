@@ -623,9 +623,6 @@ def _build_briefing(
                 heart_rate_zone=item.session.heart_rate_zone,
                 action=item.decision.action,
                 reason=item.decision.reason,
-                recommended_duration_minutes=(
-                    item.decision.recommended_duration_minutes
-                ),
             )
             for item in response.session_decisions
             if item.session is not None
@@ -706,30 +703,6 @@ def _to_response(
                 decision=CoachDecisionResponse(
                     action=item.decision.action,
                     reason=item.decision.reason,
-                    original_duration_minutes=(
-                        item.decision
-                        .original_duration_minutes
-                    ),
-                    recommended_duration_minutes=(
-                        item.decision
-                        .recommended_duration_minutes
-                    ),
-                    duration_factor=(
-                        item.decision.duration_factor
-                    ),
-                    intensity_factor=(
-                        item.decision.intensity_factor
-                    ),
-                    original_intensity=(
-                        item.decision.original_intensity
-                    ),
-                    recommended_intensity=(
-                        item.decision
-                        .recommended_intensity
-                    ),
-                    constraints=list(
-                        item.decision.constraints
-                    ),
                 ),
             )
             for item

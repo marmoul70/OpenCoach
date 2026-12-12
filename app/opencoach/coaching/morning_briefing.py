@@ -74,7 +74,7 @@ def build_morning_briefing(
         parts.append(weather)
     if checkin_hint:
         parts.append(
-            "Dis au coach comment tu te sens : tu pourras déplacer, inverser ou annuler la séance."
+            "Dis au coach comment tu te sens : tu pourras inverser ou annuler la séance."
         )
 
     return MorningBriefing(

@@ -4,28 +4,15 @@ from typing import Literal
 
 CoachAction = Literal[
     "keep",
-    "reduce",
-    "replace",
+    "caution",
     "rest",
 ]
 
 
 @dataclass(frozen=True)
 class CoachDecision:
-    """Décision d'adaptation d'une séance planifiée."""
+    """Conseil du jour : garder la séance, alerter, ou jour sans séance."""
 
     action: CoachAction
 
     reason: str
-
-    original_duration_minutes: int | None
-    recommended_duration_minutes: int | None
-
-    duration_factor: float | None
-    intensity_factor: float | None
-
-    constraints: tuple[str, ...]
-
-    original_intensity: str | None
-
-    recommended_intensity: str | None

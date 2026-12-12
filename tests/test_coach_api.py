@@ -286,20 +286,9 @@ def create_assessment() -> CoachDecisionAssessment:
     )
 
     decision = CoachDecision(
-        action="reduce",
+        action="caution",
         reason=(
-            "La récupération permet de maintenir "
-            "l'entraînement avec une charge réduite."
-        ),
-        original_duration_minutes=60,
-        recommended_duration_minutes=36,
-        duration_factor=0.595,
-        intensity_factor=0.8,
-        original_intensity="high",
-        recommended_intensity="easy",
-        constraints=(
-            "avoid_high_intensity",
-            "prefer_recovery_or_rest",
+            "Ta récupération est basse aujourd'hui."
         ),
     )
 
@@ -560,27 +549,13 @@ def test_coach_api_returns_today_decision() -> None:
     ] == [7, 14, 30]
     assert payload["recovery"]["subjective"] is None
 
-    assert payload["session_decisions"][0]["decision"]["action"] == "reduce"
+    assert payload["session_decisions"][0]["decision"]["action"] == "caution"
     assert payload["recent_load"] is None
 
     assert (
         payload["recent_load_assessment"]
         is None
     )
-    assert (
-        payload["session_decisions"][0]["decision"][
-            "recommended_duration_minutes"
-        ]
-        == 36
-    )
-
-    assert (
-        payload["session_decisions"][0]["decision"][
-            "recommended_intensity"
-        ]
-        == "easy"
-    )
-
     assert service.calls == [
         (
             profile_id,
@@ -610,10 +585,7 @@ def test_coach_api_returns_multiple_session_decisions() -> None:
 
     second_decision = replace(
         first_item.decision,
-        original_duration_minutes=30,
-        recommended_duration_minutes=30,
-        original_intensity="easy",
-        recommended_intensity="easy",
+        reason="Séance facile.",
     )
 
     multi_assessment = CoachDecisionAssessment(
@@ -675,19 +647,7 @@ def test_coach_api_returns_multiple_session_decisions() -> None:
     assert "decision" in first
     assert "decision" in second
 
-    assert (
-        second["decision"][
-            "original_duration_minutes"
-        ]
-        == 30
-    )
-
-    assert (
-        second["decision"][
-            "recommended_duration_minutes"
-        ]
-        == 30
-    )
+    assert second["decision"]["reason"] == "Séance facile."
 
     # L'ancien contrat mono-séance ne doit plus
     # être exposé au niveau racine.
@@ -704,13 +664,6 @@ def create_rest_assessment() -> CoachDecisionAssessment:
             "Aucune séance n'est planifiée aujourd'hui. "
             "Journée de repos maintenue."
         ),
-        original_duration_minutes=None,
-        recommended_duration_minutes=None,
-        duration_factor=None,
-        intensity_factor=None,
-        original_intensity=None,
-        recommended_intensity=None,
-        constraints=(),
     )
 
     return CoachDecisionAssessment(
@@ -768,12 +721,7 @@ def test_coach_api_returns_rest_without_planned_session() -> None:
     )
     assert payload["session_decisions"][0]["decision"]["action"] == "rest"
 
-    assert (
-        payload["session_decisions"][0]["decision"][
-            "recommended_duration_minutes"
-        ]
-        is None
-    )
+
 def test_coach_api_builds_recent_training_load_dependencies() -> None:
     engine = create_engine(
         "sqlite:///:memory:",

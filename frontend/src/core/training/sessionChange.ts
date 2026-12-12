@@ -19,6 +19,10 @@ export interface ChangeOption {
   other: ChangeSession | null
   warnings: string[]
   recommended: boolean
+  /** Mode « plan » : qualité du placement, de 0 à 100. */
+  score: number | null
+  /** Types des séances déjà prévues ce jour-là. */
+  planned_types: string[]
 }
 
 export interface ChangeOptions {
@@ -50,7 +54,7 @@ export async function fetchChangeOptions(sessionId: string, mode: ChangeMode = '
 
 export async function changeSession(
   sessionId: string,
-  change: { action: 'cancel' } | { action: 'move', target_date: string },
+  change: { action: 'cancel' } | { action: 'move', target_date: string, kind: ChangeOption['kind'] },
   mode: ChangeMode = 'day',
 ): Promise<ChangeResult> {
   return read(await fetch(`/api/training-sessions/${sessionId}/change`, {

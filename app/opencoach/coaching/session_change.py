@@ -10,11 +10,11 @@ en signale les défauts et en conseille un ; l'athlète choisit.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from typing import Literal
 
-from opencoach.coaching.session_load import MAJOR_CLASSES, classify_session_load
+from opencoach.coaching.session_load import MAJOR_CLASSES, SessionLoadClass, classify_session_load
 from opencoach.models import TrainingSession
 from opencoach.planning.athlete.availability import DayAvailability
 
@@ -39,6 +39,9 @@ class ChangeOption:
     other: TrainingSession | None
     warnings: tuple[str, ...]
     recommended: bool = False
+    # Mode « plan » : qualité du placement (0 à 100) et séances déjà ce jour-là.
+    score: int | None = None
+    planned: tuple[TrainingSession, ...] = ()
 
 
 def is_major(session: TrainingSession) -> bool:
@@ -139,7 +142,11 @@ def build_plan_options(
     today: date,
     state: DayState,
 ) -> tuple[ChangeOption, ...]:
-    """Tous les jours possibles pour organiser la semaine, défauts signalés."""
+    """Jours possibles pour organiser la semaine, notés de 0 à 100.
+
+    Un jour déjà pris peut être proposé deux fois : pour y ajouter la séance
+    (un renforcement le jour d'un footing) et pour inverser les deux.
+    """
 
     active = [
         item
@@ -148,7 +155,8 @@ def build_plan_options(
     ]
     by_date = {day.date: day for day in days}
     first, last = plan_window(session, today, sessions)
-    ranked: list[tuple[int, ChangeOption]] = []
+    source = by_date.get(session.date)
+    options: list[ChangeOption] = []
 
     for day in sorted(days, key=lambda item: item.date):
         if not first <= day.date <= last or day.date == session.date:
@@ -157,35 +165,35 @@ def build_plan_options(
             continue
         if not _day_possible(session, day, race_dates):
             continue
-        same_day = [item for item in active if item.date == day.date]
-        distance = abs((day.date - session.date).days)
-        if not same_day:
-            ranked.append((distance, _plan_move(session, day, active)))
-            continue
-        other = same_day[0]
-        source = by_date.get(session.date)
+        same_day = tuple(item for item in active if item.date == day.date)
+        if _can_share_day(session, same_day):
+            score, warnings = _score_day(session, day, active, distance=_gap(day.date, session.date))
+            options.append(ChangeOption("move", day.date, None, warnings, score=score, planned=same_day))
+        other = same_day[0] if len(same_day) == 1 else None
         # Une séance manquée ne s'inverse pas : l'autre passerait hier.
         if (
-            len(same_day) > 1
-            or session.date < today
+            other is None
             or source is None
+            or session.date < today
             or other.status != "planned"
             or other.activity_id is not None
             or not _day_possible(other, source, race_dates)
+            or not _can_share_day(other, tuple(item for item in active if item.date == source.date))
         ):
             continue
-        ranked.append((distance + 1, _plan_exchange(session, day, other, source, active)))
+        options.append(_plan_exchange(session, day, other, source, active))
 
-    if not ranked:
+    if not options:
         return ()
-    best = min(
-        range(len(ranked)),
-        key=lambda index: (10 * len(ranked[index][1].warnings) + ranked[index][0], ranked[index][1].date),
+    best = max(
+        options,
+        key=lambda item: (item.score, item.kind == "move", -_gap(item.date, session.date), -item.date.toordinal()),
     )
-    return tuple(
-        ChangeOption(option.kind, option.date, option.other, option.warnings, index == best)
-        for index, (_, option) in enumerate(ranked)
-    )
+    return tuple(replace(item, recommended=item is best) for item in options)
+
+
+def _gap(first: date, second: date) -> int:
+    return abs((first - second).days)
 
 
 def _day_possible(session: TrainingSession, day: DayAvailability, race_dates: frozenset[date]) -> bool:
@@ -194,16 +202,13 @@ def _day_possible(session: TrainingSession, day: DayAvailability, race_dates: fr
     return not (is_major(session) and day.date + timedelta(days=1) in race_dates)
 
 
-def _plan_move(session: TrainingSession, day: DayAvailability, active: list[TrainingSession]) -> ChangeOption:
-    return ChangeOption("move", day.date, None, _move_warnings(session, day, active))
+def _can_share_day(session: TrainingSession, same_day: tuple[TrainingSession, ...]) -> bool:
+    """Une grosse séance reste seule ; pas de renforcement le même jour."""
 
-
-def _move_warnings(
-    session: TrainingSession, day: DayAvailability, active: list[TrainingSession]
-) -> tuple[str, ...]:
-    warnings = _day_warnings(session, day, _major_days(active))
-    # Sans objet pour une inversion : les deux jours ont déjà une séance.
-    return warnings if day.preferred else (*warnings, "Pas un de tes jours habituels.")
+    moving = classify_session_load(session)
+    if moving in MAJOR_CLASSES:
+        return not same_day
+    return moving != "strength" or not any(is_major(item) for item in same_day)
 
 
 def _plan_exchange(
@@ -213,32 +218,88 @@ def _plan_exchange(
     source: DayAvailability,
     active: list[TrainingSession],
 ) -> ChangeOption:
-    """Les deux séances sont jugées à leur nouvelle place."""
+    """Les deux séances sont jugées à leur nouvelle place ; la moins bien
+    placée donne la note."""
 
-    rest = _major_days([item for item in active if item.id != other.id])
-    with_other = rest | ({source.date} if is_major(other) else set())
-    with_session = rest | ({day.date} if is_major(session) else set())
-    warnings = _day_warnings(session, day, with_other) + tuple(
-        f"{other.title} : {warning[0].lower()}{warning[1:]}"
-        for warning in _day_warnings(other, source, with_session)
+    rest = [item for item in active if item.id != other.id]
+    distance = _gap(day.date, source.date)
+    # Les deux jours ont déjà une séance : qu'ils soient habituels ne joue pas.
+    score, warnings = _score_day(
+        session, replace(day, preferred=True), [*rest, replace(other, date=source.date)], distance=distance
     )
-    return ChangeOption("exchange", day.date, other, warnings)
+    other_score, other_warnings = _score_day(
+        other, replace(source, preferred=True), [*rest, replace(session, date=day.date)], distance=distance
+    )
+    warnings += tuple(f"{other.title} : {text[0].lower()}{text[1:]}" for text in other_warnings)
+    return ChangeOption("exchange", day.date, other, warnings, score=min(score, other_score), planned=(other,))
 
 
-def _major_days(sessions: list[TrainingSession]) -> set[date]:
-    return {item.date for item in sessions if is_major(item)}
+def _score_day(
+    session: TrainingSession,
+    day: DayAvailability,
+    others: list[TrainingSession],
+    *,
+    distance: int,
+) -> tuple[int, tuple[str, ...]]:
+    """Note le placement d'une séance (règles d'OpenCoach, pas une probabilité)."""
 
-
-def _day_warnings(session: TrainingSession, day: DayAvailability, major_days: set[date]) -> tuple[str, ...]:
+    moving = classify_session_load(session)
     warnings: list[str] = []
-    if is_major(session):
-        if day.date - timedelta(days=1) in major_days:
-            warnings.append("Grosse séance la veille.")
-        if day.date + timedelta(days=1) in major_days:
-            warnings.append("Grosse séance le lendemain.")
+    score = 82 - 4 * distance
+
+    # Disponibilité.
+    if day.preferred:
+        score += 8
+    else:
+        score -= 4
+        warnings.append("Pas un de tes jours habituels.")
+    if day.status == "available_override":
+        score += 6
+    if day.status == "limited":
+        score -= 12
+    if day.requires_confirmation:
+        score -= 3
     if day.max_duration_minutes is not None and session.duration_minutes > day.max_duration_minutes:
+        score -= 30
         warnings.append(f"Tu n'as que {day.max_duration_minutes} min ce jour-là.")
-    return tuple(warnings)
+
+    score -= _shared_day_cost(moving, [classify_session_load(item) for item in others if item.date == day.date])
+
+    # Grosses séances voisines.
+    major_days = {item.date for item in others if is_major(item)}
+    before = day.date - timedelta(days=1) in major_days
+    after = day.date + timedelta(days=1) in major_days
+    if moving in MAJOR_CLASSES or moving == "strength":
+        if before:
+            warnings.append("Grosse séance la veille.")
+        if after:
+            warnings.append("Grosse séance le lendemain.")
+    score -= _neighbour_cost(moving, before, after)
+
+    return max(1, min(100, score)), tuple(warnings)
+
+
+def _shared_day_cost(moving: SessionLoadClass, same_day: list[SessionLoadClass]) -> int:
+    if not same_day:
+        return -9
+    if moving == "strength" and all(value == "easy" for value in same_day):
+        return 12
+    if moving == "easy" and all(value == "strength" for value in same_day):
+        return 10
+    return 22
+
+
+def _neighbour_cost(moving: SessionLoadClass, before: bool, after: bool) -> int:
+    if moving == "strength":
+        # Le renforcement fatigue surtout la grosse séance du lendemain.
+        if before and after:
+            return 45
+        return 38 if after else 20 if before else -7
+    if moving in MAJOR_CLASSES:
+        return 55 if before and after else 40 if before or after else 0
+    if moving == "easy":
+        return 5 if before or after else -5
+    return 15 if before or after else 0
 
 
 def _allowed(session: TrainingSession, day: DayAvailability) -> bool:

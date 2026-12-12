@@ -22,8 +22,21 @@ import {
   type ChangeOptions,
   type ChangeResult,
 } from '../../core/training/sessionChange'
+import { shortSessionType } from '../../core/training/sessionTypeLabel'
 
 const CANCEL = 'cancel'
+
+/** Le même jour peut servir à ajouter la séance ou à inverser les deux. */
+function optionKey(option: ChangeOption): string {
+  return `${option.kind}:${option.date}`
+}
+
+function scoreTone(score: number): string {
+  if (score >= 85) return 'text-[var(--oc-accent)]'
+  if (score >= 70) return 'text-[var(--oc-text)]'
+  if (score >= 50) return 'text-[var(--oc-warning)]'
+  return 'text-[var(--oc-danger)]'
+}
 
 function longDay(value: string): string {
   return new Date(`${value}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -49,10 +62,12 @@ function resultMessage(result: ChangeResult, cancelled: boolean, mode: ChangeMod
   return parts.join(' ')
 }
 
-function Choice({ icon: Icon, title, details, recommended = false, danger = false, selected, onSelect }: {
+function Choice({ icon: Icon, title, details, badges = [], score = null, recommended = false, danger = false, selected, onSelect }: {
   icon: LucideIcon
   title: string
   details: string[]
+  badges?: string[]
+  score?: number | null
   recommended?: boolean
   danger?: boolean
   selected: boolean
@@ -71,14 +86,20 @@ function Choice({ icon: Icon, title, details, recommended = false, danger = fals
     >
       <Icon className={`h-4 w-4 shrink-0 ${tone}`} aria-hidden="true" />
       <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-x-2">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-[15px] font-semibold text-[var(--oc-text)] first-letter:uppercase">{title}</span>
+          {badges.map((badge, index) => (
+            <span key={`${badge}-${index}`} className="rounded-full bg-[var(--oc-surface-muted)] px-2 py-0.5 text-[13px] font-semibold text-[var(--oc-text-secondary)] ring-1 ring-[var(--oc-border)]">
+              {badge}
+            </span>
+          ))}
           {recommended && <span className="text-[13px] font-semibold text-[var(--oc-accent)]">Conseillé</span>}
         </span>
         {details.map(detail => (
           <span key={detail} className="block text-[13px] leading-5 text-[var(--oc-muted)]">{detail}</span>
         ))}
       </span>
+      {score !== null && <span className={`shrink-0 text-[17px] font-bold tabular-nums ${scoreTone(score)}`}>{score} %</span>}
       {selected && <Check className={`h-5 w-5 shrink-0 ${tone}`} aria-hidden="true" />}
     </button>
   )
@@ -103,18 +124,18 @@ export function SessionChanger({ session, mode = 'day', onChanged }: {
     return () => { active = false }
   }, [session.id, mode])
 
-  const selected = data?.options.find(option => option.date === choice)
+  const selected = data?.options.find(option => optionKey(option) === choice)
 
   async function apply() {
-    if (!choice || saving) return
-    const cancelled = choice === CANCEL
+    if (saving || (choice !== CANCEL && !selected)) return
+    const cancelled = !selected
     setSaving(true)
     try {
-      const result = await changeSession(session.id, cancelled ? { action: 'cancel' } : { action: 'move', target_date: choice }, mode)
+      const result = await changeSession(session.id, selected ? { action: 'move', target_date: selected.date, kind: selected.kind } : { action: 'cancel' }, mode)
       notifyTrainingSessionUpdated()
       toast({
         type: result.watch_manual.length > 0 ? 'warning' : 'success',
-        title: cancelled ? 'Séance annulée' : result.other ? `Inversée avec ${weekday(choice)}` : `Déplacée à ${weekday(choice)}`,
+        title: !selected ? 'Séance annulée' : result.other ? `Inversée avec ${weekday(selected.date)}` : `Déplacée à ${weekday(selected.date)}`,
         message: resultMessage(result, cancelled, mode),
       })
       await onChanged()
@@ -126,19 +147,19 @@ export function SessionChanger({ session, mode = 'day', onChanged }: {
   }
 
   const option = (item: ChangeOption) => (
-    <li key={item.date}>
+    <li key={optionKey(item)}>
       <Choice
         icon={item.other ? ArrowLeftRight : CalendarDays}
         title={longDay(item.date)}
         details={[
-          ...(item.other ? [mode === 'day'
-            ? `Aujourd’hui tu fais « ${item.other.title} », ${item.other.duration_minutes} min`
-            : `À la place de « ${item.other.title} », ${item.other.duration_minutes} min, qui prend son jour`] : []),
+          ...(item.other && mode === 'day' ? [`Aujourd’hui tu fais « ${item.other.title} », ${item.other.duration_minutes} min`] : []),
           ...item.warnings,
         ]}
+        badges={mode === 'plan' ? item.planned_types.map(shortSessionType) : []}
+        score={item.score ?? null}
         recommended={item.recommended}
-        selected={choice === item.date}
-        onSelect={() => setChoice(item.date)}
+        selected={choice === optionKey(item)}
+        onSelect={() => setChoice(optionKey(item))}
       />
     </li>
   )
@@ -146,7 +167,7 @@ export function SessionChanger({ session, mode = 'day', onChanged }: {
   const options = data?.options ?? []
   const groups = mode === 'plan'
     ? [
-        { title: 'La déplacer sur un jour libre', options: options.filter(item => !item.other), empty: 'Aucun jour libre cette semaine.' },
+        { title: 'La déplacer', options: options.filter(item => !item.other), empty: 'Aucun jour possible cette semaine.' },
         { title: 'L’inverser avec une autre séance', options: options.filter(item => item.other), empty: 'Aucune séance à inverser cette semaine.' },
       ]
     : data?.unavailable
@@ -169,6 +190,11 @@ export function SessionChanger({ session, mode = 'day', onChanged }: {
 
       {data && (
         <>
+          {mode === 'plan' && options.length > 0 && (
+            <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
+              Le badge montre ce qui est déjà prévu ce jour-là. Le pourcentage dit si la séance y est bien placée.
+            </p>
+          )}
           {groups.map(group => (
             <div key={group.title}>
               <h4 className="text-[14px] font-semibold text-[var(--oc-text)]">{group.title}</h4>
@@ -203,7 +229,7 @@ export function SessionChanger({ session, mode = 'day', onChanged }: {
                 ? 'Choisis une solution'
                 : choice === CANCEL
                   ? 'Annuler la séance'
-                  : `${selected?.other ? 'Inverser avec' : 'Déplacer à'} ${weekday(choice)}`}
+                  : `${selected?.other ? 'Inverser avec' : 'Déplacer à'} ${selected ? weekday(selected.date) : ''}`}
           </button>
         </>
       )}

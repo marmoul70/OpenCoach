@@ -58,18 +58,6 @@ from opencoach.coaching.generation import (
     WeeklyTrainingGenerationService,
     WeeklyTrainingPersistenceService,
 )
-from opencoach.coaching.daily_session_rescheduling_service import (
-    DailySessionReschedulingService,
-)
-from opencoach.coaching.daily_session_rescheduling_application import (
-    DailySessionReschedulingApplicationService,
-)
-from opencoach.coaching.daily_session_replanning_service import (
-    DailySessionReplanningService,
-)
-from opencoach.coaching.daily_session_replanning_application import (
-    DailySessionReplanningApplicationService,
-)
 
 from opencoach.database.repositories import (
     SqlActivityRepository,
@@ -563,33 +551,12 @@ def get_daily_adaptation_repository(
     )
 
 
-def get_daily_session_rescheduling_service(
-    db: Session = Depends(
-        get_db
-    ),
-) -> DailySessionReschedulingService:
-    """Construit le service de proposition de report quotidien."""
-
-    return DailySessionReschedulingService(
-        training_session_repository=(
-            SqlTrainingSessionRepository(
-                db
-            )
-        ),
-        athlete_constraint_repository=(
-            SqlAthleteConstraintRepository(
-                db
-            )
-        ),
-    )
-
-
-def _build_daily_intervals_workout_sync_service(
+def build_intervals_workout_sync_service(
     *,
     db: Session,
     training_session_repository: SqlTrainingSessionRepository,
 ):
-    """Construit la synchronisation Intervals des décisions daily."""
+    """Synchronisation Intervals après un changement de séance."""
 
     from opencoach.database.repositories import (
         SqlIntegrationConnectionRepository,
@@ -623,89 +590,6 @@ def _build_daily_intervals_workout_sync_service(
         ),
         connection_service=(
             integration_connection_service
-        ),
-    )
-
-
-def get_daily_session_rescheduling_application_service(
-    training_session_repository: SqlTrainingSessionRepository = Depends(
-        get_training_session_repository
-    ),
-    rescheduling_service: DailySessionReschedulingService = Depends(
-        get_daily_session_rescheduling_service
-    ),
-    db: Session = Depends(
-        get_db
-    ),
-) -> DailySessionReschedulingApplicationService:
-    """Construit l'application explicite d'un report quotidien."""
-
-    return DailySessionReschedulingApplicationService(
-        training_session_repository=(
-            training_session_repository
-        ),
-        rescheduling_service=(
-            rescheduling_service
-        ),
-        workout_sync_service=(
-            _build_daily_intervals_workout_sync_service(
-                db=db,
-                training_session_repository=(
-                    training_session_repository
-                ),
-            )
-        ),
-    )
-
-
-def get_daily_session_replanning_service(
-    db: Session = Depends(
-        get_db
-    ),
-) -> DailySessionReplanningService:
-    """Construit le moteur de replanification quotidienne multi-options."""
-
-    return DailySessionReplanningService(
-        training_session_repository=(
-            SqlTrainingSessionRepository(
-                db
-            )
-        ),
-        athlete_constraint_repository=(
-            SqlAthleteConstraintRepository(
-                db
-            )
-        ),
-    )
-
-
-def get_daily_session_replanning_application_service(
-    training_session_repository: SqlTrainingSessionRepository = Depends(
-        get_training_session_repository
-    ),
-    replanning_service: DailySessionReplanningService = Depends(
-        get_daily_session_replanning_service
-    ),
-    db: Session = Depends(
-        get_db
-    ),
-) -> DailySessionReplanningApplicationService:
-    """Construit l'application d'un choix de replanification."""
-
-    return DailySessionReplanningApplicationService(
-        training_session_repository=(
-            training_session_repository
-        ),
-        replanning_service=(
-            replanning_service
-        ),
-        workout_sync_service=(
-            _build_daily_intervals_workout_sync_service(
-                db=db,
-                training_session_repository=(
-                    training_session_repository
-                ),
-            )
         ),
     )
 

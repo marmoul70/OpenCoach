@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 
 from opencoach.database.repositories.training_session import (
@@ -26,7 +26,7 @@ from opencoach.planning.sessions.prescription.integrity import (
 from .mapper import (
     generated_session_to_training_session,
 )
-from opencoach.planning.sessions.athlete_swap import is_athlete_swap
+from opencoach.planning.sessions.athlete_swap import is_athlete_move, is_athlete_swap
 
 from .models import (
     GeneratedTrainingWeek,
@@ -159,6 +159,19 @@ class WeeklyTrainingPersistenceService:
             ),
         )
 
+        # Séances de cette semaine déplacées par l'athlète dans une semaine
+        # voisine : ne pas les recréer ici.
+        moved_elsewhere = {
+            session.planning_key
+            for session in self.repository.list_sessions_between(
+                athlete_profile_id,
+                week.week_start - timedelta(days=7),
+                week.week_end + timedelta(days=7),
+            )
+            if is_athlete_move(session)
+            and not week.week_start <= session.date <= week.week_end
+        }
+
         persisted: list[
             TrainingSession
         ] = []
@@ -176,6 +189,9 @@ class WeeklyTrainingPersistenceService:
                 slot_id=generated.slot_id,
             )
 
+            if planning_key in moved_elsewhere:
+                continue
+
             existing = _find_existing_session(
                 sessions=existing_sessions,
                 planning_key=planning_key,
@@ -186,6 +202,17 @@ class WeeklyTrainingPersistenceService:
                 and reconcile_from_date is not None
                 and existing.date
                 < reconcile_from_date
+            ):
+                continue
+
+            # Annulée par l'athlète, ou déjà faite quand la semaine est
+            # recalculée en cours de route : on n'y revient pas.
+            if existing is not None and (
+                existing.status == "skipped"
+                or (
+                    existing.status != "planned"
+                    and reconcile_from_date is not None
+                )
             ):
                 continue
 
@@ -204,8 +231,10 @@ class WeeklyTrainingPersistenceService:
                     )
                 )
 
-            # Séance échangée par l'athlète : son choix est conservé.
-            if existing is not None and is_athlete_swap(existing):
+            # Séance échangée ou déplacée par l'athlète : son choix est conservé.
+            if existing is not None and (
+                is_athlete_swap(existing) or is_athlete_move(existing)
+            ):
                 persisted.append(existing)
                 continue
 
@@ -320,7 +349,7 @@ def _remove_obsolete_generated_sessions(
         ):
             continue
 
-        if session.planning_key is None:
+        if session.planning_key is None or is_athlete_move(session):
             continue
 
         if session.status != "planned":

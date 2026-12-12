@@ -266,6 +266,17 @@ bash ./scripts/maintenance/shellcheck.sh
    (`CLOTHING_CATEGORIES`, liste reprise dans `BudgetPanel.tsx`). Péremption des produits (`expires_on` par achat, « Je n'en ai
    plus » = `finished`) : encart sur Budget et Nutrition, notification `nutrition_expiry` à 30 jours puis une fois périmé
    (`services/nutrition_expiry.py`, portée par la tâche COROS des 15 min, 9 h–20 h, un seul message groupé).
+30. ✅ Ressenti : changer la séance (PR #175). Plus **aucune** proposition d'adaptation ni de réduction (choix de l'athlète ; modules
+   `daily_session_*`, `daily_adaptation_application`, `daily_week_replanning` supprimés) : on déplace, on inverse avec une séance plus
+   légère, on annule, ou on garde. Règles pures `coaching/session_change.py` (jours possibles, défauts signalés, un conseillé ; semaine
+   suivante proposée seulement si déjà planifiée ; pas d'inversion si indisponible), `services/session_change.py`,
+   `GET /api/training-sessions/{id}/change-options`, `POST .../change`. Une séance déjà envoyée à COROS est déplacée puis renvoyée
+   (même identifiant, pas de doublon) ; échec COROS = plan changé quand même, message à l'athlète ; une annulation reste à retirer à la
+   main dans COROS. Date choisie marquée `prescription.athlete_move`, conservée à la régénération, comme une séance annulée. Déclarer
+   ou prolonger un arrêt annule aussi les séances déjà envoyées à COROS. Page : tout se passe dans `feeling/FeelingPanel.tsx`
+   (zone de gêne, motif, `SessionChanger`, pause du plan), ouvert tout seul si malade, gêne ≤ 3 ou indisponible. La page d'une séance
+   garde l'ancien déplacement (`manual_session_move*`, refusé si envoyée à COROS).
+   **Tests sur copie de base** : l'environnement ne survit pas d'une commande à l'autre ; vérifier `engine.url` avant tout serveur d'essai.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

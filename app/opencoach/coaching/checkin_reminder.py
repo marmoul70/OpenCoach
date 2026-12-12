@@ -7,8 +7,7 @@ Conditions, toutes requises :
 - l'athlète n'a pas encore rempli son check-in du jour ;
 - aucun rappel de ce type n'a déjà été envoyé aujourd'hui.
 
-Le ressenti déclaré permet alors au coach de proposer d'alléger la
-séance ; la décision reste à l'athlète.
+L'athlète peut alors déplacer, inverser ou annuler sa séance.
 
 Règles déterministes, aucun appel à un modèle de langage.
 """
@@ -93,8 +92,8 @@ def build_checkin_reminder(
         title=CHECKIN_REMINDER_TITLE,
         body=(
             f"Ce matin, {reason}, et « {demanding[0].title} » est prévue. "
-            "Dis au coach comment tu te sens : il pourra te proposer "
-            "d'alléger la séance."
+            "Dis au coach comment tu te sens : tu pourras "
+            "déplacer, inverser ou annuler la séance."
         ),
         url=CHECKIN_REMINDER_URL,
     )

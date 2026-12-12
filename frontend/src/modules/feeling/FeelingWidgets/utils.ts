@@ -1,6 +1,7 @@
 import {
   type BodySide,
   type PainArea,
+  type PainLocation,
 } from '../../../core/checkin'
 
 
@@ -49,4 +50,16 @@ export function getErrorMessage(
       ? reason.message
       : 'Impossible d’enregistrer cette information.'
   )
+}
+
+
+/** « Mollet droite, Genou » : zones de gêne en toutes lettres. */
+export function painLabel(locations: PainLocation[]): string {
+  return locations.map(location => {
+    const area = PAIN_AREAS.find(item => item.value === location.area)?.label ?? 'Autre'
+    const side = location.side === 'left' || location.side === 'right'
+      ? ` ${BODY_SIDES.find(item => item.value === location.side)?.label.toLowerCase()}`
+      : ''
+    return `${area}${side}`
+  }).join(', ')
 }

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from uuid import uuid4
 
 import pytest
@@ -716,3 +716,42 @@ def test_session_swapped_by_athlete_is_kept_on_regeneration() -> None:
 
     assert persisted[0].id == existing.id
     assert persisted[0].title == "Ancienne séance"
+
+
+def _persist(existing, **options):
+    repository = FakeTrainingSessionRepository((existing,))
+    create_persistence_service(repository).persist(
+        athlete_profile_id=uuid4(),
+        week=create_week(),
+        envelope=create_envelope_for_week(create_week()),
+        **options,
+    )
+    return repository
+
+
+def test_cancelled_session_is_not_recreated() -> None:
+    existing = create_existing_session(status="skipped")
+
+    repository = _persist(existing, reconcile_from_date=create_week().week_start)
+
+    assert [session.status for session in repository.sessions] == ["skipped"]
+
+
+def test_moved_session_keeps_its_day() -> None:
+    existing = create_existing_session(status="planned")
+    existing.prescription = {"athlete_move": existing.date.isoformat()}
+    existing.date = create_week().week_end
+
+    repository = _persist(existing)
+
+    assert [session.date for session in repository.sessions] == [create_week().week_end]
+
+
+def test_session_moved_to_next_week_is_not_recreated() -> None:
+    existing = create_existing_session(status="planned")
+    existing.prescription = {"athlete_move": existing.date.isoformat()}
+    existing.date = create_week().week_end + timedelta(days=1)
+
+    repository = _persist(existing)
+
+    assert len(repository.sessions) == 1

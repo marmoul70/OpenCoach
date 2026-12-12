@@ -51,8 +51,16 @@ export interface AdaptationProposal {
   adaptation_authorized: boolean
 }
 
+export interface PlannedSession {
+  id: string
+  title: string
+  duration_minutes: number
+}
+
 export interface DailyCheckInState {
   checkin: DailyCheckIn
+  /** Séances encore à faire aujourd'hui. */
+  planned_sessions: PlannedSession[]
   adaptation: AdaptationProposal | null
 }
 
@@ -63,133 +71,6 @@ export interface SaveDailyCheckInPayload {
   unavailable: boolean
   pain_locations: PainLocation[]
   note: string | null
-}
-
-export interface AdaptedSession {
-  id: string | null
-  date: string
-  type: string
-  sport_type: string
-  title: string
-  description: string
-  duration_minutes: number
-  intensity: string
-  heart_rate_zone: string | null
-  status: string
-}
-
-export interface ReschedulingProposal {
-  suggested_date: string
-  requires_confirmation: boolean
-  reasons: string[]
-}
-
-export interface RescheduledSession {
-  id: string | null
-  date: string
-  type: string
-  sport_type: string
-  title: string
-  description: string
-  duration_minutes: number
-  intensity: string
-  heart_rate_zone: string | null
-  status: string
-}
-
-export interface AcceptReschedulingResponse {
-  created: boolean
-  already_rescheduled: boolean
-  source_session_id: string
-  rescheduled_session: RescheduledSession
-}
-
-export type ReplanningAction =
-  | 'cancel'
-  | 'move_unchanged'
-  | 'move_adapted'
-
-
-export type ReplanningRisk =
-  | 'low'
-  | 'moderate'
-  | 'high'
-
-
-export interface ReplanningSession {
-  id: string | null
-  date: string
-  type: string
-  sport_type: string
-  title: string
-  description: string
-  duration_minutes: number
-  distance_km?: number | null
-  elevation_gain_m?: number | null
-  intensity: string
-  heart_rate_zone: string | null
-  status: string
-}
-
-
-export interface ReplanningOption {
-  action: ReplanningAction
-  target_date: string | null
-  risk: ReplanningRisk
-  recommended: boolean
-  globally_recommended?: boolean
-  requires_confirmation: boolean
-  reasons: string[]
-  session: ReplanningSession | null
-}
-
-
-export interface ReplanningProposal {
-  source_session: ReplanningSession
-  recommended_action: ReplanningAction
-  recommended_target_date: string | null
-  options: ReplanningOption[]
-}
-
-
-export interface DailyReplanningState {
-  checkin_id: string
-  date: string
-  coordination_reasons: string[]
-  proposals: ReplanningProposal[]
-}
-
-
-export interface ApplyReplanningResponse {
-  source_session_id: string | null
-  action: ReplanningAction
-  created: boolean
-  cancelled: boolean
-  already_applied: boolean
-  applied_session: ReplanningSession | null
-}
-
-
-export interface AcceptAdaptationResponse {
-  proposal: AdaptationProposal
-  session_adapted: boolean
-  already_accepted: boolean
-  adapted_session: AdaptedSession | null
-  reasons: string[]
-  rescheduling_proposal: ReschedulingProposal | null
-}
-
-export interface DailyAdaptationOption {
-  source_session: ReplanningSession
-  adapted_session: ReplanningSession
-  changed: boolean
-  reasons: string[]
-}
-
-export interface DailyAdaptationOptions {
-  checkin_id: string
-  options: DailyAdaptationOption[]
-  reason: string | null
 }
 
 async function apiError(
@@ -264,55 +145,6 @@ export async function saveDailyCheckIn(
   return response.json() as Promise<DailyCheckInState>
 }
 
-export async function acceptDailyAdaptation(
-  checkinId: string,
-  sourceSessionId?: string,
-): Promise<AcceptAdaptationResponse> {
-  const response = await fetch(
-    (
-      '/api/coach/check-in/'
-      + `${checkinId}`
-      + '/adaptation/accept'
-    ),
-    {
-      method: 'POST',
-      headers: sourceSessionId
-        ? { 'Content-Type': 'application/json' }
-        : undefined,
-      body: sourceSessionId
-        ? JSON.stringify({
-            source_session_id: sourceSessionId,
-          })
-        : undefined,
-    },
-  )
-
-  if (!response.ok) {
-    throw await apiError(
-      response,
-    )
-  }
-
-  return response.json() as Promise<AcceptAdaptationResponse>
-}
-
-export async function fetchDailyAdaptationOptions(
-  checkinId: string,
-): Promise<DailyAdaptationOptions> {
-  const response = await fetch(
-    '/api/coach/check-in/'
-    + `${checkinId}`
-    + '/adaptation/options',
-  )
-
-  if (!response.ok) {
-    throw await apiError(response)
-  }
-
-  return response.json() as Promise<DailyAdaptationOptions>
-}
-
-
 export async function declineDailyAdaptation(
   checkinId: string,
 ): Promise<AdaptationProposal> {
@@ -334,101 +166,6 @@ export async function declineDailyAdaptation(
   }
 
   return response.json() as Promise<AdaptationProposal>
-}
-
-export async function acceptDailyRescheduling(
-  checkinId: string,
-  sourceSessionId: string,
-): Promise<AcceptReschedulingResponse> {
-  const response = await fetch(
-    (
-      '/api/coach/check-in/'
-      + `${checkinId}`
-      + '/rescheduling/accept'
-    ),
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type':
-          'application/json',
-      },
-      body: JSON.stringify({
-        source_session_id:
-          sourceSessionId,
-      }),
-    },
-  )
-
-  if (!response.ok) {
-    throw await apiError(
-      response,
-    )
-  }
-
-  return response.json() as Promise<
-    AcceptReschedulingResponse
-  >
-}
-
-
-export async function fetchDailyReplanning(
-  checkinId: string,
-): Promise<DailyReplanningState> {
-  const response = await fetch(
-    (
-      '/api/coach/check-in/'
-      + `${checkinId}`
-      + '/replanning'
-    ),
-  )
-
-  if (!response.ok) {
-    throw await apiError(
-      response,
-    )
-  }
-
-  return response.json() as Promise<
-    DailyReplanningState
-  >
-}
-
-
-export async function applyDailyReplanning(
-  checkinId: string,
-  input: {
-    source_session_id: string
-    action: ReplanningAction
-    target_date: string | null
-  },
-): Promise<ApplyReplanningResponse> {
-  const response = await fetch(
-    (
-      '/api/coach/check-in/'
-      + `${checkinId}`
-      + '/replanning/apply'
-    ),
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type':
-          'application/json',
-      },
-      body: JSON.stringify(
-        input,
-      ),
-    },
-  )
-
-  if (!response.ok) {
-    throw await apiError(
-      response,
-    )
-  }
-
-  return response.json() as Promise<
-    ApplyReplanningResponse
-  >
 }
 
 export interface CheckInHistoryDay {

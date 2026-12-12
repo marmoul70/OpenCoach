@@ -1,0 +1,250 @@
+"""Déplacer, inverser ou annuler une séance quand ça ne va pas."""
+
+from datetime import date, timedelta
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+import opencoach.api.session_change as api
+from opencoach.api.app import create_app
+from opencoach.api.profile import get_profile_service
+from opencoach.authentication.dependencies import get_current_athlete_profile_id
+from opencoach.database.base import Base
+from opencoach.database.models import (
+    AthleteConstraint,
+    AthleteProfile,
+    Race,
+    TrainingSession,
+    User,
+)
+from opencoach.database.repositories.sql_daily_adaptation import SqlDailyAdaptationRepository
+from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
+from opencoach.database.session import get_db
+from opencoach.coaching.daily_adaptation import CoachAdaptationProposal
+from opencoach.coaching.daily_checkin import AthleteDailyCheckIn
+from opencoach.models import AthleteProfile as Athlete
+
+MONDAY = date(2026, 12, 14)
+
+
+def day(offset):
+    return MONDAY + timedelta(days=offset)
+
+
+class Env:
+    def __init__(self, monkeypatch):
+        engine = create_engine(
+            "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+        )
+        Base.metadata.create_all(engine)
+        self.db = Session(engine)
+        user = User(id=uuid4(), email=f"{uuid4()}@example.test")
+        self.db.add(user)
+        self.db.flush()
+        self.profile = AthleteProfile(id=uuid4(), user_id=user.id)
+        self.db.add(self.profile)
+        self.db.commit()
+        self.today = MONDAY
+        self.pushed = []
+        self.push_error = None
+
+        def push(session_id, payload, athlete_profile_id, db):
+            if self.push_error:
+                raise self.push_error
+            self.pushed.append(session_id)
+
+        monkeypatch.setattr(api, "push_training_session_to_coros", push)
+        athlete = Athlete()
+        athlete.training.available_days = [0, 1, 2, 3, 4, 5, 6]
+
+        class Profiles:
+            def get_profile(self):
+                return athlete
+
+        app = create_app()
+        app.dependency_overrides[get_db] = lambda: self.db
+        app.dependency_overrides[get_current_athlete_profile_id] = lambda: self.profile.id
+        app.dependency_overrides[get_profile_service] = Profiles
+        app.dependency_overrides[api.get_today] = lambda: self.today
+        self.client = TestClient(app)
+
+    def add(self, offset, type_="threshold", title="Seuil", minutes=60, **values):
+        row = TrainingSession(
+            id=uuid4(), athlete_profile_id=self.profile.id, date=day(offset), type=type_,
+            sport_type="Run", title=title, description="", duration_minutes=minutes,
+            intensity="hard" if type_ == "threshold" else "easy",
+            **{"status": "planned", "prescription": {"blocks": []}, **values},
+        )
+        self.db.add(row)
+        self.db.commit()
+        return row
+
+    def checkin(self, **values):
+        saved = SqlDailyCheckInRepository(self.db).save(
+            self.profile.id,
+            AthleteDailyCheckIn(**{"date": self.today, "energy_rating": 5, "pain_wellness_rating": 5, **values}),
+        )
+        SqlDailyAdaptationRepository(self.db).save(
+            self.profile.id,
+            CoachAdaptationProposal(checkin_id=saved.id, reason="r", recommendation="r"),
+        )
+        return saved
+
+    def options(self, row):
+        response = self.client.get(f"/api/training-sessions/{row.id}/change-options")
+        assert response.status_code == 200, response.text
+        return response.json()["options"]
+
+    def change(self, row, **payload):
+        return self.client.post(f"/api/training-sessions/{row.id}/change", json=payload)
+
+
+@pytest.fixture
+def env(monkeypatch):
+    value = Env(monkeypatch)
+    yield value
+    value.db.close()
+
+
+def summary(options):
+    return [(item["kind"], item["date"]) for item in options]
+
+
+def test_jours_libres_et_seances_plus_legeres(env):
+    hard = env.add(0)
+    env.add(1, "aerobic_easy", "Footing", 45)
+    env.add(3, "long_endurance", "Sortie longue", 120)
+
+    options = env.options(hard)
+
+    assert summary(options) == [
+        ("exchange", day(1).isoformat()),
+        ("move", day(2).isoformat()),
+        ("move", day(4).isoformat()),
+        ("move", day(5).isoformat()),
+        ("move", day(6).isoformat()),
+    ]
+    assert options[0]["recommended"] is True
+    assert options[0]["other"]["title"] == "Footing"
+    assert "Grosse séance le lendemain." in options[1]["warnings"]
+
+
+def test_malade_le_coach_conseille_de_reporter_plutot_que_d_inverser(env):
+    hard = env.add(0)
+    env.add(1, "aerobic_easy", "Footing", 45)
+    env.checkin(illness=True)
+
+    options = env.options(hard)
+
+    assert [item["kind"] for item in options if item["recommended"]] == ["move"]
+    assert any("capable" in text for text in options[0]["warnings"])
+
+
+def test_indisponible_aucune_inversion(env):
+    hard = env.add(0)
+    env.add(1, "aerobic_easy", "Footing", 45)
+    env.checkin(unavailable=True)
+
+    assert {item["kind"] for item in env.options(hard)} == {"move"}
+
+
+def test_footing_jamais_inverse_avec_plus_dur(env):
+    easy = env.add(0, "aerobic_easy", "Footing", 45)
+    env.add(1)
+    env.add(2, "aerobic_easy", "Footing long", 60)
+    env.add(3, "recovery", "Récupération", 30)
+
+    assert [item["date"] for item in env.options(easy) if item["kind"] == "exchange"] == [day(3).isoformat()]
+
+
+def test_jours_indisponibles_et_course_ecartes(env):
+    hard = env.add(0)
+    env.db.add(AthleteConstraint(
+        id=uuid4(), athlete_profile_id=env.profile.id, start_date=day(1), end_date=day(2),
+        constraint_type="travel", availability="unavailable",
+        running_allowed=False, cross_training_allowed=False,
+    ))
+    env.db.add(Race(
+        id=uuid4(), athlete_profile_id=env.profile.id, name="Trail", date=day(5),
+        location="Ici", race_type="trail", distance_km=20, priority="A", status="planned",
+    ))
+    env.db.commit()
+
+    # Vendredi est la veille de la course : pas de grosse séance.
+    assert [item["date"] for item in env.options(hard)] == [day(3).isoformat(), day(6).isoformat()]
+
+
+def test_semaine_suivante_proposee_seulement_si_planifiee(env):
+    env.today = day(6)
+    long_run = env.add(6, "long_endurance", "Sortie longue", 120)
+    assert env.options(long_run) == []
+
+    env.add(8, "aerobic_easy", "Footing", 45)
+    assert summary(env.options(long_run))[:2] == [
+        ("move", day(7).isoformat()), ("exchange", day(8).isoformat()),
+    ]
+
+
+def test_deplacer_met_la_montre_a_jour_et_clot_la_decision(env):
+    hard = env.add(0, coros_workout_id="7", coros_sync_status="synced", coros_scheduled_date=day(0))
+    checkin = env.checkin(energy_rating=2)
+
+    response = env.change(hard, action="move", target_date=day(2).isoformat())
+
+    assert response.status_code == 200, response.text
+    assert response.json()["watch_updated"] == ["Seuil"]
+    env.db.refresh(hard)
+    assert hard.date == day(2)
+    assert hard.prescription == {"athlete_move": day(0).isoformat(), "blocks": []}
+    assert env.pushed == [hard.id]
+    decision = SqlDailyAdaptationRepository(env.db).get_for_checkin(env.profile.id, checkin.id)
+    assert decision.decision.value == "accepted"
+
+
+def test_inverser_echange_les_deux_jours(env):
+    hard = env.add(0)
+    easy = env.add(1, "aerobic_easy", "Footing", 45)
+
+    response = env.change(hard, action="move", target_date=day(1).isoformat())
+
+    assert response.json()["other"]["title"] == "Footing"
+    env.db.refresh(hard)
+    env.db.refresh(easy)
+    assert (hard.date, easy.date) == (day(1), day(0))
+    assert env.pushed == []
+
+
+def test_coros_en_panne_le_plan_change_quand_meme(env):
+    hard = env.add(0, coros_workout_id="7", coros_sync_status="synced")
+    env.push_error = RuntimeError("COROS indisponible")
+
+    response = env.change(hard, action="move", target_date=day(2).isoformat())
+
+    assert response.status_code == 200
+    assert response.json()["watch_manual"] == ["Seuil"]
+    env.db.refresh(hard)
+    assert hard.date == day(2)
+
+
+def test_annuler(env):
+    hard = env.add(0, coros_workout_id="7", coros_sync_status="synced")
+
+    response = env.change(hard, action="cancel")
+
+    assert response.json()["watch_manual"] == ["Seuil"]
+    env.db.refresh(hard)
+    assert hard.status == "skipped"
+    assert env.change(hard, action="cancel").status_code == 409
+
+
+def test_jour_impossible_refuse(env):
+    hard = env.add(0)
+    env.add(1)
+
+    assert env.change(hard, action="move", target_date=day(1).isoformat()).status_code == 409
+    assert env.change(hard, action="move").status_code == 422
+    assert env.client.get(f"/api/training-sessions/{uuid4()}/change-options").status_code == 404

@@ -11,7 +11,7 @@ from opencoach.api.coaching.dependencies import get_athlete_constraint_planning_
 from opencoach.api.coaching.return_to_training import get_today
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.base import Base
-from opencoach.database.models import AthleteProfile, User
+from opencoach.database.models import AthleteProfile, TrainingSession, User
 from opencoach.database.repositories import SqlAthleteConstraintRepository
 from opencoach.database.session import get_db
 
@@ -125,4 +125,31 @@ def test_validation_errors_and_privacy():
     assert client.post(f"{base}/{plan['constraint_id']}/final-check", json={
         "symptoms_free": True, "feels_ready": True,
     }).status_code == 409
+    app.dependency_overrides.clear()
+
+
+def test_stop_cancels_sessions_left_in_the_plan():
+    """Une séance envoyée à COROS n'est pas retirée par le recalcul du plan."""
+    client, service, app, _ = _client({"today": TODAY})
+    db = service.repository.session
+    profile_id = app.dependency_overrides[get_current_athlete_profile_id]()
+    rows = [
+        TrainingSession(
+            id=uuid4(), athlete_profile_id=profile_id, date=TODAY + timedelta(days=offset),
+            type="threshold", sport_type="Run", title="Seuil", description="", duration_minutes=50,
+            intensity="hard", status="planned", coros_workout_id="42", coros_sync_status="synced",
+        )
+        for offset in (0, 2, 5)
+    ]
+    db.add_all(rows)
+    db.commit()
+
+    response = client.post("/api/coach/return-to-training/declare", json={
+        "kind": "illness",
+        "start_date": TODAY.isoformat(),
+        "expected_end_date": (TODAY + timedelta(days=3)).isoformat(),
+    })
+
+    assert response.status_code == 201
+    assert [row.status for row in rows] == ["skipped", "skipped", "planned"]
     app.dependency_overrides.clear()

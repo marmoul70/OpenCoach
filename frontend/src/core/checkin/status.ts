@@ -21,7 +21,7 @@ export function checkInStatus(
   }
 
   if (state.adaptation?.decision === 'accepted') {
-    return { label: 'Séance adaptée', tone: 'success' }
+    return { label: 'Séance changée', tone: 'success' }
   }
 
   return { label: 'Bon ressenti', tone: 'success' }
@@ -29,10 +29,10 @@ export function checkInStatus(
 
 /** Ce que le coach fait du ressenti, en une phrase. */
 export function checkInCoachNote(state: DailyCheckInState | null): string {
-  if (!state) return 'Renseigne ton énergie et ton bien-être : le coach ajuste la séance si besoin.'
-  if (state.adaptation?.awaiting_athlete_decision) return 'Le coach propose d’adapter ta séance : à toi de choisir ci-dessous.'
-  if (state.adaptation?.decision === 'accepted') return 'Ta séance du jour a été adaptée à ton ressenti.'
-  if (state.adaptation?.decision === 'declined') return 'Tu as gardé ta séance prévue malgré la proposition du coach.'
+  if (!state) return 'Renseigne ton énergie et ton bien-être : si ça ne va pas, tu pourras changer ta séance.'
+  if (state.adaptation?.awaiting_athlete_decision) return 'Une séance est prévue aujourd’hui : déplace-la, inverse-la, annule-la ou garde-la.'
+  if (state.adaptation?.decision === 'accepted') return 'C’est noté : ton plan est à jour.'
+  if (state.adaptation?.decision === 'declined') return 'Tu as choisi de garder ta séance prévue.'
   const { checkin } = state
   if (checkin.illness) return 'Le coach tient compte de ton état de santé.'
   if (checkin.unavailable) return 'Le coach sait que tu ne peux pas t’entraîner aujourd’hui.'

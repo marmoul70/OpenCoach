@@ -41,15 +41,14 @@ def build_daily_adaptation_proposal(
         is CheckInCoachAction.OFFER_ADAPTATION
     ):
         recommendation = (
-            "Ton check-in indique qu'une adaptation peut être "
-            "pertinente. Veux-tu adapter la séance prévue ?"
+            "Si la séance prévue te semble de trop, déplace-la, "
+            "inverse-la avec une plus légère ou annule-la."
         )
 
     else:
         recommendation = (
-            "Ton check-in indique qu'une adaptation de la séance "
-            "est fortement recommandée. Veux-tu que le coach "
-            "adapte la séance prévue ?"
+            "Mieux vaut ne pas faire la séance prévue aujourd'hui : "
+            "déplace-la, inverse-la avec une plus légère ou annule-la."
         )
 
     return CoachAdaptationProposal(

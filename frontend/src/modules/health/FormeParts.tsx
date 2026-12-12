@@ -163,7 +163,7 @@ export function CheckInCard({
 
       {!checkin && !loading && (
         <p className="mt-2 text-[14px] text-[var(--oc-muted)]">
-          Dis au coach comment tu te sens : il ajuste la séance si besoin.
+          Dis au coach comment tu te sens : si ça ne va pas, tu pourras changer ta séance.
         </p>
       )}
 

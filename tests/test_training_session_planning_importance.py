@@ -115,14 +115,6 @@ def test_validation_mapping_preserves_importance() -> None:
 def test_reconstruction_paths_preserve_importance() -> None:
     paths = (
         (
-            "app/opencoach/coaching/"
-            "daily_session_replanning_application.py"
-        ),
-        (
-            "app/opencoach/coaching/"
-            "daily_session_rescheduling_application.py"
-        ),
-        (
             "app/opencoach/physiology/"
             "testing/application.py"
         ),

@@ -1,4 +1,5 @@
 import { RacePreparationSection } from './RaceDetails/RacePreparationSection'
+import { PriceTag } from '../budget/PriceTag'
 import { RaceGearSection } from './RaceDetails/RaceGearSection'
 import {
   Check,
@@ -323,6 +324,15 @@ export function RaceDetails({
           {isPlanned && <div className="order-4 min-w-0">{sheetButton}</div>}
           {isPlanned && <div className="order-5 min-w-0"><RaceWeatherSection raceId={race.id} startTime={race.startTime} /></div>}
           {isPlanned && <div className="order-8 min-w-0"><RaceGearSection raceId={race.id} /></div>}
+          <div className="order-8 min-w-0">
+            <section aria-label="Tarif" className="flex items-center justify-between gap-3 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3">
+              <div className="min-w-0">
+                <h3 className="text-[14px] font-semibold text-[var(--oc-text)]">Tarif</h3>
+                <p className="text-[13px] text-[var(--oc-muted)]">Inscription, trajet, hébergement…</p>
+              </div>
+              <PriceTag kind="race" refId={race.id} name={race.name} />
+            </section>
+          </div>
           <div className="order-12 min-w-0">
       {isPlanned ? (
         <form

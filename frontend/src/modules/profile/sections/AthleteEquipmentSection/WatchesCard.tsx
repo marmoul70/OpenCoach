@@ -1,3 +1,5 @@
+import { PriceTag } from '../../../budget/PriceTag'
+
 import {
   Watch,
 } from 'lucide-react'
@@ -235,6 +237,7 @@ export function WatchesCard({
                         : 'Ancienne montre'}
                     </div>
                   </div>
+                  {!editing && <PriceTag kind="watch" refId={watch.id} name={gearName(watch.brand, watch.model)} />}
                 </div>
 
                 {editing && (

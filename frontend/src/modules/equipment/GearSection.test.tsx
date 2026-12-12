@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+vi.mock('../budget/PriceTag', () => ({ PriceTag: () => null }))
+
 import { ToastProvider } from '../../components/ui/ToastProvider'
 import { GearSection } from './GearSection'
 

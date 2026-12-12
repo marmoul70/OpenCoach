@@ -1,6 +1,7 @@
 import { OfflineBanner } from './modules/pwa/OfflineBanner'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
+import { BudgetPanel } from './modules/budget/BudgetPanel'
 import {
   useToast,
 } from './components/ui/ToastProvider'
@@ -49,6 +50,7 @@ const HealthPage = lazy(() => import('./modules/health/HealthPage').then(module 
 const SeasonReviewPage = lazy(() => import('./modules/season/SeasonReviewPage').then(module => ({ default: module.SeasonReviewPage })))
 const EquipmentPage = lazy(() => import('./modules/equipment/EquipmentPage').then(module => ({ default: module.EquipmentPage })))
 const NutritionPage = lazy(() => import('./modules/nutrition/NutritionPage').then(module => ({ default: module.NutritionPage })))
+const BudgetPage = lazy(() => import('./modules/budget/BudgetPage').then(module => ({ default: module.BudgetPage })))
 const LibraryPage = lazy(() => import('./modules/library/LibraryPage').then(module => ({ default: module.LibraryPage })))
 const AdminPage = lazy(() => import('./modules/admin/AdminPage').then(module => ({ default: module.AdminPage })))
 const NotificationsPage = lazy(() => import('./modules/notifications/NotificationsPage').then(module => ({ default: module.NotificationsPage })))
@@ -502,12 +504,15 @@ function App() {
             {page === 'library' && <LibraryPage />}
             {page === 'equipment' && <EquipmentPage />}
             {page === 'nutrition' && <NutritionPage />}
+            {page === 'budget' && <BudgetPage />}
             {page === 'season' && <SeasonReviewPage />}
             {page === 'profile-personal' && <PersonalProfile />}
             {page === 'profile-sport' && <Profile />}
             {page === 'settings' && <Settings />}
             {page === 'admin' && <AdminPage />}
           </Suspense>
+
+          <BudgetPanel />
 
         </div>
       </TrainingProvider>

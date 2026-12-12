@@ -38,6 +38,7 @@ import {
   Sunrise,
   Trophy,
   UserRound,
+  Wallet,
   Utensils,
   type LucideIcon,
 } from 'lucide-react'
@@ -157,6 +158,11 @@ const SHORTCUTS: ShortcutItem[] = [
     page: 'nutrition',
     label: 'Nutrition',
     icon: Utensils,
+  },
+  {
+    page: 'budget',
+    label: 'Budget',
+    icon: Wallet,
   },
   {
     page: 'season',

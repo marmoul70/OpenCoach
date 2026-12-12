@@ -17,5 +17,28 @@ GEAR_CATEGORIES: dict[str, str] = {
     "microspikes": "Chaînes ou crampons",
     "gaiters": "Guêtres",
     "first_aid": "Trousse de secours",
+    # Habillement courant : suivi dans le budget, jamais réclamé pour une course.
+    "tshirt": "T-shirt ou maillot",
+    "shorts": "Short ou cuissard",
+    "tights": "Collant",
+    "socks": "Chaussettes",
+    "underwear": "Brassière ou sous-vêtement",
+    "jacket": "Veste ou coupe-vent",
     "other": "Autre",
 }
+
+# Catégories rangées sous « Habillement » dans la page Budget.
+CLOTHING_CATEGORIES = frozenset({
+    "tshirt",
+    "shorts",
+    "tights",
+    "socks",
+    "underwear",
+    "jacket",
+    "waterproof_jacket",
+    "waterproof_pants",
+    "warm_layer",
+    "gloves_hat",
+    "cap_sunglasses",
+    "gaiters",
+})

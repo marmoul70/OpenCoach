@@ -1,3 +1,5 @@
+import { PriceTag } from '../../../budget/PriceTag'
+
 import {
   useState,
 } from 'react'
@@ -308,6 +310,8 @@ export function ShoeRow({
                 ? 'À surveiller'
                 : 'OK'}
           </span>
+
+          {!editing && <PriceTag kind="shoe" refId={shoe.id} name={gearName(shoe.brand, shoe.model)} />}
         </div>
 
         {progress !== undefined && (

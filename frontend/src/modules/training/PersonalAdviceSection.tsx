@@ -26,6 +26,7 @@ const ICONS: Record<string, ReactNode> = {
   equipment: <Footprints size={15} />,
   weather: <CloudSun size={15} />,
   form: <HeartPulse size={15} />,
+  endurance: <HeartPulse size={15} />,
   pace: <Gauge size={15} />,
   profile: <UserRound size={15} />,
 }

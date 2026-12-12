@@ -60,3 +60,19 @@ class FeelingLoadDayResponse(BaseModel):
 class FeelingLoadResponse(BaseModel):
     days: list[FeelingLoadDayResponse]
     insight: str | None = None
+
+
+class EnduranceOutingResponse(BaseModel):
+    day: date
+    minutes: int
+    drift_percent: float
+    temperature_c: float | None = None
+    hot: bool
+
+
+class EnduranceResponse(BaseModel):
+    outings: list[EnduranceOutingResponse]
+    # None sans 3 sorties longues comparables.
+    recent_percent: float | None = None
+    previous_percent: float | None = None
+    message: str | None = None

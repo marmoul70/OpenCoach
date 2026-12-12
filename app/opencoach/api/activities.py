@@ -68,6 +68,12 @@ def _page_extras(
     from opencoach.coaching.athlete_feel import athlete_feel
     from opencoach.database.models import AthleteProfile, TrainingSession
     from opencoach.database.repositories import SqlActivityDetailRepository
+    from opencoach.coaching.endurance import LONG_RUN_SECONDS
+    from opencoach.services.endurance import (
+        OUTDOOR_RUNNING,
+        load_endurance_outings,
+        outing_temperature,
+    )
     from opencoach.training.activity_detail_view import (
         build_activity_detail_view,
     )
@@ -96,6 +102,17 @@ def _page_extras(
         coros_activity_detail=(coros_record or {}).get("activity_detail"),
         intervals_feel=getattr(activity, "feel", None),
     )
+    earlier, temperature = (), None
+    if (activity.moving_time_seconds or 0) >= LONG_RUN_SECONDS and activity.sport_type in OUTDOOR_RUNNING:
+        earlier = tuple(
+            load_endurance_outings(
+                db,
+                athlete_profile_id,
+                today=activity.start_at.date(),
+                before=activity.start_at,
+            )
+        )
+        temperature = outing_temperature(db, activity.id)
     analysis = analyze_activity(
         ActivityAnalysisInput(
             sport_type=activity.sport_type,
@@ -111,6 +128,8 @@ def _page_extras(
             feel_level=feel["level"] if feel else None,
             feel_label=feel["label"] if feel else None,
             climbs=climbs,
+            earlier_outings=earlier,
+            temperature_c=temperature,
         )
     )
     return {

@@ -38,7 +38,8 @@ HOUR = 3600
 def test_derive_cardiaque_et_gestion_de_l_allure():
     half = HOUR // 2
     detail = _detail([3.0] * HOUR, [140] * half + [154] * half)
-    assert cardiac_drift_percent(detail) == 10.0
+    # Les 10 premières minutes (échauffement) ne comptent pas.
+    assert cardiac_drift_percent(detail) == 8.1
     assert pace_split_percent(detail) == 0.0
 
     faster = _detail([3.0] * half + [3.3] * half, [145] * HOUR)
@@ -82,7 +83,7 @@ def test_seance_facile_trop_appuyee_et_longue():
     ))
 
     assert analysis.summary == "Séance intense, avec une fin difficile."
-    assert analysis.metrics["cardiac_drift_percent"] == 14.3
+    assert analysis.metrics["cardiac_drift_percent"] == 12.9
     advice = " ".join(analysis.advice)
     assert "48 h" in advice
     assert "reste sous 152 bpm" in advice

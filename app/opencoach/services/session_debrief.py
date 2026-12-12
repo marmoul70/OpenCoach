@@ -14,6 +14,7 @@ from opencoach.coaching.activity_analysis import (
     analyze_activity,
 )
 from opencoach.coaching.athlete_feel import athlete_feel
+from opencoach.coaching.endurance import LONG_RUN_SECONDS, EnduranceOuting
 from opencoach.coaching.session_debrief import (
     COMPARISON_DAYS,
     DebriefContext,
@@ -36,6 +37,7 @@ from opencoach.database.repositories.sql_daily_checkin import (
 )
 from opencoach.models import Activity, ActivityDetail, TrainingSession
 from opencoach.services.coros_activity_record import coros_activity_record
+from opencoach.services.endurance import load_endurance_outings, refresh_endurance
 from opencoach.training.activity_detail_view import first_position
 from opencoach.training.session_execution.models import (
     SessionExecutionAssessment,
@@ -70,6 +72,7 @@ class SessionDebriefBuilder:
         self.athlete_profile_id = athlete_profile_id
         self.today = today or date.today()
         self.weather = self._load_weather(activity_id)
+        self.earlier_outings = self._load_earlier_outings(activity_id)
 
     def __call__(
         self,
@@ -121,6 +124,30 @@ class SessionDebriefBuilder:
         except ActivityWeatherError:
             return None
 
+    def _load_earlier_outings(self, activity_id: UUID) -> tuple[EnduranceOuting, ...]:
+        # Comme la météo : avant toute écriture, car les mesures manquantes
+        # sont enregistrées au passage.
+        try:
+            activity = SqlActivityRepository(self.db).get_activity(
+                self.athlete_profile_id,
+                activity_id,
+            )
+            if activity is None or (activity.moving_time_seconds or 0) < LONG_RUN_SECONDS:
+                return ()
+            refresh_endurance(self.db, self.athlete_profile_id)
+            return tuple(
+                load_endurance_outings(
+                    self.db,
+                    self.athlete_profile_id,
+                    today=self.today,
+                    before=activity.start_at,
+                )
+            )
+        except Exception:
+            self.db.rollback()
+            logger.exception("Sorties longues précédentes indisponibles.")
+            return ()
+
     def _context(
         self,
         session: TrainingSession,
@@ -169,6 +196,7 @@ class SessionDebriefBuilder:
             ),
             previous_repetitions=self._previous_repetitions(session),
             next_session=self._next_session(session),
+            earlier_outings=self.earlier_outings,
         )
 
     def _previous_repetitions(

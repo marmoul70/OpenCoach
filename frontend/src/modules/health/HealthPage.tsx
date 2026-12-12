@@ -1,3 +1,4 @@
+import { EnduranceCard } from './Endurance/EnduranceCard'
 import { FeelingLoadCard } from './FeelingLoad/FeelingLoadCard'
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import {
@@ -307,6 +308,8 @@ export function HealthPage({
             <CorosFitnessCard key={`coros-${refreshKey}`} />
 
             <FeelingLoadCard key={`charge-${refreshKey}`} />
+
+            <EnduranceCard key={`endurance-${refreshKey}`} />
 
             <LongTermTrends key={`tendances-${refreshKey}`} />
 

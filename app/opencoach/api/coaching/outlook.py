@@ -26,6 +26,7 @@ from opencoach.database.models import (
     TrainingSession,
 )
 from opencoach.database.session import get_db
+from opencoach.services.endurance import load_endurance_summary
 
 
 router = APIRouter(
@@ -85,6 +86,7 @@ def get_week_outlook(
         ),
         next_race=_next_race(db, athlete_profile_id, monday),
         missing_profile_fields=_missing_fields(db, athlete_profile_id),
+        endurance=load_endurance_summary(db, athlete_profile_id, today=date.today()),
     )
     return WeekOutlookResponse(
         week_start=monday,

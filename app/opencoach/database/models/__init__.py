@@ -21,6 +21,7 @@ from .athlete_gear import AthleteGear
 from .budget_entry import BudgetEntry
 from .mail_settings import MailSettings
 from .problem_report import ProblemReport
+from .activity_durability import ActivityDurability
 from .nutrition_product import NutritionProduct
 from .return_to_training import ReturnToTrainingProgress
 from .athlete_constraint import AthleteConstraint
@@ -34,6 +35,7 @@ __all__ = [
     "BudgetEntry",
     "MailSettings",
     "ProblemReport",
+    "ActivityDurability",
     "NutritionProduct",
     "DailyAdaptationProposal",
     "DailyCheckIn",

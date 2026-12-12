@@ -1,8 +1,9 @@
 /**
  * Page Administration (`/admin`) : comptes, serveur d'e-mails, tâches
- * planifiées, journal des problèmes et sauvegardes, sortis des Réglages. Réservée à l'administrateur de
- * l'instance : le lien n'apparaît que pour lui et le backend refuse
- * (403) ces routes aux autres comptes.
+ * planifiées, journal des problèmes et sauvegardes, sur le même modèle que
+ * les Réglages. Réservée à l'administrateur de l'instance : le lien
+ * n'apparaît que pour lui et le backend refuse (403) ces routes aux autres
+ * comptes.
  */
 
 import {
@@ -12,12 +13,12 @@ import {
   ScrollText,
   ShieldCheck,
   Users,
-  type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { PageHeader } from '../../design-system/components/PageHeader'
+import { SectionHub, type HubSection } from '../../design-system/components/SectionHub'
 import { fetchAccount } from '../auth/api'
 import { AccountsSection } from '../settings/AccountsSection'
 import { BackupSection } from '../settings/BackupSection'
@@ -26,21 +27,25 @@ import { JournalSection } from './JournalSection'
 import { MailSection } from './MailSection'
 
 
-type AdminTab = 'accounts' | 'mail' | 'tasks' | 'journal' | 'backup'
+type AdminSection = 'accounts' | 'mail' | 'tasks' | 'journal' | 'backup'
 
+const HEADING = {
+  eyebrow: 'Instance OpenCoach',
+  title: 'Administration',
+  description: 'Comptes, e-mails, tâches automatiques, journal et sauvegardes : réservé aux administrateurs.',
+}
 
-const TABS: { id: AdminTab, label: string, description: string, icon: LucideIcon }[] = [
-  { id: 'accounts', label: 'Comptes', description: 'Créer, désactiver les comptes, redéfinir un PIN et choisir les administrateurs.', icon: Users },
-  { id: 'mail', label: 'E-mail', description: 'Serveur d’envoi des e-mails et test.', icon: Mail },
-  { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', icon: ListChecks },
-  { id: 'journal', label: 'Journal', description: 'Problèmes rencontrés par le serveur, les tâches et l’interface.', icon: ScrollText },
-  { id: 'backup', label: 'Sauvegardes', description: 'Sauvegardes, export et restauration des données.', icon: Database },
+const SECTIONS: HubSection<AdminSection>[] = [
+  { id: 'accounts', label: 'Comptes', description: 'Créer, désactiver les comptes, redéfinir un PIN et choisir les administrateurs.', group: 'Utilisateurs', icon: Users },
+  { id: 'mail', label: 'E-mail', description: 'Serveur d’envoi des e-mails et test.', group: 'Utilisateurs', icon: Mail },
+  { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', group: 'Suivi', icon: ListChecks },
+  { id: 'journal', label: 'Journal', description: 'Problèmes rencontrés par le serveur, les tâches et l’interface.', group: 'Suivi', icon: ScrollText },
+  { id: 'backup', label: 'Sauvegardes', description: 'Sauvegardes, export et restauration des données.', group: 'Données', icon: Database },
 ]
 
 
 export function AdminPage() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null)
-  const [tab, setTab] = useState<AdminTab>('accounts')
 
   useEffect(() => {
     let active = true
@@ -50,20 +55,30 @@ export function AdminPage() {
     return () => { active = false }
   }, [])
 
-  const current = TABS.find(item => item.id === tab) ?? TABS[0]
+  if (isAdmin) {
+    return (
+      <SectionHub
+        {...HEADING}
+        sections={SECTIONS}
+        renderSection={id => {
+          switch (id) {
+            case 'mail': return <MailSection />
+            case 'tasks': return <TasksSection />
+            case 'journal': return <JournalSection />
+            case 'backup': return <BackupSection />
+            default: return <AccountsSection />
+          }
+        }}
+      />
+    )
+  }
 
   return (
     <main className="oc-app-shell min-h-screen">
-      <div className="mx-auto max-w-[1120px] space-y-3 px-3 py-4 sm:px-5 lg:py-5">
-        <PageHeader
-          eyebrow="Instance OpenCoach"
-          title="Administration"
-          description="Comptes, e-mails, tâches automatiques, journal et sauvegardes : réservé aux administrateurs."
-        />
+      <div className="mx-auto max-w-[1380px] px-3 py-4 sm:px-5 lg:px-5 lg:py-[18px]">
+        <PageHeader {...HEADING} />
 
-        {isAdmin === null && <LoadingBar />}
-
-        {isAdmin === false && (
+        {isAdmin === null ? <LoadingBar /> : (
           <section className="flex items-start gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
             <div>
@@ -73,52 +88,6 @@ export function AdminPage() {
               </p>
             </div>
           </section>
-        )}
-
-        {isAdmin && (
-          <>
-            <nav aria-label="Rubriques de l’administration" className="-mx-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none]">
-              <div className="flex w-max gap-1.5 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] p-1">
-                {TABS.map(item => {
-                  const Icon = item.icon
-                  const selected = item.id === tab
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => setTab(item.id)}
-                      className={`flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition ${
-                        selected
-                          ? 'bg-[var(--oc-accent)] text-white'
-                          : 'text-[var(--oc-muted)] hover:bg-[var(--oc-surface-muted)] hover:text-[var(--oc-text)]'
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                      {item.label}
-                    </button>
-                  )
-                })}
-              </div>
-            </nav>
-
-            <section
-              aria-label={current.label}
-              className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]"
-            >
-              <div className="border-b border-[var(--oc-border)] px-4 py-3.5 sm:px-5">
-                <h2 className="oc-type-card-title">{current.label}</h2>
-                <p className="mt-1 oc-type-secondary">{current.description}</p>
-              </div>
-              <div className="settings-hub-content p-3 sm:p-4">
-                {tab === 'accounts' && <AccountsSection />}
-                {tab === 'mail' && <MailSection />}
-                {tab === 'tasks' && <TasksSection />}
-                {tab === 'journal' && <JournalSection />}
-                {tab === 'backup' && <BackupSection />}
-              </div>
-            </section>
-          </>
         )}
       </div>
     </main>

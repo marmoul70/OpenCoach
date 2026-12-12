@@ -20,6 +20,7 @@ function stubAccount(isAdmin: boolean) {
 
 describe('AdminPage', () => {
   afterEach(() => {
+    window.history.replaceState(null, '', '/')
     cleanup()
     vi.unstubAllGlobals()
   })

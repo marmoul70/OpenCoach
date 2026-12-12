@@ -298,6 +298,9 @@ bash ./scripts/maintenance/shellcheck.sh
    `POST /api/problems/browser`). **Pour traiter avec l'athlète : `python -m opencoach.commands.show_problems`** (lecture seule,
    `.env` chargé). En test, `conftest.py` coupe l'écriture. Forme : le bouton lance la vraie synchro COROS (il ne faisait que relire
    la page). Séance annulée barrée sur Aujourd'hui et Coach comme dans le Plan.
+34. ✅ Réglages et Administration partagent `design-system/components/SectionHub.tsx` : menu groupé à gauche en PC ; sur mobile, liste de
+   toutes les rubriques puis rubrique en plein écran avec bouton et geste retour (plus de pastilles à faire glisser). Rubrique dans
+   l'adresse : `/settings?section=coros`, `/admin?section=journal`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

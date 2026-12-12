@@ -96,6 +96,24 @@ describe('AccountsSection', () => {
     expect(fetchMock.mock.calls[1]).toEqual(['/api/admin/accounts/m1', { method: 'DELETE' }])
   })
 
+  it('nomme un membre administrateur après confirmation', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(ok([admin, member]))
+      .mockResolvedValueOnce(ok({ ...member, is_admin: true }))
+      .mockResolvedValueOnce(ok([admin, { ...member, is_admin: true }]))
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<AccountsSection />)
+    await screen.findByText('Mona Membre')
+    fireEvent.click(screen.getByRole('button', { name: 'Nommer admin' }))
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Nommer' }))
+
+    expect(await screen.findByText('Mona Membre est maintenant administrateur.')).toBeTruthy()
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/admin/accounts/m1/admin')
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ is_admin: true })
+    expect(await screen.findByRole('button', { name: 'Retirer admin' })).toBeTruthy()
+  })
+
   it('modifie l’identité d’un membre', async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(ok([admin, member]))

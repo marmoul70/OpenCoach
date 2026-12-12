@@ -146,3 +146,29 @@ def test_taches_planifiees_reservees_a_l_admin(monkeypatch):
 
     client, _, _, _ = _setup(current="member")
     assert client.get("/api/system/tasks").status_code == 403
+
+
+def test_admin_right_can_be_granted_and_removed():
+    client, db, admin, member = _setup()
+    url = f"/api/admin/accounts/{member.id}/admin"
+
+    assert client.put(url, json={"is_admin": True}).json()["is_admin"] is True
+    db.refresh(member)
+    assert member.is_admin is True
+    # Un administrateur ne se supprime pas : le droit se retire d'abord.
+    assert client.delete(f"/api/admin/accounts/{member.id}").status_code == 409
+    assert client.put(url, json={"is_admin": False}).json()["is_admin"] is False
+
+    # Jamais sur soi-même : il reste toujours un administrateur.
+    assert client.put(f"/api/admin/accounts/{admin.id}/admin", json={"is_admin": False}).status_code == 409
+
+    member.active = False
+    db.commit()
+    assert client.put(url, json={"is_admin": True}).status_code == 409
+
+
+def test_member_cannot_grant_admin_right():
+    client, db, _, member = _setup(current="member")
+    assert client.put(f"/api/admin/accounts/{member.id}/admin", json={"is_admin": True}).status_code == 403
+    db.refresh(member)
+    assert member.is_admin is False

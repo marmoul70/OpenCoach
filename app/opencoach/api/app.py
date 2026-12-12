@@ -33,6 +33,7 @@ from opencoach.api.session_swap import router as session_swap_router
 from opencoach.api.season_review import router as season_review_router
 from opencoach.api.coaching.return_to_training import router as return_to_training_router
 from opencoach.api.admin_accounts import router as admin_accounts_router
+from opencoach.api.admin_mail import router as admin_mail_router
 from opencoach.api.coaching.generation import router as coach_generation_router
 from opencoach.api.coaching.constraints import router as coach_constraints_router
 from opencoach.api.coaching.volume import router as coach_volume_router
@@ -82,6 +83,7 @@ def create_app() -> FastAPI:
     app.include_router(session_library_router)
     app.include_router(equipment_gear_router)
     app.include_router(nutrition_products_router)
+    app.include_router(admin_mail_router)
     app.include_router(session_swap_router)
     app.include_router(season_review_router)
     app.include_router(race_calendar_router)

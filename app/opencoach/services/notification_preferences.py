@@ -15,6 +15,8 @@ class NotificationKind:
     key: str
     label: str
     description: str
+    # Concerne l'instance, pas l'athlète : proposé et envoyé aux seuls admins.
+    admin_only: bool = False
 
 
 NOTIFICATION_KINDS: tuple[NotificationKind, ...] = (
@@ -26,10 +28,11 @@ NOTIFICATION_KINDS: tuple[NotificationKind, ...] = (
     NotificationKind("weekly_program", "Programme de la semaine", "Débrief et nouveau programme, le dimanche soir."),
     NotificationKind("monthly_summary", "Bilan du mois", "Kilomètres, D+ et courses du mois écoulé, le 1er."),
     NotificationKind("sync_errors", "Problèmes de synchronisation", "COROS, Intervals.icu ou données santé indisponibles."),
-    NotificationKind("backup_errors", "Échec de sauvegarde", "La sauvegarde automatique de la nuit a échoué."),
+    NotificationKind("backup_errors", "Échec de sauvegarde", "La sauvegarde automatique de la nuit a échoué.", admin_only=True),
     NotificationKind("weather_alerts", "Alertes météo", "Vigilances du jour (neige, orage, vent…) dans l'application."),
 )
 _KEYS = {kind.key for kind in NOTIFICATION_KINDS}
+_ADMIN_KEYS = {kind.key for kind in NOTIFICATION_KINDS if kind.admin_only}
 
 
 def _user(session: object, user_id: UUID):
@@ -44,6 +47,14 @@ def _user(session: object, user_id: UUID):
         return None
 
 
+def visible_kinds(session: object, user_id: UUID) -> tuple[NotificationKind, ...]:
+    """Types proposés à ce compte : ceux de l'instance aux seuls admins."""
+
+    user = _user(session, user_id)
+    is_admin = bool(user is not None and user.is_admin)
+    return tuple(kind for kind in NOTIFICATION_KINDS if is_admin or not kind.admin_only)
+
+
 def preferences_for(session: object, user_id: UUID) -> dict[str, bool]:
     user = _user(session, user_id)
     stored = (getattr(user, "notification_preferences", None) or {}) if user else {}
@@ -55,6 +66,10 @@ def notification_enabled(session: object, user_id: UUID, kind: str | None) -> bo
 
     if kind is None:
         return True
+    if kind in _ADMIN_KEYS:
+        user = _user(session, user_id)
+        if user is not None and not user.is_admin:
+            return False
     return preferences_for(session, user_id).get(kind, True)
 
 

@@ -87,8 +87,8 @@ def get_notification_preferences(
 ) -> dict:
     """Types de notifications et leur état (activé ou coupé)."""
     from opencoach.services.notification_preferences import (
-        NOTIFICATION_KINDS,
         preferences_for,
+        visible_kinds,
     )
 
     enabled = preferences_for(session, user_id)
@@ -99,8 +99,9 @@ def get_notification_preferences(
                 "label": kind.label,
                 "description": kind.description,
                 "enabled": enabled[kind.key],
+                "admin_only": kind.admin_only,
             }
-            for kind in NOTIFICATION_KINDS
+            for kind in visible_kinds(session, user_id)
         ]
     }
 

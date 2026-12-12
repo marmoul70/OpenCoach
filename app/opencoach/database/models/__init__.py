@@ -18,6 +18,7 @@ from .race_course import RaceCourse
 from .calendar_feed import CalendarFeed
 from .session_preference import SessionPreference
 from .athlete_gear import AthleteGear
+from .mail_settings import MailSettings
 from .nutrition_product import NutritionProduct
 from .return_to_training import ReturnToTrainingProgress
 from .athlete_constraint import AthleteConstraint
@@ -28,6 +29,7 @@ __all__ = [
     "CalendarFeed",
     "SessionPreference",
     "AthleteGear",
+    "MailSettings",
     "NutritionProduct",
     "DailyAdaptationProposal",
     "DailyCheckIn",

@@ -48,6 +48,15 @@ export interface SessionPersonalAdvice {
   message: string
 }
 
+export interface StrengthExercise {
+  name: string
+  sets: number
+  /** « 12 », « 10 par jambe », « 30 s », « 20 s par côté »… */
+  reps: string
+  how: string | null
+  avoid: string | null
+}
+
 export interface SessionGuidance {
   session_type: string
 
@@ -72,6 +81,9 @@ export interface SessionGuidance {
   analysis_targets: string[]
 
   personal_advice?: SessionPersonalAdvice[]
+
+  /** Renforcement détaillé : ouvre le mode guidé. */
+  exercises?: StrengthExercise[]
 }
 
 

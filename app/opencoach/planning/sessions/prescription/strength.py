@@ -13,6 +13,8 @@ Règles déterministes, aucun appel à un modèle de langage.
 
 from __future__ import annotations
 
+import re
+
 from opencoach.planning.sessions.variant_preferences import (
     is_favorite,
     without_avoided,
@@ -258,4 +260,19 @@ def describe_strength_exercises(
     return (
         f"Exercices : {lines}. Récupération 60 à 90 s entre les séries, "
         f"{execution}."
+    )
+
+
+_LISTED_EXERCISE = re.compile(r"\d+\)\s*(?P<name>[^;]+?)\s+(?P<sets>\d+)\s×\s(?P<reps>[^;]+)")
+
+
+def parse_strength_exercises(description: str) -> tuple[StrengthExercise, ...]:
+    """Relit les exercices d'une séance enregistrée (voir ``describe_strength_exercises``)."""
+
+    _, found, rest = description.partition("Exercices :")
+    if not found:
+        return ()
+    return tuple(
+        StrengthExercise(name=match["name"], sets=int(match["sets"]), reps=match["reps"].strip())
+        for match in _LISTED_EXERCISE.finditer(rest.partition(". ")[0].rstrip("."))
     )

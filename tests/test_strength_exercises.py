@@ -1,6 +1,7 @@
 from opencoach.planning.sessions.prescription.strength import (
     build_strength_exercises,
     describe_strength_exercises,
+    parse_strength_exercises,
 )
 from opencoach.planning.stimulus.training import TrainingStimulus
 from opencoach.planning.weekly.training_envelope import TrainingPhase
@@ -75,3 +76,16 @@ def test_description_lists_sets_and_reps() -> None:
     assert description.startswith("Exercices : 1) ")
     assert "3 × " in description
     assert "réceptions souples" in description
+
+
+def test_exercises_read_back_from_the_stored_description() -> None:
+    for stimulus in (TrainingStimulus.STRENGTH_LOWER_BODY, TrainingStimulus.STRENGTH_CORE):
+        for phase in TrainingPhase:
+            for week in range(1, 8):
+                exercises = build_strength_exercises(
+                    stimulus=stimulus, phase=phase, available_minutes=30, phase_week_index=week
+                )
+                described = describe_strength_exercises(exercises, phase=phase)
+                assert parse_strength_exercises(described) == exercises
+
+    assert parse_strength_exercises("Bloc de renforcement contrôlé pendant 20 min.") == ()

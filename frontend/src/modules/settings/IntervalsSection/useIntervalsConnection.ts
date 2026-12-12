@@ -187,7 +187,7 @@ export function useIntervalsConnection() {
             ?.api_key_configured
         ) {
           throw new Error(
-            'Saisissez une clé API '
+            'Saisis une clé API '
             + 'pour tester la connexion.',
           )
         }

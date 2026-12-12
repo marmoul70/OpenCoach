@@ -300,7 +300,7 @@ export function CreateAccountPage({
              
             "
           >
-            Configurez votre espace OpenCoach.
+            Configure ton espace OpenCoach.
           </p>
         </div>
 
@@ -355,7 +355,7 @@ export function CreateAccountPage({
                  
                 "
               >
-                Votre compte
+                Ton compte
               </p>
 
               <p
@@ -582,7 +582,7 @@ export function CreateAccountPage({
               </p>
 
               <p className="mt-1">
-                Votre identifiant :
+                Ton identifiant :
               </p>
 
               <p

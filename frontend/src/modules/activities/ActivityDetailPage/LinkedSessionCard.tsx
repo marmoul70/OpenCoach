@@ -61,7 +61,7 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
       <button
         type="button"
         onClick={() => openSessionPage(session.id)}
-        className="mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]"
+        className="oc-tap mt-2 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]"
       >
         Voir la séance
       </button>
@@ -80,7 +80,7 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
           type="button"
           onClick={() => setShowGuidance(value => !value)}
           aria-expanded={showGuidance}
-          className="flex w-full items-center justify-between text-left text-[13px] font-bold text-[var(--oc-muted)]"
+          className="oc-tap flex w-full items-center justify-between text-left text-[13px] font-bold text-[var(--oc-muted)]"
         >
           Consignes données par le coach
           <span aria-hidden="true">{showGuidance ? '−' : '+'}</span>

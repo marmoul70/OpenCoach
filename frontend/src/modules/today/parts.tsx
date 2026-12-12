@@ -108,7 +108,7 @@ function TextLink({
       type="button"
       onClick={onClick}
       className="
-        inline-flex items-center gap-1.5
+        oc-tap inline-flex items-center gap-1.5
         text-[14px] font-semibold text-[var(--oc-accent)]
         hover:text-[var(--oc-accent-hover)]
       "

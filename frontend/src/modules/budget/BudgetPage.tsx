@@ -66,7 +66,7 @@ function YearStats({ budget }: { budget: Budget }) {
                   onClick={() => setSelected(item.year)}
                   className="flex min-w-0 flex-1 flex-col items-center gap-1"
                 >
-                  <span className="text-[13px] font-semibold text-[var(--oc-text)]">{wholeEuros(item.total_eur)}</span>
+                  <span className="whitespace-nowrap text-[13px] font-semibold tracking-tight text-[var(--oc-text)]">{wholeEuros(item.total_eur)}</span>
                   <span className="flex h-24 w-full max-w-12 items-end">
                     <span
                       className={`w-full rounded-t-[4px] ${item.year === year.year ? 'bg-[var(--oc-accent)]' : 'bg-[var(--oc-neutral-mark)]'}`}

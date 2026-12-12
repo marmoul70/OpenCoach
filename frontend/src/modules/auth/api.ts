@@ -490,5 +490,5 @@ export async function restoreInitialBackup(file: File): Promise<void> {
     }
     await new Promise(resolve => window.setTimeout(resolve, 1000))
   }
-  throw new Error('La sauvegarde est restaurée, mais le backend ne répond pas encore. Actualisez la page dans quelques instants.')
+  throw new Error('La sauvegarde est restaurée, mais le backend ne répond pas encore. Actualise la page dans quelques instants.')
 }

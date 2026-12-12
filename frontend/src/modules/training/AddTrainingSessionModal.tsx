@@ -586,7 +586,7 @@ export function AddTrainingSessionModal({
                     COROS
                   </span>
                   <span className="mt-0.5 block text-[13px] text-[var(--oc-muted)]">
-                    Importer une activité depuis votre montre
+                    Importer une activité depuis ta montre
                   </span>
                 </span>
                 {mode === 'coros' && (

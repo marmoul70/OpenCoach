@@ -320,11 +320,11 @@ function ToastNotification({
         type="button"
         className="
           absolute
-          right-2.5
-          top-2.5
+          right-1
+          top-1
           inline-flex
-          h-6
-          w-6
+          h-9
+          w-9
           items-center
           justify-center
           rounded-[7px]

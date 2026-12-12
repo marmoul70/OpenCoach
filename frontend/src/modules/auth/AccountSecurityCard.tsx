@@ -99,7 +99,7 @@ export function AccountSecurityCard() {
       currentPin === newPin
     ) {
       setError(
-        'Choisissez un nouveau PIN différent.',
+        'Choisis un nouveau PIN différent.',
       )
 
       return

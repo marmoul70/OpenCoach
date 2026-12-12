@@ -60,11 +60,45 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
+/* Safari iOS agrandit la page dès qu'un champ de moins de 16 px est
+   touché, et ne revient pas en arrière : la barre d'onglets se décolle
+   alors de l'écran et défile avec la page. */
+@media (max-width: 1023.98px), (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Safari iOS donne aux champs date et heure une largeur propre, qui
+   dépasse de leur carte malgré width: 100 %. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"],
+  input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* Petit lien dans une carte : zone tactile plus haute, sans changer l'aspect. */
+.oc-tap {
+  position: relative;
+}
+
+.oc-tap::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+
+/* Panneau ou fenêtre ouvert sur téléphone : la page dessous ne défile plus. */
+@media (max-width: 1023.98px) {
+  html:has([aria-modal="true"]) {
+    overflow: hidden;
+  }
 }
 
 /* ==========================================================

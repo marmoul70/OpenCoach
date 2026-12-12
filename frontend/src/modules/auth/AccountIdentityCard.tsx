@@ -247,7 +247,7 @@ export function AccountIdentitySection() {
             "
           >
             Informations utilisées pour
-            vous connecter à OpenCoach.
+            te connecter à OpenCoach.
           </p>
         </div>
 

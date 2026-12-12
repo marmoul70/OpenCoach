@@ -83,7 +83,7 @@ export function IntervalsConfigForm({
             connection
               ?.api_key_configured
               ? 'Clé déjà configurée'
-              : 'Votre clé API'
+              : 'Ta clé API'
           }
           onChange={value => {
             setApiKey(value)

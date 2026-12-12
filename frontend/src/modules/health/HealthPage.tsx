@@ -384,11 +384,11 @@ export function HealthPage({
             </SidePanel>
 
             <p className="px-1 text-[13px] text-[var(--oc-muted)]">
-              Source {assessment.provider.toUpperCase()} · dernière journée {assessment.source_date ? formatDate(assessment.source_date) : 'aucune'} · {statusLabel(assessment.data_status, assessment.data_age_days)}
+              Source {assessment.provider === 'opencoach' ? 'OpenCoach' : assessment.provider} · dernière journée {assessment.source_date ? formatDate(assessment.source_date) : 'aucune'} · {statusLabel(assessment.data_status, assessment.data_age_days)}
             </p>
 
             <p className="px-1 text-[13px] leading-relaxed text-[var(--oc-muted)]">
-              Les valeurs absentes sont affichées « — » et ne sont jamais remplacées par zéro. Ces indicateurs décrivent les mesures enregistrées ; ils ne constituent pas un diagnostic médical et ne modifient pas automatiquement le score Readiness.
+              Les valeurs absentes sont affichées « — » et ne sont jamais remplacées par zéro. Ces indicateurs décrivent les mesures enregistrées ; ils ne constituent pas un diagnostic médical et ne modifient pas automatiquement ton score de forme.
             </p>
           </>
         )}

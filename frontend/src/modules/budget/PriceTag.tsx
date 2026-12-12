@@ -33,7 +33,7 @@ export function PriceTag({ kind, refId, name }: { kind: BudgetKind, refId: strin
       type="button"
       aria-label={priced ? `Tarif de ${name} : ${formatEuros(item.total_eur)}` : `Ajouter le tarif de ${name}`}
       onClick={() => openBudgetPanel({ mode: 'item', kind, refId })}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--oc-border)] px-2 py-0.5 text-[13px] font-semibold hover:border-[var(--oc-accent)] hover:text-[var(--oc-accent)] ${priced ? 'text-[var(--oc-text)]' : 'text-[var(--oc-muted)]'}`}
+      className={`inline-flex shrink-0 min-h-8 items-center gap-1 rounded-full border border-[var(--oc-border)] px-2.5 py-0.5 text-[13px] font-semibold hover:border-[var(--oc-accent)] hover:text-[var(--oc-accent)] ${priced ? 'text-[var(--oc-text)]' : 'text-[var(--oc-muted)]'}`}
     >
       <Tag className="h-3 w-3" aria-hidden="true" />
       <span className="text-[13px] font-semibold">{priced ? formatEuros(item.total_eur) : 'Ajouter le tarif'}</span>

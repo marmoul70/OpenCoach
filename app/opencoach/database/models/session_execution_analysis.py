@@ -114,6 +114,12 @@ class SessionExecutionAnalysis(Base):
         nullable=False,
     )
 
+    # {context, comparison, next_step} ; NULL pour les anciens débriefs.
+    insights: Mapped[dict | None] = mapped_column(
+        JSON(none_as_null=True),
+        nullable=True,
+    )
+
     analyzed_at: Mapped[datetime] = mapped_column(
         DateTime,
         nullable=False,

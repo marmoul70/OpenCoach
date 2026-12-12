@@ -411,6 +411,14 @@ def test_get_debrief_after_validation() -> None:
 
         assert payload["debriefing"]
 
+        # Contexte, comparaison et suite enregistrés avec le débrief.
+        assert set(payload["insights"]) == {
+            "context",
+            "comparison",
+            "next_step",
+        }
+        assert payload["insights"] == validated.json()["analysis"]["insights"]
+
         assert isinstance(
             payload["metrics"],
             list,

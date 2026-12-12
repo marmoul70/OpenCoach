@@ -681,47 +681,18 @@ def _build_intervals_debriefing(
                 f"({regularity.actual_value:.1f} % de dispersion)."
             )
 
-    # --------------------------------------------------------
-    # Conseil
-    # --------------------------------------------------------
-
-    if (
-        work_duration is not None
-        and work_duration.status
-        is GoalComplianceStatus.NON_COMPLIANT
-        and work_duration.delta is not None
-    ):
-        if work_duration.delta < 0:
-            sentences.append(
-                "Pour la prochaine séance de même objectif, "
-                "ralentir les répétitions et se rapprocher de "
-                "l'intensité prescrite : courir plus vite ne "
-                "produit pas nécessairement le stimulus recherché."
-            )
-
-        elif work_duration.delta > 0:
-            sentences.append(
-                "Pour la prochaine séance de même objectif, "
-                "augmenter légèrement l'intensité afin de se "
-                "rapprocher de la cible prescrite."
-            )
-
-    elif overall_status is GoalComplianceStatus.OK:
-        sentences.append(
-            "La séance peut être considérée comme correctement "
-            "exécutée par rapport au stimulus prévu."
-        )
-
-    elif overall_status is GoalComplianceStatus.ATTENTION:
-        sentences.append(
-            "La séance reste globalement exploitable, mais les "
-            "écarts signalés sont à corriger lors de la prochaine "
-            "séance de même objectif."
+    # Le conseil pour la suite est donné à part, avec la prochaine séance
+    # (``coaching/session_debrief.py``).
+    if not sentences:
+        return (
+            "Les données disponibles ne permettent pas "
+            "d'analyser les répétitions de cette séance."
         )
 
     return " ".join(
         sentences
     )
+
 
 def _zone_message(
     metric: GoalMetricAssessment,

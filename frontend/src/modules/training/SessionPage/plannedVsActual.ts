@@ -46,7 +46,13 @@ export function plannedVsActual(
     rows.push({ label: 'Dénivelé', planned: session.elevationGainM !== undefined ? `+${number(session.elevationGainM, 0)} m` : '—', actual: `+${number(activity.elevation_gain_m, 0)} m` })
   }
   const metric = (key: string) => debrief?.metrics.find(item => item.key === key)
-  rows.push(...zoneRow(metric('time_in_heart_rate_target'), 'Temps dans la zone FC'))
-  rows.push(...zoneRow(metric('time_in_pace_target'), 'Temps dans l’allure'))
+  // Séance facile : seul le dépassement du haut de la zone FC compte.
+  const ceiling = metric('time_under_heart_rate_ceiling')
+  if (ceiling?.actualValue !== undefined) {
+    rows.push(...zoneRow(ceiling, ceiling.label))
+  } else {
+    rows.push(...zoneRow(metric('time_in_heart_rate_target'), 'Temps dans la zone FC'))
+    rows.push(...zoneRow(metric('time_in_pace_target'), 'Temps dans l’allure'))
+  }
   return rows
 }

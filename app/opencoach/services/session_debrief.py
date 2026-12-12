@@ -1,0 +1,214 @@
+"""Rassemble le contexte d'un débrief de séance (base et météo)."""
+
+from __future__ import annotations
+
+import logging
+from datetime import date, timedelta
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from opencoach.coaching.activity_analysis import (
+    ActivityAnalysisInput,
+    analyze_activity,
+)
+from opencoach.coaching.athlete_feel import athlete_feel
+from opencoach.coaching.session_debrief import (
+    COMPARISON_DAYS,
+    DebriefContext,
+    RepetitionSummary,
+    build_session_debrief,
+    repetition_summary,
+)
+from opencoach.database.models import (
+    AthleteProfile,
+    SessionExecutionAnalysis,
+    TrainingSession as TrainingSessionModel,
+)
+from opencoach.database.repositories import (
+    SqlActivityDetailRepository,
+    SqlActivityRepository,
+    SqlTrainingSessionRepository,
+)
+from opencoach.database.repositories.sql_daily_checkin import (
+    SqlDailyCheckInRepository,
+)
+from opencoach.models import Activity, ActivityDetail, TrainingSession
+from opencoach.services.coros_activity_record import coros_activity_record
+from opencoach.training.activity_detail_view import first_position
+from opencoach.training.session_execution.models import (
+    SessionExecutionAssessment,
+)
+from opencoach.weather.activity_weather import (
+    ActivityWeatherError,
+    activity_weather,
+)
+
+logger = logging.getLogger(__name__)
+
+NEXT_SESSION_DAYS = 7
+_IGNORED_TYPES = frozenset({"rest", "supplementary"})
+
+
+class SessionDebriefBuilder:
+    """Complète l'analyse d'une séance au moment de sa validation.
+
+    La météo est lue à la construction, avant toute écriture : l'appel
+    réseau ne doit pas se faire pendant une transaction SQLite.
+    """
+
+    def __init__(
+        self,
+        db: Session,
+        athlete_profile_id: UUID,
+        activity_id: UUID,
+        *,
+        today: date | None = None,
+    ) -> None:
+        self.db = db
+        self.athlete_profile_id = athlete_profile_id
+        self.today = today or date.today()
+        self.weather = self._load_weather(activity_id)
+
+    def __call__(
+        self,
+        session: TrainingSession,
+        activity: Activity,
+        detail: ActivityDetail | None,
+        assessment: SessionExecutionAssessment,
+    ) -> SessionExecutionAssessment:
+        try:
+            context = self._context(session, activity, detail)
+        except Exception:
+            # Le contexte enrichit le débrief, il ne bloque jamais la validation.
+            logger.exception("Contexte du débrief indisponible.")
+            context = DebriefContext(weather=self.weather)
+        return build_session_debrief(
+            session=session,
+            activity=activity,
+            assessment=assessment,
+            context=context,
+        )
+
+    def _load_weather(self, activity_id: UUID) -> dict | None:
+        activity = SqlActivityRepository(self.db).get_activity(
+            self.athlete_profile_id,
+            activity_id,
+        )
+        if activity is None:
+            return None
+        # Sans trace GPS (tapis, salle), la météo n'explique rien.
+        position = first_position(
+            SqlActivityDetailRepository(self.db).get_activity_detail(
+                self.athlete_profile_id,
+                activity_id,
+            )
+        )
+        if position is None:
+            return None
+        try:
+            return activity_weather(
+                latitude=position[0],
+                longitude=position[1],
+                start_at=activity.start_at,
+                duration_seconds=(
+                    activity.elapsed_time_seconds
+                    or activity.moving_time_seconds
+                    or 0
+                ),
+            )
+        except ActivityWeatherError:
+            return None
+
+    def _context(
+        self,
+        session: TrainingSession,
+        activity: Activity,
+        detail: ActivityDetail | None,
+    ) -> DebriefContext:
+        profile = self.db.get(AthleteProfile, self.athlete_profile_id)
+        feel = athlete_feel(
+            coros_activity_detail=(
+                coros_activity_record(self.db, self.athlete_profile_id, activity) or {}
+            ).get("activity_detail"),
+            intervals_feel=activity.feel,
+        ) or {}
+        analysis = analyze_activity(
+            ActivityAnalysisInput(
+                sport_type=activity.sport_type,
+                moving_time_seconds=activity.moving_time_seconds,
+                distance_m=activity.distance_m,
+                elevation_gain_m=activity.elevation_gain_m,
+                average_cadence=activity.average_cadence,
+                detail=detail,
+                session_type=session.type,
+            )
+        )
+        metrics = analysis.metrics if analysis is not None else {}
+        checkin = SqlDailyCheckInRepository(self.db).get_for_date(
+            self.athlete_profile_id,
+            session.date,
+        ) if profile is not None else None
+
+        return DebriefContext(
+            drift_percent=metrics.get("cardiac_drift_percent"),
+            split_percent=metrics.get("pace_split_percent"),
+            feel_level=feel.get("level"),
+            feel_label=feel.get("label"),
+            weather=self.weather,
+            energy_rating=checkin.energy_rating if checkin else None,
+            pain_rating=checkin.pain_wellness_rating if checkin else None,
+            illness=bool(checkin and checkin.illness),
+            recent_activities=tuple(
+                SqlActivityRepository(self.db).list_activities_between(
+                    self.athlete_profile_id,
+                    session.date - timedelta(days=COMPARISON_DAYS),
+                    session.date,
+                )
+            ),
+            previous_repetitions=self._previous_repetitions(session),
+            next_session=self._next_session(session),
+        )
+
+    def _previous_repetitions(
+        self,
+        session: TrainingSession,
+    ) -> tuple[RepetitionSummary, ...]:
+        rows = self.db.execute(
+            select(TrainingSessionModel.date, SessionExecutionAnalysis.metrics)
+            .join(
+                SessionExecutionAnalysis,
+                SessionExecutionAnalysis.training_session_id == TrainingSessionModel.id,
+            )
+            .where(
+                TrainingSessionModel.athlete_profile_id == self.athlete_profile_id,
+                TrainingSessionModel.type == session.type,
+                TrainingSessionModel.date < session.date,
+                SessionExecutionAnalysis.goal_type == "intervals",
+            )
+            .order_by(TrainingSessionModel.date.desc())
+            .limit(12)
+        ).all()
+        return tuple(
+            repetition_summary(
+                day,
+                {metric["key"]: metric for metric in metrics or []},
+            )
+            for day, metrics in rows
+        )
+
+    def _next_session(self, session: TrainingSession) -> TrainingSession | None:
+        start = max(session.date + timedelta(days=1), self.today)
+        upcoming = [
+            item
+            for item in SqlTrainingSessionRepository(self.db).list_sessions_between(
+                self.athlete_profile_id,
+                start,
+                start + timedelta(days=NEXT_SESSION_DAYS),
+            )
+            if item.status == "planned"
+            and item.type not in _IGNORED_TYPES
+            and item.id != session.id
+        ]
+        return min(upcoming, key=lambda item: item.date, default=None)

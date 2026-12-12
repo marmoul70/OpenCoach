@@ -18,6 +18,7 @@ from ..models import (
     SessionExecutionVolumeAssessment,
 )
 from ..status import AssessmentStatus
+from .endurance import build_easy_endurance_goal_plan
 from .feedback import (
     build_metric_message,
     build_session_debriefing,
@@ -29,6 +30,7 @@ from .half_cooper import (
 from .models import (
     GoalComplianceStatus,
     GoalMetricAssessment,
+    GoalType,
     MetricImportance,
     SessionGoalAnalysis,
 )
@@ -117,6 +119,10 @@ def evaluate_session_goal(
         load=load,
         structure=structure,
     )
+
+    ceiling = intensity.time_under_heart_rate_ceiling
+    if plan.goal_type is GoalType.ENDURANCE and ceiling is not None:
+        plan = build_easy_endurance_goal_plan(ceiling.label)
 
     assessments = []
 

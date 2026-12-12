@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date
 from uuid import UUID
@@ -93,6 +94,12 @@ class TrainingSessionReviewResult:
 
 
 
+DebriefBuilder = Callable[
+    [TrainingSession, Activity, ActivityDetail | None, SessionExecutionAssessment],
+    SessionExecutionAssessment,
+]
+
+
 @dataclass(slots=True)
 class ValidateTrainingSessionService:
     """Valide l'association choisie explicitement par l'athlète."""
@@ -101,6 +108,8 @@ class ValidateTrainingSessionService:
     activity_repository: ActivityRepository
     activity_detail_repository: ActivityDetailRepository
     validation_writer: TrainingSessionValidationWriter | None = None
+    # Contexte, comparaison et suite (``services/session_debrief.py``).
+    debrief_builder: DebriefBuilder | None = None
 
     def review(
         self,
@@ -265,6 +274,14 @@ class ValidateTrainingSessionService:
                 session.date,
             ),
         )
+
+        if self.debrief_builder is not None:
+            assessment = self.debrief_builder(
+                session,
+                activity,
+                detail,
+                assessment,
+            )
 
         validated_session = replace(
             session,

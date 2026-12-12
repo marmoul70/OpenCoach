@@ -186,6 +186,14 @@ class SessionExecutionMetricResponse(BaseModel):
     message: str | None = None
 
 
+class SessionDebriefInsightsResponse(BaseModel):
+    """Contexte, comparaison et suite (débriefs depuis le 2026-12-12)."""
+
+    context: list[str] = []
+    comparison: str | None = None
+    next_step: str | None = None
+
+
 class SessionExecutionDebriefResponse(BaseModel):
     id: UUID
 
@@ -212,6 +220,8 @@ class SessionExecutionDebriefResponse(BaseModel):
     ]
 
     analyzed_at: datetime
+
+    insights: SessionDebriefInsightsResponse | None = None
 
 
 class TrainingSessionValidationResponse(BaseModel):

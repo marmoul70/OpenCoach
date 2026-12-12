@@ -79,7 +79,13 @@ describe('SessionPage', () => {
     vi.mocked(trainingApi.fetchTrainingSession).mockResolvedValue({ ...planned, date: '2026-12-10', status: 'completed', activityId: 'a1' })
     vi.mocked(trainingApi.fetchTrainingSessionDebrief).mockResolvedValue({
       id: 'd1', trainingSessionId: 's1', activityId: 'a1', goalType: 'endurance', overallStatus: 'compliant',
-      objective: 'Accumuler le volume.', metrics: [], strengths: [], attentionPoints: [], debriefing: 'Bien géré.',
+      objective: 'Accumuler le volume.',
+      metrics: [
+        { key: 'time_under_heart_rate_ceiling', label: 'Temps sous 153 bpm', importance: 'primary', status: 'ok', targetMinimum: 80, actualValue: 88.4 },
+        { key: 'time_in_heart_rate_target', label: 'Temps dans la zone', importance: 'informational', status: 'not_used', targetMinimum: 80, actualValue: 41 },
+      ],
+      insights: { context: ['Parcours vallonné.'], comparison: 'Tu progresses.', nextStep: 'Reste sous 153 bpm.' },
+      strengths: [], attentionPoints: [], debriefing: 'Bien géré.',
       derivedResults: [], analyzedAt: '2026-12-10T12:00:00',
     })
     vi.mocked(trainingApi.fetchTrainingSessionActivityCandidates).mockResolvedValue([{
@@ -95,6 +101,13 @@ describe('SessionPage', () => {
     expect(table.textContent).toContain('45 min')
     expect(table.textContent).toContain('48 min')
     expect(table.textContent).toContain('8,1 km')
+    expect(table.textContent).toContain('Temps sous 153 bpm')
+    expect(table.textContent).toContain('88 %')
+    expect(table.textContent).not.toContain('41 %')
+    const debrief = screen.getByRole('region', { name: 'Débrief du coach' })
+    expect(debrief.textContent).toContain('Parcours vallonné.')
+    expect(debrief.textContent).toContain('Tu progresses.')
+    expect(debrief.textContent).toContain('Et maintenantReste sous 153 bpm.')
     expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /Footing du matin/ }))

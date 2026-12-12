@@ -1,4 +1,7 @@
+import type { ReactNode } from 'react'
+
 import {
+  ArrowRight,
   Check,
 } from 'lucide-react'
 
@@ -74,9 +77,12 @@ export function DebriefSection({
       <div
         className="
           flex
+          flex-col
           items-start
-          justify-between
-          gap-3
+          gap-2
+          sm:flex-row
+          sm:justify-between
+          sm:gap-3
         "
       >
         <div className="min-w-0">
@@ -246,6 +252,41 @@ export function DebriefSection({
           </ul>
         </div>
       )}
+
+
+      {debrief.insights && debrief.insights.context.length > 0 && (
+        <DebriefBlock title="Contexte">
+          <ul className="space-y-1.5">
+            {debrief.insights.context.map(line => <li key={line}>{line}</li>)}
+          </ul>
+        </DebriefBlock>
+      )}
+
+      {debrief.insights?.comparison && (
+        <DebriefBlock title="Par rapport à avant">
+          <p>{debrief.insights.comparison}</p>
+        </DebriefBlock>
+      )}
+
+      {debrief.insights?.nextStep && (
+        <div className="flex items-start gap-2 rounded-xl bg-[var(--oc-accent-soft)] p-3 text-[13px] leading-5 text-[var(--oc-text)]">
+          <ArrowRight size={15} className="mt-0.5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="font-bold">Et maintenant</p>
+            <p className="mt-0.5">{debrief.insights.nextStep}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+function DebriefBlock({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="border-t border-[var(--oc-border)] pt-2.5 text-[13px] leading-5 text-[var(--oc-text-secondary)]">
+      <p className="font-bold text-[var(--oc-text)]">{title}</p>
+      <div className="mt-1.5">{children}</div>
     </div>
   )
 }

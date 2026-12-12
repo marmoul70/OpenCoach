@@ -89,6 +89,7 @@ from opencoach.database.models.shoe import (
 )
 
 
+from opencoach.services.session_debrief import SessionDebriefBuilder
 from opencoach.training.session_execution.validation_service import (
     TrainingSessionActivityNotFoundError,
     TrainingSessionAlreadyValidatedError,
@@ -855,6 +856,11 @@ def validate_training_session(
             SqlTrainingSessionValidationWriter(
                 db
             )
+        ),
+        debrief_builder=SessionDebriefBuilder(
+            db,
+            athlete_profile_id,
+            payload.activity_id,
         ),
     )
 

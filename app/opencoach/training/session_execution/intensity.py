@@ -25,6 +25,14 @@ from .thresholds import (
 
 RANGE_PARTIAL_TOLERANCE_PERCENT = 5.0
 
+# Séances dont seul le haut de la zone compte : le stimulus est le temps
+# passé à courir facilement, pas une intensité minimale.
+CEILING_SESSION_TYPES = frozenset({
+    "recovery",
+    "aerobic_easy",
+    "long_endurance",
+})
+
 
 def assess_session_intensity(
     session: TrainingSession,
@@ -93,6 +101,75 @@ def assess_session_intensity(
             time_in_heart_rate_target
         ),
         time_in_pace_target=time_in_pace_target,
+        time_under_heart_rate_ceiling=(
+            _assess_time_under_heart_rate_ceiling(
+                session,
+                activity_detail,
+                structured_intervals=structured_intervals,
+                thresholds=adherence_thresholds,
+            )
+        ),
+    )
+
+
+def heart_rate_target(
+    session: TrainingSession,
+) -> tuple[float, float] | None:
+    """Zone cardiaque prescrite, en bpm."""
+
+    target = (
+        _find_target(session, reference="heart_rate")
+        or _find_target(session, reference="heart_rate_reserve")
+    )
+    if target is None:
+        return None
+    return float(target["minimum"]), float(target["maximum"])
+
+
+def _assess_time_under_heart_rate_ceiling(
+    session: TrainingSession,
+    activity_detail: ActivityDetail | None,
+    *,
+    structured_intervals: bool,
+    thresholds: TargetAdherenceThresholds,
+) -> NumericMetricAssessment | None:
+    """Temps passé au plus au haut de la zone, pour une séance facile."""
+
+    target = heart_rate_target(session)
+    if (
+        session.type not in CEILING_SESSION_TYPES
+        or structured_intervals
+        or target is None
+        or activity_detail is None
+    ):
+        return None
+
+    streams = activity_detail.streams
+    if streams.time is None or streams.heartrate is None:
+        return None
+
+    ceiling = target[1]
+    if streams.velocity_smooth is None:
+        analysis = calculate_time_in_range(
+            streams.time.data,
+            streams.heartrate.data,
+            minimum=0.0,
+            maximum=ceiling,
+        )
+    else:
+        analysis = _moving_time_in_range(
+            times=streams.time.data,
+            values=streams.heartrate.data,
+            speeds=streams.velocity_smooth.data,
+            minimum=0.0,
+            maximum=ceiling,
+        )
+    return _adherence_metric(
+        key="time_under_heart_rate_ceiling",
+        label=f"Temps sous {ceiling:.0f} bpm",
+        analysis=analysis,
+        thresholds=thresholds,
+        target_description=f"au plus {ceiling:.0f} bpm",
     )
 
 

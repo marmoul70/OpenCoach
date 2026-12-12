@@ -1,6 +1,10 @@
 /**
- * Choix pour une séance du jour : l'inverser avec une plus facile ou
- * l'annuler ; indisponible, la déplacer ou l'annuler.
+ * Changer une séance prévue.
+ *
+ * - `day` (Ressenti, alerte du coach) : l'inverser avec une plus facile ou
+ *   l'annuler ; indisponible, la déplacer ou l'annuler.
+ * - `plan` (page d'une séance) : la déplacer sur un jour libre, l'inverser
+ *   avec n'importe quelle séance prévue, ou l'annuler.
  */
 
 import { useEffect, useState } from 'react'
@@ -13,6 +17,7 @@ import { notifyTrainingSessionUpdated } from '../../core/events'
 import {
   changeSession,
   fetchChangeOptions,
+  type ChangeMode,
   type ChangeOption,
   type ChangeOptions,
   type ChangeResult,
@@ -29,9 +34,12 @@ function weekday(value: string): string {
 }
 
 /** Ce qui a changé, et l'état de la montre. */
-function resultMessage(result: ChangeResult, cancelled: boolean): string {
+function resultMessage(result: ChangeResult, cancelled: boolean, mode: ChangeMode): string {
   const parts: string[] = []
-  if (result.other) parts.push(`Aujourd’hui : ${result.other.title}.`)
+  if (result.other) {
+    const when = mode === 'day' ? 'Aujourd’hui' : longDay(result.other.date)
+    parts.push(`${when.charAt(0).toUpperCase()}${when.slice(1)} : ${result.other.title}.`)
+  }
   if (result.watch_updated.length > 0) parts.push('Ta montre est à jour : synchronise-la avec l’application COROS.')
   if (result.watch_manual.length > 0) {
     parts.push(cancelled
@@ -76,8 +84,9 @@ function Choice({ icon: Icon, title, details, recommended = false, danger = fals
   )
 }
 
-export function SessionChanger({ session, onChanged }: {
+export function SessionChanger({ session, mode = 'day', onChanged }: {
   session: PlannedSession
+  mode?: ChangeMode
   onChanged: () => Promise<void>
 }) {
   const { toast } = useToast()
@@ -88,11 +97,11 @@ export function SessionChanger({ session, onChanged }: {
 
   useEffect(() => {
     let active = true
-    fetchChangeOptions(session.id)
+    fetchChangeOptions(session.id, mode)
       .then(next => { if (active) setData(next) })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Choix indisponibles.') })
     return () => { active = false }
-  }, [session.id])
+  }, [session.id, mode])
 
   const selected = data?.options.find(option => option.date === choice)
 
@@ -101,12 +110,12 @@ export function SessionChanger({ session, onChanged }: {
     const cancelled = choice === CANCEL
     setSaving(true)
     try {
-      const result = await changeSession(session.id, cancelled ? { action: 'cancel' } : { action: 'move', target_date: choice })
+      const result = await changeSession(session.id, cancelled ? { action: 'cancel' } : { action: 'move', target_date: choice }, mode)
       notifyTrainingSessionUpdated()
       toast({
         type: result.watch_manual.length > 0 ? 'warning' : 'success',
         title: cancelled ? 'Séance annulée' : result.other ? `Inversée avec ${weekday(choice)}` : `Déplacée à ${weekday(choice)}`,
-        message: resultMessage(result, cancelled),
+        message: resultMessage(result, cancelled, mode),
       })
       await onChanged()
     } catch (reason) {
@@ -122,7 +131,9 @@ export function SessionChanger({ session, onChanged }: {
         icon={item.other ? ArrowLeftRight : CalendarDays}
         title={longDay(item.date)}
         details={[
-          ...(item.other ? [`Aujourd’hui tu fais « ${item.other.title} », ${item.other.duration_minutes} min`] : []),
+          ...(item.other ? [mode === 'day'
+            ? `Aujourd’hui tu fais « ${item.other.title} », ${item.other.duration_minutes} min`
+            : `À la place de « ${item.other.title} », ${item.other.duration_minutes} min, qui prend son jour`] : []),
           ...item.warnings,
         ]}
         recommended={item.recommended}
@@ -132,10 +143,22 @@ export function SessionChanger({ session, onChanged }: {
     </li>
   )
 
+  const options = data?.options ?? []
+  const groups = mode === 'plan'
+    ? [
+        { title: 'La déplacer sur un jour libre', options: options.filter(item => !item.other), empty: 'Aucun jour libre cette semaine.' },
+        { title: 'L’inverser avec une autre séance', options: options.filter(item => item.other), empty: 'Aucune séance à inverser cette semaine.' },
+      ]
+    : data?.unavailable
+      ? [{ title: 'La déplacer', options, empty: 'Plus aucun jour libre dans ton plan actuel.' }]
+      : [{ title: 'L’inverser avec une plus facile', options, empty: 'Aucune séance plus facile dans les prochains jours.' }]
+
   return (
     <section aria-label={session.title} className="space-y-4">
       <div>
-        <p className="text-[13px] text-[var(--oc-muted)]">Prévu aujourd’hui</p>
+        <p className="text-[13px] text-[var(--oc-muted)] first-letter:uppercase">
+          {mode === 'day' ? 'Prévu aujourd’hui' : data ? longDay(data.session.date) : 'Séance prévue'}
+        </p>
         <h3 className="text-[18px] font-bold text-[var(--oc-text)]">
           {session.title} <span className="font-normal text-[var(--oc-muted)]">{session.duration_minutes} min</span>
         </h3>
@@ -146,18 +169,14 @@ export function SessionChanger({ session, onChanged }: {
 
       {data && (
         <>
-          <div>
-            <h4 className="text-[14px] font-semibold text-[var(--oc-text)]">
-              {data.unavailable ? 'La déplacer' : 'L’inverser avec une plus facile'}
-            </h4>
-            {data.options.length > 0
-              ? <ul className="mt-2 space-y-2">{data.options.map(option)}</ul>
-              : (
-                <p className="mt-1 text-[14px] text-[var(--oc-muted)]">
-                  {data.unavailable ? 'Plus aucun jour libre dans ton plan actuel.' : 'Aucune séance plus facile dans les prochains jours.'}
-                </p>
-              )}
-          </div>
+          {groups.map(group => (
+            <div key={group.title}>
+              <h4 className="text-[14px] font-semibold text-[var(--oc-text)]">{group.title}</h4>
+              {group.options.length > 0
+                ? <ul className="mt-2 space-y-2">{group.options.map(option)}</ul>
+                : <p className="mt-1 text-[14px] text-[var(--oc-muted)]">{group.empty}</p>}
+            </div>
+          ))}
           <div>
             <h4 className="text-[14px] font-semibold text-[var(--oc-text)]">L’annuler</h4>
             <div className="mt-2">

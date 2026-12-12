@@ -170,6 +170,9 @@ def store_problem(session: Session, problem: Problem, *, now: datetime | None = 
         row.title = problem.title
         row.detail = problem.detail or row.detail
         row.version = _version()
+        # Revenue après traitement : à signaler de nouveau.
+        if row.resolved_at is not None:
+            row.notified_at = None
         row.resolved_at = None
     session.flush()
     _prune(session, now)
@@ -390,3 +393,19 @@ def run_logged_task(label: str, main: Callable[[], int | None]) -> int:
         sys.stdout, sys.stderr = stdout, stderr
         current_context.reset(token)
         flush()
+        _notify_problems()
+
+
+def _notify_problems() -> None:
+    """Prévient les administrateurs ; un échec ne touche pas la tâche."""
+
+    if not ENABLED:
+        return
+    from opencoach.database.session import SessionLocal
+    from opencoach.services.problem_alerts import notify_new_problems
+
+    try:
+        with SessionLocal() as session:
+            notify_new_problems(session)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[AVERTISSEMENT] Erreurs du journal non signalées : {exc}", file=sys.__stderr__)

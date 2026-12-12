@@ -1,620 +1,98 @@
-import {
-  CalendarDays,
-  Check,
-  ChevronRight,
-  MoveRight,
-  X,
-} from 'lucide-react'
+/**
+ * Actions d'une séance prévue : la dire faite ou non, la déplacer,
+ * l'inverser ou l'annuler, l'envoyer à la montre.
+ */
 
-import {
-  useEffect,
-  useState,
-} from 'react'
+import { CalendarDays, Check, X } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
-import {
-  fetchTrainingSessionMoveOptions,
-  type TrainingSessionMoveDay,
-  type TrainingSessionMoveOptions,
-} from '../../core/training/api'
+import { SidePanel } from '../../components/ui/SidePanel'
+import { useToast } from '../../components/ui/ToastProvider'
+import { SessionChanger } from '../feeling/SessionChanger'
 
-import {
-  useToast,
-} from '../../components/ui/ToastProvider'
-
-import {
-  CorosWorkoutAction,
-} from './CorosWorkoutAction'
-
-import type {
-  TrainingSession,
-} from './types'
+import { CorosWorkoutAction } from './CorosWorkoutAction'
+import type { TrainingSession } from './types'
 
 
-interface TrainingSessionActionsProps {
+const SENT_TO_COROS = ['synced', 'pending', 'unknown', 'failed']
+
+
+export function TrainingSessionActions({ session, onRealized, onSkipped, onChanged }: {
   session: TrainingSession
-
   onRealized: () => void
-
   onSkipped: () => Promise<void>
+  onChanged: () => Promise<void>
+}) {
+  const { toast } = useToast()
+  const [changing, setChanging] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  onMoved: (
-    targetDate: string,
-  ) => Promise<void>
-}
-
-
-export function TrainingSessionActions({
-  session,
-  onRealized,
-  onSkipped,
-  onMoved,
-}: TrainingSessionActionsProps) {
-  const {
-    toast,
-  } = useToast()
-
-  const [
-    moveOpen,
-    setMoveOpen,
-  ] = useState(false)
-
-  const [
-    options,
-    setOptions,
-  ] = useState<
-    TrainingSessionMoveOptions | null
-  >(null)
-
-  const [
-    selectedDate,
-    setSelectedDate,
-  ] = useState<string | null>(
-    null,
-  )
-
-  const [
-    loadingOptions,
-    setLoadingOptions,
-  ] = useState(false)
-
-  const [
-    saving,
-    setSaving,
-  ] = useState(false)
-
-  const [
-    error,
-    setError,
-  ] = useState<string | null>(
-    null,
-  )
-
-  const corosMoveLocked = [
-    'synced',
-    'pending',
-    'unknown',
-  ].includes(session.corosSyncStatus ?? '')
-
-
-  useEffect(() => {
-    setMoveOpen(false)
-    setOptions(null)
-    setSelectedDate(null)
-    setError(null)
-  }, [
-    session.id,
-    session.date,
-  ])
-
-
-  if (
-    session.status !== 'planned'
-    || session.type === 'rest'
-  ) {
-    return null
-  }
-
-
-  async function openMove() {
-    setMoveOpen(true)
-
-    if (options) {
-      return
-    }
-
-    setLoadingOptions(true)
-    setError(null)
-
-    try {
-      const result =
-        await fetchTrainingSessionMoveOptions(
-          session.id,
-        )
-
-      setOptions(
-        result,
-      )
-
-      setSelectedDate(
-        result.bestDate ?? null,
-      )
-    } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : (
-              'Impossible de calculer '
-              + 'les jours disponibles.'
-            ),
-      )
-    } finally {
-      setLoadingOptions(false)
-    }
-  }
-
-
-  function confirmStatusChange(
-    nextStatus: 'completed' | 'skipped',
-  ): boolean {
-    const hasCorosCopy = [
-      'synced',
-      'pending',
-      'unknown',
-      'failed',
-    ].includes(session.corosSyncStatus ?? '')
-
-    const action = nextStatus === 'completed'
-      ? 'réalisée'
-      : 'non réalisée'
-
-    const message = hasCorosCopy
-      ? (
-          'Cette séance est associée à un envoi COROS '
-          + 'confirmé ou potentiellement effectué. '
-          + 'La marquer comme '
-          + action
-          + ' dans OpenCoach ne modifiera pas le calendrier COROS. '
-          + 'Vérifie et, si nécessaire, retire ou ajuste manuellement '
-          + 'la séance dans l’application COROS. Continuer ?'
-        )
-      : (
-          'Marquer cette séance comme '
-          + action
-          + ' ?'
-        )
-
-    return window.confirm(message)
-  }
-
+  if (session.status !== 'planned' || session.type === 'rest') return null
 
   async function skipSession() {
-    if (!confirmStatusChange('skipped')) {
-      return
-    }
+    const question = SENT_TO_COROS.includes(session.corosSyncStatus ?? '')
+      ? 'Marquer cette séance comme non réalisée ? Elle restera dans le calendrier COROS : retire-la dans l’application COROS si besoin.'
+      : 'Marquer cette séance comme non réalisée ?'
+    if (!window.confirm(question)) return
 
     setSaving(true)
     setError(null)
-
     try {
       await onSkipped()
-
-
       toast({
         type: 'success',
         title: 'Séance non réalisée',
-        message: (
-          'OpenCoach en tiendra compte '
-          + 'dans le suivi de la semaine.'
-        ),
+        message: 'OpenCoach en tiendra compte dans le suivi de la semaine.',
       })
     } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : (
-              'Impossible de modifier '
-              + 'la séance.'
-            ),
-      )
+      setError(reason instanceof Error ? reason.message : 'Impossible de modifier la séance.')
     } finally {
       setSaving(false)
     }
   }
-
-
-  async function applyMove() {
-    if (!selectedDate) {
-      return
-    }
-
-    const selected =
-      options?.days.find(
-        day =>
-          day.date === selectedDate,
-      )
-
-    if (
-      !selected
-      || !selected.selectable
-    ) {
-      return
-    }
-
-    setSaving(true)
-    setError(null)
-
-    try {
-      await onMoved(
-        selectedDate,
-      )
-
-      toast({
-        type: 'success',
-        title: 'Séance déplacée',
-        message:
-          `Nouvelle date : ${formatLongDate(selectedDate)}.`,
-      })
-
-      setMoveOpen(false)
-    } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : (
-              'Impossible de déplacer '
-              + 'la séance.'
-            ),
-      )
-    } finally {
-      setSaving(false)
-    }
-  }
-
-
-
 
   return (
     <div className="mt-3">
-      <div
-        className="
-          grid
-          grid-cols-2
-          gap-2
-        "
-      >
+      <div className="grid grid-cols-2 gap-2">
+        <ActionButton icon={<Check className="h-3.5 w-3.5" aria-hidden="true" />} label="Réalisée" onClick={onRealized} disabled={saving} />
+        <ActionButton icon={<X className="h-3.5 w-3.5" aria-hidden="true" />} label="Non réalisée" onClick={() => void skipSession()} disabled={saving} />
         <ActionButton
-          icon={<Check className="h-3.5 w-3.5" />}
-          label="Réalisée"
-          onClick={onRealized}
+          icon={<CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />}
+          label="Déplacer, inverser ou annuler"
+          onClick={() => setChanging(true)}
           disabled={saving}
-        />
-
-        <ActionButton
-          icon={<X className="h-3.5 w-3.5" />}
-          label="Non réalisée"
-          onClick={() =>
-            void skipSession()
-          }
-          disabled={saving}
-        />
-
-        <ActionButton
-          icon={
-            <MoveRight
-              className="h-3.5 w-3.5"
-            />
-          }
-          label="Déplacer"
-          onClick={() =>
-            void openMove()
-          }
-          disabled={saving || corosMoveLocked}
           className="col-span-2"
         />
       </div>
 
-      {corosMoveLocked && (
-        <p className="mt-1.5 text-[13px] text-[var(--oc-muted)]">
-          Séance envoyée à la montre : déplace-la dans l’application COROS.
-        </p>
-      )}
-
       <CorosWorkoutAction session={session} />
 
-      {error && (
-        <div
-          className="
-            mt-3
-            rounded-[9px]
-            border
-            border-red-500/15
-            bg-red-500/[0.045]
-            px-3
-            py-2
-            text-[13px]
-            leading-5
-            text-red-600
-            dark:text-red-400
-          "
-        >
-          {error}
-        </div>
-      )}
+      {error && <p role="alert" className="mt-3 text-[14px] text-[var(--oc-danger)]">{error}</p>}
 
-
-      {moveOpen && (
-        <div
-          className="
-            mt-3
-            border-t
-            border-[var(--oc-border)]
-            pt-3
-            
-          "
-        >
-          <div
-            className="
-              mb-3
-              flex
-              items-start
-              gap-2
-            "
-          >
-            <CalendarDays
-              className="
-                mt-0.5
-                h-4
-                w-4
-                shrink-0
-                text-[var(--oc-success)]
-              "
+      {createPortal(
+        <SidePanel open={changing} eyebrow="Ta séance" title="Déplacer, inverser ou annuler" onClose={() => setChanging(false)}>
+          {changing && (
+            <SessionChanger
+              mode="plan"
+              session={{ id: session.id, title: session.title, duration_minutes: session.durationMinutes }}
+              onChanged={async () => {
+                setChanging(false)
+                await onChanged()
+              }}
             />
-
-            <div>
-              <p
-                className="
-                  text-[13px]
-                  font-semibold
-                  text-[var(--oc-text)]
-                  
-                "
-              >
-                Choisir un nouveau jour
-              </p>
-
-              <p
-                className="
-                  mt-0.5
-                  text-[13px]
-                  leading-4
-                  text-[var(--oc-text-secondary)]
-                "
-              >
-                Le score indique la qualité du
-                placement selon ta semaine.
-              </p>
-            </div>
-          </div>
-
-
-          {loadingOptions ? (
-            <div
-              className="
-                flex
-                min-h-28
-                items-center
-                justify-center
-              "
-            >
-              <span
-                className="
-                  size-4
-                  animate-spin
-                  rounded-full
-                  border-2
-                  border-[var(--oc-border-strong)]
-                  border-t-[var(--oc-accent)]
-                  
-                  dark:border-t-[var(--oc-accent)]
-                "
-              />
-            </div>
-          ) : options ? (
-            options.days.some(
-              day => day.selectable,
-            ) ? (
-              <>
-                <div
-                  className="
-                    grid
-                    grid-cols-7
-                    gap-1
-                  "
-                >
-                {options.days.map(
-                  day => (
-                    <MoveDayButton
-                      key={day.date}
-                      day={day}
-                      selected={
-                        selectedDate
-                        === day.date
-                      }
-                      onSelect={() => {
-                        if (
-                          day.selectable
-                        ) {
-                          setSelectedDate(
-                            day.date,
-                          )
-                        }
-                      }}
-                    />
-                  ),
-                )}
-              </div>
-
-
-              {selectedDate && (
-                <SelectedDayAdvice
-                  day={
-                    options.days.find(
-                      day =>
-                        day.date
-                        === selectedDate,
-                    ) ?? null
-                  }
-                />
-              )}
-
-
-              <div
-                className="
-                  mt-3
-                  flex
-                  items-center
-                  justify-end
-                  gap-2
-                "
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoveOpen(false)
-                  }}
-                  className="
-                    rounded-[9px]
-                    px-3
-                    py-2
-                    text-[13px]
-                    font-medium
-                    text-[var(--oc-text-secondary)]
-                    transition
-                    hover:bg-[var(--oc-surface-hover)]
-                    
-                    
-                  "
-                >
-                  Annuler
-                </button>
-
-                <button
-                  type="button"
-                  disabled={
-                    !selectedDate
-                    || saving
-                  }
-                  onClick={() =>
-                    void applyMove()
-                  }
-                  className="
-                    inline-flex
-                    items-center
-                    gap-1.5
-                    rounded-[9px]
-                    bg-[var(--oc-accent)]
-                    px-3
-                    py-2
-                    text-[13px]
-                    font-semibold
-                    text-white
-                    transition
-                    hover:bg-[var(--oc-accent-hover)]
-                    disabled:cursor-not-allowed
-                    disabled:opacity-40
-                  "
-                >
-                  Déplacer ici
-
-                  <ChevronRight
-                    className="h-3 w-3"
-                  />
-                </button>
-                </div>
-              </>
-            ) : (
-              <div
-                className="
-                  rounded-[10px]
-                  border
-                  border-amber-500/15
-                  bg-amber-500/[0.045]
-                  px-3
-                  py-3
-                  dark:border-amber-400/15
-                  dark:bg-amber-400/[0.04]
-                "
-              >
-                <p
-                  className="
-                    text-[13px]
-                    font-semibold
-                    text-[var(--oc-text)]
-                    
-                  "
-                >
-                  Déplacement impossible
-                </p>
-
-                <p
-                  className="
-                    mt-1
-                    text-[13px]
-                    leading-4
-                    text-[var(--oc-text-secondary)]
-                    
-                  "
-                >
-                  Cette séance ne peut plus être
-                  déplacée cette semaine.
-                </p>
-
-                <div
-                  className="
-                    mt-3
-                    flex
-                    justify-end
-                  "
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMoveOpen(false)
-                    }}
-                    className="
-                      rounded-[9px]
-                      px-3
-                      py-2
-                      text-[13px]
-                      font-medium
-                      text-[var(--oc-text-secondary)]
-                      transition
-                      hover:bg-[var(--oc-surface-hover)]
-                      
-                      
-                    "
-                  >
-                    Fermer
-                  </button>
-                </div>
-              </div>
-            )
-          ) : null}
-        </div>
+          )}
+        </SidePanel>,
+        document.body,
       )}
     </div>
   )
 }
 
 
-function ActionButton({
-  icon,
-  label,
-  onClick,
-  disabled,
-  className = '',
-}: {
-  icon: React.ReactNode
+function ActionButton({ icon, label, onClick, disabled, className = '' }: {
+  icon: ReactNode
   label: string
   onClick: () => void
   disabled: boolean
@@ -630,307 +108,5 @@ function ActionButton({
       {icon}
       {label}
     </button>
-  )
-}
-
-
-function MoveDayButton({
-  day,
-  selected,
-  onSelect,
-}: {
-  day: TrainingSessionMoveDay
-  selected: boolean
-  onSelect: () => void
-}) {
-  const date =
-    new Date(
-      `${day.date}T12:00:00`,
-    )
-
-  const weekday =
-    date.toLocaleDateString(
-      'fr-FR',
-      {
-        weekday: 'short',
-      },
-    ).replace('.', '')
-
-  const dayNumber =
-    date.getDate()
-
-  return (
-    <button
-      type="button"
-      disabled={
-        !day.selectable
-      }
-      onClick={onSelect}
-      title={
-        day.blockingReasons[0]
-        ?? day.reasons[0]
-        ?? undefined
-      }
-      className={[
-        (
-          'relative flex min-w-0 flex-col '
-          + 'items-center rounded-[9px] border '
-          + 'px-1 py-2 transition'
-        ),
-
-        selected
-          ? (
-              'border-[var(--oc-success)]/30 '
-              + 'bg-[var(--oc-success-soft)] '
-              + ''
-            )
-          : (
-              'border-[var(--oc-border)] '
-              + 'bg-[var(--oc-surface-muted)] '
-              + ' '
-              + ''
-            ),
-
-        !day.selectable
-          ? 'cursor-not-allowed opacity-40'
-          : (
-              'hover:border-[var(--oc-success)]/30 '
-              + 'hover:bg-[var(--oc-success-soft)]'
-            ),
-      ].join(' ')}
-    >
-      {day.recommended && (
-        <span
-          className="
-            absolute
-            -right-1
-            -top-1
-            flex
-            h-3.5
-            w-3.5
-            items-center
-            justify-center
-            rounded-full
-            bg-[var(--oc-accent)]
-            text-[13px]
-            font-bold
-            text-white
-          "
-        >
-          ★
-        </span>
-      )}
-
-      <span
-        className="
-          text-[13px]
-          font-semibold
-                    text-[var(--oc-text-secondary)]
-          dark:text-[var(--oc-text-secondary)]
-        "
-      >
-        {weekday}
-      </span>
-
-      <span
-        className="
-          mt-0.5
-          text-[13px]
-          font-bold
-          text-[var(--oc-text)]
-          
-        "
-      >
-        {dayNumber}
-      </span>
-
-      <span
-        className={[
-          (
-            'mt-1 text-[13px] '
-            + 'font-bold'
-          ),
-
-          scoreClass(
-            day,
-          ),
-        ].join(' ')}
-      >
-        {day.current
-          ? 'Actuel'
-          : `${day.score}%`}
-      </span>
-    </button>
-  )
-}
-
-
-function SelectedDayAdvice({
-  day,
-}: {
-  day: TrainingSessionMoveDay | null
-}) {
-  if (!day) {
-    return null
-  }
-
-  return (
-    <div
-      className="
-        mt-3
-        rounded-[10px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface-muted)]
-        p-3
-      "
-    >
-      <div
-        className="
-          flex
-          items-center
-          justify-between
-          gap-3
-        "
-      >
-        <div>
-          <p
-            className="
-              text-[13px]
-              font-semibold
-              text-[var(--oc-text)]
-            "
-          >
-            {formatLongDate(
-              day.date,
-            )}
-          </p>
-
-          <p
-            className="
-              mt-0.5
-              text-[13px]
-              font-medium
-              text-[var(--oc-text-secondary)]
-            "
-          >
-            {levelLabel(
-              day,
-            )}
-          </p>
-        </div>
-
-        <span
-          className={[
-            (
-              'text-[18px] '
-              + 'font-bold'
-            ),
-            scoreClass(day),
-          ].join(' ')}
-        >
-          {day.score}%
-        </span>
-      </div>
-
-      <div
-        className="
-          mt-2
-          space-y-1
-        "
-      >
-        {day.reasons
-          .slice(0, 4)
-          .map(reason => (
-            <p
-              key={reason}
-              className="
-                text-[13px]
-                leading-4
-                text-[var(--oc-text-secondary)]
-              "
-            >
-              • {reason}
-            </p>
-          ))}
-      </div>
-    </div>
-  )
-}
-
-
-function scoreClass(
-  day: TrainingSessionMoveDay,
-): string {
-  if (!day.selectable) {
-    return (
-      'text-[var(--oc-text-secondary)]'
-    )
-  }
-
-  if (day.score >= 85) {
-    return (
-      'text-[var(--oc-success)] '
-      + ''
-    )
-  }
-
-  if (day.score >= 70) {
-    return (
-      'text-[var(--oc-zone-2)]'
-    )
-  }
-
-  if (day.score >= 50) {
-    return (
-      'text-amber-600 '
-      + 'dark:text-amber-400'
-    )
-  }
-
-  return (
-    'text-red-500 '
-    + 'dark:text-red-400'
-  )
-}
-
-
-function levelLabel(
-  day: TrainingSessionMoveDay,
-): string {
-  switch (day.level) {
-    case 'excellent':
-      return 'Excellent choix'
-
-    case 'good':
-      return 'Bon choix'
-
-    case 'possible':
-      return 'Possible'
-
-    case 'discouraged':
-      return 'Déconseillé'
-
-    case 'impossible':
-      return 'Impossible'
-
-    case 'current':
-      return 'Emplacement actuel'
-  }
-}
-
-
-function formatLongDate(
-  value: string,
-): string {
-  return new Date(
-    `${value}T12:00:00`,
-  ).toLocaleDateString(
-    'fr-FR',
-    {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    },
   )
 }

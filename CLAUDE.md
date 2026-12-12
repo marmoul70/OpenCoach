@@ -274,8 +274,7 @@ bash ./scripts/maintenance/shellcheck.sh
    (même identifiant, pas de doublon) ; échec COROS = plan changé quand même, message à l'athlète ; une annulation reste à retirer à la
    main dans COROS. Date choisie marquée `prescription.athlete_move`, conservée à la régénération, comme une séance annulée. Déclarer
    ou prolonger un arrêt annule aussi les séances déjà envoyées à COROS. Page : tout se passe dans `feeling/FeelingPanel.tsx`
-   (zone de gêne, motif, `SessionChanger`, pause du plan), ouvert tout seul si malade, gêne ≤ 3 ou indisponible. La page d'une séance
-   garde l'ancien déplacement (`manual_session_move*`, refusé si envoyée à COROS).
+   (zone de gêne, motif, `SessionChanger`, pause du plan), ouvert tout seul si malade, gêne ≤ 3 ou indisponible.
    **Tests sur copie de base** : l'environnement ne survit pas d'une commande à l'autre ; vérifier `engine.url` avant tout serveur d'essai.
 31. ✅ Conseil du jour simplifié (choix de l'athlète) : le coach ne propose plus **jamais** de séance allégée, adaptée ou remplacée.
    `coaching/decision.py` ne rend que `keep`, `caution` (score < `coach_decision.readiness.keep_min`, ou surcharge répétée) ou `rest`
@@ -301,6 +300,13 @@ bash ./scripts/maintenance/shellcheck.sh
 34. ✅ Réglages et Administration partagent `design-system/components/SectionHub.tsx` : menu groupé à gauche en PC ; sur mobile, liste de
    toutes les rubriques puis rubrique en plein écran avec bouton et geste retour (plus de pastilles à faire glisser). Rubrique dans
    l'adresse : `/settings?section=coros`, `/admin?section=journal`.
+35. ✅ Page d'une séance : « Déplacer, inverser ou annuler » ouvre le même panneau que le Ressenti (`SessionChanger`, `mode="plan"`),
+   séances envoyées à COROS comprises. `mode=plan` (`build_plan_options`) : jours libres et inversions sans condition de forme, dans la
+   semaine de la séance, défauts signalés pour les deux séances, séance manquée de la semaine replaçable ; `mode=day` inchangé (point 31).
+   Ancien déplacement supprimé (`manual_session_move*`, `/move-options`, `/move`) ; poids d'une séance dans `coaching/session_load.py`.
+   Journal : nouvelles erreurs notifiées aux admins (`services/problem_alerts.py`, type `journal_errors`, colonne `notified_at`,
+   migration `e8a0d2f4c6b9`), à la fin de chaque tâche planifiée, 8 h–21 h, un message groupé par heure au plus, sans doubler les
+   alertes de synchro et de sauvegarde. Tâches nommées en français (`api/tasks._task_label`), prochain passage toujours affiché.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -309,7 +315,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `d6f8b0c2e4a7` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `e8a0d2f4c6b9` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

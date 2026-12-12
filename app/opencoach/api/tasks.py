@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import subprocess
 from dataclasses import dataclass
+from datetime import datetime
 
 from fastapi import APIRouter, Depends
 
@@ -168,10 +170,13 @@ def _build_task(
         )
     )
 
+    # Vide pour une tâche réglée « toutes les N minutes ».
     next_run = _normalize_timestamp(
         timer.get(
             "NextElapseUSecRealtime"
         )
+    ) or _next_run_from_list(
+        timer_name
     )
 
     status = _calculate_status(
@@ -225,6 +230,35 @@ def _build_task(
     }
 
 
+def _next_run_from_list(
+    timer_name: str,
+) -> str | None:
+    """Prochain passage donné par ``systemctl list-timers``."""
+
+    try:
+        rows = json.loads(
+            _run_systemctl(
+                "list-timers",
+                timer_name,
+                "--output=json",
+                "--no-pager",
+            )
+        )
+        microseconds = rows[0]["next"]
+    except (RuntimeError, ValueError, LookupError, TypeError):
+        return None
+
+    if not microseconds:
+        return None
+
+    # Même écriture que systemd : « Sat 2026-12-12 21:22:04 CET ».
+    return (
+        datetime.fromtimestamp(microseconds / 1_000_000)
+        .astimezone()
+        .strftime("%a %Y-%m-%d %H:%M:%S %Z")
+    )
+
+
 def _calculate_status(
     *,
     active: bool,
@@ -258,11 +292,23 @@ def _task_label(
     description: str,
 ) -> str:
     labels = {
+        "opencoach-coros-sync.timer":
+            "Synchronisation COROS",
+
         "opencoach-intervals-sync.timer":
             "Synchronisation Intervals.icu",
 
         "opencoach-backup.timer":
-            "Sauvegarde OpenCoach",
+            "Sauvegarde de la nuit",
+
+        "opencoach-health-refresh.timer":
+            "Données santé et briefing du matin",
+
+        "opencoach-weekly-debrief.timer":
+            "Débrief et programme du dimanche",
+
+        "opencoach-training-reminder.timer":
+            "Rappel de la séance du lendemain",
     }
 
     if unit in labels:

@@ -253,3 +253,89 @@ def test_jour_impossible_refuse(env):
     assert env.change(hard, action="move", target_date=day(1).isoformat()).status_code == 409
     assert env.change(hard, action="move").status_code == 422
     assert env.client.get(f"/api/training-sessions/{uuid4()}/change-options").status_code == 404
+
+
+# --- Page d'une séance : organiser sa semaine (mode « plan ») ------------
+
+
+def plan_options(env, row):
+    response = env.client.get(f"/api/training-sessions/{row.id}/change-options?mode=plan")
+    assert response.status_code == 200, response.text
+    return response.json()["options"]
+
+
+def test_plan_jours_libres_et_inversions_sans_condition_de_forme(env):
+    footing = env.add(1, "aerobic_easy", "Footing", 45)
+    env.add(3, title="Seuil", coros_workout_id="77", coros_sync_status="synced")
+
+    options = plan_options(env, footing)
+
+    assert summary(options) == [
+        ("move", day(0).isoformat()),
+        ("move", day(2).isoformat()),
+        # Même une séance plus dure : c'est une organisation, pas une fatigue.
+        ("exchange", day(3).isoformat()),
+        ("move", day(4).isoformat()),
+        ("move", day(5).isoformat()),
+        ("move", day(6).isoformat()),
+    ]
+    assert sum(item["recommended"] for item in options) == 1
+
+    response = env.change(footing, action="move", target_date=day(3).isoformat(), mode="plan")
+    assert response.status_code == 200
+    assert response.json()["watch_updated"] == ["Seuil"]
+
+
+def test_plan_seance_envoyee_a_coros_deplacable(env):
+    hard = env.add(2, coros_workout_id="77", coros_sync_status="synced")
+
+    response = env.change(hard, action="move", target_date=day(4).isoformat(), mode="plan")
+
+    assert response.status_code == 200
+    assert response.json()["watch_updated"] == ["Seuil"]
+    assert env.pushed == [hard.id]
+
+
+def test_plan_grosses_seances_voisines_signalees_des_deux_cotes(env):
+    hard = env.add(1)
+    env.add(4, "long_endurance", "Sortie longue", 120)
+    env.add(5, "vo2max", "VMA", 50)
+
+    options = {item["date"]: item for item in plan_options(env, hard)}
+
+    assert options[day(2).isoformat()]["warnings"] == []
+    assert options[day(3).isoformat()]["warnings"] == ["Grosse séance le lendemain."]
+    # La sortie longue passe mardi, le seuil vendredi à la veille de la VMA.
+    assert options[day(4).isoformat()]["warnings"] == ["Grosse séance le lendemain."]
+
+
+def test_plan_seance_manquee_replacable_sans_inversion(env):
+    env.today = day(2)
+    missed = env.add(0)
+    env.add(3, "aerobic_easy", "Footing", 45)
+
+    assert summary(plan_options(env, missed)) == [
+        ("move", day(offset).isoformat()) for offset in (2, 4, 5, 6)
+    ]
+
+
+def test_plan_semaine_suivante_reste_dans_sa_semaine(env):
+    later = env.add(9)
+
+    dates = [item["date"] for item in plan_options(env, later)]
+
+    assert dates == [day(offset).isoformat() for offset in (7, 8, 10, 11, 12, 13)]
+
+
+def test_plan_veille_de_course_et_aujourdhui_indisponible_ecartes(env):
+    hard = env.add(1)
+    env.db.add(
+        Race(id=uuid4(), athlete_profile_id=env.profile.id, name="Trail", date=day(5),
+             location="Ici", race_type="trail", distance_km=20, priority="A", status="planned")
+    )
+    env.db.commit()
+    env.checkin(unavailable=True)
+
+    assert [item["date"] for item in plan_options(env, hard)] == [
+        day(offset).isoformat() for offset in (2, 3, 6)
+    ]

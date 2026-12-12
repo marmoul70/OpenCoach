@@ -13,7 +13,6 @@ import {
   fetchTrainingSessionActivityCandidates,
   fetchTrainingSessionDebrief,
   fetchTrainingSessions,
-  moveTrainingSession,
   updateTrainingSessionStatus,
   validateTrainingSession,
   type SessionExecutionDebrief,
@@ -228,11 +227,6 @@ export function useSessionPage(sessionId: string) {
     notifyChange()
   }
 
-  async function move(targetDate: string) {
-    setSession(await moveTrainingSession(sessionId, targetDate))
-    notifyChange()
-  }
-
   async function swapped() {
     await load()
     notifyChange()
@@ -264,7 +258,6 @@ export function useSessionPage(sessionId: string) {
     validationError,
     validate,
     skip,
-    move,
     swapped,
   }
 }

@@ -162,13 +162,25 @@ class PushNotificationService:
         body: str,
         url: str = "/admin",
     ) -> PushDeliveryReport:
+        return self.send_admin_alert(kind="backup_errors", title=title, body=body, url=url)
+
+    def send_admin_alert(
+        self,
+        *,
+        kind: str,
+        title: str,
+        body: str,
+        url: str,
+    ) -> PushDeliveryReport:
+        """Alerte sur l'instance : seuls les admins la reçoivent (``admin_only``)."""
+
         all_subscriptions = self.repository.list_all()
         user_ids = {
             user_id
             for user_id in self._active_user_ids(
                 {subscription.user_id for subscription in all_subscriptions}
             )
-            if notification_enabled(self.session, user_id, "backup_errors")
+            if notification_enabled(self.session, user_id, kind)
         }
         self._persist_for_users(
             user_ids=user_ids,

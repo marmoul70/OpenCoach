@@ -39,3 +39,5 @@ class ProblemReport(Base):
     # Renseigné quand l'administrateur marque le problème comme traité ;
     # effacé si le problème revient.
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Dernière notification envoyée aux administrateurs (erreurs seulement).
+    notified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

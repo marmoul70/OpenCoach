@@ -25,7 +25,6 @@ vi.mock('../../core/training/api', () => ({
   fetchTrainingSessions: vi.fn(async () => []),
   createTrainingSession: vi.fn(),
   updateTrainingSessionActivity: vi.fn(),
-  moveTrainingSession: vi.fn(),
   updateTrainingSessionStatus: vi.fn(),
   validateTrainingSession: vi.fn(),
 }))

@@ -1,6 +1,6 @@
 /**
  * Page Administration (`/admin`) : comptes, serveur d'e-mails, tâches
- * planifiées et sauvegardes, sortis des Réglages. Réservée à l'administrateur de
+ * planifiées, journal des problèmes et sauvegardes, sortis des Réglages. Réservée à l'administrateur de
  * l'instance : le lien n'apparaît que pour lui et le backend refuse
  * (403) ces routes aux autres comptes.
  */
@@ -9,6 +9,7 @@ import {
   Database,
   ListChecks,
   Mail,
+  ScrollText,
   ShieldCheck,
   Users,
   type LucideIcon,
@@ -21,16 +22,18 @@ import { fetchAccount } from '../auth/api'
 import { AccountsSection } from '../settings/AccountsSection'
 import { BackupSection } from '../settings/BackupSection'
 import { TasksSection } from '../settings/TasksSection'
+import { JournalSection } from './JournalSection'
 import { MailSection } from './MailSection'
 
 
-type AdminTab = 'accounts' | 'mail' | 'tasks' | 'backup'
+type AdminTab = 'accounts' | 'mail' | 'tasks' | 'journal' | 'backup'
 
 
 const TABS: { id: AdminTab, label: string, description: string, icon: LucideIcon }[] = [
   { id: 'accounts', label: 'Comptes', description: 'Créer, désactiver les comptes, redéfinir un PIN et choisir les administrateurs.', icon: Users },
   { id: 'mail', label: 'E-mail', description: 'Serveur d’envoi des e-mails et test.', icon: Mail },
   { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', icon: ListChecks },
+  { id: 'journal', label: 'Journal', description: 'Problèmes rencontrés par le serveur, les tâches et l’interface.', icon: ScrollText },
   { id: 'backup', label: 'Sauvegardes', description: 'Sauvegardes, export et restauration des données.', icon: Database },
 ]
 
@@ -55,7 +58,7 @@ export function AdminPage() {
         <PageHeader
           eyebrow="Instance OpenCoach"
           title="Administration"
-          description="Comptes, e-mails, tâches automatiques et sauvegardes : réservé aux administrateurs."
+          description="Comptes, e-mails, tâches automatiques, journal et sauvegardes : réservé aux administrateurs."
         />
 
         {isAdmin === null && <LoadingBar />}
@@ -66,7 +69,7 @@ export function AdminPage() {
             <div>
               <p className="text-[15px] font-semibold text-[var(--oc-text)]">Réservé à l’administrateur</p>
               <p className="mt-1 text-[14px] text-[var(--oc-muted)]">
-                Seuls les administrateurs de cette instance peuvent gérer les comptes, les e-mails, les tâches et les sauvegardes.
+                Seuls les administrateurs de cette instance peuvent gérer les comptes, les e-mails, les tâches, le journal et les sauvegardes.
               </p>
             </div>
           </section>
@@ -111,6 +114,7 @@ export function AdminPage() {
                 {tab === 'accounts' && <AccountsSection />}
                 {tab === 'mail' && <MailSection />}
                 {tab === 'tasks' && <TasksSection />}
+                {tab === 'journal' && <JournalSection />}
                 {tab === 'backup' && <BackupSection />}
               </div>
             </section>

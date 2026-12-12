@@ -6,12 +6,15 @@ import {
   ToastProvider,
 } from './components/ui/ToastProvider'
 import App from './App.tsx'
+import { ErrorBoundary } from './components/feedback/ErrorBoundary'
+import { registerProblemReporter } from './core/problems/reporter'
 import {
   VersionWatcher,
   registerServiceWorker,
   registerViewportGuard,
 } from './modules/pwa'
 import { AuthGate } from './modules/auth'
+registerProblemReporter()
 registerServiceWorker()
 registerViewportGuard()
 
@@ -67,9 +70,11 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastProvider>
       <VersionWatcher />
-      <AuthGate>
-        <App />
-      </AuthGate>
+      <ErrorBoundary>
+        <AuthGate>
+          <App />
+        </AuthGate>
+      </ErrorBoundary>
     </ToastProvider>
   </StrictMode>,
 )

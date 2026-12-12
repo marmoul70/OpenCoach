@@ -353,6 +353,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(
-        main()
-    )
+    from opencoach.services.problem_log import run_logged_task
+
+    raise SystemExit(run_logged_task("Rappel de la séance du lendemain", main))

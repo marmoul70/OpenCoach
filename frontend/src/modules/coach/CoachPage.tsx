@@ -165,7 +165,7 @@ export function CoachPage() {
                             className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--oc-border)] px-3.5 py-3 text-left transition-colors hover:bg-[var(--oc-surface-hover)]"
                           >
                             <span className="min-w-0 flex-1">
-                              <span className="block text-[15px] font-semibold text-[var(--oc-text)]">{item.title}</span>
+                              <span className={`block text-[15px] font-semibold text-[var(--oc-text)] ${item.status === 'skipped' ? 'line-through decoration-[var(--oc-muted)] opacity-70' : ''}`}>{item.title}</span>
                               <span className="block text-[13px] text-[var(--oc-muted)]">
                                 {[`${item.durationMinutes} min`, humanizeSessionType(item.type)].join(' · ')}
                               </span>
@@ -276,7 +276,7 @@ export function CoachPage() {
                     </Pill>
                   )}
                 </div>
-                <h3 className="mt-1 text-[22px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)]">
+                <h3 className={`mt-1 text-[22px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)] ${session.status === 'skipped' ? 'line-through decoration-[var(--oc-muted)] opacity-70' : ''}`}>
                   {session.title}
                 </h3>
                 <p className="mt-0.5 text-[15px] text-[var(--oc-muted)]">

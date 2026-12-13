@@ -1,7 +1,7 @@
 """Boucles proposées pour une séance ou une distance : allure, recherches.
 
-Une recherche dure d'une dizaine de secondes à deux minutes (le service
-d'itinéraires public est lent) : elle tourne dans un fil à part et
+Une recherche dure quelques secondes sur la VM, jusqu'à deux minutes si
+le service d'itinéraires public prend le relais : elle tourne dans un fil à part et
 l'écran suit son avancement. Une seule à la fois, gardée en mémoire.
 """
 
@@ -20,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from opencoach.database.models import Activity, TrainingSession
-from opencoach.integrations.route_planner import elevations, loop_router
+from opencoach.integrations.route_planner import LoopRouter, elevations
 from opencoach.planning.route_suggestion import (
     MAX_DISTANCE_GAP,
     RoutingUnavailable,
@@ -213,12 +213,15 @@ def _run(job: SuggestionJob, start: tuple[float, float]) -> None:
     try:
         if job.cancelled:
             return
+        router = LoopRouter(start)
         job.suggestions = suggest_loops(
             start,
             distance_km=job.distance_km,
             elevation_gain_m=job.elevation_gain_m,
             elevations=elevations,
-            route=loop_router(),
+            route=router,
+            min_routes=router.min_routes,
+            max_routes=router.max_routes,
             tolerance=job.tolerance,
             progress=progress,
         )

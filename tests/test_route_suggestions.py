@@ -17,7 +17,14 @@ from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.base import Base
 from opencoach.database.models import Activity, AthleteProfile, TrainingSession, User
 from opencoach.database.session import get_db
-from opencoach.integrations.route_planner import RouteServiceError, loop_router, search_places, trail_route
+from opencoach.integrations.route_planner import (
+    LOCAL_BROUTER_URL,
+    PUBLIC_BROUTER_URL,
+    LoopRouter,
+    RouteServiceError,
+    search_places,
+    trail_route,
+)
 from opencoach.planning.race_course import haversine_m
 from opencoach.planning.route_suggestion import RoutedTrack, remove_dead_ends, suggest_loops, within_tolerance
 
@@ -135,11 +142,51 @@ def test_refus_du_service_et_types_de_voie():
 
     assert trail_route([START, (45.01, 5.0)], fetch=answer).ways == {"path": 30.0, "primary": 20.0}
 
+    # Sur la VM : beaucoup d'essais, sans attente.
     pauses = []
-    router = loop_router(fetch=answer, pause=pauses.append)
+    router = LoopRouter(START, fetch=answer, pause=pauses.append)
     router([START, (45.01, 5.0)])
     router([START, (45.01, 5.0)])
-    assert len(pauses) == 1
+    assert router.local and pauses == [] and router.max_routes > 11
+
+
+@pytest.mark.parametrize("failure", ["arrêté", "zone inconnue"])
+def test_service_public_en_secours_et_menage(failure):
+    asked = []
+
+    def fetch(url, params):
+        asked.append(url)
+        if url == LOCAL_BROUTER_URL:
+            if failure == "arrêté":
+                raise httpx.ConnectError("refusé", request=httpx.Request("GET", url))
+            return httpx.Response(400, text="datafile E10_N45.rd5 not found", request=httpx.Request("GET", url))
+        feature = {"geometry": {"coordinates": [[5.0, 45.0, 1], [5.0, 45.01, 2]]}, "properties": {}}
+        return httpx.Response(200, json={"features": [feature]}, request=httpx.Request("GET", url))
+
+    assert trail_route([START, (45.01, 5.0)], fetch=fetch).points
+    assert asked == [LOCAL_BROUTER_URL, PUBLIC_BROUTER_URL]
+
+    pauses = []
+    router = LoopRouter(START, fetch=fetch, pause=pauses.append)
+    router([START, (45.01, 5.0)])
+    router([START, (45.01, 5.0)])
+    assert not router.local and router.max_routes == 11 and len(pauses) == 1
+
+
+def test_panne_de_la_vm_ne_deborde_pas_sur_le_service_public():
+    asked = []
+
+    def fetch(url, params):
+        asked.append(url)
+        if len(asked) > 1:
+            raise httpx.ConnectError("arrêté", request=httpx.Request("GET", url))
+        feature = {"geometry": {"coordinates": [[5.0, 45.0, 1], [5.0, 45.01, 2]]}, "properties": {}}
+        return httpx.Response(200, json={"features": [feature]}, request=httpx.Request("GET", url))
+
+    router = LoopRouter(START, fetch=fetch)
+    with pytest.raises(RouteServiceError):
+        router([START, (45.01, 5.0)])
+    assert PUBLIC_BROUTER_URL not in asked
 
 
 def test_adresse_sans_position_exacte():
@@ -155,6 +202,16 @@ def test_adresse_sans_position_exacte():
 
 
 # --- API --------------------------------------------------------------------
+
+
+class FakeRouter:
+    min_routes, max_routes = 0, 11
+
+    def __init__(self, route):
+        self._route = route
+
+    def __call__(self, positions):
+        return self._route(positions)
 
 
 @pytest.fixture
@@ -173,7 +230,7 @@ def setup(monkeypatch):
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_current_athlete_profile_id] = lambda: current["id"]
     monkeypatch.setattr(service, "elevations", heights)
-    monkeypatch.setattr(service, "loop_router", lambda: route_with_detours)
+    monkeypatch.setattr(service, "LoopRouter", lambda start: FakeRouter(route_with_detours))
     # Recherche faite tout de suite, sans fil à part.
     monkeypatch.setattr(service._pool, "submit", lambda run, *args: run(*args))
     service._jobs.clear()
@@ -251,14 +308,12 @@ def test_recherche_refusee_ou_en_panne(setup, monkeypatch):
     body = {"start": START, "distance_km": 80, "elevation_gain_m": 200}
     assert client.post("/api/routes/suggestions", json=body).status_code == 422
 
-    def down():
-        def route(positions):
-            raise RouteServiceError("Le calcul d'itinéraire ne répond pas.")
-        return route
+    def down(positions):
+        raise RouteServiceError("Le calcul d'itinéraire ne répond pas.")
 
     assert client.post("/api/routes/suggestions", json={**body, "distance_km": 10, "tolerance_percent": 50}).status_code == 422
 
-    monkeypatch.setattr(service, "loop_router", down)
+    monkeypatch.setattr(service, "LoopRouter", lambda start: FakeRouter(down))
     result = client.post("/api/routes/suggestions", json={**body, "distance_km": 10}).json()
     assert result["done"] and result["suggestions"] == []
     assert result["problem"] == "Le calcul d'itinéraire ne répond pas."

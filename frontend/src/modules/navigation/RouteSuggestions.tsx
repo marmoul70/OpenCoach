@@ -226,7 +226,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
             {!job.done && (
               <>
                 <p className="text-[14px] text-[var(--oc-text-secondary)]">
-                  {job.suggestions.length > 0 ? 'Voici les meilleures pour l’instant, je cherche encore.' : 'Je calcule des boucles par les chemins : compte une à deux minutes. Tu peux quitter la page, la recherche continue.'}
+                  {job.suggestions.length > 0 ? 'Voici les meilleures pour l’instant, je cherche encore.' : 'Je calcule des boucles par les chemins. Tu peux quitter la page, la recherche continue.'}
                 </p>
                 <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--oc-surface-muted)]">
                   <div className="h-full bg-[var(--oc-accent)] transition-[width] duration-700" style={{ width: `${Math.max(4, job.percent)}%` }} />

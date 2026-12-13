@@ -36,6 +36,44 @@ export interface RouteSummary {
 export type SavedRoute = RouteSummary & RouteDraft
 
 
+export interface SessionTarget {
+  session_id: string
+  date: string
+  title: string
+  duration_minutes: number
+  distance_km: number
+  elevation_gain_m: number
+  /** Faux : D+ habituel de l'athlète, la séance n'en fixe pas. */
+  elevation_planned: boolean
+}
+
+export interface RouteSuggestion {
+  distance_km: number
+  elevation_gain_m: number | null
+  elevation_loss_m: number | null
+  estimated_minutes: number
+  path_percent: number | null
+  preview: Position[]
+  anchors: Position[]
+  legs: RouteLeg[]
+}
+
+export interface SuggestionJob {
+  id: string
+  distance_km: number
+  elevation_gain_m: number
+  done: boolean
+  percent: number
+  problem: string | null
+  suggestions: RouteSuggestion[]
+}
+
+export interface Place {
+  label: string
+  position: Position
+}
+
+
 async function request(url: string, fallback: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(url, init)
   if (response.ok) return response
@@ -93,4 +131,28 @@ export async function fetchLeg(
 ): Promise<{ points: TrackPoint[], problem: string | null }> {
   const query = new URLSearchParams({ start: start.join(','), end: end.join(','), mode })
   return (await request(`/api/routes/leg?${query}`, 'Le calcul d’itinéraire ne répond pas.')).json()
+}
+
+/** Adresses et communes de France, les plus proches d'abord. */
+export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
+  const response = await request(`/api/routes/places?${new URLSearchParams({ q: query })}`, 'La recherche d’adresse ne répond pas.', { signal })
+  const places = await response.json() as { label: string, latitude: number, longitude: number }[]
+  return places.map(place => ({ label: place.label, position: [place.latitude, place.longitude] }))
+}
+
+export async function fetchSessionTargets(): Promise<SessionTarget[]> {
+  return (await request('/api/routes/session-targets', 'Impossible de lire tes séances.')).json()
+}
+
+export async function startSuggestions(start: Position, distanceKm: number, elevationGainM: number): Promise<SuggestionJob> {
+  const response = await request('/api/routes/suggestions', 'Impossible de lancer la recherche.', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ start, distance_km: distanceKm, elevation_gain_m: elevationGainM }),
+  })
+  return response.json()
+}
+
+export async function fetchSuggestions(id: string): Promise<SuggestionJob> {
+  return (await request(`/api/routes/suggestions/${encodeURIComponent(id)}`, 'La recherche n’est plus disponible.')).json()
 }

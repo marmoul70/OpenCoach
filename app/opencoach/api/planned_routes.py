@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -14,15 +14,26 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, load_only
 
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
-from opencoach.database.models import PlannedRoute
+from opencoach.database.models import AthleteProfile, PlannedRoute
 from opencoach.database.session import get_db
-from opencoach.integrations.route_planner import RouteLegError, straight_leg, trail_leg
-from opencoach.planning.planned_route import build_gpx, import_route, join_legs, preview
+from opencoach.integrations.route_planner import RouteLegError, search_places, straight_leg, trail_leg
+from opencoach.planning.planned_route import TrackPoint, build_gpx, import_route, join_legs, preview, split_track
 from opencoach.planning.race_course import MAX_GPX_BYTES, GpxError, measure_track
+from opencoach.services.route_suggestions import (
+    MAX_DISTANCE_KM,
+    MIN_DISTANCE_KM,
+    SuggestionJob,
+    get_job,
+    load_outing_pace,
+    start_job,
+    upcoming_targets,
+)
 
 router = APIRouter(prefix="/api/routes", tags=["routes"])
 
 _MAX_POINTS = 100_000
+# Points déplaçables d'une boucle proposée : peu, pour la modifier facilement.
+_SUGGESTION_ANCHORS = 12
 
 Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
 Longitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
@@ -160,6 +171,149 @@ async def import_gpx(
             if item.name
         ],
     )
+
+
+# --- Boucles proposées ------------------------------------------------------
+
+
+class PlaceResponse(BaseModel):
+    label: str
+    latitude: float
+    longitude: float
+
+
+class SessionTargetResponse(BaseModel):
+    session_id: UUID
+    date: date
+    title: str
+    duration_minutes: int
+    distance_km: float
+    elevation_gain_m: int
+    elevation_planned: bool
+
+
+class SuggestionRequest(BaseModel):
+    start: tuple[Latitude, Longitude]
+    distance_km: float = Field(ge=MIN_DISTANCE_KM, le=MAX_DISTANCE_KM, allow_inf_nan=False)
+    elevation_gain_m: float = Field(ge=0, le=5000, allow_inf_nan=False)
+
+
+class SuggestionResponse(BaseModel):
+    distance_km: float
+    elevation_gain_m: float | None
+    elevation_loss_m: float | None
+    estimated_minutes: int
+    path_percent: int | None
+    preview: list[tuple[float, float]]
+    anchors: list[tuple[float, float]]
+    legs: list[RouteLeg]
+
+
+class SuggestionJobResponse(BaseModel):
+    id: UUID
+    distance_km: float
+    elevation_gain_m: float
+    done: bool
+    percent: int
+    problem: str | None
+    suggestions: list[SuggestionResponse]
+
+
+def _suggestion_response(track: list[TrackPoint], **values: object) -> SuggestionResponse:
+    anchors, legs = split_track(track, max_anchors=_SUGGESTION_ANCHORS)
+    return SuggestionResponse(
+        preview=preview(track),
+        anchors=anchors,
+        legs=[RouteLeg(mode="trail", points=leg) for leg in legs],
+        **values,
+    )
+
+
+def _job_response(job: SuggestionJob) -> SuggestionJobResponse:
+    done = job.done
+    return SuggestionJobResponse(
+        id=job.id,
+        distance_km=job.distance_km,
+        elevation_gain_m=job.elevation_gain_m,
+        done=done,
+        percent=100 if done else round(100 * job.step / job.total),
+        problem=job.problem,
+        suggestions=[
+            _suggestion_response(
+                item.track,
+                distance_km=item.distance_km,
+                elevation_gain_m=item.elevation_gain_m,
+                elevation_loss_m=item.elevation_loss_m,
+                estimated_minutes=job.pace.minutes(item.distance_km, item.elevation_gain_m),
+                path_percent=None if item.path_share is None else round(item.path_share * 100),
+            )
+            for item in job.suggestions
+        ],
+    )
+
+
+@router.get("/places", response_model=list[PlaceResponse])
+def get_places(
+    q: str = Query(min_length=3, max_length=150),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> list[PlaceResponse]:
+    """Adresses et lieux, les plus proches de la ville de l'athlète d'abord."""
+
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    near = None
+    if profile is not None and profile.latitude is not None and profile.longitude is not None:
+        near = (profile.latitude, profile.longitude)
+    try:
+        places = search_places(q.strip(), near=near)
+    except RouteLegError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return [PlaceResponse(label=label, latitude=latitude, longitude=longitude) for label, latitude, longitude in places]
+
+
+@router.get("/session-targets", response_model=list[SessionTargetResponse])
+def get_session_targets(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> list[SessionTargetResponse]:
+    """Distance et D+ à viser pour les séances de course à venir."""
+
+    today = date.today()
+    pace = load_outing_pace(db, athlete_profile_id=athlete_profile_id, today=today)
+    return [
+        SessionTargetResponse.model_validate(target, from_attributes=True)
+        for target in upcoming_targets(db, athlete_profile_id=athlete_profile_id, pace=pace, today=today)
+    ]
+
+
+@router.post("/suggestions", response_model=SuggestionJobResponse, status_code=202)
+def create_suggestions(
+    request: SuggestionRequest,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> SuggestionJobResponse:
+    """Lance la recherche de boucles ; l'écran suit son avancement."""
+
+    return _job_response(
+        start_job(
+            athlete_profile_id=athlete_profile_id,
+            start=request.start,
+            distance_km=request.distance_km,
+            elevation_gain_m=request.elevation_gain_m,
+            pace=load_outing_pace(db, athlete_profile_id=athlete_profile_id, today=date.today()),
+        )
+    )
+
+
+@router.get("/suggestions/{job_id}", response_model=SuggestionJobResponse)
+def get_suggestions(
+    job_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+) -> SuggestionJobResponse:
+    job = get_job(job_id, athlete_profile_id=athlete_profile_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Cette recherche n'est plus disponible : relance-la.")
+    return _job_response(job)
 
 
 @router.get("", response_model=list[RouteSummary])

@@ -46,25 +46,37 @@ def import_route(data: bytes) -> ImportedRoute:
     """GPX existant découpé en tronçons modifiables un par un."""
 
     course = parse_gpx(data, step_m=_IMPORT_STEP_M)
-    points = course.points
-    spacing = max(_MIN_ANCHOR_SPACING_M, points[-1].distance_m / _MAX_ANCHORS)
+    anchors, legs = split_track(
+        [(point.latitude, point.longitude, point.elevation_m) for point in course.points],
+        max_anchors=_MAX_ANCHORS,
+    )
+    return ImportedRoute(name=course.name, anchors=anchors, legs=legs, waypoints=course.waypoints)
+
+
+def split_track(
+    track: list[TrackPoint],
+    *,
+    max_anchors: int,
+) -> tuple[list[tuple[float, float]], list[list[TrackPoint]]]:
+    """Trace coupée en tronçons réguliers, modifiables un par un."""
+
+    distances = [0.0]
+    for previous, current in zip(track, track[1:]):
+        distances.append(distances[-1] + haversine_m(previous[0], previous[1], current[0], current[1]))
+    spacing = max(_MIN_ANCHOR_SPACING_M, distances[-1] / max_anchors)
     cuts = [0]
-    for index, point in enumerate(points):
-        if point.distance_m - points[cuts[-1]].distance_m >= spacing:
+    for index, distance in enumerate(distances):
+        if distance - distances[cuts[-1]] >= spacing:
             cuts.append(index)
+    last = len(track) - 1
     # Pas de dernier tronçon minuscule.
-    if len(cuts) > 1 and points[-1].distance_m - points[cuts[-1]].distance_m < spacing / 2:
+    if len(cuts) > 1 and distances[last] - distances[cuts[-1]] < spacing / 2:
         cuts.pop()
-    if cuts[-1] != len(points) - 1:
-        cuts.append(len(points) - 1)
-    return ImportedRoute(
-        name=course.name,
-        anchors=[(points[cut].latitude, points[cut].longitude) for cut in cuts],
-        legs=[
-            [(point.latitude, point.longitude, point.elevation_m) for point in points[start : end + 1]]
-            for start, end in zip(cuts, cuts[1:])
-        ],
-        waypoints=course.waypoints,
+    if cuts[-1] != last:
+        cuts.append(last)
+    return (
+        [(track[cut][0], track[cut][1]) for cut in cuts],
+        [track[start : end + 1] for start, end in zip(cuts, cuts[1:])],
     )
 
 

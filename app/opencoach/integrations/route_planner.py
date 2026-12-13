@@ -1,8 +1,11 @@
 """Parcours : itinéraire BRouter, altitude et adresses IGN (secours Open-Meteo).
 
 Services libres et sans clé. Seules les coordonnées des points (ou le
-texte de l'adresse cherchée) leur sont envoyées, rien sur l'athlète. ``OPENCOACH_BROUTER_URL``
-permet de passer à une instance BRouter personnelle.
+texte de l'adresse cherchée) leur sont envoyées, rien sur l'athlète.
+
+Les itinéraires sont calculés sur la VM si BRouter y est installé
+(``scripts/maintenance/install-brouter.sh``, cartes de France) ; sinon, ou
+hors de ses cartes, par le service public, au débit limité.
 """
 
 from __future__ import annotations
@@ -18,7 +21,8 @@ from opencoach.planning.planned_route import TrackPoint, straight_points
 from opencoach.planning.race_course import haversine_m
 from opencoach.planning.route_suggestion import RoutedTrack, RoutingUnavailable
 
-BROUTER_URL = "https://brouter.de/brouter"
+LOCAL_BROUTER_URL = "http://127.0.0.1:17777/brouter"
+PUBLIC_BROUTER_URL = "https://brouter.de/brouter"
 ELEVATION_URL = "https://api.open-meteo.com/v1/elevation"
 IGN_ELEVATION_URL = "https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json"
 _IGN_BATCH = 2000
@@ -27,8 +31,11 @@ GEOCODING_URL = "https://data.geopf.fr/geocodage/search"
 # Sentiers et chemins à pied.
 _PROFILE = "hiking-mountain"
 MAX_LEG_M = 50_000.0
-# Attente entre deux calculs d'une recherche de boucle.
+# Attente entre deux calculs d'une recherche, sur le service public.
 _PAUSE_S = 1.0
+# Calculs d'une recherche de boucles : (minimum, maximum).
+_PUBLIC_ROUTES = (0, 11)
+_LOCAL_ROUTES = (20, 150)
 
 Fetcher = Callable[[str, dict[str, Any]], httpx.Response]
 
@@ -39,6 +46,14 @@ class RouteLegError(RuntimeError):
 
 class RouteServiceError(RouteLegError, RoutingUnavailable):
     """Le service d'itinéraires est en panne ou injoignable."""
+
+
+class _UnknownArea(RouteServiceError):
+    """Zone absente des cartes installées."""
+
+
+def _local_url() -> str:
+    return os.getenv("OPENCOACH_BROUTER_URL") or LOCAL_BROUTER_URL
 
 
 def _get(url: str, params: dict[str, Any]) -> httpx.Response:
@@ -56,11 +71,18 @@ def trail_route(
 ) -> RoutedTrack:
     """Itinéraire à pied passant par ces points, par les sentiers et chemins."""
 
+    try:
+        return _route_on(_local_url(), positions, fetch)
+    except RouteServiceError:
+        return _route_on(PUBLIC_BROUTER_URL, positions, fetch)
+
+
+def _route_on(url: str, positions: list[tuple[float, float]], fetch: Fetcher) -> RoutedTrack:
     if any(haversine_m(*start, *end) > MAX_LEG_M for start, end in zip(positions, positions[1:])):
         raise RouteLegError("Ces deux points sont trop éloignés (50 km au plus) : ajoute un point entre les deux.")
     try:
         response = fetch(
-            os.getenv("OPENCOACH_BROUTER_URL") or BROUTER_URL,
+            url,
             {
                 "lonlats": "|".join(f"{longitude},{latitude}" for latitude, longitude in positions),
                 "profile": _PROFILE,
@@ -72,6 +94,8 @@ def trail_route(
         raise RouteServiceError("Le calcul d'itinéraire ne répond pas.") from exc
     if response.status_code in (403, 429):
         raise RouteServiceError("Trop de calculs d'itinéraire à la suite : réessaie dans quelques minutes.")
+    if response.status_code == 400 and "datafile" in response.text:
+        raise _UnknownArea("Cette zone n'est pas sur la carte.")
     if response.status_code == 400:
         raise RouteLegError("Aucun chemin trouvé entre ces deux points.")
     try:
@@ -121,28 +145,49 @@ def trail_leg(
     return trail_route([start, end], fetch=fetch).points
 
 
-def loop_router(
-    *,
-    fetch: Fetcher = _get,
-    pause: Callable[[float], None] = time.sleep,
-) -> Callable[[list[tuple[float, float]]], RoutedTrack | None]:
-    """Calculs en série, espacés pour ménager le service public."""
+class LoopRouter:
+    """Calculs d'une recherche de boucles, tous sur le même service.
 
-    first = True
+    Sur la VM, des dizaines d'essais sans attente ; sur le service public,
+    peu de calculs, en série et espacés, pour rester dans ses limites.
+    """
 
-    def route(positions: list[tuple[float, float]]) -> RoutedTrack | None:
-        nonlocal first
-        if not first:
-            pause(_PAUSE_S)
-        first = False
+    def __init__(
+        self,
+        start: tuple[float, float],
+        *,
+        fetch: Fetcher = _get,
+        pause: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self._fetch = fetch
+        self._pause = pause
+        self._calls = 0
+        self.local = self._local_answers(start)
+        self._url = _local_url() if self.local else PUBLIC_BROUTER_URL
+        self.min_routes, self.max_routes = _LOCAL_ROUTES if self.local else _PUBLIC_ROUTES
+
+    def _local_answers(self, start: tuple[float, float]) -> bool:
         try:
-            return trail_route(positions, fetch=fetch)
+            _route_on(_local_url(), [start, (start[0] + 0.003, start[1])], self._fetch)
+        except RouteServiceError:
+            return False
+        except RouteLegError:
+            pass
+        return True
+
+    def __call__(self, positions: list[tuple[float, float]]) -> RoutedTrack | None:
+        if self._calls and not self.local:
+            self._pause(_PAUSE_S)
+        self._calls += 1
+        try:
+            return _route_on(self._url, positions, self._fetch)
+        except _UnknownArea:
+            # Un point de la boucle sort des cartes : essayer une autre boucle.
+            return None
         except RouteServiceError:
             raise
         except RouteLegError:
             return None
-
-    return route
 
 
 def search_places(

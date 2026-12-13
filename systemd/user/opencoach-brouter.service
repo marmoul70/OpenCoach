@@ -1,0 +1,16 @@
+[Unit]
+Description=Calcul d'itinéraires BRouter (OpenCoach, page Navigation)
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/opt/brouter
+# Écoute locale seulement : segments, profils, port, calculs simultanés, adresse.
+ExecStart=%h/.local/opt/brouter/jre/bin/java -Xmx320M -Xms64M -DmaxRunningTime=60 -cp brouter.jar btools.server.RouteServer segments4 profiles2 customprofiles 17777 2 127.0.0.1
+Restart=always
+RestartSec=10
+# java s'arrête sur SIGTERM avec le code 143.
+SuccessExitStatus=143
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

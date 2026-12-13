@@ -327,7 +327,7 @@ bash ./scripts/maintenance/shellcheck.sh
    un GPX sur carte Leaflet (fonds Relief OpenTopoMap, Plan IGN, Photo IGN, OpenStreetMap : `mapLayers.ts`, CSP `img-src`). Un parcours
    (table `planned_routes`, migration `a4c6e8b0d2f3`) = points (`anchors`) + un tronçon figé entre deux points (`legs`) : déplacer un point
    ne recalcule que ses voisins, un GPX importé est découpé tous les ~400 m ou plus (`planning/planned_route.py`). Tronçons par les
-   chemins via BRouter (brouter.de, sans clé, `OPENCOACH_BROUTER_URL` pour une instance à soi) ou en ligne droite (altitude IGN),
+   chemins via BRouter (point 41) ou en ligne droite (altitude IGN),
    appelés par le serveur (`integrations/route_planner.py`, seules les coordonnées partent). `api/planned_routes.py` (`/api/routes`,
    `/leg`, `/import`, `/{id}/gpx`). Un parcours peut remplacer le GPX d'une course. Partage de fichier commun : `core/files/shareFile.ts`.
    Pas d'envoi direct de parcours à la montre : l'athlète importe le GPX dans l'application COROS.
@@ -336,9 +336,14 @@ bash ./scripts/maintenance/shellcheck.sh
    (`services/route_suggestions.py` : distance = durée × allure en km-effort des 120 derniers jours − D+/100 ; D+ habituel si la séance n'en
    fixe pas). Recherche déterministe `planning/route_suggestion.py` : boucles à vol d'oiseau notées sur une grille d'altitudes IGN
    (41 × 41 en un appel ; Open-Meteo en secours seulement : chaque point compte dans le quota horaire partagé avec la météo), puis
-   11 calculs BRouter au plus, **un à la fois et espacés** : brouter.de ralentit puis répond 403 en cas de rafale, ne jamais paralléliser
-   ni contourner. Écart accepté ±10/15/20 % au choix de l'athlète (15 par défaut, 50 m mini sur le D+) : arrêt dès trois boucles
+   les vrais chemins : 20 à 150 calculs sur la VM ; sur brouter.de (secours), 11 au plus, **un à la fois et espacés** : il ralentit puis
+   répond 403 en cas de rafale, ne jamais paralléliser ni contourner. Écart accepté ±10/15/20 % au choix de l'athlète (15 par défaut, 50 m mini sur le D+) : arrêt dès trois boucles
    dans l'écart. Tourne dans un fil à part, en mémoire (`POST/GET /api/routes/suggestions`), l'écran suit l'avancement.
+41. ✅ BRouter sur la VM, sans sudo : `scripts/maintenance/install-brouter.sh` (rejouable ; Java Temurin, BRouter 1.7.10, cartes de France,
+   ~935 Mo dans `~/.local/opt/brouter`), service utilisateur `opencoach-brouter` (`systemd/user/`, 127.0.0.1:17777) et cartes rafraîchies
+   le 5 de chaque mois (`opencoach-brouter-maps.timer`). `integrations/route_planner.py` essaie la VM, puis brouter.de si elle ne répond
+   pas ou si la zone est hors des cartes ; une recherche de boucles reste sur un seul service (`LoopRouter`). Le service ne survit à la
+   fermeture des sessions qu'après `sudo loginctl enable-linger marmoul`, à lancer une fois par l'athlète.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -28,10 +28,10 @@ MAX_SUGGESTIONS = 3
 # Grille d'altitudes : fine si le service suit, grossière sinon.
 _GRID_SIDES = (41, 17)
 _HEADINGS = 24
-# Calculs d'itinéraire par demande : le service public limite le débit.
-_MAX_ROUTES = 11
 # Boucles différentes essayées avant d'ajuster les meilleures.
 _EXPLORATION = 4
+# Avec beaucoup de calculs, une part plus large d'essais différents.
+_EXPLORATION_SHARE = 0.3
 # Malus d'une direction déjà essayée, en écart de D+ : 15 % par essai.
 _VISIT_PENALTY = 0.15
 # Remises à la bonne taille d'une même boucle.
@@ -241,12 +241,13 @@ class _Result:
 class _Search:
     """État de la recherche : essais faits et corrections apprises."""
 
-    def __init__(self, start: Position, distance_km: float, gain_m: float, grid: ElevationGrid, tolerance: float) -> None:
+    def __init__(self, start: Position, distance_km: float, gain_m: float, grid: ElevationGrid, tolerance: float, exploration: int) -> None:
         self.start = start
         self.distance_km = distance_km
         self.gain_m = gain_m
         self.grid = grid
         self.tolerance = tolerance
+        self.exploration = exploration
         self.base = _base_loops()
         self.results: list[_Result] = []
         self.sectors: list[int] = []
@@ -256,7 +257,7 @@ class _Search:
         self.climbings: list[float] = []
 
     def next_loop(self, attempt: int) -> tuple[int, Loop]:
-        if attempt >= _EXPLORATION:
+        if attempt >= self.exploration:
             resized = self._resized()
             if resized is not None:
                 return resized
@@ -366,12 +367,16 @@ def suggest_loops(
     elevations: Callable[[list[Position]], list[float | None]],
     route: Callable[[list[Position]], RoutedTrack | None],
     tolerance: float = DEFAULT_TOLERANCE,
+    min_routes: int = 0,
+    max_routes: int = 11,
     progress: Callable[[int, int, list[Suggestion]], None] = lambda done, total, best: None,
 ) -> list[Suggestion]:
     """Jusqu'à trois boucles différentes, la plus proche de la demande d'abord.
 
     ``route`` rend None sans chemin possible et lève ``RoutingUnavailable``
     si le service s'arrête : les boucles déjà trouvées sont alors rendues.
+    ``min_routes`` : essais faits même si trois boucles conviennent déjà,
+    pour garder les plus agréables.
     ``progress`` reçoit, avant chaque calcul, les meilleures boucles du moment.
     """
 
@@ -380,13 +385,14 @@ def suggest_loops(
         grid = ElevationGrid(half, elevations(ElevationGrid.positions(start, half, side)))
         if grid.usable:
             break
-    search = _Search(start, distance_km, elevation_gain_m, grid, tolerance)
+    exploration = max(_EXPLORATION, round(max_routes * _EXPLORATION_SHARE))
+    search = _Search(start, distance_km, elevation_gain_m, grid, tolerance, exploration)
     deadline = time.monotonic() + _TIME_LIMIT_S
 
-    for attempt in range(_MAX_ROUTES):
+    for attempt in range(max_routes):
         best = _distinct(search.results, distance_km)
-        progress(attempt, _MAX_ROUTES, best)
-        if len(best) == MAX_SUGGESTIONS and all(item.within for item in best):
+        progress(attempt, max_routes, best)
+        if attempt >= min_routes and len(best) == MAX_SUGGESTIONS and all(item.within for item in best):
             break
         if time.monotonic() > deadline:
             break

@@ -203,12 +203,12 @@ def _day_possible(session: TrainingSession, day: DayAvailability, race_dates: fr
 
 
 def _can_share_day(session: TrainingSession, same_day: tuple[TrainingSession, ...]) -> bool:
-    """Une grosse séance reste seule ; pas de renforcement le même jour."""
+    """Une grosse séance reste seule : ni renforcement ni footing en plus."""
 
     moving = classify_session_load(session)
     if moving in MAJOR_CLASSES:
         return not same_day
-    return moving != "strength" or not any(is_major(item) for item in same_day)
+    return not any(is_major(item) for item in same_day)
 
 
 def _plan_exchange(

@@ -141,6 +141,10 @@ class WeeklyTrainingPersistenceService:
                 slot_id=generated.slot_id,
             )
             for generated in week.sessions
+            # Créneau recalculé sur un jour déjà passé : il ne sera pas écrit,
+            # la séance qu'il remplace ne doit pas rester en double.
+            if reconcile_from_date is None
+            or generated.date >= reconcile_from_date
         }
 
         _remove_obsolete_generated_sessions(
@@ -250,6 +254,13 @@ class WeeklyTrainingPersistenceService:
                 )
             )
 
+            if existing is None and _duplicates_athlete_move(
+                mapped,
+                existing_sessions=existing_sessions,
+                generated_planning_keys=generated_planning_keys,
+            ):
+                continue
+
             try:
                 validate_training_session_prescription(
                     mapped
@@ -276,6 +287,38 @@ class WeeklyTrainingPersistenceService:
         return tuple(
             persisted
         )
+
+
+def _duplicates_athlete_move(
+    generated: TrainingSession,
+    *,
+    existing_sessions: list[TrainingSession],
+    generated_planning_keys: set[str],
+) -> bool:
+    """La semaine refaite doublerait une séance déplacée par l'athlète.
+
+    Quand la phase change (course ajoutée, semaine réduite), les créneaux
+    changent d'identité : la sortie longue déplacée resterait, et une seconde
+    viendrait s'y ajouter. Deux courses le même jour sont évitées aussi.
+    """
+
+    def is_run(session_type: str) -> bool:
+        return not session_type.startswith("strength")
+
+    return any(
+        is_athlete_move(session)
+        and session.status == "planned"
+        and session.planning_key not in generated_planning_keys
+        and (
+            session.type == generated.type
+            or (
+                session.date == generated.date
+                and is_run(session.type)
+                and is_run(generated.type)
+            )
+        )
+        for session in existing_sessions
+    )
 
 
 def _find_existing_session(

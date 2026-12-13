@@ -179,9 +179,27 @@ def apply_weekly_adaptation_to_planning_result(
             )
         )
 
+    # La plage suit la cible plafonnée : sinon la cible passe sous son propre
+    # minimum et la semaine ne peut pas être enregistrée.
+    load_share = (
+        capped_target_load / envelope.target_load
+        if capped_target_load is not None and envelope.target_load
+        else 1.0
+    )
+
     adapted_envelope = replace(
         envelope,
         target_load=capped_target_load,
+        load_min=(
+            None
+            if envelope.load_min is None
+            else envelope.load_min * load_share
+        ),
+        load_max=(
+            None
+            if envelope.load_max is None
+            else envelope.load_max * load_share
+        ),
         # Récupération imposée par une surcharge : c'est la semaine allégée
         # du cycle, la suivante repart en charge.
         week_type=(

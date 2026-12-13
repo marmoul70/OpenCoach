@@ -30,6 +30,9 @@ class IdleHistory:
     # Un programme existait cette semaine, et trois semaines plus tôt.
     planned_this_week: bool
     planned_three_weeks_ago: bool
+    # Arrêt déclaré (blessure, maladie) qui se termine : ce n'est pas un
+    # compte abandonné, le programme doit être prêt pour la reprise.
+    returning_from_stop: bool = False
 
 
 def missing_profile_settings(training) -> tuple[str, ...]:
@@ -57,7 +60,7 @@ def reason_not_to_plan(history: IdleHistory) -> str | None:
 
     if history.next_week_planned:
         return "Le programme de la semaine suivante existe déjà."
-    if history.recently_active:
+    if history.recently_active or history.returning_from_stop:
         return None
     if not history.planned_this_week:
         return "Aucun programme en cours et aucune activité récente."

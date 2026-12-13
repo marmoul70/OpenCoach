@@ -35,7 +35,14 @@ from opencoach.coaching.programme import (
     missing_profile_settings,
     reason_not_to_plan,
 )
+from opencoach.coaching.constraint_impact import (
+    PHYSIOLOGICAL_CONSTRAINT_TYPES,
+    blocked_training_dates,
+)
 from opencoach.coaching.training_cycle import usual_weekly_load
+from opencoach.database.repositories.sql_athlete_constraint import (
+    SqlAthleteConstraintRepository,
+)
 from opencoach.database.repositories.sql_race import SqlRaceRepository
 from opencoach.services.training_cycle import SqlTrainingCycleReader
 from opencoach.training import TrainingStatsService
@@ -238,11 +245,33 @@ class SqlWeeklyDebriefRuntime:
                 or any(
                     session.status == "completed" for session in sessions
                 ),
+                returning_from_stop=self._returns_next_week(
+                    athlete_profile_id, recent_start, week_start
+                ),
                 planned_this_week=planned(0),
                 planned_three_weeks_ago=planned(-3),
             )
         )
         return reason, trained
+
+    def _returns_next_week(
+        self, athlete_profile_id: UUID, recent_start: date, week_start: date
+    ) -> bool:
+        """Arrêt déclaré récemment, et terminé avant la fin de la semaine
+        prochaine : l'athlète ne s'entraînait pas, mais revient."""
+
+        next_week = week_start + timedelta(days=7)
+        constraints = tuple(
+            SqlAthleteConstraintRepository(self.database).list_overlapping(
+                athlete_profile_id, recent_start, next_week + timedelta(days=6)
+            )
+        )
+        stopped = any(
+            item.constraint_type in PHYSIOLOGICAL_CONSTRAINT_TYPES
+            and item.start_date < next_week
+            for item in constraints
+        )
+        return stopped and len(blocked_training_dates(constraints, next_week)) < 7
 
     def build_closure_service(
         self,

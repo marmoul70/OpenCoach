@@ -18,6 +18,10 @@ from opencoach.api.coaching.dependencies import (
 )
 from opencoach.coaching.generation import (
     CurrentWeekPlanningService,
+    ExistingTrainingSessionConflictError,
+    WeeklyPlanningContextError,
+    WeeklyTrainingGenerationError,
+    WeeklyTrainingPersistenceError,
 )
 from opencoach.database.repositories import (
     RaceRepositoryError,
@@ -78,52 +82,83 @@ def race_affects_current_trajectory(
     )
 
 
+_PLANNING_ERRORS = (
+    ExistingTrainingSessionConflictError,
+    WeeklyPlanningContextError,
+    WeeklyTrainingGenerationError,
+    WeeklyTrainingPersistenceError,
+    ValueError,
+)
+
+# Une course aussi proche change les séances de la semaine en cours : jour
+# réservé, veilles protégées.
+_NEAR_RACE_DAYS = 13
+
+_TOO_SHORT_MESSAGE = (
+    "Cette course est trop proche pour suivre le rythme "
+    "de progression prévu. Elle est bien enregistrée, "
+    "mais le planning n'a pas pu être recalculé."
+)
+
+
+def _is_near(race: Race) -> bool:
+    return (
+        race.status == "planned"
+        and 0 <= (race.date - date.today()).days <= _NEAR_RACE_DAYS
+    )
+
+
 def refresh_current_week_for_race(
     *,
     race: Race,
     athlete_profile_id: UUID,
     planning_service: CurrentWeekPlanningService,
+    previous: Race | None = None,
 ) -> str | None:
-    """Régénère la semaine et signale une préparation trop courte."""
+    """Régénère la semaine et signale une préparation trop courte.
 
-    if not race_affects_current_trajectory(
-        race
-    ):
+    Objectif principal à toute date ; course de préparation quand elle touche
+    la semaine en cours. ``previous`` : la course avant modification.
+    """
+
+    primary = race_affects_current_trajectory(race)
+    near = _is_near(race) or (previous is not None and _is_near(previous))
+    if not primary and not near:
         return None
 
-    available_days = (
-        race.date
-        - date.today()
-    ).days
-    available_weeks = max(
-        1,
-        (available_days + 6) // 7,
+    available_days = (race.date - date.today()).days
+    too_short = primary and (
+        max(1, (available_days + 6) // 7)
+        < calculate_minimum_preparation_weeks()
     )
-
-    if available_weeks < calculate_minimum_preparation_weeks():
-        return (
-            "Cette course est trop proche pour suivre le rythme "
-            "de progression prévu. Elle est bien enregistrée, "
-            "mais le planning n'a pas pu être recalculé."
-        )
+    if too_short and not near:
+        return _TOO_SHORT_MESSAGE
 
     try:
         planning_service.refresh(
-            athlete_profile_id=(
-                athlete_profile_id
-            ),
+            athlete_profile_id=athlete_profile_id,
             reference_date=date.today(),
             additional_context=(
-                "course principale modifiée",
+                "course principale modifiée"
+                if primary
+                else "course de préparation proche modifiée",
             ),
         )
     except InsufficientPreparationTimeError:
+        return _TOO_SHORT_MESSAGE
+    except _PLANNING_ERRORS:
+        # La course est enregistrée : un profil incomplet ou une semaine
+        # impossible à refaire ne doit pas la faire passer pour perdue.
         return (
-            "Cette course est trop proche pour suivre le rythme "
-            "de progression prévu. Elle est bien enregistrée, "
-            "mais le planning n'a pas pu être recalculé."
+            "Cette course est bien enregistrée, mais ta semaine "
+            "n'a pas pu être recalculée."
         )
 
+    if too_short:
+        return (
+            "Cette course est trop proche pour une vraie préparation : "
+            "ta semaine a été allégée pour arriver en forme."
+        )
     return None
 
 
@@ -853,6 +888,7 @@ def update_race(
 
     planning_warning = refresh_current_week_for_race(
         race=updated_race,
+        previous=existing,
         athlete_profile_id=(
             athlete_profile_id
         ),
@@ -907,6 +943,7 @@ def delete_race(
             race_affects_current_trajectory(
                 existing
             )
+            or _is_near(existing)
         )
 
         repository.delete_race(
@@ -935,15 +972,19 @@ def delete_race(
         ) from exc
 
     if affects_trajectory:
-        planning_service.refresh(
-            athlete_profile_id=(
-                athlete_profile_id
-            ),
-            reference_date=date.today(),
-            additional_context=(
-                "course principale supprimée",
-            ),
-        )
+        try:
+            planning_service.refresh(
+                athlete_profile_id=athlete_profile_id,
+                reference_date=date.today(),
+                additional_context=(
+                    "course principale supprimée"
+                    if race_affects_current_trajectory(existing)
+                    else "course de préparation proche supprimée",
+                ),
+            )
+        except _PLANNING_ERRORS:
+            # La course est bien supprimée : la semaine reste telle quelle.
+            pass
 
     return Response(
         status_code=204,

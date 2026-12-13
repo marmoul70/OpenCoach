@@ -20,7 +20,9 @@ from opencoach.planning.sessions.intent import (
     SessionIntentImportance,
 )
 from opencoach.planning.stimulus.training import (
+    StimulusLoadCategory,
     TrainingStimulus,
+    stimulus_load_category,
 )
 from opencoach.planning.sessions.families import (
     session_intent_family,
@@ -394,6 +396,14 @@ _FUNCTIONAL_MINIMUM_BY_STIMULUS = {
 QUALITY_SESSION_MINUTES = 50
 
 
+# Volume restant sans footing pour l'accueillir : une séance de qualité ne
+# s'allonge pas au-delà, la semaine reste plutôt un peu plus courte.
+_QUALITY_MAXIMUM_MINUTES = 90
+
+# En dessous, un renforcement ne contient plus ni série ni échauffement utile.
+_STRENGTH_MINIMUM_MINUTES = 15
+
+
 def useful_week_minutes(
     *,
     slots: tuple[WeeklySessionIntentSlot, ...],
@@ -715,18 +725,36 @@ def _resolve_slot_duration(
 def _minimum_duration(
     slot: WeeklySessionIntentSlot,
 ) -> int:
-    return (
+    minimum = (
         slot.intent.duration_min_minutes
         if slot.intent.duration_min_minutes
         is not None
         else 15
     )
 
+    if (
+        session_intent_family(slot.intent) is StimulusFamily.STRENGTH
+        and (
+            slot.duration_available_minutes is None
+            or slot.duration_available_minutes >= _STRENGTH_MINIMUM_MINUTES
+        )
+    ):
+        return max(minimum, _STRENGTH_MINIMUM_MINUTES)
+
+    return minimum
+
 
 def _maximum_duration(
     slot: WeeklySessionIntentSlot,
 ) -> int | None:
     candidates: list[int] = []
+
+    if (
+        slot.intent.primary_stimulus is not TrainingStimulus.RACE_SPECIFIC
+        and stimulus_load_category(slot.intent.primary_stimulus)
+        is StimulusLoadCategory.QUALITY
+    ):
+        candidates.append(_QUALITY_MAXIMUM_MINUTES)
 
     if (
         slot.intent.duration_max_minutes

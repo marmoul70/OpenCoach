@@ -32,6 +32,7 @@ export const RACE_TOPICS: HelpTopic[] = [
       ['Courses passées', 'Tes résultats et leurs bilans.'],
     ],
     tips: [
+      'Même pour un trail, chaque semaine de travail à deux séances de qualité contient du seuil en courant, sur terrain roulant. L’autre séance travaille la montée ou la descente.',
       'Le coach avance vers chaque course à tour de rôle. Pour une course longue, les séances se rapprochent d’elle environ sept semaines avant ; pour une course courte, quatre semaines avant.',
       'La sortie longue s’allonge d’environ 10 % à la fois. Si le délai est trop court pour la durée idéale, le coach vise ce qui est atteignable sans brûler d’étape.',
       'Le message « préparation trop courte » signale que la course est proche : elle est gardée, mais le coach a peu de temps pour te préparer.',

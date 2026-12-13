@@ -1,8 +1,8 @@
-"""Routes du contrôle de volume hebdomadaire.
+"""Routes du volume hebdomadaire.
 
-Le volume déclaré par l'athlète est un repère. Quand une semaine le
-dépasse, l'athlète valide le dépassement ou demande une semaine
-réduite : la semaine est alors régénérée, plafonnée au volume déclaré.
+Le volume déclaré par l'athlète est une moyenne. Quand le temps manque,
+l'athlète indique le temps disponible et la semaine est refaite ; le
+programme complet peut être remis à tout moment.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from fastapi import (
     Depends,
     HTTPException,
 )
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from opencoach.authentication.dependencies import (
@@ -34,7 +34,7 @@ from opencoach.coaching.generation import (
 from opencoach.coaching.volume_check import (
     WeeklyVolumeStatus,
     build_weekly_volume_status,
-    format_volume_overrun_message,
+    format_big_week_message,
 )
 from opencoach.database.repositories import (
     ProfileRepositoryError,
@@ -60,6 +60,10 @@ router = APIRouter(
 )
 
 
+# En dessous, il ne reste pas assez de temps pour une séance utile.
+_MIN_REMAINING_MINUTES = 30
+
+
 class WeeklyVolumeResponse(BaseModel):
     week_start: date
     week_end: date
@@ -69,12 +73,15 @@ class WeeklyVolumeResponse(BaseModel):
     overrun_minutes: int
     overrun: bool
     decision: str | None
-    requires_decision: bool
+    done_minutes: int
+    has_plan: bool
     message: str | None
 
 
 class WeeklyVolumeDecisionRequest(BaseModel):
-    decision: Literal["accepted", "reduced"]
+    # full : programme complet ; reduced : adapté au temps disponible.
+    decision: Literal["full", "reduced"]
+    available_minutes: int | None = Field(default=None, ge=60, le=1800)
 
 
 def _monday(value: date) -> date:
@@ -126,8 +133,9 @@ def _response(status: WeeklyVolumeStatus) -> WeeklyVolumeResponse:
         overrun_minutes=status.overrun_minutes,
         overrun=status.overrun,
         decision=status.decision,
-        requires_decision=status.requires_decision,
-        message=format_volume_overrun_message(status),
+        done_minutes=status.done_minutes,
+        has_plan=status.has_plan,
+        message=format_big_week_message(status),
     )
 
 
@@ -171,7 +179,7 @@ def decide_weekly_volume(
         get_generate_planned_training_week_service
     ),
 ) -> WeeklyVolumeResponse:
-    """Valide le dépassement ou régénère une semaine réduite."""
+    """Refait la semaine selon le temps disponible, ou en entier."""
 
     week_start = _monday(week_start)
     today = date.today()
@@ -183,24 +191,35 @@ def decide_weekly_volume(
         )
 
     declared = _declared_minutes(db, user_id)
-    if payload.decision == "reduced" and not declared:
+    available = payload.available_minutes or declared
+    if payload.decision == "reduced" and not available:
         raise HTTPException(
             status_code=422,
-            detail=(
-                "Renseigne ton volume hebdomadaire dans le profil "
-                "pour pouvoir réduire la semaine."
-            ),
+            detail="Indique le temps que tu as cette semaine.",
+        )
+    current = _volume_status(
+        db=db,
+        athlete_profile_id=athlete_profile_id,
+        week_start=week_start,
+        declared_minutes=declared,
+    )
+    if (
+        payload.decision == "reduced"
+        and available - current.done_minutes < _MIN_REMAINING_MINUTES
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Tu as déjà fait ce temps cette semaine : annule plutôt les séances restantes.",
         )
 
     plans = SqlWeeklyTrainingPlanRepository(db)
+    previous = plans.get_plan_for_week(athlete_profile_id, week_start)
     saved = plans.set_volume_decision(
         athlete_profile_id,
         week_start,
-        decision=payload.decision,
+        decision="reduced" if payload.decision == "reduced" else None,
         cap_minutes=(
-            float(declared)
-            if payload.decision == "reduced" and declared
-            else None
+            float(available) if payload.decision == "reduced" else None
         ),
     )
     if saved is None:
@@ -209,42 +228,43 @@ def decide_weekly_volume(
             detail="Aucun plan pour cette semaine.",
         )
 
-    if payload.decision == "reduced":
-        planning_date = max(today, week_start)
-        try:
-            prepared = context_builder.build(
-                athlete_profile_id=athlete_profile_id,
-                planning_date=planning_date,
-                trajectory_start_date=min(_monday(today), week_start),
-            )
-            generation_service.execute(
-                athlete_profile_id=athlete_profile_id,
-                planning_input=prepared.planning_input,
-                physiological_reference_date=planning_date,
-                sport_disciplines=prepared.sport_disciplines,
-                reconcile_from_date=planning_date,
-                additional_context=(
-                    "Semaine réduite à la demande de l'athlète.",
-                ),
-            )
-        except (
-            WeeklyPlanningContextError,
-            ExistingTrainingSessionConflictError,
-            WeeklyTrainingGenerationError,
-            WeeklyTrainingPersistenceError,
-            ValueError,
-        ) as exc:
-            # La semaine n'a pas pu être régénérée : on annule la décision.
-            plans.set_volume_decision(
-                athlete_profile_id,
-                week_start,
-                decision=None,
-                cap_minutes=None,
-            )
-            raise HTTPException(
-                status_code=409,
-                detail=str(exc),
-            ) from exc
+    planning_date = max(today, week_start)
+    try:
+        prepared = context_builder.build(
+            athlete_profile_id=athlete_profile_id,
+            planning_date=planning_date,
+            trajectory_start_date=min(_monday(today), week_start),
+        )
+        generation_service.execute(
+            athlete_profile_id=athlete_profile_id,
+            planning_input=prepared.planning_input,
+            physiological_reference_date=planning_date,
+            sport_disciplines=prepared.sport_disciplines,
+            reconcile_from_date=planning_date,
+            additional_context=(
+                "Semaine réduite à la demande de l'athlète."
+                if payload.decision == "reduced"
+                else "Programme complet remis par l'athlète.",
+            ),
+        )
+    except (
+        WeeklyPlanningContextError,
+        ExistingTrainingSessionConflictError,
+        WeeklyTrainingGenerationError,
+        WeeklyTrainingPersistenceError,
+        ValueError,
+    ) as exc:
+        # La semaine n'a pas pu être régénérée : on annule la décision.
+        plans.set_volume_decision(
+            athlete_profile_id,
+            week_start,
+            decision=previous.volume_decision,
+            cap_minutes=previous.volume_cap_minutes,
+        )
+        raise HTTPException(
+            status_code=409,
+            detail=str(exc),
+        ) from exc
 
     return _response(
         _volume_status(

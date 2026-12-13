@@ -1,8 +1,9 @@
-"""Contrôle du volume hebdomadaire par rapport au volume déclaré.
+"""Volume d'une semaine et temps disponible de l'athlète.
 
-Le volume déclaré dans le profil est un repère, pas une limite : une
-grosse semaine de préparation peut le dépasser. Le dépassement est
-signalé à l'athlète, qui le valide ou demande une semaine réduite.
+Le volume déclaré dans le profil est une moyenne, pas une limite : pour
+progresser, certaines semaines le dépassent. Le coach n'a rien à faire
+valider ; c'est l'athlète qui dit quand le temps manque, et la semaine est
+alors refaite avec le temps disponible.
 
 Règles déterministes, aucun appel à un modèle de langage.
 """
@@ -19,8 +20,6 @@ from opencoach.models import TrainingSession, WeeklyTrainingPlan
 # Tolérance avant de signaler un dépassement (10 %).
 VOLUME_OVERRUN_TOLERANCE = 1.10
 
-VOLUME_DECISIONS = ("accepted", "reduced")
-
 _COUNTED_STATUSES = frozenset({"planned", "completed"})
 
 
@@ -36,7 +35,9 @@ class WeeklyVolumeStatus:
     overrun_minutes: int
     overrun: bool
     decision: str | None
-    requires_decision: bool
+    # Temps déjà passé cette semaine (séances faites).
+    done_minutes: int = 0
+    has_plan: bool = False
 
 
 def build_weekly_volume_status(
@@ -83,19 +84,23 @@ def build_weekly_volume_status(
         ),
         overrun=overrun,
         decision=decision,
-        requires_decision=overrun and decision is None and plan is not None,
+        has_plan=plan is not None,
+        done_minutes=sum(
+            session.duration_minutes or 0
+            for session in counted
+            if session.status == "completed"
+        ),
     )
 
 
-def format_volume_overrun_message(status: WeeklyVolumeStatus) -> str | None:
-    """Message court à afficher ou à notifier en cas de dépassement."""
+def format_big_week_message(status: WeeklyVolumeStatus) -> str | None:
+    """Annonce courte d'une grosse semaine, sans rien demander."""
 
-    if not status.requires_decision or status.declared_minutes is None:
+    if not status.overrun or status.decision == "reduced":
         return None
     return (
-        f"Semaine chargée : {_format(status.planned_minutes)} prévues pour "
-        f"{_format(status.declared_minutes)} habituelles. "
-        "Valide ce dépassement ou demande une semaine réduite."
+        f"Grosse semaine : {_format(status.planned_minutes)} prévues. "
+        "Si tu n'as pas le temps de tout faire, dis-le dans le Plan."
     )
 
 

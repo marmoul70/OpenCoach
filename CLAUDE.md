@@ -375,6 +375,13 @@ bash ./scripts/maintenance/shellcheck.sh
    blessure). Charge et récupération restent celles de la saison. Sortie longue : +10 % (10 à 20 min) depuis la plus longue récente
    (`long_run_capacity_minutes`, effort isolé borné à +15 %), objectif annoncé = celui qui est atteignable. Affûtage : footing ≤ 60 min, rappel de
    seuil ≤ 45 min, jamais le lundi. `api/coach.py` (trajectoire) applique les mêmes règles que le programme : modifier les deux ensemble.
+48. ✅ Volume du profil = **moyenne, jamais un maximum** (choix de l'athlète) : plus aucune validation de dépassement, le coach fait progresser
+   et annonce seulement une grosse semaine. C'est l'athlète qui dit « Pas le temps de tout faire ? » (`WeeklyVolumeBanner.tsx`, toute semaine en
+   cours ou à venir) : `POST /api/coach/weeks/{lundi}/volume` avec `decision` `reduced` + `available_minutes` (temps total, séances faites
+   comprises) ou `full` pour tout remettre. On retire des séances plutôt que de les écourter (`_keep_most_useful_slots` : sortie longue, une
+   qualité, renforcement, footing, 2e qualité en dernier). Trail : en développement et spécifique, **toujours un seuil en courant** sur terrain
+   roulant quand il y a deux séances de qualité, l'autre en relief (`trail_rotation.py`, demande de l'athlète : ne pas tout remplacer par des
+   côtes) ; sorties longues avec blocs au seuil 1 en courant.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

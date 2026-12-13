@@ -1,161 +1,80 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react'
-import {
-  afterEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import {
-  WeeklyVolumeBanner,
-} from './WeeklyVolumeBanner'
+vi.mock('./weeklyVolumeApi', async (importOriginal) => ({
+  ...await importOriginal<typeof import('./weeklyVolumeApi')>(),
+  fetchWeeklyVolume: vi.fn(),
+  decideWeeklyVolume: vi.fn(),
+}))
 
-vi.mock('./weeklyVolumeApi', async (importOriginal) => {
-  const original =
-    await importOriginal<typeof import('./weeklyVolumeApi')>()
+import { WeeklyVolumeBanner } from './WeeklyVolumeBanner'
+import { decideWeeklyVolume, fetchWeeklyVolume, timeChoices } from './weeklyVolumeApi'
+import type { WeeklyVolume } from './weeklyVolumeApi'
 
-  return {
-    ...original,
-    fetchWeeklyVolume: vi.fn(),
-    decideWeeklyVolume: vi.fn(),
-  }
+
+const volume = (overrides: Partial<WeeklyVolume> = {}): WeeklyVolume => ({
+  weekStart: '2027-01-04', declaredMinutes: 300, plannedMinutes: 400, longRunMinutes: 200,
+  overrunMinutes: 100, overrun: true, decision: null, doneMinutes: 0, hasPlan: true, message: null,
+  ...overrides,
 })
 
-import {
-  decideWeeklyVolume,
-  fetchWeeklyVolume,
-} from './weeklyVolumeApi'
-
-import type {
-  WeeklyVolume,
-} from './weeklyVolumeApi'
-
-
-function volume(
-  overrides: Partial<WeeklyVolume> = {},
-): WeeklyVolume {
-  return {
-    weekStart: '2027-01-04',
-    declaredMinutes: 300,
-    plannedMinutes: 400,
-    longRunMinutes: 200,
-    overrunMinutes: 100,
-    overrun: true,
-    decision: null,
-    requiresDecision: true,
-    message: null,
-    ...overrides,
-  }
+function show(value: WeeklyVolume, editable = true) {
+  vi.mocked(fetchWeeklyVolume).mockResolvedValue(value)
+  const onWeekChanged = vi.fn()
+  const view = render(<WeeklyVolumeBanner weekStart="2027-01-04" editable={editable} onWeekChanged={onWeekChanged} />)
+  return { ...view, onWeekChanged }
 }
-
 
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
 })
 
-
 describe('WeeklyVolumeBanner', () => {
-  it('propose de valider ou de réduire une semaine chargée', async () => {
-    vi.mocked(fetchWeeklyVolume).mockResolvedValue(volume())
-
-    render(
-      <WeeklyVolumeBanner
-        weekStart="2027-01-04"
-        editable
-        onWeekChanged={vi.fn()}
-      />,
-    )
-
-    expect(
-      await screen.findByText(/6 h 40 prévues/),
-    ).toBeTruthy()
-    expect(screen.getByText('Je valide')).toBeTruthy()
-    expect(screen.getByText('Réduire à 5 h')).toBeTruthy()
+  it('annonce une grosse semaine sans demander de validation', async () => {
+    show(volume())
+    expect(await screen.findByText(/Grosse semaine : 6 h 40/)).toBeTruthy()
+    expect(screen.queryByText(/valide/i)).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('régénère la semaine quand l\'athlète la réduit', async () => {
-    vi.mocked(fetchWeeklyVolume).mockResolvedValue(volume())
-    vi.mocked(decideWeeklyVolume).mockResolvedValue(
-      volume({
-        plannedMinutes: 300,
-        overrun: false,
-        overrunMinutes: 0,
-        decision: 'reduced',
-        requiresDecision: false,
-      }),
-    )
-    const onWeekChanged = vi.fn()
-
-    render(
-      <WeeklyVolumeBanner
-        weekStart="2027-01-04"
-        editable
-        onWeekChanged={onWeekChanged}
-      />,
-    )
-
-    fireEvent.click(
-      await screen.findByText('Réduire à 5 h'),
-    )
-
-    await waitFor(() => {
-      expect(onWeekChanged).toHaveBeenCalledTimes(1)
-    })
-    expect(decideWeeklyVolume).toHaveBeenCalledWith(
-      '2027-01-04',
-      'reduced',
-    )
-    expect(
-      await screen.findByText(/Semaine réduite à ta demande/),
-    ).toBeTruthy()
+  it('refait la semaine avec le temps choisi', async () => {
+    vi.mocked(decideWeeklyVolume).mockResolvedValue(volume({ plannedMinutes: 240, overrun: false, decision: 'reduced' }))
+    const { onWeekChanged } = show(volume())
+    fireEvent.click(await screen.findByText('Pas le temps de tout faire ?'))
+    fireEvent.click(screen.getByRole('button', { name: '4 h' }))
+    await waitFor(() => expect(onWeekChanged).toHaveBeenCalledTimes(1))
+    expect(decideWeeklyVolume).toHaveBeenCalledWith('2027-01-04', 'reduced', 240)
+    expect(await screen.findByText(/adaptée à ton temps : 4 h/)).toBeTruthy()
   })
 
-  it('ne propose rien sans dépassement', async () => {
-    vi.mocked(fetchWeeklyVolume).mockResolvedValue(
-      volume({
-        plannedMinutes: 280,
-        overrun: false,
-        overrunMinutes: 0,
-        requiresDecision: false,
-      }),
-    )
+  it('remet le programme complet', async () => {
+    vi.mocked(decideWeeklyVolume).mockResolvedValue(volume())
+    const { onWeekChanged } = show(volume({ decision: 'reduced', plannedMinutes: 240, overrun: false }))
+    fireEvent.click(await screen.findByText('Remettre le programme complet'))
+    await waitFor(() => expect(onWeekChanged).toHaveBeenCalled())
+    expect(decideWeeklyVolume).toHaveBeenCalledWith('2027-01-04', 'full', undefined)
+  })
 
-    const { container } = render(
-      <WeeklyVolumeBanner
-        weekStart="2027-01-04"
-        editable
-        onWeekChanged={vi.fn()}
-      />,
-    )
+  it('reste utilisable pour une semaine ordinaire', async () => {
+    show(volume({ plannedMinutes: 280, overrun: false }))
+    expect(await screen.findByText('Pas le temps de tout faire ?')).toBeTruthy()
+    expect(screen.queryByText(/Grosse semaine/)).toBeNull()
+  })
 
-    await waitFor(() => {
-      expect(fetchWeeklyVolume).toHaveBeenCalled()
-    })
+  it('ne propose rien pour une semaine passée ou sans programme', async () => {
+    show(volume(), false)
+    expect(await screen.findByText(/Grosse semaine/)).toBeTruthy()
+    expect(screen.queryByRole('button')).toBeNull()
+    cleanup()
+    const { container } = show(volume({ hasPlan: false, plannedMinutes: 200, overrun: false }))
+    await waitFor(() => expect(fetchWeeklyVolume).toHaveBeenCalledTimes(2))
     expect(container.textContent).toBe('')
   })
 
-  it('affiche seulement l\'information pour une semaine passée', async () => {
-    vi.mocked(fetchWeeklyVolume).mockResolvedValue(volume())
-
-    render(
-      <WeeklyVolumeBanner
-        weekStart="2027-01-04"
-        editable={false}
-        onWeekChanged={vi.fn()}
-      />,
-    )
-
-    expect(
-      await screen.findByText(/Grosse semaine/),
-    ).toBeTruthy()
-    expect(screen.queryByText('Je valide')).toBeNull()
+  it('propose des durées sous le programme et pas encore faites', () => {
+    expect(timeChoices(volume({ plannedMinutes: 370 }))).toEqual([300, 240, 180, 120])
+    expect(timeChoices(volume({ plannedMinutes: 370, doneMinutes: 170 }))).toEqual([300, 240])
+    expect(timeChoices(volume({ plannedMinutes: 60 }))).toEqual([])
   })
 })

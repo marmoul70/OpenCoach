@@ -1016,6 +1016,48 @@ def _ensure_useful_sessions(coaching):
     )
 
 
+def _keep_most_useful_slots(slots, cap_minutes: float):
+    """Temps compté : moins de séances, plutôt que des séances écourtées.
+
+    On garde d'abord la sortie longue et une séance de qualité.
+    """
+
+    def rank_and_minutes(slot) -> tuple[int, int]:
+        stimulus = slot.intent.primary_stimulus
+        if stimulus is _TrainingStimulus.LONG_ENDURANCE:
+            return 0, max(60, int(cap_minutes * 0.50))
+        if (
+            _stimulus_load_category(stimulus)
+            is _StimulusLoadCategory.QUALITY
+        ):
+            return 1, 50
+        if stimulus is _TrainingStimulus.STRENGTH_LOWER_BODY:
+            return 2, 15
+        if stimulus is _TrainingStimulus.STRENGTH_CORE:
+            return 4, 15
+        return 3, 40
+
+    ordered = []
+    quality_seen = False
+    for position, slot in enumerate(slots):
+        rank, minutes = rank_and_minutes(slot)
+        if rank == 1:  # séance de qualité
+            # La deuxième séance de qualité passe après les footings.
+            rank = 5 if quality_seen else 1
+            quality_seen = True
+        ordered.append((rank, position, minutes))
+
+    kept: set[int] = set()
+    used = 0
+    for _, position, minutes in sorted(ordered):
+        if not kept or used + minutes <= cap_minutes:
+            kept.add(position)
+            used += minutes
+    return tuple(
+        slot for position, slot in enumerate(slots) if position in kept
+    )
+
+
 def _apply_weekly_duration_cap(
     *,
     coaching,
@@ -1033,15 +1075,25 @@ def _apply_weekly_duration_cap(
 
     long_reference = envelope.long_endurance_reference_minutes
     long_cap = float(int(cap_minutes * _CAPPED_WEEK_LONG_RUN_SHARE / 5) * 5)
+    elevation = envelope.long_run_elevation_gain_m
     if long_reference is not None and long_reference > long_cap:
+        # Sortie plus courte : dénivelé réduit d'autant.
+        if elevation is not None:
+            elevation = float(
+                round(elevation * long_cap / long_reference / 50.0) * 50
+            )
         long_reference = long_cap
 
     return _replace(
         coaching,
         envelope=_replace(
             envelope,
+            session_slots=_keep_most_useful_slots(
+                envelope.session_slots, cap_minutes
+            ),
             target_duration_minutes=float(cap_minutes),
             long_endurance_reference_minutes=long_reference,
+            long_run_elevation_gain_m=elevation,
             notes=envelope.notes + (
                 "Semaine réduite à ta demande : volume plafonné à "
                 f"{int(round(cap_minutes))} min.",

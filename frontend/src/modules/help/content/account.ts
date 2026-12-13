@@ -47,7 +47,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['FC max et FC repos', 'Tes vraies valeurs, si possible mesurées, plutôt qu’une formule.'],
       ['SV1 et SV2', 'Tes deux seuils. Si SV1 est vide, OpenCoach l’estime.'],
       ['Zones cardiaques', 'La limite haute de chaque zone, de Z1 à Z5.'],
-      ['Séances, volume et distance', 'Ta semaine habituelle. Le volume est un repère : une grosse semaine peut le dépasser, et tu choisis alors de la garder ou non.'],
+      ['Séances, volume et distance', 'Ta semaine habituelle. Le volume est une moyenne, pas un maximum : pour progresser, certaines semaines le dépassent.'],
       ['Jours disponibles', 'Le coach ne place des séances que ces jours-là.'],
       ['Disciplines et niveau', 'Route, trail, et ton expérience.'],
     ],

@@ -75,7 +75,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Déroulé du fractionné', 'Nombre de répétitions, durée de chaque effort, repos entre deux et temps d’effort total. Les mêmes étapes partent sur ta montre. La chaise y apparaît comme une récupération sans cible : les consignes le rappellent.'],
       ['Progression', 'Le nombre de répétitions augmente avec les séances du même type que tu as vraiment faites. Une séance manquée ne fait pas monter d’un cran, et une longue coupure fait redescendre. La veille d’une grosse sortie longue reste facile.'],
       ['Pour toi', 'Des conseils selon ta forme, la météo, tes chaussures et ta prochaine course.'],
-      ['Conseils & contexte', 'Pourquoi cette séance, sur quel terrain, et les erreurs à éviter.'],
+      ['Conseils & contexte', 'Pourquoi cette séance, sur quel terrain, et les erreurs à éviter. Touche la ligne pour l’ouvrir.'],
       ['Débrief du coach', 'Après validation : objectif respecté ou non, points forts, points d’attention et conseil pour la suite.'],
       ['Prévu et réalisé', 'La comparaison entre le programme et ta sortie.'],
     ],
@@ -166,7 +166,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     path: '/library',
     intro: 'Le catalogue dans lequel le coach pioche : endurance, seuil, VMA, côtes, descentes, sorties longues et renforcement.',
     see: [
-      ['Liste des familles', 'Choisis une famille (EF, SV1, SV2, VMA, D+, D−, SL…) pour filtrer.'],
+      ['Liste des familles', 'Touche-la et choisis une famille (EF, SV1, SV2, VMA, D+, D−, SL…) pour filtrer.'],
       ['Étiquettes de phase', 'À quel moment de la préparation la séance peut être proposée.'],
       ['Exemple', 'Le contenu type, pour une durée donnée.'],
       ['Œil « Comment faire »', 'La fiche d’un exercice : à faire, à éviter.'],

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { DetailRow } from '../../../components/ui/DetailPanel'
 import type {
   ActivityLap,
   ActivityStreamsView,
@@ -54,46 +54,46 @@ function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
 
 const FIRST_LAPS = 10
 
+function LapRows({ laps }: { laps: ActivityLap[] }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-[13px] tabular-nums">
+        <thead>
+          <tr className="text-left text-[13px] text-[var(--oc-muted-soft)]">
+            <th className="py-1 pr-2 font-semibold">Tour</th>
+            <th className="py-1 pr-2 font-semibold">Dist.</th>
+            <th className="py-1 pr-2 font-semibold">Temps</th>
+            <th className="py-1 pr-2 font-semibold">Allure</th>
+            <th className="py-1 pr-2 font-semibold">FC</th>
+            <th className="py-1 font-semibold">D+</th>
+          </tr>
+        </thead>
+        <tbody>
+          {laps.map((lap, index) => (
+            <tr key={`${lap.label ?? 'tour'}-${index}`} className="border-t border-[var(--oc-border)] text-[var(--oc-text-secondary)]">
+              <td className="py-1.5 pr-2 font-semibold">{index + 1}</td>
+              <td className="py-1.5 pr-2">{formatDistanceKm(lap.distance_m)}</td>
+              <td className="py-1.5 pr-2">{formatClock(lap.moving_time_seconds ?? lap.elapsed_time_seconds)}</td>
+              <td className="py-1.5 pr-2">{formatPace(paceFromSpeed(lap.average_speed_mps))}</td>
+              <td className="py-1.5 pr-2">{lap.average_heart_rate != null ? Math.round(lap.average_heart_rate) : '—'}</td>
+              <td className="py-1.5">{lap.elevation_gain_m != null ? `${Math.round(lap.elevation_gain_m)} m` : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function LapsTable({ laps }: { laps: ActivityLap[] }) {
-  const [showAll, setShowAll] = useState(false)
-  const shown = showAll ? laps : laps.slice(0, FIRST_LAPS)
   return (
     <section className={CARD} aria-label="Tours">
       <h4 className={TITLE}>Tours</h4>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-[13px] tabular-nums">
-          <thead>
-            <tr className="text-left text-[13px] text-[var(--oc-muted-soft)]">
-              <th className="py-1 pr-2 font-semibold">Tour</th>
-              <th className="py-1 pr-2 font-semibold">Dist.</th>
-              <th className="py-1 pr-2 font-semibold">Temps</th>
-              <th className="py-1 pr-2 font-semibold">Allure</th>
-              <th className="py-1 pr-2 font-semibold">FC</th>
-              <th className="py-1 font-semibold">D+</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((lap, index) => (
-              <tr key={`${lap.label ?? 'tour'}-${index}`} className="border-t border-[var(--oc-border)] text-[var(--oc-text-secondary)]">
-                <td className="py-1.5 pr-2 font-semibold">{index + 1}</td>
-                <td className="py-1.5 pr-2">{formatDistanceKm(lap.distance_m)}</td>
-                <td className="py-1.5 pr-2">{formatClock(lap.moving_time_seconds ?? lap.elapsed_time_seconds)}</td>
-                <td className="py-1.5 pr-2">{formatPace(paceFromSpeed(lap.average_speed_mps))}</td>
-                <td className="py-1.5 pr-2">{lap.average_heart_rate != null ? Math.round(lap.average_heart_rate) : '—'}</td>
-                <td className="py-1.5">{lap.elevation_gain_m != null ? `${Math.round(lap.elevation_gain_m)} m` : '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <div className="mt-3"><LapRows laps={laps.slice(0, FIRST_LAPS)} /></div>
       {laps.length > FIRST_LAPS && (
-        <button
-          type="button"
-          onClick={() => setShowAll(value => !value)}
-          className="mt-3 text-[13px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]"
-        >
-          {showAll ? `Voir les ${FIRST_LAPS} premiers` : `Tout voir (${laps.length} tours)`}
-        </button>
+        <DetailRow label={`Tout voir (${laps.length} tours)`} eyebrow="Ta sortie" title="Tours" className="mt-3">
+          <div className={CARD}><LapRows laps={laps} /></div>
+        </DetailRow>
       )}
     </section>
   )

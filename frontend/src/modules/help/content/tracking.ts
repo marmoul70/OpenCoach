@@ -18,7 +18,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
       ['Période, recherche, sport, tri', 'Pour retrouver une sortie. La page montre les 7 derniers jours au départ.'],
       ['Carte et courbes', 'Glisse sur les courbes : le point correspondant se déplace sur la carte. Le tracé se colore selon ta zone ou ton allure.'],
       ['Temps par zone', 'La part de ta sortie passée dans chaque zone cardiaque.'],
-      ['Montées et descentes', 'Pente, temps et vitesse de chaque relief. Touche-en une pour la voir sur la carte.'],
+      ['Montées et descentes', 'Pente, temps et vitesse de chaque relief. Touche-en une pour la voir sur la carte, ou « Tout voir » pour la liste complète.'],
       ['Tes passages', 'Ton classement sur la même montée ou la même boucle, comparé à tes autres sorties.'],
       ['Meilleurs efforts', 'Tes meilleurs temps sur 400 m, 1 km, 5 km… pendant cette sortie.'],
       ['Analyse du coach', 'Ce que la sortie montre, et des conseils pour la suite.'],

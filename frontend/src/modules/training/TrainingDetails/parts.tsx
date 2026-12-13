@@ -49,13 +49,13 @@ export function TrainingGuidanceContent({
   loading,
   guidance,
   error,
-  contextOpen = false,
+  contextInline = false,
 }: {
   loading: boolean
   guidance: SessionGuidance | null
   error: string | null
-  /** Objectif, terrain et conseils dépliés (page de la séance). */
-  contextOpen?: boolean
+  /** Déjà dans un panneau : objectif, terrain et conseils à la suite. */
+  contextInline?: boolean
 }) {
   if (loading) {
     return (
@@ -67,7 +67,7 @@ export function TrainingGuidanceContent({
     return (
       <SessionGuidancePanel
         guidance={guidance}
-        contextOpen={contextOpen}
+        contextInline={contextInline}
       />
     )
   }

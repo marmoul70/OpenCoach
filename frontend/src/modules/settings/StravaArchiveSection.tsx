@@ -10,6 +10,7 @@ import { useRef } from 'react'
 
 import { FileArchive, Square, Upload } from 'lucide-react'
 
+import { DetailRow } from '../../components/ui/DetailPanel'
 import { useStravaArchiveImport } from './StravaArchiveSection/useStravaArchiveImport'
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -103,14 +104,13 @@ export function StravaArchiveSection() {
             )}
           </div>
           {state.finished && state.progress.failed.length > 0 && (
-            <details className="text-[13px] text-[var(--oc-muted)]">
-              <summary className="cursor-pointer text-[var(--oc-text-secondary)]">Sorties ignorées</summary>
-              <ul className="mt-1 space-y-0.5">
+            <DetailRow label="Sorties ignorées" hint={`${state.progress.failed.length} fichier${state.progress.failed.length > 1 ? 's' : ''}`} eyebrow="Import">
+              <ul className="space-y-1.5 text-[14px] text-[var(--oc-text-secondary)] [overflow-wrap:anywhere]">
                 {state.progress.failed.slice(0, 50).map((failure, index) => (
                   <li key={`${failure.fileName}-${index}`}>{failure.fileName} : {failure.message}</li>
                 ))}
               </ul>
-            </details>
+            </DetailRow>
           )}
         </div>
       )}

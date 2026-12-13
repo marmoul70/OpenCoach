@@ -6,6 +6,7 @@
 import { Shuffle } from 'lucide-react'
 import { useState } from 'react'
 
+import { PagePanel } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
 import {
   fetchSessionSwapOptions,
@@ -27,10 +28,8 @@ export function SessionSwapButton({
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState<string | null>(null)
 
-  async function toggle() {
-    const next = !open
-    setOpen(next)
-    if (!next) return
+  async function show() {
+    setOpen(true)
     setError(null)
     setOptions(null)
     try {
@@ -59,8 +58,8 @@ export function SessionSwapButton({
     <div className="mt-2.5">
       <button
         type="button"
-        aria-expanded={open}
-        onClick={() => { void toggle() }}
+        aria-haspopup="dialog"
+        onClick={() => { void show() }}
         className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--oc-accent)] transition hover:bg-[var(--oc-surface-hover)]"
       >
         <Shuffle className="h-3.5 w-3.5" />
@@ -68,7 +67,8 @@ export function SessionSwapButton({
       </button>
 
       {open && (
-        <div className="mt-2 space-y-2" aria-label="Autres séances possibles">
+        <PagePanel eyebrow={session.title} title="Changer la séance" onClose={() => setOpen(false)}>
+        <div className="space-y-2" aria-label="Autres séances possibles">
           {['synced', 'pending', 'unknown'].includes(session.corosSyncStatus ?? '') && (
             <p className="text-[13px] text-[var(--oc-muted)]">
               Déjà envoyée à COROS : pense à la renvoyer après le changement.
@@ -100,6 +100,7 @@ export function SessionSwapButton({
             </button>
           ))}
         </div>
+        </PagePanel>
       )}
     </div>
   )

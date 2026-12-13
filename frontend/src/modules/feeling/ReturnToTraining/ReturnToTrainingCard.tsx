@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 
 import { Check, CircleAlert, Lock, Stethoscope } from 'lucide-react'
 
+import { PagePanel } from '../../../components/ui/DetailPanel'
+
 import {
   addDays,
   extendStop,
@@ -198,11 +200,12 @@ function StoppedView({
         <button type="button" className={PRIMARY} disabled={busy} onClick={onRecovered}>
           Je me sens rétabli, je reprends
         </button>
-        <button type="button" className={SECONDARY} disabled={busy} onClick={() => setExtending(value => !value)}>
+        <button type="button" className={SECONDARY} disabled={busy} onClick={() => setExtending(true)}>
           Prolonger l’arrêt
         </button>
       </div>
       {extending && (
+        <PagePanel eyebrow="Reprise" title="Prolonger l’arrêt" onClose={() => setExtending(false)}>
         <form
           className="flex flex-wrap items-end gap-2"
           onSubmit={event => {
@@ -217,6 +220,7 @@ function StoppedView({
           </label>
           <button type="submit" className={PRIMARY} disabled={busy}>Valider</button>
         </form>
+        </PagePanel>
       )}
     </div>
   )

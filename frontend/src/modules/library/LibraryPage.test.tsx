@@ -40,9 +40,9 @@ describe('LibraryPage', () => {
     expect(panel.textContent).toContain('Arrondir le dos.')
     fireEvent.click(screen.getAllByRole('button', { name: 'Fermer' })[0])
 
-    // Choix de la famille : liste avec sigles.
+    // Choix de la famille : liste avec sigles, dans un panneau latéral.
     fireEvent.click(screen.getByRole('button', { name: /Famille de séances/ }))
-    fireEvent.click(screen.getByRole('option', { name: /SV1/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^SV1/ }))
     expect(screen.queryByText('Haut du corps · Base')).toBeNull()
     expect(screen.getByText('Seuil 1 long')).toBeTruthy()
   })

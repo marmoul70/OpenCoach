@@ -9,6 +9,7 @@ import { Check, CircleAlert, CircleCheck, Copy, RefreshCw, RotateCcw } from 'luc
 import { useCallback, useEffect, useState } from 'react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
+import { DetailRow } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
 
 import {
@@ -150,12 +151,12 @@ export function JournalSection() {
               <p className="mt-1 text-[13px] text-[var(--oc-muted)] [overflow-wrap:anywhere]">{problem.location}</p>
             )}
             {problem.detail && (
-              <details className="mt-2">
-                <summary className="cursor-pointer py-1 text-[14px] font-semibold text-[var(--oc-accent)]">Détail technique</summary>
-                <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap rounded-[10px] bg-[var(--oc-surface-muted)] p-3 text-[13px] leading-relaxed text-[var(--oc-text-secondary)] [overflow-wrap:anywhere]">
+              <DetailRow label="Détail technique" eyebrow="Journal" className="mt-3">
+                <p className="mb-3 text-[15px] font-semibold leading-snug text-[var(--oc-text)] [overflow-wrap:anywhere]">{problem.title}</p>
+                <pre className="whitespace-pre-wrap rounded-[10px] bg-[var(--oc-surface-muted)] p-3 text-[13px] leading-relaxed text-[var(--oc-text-secondary)] [overflow-wrap:anywhere]">
                   {problem.detail}
                 </pre>
-              </details>
+              </DetailRow>
             )}
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={() => void copy([problem])} className={SECONDARY}>

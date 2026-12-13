@@ -1,6 +1,4 @@
 import {
-  Check,
-  ChevronDown,
   Footprints,
   Link2,
   Plus,
@@ -46,6 +44,13 @@ import {
 } from './AddTrainingSessionModal/ManualPanel'
 
 
+const ADD_MODES = [
+  { key: 'intervals', label: 'Intervals.icu', icon: Link2 },
+  { key: 'coros', label: 'COROS', icon: Footprints },
+  { key: 'manual', label: 'Saisie manuelle', icon: Plus },
+] as const
+
+
 interface AddTrainingSessionModalProps {
   open: boolean
   date: string
@@ -69,7 +74,6 @@ export function AddTrainingSessionModal({
     'intervals',
   )
 
-  const [modeMenuOpen, setModeMenuOpen] = useState(false)
 
   const [
     activities,
@@ -148,7 +152,6 @@ export function AddTrainingSessionModal({
     }
 
     setMode('intervals')
-    setModeMenuOpen(false)
     setError(null)
     setForm(EMPTY_MANUAL_FORM)
 
@@ -425,207 +428,24 @@ export function AddTrainingSessionModal({
         </section>
 
 
-        <div
-          className="relative z-20"
-          onBlur={(event) => {
-            if (
-              !event.currentTarget.contains(
-                event.relatedTarget as Node | null,
-              )
-            ) {
-              setModeMenuOpen(false)
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              setModeMenuOpen(false)
-            }
-          }}
-        >
-          <button
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={modeMenuOpen}
-            aria-label="Choisir le mode d'ajout"
-            onClick={() => setModeMenuOpen((current) => !current)}
-            className="
-              flex
-              min-h-[52px]
-              w-full
-              items-center
-              gap-3
-              rounded-[12px]
-              border
-              border-[var(--oc-border)]
-              bg-[var(--oc-surface)]
-              px-3
-              text-left
-              shadow-sm
-              transition
-              hover:border-[var(--oc-accent)]/30
-              hover:bg-[var(--oc-surface-hover)]
-              focus:outline-none
-              focus:ring-2
-              focus:ring-[var(--oc-accent)]/20
-            "
-          >
-            <span
-              className="
-                flex
-                h-8
-                w-8
-                shrink-0
-                items-center
-                justify-center
-                rounded-[9px]
-                bg-[var(--oc-accent-soft)]
-                text-[var(--oc-accent)]
-               
-              "
+        <div role="radiogroup" aria-label="Mode d'ajout" className="grid grid-cols-3 gap-2">
+          {ADD_MODES.map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={mode === key}
+              onClick={() => setMode(key)}
+              className={`flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-[12px] border px-1.5 py-2 text-center text-[13px] font-semibold transition ${
+                mode === key
+                  ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
+                  : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-hover)]'
+              }`}
             >
-              {mode === 'intervals' ? (
-                <Link2 className="h-4 w-4" />
-              ) : mode === 'coros' ? (
-                <Footprints className="h-4 w-4" />
-              ) : (
-                <Plus className="h-4 w-4" />
-              )}
-            </span>
-
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-semibold text-[var(--oc-muted)]">
-                Mode d'ajout
-              </span>
-              <span className="mt-0.5 block truncate text-[13px] font-semibold text-[var(--oc-text)]">
-                {mode === 'intervals'
-                  ? 'Intervals.icu'
-                  : mode === 'coros'
-                    ? 'COROS'
-                    : 'Saisie manuelle'}
-              </span>
-            </span>
-
-            <span className="flex items-center gap-2 text-[13px] font-medium text-[var(--oc-muted)]">
-              Modifier
-              <ChevronDown
-                className={`h-4 w-4 transition-transform ${modeMenuOpen ? 'rotate-180' : ''}`}
-              />
-            </span>
-          </button>
-
-          {modeMenuOpen && (
-            <div
-              role="menu"
-              aria-label="Modes d'ajout disponibles"
-              className="
-                absolute
-                left-0
-                right-0
-                top-[calc(100%+6px)]
-                overflow-hidden
-                rounded-[12px]
-                border
-                border-[var(--oc-border)]
-                bg-[var(--oc-page)]
-                p-1.5
-                shadow-[0_12px_32px_rgba(15,23,42,0.14)]
-                dark:shadow-[0_12px_32px_rgba(0,0,0,0.32)]
-              "
-            >
-              <button
-                type="button"
-                role="menuitemradio"
-                aria-checked={mode === 'intervals'}
-                onClick={() => {
-                  setMode('intervals')
-                  setModeMenuOpen(false)
-                }}
-                className={`
-                  flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2.5 text-left transition
-                  ${mode === 'intervals'
-                    ? 'bg-[var(--oc-accent-soft)]'
-                    : 'hover:bg-[var(--oc-surface-hover)]'}
-                `}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)]">
-                  <Link2 className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold text-[var(--oc-text)]">
-                    Intervals.icu
-                  </span>
-                  <span className="mt-0.5 block text-[13px] text-[var(--oc-muted)]">
-                    Importer une activité synchronisée
-                  </span>
-                </span>
-                {mode === 'intervals' && (
-                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                role="menuitemradio"
-                aria-checked={mode === 'coros'}
-                onClick={() => {
-                  setMode('coros')
-                  setModeMenuOpen(false)
-                }}
-                className={`
-                  flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2.5 text-left transition
-                  ${mode === 'coros'
-                    ? 'bg-[var(--oc-accent-soft)]'
-                    : 'hover:bg-[var(--oc-surface-hover)]'}
-                `}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)]">
-                  <Footprints className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold text-[var(--oc-text)]">
-                    COROS
-                  </span>
-                  <span className="mt-0.5 block text-[13px] text-[var(--oc-muted)]">
-                    Importer une activité depuis ta montre
-                  </span>
-                </span>
-                {mode === 'coros' && (
-                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                role="menuitemradio"
-                aria-checked={mode === 'manual'}
-                onClick={() => {
-                  setMode('manual')
-                  setModeMenuOpen(false)
-                }}
-                className={`
-                  flex w-full items-center gap-3 rounded-[9px] px-2.5 py-2.5 text-left transition
-                  ${mode === 'manual'
-                    ? 'bg-[var(--oc-accent-soft)]'
-                    : 'hover:bg-[var(--oc-surface-hover)]'}
-                `}
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)]">
-                  <Plus className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold text-[var(--oc-text)]">
-                    Saisie manuelle
-                  </span>
-                  <span className="mt-0.5 block text-[13px] text-[var(--oc-muted)]">
-                    Renseigner une séance soi-même
-                  </span>
-                </span>
-                {mode === 'manual' && (
-                  <Check className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
-                )}
-              </button>
-            </div>
-          )}
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
         </div>
 
 

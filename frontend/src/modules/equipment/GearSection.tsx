@@ -7,6 +7,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { PagePanel } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
 import { createBudgetEntry, type EntryFields } from '../../core/budget/budgetStore'
 import {
@@ -163,25 +164,23 @@ export function GearSection() {
           <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Autre matériel</h2>
           <p className="text-[13px] text-[var(--oc-muted)]">Bâtons, sac, frontale, veste… Le coach s’en sert pour préparer tes courses.</p>
         </div>
-        {!adding && (
-          <button
-            type="button"
-            onClick={() => { setAdding(true); setEditingId(null) }}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Ajouter
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => { setAdding(true); setEditingId(null) }}
+          className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Ajouter
+        </button>
       </div>
 
       {adding && categories.length > 0 && (
-        <div className="mt-4">
+        <PagePanel eyebrow="Matériel" title="Ajouter du matériel" onClose={() => setAdding(false)}>
           <GearForm categories={categories} initial={EMPTY} submitLabel="Ajouter" withPurchase onSubmit={add} onCancel={() => setAdding(false)} />
-        </div>
+        </PagePanel>
       )}
 
-      {items !== null && items.length === 0 && !adding && (
+      {items !== null && items.length === 0 && (
         <p className="mt-4 rounded-[14px] bg-[var(--oc-surface-muted)] px-4 py-3 text-[14px] text-[var(--oc-text-secondary)]">
           Rien pour l’instant. Ajoute ce que tu possèdes : la fiche de chaque course te dira ce qui manque.
         </p>
@@ -194,41 +193,42 @@ export function GearSection() {
             <ul className="mt-1.5 space-y-1.5">
               {group.map(item => (
                 <li key={item.id}>
-                  {editingId === item.id ? (
-                    <GearForm
-                      categories={categories}
-                      initial={{ category: item.category, name: item.name, brand: item.brand ?? '', notes: item.notes ?? '', active: item.active }}
-                      submitLabel="Enregistrer"
-                      onSubmit={input => save(item.id, input)}
-                      onCancel={() => setEditingId(null)}
-                    />
-                  ) : (
-                    <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 ${item.active ? '' : 'opacity-60'}`}>
-                      <div className="min-w-[60%] flex-1 sm:min-w-0">
-                        <p className="truncate text-[15px] font-semibold text-[var(--oc-text)]">
-                          {[item.brand, item.name].filter(Boolean).join(' ')}
+                  <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 ${item.active ? '' : 'opacity-60'}`}>
+                    <div className="min-w-[60%] flex-1 sm:min-w-0">
+                      <p className="truncate text-[15px] font-semibold text-[var(--oc-text)]">
+                        {[item.brand, item.name].filter(Boolean).join(' ')}
+                      </p>
+                      {(item.notes || !item.active) && (
+                        <p className="truncate text-[13px] text-[var(--oc-muted)]">
+                          {[item.active ? null : 'Plus utilisé', item.notes].filter(Boolean).join(' · ')}
                         </p>
-                        {(item.notes || !item.active) && (
-                          <p className="truncate text-[13px] text-[var(--oc-muted)]">
-                            {[item.active ? null : 'Plus utilisé', item.notes].filter(Boolean).join(' · ')}
-                          </p>
-                        )}
-                      </div>
-                      <PriceTag kind="gear" refId={item.id} name={item.name} />
-                      <button
-                        type="button"
-                        onClick={() => void save(item.id, { category: item.category, name: item.name, brand: item.brand, notes: item.notes, active: !item.active })}
-                        className="h-9 shrink-0 rounded-[9px] px-2.5 text-[13px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface)]"
-                      >
-                        {item.active ? 'Ranger' : 'Réutiliser'}
-                      </button>
-                      <button type="button" aria-label={`Modifier ${item.name}`} onClick={() => { setEditingId(item.id); setAdding(false) }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-[var(--oc-muted)] hover:bg-[var(--oc-surface)]">
-                        <Pencil className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button type="button" aria-label={`Supprimer ${item.name}`} onClick={() => setToDelete(item)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-[var(--oc-muted)] hover:bg-[var(--oc-surface)] hover:text-[var(--oc-danger)]">
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
-                      </button>
+                      )}
                     </div>
+                    <PriceTag kind="gear" refId={item.id} name={item.name} />
+                    <button
+                      type="button"
+                      onClick={() => void save(item.id, { category: item.category, name: item.name, brand: item.brand, notes: item.notes, active: !item.active })}
+                      className="h-9 shrink-0 rounded-[9px] px-2.5 text-[13px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface)]"
+                    >
+                      {item.active ? 'Ranger' : 'Réutiliser'}
+                    </button>
+                    <button type="button" aria-label={`Modifier ${item.name}`} onClick={() => { setEditingId(item.id); setAdding(false) }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-[var(--oc-muted)] hover:bg-[var(--oc-surface)]">
+                      <Pencil className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button type="button" aria-label={`Supprimer ${item.name}`} onClick={() => setToDelete(item)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-[var(--oc-muted)] hover:bg-[var(--oc-surface)] hover:text-[var(--oc-danger)]">
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                  {editingId === item.id && (
+                    <PagePanel eyebrow="Matériel" title="Modifier le matériel" onClose={() => setEditingId(null)}>
+                      <GearForm
+                        categories={categories}
+                        initial={{ category: item.category, name: item.name, brand: item.brand ?? '', notes: item.notes ?? '', active: item.active }}
+                        submitLabel="Enregistrer"
+                        onSubmit={input => save(item.id, input)}
+                        onCancel={() => setEditingId(null)}
+                      />
+                    </PagePanel>
                   )}
                 </li>
               ))}

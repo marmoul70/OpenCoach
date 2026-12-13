@@ -144,7 +144,6 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                   loading={page.loadingGuidance}
                   guidance={page.guidance}
                   error={page.guidanceError}
-                  contextOpen={!completed}
                 />
               </div>
             </section>

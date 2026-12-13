@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { PagePanel } from '../../components/ui/DetailPanel'
 import { decideWeeklyVolume, fetchWeeklyVolume, formatVolumeMinutes, timeChoices } from './weeklyVolumeApi'
 import type { WeeklyVolume, WeeklyVolumeDecision } from './weeklyVolumeApi'
 
@@ -84,14 +85,15 @@ export function WeeklyVolumeBanner({ weekStart, editable, onWeekChanged }: Weekl
         </button>
       )}
 
-      {choices.length > 0 && !open && (
+      {choices.length > 0 && (
         <button type="button" onClick={() => setOpen(true)} className={LINK}>
           Pas le temps de tout faire ?
         </button>
       )}
 
       {choices.length > 0 && open && (
-        <div className="mt-1">
+        <PagePanel eyebrow="Ta semaine" title="Pas le temps de tout faire ?" onClose={() => setOpen(false)}>
+        <div className="text-[14px] text-[var(--oc-text-secondary)]">
           <p className="font-medium text-[var(--oc-text)]">Combien de temps as-tu cette semaine ?</p>
           <p className="mt-1">
             Le coach garde la sortie longue et une séance de qualité, puis retire le reste.
@@ -109,20 +111,14 @@ export function WeeklyVolumeBanner({ weekStart, editable, onWeekChanged }: Weekl
                 {formatVolumeMinutes(minutes)}
               </button>
             ))}
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setOpen(false)}
-              className="min-h-11 px-3 text-sm font-medium disabled:opacity-60"
-            >
-              Fermer
-            </button>
           </div>
           {pending && <p role="status" className="mt-2">Je refais ta semaine…</p>}
+          {error && <p role="alert" className="mt-2 text-red-600 dark:text-red-400">{error}</p>}
         </div>
+        </PagePanel>
       )}
 
-      {error && <p role="alert" className="mt-2 text-red-600 dark:text-red-400">{error}</p>}
+      {error && !open && <p role="alert" className="mt-2 text-red-600 dark:text-red-400">{error}</p>}
     </section>
   )
 }

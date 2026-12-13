@@ -7,6 +7,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
+import { PagePanel } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
 import { createBudgetEntry, type EntryFields } from '../../../core/budget/budgetStore'
 import {
@@ -226,25 +227,23 @@ export function NutritionProductsSection() {
           <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Mes produits de course</h2>
           <p className="text-[13px] text-[var(--oc-muted)]">Gels, compotes, poudre… Le plan de chaque course te dira combien en prendre.</p>
         </div>
-        {!adding && (
-          <button
-            type="button"
-            onClick={() => { setAdding(true); setEditingId(null) }}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Ajouter
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => { setAdding(true); setEditingId(null) }}
+          className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Ajouter
+        </button>
       </div>
 
       {adding && (
-        <div className="mt-4">
+        <PagePanel eyebrow="Nutrition" title="Ajouter un produit" onClose={() => setAdding(false)}>
           <ProductForm initial={EMPTY} submitLabel="Ajouter" withPurchase onSubmit={add} onCancel={() => setAdding(false)} />
-        </div>
+        </PagePanel>
       )}
 
-      {items !== null && items.length === 0 && !adding && (
+      {items !== null && items.length === 0 && (
         <p className="mt-4 rounded-[14px] bg-[var(--oc-surface-muted)] px-4 py-3 text-[14px] text-[var(--oc-text-secondary)]">
           Aucun produit. Ajoute ton gel, ta compote ou ta poudre avec les valeurs de l’étiquette.
         </p>
@@ -253,32 +252,33 @@ export function NutritionProductsSection() {
       <ul className="mt-4 space-y-1.5">
         {sorted.map(item => (
           <li key={item.id}>
-            {editingId === item.id ? (
-              <ProductForm initial={toDraft(item)} submitLabel="Enregistrer" onSubmit={input => save(item.id, input)} onCancel={() => setEditingId(null)} />
-            ) : (
-              <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 ${item.active ? '' : 'opacity-60'}`}>
-                <div className="min-w-[60%] flex-1 sm:min-w-0">
-                  <p className="break-words text-[15px] font-semibold text-[var(--oc-text)]">
-                    {[item.brand, item.name].filter(Boolean).join(' ')}
-                  </p>
-                  <p className="text-[13px] text-[var(--oc-muted)]">{item.kind_label} · {details(item)}</p>
-                  <ExpiryNote refId={item.id} />
-                </div>
-                <PriceTag kind="nutrition" refId={item.id} name={item.name} />
-                <button
-                  type="button"
-                  onClick={() => void save(item.id, { ...toInput(toDraft(item)), active: !item.active })}
-                  className="h-9 shrink-0 rounded-[9px] px-2.5 text-[13px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface)]"
-                >
-                  {item.active ? 'Ranger' : 'Réutiliser'}
-                </button>
-                <button type="button" aria-label={`Modifier ${item.name}`} onClick={() => { setEditingId(item.id); setAdding(false) }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-[var(--oc-muted)] hover:bg-[var(--oc-surface)]">
-                  <Pencil className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button type="button" aria-label={`Supprimer ${item.name}`} onClick={() => setToDelete(item)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-[var(--oc-muted)] hover:bg-[var(--oc-surface)] hover:text-[var(--oc-danger)]">
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </button>
+            <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 ${item.active ? '' : 'opacity-60'}`}>
+              <div className="min-w-[60%] flex-1 sm:min-w-0">
+                <p className="break-words text-[15px] font-semibold text-[var(--oc-text)]">
+                  {[item.brand, item.name].filter(Boolean).join(' ')}
+                </p>
+                <p className="text-[13px] text-[var(--oc-muted)]">{item.kind_label} · {details(item)}</p>
+                <ExpiryNote refId={item.id} />
               </div>
+              <PriceTag kind="nutrition" refId={item.id} name={item.name} />
+              <button
+                type="button"
+                onClick={() => void save(item.id, { ...toInput(toDraft(item)), active: !item.active })}
+                className="h-9 shrink-0 rounded-[9px] px-2.5 text-[13px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface)]"
+              >
+                {item.active ? 'Ranger' : 'Réutiliser'}
+              </button>
+              <button type="button" aria-label={`Modifier ${item.name}`} onClick={() => { setEditingId(item.id); setAdding(false) }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-[var(--oc-muted)] hover:bg-[var(--oc-surface)]">
+                <Pencil className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button type="button" aria-label={`Supprimer ${item.name}`} onClick={() => setToDelete(item)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] text-[var(--oc-muted)] hover:bg-[var(--oc-surface)] hover:text-[var(--oc-danger)]">
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            {editingId === item.id && (
+              <PagePanel eyebrow="Nutrition" title="Modifier le produit" onClose={() => setEditingId(null)}>
+                <ProductForm initial={toDraft(item)} submitLabel="Enregistrer" onSubmit={input => save(item.id, input)} onCancel={() => setEditingId(null)} />
+              </PagePanel>
             )}
           </li>
         ))}

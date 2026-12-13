@@ -196,6 +196,7 @@ class SuggestionRequest(BaseModel):
     start: tuple[Latitude, Longitude]
     distance_km: float = Field(ge=MIN_DISTANCE_KM, le=MAX_DISTANCE_KM, allow_inf_nan=False)
     elevation_gain_m: float = Field(ge=0, le=5000, allow_inf_nan=False)
+    tolerance_percent: Literal[10, 15, 20] = 15
 
 
 class SuggestionResponse(BaseModel):
@@ -204,6 +205,7 @@ class SuggestionResponse(BaseModel):
     elevation_loss_m: float | None
     estimated_minutes: int
     path_percent: int | None
+    within_tolerance: bool
     preview: list[tuple[float, float]]
     anchors: list[tuple[float, float]]
     legs: list[RouteLeg]
@@ -213,6 +215,7 @@ class SuggestionJobResponse(BaseModel):
     id: UUID
     distance_km: float
     elevation_gain_m: float
+    tolerance_percent: int
     done: bool
     percent: int
     problem: str | None
@@ -235,6 +238,7 @@ def _job_response(job: SuggestionJob) -> SuggestionJobResponse:
         id=job.id,
         distance_km=job.distance_km,
         elevation_gain_m=job.elevation_gain_m,
+        tolerance_percent=round(job.tolerance * 100),
         done=done,
         percent=100 if done else round(100 * job.step / job.total),
         problem=job.problem,
@@ -246,6 +250,7 @@ def _job_response(job: SuggestionJob) -> SuggestionJobResponse:
                 elevation_loss_m=item.elevation_loss_m,
                 estimated_minutes=job.pace.minutes(item.distance_km, item.elevation_gain_m),
                 path_percent=None if item.path_share is None else round(item.path_share * 100),
+                within_tolerance=item.within,
             )
             for item in job.suggestions
         ],
@@ -300,6 +305,7 @@ def create_suggestions(
             start=request.start,
             distance_km=request.distance_km,
             elevation_gain_m=request.elevation_gain_m,
+            tolerance=request.tolerance_percent / 100,
             pace=load_outing_pace(db, athlete_profile_id=athlete_profile_id, today=date.today()),
         )
     )

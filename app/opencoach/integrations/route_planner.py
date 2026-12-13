@@ -1,4 +1,4 @@
-"""Parcours : itinéraire BRouter, altitude Open-Meteo, adresses IGN.
+"""Parcours : itinéraire BRouter, altitude et adresses IGN (secours Open-Meteo).
 
 Services libres et sans clé. Seules les coordonnées des points (ou le
 texte de l'adresse cherchée) leur sont envoyées, rien sur l'athlète. ``OPENCOACH_BROUTER_URL``
@@ -20,6 +20,9 @@ from opencoach.planning.route_suggestion import RoutedTrack, RoutingUnavailable
 
 BROUTER_URL = "https://brouter.de/brouter"
 ELEVATION_URL = "https://api.open-meteo.com/v1/elevation"
+IGN_ELEVATION_URL = "https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json"
+_IGN_BATCH = 2000
+_MAX_FALLBACK_POINTS = 300
 GEOCODING_URL = "https://data.geopf.fr/geocodage/search"
 # Sentiers et chemins à pied.
 _PROFILE = "hiking-mountain"
@@ -40,6 +43,10 @@ class RouteServiceError(RouteLegError, RoutingUnavailable):
 
 def _get(url: str, params: dict[str, Any]) -> httpx.Response:
     return httpx.get(url, params=params, timeout=20.0)
+
+
+def _post(url: str, body: dict[str, Any]) -> httpx.Response:
+    return httpx.post(url, json=body, timeout=20.0)
 
 
 def trail_route(
@@ -169,9 +176,52 @@ def elevations(
     positions: list[tuple[float, float]],
     *,
     fetch: Fetcher = _get,
+    post: Fetcher = _post,
 ) -> list[float | None]:
-    """Altitudes Open-Meteo (100 points par appel) ; None si indisponibles."""
+    """Altitudes IGN, complétées par Open-Meteo hors de France.
 
+    Open-Meteo compte chaque point dans un quota horaire partagé avec la
+    météo : il ne reçoit que les points manquants, et jamais en masse.
+    """
+
+    values = _ign_elevations(positions, post)
+    missing = [index for index, value in enumerate(values) if value is None]
+    if 0 < len(missing) <= _MAX_FALLBACK_POINTS:
+        for index, value in zip(missing, _open_meteo_elevations([positions[index] for index in missing], fetch)):
+            values[index] = value
+    return values
+
+
+def _ign_elevations(positions: list[tuple[float, float]], post: Fetcher) -> list[float | None]:
+    values: list[float | None] = []
+    for index in range(0, len(positions), _IGN_BATCH):
+        part = positions[index : index + _IGN_BATCH]
+        found: list[float | None] = [None] * len(part)
+        try:
+            response = post(
+                IGN_ELEVATION_URL,
+                {
+                    "lon": "|".join(str(longitude) for _, longitude in part),
+                    "lat": "|".join(str(latitude) for latitude, _ in part),
+                    "resource": "ign_rge_alti_wld",
+                    "delimiter": "|",
+                    "indent": "false",
+                    "measures": "false",
+                    "zonly": "true",
+                },
+            )
+            response.raise_for_status()
+            answer = response.json()["elevations"]
+            if len(answer) == len(part):
+                # -99999 : hors de la couverture.
+                found = [float(value) if value > -1000 else None for value in answer]
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            pass
+        values.extend(found)
+    return values
+
+
+def _open_meteo_elevations(positions: list[tuple[float, float]], fetch: Fetcher) -> list[float | None]:
     values: list[float | None] = []
     for index in range(0, len(positions), 100):
         part = positions[index : index + 100]
@@ -199,10 +249,11 @@ def straight_leg(
     end: tuple[float, float],
     *,
     fetch: Fetcher = _get,
+    post: Fetcher = _post,
 ) -> list[TrackPoint]:
     """Ligne droite ; sans altitude si le service est en panne."""
 
     if haversine_m(*start, *end) > MAX_LEG_M:
         raise RouteLegError("Ces deux points sont trop éloignés (50 km au plus) : ajoute un point entre les deux.")
     positions = straight_points(start, end)
-    return [(*position, height) for position, height in zip(positions, elevations(positions, fetch=fetch))]
+    return [(*position, height) for position, height in zip(positions, elevations(positions, fetch=fetch, post=post))]

@@ -327,16 +327,18 @@ bash ./scripts/maintenance/shellcheck.sh
    un GPX sur carte Leaflet (fonds Relief OpenTopoMap, Plan IGN, Photo IGN, OpenStreetMap : `mapLayers.ts`, CSP `img-src`). Un parcours
    (table `planned_routes`, migration `a4c6e8b0d2f3`) = points (`anchors`) + un tronçon figé entre deux points (`legs`) : déplacer un point
    ne recalcule que ses voisins, un GPX importé est découpé tous les ~400 m ou plus (`planning/planned_route.py`). Tronçons par les
-   chemins via BRouter (brouter.de, sans clé, `OPENCOACH_BROUTER_URL` pour une instance à soi) ou en ligne droite (altitude Open-Meteo),
+   chemins via BRouter (brouter.de, sans clé, `OPENCOACH_BROUTER_URL` pour une instance à soi) ou en ligne droite (altitude IGN),
    appelés par le serveur (`integrations/route_planner.py`, seules les coordonnées partent). `api/planned_routes.py` (`/api/routes`,
    `/leg`, `/import`, `/{id}/gpx`). Un parcours peut remplacer le GPX d'une course. Partage de fichier commun : `core/files/shareFile.ts`.
    Pas d'envoi direct de parcours à la montre : l'athlète importe le GPX dans l'application COROS.
 40. ✅ Boucles proposées (`/navigation/suggest`, `RouteSuggestions.tsx`, bouton « Proposer un parcours » sur la page d'une séance de course) :
    départ (adresse via la Géoplateforme IGN, `/api/routes/places`), distance et D+ choisis ou repris d'une séance des 14 prochains jours
    (`services/route_suggestions.py` : distance = durée × allure en km-effort des 120 derniers jours − D+/100 ; D+ habituel si la séance n'en
-   fixe pas). Recherche déterministe `planning/route_suggestion.py` : boucles à vol d'oiseau notées sur une grille d'altitudes, puis
+   fixe pas). Recherche déterministe `planning/route_suggestion.py` : boucles à vol d'oiseau notées sur une grille d'altitudes IGN
+   (41 × 41 en un appel ; Open-Meteo en secours seulement : chaque point compte dans le quota horaire partagé avec la météo), puis
    11 calculs BRouter au plus, **un à la fois et espacés** : brouter.de ralentit puis répond 403 en cas de rafale, ne jamais paralléliser
-   ni contourner. Tourne dans un fil à part, en mémoire (`POST/GET /api/routes/suggestions`), l'écran suit l'avancement.
+   ni contourner. Écart accepté ±10/15/20 % au choix de l'athlète (15 par défaut, 50 m mini sur le D+) : arrêt dès trois boucles
+   dans l'écart. Tourne dans un fil à part, en mémoire (`POST/GET /api/routes/suggestions`), l'écran suit l'avancement.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

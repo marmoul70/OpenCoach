@@ -25,17 +25,21 @@ from opencoach.planning.race_course import haversine_m, measure_track
 Position = tuple[float, float]
 
 MAX_SUGGESTIONS = 3
-_GRID_SIDE = 17
-_HEADINGS = 16
+# Grille d'altitudes : fine si le service suit, grossière sinon.
+_GRID_SIDES = (41, 17)
+_HEADINGS = 24
 # Calculs d'itinéraire par demande : le service public limite le débit.
 _MAX_ROUTES = 11
-# Directions variées essayées avant d'ajuster les meilleures.
+# Boucles différentes essayées avant d'ajuster les meilleures.
 _EXPLORATION = 4
+# Malus d'une direction déjà essayée, en écart de D+ : 15 % par essai.
+_VISIT_PENALTY = 0.15
 # Remises à la bonne taille d'une même boucle.
 _MAX_RESIZES = 2
 _MAX_CLIMB_GAP = 0.45
-# Boucle assez proche de la demande pour ne plus chercher mieux.
-_GOOD_SCORE = 0.2
+DEFAULT_TOLERANCE = 0.15
+# En terrain plat, la tolérance sur le D+ ne descend pas sous 50 m.
+_MIN_GAIN_TOLERANCE_M = 50.0
 _TIME_LIMIT_S = 120.0
 # Les chemins font des détours : longueur réelle / vol d'oiseau, au départ.
 _DEFAULT_WINDING = 1.4
@@ -87,6 +91,8 @@ class Suggestion:
     path_share: float | None
     heading: int
     score: float
+    # Distance et D+ tous deux dans la tolérance demandée.
+    within: bool
 
 
 class ElevationGrid:
@@ -95,24 +101,25 @@ class ElevationGrid:
     def __init__(self, half_m: float, values: list[float | None]) -> None:
         self._half = half_m
         self._values = values
-        self.usable = len(values) == _GRID_SIDE**2 and all(value is not None for value in values)
+        self._side = math.isqrt(len(values))
+        self.usable = all(value is not None for value in values)
 
     @staticmethod
-    def positions(start: Position, half_m: float) -> list[Position]:
-        step = 2 * half_m / (_GRID_SIDE - 1)
+    def positions(start: Position, half_m: float, side: int) -> list[Position]:
+        step = 2 * half_m / (side - 1)
         return [
             _offset(start, -half_m + column * step, -half_m + row * step)
-            for row in range(_GRID_SIDE)
-            for column in range(_GRID_SIDE)
+            for row in range(side)
+            for column in range(side)
         ]
 
     def _at(self, x: float, y: float) -> float:
-        step = 2 * self._half / (_GRID_SIDE - 1)
-        column = min(max((x + self._half) / step, 0), _GRID_SIDE - 1.001)
-        row = min(max((y + self._half) / step, 0), _GRID_SIDE - 1.001)
+        step = 2 * self._half / (self._side - 1)
+        column = min(max((x + self._half) / step, 0), self._side - 1.001)
+        row = min(max((y + self._half) / step, 0), self._side - 1.001)
         c, r = int(column), int(row)
         dx, dy = column - c, row - r
-        value = lambda at_row, at_column: self._values[at_row * _GRID_SIDE + at_column]  # noqa: E731
+        value = lambda at_row, at_column: self._values[at_row * self._side + at_column]  # noqa: E731
         return (
             value(r, c) * (1 - dx) * (1 - dy)
             + value(r, c + 1) * dx * (1 - dy)
@@ -125,12 +132,18 @@ class ElevationGrid:
         total = 0.0
         previous = self._at(0, 0)
         for a, b in zip(corners, corners[1:]):
-            count = max(2, round(math.dist(a, b) / 250))
+            count = max(2, round(math.dist(a, b) / 120))
             for index in range(1, count + 1):
                 height = self._at(a[0] + (b[0] - a[0]) * index / count, a[1] + (b[1] - a[1]) * index / count)
                 total += max(0.0, height - previous)
                 previous = height
         return total
+
+
+def _sector(loop: Loop) -> int:
+    """Direction de la boucle, par huitième de tour."""
+
+    return loop.heading * 8 // _HEADINGS
 
 
 def _offset(start: Position, east_m: float, north_m: float) -> Position:
@@ -151,7 +164,7 @@ def _base_loops() -> list[Loop]:
     loops = []
     for heading in range(_HEADINGS):
         angle = 2 * math.pi * heading / _HEADINGS
-        for opening in (20, 35, 50):
+        for opening in (12, 20, 35, 50, 65):
             half = math.radians(opening)
             for middle in (None, 1.35):
                 polar = [(angle - half, 1.0)]
@@ -195,6 +208,21 @@ def _climb_gap(gain_m: float, target_gain_m: float) -> float:
     return abs(gain_m - target_gain_m) / max(target_gain_m, 200.0)
 
 
+def within_tolerance(
+    distance_km: float,
+    gain_m: float | None,
+    target_km: float,
+    target_gain_m: float,
+    tolerance: float,
+) -> bool:
+    margin = max(_MIN_GAIN_TOLERANCE_M, tolerance * target_gain_m)
+    return (
+        abs(distance_km - target_km) <= tolerance * target_km
+        and gain_m is not None
+        and abs(gain_m - target_gain_m) <= margin
+    )
+
+
 def _gap(distance_km: float, gain_m: float | None, target_km: float, target_gain_m: float) -> float:
     """Écart à la demande ; un petit D+ visé est jugé moins sévèrement."""
 
@@ -213,11 +241,12 @@ class _Result:
 class _Search:
     """État de la recherche : essais faits et corrections apprises."""
 
-    def __init__(self, start: Position, distance_km: float, gain_m: float, grid: ElevationGrid) -> None:
+    def __init__(self, start: Position, distance_km: float, gain_m: float, grid: ElevationGrid, tolerance: float) -> None:
         self.start = start
         self.distance_km = distance_km
         self.gain_m = gain_m
         self.grid = grid
+        self.tolerance = tolerance
         self.base = _base_loops()
         self.results: list[_Result] = []
         self.sectors: list[int] = []
@@ -248,10 +277,22 @@ class _Search:
             climb = (result.suggestion.elevation_gain_m or 0.0) * ratio
             if self.grid.usable and _climb_gap(climb, self.gain_m) > _MAX_CLIMB_GAP:
                 continue
-            if abs(ratio - 1) > 0.03 and self.resizes.get(result.origin, 0) < _MAX_RESIZES:
+            if abs(result.suggestion.distance_km / self.distance_km - 1) > self.tolerance and self.resizes.get(result.origin, 0) < _MAX_RESIZES:
                 self.resizes[result.origin] = self.resizes.get(result.origin, 0) + 1
-                return result.origin, result.loop.scaled(min(1.5, max(0.6, ratio)))
+                return result.origin, result.loop.scaled(self._resize_factor(result))
         return None
+
+    def _resize_factor(self, result: _Result) -> float:
+        """Proportionnel, ou à mi-chemin d'un essai tombé de l'autre côté."""
+
+        wanted = self.distance_km
+        distance = result.suggestion.distance_km
+        for other in self.results:
+            reached = other.suggestion.distance_km
+            if other.origin == result.origin and (reached - wanted) * (distance - wanted) < 0:
+                share = (wanted - distance) / (reached - distance)
+                return 1 + share * (other.loop.length_m / result.loop.length_m - 1)
+        return min(1.5, max(0.6, wanted / distance))
 
     def _unexplored(self) -> tuple[int, Loop]:
         """La boucle la plus prometteuse, dans une direction peu essayée."""
@@ -260,21 +301,17 @@ class _Search:
         climbing = min(6.0, max(0.5, median(self.climbings))) if self.climbings else 1.0
         length = self.distance_km * 1000 / winding
 
-        exploring = len(self.sectors) < _EXPLORATION
-
-        def rank(index: int) -> tuple[float, float]:
+        def rank(index: int) -> float:
             loop = self.base[index]
-            visits = self.sectors.count(loop.heading // 2)
+            visits = self.sectors.count(_sector(loop))
             if not self.grid.usable:
-                return visits, 0.0
+                return visits
             gain = self.grid.gain(loop.scaled(length)) * climbing
-            gap = _climb_gap(gain, self.gain_m)
-            # D'abord des directions variées, puis le relief demandé.
-            return (visits, gap) if exploring else (gap + 0.12 * visits, 0.0)
+            return _climb_gap(gain, self.gain_m) + _VISIT_PENALTY * visits
 
         index = min((index for index in range(len(self.base)) if index not in self.used), key=rank)
         self.used.add(index)
-        self.sectors.append(self.base[index].heading // 2)
+        self.sectors.append(_sector(self.base[index]))
         return index, self.base[index].scaled(length)
 
     def record(self, origin: int, loop: Loop, routed: RoutedTrack) -> None:
@@ -295,8 +332,10 @@ class _Search:
         total = sum(routed.ways.values())
         roads = sum(length for kind, length in routed.ways.items() if kind in _BIG_ROADS)
         paths = sum(length for kind, length in routed.ways.items() if kind in _PATHS)
+        within = within_tolerance(distance, gain, self.distance_km, self.gain_m, self.tolerance)
+        # Dans la tolérance, l'agrément du tracé compte plus que l'écart restant.
         score = (
-            _gap(distance, gain, self.distance_km, self.gain_m)
+            _gap(distance, gain, self.distance_km, self.gain_m) * (0.4 if within else 1.0)
             + max(0.0, repeated_share - 0.08)
             + (roads / total if total else 0.0)
         )
@@ -310,6 +349,7 @@ class _Search:
                     path_share=round(paths / total, 2) if total else None,
                     heading=loop.heading,
                     score=round(score, 3),
+                    within=within,
                 ),
                 loop,
                 origin,
@@ -325,6 +365,7 @@ def suggest_loops(
     elevation_gain_m: float,
     elevations: Callable[[list[Position]], list[float | None]],
     route: Callable[[list[Position]], RoutedTrack | None],
+    tolerance: float = DEFAULT_TOLERANCE,
     progress: Callable[[int, int, list[Suggestion]], None] = lambda done, total, best: None,
 ) -> list[Suggestion]:
     """Jusqu'à trois boucles différentes, la plus proche de la demande d'abord.
@@ -335,14 +376,17 @@ def suggest_loops(
     """
 
     half = grid_half_m(distance_km)
-    grid = ElevationGrid(half, elevations(ElevationGrid.positions(start, half)))
-    search = _Search(start, distance_km, elevation_gain_m, grid)
+    for side in _GRID_SIDES:
+        grid = ElevationGrid(half, elevations(ElevationGrid.positions(start, half, side)))
+        if grid.usable:
+            break
+    search = _Search(start, distance_km, elevation_gain_m, grid, tolerance)
     deadline = time.monotonic() + _TIME_LIMIT_S
 
     for attempt in range(_MAX_ROUTES):
         best = _distinct(search.results, distance_km)
         progress(attempt, _MAX_ROUTES, best)
-        if len(best) == MAX_SUGGESTIONS and best[-1].score <= _GOOD_SCORE:
+        if len(best) == MAX_SUGGESTIONS and all(item.within for item in best):
             break
         if time.monotonic() > deadline:
             break
@@ -361,7 +405,7 @@ def suggest_loops(
 
 def _distinct(results: list[_Result], distance_km: float) -> list[Suggestion]:
     kept: list[_Result] = []
-    for result in sorted(results, key=lambda item: item.suggestion.score):
+    for result in sorted(results, key=lambda item: (not item.suggestion.within, item.suggestion.score)):
         gap = abs(result.suggestion.distance_km - distance_km) / distance_km
         if kept and gap > MAX_DISTANCE_GAP:
             continue

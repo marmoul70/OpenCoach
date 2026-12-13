@@ -1,0 +1,129 @@
+import { Activity, CloudSun, HeartPulse, Trophy } from 'lucide-react'
+
+import type { HelpTopic } from '../types'
+
+
+const group = 'Suivi'
+
+export const TRACKING_TOPICS: HelpTopic[] = [
+  {
+    id: 'activities',
+    label: 'Activités',
+    description: 'Tes sorties et leur analyse.',
+    group,
+    icon: Activity,
+    path: '/activities',
+    intro: 'Toutes tes sorties, importées automatiquement de ta montre. Touche une sortie pour voir son analyse complète.',
+    see: [
+      ['Période, recherche, sport, tri', 'Pour retrouver une sortie. La page montre les 7 derniers jours au départ.'],
+      ['Carte et courbes', 'Glisse sur les courbes : le point correspondant se déplace sur la carte. Le tracé se colore selon ta zone ou ton allure.'],
+      ['Temps par zone', 'La part de ta sortie passée dans chaque zone cardiaque.'],
+      ['Montées et descentes', 'Pente, temps et vitesse de chaque relief. Touche-en une pour la voir sur la carte.'],
+      ['Tes passages', 'Ton classement sur la même montée ou la même boucle, comparé à tes autres sorties.'],
+      ['Meilleurs efforts', 'Tes meilleurs temps sur 400 m, 1 km, 5 km… pendant cette sortie.'],
+      ['Analyse du coach', 'Ce que la sortie montre, et des conseils pour la suite.'],
+    ],
+    guides: [
+      {
+        title: 'Ajouter une sortie qui manque',
+        steps: [
+          'Touche « Importer un FIT » et choisis le fichier de la sortie (depuis Strava, par exemple).',
+          'Si elle existe déjà, elle n’est pas ajoutée en double.',
+          'Pour tout un historique, passe plutôt par Réglages → Strava.',
+        ],
+      },
+      {
+        title: 'Corriger une sortie',
+        steps: [
+          'Ouvre la sortie.',
+          'Change le sport dans la liste sous le titre, par exemple Trail au lieu de Course extérieure.',
+          'Change la paire dans « Matériel utilisé » : son kilométrage suit.',
+        ],
+      },
+      {
+        title: 'Récupérer les courbes d’une ancienne sortie COROS',
+        steps: [
+          'Les courbes sont téléchargées seules pour les 3 derniers jours.',
+          'Pour une sortie plus ancienne, ouvre-la et touche « Récupérer le détail ».',
+        ],
+      },
+    ],
+    tips: [
+      'Les sorties arrivent environ toutes les 15 minutes, une fois la montre synchronisée avec l’application COROS.',
+      'Le ressenti que tu notes sur la montre à la fin d’une sortie est repris dans l’analyse.',
+      'Une sortie n’est jamais reliée toute seule à une séance : c’est toi qui la valides.',
+    ],
+    related: ['session', 'coros', 'strava', 'equipment'],
+  },
+  {
+    id: 'health',
+    label: 'Forme',
+    description: 'Récupération, niveau et progression.',
+    group,
+    icon: HeartPulse,
+    path: '/health',
+    intro: 'Comment ton corps récupère et comment tu progresses, sur quelques jours comme sur plusieurs années.',
+    see: [
+      ['Tendances', 'VFC, FC de repos, sommeil, forme et fatigue sur 7, 14 ou 30 jours. Touche une mesure pour son détail.'],
+      ['Niveau de course à pied', 'Tes allures d’endurance, de seuil, de vitesse et de sprint, et le temps passé dans chacune.'],
+      ['Forme COROS', 'Récupération, VO2max, allure seuil et temps estimés sur 5 km, 10 km, semi et marathon.'],
+      ['Ressenti et charge', 'Ta charge et tes notes du matin, jour par jour, sur 8 semaines.'],
+      ['Endurance en sortie longue', 'Les battements en plus qu’il te faut en deuxième moitié. Plus c’est bas, mieux tu tiens.'],
+      ['Progression', 'Forme, volume, efficacité, FC de repos, VFC et VO2max, semaine par semaine.'],
+    ],
+    guides: [
+      {
+        title: 'Mettre à jour les données',
+        steps: [
+          'Synchronise d’abord ta montre avec l’application COROS.',
+          'Touche « Synchro COROS » en haut de la page.',
+        ],
+      },
+    ],
+    tips: [
+      'Regarde la tendance plutôt qu’une seule journée : une mauvaise nuit ne veut rien dire toute seule.',
+      'La carte Endurance demande au moins 3 sorties d’1 h 15 ou plus. Les sorties par forte chaleur sont mises à part.',
+      'Une valeur absente s’affiche « — », jamais zéro.',
+      'Ces chiffres ne sont pas un diagnostic médical.',
+    ],
+    related: ['glossary', 'feeling', 'coros', 'season'],
+  },
+  {
+    id: 'season',
+    label: 'Bilan de saison',
+    description: 'Ton année en chiffres.',
+    group,
+    icon: Trophy,
+    path: '/season',
+    intro: 'Distance, dénivelé, temps et records de l’année, comparés à l’année d’avant.',
+    see: [
+      ['Saison', 'La liste en haut de la page pour changer d’année.'],
+      ['Mois par mois', 'Touche un mois pour ses chiffres.'],
+      ['Ce qu’il faut retenir', 'Ta régularité, ton mois le plus chargé, la part de séances du coach réalisées.'],
+      ['Pour la saison prochaine', 'Des pistes tirées de ton année.'],
+      ['Records de l’année', 'Ta plus longue sortie, ton plus gros dénivelé, ta plus longue durée.'],
+    ],
+    tips: ['Importe ton historique Strava pour retrouver tes années passées.'],
+    related: ['strava', 'health'],
+  },
+  {
+    id: 'weather',
+    label: 'Météo',
+    description: 'Les prévisions pour t’entraîner.',
+    group,
+    icon: CloudSun,
+    path: '/weather',
+    intro: 'La météo de ta ville, lue pour la course à pied : meilleur moment pour sortir, pluie, vent et vigilances.',
+    see: [
+      ['Conditions pour l’entraînement', 'Si la journée est favorable, et le meilleur créneau.'],
+      ['Pluie aujourd’hui', 'Le risque heure par heure, et les heures au sec. Touche une barre pour l’heure exacte.'],
+      ['Prochaines heures et 7 prochains jours', 'Température, pluie et vent.'],
+    ],
+    settings: [
+      ['Ville', 'Touche « Changer » en haut de la page, ou passe par Réglages → Localisation.'],
+      ['Alertes', 'Réglages → Notifications → Alertes météo.'],
+    ],
+    tips: ['La météo d’une course est sur la page de la course, calculée à l’endroit du départ.'],
+    related: ['location', 'race'],
+  },
+]

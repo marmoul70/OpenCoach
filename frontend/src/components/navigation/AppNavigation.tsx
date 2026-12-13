@@ -23,6 +23,7 @@ import {
   BookOpen,
   CalendarDays,
   ChevronRight,
+  CircleHelp,
   CloudSun,
   Flag,
   Gauge,
@@ -185,6 +186,11 @@ const SHORTCUTS: ShortcutItem[] = [
     label: 'Ressenti',
     icon: Gauge,
   },
+  {
+    page: 'help',
+    label: 'Documentation',
+    icon: CircleHelp,
+  },
 ]
 
 
@@ -215,6 +221,14 @@ const ADMIN_LINK: ShortcutItem = {
 }
 
 
+// Aussi dans les raccourcis ; ici, à côté des réglages qu'elle explique.
+const HELP_LINK: ShortcutItem = {
+  page: 'help',
+  label: 'Documentation',
+  icon: CircleHelp,
+}
+
+
 export function AppNavigation({
   activePage,
   firstName,
@@ -228,7 +242,7 @@ export function AppNavigation({
   onLogout,
   isAdmin = false,
 }: AppNavigationProps) {
-  const accountLinks = isAdmin ? [...ACCOUNT_LINKS, ADMIN_LINK] : ACCOUNT_LINKS
+  const accountLinks = [...ACCOUNT_LINKS, ...(isAdmin ? [ADMIN_LINK] : []), HELP_LINK]
 
   const [
     accountOpen,

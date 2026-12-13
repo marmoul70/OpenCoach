@@ -33,6 +33,7 @@ export type Page =
   | 'budget'
   | 'navigation'
   | 'admin'
+  | 'help'
 
 
 /** Les quatre onglets principaux de la navigation. */
@@ -63,6 +64,7 @@ const PAGE_PATHS: Record<Page, string> = {
   budget: '/budget',
   navigation: '/navigation',
   admin: '/admin',
+  help: '/help',
 }
 
 

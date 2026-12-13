@@ -68,6 +68,16 @@ describe('AppNavigation (menu latéral)', () => {
     expect(onNavigate).toHaveBeenCalledWith('admin')
   })
 
+  it('ouvre la documentation depuis le menu et le panneau du profil', () => {
+    const onNavigate = vi.fn()
+    const sidebar = renderNavigation(onNavigate)
+    fireEvent.click(sidebar.getByRole('button', { name: 'Documentation' }))
+    expect(onNavigate).toHaveBeenLastCalledWith('help')
+    fireEvent.click(sidebar.getByRole('button', { name: /Profil de Eva Murphy/ }))
+    const panel = within(screen.getByRole('dialog', { name: 'Eva Murphy' }))
+    expect(panel.getByRole('button', { name: /Documentation/ })).toBeTruthy()
+  })
+
   it('cache Administration aux autres comptes', () => {
     const sidebar = renderNavigation()
     fireEvent.click(sidebar.getByRole('button', { name: /Profil de Eva Murphy/ }))

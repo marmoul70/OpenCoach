@@ -160,6 +160,8 @@ class CoachWeeklyDebriefResponse(BaseModel):
     completed_sessions: int
     skipped_sessions: int
     supplementary_sessions: int
+    # Séances manquées remplacées par une sortie en plus.
+    compensated_sessions: int = 0
 
     planned_duration_minutes: float
     actual_duration_minutes: float

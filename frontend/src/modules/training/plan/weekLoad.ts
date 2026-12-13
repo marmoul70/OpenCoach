@@ -35,16 +35,26 @@ export interface DayLoad {
 export interface WeekTotals {
   sessions: number
   doneSessions: number
+  /** Séances faites en plus du programme : comptées dans le temps réalisé. */
+  extraSessions: number
   plannedMinutes: number
   doneMinutes: number
 }
 
 
-/** Séances qui comptent dans la charge (ni repos ni séance supplémentaire). */
+/** Séances du programme (ni repos ni séance en plus). */
 export function isTrainingSession(
   session: TrainingSession,
 ): boolean {
   return session.type !== 'rest' && session.type !== 'supplementary'
+}
+
+
+/** Séance ajoutée par l'athlète et faite. */
+export function isExtraSession(
+  session: TrainingSession,
+): boolean {
+  return session.type === 'supplementary' && session.status === 'completed'
 }
 
 
@@ -53,7 +63,7 @@ export function dayLoad(
   sessions: TrainingSession[],
   isToday: boolean,
 ): DayLoad {
-  const training = sessions.filter(isTrainingSession)
+  const training = sessions.filter((session) => isTrainingSession(session) || isExtraSession(session))
 
   if (training.length === 0) {
     return {
@@ -97,12 +107,14 @@ export function weekTotals(
 ): WeekTotals {
   const training = sessions.filter(isTrainingSession)
   const done = training.filter((session) => session.status === 'completed')
+  const extra = sessions.filter(isExtraSession)
 
   return {
     sessions: training.length,
     doneSessions: done.length,
+    extraSessions: extra.length,
     plannedMinutes: training.reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
-    doneMinutes: done.reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
+    doneMinutes: [...done, ...extra].reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
   }
 }
 

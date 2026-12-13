@@ -16,7 +16,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     intro: 'Toutes les séances de la semaine, jour par jour. Le coach crée la semaine suivante le dimanche soir.',
     see: [
       ['Flèches', 'Passer à la semaine d’avant ou d’après.'],
-      ['Séances, Temps, Charge', 'Ce que tu as fait par rapport à ce qui était prévu.'],
+      ['Séances, Temps, Charge', 'Ce que tu as fait par rapport à ce qui était prévu. Tes séances en plus sont comptées à part (« + 1 en plus ») et leur durée s’ajoute au temps réalisé.'],
       ['La bande des 7 jours', 'Plus la colonne est remplie, plus le jour est avancé.'],
       ['Faite, À faire, Manquée', 'L’état de chaque séance. « Supplémentaire » : une sortie en plus du programme.'],
       ['COROS', 'La séance est dans ton calendrier COROS.'],

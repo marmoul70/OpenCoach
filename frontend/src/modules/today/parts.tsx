@@ -36,6 +36,9 @@ import type {
   TrainingSession,
 } from '../training/types'
 
+import { useWeekProgress } from '../training/plan/useWeekProgress'
+import { isExtraSession, isTrainingSession } from '../training/plan/weekLoad'
+
 import { SessionAlert } from '../feeling/SessionAlert'
 
 import { readinessTiles } from './readinessTiles'
@@ -654,22 +657,10 @@ export function WeekRibbon({
   onOpenPlan: () => void
 }) {
   const training = sessions.filter(
-    (session) => session.type !== 'rest' && session.type !== 'supplementary',
+    (session) => isTrainingSession(session) || isExtraSession(session),
   )
 
-  const done = training.filter(
-    (session) => session.status === 'completed',
-  )
-
-  const plannedMinutes = training.reduce(
-    (total, session) => total + session.durationMinutes,
-    0,
-  )
-
-  const doneMinutes = done.reduce(
-    (total, session) => total + session.durationMinutes,
-    0,
-  )
+  const totals = useWeekProgress(days[0], sessions)
 
   return (
     <Panel ariaLabel="Cette semaine">
@@ -682,14 +673,19 @@ export function WeekRibbon({
           <div>
             <Kicker>Cette semaine</Kicker>
             <p className="mt-1 text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
-              {formatDuration(doneMinutes)}
+              {formatDuration(totals.doneMinutes)}
               <span className="text-[16px] font-semibold text-[var(--oc-muted)]">
-                {' '}/ {formatDuration(plannedMinutes)}
+                {' '}/ {formatDuration(totals.plannedMinutes)}
               </span>
             </p>
           </div>
-          <p className="text-[14px] text-[var(--oc-muted)]">
-            {done.length} / {training.length} séances
+          <p className="text-right text-[14px] text-[var(--oc-muted)]">
+            {totals.doneSessions} / {totals.sessions} séances
+            {totals.extraSessions > 0 && (
+              <span className="block text-[13px] font-semibold text-[var(--oc-accent)]">
+                + {totals.extraSessions} en plus
+              </span>
+            )}
           </p>
         </div>
 

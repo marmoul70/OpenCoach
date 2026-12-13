@@ -31,8 +31,11 @@ import {
 
 import {
   dayLoad,
-  weekTotals,
 } from './plan/weekLoad'
+
+import {
+  useWeekProgress,
+} from './plan/useWeekProgress'
 
 import {
   WeeklyVolumeBanner,
@@ -359,6 +362,8 @@ export function TrainingWeek() {
       : undefined
   )
 
+  const totals = useWeekProgress(weekStart, sessions)
+
   const displayedWeeklyLoad =
     isFutureWeek
       ? 0
@@ -411,7 +416,7 @@ export function TrainingWeek() {
             isCurrentWeek={isCurrentWeek}
             isFutureWeek={isFutureWeek}
             days={weekDays.map((day) => dayLoad(day.date, day.sessions, day.isToday))}
-            totals={weekTotals(sessions)}
+            totals={totals}
             actualPercent={weeklyActualPercent}
             actualLoad={displayedWeeklyLoad}
             statusLabel={humanizeWeeklyTrainingStatus(weeklyAssessment?.status ?? 'unavailable')}

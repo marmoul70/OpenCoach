@@ -178,6 +178,8 @@ export interface CoachWeeklyDebrief {
   completedSessions: number
   skippedSessions: number
   supplementarySessions: number
+  /** Séances manquées remplacées par une sortie en plus. */
+  compensatedSessions: number
 
   plannedDurationMinutes: number
   actualDurationMinutes: number

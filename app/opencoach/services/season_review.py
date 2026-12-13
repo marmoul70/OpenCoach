@@ -81,7 +81,8 @@ def build_review_for(db: Session, *, athlete_profile_id: UUID, year: int, today:
             TrainingSession.athlete_profile_id == athlete_profile_id,
             TrainingSession.date >= date(year, 1, 1),
             TrainingSession.date < end,
-            TrainingSession.type != "rest",
+            # Les sorties en plus ne font pas partie du programme du coach.
+            TrainingSession.type.not_in(("rest", "supplementary")),
         ).group_by(TrainingSession.status)
     ).all()
     counts = {status: count for status, count in sessions}

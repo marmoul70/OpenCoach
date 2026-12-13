@@ -169,6 +169,7 @@ interface CoachTodayApiResponse {
     completed_sessions: number
     skipped_sessions: number
     supplementary_sessions: number
+    compensated_sessions?: number
 
     planned_duration_minutes: number
     actual_duration_minutes: number
@@ -637,6 +638,10 @@ Promise<CoachToday> {
             supplementarySessions:
               data.weekly_debrief
                 .supplementary_sessions,
+
+            compensatedSessions:
+              data.weekly_debrief
+                .compensated_sessions ?? 0,
 
             plannedDurationMinutes:
               data.weekly_debrief

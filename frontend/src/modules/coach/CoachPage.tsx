@@ -449,6 +449,7 @@ function WeeklyDebrief({
 }: {
   debrief: CoachWeeklyDebrief
 }) {
+  const extraSessions = debrief.supplementarySessions + debrief.compensatedSessions
   const verdict = VERDICTS[debrief.verdict] ?? { label: debrief.verdict, tone: 'neutral' as Tone }
 
   return (
@@ -463,7 +464,10 @@ function WeeklyDebrief({
         <Figure
           label="Séances"
           value={`${debrief.completedSessions}/${debrief.plannedSessions}`}
-          detail={`${debrief.skippedSessions} manquée${debrief.skippedSessions > 1 ? 's' : ''}`}
+          detail={[
+            `${debrief.skippedSessions} manquée${debrief.skippedSessions > 1 ? 's' : ''}`,
+            extraSessions > 0 ? `${extraSessions} en plus` : null,
+          ].filter(Boolean).join(' · ')}
         />
         <Figure
           label="Durée"
@@ -478,7 +482,9 @@ function WeeklyDebrief({
         <Figure
           label="Adhérence"
           value={`${Math.round(debrief.adherenceScore)}/100`}
-          detail={`${debrief.supplementarySessions} hors programme`}
+          detail={debrief.compensatedSessions > 0
+            ? `${debrief.compensatedSessions} remplacée${debrief.compensatedSessions > 1 ? 's' : ''}`
+            : undefined}
         />
       </dl>
 

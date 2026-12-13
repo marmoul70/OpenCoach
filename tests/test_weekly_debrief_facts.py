@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import date
+from dataclasses import dataclass, field
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
 import pytest
@@ -549,3 +549,63 @@ def test_analysis_for_non_completed_session_is_ignored() -> None:
     assert facts.analyzed_intensity_sessions == 1
     assert facts.compliant_intensity_sessions == 1
 
+
+
+@dataclass(frozen=True)
+class DatedSession:
+    status: str
+    duration_minutes: int
+    type: str
+    date: date
+    activity_id: UUID | None = None
+    intensity: str = "easy"
+    id: UUID = field(default_factory=uuid4)
+
+
+@dataclass(frozen=True)
+class DatedActivity:
+    start_at_local: datetime
+    moving_time_seconds: int
+    sport_type: str
+    training_load: float = 50.0
+    elapsed_time_seconds: int | None = None
+    id: UUID = field(default_factory=uuid4)
+
+
+def _week_facts(sessions, activities):
+    return build_weekly_debrief_facts_from_history(
+        athlete_profile_id=uuid4(), week_start=date(2026, 12, 7), week_end=date(2026, 12, 13),
+        session_reader=FakeSessionReader(sessions), activity_reader=FakeActivityReader(activities),
+    )
+
+
+def test_extra_run_counts_in_volume_and_replaces_the_missed_easy_run() -> None:
+    done = DatedActivity(datetime(2026, 12, 8, 9), 3480, "Trail")
+    extra = DatedActivity(datetime(2026, 12, 13, 16), 3480, "Course extérieure")
+    facts = _week_facts(
+        [
+            DatedSession("completed", 55, "aerobic_easy", date(2026, 12, 8), done.id),
+            DatedSession("skipped", 45, "aerobic_easy", date(2026, 12, 11)),
+            DatedSession("completed", 58, "supplementary", date(2026, 12, 13), extra.id),
+        ],
+        [done, extra],
+    )
+    assert (facts.planned_sessions, facts.completed_sessions) == (2, 1)
+    assert (facts.compensated_sessions, facts.supplementary_sessions) == (1, 0)
+    assert facts.actual_duration_minutes == 116
+    assert facts.actual_load == 100
+
+
+def test_session_marked_done_without_activity_counts_once() -> None:
+    strength = DatedSession("completed", 20, "strength_lower_body", date(2026, 12, 9))
+    manual = DatedSession("completed", 30, "supplementary", date(2026, 12, 10))
+    alone = _week_facts([strength, manual], [])
+    assert alone.actual_duration_minutes == 50
+    assert alone.supplementary_sessions == 1
+    assert alone.actual_load > 0
+
+    # La montre a aussi enregistré le renforcement, sans association.
+    watch = DatedActivity(datetime(2026, 12, 9, 18), 1500, "Renforcement musculaire")
+    both = _week_facts([strength, manual], [watch])
+    assert both.actual_duration_minutes == 55
+    assert both.supplementary_sessions == 1

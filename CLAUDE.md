@@ -416,6 +416,10 @@ bash ./scripts/maintenance/shellcheck.sh
    consignes du coach sur une sortie, toutes les montées et tous les tours, tableau de progression (Forme), détail technique du Journal, sorties
    ignorées à l'import, familles de la bibliothèque, « Pas le temps de tout faire ? », modification d'une paire, ajout et modification des produits
    et du matériel, comptes (modifier, nouveau PIN), prolongation d'un arrêt. Mode d'ajout d'une séance : trois choix toujours visibles.
+55. ✅ Séances en plus (demande de l'athlète) : `split_week_work` (`coaching/weekly_debrief_facts.py`) est **la seule** règle qui sépare programme et
+   séances en plus, pour le bilan du dimanche et pour `GET /api/coach/weeks/{lundi}/progress` (`api/coaching/progress.py`, `plan/useWeekProgress.ts`,
+   Plan et Aujourd'hui). Affichage « 3/5 · + 1 en plus », temps réel des sorties (et non la durée prévue). Une séance marquée faite sans sortie compte à sa
+   durée prévue, une seule fois si la montre l'a aussi enregistrée. Séance manquée remplacée = ni manquée ni reproche. Bilan de saison : programme seul.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

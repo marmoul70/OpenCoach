@@ -10,7 +10,7 @@ déterministes, aucun appel à un modèle de langage.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -27,12 +27,15 @@ def normalize_name(name: str) -> str:
 class VariantPreferences:
     favorites: frozenset[str] = field(default_factory=frozenset)
     avoided: frozenset[str] = field(default_factory=frozenset)
+    # Séances faites ces dernières semaines, par type ; None : inconnu.
+    recent_sessions: Mapping[str, int] | None = field(default=None, hash=False)
 
     @classmethod
-    def of(cls, favorites=(), avoided=()) -> "VariantPreferences":
+    def of(cls, favorites=(), avoided=(), recent_sessions=None) -> "VariantPreferences":
         return cls(
             favorites=frozenset(normalize_name(name) for name in favorites),
             avoided=frozenset(normalize_name(name) for name in avoided),
+            recent_sessions=recent_sessions,
         )
 
     def likes(self, name: str) -> bool:
@@ -59,6 +62,15 @@ def using_preferences(preferences: VariantPreferences | None) -> Iterator[None]:
 
 def current_preferences() -> VariantPreferences | None:
     return _CURRENT.get()
+
+
+def recent_session_count(session_type: str) -> int | None:
+    """Séances de ce type faites récemment ; None hors d'une génération réelle."""
+
+    preferences = _CURRENT.get()
+    if preferences is None or preferences.recent_sessions is None:
+        return None
+    return preferences.recent_sessions.get(session_type, 0)
 
 
 def without_avoided(items: Sequence[T], name_of: Callable[[T], str], minimum: int = 1) -> list[T]:

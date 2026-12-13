@@ -16,9 +16,12 @@ approximation.
 
 from __future__ import annotations
 
-from opencoach.planning.sessions.variant_preferences import rotation
+from opencoach.planning.sessions.variant_preferences import (
+    recent_session_count,
+    rotation,
+)
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 
 from opencoach.planning.sessions.prescription.strength import (
@@ -638,6 +641,7 @@ def build_work_structure(
         return _build_uphill_strength_endurance(
             phase=phase,
             available_minutes=available_minutes,
+            phase_week_index=phase_week_index,
         )
 
     if stimulus is TrainingStimulus.DOWNHILL_SPECIFICITY:
@@ -991,7 +995,10 @@ def _repeat_variant(
 ):
     def build(available_seconds: int) -> tuple[WorkInterval, ...] | None:
         cycle = work_seconds + recovery_seconds
-        repetitions = min(maximum, available_seconds // cycle)
+        # Pas de repos après la dernière répétition.
+        repetitions = min(
+            maximum, (available_seconds + recovery_seconds) // cycle
+        )
         if repetitions < minimum:
             return None
         return (
@@ -1002,7 +1009,42 @@ def _repeat_variant(
             ),
         )
 
+    build.minimum_repetitions = minimum
     return build
+
+
+# Nombre de séances du même type avant d'atteindre toutes les répétitions.
+_SESSIONS_TO_FULL_VOLUME = 3
+
+
+def _progressive(
+    intervals: tuple[WorkInterval, ...],
+    *,
+    stimulus: TrainingStimulus,
+    minimum: int | None,
+) -> tuple[WorkInterval, ...]:
+    """Commence au minimum de répétitions, puis augmente à chaque séance faite."""
+
+    done = recent_session_count(stimulus.value)
+    if done is None or done >= _SESSIONS_TO_FULL_VOLUME:
+        return intervals
+    if minimum is not None and len(intervals) == 1:
+        (interval,) = intervals
+        extra = max(0, interval.repetitions - minimum)
+        return (
+            replace(
+                interval,
+                repetitions=interval.repetitions
+                - extra
+                + extra * done // _SESSIONS_TO_FULL_VOLUME,
+            ),
+        )
+    # Pyramide ou fartlek répété : un tour de moins au début.
+    for size in range(1, len(intervals) // 2 + 1):
+        rounds, rest = divmod(len(intervals), size)
+        if rest == 0 and intervals[:size] * rounds == intervals:
+            return intervals[: size * (rounds - 1)] if done < 2 else intervals
+    return intervals
 
 
 def _sequence_seconds(intervals: tuple[WorkInterval, ...]) -> int:
@@ -1225,11 +1267,33 @@ def _first_fitting_variant(
     # Préférences de l'athlète : à éviter retirés, favoris plus fréquents.
     variants = rotation(variants, lambda variant: variant[0])
     start = (phase_week_index - 1) % len(variants)
-    for offset in range(len(variants)):
-        name, build = variants[(start + offset) % len(variants)]
+    ordered = variants[start:] + variants[:start]
+    if (
+        stimulus is TrainingStimulus.DOWNHILL_SPECIFICITY
+        and recent_session_count(stimulus.value) == 0
+    ):
+        # Première séance de descente : la forme la plus courte, les
+        # cuisses n'y sont pas encore habituées.
+        ordered = sorted(
+            ordered,
+            key=lambda variant: sum(
+                interval.total_work_seconds
+                for interval in _progressive(
+                    variant[1](available_seconds) or (),
+                    stimulus=stimulus,
+                    minimum=getattr(variant[1], "minimum_repetitions", None),
+                )
+            ),
+        )
+    for name, build in ordered:
         intervals = build(available_seconds)
         if intervals is None:
             continue
+        intervals = _progressive(
+            intervals,
+            stimulus=stimulus,
+            minimum=getattr(build, "minimum_repetitions", None),
+        )
         return WorkStructure(
             structure_type=structure_type,
             stimulus=stimulus,
@@ -1540,22 +1604,40 @@ def _build_uphill_strength(
     )
 
 
+# Circuit chaise-côte : (tours, secondes de chaise), un cran de plus à
+# chaque circuit réellement fait.
+_WALL_SIT_PROGRESSION = (
+    (8, 45),
+    (10, 45),
+    (8, 60),
+    (10, 60),
+    (12, 60),
+)
+
+
 def _build_uphill_strength_endurance(
     *,
     phase: TrainingPhase,
     available_minutes: int,
+    phase_week_index: int = 1,
 ) -> WorkStructure:
     """Construit un circuit de force-endurance en côte.
 
     Le circuit associe une pré-fatigue isométrique, une course en
     montée et une récupération active en descente.
 
-    BUILD utilise la variante courte :
-    1 min chaise + 45 s côte + 1 min descente.
-
-    SPECIFIC utilise la variante longue :
-    1 min chaise + 1 min côte + 1 min 30 descente.
+    Les tours et la durée de chaise suivent ``_WALL_SIT_PROGRESSION``.
+    BUILD : 45 s de côte et 1 min de descente ; SPECIFIC : 1 min de côte et
+    1 min 30 de descente.
     """
+
+    done = recent_session_count(
+        TrainingStimulus.UPHILL_STRENGTH_ENDURANCE.value
+    )
+    level = done if done is not None else phase_week_index - 1
+    target_rounds, wall_sit_seconds = _WALL_SIT_PROGRESSION[
+        min(max(level, 0), len(_WALL_SIT_PROGRESSION) - 1)
+    ]
 
     if phase is TrainingPhase.SPECIFIC:
         work_seconds = 60
@@ -1567,7 +1649,7 @@ def _build_uphill_strength_endurance(
     steps = (
         CircuitStep(
             step_type=CircuitStepType.STRENGTH,
-            duration_seconds=60,
+            duration_seconds=wall_sit_seconds,
             description="Chaise isométrique",
         ),
         CircuitStep(
@@ -1592,9 +1674,9 @@ def _build_uphill_strength_endurance(
         * 60
     )
 
-    repetitions = (
-        available_seconds
-        // cycle_duration_seconds
+    repetitions = min(
+        target_rounds,
+        available_seconds // cycle_duration_seconds,
     )
 
     if repetitions < 2:
@@ -1613,7 +1695,7 @@ def _build_uphill_strength_endurance(
 
     description = (
         f"{circuit.repetitions} × "
-        "1 min chaise isométrique + "
+        f"{_format_seconds(wall_sit_seconds)} chaise isométrique + "
         f"{work_seconds} s course en côte + "
         f"{recovery_seconds} s récupération "
         "active en descente."

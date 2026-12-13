@@ -393,6 +393,11 @@ bash ./scripts/maintenance/shellcheck.sh
    refusées. Le circuit chaise-côte part en un groupe de trois étapes, la chaise en « récupération »
    sans cible expliquée au début des consignes (`_build_circuit_group`, forme validée par l'athlète dans le gestionnaire COROS). Allures : seuil 82–87 % de la VMA, seuil 1 72–78 %, toujours en blocs dès 19 min.
    La durée prévue d'une pyramide ou d'un fartlek compte ses repos (`_sequence_seconds`). Garde-fou : `tests/test_interval_sessions_complete.py` vérifie chaque forme du catalogue.
+51. ✅ Séances de qualité progressives (demande de l'athlète) : le volume dépend des séances du même type **réellement faites** sur 10 semaines
+   (`recent_session_counts`, posé dans `VariantPreferences.recent_sessions`), jamais du calendrier. Répétitions du minimum au maximum en 3 séances
+   (`_progressive`) ; circuit chaise-côte 8 × 45 s, 10 × 45 s, 8 × 1 min, 10 × 1 min, 12 × 1 min au plus (`_WALL_SIT_PROGRESSION`).
+   Veille d'une grosse sortie longue (≥ 2 h ou ≥ 600 m D+) toujours facile : `_protect_long_run_eve` (`trajectory/service.py`) échange, déplace
+   ou remplace la séance dure, sans la mettre le lendemain d'une sortie longue.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

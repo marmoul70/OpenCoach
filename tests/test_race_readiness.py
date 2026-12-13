@@ -93,7 +93,9 @@ def test_taper_after_peak_and_race_week_without_long_run() -> None:
         goals=goals,
         capacity_long_run_minutes=110.0,
     )
-    assert taper.long_run_minutes == 120.0
+    # Dernier week-end avant la course : 1 h 30 au plus, volume réduit.
+    assert taper.long_run_minutes == 90.0
+    assert taper.volume_factor == 0.75
     race_week = build_weekly_readiness_target(
         week_start=date(2027, 2, 1),
         ramp_start_week=date(2026, 12, 7),

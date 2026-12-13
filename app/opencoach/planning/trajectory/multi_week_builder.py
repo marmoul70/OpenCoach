@@ -42,11 +42,25 @@ def build_multi_week_trajectory(
     baseline_load: float,
     baseline_duration_minutes: float | None = None,
     goal_duration_demand_minutes: float | None = None,
+    phase_anchor_date: date | None = None,
+    loading_weeks_since_recovery: int = 0,
 ) -> MultiWeekTrajectory:
-    """Construit la courbe de progression jusqu'à une course cible."""
+    """Construit la courbe de progression jusqu'à une course cible.
+
+    ``phase_anchor_date`` est le lundi où la préparation a commencé : les
+    phases sont réparties depuis cette date, qui ne bouge pas d'un dimanche
+    à l'autre. Sans elle, la répartition repartirait de zéro chaque semaine
+    et l'athlète ne quitterait jamais la phase de base.
+    """
+
+    anchor = planning_date
+    if phase_anchor_date is not None and phase_anchor_date < planning_date:
+        # Même jour de la semaine que la date de planification.
+        weeks_done = (planning_date - phase_anchor_date).days // 7
+        anchor = planning_date - timedelta(weeks=weeks_done)
 
     allocation = allocate_coaching_phases(
-        planning_date=planning_date,
+        planning_date=anchor,
         target_race_date=target_race_date,
     )
 
@@ -61,6 +75,7 @@ def build_multi_week_trajectory(
         goal_duration_demand_minutes=(
             goal_duration_demand_minutes
         ),
+        loading_weeks_since_recovery=loading_weeks_since_recovery,
     )
 
 
@@ -72,8 +87,13 @@ def build_trajectory_from_phases(
     baseline_load: float,
     baseline_duration_minutes: float | None = None,
     goal_duration_demand_minutes: float | None = None,
+    loading_weeks_since_recovery: int = 0,
 ) -> MultiWeekTrajectory:
     """Construit une trajectoire à partir d'une allocation de phases.
+
+    Les semaines de l'allocation antérieures à ``planning_date`` sont déjà
+    passées : elles situent la semaine dans sa phase, sans être recalculées.
+    ``loading_weeks_since_recovery`` reprend le cycle là où il en est.
 
     Cette fonction contient le moteur commun de progression :
     charge, volume, récupération et création des semaines.
@@ -126,8 +146,6 @@ def build_trajectory_from_phases(
         baseline_duration_minutes
     )
 
-    loading_weeks_since_recovery = 0
-
     for phase_index, allocated_phase in enumerate(
         allocation.phases
     ):
@@ -148,6 +166,9 @@ def build_trajectory_from_phases(
                 week_start
                 + timedelta(days=6)
             )
+
+            if week_start < planning_date:
+                continue
 
             next_week_starts_taper = (
                 phase_week_index

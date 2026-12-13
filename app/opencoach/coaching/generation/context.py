@@ -13,7 +13,7 @@ from opencoach.planning.readiness.goals import (
 )
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from uuid import UUID
 
@@ -21,6 +21,12 @@ from opencoach.coaching.return_to_training_plan import (
     ReturnEngineSnapshot,
     apply_athlete_answers,
     merge_return_events,
+)
+
+from opencoach.coaching.training_cycle import (
+    count_loading_weeks,
+    reference_without_light_weeks,
+    with_starting_reference,
 )
 
 from opencoach.coaching.replanning.goal_resolution import (
@@ -31,7 +37,9 @@ from opencoach.coaching.replanning.preparation_horizon import (
 )
 
 from opencoach.coaching.constraint_impact import (
+    blocked_training_dates,
     evaluate_constraint_return_to_training,
+    resume_date_in_week,
     constraints_require_weekly_recovery,
 )
 
@@ -108,6 +116,10 @@ class WeeklyPlanningContextBuilder:
         Callable[[UUID, date], ReturnEngineSnapshot | None] | None
     ) = None
 
+    # Semaines passées et date d'ajout des courses (optionnel) : position
+    # dans le cycle charge / récupération et dans la préparation.
+    cycle_reader: object | None = None
+
     def build(
         self,
         *,
@@ -124,6 +136,15 @@ class WeeklyPlanningContextBuilder:
             )
         )
 
+        constraints = tuple(getattr(context, "constraints", ()) or ())
+        resume_date = resume_date_in_week(constraints, planning_date)
+        if resume_date is not None:
+            return self.build(
+                athlete_profile_id=athlete_profile_id,
+                planning_date=resume_date,
+                trajectory_start_date=trajectory_start_date,
+            )
+
         goal_resolution = resolve_coaching_goal(
             planning_date=planning_date,
             primary_race=context.primary_race,
@@ -137,21 +158,33 @@ class WeeklyPlanningContextBuilder:
             trajectory_start_date
         )
 
+        preparation_anchor_date = None
+
         if primary_race is not None:
-            preparation_horizon = (
+            preparation_week_start = (
                 resolve_preparation_horizon(
                     planning_date=planning_date,
                     target_race_date=(
                         primary_race.date
                     ),
                 )
+                .preparation_week_start_date
             )
 
-            effective_trajectory_start_date = max(
-                trajectory_start_date,
-                preparation_horizon
-                .preparation_week_start_date,
-            )
+            if planning_date < preparation_week_start:
+                # La préparation commence le lundi suivant : la fin de
+                # cette semaine reste en développement général.
+                primary_race = None
+            else:
+                effective_trajectory_start_date = max(
+                    trajectory_start_date,
+                    preparation_week_start,
+                )
+                preparation_anchor_date = self._preparation_anchor(
+                    preparation_week_start=preparation_week_start,
+                    race_id=primary_race.id,
+                    planning_date=planning_date,
+                )
 
         if primary_race is None:
             target_race_date = None
@@ -182,16 +215,58 @@ class WeeklyPlanningContextBuilder:
                 "n'est disponible dans le profil."
             )
 
+        blocked = blocked_training_dates(
+            constraints,
+            planning_date - timedelta(days=planning_date.weekday()),
+        )
+        if blocked:
+            blocked_days = set(
+                self._available_days([day.weekday() for day in blocked])
+            )
+            available_days = tuple(
+                day for day in available_days if day not in blocked_days
+            )
+
         today = date.today()
+        # Le dimanche, le programme du lendemain tient compte de la sortie du
+        # jour : l'historique s'arrête la veille de la date de référence.
+        history_limit = (
+            planning_date
+            if planning_date == today + timedelta(days=1)
+            else today
+        )
+        planning_week_start = planning_date - timedelta(
+            days=planning_date.weekday()
+        )
+        past_weeks = (
+            self.cycle_reader.past_weeks(
+                athlete_profile_id,
+                planning_week_start,
+                today,
+            )
+            if self.cycle_reader is not None
+            else ()
+        )
+        declared_minutes = getattr(
+            context.athlete.training,
+            "weekly_duration_minutes",
+            None,
+        )
+
+        def adjusted(metrics):
+            return with_starting_reference(
+                reference_without_light_weeks(metrics, past_weeks),
+                declared_minutes,
+            )
 
         trajectory_history_reference_date = min(
             effective_trajectory_start_date,
-            today,
+            history_limit,
         )
 
         history_reference_date = min(
             planning_date,
-            today,
+            history_limit,
         )
 
         trajectory_history_snapshot = (
@@ -202,9 +277,9 @@ class WeeklyPlanningContextBuilder:
         )
 
         trajectory_history_metrics = (
-            calculate_training_history_metrics(
+            adjusted(calculate_training_history_metrics(
                 trajectory_history_snapshot
-            )
+            ))
         )
 
         if (
@@ -228,9 +303,9 @@ class WeeklyPlanningContextBuilder:
             )
 
             history_metrics = (
-                calculate_training_history_metrics(
+                adjusted(calculate_training_history_metrics(
                     history_snapshot
-                )
+                ))
             )
 
         training_race_events = (
@@ -265,6 +340,13 @@ class WeeklyPlanningContextBuilder:
             build_training_race_recovery_dates_for_races(
                 races=(
                     context.training_races
+                    # L'objectif principal demande au moins autant de repos.
+                    + (
+                        (replace(context.primary_race, priority="training"),)
+                        if context.primary_race is not None
+                        and context.primary_race.distance_km
+                        else ()
+                    )
                 ),
                 history_metrics=(
                     history_metrics
@@ -304,6 +386,10 @@ class WeeklyPlanningContextBuilder:
                         effective_trajectory_start_date
                     ),
                     planning_date=planning_date,
+                    preparation_anchor_date=preparation_anchor_date,
+                    loading_weeks_since_recovery=(
+                        count_loading_weeks(past_weeks)
+                    ),
                     target_race_date=(
                         target_race_date
                     ),
@@ -362,6 +448,9 @@ class WeeklyPlanningContextBuilder:
                     athlete_schedule_constrained=(
                         bool(context.constraints)
                     ),
+                    # La sortie longue progresse d'un cran depuis la
+                    # dernière semaine connue : le dimanche, le premier
+                    # cran est pour la semaine du lendemain.
                     readiness_reference_date=(
                         history_reference_date
                     ),
@@ -385,6 +474,32 @@ class WeeklyPlanningContextBuilder:
                     ),
                 )
             ),
+        )
+
+    def _preparation_anchor(
+        self,
+        *,
+        preparation_week_start: date,
+        race_id,
+        planning_date: date,
+    ) -> date:
+        """Lundi où la préparation a réellement commencé.
+
+        Course ajoutée en cours de route : les phases sont réparties depuis
+        la semaine de l'ajout, pas depuis une date déjà passée.
+        """
+
+        added_on = (
+            self.cycle_reader.race_added_on(race_id)
+            if self.cycle_reader is not None and race_id is not None
+            else None
+        )
+        if added_on is None:
+            return preparation_week_start
+        added_week = added_on - timedelta(days=added_on.weekday())
+        return min(
+            max(preparation_week_start, added_week),
+            planning_date - timedelta(days=planning_date.weekday()),
         )
 
     def _weekly_duration_cap(

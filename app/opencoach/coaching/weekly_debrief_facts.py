@@ -10,13 +10,44 @@ résolues par la couche applicative puis injectées ici.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Mapping, Protocol
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from opencoach.coaching.weekly_debrief import (
     WeeklyDebriefFacts,
 )
+from opencoach.equipment.activity_classification import (
+    ActivityEquipmentCategory,
+    classify_sport_type,
+)
+from opencoach.planning.stimulus.training import (
+    StimulusLoadCategory,
+    TrainingStimulus,
+    stimulus_load_category,
+)
+from opencoach.training.load_estimation import estimate_prescribed_load
+
+_LOCAL_ZONE = ZoneInfo("Europe/Paris")
+_RUNNING = frozenset(
+    {
+        ActivityEquipmentCategory.ROAD_RUNNING,
+        ActivityEquipmentCategory.TRAIL_RUNNING,
+    }
+)
+_STRENGTH_SPORT_TYPES = frozenset(
+    {
+        "Renforcement musculaire",
+        "Entraînement hybride",
+        "WeightTraining",
+        "Workout",
+        "Crossfit",
+    }
+)
+# Une sortie remplace une séance manquée si elle dure au moins 70 % de ce
+# qui était prévu.
+_COMPENSATION_SHARE = 0.70
 
 
 class WeeklyTrainingSession(Protocol):
@@ -135,6 +166,89 @@ def _resolve_intensity_counts(
     return compliant, analyzed
 
 
+def _activity_date(activity) -> date | None:
+    """Jour local d'une activité, si l'horodatage est connu."""
+
+    local = getattr(activity, "start_at_local", None)
+    if isinstance(local, datetime):
+        return local.date()
+    return _local_date(getattr(activity, "start_at", None))
+
+
+def _local_date(moment) -> date | None:
+    """Jour à Paris d'un horodatage (UTC s'il est sans fuseau)."""
+
+    if not isinstance(moment, datetime):
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(_LOCAL_ZONE).date()
+
+
+def _activity_family(activity) -> str | None:
+    sport_type = getattr(activity, "sport_type", None)
+    if not sport_type:
+        return None
+    if sport_type in _STRENGTH_SPORT_TYPES:
+        return "strength"
+    if classify_sport_type(sport_type) in _RUNNING:
+        return "running"
+    return None
+
+
+def _replaceable_family(session) -> str | None:
+    """Famille d'une séance qu'une sortie libre peut remplacer.
+
+    Une séance de qualité ne l'est jamais : la sortie libre ne dit rien de
+    son contenu.
+    """
+
+    try:
+        stimulus = TrainingStimulus(str(getattr(session, "type", "")))
+    except ValueError:
+        return None
+    if str(stimulus).startswith("strength"):
+        return "strength"
+    if stimulus_load_category(stimulus) is StimulusLoadCategory.QUALITY:
+        return None
+    return "running"
+
+
+def _compensated_session_ids(sessions, activities) -> frozenset[UUID]:
+    """Séances manquées qu'une sortie hors programme a remplacées.
+
+    L'athlète déplace souvent une séance sans le dire à l'application : le
+    travail est fait, il doit compter.
+    """
+
+    missed = sorted(
+        (session for session in sessions if session.status != "completed"),
+        key=lambda session: session.duration_minutes,
+        reverse=True,
+    )
+    available = list(activities)
+    compensated = set()
+    for session in missed:
+        family = _replaceable_family(session)
+        if family is None:
+            continue
+        candidates = [
+            activity
+            for activity in available
+            if _activity_family(activity) == family
+            and _actual_duration_minutes(activity)
+            >= session.duration_minutes * _COMPENSATION_SHARE
+        ]
+        if not candidates:
+            continue
+        # La plus courte qui convient : une longue sortie reste disponible
+        # pour une séance plus longue.
+        best = min(candidates, key=_actual_duration_minutes)
+        available = [item for item in available if item is not best]
+        compensated.add(session.id)
+    return frozenset(compensated)
+
+
 def build_weekly_debrief_facts_from_history(
     *,
     athlete_profile_id: UUID,
@@ -147,6 +261,9 @@ def build_weekly_debrief_facts_from_history(
         Mapping[UUID, WeeklyExecutionAnalysis] | None
     ) = None,
     key_session_ids: frozenset[UUID] = frozenset(),
+    load_scale: float | None = None,
+    usual_load: float | None = None,
+    race_dates: frozenset[date] = frozenset(),
 ) -> WeeklyDebriefFacts:
     """Consolide les faits historiques d'une semaine.
 
@@ -161,6 +278,13 @@ def build_weekly_debrief_facts_from_history(
     ``key_session_ids`` provient explicitement du snapshot de
     planning : aucune heuristique n'est appliquée à ``planning_key``
     ou au titre de la séance.
+
+    ``load_scale`` ramène la charge prévue à l'échelle de la montre : elle
+    est alors calculée sur les séances réellement programmées, et non sur
+    la cible théorique de la trajectoire.
+
+    ``race_dates`` : une course n'est pas une séance du programme, sa charge
+    est écartée (la récupération d'après course a ses propres règles).
     """
 
     if week_end < week_start:
@@ -183,6 +307,38 @@ def build_weekly_debrief_facts_from_history(
             week_end,
         )
     )
+
+    # Une activité hors programme peut être enregistrée comme séance
+    # « supplémentaire » : elle n'a jamais été prescrite.
+    sessions = [
+        session
+        for session in sessions
+        if getattr(session, "type", None) not in {"supplementary", "rest"}
+    ]
+
+    if race_dates:
+        activities = [
+            activity
+            for activity in activities
+            if _activity_date(activity) not in race_dates
+        ]
+
+    plan_date = _local_date(getattr(weekly_plan, "generated_at", None))
+    if (
+        plan_date is not None
+        and plan_date > week_start
+        and not any(
+            getattr(session, "date", plan_date) < plan_date
+            for session in sessions
+        )
+    ):
+        # Programme créé en cours de semaine : ce qui a été couru avant ne
+        # peut pas être comparé à ce qu'il prévoit.
+        activities = [
+            activity
+            for activity in activities
+            if (_activity_date(activity) or plan_date) >= plan_date
+        ]
 
     planned_sessions = len(sessions)
 
@@ -212,10 +368,15 @@ def build_weekly_debrief_facts_from_history(
         if session.activity_id is not None
     }
 
-    supplementary_sessions = sum(
-        1
+    unlinked_activities = [
+        activity
         for activity in activities
         if activity.id not in linked_activity_ids
+    ]
+    compensated = _compensated_session_ids(sessions, unlinked_activities)
+
+    supplementary_sessions = (
+        len(unlinked_activities) - len(compensated)
     )
 
     actual_duration_minutes = sum(
@@ -243,6 +404,12 @@ def build_weekly_debrief_facts_from_history(
             0.0,
         )
 
+    if load_scale is not None:
+        planned_load = sum(
+            estimate_prescribed_load(session, load_scale)
+            for session in sessions
+        )
+
     sessions_by_id = {
         session.id: session
         for session in sessions
@@ -260,8 +427,11 @@ def build_weekly_debrief_facts_from_history(
         for session_id in key_session_ids
         if (
             session_id in sessions_by_id
-            and sessions_by_id[session_id].status
-            == "completed"
+            and (
+                sessions_by_id[session_id].status
+                == "completed"
+                or session_id in compensated
+            )
         )
     )
 
@@ -322,4 +492,8 @@ def build_weekly_debrief_facts_from_history(
             analyzed_intensity_sessions
         ),
         history_confidence=history_confidence,
+        usual_load=(
+            round(usual_load, 2) if usual_load else None
+        ),
+        compensated_sessions=len(compensated),
     )

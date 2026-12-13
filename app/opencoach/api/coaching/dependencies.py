@@ -90,6 +90,7 @@ from opencoach.planning.sessions.generators import (
 from opencoach.readiness import (
     ReadinessService,
 )
+from opencoach.services.training_cycle import SqlTrainingCycleReader
 from opencoach.services import (
     ProfileService,
 )
@@ -261,6 +262,10 @@ def get_weekly_planning_context_builder(
             load_engine_snapshot,
             db,
         ),
+        cycle_reader=SqlTrainingCycleReader(
+            db,
+            history_service.training_stats_service,
+        ),
     )
 
 
@@ -415,8 +420,18 @@ def get_generate_planned_training_week_service(
     physiological_test_service: AutomaticPhysiologicalTestProposalService = Depends(
         get_automatic_physiological_test_proposal_service
     ),
+    db: Session = Depends(
+        get_db
+    ),
 ) -> GeneratePlannedTrainingWeekService:
     """Construit le pipeline complet du coach hebdomadaire."""
+
+    from opencoach.coaching.weekly_debrief_planning_application import (
+        stored_weekly_adaptation,
+    )
+    from opencoach.database.repositories.sql_weekly_debrief import (
+        SqlWeeklyDebriefRepository,
+    )
 
     return GeneratePlannedTrainingWeekService(
         generation_service=(
@@ -425,7 +440,12 @@ def get_generate_planned_training_week_service(
         physiological_test_service=(
             physiological_test_service
         ),
+        adaptation_reader=partial(
+            stored_weekly_adaptation,
+            SqlWeeklyDebriefRepository(db),
+        ),
     )
+
 
 def get_current_week_planning_service(
     context_builder: WeeklyPlanningContextBuilder = Depends(
@@ -498,6 +518,7 @@ def build_weekly_planning_services_for_user(
     planned_generation_service = get_generate_planned_training_week_service(
         generation_service=generation_and_persistence,
         physiological_test_service=physiological_test_service,
+        db=db,
     )
     return context_builder, planned_generation_service
 
@@ -891,6 +912,7 @@ def build_weekly_debrief_application_service(
                     physiological_test_service=(
                         physiological_test_service
                     ),
+                    db=db,
                 )
             )
 

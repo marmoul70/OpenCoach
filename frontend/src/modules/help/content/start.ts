@@ -27,8 +27,9 @@ export const START_TOPICS: HelpTopic[] = [
       {
         title: 'Obtenir ton premier programme',
         steps: [
-          'Dans le Plan, touche « + » sur un jour de cette semaine et ajoute au moins une sortie déjà faite (importée de la montre ou saisie à la main).',
-          'Le dimanche soir, à partir de 20 h, le coach fait le point et crée la semaine suivante.',
+          'Ouvre le Plan et touche « Créer mon programme ». S’il manque un réglage dans ton profil sportif, la carte te dit lequel.',
+          'Le programme commence aujourd’hui, ou lundi prochain si la semaine est presque finie.',
+          'Ensuite, le dimanche soir à partir de 20 h, le coach fait le point et crée la semaine suivante.',
           'Chaque dimanche, il recommence : la nouvelle semaine tient compte de ce que tu as vraiment fait.',
         ],
       },
@@ -42,7 +43,7 @@ export const START_TOPICS: HelpTopic[] = [
       },
     ],
     tips: [
-      'Il faut au moins une séance faite dans la semaine pour que le programme suivant soit créé. Après une semaine sans rien, ajoute une sortie dans le Plan avant dimanche soir.',
+      'Après une semaine sans rien, le programme suivant arrive quand même, un peu plus léger. Après quatre semaines sans aucune activité, il s’arrête : touche « Créer mon programme » quand tu reprends.',
       'Plus ton profil est juste, plus les allures et les durées te correspondent.',
       'Le coach applique des règles fixes : ce n’est pas un avis médical. En cas de douleur ou de doute, consulte.',
     ],

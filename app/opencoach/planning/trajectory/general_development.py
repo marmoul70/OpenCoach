@@ -228,8 +228,18 @@ def build_general_development_trajectory(
     policy: GeneralDevelopmentPolicy = (
         GeneralDevelopmentPolicy()
     ),
+    loading_weeks_since_recovery: int = 0,
 ) -> MultiWeekTrajectory:
-    """Construit une trajectoire d'entretien autour de la baseline."""
+    """Construit une trajectoire d'entretien autour de la baseline.
+
+    Le cycle reprend après les semaines de charge déjà faites, sinon la
+    semaine de récupération serait repoussée chaque dimanche.
+    """
+
+    cycle_offset = min(
+        max(loading_weeks_since_recovery, 0),
+        len(policy.cycle) - 1,
+    )
 
     if baseline_load < 0:
         raise ValueError(
@@ -261,7 +271,7 @@ def build_general_development_trajectory(
         policy.maintenance_weeks + 1,
     ):
         cycle_step = policy.cycle[
-            (week_index - 1)
+            (cycle_offset + week_index - 1)
             % len(policy.cycle)
         ]
 

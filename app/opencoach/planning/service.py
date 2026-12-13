@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, timedelta
 from uuid import UUID
 
@@ -29,6 +30,8 @@ from .context import PlanningContext
 
 
 CONSTRAINT_HISTORY_DAYS = 7
+# Courses de préparation lues quand aucun objectif principal n'est fixé.
+RACES_WITHOUT_GOAL_DAYS = 365
 
 class PlanningContextService:
     """Construit le contexte consolidé utilisé par le moteur de planification."""
@@ -249,10 +252,12 @@ class PlanningContextService:
         primary_race: Race | None,
     ) -> tuple[Race, ...]:
         """Charge les courses préparatoires pertinentes (y compris celles
-        des deux dernières semaines, pour alléger la reprise)."""
+        des deux dernières semaines, pour alléger la reprise).
 
-        if primary_race is None:
-            return ()
+        Sans objectif principal, les courses de préparation à venir se
+        préparent quand même. Un objectif couru dans les deux dernières
+        semaines est rendu comme une course de préparation : il demande au
+        moins autant de récupération."""
 
         history_start_date = (
             planning_date
@@ -264,14 +269,30 @@ class PlanningContextService:
             .list_training_races_between(
                 athlete_profile_id,
                 history_start_date,
-                primary_race.date,
+                (
+                    primary_race.date
+                    if primary_race is not None
+                    else planning_date
+                    + timedelta(days=RACES_WITHOUT_GOAL_DAYS)
+                ),
             )
         )
 
-        return tuple(
+        past_goals = tuple(
+            replace(race, priority="training")
+            for race in self.race_repository.list_races_between(
+                athlete_profile_id,
+                history_start_date,
+                planning_date - timedelta(days=1),
+            )
+            if race.priority == "primary"
+        )
+
+        return past_goals + tuple(
             race
             for race in races
-            if race.date < primary_race.date
+            if primary_race is None
+            or race.date < primary_race.date
         )
 
     def _get_readiness(

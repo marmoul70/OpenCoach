@@ -290,8 +290,9 @@ def test_two_key_sessions_are_spread_when_possible() -> None:
         if slot.is_key
     }
 
+    # Le lundi est le lendemain de la sortie longue de la semaine précédente.
     assert key_days == {
-        Weekday.MONDAY,
+        Weekday.WEDNESDAY,
         Weekday.SUNDAY,
     }
 
@@ -591,7 +592,7 @@ def test_key_spacing_remains_priority_over_weekend_preference() -> None:
     )
 
     assert long_slot.day is Weekday.SUNDAY
-    assert threshold_slot.day is Weekday.MONDAY
+    assert threshold_slot.day is Weekday.WEDNESDAY
 
 def test_strength_can_share_day_with_easy_aerobic_when_days_are_limited() -> None:
     """Le renforcement peut partager la journée d'une EF.

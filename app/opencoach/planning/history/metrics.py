@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from datetime import date
 from statistics import median
 
 from opencoach.models import Activity
@@ -22,6 +23,14 @@ _LONG_ENDURANCE_SPORT_TYPES = frozenset(
         "Piste",
     }
 )
+
+
+# Sortie longue considérée comme entretenue : au moins 70 % de la référence
+# sur les trois dernières semaines ; sinon on repart de la plus longue
+# récente, sans descendre sous la moitié de la référence.
+_RECENT_LONG_RUN_DAYS = 21
+_MAINTAINED_LONG_RUN_SHARE = 0.70
+_LOST_LONG_RUN_FLOOR = 0.50
 
 
 @dataclass(frozen=True)
@@ -81,6 +90,7 @@ def calculate_training_history_metrics(
             race_activity_ids=(
                 snapshot.race_activity_ids
             ),
+            reference_date=snapshot.reference_date,
         )
     )
 
@@ -353,8 +363,13 @@ def _calculate_long_endurance_reference_minutes(
     *,
     activities: tuple[Activity, ...],
     race_activity_ids,
+    reference_date: date | None = None,
 ) -> float | None:
-    """Calcule une référence robuste de sortie longue."""
+    """Calcule une référence robuste de sortie longue.
+
+    Elle est ramenée à ce qui a été couru récemment quand les sorties
+    longues s'arrêtent : après une coupure, on ne repart pas de 2 h 30.
+    """
 
     durations = sorted(
         (
@@ -382,17 +397,29 @@ def _calculate_long_endurance_reference_minutes(
     if not durations:
         return None
 
-    if len(durations) < 3:
-        return durations[0]
-
-    return round(
-        float(
-            median(
-                durations[:3]
-            )
-        ),
-        2,
+    reference = (
+        durations[0]
+        if len(durations) < 3
+        else round(float(median(durations[:3])), 2)
     )
+    if reference_date is None:
+        return reference
+
+    # Courses comprises : elles entretiennent l'endurance.
+    recent = max(
+        (
+            _activity_duration_minutes(activity) or 0.0
+            for activity in activities
+            if activity.sport_type in _LONG_ENDURANCE_SPORT_TYPES
+            and (reference_date - activity.start_at.date()).days
+            <= _RECENT_LONG_RUN_DAYS
+        ),
+        default=0.0,
+    )
+    if recent >= reference * _MAINTAINED_LONG_RUN_SHARE:
+        return reference
+    return round(max(recent, reference * _LOST_LONG_RUN_FLOOR), 2)
+
 
 def _find_highest_elevation_activity(
     activities: tuple[Activity, ...],

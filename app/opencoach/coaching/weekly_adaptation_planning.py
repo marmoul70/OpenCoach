@@ -25,6 +25,7 @@ from opencoach.coaching.weekly_adaptation import (
     WeeklyLongRunPolicy,
     WeeklyStrengthPolicy,
 )
+from opencoach.coaching.weekly_debrief import WeeklyAdaptationDirection
 from opencoach.planning.stimulus.training import (
     TrainingStimulus,
 )
@@ -32,6 +33,7 @@ from opencoach.planning.trajectory.adjustment import (
     AdjustmentSeverity,
     TrajectoryAdjustment,
 )
+from opencoach.planning.trajectory.multi_week import TrajectoryWeekType
 from opencoach.planning.trajectory.service import (
     CurrentWeekCoachingInput,
     CurrentWeekCoachingResult,
@@ -124,6 +126,11 @@ def apply_weekly_adaptation_to_planning_result(
 
     envelope = planning.coaching.envelope
 
+    if envelope.week_type is not TrajectoryWeekType.LOADING:
+        # Semaine déjà allégée (récupération, affûtage, course, reprise) :
+        # la réduire une seconde fois la viderait.
+        decision = replace(decision, volume_factor=1.0)
+
     target_duration = (
         None
         if envelope.target_duration_minutes is None
@@ -175,6 +182,16 @@ def apply_weekly_adaptation_to_planning_result(
     adapted_envelope = replace(
         envelope,
         target_load=capped_target_load,
+        # Récupération imposée par une surcharge : c'est la semaine allégée
+        # du cycle, la suivante repart en charge.
+        week_type=(
+            TrajectoryWeekType.RECOVERY
+            if (
+                decision.direction is WeeklyAdaptationDirection.RECOVER
+                and envelope.week_type is TrajectoryWeekType.LOADING
+            )
+            else envelope.week_type
+        ),
         target_duration_minutes=target_duration,
         long_endurance_reference_minutes=(
             long_endurance_reference

@@ -543,7 +543,13 @@ def test_constraints_mark_schedule_as_constrained(
 ) -> None:
     context = create_context(
         constraints=(
-            object(),
+            SimpleNamespace(
+                constraint_type="travel",
+                start_date=PLANNING_DATE,
+                end_date=PLANNING_DATE,
+                availability="limited",
+                running_allowed=True,
+            ),
         )
     )
 

@@ -40,6 +40,16 @@ from opencoach.planning.weekly.race_week import (
 from opencoach.planning.trajectory.multi_week import (
     TrajectoryWeekType as _TrajectoryWeekType,
 )
+from opencoach.planning.weekly.training_envelope import (
+    TrainingPhase as _TrainingPhase,
+)
+from opencoach.planning.sessions.duration.allocator import (
+    useful_week_minutes as _useful_week_minutes,
+)
+from opencoach.planning.stimulus.training import (
+    StimulusLoadCategory as _StimulusLoadCategory,
+    stimulus_load_category as _stimulus_load_category,
+)
 
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -207,6 +217,11 @@ class CurrentWeekCoachingInput:
     # Plafond de volume demandé par l'athlète (semaine « réduite ») :
     # la semaine ne dépasse pas ce total, sortie longue comprise.
     weekly_duration_cap_minutes: float | None = None
+    # Lundi où la préparation de la course a commencé (position stable dans
+    # les phases) et semaines de charge enchaînées depuis la dernière
+    # semaine allégée.
+    preparation_anchor_date: date | None = None
+    loading_weeks_since_recovery: int = 0
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -333,6 +348,8 @@ def build_training_trajectory(
     history_metrics: TrainingHistoryMetrics,
     target_distance_km: float | None = None,
     target_elevation_gain_m: float | None = None,
+    preparation_anchor_date: date | None = None,
+    loading_weeks_since_recovery: int = 0,
 ) -> TrainingTrajectoryResult:
     """Construit une trajectoire depuis l'historique réel."""
 
@@ -370,6 +387,7 @@ def build_training_trajectory(
                 baseline_duration_minutes=(
                     baseline_duration_minutes
                 ),
+                loading_weeks_since_recovery=loading_weeks_since_recovery,
             )
         )
 
@@ -384,6 +402,8 @@ def build_training_trajectory(
             goal_duration_demand_minutes=(
                 goal_duration_demand_minutes
             ),
+            phase_anchor_date=preparation_anchor_date,
+            loading_weeks_since_recovery=loading_weeks_since_recovery,
         )
 
     return TrainingTrajectoryResult(
@@ -409,6 +429,10 @@ def build_current_week_coaching(
         ),
         history_metrics=(
             input_data.trajectory_history_metrics
+        ),
+        preparation_anchor_date=input_data.preparation_anchor_date,
+        loading_weeks_since_recovery=(
+            input_data.loading_weeks_since_recovery
         ),
     )
 
@@ -575,6 +599,8 @@ def build_current_week_coaching(
 
     coaching = _apply_sv1_rotation(coaching)
 
+    coaching = _ensure_useful_sessions(coaching)
+
     coaching = _apply_weekly_duration_cap(
         coaching=coaching,
         cap_minutes=input_data.weekly_duration_cap_minutes,
@@ -649,9 +675,9 @@ def _build_previous_week_reconciliation(
     )
 
 
-# La sortie longue peut dépasser sa cible de 10 % au plus : le reste du
-# volume de la semaine va aux autres séances.
-_LONG_RUN_TARGET_TOLERANCE = 1.10
+# La sortie longue suit sa cible : le reste du volume de la semaine va aux
+# autres séances.
+_LONG_RUN_TARGET_TOLERANCE = 1.0
 
 
 def _apply_race_readiness(
@@ -667,6 +693,8 @@ def _apply_race_readiness(
     """
 
     envelope = coaching.envelope
+    if envelope.phase is _TrainingPhase.RETURN_TO_TRAINING:
+        return _limit_return_week(coaching)
     if not input_data.race_readiness_goals:
         return coaching
 
@@ -689,6 +717,8 @@ def _apply_race_readiness(
 
     long_reference = envelope.long_endurance_reference_minutes
     target_duration = envelope.target_duration_minutes
+    if target_duration is not None:
+        target_duration *= readiness.volume_factor
     if readiness.long_run_minutes is not None:
         long_reference = readiness.long_run_minutes
     if readiness.weekly_minutes_floor is not None:
@@ -772,6 +802,52 @@ def _apply_race_readiness(
     )
 
 
+# Reprise après un arrêt : sortie la plus longue et part du volume habituel.
+_RETURN_LONGEST_RUN_MINUTES = 60.0
+_RETURN_VOLUME_FACTOR = 0.60
+
+
+def _limit_return_week(coaching):
+    """Reprise : pas de sortie longue ni de volume dictés par une course."""
+
+    envelope = coaching.envelope
+    target = envelope.target_duration_minutes
+    reference = envelope.long_endurance_reference_minutes
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            target_duration_minutes=(
+                None
+                if target is None
+                else round(target * _RETURN_VOLUME_FACTOR, 1)
+            ),
+            long_endurance_reference_minutes=(
+                None
+                if reference is None
+                else min(reference, _RETURN_LONGEST_RUN_MINUTES)
+            ),
+            session_slots=tuple(
+                _replace(
+                    slot,
+                    intent=_replace(
+                        slot.intent,
+                        duration_min_minutes=min(
+                            slot.intent.duration_min_minutes or 20, 30
+                        ),
+                        duration_max_minutes=min(
+                            slot.intent.duration_max_minutes
+                            or int(_RETURN_LONGEST_RUN_MINUTES),
+                            int(_RETURN_LONGEST_RUN_MINUTES),
+                        ),
+                    ),
+                )
+                for slot in envelope.session_slots
+            ),
+        ),
+    )
+
+
 # Part maximale de la sortie longue dans une semaine plafonnée.
 _CAPPED_WEEK_LONG_RUN_SHARE = 0.45
 
@@ -795,6 +871,37 @@ def _apply_sv1_rotation(coaching):
             session_slots=rotation.slots,
             notes=envelope.notes + rotation.notes,
         ),
+    )
+
+
+def _ensure_useful_sessions(coaching):
+    """Relève un peu le volume quand une séance de qualité serait tronquée.
+
+    Sans cela, la sortie longue prend tout le budget et la séance de qualité
+    tombe à 30 minutes, échauffement compris.
+    """
+
+    envelope = coaching.envelope
+    target = envelope.target_duration_minutes
+    if target is None or envelope.week_type is not _TrajectoryWeekType.LOADING:
+        return coaching
+    if not any(
+        _stimulus_load_category(slot.intent.primary_stimulus)
+        is _StimulusLoadCategory.QUALITY
+        for slot in envelope.session_slots
+    ):
+        return coaching
+    useful = _useful_week_minutes(
+        slots=envelope.session_slots,
+        long_endurance_minutes=envelope.long_endurance_reference_minutes,
+    )
+    # Au plus 15 % au-dessus de la cible : la progression reste prudente.
+    raised = min(useful, target * 1.15)
+    if raised <= target:
+        return coaching
+    return _replace(
+        coaching,
+        envelope=_replace(envelope, target_duration_minutes=raised),
     )
 
 

@@ -170,7 +170,9 @@ def test_very_productive_does_not_double_progress() -> None:
     )
 
 
-def test_partially_compliant_reduces_to_90_percent() -> None:
+def test_partially_compliant_keeps_the_same_level() -> None:
+    """Séances manquées : on garde le niveau, sans progresser ni réduire."""
+
     baseline = _execute()
 
     adapted = _execute(
@@ -178,8 +180,27 @@ def test_partially_compliant_reduces_to_90_percent() -> None:
             verdict=(
                 WeeklyDebriefVerdict.PARTIALLY_COMPLIANT
             ),
-            direction=WeeklyAdaptationDirection.REDUCE,
+            direction=WeeklyAdaptationDirection.MAINTAIN,
             score=60,
+        )
+    )
+
+    assert adapted.target_load <= baseline.target_load
+    assert (
+        adapted.target_duration_minutes
+        == baseline.target_duration_minutes
+    )
+    assert _stimuli(adapted) == _stimuli(baseline)
+
+
+def test_insufficient_restarts_ten_percent_lighter() -> None:
+    baseline = _execute()
+
+    adapted = _execute(
+        _debrief(
+            verdict=WeeklyDebriefVerdict.INSUFFICIENT,
+            direction=WeeklyAdaptationDirection.REDUCE,
+            score=40,
         )
     )
 
@@ -195,44 +216,13 @@ def test_partially_compliant_reduces_to_90_percent() -> None:
         )
     )
 
-    assert not _quality_stimuli(adapted)
-
-
-def test_insufficient_uses_75_load_80_volume() -> None:
-    baseline = _execute()
-
-    adapted = _execute(
-        _debrief(
-            verdict=WeeklyDebriefVerdict.INSUFFICIENT,
-            direction=WeeklyAdaptationDirection.RECOVER,
-            score=40,
-        )
-    )
-
-    assert adapted.target_load == pytest.approx(
-        baseline.target_load * 0.75
-    )
-
-    assert adapted.target_duration_minutes == pytest.approx(
-        round(
-            baseline.target_duration_minutes
-            * 0.80,
-            1,
-        )
-    )
-
-    stimuli = _stimuli(adapted)
-
-    assert not _quality_stimuli(adapted)
-
-    assert (
-        TrainingStimulus.LONG_ENDURANCE
-        not in stimuli
-    )
-
+    # La sortie longue et le renforcement restent au programme.
     assert (
         TrainingStimulus.STRENGTH_LOWER_BODY
-        not in stimuli
+        in _stimuli(adapted)
+    ) == (
+        TrainingStimulus.STRENGTH_LOWER_BODY
+        in _stimuli(baseline)
     )
 
 
@@ -278,7 +268,7 @@ def test_overload_is_more_restrictive_than_insufficient() -> None:
     insufficient = _execute(
         _debrief(
             verdict=WeeklyDebriefVerdict.INSUFFICIENT,
-            direction=WeeklyAdaptationDirection.RECOVER,
+            direction=WeeklyAdaptationDirection.REDUCE,
             score=40,
         )
     )
@@ -293,9 +283,7 @@ def test_overload_is_more_restrictive_than_insufficient() -> None:
 
     assert (
         overload.target_load
-        == pytest.approx(
-            insufficient.target_load
-        )
+        < insufficient.target_load
     )
 
     assert (

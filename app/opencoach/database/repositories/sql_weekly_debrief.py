@@ -313,6 +313,8 @@ class SqlWeeklyDebriefRepository(
             "history_confidence": (
                 facts.history_confidence
             ),
+            "usual_load": facts.usual_load,
+            "compensated_sessions": facts.compensated_sessions,
         }
 
     @staticmethod
@@ -362,6 +364,11 @@ class SqlWeeklyDebriefRepository(
             ),
             history_confidence=(
                 payload["history_confidence"]
+            ),
+            # Absents des bilans antérieurs au 2026-12-13.
+            usual_load=payload.get("usual_load"),
+            compensated_sessions=payload.get(
+                "compensated_sessions", 0
             ),
         )
 

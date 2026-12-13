@@ -12,7 +12,7 @@ def _facts() -> WeeklyDebriefFacts:
 def _debrief(*, verdict: WeeklyDebriefVerdict, direction: WeeklyAdaptationDirection) -> WeeklyDebrief:
     return WeeklyDebrief(week_start=_facts().week_start, week_end=_facts().week_end, verdict=verdict, adaptation_direction=direction, overall_score=90.0, adherence_score=100.0, duration_score=100.0, load_score=100.0, key_sessions_score=100.0, intensity_score=100.0, completion_ratio=1.0, duration_ratio=1.0, load_ratio=1.0, headline='Test', analysis='Test', strengths=('Test',), warnings=())
 
-@pytest.mark.parametrize(('verdict', 'direction', 'load_adjustment', 'progression', 'load_factor', 'volume_factor', 'maximum_progression_rate'), [(WeeklyDebriefVerdict.VERY_PRODUCTIVE, WeeklyAdaptationDirection.PROGRESS, LoadAdjustment.MAINTAIN, ProgressionAdjustment.CONTINUE, 1.0, 1.0, 0.1), (WeeklyDebriefVerdict.PRODUCTIVE, WeeklyAdaptationDirection.MAINTAIN, LoadAdjustment.MAINTAIN, ProgressionAdjustment.CONTINUE, 1.0, 1.0, 0.1), (WeeklyDebriefVerdict.CORRECT, WeeklyAdaptationDirection.MAINTAIN, LoadAdjustment.MAINTAIN, ProgressionAdjustment.CONTINUE, 1.0, 1.0, 0.1), (WeeklyDebriefVerdict.PARTIALLY_COMPLIANT, WeeklyAdaptationDirection.REDUCE, LoadAdjustment.REDUCE_SLIGHTLY, ProgressionAdjustment.SLOW, 0.9, 0.9, 0.0), (WeeklyDebriefVerdict.INSUFFICIENT, WeeklyAdaptationDirection.RECOVER, LoadAdjustment.REDUCE, ProgressionAdjustment.PAUSE, 0.75, 0.8, 0.0), (WeeklyDebriefVerdict.OVERLOAD, WeeklyAdaptationDirection.RECOVER, LoadAdjustment.REDUCE, ProgressionAdjustment.PAUSE, 0.75, 0.75, 0.0), (WeeklyDebriefVerdict.UNKNOWN, WeeklyAdaptationDirection.OBSERVE, LoadAdjustment.MAINTAIN, ProgressionAdjustment.PAUSE, 1.0, 1.0, 0.0)])
+@pytest.mark.parametrize(('verdict', 'direction', 'load_adjustment', 'progression', 'load_factor', 'volume_factor', 'maximum_progression_rate'), [(WeeklyDebriefVerdict.VERY_PRODUCTIVE, WeeklyAdaptationDirection.PROGRESS, LoadAdjustment.MAINTAIN, ProgressionAdjustment.CONTINUE, 1.0, 1.0, 0.1), (WeeklyDebriefVerdict.PRODUCTIVE, WeeklyAdaptationDirection.MAINTAIN, LoadAdjustment.MAINTAIN, ProgressionAdjustment.CONTINUE, 1.0, 1.0, 0.1), (WeeklyDebriefVerdict.CORRECT, WeeklyAdaptationDirection.MAINTAIN, LoadAdjustment.MAINTAIN, ProgressionAdjustment.CONTINUE, 1.0, 1.0, 0.1), (WeeklyDebriefVerdict.PARTIALLY_COMPLIANT, WeeklyAdaptationDirection.MAINTAIN, LoadAdjustment.MAINTAIN, ProgressionAdjustment.SLOW, 1.0, 1.0, 0.0), (WeeklyDebriefVerdict.INSUFFICIENT, WeeklyAdaptationDirection.REDUCE, LoadAdjustment.REDUCE_SLIGHTLY, ProgressionAdjustment.PAUSE, 0.9, 0.9, 0.0), (WeeklyDebriefVerdict.OVERLOAD, WeeklyAdaptationDirection.RECOVER, LoadAdjustment.REDUCE, ProgressionAdjustment.PAUSE, 0.75, 0.75, 0.0), (WeeklyDebriefVerdict.UNKNOWN, WeeklyAdaptationDirection.OBSERVE, LoadAdjustment.MAINTAIN, ProgressionAdjustment.PAUSE, 1.0, 1.0, 0.0)])
 def test_decision_matrix(verdict, direction, load_adjustment, progression, load_factor, volume_factor, maximum_progression_rate) -> None:
     decision = build_weekly_adaptation_decision(_debrief(verdict=verdict, direction=direction))
     assert decision.direction is direction
@@ -31,7 +31,7 @@ def test_progress_does_not_add_a_second_progression_factor() -> None:
     assert decision.long_run_policy is WeeklyLongRunPolicy.PROTECT
 
 def test_partial_week_never_requests_catchup() -> None:
-    decision = build_weekly_adaptation_decision(_debrief(verdict=WeeklyDebriefVerdict.PARTIALLY_COMPLIANT, direction=WeeklyAdaptationDirection.REDUCE))
+    decision = build_weekly_adaptation_decision(_debrief(verdict=WeeklyDebriefVerdict.PARTIALLY_COMPLIANT, direction=WeeklyAdaptationDirection.MAINTAIN))
     assert not decision.allow_missed_volume_catchup
     assert decision.maximum_progression_rate == 0.0
 
@@ -64,7 +64,7 @@ def test_decision_rejects_catchup_policy() -> None:
         replace(decision, allow_missed_volume_catchup=True)
 
 def test_all_decisions_have_guardrails() -> None:
-    for verdict, direction in ((WeeklyDebriefVerdict.VERY_PRODUCTIVE, WeeklyAdaptationDirection.PROGRESS), (WeeklyDebriefVerdict.PRODUCTIVE, WeeklyAdaptationDirection.MAINTAIN), (WeeklyDebriefVerdict.CORRECT, WeeklyAdaptationDirection.MAINTAIN), (WeeklyDebriefVerdict.PARTIALLY_COMPLIANT, WeeklyAdaptationDirection.REDUCE), (WeeklyDebriefVerdict.INSUFFICIENT, WeeklyAdaptationDirection.RECOVER), (WeeklyDebriefVerdict.OVERLOAD, WeeklyAdaptationDirection.RECOVER), (WeeklyDebriefVerdict.UNKNOWN, WeeklyAdaptationDirection.OBSERVE)):
+    for verdict, direction in ((WeeklyDebriefVerdict.VERY_PRODUCTIVE, WeeklyAdaptationDirection.PROGRESS), (WeeklyDebriefVerdict.PRODUCTIVE, WeeklyAdaptationDirection.MAINTAIN), (WeeklyDebriefVerdict.CORRECT, WeeklyAdaptationDirection.MAINTAIN), (WeeklyDebriefVerdict.PARTIALLY_COMPLIANT, WeeklyAdaptationDirection.MAINTAIN), (WeeklyDebriefVerdict.INSUFFICIENT, WeeklyAdaptationDirection.REDUCE), (WeeklyDebriefVerdict.OVERLOAD, WeeklyAdaptationDirection.RECOVER), (WeeklyDebriefVerdict.UNKNOWN, WeeklyAdaptationDirection.OBSERVE)):
         decision = build_weekly_adaptation_decision(_debrief(verdict=verdict, direction=direction))
         assert decision.guardrails
         assert not decision.allow_missed_volume_catchup

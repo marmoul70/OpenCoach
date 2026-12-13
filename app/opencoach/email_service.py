@@ -85,8 +85,8 @@ def send_welcome_email(
         subject="Bienvenue sur OpenCoach",
         body=(
             f"Bonjour {display_name},\n\n"
-            "Votre compte OpenCoach a bien été créé.\n\n"
-            "Votre identifiant de connexion est :\n\n"
+            "Ton compte OpenCoach a bien été créé.\n\n"
+            "Ton identifiant de connexion est :\n\n"
             f"{username}\n\n"
             "Conserve cet identifiant.\n"
             "Ton code PIN reste celui que tu as choisi "

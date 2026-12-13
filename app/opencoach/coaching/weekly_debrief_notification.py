@@ -97,7 +97,12 @@ class WeeklyDebriefNotificationService:
         volume_message_resolver: (
             Callable[[UUID, date], str | None] | None
         ) = None,
+        first_session_resolver: (
+            Callable[[UUID, date], str | None] | None
+        ) = None,
     ) -> None:
+        # Envoi de la séance du lundi vers la montre, avec son message.
+        self._first_session_resolver = first_session_resolver
         # Message de dépassement du volume déclaré pour la semaine N+1.
         self._volume_message_resolver = volume_message_resolver
         self._debrief_repository = debrief_repository
@@ -122,6 +127,22 @@ class WeeklyDebriefNotificationService:
             )
         except Exception:
             # Le contrôle de volume ne doit jamais bloquer la notification.
+            return None
+
+    def _first_session_message(
+        self,
+        athlete_profile_id: UUID,
+        week_start: date,
+    ) -> str | None:
+        if self._first_session_resolver is None:
+            return None
+        try:
+            return self._first_session_resolver(
+                athlete_profile_id,
+                week_start,
+            )
+        except Exception:
+            # L'envoi vers la montre ne bloque jamais la notification.
             return None
 
     def execute(
@@ -199,10 +220,19 @@ class WeeklyDebriefNotificationService:
             )
         else:
             title = "Programme hebdomadaire prêt"
+            synced = any(
+                getattr(session, "intervals_sync_status", None)
+                == "synced"
+                for session in sessions
+            )
             body = (
                 "Ta semaine a été analysée. Ton programme "
-                "de la semaine prochaine est prêt et "
-                "synchronisé avec Intervals.icu."
+                "de la semaine prochaine est prêt"
+                + (
+                    " et synchronisé avec Intervals.icu."
+                    if synced
+                    else "."
+                )
             )
 
         volume_message = self._volume_message(
@@ -211,6 +241,13 @@ class WeeklyDebriefNotificationService:
         )
         if volume_message:
             body = f"{body} {volume_message}"
+
+        first_session = self._first_session_message(
+            athlete_profile_id,
+            next_week_start,
+        )
+        if first_session:
+            body = f"{body} {first_session}"
 
         try:
             report = (

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from opencoach.database.repositories import (
     TrainingSessionRepository,
@@ -139,7 +140,7 @@ class WeeklyLoadProjectionService:
                 athlete_profile_id,
                 as_of_date,
             )
-            if remaining_sessions
+            if prescribed_sessions
             else 1.0
         )
         remaining_planned_load = sum(
@@ -156,23 +157,43 @@ class WeeklyLoadProjectionService:
             + remaining_planned_load
         )
 
-        target_load = (
-            weekly_plan.target_load
-            if weekly_plan is not None
-            else None
-        )
-
-        load_min = (
-            weekly_plan.load_min
-            if weekly_plan is not None
-            else None
-        )
-
-        load_max = (
-            weekly_plan.load_max
-            if weekly_plan is not None
-            else None
-        )
+        # La cible est la charge des séances programmées, à l'échelle de la
+        # montre : la cible théorique de la trajectoire ne tient pas compte
+        # de la sortie longue imposée par la préparation d'une course.
+        target_load = None
+        load_min = None
+        load_max = None
+        if weekly_plan is not None and prescribed_sessions:
+            target_load = sum(
+                estimate_prescribed_load(session, scale)
+                for session in prescribed_sessions
+                if session.type != "rest"
+            )
+            plan_date = self._local_date(weekly_plan.generated_at)
+            if plan_date is not None and not any(
+                session.date < plan_date
+                for session in prescribed_sessions
+            ):
+                # Programme créé en cours de semaine : le début de semaine
+                # était déjà fait, il s'ajoute à la cible.
+                target_load += sum(
+                    self.daily_training_load_service
+                    .calculate(athlete_profile_id, current_date)
+                    .total_load
+                    for current_date in self._dates_between(
+                        week_start,
+                        min(
+                            plan_date - timedelta(days=1),
+                            as_of_date,
+                        ),
+                    )
+                )
+            load_min = target_load * 0.90
+            load_max = target_load * 1.10
+        elif weekly_plan is not None:
+            target_load = weekly_plan.target_load
+            load_min = weekly_plan.load_min
+            load_max = weekly_plan.load_max
 
         projected_gap = None
         projected_gap_percent = None
@@ -310,6 +331,16 @@ class WeeklyLoadProjectionService:
             session.type != "supplementary"
             and session.planning_key is not None
         )
+
+    @staticmethod
+    def _local_date(moment: datetime | None) -> date | None:
+        """Jour à Paris d'un horodatage enregistré en UTC."""
+
+        if moment is None:
+            return None
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=timezone.utc)
+        return moment.astimezone(ZoneInfo("Europe/Paris")).date()
 
     @staticmethod
     def _dates_between(

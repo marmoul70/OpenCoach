@@ -133,7 +133,7 @@ def create_weekly_assessment() -> CoachWeeklyAssessment:
         ),
 
         headline=(
-            "Votre semaine est dans la trajectoire"
+            "Ta semaine est dans la trajectoire"
         ),
         analysis=(
             "En tenant compte de la charge déjà réalisée "
@@ -474,7 +474,7 @@ def test_coach_api_returns_today_decision() -> None:
 
     assert (
         weekly["headline"]
-        == "Votre semaine est dans la trajectoire"
+        == "Ta semaine est dans la trajectoire"
     )
 
     assert "session_decisions" in payload

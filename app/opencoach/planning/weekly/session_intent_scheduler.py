@@ -653,9 +653,9 @@ def _choose_day(
                 remaining_days,
                 key=lambda day: (
                     min(
-                        abs(
-                            _WEEKDAY_ORDER[day]
-                            - used_index
+                        _cyclic_gap(
+                            _WEEKDAY_ORDER[day],
+                            used_index,
                         )
                         for used_index
                         in used_key_indexes
@@ -709,6 +709,17 @@ def _choose_day(
             _WEEKDAY_ORDER[day],
         ),
     )
+
+
+def _cyclic_gap(first: int, second: int) -> int:
+    """Écart en jours, d'une semaine à l'autre compris.
+
+    Le lundi suit le dimanche : une séance dure n'a rien à faire le
+    lendemain de la sortie longue de la semaine précédente.
+    """
+
+    gap = abs(first - second)
+    return min(gap, 7 - gap)
 
 
 def _choose_initial_day(

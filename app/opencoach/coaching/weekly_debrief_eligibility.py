@@ -43,7 +43,9 @@ def evaluate_weekly_closure_eligibility(
     has_remaining_planned_session: bool,
     last_completed_at: datetime | None = None,
     opening_time: time = time(20, 0),
-    cutoff_time: time = time(23, 45),
+    # Une séance du dimanche restée sans réponse ne doit pas retarder le
+    # programme jusqu'à minuit : la sortie compte même sans association.
+    cutoff_time: time = time(22, 0),
     sync_grace: timedelta = timedelta(
         minutes=15
     ),

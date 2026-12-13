@@ -17,7 +17,8 @@ Aucune règle sportive n'est définie ici.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
+from typing import Callable
 from uuid import UUID
 
 from opencoach.planning.trajectory.service import (
@@ -86,6 +87,13 @@ class GeneratePlannedTrainingWeekService:
         | None
     ) = None
 
+    # Décision du dernier débrief (optionnel) : une semaine recalculée en
+    # cours de route garde l'allègement décidé le dimanche.
+    adaptation_reader: (
+        Callable[[UUID, date], WeeklyAdaptationDecision | None]
+        | None
+    ) = None
+
     def execute(
         self,
         *,
@@ -106,6 +114,17 @@ class GeneratePlannedTrainingWeekService:
         ] = (),
     ) -> GeneratePlannedTrainingWeekResult:
         """Exécute le pipeline complet de coaching hebdomadaire."""
+
+        if (
+            weekly_adaptation is None
+            and self.adaptation_reader is not None
+        ):
+            planning_date = planning_input.planning_date
+            weekly_adaptation = self.adaptation_reader(
+                athlete_profile_id,
+                planning_date
+                - timedelta(days=planning_date.weekday() + 7),
+            )
 
         effective_planning_input = (
             planning_input

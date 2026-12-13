@@ -253,6 +253,26 @@ def deserialize_weekly_adaptation_decision(
         ) from exc
 
 
+def stored_weekly_adaptation(
+    repository: WeeklyDebriefPlanningRepository,
+    athlete_profile_id: UUID,
+    closed_week_start: date,
+) -> WeeklyAdaptationDecision | None:
+    """Adaptation décidée au débrief d'une semaine, si elle est lisible."""
+
+    stored = repository.get_for_week(
+        athlete_profile_id, closed_week_start
+    )
+    if stored is None or stored.adaptation_payload is None:
+        return None
+    try:
+        return deserialize_weekly_adaptation_decision(
+            stored.adaptation_payload
+        )
+    except WeeklyAdaptationPayloadError:
+        return None
+
+
 class WeeklyDebriefPlanningApplicationService:
     """Applique au planning la décision d'un débrief fermé."""
 
@@ -401,6 +421,49 @@ class WeeklyDebriefPlanningApplicationService:
             already_applied=False,
         )
 
+
+    def plan_without_debrief(
+        self,
+        *,
+        athlete_profile_id: UUID,
+        closed_week_start: date,
+        planning_input: object,
+        physiological_reference_date=None,
+        sport_disciplines=(),
+        reconcile_from_date=None,
+        weekly_adaptation=None,
+        additional_context=(),
+    ) -> object:
+        """Crée la semaine suivante sans bilan de la semaine écoulée."""
+
+        planning_service = (
+            self._planning_service_factory(athlete_profile_id)
+            if self._planning_service_factory is not None
+            else self._planning_service
+        )
+
+        if planning_service is None:
+            raise WeeklyPlanningApplicationError(
+                "Aucun service de planification "
+                "n'est disponible pour cet athlète."
+            )
+
+        result = planning_service.execute(
+            athlete_profile_id=athlete_profile_id,
+            planning_input=planning_input,
+            physiological_reference_date=physiological_reference_date,
+            sport_disciplines=sport_disciplines,
+            weekly_adaptation=weekly_adaptation,
+            reconcile_from_date=reconcile_from_date,
+            additional_context=additional_context,
+        )
+
+        self._sync_next_week_best_effort(
+            athlete_profile_id=athlete_profile_id,
+            closed_week_start=closed_week_start,
+        )
+
+        return result
 
     def _sync_next_week_best_effort(
         self,

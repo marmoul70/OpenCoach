@@ -221,19 +221,19 @@ def build_weekly_adaptation_decision(
         is WeeklyDebriefVerdict.PARTIALLY_COMPLIANT
     ):
         return _decision(
-            direction=WeeklyAdaptationDirection.REDUCE,
-            load_adjustment=LoadAdjustment.REDUCE_SLIGHTLY,
+            direction=WeeklyAdaptationDirection.MAINTAIN,
+            load_adjustment=LoadAdjustment.MAINTAIN,
             progression_adjustment=ProgressionAdjustment.SLOW,
-            load_factor=0.90,
-            volume_factor=0.90,
+            load_factor=1.0,
+            volume_factor=1.0,
             maximum_progression_rate=0.0,
-            intensity_policy=WeeklyIntensityPolicy.REDUCE,
-            long_run_policy=WeeklyLongRunPolicy.REDUCE,
+            intensity_policy=WeeklyIntensityPolicy.MAINTAIN,
+            long_run_policy=WeeklyLongRunPolicy.MAINTAIN,
             strength_policy=WeeklyStrengthPolicy.MAINTAIN,
             reason=(
-                "Semaine partiellement conforme : réduire "
-                "légèrement la demande et ne pas compenser "
-                "les séances manquées."
+                "Semaine faite en partie : on garde le même "
+                "niveau, sans progresser ni rattraper les "
+                "séances manquées."
             ),
         )
 
@@ -242,19 +242,19 @@ def build_weekly_adaptation_decision(
         is WeeklyDebriefVerdict.INSUFFICIENT
     ):
         return _decision(
-            direction=WeeklyAdaptationDirection.RECOVER,
-            load_adjustment=LoadAdjustment.REDUCE,
+            direction=WeeklyAdaptationDirection.REDUCE,
+            load_adjustment=LoadAdjustment.REDUCE_SLIGHTLY,
             progression_adjustment=ProgressionAdjustment.PAUSE,
-            load_factor=0.75,
-            volume_factor=0.80,
+            load_factor=0.90,
+            volume_factor=0.90,
             maximum_progression_rate=0.0,
             intensity_policy=WeeklyIntensityPolicy.REDUCE,
-            long_run_policy=WeeklyLongRunPolicy.OPTIONAL,
-            strength_policy=WeeklyStrengthPolicy.REDUCE,
+            long_run_policy=WeeklyLongRunPolicy.REDUCE,
+            strength_policy=WeeklyStrengthPolicy.MAINTAIN,
             reason=(
-                "Semaine insuffisamment réalisée : revenir "
-                "à une charge assimilable avant toute nouvelle "
-                "progression."
+                "Peu de séances faites cette semaine : on "
+                "reprend un peu plus léger, sans rattraper "
+                "ce qui a été manqué."
             ),
         )
 
@@ -324,9 +324,9 @@ def _expected_direction(
         WeeklyDebriefVerdict.CORRECT:
             WeeklyAdaptationDirection.MAINTAIN,
         WeeklyDebriefVerdict.PARTIALLY_COMPLIANT:
-            WeeklyAdaptationDirection.REDUCE,
+            WeeklyAdaptationDirection.MAINTAIN,
         WeeklyDebriefVerdict.INSUFFICIENT:
-            WeeklyAdaptationDirection.RECOVER,
+            WeeklyAdaptationDirection.REDUCE,
         WeeklyDebriefVerdict.OVERLOAD:
             WeeklyAdaptationDirection.RECOVER,
     }

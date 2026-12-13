@@ -304,6 +304,18 @@ def build_weekly_debrief(
         )
     )
 
+    # Manquées et non remplacées par une sortie équivalente.
+    missed_sessions = min(
+        facts.skipped_sessions,
+        max(
+            facts.planned_sessions
+            - facts.completed_sessions
+            - facts.compensated_sessions,
+            0,
+        ),
+    )
+    extra_sessions = facts.supplementary_sessions + facts.compensated_sessions
+
     has_meaningful_plan = (
         facts.planned_sessions > 0
         or facts.planned_duration_minutes > 0
@@ -355,7 +367,7 @@ def build_weekly_debrief(
     elif (
         overall_score is not None
         and overall_score >= 90
-        and facts.skipped_sessions == 0
+        and missed_sessions == 0
     ):
         verdict = WeeklyDebriefVerdict.VERY_PRODUCTIVE
         direction = WeeklyAdaptationDirection.PROGRESS
@@ -379,9 +391,9 @@ def build_weekly_debrief(
         strengths.append(
             "L'assiduité au programme est excellente."
         )
-    elif facts.skipped_sessions:
+    elif missed_sessions:
         warnings.append(
-            f"{facts.skipped_sessions} séance(s) planifiée(s) "
+            f"{missed_sessions} séance(s) planifiée(s) "
             "n'ont pas été réalisée(s)."
         )
 
@@ -440,12 +452,6 @@ def build_weekly_debrief(
             "remplacée(s) par une sortie équivalente."
         )
 
-    if facts.supplementary_sessions:
-        warnings.append(
-            f"{facts.supplementary_sessions} séance(s) supplémentaire(s) "
-            "ont été enregistrée(s) hors programme."
-        )
-
     headline_by_verdict = {
         WeeklyDebriefVerdict.VERY_PRODUCTIVE:
             "Semaine très productive et conforme aux objectifs.",
@@ -474,7 +480,9 @@ def build_weekly_debrief(
     analysis = (
         f"Conformité globale : {score_label}. "
         f"Séances réalisées : {facts.completed_sessions}/"
-        f"{facts.planned_sessions}. "
+        f"{facts.planned_sessions}"
+        + (f", plus {extra_sessions} en plus" if extra_sessions else "")
+        + ". "
         f"Temps réalisé : {facts.actual_duration_minutes} min sur "
         f"{facts.planned_duration_minutes} min prévues "
         f"({_format_ratio(duration_ratio)}). "

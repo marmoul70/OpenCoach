@@ -99,7 +99,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
     ],
     tips: [
       'Tu ne valides pas une séance faite ? Elle manque dans le bilan. Pense à associer tes sorties.',
-      'Des sorties hors programme comptent dans la charge, même si elles ne remplacent pas une séance prévue.',
+      'Une séance en plus compte dans ton temps et ta charge, et s’affiche à part : « 3/5 · 1 en plus ». Une sortie facile d’une durée proche remplace une séance facile manquée dans ton score.',
     ],
     related: ['today', 'plan', 'glossary'],
   },

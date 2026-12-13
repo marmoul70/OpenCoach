@@ -42,6 +42,13 @@ describe('charge de la semaine', () => {
     expect(day.zone).toBeNull()
   })
 
+  it('montre une séance en plus le jour où elle est faite', () => {
+    const day = dayLoad('2026-12-13', [session({ type: 'supplementary', status: 'completed', durationMinutes: 58 })], true)
+
+    expect(day.state).toBe('done')
+    expect(day.doneMinutes).toBe(58)
+  })
+
   it('additionne les durées et garde la zone la plus haute', () => {
     const day = dayLoad('2026-12-08', [
       session({ id: 'a', durationMinutes: 30, intensity: 'easy' }),
@@ -61,7 +68,7 @@ describe('charge de la semaine', () => {
     expect(dayLoad('d', [session({})], false).state).toBe('planned')
   })
 
-  it('totalise la semaine sans le repos ni les séances supplémentaires', () => {
+  it('compte à part les séances en plus, mais ajoute leur durée au réalisé', () => {
     const totals = weekTotals([
       session({ id: 'a', durationMinutes: 60, status: 'completed' }),
       session({ id: 'b', durationMinutes: 40 }),
@@ -72,8 +79,9 @@ describe('charge de la semaine', () => {
     expect(totals).toEqual({
       sessions: 2,
       doneSessions: 1,
+      extraSessions: 1,
       plannedMinutes: 100,
-      doneMinutes: 60,
+      doneMinutes: 90,
     })
   })
 

@@ -1068,6 +1068,10 @@ def _to_response(
                     weekly_debrief
                     .facts.supplementary_sessions
                 ),
+                compensated_sessions=(
+                    weekly_debrief
+                    .facts.compensated_sessions
+                ),
                 planned_duration_minutes=(
                     weekly_debrief
                     .facts.planned_duration_minutes

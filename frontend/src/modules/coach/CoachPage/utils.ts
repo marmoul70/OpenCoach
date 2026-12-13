@@ -18,7 +18,7 @@ export function buildWeeklyDebriefSummary(
 
   return [
     `Conformité globale : ${Math.round(debrief.overallScore)}/100.`,
-    `Séances réalisées : ${debrief.completedSessions}/${debrief.plannedSessions}.`,
+    `Séances réalisées : ${debrief.completedSessions}/${debrief.plannedSessions}${debrief.supplementarySessions + debrief.compensatedSessions > 0 ? `, plus ${debrief.supplementarySessions + debrief.compensatedSessions} en plus` : ''}.`,
     `Temps réalisé : ${Math.round(debrief.actualDurationMinutes)} min sur ${Math.round(debrief.plannedDurationMinutes)} min prévues (${durationPercent} %).`,
     `Charge réalisée : ${formatNumber(debrief.actualLoad)} sur ${formatNumber(debrief.plannedLoad)} prévue (${loadPercent} %).`,
   ].join(' ')

@@ -140,6 +140,11 @@ export function PlanHeader({
               {totals.doneSessions}
               <span className="text-[15px] font-semibold text-[var(--oc-muted)]"> / {totals.sessions}</span>
             </dd>
+            {totals.extraSessions > 0 && (
+              <dd className="text-[13px] font-semibold text-[var(--oc-accent)]">
+                + {totals.extraSessions} en plus
+              </dd>
+            )}
           </div>
           <div>
             <dt className="text-[13px] font-medium text-[var(--oc-muted)]">Temps</dt>

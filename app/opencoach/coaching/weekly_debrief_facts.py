@@ -10,6 +10,7 @@ résolues par la couche applicative puis injectées ici.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from typing import Mapping, Protocol
 from uuid import UUID
@@ -27,7 +28,7 @@ from opencoach.planning.stimulus.training import (
     TrainingStimulus,
     stimulus_load_category,
 )
-from opencoach.training.load_estimation import estimate_prescribed_load
+from opencoach.training.load_estimation import estimate_load, estimate_prescribed_load
 
 _LOCAL_ZONE = ZoneInfo("Europe/Paris")
 _RUNNING = frozenset(
@@ -106,7 +107,7 @@ class WeeklyActivityReader(Protocol):
         ...
 
 
-def _actual_duration_minutes(
+def activity_minutes(
     activity: WeeklyActivity,
 ) -> float:
     """Retourne la meilleure durée réelle disponible."""
@@ -236,17 +237,115 @@ def _compensated_session_ids(sessions, activities) -> frozenset[UUID]:
             activity
             for activity in available
             if _activity_family(activity) == family
-            and _actual_duration_minutes(activity)
+            and activity_minutes(activity)
             >= session.duration_minutes * _COMPENSATION_SHARE
         ]
         if not candidates:
             continue
         # La plus courte qui convient : une longue sortie reste disponible
         # pour une séance plus longue.
-        best = min(candidates, key=_actual_duration_minutes)
+        best = min(candidates, key=activity_minutes)
         available = [item for item in available if item is not best]
         compensated.add(session.id)
     return frozenset(compensated)
+
+
+@dataclass(frozen=True, slots=True)
+class WeekWork:
+    """Travail réel d'une semaine, rangé par rapport au programme."""
+
+    # Séances du coach (ni repos ni séance ajoutée par l'athlète).
+    prescribed: tuple
+    # Faites sans sortie enregistrée : comptées à leur durée prévue.
+    manual: tuple
+    # Séances ajoutées à la main, sans sortie enregistrée.
+    manual_extra: tuple
+    # Sorties faites en plus du programme.
+    extra_activities: tuple
+
+    @property
+    def extra_count(self) -> int:
+        return len(self.extra_activities) + len(self.manual_extra)
+
+    @property
+    def manual_minutes(self) -> float:
+        return float(sum(
+            max(int(item.duration_minutes or 0), 0)
+            for item in (*self.manual, *self.manual_extra)
+        ))
+
+
+def split_week_work(sessions, activities) -> WeekWork:
+    """Sépare les séances du coach de ce qui a été fait en plus."""
+
+    prescribed = tuple(
+        session
+        for session in sessions
+        if getattr(session, "type", None) not in {"supplementary", "rest"}
+    )
+    linked = {
+        session.activity_id
+        for session in prescribed
+        if session.activity_id is not None
+    }
+    unlinked = [item for item in activities if item.id not in linked]
+
+    manual = []
+    for session in prescribed:
+        if session.status != "completed" or session.activity_id is not None:
+            continue
+        # « Marquée faite » et enregistrée par la montre sans être associée :
+        # c'est le même travail, il ne compte qu'une fois.
+        twin = next(
+            (
+                item
+                for item in unlinked
+                if _activity_date(item) is not None
+                and _activity_date(item) == getattr(session, "date", None)
+                and _activity_family(item) is not None
+                and _activity_family(item) == _session_family(session)
+            ),
+            None,
+        )
+        if twin is None:
+            manual.append(session)
+        else:
+            unlinked = [item for item in unlinked if item is not twin]
+
+    return WeekWork(
+        prescribed=prescribed,
+        manual=tuple(manual),
+        manual_extra=tuple(
+            session
+            for session in sessions
+            if getattr(session, "type", None) == "supplementary"
+            and session.status == "completed"
+            and session.activity_id is None
+        ),
+        extra_activities=tuple(unlinked),
+    )
+
+
+def _session_family(session) -> str | None:
+    try:
+        stimulus = TrainingStimulus(str(getattr(session, "type", "")))
+    except ValueError:
+        return None
+    return "strength" if str(stimulus).startswith("strength") else "running"
+
+
+def _manual_load(session, scale: float | None) -> float:
+    """Charge estimée d'une séance faite sans sortie enregistrée."""
+
+    minutes = max(int(session.duration_minutes or 0), 0)
+    try:
+        return estimate_load(
+            duration_minutes=minutes,
+            intensity=getattr(session, "intensity", None),
+            scale=scale or 1.0,
+        )
+    except ValueError:
+        return estimate_load(duration_minutes=minutes, intensity=None, scale=scale or 1.0)
 
 
 def build_weekly_debrief_facts_from_history(
@@ -310,11 +409,8 @@ def build_weekly_debrief_facts_from_history(
 
     # Une activité hors programme peut être enregistrée comme séance
     # « supplémentaire » : elle n'a jamais été prescrite.
-    sessions = [
-        session
-        for session in sessions
-        if getattr(session, "type", None) not in {"supplementary", "rest"}
-    ]
+    all_sessions = sessions
+    sessions = list(split_week_work(all_sessions, ()).prescribed)
 
     if race_dates:
         activities = [
@@ -362,27 +458,15 @@ def build_weekly_debrief_facts_from_history(
         for session in sessions
     )
 
-    linked_activity_ids = {
-        session.activity_id
-        for session in sessions
-        if session.activity_id is not None
-    }
+    work = split_week_work(all_sessions, activities)
+    compensated = _compensated_session_ids(sessions, work.extra_activities)
 
-    unlinked_activities = [
-        activity
-        for activity in activities
-        if activity.id not in linked_activity_ids
-    ]
-    compensated = _compensated_session_ids(sessions, unlinked_activities)
-
-    supplementary_sessions = (
-        len(unlinked_activities) - len(compensated)
-    )
+    supplementary_sessions = work.extra_count - len(compensated)
 
     actual_duration_minutes = sum(
-        _actual_duration_minutes(activity)
+        activity_minutes(activity)
         for activity in activities
-    )
+    ) + work.manual_minutes
 
     actual_load = sum(
         max(
@@ -391,6 +475,9 @@ def build_weekly_debrief_facts_from_history(
         )
         for activity in activities
         if activity.training_load is not None
+    ) + sum(
+        _manual_load(session, load_scale)
+        for session in (*work.manual, *work.manual_extra)
     )
 
     planned_load = 0.0

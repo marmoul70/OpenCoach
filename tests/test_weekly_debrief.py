@@ -168,10 +168,19 @@ def test_supplementary_session_is_reported_without_inflating_adherence() -> None
     )
 
     assert result.adherence_score == 100
-    assert any(
-        "supplémentaire" in warning
-        for warning in result.warnings
+    # Un fait, pas un reproche : la séance en plus est dite dans l'analyse.
+    assert "Séances réalisées : 5/5, plus 1 en plus." in result.analysis
+    assert not any("plus" in warning for warning in result.warnings)
+
+
+def test_replaced_session_is_not_reported_as_missed() -> None:
+    result = build_weekly_debrief(
+        facts(completed_sessions=4, skipped_sessions=1, compensated_sessions=1)
     )
+
+    assert result.adherence_score == 100
+    assert "4/5, plus 1 en plus" in result.analysis
+    assert not any("réalisée(s)" in warning for warning in result.warnings)
 
 
 def test_intensity_non_compliance_reduces_score() -> None:

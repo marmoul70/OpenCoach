@@ -36,6 +36,9 @@ _PRIMARY_LONG_RUN_CAP = 270.0
 _TRAINING_LONG_RUN_CAP = 210.0
 
 # Progression maximale de la sortie longue d'une semaine à l'autre.
+# 10 % de la plus longue sortie récente, entre 10 et 20 minutes.
+_WEEKLY_STEP_SHARE = 0.10
+_MIN_STEP_LIMIT_MINUTES = 10.0
 _MAX_WEEKLY_STEP_MINUTES = 20.0
 _MIN_WEEKLY_STEP_MINUTES = 5.0
 # Une semaine sur quatre environ est une semaine de récupération.
@@ -252,7 +255,7 @@ def build_weekly_readiness_target(
                 taper_minutes = peak * 0.75
             # Jamais plus que la progression normale, même en retard.
             taper_minutes = min(
-                taper_minutes, capacity + _MAX_WEEKLY_STEP_MINUTES
+                taper_minutes, capacity + _step_limit(capacity)
             )
             candidates.append((_round_to_five(taper_minutes), goal, True))
             continue
@@ -265,7 +268,7 @@ def build_weekly_readiness_target(
         needed_step = max(peak - capacity, 0.0) / loading_weeks
         step = min(
             max(needed_step, _MIN_WEEKLY_STEP_MINUTES),
-            _MAX_WEEKLY_STEP_MINUTES,
+            _step_limit(capacity),
         )
         if peak <= capacity:
             target = peak
@@ -327,17 +330,24 @@ def build_weekly_readiness_target(
             _round_to_five(peak * _SECOND_POST_RACE_LONG_RUN_FACTOR),
         )
 
-    reachable = _reachable(
+    objective = _reachable_peak(
         peak=peak,
         capacity=capacity,
         ramp_start_week=ramp_start_week,
         peak_week=peak_week,
     )
+    if recovery_week or tapering:
+        objective = max(objective, min(long_target, peak))
+    reachable = objective >= peak
     notes.append(
         f"Préparation de {focus.name} ({_format_date(focus.race_date)}) : "
         f"sortie longue visée {_format_minutes(long_target)} cette semaine, "
-        f"objectif {_format_minutes(peak)} la semaine du "
-        f"{_format_date(peak_week)}."
+        + (
+            "course proche, on garde des forces."
+            if tapering
+            else f"objectif {_format_minutes(objective)} la semaine du "
+            f"{_format_date(peak_week)}."
+        )
     )
     if not reachable and not tapering:
         notes.append(
@@ -409,16 +419,30 @@ def _after_last_race(
     )
 
 
-def _reachable(
+def _step_limit(capacity: float) -> float:
+    """Allongement maximal de la sortie longue d'une semaine à l'autre."""
+
+    return min(
+        max(capacity * _WEEKLY_STEP_SHARE, _MIN_STEP_LIMIT_MINUTES),
+        _MAX_WEEKLY_STEP_MINUTES,
+    )
+
+
+def _reachable_peak(
     *,
     peak: float,
     capacity: float,
     ramp_start_week: date,
     peak_week: date,
-) -> bool:
+) -> float:
+    """Sortie longue atteignable la semaine du pic, sans brûler d'étape."""
+
     weeks_available = max((peak_week - ramp_start_week).days // 7, 0)
     loading_weeks = weeks_available * _LOADING_WEEK_SHARE + 1
-    return capacity + _MAX_WEEKLY_STEP_MINUTES * loading_weeks >= peak
+    return min(
+        peak,
+        _round_to_five(capacity + _step_limit(capacity) * loading_weeks),
+    )
 
 
 def _round_to_five(value: float) -> float:

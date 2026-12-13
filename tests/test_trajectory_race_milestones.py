@@ -19,6 +19,7 @@ def _planning(goal: RaceReadinessGoal):
         readiness_reference_date=date(2027, 1, 4),
         trajectory_start_date=date(2027, 1, 4),
         long_endurance_reference_minutes=150.0,
+        long_run_capacity_minutes=None,
     )
 
 

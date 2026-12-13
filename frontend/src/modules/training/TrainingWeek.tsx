@@ -404,11 +404,7 @@ export function TrainingWeek() {
             }
             phaseLabel={
               trajectoryWeek
-                ? (
-                    trajectoryWeek.mode === 'maintenance'
-                      ? 'Base'
-                      : formatTrainingPhase(trajectoryWeek.phase)
-                  )
+                ? formatTrainingPhase(trajectoryWeek.phase)
                 : undefined
             }
             phaseWeekIndex={displayedWeeklyPlan?.phaseWeekIndex}

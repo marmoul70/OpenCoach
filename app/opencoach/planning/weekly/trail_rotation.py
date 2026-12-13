@@ -98,7 +98,11 @@ def _first_replacement(
             return TrainingStimulus.UPHILL_STRENGTH_ENDURANCE
         return (
             TrainingStimulus.UPHILL_THRESHOLD
-            if current is TrainingStimulus.THRESHOLD
+            if current
+            in {
+                TrainingStimulus.THRESHOLD,
+                TrainingStimulus.UPHILL_STRENGTH_ENDURANCE,
+            }
             else None
         )
 

@@ -27,11 +27,13 @@ export const RACE_TOPICS: HelpTopic[] = [
     ],
     see: [
       ['Objectif principal (A)', 'La course pour laquelle tu veux être au mieux : le plan monte jusqu’à elle.'],
-      ['Course de préparation (B)', 'Elle est préparée aussi, mais le but est de la finir sans trop de fatigue.'],
+      ['Course de préparation (B)', 'Elle a sa propre préparation : développement, séances spécifiques, semaine allégée avant, récupération après. Le but reste de la finir sans trop de fatigue.'],
       ['Chemin vers l’objectif', 'Tes courses à venir, dans l’ordre.'],
       ['Courses passées', 'Tes résultats et leurs bilans.'],
     ],
     tips: [
+      'Le coach avance vers chaque course à tour de rôle. Pour une course longue, les séances se rapprochent d’elle environ sept semaines avant ; pour une course courte, quatre semaines avant.',
+      'La sortie longue s’allonge d’environ 10 % à la fois. Si le délai est trop court pour la durée idéale, le coach vise ce qui est atteignable sans brûler d’étape.',
       'Le message « préparation trop courte » signale que la course est proche : elle est gardée, mais le coach a peu de temps pour te préparer.',
       'Une course ajoutée ou modifiée compte pour les prochaines semaines créées.',
     ],

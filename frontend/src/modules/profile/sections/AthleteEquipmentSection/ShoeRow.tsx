@@ -1,3 +1,4 @@
+import { PagePanel } from '../../../../components/ui/DetailPanel'
 import { PriceTag } from '../../../budget/PriceTag'
 
 import {
@@ -349,9 +350,9 @@ export function ShoeRow({
         )}
 
         {editing && expanded && (
+          <PagePanel eyebrow="Chaussures" title={gearName(shoe.brand, shoe.model)} onClose={() => setExpanded(false)}>
           <div
             className="
-              mt-2
               grid
               grid-cols-2
               gap-1.5
@@ -476,6 +477,15 @@ export function ShoeRow({
               />
             </label>
           </div>
+          <p className="mt-3 text-[13px] text-[var(--oc-muted)]">Pense à enregistrer ton matériel après avoir fermé ce panneau.</p>
+          <button
+            type="button"
+            onClick={() => setExpanded(false)}
+            className="mt-3 h-11 w-full rounded-[10px] bg-[var(--oc-accent)] text-[14px] font-semibold text-white"
+          >
+            Terminé
+          </button>
+          </PagePanel>
         )}
 
         {editing && (
@@ -490,9 +500,7 @@ export function ShoeRow({
             <button
               type="button"
               onClick={() =>
-                setExpanded(
-                  value => !value,
-                )
+                setExpanded(true)
               }
               className="
                 col-span-2
@@ -510,9 +518,7 @@ export function ShoeRow({
                
               "
             >
-              {expanded
-                ? 'Fermer la modification'
-                : 'Modifier la paire'}
+              Modifier la paire
             </button>
 
             <button

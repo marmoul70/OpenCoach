@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react'
 
+import { DetailRow } from '../../../components/ui/DetailPanel'
 import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 
 import { TrendChart } from './TrendChart'
@@ -192,9 +193,8 @@ export function LongTermTrends() {
             </div>
           </div>
 
-          <details className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3">
-            <summary className="cursor-pointer text-[14px] font-semibold text-[var(--oc-text)]">Voir les données en tableau</summary>
-            <div className="mt-3 overflow-x-auto">
+          <DetailRow label="Voir les données en tableau" eyebrow="Progression" title="Semaine par semaine">
+            <div className="overflow-x-auto rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
               <table className="w-full min-w-[560px] text-left text-[13px] tabular-nums">
                 <thead className="text-[var(--oc-muted)]">
                   <tr>
@@ -224,7 +224,7 @@ export function LongTermTrends() {
                 </tbody>
               </table>
             </div>
-          </details>
+          </DetailRow>
         </>
       )}
     </section>

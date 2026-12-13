@@ -11,6 +11,7 @@ import { CircleAlert, KeyRound, Pencil, ShieldCheck, Trash2, UserPlus } from 'lu
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { PagePanel } from '../../components/ui/DetailPanel'
 
 import {
   createAccount,
@@ -106,7 +107,7 @@ export function AccountsSection() {
         {accounts && (
           <ul className="mt-4 divide-y divide-[var(--oc-border)] rounded-[12px] border border-[var(--oc-border)]">
             {accounts.map(account => (
-              <AccountRow key={account.id} account={account} busy={busy} run={run} />
+              <AccountRow key={account.id} account={account} busy={busy} error={error} run={run} />
             ))}
           </ul>
         )}
@@ -121,10 +122,12 @@ export function AccountsSection() {
 function AccountRow({
   account,
   busy,
+  error,
   run,
 }: {
   account: AdminAccount
   busy: boolean
+  error: string | null
   run: (action: () => Promise<string>) => void
 }) {
   const [pinOpen, setPinOpen] = useState(false)
@@ -161,7 +164,7 @@ function AccountRow({
               type="button"
               className={SECONDARY}
               disabled={busy}
-              onClick={() => setEditOpen(value => !value)}
+              onClick={() => setEditOpen(true)}
             >
               <Pencil className="h-3.5 w-3.5" />
               Modifier
@@ -170,7 +173,7 @@ function AccountRow({
               type="button"
               className={SECONDARY}
               disabled={busy}
-              onClick={() => setPinOpen(value => !value)}
+              onClick={() => setPinOpen(true)}
             >
               <KeyRound className="h-3.5 w-3.5" />
               Nouveau PIN
@@ -218,6 +221,8 @@ function AccountRow({
         )}
       </div>
       {editOpen && (
+        <PagePanel eyebrow="Comptes" title="Modifier le compte" onClose={() => setEditOpen(false)}>
+        {error && <p role="alert" className="mb-3 text-[14px] text-[var(--oc-danger)]">{error}</p>}
         <EditAccountForm
           account={account}
           busy={busy}
@@ -227,6 +232,7 @@ function AccountRow({
             return `Compte de ${identity.first_name} ${identity.last_name} modifié.`
           })}
         />
+        </PagePanel>
       )}
       <ConfirmDialog
         open={confirm === 'admin'}
@@ -292,8 +298,10 @@ function AccountRow({
         </label>
       </ConfirmDialog>
       {pinOpen && (
+        <PagePanel eyebrow={name} title="Nouveau PIN" onClose={() => setPinOpen(false)}>
+        {error && <p role="alert" className="mb-3 text-[14px] text-[var(--oc-danger)]">{error}</p>}
         <form
-          className="mt-2 flex flex-wrap items-end gap-2"
+          className="flex flex-wrap items-end gap-2"
           onSubmit={event => {
             event.preventDefault()
             run(async () => {
@@ -319,6 +327,7 @@ function AccountRow({
           </label>
           <button type="submit" className={PRIMARY} disabled={busy || pin.length !== 6}>Enregistrer</button>
         </form>
+        </PagePanel>
       )}
     </li>
   )
@@ -346,7 +355,7 @@ function EditAccountForm({
   return (
     <form
       aria-label={`Modifier le compte de ${displayName(account)}`}
-      className="mt-3 grid gap-3 sm:grid-cols-2"
+      className="grid gap-3 sm:grid-cols-2"
       onSubmit={event => {
         event.preventDefault()
         onSave(form)

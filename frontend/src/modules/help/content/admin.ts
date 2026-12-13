@@ -92,6 +92,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
         title: 'Traiter un problème',
         steps: [
           'Lis le message. « 1 fois » et ancien : souvent un simple raté de réseau.',
+          'Touche « Détail technique » pour en savoir plus.',
           'S’il revient, touche « Copier pour Claude » et colle le texte dans ta conversation.',
           'Une fois réglé, touche « Marquer traité ».',
         ],

@@ -12,6 +12,8 @@ import {
   Target,
 } from 'lucide-react'
 
+import { DetailRow } from '../../components/ui/DetailPanel'
+
 import {
   PersonalAdviceSection,
 } from './PersonalAdviceSection'
@@ -25,13 +27,14 @@ import type {
 
 interface Props {
   guidance: SessionGuidance
-  contextOpen?: boolean
+  /** Déjà dans un panneau : tout est montré à la suite. */
+  contextInline?: boolean
 }
 
 
 export function SessionGuidancePanel({
   guidance,
-  contextOpen = false,
+  contextInline = false,
 }: Props) {
   return (
     <div className="training-guidance-v3">
@@ -80,55 +83,30 @@ export function SessionGuidancePanel({
         advice={guidance.personal_advice ?? []}
       />
 
-      <details
-        open={contextOpen}
-        className="
-          workout-coach-context
-          overflow-hidden
-          rounded-xl
-          border
-          border-[var(--oc-border)] border-[var(--oc-border)]
-          bg-[var(--oc-surface)] bg-[var(--oc-surface)]
-        "
-      >
-        <summary
-          className="
-            cursor-pointer
-            list-none
-            px-4 py-3
-            font-semibold
-            text-[var(--oc-text)] text-[var(--oc-text)]
-          "
-        >
-          <div
-            className="
-              flex
-              items-center
-              justify-between
-              gap-3
-            "
+      {contextInline
+        ? <GuidanceContext guidance={guidance} />
+        : (
+          <DetailRow
+            label="Conseils & contexte"
+            hint="Objectif, terrain, conseils"
+            eyebrow="Ta séance"
+            className="mt-3"
           >
-            <span>
-              Conseils & contexte
-            </span>
+            <GuidanceContext guidance={guidance} />
+          </DetailRow>
+        )}
+    </div>
+  )
+}
 
-            <span
-              className="
-                text-[13px]
-                font-normal
-                text-[var(--oc-muted)] text-[var(--oc-muted)]
-              "
-            >
-              Objectif, terrain, conseils
-            </span>
-          </div>
-        </summary>
 
+/** Objectif, raison, terrain, conseils et erreurs à éviter. */
+function GuidanceContext({ guidance }: { guidance: SessionGuidance }) {
+  return (
+    <div className="workout-coach-context">
         <div
           className="
             space-y-5
-            border-t
-            border-[var(--oc-border)] border-[var(--oc-border)]
             p-4
           "
         >
@@ -337,7 +315,6 @@ export function SessionGuidancePanel({
             </div>
           )}
         </div>
-      </details>
     </div>
   )
 }

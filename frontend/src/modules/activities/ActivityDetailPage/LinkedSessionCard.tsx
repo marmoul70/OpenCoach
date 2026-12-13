@@ -12,6 +12,7 @@ import {
   fetchSessionGuidance,
   type SessionGuidance,
 } from '../../training/sessionGuidanceApi'
+import { DetailRow } from '../../../components/ui/DetailPanel'
 import { openSessionPage } from '../../training/sessionRoute'
 import { DebriefSection } from '../../training/TrainingDetails/DebriefSection'
 import { TrainingGuidanceContent } from '../../training/TrainingDetails/parts'
@@ -29,7 +30,6 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
   const [guidance, setGuidance] = useState<SessionGuidance | null>(null)
   const [guidanceError, setGuidanceError] = useState<string | null>(null)
   const [loadingGuidance, setLoadingGuidance] = useState(true)
-  const [showGuidance, setShowGuidance] = useState(false)
   const sessionId = session?.id
 
   useEffect(() => {
@@ -75,22 +75,9 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
         </div>
       </div>
 
-      <div className="mt-4 border-t border-[var(--oc-border)] pt-3">
-        <button
-          type="button"
-          onClick={() => setShowGuidance(value => !value)}
-          aria-expanded={showGuidance}
-          className="oc-tap flex w-full items-center justify-between text-left text-[13px] font-bold text-[var(--oc-muted)]"
-        >
-          Consignes données par le coach
-          <span aria-hidden="true">{showGuidance ? '−' : '+'}</span>
-        </button>
-        {showGuidance && (
-          <div className="mt-3">
-            <TrainingGuidanceContent loading={loadingGuidance} guidance={guidance} error={guidanceError} />
-          </div>
-        )}
-      </div>
+      <DetailRow label="Consignes données par le coach" eyebrow="Séance du coach" title={session.title} className="mt-4">
+        <TrainingGuidanceContent loading={loadingGuidance} guidance={guidance} error={guidanceError} contextInline />
+      </DetailRow>
     </section>
   )
 }

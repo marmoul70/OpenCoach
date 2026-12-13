@@ -47,7 +47,8 @@ bash ./scripts/maintenance/shellcheck.sh
 - Ne jamais committer `.env`, bases SQLite ou sauvegardes.
 - Langue : code et commentaires en français, comme l'existant.
 - Interface : **pas de contenu qui se déplie dans la page (dropdown, accordéon, « voir plus »)**. Le détail s'ouvre dans un panneau latéral
-  (`components/ui/SidePanel.tsx`), depuis une carte ou une ligne à toucher avec un chevron vers la droite (demande de l'athlète, 2026-12-13).
+  (`DetailRow` = ligne à toucher + panneau, `PagePanel` = panneau seul, `components/ui/DetailPanel.tsx`), formulaires d'ajout et de modification
+  compris (demande de l'athlète, 2026-12-13). Restent dans la page : « Voir plus » du fil des sorties (suite de la liste), champs `<select>` natifs.
 
 ## Chantiers en cours (audit du 2026-12-02)
 1. ✅ Sécurité (PR #54, #55) : `users.is_admin` (premier compte = admin), inscription réservée à l'admin après la première installation,
@@ -217,7 +218,7 @@ bash ./scripts/maintenance/shellcheck.sh
    Carte du profil en bas du menu réduite à « Profil » (avatar + badge des non lues) ; menu replié : bulle avec le nom au
    survol (position fixe calculée, la liste défile). Fiche de course dans un panneau latéral (`.oc-sheet-panel`, règles
    d'impression ajustées) ; « Tes passages » (classement sous chaque montée/descente et « Même boucle ») ouvre la
-   liste des passages dans un `SidePanel` titré par le tronçon (PR #165, la carte des montées est restée telle quelle) ; bibliothèque : choix de famille en liste déroulante à sigles
+   liste des passages dans un `SidePanel` titré par le tronçon (PR #165, la carte des montées est restée telle quelle) ; bibliothèque : choix de famille par sigles dans un `SidePanel`
    (`library/FamilySelect.tsx`, EF, SV1, SV2, VMA, D+, D−, SL…) et fiche d'exercice « À faire / À éviter » en `SidePanel`
    (prévue pour accueillir des images). Cartes Leaflet isolées (`.leaflet-container { isolation: isolate }`) pour rester
    sous les panneaux. Météo habituelle aussi dans la carte météo de la page d'une course.
@@ -411,6 +412,10 @@ bash ./scripts/maintenance/shellcheck.sh
    `planning/race_meals.py` (règles pures), `GET /api/races/{id}/meals`, `RaceDetails/RaceMealsSection.tsx` sur la page d'une course et dans
    Nutrition. Heures calées sur le départ (13 h : pâtes à 9 h, fruit à midi ; matin : petit-déjeuner 3 h avant ; nuit : dîner de la veille), portions de
    féculents selon le poids, avant-veille seulement si la course dure au moins 1 h 30. La carte ouvre le menu dans un `SidePanel`.
+54. ✅ Version 1.1.0 : plus rien ne se déplie dans la page. Passés en panneau latéral : « Conseils & contexte » d'une séance, « Changer la séance »,
+   consignes du coach sur une sortie, toutes les montées et tous les tours, tableau de progression (Forme), détail technique du Journal, sorties
+   ignorées à l'import, familles de la bibliothèque, « Pas le temps de tout faire ? », modification d'une paire, ajout et modification des produits
+   et du matériel, comptes (modifier, nouveau PIN), prolongation d'un arrêt. Mode d'ajout d'une séance : trois choix toujours visibles.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

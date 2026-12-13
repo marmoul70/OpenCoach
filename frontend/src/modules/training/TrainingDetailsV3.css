@@ -429,17 +429,6 @@ h3 {
 
 
 /*
- * Header conseil beaucoup plus discret.
- */
-.workout-coach-context > summary {
-  min-height: 48px !important;
-
-  padding:
-    10px 12px !important;
-}
-
-
-/*
  * Objectif = élément prioritaire.
  */
 .workout-objective-card {
@@ -1429,15 +1418,6 @@ svg {
 }
 
 .training-guidance-v3__step > div > div > span {
-  font-size: 13px !important;
-}
-
-.workout-coach-context > summary {
-  padding: 14px 16px !important;
-  font-size: 13px !important;
-}
-
-.workout-coach-context > summary > div > span:last-child {
   font-size: 13px !important;
 }
 

@@ -28,6 +28,7 @@ from opencoach.api.race_debrief import router as race_debrief_router
 from opencoach.api.race_weather import router as race_weather_router
 from opencoach.api.race_calendar import router as race_calendar_router
 from opencoach.api.race_editions import router as race_editions_router
+from opencoach.api.race_meals import router as race_meals_router
 from opencoach.api.session_library import router as session_library_router
 from opencoach.api.equipment_gear import router as equipment_gear_router
 from opencoach.api.nutrition_products import router as nutrition_products_router
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
     app.include_router(race_debrief_router)
     app.include_router(race_weather_router)
     app.include_router(race_editions_router)
+    app.include_router(race_meals_router)
     app.include_router(session_library_router)
     app.include_router(equipment_gear_router)
     app.include_router(nutrition_products_router)

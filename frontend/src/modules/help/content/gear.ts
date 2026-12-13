@@ -64,6 +64,7 @@ export const GEAR_TOPICS: HelpTopic[] = [
     ],
     see: [
       ['Pour ta prochaine course', 'Combien de gels, de compotes et de doses emporter, et à quel rythme.'],
+      ['Tes repas avant la course', 'Le menu des 48 heures avant ta prochaine course. Touche « Voir le menu » pour l’ouvrir.'],
       ['Périmés ou bientôt', 'Les produits à finir ou à jeter. Touche « Je n’en ai plus » dans sa fiche pour arrêter l’alerte.'],
     ],
     settings: [

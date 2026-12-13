@@ -1,6 +1,7 @@
 import { RacePreparationSection } from './RaceDetails/RacePreparationSection'
 import { PriceTag } from '../budget/PriceTag'
 import { RaceGearSection } from './RaceDetails/RaceGearSection'
+import { RaceMealsSection } from './RaceDetails/RaceMealsSection'
 import {
   Check,
   Clock3,
@@ -314,6 +315,7 @@ export function RaceDetails({
           <div className="order-2 min-w-0"><RaceCourseSection raceId={race.id} /></div>
           {isPlanned && <div className="order-6 min-w-0"><RacePreparationSection race={race} /></div>}
           {isPlanned && <div className="order-7 min-w-0"><RacePlanSection raceId={race.id} /></div>}
+          {isPlanned && <div className="order-7 min-w-0"><RaceMealsSection raceId={race.id} startTime={race.startTime} /></div>}
           {(isPlanned || race.status === 'completed') && <div className="order-9 min-w-0"><PreviousEditionSection raceId={race.id} /></div>}
           <div className="order-10 min-w-0"><RaceActivitySection race={race} /></div>
           <div className="order-11 min-w-0"><RaceActualResultPanel race={race} /></div>

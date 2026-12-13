@@ -7,7 +7,6 @@ import { LayerSelect } from './LayerSelect'
 import { PlaceSearch } from './PlaceSearch'
 import type { Place, Position } from './routeApi'
 import { RouteMap } from './RouteMap'
-import { useMapLayer } from './useMapLayer'
 
 
 /** Assez près pour voir les parkings et les départs de sentier. */
@@ -24,7 +23,6 @@ export function StartPicker({ start, home, onChoose }: {
   onChoose: (place: Place) => void
 }) {
   const { toast } = useToast()
-  const [layer, setLayer] = useMapLayer()
   const [anchors, setAnchors] = useState<Position[]>(start ? [start] : [])
   const [focus, setFocus] = useState(() => {
     const center = start ?? home
@@ -41,7 +39,6 @@ export function StartPicker({ start, home, onChoose }: {
       />
       <div className="relative isolate min-h-0 flex-1 overflow-hidden rounded-[14px] border border-[var(--oc-border)]">
         <RouteMap
-          layer={layer}
           anchors={anchors}
           legs={NOTHING}
           waypoints={NOTHING}
@@ -54,7 +51,7 @@ export function StartPicker({ start, home, onChoose }: {
           onInsert={ignore}
           onSelect={ignore}
         />
-        <LayerSelect layer={layer} onChange={setLayer} />
+        <LayerSelect />
       </div>
       <p className="text-[14px] leading-5 text-[var(--oc-text-secondary)]" role="status">
         {point ? 'Touche ailleurs ou glisse le point pour le déplacer.' : 'Touche la carte à l’endroit du départ : un parking, une entrée de sentier…'}

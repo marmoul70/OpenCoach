@@ -3,10 +3,12 @@ import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 
+import { useMapPreferences } from '../../../core/map/mapPreferences'
+import { useBaseLayer } from '../../../core/map/useBaseLayer'
 import type { RaceCourse } from '../raceCourseApi'
 
 
-/** Trace du parcours sur fond OpenStreetMap, avec les ravitaillements. */
+/** Trace du parcours sur le fond de carte du compte, avec les ravitaillements. */
 export function RaceCourseMap({
   course,
   selected,
@@ -14,6 +16,7 @@ export function RaceCourseMap({
   course: RaceCourse
   selected: number | null
 }) {
+  const { saved } = useMapPreferences()
   const container = useRef<HTMLDivElement | null>(null)
   const map = useRef<L.Map | null>(null)
   const highlight = useRef<L.LayerGroup | null>(null)
@@ -22,11 +25,9 @@ export function RaceCourseMap({
     if (!container.current || course.track.length < 2) return
     const accent = getComputedStyle(container.current).getPropertyValue('--oc-accent').trim() || '#2e5bff'
     const instance = L.map(container.current, { scrollWheelZoom: false, attributionControl: true })
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© contributeurs OpenStreetMap',
-    }).addTo(instance)
-    const line = L.polyline(course.track.map(([latitude, longitude]) => [latitude, longitude] as [number, number]), { color: accent, weight: 4, opacity: 0.9 }).addTo(instance)
+    const positions = course.track.map(([latitude, longitude]) => [latitude, longitude] as [number, number])
+    L.polyline(positions, { color: '#ffffff', weight: 8, opacity: 0.9, interactive: false }).addTo(instance)
+    const line = L.polyline(positions, { color: accent, weight: 4, opacity: 0.9 }).addTo(instance)
     instance.fitBounds(line.getBounds(), { padding: [16, 16] })
 
     const [firstLat, firstLon] = course.track[0]
@@ -54,6 +55,7 @@ export function RaceCourseMap({
       highlight.current = null
     }
   }, [course])
+  useBaseLayer(map, saved.layer, false, course)
 
   // Tronçon sélectionné dans le profil ou la liste.
   useEffect(() => {

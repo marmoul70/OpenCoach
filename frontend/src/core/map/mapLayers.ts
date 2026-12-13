@@ -1,4 +1,4 @@
-/** Fonds de carte de la page Navigation (libres, sans clé). */
+/** Fonds de carte (libres, sans clé). */
 
 const IGN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&STYLE=normal'
   + '&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}'
@@ -13,6 +13,7 @@ export const MAP_LAYERS = [
     // téléchargement en masse).
     key: 'trail',
     label: 'Sentiers',
+    description: 'Sentiers en rouge et courbes de niveau, pour le trail.',
     url: 'https://tile.openmaps.fr/openhikingmap/{z}/{x}/{y}.png',
     maxNativeZoom: 18,
     attribution: [
@@ -24,6 +25,7 @@ export const MAP_LAYERS = [
   {
     key: 'relief',
     label: 'Relief',
+    description: 'Ombrage du relief et courbes de niveau.',
     url: 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
     maxNativeZoom: 17,
     attribution: '© contributeurs OpenStreetMap, SRTM, OpenTopoMap (CC-BY-SA)',
@@ -31,6 +33,7 @@ export const MAP_LAYERS = [
   {
     key: 'ign',
     label: 'Plan IGN',
+    description: 'Plan officiel, clair, en France.',
     url: `${IGN}&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&FORMAT=image/png`,
     maxNativeZoom: 19,
     attribution: '© IGN – Géoplateforme',
@@ -38,6 +41,7 @@ export const MAP_LAYERS = [
   {
     key: 'photo',
     label: 'Photo',
+    description: 'Vue aérienne de l’IGN, en France.',
     url: `${IGN}&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&FORMAT=image/jpeg`,
     maxNativeZoom: 19,
     attribution: '© IGN – Géoplateforme',
@@ -45,13 +49,25 @@ export const MAP_LAYERS = [
   {
     key: 'osm',
     label: 'OpenStreetMap',
+    description: 'Rues et lieux, pour la course en ville.',
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     maxNativeZoom: 19,
     attribution: '© contributeurs OpenStreetMap',
   },
 ] as const
 
+/**
+ * GR et circuits balisés, par-dessus le fond. Conditions (hiking.waymarkedtrails.org,
+ * « Conditions légales ») : usage modéré, mention du site et d'OpenStreetMap,
+ * CC-BY-SA 3.0, pas de téléchargement en masse.
+ */
+export const MARKED_TRAILS = {
+  url: 'https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',
+  maxNativeZoom: 18,
+  attribution: `${link('https://hiking.waymarkedtrails.org', '© Waymarked Trails')} (${link('https://creativecommons.org/licenses/by-sa/3.0/de/deed.fr', 'CC-BY-SA 3.0')}), ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap')}`,
+} as const
+
 export type MapLayerKey = typeof MAP_LAYERS[number]['key']
 
-/** Fond affiché tant que l'athlète n'en a pas choisi un autre. */
+/** Fond affiché tant que l'athlète n'en a pas choisi un autre dans ses réglages. */
 export const DEFAULT_LAYER: MapLayerKey = 'trail'

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 
 import type { ActivityChartPoint, HeartRateZoneTime } from '../../../core/activities'
+import { useMapPreferences } from '../../../core/map/mapPreferences'
+import { useBaseLayer } from '../../../core/map/useBaseLayer'
 import type { DistanceRange } from '../ActivityCharts/lanes'
 
 import {
@@ -26,8 +28,9 @@ interface Props {
   highlight?: DistanceRange | null
 }
 
-/** Trace GPS sur fond OpenStreetMap, colorée par zone FC ou par allure. */
+/** Trace GPS sur le fond de carte du compte, colorée par zone FC ou par allure. */
 export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null }: Props) {
+  const { saved } = useMapPreferences()
   const container = useRef<HTMLDivElement | null>(null)
   const map = useRef<L.Map | null>(null)
   const layer = useRef<L.LayerGroup | null>(null)
@@ -40,10 +43,6 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null 
   useEffect(() => {
     if (!container.current || points.length < 2) return
     const instance = L.map(container.current, { scrollWheelZoom: false, attributionControl: true })
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '© contributeurs OpenStreetMap',
-    }).addTo(instance)
     instance.fitBounds(L.latLngBounds(points.map(point => [point.latitude, point.longitude])), { padding: [16, 16] })
     map.current = instance
     layer.current = L.layerGroup().addTo(instance)
@@ -56,11 +55,14 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null 
       cursor.current = null
     }
   }, [points])
+  useBaseLayer(map, saved.layer, false, points)
 
   useEffect(() => {
     const group = layer.current
     if (!group || points.length < 2) return
     group.clearLayers()
+    // Liseré blanc : la trace reste lisible sur les sentiers rouges.
+    L.polyline(points.map(point => [point.latitude, point.longitude] as [number, number]), { color: '#ffffff', weight: 8, opacity: 0.9, interactive: false }).addTo(group)
     const colorOf = makeColorizer(points, mode, zones)
     for (const segment of buildSegments(points, colorOf)) {
       L.polyline(segment.positions, { color: segment.color, weight: 4, opacity: 0.95 }).addTo(group)

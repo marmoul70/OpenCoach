@@ -19,12 +19,19 @@ import {
   type RouteSuggestion,
   type SessionTarget,
   type SuggestionJob,
+  type Surface,
 } from './routeApi'
 import { RouteThumbnail } from './RouteThumbnail'
 
 
 const FORM_KEY = 'opencoach.navigation.suggest'
 const TOLERANCES = [10, 15, 20]
+const SURFACES: { key: Surface, label: string }[] = [
+  { key: 'trail', label: 'Route et chemins' },
+  { key: 'road', label: 'Route uniquement' },
+]
+const CHOICE = 'min-h-10 rounded-[9px] text-[14px] font-semibold'
+const choice = (active: boolean) => `${CHOICE} ${active ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-text-secondary)]'}`
 const POLL_MS = 1500
 const FIELD = 'mt-1 block min-h-11 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[16px] font-medium text-[var(--oc-text)]'
 const LABEL = 'block text-[13px] font-semibold text-[var(--oc-muted)]'
@@ -35,11 +42,12 @@ interface Form {
   distance: string
   gain: string
   tolerance: number
+  surface: Surface
   /** Dernière recherche, retrouvée au retour de l'éditeur. */
   jobId: string | null
 }
 
-const EMPTY: Form = { start: null, sessionId: '', distance: '', gain: '', tolerance: 15, jobId: null }
+const EMPTY: Form = { start: null, sessionId: '', distance: '', gain: '', tolerance: 15, surface: 'trail', jobId: null }
 
 function savedForm(): Form {
   try {
@@ -139,7 +147,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
     setError(null)
     setStarting(true)
     try {
-      const next = await startSuggestions(form.start.position, distance, gain, form.tolerance)
+      const next = await startSuggestions(form.start.position, distance, gain, form.tolerance, form.surface)
       setJob(next)
       setForm(current => ({ ...current, jobId: next.id }))
     } catch (reason) {
@@ -200,10 +208,18 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
             </label>
           </div>
           <div>
+            <p className={LABEL} id="route-surface">Terrain</p>
+            <div className="mt-1 grid max-w-[340px] grid-cols-2 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1" role="group" aria-labelledby="route-surface">
+              {SURFACES.map(item => (
+                <button key={item.key} type="button" aria-pressed={form.surface === item.key} onClick={() => setForm(current => ({ ...current, surface: item.key }))} className={choice(form.surface === item.key)}>{item.label}</button>
+              ))}
+            </div>
+          </div>
+          <div>
             <p className={LABEL} id="route-tolerance">Écart accepté sur la distance et le D+</p>
             <div className="mt-1 grid max-w-[300px] grid-cols-3 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1" role="group" aria-labelledby="route-tolerance">
               {TOLERANCES.map(value => (
-                <button key={value} type="button" aria-pressed={form.tolerance === value} onClick={() => setForm(current => ({ ...current, tolerance: value }))} className={`min-h-10 rounded-[9px] text-[14px] font-semibold ${form.tolerance === value ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-text-secondary)]'}`}>± {value} %</button>
+                <button key={value} type="button" aria-pressed={form.tolerance === value} onClick={() => setForm(current => ({ ...current, tolerance: value }))} className={choice(form.tolerance === value)}>± {value} %</button>
               ))}
             </div>
           </div>
@@ -226,7 +242,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
             {!job.done && (
               <>
                 <p className="text-[14px] text-[var(--oc-text-secondary)]">
-                  {job.suggestions.length > 0 ? 'Voici les meilleures pour l’instant, je cherche encore.' : 'Je calcule des boucles par les chemins. Tu peux quitter la page, la recherche continue.'}
+                  {job.suggestions.length > 0 ? 'Voici les meilleures pour l’instant, je cherche encore.' : 'Je calcule des boucles. Tu peux quitter la page, la recherche continue.'}
                 </p>
                 <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--oc-surface-muted)]">
                   <div className="h-full bg-[var(--oc-accent)] transition-[width] duration-700" style={{ width: `${Math.max(4, job.percent)}%` }} />
@@ -236,7 +252,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
             {job.done && job.problem && <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-6 text-center text-[14px] text-[var(--oc-muted)]">{job.problem}</p>}
             {job.done && job.suggestions.length > 0 && (
               <p className="text-[14px] text-[var(--oc-text-secondary)]">
-                Demandé : {number(job.distance_km, 1)} km et {number(job.elevation_gain_m)} m D+, à ± {job.tolerance_percent} %. {resultNote(job)}
+                Demandé : {number(job.distance_km, 1)} km et {number(job.elevation_gain_m)} m D+, à ± {job.tolerance_percent} %{job.surface === 'road' ? ', sur route' : ''}. {resultNote(job)}
               </p>
             )}
           </div>
@@ -249,7 +265,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
                     <span className="block text-[18px] font-extrabold tabular-nums tracking-[-0.02em] text-[var(--oc-text)]">{number(suggestion.distance_km, 1)} km</span>
                     <span className="block text-[14px] font-semibold tabular-nums text-[var(--oc-text)]">{suggestion.elevation_gain_m === null ? 'D+ inconnu' : `${number(suggestion.elevation_gain_m)} m D+`}</span>
                     <span className="mt-1 block text-[13px] text-[var(--oc-muted)]">≈ {duration(suggestion.estimated_minutes)}</span>
-                    {suggestion.path_percent !== null && <span className="block text-[13px] text-[var(--oc-muted)]">{suggestion.path_percent} % de chemins</span>}
+                    {groundLabel(job, suggestion) && <span className="block text-[13px] text-[var(--oc-muted)]">{groundLabel(job, suggestion)}</span>}
                     {job.done && !suggestion.within_tolerance && <span className="block text-[13px] font-semibold text-[var(--oc-text-secondary)]">Hors de l’écart choisi</span>}
                     <span className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--oc-accent)]">Voir sur la carte<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
                   </span>
@@ -271,6 +287,12 @@ function withTarget(form: Form, target: SessionTarget): Form {
     distance: String(target.distance_km).replace('.', ','),
     gain: String(target.elevation_gain_m),
   }
+}
+
+function groundLabel(job: SuggestionJob, suggestion: RouteSuggestion): string | null {
+  const paved = suggestion.paved_percent
+  if (paved === null) return null
+  return job.surface === 'road' ? `${paved} % de route` : `${100 - paved} % de chemins`
 }
 
 /** Dit franchement quand aucune boucle ne tient dans l'écart choisi. */

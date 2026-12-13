@@ -18,11 +18,14 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import median
+from typing import Literal
 
 from opencoach.planning.planned_route import TrackPoint
 from opencoach.planning.race_course import haversine_m, measure_track
 
 Position = tuple[float, float]
+# Chemins et routes mêlés, ou route seulement.
+Surface = Literal["trail", "road"]
 
 MAX_SUGGESTIONS = 3
 # Grille d'altitudes : fine si le service suit, grossière sinon.
@@ -49,8 +52,11 @@ _MAX_REPEATED = 0.45
 _MAX_SHARED = 0.5
 # Au-delà, une proposition de rechange n'a plus d'intérêt.
 MAX_DISTANCE_GAP = 0.2
+# « Route uniquement » : part non revêtue tolérée (accès au départ…).
+_MAX_UNPAVED = 0.15
+# « Route et chemins » : à écart égal, les vrais chemins passent devant.
+_PAVED_PENALTY = 0.3
 _BIG_ROADS = {"motorway", "trunk", "primary", "secondary", "tertiary"}
-_PATHS = {"path", "track", "footway", "bridleway", "steps", "cycleway", "pedestrian"}
 
 
 class RoutingUnavailable(RuntimeError):
@@ -63,6 +69,7 @@ class RoutedTrack:
 
     points: list[TrackPoint]
     ways: dict[str, float]
+    unpaved_m: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,8 +94,8 @@ class Suggestion:
     distance_km: float
     elevation_gain_m: float | None
     elevation_loss_m: float | None
-    # Part de sentiers et chemins (0 à 1), None si inconnue.
-    path_share: float | None
+    # Part de voies revêtues (0 à 1), None si inconnue.
+    paved_share: float | None
     heading: int
     score: float
     # Distance et D+ tous deux dans la tolérance demandée.
@@ -241,13 +248,14 @@ class _Result:
 class _Search:
     """État de la recherche : essais faits et corrections apprises."""
 
-    def __init__(self, start: Position, distance_km: float, gain_m: float, grid: ElevationGrid, tolerance: float, exploration: int) -> None:
+    def __init__(self, start: Position, distance_km: float, gain_m: float, grid: ElevationGrid, tolerance: float, exploration: int, surface: Surface) -> None:
         self.start = start
         self.distance_km = distance_km
         self.gain_m = gain_m
         self.grid = grid
         self.tolerance = tolerance
         self.exploration = exploration
+        self.surface = surface
         self.base = _base_loops()
         self.results: list[_Result] = []
         self.sectors: list[int] = []
@@ -332,13 +340,16 @@ class _Search:
             return
         total = sum(routed.ways.values())
         roads = sum(length for kind, length in routed.ways.items() if kind in _BIG_ROADS)
-        paths = sum(length for kind, length in routed.ways.items() if kind in _PATHS)
+        unpaved = min(1.0, routed.unpaved_m / total) if total else 0.0
+        if self.surface == "road" and unpaved > _MAX_UNPAVED:
+            return
         within = within_tolerance(distance, gain, self.distance_km, self.gain_m, self.tolerance)
         # Dans la tolérance, l'agrément du tracé compte plus que l'écart restant.
         score = (
             _gap(distance, gain, self.distance_km, self.gain_m) * (0.4 if within else 1.0)
             + max(0.0, repeated_share - 0.08)
             + (roads / total if total else 0.0)
+            + (3.0 * unpaved if self.surface == "road" else _PAVED_PENALTY * (1 - unpaved))
         )
         self.results.append(
             _Result(
@@ -347,7 +358,7 @@ class _Search:
                     distance_km=distance,
                     elevation_gain_m=gain,
                     elevation_loss_m=loss,
-                    path_share=round(paths / total, 2) if total else None,
+                    paved_share=round(1 - unpaved, 2) if total else None,
                     heading=loop.heading,
                     score=round(score, 3),
                     within=within,
@@ -367,6 +378,7 @@ def suggest_loops(
     elevations: Callable[[list[Position]], list[float | None]],
     route: Callable[[list[Position]], RoutedTrack | None],
     tolerance: float = DEFAULT_TOLERANCE,
+    surface: Surface = "trail",
     min_routes: int = 0,
     max_routes: int = 11,
     progress: Callable[[int, int, list[Suggestion]], None] = lambda done, total, best: None,
@@ -386,7 +398,7 @@ def suggest_loops(
         if grid.usable:
             break
     exploration = max(_EXPLORATION, round(max_routes * _EXPLORATION_SHARE))
-    search = _Search(start, distance_km, elevation_gain_m, grid, tolerance, exploration)
+    search = _Search(start, distance_km, elevation_gain_m, grid, tolerance, exploration, surface)
     deadline = time.monotonic() + _TIME_LIMIT_S
 
     for attempt in range(max_routes):

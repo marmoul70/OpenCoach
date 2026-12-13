@@ -19,7 +19,7 @@ import httpx
 
 from opencoach.planning.planned_route import TrackPoint, straight_points
 from opencoach.planning.race_course import haversine_m
-from opencoach.planning.route_suggestion import RoutedTrack, RoutingUnavailable
+from opencoach.planning.route_suggestion import RoutedTrack, RoutingUnavailable, Surface
 
 LOCAL_BROUTER_URL = "http://127.0.0.1:17777/brouter"
 PUBLIC_BROUTER_URL = "https://brouter.de/brouter"
@@ -28,8 +28,13 @@ IGN_ELEVATION_URL = "https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/eleva
 _IGN_BATCH = 2000
 _MAX_FALLBACK_POINTS = 300
 GEOCODING_URL = "https://data.geopf.fr/geocodage/search"
-# Sentiers et chemins à pied.
-_PROFILE = "hiking-mountain"
+# Réglages de calcul : (sur la VM, sur le service public). Le réglage route
+# d'OpenCoach n'existe que sur la VM ; le plus proche ailleurs est cycliste.
+_PROFILES: dict[str, tuple[str, str]] = {
+    "trail": ("hiking-mountain", "hiking-mountain"),
+    "road": ("opencoach-route", "fastbike"),
+}
+_PAVED = {"asphalt", "paved", "concrete", "paving_stones", "sett", "cobblestone", "wood", "metal"}
 MAX_LEG_M = 50_000.0
 # Attente entre deux calculs d'une recherche, sur le service public.
 _PAUSE_S = 1.0
@@ -64,20 +69,26 @@ def _post(url: str, body: dict[str, Any]) -> httpx.Response:
     return httpx.post(url, json=body, timeout=20.0)
 
 
-def trail_route(
+def foot_route(
     positions: list[tuple[float, float]],
     *,
+    surface: Surface = "trail",
     fetch: Fetcher = _get,
 ) -> RoutedTrack:
-    """Itinéraire à pied passant par ces points, par les sentiers et chemins."""
+    """Itinéraire à pied passant par ces points, par les chemins ou par la route."""
 
     try:
-        return _route_on(_local_url(), positions, fetch)
+        return _route_on(_local_url(), positions, surface, fetch)
     except RouteServiceError:
-        return _route_on(PUBLIC_BROUTER_URL, positions, fetch)
+        return _route_on(PUBLIC_BROUTER_URL, positions, surface, fetch)
 
 
-def _route_on(url: str, positions: list[tuple[float, float]], fetch: Fetcher) -> RoutedTrack:
+def _route_on(
+    url: str,
+    positions: list[tuple[float, float]],
+    surface: Surface,
+    fetch: Fetcher,
+) -> RoutedTrack:
     if any(haversine_m(*start, *end) > MAX_LEG_M for start, end in zip(positions, positions[1:])):
         raise RouteLegError("Ces deux points sont trop éloignés (50 km au plus) : ajoute un point entre les deux.")
     try:
@@ -85,7 +96,7 @@ def _route_on(url: str, positions: list[tuple[float, float]], fetch: Fetcher) ->
             url,
             {
                 "lonlats": "|".join(f"{longitude},{latitude}" for latitude, longitude in positions),
-                "profile": _PROFILE,
+                "profile": _PROFILES[surface][1 if url == PUBLIC_BROUTER_URL else 0],
                 "alternativeidx": 0,
                 "format": "geojson",
             },
@@ -113,36 +124,52 @@ def _route_on(url: str, positions: list[tuple[float, float]], fetch: Fetcher) ->
         raise RouteServiceError("Le calcul d'itinéraire ne répond pas.") from exc
     if len(points) < 2:
         raise RouteLegError("Aucun chemin trouvé entre ces deux points.")
-    return RoutedTrack(points=points, ways=_way_lengths(feature))
+    ways, unpaved = _way_lengths(feature)
+    return RoutedTrack(points=points, ways=ways, unpaved_m=unpaved)
 
 
-def _way_lengths(feature: dict[str, Any]) -> dict[str, float]:
-    """Mètres par type de voie OpenStreetMap ; vide si BRouter ne les donne pas."""
+def _way_lengths(feature: dict[str, Any]) -> tuple[dict[str, float], float]:
+    """Mètres par type de voie OpenStreetMap, et mètres non revêtus.
+
+    Vide si BRouter ne donne pas le détail des voies.
+    """
 
     lengths: dict[str, float] = {}
+    unpaved = 0.0
     try:
         header, *rows = feature["properties"]["messages"]
         distance, tags = header.index("Distance"), header.index("WayTags")
         for row in rows:
-            for tag in row[tags].split():
-                if tag.startswith("highway="):
-                    kind = tag.removeprefix("highway=").removesuffix("_link")
-                    lengths[kind] = lengths.get(kind, 0.0) + float(row[distance])
-                    break
+            way = dict(tag.split("=", 1) for tag in row[tags].split() if "=" in tag)
+            if "highway" not in way:
+                continue
+            kind = way["highway"].removesuffix("_link")
+            lengths[kind] = lengths.get(kind, 0.0) + float(row[distance])
+            if not _is_paved(kind, way):
+                unpaved += float(row[distance])
     except (KeyError, IndexError, TypeError, ValueError, AttributeError):
-        return {}
-    return lengths
+        return {}, 0.0
+    return lengths, unpaved
 
 
-def trail_leg(
+def _is_paved(kind: str, way: dict[str, str]) -> bool:
+    """Revêtement connu, sinon déduit du type de voie."""
+
+    if "surface" in way:
+        return way["surface"] in _PAVED
+    return kind not in {"track", "path", "bridleway"} or way.get("tracktype") == "grade1"
+
+
+def routed_leg(
     start: tuple[float, float],
     end: tuple[float, float],
     *,
+    surface: Surface = "trail",
     fetch: Fetcher = _get,
 ) -> list[TrackPoint]:
-    """Itinéraire à pied entre deux points, par les sentiers et chemins."""
+    """Itinéraire à pied entre deux points, par les chemins ou par la route."""
 
-    return trail_route([start, end], fetch=fetch).points
+    return foot_route([start, end], surface=surface, fetch=fetch).points
 
 
 class LoopRouter:
@@ -156,10 +183,12 @@ class LoopRouter:
         self,
         start: tuple[float, float],
         *,
+        surface: Surface = "trail",
         fetch: Fetcher = _get,
         pause: Callable[[float], None] = time.sleep,
     ) -> None:
         self._fetch = fetch
+        self._surface = surface
         self._pause = pause
         self._calls = 0
         self.local = self._local_answers(start)
@@ -168,7 +197,7 @@ class LoopRouter:
 
     def _local_answers(self, start: tuple[float, float]) -> bool:
         try:
-            _route_on(_local_url(), [start, (start[0] + 0.003, start[1])], self._fetch)
+            _route_on(_local_url(), [start, (start[0] + 0.003, start[1])], self._surface, self._fetch)
         except RouteServiceError:
             return False
         except RouteLegError:
@@ -180,7 +209,7 @@ class LoopRouter:
             self._pause(_PAUSE_S)
         self._calls += 1
         try:
-            return _route_on(self._url, positions, self._fetch)
+            return _route_on(self._url, positions, self._surface, self._fetch)
         except _UnknownArea:
             # Un point de la boucle sort des cartes : essayer une autre boucle.
             return None

@@ -15,7 +15,7 @@ from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.base import Base
 from opencoach.database.models import AthleteProfile, User
 from opencoach.database.session import get_db
-from opencoach.integrations.route_planner import RouteLegError, elevations, straight_leg, trail_leg
+from opencoach.integrations.route_planner import RouteLegError, elevations, routed_leg, straight_leg
 from opencoach.planning.planned_route import build_gpx, import_route, join_legs
 from opencoach.planning.race_course import parse_gpx
 
@@ -41,20 +41,20 @@ def gpx(points=200, name="Tour du lac"):
 
 def test_troncon_par_les_chemins():
     fetch = answer(body={"features": [{"geometry": {"coordinates": [[5.0, 45.0, 300], [5.001, 45.01, 320.4]]}}]})
-    assert trail_leg(A, B, fetch=fetch) == [(45.0, 5.0, 300.0), (45.01, 5.001, 320.4)]
+    assert routed_leg(A, B, fetch=fetch) == [(45.0, 5.0, 300.0), (45.01, 5.001, 320.4)]
     # BRouter attend longitude puis latitude.
     assert fetch.params["lonlats"] == "5.0,45.0|5.0,45.01"
 
 
 def test_troncon_impossible_explique():
     with pytest.raises(RouteLegError, match="Aucun chemin"):
-        trail_leg(A, B, fetch=answer(400, {}))
+        routed_leg(A, B, fetch=answer(400, {}))
     with pytest.raises(RouteLegError, match="ne répond pas"):
-        trail_leg(A, B, fetch=answer(503, {}))
+        routed_leg(A, B, fetch=answer(503, {}))
     with pytest.raises(RouteLegError, match="ne répond pas"):
-        trail_leg(A, B, fetch=answer(200, {"features": []}))
+        routed_leg(A, B, fetch=answer(200, {"features": []}))
     with pytest.raises(RouteLegError, match="trop éloignés"):
-        trail_leg(A, (47.0, 5.0), fetch=answer())
+        routed_leg(A, (47.0, 5.0), fetch=answer())
 
 
 def test_altitude_ign_puis_secours_limite():
@@ -164,14 +164,14 @@ def test_suppression_et_refus(client):
 
 
 def test_troncon_par_l_api(client, monkeypatch):
-    monkeypatch.setattr(api, "trail_leg", lambda start, end: [(*start, 1.0), (*end, 2.0)])
+    monkeypatch.setattr(api, "routed_leg", lambda start, end, surface: [(*start, 1.0), (*end, 2.0)])
     body = client.get("/api/routes/leg", params={"start": "45,5", "end": "45.01,5"}).json()
     assert body == {"points": [[45.0, 5.0, 1.0], [45.01, 5.0, 2.0]], "problem": None}
 
-    def missing(start, end):
+    def missing(start, end, surface):
         raise RouteLegError("Aucun chemin trouvé entre ces deux points.")
 
-    monkeypatch.setattr(api, "trail_leg", missing)
+    monkeypatch.setattr(api, "routed_leg", missing)
     body = client.get("/api/routes/leg", params={"start": "45,5", "end": "45.01,5"}).json()
     assert body == {"points": [], "problem": "Aucun chemin trouvé entre ces deux points."}
     assert client.get("/api/routes/leg", params={"start": "x", "end": "95,5"}).status_code == 422

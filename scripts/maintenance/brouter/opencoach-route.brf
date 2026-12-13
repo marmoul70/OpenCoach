@@ -1,0 +1,57 @@
+# Course à pied sur route (OpenCoach) : voies revêtues, petites rues et
+# pistes cyclables d'abord, grands axes évités, chemins en dernier recours.
+# Les sens uniques ne comptent pas à pied.
+
+---context:global
+
+assign downhillcost 0
+assign downhillcutoff 1.5
+assign uphillcost 0
+assign uphillcutoff 1.5
+assign validForFoot 1
+
+---context:way
+
+assign turncost 0
+assign initialclassifier if route=ferry then 1 else 0
+assign initialcost switch route=ferry 10000 0
+
+assign defaultaccess
+       switch access=
+              not or highway=motorway|motorway_link motorroad=yes
+              switch or access=private access=no false true
+
+assign footaccess
+       switch foot=
+              defaultaccess
+              not or foot=private foot=no
+
+assign paved   surface=asphalt|paved|concrete|paving_stones|sett|cobblestone|wood|metal
+assign unpaved and not surface= not paved
+
+# Trottoir ou bande cyclable : un axe passant devient acceptable.
+assign sheltered or sidewalk=both|left|right|yes cycleway=track|lane
+
+assign costfactor
+  switch not footaccess                              100000
+  switch and highway= not route=ferry                100000
+  switch route=ferry                                 20
+  switch highway=motorway|motorway_link|trunk|trunk_link|proposed|abandoned|construction 100000
+  switch unpaved                                     30
+  switch highway=primary|primary_link                switch sheltered 2.5 8
+  switch highway=secondary|secondary_link            switch sheltered 1.6 3.5
+  switch highway=tertiary|tertiary_link              switch sheltered 1.2 1.6
+  switch highway=residential|living_street|unclassified|service|road 1
+  switch highway=cycleway|pedestrian                 1
+  switch highway=footway                             1.1
+  switch highway=steps                               6
+  # Chemin sans revêtement connu : supposé non revêtu.
+  switch highway=track|path|bridleway                switch or paved tracktype=grade1 1.1 30
+  10
+
+---context:node
+
+assign initialcost
+       switch or foot=private foot=no 1000000
+       switch and foot= or access=private access=no 1000000
+       0

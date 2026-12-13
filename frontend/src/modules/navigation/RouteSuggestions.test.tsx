@@ -5,11 +5,11 @@ import { ToastProvider } from '../../components/ui/ToastProvider'
 import { RouteSuggestions } from './RouteSuggestions'
 
 const suggestion = {
-  distance_km: 18.4, elevation_gain_m: 210, elevation_loss_m: 210, estimated_minutes: 121, path_percent: 82, within_tolerance: false,
+  distance_km: 18.4, elevation_gain_m: 210, elevation_loss_m: 210, estimated_minutes: 121, paved_percent: 18, within_tolerance: false,
   preview: [[45, 5], [45.01, 5]], anchors: [[45, 5], [45.01, 5]],
   legs: [{ mode: 'trail', points: [[45, 5, 100], [45.01, 5, 120]] }],
 }
-const job = { id: 'j1', distance_km: 18.5, elevation_gain_m: 350, tolerance_percent: 20, done: false, percent: 20, problem: null, suggestions: [] }
+const job = { id: 'j1', distance_km: 18.5, elevation_gain_m: 350, tolerance_percent: 20, surface: 'trail', done: false, percent: 20, problem: null, suggestions: [] }
 const target = {
   session_id: 's1', date: '2099-01-11', title: 'Sortie longue', duration_minutes: 120,
   distance_km: 18.5, elevation_gain_m: 350, elevation_planned: true,
@@ -53,6 +53,7 @@ describe('RouteSuggestions', () => {
 
     fireEvent.change(screen.getByLabelText('Départ'), { target: { value: 'rue du lac' } })
     fireEvent.click(await screen.findByRole('button', { name: 'Rue du Lac' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Route uniquement' }))
     fireEvent.click(screen.getByRole('button', { name: '± 20 %' }))
     fireEvent.click(screen.getByRole('button', { name: 'Chercher des boucles' }))
 
@@ -62,7 +63,7 @@ describe('RouteSuggestions', () => {
     expect(screen.getByText('82 % de chemins')).toBeTruthy()
     expect(screen.getByText(/Rien d’aussi vallonné/)).toBeTruthy()
     const body = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')![1]!.body
-    expect(JSON.parse(String(body))).toEqual({ start: [45, 5], distance_km: 18.5, elevation_gain_m: 350, tolerance_percent: 20 })
+    expect(JSON.parse(String(body))).toEqual({ start: [45, 5], distance_km: 18.5, elevation_gain_m: 350, tolerance_percent: 20, surface: 'road' })
 
     fireEvent.click(screen.getByText('Voir sur la carte'))
     expect(onChoose.mock.calls[0][0]).toMatchObject({ name: 'Sortie longue du 11 janvier', anchors: suggestion.anchors })

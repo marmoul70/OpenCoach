@@ -653,6 +653,8 @@ function GuidanceStepCard({
       </div>
 
 
+      {(step.intervals?.length ?? 0) > 0 && <IntervalRows step={step} />}
+
       {hasIntervalStructure && (
         <div
           className="
@@ -931,6 +933,38 @@ function GuidanceStepCard({
             />
           )}
         </div>
+      )}
+    </div>
+  )
+}
+
+
+/** Déroulé du travail : quoi faire, combien de fois, et le repos entre deux. */
+function IntervalRows({ step }: { step: SessionGuidanceStep }) {
+  const rows = step.intervals ?? []
+  const rounds = step.interval_rounds ?? 1
+  const hasRecovery = rows.some((row) => row.recovery)
+
+  return (
+    <div className="mt-2.5 border-t border-[var(--oc-border)] pt-2.5">
+      {rounds > 1 && (
+        <p className="mb-1 text-sm font-bold text-[var(--oc-accent)]">{rounds} fois :</p>
+      )}
+      <ol className="space-y-1.5">
+        {rows.map((row, index) => (
+          <li key={index} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <span className="text-base font-bold text-[var(--oc-text)]">{row.work}</span>
+            {row.recovery && (
+              <span className="text-[13px] text-[var(--oc-text-secondary)]">repos {row.recovery}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+      {(step.work_total || hasRecovery) && (
+        <p className="mt-1.5 text-[13px] text-[var(--oc-muted)]">
+          {step.work_total && `${step.work_total} d’effort au total. `}
+          {hasRecovery && 'Pas de repos après la dernière répétition : enchaîne avec la suite.'}
+        </p>
       )}
     </div>
   )

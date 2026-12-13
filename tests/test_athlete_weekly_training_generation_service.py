@@ -371,8 +371,8 @@ def test_orchestrator_preserves_vma_reference() -> None:
 
     assert vma is not None
 
-    assert vma.minimum == 80
-    assert vma.maximum == 90
+    assert vma.minimum == 82
+    assert vma.maximum == 87
 
 
 def test_orchestrator_loads_profile_once() -> None:

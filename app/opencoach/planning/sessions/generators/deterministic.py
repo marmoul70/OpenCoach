@@ -432,6 +432,10 @@ def _resolve_modality(
     return recipe.default_modality
 
 
+# En dessous, le reliquat rejoint le retour au calme.
+_MIN_EASY_COMPLEMENT_MINUTES = 5
+
+
 def _build_session_content(
     *,
     request: SessionGenerationRequest,
@@ -552,6 +556,11 @@ def _build_session_content(
         main_available
         - planned_main_minutes
 )
+
+    if 0 < remaining_main_minutes < _MIN_EASY_COMPLEMENT_MINUTES:
+        # Une ou deux minutes de footing à part n'ont pas de sens.
+        cooldown += remaining_main_minutes
+        remaining_main_minutes = 0
 
     if remaining_main_minutes > 0:
         blocks.append(
@@ -704,15 +713,15 @@ _LONG_RUN_VARIANTS = {
     ),
     TrainingPhase.BUILD: (
         "Fin progressive : 20 dernières min en endurance active.",
-        "3 × 10 min de montée régulière en endurance active.",
+        "3 × 10 min de montée régulière en endurance active, récup 5 min facile, après 30 min faciles.",
         "Allure régulière, travaille ton ravitaillement.",
-        "2 × 15 min au seuil 1 (SV1) au milieu de la sortie.",
+        "2 × 15 min au seuil 1 (SV1), récup 5 min facile, au milieu de la sortie.",
         "Négatif : seconde moitié un peu plus rapide que la première.",
-        "3 × 12 min au seuil 1 (SV1) sur terrain roulant, en courant tout le temps.",
+        "3 × 12 min au seuil 1 (SV1) sur terrain roulant, récup 4 min en trottinant, après 30 min faciles.",
     ),
     TrainingPhase.SPECIFIC: (
-        "3 × 15 min à l'effort du jour J, surtout en montée.",
-        "2 × 20 min au seuil 1 (SV1) sur terrain roulant : tiens l'allure sans marcher.",
+        "3 × 15 min à l'effort du jour J, surtout en montée, récup 5 min facile, après 30 min faciles.",
+        "2 × 20 min au seuil 1 (SV1) sur terrain roulant, récup 5 min en trottinant, après 30 min faciles.",
         "Répétition générale : matériel et ravitaillement de course.",
         "30 dernières min à l'effort du jour J.",
         "Descentes à l'allure du jour J, montées en marche rapide aux bâtons.",
@@ -751,6 +760,39 @@ def _session_title(default: str, request: SessionGenerationRequest) -> str:
     return default
 
 
+def _active_endurance_target(
+    variant: str,
+    request: SessionGenerationRequest,
+) -> str:
+    """FC et allure des blocs en endurance active d'une sortie longue."""
+
+    if "seuil 1" not in variant and "endurance active" not in variant:
+        return ""
+    intensity = build_intensity_prescription(
+        stimulus=TrainingStimulus.AEROBIC_ENDURANCE,
+        physiology=request.physiology,
+    )
+    parts = []
+    for target in intensity.targets:
+        if target.unit == "bpm":
+            parts.append(f"{target.minimum:g}–{target.maximum:g} bpm")
+        elif (
+            target.pace_fastest_seconds_per_km
+            and target.pace_slowest_seconds_per_km
+            # En montée, l'allure ne veut rien dire.
+            and "montée" not in variant
+        ):
+            fast, slow = (
+                f"{int(round(value)) // 60}:{int(round(value)) % 60:02d}"
+                for value in (
+                    target.pace_fastest_seconds_per_km,
+                    target.pace_slowest_seconds_per_km,
+                )
+            )
+            parts.append(f"{fast}–{slow} /km")
+    return f" Cible de ces minutes : {', '.join(parts)}." if parts else ""
+
+
 def _with_long_run_variant(
     *,
     blocks: tuple[SessionBlock, ...],
@@ -772,6 +814,8 @@ def _with_long_run_variant(
         if not variants:
             return blocks
         variant = variants[(request.phase_week_index - 1) % len(variants)]
+
+    variant += _active_endurance_target(variant, request)
 
     updated: list[SessionBlock] = []
     assigned = False

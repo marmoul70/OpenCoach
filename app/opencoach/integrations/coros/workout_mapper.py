@@ -37,6 +37,7 @@ _FEEL_BASED_SESSION_TYPES = frozenset(
         "uphill_strength",
         "uphill_strength_endurance",
         "downhill_specificity",
+        "pre_race_activation",
     }
 )
 
@@ -175,7 +176,9 @@ def _map_training_session_to_coros(
                 main_block=main_blocks[0] if main_blocks else None,
             )
         )
-    elif structure_type in {"repeats", "intervals"}:
+    elif structure_type in {"repeats", "intervals"} or (
+        structure_type == "technical" and work_structure.get("intervals")
+    ):
         sections.extend(
             _build_interval_groups(
                 work_structure=work_structure,
@@ -222,17 +225,18 @@ def _map_training_session_to_coros(
             "La séance ne contient aucune phase compatible avec COROS."
         )
 
+    trail_note = (
+        "Séance configurée comme course à pied pour conserver les étapes "
+        "chronométrées ; sur la montre, démarre-la en mode Trail Run."
+    )
     description = _build_course_description(
         session=session,
         prescription=prescription,
         work_structure=work_structure,
         sport_type=sport_type,
+        limit=1000 - (len(trail_note) + 1 if trail_mode_fallback else 0),
     )
     if trail_mode_fallback:
-        trail_note = (
-            "Séance configurée comme course à pied pour conserver les étapes "
-            "chronométrées ; sur la montre, démarre-la en mode Trail Run."
-        )
         if len(description) + 1 + len(trail_note) > 1000:
             raise CorosWorkoutMappingError(
                 "Les consignes de la séance et l'instruction de démarrage Trail "
@@ -585,7 +589,8 @@ def _build_interval_groups(
         sport_type,
     )
     sections: list[dict[str, Any]] = []
-    for interval in intervals:
+    for position, interval in enumerate(intervals):
+        is_last = position == len(intervals) - 1
         if not isinstance(interval, dict):
             raise CorosWorkoutMappingError(
                 "Un intervalle de la prescription est invalide."
@@ -607,7 +612,7 @@ def _build_interval_groups(
             for value in (recovery_duration, recovery_distance, recovery_elevation)
         )
 
-        if not has_recovery or repetitions == 1:
+        if not has_recovery or (repetitions == 1 and is_last):
             remaining = repetitions
             while remaining > 0:
                 chunk = min(remaining, 20)
@@ -711,7 +716,9 @@ def _build_interval_groups(
                 })
                 sections.append(work_section)
             remaining -= chunk
-            if remaining > 0:
+            # Entre deux séries aussi (pyramide, fartlek) : seule la toute
+            # dernière répétition n'est pas suivie d'une récupération.
+            if remaining > 0 or not is_last:
                 sections.append(recovery_section)
 
     return sections
@@ -998,6 +1005,7 @@ def _build_course_description(
     prescription: dict[str, Any],
     work_structure: dict[str, Any],
     sport_type: int,
+    limit: int = 1000,
 ) -> str:
     session_lines = [
         line.strip()
@@ -1193,13 +1201,56 @@ def _build_course_description(
                 parts.append(f"Récupération série {index} : {recovery_duration} {recovery_unit}.")
 
     description = " ".join(part for part in parts if part)
-    if len(description) > 1000:
+    if len(description) > limit:
+        description = _compact_course_description(
+            objective=parts[0],
+            blocks=blocks if isinstance(blocks, list) else [],
+            secondary_guidance=secondary_guidance,
+            limit=limit,
+        )
+    if len(description) > limit:
         raise CorosWorkoutMappingError(
             "Les consignes complètes de la séance dépassent la limite de "
             "1000 caractères de COROS. Aucune consigne ne sera coupée : "
             "réduis ou regroupe les descriptions avant l'envoi."
         )
     return description or "Séance planifiée par OpenCoach."
+
+
+def _compact_course_description(
+    *,
+    objective: str,
+    blocks: list[Any],
+    secondary_guidance: list[str],
+    limit: int,
+) -> str:
+    """Version courte : durée de chaque bloc et détail du travail seulement.
+
+    Les phrases générales restent dans l'application ; la structure, le relief
+    et les récupérations, eux, sont toujours gardés en entier.
+    """
+
+    lines = []
+    for block in blocks:
+        if not isinstance(block, dict):
+            continue
+        name = str(block.get("name") or block.get("label") or "").strip()
+        duration = block.get("duration_minutes")
+        heading = f"{name} — {duration} min" if duration is not None else name
+        detail = ""
+        if block.get("phase") == "main":
+            detail = str(block.get("description") or "").strip()
+            if "Structure :" in detail:
+                detail = detail.split("Structure :", 1)[1]
+            detail = _CONTINUOUS_STRUCTURE_PATTERN.sub(
+                "", f"Structure :{detail}"
+            ).removeprefix("Structure :").strip()
+        lines.append(f"{heading} : {detail}" if detail else f"{heading}.")
+    description = " ".join(lines)
+    for extra in (objective, *secondary_guidance):
+        if len(description) + 1 + len(extra) <= limit:
+            description = f"{description} {extra}".strip()
+    return description
 
 
 def _format_elapsed(value: Any) -> str:

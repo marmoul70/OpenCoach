@@ -541,6 +541,12 @@ class WorkStructure:
 
             total += interval.total_duration_seconds
 
+        # Repos entre deux séries (pyramide, fartlek), sauf après la dernière.
+        total += sum(
+            interval.recovery_seconds
+            for interval in self.intervals[:-1]
+        )
+
         return total
 
     @property
@@ -642,7 +648,7 @@ def build_work_structure(
             phase_week_index=phase_week_index,
         )
 
-    if stimulus is TrainingStimulus.AEROBIC_ENDURANCE and available_minutes >= 30:
+    if stimulus is TrainingStimulus.AEROBIC_ENDURANCE and available_minutes >= 19:
         # Endurance active : blocs au seuil 1 (SV1), forme tournante.
         rotating = _first_fitting_variant(
             stimulus=stimulus,
@@ -999,6 +1005,14 @@ def _repeat_variant(
     return build
 
 
+def _sequence_seconds(intervals: tuple[WorkInterval, ...]) -> int:
+    """Durée réelle d'un enchaînement, repos entre les séries compris."""
+
+    return sum(
+        interval.total_duration_seconds for interval in intervals
+    ) + sum(interval.recovery_seconds for interval in intervals[:-1])
+
+
 def _pyramid_variant(
     *,
     steps_by_size: tuple[tuple[int, ...], ...],
@@ -1025,13 +1039,10 @@ def _pyramid_variant(
                 )
                 for step in steps
             )
-            seconds = sum(
-                interval.total_duration_seconds
-                for interval in pyramid
-            )
             for rounds in range(1, max_rounds + 1):
-                if seconds * rounds <= available_seconds:
-                    options.append((seconds * rounds, pyramid * rounds))
+                seconds = _sequence_seconds(pyramid * rounds)
+                if seconds <= available_seconds:
+                    options.append((seconds, pyramid * rounds))
         if not options:
             return None
         return max(options, key=lambda item: item[0])[1]
@@ -1047,12 +1058,15 @@ def _fartlek_variant(available_seconds: int) -> tuple[WorkInterval, ...] | None:
         _duration_interval(repetitions=1, work_seconds=120, recovery_seconds=60),
         _duration_interval(repetitions=1, work_seconds=60, recovery_seconds=90),
     )
-    block_seconds = sum(
-        interval.total_duration_seconds
-        for interval in block
+    rounds = next(
+        (
+            count
+            for count in (3, 2)
+            if _sequence_seconds(block * count) <= available_seconds
+        ),
+        None,
     )
-    rounds = min(3, available_seconds // block_seconds)
-    if rounds < 2:
+    if rounds is None:
         return None
     return block * rounds
 
@@ -1139,7 +1153,7 @@ _THRESHOLD_DEVELOPMENT_VARIANTS = (
 _SV1_VARIANTS = (
     ("Seuil 1 en blocs", _repeat_variant(work_seconds=600, recovery_seconds=120, minimum=2, maximum=3)),
     ("Seuil 1 long", _repeat_variant(work_seconds=900, recovery_seconds=180, minimum=2, maximum=2)),
-    ("Seuil 1 court", _repeat_variant(work_seconds=480, recovery_seconds=90, minimum=3, maximum=4)),
+    ("Seuil 1 court", _repeat_variant(work_seconds=480, recovery_seconds=90, minimum=2, maximum=4)),
     ("Seuil 1 très long", _repeat_variant(work_seconds=1200, recovery_seconds=180, minimum=2, maximum=2)),
 )
 

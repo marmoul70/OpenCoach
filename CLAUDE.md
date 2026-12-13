@@ -390,7 +390,8 @@ bash ./scripts/maintenance/shellcheck.sh
    `work_total` ; `_with_interval_rows` dans `coaching/session_guidance.py`, `IntervalRows` dans `SessionGuidancePanel.tsx`). COROS : les repos
    entre paliers (pyramide, fartlek) manquaient, ils sont envoyés ; descentes techniques et activation d'avant-course envoyées sans cible ;
    consignes de plus de 1 000 caractères raccourcies sans perdre la structure (`_compact_course_description`), les sorties longues étaient
-   refusées. Le circuit chaise-côte reste refusé. Allures : seuil 82–87 % de la VMA, seuil 1 72–78 %, toujours en blocs dès 19 min.
+   refusées. Le circuit chaise-côte part en un groupe de trois étapes, la chaise en « récupération »
+   sans cible expliquée au début des consignes (`_build_circuit_group`, forme validée par l'athlète dans le gestionnaire COROS). Allures : seuil 82–87 % de la VMA, seuil 1 72–78 %, toujours en blocs dès 19 min.
    La durée prévue d'une pyramide ou d'un fartlek compte ses repos (`_sequence_seconds`). Garde-fou : `tests/test_interval_sessions_complete.py` vérifie chaque forme du catalogue.
 
 ## État de la VM (audit du 2026-12-03)

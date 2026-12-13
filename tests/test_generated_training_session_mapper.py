@@ -407,7 +407,6 @@ def test_mapper_persists_phase_metadata_and_block_level_intensity() -> None:
 
 def test_every_primary_stimulus_has_an_explicit_coros_mapping_or_safe_refusal() -> None:
     unsupported = {
-        TrainingStimulus.UPHILL_STRENGTH_ENDURANCE,
         TrainingStimulus.STRENGTH_LOWER_BODY,
         TrainingStimulus.STRENGTH_CORE,
     }

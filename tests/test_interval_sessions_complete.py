@@ -147,3 +147,77 @@ def test_rests_are_counted_in_the_planned_duration(stimulus, build) -> None:
             for item in intervals
         ) - intervals[-1].recovery_seconds
         assert structure.planned_seconds == real <= minutes * 60
+
+
+def test_wall_sit_circuit_goes_to_the_watch_as_three_steps() -> None:
+    """La chaise part comme une récupération sans cible, expliquée en clair."""
+
+    intensity = {
+        "targets": [
+            {"reference": "rpe", "minimum": 7, "maximum": 8, "unit": "/10"}
+        ],
+        "guidance": [],
+    }
+    session = TrainingSession(
+        id=uuid4(),
+        date=date(2027, 1, 15),
+        title="Force-endurance en côte",
+        description="Objectif. " * 120,
+        status="planned",
+        type="uphill_strength_endurance",
+        sport_type="trail_running",
+        duration_minutes=55,
+        prescription={
+            "version": 2,
+            "intensity": intensity,
+            "work_structure": {
+                "type": "circuit",
+                "circuit": {
+                    "repetitions": 8,
+                    "steps": [
+                        {
+                            "step_type": "strength",
+                            "duration_seconds": 60,
+                            "description": "Chaise isométrique",
+                        },
+                        {
+                            "step_type": "work",
+                            "duration_seconds": 45,
+                            "description": "Course en côte",
+                        },
+                        {
+                            "step_type": "recovery",
+                            "duration_seconds": 60,
+                            "description": "Récupération active en descente",
+                        },
+                    ],
+                },
+            },
+            "blocks": [
+                {
+                    "name": "Circuit chaise-côte",
+                    "phase": "main",
+                    "duration_minutes": 22,
+                    "description": "Circuit. Structure : 8 tours.",
+                    "intensity": intensity,
+                }
+            ],
+        },
+    )
+    course = map_training_session_to_coros(session).course
+    assert course["sections"] == [
+        {
+            "intervalGroup": True,
+            "repeats": 8,
+            "sets": [
+                {"sectionType": 3, "targetType": 2, "targetValue": 60},
+                {"sectionType": 2, "targetType": 2, "targetValue": 45},
+                {"sectionType": 3, "targetType": 2, "targetValue": 60},
+            ],
+        }
+    ]
+    assert course["courseDescription"].startswith(
+        "À chaque tour : 1) Récupération 60 s = Chaise isométrique"
+    )
+    assert "Trail Run" in course["courseDescription"]
+    assert len(course["courseDescription"]) <= 1000

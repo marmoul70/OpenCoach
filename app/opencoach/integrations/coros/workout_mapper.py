@@ -94,6 +94,7 @@ def _map_training_session_to_coros(
         )
 
     structure_type = str(work_structure.get("type") or "").strip().lower()
+    circuit_note: str | None = None
     sections: list[dict[str, Any]] = []
     warmup_blocks = _matching_blocks(prescription, "warmup")
     main_blocks = _matching_blocks(prescription, "main")
@@ -192,9 +193,17 @@ def _map_training_session_to_coros(
                 ),
             )
         )
+    elif structure_type == "circuit":
+        group, circuit_note = _build_circuit_group(
+            work_structure.get("circuit"),
+            prescription=prescription,
+            main_block=main_blocks[0] if main_blocks else None,
+            sport_type=sport_type,
+        )
+        sections.extend(group)
     else:
         raise CorosWorkoutMappingError(
-            "Cette structure (renforcement, circuit ou travail technique) "
+            "Cette structure (renforcement ou travail technique) "
             "n'est pas encore prise en charge par l'envoi COROS."
         )
 
@@ -225,25 +234,26 @@ def _map_training_session_to_coros(
             "La séance ne contient aucune phase compatible avec COROS."
         )
 
-    trail_note = (
-        "Séance configurée comme course à pied pour conserver les étapes "
-        "chronométrées ; sur la montre, démarre-la en mode Trail Run."
-    )
+    notes = []
+    if circuit_note:
+        notes.append(circuit_note)
+    if trail_mode_fallback:
+        notes.append(
+            "Séance configurée comme course à pied pour conserver les étapes "
+            "chronométrées ; sur la montre, démarre-la en mode Trail Run."
+        )
     description = _build_course_description(
         session=session,
         prescription=prescription,
         work_structure=work_structure,
         sport_type=sport_type,
-        limit=1000 - (len(trail_note) + 1 if trail_mode_fallback else 0),
+        limit=1000 - sum(len(note) + 1 for note in notes),
     )
-    if trail_mode_fallback:
-        if len(description) + 1 + len(trail_note) > 1000:
-            raise CorosWorkoutMappingError(
-                "Les consignes de la séance et l'instruction de démarrage Trail "
-                "dépassent la limite de 1000 caractères de COROS. "
-                "Réduis les consignes avant l'envoi."
-            )
-        description = description.rstrip() + " " + trail_note
+    # L'explication des étapes se lit en premier sur la montre.
+    description = " ".join(
+        [*([circuit_note] if circuit_note else []), description.strip()]
+        + ([notes[-1]] if trail_mode_fallback else [])
+    )
     course_name = session.title.strip()
     if not course_name:
         raise CorosWorkoutMappingError(
@@ -722,6 +732,62 @@ def _build_interval_groups(
                 sections.append(recovery_section)
 
     return sections
+
+
+def _build_circuit_group(
+    circuit: Any,
+    *,
+    prescription: dict[str, Any],
+    main_block: dict[str, Any] | None,
+    sport_type: int,
+) -> tuple[list[dict[str, Any]], str]:
+    """Circuit chaise-côte : un groupe répété, une étape par exercice.
+
+    COROS ne connaît pas la chaise : elle devient une étape de récupération
+    sans allure ni fréquence cardiaque, expliquée dans la description.
+    """
+
+    steps = circuit.get("steps") if isinstance(circuit, dict) else None
+    if not isinstance(steps, list) or not steps:
+        raise CorosWorkoutMappingError("Le circuit ne contient aucune étape.")
+    repetitions = _positive_integer(
+        circuit.get("repetitions"), "nombre de tours"
+    )
+    intensity_source = _select_intensity_source(
+        main_block.get("intensity") if isinstance(main_block, dict) else None,
+        prescription,
+        sport_type,
+    )
+
+    sets: list[dict[str, Any]] = []
+    names: list[str] = []
+    for step in steps:
+        if not isinstance(step, dict):
+            raise CorosWorkoutMappingError("Une étape du circuit est invalide.")
+        seconds = _positive_integer(
+            step.get("duration_seconds"), "durée d'une étape du circuit"
+        )
+        is_work = step.get("step_type") == "work"
+        section = {
+            "sectionType": 2 if is_work else 3,
+            "targetType": 2,
+            "targetValue": seconds,
+        }
+        if is_work:
+            section.update(_intensity_fields(intensity_source, sport_type))
+        sets.append(section)
+        label = str(step.get("description") or "").strip() or "étape"
+        shown = "Répétition" if is_work else "Récupération"
+        names.append(f"{len(names) + 1}) {shown} {seconds} s = {label}")
+
+    # Chaque groupe COROS est limité à 20 répétitions.
+    groups = []
+    remaining = repetitions
+    while remaining > 0:
+        chunk = min(remaining, 20)
+        groups.append({"intervalGroup": True, "repeats": chunk, "sets": sets})
+        remaining -= chunk
+    return groups, f"À chaque tour : {' ; '.join(names)}."
 
 
 def _build_work_section(

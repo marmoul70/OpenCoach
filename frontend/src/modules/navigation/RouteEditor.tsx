@@ -10,7 +10,7 @@ import { useAthleteProfile } from '../../core/profile'
 import { uploadRaceCourse } from '../races/raceCourseApi'
 import { useRaces } from '../races/raceStore'
 import { ElevationProfile } from './ElevationProfile'
-import { MAP_LAYERS, type MapLayerKey } from './mapLayers'
+import { DEFAULT_LAYER, MAP_LAYERS, type MapLayerKey } from './mapLayers'
 import { PlaceSearch } from './PlaceSearch'
 import { deleteRoute, fetchGpx, saveRoute, type Position, type RouteDraft, type SavedRoute } from './routeApi'
 import { RouteMap } from './RouteMap'
@@ -24,9 +24,9 @@ const TOOL = 'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[
 function savedLayer(): MapLayerKey {
   try {
     const key = window.localStorage.getItem(LAYER_KEY)
-    return MAP_LAYERS.find(item => item.key === key)?.key ?? 'relief'
+    return MAP_LAYERS.find(item => item.key === key)?.key ?? DEFAULT_LAYER
   } catch {
-    return 'relief'
+    return DEFAULT_LAYER
   }
 }
 

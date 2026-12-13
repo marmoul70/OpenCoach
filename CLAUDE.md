@@ -332,7 +332,7 @@ bash ./scripts/maintenance/shellcheck.sh
    `/leg`, `/import`, `/{id}/gpx`). Un parcours peut remplacer le GPX d'une course. Partage de fichier commun : `core/files/shareFile.ts`.
    Pas d'envoi direct de parcours à la montre : l'athlète importe le GPX dans l'application COROS.
 40. ✅ Boucles proposées (`/navigation/suggest`, `RouteSuggestions.tsx`, bouton « Proposer un parcours » sur la page d'une séance de course) :
-   départ (adresse via la Géoplateforme IGN, `/api/routes/places`), distance et D+ choisis ou repris d'une séance des 14 prochains jours
+   départ (adresse via la Géoplateforme IGN, `/api/routes/places`, ou point touché sur la carte, `StartPicker.tsx`), distance et D+ choisis ou repris d'une séance des 14 prochains jours
    (`services/route_suggestions.py` : distance = durée × allure en km-effort des 120 derniers jours − D+/100 ; D+ habituel si la séance n'en
    fixe pas). Recherche déterministe `planning/route_suggestion.py` : boucles à vol d'oiseau notées sur une grille d'altitudes IGN
    (41 × 41 en un appel ; Open-Meteo en secours seulement : chaque point compte dans le quota horaire partagé avec la météo), puis

@@ -10,25 +10,16 @@ import { useAthleteProfile } from '../../core/profile'
 import { uploadRaceCourse } from '../races/raceCourseApi'
 import { useRaces } from '../races/raceStore'
 import { ElevationProfile } from './ElevationProfile'
-import { DEFAULT_LAYER, MAP_LAYERS, type MapLayerKey } from './mapLayers'
+import { LayerSelect } from './LayerSelect'
 import { PlaceSearch } from './PlaceSearch'
 import { deleteRoute, fetchGpx, saveRoute, type Position, type RouteDraft, type SavedRoute } from './routeApi'
 import { RouteMap } from './RouteMap'
+import { useMapLayer } from './useMapLayer'
 import { useRouteEditor } from './useRouteEditor'
 
 
-const LAYER_KEY = 'opencoach.navigation.layer'
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4'
 const TOOL = 'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] disabled:cursor-not-allowed disabled:opacity-40'
-
-function savedLayer(): MapLayerKey {
-  try {
-    const key = window.localStorage.getItem(LAYER_KEY)
-    return MAP_LAYERS.find(item => item.key === key)?.key ?? DEFAULT_LAYER
-  } catch {
-    return DEFAULT_LAYER
-  }
-}
 
 const number = (value: number, digits = 0) => value.toLocaleString('fr-FR', { maximumFractionDigits: digits })
 
@@ -47,7 +38,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
   const { races } = useRaces()
   const editor = useRouteEditor(initial)
   const [name, setName] = useState(initial?.name ?? '')
-  const [layer, setLayer] = useState<MapLayerKey>(savedLayer)
+  const [layer, setLayer] = useMapLayer()
   const [selected, setSelected] = useState<number | null>(null)
   const [cursor, setCursor] = useState<Position | null>(null)
   const [focus, setFocus] = useState<{ center: Position, zoom: number } | null>(null)
@@ -73,15 +64,6 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
       window.removeEventListener('beforeunload', warn)
     }
   }, [dirty, guard])
-
-  function chooseLayer(key: MapLayerKey) {
-    setLayer(key)
-    try {
-      window.localStorage.setItem(LAYER_KEY, key)
-    } catch {
-      // Choix gardé pour cette fois seulement.
-    }
-  }
 
   function fail(title: string, reason: unknown) {
     toast({ type: 'error', title, message: reason instanceof Error ? reason.message : 'Réessaie dans un instant.' })
@@ -159,7 +141,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
             onGo={place => setFocus({ center: place.position, zoom: 15 })}
             onError={message => toast({ type: 'error', title: 'Position introuvable', message })}
           />
-          <div className="relative h-[56dvh] min-h-[320px] overflow-hidden rounded-[14px] border border-[var(--oc-border)] lg:h-[calc(100dvh-190px)]">
+          <div className="relative isolate h-[56dvh] min-h-[320px] overflow-hidden rounded-[14px] border border-[var(--oc-border)] lg:h-[calc(100dvh-190px)]">
             <RouteMap
               layer={layer}
               anchors={editor.anchors}
@@ -184,12 +166,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
               <button type="button" className={`${TOOL} shadow-md`} aria-label="Annuler" title="Annuler" disabled={!editor.canUndo} onClick={() => { setSelected(null); editor.undo() }}><Undo2 className="h-4 w-4" aria-hidden="true" /></button>
               <button type="button" className={`${TOOL} shadow-md`} aria-label="Rétablir" title="Rétablir" disabled={!editor.canRedo} onClick={() => { setSelected(null); editor.redo() }}><Redo2 className="h-4 w-4" aria-hidden="true" /></button>
             </div>
-            <label className="absolute right-2 top-2 z-[500]">
-              <span className="sr-only">Fond de carte</span>
-              <select value={layer} onChange={event => chooseLayer(event.target.value as MapLayerKey)} className="min-h-10 rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2 text-[16px] font-semibold text-[var(--oc-text)] shadow-md sm:text-[14px]">
-                {MAP_LAYERS.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
-              </select>
-            </label>
+            <LayerSelect layer={layer} onChange={setLayer} />
             {selected !== null && selected < count && (
               <div className="absolute bottom-11 left-2 right-14 z-[500] flex items-center justify-between gap-2 rounded-[12px] bg-[var(--oc-surface)] p-2 pl-3 text-[14px] text-[var(--oc-text)] shadow-lg sm:right-auto sm:w-[340px]">
                 <span>{selected === 0 ? 'Départ' : selected === count - 1 ? 'Arrivée' : `Point ${selected + 1}`} : glisse-le pour le déplacer</span>

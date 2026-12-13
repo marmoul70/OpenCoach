@@ -148,7 +148,7 @@ def build_session_library() -> tuple[LibraryFamily, ...]:
             title="Endurance fondamentale",
             description="Footings faciles, récupération et activation avant course : la base de la semaine.",
             sessions=(
-                LibrarySession("Endurance facile", ("Toutes",), "Course continue en aisance respiratoire (zone 2)."),
+                LibrarySession("Endurance facile", ("Toutes",), "D'une traite, à allure facile (zone 1-2), sans échauffement ni retour au calme."),
                 LibrarySession("Récupération", ("Toutes",), "Footing très facile, zone 1, pour finir plus frais qu'au départ."),
                 LibrarySession("Activation avant course", ("Affûtage",), "Footing court et 2 à 4 accélérations de 20 s."),
             ),

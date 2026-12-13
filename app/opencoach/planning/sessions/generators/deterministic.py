@@ -17,7 +17,6 @@ from opencoach.planning.sessions.generator_port import (
 )
 from opencoach.planning.sessions.generators.catalog import (
     SessionRecipe,
-    SessionStructure,
     get_session_recipe,
     validate_session_recipe_catalog,
 )
@@ -36,6 +35,7 @@ from opencoach.planning.sessions.prescription.models import (
     SessionIntensityPrescription,
 )
 from opencoach.planning.sessions.prescription.physiological import (
+    GENTLE_RUN_POLICY,
     build_intensity_prescription,
 )
 from opencoach.planning.sessions.proposal import (
@@ -146,6 +146,7 @@ class DeterministicSessionGenerator:
         easy_intensity = build_intensity_prescription(
             stimulus=TrainingStimulus.AEROBIC_EASY,
             physiology=request.physiology,
+            policy=GENTLE_RUN_POLICY,
         )
         blocks = _with_elevation_target(
             blocks=blocks,
@@ -449,10 +450,12 @@ def _build_session_content(
         request.slot.intent.primary_stimulus
     )
 
-    if (
-        recipe.structure is SessionStructure.RECOVERY
-        and stimulus is TrainingStimulus.RECOVERY
-    ):
+    # Récupération et endurance facile : un seul bloc, sans échauffement ni
+    # retour au calme, toute la sortie est déjà facile.
+    if stimulus in {
+        TrainingStimulus.RECOVERY,
+        TrainingStimulus.AEROBIC_EASY,
+    }:
         work_structure = (
             build_work_structure(
                 stimulus=stimulus,

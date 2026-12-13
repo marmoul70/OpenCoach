@@ -89,8 +89,8 @@ SESSION_RECIPES: dict[
             default_modality=TrainingModality.RUNNING,
             main_block_name="Endurance facile",
             main_block_description=(
-                "Course continue confortable, en aisance "
-                "respiratoire et sans dérive d'intensité."
+                "Cours simplement, sans échauffement ni retour au calme : "
+                "à l'allure indiquée, ou en zone 1-2 si tu préfères la FC."
             ),
         )
     ),

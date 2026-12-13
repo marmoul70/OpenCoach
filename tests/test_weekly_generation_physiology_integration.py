@@ -383,7 +383,7 @@ def test_easy_session_uses_heart_rate_reserve() -> None:
     #
     # Maximum :
     # 50 + 131 × 70 % = 141.7 -> 142.
-    assert target.minimum == 122
+    assert target.minimum == 116
     assert target.maximum == 142
 
 
@@ -417,8 +417,8 @@ def test_easy_session_exposes_vma_reference() -> None:
 
     assert target is not None
 
-    assert target.minimum == 60
-    assert target.maximum == 70
+    assert target.minimum == 67
+    assert target.maximum == 73
 
 
 def test_generation_without_physiology_falls_back_to_rpe() -> None:

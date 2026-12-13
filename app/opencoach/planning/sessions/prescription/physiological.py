@@ -38,6 +38,8 @@ class StimulusIntensityPolicy:
     prefer_threshold_hr2: bool = False
 
     heart_rate_zone: str | None = None
+    # Vrai : la cible va du bas de la zone 1 au haut de ``heart_rate_zone``.
+    from_zone_1: bool = False
 
     guidance: tuple[
         str,
@@ -100,12 +102,14 @@ INTENSITY_POLICIES: dict[
             rpe_min=2,
             rpe_max=3,
             heart_rate_zone="z2",
-            hrr_min=0.55,
+            from_zone_1=True,
+            hrr_min=0.50,
             hrr_max=0.70,
-            hrmax_min=0.65,
+            hrmax_min=0.60,
             hrmax_max=0.75,
-            vma_min=60,
-            vma_max=70,
+            # L'allure suit la VMA de l'athlète (VMA 15 : environ 5'30 à 6'00 au km).
+            vma_min=67,
+            vma_max=73,
             guidance=(
                 "Maintenir une respiration confortable.",
                 "La conversation doit rester facile.",
@@ -291,6 +295,24 @@ RETURN_TO_TRAINING_STRENGTH_POLICY = StimulusIntensityPolicy(
     ),
 )
 
+# Échauffement, retour au calme, récupération entre les blocs, et footing de
+# reprise : plus tranquilles qu'une sortie d'endurance facile.
+GENTLE_RUN_POLICY = StimulusIntensityPolicy(
+    rpe_min=2,
+    rpe_max=3,
+    heart_rate_zone="z2",
+    hrr_min=0.55,
+    hrr_max=0.70,
+    hrmax_min=0.65,
+    hrmax_max=0.75,
+    vma_min=60,
+    vma_max=70,
+    guidance=(
+        "Maintenir une respiration confortable.",
+        "La conversation doit rester facile.",
+    ),
+)
+
 _STRENGTH_STIMULI = frozenset({
     TrainingStimulus.STRENGTH_LOWER_BODY,
     TrainingStimulus.STRENGTH_CORE,
@@ -308,6 +330,11 @@ def intensity_policy_for(
         and stimulus in _STRENGTH_STIMULI
     ):
         return RETURN_TO_TRAINING_STRENGTH_POLICY
+    if (
+        phase is TrainingPhase.RETURN_TO_TRAINING
+        and stimulus is TrainingStimulus.AEROBIC_EASY
+    ):
+        return GENTLE_RUN_POLICY
     return INTENSITY_POLICIES[stimulus]
 
 
@@ -341,10 +368,11 @@ def build_intensity_prescription(
     stimulus: TrainingStimulus,
     physiology: PhysiologicalCalibrationSnapshot | None,
     phase: TrainingPhase | None = None,
+    policy: StimulusIntensityPolicy | None = None,
 ) -> SessionIntensityPrescription:
     """Construit une prescription adaptée aux données disponibles."""
 
-    policy = intensity_policy_for(stimulus, phase)
+    policy = policy or intensity_policy_for(stimulus, phase)
 
     rpe = _build_rpe_target(
         policy
@@ -628,6 +656,13 @@ def _build_personalized_heart_rate_zone_target(
 
         minimum = previous.max_bpm + 1
 
+    label = zone_name.upper()
+    if policy.from_zone_1 and index > 0:
+        # Seul le haut compte : courir plus doucement n'est pas une faute.
+        resting = physiology.resting_heart_rate
+        minimum = resting.value if _usable_value(resting) else 40
+        label = f"Z1-{label}"
+
     return IntensityRange(
         reference=IntensityReference.HEART_RATE,
         minimum=round(
@@ -635,7 +670,7 @@ def _build_personalized_heart_rate_zone_target(
         ),
         maximum=zone.max_bpm,
         unit="bpm",
-        label=zone_name.upper(),
+        label=label,
     )
 
 

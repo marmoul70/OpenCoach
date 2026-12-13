@@ -233,8 +233,8 @@ bash ./scripts/maintenance/shellcheck.sh
    (`services/activity_previews.py`, empreinte = id + taille de chaque flux lue sans charger les données ; période « Tout »
    3,1 s → 0,05 s ; cache vidé à chaque test par `conftest.py`) ; faille npm `source-map-js` corrigée, dépendances
    frontend mises à jour dans leurs plages ; **oxlint figé en 1.78.0** (les versions récentes plantent en « Illegal
-   instruction » sur le processeur de la VM). `data/backups` en 700. Restent à décider par l'athlète : purge des copies
-   d'avant migration (`data/backups/avant-*.db`, ~390 Mo, jamais purgées), 7 séances de test de novembre encore « prévues ».
+   instruction » sur le processeur de la VM). `data/backups` en 700. Ménage du 2026-12-13, à la
+   demande de l'athlète : 3 copies `avant-*.db` gardées (à purger à la main), 7 séances de novembre jamais faites supprimées.
 25. ✅ Page Administration (PR #170) : `/admin` (`modules/admin/AdminPage.tsx`) regroupe Comptes, Tâches et Sauvegardes,
    retirés des Réglages ; lien « Administration » sous « Réglages » dans le panneau du profil, pour l'admin seulement
    (`AppNavigation` prop `isAdmin`, lu par `App.tsx` via `fetchAccount`) ; un autre compte voit « Réservé à
@@ -352,6 +352,9 @@ bash ./scripts/maintenance/shellcheck.sh
    appliqué à toutes les cartes (Navigation, sorties, courses) par `core/map/` (`mapPreferences.ts`, `useBaseLayer.ts`) ; un choix fait
    sur une carte de Navigation ne vaut que jusqu'à la fermeture de l'application. Calque « Balisage » (GR et circuits, Waymarked Trails :
    usage modéré et mention obligatoire), Navigation seulement.
+44. ✅ Installation complète : `bootstrap/install-user-tools.sh` (appelé par `install.sh` et `upgrade.sh`) pose BRouter, Java, les cartes et
+   `enable-linger`, plus Node 22 avec `--dev` (`maintenance/install-node.sh`) ; jamais bloquant, `--without-routing` pour s'en passer.
+   Restent à la main : `cloudflared` (jeton secret). Toute nouvelle dépendance de la VM doit passer par ces scripts.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -11,6 +11,7 @@
 # - appliquer automatiquement les migrations Alembic ;
 # - redéployer les services et Nginx ;
 # - redémarrer le backend ;
+# - compléter les outils du compte (calcul d'itinéraires, Node 22 avec --dev) ;
 # - vérifier l'état final de l'application.
 #
 # Usage :
@@ -18,6 +19,7 @@
 #   sudo ./scripts/bootstrap/upgrade.sh --dev
 #   sudo ./scripts/bootstrap/upgrade.sh --pull
 #   sudo ./scripts/bootstrap/upgrade.sh --dev --pull
+#   sudo ./scripts/bootstrap/upgrade.sh --without-routing
 
 set -Eeuo pipefail
 
@@ -40,6 +42,7 @@ source "$PROJECT_ROOT/scripts/lib/log.sh"
 
 DEV_REQUESTED=0
 PULL_REQUESTED=0
+ROUTING_REQUESTED=1
 
 OPENCOACH_USER=""
 
@@ -75,6 +78,9 @@ show_help() {
 
     printf '%s\n' \
         "--pull  Met à jour la branche Git courante avant l'upgrade."
+
+    printf '%s\n' \
+        "--without-routing  N'installe pas le calcul d'itinéraires (environ 1 Go)."
 }
 
 
@@ -87,6 +93,10 @@ parse_arguments() {
 
             "--pull")
                 PULL_REQUESTED=1
+                ;;
+
+            "--without-routing")
+                ROUTING_REQUESTED=0
                 ;;
 
             "--help"|"-h")
@@ -516,6 +526,26 @@ redeploy_services() {
 }
 
 
+install_user_tools() {
+    local arguments=()
+
+    if (( DEV_REQUESTED == 1 )); then
+        arguments+=(
+            "--dev"
+        )
+    fi
+
+    if (( ROUTING_REQUESTED == 0 )); then
+        arguments+=(
+            "--without-routing"
+        )
+    fi
+
+    "$BOOTSTRAP_DIR/install-user-tools.sh" \
+        "${arguments[@]}"
+}
+
+
 verify_database_revision() {
     if [[ ! -x "$VENV_ALEMBIC" ]]; then
         log_error \
@@ -774,6 +804,8 @@ main() {
     verify_services
 
     verify_http
+
+    install_user_tools
 
     show_access_information
 

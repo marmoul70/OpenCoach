@@ -22,8 +22,8 @@ from opencoach.integrations.route_planner import (
     PUBLIC_BROUTER_URL,
     LoopRouter,
     RouteServiceError,
+    foot_route,
     search_places,
-    trail_route,
 )
 from opencoach.planning.race_course import haversine_m
 from opencoach.planning.route_suggestion import RoutedTrack, remove_dead_ends, suggest_loops, within_tolerance
@@ -71,7 +71,7 @@ def test_boucles_proches_de_la_demande_et_differentes():
     assert all(call[0] == call[-1] == START for call in calls)
     assert found[0].distance_km == pytest.approx(15, rel=0.06)
     assert found[0].elevation_gain_m == pytest.approx(200, abs=70)
-    assert found[0].path_share == 0.8
+    assert found[0].paved_share == 1.0
     assert all(item.within for item in found)
     # Trois boucles dans la tolérance : inutile d'épuiser les calculs.
     assert len(calls) < 11
@@ -121,6 +121,44 @@ def test_tolerance():
     assert not within_tolerance(10, None, 10, 0, 0.1)
 
 
+def test_route_seulement_ecarte_les_chemins():
+    def route(positions):
+        found = route_with_detours(positions)
+        # Vers l'ouest, la moitié du tracé n'est pas revêtue.
+        return RoutedTrack(found.points, found.ways, 500.0 if positions[1][1] < START[1] else 20.0)
+
+    found = suggest_loops(
+        START, distance_km=10, elevation_gain_m=100, elevations=heights, route=route, surface="road", max_routes=40
+    )
+    assert found and all(item.paved_share == 0.98 for item in found)
+
+
+def test_reglage_route_et_revetement():
+    asked = []
+
+    def fetch(url, params):
+        asked.append((url, params["profile"]))
+        if url == LOCAL_BROUTER_URL:
+            raise httpx.ConnectError("arrêté", request=httpx.Request("GET", url))
+        feature = {
+            "geometry": {"coordinates": [[5.0, 45.0, 1], [5.0, 45.01, 2]]},
+            "properties": {
+                "messages": [
+                    ["Distance", "WayTags"],
+                    ["100", "highway=residential"],
+                    ["40", "highway=track"],
+                    ["30", "highway=track tracktype=grade1"],
+                    ["20", "highway=path surface=asphalt"],
+                    ["10", "highway=service surface=gravel"],
+                ]
+            },
+        }
+        return httpx.Response(200, json={"features": [feature]}, request=httpx.Request("GET", url))
+
+    assert foot_route([START, (45.01, 5.0)], surface="road", fetch=fetch).unpaved_m == 50.0
+    assert asked == [(LOCAL_BROUTER_URL, "opencoach-route"), (PUBLIC_BROUTER_URL, "fastbike")]
+
+
 # --- Services extérieurs ------------------------------------------------------
 
 
@@ -129,7 +167,7 @@ def test_refus_du_service_et_types_de_voie():
         return httpx.Response(403, text="", request=httpx.Request("GET", url))
 
     with pytest.raises(RouteServiceError, match="quelques minutes"):
-        trail_route([START, (45.01, 5.0)], fetch=refused)
+        foot_route([START, (45.01, 5.0)], fetch=refused)
 
     def answer(url, params):
         feature = {
@@ -140,7 +178,7 @@ def test_refus_du_service_et_types_de_voie():
         }
         return httpx.Response(200, json={"features": [feature]}, request=httpx.Request("GET", url))
 
-    assert trail_route([START, (45.01, 5.0)], fetch=answer).ways == {"path": 30.0, "primary": 20.0}
+    assert foot_route([START, (45.01, 5.0)], fetch=answer).ways == {"path": 30.0, "primary": 20.0}
 
     # Sur la VM : beaucoup d'essais, sans attente.
     pauses = []
@@ -163,7 +201,7 @@ def test_service_public_en_secours_et_menage(failure):
         feature = {"geometry": {"coordinates": [[5.0, 45.0, 1], [5.0, 45.01, 2]]}, "properties": {}}
         return httpx.Response(200, json={"features": [feature]}, request=httpx.Request("GET", url))
 
-    assert trail_route([START, (45.01, 5.0)], fetch=fetch).points
+    assert foot_route([START, (45.01, 5.0)], fetch=fetch).points
     assert asked == [LOCAL_BROUTER_URL, PUBLIC_BROUTER_URL]
 
     pauses = []
@@ -230,7 +268,7 @@ def setup(monkeypatch):
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_current_athlete_profile_id] = lambda: current["id"]
     monkeypatch.setattr(service, "elevations", heights)
-    monkeypatch.setattr(service, "LoopRouter", lambda start: FakeRouter(route_with_detours))
+    monkeypatch.setattr(service, "LoopRouter", lambda start, surface: FakeRouter(route_with_detours))
     # Recherche faite tout de suite, sans fil à part.
     monkeypatch.setattr(service._pool, "submit", lambda run, *args: run(*args))
     service._jobs.clear()
@@ -290,9 +328,14 @@ def test_recherche_par_l_api_et_enregistrement(setup):
     body = client.get(url).json()
     assert body["done"] and body["percent"] == 100 and body["problem"] is None
     best = body["suggestions"][0]
-    assert best["estimated_minutes"] > 60 and best["path_percent"] == 80
+    assert best["estimated_minutes"] > 60 and best["paved_percent"] == 100
     assert len(best["legs"]) == len(best["anchors"]) - 1 <= 13
 
+    assert body["surface"] == "trail" and best["legs"][0]["mode"] == "trail"
+    road = client.post(
+        "/api/routes/suggestions", json={"start": START, "distance_km": 15, "elevation_gain_m": 200, "surface": "road"}
+    ).json()
+    assert road["surface"] == "road" and road["suggestions"][0]["legs"][0]["mode"] == "road"
     assert body["tolerance_percent"] == 15 and best["within_tolerance"] is True
 
     # Une proposition s'enregistre telle quelle.
@@ -300,6 +343,7 @@ def test_recherche_par_l_api_et_enregistrement(setup):
     assert client.post("/api/routes", json=draft).json()["distance_km"] == pytest.approx(best["distance_km"], abs=0.05)
 
     current["id"] = uuid4()
+    url = f"/api/routes/suggestions/{road['id']}"
     assert client.get(url).status_code == 404
 
 
@@ -313,7 +357,7 @@ def test_recherche_refusee_ou_en_panne(setup, monkeypatch):
 
     assert client.post("/api/routes/suggestions", json={**body, "distance_km": 10, "tolerance_percent": 50}).status_code == 422
 
-    monkeypatch.setattr(service, "LoopRouter", lambda start: FakeRouter(down))
+    monkeypatch.setattr(service, "LoopRouter", lambda start, surface: FakeRouter(down))
     result = client.post("/api/routes/suggestions", json={**body, "distance_km": 10}).json()
     assert result["done"] and result["suggestions"] == []
     assert result["problem"] == "Le calcul d'itinéraire ne répond pas."

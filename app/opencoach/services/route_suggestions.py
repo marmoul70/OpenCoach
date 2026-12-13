@@ -24,6 +24,7 @@ from opencoach.integrations.route_planner import LoopRouter, elevations
 from opencoach.planning.route_suggestion import (
     MAX_DISTANCE_GAP,
     RoutingUnavailable,
+    Surface,
     Suggestion,
     suggest_loops,
 )
@@ -151,6 +152,7 @@ class SuggestionJob:
     distance_km: float
     elevation_gain_m: float
     tolerance: float
+    surface: Surface
     pace: OutingPace
     created: float = field(default_factory=time.monotonic)
     step: int = 0
@@ -178,11 +180,12 @@ def start_job(
     distance_km: float,
     elevation_gain_m: float,
     tolerance: float,
+    surface: Surface,
     pace: OutingPace,
 ) -> SuggestionJob:
     """Lance une recherche ; celle en cours du même athlète est abandonnée."""
 
-    job = SuggestionJob(uuid4(), athlete_profile_id, distance_km, elevation_gain_m, tolerance, pace)
+    job = SuggestionJob(uuid4(), athlete_profile_id, distance_km, elevation_gain_m, tolerance, surface, pace)
     with _lock:
         for key, other in list(_jobs.items()):
             if other.athlete_profile_id == athlete_profile_id:
@@ -213,7 +216,7 @@ def _run(job: SuggestionJob, start: tuple[float, float]) -> None:
     try:
         if job.cancelled:
             return
-        router = LoopRouter(start)
+        router = LoopRouter(start, surface=job.surface)
         job.suggestions = suggest_loops(
             start,
             distance_km=job.distance_km,
@@ -223,6 +226,7 @@ def _run(job: SuggestionJob, start: tuple[float, float]) -> None:
             min_routes=router.min_routes,
             max_routes=router.max_routes,
             tolerance=job.tolerance,
+            surface=job.surface,
             progress=progress,
         )
         if not job.suggestions:

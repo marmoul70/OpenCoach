@@ -226,9 +226,10 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
 
           <section className={CARD} aria-label="Outils de tracé">
             <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Tracé</h2>
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1" role="group" aria-label="Façon de relier les points">
-              <ModeButton active={editor.mode === 'trail'} onClick={() => editor.setMode('trail')}>Par les chemins</ModeButton>
-              <ModeButton active={editor.mode === 'straight'} onClick={() => editor.setMode('straight')}>Ligne droite</ModeButton>
+            <div className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1" role="group" aria-label="Façon de relier les points">
+              <ModeButton active={editor.mode === 'trail'} onClick={() => editor.setMode('trail')}>Chemins</ModeButton>
+              <ModeButton active={editor.mode === 'road'} onClick={() => editor.setMode('road')}>Route</ModeButton>
+              <ModeButton active={editor.mode === 'straight'} onClick={() => editor.setMode('straight')}>Tout droit</ModeButton>
             </div>
             <p className="mt-2 text-[13px] leading-5 text-[var(--oc-muted)]">Touche le tracé pour y ajouter un point, glisse un point pour le déplacer, touche-le pour le supprimer.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">

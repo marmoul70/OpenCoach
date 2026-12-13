@@ -8,11 +8,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { fetchLeg, type LegMode, type Position, type RouteDraft, type TrackPoint } from './routeApi'
+import { fetchLeg, type LegMode, type Position, type RouteDraft, type Surface, type TrackPoint } from './routeApi'
 import { joinLegs, measureTrack } from './routeGeometry'
 
 
-export type DrawMode = 'trail' | 'straight'
+export type DrawMode = Surface | 'straight'
 
 interface Leg {
   mode: LegMode
@@ -49,7 +49,7 @@ export function useRouteEditor(initial: RouteDraft | null) {
     present: initial ? { anchors: initial.anchors, legs: initial.legs } : EMPTY,
     future: [],
   }))
-  const [mode, setMode] = useState<DrawMode>('trail')
+  const [mode, setMode] = useState<DrawMode>(() => (initial?.legs.some(leg => leg.mode === 'road') ? 'road' : 'trail'))
   const cache = useRef(new Map<string, TrackPoint[]>())
   const problems = useRef(new Map<string, string>())
   const loading = useRef(new Set<string>())

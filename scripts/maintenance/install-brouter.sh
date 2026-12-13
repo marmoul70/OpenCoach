@@ -53,6 +53,8 @@ install_software() {
     mkdir -p "${TARGET}/customprofiles"
     echo "${BROUTER_VERSION}" > "${TARGET}/.version"
   fi
+  # Réglage « course sur route » d'OpenCoach.
+  cp "${PROJECT_ROOT}"/scripts/maintenance/brouter/*.brf "${TARGET}/profiles2/"
 }
 
 # Une carte à la fois, remplacée seulement une fois complète.

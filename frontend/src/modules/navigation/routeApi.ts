@@ -3,7 +3,9 @@
 /** [latitude, longitude, altitude] */
 export type TrackPoint = [number, number, number | null]
 export type Position = [number, number]
-export type LegMode = 'trail' | 'straight' | 'import'
+/** Chemins et routes mêlés, ou route seulement. */
+export type Surface = 'trail' | 'road'
+export type LegMode = Surface | 'straight' | 'import'
 
 export interface RouteLeg {
   mode: LegMode
@@ -52,7 +54,8 @@ export interface RouteSuggestion {
   elevation_gain_m: number | null
   elevation_loss_m: number | null
   estimated_minutes: number
-  path_percent: number | null
+  /** Part goudronnée ou pavée ; le reste est en chemins. */
+  paved_percent: number | null
   within_tolerance: boolean
   preview: Position[]
   anchors: Position[]
@@ -64,6 +67,7 @@ export interface SuggestionJob {
   distance_km: number
   elevation_gain_m: number
   tolerance_percent: number
+  surface: Surface
   done: boolean
   percent: number
   problem: string | null
@@ -129,7 +133,7 @@ export async function fetchGpx(id: string): Promise<{ blob: Blob, fileName: stri
 export async function fetchLeg(
   start: Position,
   end: Position,
-  mode: 'trail' | 'straight',
+  mode: Surface | 'straight',
 ): Promise<{ points: TrackPoint[], problem: string | null }> {
   const query = new URLSearchParams({ start: start.join(','), end: end.join(','), mode })
   return (await request(`/api/routes/leg?${query}`, 'Le calcul d’itinéraire ne répond pas.')).json()
@@ -146,11 +150,11 @@ export async function fetchSessionTargets(): Promise<SessionTarget[]> {
   return (await request('/api/routes/session-targets', 'Impossible de lire tes séances.')).json()
 }
 
-export async function startSuggestions(start: Position, distanceKm: number, elevationGainM: number, tolerancePercent: number): Promise<SuggestionJob> {
+export async function startSuggestions(start: Position, distanceKm: number, elevationGainM: number, tolerancePercent: number, surface: Surface): Promise<SuggestionJob> {
   const response = await request('/api/routes/suggestions', 'Impossible de lancer la recherche.', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ start, distance_km: distanceKm, elevation_gain_m: elevationGainM, tolerance_percent: tolerancePercent }),
+    body: JSON.stringify({ start, distance_km: distanceKm, elevation_gain_m: elevationGainM, tolerance_percent: tolerancePercent, surface }),
   })
   return response.json()
 }

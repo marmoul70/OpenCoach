@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session, load_only
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.models import AthleteProfile, PlannedRoute
 from opencoach.database.session import get_db
-from opencoach.integrations.route_planner import RouteLegError, search_places, straight_leg, trail_leg
+from opencoach.integrations.route_planner import RouteLegError, routed_leg, search_places, straight_leg
 from opencoach.planning.planned_route import TrackPoint, build_gpx, import_route, join_legs, preview, split_track
 from opencoach.planning.race_course import MAX_GPX_BYTES, GpxError, measure_track
 from opencoach.services.route_suggestions import (
@@ -38,7 +38,7 @@ _SUGGESTION_ANCHORS = 12
 Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)]
 Longitude = Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]
 Elevation = Annotated[float, Field(ge=-500, le=9000, allow_inf_nan=False)]
-LegMode = Literal["trail", "straight", "import"]
+LegMode = Literal["trail", "road", "straight", "import"]
 
 
 class RouteLeg(BaseModel):
@@ -131,14 +131,15 @@ def _position(value: str) -> tuple[float, float]:
 def get_leg(
     start: str = Query(max_length=60, description="latitude,longitude"),
     end: str = Query(max_length=60, description="latitude,longitude"),
-    mode: Literal["trail", "straight"] = "trail",
+    mode: Literal["trail", "road", "straight"] = "trail",
     _: UUID = Depends(get_current_athlete_profile_id),
 ) -> LegResponse:
-    """Trace entre deux points, par les chemins ou en ligne droite."""
+    """Trace entre deux points, par les chemins, la route ou en ligne droite."""
 
-    compute = trail_leg if mode == "trail" else straight_leg
+    ends = _position(start), _position(end)
     try:
-        return LegResponse(points=compute(_position(start), _position(end)))
+        points = straight_leg(*ends) if mode == "straight" else routed_leg(*ends, surface=mode)
+        return LegResponse(points=points)
     except RouteLegError as exc:
         return LegResponse(points=[], problem=str(exc))
 
@@ -197,6 +198,7 @@ class SuggestionRequest(BaseModel):
     distance_km: float = Field(ge=MIN_DISTANCE_KM, le=MAX_DISTANCE_KM, allow_inf_nan=False)
     elevation_gain_m: float = Field(ge=0, le=5000, allow_inf_nan=False)
     tolerance_percent: Literal[10, 15, 20] = 15
+    surface: Literal["trail", "road"] = "trail"
 
 
 class SuggestionResponse(BaseModel):
@@ -204,7 +206,7 @@ class SuggestionResponse(BaseModel):
     elevation_gain_m: float | None
     elevation_loss_m: float | None
     estimated_minutes: int
-    path_percent: int | None
+    paved_percent: int | None
     within_tolerance: bool
     preview: list[tuple[float, float]]
     anchors: list[tuple[float, float]]
@@ -216,18 +218,19 @@ class SuggestionJobResponse(BaseModel):
     distance_km: float
     elevation_gain_m: float
     tolerance_percent: int
+    surface: Literal["trail", "road"]
     done: bool
     percent: int
     problem: str | None
     suggestions: list[SuggestionResponse]
 
 
-def _suggestion_response(track: list[TrackPoint], **values: object) -> SuggestionResponse:
+def _suggestion_response(track: list[TrackPoint], surface: LegMode, **values: object) -> SuggestionResponse:
     anchors, legs = split_track(track, max_anchors=_SUGGESTION_ANCHORS)
     return SuggestionResponse(
         preview=preview(track),
         anchors=anchors,
-        legs=[RouteLeg(mode="trail", points=leg) for leg in legs],
+        legs=[RouteLeg(mode=surface, points=leg) for leg in legs],
         **values,
     )
 
@@ -239,17 +242,19 @@ def _job_response(job: SuggestionJob) -> SuggestionJobResponse:
         distance_km=job.distance_km,
         elevation_gain_m=job.elevation_gain_m,
         tolerance_percent=round(job.tolerance * 100),
+        surface=job.surface,
         done=done,
         percent=100 if done else round(100 * job.step / job.total),
         problem=job.problem,
         suggestions=[
             _suggestion_response(
                 item.track,
+                job.surface,
                 distance_km=item.distance_km,
                 elevation_gain_m=item.elevation_gain_m,
                 elevation_loss_m=item.elevation_loss_m,
                 estimated_minutes=job.pace.minutes(item.distance_km, item.elevation_gain_m),
-                path_percent=None if item.path_share is None else round(item.path_share * 100),
+                paved_percent=None if item.paved_share is None else round(item.paved_share * 100),
                 within_tolerance=item.within,
             )
             for item in job.suggestions
@@ -306,6 +311,7 @@ def create_suggestions(
             distance_km=request.distance_km,
             elevation_gain_m=request.elevation_gain_m,
             tolerance=request.tolerance_percent / 100,
+            surface=request.surface,
             pace=load_outing_pace(db, athlete_profile_id=athlete_profile_id, today=date.today()),
         )
     )

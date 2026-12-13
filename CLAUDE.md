@@ -342,8 +342,12 @@ bash ./scripts/maintenance/shellcheck.sh
 41. ✅ BRouter sur la VM, sans sudo : `scripts/maintenance/install-brouter.sh` (rejouable ; Java Temurin, BRouter 1.7.10, cartes de France,
    ~935 Mo dans `~/.local/opt/brouter`), service utilisateur `opencoach-brouter` (`systemd/user/`, 127.0.0.1:17777) et cartes rafraîchies
    le 5 de chaque mois (`opencoach-brouter-maps.timer`). `integrations/route_planner.py` essaie la VM, puis brouter.de si elle ne répond
-   pas ou si la zone est hors des cartes ; une recherche de boucles reste sur un seul service (`LoopRouter`). Le service ne survit à la
-   fermeture des sessions qu'après `sudo loginctl enable-linger marmoul`, à lancer une fois par l'athlète.
+   pas ou si la zone est hors des cartes ; une recherche de boucles reste sur un seul service (`LoopRouter`). Le service survit à la
+   fermeture des sessions grâce à `sudo loginctl enable-linger marmoul` (fait le 2026-12-13, à refaire sur une nouvelle VM).
+42. ✅ Terrain au choix (`surface` : `trail` « Route et chemins », `road` « Route uniquement ») pour les boucles et dans l'éditeur (tronçon de
+   mode `road`). Réglage BRouter maison `scripts/maintenance/brouter/opencoach-route.brf` (bitume, petites rues, sens uniques ignorés),
+   copié par `install-brouter.sh` ; secours public = `fastbike`. Route : boucle refusée au-delà de 15 % non revêtus. « % de chemins » =
+   part non revêtue (`RoutedTrack.unpaved_m`), pas le type de voie : un quai goudronné n'est pas un chemin.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

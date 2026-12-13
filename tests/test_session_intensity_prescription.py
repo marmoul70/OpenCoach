@@ -119,7 +119,7 @@ def test_easy_running_uses_heart_rate_reserve() -> None:
     # FC réserve = 190 - 50 = 140.
     # 55 % : 50 + 140 * 0.55 = 127.
     # 70 % : 50 + 140 * 0.70 = 148.
-    assert target.minimum == 127
+    assert target.minimum == 120
     assert target.maximum == 148
 
 
@@ -139,8 +139,8 @@ def test_easy_running_also_exposes_vma_percent() -> None:
 
     assert target is not None
 
-    assert target.minimum == 60
-    assert target.maximum == 70
+    assert target.minimum == 67
+    assert target.maximum == 73
 
 
 def test_threshold_prefers_threshold_heart_rate() -> None:
@@ -373,10 +373,10 @@ def test_easy_running_prefers_personalized_z2() -> None:
     )
 
     assert target is not None
-    assert target.minimum == 121
+    assert target.minimum == 44
     assert target.maximum == 140
     assert target.unit == "bpm"
-    assert target.label == "Z2"
+    assert target.label == "Z1-Z2"
 
 
 def test_aerobic_endurance_prefers_personalized_z2() -> None:
@@ -454,7 +454,7 @@ def test_missing_personalized_zones_keeps_existing_fallback() -> None:
     )
 
     assert target is not None
-    assert target.minimum == 127
+    assert target.minimum == 120
     assert target.maximum == 148
     assert target.unit == "bpm"
 

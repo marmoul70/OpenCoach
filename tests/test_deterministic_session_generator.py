@@ -757,3 +757,21 @@ def test_race_specific_guidance_drops_no_elevation_mention_with_target() -> None
 
     assert any("Aucune distance ni cible" in note for note in without.coach_notes)
     assert not any("Aucune distance ni cible" in note for note in targeted.coach_notes)
+
+
+def test_easy_run_is_one_block_whatever_its_duration() -> None:
+    """Ni échauffement ni retour au calme, pour 45 min comme pour 1 h 15."""
+
+    for minutes in (45, 75):
+        proposal = DeterministicSessionGenerator().generate_session(
+            request=create_request(
+                primary_stimulus=TrainingStimulus.AEROBIC_EASY,
+                importance=SessionIntentImportance.SUPPORT,
+                minimum=minutes,
+                maximum=minutes,
+                required_modalities=(),
+            ),
+        )
+        assert [(b.phase, b.duration_minutes) for b in proposal.blocks] == [
+            ("main", minutes)
+        ]

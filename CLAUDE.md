@@ -382,6 +382,10 @@ bash ./scripts/maintenance/shellcheck.sh
    qualité, renforcement, footing, 2e qualité en dernier). Trail : en développement et spécifique, **toujours un seuil en courant** sur terrain
    roulant quand il y a deux séances de qualité, l'autre en relief (`trail_rotation.py`, demande de l'athlète : ne pas tout remplacer par des
    côtes) ; sorties longues avec blocs au seuil 1 en courant.
+49. ✅ Endurance facile (EF, demande de l'athlète) : **un seul bloc, jamais d'échauffement ni de retour au calme**, quelle que soit la durée choisie par
+   le coach (pas de durée fixe). Allure 67–73 % de la VMA et cible FC du bas de la zone 1 au haut de la zone 2 (`from_zone_1` dans
+   `prescription/physiological.py`) : la montre n'alerte pas si on court plus doucement. `GENTLE_RUN_POLICY` (60–70 %, Z2) reste celle des
+   échauffements, des récupérations et des footings de reprise après arrêt.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

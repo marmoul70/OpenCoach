@@ -420,6 +420,9 @@ bash ./scripts/maintenance/shellcheck.sh
    séances en plus, pour le bilan du dimanche et pour `GET /api/coach/weeks/{lundi}/progress` (`api/coaching/progress.py`, `plan/useWeekProgress.ts`,
    Plan et Aujourd'hui). Affichage « 3/5 · + 1 en plus », temps réel des sorties (et non la durée prévue). Une séance marquée faite sans sortie compte à sa
    durée prévue, une seule fois si la montre l'a aussi enregistrée. Séance manquée remplacée = ni manquée ni reproche. Bilan de saison : programme seul.
+56. ✅ « Trouver le parcours » (à côté d'« Importer un GPX », course sans tracé) : `RaceDetails/FindCoursePanel.tsx` ouvre des recherches web déjà remplies
+   (`courseSearch.ts`) ; **pas de téléchargement automatique** (comptes et règles des sites). Tracé importé comparé à la course (10 % de distance, 25 % de D+),
+   rappel de vérifier le tracé officiel dans les 30 derniers jours.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

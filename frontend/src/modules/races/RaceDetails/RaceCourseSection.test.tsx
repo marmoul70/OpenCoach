@@ -7,6 +7,9 @@ vi.mock('./RaceCourseMap', () => ({
 
 import type { RaceCourse } from '../raceCourseApi'
 import { RaceCourseSection } from './RaceCourseSection'
+import { courseMismatch, shouldCheckOfficialCourse } from './courseSearch'
+
+const race = { id: 'race-1', name: 'Trail - du Lac', date: '2099-05-01', distanceKm: 10, elevationGainM: 300 }
 
 const course: RaceCourse = {
   race_id: 'race-1',
@@ -56,7 +59,7 @@ describe('RaceCourseSection', () => {
     vi.mocked(fetch)
       .mockImplementationOnce(() => respond(404, { detail: 'Aucun parcours' }))
       .mockImplementationOnce(() => respond(200, course))
-    render(<RaceCourseSection raceId="race-1" />)
+    render(<RaceCourseSection race={race} />)
 
     const input = await screen.findByLabelText('Fichier GPX du parcours')
     const file = new File(['<gpx/>'], 'trail.gpx', { type: 'application/gpx+xml' })
@@ -75,7 +78,7 @@ describe('RaceCourseSection', () => {
     vi.mocked(fetch)
       .mockImplementationOnce(() => respond(200, course))
       .mockImplementationOnce(() => respond(422, { detail: "Le fichier n'est pas un GPX valide." }))
-    render(<RaceCourseSection raceId="race-1" />)
+    render(<RaceCourseSection race={race} />)
 
     // La liste des tronçons s'ouvre dans un panneau latéral.
     expect(screen.queryByRole('button', { name: /Montée · km 0/ })).toBeNull()
@@ -92,5 +95,28 @@ describe('RaceCourseSection', () => {
       target: { files: [new File(['x'], 'x.gpx')] },
     })
     await waitFor(() => expect(screen.getByText("Le fichier n'est pas un GPX valide.")).toBeTruthy())
+  })
+
+  it('aide à trouver le parcours, puis signale un tracé qui ne correspond pas', async () => {
+    vi.mocked(fetch)
+      .mockImplementationOnce(() => respond(404, {}))
+      .mockImplementationOnce(() => respond(200, { ...course, distance_km: 33 }))
+    render(<RaceCourseSection race={race} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Trouver le parcours' }))
+    const link = screen.getByRole('link', { name: /Trace de Trail/ })
+    expect(new URL(link.getAttribute('href') ?? '').searchParams.get('q')).toBe('site:tracedetrail.fr Trail du Lac')
+
+    fireEvent.change(screen.getByLabelText('Fichier GPX du parcours'), { target: { files: [new File(['x'], 'x.gpx')] } })
+    expect(await screen.findByText(/Ce tracé fait 33 km, ta course 10 km/)).toBeTruthy()
+    expect(screen.queryByRole('dialog', { name: 'Trouver le parcours' })).toBeNull()
+  })
+
+  it('juge le tracé avec une marge et rappelle de le vérifier avant la course', () => {
+    expect(courseMismatch(race, { distance_km: 10.8, elevation_gain_m: 400 })).toBeNull()
+    expect(courseMismatch(race, { distance_km: 10, elevation_gain_m: 600 })).toContain('600 m de D+')
+    expect(shouldCheckOfficialCourse('2027-03-14', '2027-02-20')).toBe(true)
+    expect(shouldCheckOfficialCourse('2027-03-14', '2026-12-13')).toBe(false)
+    expect(shouldCheckOfficialCourse('2027-03-14', '2027-03-15')).toBe(false)
   })
 })

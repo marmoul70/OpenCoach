@@ -46,6 +46,8 @@ bash ./scripts/maintenance/shellcheck.sh
 - Version : `VERSION` doit rester cohérent avec `frontend/package.json` (script check-version-consistency).
 - Ne jamais committer `.env`, bases SQLite ou sauvegardes.
 - Langue : code et commentaires en français, comme l'existant.
+- Interface : **pas de contenu qui se déplie dans la page (dropdown, accordéon, « voir plus »)**. Le détail s'ouvre dans un panneau latéral
+  (`components/ui/SidePanel.tsx`), depuis une carte ou une ligne à toucher avec un chevron vers la droite (demande de l'athlète, 2026-12-13).
 
 ## Chantiers en cours (audit du 2026-12-02)
 1. ✅ Sécurité (PR #54, #55) : `users.is_admin` (premier compte = admin), inscription réservée à l'admin après la première installation,
@@ -408,7 +410,7 @@ bash ./scripts/maintenance/shellcheck.sh
 53. ✅ « Tes repas avant la course » (demande de l'athlète : plats réels et simples, jamais d'ingrédients rares ni de recettes compliquées) :
    `planning/race_meals.py` (règles pures), `GET /api/races/{id}/meals`, `RaceDetails/RaceMealsSection.tsx` sur la page d'une course et dans
    Nutrition. Heures calées sur le départ (13 h : pâtes à 9 h, fruit à midi ; matin : petit-déjeuner 3 h avant ; nuit : dîner de la veille), portions de
-   féculents selon le poids, avant-veille seulement si la course dure au moins 1 h 30. Déplié d'office la dernière semaine.
+   féculents selon le poids, avant-veille seulement si la course dure au moins 1 h 30. La carte ouvre le menu dans un `SidePanel`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -1,11 +1,12 @@
 /**
  * « Tes repas avant la course » : menu simple des 48 h avant le départ,
- * déplié d'office la dernière semaine.
+ * ouvert dans un panneau latéral.
  */
 
-import { ChevronDown, Utensils } from 'lucide-react'
+import { ChevronRight, Utensils } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { SidePanel } from '../../../components/ui/SidePanel'
 import { fetchRaceMeals, type RaceMeal, type RaceMeals } from '../raceMealsApi'
 
 function clock(value: string) {
@@ -40,7 +41,7 @@ function MealRow({ meal }: { meal: RaceMeal }) {
 
 export function RaceMealsSection({ raceId, startTime }: { raceId: string, startTime?: string | null }) {
   const [menu, setMenu] = useState<RaceMeals | null>(null)
-  const [choice, setChoice] = useState<boolean | null>(null)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -51,49 +52,49 @@ export function RaceMealsSection({ raceId, startTime }: { raceId: string, startT
   }, [raceId, startTime])
 
   if (!menu) return null
-  const open = choice ?? menu.days_until <= 7
 
   return (
-    <section aria-label="Tes repas avant la course" className="rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
-      <div className="flex items-start gap-3">
-        <Utensils className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Tes repas avant la course</h2>
-          <p className="mt-0.5 text-[14px] text-[var(--oc-text-secondary)]">{menu.summary}</p>
-          {menu.start_assumed && (
-            <p className="mt-0.5 text-[13px] text-[var(--oc-muted)]">Départ supposé à 8 h : indique l’heure de départ sur la page de la course pour caler les repas.</p>
-          )}
-        </div>
-      </div>
-
+    <section aria-label="Tes repas avant la course">
       <button
         type="button"
-        aria-expanded={open}
-        onClick={() => setChoice(!open)}
-        className="mt-2 inline-flex h-10 items-center gap-1.5 rounded-[9px] px-2 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-accent-soft)]"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+        className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-left transition hover:bg-[var(--oc-surface-muted)]"
       >
-        {open ? 'Masquer le menu' : 'Voir le menu'}
-        <ChevronDown className={`h-4 w-4 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+          <Utensils className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14px] font-semibold text-[var(--oc-text)]">Tes repas avant la course</span>
+          <span className="block text-[13px] text-[var(--oc-muted)]">{menu.summary}</span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />
       </button>
 
       {open && (
-        <div className="mt-2 space-y-4">
-          {menu.days.map(day => (
-            <div key={day.date}>
-              <h3 className="text-[14px] font-bold text-[var(--oc-text)]">
-                {day.label} <span className="font-medium text-[var(--oc-muted)]">· {dayName(day.date)}</span>
-              </h3>
-              <p className="text-[13px] text-[var(--oc-muted)]">{day.advice}</p>
-              <ul className="mt-1">
-                {day.meals.map(meal => <MealRow key={meal.time + meal.title} meal={meal} />)}
-              </ul>
-            </div>
-          ))}
-          <ul className="list-disc space-y-1 rounded-[10px] bg-[var(--oc-surface-muted)] py-2.5 pl-7 pr-3 text-[13px] text-[var(--oc-text-secondary)]">
-            {menu.weight_assumed && <li>Quantités pour 70 kg : indique ton poids dans ton profil pour les ajuster.</li>}
-            {menu.notes.map(note => <li key={note}>{note}</li>)}
-          </ul>
-        </div>
+        <SidePanel open eyebrow="Nutrition" title="Tes repas avant la course" onClose={() => setOpen(false)}>
+          <p className="px-1 text-[14px] text-[var(--oc-text-secondary)]">{menu.summary}</p>
+          {menu.start_assumed && (
+            <p className="mt-1 px-1 text-[13px] text-[var(--oc-muted)]">Départ supposé à 8 h : indique l’heure de départ sur la page de la course pour caler les repas.</p>
+          )}
+          <div className="mt-3 space-y-3">
+            {menu.days.map(day => (
+              <div key={day.date} className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 pb-1">
+                <h3 className="text-[15px] font-bold text-[var(--oc-text)]">
+                  {day.label} <span className="font-medium text-[var(--oc-muted)]">· {dayName(day.date)}</span>
+                </h3>
+                <p className="text-[13px] text-[var(--oc-muted)]">{day.advice}</p>
+                <ul className="mt-1">
+                  {day.meals.map(meal => <MealRow key={meal.time + meal.title} meal={meal} />)}
+                </ul>
+              </div>
+            ))}
+            <ul className="list-disc space-y-1 rounded-[10px] bg-[var(--oc-surface-muted)] py-2.5 pl-7 pr-3 text-[13px] text-[var(--oc-text-secondary)]">
+              {menu.weight_assumed && <li>Quantités pour 70 kg : indique ton poids dans ton profil pour les ajuster.</li>}
+              {menu.notes.map(note => <li key={note}>{note}</li>)}
+            </ul>
+          </div>
+        </SidePanel>
       )}
     </section>
   )

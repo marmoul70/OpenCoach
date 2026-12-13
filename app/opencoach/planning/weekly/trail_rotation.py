@@ -1,13 +1,11 @@
 """Rotation des séances de qualité pour préparer un trail.
 
-Le moteur choisit une séance de qualité générique par semaine (vitesse,
-VMA, seuil). Pour une course à fort dénivelé, une semaine sur deux, cette
-séance devient une séance de côte adaptée à la phase :
-
-- base : force en côte (montées courtes et puissantes) ;
-- développement : seuil en montée, puis force-endurance en côte ;
-- spécifique : force-endurance en côte, et descentes techniques sur la
-  seconde séance de qualité quand il y en a une.
+- base : vitesse ou VMA, remplacée une semaine sur deux par de la force en
+  côte (montées courtes et puissantes) ;
+- développement et spécifique : toujours une séance de seuil en courant, sur
+  terrain roulant, et une séance de relief (force-endurance en côte, seuil en
+  montée ou descentes techniques). Avec une seule séance de qualité, les deux
+  alternent une semaine sur deux.
 
 Les semaines allégées (récupération, affûtage) ne sont pas modifiées.
 Règles déterministes, aucun appel à un modèle de langage.
@@ -34,20 +32,12 @@ from opencoach.planning.weekly.session_intent_slot import (
 # Dénivelé moyen à partir duquel une course est traitée comme un trail.
 TRAIL_ELEVATION_RATIO_M_PER_KM = 15.0
 
-_UPHILL_STIMULI = frozenset(
-    {
-        TrainingStimulus.UPHILL_STRENGTH,
-        TrainingStimulus.UPHILL_STRENGTH_ENDURANCE,
-        TrainingStimulus.UPHILL_THRESHOLD,
-        TrainingStimulus.DOWNHILL_SPECIFICITY,
-    }
-)
-
 _LABELS = {
     TrainingStimulus.UPHILL_STRENGTH: "force en côte",
     TrainingStimulus.UPHILL_STRENGTH_ENDURANCE: "force-endurance en côte",
     TrainingStimulus.UPHILL_THRESHOLD: "seuil en montée",
     TrainingStimulus.DOWNHILL_SPECIFICITY: "descentes techniques",
+    TrainingStimulus.THRESHOLD: "seuil en courant, sur terrain roulant",
 }
 
 
@@ -75,38 +65,42 @@ def _hill_week(week_start: date) -> bool:
     return week_start.isocalendar().week % 2 == 0
 
 
-def _first_replacement(
+def _quality_stimuli(
     *,
     phase: TrainingPhase,
-    current: TrainingStimulus,
+    current: tuple[TrainingStimulus, ...],
     hill_week: bool,
-) -> TrainingStimulus | None:
+) -> tuple[TrainingStimulus, ...]:
+    """Stimulus de chaque séance de qualité de la semaine.
+
+    Un trail se court aussi sur les parties roulantes : en développement et
+    en spécifique, deux séances de qualité donnent toujours un seuil en
+    courant et une séance de relief. Avec une seule, on alterne.
+    """
+
     if phase in {TrainingPhase.FOUNDATION, TrainingPhase.BASE}:
-        return TrainingStimulus.UPHILL_STRENGTH if hill_week else None
+        if hill_week and TrainingStimulus.UPHILL_STRENGTH not in current:
+            return (TrainingStimulus.UPHILL_STRENGTH, *current[1:])
+        return current
 
     if phase is TrainingPhase.BUILD:
-        if hill_week:
-            return (
-                TrainingStimulus.UPHILL_STRENGTH_ENDURANCE
-                if current is TrainingStimulus.UPHILL_THRESHOLD
-                else TrainingStimulus.UPHILL_THRESHOLD
-            )
-        return None
-
-    if phase is TrainingPhase.SPECIFIC:
-        if hill_week:
-            return TrainingStimulus.UPHILL_STRENGTH_ENDURANCE
-        return (
-            TrainingStimulus.UPHILL_THRESHOLD
-            if current
-            in {
-                TrainingStimulus.THRESHOLD,
-                TrainingStimulus.UPHILL_STRENGTH_ENDURANCE,
-            }
-            else None
+        hill = (
+            TrainingStimulus.UPHILL_STRENGTH_ENDURANCE
+            if hill_week
+            else TrainingStimulus.UPHILL_THRESHOLD
         )
+    elif phase is TrainingPhase.SPECIFIC:
+        hill = (
+            TrainingStimulus.UPHILL_STRENGTH_ENDURANCE
+            if hill_week
+            else TrainingStimulus.DOWNHILL_SPECIFICITY
+        )
+    else:
+        return current
 
-    return None
+    if len(current) == 1:
+        return (hill if hill_week else TrainingStimulus.THRESHOLD,)
+    return (TrainingStimulus.THRESHOLD, hill, *current[2:])
 
 
 def apply_trail_rotation(
@@ -132,41 +126,22 @@ def apply_trail_rotation(
         return TrailRotation(slots=slots)
 
     hill_week = _hill_week(week_start)
-    updated = list(slots)
-    changes: list[TrainingStimulus] = []
-
-    first = quality_indexes[0]
-    current = slots[first].intent.primary_stimulus
-    replacement = _first_replacement(
+    current = tuple(
+        slots[index].intent.primary_stimulus for index in quality_indexes
+    )
+    wanted = _quality_stimuli(
         phase=phase,
         current=current,
         hill_week=hill_week,
     )
-    present = {
-        slot.intent.primary_stimulus
-        for slot in slots
-    }
-    if (
-        replacement is not None
-        and replacement is not current
-        and replacement not in present
+    updated = list(slots)
+    changes: list[TrainingStimulus] = []
+    for index, before, after in zip(
+        quality_indexes, current, wanted, strict=True
     ):
-        updated[first] = _with_stimulus(slots[first], replacement)
-        changes.append(replacement)
-
-    # Seconde séance de qualité en phase spécifique : descentes.
-    if (
-        phase is TrainingPhase.SPECIFIC
-        and len(quality_indexes) > 1
-        and TrainingStimulus.DOWNHILL_SPECIFICITY not in present
-    ):
-        second = quality_indexes[1]
-        if updated[second].intent.primary_stimulus not in _UPHILL_STIMULI:
-            updated[second] = _with_stimulus(
-                slots[second],
-                TrainingStimulus.DOWNHILL_SPECIFICITY,
-            )
-            changes.append(TrainingStimulus.DOWNHILL_SPECIFICITY)
+        if after is not before:
+            updated[index] = _with_stimulus(slots[index], after)
+            changes.append(after)
 
     if not changes:
         return TrailRotation(slots=slots)
@@ -193,8 +168,9 @@ def _with_stimulus(
             if value is not stimulus
         ),
         preferred_modalities=(
-            TrainingModality.TRAIL_RUNNING,
-            TrainingModality.RUNNING,
+            (TrainingModality.RUNNING, TrainingModality.TRAIL_RUNNING)
+            if stimulus is TrainingStimulus.THRESHOLD
+            else (TrainingModality.TRAIL_RUNNING, TrainingModality.RUNNING)
         ),
         required_modalities=(),
         # Côte ou descente : un terrain adapté est attendu, mais une

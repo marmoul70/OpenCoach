@@ -522,7 +522,13 @@ class WeeklyPlanningContextBuilder:
         )
         if plan is None or plan.volume_decision != "reduced":
             return None
-        return plan.volume_cap_minutes
+        if plan.volume_cap_minutes is None or self.cycle_reader is None:
+            return plan.volume_cap_minutes
+        # Temps total de la semaine : les séances faites en ont déjà pris.
+        done = self.cycle_reader.done_minutes(
+            athlete_profile_id, plan.week_start
+        )
+        return max(plan.volume_cap_minutes - done, 30.0)
 
     @staticmethod
     def _sport_disciplines(

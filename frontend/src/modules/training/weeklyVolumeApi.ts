@@ -1,5 +1,5 @@
 export type WeeklyVolumeDecision =
-  | 'accepted'
+  | 'full'
   | 'reduced'
 
 
@@ -11,7 +11,9 @@ export interface WeeklyVolume {
   overrunMinutes: number
   overrun: boolean
   decision: WeeklyVolumeDecision | null
-  requiresDecision: boolean
+  // Temps des séances déjà faites dans la semaine.
+  doneMinutes: number
+  hasPlan: boolean
   message: string | null
 }
 
@@ -24,7 +26,8 @@ interface WeeklyVolumeApiResponse {
   overrun_minutes: number
   overrun: boolean
   decision: WeeklyVolumeDecision | null
-  requires_decision: boolean
+  done_minutes: number
+  has_plan: boolean
   message: string | null
 }
 
@@ -40,7 +43,8 @@ function toWeeklyVolume(
     overrunMinutes: data.overrun_minutes,
     overrun: data.overrun,
     decision: data.decision,
-    requiresDecision: data.requires_decision,
+    doneMinutes: data.done_minutes,
+    hasPlan: data.has_plan,
     message: data.message,
   }
 }
@@ -90,6 +94,7 @@ export async function fetchWeeklyVolume(
 export async function decideWeeklyVolume(
   weekStart: string,
   decision: WeeklyVolumeDecision,
+  availableMinutes?: number,
 ): Promise<WeeklyVolume> {
   const response = await fetch(
     `/api/coach/weeks/${weekStart}/volume`,
@@ -100,6 +105,7 @@ export async function decideWeeklyVolume(
       },
       body: JSON.stringify({
         decision,
+        available_minutes: availableMinutes,
       }),
     },
   )
@@ -108,7 +114,7 @@ export async function decideWeeklyVolume(
     throw new Error(
       await errorDetail(
         response,
-        'Impossible d\'enregistrer ta décision',
+        'Impossible de refaire la semaine',
       ),
     )
   }
@@ -135,4 +141,14 @@ export function formatVolumeMinutes(
   return rest
     ? `${hours} h ${String(rest).padStart(2, '0')}`
     : `${hours} h`
+}
+
+
+/** Durées proposées : heures pleines, nettement sous le programme, jamais déjà faites. */
+export function timeChoices(volume: WeeklyVolume): number[] {
+  const choices: number[] = []
+  for (let hours = Math.floor(volume.plannedMinutes * 0.92 / 60); hours >= 1 && choices.length < 4; hours -= 1) {
+    if (hours * 60 >= volume.doneMinutes + 30) choices.push(hours * 60)
+  }
+  return choices
 }

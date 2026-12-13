@@ -95,35 +95,44 @@ def test_base_flat_week_keeps_generic_quality() -> None:
     assert result.notes == ()
 
 
-def test_build_hill_week_uses_uphill_threshold() -> None:
-    slots = (
-        _slot(Weekday.MONDAY, TrainingStimulus.THRESHOLD),
-    ) + SLOTS[1:]
+def _rotate(phase, week, *stimuli):
+    days = (Weekday.WEDNESDAY, Weekday.FRIDAY)
+    slots = tuple(
+        _slot(day, stimulus) for day, stimulus in zip(days, stimuli)
+    ) + (_slot(Weekday.SUNDAY, TrainingStimulus.LONG_ENDURANCE),)
     result = apply_trail_rotation(
-        week_start=HILL_WEEK,
-        phase=TrainingPhase.BUILD,
+        week_start=week,
+        phase=phase,
         slots=slots,
         race_name="Trail",
         light_week=False,
     )
-    assert result.slots[0].intent.primary_stimulus is TrainingStimulus.UPHILL_THRESHOLD
+    return [slot.intent.primary_stimulus for slot in result.slots[:-1]]
 
 
-def test_specific_phase_adds_downhill_on_second_quality() -> None:
-    slots = (
-        _slot(Weekday.MONDAY, TrainingStimulus.UPHILL_STRENGTH),
-        _slot(Weekday.FRIDAY, TrainingStimulus.THRESHOLD),
-        _slot(Weekday.SUNDAY, TrainingStimulus.LONG_ENDURANCE),
-    )
-    result = apply_trail_rotation(
-        week_start=FLAT_WEEK,
-        phase=TrainingPhase.SPECIFIC,
-        slots=slots,
-        race_name="Trail",
-        light_week=False,
-    )
-    stimuli = [slot.intent.primary_stimulus for slot in result.slots]
-    assert stimuli[1] is TrainingStimulus.DOWNHILL_SPECIFICITY
+def test_two_quality_sessions_always_include_a_running_threshold() -> None:
+    """Même en préparation trail : du seuil en courant et du relief."""
+
+    threshold = TrainingStimulus.THRESHOLD
+    strength = TrainingStimulus.UPHILL_STRENGTH_ENDURANCE
+    climb = TrainingStimulus.UPHILL_THRESHOLD
+    downhill = TrainingStimulus.DOWNHILL_SPECIFICITY
+    for phase, flat_relief in (
+        (TrainingPhase.BUILD, climb),
+        (TrainingPhase.SPECIFIC, downhill),
+    ):
+        assert _rotate(phase, HILL_WEEK, strength, climb) == [threshold, strength]
+        assert _rotate(phase, FLAT_WEEK, strength, climb) == [threshold, flat_relief]
+
+
+def test_single_quality_session_alternates_threshold_and_relief() -> None:
+    climb = TrainingStimulus.UPHILL_THRESHOLD
+    assert _rotate(TrainingPhase.SPECIFIC, FLAT_WEEK, climb) == [
+        TrainingStimulus.THRESHOLD
+    ]
+    assert _rotate(TrainingPhase.SPECIFIC, HILL_WEEK, climb) == [
+        TrainingStimulus.UPHILL_STRENGTH_ENDURANCE
+    ]
 
 
 def test_light_week_is_untouched() -> None:
@@ -147,3 +156,22 @@ def test_cap_long_run_slot_limits_only_the_long_run() -> None:
     )
     assert capped[0].intent.duration_max_minutes is None
     assert capped[1].intent.duration_max_minutes == 130
+
+
+def test_short_of_time_keeps_the_long_run_and_one_quality_session() -> None:
+    from opencoach.planning.trajectory.service import _keep_most_useful_slots
+
+    slots = (
+        _slot(Weekday.MONDAY, TrainingStimulus.AEROBIC_EASY),
+        _slot(Weekday.WEDNESDAY, TrainingStimulus.THRESHOLD),
+        _slot(Weekday.FRIDAY, TrainingStimulus.DOWNHILL_SPECIFICITY),
+        _slot(Weekday.SUNDAY, TrainingStimulus.LONG_ENDURANCE),
+    )
+
+    def kept(minutes):
+        return [slot.day for slot in _keep_most_useful_slots(slots, minutes)]
+
+    assert kept(60) == [Weekday.SUNDAY]
+    assert kept(120) == [Weekday.WEDNESDAY, Weekday.SUNDAY]
+    assert kept(240) == [Weekday.MONDAY, Weekday.WEDNESDAY, Weekday.SUNDAY]
+    assert len(kept(400)) == 4

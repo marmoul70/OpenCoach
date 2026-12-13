@@ -5,11 +5,12 @@ from __future__ import annotations
 from datetime import date, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from opencoach.coaching.training_cycle import PastWeek
 from opencoach.database.models import Race as RaceModel
+from opencoach.database.models import TrainingSession as TrainingSessionModel
 from opencoach.database.models import WeeklyTrainingPlan as WeeklyTrainingPlanModel
 
 # Six semaines : quatre de charge et jusqu'à deux allégées.
@@ -63,6 +64,23 @@ class SqlTrainingCycleReader:
                 )
             )
         return tuple(weeks)
+
+    def done_minutes(self, athlete_profile_id: UUID, week_start: date) -> int:
+        """Minutes des séances déjà faites dans la semaine."""
+
+        return int(
+            self.db.scalar(
+                select(
+                    func.coalesce(func.sum(TrainingSessionModel.duration_minutes), 0)
+                ).where(
+                    TrainingSessionModel.athlete_profile_id == athlete_profile_id,
+                    TrainingSessionModel.date >= week_start,
+                    TrainingSessionModel.date <= week_start + timedelta(days=6),
+                    TrainingSessionModel.status == "completed",
+                )
+            )
+            or 0
+        )
 
     def race_added_on(self, race_id: UUID) -> date | None:
         created_at = self.db.scalar(

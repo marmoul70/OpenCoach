@@ -1,224 +1,131 @@
-import {
-  useEffect,
-  useState,
-} from 'react'
+import { useEffect, useState } from 'react'
 
-import {
-  decideWeeklyVolume,
-  fetchWeeklyVolume,
-  formatVolumeMinutes,
-} from './weeklyVolumeApi'
-
-import type {
-  WeeklyVolume,
-  WeeklyVolumeDecision,
-} from './weeklyVolumeApi'
+import { decideWeeklyVolume, fetchWeeklyVolume, formatVolumeMinutes, timeChoices } from './weeklyVolumeApi'
+import type { WeeklyVolume, WeeklyVolumeDecision } from './weeklyVolumeApi'
 
 
 interface WeeklyVolumeBannerProps {
   weekStart: string
-  // Semaine passée : aucune décision possible.
+  // Semaine passée : rien à changer.
   editable: boolean
   onWeekChanged: () => Promise<void> | void
 }
 
 
 /**
- * Signale une semaine qui dépasse le volume déclaré dans le profil.
+ * Temps disponible de la semaine.
  *
- * Le volume déclaré est un repère : l'athlète valide le dépassement
- * ou demande une semaine réduite, régénérée par le coach.
+ * Le volume du profil est une moyenne : une grosse semaine est normale et ne
+ * demande aucune validation. L'athlète dit seulement quand le temps manque.
  */
-export function WeeklyVolumeBanner({
-  weekStart,
-  editable,
-  onWeekChanged,
-}: WeeklyVolumeBannerProps) {
-  const [
-    volume,
-    setVolume,
-  ] = useState<WeeklyVolume | null>(null)
-
-  const [
-    pending,
-    setPending,
-  ] = useState<WeeklyVolumeDecision | null>(null)
-
-  const [
-    error,
-    setError,
-  ] = useState<string | null>(null)
+export function WeeklyVolumeBanner({ weekStart, editable, onWeekChanged }: WeeklyVolumeBannerProps) {
+  const [volume, setVolume] = useState<WeeklyVolume | null>(null)
+  const [open, setOpen] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-
     setVolume(null)
+    setOpen(false)
     setError(null)
-
     fetchWeeklyVolume(weekStart)
       .then((result) => {
-        if (!cancelled) {
-          setVolume(result)
-        }
+        if (!cancelled) setVolume(result)
       })
       .catch(() => {
-        if (!cancelled) {
-          setVolume(null)
-        }
+        if (!cancelled) setVolume(null)
       })
-
     return () => {
       cancelled = true
     }
-  }, [
-    weekStart,
-  ])
+  }, [weekStart])
 
-  async function decide(
-    decision: WeeklyVolumeDecision,
-  ) {
-    setPending(decision)
+  async function decide(decision: WeeklyVolumeDecision, minutes?: number) {
+    setPending(true)
     setError(null)
-
     try {
-      const result =
-        await decideWeeklyVolume(
-          weekStart,
-          decision,
-        )
-
-      setVolume(result)
-
-      if (decision === 'reduced') {
-        await onWeekChanged()
-      }
+      setVolume(await decideWeeklyVolume(weekStart, decision, minutes))
+      setOpen(false)
+      await onWeekChanged()
     } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : 'Impossible d\'enregistrer ta décision.',
-      )
+      setError(reason instanceof Error ? reason.message : 'Impossible de refaire la semaine.')
     } finally {
-      setPending(null)
+      setPending(false)
     }
   }
 
-  if (
-    !volume
-    || volume.declaredMinutes === null
-  ) {
-    return null
-  }
+  if (!volume) return null
 
-  if (
-    volume.decision === 'reduced'
-  ) {
-    return (
-      <div
-        role="status"
-        className="
-          mt-3 rounded-xl
-          border border-sky-500/20 dark:border-sky-400/20
-          bg-sky-500/[0.05] dark:bg-sky-400/[0.055]
-          px-4 py-3 text-sm
-          text-sky-700 dark:text-sky-300
-        "
-      >
-        Semaine réduite à ta demande : {formatVolumeMinutes(volume.plannedMinutes)}
-        {' '}prévues (repère {formatVolumeMinutes(volume.declaredMinutes)}).
-      </div>
-    )
-  }
-
-  if (!volume.overrun) {
-    return null
-  }
-
-  if (
-    volume.decision === 'accepted'
-    || !editable
-  ) {
-    return (
-      <div
-        role="status"
-        className="
-          mt-3 rounded-xl
-          border border-[var(--oc-border)] bg-[var(--oc-surface)]
-          px-4 py-3 text-sm
-          text-[var(--oc-text-secondary)]
-        "
-      >
-        Grosse semaine : {formatVolumeMinutes(volume.plannedMinutes)} prévues
-        pour {formatVolumeMinutes(volume.declaredMinutes)} habituelles
-        {volume.decision === 'accepted' ? ' (dépassement validé).' : '.'}
-      </div>
-    )
-  }
+  const reduced = volume.decision === 'reduced'
+  const choices = editable && volume.hasPlan && !reduced ? timeChoices(volume) : []
+  if (!reduced && !volume.overrun && choices.length === 0) return null
 
   return (
-    <div
-      role="alert"
-      className="
-        mt-3 rounded-xl
-        border border-amber-500/25 dark:border-amber-400/25
-        bg-amber-500/[0.06] dark:bg-amber-400/[0.06]
-        px-4 py-3 text-sm
-        text-amber-800 dark:text-amber-200
-      "
+    <section
+      aria-label="Temps de la semaine"
+      className="mt-3 rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-sm text-[var(--oc-text-secondary)]"
     >
-      <p className="font-medium">
-        Semaine chargée : {formatVolumeMinutes(volume.plannedMinutes)} prévues
-        pour {formatVolumeMinutes(volume.declaredMinutes)} habituelles
-        (+{formatVolumeMinutes(volume.overrunMinutes)}).
-      </p>
-
-      <p className="mt-1 opacity-90">
-        La préparation de tes courses demande ce volume
-        {volume.longRunMinutes
-          ? `, avec une sortie longue de ${formatVolumeMinutes(volume.longRunMinutes)}`
-          : ''}
-        . Tu valides ou tu préfères une semaine réduite ?
-      </p>
-
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={pending !== null}
-          onClick={() => {
-            void decide('accepted')
-          }}
-          className="
-            rounded-lg bg-amber-600 px-3 py-1.5
-            text-sm font-medium text-white
-            disabled:opacity-60
-          "
-        >
-          {pending === 'accepted' ? 'Enregistrement…' : 'Je valide'}
-        </button>
-
-        <button
-          type="button"
-          disabled={pending !== null}
-          onClick={() => {
-            void decide('reduced')
-          }}
-          className="
-            rounded-lg border border-amber-600/40 px-3 py-1.5
-            text-sm font-medium
-            disabled:opacity-60
-          "
-        >
-          {pending === 'reduced'
-            ? 'Régénération…'
-            : `Réduire à ${formatVolumeMinutes(volume.declaredMinutes)}`}
-        </button>
-      </div>
-
-      {error && (
-        <p className="mt-2 text-red-600 dark:text-red-400">
-          {error}
+      {reduced && (
+        <p>Semaine adaptée à ton temps : {formatVolumeMinutes(volume.plannedMinutes)} prévues.</p>
+      )}
+      {!reduced && volume.overrun && volume.declaredMinutes !== null && (
+        <p>
+          <strong className="font-semibold text-[var(--oc-text)]">
+            Grosse semaine : {formatVolumeMinutes(volume.plannedMinutes)}.
+          </strong>
+          {' '}Au-dessus de ta moyenne ({formatVolumeMinutes(volume.declaredMinutes)}), pour te faire progresser.
         </p>
       )}
-    </div>
+
+      {reduced && editable && (
+        <button type="button" disabled={pending} onClick={() => void decide('full')} className={LINK}>
+          {pending ? 'Je refais ta semaine…' : 'Remettre le programme complet'}
+        </button>
+      )}
+
+      {choices.length > 0 && !open && (
+        <button type="button" onClick={() => setOpen(true)} className={LINK}>
+          Pas le temps de tout faire ?
+        </button>
+      )}
+
+      {choices.length > 0 && open && (
+        <div className="mt-1">
+          <p className="font-medium text-[var(--oc-text)]">Combien de temps as-tu cette semaine ?</p>
+          <p className="mt-1">
+            Le coach garde la sortie longue et une séance de qualité, puis retire le reste.
+            {volume.doneMinutes > 0 && ` Ce que tu as déjà fait (${formatVolumeMinutes(volume.doneMinutes)}) est compris.`}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {choices.map((minutes) => (
+              <button
+                key={minutes}
+                type="button"
+                disabled={pending}
+                onClick={() => void decide('reduced', minutes)}
+                className="min-h-11 rounded-xl border border-[var(--oc-accent)] px-4 text-sm font-semibold text-[var(--oc-accent)] disabled:opacity-60"
+              >
+                {formatVolumeMinutes(minutes)}
+              </button>
+            ))}
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => setOpen(false)}
+              className="min-h-11 px-3 text-sm font-medium disabled:opacity-60"
+            >
+              Fermer
+            </button>
+          </div>
+          {pending && <p role="status" className="mt-2">Je refais ta semaine…</p>}
+        </div>
+      )}
+
+      {error && <p role="alert" className="mt-2 text-red-600 dark:text-red-400">{error}</p>}
+    </section>
   )
 }
+
+
+const LINK = 'inline-flex min-h-11 items-center text-sm font-semibold text-[var(--oc-accent)] disabled:opacity-60'

@@ -705,9 +705,11 @@ _LONG_RUN_VARIANTS = {
         "Allure régulière, travaille ton ravitaillement.",
         "2 × 15 min au seuil 1 (SV1) au milieu de la sortie.",
         "Négatif : seconde moitié un peu plus rapide que la première.",
+        "3 × 12 min au seuil 1 (SV1) sur terrain roulant, en courant tout le temps.",
     ),
     TrainingPhase.SPECIFIC: (
         "3 × 15 min à l'effort du jour J, surtout en montée.",
+        "2 × 20 min au seuil 1 (SV1) sur terrain roulant : tiens l'allure sans marcher.",
         "Répétition générale : matériel et ravitaillement de course.",
         "30 dernières min à l'effort du jour J.",
         "Descentes à l'allure du jour J, montées en marche rapide aux bâtons.",
@@ -827,6 +829,11 @@ def _course_objective(
         return objective
     if stimulus in _UPHILL_STIMULI:
         guidance = uphill_guidance(terrain)
+    elif stimulus is TrainingStimulus.THRESHOLD:
+        guidance = (
+            "Sur terrain plat ou roulant, en courant tout le temps : c'est ce "
+            "qui te fait tenir l'allure entre les montées."
+        )
     elif stimulus is TrainingStimulus.DOWNHILL_SPECIFICITY:
         guidance = downhill_guidance(terrain)
     else:

@@ -24,7 +24,7 @@ from opencoach.coaching.weekly_debrief_notification import (
 )
 from opencoach.coaching.volume_check import (
     build_weekly_volume_status,
-    format_volume_overrun_message,
+    format_big_week_message,
 )
 from opencoach.commands import run_weekly_debrief
 from opencoach.database.models import (
@@ -83,7 +83,7 @@ def _volume_message(
     athlete_profile_id: UUID,
     week_start: date,
 ) -> str | None:
-    """Signale un dépassement du volume déclaré sur la semaine N+1."""
+    """Annonce une grosse semaine N+1, sans demander de validation."""
 
     profile = database.get(
         AthleteProfile,
@@ -109,7 +109,7 @@ def _volume_message(
             week_start,
         ),
     )
-    return format_volume_overrun_message(status)
+    return format_big_week_message(status)
 
 
 def _send_monday_to_coros(

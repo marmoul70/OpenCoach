@@ -41,11 +41,11 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         ],
       },
       {
-        title: 'Répondre à « Semaine chargée »',
+        title: 'Dire que tu n’as pas le temps cette semaine',
         steps: [
-          'Ce message apparaît quand la semaine dépasse nettement ton volume habituel.',
-          'Touche « Je valide » pour la garder.',
-          'Ou touche « Réduire à… » : le coach refait la semaine avec ton volume habituel.',
+          'Une grosse semaine est normale : le coach n’attend aucune validation.',
+          'Si le temps manque, touche « Pas le temps de tout faire ? » et choisis ta durée : la sortie longue et une séance de qualité sont gardées en premier.',
+          'Tu changes d’avis ? Touche « Remettre le programme complet ».',
         ],
       },
     ],

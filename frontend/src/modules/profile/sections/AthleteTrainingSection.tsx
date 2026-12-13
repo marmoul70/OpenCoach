@@ -356,7 +356,7 @@ export function AthleteTrainingSection({
                   "
                 />
               }
-              label="Volume"
+              label="Volume moyen"
               value={
                 weeklyDurationMinutes
                   ? formatDuration(

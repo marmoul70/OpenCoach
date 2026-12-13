@@ -9,6 +9,7 @@ import {
   CalendarDays,
   FileArchive,
   Link2,
+  Map,
   MapPin,
 } from 'lucide-react'
 
@@ -19,12 +20,14 @@ import { CalendarSection } from './CalendarSection'
 import { CorosSection } from './CorosSection'
 import { IntervalsSection } from './IntervalsSection'
 import { LocationWidget } from './LocationWidget'
+import { MapsSection } from './MapsSection'
 import { NotificationsSection } from './NotificationsSection'
 import { StravaArchiveSection } from './StravaArchiveSection'
 
 
 type SettingsPage =
   | 'location'
+  | 'maps'
   | 'coros'
   | 'intervals'
   | 'strava'
@@ -34,6 +37,7 @@ type SettingsPage =
 
 const SECTIONS: HubSection<SettingsPage>[] = [
   { id: 'location', label: 'Localisation', description: 'Lieu utilisé pour la météo et le contexte.', group: 'Général', icon: MapPin },
+  { id: 'maps', label: 'Cartes', description: 'Fond de carte par défaut et sentiers balisés.', group: 'Général', icon: Map },
   { id: 'coros', label: 'COROS', description: 'Connexion et import des données de la montre.', group: 'Connexions', icon: Activity },
   { id: 'intervals', label: 'Intervals.icu', description: 'Connexion et synchronisation des données.', group: 'Connexions', icon: Link2 },
   { id: 'strava', label: 'Strava', description: 'Import en lot : archive Strava, fichiers ZIP ou FIT.', group: 'Connexions', icon: FileArchive },
@@ -53,6 +57,7 @@ export function Settings() {
       sections={SECTIONS}
       renderSection={id => {
         switch (id) {
+          case 'maps': return <MapsSection />
           case 'coros': return <CorosSection />
           case 'intervals': return <IntervalsSection />
           case 'strava': return <StravaArchiveSection />

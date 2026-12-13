@@ -324,7 +324,7 @@ bash ./scripts/maintenance/shellcheck.sh
    par la carte de Forme (`health/Endurance/`, `GET /api/training-stats/endurance`), l'analyse d'une sortie, le débrief, « Pour toi »
    et le mot du coach. L'athlète ne veut pas de saisie à la main (suivi du ravitaillement refusé).
 39. ✅ Page Navigation (`/navigation`, `/navigation/new`, `/navigation/<id>`, `modules/navigation/`) : dessiner, ouvrir, modifier et exporter
-   un GPX sur carte Leaflet (fonds Sentiers OpenHikingMap par défaut, Relief OpenTopoMap, Plan IGN, Photo IGN, OpenStreetMap : `mapLayers.ts`, CSP `img-src`). Un parcours
+   un GPX sur carte Leaflet (fonds Sentiers OpenHikingMap par défaut, Relief OpenTopoMap, Plan IGN, Photo IGN, OpenStreetMap : `core/map/mapLayers.ts`, CSP `img-src`). Un parcours
    (table `planned_routes`, migration `a4c6e8b0d2f3`) = points (`anchors`) + un tronçon figé entre deux points (`legs`) : déplacer un point
    ne recalcule que ses voisins, un GPX importé est découpé tous les ~400 m ou plus (`planning/planned_route.py`). Tronçons par les
    chemins via BRouter (point 41) ou en ligne droite (altitude IGN),
@@ -348,6 +348,10 @@ bash ./scripts/maintenance/shellcheck.sh
    mode `road`). Réglage BRouter maison `scripts/maintenance/brouter/opencoach-route.brf` (bitume, petites rues, sens uniques ignorés),
    copié par `install-brouter.sh` ; secours public = `fastbike`. Route : boucle refusée au-delà de 15 % non revêtus. « % de chemins » =
    part non revêtue (`RoutedTrack.unpaved_m`), pas le type de voie : un quai goudronné n'est pas un chemin.
+43. ✅ Cartes : fond par défaut du compte (Réglages → Cartes, `users.map_preferences`, migration `b6d8f0a2c4e7`, `api/map_preferences.py`),
+   appliqué à toutes les cartes (Navigation, sorties, courses) par `core/map/` (`mapPreferences.ts`, `useBaseLayer.ts`) ; un choix fait
+   sur une carte de Navigation ne vaut que jusqu'à la fermeture de l'application. Calque « Balisage » (GR et circuits, Waymarked Trails :
+   usage modéré et mention obligatoire), Navigation seulement.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -356,7 +360,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `a4c6e8b0d2f3` au 2026-12-13). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `b6d8f0a2c4e7` au 2026-12-13). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

@@ -14,7 +14,6 @@ import { LayerSelect } from './LayerSelect'
 import { PlaceSearch } from './PlaceSearch'
 import { deleteRoute, fetchGpx, saveRoute, type Position, type RouteDraft, type SavedRoute } from './routeApi'
 import { RouteMap } from './RouteMap'
-import { useMapLayer } from './useMapLayer'
 import { useRouteEditor } from './useRouteEditor'
 
 
@@ -38,7 +37,6 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
   const { races } = useRaces()
   const editor = useRouteEditor(initial)
   const [name, setName] = useState(initial?.name ?? '')
-  const [layer, setLayer] = useMapLayer()
   const [selected, setSelected] = useState<number | null>(null)
   const [cursor, setCursor] = useState<Position | null>(null)
   const [focus, setFocus] = useState<{ center: Position, zoom: number } | null>(null)
@@ -143,7 +141,6 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
           />
           <div className="relative isolate h-[56dvh] min-h-[320px] overflow-hidden rounded-[14px] border border-[var(--oc-border)] lg:h-[calc(100dvh-190px)]">
             <RouteMap
-              layer={layer}
               anchors={editor.anchors}
               legs={editor.drawn}
               waypoints={waypoints}
@@ -166,7 +163,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
               <button type="button" className={`${TOOL} shadow-md`} aria-label="Annuler" title="Annuler" disabled={!editor.canUndo} onClick={() => { setSelected(null); editor.undo() }}><Undo2 className="h-4 w-4" aria-hidden="true" /></button>
               <button type="button" className={`${TOOL} shadow-md`} aria-label="Rétablir" title="Rétablir" disabled={!editor.canRedo} onClick={() => { setSelected(null); editor.redo() }}><Redo2 className="h-4 w-4" aria-hidden="true" /></button>
             </div>
-            <LayerSelect layer={layer} onChange={setLayer} />
+            <LayerSelect />
             {selected !== null && selected < count && (
               <div className="absolute bottom-11 left-2 right-14 z-[500] flex items-center justify-between gap-2 rounded-[12px] bg-[var(--oc-surface)] p-2 pl-3 text-[14px] text-[var(--oc-text)] shadow-lg sm:right-auto sm:w-[340px]">
                 <span>{selected === 0 ? 'Départ' : selected === count - 1 ? 'Arrivée' : `Point ${selected + 1}`} : glisse-le pour le déplacer</span>

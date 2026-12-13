@@ -3,14 +3,14 @@ import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import { useEffect, useRef } from 'react'
 
-import { MAP_LAYERS, type MapLayerKey } from './mapLayers'
+import { useMapPreferences } from '../../core/map/mapPreferences'
+import { useBaseLayer } from '../../core/map/useBaseLayer'
 import type { Position, RouteWaypoint, TrackPoint } from './routeApi'
 
 
 const FRANCE: Position = [46.6, 2.5]
 
 interface Props {
-  layer: MapLayerKey
   anchors: Position[]
   legs: { points: TrackPoint[], ready: boolean }[]
   waypoints: RouteWaypoint[]
@@ -28,10 +28,10 @@ interface Props {
 
 /** Carte de l'éditeur : toucher ajoute un point, le tracé se coupe, les points se déplacent. */
 export function RouteMap(props: Props) {
-  const { layer, anchors, legs, waypoints, selected, cursor, focus } = props
+  const { anchors, legs, waypoints, selected, cursor, focus } = props
+  const { shown } = useMapPreferences()
   const container = useRef<HTMLDivElement | null>(null)
   const map = useRef<L.Map | null>(null)
-  const tiles = useRef<L.TileLayer | null>(null)
   const track = useRef<L.LayerGroup | null>(null)
   const points = useRef<L.LayerGroup | null>(null)
   const pin = useRef<L.CircleMarker | null>(null)
@@ -61,21 +61,10 @@ export function RouteMap(props: Props) {
       instance.remove()
       map.current = null
       pin.current = null
-      tiles.current = null
     }
   }, [])
 
-  useEffect(() => {
-    const instance = map.current
-    const source = MAP_LAYERS.find(item => item.key === layer)
-    if (!instance || !source) return
-    tiles.current?.remove()
-    tiles.current = L.tileLayer(source.url, {
-      maxZoom: 19,
-      maxNativeZoom: source.maxNativeZoom,
-      attribution: source.attribution,
-    }).addTo(instance)
-  }, [layer])
+  useBaseLayer(map, shown.layer, shown.marked_trails)
 
   useEffect(() => {
     const group = track.current

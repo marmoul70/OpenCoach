@@ -88,6 +88,12 @@ class User(Base):
         nullable=True,
     )
 
+    # Fond de carte par défaut ({"layer": "ign", "marked_trails": true}).
+    map_preferences: Mapped[dict | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
     # Incrémenté pour révoquer toutes les sessions ouvertes du compte.
     session_version: Mapped[int] = mapped_column(
         Integer,

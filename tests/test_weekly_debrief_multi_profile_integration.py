@@ -539,6 +539,7 @@ def test_default_composition_factories_resolve_real_profile_owners(
         *,
         generation_service,
         physiological_test_service,
+        db,
     ):
         assert generation_service is not None
 

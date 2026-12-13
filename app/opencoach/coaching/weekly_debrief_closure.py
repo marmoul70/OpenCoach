@@ -105,6 +105,23 @@ def serialize_weekly_adaptation_decision(
     return payload
 
 
+class WeekContextReader(Protocol):
+    """Repères de l'athlète utiles au bilan d'une semaine."""
+
+    def load_scale(self, athlete_profile_id: UUID, week_start: date) -> float:
+        ...
+
+    def usual_load(
+        self, athlete_profile_id: UUID, week_start: date
+    ) -> float | None:
+        ...
+
+    def race_dates(
+        self, athlete_profile_id: UUID, week_start: date, week_end: date
+    ) -> frozenset[date]:
+        ...
+
+
 class WeeklyDebriefClosureService:
     """Construit et ferme le bilan d'une semaine terminée."""
 
@@ -118,7 +135,9 @@ class WeeklyDebriefClosureService:
             SessionExecutionAnalysisReader
         ),
         debrief_repository: WeeklyDebriefRepository,
+        week_context_reader: WeekContextReader | None = None,
     ) -> None:
+        self._week_context_reader = week_context_reader
         self._session_reader = session_reader
         self._activity_reader = activity_reader
         self._weekly_plan_reader = weekly_plan_reader
@@ -205,6 +224,23 @@ class WeeklyDebriefClosureService:
             _FrozenSessionReader(sessions)
         )
 
+        reader = self._week_context_reader
+        week_context = (
+            {}
+            if reader is None
+            else {
+                "load_scale": reader.load_scale(
+                    athlete_profile_id, week_start
+                ),
+                "usual_load": reader.usual_load(
+                    athlete_profile_id, week_start
+                ),
+                "race_dates": reader.race_dates(
+                    athlete_profile_id, week_start, week_end
+                ),
+            }
+        )
+
         facts = (
             build_weekly_debrief_facts_from_history(
                 athlete_profile_id=athlete_profile_id,
@@ -215,6 +251,7 @@ class WeeklyDebriefClosureService:
                 weekly_plan=weekly_plan,
                 execution_analyses=execution_analyses,
                 key_session_ids=key_session_ids,
+                **week_context,
             )
         )
 

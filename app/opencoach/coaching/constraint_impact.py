@@ -13,7 +13,7 @@ Aucune persistance ni orchestration n'est définie ici.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from opencoach.models import AthleteConstraint
 
@@ -312,6 +312,57 @@ def constraints_require_return_to_training(
         for constraint in constraints
     )
 
+
+
+def blocked_training_dates(
+    constraints: tuple[AthleteConstraint, ...],
+    week_start: date,
+) -> frozenset[date]:
+    """Jours de la semaine où aucune séance ne doit être programmée.
+
+    Arrêt pour blessure ou maladie, ou indisponibilité déclarée : sans cette
+    règle, le programme du dimanche remettrait des séances pendant l'arrêt.
+    """
+
+    days = (week_start + timedelta(days=offset) for offset in range(7))
+    return frozenset(
+        day
+        for day in days
+        if any(
+            item.start_date <= day <= item.end_date
+            and (
+                item.availability == "unavailable"
+                or item.running_allowed is False
+            )
+            for item in constraints
+        )
+    )
+
+
+def resume_date_in_week(
+    constraints: tuple[AthleteConstraint, ...],
+    planning_date: date,
+) -> date | None:
+    """Jour de reprise si un arrêt en cours se termine dans la semaine.
+
+    La semaine se construit alors depuis ce jour-là, en phase de reprise, et
+    non comme une semaine allégée ordinaire.
+    """
+
+    week_end = planning_date + timedelta(days=6 - planning_date.weekday())
+    ends = [
+        item.end_date
+        for item in constraints
+        if item.constraint_type in PHYSIOLOGICAL_CONSTRAINT_TYPES
+        and item.start_date <= planning_date <= item.end_date
+        and (
+            item.availability == "unavailable"
+            or item.running_allowed is False
+        )
+    ]
+    if not ends or max(ends) >= week_end:
+        return None
+    return max(ends) + timedelta(days=1)
 
 
 @dataclass(frozen=True, slots=True)

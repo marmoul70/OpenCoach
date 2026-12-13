@@ -49,6 +49,16 @@ _POST_RACE_WINDOW_DAYS = 7
 # Deuxième semaine après une course : reprise progressive.
 _SECOND_POST_RACE_LONG_RUN_FACTOR = 0.80
 _SECOND_POST_RACE_WINDOW_DAYS = 14
+# Dernier week-end avant une course : on entretient, on ne construit plus.
+_LAST_WEEK_LONG_RUN_MINUTES = 90.0
+# Course à moins de six jours du dimanche : plus court encore.
+_LAST_DAYS_LONG_RUN_MINUTES = 60.0
+_LAST_DAYS = 5
+# Volume de la semaine autour d'une course, rapporté au volume habituel :
+# dernière semaine avant, puis les deux semaines qui suivent.
+_LAST_WEEK_VOLUME_FACTOR = 0.75
+_POST_RACE_VOLUME_FACTOR = 0.65
+_SECOND_POST_RACE_VOLUME_FACTOR = 0.85
 # La sortie longue représente au plus la moitié du volume d'une semaine
 # de charge : le plancher hebdomadaire en découle.
 _LONG_RUN_WEEKLY_SHARE = 0.50
@@ -90,6 +100,8 @@ class WeeklyReadinessTarget:
     peak_long_run_minutes: float | None = None
     peak_week_start: date | None = None
     race_week: bool = False
+    # Part du volume habituel à garder cette semaine (course proche).
+    volume_factor: float = 1.0
     notes: tuple[str, ...] = ()
 
 
@@ -194,10 +206,14 @@ def build_weekly_readiness_target(
             key=lambda goal: goal.race_date,
         )
     )
-    if not upcoming:
-        return WeeklyReadinessTarget(week_start=week_start)
-
     capacity = max(capacity_long_run_minutes or 0.0, 45.0)
+
+    if not upcoming:
+        return _after_last_race(
+            week_start=week_start,
+            goals=goals,
+            capacity=capacity,
+        )
 
     # Semaine de course : la course remplace la sortie longue.
     in_week = tuple(
@@ -225,8 +241,20 @@ def build_weekly_readiness_target(
         if week_start > peak_week:
             # Entre le pic et la course : affûtage progressif.
             weeks_to_race = (week_start_of(goal.race_date) - week_start).days // 7
-            factor = 0.60 if weeks_to_race <= 1 else 0.75
-            candidates.append((_round_to_five(peak * factor), goal, True))
+            if weeks_to_race <= 1:
+                limit = (
+                    _LAST_DAYS_LONG_RUN_MINUTES
+                    if (goal.race_date - week_end).days <= _LAST_DAYS
+                    else _LAST_WEEK_LONG_RUN_MINUTES
+                )
+                taper_minutes = min(peak * 0.60, limit)
+            else:
+                taper_minutes = peak * 0.75
+            # Jamais plus que la progression normale, même en retard.
+            taper_minutes = min(
+                taper_minutes, capacity + _MAX_WEEKLY_STEP_MINUTES
+            )
+            candidates.append((_round_to_five(taper_minutes), goal, True))
             continue
         weeks_available = max(
             (peak_week - ramp_start_week).days // 7,
@@ -261,6 +289,9 @@ def build_weekly_readiness_target(
     peak = peak_long_run_minutes(focus)
     peak_week = peak_week_start(focus)
     notes: list[str] = []
+    volume_factor = 1.0
+    if tapering and (week_start_of(focus.race_date) - week_start).days <= 7:
+        volume_factor = _LAST_WEEK_VOLUME_FACTOR
 
     if recovery_week and not tapering:
         long_target = _round_to_five(long_target * _RECOVERY_WEEK_FACTOR)
@@ -275,6 +306,7 @@ def build_weekly_readiness_target(
     )
     post_race = bool(recent_races)
     if post_race:
+        volume_factor = _POST_RACE_VOLUME_FACTOR
         long_target = min(
             long_target,
             _round_to_five(peak * _POST_RACE_LONG_RUN_FACTOR),
@@ -289,6 +321,7 @@ def build_weekly_readiness_target(
         < week_start
         for goal in goals
     ):
+        volume_factor = min(volume_factor, _SECOND_POST_RACE_VOLUME_FACTOR)
         long_target = min(
             long_target,
             _round_to_five(peak * _SECOND_POST_RACE_LONG_RUN_FACTOR),
@@ -327,7 +360,52 @@ def build_weekly_readiness_target(
         weekly_minutes_floor=weekly_floor,
         peak_long_run_minutes=peak,
         peak_week_start=peak_week,
+        volume_factor=volume_factor,
         notes=tuple(notes),
+    )
+
+
+def _after_last_race(
+    *,
+    week_start: date,
+    goals: tuple[RaceReadinessGoal, ...],
+    capacity: float,
+) -> WeeklyReadinessTarget:
+    """Deux semaines de reprise après une course, même sans autre objectif."""
+
+    recent = tuple(
+        goal
+        for goal in goals
+        if week_start - timedelta(days=_SECOND_POST_RACE_WINDOW_DAYS)
+        <= goal.race_date
+        < week_start
+    )
+    if not recent:
+        return WeeklyReadinessTarget(week_start=week_start)
+    goal = max(recent, key=lambda item: item.race_date)
+    first_week = (week_start - goal.race_date).days <= _POST_RACE_WINDOW_DAYS
+    factor = (
+        _POST_RACE_LONG_RUN_FACTOR
+        if first_week
+        else _SECOND_POST_RACE_LONG_RUN_FACTOR
+    )
+    long_target = _round_to_five(capacity * factor)
+    return WeeklyReadinessTarget(
+        week_start=week_start,
+        focus=goal,
+        long_run_minutes=long_target,
+        weekly_minutes_floor=_round_to_five(
+            long_target / _LIGHT_WEEK_LONG_RUN_SHARE
+        ),
+        volume_factor=(
+            _POST_RACE_VOLUME_FACTOR
+            if first_week
+            else _SECOND_POST_RACE_VOLUME_FACTOR
+        ),
+        notes=(
+            f"Reprise après {goal.name} : sortie longue limitée à "
+            f"{_format_minutes(long_target)}.",
+        ),
     )
 
 

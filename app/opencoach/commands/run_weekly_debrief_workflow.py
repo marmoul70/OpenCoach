@@ -29,6 +29,7 @@ from opencoach.coaching.volume_check import (
 from opencoach.commands import run_weekly_debrief
 from opencoach.database.models import (
     AthleteProfile,
+    Notification,
     User,
 )
 from opencoach.database.repositories.sql_training_session import (
@@ -111,6 +112,105 @@ def _volume_message(
     return format_volume_overrun_message(status)
 
 
+def _send_monday_to_coros(
+    database,
+    athlete_profile_id: UUID,
+    week_start: date,
+) -> str | None:
+    """Envoie la séance du lundi à la montre.
+
+    Le rappel de 20 h envoie la séance du lendemain du lundi au samedi ; le
+    dimanche, le programme n'existe qu'après le débrief : c'est donc ici.
+    """
+
+    from opencoach.commands.send_tomorrow_training_reminder import (
+        _sync_session_to_coros,
+    )
+
+    messages = [
+        message
+        for session in SqlTrainingSessionRepository(
+            database
+        ).list_sessions_between(
+            athlete_profile_id,
+            week_start,
+            week_start,
+        )
+        if session.status == "planned"
+        # COROS refuse les séances de renforcement.
+        and not session.type.startswith("strength")
+        and (
+            message := _sync_session_to_coros(
+                database,
+                athlete_profile_id=athlete_profile_id,
+                session_id=session.id,
+            )
+        )
+    ]
+    return " ".join(messages) or None
+
+
+_PLAN_READY_TITLE = "Programme hebdomadaire prêt"
+
+
+def _notify_plan_without_debrief(
+    database,
+    push_service: PushNotificationService,
+    profile: AthleteProfile,
+    week_start: date,
+) -> bool:
+    """Annonce le programme créé après une semaine sans séance faite.
+
+    Sans débrief, rien ne garde la trace de l'envoi : la notification
+    enregistrée ce soir-là en tient lieu.
+    """
+
+    next_week = week_start + timedelta(days=7)
+    plan = SqlWeeklyTrainingPlanRepository(database).get_plan_for_week(
+        profile.id, next_week
+    )
+    sunday = week_start + timedelta(days=6)
+    if (
+        profile.user_id is None
+        or plan is None
+        or plan.generated_at is None
+        or plan.generated_at.date() != sunday
+    ):
+        return False
+    sessions = [
+        session
+        for session in SqlTrainingSessionRepository(
+            database
+        ).list_sessions_between(
+            profile.id, next_week, next_week + timedelta(days=6)
+        )
+        if session.status == "planned"
+    ]
+    already = database.scalar(
+        select(Notification.id).where(
+            Notification.user_id == profile.user_id,
+            Notification.title == _PLAN_READY_TITLE,
+            Notification.created_at >= plan.generated_at,
+        )
+    )
+    if not sessions or already is not None:
+        return False
+
+    body = (
+        "Aucune séance notée cette semaine : pas de débrief, mais ton "
+        "programme de la semaine prochaine est prêt."
+    )
+    coros = _send_monday_to_coros(database, profile.id, next_week)
+    push_service.send_weekly_debrief_notification(
+        user_id=profile.user_id,
+        title=_PLAN_READY_TITLE,
+        body=f"{body} {coros}" if coros else body,
+        url="/training",
+    )
+    database.commit()
+    return True
+
+
 def _resolve_user_id(
     database,
     athlete_profile_id: UUID,
@@ -145,6 +245,7 @@ def _run_notifications(
 
     with SessionLocal() as database:
         profiles = _active_profiles(database)
+        push_service = PushNotificationService(database)
 
         service = WeeklyDebriefNotificationService(
             debrief_repository=(
@@ -153,8 +254,13 @@ def _run_notifications(
             training_session_reader=(
                 SqlTrainingSessionRepository(database)
             ),
-            push_service=(
-                PushNotificationService(database)
+            push_service=push_service,
+            first_session_resolver=lambda athlete_profile_id, start: (
+                _send_monday_to_coros(
+                    database,
+                    athlete_profile_id,
+                    start,
+                )
             ),
             user_id_resolver=lambda athlete_profile_id: (
                 _resolve_user_id(
@@ -199,7 +305,12 @@ def _run_notifications(
                 result.status
                 is WeeklyDebriefNotificationStatus.NO_DEBRIEF
             ):
-                no_debrief += 1
+                if _notify_plan_without_debrief(
+                    database, push_service, profile, week_start
+                ):
+                    sent += 1
+                else:
+                    no_debrief += 1
 
             elif (
                 result.status

@@ -358,8 +358,17 @@ bash ./scripts/maintenance/shellcheck.sh
 45. ✅ Documentation dans l'application (`/help`, `modules/help/`, bouton « Documentation » dans les raccourcis et le panneau du profil) : une
    rubrique par page sur `SectionHub`, textes dans `content/*.ts` (à quoi ça sert, ce que tu vois, comment faire, réglages, bon à savoir), rubriques
    d'administration pour les admins seulement. **À mettre à jour dans la même PR dès qu'une page, un bouton ou un réglage change** ; une nouvelle `Page`
-   sans rubrique fait échouer la compilation de `HelpPage.test.tsx`. Limite connue, décrite dans la doc : sans aucune séance réalisée dans la
-   semaine, le débrief du dimanche ne crée pas de programme (`weekly_debrief_orchestrator.py`), et aucun bouton ne permet d'en créer un.
+   sans rubrique fait échouer la compilation de `HelpPage.test.tsx`.
+46. ✅ Moteur du coach vérifié par simulation de saison complète, puis corrigé : le programme ne repart plus de zéro chaque dimanche
+   (`coaching/training_cycle.py`, `services/training_cycle.py` : semaines de charge comptées, semaine allégée toutes les 3 à 4 semaines,
+   phases comptées depuis `preparation_anchor_date`) ; charge prévue = somme des séances à l'échelle de la montre, jamais la cible théorique ;
+   surcharge seulement si la semaine dépasse le prévu **et** l'habitude ; séances manquées = même niveau sans progression, semaine insuffisante
+   = −10 %, sortie équivalente non associée comptée (sans association automatique) ; séance clé jamais le lundi après la sortie longue ;
+   semaine avant course allégée, récupération deux semaines après toute course, objectif principal compris ; aucune séance pendant un arrêt
+   ou une indisponibilité (`blocked_training_dates`), reprise depuis le jour de fin. Semaine vide : programme créé quand même
+   (`coaching/programme.py`), arrêté après 4 semaines de programme sans activité. Carte « Créer mon programme » dans le Plan
+   (`api/coaching/programme.py`, `GET/POST /api/coach/programme`, `CreateProgrammeCard.tsx`). Dimanche : clôture à 22 h au plus tard,
+   séance du lundi envoyée à COROS avec la notification. La page du coach affiche la sortie longue réellement programmée.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

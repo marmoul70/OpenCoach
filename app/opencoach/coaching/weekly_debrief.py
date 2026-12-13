@@ -62,6 +62,11 @@ class WeeklyDebriefFacts:
 
     history_confidence: float = 1.0
 
+    # Charge habituelle d'une semaine (moyenne récente), si elle est connue.
+    usual_load: float | None = None
+    # Séances prévues remplacées par une sortie équivalente hors programme.
+    compensated_sessions: int = 0
+
 
 @dataclass(frozen=True, slots=True)
 class WeeklyDebrief:
@@ -213,6 +218,36 @@ def _weighted_score(
     )
 
 
+# La charge mesurée par la montre varie avec la chaleur, le relief ou le
+# stress : à durée égale, un écart de 20 % ne dit rien.
+_OVERLOAD_LOAD_RATIO = 1.20
+_OVERLOAD_DURATION_RATIO = 1.10
+_OVERLOAD_LOAD_ALONE_RATIO = 1.50
+_OVERLOAD_USUAL_RATIO = 1.15
+
+
+def _is_overload(
+    facts: WeeklyDebriefFacts,
+    *,
+    load_ratio: float | None,
+    duration_ratio: float | None,
+) -> bool:
+    """Vraie surcharge : nettement plus que prévu et que d'habitude."""
+
+    if load_ratio is None or load_ratio < _OVERLOAD_LOAD_RATIO:
+        return False
+    if (
+        duration_ratio is not None
+        and duration_ratio < _OVERLOAD_DURATION_RATIO
+        and load_ratio < _OVERLOAD_LOAD_ALONE_RATIO
+    ):
+        return False
+    return (
+        not facts.usual_load
+        or facts.actual_load >= facts.usual_load * _OVERLOAD_USUAL_RATIO
+    )
+
+
 def _format_ratio(ratio: float | None) -> str:
     if ratio is None:
         return "non mesurable"
@@ -241,7 +276,10 @@ def build_weekly_debrief(
     )
 
     adherence_score = _percentage_score(
-        facts.completed_sessions,
+        min(
+            facts.completed_sessions + facts.compensated_sessions,
+            facts.planned_sessions,
+        ),
         facts.planned_sessions,
     )
     duration_score = _bounded_score_from_ratio(duration_ratio)
@@ -304,9 +342,10 @@ def build_weekly_debrief(
             warnings=(),
         )
 
-    if (
-        load_ratio is not None
-        and load_ratio >= 1.20
+    if _is_overload(
+        facts,
+        load_ratio=load_ratio,
+        duration_ratio=duration_ratio,
     ):
         verdict = WeeklyDebriefVerdict.OVERLOAD
         direction = WeeklyAdaptationDirection.RECOVER
@@ -328,10 +367,10 @@ def build_weekly_debrief(
         direction = WeeklyAdaptationDirection.MAINTAIN
     elif overall_score is not None and overall_score >= 50:
         verdict = WeeklyDebriefVerdict.PARTIALLY_COMPLIANT
-        direction = WeeklyAdaptationDirection.REDUCE
+        direction = WeeklyAdaptationDirection.MAINTAIN
     else:
         verdict = WeeklyDebriefVerdict.INSUFFICIENT
-        direction = WeeklyAdaptationDirection.RECOVER
+        direction = WeeklyAdaptationDirection.REDUCE
 
     if (
         adherence_score is not None
@@ -393,6 +432,12 @@ def build_weekly_debrief(
         warnings.append(
             "Le temps d'entraînement réalisé dépasse nettement "
             "le volume prévu."
+        )
+
+    if facts.compensated_sessions:
+        strengths.append(
+            f"{facts.compensated_sessions} séance(s) manquée(s) "
+            "remplacée(s) par une sortie équivalente."
         )
 
     if facts.supplementary_sessions:

@@ -10,7 +10,7 @@ l'étape suivante.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from uuid import UUID
 
 from sqlalchemy import select
@@ -30,6 +30,16 @@ from opencoach.database.models import (
 from opencoach.database.repositories.sql_activity import (
     SqlActivityRepository,
 )
+from opencoach.coaching.programme import (
+    IdleHistory,
+    missing_profile_settings,
+    reason_not_to_plan,
+)
+from opencoach.coaching.training_cycle import usual_weekly_load
+from opencoach.database.repositories.sql_race import SqlRaceRepository
+from opencoach.services.training_cycle import SqlTrainingCycleReader
+from opencoach.training import TrainingStatsService
+from opencoach.training.load_scale import athlete_load_scale
 from opencoach.database.repositories.sql_session_execution_analysis import (
     SqlSessionExecutionAnalysisRepository,
 )
@@ -69,6 +79,49 @@ def load_active_athlete_profile_ids(
             statement
         ).all()
     )
+
+
+class SqlWeekContextReader:
+    """Échelle de charge, charge habituelle et courses d'une semaine."""
+
+    def __init__(self, database: Session) -> None:
+        self.activities = SqlActivityRepository(database)
+        self.races = SqlRaceRepository(database)
+        self.cycle = SqlTrainingCycleReader(
+            database,
+            TrainingStatsService(
+                self.activities,
+                SqlTrainingSessionRepository(database),
+            ),
+        )
+
+    def load_scale(
+        self, athlete_profile_id: UUID, week_start: date
+    ) -> float:
+        return athlete_load_scale(
+            self.activities, athlete_profile_id, week_start
+        )
+
+    def usual_load(
+        self, athlete_profile_id: UUID, week_start: date
+    ) -> float | None:
+        usual = usual_weekly_load(
+            self.cycle.past_weeks(
+                athlete_profile_id, week_start, week_start
+            )
+        )
+        return usual or None
+
+    def race_dates(
+        self, athlete_profile_id: UUID, week_start: date, week_end: date
+    ) -> frozenset[date]:
+        return frozenset(
+            race.date
+            for race in self.races.list_races_between(
+                athlete_profile_id, week_start, week_end
+            )
+            if race.status in {"planned", "completed"}
+        )
 
 
 class SqlWeeklyDebriefRuntime:
@@ -134,6 +187,63 @@ class SqlWeeklyDebriefRuntime:
             activity_reader=self.activities,
         )
 
+    def resolve_idle_week(
+        self,
+        *,
+        athlete_profile_id: UUID,
+        week_start: date,
+        week_end: date,
+    ) -> tuple[str | None, bool]:
+        """Semaine sans séance faite : motif pour ne rien créer, et s'il y a eu
+        malgré tout de l'entraînement hors programme."""
+
+        training = self.database.execute(
+            select(
+                AthleteProfile.available_days,
+                AthleteProfile.weekly_sessions,
+            ).where(AthleteProfile.id == athlete_profile_id)
+        ).one()
+        missing = missing_profile_settings(training)
+        if missing:
+            return (
+                "Profil incomplet : renseigne " + " et ".join(missing) + ".",
+                False,
+            )
+
+        recent_start = week_end - timedelta(days=27)
+        activities = self.activities.list_activities_between(
+            athlete_profile_id, recent_start, week_end
+        )
+        sessions = self.training_sessions.list_sessions_between(
+            athlete_profile_id, recent_start, week_end
+        )
+
+        def planned(weeks: int) -> bool:
+            return (
+                self.weekly_plans.get_plan_for_week(
+                    athlete_profile_id,
+                    week_start + timedelta(weeks=weeks),
+                )
+                is not None
+            )
+
+        trained = any(
+            activity.start_at.date() >= week_start
+            for activity in activities
+        )
+        reason = reason_not_to_plan(
+            IdleHistory(
+                next_week_planned=planned(1),
+                recently_active=bool(activities)
+                or any(
+                    session.status == "completed" for session in sessions
+                ),
+                planned_this_week=planned(0),
+                planned_three_weeks_ago=planned(-3),
+            )
+        )
+        return reason, trained
+
     def build_closure_service(
         self,
     ) -> WeeklyDebriefClosureService:
@@ -154,5 +264,8 @@ class SqlWeeklyDebriefRuntime:
             ),
             debrief_repository=(
                 self.weekly_debriefs
+            ),
+            week_context_reader=SqlWeekContextReader(
+                self.database
             ),
         )

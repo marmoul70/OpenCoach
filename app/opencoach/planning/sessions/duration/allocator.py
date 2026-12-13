@@ -375,6 +375,8 @@ _FUNCTIONAL_MINIMUM_BY_FAMILY = {
     StimulusFamily.THRESHOLD: 60,
     StimulusFamily.HIGH_INTENSITY: 60,
     StimulusFamily.SPECIFIC: 60,
+    # Cinq exercices ne tiennent pas en dix minutes.
+    StimulusFamily.STRENGTH: 20,
 }
 
 
@@ -385,6 +387,33 @@ _FUNCTIONAL_MINIMUM_BY_STIMULUS = {
     TrainingStimulus.UPHILL_STRENGTH_ENDURANCE: 55,
     TrainingStimulus.DOWNHILL_SPECIFICITY: 50,
 }
+
+
+# Échauffement et retour au calme compris, une séance de qualité plus courte
+# ne laisse presque plus de travail utile.
+QUALITY_SESSION_MINUTES = 50
+
+
+def useful_week_minutes(
+    *,
+    slots: tuple[WeeklySessionIntentSlot, ...],
+    long_endurance_minutes: float | None,
+) -> float:
+    """Durée qu'il faut à la semaine pour que chaque séance serve à quelque chose."""
+
+    total = 0.0
+    for slot in slots:
+        if (
+            slot.intent.primary_stimulus is TrainingStimulus.LONG_ENDURANCE
+            and long_endurance_minutes is not None
+        ):
+            total += long_endurance_minutes
+            continue
+        total += min(
+            _functional_minimum_duration(slot),
+            max(QUALITY_SESSION_MINUTES, _minimum_duration(slot)),
+        )
+    return total
 
 
 def _functional_minimum_duration(

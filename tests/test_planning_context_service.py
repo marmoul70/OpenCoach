@@ -93,6 +93,21 @@ class FakeRaceRepository:
             )
         ]
 
+    def list_races_between(
+        self,
+        athlete_profile_id,
+        start_date,
+        end_date,
+    ):
+        del athlete_profile_id
+
+        return [
+            race
+            for race in self.training_races
+            if start_date <= race.date <= end_date
+        ]
+
+
 class FakeDynamicRaceRepository:
     """Double simulant la résolution dynamique des courses."""
 
@@ -149,6 +164,20 @@ class FakeDynamicRaceRepository:
                     "completed",
                 }
             )
+        ]
+
+    def list_races_between(
+        self,
+        athlete_profile_id,
+        start_date,
+        end_date,
+    ):
+        del athlete_profile_id
+
+        return [
+            race
+            for race in self.races
+            if start_date <= race.date <= end_date
         ]
 
 

@@ -25,6 +25,14 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     ],
     guides: [
       {
+        title: 'Créer mon programme',
+        steps: [
+          'La carte « Tu n’as pas encore de programme » apparaît seulement quand tu n’en as pas.',
+          'Touche « Créer mon programme » : la semaine se remplit tout de suite.',
+          'Si la semaine est presque finie, c’est la semaine prochaine qui est créée.',
+        ],
+      },
+      {
         title: 'Ajouter une sortie faite en plus',
         steps: [
           'Touche « + » sur le jour concerné.',
@@ -46,8 +54,10 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Courses', 'Les dates et le type de tes courses fixent les phases du plan.'],
     ],
     tips: [
-      'Aucune séance faite dans la semaine : le programme suivant n’est pas créé. Ajoute au moins une sortie avant dimanche soir.',
-      'S’il reste une séance à régler le dimanche, le coach attend, au plus tard jusqu’à 23 h 45.',
+      'Le coach enchaîne deux ou trois semaines de charge, puis une semaine plus légère. La semaine d’après une course est toujours plus légère.',
+      'Des séances manquées ne font pas baisser le programme : tu restes au même niveau, sans rien rattraper. Après une semaine vide, il reprend un peu plus léger.',
+      'Aucune séance n’est placée pendant un arrêt ou une indisponibilité que tu as déclarés.',
+      'S’il reste une séance à régler le dimanche, le coach attend, au plus tard jusqu’à 22 h.',
       'Les séances que tu déplaces, annules ou remplaces gardent ton choix si la semaine est refaite.',
     ],
     related: ['session', 'sport', 'races', 'library'],

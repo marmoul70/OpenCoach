@@ -25,6 +25,7 @@ class FakeApplication:
             ),
             waiting=waiting,
             no_debrief=no_debrief,
+            planned_without_debrief=0,
             failed=failed,
         )
 

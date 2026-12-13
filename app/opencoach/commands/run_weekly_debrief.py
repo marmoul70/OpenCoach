@@ -107,6 +107,10 @@ def execute_application(
         batch.no_debrief,
     )
     print(
+        "Programme seul    :",
+        batch.planned_without_debrief,
+    )
+    print(
         "Échecs            :",
         batch.failed,
     )

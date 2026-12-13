@@ -221,13 +221,13 @@ def _build_headline(
     status: CoachWeeklyStatus,
 ) -> str:
     if status is CoachWeeklyStatus.ALIGNED:
-        return "Votre semaine est dans la trajectoire"
+        return "Ta semaine est dans la trajectoire"
 
     if status is CoachWeeklyStatus.UNDER_TARGET:
-        return "Votre semaine est sous la cible prévue"
+        return "Ta semaine est sous la cible prévue"
 
     if status is CoachWeeklyStatus.OVER_TARGET:
-        return "Votre semaine dépasse la cible prévue"
+        return "Ta semaine dépasse la cible prévue"
 
     return "La trajectoire hebdomadaire est en cours d'apprentissage"
 

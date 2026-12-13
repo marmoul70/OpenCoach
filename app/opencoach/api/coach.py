@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from opencoach.database.models import (
+    TrainingSession,
     Race as RaceModel,
 )
 
@@ -193,6 +194,9 @@ def get_coach_trajectory(
             history_metrics=(
                 history_metrics
             ),
+            loading_weeks_since_recovery=(
+                planning_input.loading_weeks_since_recovery
+            ),
         )
     )
 
@@ -210,8 +214,19 @@ def get_coach_trajectory(
 
     race_result = (
         build_training_trajectory(
-            planning_date=(
-                preparation_start
+            # Préparation déjà commencée : on repart de la semaine en
+            # cours, à sa vraie place dans les phases.
+            planning_date=max(
+                preparation_start,
+                current_week_start,
+            ),
+            preparation_anchor_date=(
+                planning_input.preparation_anchor_date
+            ),
+            loading_weeks_since_recovery=(
+                _loading_tail(maintenance_weeks)
+                if maintenance_weeks
+                else planning_input.loading_weeks_since_recovery
             ),
             target_race_date=(
                 race.date
@@ -308,9 +323,13 @@ def get_coach_trajectory(
         preparation_start_date=(
             preparation_start
         ),
-        weeks=_with_race_readiness(
-            response_weeks,
-            planning_input=planning_input,
+        weeks=_with_planned_long_runs(
+            _with_race_readiness(
+                response_weeks,
+                planning_input=planning_input,
+            ),
+            db=db,
+            athlete_profile_id=athlete_profile_id,
         ),
         races=[
             CoachTrajectoryRaceResponse(
@@ -328,6 +347,17 @@ def get_coach_trajectory(
             if goal.race_date >= current_week_start
         ],
     )
+
+
+def _loading_tail(weeks) -> int:
+    """Semaines de charge enchaînées à la fin d'une liste de semaines."""
+
+    count = 0
+    for week in reversed(weeks):
+        if week.week_type.value != "loading":
+            break
+        count += 1
+    return count
 
 
 def _with_race_readiness(
@@ -366,6 +396,16 @@ def _with_race_readiness(
                     "focus_race_date": readiness.focus.race_date,
                     "focus_race_primary": readiness.focus.primary,
                     "race_week": readiness.race_week,
+                    # La semaine qui suit une course est toujours allégée.
+                    "week_type": (
+                        "recovery"
+                        if week.week_type == "loading"
+                        and any(
+                            0 < (week.week_start - goal.race_date).days <= 7
+                            for goal in goals
+                        )
+                        else week.week_type
+                    ),
                     "long_run_target_minutes": readiness.long_run_minutes,
                     "long_run_elevation_gain_m": (
                         readiness.long_run_elevation_gain_m
@@ -378,6 +418,50 @@ def _with_race_readiness(
             )
         )
     return enriched
+
+
+def _with_planned_long_runs(
+    weeks: list[CoachTrajectoryWeekResponse],
+    *,
+    db: Session,
+    athlete_profile_id: UUID,
+) -> list[CoachTrajectoryWeekResponse]:
+    """Semaines déjà créées : la sortie longue annoncée est celle du programme.
+
+    La trajectoire n'est qu'une estimation pour les semaines suivantes.
+    """
+
+    if not weeks:
+        return weeks
+    planned: dict[date, TrainingSession] = {}
+    for session in db.scalars(
+        select(TrainingSession).where(
+            TrainingSession.athlete_profile_id == athlete_profile_id,
+            TrainingSession.type == "long_endurance",
+            TrainingSession.status != "skipped",
+            TrainingSession.date >= weeks[0].week_start,
+            TrainingSession.date <= weeks[-1].week_end,
+        )
+    ):
+        monday = session.date - timedelta(days=session.date.weekday())
+        longest = planned.get(monday)
+        if longest is None or session.duration_minutes > longest.duration_minutes:
+            planned[monday] = session
+    return [
+        week.model_copy(
+            update={
+                "long_run_target_minutes": float(
+                    planned[week.week_start].duration_minutes
+                ),
+                "long_run_elevation_gain_m": planned[
+                    week.week_start
+                ].elevation_gain_m,
+            }
+        )
+        if week.week_start in planned and week.long_run_target_minutes is not None
+        else week
+        for week in weeks
+    ]
 
 
 def _weekend_shock_week(week: CoachTrajectoryWeekResponse, readiness) -> bool:

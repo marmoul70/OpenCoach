@@ -13,6 +13,10 @@ import {
 } from './AddTrainingSessionModal'
 
 import {
+  CreateProgrammeCard,
+} from './CreateProgrammeCard'
+
+import {
   openSessionPage,
 } from './sessionRoute'
 
@@ -173,6 +177,9 @@ export function TrainingWeek() {
     TrainingWeeklyPlan | null
   >(null)
 
+  // Recharge la semaine affichée après la création d'un programme.
+  const [planVersion, setPlanVersion] = useState(0)
+
   useEffect(() => {
     let cancelled = false
 
@@ -204,6 +211,7 @@ export function TrainingWeek() {
     }
   }, [
     weekStart,
+    planVersion,
   ])
 
 
@@ -322,6 +330,21 @@ export function TrainingWeek() {
   const isFutureWeek =
     weekStart > currentWeekStart
 
+  const isPastWeek =
+    weekStart < currentWeekStart
+
+
+  async function showCreatedProgramme(createdWeek: string) {
+    // Semaine trop entamée : le programme commence lundi prochain.
+    if (createdWeek !== weekStart) {
+      goToCurrentWeek()
+      if (createdWeek > currentWeekStart) goToNextWeek()
+    }
+    await refreshSessions()
+    setPlanVersion((version) => version + 1)
+    window.dispatchEvent(new Event('opencoach:training-changed'))
+  }
+
 
   const weeklyAssessment =
     coach?.weeklyAssessment
@@ -400,7 +423,11 @@ export function TrainingWeek() {
             onNextWeek={goToNextWeek}
             onCurrentWeek={goToCurrentWeek}
           />
+          {!isPastWeek && (
+            <CreateProgrammeCard onCreated={showCreatedProgramme} />
+          )}
           <WeeklyVolumeBanner
+            key={`${weekStart}-${planVersion}`}
             weekStart={
               weekStart
             }

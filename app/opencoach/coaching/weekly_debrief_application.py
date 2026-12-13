@@ -7,6 +7,7 @@ from datetime import date, datetime
 from typing import Callable, Protocol
 from uuid import UUID
 
+from opencoach.coaching.programme import restart_decision
 from opencoach.coaching.weekly_debrief_eligibility import (
     WeeklyClosureEligibility,
     evaluate_weekly_closure_eligibility,
@@ -232,11 +233,33 @@ class WeeklyDebriefApplicationService:
             ),
         )
 
+        restart_adaptation = None
+        idle_reason = None
+        skip_planning = (
+            eligibility.decision is WeeklyClosureEligibility.WAIT
+        )
+
         if (
-            eligibility.decision
-            is WeeklyClosureEligibility.WAIT
-            or runtime_facts.completed_sessions_count == 0
+            not skip_planning
+            and runtime_facts.completed_sessions_count == 0
         ):
+            # Runtime sans lecture de l'historique : rien n'est créé.
+            resolver = getattr(
+                self._runtime, "resolve_idle_week", None
+            )
+            if resolver is None:
+                skip_planning = True
+            else:
+                idle_reason, trained = resolver(
+                    athlete_profile_id=athlete_profile_id,
+                    week_start=runtime_facts.week_start,
+                    week_end=runtime_facts.week_end,
+                )
+                skip_planning = idle_reason is not None
+                if not trained:
+                    restart_adaptation = restart_decision()
+
+        if skip_planning:
             planning_context = WeeklyDebriefPlanningContext()
         else:
             planning_context = (
@@ -292,6 +315,8 @@ class WeeklyDebriefApplicationService:
                 planning_context
                 .additional_context
             ),
+            restart_adaptation=restart_adaptation,
+            idle_reason=idle_reason,
         )
 
     def _resolve_planning_context(

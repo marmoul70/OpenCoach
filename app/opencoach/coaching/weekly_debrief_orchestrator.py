@@ -33,6 +33,9 @@ class WeeklyDebriefOrchestrationStatus(StrEnum):
     COMPLETED = "completed"
     ALREADY_COMPLETED = "already_completed"
     NO_DEBRIEF = "no_debrief"
+    # Semaine sans séance faite : pas de bilan, mais le programme suivant
+    # vient d'être créé.
+    PLANNED_WITHOUT_DEBRIEF = "planned_without_debrief"
     FAILED = "failed"
 
 
@@ -64,6 +67,11 @@ class WeeklyDebriefProfileContext:
     reconcile_from_date: date | None = None
 
     additional_context: tuple[str, ...] = ()
+
+    # Semaine sans aucun entraînement : adaptation de reprise à appliquer,
+    # et motif éventuel pour ne créer aucun programme.
+    restart_adaptation: object | None = None
+    idle_reason: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +127,14 @@ class WeeklyDebriefOrchestrationBatch:
         return sum(
             result.status
             is WeeklyDebriefOrchestrationStatus.NO_DEBRIEF
+            for result in self.results
+        )
+
+    @property
+    def planned_without_debrief(self) -> int:
+        return sum(
+            result.status
+            is WeeklyDebriefOrchestrationStatus.PLANNED_WITHOUT_DEBRIEF
             for result in self.results
         )
 
@@ -180,6 +196,12 @@ class WeeklyDebriefOrchestrator:
             )
 
         if context.completed_sessions_count == 0:
+            if context.planning_input is not None:
+                return self._plan_without_debrief(
+                    context,
+                    eligibility,
+                )
+
             return WeeklyDebriefOrchestrationResult(
                 athlete_profile_id=(
                     context.athlete_profile_id
@@ -189,7 +211,8 @@ class WeeklyDebriefOrchestrator:
                 ),
                 eligibility=eligibility.decision,
                 reason=(
-                    "Aucune séance réalisée cette semaine ; "
+                    context.idle_reason
+                    or "Aucune séance réalisée cette semaine ; "
                     "aucun débrief hebdomadaire n'est généré."
                 ),
             )
@@ -279,6 +302,47 @@ class WeeklyDebriefOrchestrator:
             status=status,
             eligibility=eligibility.decision,
             reason=eligibility.reason,
+        )
+
+    def _plan_without_debrief(
+        self,
+        context: WeeklyDebriefProfileContext,
+        eligibility,
+    ) -> WeeklyDebriefOrchestrationResult:
+        """Crée la semaine suivante quand il n'y a rien à débriefer."""
+
+        try:
+            self._planning_application_service.plan_without_debrief(
+                athlete_profile_id=context.athlete_profile_id,
+                closed_week_start=context.week_start,
+                planning_input=context.planning_input,
+                physiological_reference_date=(
+                    context.physiological_reference_date
+                ),
+                sport_disciplines=context.sport_disciplines,
+                reconcile_from_date=context.reconcile_from_date,
+                weekly_adaptation=context.restart_adaptation,
+                additional_context=context.additional_context,
+            )
+        except Exception as exc:
+            return WeeklyDebriefOrchestrationResult(
+                athlete_profile_id=context.athlete_profile_id,
+                status=WeeklyDebriefOrchestrationStatus.FAILED,
+                eligibility=eligibility.decision,
+                reason="Le programme suivant n'a pas pu être créé.",
+                error=f"{type(exc).__name__}: {exc}",
+            )
+
+        return WeeklyDebriefOrchestrationResult(
+            athlete_profile_id=context.athlete_profile_id,
+            status=(
+                WeeklyDebriefOrchestrationStatus.PLANNED_WITHOUT_DEBRIEF
+            ),
+            eligibility=eligibility.decision,
+            reason=(
+                "Aucune séance réalisée : pas de débrief, programme "
+                "suivant créé."
+            ),
         )
 
     def process_many(

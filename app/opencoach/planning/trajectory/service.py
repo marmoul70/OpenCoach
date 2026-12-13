@@ -813,7 +813,8 @@ def _apply_race_readiness(
         slots = shock.slots
         notes = notes + shock.notes
 
-    if envelope.phase is _TrainingPhase.TAPER:
+    if envelope.phase is _TrainingPhase.TAPER or readiness.race_week:
+        # Semaine de course comprise, même pour une course courte.
         slots = _freshen_taper_slots(
             slots,
             race_week=readiness.race_week,

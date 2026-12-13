@@ -113,7 +113,9 @@ def resolve_coaching_goal(
     active qu'à l'entrée dans son horizon nominal de préparation.
     """
 
-    if primary_race is None:
+    if primary_race is None or primary_race.date <= planning_date:
+        # Objectif couru le jour même (un lundi, par exemple) : la semaine ne
+        # prépare plus cette course, elle en organise la récupération.
         return CoachingGoalResolution(
             mode=CoachingGoalMode.MAINTENANCE,
             target_race=None,

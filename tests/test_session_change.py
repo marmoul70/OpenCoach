@@ -272,7 +272,8 @@ def test_plan_jours_libres_et_inversions_sans_condition_de_forme(env):
 
     assert ("exchange", day(3).isoformat()) in summary(options)
     assert [item["date"] for item in options if item["kind"] == "move"] == [
-        day(offset).isoformat() for offset in (0, 2, 3, 4, 5, 6)
+        # Pas de footing en plus le jour du seuil : on inverse seulement.
+        day(offset).isoformat() for offset in (0, 2, 4, 5, 6)
     ]
     assert sum(item["recommended"] for item in options) == 1
 

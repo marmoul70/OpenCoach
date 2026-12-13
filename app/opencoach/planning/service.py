@@ -33,6 +33,10 @@ CONSTRAINT_HISTORY_DAYS = 7
 # Courses de préparation lues quand aucun objectif principal n'est fixé.
 RACES_WITHOUT_GOAL_DAYS = 365
 
+# Courses qui suivent de près l'objectif : leur jour et leurs veilles comptent
+# dans la même semaine.
+RACES_AFTER_GOAL_DAYS = 13
+
 class PlanningContextService:
     """Construit le contexte consolidé utilisé par le moteur de planification."""
 
@@ -271,6 +275,7 @@ class PlanningContextService:
                 history_start_date,
                 (
                     primary_race.date
+                    + timedelta(days=RACES_AFTER_GOAL_DAYS)
                     if primary_race is not None
                     else planning_date
                     + timedelta(days=RACES_WITHOUT_GOAL_DAYS)
@@ -288,12 +293,25 @@ class PlanningContextService:
             if race.priority == "primary"
         )
 
-        return past_goals + tuple(
-            race
-            for race in races
+        # Second objectif juste après le premier : son jour et ses veilles
+        # doivent être gardés eux aussi.
+        close_goals = (
+            ()
             if primary_race is None
-            or race.date < primary_race.date
+            else tuple(
+                replace(race, priority="training")
+                for race in self.race_repository.list_races_between(
+                    athlete_profile_id,
+                    primary_race.date,
+                    primary_race.date + timedelta(days=RACES_AFTER_GOAL_DAYS),
+                )
+                if race.priority == "primary"
+                and race.status == "planned"
+                and race.id != primary_race.id
+            )
         )
+
+        return past_goals + close_goals + tuple(races)
 
     def _get_readiness(
         self,

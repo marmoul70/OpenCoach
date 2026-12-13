@@ -9,7 +9,7 @@ L'impact est évalué relativement à l'historique récent de l'athlète.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from opencoach.models import Race
@@ -417,3 +417,21 @@ def build_training_race_recovery_dates_for_races(
             recovery_dates
         )
     )
+
+
+# Objectif principal : l'affûtage allège déjà les semaines précédentes, seuls
+# les derniers jours sont protégés. Un court rappel de seuil reste possible
+# en début de semaine.
+_PRIMARY_PROTECTION_DAYS = 3
+
+
+def build_primary_race_protection_dates(
+    *,
+    race: Race,
+    history_metrics: TrainingHistoryMetrics,
+) -> tuple[date, ...]:
+    """Jours sans qualité ni renforcement avant l'objectif principal."""
+    return build_training_race_protection_dates(
+        race=replace(race, priority="training"),
+        history_metrics=history_metrics,
+    )[-_PRIMARY_PROTECTION_DAYS:]

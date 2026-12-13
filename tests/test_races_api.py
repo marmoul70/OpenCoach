@@ -773,7 +773,7 @@ def test_training_race_creation_does_not_refresh_current_week(
     response = client.post(
         "/api/races",
         json={
-            "date": "2027-06-20",
+            "date": (date.today() + timedelta(days=60)).isoformat(),
             "name": "Course préparation",
             "location": "Jura",
             "race_type": "trail",

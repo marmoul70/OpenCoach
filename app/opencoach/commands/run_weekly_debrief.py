@@ -117,6 +117,10 @@ def execute_application(
 
     if batch.failed:
         print()
+        for result in getattr(batch, "results", ()):
+            if getattr(result, "error", None):
+                # La cause part ainsi dans le journal des problèmes.
+                print(f"[ERREUR] {result.reason} {result.error}")
         print(
             "[ERREUR] Débrief hebdomadaire "
             "terminé avec "

@@ -398,6 +398,13 @@ bash ./scripts/maintenance/shellcheck.sh
    (`_progressive`) ; circuit chaise-côte 8 × 45 s, 10 × 45 s, 8 × 1 min, 10 × 1 min, 12 × 1 min au plus (`_WALL_SIT_PROGRESSION`).
    Veille d'une grosse sortie longue (≥ 2 h ou ≥ 600 m D+) toujours facile : `_protect_long_run_eve` (`trajectory/service.py`) échange, déplace
    ou remplace la séance dure, sans la mettre le lendemain d'une sortie longue.
+52. ✅ Relecture complète du moteur (2026-12-13), éprouvé par des saisons au hasard (profils, courses, oublis, actions en cours de semaine) ; un test
+   par bug dans `tests/test_engine_review.py`. Semaine perdue après une séance clé manquée en développement (charge plafonnée sous son minimum :
+   `load_min`/`load_max` suivent la cible) ; objectif principal couru un lundi ; **veilles de l'objectif principal protégées comme les autres** (trois derniers
+   jours, `build_primary_race_protection_dates`) ; course à moins de 14 jours, de préparation comprise = semaine en cours refaite (`api/races.py`), une erreur
+   de planning ne fait plus échouer l'enregistrement ; courses qui suivent l'objectif de moins de 14 jours prises en compte ; programme recréé à la fin
+   d'un arrêt de plus de quatre semaines (`returning_from_stop`) ; pas de doublon quand la semaine est refaite autour d'une séance déplacée ; qualité
+   ≤ 90 min, renforcement ≥ 15 min ; plus de footing ajouté le jour d'une grosse séance ; la cause d'un échec du dimanche part dans le journal.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

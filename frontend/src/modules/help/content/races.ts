@@ -36,7 +36,7 @@ export const RACE_TOPICS: HelpTopic[] = [
       'Le coach avance vers chaque course à tour de rôle. Pour une course longue, les séances se rapprochent d’elle environ sept semaines avant ; pour une course courte, quatre semaines avant.',
       'La sortie longue s’allonge d’environ 10 % à la fois. Si le délai est trop court pour la durée idéale, le coach vise ce qui est atteignable sans brûler d’étape.',
       'Le message « préparation trop courte » signale que la course est proche : elle est gardée, mais le coach a peu de temps pour te préparer.',
-      'Une course ajoutée ou modifiée compte pour les prochaines semaines créées.',
+      'Une course ajoutée ou modifiée compte pour les prochaines semaines créées. Si elle a lieu dans les deux semaines, ta semaine en cours est refaite tout de suite : pas de séance le jour de la course, et des veilles légères.',
     ],
     related: ['race', 'calendar', 'plan'],
   },

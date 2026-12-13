@@ -69,6 +69,7 @@ from opencoach.planning.trajectory.service import (
     CurrentWeekCoachingInput,
 )
 from opencoach.planning.trajectory.race_impact import (
+    build_primary_race_protection_dates,
     build_training_race_events,
     build_training_race_protection_dates_for_races,
     build_training_race_recovery_dates_for_races,
@@ -319,20 +320,37 @@ class WeeklyPlanningContextBuilder:
             )
         )
 
+        # L'objectif principal compte comme les autres : sans lui, rien ne
+        # protégeait la veille de la course la plus importante.
+        goal_race = (
+            context.primary_race
+            if context.primary_race is not None
+            and context.primary_race.distance_km
+            else None
+        )
+
         reserved_race_dates = tuple(
             race.date
             for race in context.training_races
             if race.status == "planned"
-        )
+        ) + ((goal_race.date,) if goal_race is not None else ())
 
-        race_protection_dates = (
-            build_training_race_protection_dates_for_races(
-                races=(
-                    context.training_races
-                ),
-                history_metrics=(
-                    history_metrics
-                ),
+        race_protection_dates = tuple(
+            sorted(
+                {
+                    *build_training_race_protection_dates_for_races(
+                        races=context.training_races,
+                        history_metrics=history_metrics,
+                    ),
+                    *(
+                        build_primary_race_protection_dates(
+                            race=goal_race,
+                            history_metrics=history_metrics,
+                        )
+                        if goal_race is not None
+                        else ()
+                    ),
+                }
             )
         )
 
@@ -342,9 +360,8 @@ class WeeklyPlanningContextBuilder:
                     context.training_races
                     # L'objectif principal demande au moins autant de repos.
                     + (
-                        (replace(context.primary_race, priority="training"),)
-                        if context.primary_race is not None
-                        and context.primary_race.distance_km
+                        (replace(goal_race, priority="training"),)
+                        if goal_race is not None
                         else ()
                     )
                 ),

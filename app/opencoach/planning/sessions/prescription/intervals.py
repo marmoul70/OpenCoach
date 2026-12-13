@@ -770,6 +770,17 @@ def _build_threshold(
 
     elif phase is TrainingPhase.BUILD:
         candidates = (
+            # Séance courte : des blocs courts plutôt qu'un bloc unique.
+            _minutes_interval(
+                repetitions=2,
+                work=8,
+                recovery=2,
+            ),
+            _minutes_interval(
+                repetitions=3,
+                work=6,
+                recovery=2,
+            ),
             _minutes_interval(
                 repetitions=3,
                 work=8,
@@ -789,6 +800,17 @@ def _build_threshold(
 
     else:
         candidates = (
+            # Séance courte : des blocs courts plutôt qu'un bloc unique.
+            _minutes_interval(
+                repetitions=2,
+                work=8,
+                recovery=2,
+            ),
+            _minutes_interval(
+                repetitions=3,
+                work=6,
+                recovery=2,
+            ),
             _minutes_interval(
                 repetitions=3,
                 work=10,

@@ -25,7 +25,7 @@ from opencoach.database.models.weekly_training_plan import WeeklyTrainingPlan
 from opencoach.database.repositories.sql_training_session import SqlTrainingSessionRepository
 from opencoach.models import TrainingSession
 from opencoach.planning.course_terrain import CourseTerrain
-from opencoach.planning.sessions.athlete_swap import SWAP_MARKER
+from opencoach.planning.sessions.athlete_swap import MOVE_MARKER, SWAP_MARKER
 from opencoach.planning.sessions.variant_preferences import VariantPreferences
 from opencoach.planning.physiology.snapshot import PhysiologicalCalibrationSnapshot
 from opencoach.planning.sessions.generator_port import SessionGenerationRequest
@@ -131,6 +131,12 @@ class SessionSwapService:
         session = self._swappable(session_id)
         original_type = (session.prescription or {}).get(SWAP_MARKER, {}).get("original_type", session.type)
         candidate = chosen.session
+        # Séance déjà déplacée par l'athlète : sa date reste un choix.
+        moved = {
+            MOVE_MARKER: value
+            for value in [(session.prescription or {}).get(MOVE_MARKER)]
+            if value is not None
+        }
         for field in (
             "type", "sport_type", "title", "description", "duration_minutes", "distance_km",
             "elevation_gain_m", "intensity", "heart_rate_zone",
@@ -138,6 +144,7 @@ class SessionSwapService:
             setattr(session, field, getattr(candidate, field))
         session.prescription = {
             **(candidate.prescription or {}),
+            **moved,
             SWAP_MARKER: {
                 "original_type": original_type,
                 "key": key,

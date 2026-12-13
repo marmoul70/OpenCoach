@@ -324,7 +324,7 @@ bash ./scripts/maintenance/shellcheck.sh
    par la carte de Forme (`health/Endurance/`, `GET /api/training-stats/endurance`), l'analyse d'une sortie, le débrief, « Pour toi »
    et le mot du coach. L'athlète ne veut pas de saisie à la main (suivi du ravitaillement refusé).
 39. ✅ Page Navigation (`/navigation`, `/navigation/new`, `/navigation/<id>`, `modules/navigation/`) : dessiner, ouvrir, modifier et exporter
-   un GPX sur carte Leaflet (fonds Relief OpenTopoMap, Plan IGN, Photo IGN, OpenStreetMap : `mapLayers.ts`, CSP `img-src`). Un parcours
+   un GPX sur carte Leaflet (fonds Sentiers OpenHikingMap par défaut, Relief OpenTopoMap, Plan IGN, Photo IGN, OpenStreetMap : `mapLayers.ts`, CSP `img-src`). Un parcours
    (table `planned_routes`, migration `a4c6e8b0d2f3`) = points (`anchors`) + un tronçon figé entre deux points (`legs`) : déplacer un point
    ne recalcule que ses voisins, un GPX importé est découpé tous les ~400 m ou plus (`planning/planned_route.py`). Tronçons par les
    chemins via BRouter (point 41) ou en ligne droite (altitude IGN),

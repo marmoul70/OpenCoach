@@ -150,6 +150,7 @@ class SuggestionJob:
     athlete_profile_id: UUID
     distance_km: float
     elevation_gain_m: float
+    tolerance: float
     pace: OutingPace
     created: float = field(default_factory=time.monotonic)
     step: int = 0
@@ -176,11 +177,12 @@ def start_job(
     start: tuple[float, float],
     distance_km: float,
     elevation_gain_m: float,
+    tolerance: float,
     pace: OutingPace,
 ) -> SuggestionJob:
     """Lance une recherche ; celle en cours du même athlète est abandonnée."""
 
-    job = SuggestionJob(uuid4(), athlete_profile_id, distance_km, elevation_gain_m, pace)
+    job = SuggestionJob(uuid4(), athlete_profile_id, distance_km, elevation_gain_m, tolerance, pace)
     with _lock:
         for key, other in list(_jobs.items()):
             if other.athlete_profile_id == athlete_profile_id:
@@ -217,6 +219,7 @@ def _run(job: SuggestionJob, start: tuple[float, float]) -> None:
             elevation_gain_m=job.elevation_gain_m,
             elevations=elevations,
             route=loop_router(),
+            tolerance=job.tolerance,
             progress=progress,
         )
         if not job.suggestions:

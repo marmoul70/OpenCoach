@@ -15,7 +15,7 @@ from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.base import Base
 from opencoach.database.models import AthleteProfile, User
 from opencoach.database.session import get_db
-from opencoach.integrations.route_planner import RouteLegError, straight_leg, trail_leg
+from opencoach.integrations.route_planner import RouteLegError, elevations, straight_leg, trail_leg
 from opencoach.planning.planned_route import build_gpx, import_route, join_legs
 from opencoach.planning.race_course import parse_gpx
 
@@ -57,14 +57,33 @@ def test_troncon_impossible_explique():
         trail_leg(A, (47.0, 5.0), fetch=answer())
 
 
+def test_altitude_ign_puis_secours_limite():
+    """Open-Meteo, au quota partagé avec la météo, ne reçoit que les manques."""
+    asked = []
+
+    def ign(url, body):
+        count = len(body["lat"].split("|"))
+        return httpx.Response(200, json={"elevations": [-99999.0] + [400.0] * (count - 1)}, request=httpx.Request("POST", url))
+
+    def meteo(url, params):
+        asked.append(len(params["latitude"].split(",")))
+        return httpx.Response(200, json={"elevation": [500.0] * asked[-1]}, request=httpx.Request("GET", url))
+
+    assert elevations([A, B], fetch=meteo, post=ign) == [500.0, 400.0]
+    assert asked == [1]
+    # Toute une grille hors de France : pas d'envoi en masse.
+    assert elevations([A] * 400, fetch=meteo, post=answer(500, {})) == [None] * 400
+    assert asked == [1]
+
+
 def test_ligne_droite_avec_ou_sans_altitude():
-    def elevations(url, params):
+    def open_meteo(url, params):
         count = len(params["latitude"].split(","))
         return httpx.Response(200, json={"elevation": [500.0] * count}, request=httpx.Request("GET", url))
 
-    points = straight_leg(A, B, fetch=elevations)
+    points = straight_leg(A, B, fetch=open_meteo, post=answer(500, {}))
     assert points[0] == (45.0, 5.0, 500.0) and points[-1] == (45.01, 5.0, 500.0)
-    assert straight_leg(A, B, fetch=answer(500, {}))[0] == (45.0, 5.0, None)
+    assert straight_leg(A, B, fetch=answer(500, {}), post=answer(500, {}))[0] == (45.0, 5.0, None)
 
 
 # --- GPX -------------------------------------------------------------------

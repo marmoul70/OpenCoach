@@ -24,6 +24,7 @@ import { RouteThumbnail } from './RouteThumbnail'
 
 
 const FORM_KEY = 'opencoach.navigation.suggest'
+const TOLERANCES = [10, 15, 20]
 const POLL_MS = 1500
 const FIELD = 'mt-1 block min-h-11 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[16px] font-medium text-[var(--oc-text)]'
 const LABEL = 'block text-[13px] font-semibold text-[var(--oc-muted)]'
@@ -33,11 +34,12 @@ interface Form {
   sessionId: string
   distance: string
   gain: string
+  tolerance: number
   /** Dernière recherche, retrouvée au retour de l'éditeur. */
   jobId: string | null
 }
 
-const EMPTY: Form = { start: null, sessionId: '', distance: '', gain: '', jobId: null }
+const EMPTY: Form = { start: null, sessionId: '', distance: '', gain: '', tolerance: 15, jobId: null }
 
 function savedForm(): Form {
   try {
@@ -137,7 +139,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
     setError(null)
     setStarting(true)
     try {
-      const next = await startSuggestions(form.start.position, distance, gain)
+      const next = await startSuggestions(form.start.position, distance, gain, form.tolerance)
       setJob(next)
       setForm(current => ({ ...current, jobId: next.id }))
     } catch (reason) {
@@ -161,7 +163,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
 
       <form onSubmit={event => void submit(event)} className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
         <CardWatermark variant="strata" />
-        <div className="grid max-w-[620px] gap-4">
+        <div className="grid max-w-[620px] grid-cols-1 gap-4">
           {targets.length > 0 && (
             <label className={LABEL}>
               Pour quelle sortie ?
@@ -197,6 +199,14 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
               <input inputMode="numeric" value={form.gain} onChange={event => setForm(current => ({ ...current, gain: event.target.value }))} placeholder="500" className={FIELD} />
             </label>
           </div>
+          <div>
+            <p className={LABEL} id="route-tolerance">Écart accepté sur la distance et le D+</p>
+            <div className="mt-1 grid max-w-[300px] grid-cols-3 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1" role="group" aria-labelledby="route-tolerance">
+              {TOLERANCES.map(value => (
+                <button key={value} type="button" aria-pressed={form.tolerance === value} onClick={() => setForm(current => ({ ...current, tolerance: value }))} className={`min-h-10 rounded-[9px] text-[14px] font-semibold ${form.tolerance === value ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-text-secondary)]'}`}>± {value} %</button>
+              ))}
+            </div>
+          </div>
           {target && (
             <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
               Distance calculée pour {duration(target.duration_minutes)} à ton allure habituelle.
@@ -226,7 +236,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
             {job.done && job.problem && <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-6 text-center text-[14px] text-[var(--oc-muted)]">{job.problem}</p>}
             {job.done && job.suggestions.length > 0 && (
               <p className="text-[14px] text-[var(--oc-text-secondary)]">
-                Demandé : {number(job.distance_km, 1)} km et {number(job.elevation_gain_m)} m D+. {reliefNote(job)}
+                Demandé : {number(job.distance_km, 1)} km et {number(job.elevation_gain_m)} m D+, à ± {job.tolerance_percent} %. {resultNote(job)}
               </p>
             )}
           </div>
@@ -240,6 +250,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
                     <span className="block text-[14px] font-semibold tabular-nums text-[var(--oc-text)]">{suggestion.elevation_gain_m === null ? 'D+ inconnu' : `${number(suggestion.elevation_gain_m)} m D+`}</span>
                     <span className="mt-1 block text-[13px] text-[var(--oc-muted)]">≈ {duration(suggestion.estimated_minutes)}</span>
                     {suggestion.path_percent !== null && <span className="block text-[13px] text-[var(--oc-muted)]">{suggestion.path_percent} % de chemins</span>}
+                    {job.done && !suggestion.within_tolerance && <span className="block text-[13px] font-semibold text-[var(--oc-text-secondary)]">Hors de l’écart choisi</span>}
                     <span className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--oc-accent)]">Voir sur la carte<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
                   </span>
                 </button>
@@ -262,12 +273,12 @@ function withTarget(form: Form, target: SessionTarget): Form {
   }
 }
 
-/** Dit franchement quand le terrain ne permet pas le dénivelé demandé. */
-function reliefNote(job: SuggestionJob): string {
-  const gains = job.suggestions.map(item => item.elevation_gain_m).filter((gain): gain is number => gain !== null)
-  if (gains.length === 0) return ''
-  const margin = Math.max(80, job.elevation_gain_m * 0.25)
-  if (gains.every(gain => gain < job.elevation_gain_m - margin)) return 'Je n’ai pas trouvé plus de relief depuis ce départ.'
-  if (gains.every(gain => gain > job.elevation_gain_m + margin)) return 'Je n’ai pas trouvé moins vallonné depuis ce départ.'
-  return ''
+/** Dit franchement quand aucune boucle ne tient dans l'écart choisi. */
+function resultNote(job: SuggestionJob): string {
+  if (job.suggestions.some(item => item.within_tolerance)) return ''
+  const gains = job.suggestions.map(item => item.elevation_gain_m ?? 0)
+  const margin = Math.max(50, job.elevation_gain_m * job.tolerance_percent / 100)
+  if (gains.every(gain => gain < job.elevation_gain_m - margin)) return 'Rien d’aussi vallonné depuis ce départ : voici le plus proche.'
+  if (gains.every(gain => gain > job.elevation_gain_m + margin)) return 'Rien d’aussi plat depuis ce départ : voici le plus proche.'
+  return 'Aucune boucle ne tient dans cet écart : voici les plus proches.'
 }

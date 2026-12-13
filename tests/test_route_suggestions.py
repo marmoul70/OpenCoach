@@ -19,7 +19,7 @@ from opencoach.database.models import Activity, AthleteProfile, TrainingSession,
 from opencoach.database.session import get_db
 from opencoach.integrations.route_planner import RouteServiceError, loop_router, search_places, trail_route
 from opencoach.planning.race_course import haversine_m
-from opencoach.planning.route_suggestion import RoutedTrack, remove_dead_ends, suggest_loops
+from opencoach.planning.route_suggestion import RoutedTrack, remove_dead_ends, suggest_loops, within_tolerance
 
 START = (45.0, 5.0)
 
@@ -65,6 +65,9 @@ def test_boucles_proches_de_la_demande_et_differentes():
     assert found[0].distance_km == pytest.approx(15, rel=0.06)
     assert found[0].elevation_gain_m == pytest.approx(200, abs=70)
     assert found[0].path_share == 0.8
+    assert all(item.within for item in found)
+    # Trois boucles dans la tolérance : inutile d'épuiser les calculs.
+    assert len(calls) < 11
     assert len({item.heading for item in found}) == 3
 
 
@@ -99,6 +102,16 @@ def test_les_impasses_sont_retirees():
     a, b, c, d = [(45.0 + index / 1000, 5.0, None) for index in range(4)]
     side = (45.001, 5.001, None)
     assert remove_dead_ends([a, b, side, b, c, d]) == [a, b, c, d]
+
+
+def test_tolerance():
+    assert within_tolerance(17.0, 400, 20, 400, 0.15)
+    assert not within_tolerance(16.9, 400, 20, 400, 0.15)
+    assert within_tolerance(20, 480, 20, 400, 0.2)
+    assert not within_tolerance(20, 461, 20, 400, 0.15)
+    # Parcours plat : 50 m de marge, pas zéro.
+    assert within_tolerance(10, 50, 10, 0, 0.1)
+    assert not within_tolerance(10, None, 10, 0, 0.1)
 
 
 # --- Services extérieurs ------------------------------------------------------
@@ -223,6 +236,8 @@ def test_recherche_par_l_api_et_enregistrement(setup):
     assert best["estimated_minutes"] > 60 and best["path_percent"] == 80
     assert len(best["legs"]) == len(best["anchors"]) - 1 <= 13
 
+    assert body["tolerance_percent"] == 15 and best["within_tolerance"] is True
+
     # Une proposition s'enregistre telle quelle.
     draft = {"name": "Dimanche", "anchors": best["anchors"], "legs": best["legs"]}
     assert client.post("/api/routes", json=draft).json()["distance_km"] == pytest.approx(best["distance_km"], abs=0.05)
@@ -240,6 +255,8 @@ def test_recherche_refusee_ou_en_panne(setup, monkeypatch):
         def route(positions):
             raise RouteServiceError("Le calcul d'itinéraire ne répond pas.")
         return route
+
+    assert client.post("/api/routes/suggestions", json={**body, "distance_km": 10, "tolerance_percent": 50}).status_code == 422
 
     monkeypatch.setattr(service, "loop_router", down)
     result = client.post("/api/routes/suggestions", json={**body, "distance_km": 10}).json()

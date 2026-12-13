@@ -53,6 +53,7 @@ export interface RouteSuggestion {
   elevation_loss_m: number | null
   estimated_minutes: number
   path_percent: number | null
+  within_tolerance: boolean
   preview: Position[]
   anchors: Position[]
   legs: RouteLeg[]
@@ -62,6 +63,7 @@ export interface SuggestionJob {
   id: string
   distance_km: number
   elevation_gain_m: number
+  tolerance_percent: number
   done: boolean
   percent: number
   problem: string | null
@@ -144,11 +146,11 @@ export async function fetchSessionTargets(): Promise<SessionTarget[]> {
   return (await request('/api/routes/session-targets', 'Impossible de lire tes séances.')).json()
 }
 
-export async function startSuggestions(start: Position, distanceKm: number, elevationGainM: number): Promise<SuggestionJob> {
+export async function startSuggestions(start: Position, distanceKm: number, elevationGainM: number, tolerancePercent: number): Promise<SuggestionJob> {
   const response = await request('/api/routes/suggestions', 'Impossible de lancer la recherche.', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ start, distance_km: distanceKm, elevation_gain_m: elevationGainM }),
+    body: JSON.stringify({ start, distance_km: distanceKm, elevation_gain_m: elevationGainM, tolerance_percent: tolerancePercent }),
   })
   return response.json()
 }

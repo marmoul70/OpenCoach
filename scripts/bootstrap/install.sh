@@ -7,6 +7,7 @@
 # Usage :
 #   sudo ./scripts/bootstrap/install.sh
 #   sudo ./scripts/bootstrap/install.sh --dev
+#   sudo ./scripts/bootstrap/install.sh --without-routing
 
 set -Eeuo pipefail
 
@@ -26,6 +27,7 @@ source "$PROJECT_ROOT/scripts/lib/log.sh"
 
 
 DEV_REQUESTED=0
+ROUTING_REQUESTED=1
 
 
 show_help() {
@@ -40,6 +42,8 @@ show_help() {
     printf '%s\n' \
         "  --dev       Installe également les dépendances de développement."
     printf '%s\n' \
+        "  --without-routing  N'installe pas le calcul d'itinéraires (environ 1 Go)."
+    printf '%s\n' \
         "  --help      Affiche cette aide."
 }
 
@@ -49,6 +53,10 @@ parse_arguments() {
         case "$1" in
             "--dev")
                 DEV_REQUESTED=1
+                ;;
+
+            "--without-routing")
+                ROUTING_REQUESTED=0
                 ;;
 
             "--help"|"-h")
@@ -190,6 +198,17 @@ main() {
 
     log_success \
         "Services OpenCoach installés et configurés."
+
+    user_tools_arguments=("${application_arguments[@]}")
+
+    if (( ROUTING_REQUESTED == 0 )); then
+        user_tools_arguments+=(
+            "--without-routing"
+        )
+    fi
+
+    "$BOOTSTRAP_DIR/install-user-tools.sh" \
+        "${user_tools_arguments[@]}"
 
     log_access_information
 

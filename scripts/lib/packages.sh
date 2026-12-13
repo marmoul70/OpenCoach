@@ -15,6 +15,9 @@ readonly OPENCOACH_REQUIRED_PACKAGES=(
     nginx
     curl
     ca-certificates
+    # Services de l'utilisateur (calcul d'itinéraires).
+    libpam-systemd
+    dbus-user-session
 )
 
 readonly OPENCOACH_DEV_PACKAGES=(

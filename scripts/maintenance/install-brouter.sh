@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Installe le calcul d'itinéraires BRouter pour l'utilisateur courant, sans sudo :
 # Java (Temurin), BRouter et les cartes de France, dans ~/.local/opt/brouter.
-# Rejouable : ne retélécharge que ce qui manque ou a changé.
-#   --maps-only : rafraîchit seulement les cartes (timer mensuel).
+# Rejouable : ne télécharge que ce qui manque.
+#   --maps-only : remplace les cartes qui ont changé (timer mensuel).
 set -euo pipefail
 
 BROUTER_VERSION="1.7.10"
@@ -22,6 +22,18 @@ UNITS="${HOME}/.config/systemd/user"
 if [[ "${EUID}" -eq 0 ]]; then
   echo "À lancer avec le compte habituel, sans sudo." >&2
   exit 1
+fi
+
+if [[ "$(uname -m)" != "x86_64" ]]; then
+  echo "Seul un processeur x86_64 est prévu." >&2
+  exit 1
+fi
+if [[ ! -d "${TARGET}/segments4" ]]; then
+  free_mb="$(df --output=avail -m "${HOME}" | tail -n 1 | tr -d ' ')"
+  if ((free_mb < 2500)); then
+    echo "Espace disque insuffisant : ${free_mb} Mo libres, 2500 Mo nécessaires." >&2
+    exit 1
+  fi
 fi
 
 WORK="$(mktemp -d)"
@@ -59,10 +71,13 @@ install_software() {
 
 # Une carte à la fois, remplacée seulement une fois complète.
 install_maps() {
-  local map file partial
+  local refresh="$1" map file partial
   for map in "${MAPS[@]}"; do
     file="${TARGET}/segments4/${map}.rd5"
     partial="${file}.part"
+    if [[ -f "${file}" && "${refresh}" != "refresh" ]]; then
+      continue
+    fi
     rm -f "${partial}"
     if [[ -f "${file}" ]]; then
       curl -fsSL --retry 3 -R -z "${file}" -o "${partial}" "${MAPS_URL}/${map}.rd5"
@@ -89,16 +104,17 @@ install_units() {
   systemctl --user daemon-reload
   systemctl --user enable --now opencoach-brouter.service opencoach-brouter-maps.timer
   # Sans cela, le service s'arrêterait à la fermeture de la session.
-  loginctl enable-linger || echo "À faire une fois : sudo loginctl enable-linger ${USER}" >&2
+  [[ "$(loginctl show-user "${USER}" -p Linger --value 2>/dev/null)" == "yes" ]] \
+    || loginctl enable-linger || echo "À faire une fois : sudo loginctl enable-linger ${USER}" >&2
 }
 
 mkdir -p "${TARGET}/segments4"
 if [[ "${1:-}" != "--maps-only" ]]; then
   install_software
-fi
-install_maps
-if [[ "${1:-}" != "--maps-only" ]]; then
+  install_maps missing
   install_units
+else
+  install_maps refresh
 fi
 systemctl --user restart opencoach-brouter.service
 echo "BRouter installé dans ${TARGET}."

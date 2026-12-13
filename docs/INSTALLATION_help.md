@@ -19,7 +19,8 @@ OpenCoach comprend principalement :
 - un frontend React / TypeScript / Vite ;
 - Nginx pour servir le frontend et faire reverse proxy vers l’API ;
 - des unités systemd pour les services OpenCoach ;
-- un timer de synchronisation Intervals.icu.
+- des timers (synchronisations COROS et Intervals.icu, santé, rappels, débrief, sauvegarde) ;
+- BRouter, le calcul d’itinéraires de la page Navigation, en service de l’utilisateur (`127.0.0.1:17777`).
 
 En exploitation, le backend FastAPI écoute uniquement sur l’interface locale :
 
@@ -235,6 +236,12 @@ Installation des services
         +--> Nginx
         |
         v
+Outils du compte utilisateur
+        |
+        +--> Java, BRouter et cartes de France
+        +--> Node.js 22 (--dev seulement)
+        |
+        v
 OpenCoach opérationnel
 ```
 
@@ -295,6 +302,37 @@ Il prend notamment en charge :
 - l’activation des services.
 
 Ce sous-script est normalement appelé automatiquement.
+
+---
+
+## 6 bis. Calcul d’itinéraires et outils du compte
+
+Le script :
+
+```bash
+sudo ./scripts/bootstrap/install-user-tools.sh
+```
+
+est appelé à la fin de `install.sh` et de `upgrade.sh`. Il installe, dans le compte propriétaire du projet :
+
+- Java (Temurin), BRouter et les cartes de France dans `~/.local/opt/brouter` (environ 1 Go, 2,5 Go libres demandés) ;
+- le service `opencoach-brouter` et la mise à jour mensuelle des cartes, actifs sans session ouverte (`loginctl enable-linger`) ;
+- avec `--dev`, Node.js 22 dans `~/.local/opt`, exigé par les tests du frontend (le Node 20 de Debian suffit à construire l’application).
+
+Les versions sont fixées et contrôlées par empreinte SHA-256. Les cartes déjà présentes ne sont pas retéléchargées.
+Un échec n’interrompt pas l’installation : OpenCoach utilise alors le service public brouter.de.
+L’option `--without-routing` de `install.sh` et `upgrade.sh` évite ce téléchargement.
+
+Vérifier le service, sans sudo :
+
+```bash
+systemctl --user status opencoach-brouter.service --no-pager
+```
+
+### Ce qui reste à faire à la main
+
+- **Accès depuis Internet** : `cloudflared` s’installe depuis le dépôt de Cloudflare avec le jeton du tunnel, qui est un secret et n’a pas sa place dans le dépôt.
+- **Copie des sauvegardes hors de la VM** : voir la section 18.
 
 ---
 

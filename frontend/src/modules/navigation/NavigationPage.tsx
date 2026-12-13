@@ -1,15 +1,17 @@
 /** Page Navigation : mes parcours, et l'éditeur sur carte. */
 
-import { ChevronRight, Plus, Upload } from 'lucide-react'
+import { ChevronRight, Plus, Sparkles, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { CardWatermark } from '../../components/ui/CardWatermark'
 import { useToast } from '../../components/ui/ToastProvider'
 import { PageHeader } from '../../design-system/components/PageHeader'
-import { isNavigationPath, NEW_ROUTE, navigationPath, parseNavigationPath } from './navigationRoute'
-import { fetchRoute, fetchRoutes, importGpx, type Position, type RouteDraft, type RouteSummary } from './routeApi'
+import { isNavigationPath, NEW_ROUTE, navigationPath, SUGGEST_ROUTE, parseNavigationPath } from './navigationRoute'
+import { fetchRoute, fetchRoutes, importGpx, type RouteDraft, type RouteSummary } from './routeApi'
 import { RouteEditor } from './RouteEditor'
+import { RouteSuggestions } from './RouteSuggestions'
+import { RouteThumbnail } from './RouteThumbnail'
 
 
 interface Opened {
@@ -17,6 +19,8 @@ interface Opened {
   key: string
   id: string | null
   draft: RouteDraft | null
+  /** Boucle proposée : le retour ramène aux propositions. */
+  suggested?: boolean
 }
 
 const currentId = () => parseNavigationPath(window.location.pathname)
@@ -60,6 +64,10 @@ export function NavigationPage() {
     }
     if (openedId === routeId) return
     setError(null)
+    if (routeId === SUGGEST_ROUTE) {
+      setOpened(null)
+      return
+    }
     if (routeId === NEW_ROUTE) {
       setOpened({ key: NEW_ROUTE, id: null, draft: null })
       return
@@ -84,9 +92,18 @@ export function NavigationPage() {
 
   return (
     <main className="oc-app-shell min-h-screen">
-      <div className={`mx-auto space-y-3 px-3 py-4 pb-28 sm:px-5 lg:py-5 lg:pb-8 ${routeId ? 'max-w-[1500px]' : 'max-w-[1120px]'}`}>
+      <div className={`mx-auto space-y-3 px-3 py-4 pb-28 sm:px-5 lg:py-5 lg:pb-8 ${routeId && routeId !== SUGGEST_ROUTE ? 'max-w-[1500px]' : 'max-w-[1120px]'}`}>
         {!routeId && <RouteList onOpen={go} onFile={openFile} />}
-        {routeId && !opened && !error && <LoadingBar />}
+        {routeId === SUGGEST_ROUTE && (
+          <RouteSuggestions
+            onBack={() => go(null)}
+            onChoose={draft => {
+              setOpened({ key: `suggest-${Date.now()}`, id: null, draft, suggested: true })
+              go(NEW_ROUTE)
+            }}
+          />
+        )}
+        {routeId && routeId !== SUGGEST_ROUTE && !opened && !error && <LoadingBar />}
         {routeId && error && (
           <div className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">
             <p>{error}</p>
@@ -99,12 +116,13 @@ export function NavigationPage() {
             routeId={opened.id}
             initial={opened.draft}
             guard={guard}
+            backLabel={opened.suggested ? 'Propositions' : 'Mes parcours'}
             onSaved={route => {
               if (opened.id === route.id) return
               setOpened({ ...opened, id: route.id })
               go(route.id, true)
             }}
-            onClose={() => go(null)}
+            onClose={() => go(opened.suggested ? SUGGEST_ROUTE : null)}
           />
         )}
       </div>
@@ -133,10 +151,13 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
       <section aria-label="Nouveau parcours" className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
         <CardWatermark variant="strata" />
         <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Nouveau parcours</h2>
-        <p className="mt-1 max-w-[46ch] text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">Pose des points : le tracé suit les sentiers, avec la distance, le dénivelé et le profil.</p>
+        <p className="mt-1 max-w-[46ch] text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">Pose des points sur la carte, ou laisse le coach proposer une boucle selon ta séance.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" onClick={() => onOpen(NEW_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white">
             <Plus className="h-4 w-4" aria-hidden="true" />Dessiner
+          </button>
+          <button type="button" onClick={() => onOpen(SUGGEST_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)]">
+            <Sparkles className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />Proposer une boucle
           </button>
           <button type="button" disabled={importing} onClick={() => input.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-50">
             <Upload className="h-4 w-4" aria-hidden="true" />{importing ? 'Lecture…' : 'Ouvrir un GPX'}
@@ -181,27 +202,5 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
         ))}
       </ul>
     </>
-  )
-}
-
-
-/** Forme du parcours, sans fond de carte. */
-function RouteThumbnail({ preview }: { preview: Position[] }) {
-  const squeeze = Math.cos((preview[0]?.[0] ?? 0) * Math.PI / 180)
-  const points = preview.map(([latitude, longitude]) => [longitude * squeeze, -latitude])
-  const xs = points.map(point => point[0])
-  const ys = points.map(point => point[1])
-  const left = Math.min(...xs)
-  const top = Math.min(...ys)
-  const width = Math.max(...xs) - left
-  const height = Math.max(...ys) - top
-  const scale = 48 / Math.max(width, height, 1e-6)
-  const path = points
-    .map(([x, y]) => `${(32 + (x - left - width / 2) * scale).toFixed(1)},${(32 + (y - top - height / 2) * scale).toFixed(1)}`)
-    .join(' ')
-  return (
-    <svg viewBox="0 0 64 64" className="h-16 w-16 shrink-0 rounded-[10px] bg-[var(--oc-surface-muted)]" aria-hidden="true">
-      <polyline points={path} fill="none" stroke="var(--oc-accent)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
   )
 }

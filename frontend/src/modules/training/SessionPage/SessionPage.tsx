@@ -6,7 +6,7 @@
 
 import '../TrainingDetailsV3.css'
 
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Map as MapIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
@@ -18,6 +18,7 @@ import { CARD, CARD_TITLE } from '../../activities/ActivityDetailPage/styles'
 import { activityPath, type ActivityRef } from '../../activities/activityRoute'
 import { ActivityStreamsSection } from '../../activities/ActivityStreams/ActivityStreamsSection'
 import { GuidedStrengthButton } from '../GuidedStrength/GuidedStrengthButton'
+import { openRouteSuggestion } from '../../navigation/navigationRoute'
 import { openSessionPage } from '../sessionRoute'
 import { ActivitySection } from '../TrainingDetails/ActivitySection'
 import { DebriefSection } from '../TrainingDetails/DebriefSection'
@@ -35,6 +36,8 @@ import { useSessionPage } from './useSessionPage'
 
 
 const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
+
+const OUTDOOR_RUNS = new Set(['Run', 'TrailRun', 'Trail', 'Course extérieure'])
 
 
 export function SessionPage({ sessionId }: { sessionId: string }) {
@@ -186,6 +189,16 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                   onChanged={page.swapped}
                 />
                 <SessionSwapButton session={session} onSwapped={page.swapped} />
+                {OUTDOOR_RUNS.has(session.sportType ?? '') && (
+                  <button
+                    type="button"
+                    onClick={() => openRouteSuggestion(session.id)}
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--oc-border)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]"
+                  >
+                    <MapIcon className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
+                    Proposer un parcours
+                  </button>
+                )}
               </section>
             </div>
           )}

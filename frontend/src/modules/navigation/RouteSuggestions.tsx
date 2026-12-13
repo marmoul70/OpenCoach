@@ -1,0 +1,273 @@
+/**
+ * Boucles proposées : départ, distance et D+ (repris d'une séance prévue
+ * ou choisis), recherche suivie en direct, puis ouverture dans l'éditeur.
+ */
+
+import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+
+import { CardWatermark } from '../../components/ui/CardWatermark'
+import { useToast } from '../../components/ui/ToastProvider'
+import { PageHeader } from '../../design-system/components/PageHeader'
+import { PlaceSearch } from './PlaceSearch'
+import {
+  fetchSessionTargets,
+  fetchSuggestions,
+  startSuggestions,
+  type Place,
+  type RouteDraft,
+  type RouteSuggestion,
+  type SessionTarget,
+  type SuggestionJob,
+} from './routeApi'
+import { RouteThumbnail } from './RouteThumbnail'
+
+
+const FORM_KEY = 'opencoach.navigation.suggest'
+const POLL_MS = 1500
+const FIELD = 'mt-1 block min-h-11 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[16px] font-medium text-[var(--oc-text)]'
+const LABEL = 'block text-[13px] font-semibold text-[var(--oc-muted)]'
+
+interface Form {
+  start: Place | null
+  sessionId: string
+  distance: string
+  gain: string
+  /** Dernière recherche, retrouvée au retour de l'éditeur. */
+  jobId: string | null
+}
+
+const EMPTY: Form = { start: null, sessionId: '', distance: '', gain: '', jobId: null }
+
+function savedForm(): Form {
+  try {
+    return { ...EMPTY, ...JSON.parse(window.localStorage.getItem(FORM_KEY) ?? '{}') as Partial<Form> }
+  } catch {
+    return EMPTY
+  }
+}
+
+const number = (value: number, digits = 0) => value.toLocaleString('fr-FR', { maximumFractionDigits: digits })
+const parse = (value: string) => (value.trim() ? Number(value.replace(',', '.')) : NaN)
+
+function duration(minutes: number): string {
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`
+}
+
+function day(value: string): string {
+  return new Date(`${value}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+}
+
+
+export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onChoose: (draft: RouteDraft) => void }) {
+  const { toast } = useToast()
+  const [form, setForm] = useState<Form>(savedForm)
+  const [targets, setTargets] = useState<SessionTarget[]>([])
+  const [job, setJob] = useState<SuggestionJob | null>(null)
+  const [starting, setStarting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(FORM_KEY, JSON.stringify(form))
+    } catch {
+      // Saisie gardée pour cette fois seulement.
+    }
+  }, [form])
+
+  useEffect(() => {
+    let active = true
+    fetchSessionTargets().then(items => {
+      if (!active) return
+      setTargets(items)
+      const params = new URLSearchParams(window.location.search)
+      const wanted = items.find(item => item.session_id === params.get('for'))
+      if (wanted) {
+        setForm(current => (current.sessionId === wanted.session_id ? current : withTarget(current, wanted)))
+      }
+    }).catch(() => { /* Sans séances, la saisie libre suffit. */ })
+    return () => { active = false }
+  }, [])
+
+  // Suit la recherche jusqu'à la fin, y compris après un retour sur la page.
+  const { jobId } = form
+  useEffect(() => {
+    if (!jobId) return
+    let active = true
+    let timer = 0
+    const follow = async () => {
+      try {
+        const next = await fetchSuggestions(jobId)
+        if (!active) return
+        setJob(next)
+        if (!next.done) timer = window.setTimeout(() => void follow(), POLL_MS)
+      } catch {
+        // Recherche oubliée par le serveur : le formulaire reste prêt.
+        if (!active) return
+        setJob(null)
+        setForm(current => ({ ...current, jobId: null }))
+      }
+    }
+    void follow()
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [jobId])
+
+  const target = targets.find(item => item.session_id === form.sessionId) ?? null
+  const running = starting || (job !== null && !job.done)
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    const distance = parse(form.distance)
+    const gain = form.gain.trim() ? parse(form.gain) : 0
+    if (!form.start) {
+      setError('Choisis un départ dans la liste, ou utilise ta position.')
+      return
+    }
+    if (!(distance >= 3 && distance <= 50)) {
+      setError('La distance va de 3 à 50 km.')
+      return
+    }
+    if (!(gain >= 0 && gain <= 5000)) {
+      setError('Le dénivelé va de 0 à 5 000 m.')
+      return
+    }
+    setError(null)
+    setStarting(true)
+    try {
+      const next = await startSuggestions(form.start.position, distance, gain)
+      setJob(next)
+      setForm(current => ({ ...current, jobId: next.id }))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Réessaie dans un instant.')
+    } finally {
+      setStarting(false)
+    }
+  }
+
+  function choose(suggestion: RouteSuggestion) {
+    const name = target ? `${target.title} du ${new Date(`${target.date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}` : `Boucle de ${number(suggestion.distance_km, 1)} km`
+    onChoose({ name: name.slice(0, 120), anchors: suggestion.anchors, legs: suggestion.legs, waypoints: [] })
+  }
+
+  return (
+    <>
+      <button type="button" onClick={onBack} className="oc-tap inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--oc-text)]">
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />Mes parcours
+      </button>
+      <PageHeader eyebrow="Navigation" title="Proposer une boucle" description="Donne un départ : le coach cherche des boucles à la bonne distance et au bon dénivelé." />
+
+      <form onSubmit={event => void submit(event)} className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+        <CardWatermark variant="strata" />
+        <div className="grid max-w-[620px] gap-4">
+          {targets.length > 0 && (
+            <label className={LABEL}>
+              Pour quelle sortie ?
+              <select
+                value={target ? form.sessionId : ''}
+                onChange={event => {
+                  const next = targets.find(item => item.session_id === event.target.value)
+                  setForm(current => (next ? withTarget(current, next) : { ...current, sessionId: '' }))
+                }}
+                className={FIELD}
+              >
+                <option value="">Sortie libre</option>
+                {targets.map(item => <option key={item.session_id} value={item.session_id}>{`${day(item.date)} · ${item.title} (${duration(item.duration_minutes)})`}</option>)}
+              </select>
+            </label>
+          )}
+          <div>
+            <p className={`${LABEL} mb-1`}>Départ et arrivée</p>
+            <PlaceSearch
+              label="Départ"
+              value={form.start}
+              onGo={start => setForm(current => ({ ...current, start }))}
+              onError={message => toast({ type: 'error', title: 'Position introuvable', message })}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className={LABEL}>
+              Distance (km)
+              <input inputMode="decimal" value={form.distance} onChange={event => setForm(current => ({ ...current, distance: event.target.value }))} placeholder="20" className={FIELD} />
+            </label>
+            <label className={LABEL}>
+              Dénivelé D+ (m)
+              <input inputMode="numeric" value={form.gain} onChange={event => setForm(current => ({ ...current, gain: event.target.value }))} placeholder="500" className={FIELD} />
+            </label>
+          </div>
+          {target && (
+            <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
+              Distance calculée pour {duration(target.duration_minutes)} à ton allure habituelle.
+              {!target.elevation_planned && ' La séance ne fixe pas de dénivelé : c’est ta moyenne habituelle.'}
+            </p>
+          )}
+          {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+          <button type="submit" disabled={running} className="min-h-11 rounded-full bg-[var(--oc-accent)] px-6 text-[14px] font-bold text-white disabled:opacity-50 sm:justify-self-start">
+            {running ? 'Recherche en cours…' : job ? 'Chercher à nouveau' : 'Chercher des boucles'}
+          </button>
+        </div>
+      </form>
+
+      {job && (
+        <section aria-label="Boucles proposées" className="space-y-3">
+          <div role="status">
+            {!job.done && (
+              <>
+                <p className="text-[14px] text-[var(--oc-text-secondary)]">
+                  {job.suggestions.length > 0 ? 'Voici les meilleures pour l’instant, je cherche encore.' : 'Je calcule des boucles par les chemins : compte une à deux minutes. Tu peux quitter la page, la recherche continue.'}
+                </p>
+                <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--oc-surface-muted)]">
+                  <div className="h-full bg-[var(--oc-accent)] transition-[width] duration-700" style={{ width: `${Math.max(4, job.percent)}%` }} />
+                </div>
+              </>
+            )}
+            {job.done && job.problem && <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-6 text-center text-[14px] text-[var(--oc-muted)]">{job.problem}</p>}
+            {job.done && job.suggestions.length > 0 && (
+              <p className="text-[14px] text-[var(--oc-text-secondary)]">
+                Demandé : {number(job.distance_km, 1)} km et {number(job.elevation_gain_m)} m D+. {reliefNote(job)}
+              </p>
+            )}
+          </div>
+          <ul className="grid gap-3 md:grid-cols-3">
+            {job.suggestions.map((suggestion, index) => (
+              <li key={`${suggestion.distance_km}-${suggestion.elevation_gain_m}-${index}`}>
+                <button type="button" onClick={() => choose(suggestion)} className="flex w-full items-center gap-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left transition hover:border-[var(--oc-border-strong)]">
+                  <RouteThumbnail preview={suggestion.preview} size="h-24 w-24" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[18px] font-extrabold tabular-nums tracking-[-0.02em] text-[var(--oc-text)]">{number(suggestion.distance_km, 1)} km</span>
+                    <span className="block text-[14px] font-semibold tabular-nums text-[var(--oc-text)]">{suggestion.elevation_gain_m === null ? 'D+ inconnu' : `${number(suggestion.elevation_gain_m)} m D+`}</span>
+                    <span className="mt-1 block text-[13px] text-[var(--oc-muted)]">≈ {duration(suggestion.estimated_minutes)}</span>
+                    {suggestion.path_percent !== null && <span className="block text-[13px] text-[var(--oc-muted)]">{suggestion.path_percent} % de chemins</span>}
+                    <span className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--oc-accent)]">Voir sur la carte<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" /></span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )
+}
+
+
+function withTarget(form: Form, target: SessionTarget): Form {
+  return {
+    ...form,
+    sessionId: target.session_id,
+    distance: String(target.distance_km).replace('.', ','),
+    gain: String(target.elevation_gain_m),
+  }
+}
+
+/** Dit franchement quand le terrain ne permet pas le dénivelé demandé. */
+function reliefNote(job: SuggestionJob): string {
+  const gains = job.suggestions.map(item => item.elevation_gain_m).filter((gain): gain is number => gain !== null)
+  if (gains.length === 0) return ''
+  const margin = Math.max(80, job.elevation_gain_m * 0.25)
+  if (gains.every(gain => gain < job.elevation_gain_m - margin)) return 'Je n’ai pas trouvé plus de relief depuis ce départ.'
+  if (gains.every(gain => gain > job.elevation_gain_m + margin)) return 'Je n’ai pas trouvé moins vallonné depuis ce départ.'
+  return ''
+}

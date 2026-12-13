@@ -331,6 +331,12 @@ bash ./scripts/maintenance/shellcheck.sh
    appelés par le serveur (`integrations/route_planner.py`, seules les coordonnées partent). `api/planned_routes.py` (`/api/routes`,
    `/leg`, `/import`, `/{id}/gpx`). Un parcours peut remplacer le GPX d'une course. Partage de fichier commun : `core/files/shareFile.ts`.
    Pas d'envoi direct de parcours à la montre : l'athlète importe le GPX dans l'application COROS.
+40. ✅ Boucles proposées (`/navigation/suggest`, `RouteSuggestions.tsx`, bouton « Proposer un parcours » sur la page d'une séance de course) :
+   départ (adresse via la Géoplateforme IGN, `/api/routes/places`), distance et D+ choisis ou repris d'une séance des 14 prochains jours
+   (`services/route_suggestions.py` : distance = durée × allure en km-effort des 120 derniers jours − D+/100 ; D+ habituel si la séance n'en
+   fixe pas). Recherche déterministe `planning/route_suggestion.py` : boucles à vol d'oiseau notées sur une grille d'altitudes, puis
+   11 calculs BRouter au plus, **un à la fois et espacés** : brouter.de ralentit puis répond 403 en cas de rafale, ne jamais paralléliser
+   ni contourner. Tourne dans un fil à part, en mémoire (`POST/GET /api/routes/suggestions`), l'écran suit l'avancement.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

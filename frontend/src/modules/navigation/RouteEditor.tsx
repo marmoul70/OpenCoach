@@ -33,13 +33,14 @@ function savedLayer(): MapLayerKey {
 const number = (value: number, digits = 0) => value.toLocaleString('fr-FR', { maximumFractionDigits: digits })
 
 
-export function RouteEditor({ routeId, initial, onSaved, onClose, guard }: {
+export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLabel = 'Mes parcours' }: {
   routeId: string | null
   initial: RouteDraft | null
   onSaved: (route: SavedRoute) => void
   onClose: () => void
   /** Rempli tant qu'il reste des modifications : retient un retour en arrière. */
   guard: RefObject<(() => void) | null>
+  backLabel?: string
 }) {
   const { toast } = useToast()
   const { location } = useAthleteProfile()
@@ -145,7 +146,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard }: {
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <button type="button" onClick={() => (dirty ? setAsking('leave') : onClose())} className="oc-tap inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--oc-text)]">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />Mes parcours
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />{backLabel}
         </button>
         <button type="button" onClick={() => void save()} disabled={saving || !editor.ready || !dirty} className="min-h-10 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white disabled:opacity-40">
           {saving ? 'Un instant…' : dirty || count === 0 ? 'Enregistrer' : 'Enregistré'}
@@ -155,7 +156,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard }: {
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-2">
           <PlaceSearch
-            onGo={center => setFocus({ center, zoom: 14 })}
+            onGo={place => setFocus({ center: place.position, zoom: 15 })}
             onError={message => toast({ type: 'error', title: 'Position introuvable', message })}
           />
           <div className="relative h-[56dvh] min-h-[320px] overflow-hidden rounded-[14px] border border-[var(--oc-border)] lg:h-[calc(100dvh-190px)]">

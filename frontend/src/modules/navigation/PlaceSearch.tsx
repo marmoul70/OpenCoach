@@ -1,26 +1,64 @@
-/** Aller à une ville, ou à l'endroit où l'on est. */
+/** Trouver un lieu : adresse, ville, ou l'endroit où l'on est. */
 
 import { LocateFixed, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { searchCities, type WeatherCity } from '../weather/geocoding'
-import type { Position } from './routeApi'
+import { searchCities } from '../weather/geocoding'
+import { searchPlaces, type Place } from './routeApi'
 
 
-export function PlaceSearch({ onGo, onError }: { onGo: (position: Position) => void, onError: (message: string) => void }) {
-  const [query, setQuery] = useState('')
-  const [cities, setCities] = useState<WeatherCity[]>([])
+/** Adresses de France ; ailleurs, les villes seulement. */
+async function findPlaces(query: string, signal: AbortSignal): Promise<Place[]> {
+  const places = await searchPlaces(query, signal).catch(() => [])
+  if (places.length > 0 || signal.aborted) return places
+  return (await searchCities(query, signal)).map(city => ({
+    label: [city.name, city.region].filter(Boolean).join(', '),
+    position: [city.latitude, city.longitude],
+  }))
+}
+
+
+export function PlaceSearch({ onGo, onError, value, label = 'Chercher un lieu' }: {
+  onGo: (place: Place) => void
+  onError: (message: string) => void
+  /** Lieu choisi, gardé dans le champ ; sans lui, le champ se vide après le choix. */
+  value?: Place | null
+  label?: string
+}) {
+  const [query, setQuery] = useState(value?.label ?? '')
+  const [places, setPlaces] = useState<Place[]>([])
+  const [empty, setEmpty] = useState(false)
+  const settled = query === (value?.label ?? '')
 
   useEffect(() => {
+    setQuery(value?.label ?? '')
+  }, [value])
+
+  useEffect(() => {
+    setPlaces([])
+    setEmpty(false)
+    if (settled || query.trim().length < 3) return
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
-      searchCities(query, controller.signal).then(setCities).catch(() => { if (!controller.signal.aborted) setCities([]) })
-    }, 300)
+      findPlaces(query.trim(), controller.signal)
+        .then(found => {
+          if (controller.signal.aborted) return
+          setPlaces(found)
+          setEmpty(found.length === 0)
+        })
+        .catch(() => { if (!controller.signal.aborted) setEmpty(true) })
+    }, 400)
     return () => {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [query])
+  }, [query, settled])
+
+  function choose(place: Place) {
+    setQuery(value === undefined ? '' : place.label)
+    setPlaces([])
+    onGo(place)
+  }
 
   function locate() {
     if (!navigator.geolocation) {
@@ -28,7 +66,7 @@ export function PlaceSearch({ onGo, onError }: { onGo: (position: Position) => v
       return
     }
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => onGo([coords.latitude, coords.longitude]),
+      ({ coords }) => choose({ label: 'Ma position', position: [coords.latitude, coords.longitude] }),
       () => onError('Position indisponible : autorise la localisation pour OpenCoach.'),
       { enableHighAccuracy: true, timeout: 10_000 },
     )
@@ -38,26 +76,18 @@ export function PlaceSearch({ onGo, onError }: { onGo: (position: Position) => v
     <div className="relative flex gap-2">
       <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3">
         <Search className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
-        <span className="sr-only">Chercher une ville</span>
-        <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Chercher une ville" className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--oc-text)] outline-none" />
+        <span className="sr-only">{label}</span>
+        <input value={query} autoComplete="off" onChange={event => setQuery(event.target.value)} placeholder="Adresse ou ville" className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--oc-text)] outline-none" />
       </label>
-      <button type="button" onClick={locate} aria-label="Aller à ma position" title="Aller à ma position" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]">
+      <button type="button" onClick={locate} aria-label="Utiliser ma position" title="Utiliser ma position" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]">
         <LocateFixed className="h-5 w-5" aria-hidden="true" />
       </button>
-      {query.trim().length > 1 && cities.length > 0 && (
+      {(places.length > 0 || empty) && (
         <ul className="absolute inset-x-0 top-12 z-10 max-h-64 overflow-y-auto rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] py-1 shadow-lg">
-          {cities.map(city => (
-            <li key={`${city.latitude},${city.longitude}`}>
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('')
-                  onGo([city.latitude, city.longitude])
-                }}
-                className="block w-full px-3 py-2 text-left text-[15px] text-[var(--oc-text)] hover:bg-[var(--oc-surface-hover)]"
-              >
-                {city.name}{city.region && <span className="text-[13px] text-[var(--oc-muted)]"> · {city.region}</span>}
-              </button>
+          {empty && <li className="px-3 py-2 text-[14px] text-[var(--oc-muted)]">Aucun lieu trouvé.</li>}
+          {places.map(place => (
+            <li key={`${place.label}-${place.position.join(',')}`}>
+              <button type="button" onClick={() => choose(place)} className="block w-full px-3 py-2 text-left text-[15px] text-[var(--oc-text)] hover:bg-[var(--oc-surface-hover)]">{place.label}</button>
             </li>
           ))}
         </ul>

@@ -196,8 +196,8 @@ def build_session_library() -> tuple[LibraryFamily, ...]:
                     LibrarySession(
                         "Force-endurance en côte",
                         dev,
-                        "Circuit : 1 min de chaise isométrique, 45 s à 1 min de course en côte, "
-                        "récupération en descendant ; répété selon le temps disponible.",
+                        "Circuit : 45 s à 1 min de chaise isométrique, 45 s à 1 min de course en côte, "
+                        "récupération en descendant ; de 8 à 12 tours, un cran de plus à chaque circuit fait.",
                     )
                 ]
             ),

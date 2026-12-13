@@ -523,7 +523,7 @@ def test_uphill_strength_endurance_build_uses_short_circuit() -> None:
         step.duration_seconds
         for step in circuit.steps
     ) == (
-        60,
+        45,
         45,
         60,
     )
@@ -554,7 +554,7 @@ def test_uphill_strength_endurance_specific_uses_long_circuit() -> None:
         step.duration_seconds
         for step in structure.circuit.steps
     ) == (
-        60,
+        45,
         60,
         90,
     )

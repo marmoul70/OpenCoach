@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from opencoach.database.models import TrainingSession
 from opencoach.database.models.session_preference import SessionPreference
 from opencoach.planning.sessions.variant_preferences import VariantPreferences
 
 PREFERENCES = ("favorite", "avoid")
 _MAX_NAME_LENGTH = 255
+
+# Au-delà, l'acquis d'une séance est considéré comme perdu : la progression
+# redescend d'elle-même après une coupure.
+_PROGRESSION_WEEKS = 10
 
 
 def preference_map(db: Session, athlete_profile_id: UUID) -> dict[str, str]:
@@ -21,11 +27,31 @@ def preference_map(db: Session, athlete_profile_id: UUID) -> dict[str, str]:
     return {row.name: row.preference for row in rows}
 
 
+def recent_session_counts(db: Session, athlete_profile_id: UUID) -> dict[str, int]:
+    """Séances faites par type : une séance manquée ne fait pas progresser."""
+
+    today = date.today()
+    return {
+        session_type: count
+        for session_type, count in db.execute(
+            select(TrainingSession.type, func.count())
+            .where(
+                TrainingSession.athlete_profile_id == athlete_profile_id,
+                TrainingSession.status == "completed",
+                TrainingSession.date >= today - timedelta(weeks=_PROGRESSION_WEEKS),
+                TrainingSession.date <= today,
+            )
+            .group_by(TrainingSession.type)
+        )
+    }
+
+
 def load_variant_preferences(db: Session, athlete_profile_id: UUID) -> VariantPreferences:
     preferences = preference_map(db, athlete_profile_id)
     return VariantPreferences.of(
         favorites=[name for name, value in preferences.items() if value == "favorite"],
         avoided=[name for name, value in preferences.items() if value == "avoid"],
+        recent_sessions=recent_session_counts(db, athlete_profile_id),
     )
 
 

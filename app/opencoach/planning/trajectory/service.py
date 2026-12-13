@@ -615,6 +615,10 @@ def build_current_week_coaching(
 
     coaching = _apply_sv1_rotation(coaching)
 
+    coaching = _protect_long_run_eve(
+        coaching, available_days=input_data.available_days
+    )
+
     coaching = _ensure_useful_sessions(coaching)
 
     coaching = _apply_weekly_duration_cap(
@@ -981,6 +985,146 @@ def _apply_sv1_rotation(coaching):
             envelope,
             session_slots=rotation.slots,
             notes=envelope.notes + rotation.notes,
+        ),
+    )
+
+
+# Sortie longue devant laquelle la veille reste facile.
+_BIG_LONG_RUN_MINUTES = 120
+_BIG_LONG_RUN_ELEVATION_M = 600
+
+
+def _protect_long_run_eve(coaching, *, available_days):
+    """Rien de dur la veille d'une grosse sortie longue.
+
+    La séance de qualité ou le renforcement des jambes est échangé avec un
+    footing, sinon placé un jour libre, sinon remplacé par un footing.
+    """
+
+    envelope = coaching.envelope
+    if (
+        (envelope.long_endurance_reference_minutes or 0) < _BIG_LONG_RUN_MINUTES
+        and (envelope.long_run_elevation_gain_m or 0) < _BIG_LONG_RUN_ELEVATION_M
+    ):
+        return coaching
+
+    week = list(_Weekday)
+    slots = list(envelope.session_slots)
+    long_days = {
+        slot.day
+        for slot in slots
+        if slot.intent.primary_stimulus is _TrainingStimulus.LONG_ENDURANCE
+    }
+    eves = {
+        week[week.index(day) - 1] for day in long_days if week.index(day) > 0
+    }
+    # Le lendemain non plus (lundi après un dimanche) : jambes encore lourdes.
+    avoided = long_days | eves | {
+        week[(week.index(day) + 1) % len(week)] for day in long_days
+    }
+
+    def is_quality(slot) -> bool:
+        return (
+            _stimulus_load_category(slot.intent.primary_stimulus)
+            is _StimulusLoadCategory.QUALITY
+        )
+
+    def moved(slot, day, available_minutes):
+        minimum = slot.intent.duration_min_minutes
+        if minimum is not None and available_minutes is not None:
+            minimum = min(minimum, available_minutes)
+        return _replace(
+            slot,
+            day=day,
+            duration_available_minutes=available_minutes,
+            intent=_replace(slot.intent, duration_min_minutes=minimum),
+        )
+
+    removed: set[int] = set()
+    for index, slot in enumerate(slots):
+        legs = (
+            slot.intent.primary_stimulus is _TrainingStimulus.STRENGTH_LOWER_BODY
+        )
+        if slot.day not in eves or not (is_quality(slot) or legs):
+            continue
+        hard_days = {
+            other.day
+            for position, other in enumerate(slots)
+            if position != index and is_quality(other)
+        }
+
+        def next_to_hard(day) -> int:
+            """Préfère un jour qui ne touche pas une autre séance dure."""
+            return sum(
+                abs(week.index(day) - week.index(hard)) == 1
+                for hard in hard_days
+            )
+
+        # Le renforcement, lui, peut suivre la sortie longue.
+        closed = (long_days | eves) if legs else avoided | hard_days
+        easy = min(
+            (
+                position
+                for position, other in enumerate(slots)
+                if other.intent.primary_stimulus is _TrainingStimulus.AEROBIC_EASY
+                and other.day not in closed
+            ),
+            key=lambda position: next_to_hard(slots[position].day),
+            default=None,
+        )
+        free = min(
+            (
+                day
+                for day in week
+                if day in available_days
+                and day not in closed
+                and day not in {other.day for other in slots}
+            ),
+            key=next_to_hard,
+            default=None,
+        )
+        if legs:
+            # Le renforcement peut partager le jour d'un footing.
+            if easy is not None:
+                slots[index] = moved(
+                    slot,
+                    slots[easy].day,
+                    slots[easy].duration_available_minutes,
+                )
+            elif free is not None:
+                slots[index] = moved(slot, free, None)
+            else:
+                removed.add(index)
+        elif easy is not None:
+            other = slots[easy]
+            slots[index] = moved(slot, other.day, other.duration_available_minutes)
+            slots[easy] = moved(other, slot.day, slot.duration_available_minutes)
+        elif free is not None:
+            slots[index] = moved(slot, free, None)
+        else:
+            slots[index] = _replace(
+                slot,
+                intent=_replace(
+                    slot.intent,
+                    primary_stimulus=_TrainingStimulus.AEROBIC_EASY,
+                    secondary_stimuli=(),
+                    duration_min_minutes=30,
+                    duration_max_minutes=45,
+                ),
+            )
+
+    updated = tuple(
+        slot for position, slot in enumerate(slots) if position not in removed
+    )
+    if updated == envelope.session_slots:
+        return coaching
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            session_slots=updated,
+            notes=envelope.notes
+            + ("Veille de grosse sortie longue gardée facile.",),
         ),
     )
 

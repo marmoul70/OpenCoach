@@ -3,4 +3,4 @@ Description=Mise à jour des cartes BRouter (OpenCoach)
 
 [Service]
 Type=oneshot
-ExecStart=@PROJECT_ROOT@/scripts/maintenance/install-brouter.sh --maps-only
+ExecStart=/bin/bash @PROJECT_ROOT@/scripts/maintenance/install-brouter.sh --maps-only

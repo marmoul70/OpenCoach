@@ -66,6 +66,10 @@ for caller in install.sh upgrade.sh; do
     check "$caller appelle install-user-tools.sh" "grep -q 'install-user-tools.sh' '$PROJECT_ROOT/scripts/bootstrap/$caller'"
 done
 
+for script in bootstrap/install-user-tools.sh maintenance/install-brouter.sh maintenance/install-node.sh; do
+    check "$script est exécutable dans le dépôt" "git -C '$PROJECT_ROOT' ls-files -s 'scripts/$script' | grep -q '^100755'"
+done
+
 if ((failures > 0)); then
     exit 1
 fi

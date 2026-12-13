@@ -432,6 +432,9 @@ class WeeklyPlanningContextBuilder:
                     long_endurance_reference_minutes=(
                         history_metrics.long_endurance_reference_minutes
                     ),
+                    long_run_capacity_minutes=(
+                        history_metrics.long_run_capacity_minutes
+                    ),
                     return_to_training_readiness=(
                         apply_athlete_answers(
                             self._return_to_training_readiness(

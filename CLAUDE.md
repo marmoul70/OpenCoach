@@ -369,6 +369,12 @@ bash ./scripts/maintenance/shellcheck.sh
    (`coaching/programme.py`), arrêté après 4 semaines de programme sans activité. Carte « Créer mon programme » dans le Plan
    (`api/coaching/programme.py`, `GET/POST /api/coach/programme`, `CreateProgrammeCard.tsx`). Dimanche : clôture à 22 h au plus tard,
    séance du lundi envoyée à COROS avec la notification. La page du coach affiche la sortie longue réellement programmée.
+47. ✅ Toutes les courses ont leur préparation, pas seulement l'objectif principal (demande de l'athlète) : `planning/readiness/race_phase.py`
+   avance la phase des séances pour la prochaine course de préparation (longue, ≥ 2 h 30 : développement dès 7 semaines avant, spécifique dès 4,
+   affûtage la dernière semaine ; courte : 4 et 2), jamais en arrière, et pas si les sorties longues récentes sont trop courtes (retour de
+   blessure). Charge et récupération restent celles de la saison. Sortie longue : +10 % (10 à 20 min) depuis la plus longue récente
+   (`long_run_capacity_minutes`, effort isolé borné à +15 %), objectif annoncé = celui qui est atteignable. Affûtage : footing ≤ 60 min, rappel de
+   seuil ≤ 45 min, jamais le lundi. `api/coach.py` (trajectoire) applique les mêmes règles que le programme : modifier les deux ensemble.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

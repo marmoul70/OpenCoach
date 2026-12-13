@@ -479,3 +479,31 @@ def test_long_endurance_reference_counts_coros_running_activities() -> None:
         metrics.long_endurance_reference_minutes
         == 118.0
     )
+
+
+def test_isolated_effort_barely_raises_the_long_run_capacity() -> None:
+    """Point de départ des courses : la plus longue, bornée à +15 %."""
+
+    from opencoach.planning.history.metrics import (
+        _calculate_long_endurance_reference_minutes,
+    )
+
+    def capacity(*minutes: float) -> float | None:
+        return _calculate_long_endurance_reference_minutes(
+            activities=tuple(
+                create_activity(
+                    name="Trail",
+                    duration_minutes=value,
+                    distance_km=15.0,
+                    elevation_gain_m=300.0,
+                    activity_id=uuid4(),
+                    sport_type="Trail",
+                )
+                for value in minutes
+            ),
+            race_activity_ids=frozenset(),
+            longest=True,
+        )
+
+    assert capacity(140, 126, 118) == 140
+    assert capacity(400, 120, 100) == 138

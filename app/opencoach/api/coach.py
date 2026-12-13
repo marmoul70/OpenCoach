@@ -83,6 +83,8 @@ from opencoach.schemas.coach import (
     CoachTrajectoryRaceResponse,
     CoachTrajectoryWeekResponse,
 )
+from opencoach.planning.readiness.race_phase import resolve_race_phase
+from opencoach.planning.weekly.training_envelope import TrainingPhase
 from opencoach.planning.readiness.race_readiness import (
     build_weekly_readiness_target,
 )
@@ -382,23 +384,47 @@ def _with_race_readiness(
             ramp_start_week=ramp_start,
             goals=goals,
             capacity_long_run_minutes=(
-                planning_input.long_endurance_reference_minutes
+                planning_input.long_run_capacity_minutes
+                or planning_input.long_endurance_reference_minutes
             ),
             recovery_week=week.week_type != "loading",
         )
         if readiness.focus is None:
             enriched.append(week)
             continue
+        # Course de préparation : mêmes phases avancées que le programme.
+        race_phase = resolve_race_phase(
+            week_start=week.week_start,
+            planned_phase=TrainingPhase(week.phase),
+            goals=goals,
+            capacity_long_run_minutes=(
+                planning_input.long_run_capacity_minutes
+            ),
+        )
         enriched.append(
             week.model_copy(
                 update={
+                    "phase": (
+                        race_phase.phase.value
+                        if race_phase is not None
+                        else week.phase
+                    ),
+                    "phase_week_index": (
+                        race_phase.week_index
+                        if race_phase is not None
+                        else week.phase_week_index
+                    ),
                     "focus_race_name": readiness.focus.name,
                     "focus_race_date": readiness.focus.race_date,
                     "focus_race_primary": readiness.focus.primary,
                     "race_week": readiness.race_week,
                     # La semaine qui suit une course est toujours allégée.
                     "week_type": (
-                        "recovery"
+                        "taper"
+                        if week.week_type == "loading"
+                        and race_phase is not None
+                        and race_phase.phase is TrainingPhase.TAPER
+                        else "recovery"
                         if week.week_type == "loading"
                         and any(
                             0 < (week.week_start - goal.race_date).days <= 7

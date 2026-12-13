@@ -31,6 +31,7 @@ _LONG_ENDURANCE_SPORT_TYPES = frozenset(
 _RECENT_LONG_RUN_DAYS = 21
 _MAINTAINED_LONG_RUN_SHARE = 0.70
 _LOST_LONG_RUN_FLOOR = 0.50
+_ISOLATED_EFFORT_FACTOR = 1.15
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,9 @@ class TrainingHistoryMetrics:
 
     long_endurance_reference_minutes: float | None = None
 
+    # Plus longue sortie récente, bornée à 15 % au-dessus de la deuxième.
+    long_run_capacity_minutes: float | None = None
+
     # Référence réellement utilisable par le moteur.
     #
     # Contrairement à last_28_days, cette moyenne n'est pas
@@ -82,6 +86,13 @@ def calculate_training_history_metrics(
 
     longest_activity = _find_longest_activity(
         snapshot.activities_84_days
+    )
+
+    long_run_capacity_minutes = _calculate_long_endurance_reference_minutes(
+        activities=snapshot.activities_84_days,
+        race_activity_ids=snapshot.race_activity_ids,
+        reference_date=snapshot.reference_date,
+        longest=True,
     )
 
     long_endurance_reference_minutes = (
@@ -158,6 +169,9 @@ def calculate_training_history_metrics(
         ),
         long_endurance_reference_minutes=(
             long_endurance_reference_minutes
+        ),
+        long_run_capacity_minutes=(
+            long_run_capacity_minutes
         ),
         adaptive_weekly_reference=(
             adaptive_weekly_reference
@@ -364,8 +378,12 @@ def _calculate_long_endurance_reference_minutes(
     activities: tuple[Activity, ...],
     race_activity_ids,
     reference_date: date | None = None,
+    longest: bool = False,
 ) -> float | None:
     """Calcule une référence robuste de sortie longue.
+
+    ``longest`` : la plus longue plutôt que l'habituelle. Un effort isolé
+    n'y compte que pour 15 % de plus que la deuxième sortie.
 
     Elle est ramenée à ce qui a été couru récemment quand les sorties
     longues s'arrêtent : après une coupure, on ne repart pas de 2 h 30.
@@ -402,6 +420,10 @@ def _calculate_long_endurance_reference_minutes(
         if len(durations) < 3
         else round(float(median(durations[:3])), 2)
     )
+    if longest and len(durations) > 1:
+        reference = round(
+            min(durations[0], durations[1] * _ISOLATED_EFFORT_FACTOR), 2
+        )
     if reference_date is None:
         return reference
 

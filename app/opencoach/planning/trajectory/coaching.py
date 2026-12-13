@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
+from opencoach.planning.readiness.race_phase import RacePhase
 from opencoach.planning.trajectory.coaching_phase_allocation import (
     CoachingPhaseAllocation,
     allocate_coaching_phases,
@@ -143,6 +144,10 @@ class CoachingTrajectoryInput:
     phase_transition_requires_recovery: bool = False
 
     athlete_schedule_constrained: bool = False
+
+    # Course de préparation proche : phase et profil de course des séances.
+    # La charge et la récupération restent celles de la saison.
+    race_phase: RacePhase | None = None
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -320,6 +325,19 @@ def build_coaching_trajectory(
             ),
         )
 
+    session_phase = effective_phase
+    race_phase = (
+        input_data.race_phase
+        if effective_phase is planned_phase
+        else None
+    )
+    if race_phase is not None:
+        session_phase = race_phase.phase
+        race_profile = build_race_demand_profile(
+            distance_km=race_phase.race.distance_km,
+            elevation_gain_m=race_phase.race.elevation_gain_m,
+        )
+
     use_trajectory_week = (
         input_data.trajectory_week is not None
         and effective_phase is planned_phase
@@ -383,8 +401,11 @@ def build_coaching_trajectory(
         else 1
     )
 
+    if race_phase is not None:
+        phase_week_index = race_phase.week_index
+
     prescription = build_contextual_stimulus_prescription(
-        phase=effective_phase,
+        phase=session_phase,
         race_profile=race_profile,
         phase_week_index=phase_week_index,
     )
@@ -414,7 +435,7 @@ def build_coaching_trajectory(
     envelope = build_weekly_training_envelope(
         input_data=WeeklyTrainingEnvelopeInput(
             week_start=current_week_start,
-            phase=effective_phase,
+            phase=session_phase,
             load_target=load_target,
             recovery=recovery,
             prescription=prescription,

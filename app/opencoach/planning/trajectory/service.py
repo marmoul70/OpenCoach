@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import replace as _replace
 
+from opencoach.planning.readiness.race_phase import resolve_race_phase
 from opencoach.planning.readiness.race_readiness import (
     RaceReadinessGoal,
     build_weekly_readiness_target,
@@ -40,6 +41,10 @@ from opencoach.planning.weekly.race_week import (
 from opencoach.planning.trajectory.multi_week import (
     TrajectoryWeekType as _TrajectoryWeekType,
 )
+from opencoach.planning.stimulus.training import (
+    TrainingStimulus as _TrainingStimulus,
+)
+from opencoach.planning.weekly.schedule_types import Weekday as _Weekday
 from opencoach.planning.weekly.training_envelope import (
     TrainingPhase as _TrainingPhase,
 )
@@ -151,6 +156,9 @@ class CurrentWeekCoachingInput:
     reference_weekly_duration_minutes: float | None = None
 
     long_endurance_reference_minutes: float | None = None
+    # Plus longue sortie récente, sans l'effet d'un effort isolé : point de
+    # départ de la progression vers les courses.
+    long_run_capacity_minutes: float | None = None
 
     reconciliation_history: tuple[
         ContextualWeeklyLoadReconciliation,
@@ -589,6 +597,14 @@ def build_current_week_coaching(
             athlete_schedule_constrained=(
                 input_data.athlete_schedule_constrained
             ),
+            race_phase=resolve_race_phase(
+                week_start=trajectory_week.week_start,
+                planned_phase=trajectory_week.phase,
+                goals=input_data.race_readiness_goals,
+                capacity_long_run_minutes=(
+                    input_data.long_run_capacity_minutes
+                ),
+            ),
         )
     )
 
@@ -706,7 +722,8 @@ def _apply_race_readiness(
         ),
         goals=input_data.race_readiness_goals,
         capacity_long_run_minutes=(
-            input_data.long_endurance_reference_minutes
+            input_data.long_run_capacity_minutes
+            or input_data.long_endurance_reference_minutes
         ),
         recovery_week=(
             envelope.week_type is not _TrajectoryWeekType.LOADING
@@ -714,6 +731,14 @@ def _apply_race_readiness(
     )
     if readiness.focus is None:
         return coaching
+
+    if (
+        envelope.phase is _TrainingPhase.TAPER
+        and envelope.week_type is _TrajectoryWeekType.LOADING
+    ):
+        # Affûtage d'une course de préparation : la semaine compte comme
+        # légère dans le cycle de charge.
+        envelope = _replace(envelope, week_type=_TrajectoryWeekType.TAPER)
 
     long_reference = envelope.long_endurance_reference_minutes
     target_duration = envelope.target_duration_minutes
@@ -775,13 +800,21 @@ def _apply_race_readiness(
         shock = apply_weekend_shock(
             week_start=envelope.week_start,
             peak_week_start=readiness.peak_week_start,
-            phase=envelope.phase,
+            # Phase de la saison : le week-end choc demande un socle.
+            phase=coaching.planned_phase,
             slots=slots,
             long_run_minutes=readiness.long_run_minutes,
             light_week=envelope.week_type is not _TrajectoryWeekType.LOADING,
         )
         slots = shock.slots
         notes = notes + shock.notes
+
+    if envelope.phase is _TrainingPhase.TAPER:
+        slots = _freshen_taper_slots(
+            slots,
+            race_week=readiness.race_week,
+            available_days=input_data.available_days,
+        )
 
     return _replace(
         coaching,
@@ -800,6 +833,84 @@ def _apply_race_readiness(
             notes=envelope.notes + notes,
         ),
     )
+
+
+# Affûtage : durées maximales d'un footing et de la séance de rappel.
+_TAPER_EASY_MINUTES = 60
+_TAPER_QUALITY_MINUTES = 45
+
+
+def _freshen_taper_slots(slots, *, race_week: bool, available_days):
+    """Affûtage : séances courtes, rappel d'intensité loin de la sortie longue."""
+
+    def is_quality(slot) -> bool:
+        return (
+            _stimulus_load_category(slot.intent.primary_stimulus)
+            is _StimulusLoadCategory.QUALITY
+        )
+
+    def capped(slot):
+        if is_quality(slot):
+            limit = _TAPER_QUALITY_MINUTES
+        elif slot.intent.primary_stimulus is _TrainingStimulus.AEROBIC_EASY:
+            limit = _TAPER_EASY_MINUTES
+        else:
+            return slot
+        intent = slot.intent
+        return _replace(
+            slot,
+            intent=_replace(
+                intent,
+                duration_min_minutes=min(
+                    intent.duration_min_minutes or limit, limit
+                ),
+                duration_max_minutes=min(
+                    intent.duration_max_minutes or limit, limit
+                ),
+            ),
+        )
+
+    updated = [capped(slot) for slot in slots]
+    if race_week:
+        # Les jours y sont déjà choisis d'après la date de la course.
+        return tuple(updated)
+
+    # Lundi suit la sortie longue du dimanche : on échange avec un footing,
+    # ou on prend un jour libre en milieu de semaine.
+    monday = [i for i, slot in enumerate(updated) if slot.day is _Weekday.MONDAY]
+    quality = next((i for i in monday if is_quality(updated[i])), None)
+    easy = next(
+        (
+            i
+            for i, slot in enumerate(updated)
+            if slot.day
+            in (_Weekday.TUESDAY, _Weekday.WEDNESDAY, _Weekday.THURSDAY)
+            and slot.intent.primary_stimulus is _TrainingStimulus.AEROBIC_EASY
+        ),
+        None,
+    )
+    if quality is not None and easy is not None:
+        updated[quality], updated[easy] = (
+            _replace(updated[quality], day=updated[easy].day),
+            _replace(updated[easy], day=updated[quality].day),
+        )
+    elif quality is not None:
+        taken = {slot.day for slot in updated}
+        free = next(
+            (
+                day
+                for day in (
+                    _Weekday.WEDNESDAY,
+                    _Weekday.TUESDAY,
+                    _Weekday.THURSDAY,
+                )
+                if day in available_days and day not in taken
+            ),
+            None,
+        )
+        if free is not None:
+            updated[quality] = _replace(updated[quality], day=free)
+    return tuple(updated)
 
 
 # Reprise après un arrêt : sortie la plus longue et part du volume habituel.

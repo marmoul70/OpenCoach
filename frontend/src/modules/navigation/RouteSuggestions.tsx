@@ -3,11 +3,13 @@
  * ou choisis), recherche suivie en direct, puis ouverture dans l'éditeur.
  */
 
-import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronRight, MapPin } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 
 import { CardWatermark } from '../../components/ui/CardWatermark'
+import { SidePanel } from '../../components/ui/SidePanel'
 import { useToast } from '../../components/ui/ToastProvider'
+import { useAthleteProfile } from '../../core/profile'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { PlaceSearch } from './PlaceSearch'
 import {
@@ -22,6 +24,7 @@ import {
   type Surface,
 } from './routeApi'
 import { RouteThumbnail } from './RouteThumbnail'
+import { StartPicker } from './StartPicker'
 
 
 const FORM_KEY = 'opencoach.navigation.suggest'
@@ -71,6 +74,8 @@ function day(value: string): string {
 
 export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onChoose: (draft: RouteDraft) => void }) {
   const { toast } = useToast()
+  const { location } = useAthleteProfile()
+  const [picking, setPicking] = useState(false)
   const [form, setForm] = useState<Form>(savedForm)
   const [targets, setTargets] = useState<SessionTarget[]>([])
   const [job, setJob] = useState<SuggestionJob | null>(null)
@@ -133,7 +138,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
     const distance = parse(form.distance)
     const gain = form.gain.trim() ? parse(form.gain) : 0
     if (!form.start) {
-      setError('Choisis un départ dans la liste, ou utilise ta position.')
+      setError('Choisis un départ : une adresse, ta position ou un point sur la carte.')
       return
     }
     if (!(distance >= 3 && distance <= 50)) {
@@ -196,6 +201,9 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
               onGo={start => setForm(current => ({ ...current, start }))}
               onError={message => toast({ type: 'error', title: 'Position introuvable', message })}
             />
+            <button type="button" onClick={() => setPicking(true)} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]">
+              <MapPin className="h-4 w-4" aria-hidden="true" />Choisir sur la carte
+            </button>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className={LABEL}>
@@ -235,6 +243,18 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
           </button>
         </div>
       </form>
+
+      <SidePanel open={picking} eyebrow="Proposer une boucle" title="Choisir le départ" onClose={() => setPicking(false)}>
+        <StartPicker
+          start={form.start?.position ?? null}
+          home={location.latitude != null && location.longitude != null ? [location.latitude, location.longitude] : null}
+          onChoose={start => {
+            setForm(current => ({ ...current, start }))
+            setError(null)
+            setPicking(false)
+          }}
+        />
+      </SidePanel>
 
       {job && (
         <section aria-label="Boucles proposées" className="space-y-3">

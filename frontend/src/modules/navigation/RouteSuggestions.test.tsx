@@ -4,6 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../../components/ui/ToastProvider'
 import { RouteSuggestions } from './RouteSuggestions'
 
+// Leaflet ne se dessine pas en jsdom : toucher la carte pose un point.
+vi.mock('./RouteMap', () => ({
+  RouteMap: ({ onAdd, anchors }: { onAdd: (position: [number, number]) => void, anchors: unknown[] }) => (
+    <button type="button" onClick={() => onAdd([46, 6])}>{`carte ${anchors.length}`}</button>
+  ),
+}))
+
 const suggestion = {
   distance_km: 18.4, elevation_gain_m: 210, elevation_loss_m: 210, estimated_minutes: 121, paved_percent: 18, within_tolerance: false,
   preview: [[45, 5], [45.01, 5]], anchors: [[45, 5], [45.01, 5]],
@@ -67,6 +74,28 @@ describe('RouteSuggestions', () => {
 
     fireEvent.click(screen.getByText('Voir sur la carte'))
     expect(onChoose.mock.calls[0][0]).toMatchObject({ name: 'Sortie longue du 11 janvier', anchors: suggestion.anchors })
+  })
+
+  it('part d’un point touché sur la carte', async () => {
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith('/session-targets')) return json([target])
+      return json(job, init?.method === 'POST' ? 202 : 200)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    show()
+    await waitFor(() => expect((screen.getByLabelText('Distance (km)') as HTMLInputElement).value).toBe('18,5'))
+    fireEvent.click(screen.getByRole('button', { name: 'Choisir sur la carte' }))
+    const confirm = screen.getByRole('button', { name: 'Partir d’ici' }) as HTMLButtonElement
+    expect(confirm.disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'carte 0' }))
+    fireEvent.click(confirm)
+    expect((screen.getByLabelText('Départ') as HTMLInputElement).value).toBe('Point choisi sur la carte')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chercher des boucles' }))
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true))
+    const body = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')![1]!.body
+    expect(JSON.parse(String(body)).start).toEqual([46, 6])
   })
 
   it('retrouve la dernière recherche et explique un échec', async () => {

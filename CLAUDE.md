@@ -323,6 +323,14 @@ bash ./scripts/maintenance/shellcheck.sh
    Open-Meteo complétée par la tâche COROS des 15 min. Règles `coaching/endurance.py` (≥ 24 °C mis à part, 3 sorties minimum) reprises
    par la carte de Forme (`health/Endurance/`, `GET /api/training-stats/endurance`), l'analyse d'une sortie, le débrief, « Pour toi »
    et le mot du coach. L'athlète ne veut pas de saisie à la main (suivi du ravitaillement refusé).
+39. ✅ Page Navigation (`/navigation`, `/navigation/new`, `/navigation/<id>`, `modules/navigation/`) : dessiner, ouvrir, modifier et exporter
+   un GPX sur carte Leaflet (fonds Relief OpenTopoMap, Plan IGN, Photo IGN, OpenStreetMap : `mapLayers.ts`, CSP `img-src`). Un parcours
+   (table `planned_routes`, migration `a4c6e8b0d2f3`) = points (`anchors`) + un tronçon figé entre deux points (`legs`) : déplacer un point
+   ne recalcule que ses voisins, un GPX importé est découpé tous les ~400 m ou plus (`planning/planned_route.py`). Tronçons par les
+   chemins via BRouter (brouter.de, sans clé, `OPENCOACH_BROUTER_URL` pour une instance à soi) ou en ligne droite (altitude Open-Meteo),
+   appelés par le serveur (`integrations/route_planner.py`, seules les coordonnées partent). `api/planned_routes.py` (`/api/routes`,
+   `/leg`, `/import`, `/{id}/gpx`). Un parcours peut remplacer le GPX d'une course. Partage de fichier commun : `core/files/shareFile.ts`.
+   Pas d'envoi direct de parcours à la montre : l'athlète importe le GPX dans l'application COROS.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -331,7 +339,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `f2b4d6a8c0e1` au 2026-12-12). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `a4c6e8b0d2f3` au 2026-12-13). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

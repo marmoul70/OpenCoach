@@ -124,8 +124,11 @@ class PaceContext:
 # --------------------------------------------------------------------------
 
 
-def parse_gpx(data: bytes) -> Course:
-    """Lit un GPX (trace ou itinéraire) et en tire un parcours propre."""
+def parse_gpx(data: bytes, *, step_m: float = _STEP_M) -> Course:
+    """Lit un GPX (trace ou itinéraire) et en tire un parcours propre.
+
+    ``step_m`` : écart entre deux points gardés (plus fin pour l'éditeur).
+    """
 
     if not data:
         raise GpxError("Le fichier est vide.")
@@ -148,7 +151,7 @@ def parse_gpx(data: bytes) -> Course:
     if len(raw) < 2:
         raise GpxError("Le fichier ne contient pas de trace.")
 
-    points = _resample(raw)
+    points = _resample(raw, step_m)
     if len(points) < 2 or points[-1].distance_m < 100:
         raise GpxError("La trace est trop courte.")
 
@@ -246,6 +249,7 @@ def haversine_m(
 
 def _resample(
     raw: list[tuple[float, float, float | None]],
+    step_m: float = _STEP_M,
 ) -> list[CoursePoint]:
     """Un point tous les 20 m environ, altitude lissée."""
 
@@ -257,7 +261,7 @@ def _resample(
 
     kept: list[int] = [0]
     for index in range(1, len(raw)):
-        if distances[index] - distances[kept[-1]] >= _STEP_M:
+        if distances[index] - distances[kept[-1]] >= step_m:
             kept.append(index)
     if kept[-1] != len(raw) - 1:
         kept.append(len(raw) - 1)
@@ -300,6 +304,16 @@ def _smooth(values: list[float | None], radius: int = 2) -> list[float | None]:
         window = numbers[max(0, index - radius): index + radius + 1]
         smoothed.append(sum(window) / len(window))
     return smoothed
+
+
+def measure_track(
+    raw: list[tuple[float, float, float | None]],
+) -> tuple[float, float | None, float | None]:
+    """Distance (km), D+ et D- d'une trace, calculés comme pour une course."""
+
+    points = _resample(raw)
+    gain, loss = _elevation_totals([point.elevation_m for point in points])
+    return round(points[-1].distance_m / 1000, 2), gain, loss
 
 
 def _elevation_totals(

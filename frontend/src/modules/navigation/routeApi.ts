@@ -1,0 +1,96 @@
+/** Parcours de la page Navigation : lecture, enregistrement, GPX, tronçons. */
+
+/** [latitude, longitude, altitude] */
+export type TrackPoint = [number, number, number | null]
+export type Position = [number, number]
+export type LegMode = 'trail' | 'straight' | 'import'
+
+export interface RouteLeg {
+  mode: LegMode
+  points: TrackPoint[]
+}
+
+export interface RouteWaypoint {
+  name: string
+  latitude: number
+  longitude: number
+}
+
+export interface RouteDraft {
+  name: string
+  anchors: Position[]
+  legs: RouteLeg[]
+  waypoints: RouteWaypoint[]
+}
+
+export interface RouteSummary {
+  id: string
+  name: string
+  distance_km: number
+  elevation_gain_m: number | null
+  elevation_loss_m: number | null
+  preview: Position[]
+  updated_at: string
+}
+
+export type SavedRoute = RouteSummary & RouteDraft
+
+
+async function request(url: string, fallback: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(url, init)
+  if (response.ok) return response
+  let message = fallback
+  try {
+    const body = await response.json() as { detail?: unknown }
+    if (typeof body.detail === 'string') message = body.detail
+  } catch {
+    // Réponse sans message : on garde le texte par défaut.
+  }
+  throw new Error(message)
+}
+
+export async function fetchRoutes(): Promise<RouteSummary[]> {
+  return (await request('/api/routes', 'Impossible de charger tes parcours.')).json()
+}
+
+export async function fetchRoute(id: string): Promise<SavedRoute> {
+  return (await request(`/api/routes/${encodeURIComponent(id)}`, 'Impossible de charger ce parcours.')).json()
+}
+
+export async function saveRoute(id: string | null, draft: RouteDraft): Promise<SavedRoute> {
+  const response = await request(id ? `/api/routes/${id}` : '/api/routes', 'Impossible d’enregistrer le parcours.', {
+    method: id ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(draft),
+  })
+  return response.json()
+}
+
+export async function deleteRoute(id: string): Promise<void> {
+  await request(`/api/routes/${id}`, 'Impossible de supprimer le parcours.', { method: 'DELETE' })
+}
+
+/** Rend un GPX modifiable ; rien n'est encore enregistré. */
+export async function importGpx(file: File): Promise<RouteDraft> {
+  const response = await request('/api/routes/import', 'Impossible de lire ce fichier GPX.', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/gpx+xml' },
+    body: file,
+  })
+  return response.json()
+}
+
+export async function fetchGpx(id: string): Promise<{ blob: Blob, fileName: string }> {
+  const response = await request(`/api/routes/${id}/gpx`, 'Impossible d’exporter le parcours.')
+  const fileName = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? 'parcours.gpx'
+  return { blob: new Blob([await response.arrayBuffer()], { type: 'application/gpx+xml' }), fileName }
+}
+
+export async function fetchLeg(
+  start: Position,
+  end: Position,
+  mode: 'trail' | 'straight',
+): Promise<{ points: TrackPoint[], problem: string | null }> {
+  const query = new URLSearchParams({ start: start.join(','), end: end.join(','), mode })
+  return (await request(`/api/routes/leg?${query}`, 'Le calcul d’itinéraire ne répond pas.')).json()
+}

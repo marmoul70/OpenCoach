@@ -28,6 +28,7 @@ import {
   Gauge,
   HeartPulse,
   LogOut,
+  Map as MapIcon,
   MoreHorizontal,
   MessageSquareQuote,
   Monitor,
@@ -143,6 +144,11 @@ const SHORTCUTS: ShortcutItem[] = [
     page: 'races',
     label: 'Courses',
     icon: Flag,
+  },
+  {
+    page: 'navigation',
+    label: 'Navigation',
+    icon: MapIcon,
   },
   {
     page: 'library',

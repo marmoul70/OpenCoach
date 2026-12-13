@@ -1,0 +1,207 @@
+/** Page Navigation : mes parcours, et l'éditeur sur carte. */
+
+import { ChevronRight, Plus, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+
+import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
+import { CardWatermark } from '../../components/ui/CardWatermark'
+import { useToast } from '../../components/ui/ToastProvider'
+import { PageHeader } from '../../design-system/components/PageHeader'
+import { isNavigationPath, NEW_ROUTE, navigationPath, parseNavigationPath } from './navigationRoute'
+import { fetchRoute, fetchRoutes, importGpx, type Position, type RouteDraft, type RouteSummary } from './routeApi'
+import { RouteEditor } from './RouteEditor'
+
+
+interface Opened {
+  /** Clé de l'éditeur : stable quand un nouveau parcours reçoit son identifiant. */
+  key: string
+  id: string | null
+  draft: RouteDraft | null
+}
+
+const currentId = () => parseNavigationPath(window.location.pathname)
+
+
+export function NavigationPage() {
+  const { toast } = useToast()
+  const [routeId, setRouteId] = useState<string | null>(currentId)
+  const [opened, setOpened] = useState<Opened | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const guard = useRef<(() => void) | null>(null)
+  const shown = useRef(routeId)
+  shown.current = routeId
+
+  useEffect(() => {
+    const follow = () => {
+      const next = currentId()
+      // Geste retour avec un tracé non enregistré : on reste et on demande.
+      if (next !== shown.current && guard.current && isNavigationPath(window.location.pathname)) {
+        window.history.pushState(null, '', navigationPath(shown.current))
+        guard.current()
+        return
+      }
+      setRouteId(next)
+    }
+    window.addEventListener('popstate', follow)
+    return () => window.removeEventListener('popstate', follow)
+  }, [])
+
+  function go(id: string | null, replace = false) {
+    window.history[replace ? 'replaceState' : 'pushState'](null, '', navigationPath(id))
+    setRouteId(id)
+    window.scrollTo({ top: 0 })
+  }
+
+  const openedId = opened ? opened.id ?? NEW_ROUTE : null
+  useEffect(() => {
+    if (!routeId) {
+      setOpened(null)
+      return
+    }
+    if (openedId === routeId) return
+    setError(null)
+    if (routeId === NEW_ROUTE) {
+      setOpened({ key: NEW_ROUTE, id: null, draft: null })
+      return
+    }
+    let active = true
+    setOpened(null)
+    fetchRoute(routeId)
+      .then(route => { if (active) setOpened({ key: route.id, id: route.id, draft: route }) })
+      .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Parcours introuvable.') })
+    return () => { active = false }
+  }, [routeId, openedId])
+
+  async function openFile(file: File) {
+    try {
+      const draft = await importGpx(file)
+      setOpened({ key: `import-${Date.now()}`, id: null, draft })
+      go(NEW_ROUTE)
+    } catch (reason) {
+      toast({ type: 'error', title: 'Import impossible', message: reason instanceof Error ? reason.message : undefined })
+    }
+  }
+
+  return (
+    <main className="oc-app-shell min-h-screen">
+      <div className={`mx-auto space-y-3 px-3 py-4 pb-28 sm:px-5 lg:py-5 lg:pb-8 ${routeId ? 'max-w-[1500px]' : 'max-w-[1120px]'}`}>
+        {!routeId && <RouteList onOpen={go} onFile={openFile} />}
+        {routeId && !opened && !error && <LoadingBar />}
+        {routeId && error && (
+          <div className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">
+            <p>{error}</p>
+            <button type="button" onClick={() => go(null)} className="mt-3 font-semibold text-[var(--oc-accent)]">Mes parcours</button>
+          </div>
+        )}
+        {routeId && opened && (
+          <RouteEditor
+            key={opened.key}
+            routeId={opened.id}
+            initial={opened.draft}
+            guard={guard}
+            onSaved={route => {
+              if (opened.id === route.id) return
+              setOpened({ ...opened, id: route.id })
+              go(route.id, true)
+            }}
+            onClose={() => go(null)}
+          />
+        )}
+      </div>
+    </main>
+  )
+}
+
+
+function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (file: File) => Promise<void> }) {
+  const [routes, setRoutes] = useState<RouteSummary[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
+  const input = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    let active = true
+    fetchRoutes()
+      .then(items => { if (active) setRoutes(items) })
+      .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Parcours indisponibles.') })
+    return () => { active = false }
+  }, [])
+
+  return (
+    <>
+      <PageHeader eyebrow="Carte et parcours" title="Navigation" description="Dessine un parcours sur la carte ou modifie un GPX, puis exporte-le pour ta montre." />
+      <section aria-label="Nouveau parcours" className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+        <CardWatermark variant="strata" />
+        <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Nouveau parcours</h2>
+        <p className="mt-1 max-w-[46ch] text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">Pose des points : le tracé suit les sentiers, avec la distance, le dénivelé et le profil.</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" onClick={() => onOpen(NEW_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white">
+            <Plus className="h-4 w-4" aria-hidden="true" />Dessiner
+          </button>
+          <button type="button" disabled={importing} onClick={() => input.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-50">
+            <Upload className="h-4 w-4" aria-hidden="true" />{importing ? 'Lecture…' : 'Ouvrir un GPX'}
+          </button>
+          <input
+            ref={input}
+            type="file"
+            aria-label="Fichier GPX"
+            // iOS grise les .gpx si seule l'extension est donnée.
+            accept=".gpx,application/gpx+xml,application/xml,text/xml,application/octet-stream"
+            className="hidden"
+            onChange={event => {
+              const file = event.target.files?.[0]
+              event.target.value = ''
+              if (!file) return
+              setImporting(true)
+              void onFile(file).finally(() => setImporting(false))
+            }}
+          />
+        </div>
+      </section>
+
+      <h2 className="pt-2 text-[17px] font-bold text-[var(--oc-text)]">Mes parcours</h2>
+      {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {!routes && !error && <LoadingBar />}
+      {routes?.length === 0 && <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">Aucun parcours pour l’instant.</p>}
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {routes?.map(route => (
+          <li key={route.id}>
+            <button type="button" onClick={() => onOpen(route.id)} className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3 text-left transition hover:border-[var(--oc-border-strong)]">
+              <RouteThumbnail preview={route.preview} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-bold text-[var(--oc-text)]">{route.name}</span>
+                <span className="block text-[13px] tabular-nums text-[var(--oc-muted)]">
+                  {route.distance_km.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km
+                  {route.elevation_gain_m !== null && ` · ${Math.round(route.elevation_gain_m)} m D+`}
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+
+/** Forme du parcours, sans fond de carte. */
+function RouteThumbnail({ preview }: { preview: Position[] }) {
+  const squeeze = Math.cos((preview[0]?.[0] ?? 0) * Math.PI / 180)
+  const points = preview.map(([latitude, longitude]) => [longitude * squeeze, -latitude])
+  const xs = points.map(point => point[0])
+  const ys = points.map(point => point[1])
+  const left = Math.min(...xs)
+  const top = Math.min(...ys)
+  const width = Math.max(...xs) - left
+  const height = Math.max(...ys) - top
+  const scale = 48 / Math.max(width, height, 1e-6)
+  const path = points
+    .map(([x, y]) => `${(32 + (x - left - width / 2) * scale).toFixed(1)},${(32 + (y - top - height / 2) * scale).toFixed(1)}`)
+    .join(' ')
+  return (
+    <svg viewBox="0 0 64 64" className="h-16 w-16 shrink-0 rounded-[10px] bg-[var(--oc-surface-muted)]" aria-hidden="true">
+      <polyline points={path} fill="none" stroke="var(--oc-accent)" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  )
+}

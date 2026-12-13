@@ -13,8 +13,8 @@ export const CONTENT_SECURITY_POLICY = [
   // injectent des balises <style>.
   "style-src 'self' 'unsafe-inline'",
   // Avatars encodés en data: et aperçus d'images locales en blob: ;
-  // fonds de carte OpenStreetMap de la page d'une sortie.
-  "img-src 'self' data: blob: https://tile.openstreetmap.org",
+  // fonds de carte des sorties, des courses et de la page Navigation.
+  "img-src 'self' data: blob: https://tile.openstreetmap.org https://tile.opentopomap.org https://data.geopf.fr",
   "font-src 'self' data:",
   // Prévisions météo et recherche de ville interrogées par le navigateur.
   "connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com",

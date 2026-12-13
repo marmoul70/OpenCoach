@@ -1,0 +1,286 @@
+/** Éditeur d'un parcours : carte, outils, profil, enregistrement et GPX. */
+
+import { ArrowLeft, Download, Redo2, Trash2, Undo2 } from 'lucide-react'
+import { useEffect, useState, type ReactNode, type RefObject } from 'react'
+
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { useToast } from '../../components/ui/ToastProvider'
+import { shareFile } from '../../core/files/shareFile'
+import { useAthleteProfile } from '../../core/profile'
+import { uploadRaceCourse } from '../races/raceCourseApi'
+import { useRaces } from '../races/raceStore'
+import { ElevationProfile } from './ElevationProfile'
+import { MAP_LAYERS, type MapLayerKey } from './mapLayers'
+import { PlaceSearch } from './PlaceSearch'
+import { deleteRoute, fetchGpx, saveRoute, type Position, type RouteDraft, type SavedRoute } from './routeApi'
+import { RouteMap } from './RouteMap'
+import { useRouteEditor } from './useRouteEditor'
+
+
+const LAYER_KEY = 'opencoach.navigation.layer'
+const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4'
+const TOOL = 'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] disabled:cursor-not-allowed disabled:opacity-40'
+
+function savedLayer(): MapLayerKey {
+  try {
+    const key = window.localStorage.getItem(LAYER_KEY)
+    return MAP_LAYERS.find(item => item.key === key)?.key ?? 'relief'
+  } catch {
+    return 'relief'
+  }
+}
+
+const number = (value: number, digits = 0) => value.toLocaleString('fr-FR', { maximumFractionDigits: digits })
+
+
+export function RouteEditor({ routeId, initial, onSaved, onClose, guard }: {
+  routeId: string | null
+  initial: RouteDraft | null
+  onSaved: (route: SavedRoute) => void
+  onClose: () => void
+  /** Rempli tant qu'il reste des modifications : retient un retour en arrière. */
+  guard: RefObject<(() => void) | null>
+}) {
+  const { toast } = useToast()
+  const { location } = useAthleteProfile()
+  const { races } = useRaces()
+  const editor = useRouteEditor(initial)
+  const [name, setName] = useState(initial?.name ?? '')
+  const [layer, setLayer] = useState<MapLayerKey>(savedLayer)
+  const [selected, setSelected] = useState<number | null>(null)
+  const [cursor, setCursor] = useState<Position | null>(null)
+  const [focus, setFocus] = useState<{ center: Position, zoom: number } | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [asking, setAsking] = useState<'leave' | 'delete' | null>(null)
+  const [raceId, setRaceId] = useState('')
+  // Dernier état enregistré ; un GPX importé n'est pas encore enregistré.
+  const [saved, setSaved] = useState(() => (routeId ? { state: editor.present, name } : null))
+
+  const waypoints = initial?.waypoints ?? []
+  const count = editor.anchors.length
+  const dirty = saved ? saved.state !== editor.present || saved.name !== name : count > 0
+  const home: Position | null = location.latitude != null && location.longitude != null ? [location.latitude, location.longitude] : null
+  const upcoming = races.filter(race => race.status === 'planned').sort((a, b) => a.date.localeCompare(b.date))
+
+  useEffect(() => {
+    if (!dirty) return
+    guard.current = () => setAsking('leave')
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => {
+      guard.current = null
+      window.removeEventListener('beforeunload', warn)
+    }
+  }, [dirty, guard])
+
+  function chooseLayer(key: MapLayerKey) {
+    setLayer(key)
+    try {
+      window.localStorage.setItem(LAYER_KEY, key)
+    } catch {
+      // Choix gardé pour cette fois seulement.
+    }
+  }
+
+  function fail(title: string, reason: unknown) {
+    toast({ type: 'error', title, message: reason instanceof Error ? reason.message : 'Réessaie dans un instant.' })
+  }
+
+  /** Enregistre si besoin et rend l'identifiant du parcours. */
+  async function persist(): Promise<string> {
+    if (routeId && !dirty) return routeId
+    if (!editor.content) throw new Error('Pose au moins deux points sur la carte.')
+    const state = editor.present
+    const label = name.trim() || `Parcours de ${number(editor.stats.distanceKm, 1)} km`
+    const route = await saveRoute(routeId, { name: label, waypoints, ...editor.content })
+    setName(route.name)
+    setSaved({ state, name: route.name })
+    onSaved(route)
+    return route.id
+  }
+
+  async function run(title: string, action: () => Promise<void>) {
+    setSaving(true)
+    try {
+      await action()
+    } catch (reason) {
+      fail(title, reason)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const save = () => run('Parcours non enregistré', async () => {
+    await persist()
+    toast({ type: 'success', title: 'Parcours enregistré' })
+  })
+
+  const download = () => run('Export impossible', async () => {
+    const { blob, fileName } = await fetchGpx(await persist())
+    await shareFile(blob, fileName, name || 'Parcours')
+  })
+
+  const assignToRace = () => run('Parcours non associé', async () => {
+    const race = upcoming.find(item => item.id === raceId)
+    if (!race) return
+    const { blob, fileName } = await fetchGpx(await persist())
+    await uploadRaceCourse(race.id, new File([blob], fileName, { type: blob.type }))
+    toast({ type: 'success', title: 'Parcours de la course mis à jour', message: race.name })
+  })
+
+  const remove = () => run('Suppression impossible', async () => {
+    if (routeId) await deleteRoute(routeId)
+    onClose()
+  })
+
+  const { stats } = editor
+  const stat = (label: string, value: string) => (
+    <div>
+      <dt className="text-[13px] text-[var(--oc-muted)]">{label}</dt>
+      <dd className="text-[20px] font-extrabold tabular-nums tracking-[-0.02em] text-[var(--oc-text)]">{value}</dd>
+    </div>
+  )
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" onClick={() => (dirty ? setAsking('leave') : onClose())} className="oc-tap inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--oc-text)]">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />Mes parcours
+        </button>
+        <button type="button" onClick={() => void save()} disabled={saving || !editor.ready || !dirty} className="min-h-10 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white disabled:opacity-40">
+          {saving ? 'Un instant…' : dirty || count === 0 ? 'Enregistrer' : 'Enregistré'}
+        </button>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0 space-y-2">
+          <PlaceSearch
+            onGo={center => setFocus({ center, zoom: 14 })}
+            onError={message => toast({ type: 'error', title: 'Position introuvable', message })}
+          />
+          <div className="relative h-[56dvh] min-h-[320px] overflow-hidden rounded-[14px] border border-[var(--oc-border)] lg:h-[calc(100dvh-190px)]">
+            <RouteMap
+              layer={layer}
+              anchors={editor.anchors}
+              legs={editor.drawn}
+              waypoints={waypoints}
+              selected={selected}
+              cursor={cursor}
+              focus={focus}
+              start={home}
+              onAdd={editor.add}
+              onInsert={(leg, position) => {
+                editor.insert(leg, position)
+                setSelected(leg + 1)
+              }}
+              onMove={(index, position) => {
+                editor.move(index, position)
+                setSelected(null)
+              }}
+              onSelect={setSelected}
+            />
+            <div className="absolute left-2 top-2 z-[500] flex gap-1.5">
+              <button type="button" className={`${TOOL} shadow-md`} aria-label="Annuler" title="Annuler" disabled={!editor.canUndo} onClick={() => { setSelected(null); editor.undo() }}><Undo2 className="h-4 w-4" aria-hidden="true" /></button>
+              <button type="button" className={`${TOOL} shadow-md`} aria-label="Rétablir" title="Rétablir" disabled={!editor.canRedo} onClick={() => { setSelected(null); editor.redo() }}><Redo2 className="h-4 w-4" aria-hidden="true" /></button>
+            </div>
+            <label className="absolute right-2 top-2 z-[500]">
+              <span className="sr-only">Fond de carte</span>
+              <select value={layer} onChange={event => chooseLayer(event.target.value as MapLayerKey)} className="min-h-10 rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2 text-[16px] font-semibold text-[var(--oc-text)] shadow-md sm:text-[14px]">
+                {MAP_LAYERS.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
+              </select>
+            </label>
+            {selected !== null && selected < count && (
+              <div className="absolute bottom-11 left-2 right-14 z-[500] flex items-center justify-between gap-2 rounded-[12px] bg-[var(--oc-surface)] p-2 pl-3 text-[14px] text-[var(--oc-text)] shadow-lg sm:right-auto sm:w-[340px]">
+                <span>{selected === 0 ? 'Départ' : selected === count - 1 ? 'Arrivée' : `Point ${selected + 1}`} : glisse-le pour le déplacer</span>
+                <button type="button" className={TOOL} onClick={() => { editor.remove(selected); setSelected(null) }}>Supprimer</button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="min-w-0 space-y-3">
+          <section className={CARD} aria-label="Parcours">
+            <label className="block text-[13px] font-semibold text-[var(--oc-muted)]">
+              Nom
+              <input value={name} maxLength={120} onChange={event => setName(event.target.value)} placeholder="Boucle du dimanche" className="mt-1 block min-h-11 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[16px] font-medium text-[var(--oc-text)]" />
+            </label>
+            <dl className="mt-4 grid grid-cols-3 gap-2" aria-busy={editor.computing}>
+              {stat('Distance', `${number(stats.distanceKm, 1)} km`)}
+              {stat('D+', stats.gain === null ? '–' : `${number(stats.gain)} m`)}
+              {stat('D−', stats.loss === null ? '–' : `${number(stats.loss)} m`)}
+            </dl>
+            {editor.problem && (
+              <div role="alert" className="mt-3 rounded-[12px] border border-[var(--oc-warning)] p-3 text-[14px] text-[var(--oc-text)]">
+                <p>{editor.problem}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button type="button" className={TOOL} onClick={editor.straighten}>Relier en ligne droite</button>
+                  <button type="button" className={TOOL} onClick={editor.retry}>Réessayer</button>
+                </div>
+              </div>
+            )}
+            {count < 2
+              ? <p className="mt-3 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{count === 0 ? 'Touche la carte pour poser le départ, puis les points suivants : le tracé suit les chemins.' : 'Pose le point suivant : le tracé suivra les chemins.'}</p>
+              : <div className="mt-4"><ElevationProfile profile={stats.profile} onHover={point => setCursor(point?.position ?? null)} /></div>}
+          </section>
+
+          <section className={CARD} aria-label="Outils de tracé">
+            <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Tracé</h2>
+            <div className="mt-2 grid grid-cols-2 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1" role="group" aria-label="Façon de relier les points">
+              <ModeButton active={editor.mode === 'trail'} onClick={() => editor.setMode('trail')}>Par les chemins</ModeButton>
+              <ModeButton active={editor.mode === 'straight'} onClick={() => editor.setMode('straight')}>Ligne droite</ModeButton>
+            </div>
+            <p className="mt-2 text-[13px] leading-5 text-[var(--oc-muted)]">Touche le tracé pour y ajouter un point, glisse un point pour le déplacer, touche-le pour le supprimer.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" className={TOOL} disabled={count < 2 || editor.closed} onClick={editor.closeLoop}>Fermer la boucle</button>
+              <button type="button" className={TOOL} disabled={!editor.ready} onClick={editor.thereAndBack}>Aller-retour</button>
+              <button type="button" className={TOOL} disabled={!editor.ready} onClick={editor.reverse}>Inverser le sens</button>
+              <button type="button" className={TOOL} disabled={count === 0} onClick={() => { setSelected(null); editor.clear() }}>Tout effacer</button>
+            </div>
+          </section>
+
+          <section className={CARD} aria-label="Utiliser le parcours">
+            <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Utiliser</h2>
+            <button type="button" className={`${TOOL} mt-3 w-full`} disabled={saving || !editor.ready} onClick={() => void download()}>
+              <Download className="h-4 w-4" aria-hidden="true" />Exporter le GPX
+            </button>
+            {upcoming.length > 0 && (
+              <div className="mt-3">
+                <label className="block text-[13px] font-semibold text-[var(--oc-muted)]">
+                  Parcours d’une course
+                  <select value={raceId} onChange={event => setRaceId(event.target.value)} className="mt-1 block min-h-11 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2 text-[16px] font-medium text-[var(--oc-text)]">
+                    <option value="">Choisir une course</option>
+                    {upcoming.map(race => <option key={race.id} value={race.id}>{race.name}</option>)}
+                  </select>
+                </label>
+                {raceId && (
+                  <button type="button" className={`${TOOL} mt-2 w-full`} disabled={saving || !editor.ready} onClick={() => void assignToRace()}>Remplacer le GPX de cette course</button>
+                )}
+              </div>
+            )}
+            {routeId && (
+              <button type="button" className={`${TOOL} mt-3 w-full text-[var(--oc-danger)]`} disabled={saving} onClick={() => setAsking('delete')}>
+                <Trash2 className="h-4 w-4" aria-hidden="true" />Supprimer le parcours
+              </button>
+            )}
+          </section>
+        </div>
+      </div>
+
+      <ConfirmDialog open={asking === 'leave'} title="Quitter sans enregistrer ?" confirmLabel="Quitter" tone="danger" onConfirm={onClose} onCancel={() => setAsking(null)}>
+        Tes dernières modifications seront perdues.
+      </ConfirmDialog>
+      <ConfirmDialog open={asking === 'delete'} title="Supprimer ce parcours ?" confirmLabel="Supprimer" tone="danger" busy={saving} onConfirm={() => void remove()} onCancel={() => setAsking(null)}>
+        Cette suppression est définitive. Une course qui utilise ce parcours garde son GPX.
+      </ConfirmDialog>
+    </div>
+  )
+}
+
+
+function ModeButton({ active, onClick, children }: { active: boolean, onClick: () => void, children: ReactNode }) {
+  return (
+    <button type="button" aria-pressed={active} onClick={onClick} className={`min-h-10 rounded-[9px] text-[14px] font-semibold ${active ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-text-secondary)]'}`}>
+      {children}
+    </button>
+  )
+}

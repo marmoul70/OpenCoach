@@ -62,8 +62,9 @@ export const RACE_TOPICS: HelpTopic[] = [
       {
         title: 'Ajouter le parcours',
         steps: [
-          'Télécharge le fichier GPX sur le site de l’organisateur.',
-          'Dans « Parcours », touche « Importer un GPX ».',
+          'Tu as déjà le fichier ? Dans « Parcours », touche « Importer un GPX ».',
+          'Sinon, touche « Trouver le parcours » : les recherches sont déjà remplies avec le nom de ta course. Télécharge le GPX, puis importe-le.',
+          'Un message te prévient si la distance ou le D+ ne correspond pas à ta course.',
           'Touche un tronçon pour le repérer sur le profil et la carte.',
         ],
       },

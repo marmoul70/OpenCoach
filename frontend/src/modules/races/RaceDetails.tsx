@@ -312,7 +312,7 @@ export function RaceDetails({
             PC : deux vraies colonnes. */}
         <div className="contents lg:block lg:min-w-0 lg:space-y-4">
           {race.status === 'completed' && <div className="order-1 min-w-0"><RaceDebriefSection raceId={race.id} /></div>}
-          <div className="order-2 min-w-0"><RaceCourseSection raceId={race.id} /></div>
+          <div className="order-2 min-w-0"><RaceCourseSection race={race} /></div>
           {isPlanned && <div className="order-6 min-w-0"><RacePreparationSection race={race} /></div>}
           {isPlanned && <div className="order-7 min-w-0"><RacePlanSection raceId={race.id} /></div>}
           {isPlanned && <div className="order-7 min-w-0"><RaceMealsSection raceId={race.id} startTime={race.startTime} /></div>}

@@ -23,6 +23,7 @@ import {
   MapPin,
   Mountain,
   RefreshCw,
+  Search,
   Trash2,
   Upload,
 } from 'lucide-react'
@@ -51,6 +52,8 @@ import {
 import {
   RaceCourseProfile,
 } from './RaceCourseProfile'
+import { FindCoursePanel } from './FindCoursePanel'
+import { courseMismatch, shouldCheckOfficialCourse, type CourseRace } from './courseSearch'
 import { heatFluidsNote } from './utils'
 
 
@@ -73,18 +76,20 @@ function km(value: number): string {
 
 
 export function RaceCourseSection({
-  raceId,
+  race,
   canEdit = true,
 }: {
-  raceId: string
+  race: CourseRace
   canEdit?: boolean
 }) {
+  const raceId = race.id
   const [course, setCourse] = useState<RaceCourse | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const input = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
@@ -111,6 +116,7 @@ export function RaceCourseSection({
     try {
       setCourse(await uploadRaceCourse(raceId, file))
       setSelected(null)
+      setSearchOpen(false)
       window.dispatchEvent(new CustomEvent('opencoach:race-course-updated', { detail: raceId }))
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Impossible d'importer le fichier.")
@@ -171,15 +177,35 @@ export function RaceCourseSection({
               Importe la trace GPX de la course (site de l'organisateur) : profil,
               tronçons, temps de passage et ravitaillements.
             </p>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => input.current?.click()}
-              className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
-            >
-              <Upload className="h-4 w-4" />
-              {busy ? 'Import…' : 'Importer un GPX'}
-            </button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => input.current?.click()}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
+              >
+                <Upload className="h-4 w-4" />
+                {busy ? 'Import…' : 'Importer un GPX'}
+              </button>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setSearchOpen(true)}
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--oc-border-strong)] px-4 text-[13px] font-semibold text-[var(--oc-text)] transition hover:bg-[var(--oc-surface-hover)]"
+              >
+                <Search className="h-4 w-4" />
+                Trouver le parcours
+              </button>
+            </div>
+            {searchOpen && (
+              <FindCoursePanel
+                race={race}
+                busy={busy}
+                error={error}
+                onImport={() => input.current?.click()}
+                onClose={() => setSearchOpen(false)}
+              />
+            )}
             {error && <p className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
           </div>
         </div>
@@ -187,6 +213,7 @@ export function RaceCourseSection({
     )
   }
 
+  const mismatch = courseMismatch(race, course)
   const selectedSection = course.sections.find(section => section.index === selected) ?? null
   const aidStations = course.waypoints.filter(waypoint => waypoint.kind === 'aid' || waypoint.kind === 'point')
 
@@ -229,6 +256,17 @@ export function RaceCourseSection({
       </div>
 
       {error && <p className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+
+      {mismatch && (
+        <p role="status" className="rounded-[10px] bg-[var(--oc-warning-soft)] px-3 py-2 text-[13px] leading-[1.5] text-[var(--oc-text)]">
+          {mismatch}
+        </p>
+      )}
+      {shouldCheckOfficialCourse(race.date, new Date().toLocaleDateString('sv-SE')) && (
+        <p className="text-[13px] leading-[1.5] text-[var(--oc-muted)]">
+          La course approche : vérifie que ce tracé est bien celui de cette année sur le site de l’organisateur.
+        </p>
+      )}
 
       <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4">
         <Figure label="Distance" value={`${km(course.distance_km)} km`} />

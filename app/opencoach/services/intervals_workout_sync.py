@@ -121,6 +121,15 @@ class IntervalsWorkoutSyncService:
             lambda: datetime.now(timezone.utc)
         )
 
+    def is_connected(self, athlete_profile_id: UUID) -> bool:
+        """Indique si l'athlète utilise Intervals.icu."""
+
+        connection = self.connection_service.get_connection(
+            athlete_profile_id,
+            "intervals",
+        )
+        return connection is not None and connection.enabled
+
     def sync_period(
         self,
         *,

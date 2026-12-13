@@ -490,6 +490,13 @@ class WeeklyDebriefPlanningApplicationService:
         )
 
         try:
+            # Sans Intervals.icu, rien à envoyer : les séances ne doivent
+            # pas être marquées « en échec ».
+            is_connected = getattr(service, "is_connected", None)
+            if is_connected is not None and not is_connected(
+                athlete_profile_id
+            ):
+                return
             service.sync_period(
                 athlete_profile_id=athlete_profile_id,
                 start_date=next_week_start,

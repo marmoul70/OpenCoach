@@ -688,3 +688,22 @@ def test_already_applied_planning_does_not_sync_again() -> None:
 
     assert result.already_applied is True
     assert sync.calls == []
+
+
+def test_nothing_is_sent_when_intervals_is_not_used() -> None:
+    sync = RecordingWorkoutSyncService()
+    sync.is_connected = lambda athlete_profile_id: False
+
+    WeeklyDebriefPlanningApplicationService(
+        debrief_repository=FakeRepository(
+            stored=FakeStoredDebrief(adaptation_payload=_payload()),
+        ),
+        planning_service=FakePlanningService(),
+        workout_sync_service=sync,
+    ).execute(
+        athlete_profile_id=uuid4(),
+        closed_week_start=date(2026, 8, 31),
+        planning_input=object(),
+    )
+
+    assert sync.calls == []

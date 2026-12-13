@@ -48,6 +48,7 @@ const Settings = lazy(() => import('./modules/settings').then(module => ({ defau
 const WeatherPage = lazy(() => import('./modules/weather/WeatherPage').then(module => ({ default: module.WeatherPage })))
 const HealthPage = lazy(() => import('./modules/health/HealthPage').then(module => ({ default: module.HealthPage })))
 const SeasonReviewPage = lazy(() => import('./modules/season/SeasonReviewPage').then(module => ({ default: module.SeasonReviewPage })))
+const NavigationPage = lazy(() => import('./modules/navigation/NavigationPage').then(module => ({ default: module.NavigationPage })))
 const EquipmentPage = lazy(() => import('./modules/equipment/EquipmentPage').then(module => ({ default: module.EquipmentPage })))
 const NutritionPage = lazy(() => import('./modules/nutrition/NutritionPage').then(module => ({ default: module.NutritionPage })))
 const BudgetPage = lazy(() => import('./modules/budget/BudgetPage').then(module => ({ default: module.BudgetPage })))
@@ -503,6 +504,7 @@ function App() {
             {page === 'notifications' && <NotificationsPage />}
             {page === 'library' && <LibraryPage />}
             {page === 'equipment' && <EquipmentPage />}
+            {page === 'navigation' && <NavigationPage />}
             {page === 'nutrition' && <NutritionPage />}
             {page === 'budget' && <BudgetPage />}
             {page === 'season' && <SeasonReviewPage />}

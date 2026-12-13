@@ -8,6 +8,7 @@
 import {
   isActivitiesPath,
 } from '../modules/activities/activityRoute'
+import { isNavigationPath } from '../modules/navigation/navigationRoute'
 import { isRacesPath } from '../modules/races/raceRoute'
 import { isTrainingPath } from '../modules/training/sessionRoute'
 
@@ -30,6 +31,7 @@ export type Page =
   | 'equipment'
   | 'nutrition'
   | 'budget'
+  | 'navigation'
   | 'admin'
 
 
@@ -59,6 +61,7 @@ const PAGE_PATHS: Record<Page, string> = {
   equipment: '/equipment',
   nutrition: '/nutrition',
   budget: '/budget',
+  navigation: '/navigation',
   admin: '/admin',
 }
 
@@ -85,6 +88,11 @@ export function pageFromLocation(
   // Page d'une course : /races/<identifiant>.
   if (isRacesPath(pathname)) {
     return 'races'
+  }
+
+  // Éditeur d'un parcours : /navigation/<identifiant>.
+  if (isNavigationPath(pathname)) {
+    return 'navigation'
   }
 
   // Plan ou page d'une séance (/training/<identifiant>) ; les anciennes

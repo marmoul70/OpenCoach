@@ -394,6 +394,44 @@ body {
   z-index: 0;
 }
 
+/* Points du parcours dans l'éditeur (Navigation) : zone tactile de 32 px. */
+.oc-route-map {
+  touch-action: none;
+}
+
+.oc-route-map .oc-route-anchor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oc-route-map .oc-route-anchor span {
+  width: 14px;
+  height: 14px;
+  border: 3px solid #2e5bff;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 45%);
+}
+
+.oc-route-map .oc-route-anchor-start span {
+  width: 20px;
+  height: 20px;
+  border-color: #fff;
+  background: #2e5bff;
+}
+
+.oc-route-map .oc-route-anchor-end span {
+  width: 20px;
+  height: 20px;
+  border-color: #fff;
+  background: #0f172a;
+}
+
+.oc-route-map .oc-route-anchor-selected span {
+  outline: 3px solid #f07b2b;
+}
+
 /* Filigrane de la carte principale de chaque page (CardWatermark) :
    dessiné sous le contenu, au-dessus du fond de la carte, et effacé vers
    la gauche pour laisser le texte lisible. */

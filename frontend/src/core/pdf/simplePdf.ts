@@ -4,6 +4,8 @@
  * navigateur n'est pas disponible (application installée sur iPhone).
  */
 
+import { shareFile } from '../files/shareFile'
+
 export type PdfBlock =
   | { kind: 'title', text: string }
   | { kind: 'subtitle', text: string, bold?: boolean }
@@ -215,24 +217,7 @@ export function buildPdf(blocks: PdfBlock[]): Uint8Array {
 
 /** Partage le PDF (menu de partage : imprimer, Fichiers…) ou le télécharge. */
 export async function sharePdf(bytes: Uint8Array, fileName: string, title: string): Promise<void> {
-  const blob = new Blob([bytes as BlobPart], { type: 'application/pdf' })
-  const file = typeof File !== 'undefined' ? new File([blob], fileName, { type: 'application/pdf' }) : null
-  if (file && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title })
-      return
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return
-    }
-  }
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  await shareFile(new Blob([bytes as BlobPart], { type: 'application/pdf' }), fileName, title)
 }
 
 /** Application installée (écran d'accueil) : pas d'impression du navigateur sur iPhone. */

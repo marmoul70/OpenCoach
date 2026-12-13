@@ -304,8 +304,8 @@ def test_threshold_week_exposes_vma_and_rpe_fallbacks() -> None:
 
     assert vma is not None
 
-    assert vma.minimum == 80
-    assert vma.maximum == 90
+    assert vma.minimum == 82
+    assert vma.maximum == 87
 
     assert rpe is not None
 

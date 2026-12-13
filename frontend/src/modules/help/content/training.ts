@@ -72,6 +72,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     intro: 'Touche une séance dans le Plan pour l’ouvrir. Avant : quoi faire et comment. Après : ce que tu as réussi.',
     see: [
       ['Entraînement prévu', 'Échauffement, cœur de séance et retour au calme, avec durée, fréquence cardiaque, allure et effort visés. Une endurance facile se court d’une traite, sans échauffement ni retour au calme.'],
+      ['Déroulé du fractionné', 'Nombre de répétitions, durée de chaque effort, repos entre deux et temps d’effort total. Les mêmes étapes partent sur ta montre.'],
       ['Pour toi', 'Des conseils selon ta forme, la météo, tes chaussures et ta prochaine course.'],
       ['Conseils & contexte', 'Pourquoi cette séance, sur quel terrain, et les erreurs à éviter.'],
       ['Débrief du coach', 'Après validation : objectif respecté ou non, points forts, points d’attention et conseil pour la suite.'],

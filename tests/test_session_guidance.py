@@ -415,7 +415,10 @@ def test_uphill_session_shows_prescribed_blocks() -> None:
 
     main = guidance.main_set[0]
     assert main.duration_minutes == 22
-    assert "6 × 2 min" in main.description
+    assert main.intervals[0].work == "6 × 2 min"
+    assert main.intervals[0].recovery == "2 min en redescendant tranquillement"
+    assert main.work_total == "12 min"
+    assert "Structure" not in main.description
     assert "La qualité gestuelle prime." in main.description
     assert main.repetitions == 6
     assert main.recovery_description == "2 min"

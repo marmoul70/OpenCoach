@@ -48,6 +48,17 @@ class SessionGuidanceIntensityTarget:
     frozen=True,
     slots=True,
 )
+class SessionGuidanceInterval:
+    """Une ligne du déroulé : travail puis repos."""
+
+    work: str
+    recovery: str | None = None
+
+
+@dataclass(
+    frozen=True,
+    slots=True,
+)
 class SessionGuidanceStep:
     """Bloc exécutable d'une séance."""
 
@@ -72,6 +83,11 @@ class SessionGuidanceStep:
     repetition_slow_seconds: float | None = None
 
     recovery_description: str | None = None
+
+    # Déroulé du travail, une ligne par série, à répéter ``interval_rounds`` fois.
+    intervals: tuple[SessionGuidanceInterval, ...] = ()
+    interval_rounds: int = 1
+    work_total: str | None = None
 
 
 @dataclass(
@@ -404,12 +420,122 @@ def _step_from_block(
     )
 
 
+_RECOVERY_STYLE = {
+    "threshold": "en trottinant",
+    "aerobic_endurance": "en trottinant",
+    "vo2max": "en trottinant ou en marchant",
+    "speed_development": "en marchant",
+    "uphill_threshold": "en redescendant tranquillement",
+    "uphill_strength": "en redescendant tranquillement",
+    "downhill_specificity": "en remontant tranquillement",
+    "pre_race_activation": "en marchant ou en trottinant",
+}
+
+_STRUCTURE_TEXT = re.compile(r"\s*Structure : .*?\.(?=\s|$)")
+
+
+def _unit_seconds(value, unit) -> int | None:
+    if not isinstance(value, (int, float)) or value <= 0:
+        return None
+    return round(value * 60) if unit == "minutes" else round(value)
+
+
+def _readable_seconds(seconds: int) -> str:
+    minutes, rest = divmod(seconds, 60)
+    if minutes == 0:
+        return f"{rest} s"
+    return f"{minutes} min {rest:02d}" if rest else f"{minutes} min"
+
+
+def _with_interval_rows(
+    session: TrainingSession,
+    step: SessionGuidanceStep,
+) -> SessionGuidanceStep:
+    """Déroulé lisible : répétitions, durée de travail et repos de chaque série."""
+
+    prescription = session.prescription
+    structure = (
+        prescription.get("work_structure")
+        if isinstance(prescription, dict)
+        else None
+    )
+    if not isinstance(structure, dict):
+        return step
+
+    circuit = structure.get("circuit")
+    rows: list[SessionGuidanceInterval] = []
+    rounds = 1
+    total = 0
+    if isinstance(circuit, dict) and isinstance(circuit.get("steps"), list):
+        rounds = circuit.get("repetitions") or 1
+        for item in circuit["steps"]:
+            seconds = _unit_seconds(item.get("duration_seconds"), "seconds")
+            if seconds is None:
+                return step
+            rows.append(
+                SessionGuidanceInterval(
+                    work=f"{item.get('description')} : {_readable_seconds(seconds)}"
+                )
+            )
+    else:
+        intervals = structure.get("intervals")
+        if not isinstance(intervals, list) or not intervals:
+            return step
+        style = _RECOVERY_STYLE.get(session.type)
+        for interval in intervals:
+            repetitions = interval.get("repetitions") or 1
+            seconds = _unit_seconds(
+                interval.get("work_duration"), interval.get("work_unit")
+            )
+            distance = interval.get("work_distance_meters")
+            if seconds is None and distance is None:
+                return step
+            effort = (
+                _readable_seconds(seconds)
+                if seconds is not None
+                else f"{distance} m"
+            )
+            total += repetitions * (seconds or 0)
+            rest = _unit_seconds(
+                interval.get("recovery_duration"), interval.get("recovery_unit")
+            )
+            recovery = None
+            if rest is not None:
+                recovery = _readable_seconds(rest)
+                if style:
+                    recovery = f"{recovery} {style}"
+            rows.append(
+                SessionGuidanceInterval(
+                    work=f"{repetitions} × {effort}" if repetitions > 1 else effort,
+                    recovery=recovery,
+                )
+            )
+        # Motif répété (fartlek, pyramide doublée) : écrit une seule fois.
+        for size in range(1, len(rows) // 2 + 1):
+            if (
+                len(rows) % size == 0
+                and rows[:size] * (len(rows) // size) == rows
+            ):
+                rounds = len(rows) // size
+                rows = rows[:size]
+                break
+
+    return replace(
+        step,
+        description=_STRUCTURE_TEXT.sub("", step.description, count=1).strip(),
+        intervals=tuple(rows),
+        interval_rounds=rounds,
+        work_total=_readable_seconds(total) if total else None,
+    )
+
+
 def _with_interval_details(
     session: TrainingSession,
     step: SessionGuidanceStep,
 ) -> SessionGuidanceStep:
     """Ajoute répétitions, distance et récupération au bloc principal."""
 
+    step = _with_interval_rows(session, step)
     structured = _build_structured_main_step(
         session,
         fallback_title=step.title,

@@ -386,6 +386,12 @@ bash ./scripts/maintenance/shellcheck.sh
    le coach (pas de durée fixe). Allure 67–73 % de la VMA et cible FC du bas de la zone 1 au haut de la zone 2 (`from_zone_1` dans
    `prescription/physiological.py`) : la montre n'alerte pas si on court plus doucement. `GENTLE_RUN_POLICY` (60–70 %, Z2) reste celle des
    échauffements, des récupérations et des footings de reprise après arrêt.
+50. ✅ Séances fractionnées complètes partout : la fiche d'une séance affiche le déroulé (`SessionGuidanceStep.intervals`, `interval_rounds`,
+   `work_total` ; `_with_interval_rows` dans `coaching/session_guidance.py`, `IntervalRows` dans `SessionGuidancePanel.tsx`). COROS : les repos
+   entre paliers (pyramide, fartlek) manquaient, ils sont envoyés ; descentes techniques et activation d'avant-course envoyées sans cible ;
+   consignes de plus de 1 000 caractères raccourcies sans perdre la structure (`_compact_course_description`), les sorties longues étaient
+   refusées. Le circuit chaise-côte reste refusé. Allures : seuil 82–87 % de la VMA, seuil 1 72–78 %, toujours en blocs dès 19 min.
+   La durée prévue d'une pyramide ou d'un fartlek compte ses repos (`_sequence_seconds`). Garde-fou : `tests/test_interval_sessions_complete.py` vérifie chaque forme du catalogue.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

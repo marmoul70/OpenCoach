@@ -247,6 +247,11 @@ class SessionGuidanceIntensityTargetResponse(
     pace_slowest_seconds_per_km: float | None = None
 
 
+class SessionGuidanceIntervalResponse(BaseModel):
+    work: str
+    recovery: str | None = None
+
+
 class SessionGuidanceStepResponse(
     BaseModel
 ):
@@ -272,6 +277,10 @@ class SessionGuidanceStepResponse(
     repetition_slow_seconds: float | None = None
 
     recovery_description: str | None = None
+
+    intervals: list[SessionGuidanceIntervalResponse] = Field(default_factory=list)
+    interval_rounds: int = 1
+    work_total: str | None = None
 
 
 class SessionPersonalAdviceResponse(

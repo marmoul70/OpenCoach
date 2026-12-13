@@ -126,8 +126,8 @@ INTENSITY_POLICIES: dict[
             hrr_max=0.75,
             hrmax_min=0.68,
             hrmax_max=0.80,
-            vma_min=65,
-            vma_max=75,
+            vma_min=72,
+            vma_max=78,
             guidance=(
                 "Maintenir un effort aérobie régulier et maîtrisé.",
             ),
@@ -157,8 +157,8 @@ INTENSITY_POLICIES: dict[
             rpe_min=7,
             rpe_max=8,
             heart_rate_zone="z4",
-            vma_min=80,
-            vma_max=90,
+            vma_min=82,
+            vma_max=87,
             prefer_threshold_hr2=True,
             guidance=(
                 "L'effort doit être soutenu mais contrôlé.",

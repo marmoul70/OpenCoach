@@ -90,4 +90,21 @@ describe('SessionGuidancePanel', () => {
     expect(screen.getByText('Retour au calme')).toBeTruthy()
     expect(screen.getByText('3')).toBeTruthy()
   })
+
+  it('détaille répétitions, repos et temps d’effort', () => {
+    render(
+      <SessionGuidancePanel
+        guidance={guidance({
+          main_set: [{
+            ...step('Bloc seuil', 'Travail soutenu.'),
+            intervals: [{ work: '3 × 8 min', recovery: '2 min en trottinant' }],
+            work_total: '24 min',
+          }],
+        })}
+      />,
+    )
+    expect(screen.getByText('3 × 8 min')).toBeTruthy()
+    expect(screen.getByText('repos 2 min en trottinant')).toBeTruthy()
+    expect(screen.getByText(/24 min d’effort au total/)).toBeTruthy()
+  })
 })

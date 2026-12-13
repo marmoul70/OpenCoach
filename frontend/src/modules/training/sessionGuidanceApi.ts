@@ -39,6 +39,11 @@ export interface SessionGuidanceStep {
 
   recovery_description:
     string | null
+
+  // Déroulé du travail : une ligne par série, à faire interval_rounds fois.
+  intervals?: { work: string; recovery: string | null }[]
+  interval_rounds?: number
+  work_total?: string | null
 }
 
 

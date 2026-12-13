@@ -721,6 +721,12 @@ def get_training_session_guidance(
             recovery_description=(
                 step.recovery_description
             ),
+            intervals=[
+                {"work": row.work, "recovery": row.recovery}
+                for row in step.intervals
+            ],
+            interval_rounds=step.interval_rounds,
+            work_total=step.work_total,
         )
 
     return SessionGuidanceResponse(

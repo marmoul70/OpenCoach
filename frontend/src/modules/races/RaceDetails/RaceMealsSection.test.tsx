@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RaceMealsSection } from './RaceMealsSection'
 
-function stub(daysUntil: number) {
+function stub() {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
     ok: true,
     json: () => Promise.resolve({
-      days_until: daysUntil,
+      days_until: 60,
       start_assumed: false,
       weight_assumed: false,
       summary: 'Départ à 13 h : dernier repas à 9 h, puis un fruit à 12 h.',
@@ -25,19 +25,14 @@ function stub(daysUntil: number) {
 describe('RaceMealsSection', () => {
   afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-  it('reste replié loin de la course et s’ouvre à la demande', async () => {
-    stub(60)
+  it('ouvre le menu dans un panneau latéral', async () => {
+    stub()
     render(<RaceMealsSection raceId="r1" startTime="13:00" />)
     await waitFor(() => expect(screen.getByText(/dernier repas à 9 h/)).toBeTruthy())
     expect(screen.queryByText('100 g de pâtes')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Voir le menu' }))
+    fireEvent.click(screen.getByRole('button', { name: /Tes repas avant la course/ }))
+    expect(screen.getByRole('dialog', { name: 'Tes repas avant la course' })).toBeTruthy()
     expect(screen.getByText('100 g de pâtes')).toBeTruthy()
     expect(screen.getByText('Sinon : riz blanc.')).toBeTruthy()
-  })
-
-  it('est déplié la dernière semaine', async () => {
-    stub(3)
-    render(<RaceMealsSection raceId="r1" />)
-    await waitFor(() => expect(screen.getByText('100 g de pâtes')).toBeTruthy())
   })
 })

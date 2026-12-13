@@ -52,7 +52,7 @@ export const RACE_TOPICS: HelpTopic[] = [
       ['Parcours', 'Profil et carte du fichier GPX, avec le découpage en montées et descentes et le temps de passage de chaque tronçon.'],
       ['Ta préparation', 'Les semaines jusqu’à la course, avec la sortie longue visée.'],
       ['Plan de course', 'Temps estimé, avis sur ton objectif, stratégie, fréquences cardiaques à ne pas dépasser, alimentation et derniers jours.'],
-      ['Tes repas avant la course', 'Un menu simple pour les 48 heures avant (pâtes, riz, poulet…), avec les heures calées sur ton départ et les quantités selon ton poids.'],
+      ['Tes repas avant la course', 'Un menu simple pour les 48 heures avant (pâtes, riz, poulet…), avec les heures calées sur ton départ et les quantités selon ton poids. Touche la carte pour l’ouvrir.'],
       ['Météo', 'La météo habituelle à cette période, puis les vraies prévisions à partir de 16 jours avant.'],
       ['Matériel conseillé', 'Ce qu’il faut emporter. Ce que tu possèdes déjà est coché d’après ta page Matériel.'],
       ['Édition précédente', 'Ton résultat de l’année d’avant, si tu as déjà couru cette course.'],

@@ -441,10 +441,11 @@ def _countdown_section(
             "Semaine de course : volume réduit, quelques rappels "
             "d'intensité courts, pas de nouveauté.",
             "J-2 et J-1 : repos ou footing très court avec quelques "
-            "accélérations ; repas riches en féculents, bonne hydratation.",
+            "accélérations ; repas simples et riches en féculents (menu dans "
+            "« Tes repas avant la course »).",
             "Préparer le sac la veille, avec la liste du matériel.",
-            "Le matin : petit-déjeuner testé à l'entraînement, 3 h avant "
-            "le départ ; échauffement de 10 min en marche et footing léger.",
+            "Le jour J : dernier repas 3 à 4 h avant le départ, déjà testé "
+            "à l'entraînement ; échauffement de 10 min en marche et footing léger.",
         ),
     )
 
@@ -462,7 +463,7 @@ def _rehearsal_section(
         items=(
             "L'alimentation de course sur chaque sortie de plus de 2 h.",
             "Le sac chargé comme le jour J, au moins une fois.",
-            "Le petit-déjeuner d'avant course, avant une sortie longue.",
+            "Le dernier repas d'avant course, avant une sortie longue.",
             "La marche active en montée, avec les bâtons si tu les prends.",
         ),
     )

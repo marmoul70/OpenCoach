@@ -118,3 +118,11 @@ def test_gear_crud_and_race_checklist(client):
     assert http.delete(f"/api/equipment/gear/{gear['id']}").status_code == 204
     assert http.delete(f"/api/equipment/gear/{gear['id']}").status_code == 404
     assert len(http.get("/api/equipment/gear/categories").json()) >= 10
+
+
+def test_race_meals_endpoint(client):
+    http, (_, race_id) = client
+    menu = http.get(f"/api/races/{race_id}/meals").json()
+    assert menu["start_assumed"] and menu["weight_assumed"]
+    assert [day["label"] for day in menu["days"]] == ["Avant-veille", "Veille", "Jour de la course"]
+    assert menu["days"][-1]["meals"][0]["time"] == "05:00"

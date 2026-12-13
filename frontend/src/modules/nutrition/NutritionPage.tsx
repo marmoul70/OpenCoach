@@ -14,6 +14,7 @@ import { ExpiringProducts } from '../budget/ExpiringProducts'
 import { AthleteNutritionSection } from '../profile/sections/AthleteNutritionSection'
 import { NutritionProductsSection } from '../profile/sections/NutritionProductsSection'
 import { fetchRacePlan } from '../races/racePlanApi'
+import { RaceMealsSection } from '../races/RaceDetails/RaceMealsSection'
 import { openRacePage } from '../races/raceRoute'
 import { useRaces } from '../races/raceStore'
 
@@ -40,6 +41,7 @@ function NextRaceNutrition() {
 
   if (!next) return null
   return (
+    <>
     <section aria-label="Prochaine course" className="oc-watermarked rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
       <CardWatermark variant="waves" rhythm="calm" />
       <button type="button" onClick={() => openRacePage(next.id)} className="flex w-full items-center gap-3 text-left">
@@ -62,6 +64,8 @@ function NextRaceNutrition() {
         </ul>
       )}
     </section>
+    <RaceMealsSection raceId={next.id} startTime={next.startTime} />
+    </>
   )
 }
 

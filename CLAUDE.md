@@ -405,6 +405,10 @@ bash ./scripts/maintenance/shellcheck.sh
    de planning ne fait plus échouer l'enregistrement ; courses qui suivent l'objectif de moins de 14 jours prises en compte ; programme recréé à la fin
    d'un arrêt de plus de quatre semaines (`returning_from_stop`) ; pas de doublon quand la semaine est refaite autour d'une séance déplacée ; qualité
    ≤ 90 min, renforcement ≥ 15 min ; plus de footing ajouté le jour d'une grosse séance ; la cause d'un échec du dimanche part dans le journal.
+53. ✅ « Tes repas avant la course » (demande de l'athlète : plats réels et simples, jamais d'ingrédients rares ni de recettes compliquées) :
+   `planning/race_meals.py` (règles pures), `GET /api/races/{id}/meals`, `RaceDetails/RaceMealsSection.tsx` sur la page d'une course et dans
+   Nutrition. Heures calées sur le départ (13 h : pâtes à 9 h, fruit à midi ; matin : petit-déjeuner 3 h avant ; nuit : dîner de la veille), portions de
+   féculents selon le poids, avant-veille seulement si la course dure au moins 1 h 30. Déplié d'office la dernière semaine.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

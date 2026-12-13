@@ -1,0 +1,122 @@
+import { Bell, Gauge, MessageSquareQuote, Sunrise } from 'lucide-react'
+
+import type { HelpTopic } from '../types'
+
+
+const group = 'Au quotidien'
+
+export const DAILY_TOPICS: HelpTopic[] = [
+  {
+    id: 'today',
+    label: 'Coach (accueil)',
+    description: 'Ta journée en un coup d’œil.',
+    group,
+    icon: Sunrise,
+    path: '/',
+    intro: 'La première page d’OpenCoach : ta forme, ta séance et ce qui demande ton attention aujourd’hui.',
+    see: [
+      ['Forme du jour', 'Une note sur 100, calculée avec ta récupération COROS, ta VFC, ta FC de repos et ton sommeil, comparés à tes valeurs habituelles. Touche-la pour ouvrir la page Forme.'],
+      ['Séance du jour', 'Ce qui est prévu, avec sa durée et sa zone. « Voir la séance » donne tout le détail.'],
+      ['Cette semaine', 'Temps déjà fait, séances validées et durée de chaque jour. Touche la carte pour ouvrir le Plan.'],
+      ['Le mot du coach', 'Le résumé du matin : récupération, consigne pour la séance, points à surveiller.'],
+      ['Objectif principal', 'Ta course la plus importante et les jours qu’il reste.'],
+      ['Météo', 'Le temps du moment. Touche la carte pour les prévisions complètes.'],
+      ['À régler', 'Cet encart apparaît quand une séance passée n’est ni validée ni marquée comme non réalisée.'],
+    ],
+    guides: [
+      {
+        title: 'Si tu n’es pas en forme',
+        steps: [
+          'Quand tes mesures sont mauvaises, touche « Pas en forme ? Inverser ou annuler » sous la séance. Sinon, note ton ressenti.',
+          'Choisis d’inverser avec une séance plus facile, ou d’annuler.',
+          'Sinon, garde ta séance : c’est toujours toi qui décides.',
+        ],
+      },
+    ],
+    tips: [
+      'La note apparaît quand les mesures de la nuit sont arrivées : synchronise ta montre avec l’application COROS au réveil.',
+      'Pas de mesure depuis plusieurs jours ? Un message te l’indique et la note perd de sa valeur.',
+    ],
+    related: ['feeling', 'coach', 'plan', 'health'],
+  },
+  {
+    id: 'feeling',
+    label: 'Ressenti',
+    description: 'Dire comment tu te sens et adapter ta journée.',
+    group,
+    icon: Gauge,
+    path: '/feeling',
+    intro: 'Quelques secondes chaque matin pour dire au coach comment tu vas. Si ça ne va pas, tu changes ta séance au même endroit.',
+    see: [
+      ['Énergie', 'De 1 (épuisé) à 5 (très frais).'],
+      ['Bien-être', 'De 1 (très gêné) à 5 (aucune gêne). En cas de gêne, tu peux préciser où tu as mal.'],
+      ['Je suis malade', 'À activer dès les premiers symptômes.'],
+      ['Disponible aujourd’hui', 'À couper si tu ne peux pas t’entraîner (travail, déplacement…).'],
+      ['Tes 7 derniers jours', 'Tes notes récentes, pour voir une tendance.'],
+    ],
+    guides: [
+      {
+        title: 'Changer ta séance du jour',
+        steps: [
+          'Note ton état. Le panneau s’ouvre tout seul si tu signales une maladie ou une gêne, ou si tu n’es pas disponible. Avec une énergie de 3 ou moins, touche « Changer ma séance ».',
+          'Choisis : l’inverser avec une plus facile, l’annuler ou la garder. « La déplacer » est proposé quand tu n’es pas disponible.',
+          'Valide. Si la séance était déjà dans COROS, elle y est déplacée aussi.',
+        ],
+      },
+      {
+        title: 'Arrêt de plusieurs jours, puis reprise',
+        steps: [
+          'Signale une maladie ou une forte gêne : le panneau propose de « mettre le plan en pause ».',
+          'Choisis la date de fin prévue. Tu pourras la changer.',
+          'Quand ça va mieux, touche « Je me sens rétabli, je reprends ».',
+          'Le coach te fait revenir par paliers d’environ une semaine. Valide chaque palier passé sans douleur ; après une rechute, tu redescends d’un palier.',
+          'Réponds aux dernières questions pour retrouver le plan complet.',
+        ],
+      },
+    ],
+    tips: [
+      'Tes réponses sont enregistrées automatiquement, tu peux les corriger toute la journée.',
+      'Le coach ne modifie jamais ta séance à ta place.',
+      'Une séance annulée déjà envoyée à la montre est à retirer à la main dans l’application COROS.',
+    ],
+    related: ['today', 'session', 'health', 'notification-settings'],
+  },
+  {
+    id: 'coach',
+    label: 'Analyse du coach',
+    description: 'La décision du jour et ses raisons.',
+    group,
+    icon: MessageSquareQuote,
+    path: '/coach',
+    intro: 'Le détail du raisonnement : pourquoi garder ta séance, où en est ta charge et comment s’est passée la semaine dernière.',
+    see: [
+      ['Décision du jour', 'Garder la séance, la faire en restant à l’écoute, ou repos si rien n’est prévu.'],
+      ['Pourquoi cette décision ?', 'Chaque mesure utilisée, avec ce qui est bon et ce qui est à surveiller.'],
+      ['Cette semaine', 'Charge déjà réalisée, charge visée et charge prévue d’ici dimanche. « Charge élevée » veut dire : n’ajoute rien.'],
+      ['Semaine passée', 'Séances faites, durée, charge, points forts et points de vigilance.'],
+      ['Adhérence', 'À quel point ta semaine a ressemblé au programme, sur 100.'],
+      ['Décision du coach pour cette semaine', 'Ce que le coach a choisi pour la suite : maintenir, alléger, augmenter ou récupérer.'],
+    ],
+    tips: [
+      'Tu ne valides pas une séance faite ? Elle manque dans le bilan. Pense à associer tes sorties.',
+      'Des sorties hors programme comptent dans la charge, même si elles ne remplacent pas une séance prévue.',
+    ],
+    related: ['today', 'plan', 'glossary'],
+  },
+  {
+    id: 'notifications',
+    label: 'Centre de notifications',
+    description: 'Tous les messages reçus.',
+    group,
+    icon: Bell,
+    path: '/notifications',
+    intro: 'L’historique de tes notifications, même celles que tu as effacées de ton téléphone. Touche ta photo pour voir les non lues, puis ouvre le centre pour tout revoir.',
+    see: [
+      ['Toutes / Non lues', 'Pour filtrer la liste.'],
+      ['Tout marquer comme lu', 'Remet à zéro la pastille sur ta photo et sur l’icône de l’application.'],
+      ['Tout effacer', 'Supprime définitivement tous les messages.'],
+    ],
+    tips: ['Touche un message pour ouvrir la page concernée.'],
+    related: ['notification-settings'],
+  },
+]

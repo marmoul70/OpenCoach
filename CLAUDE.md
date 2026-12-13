@@ -355,6 +355,11 @@ bash ./scripts/maintenance/shellcheck.sh
 44. ✅ Installation complète : `bootstrap/install-user-tools.sh` (appelé par `install.sh` et `upgrade.sh`) pose BRouter, Java, les cartes et
    `enable-linger`, plus Node 22 avec `--dev` (`maintenance/install-node.sh`) ; jamais bloquant, `--without-routing` pour s'en passer.
    Restent à la main : `cloudflared` (jeton secret). Toute nouvelle dépendance de la VM doit passer par ces scripts.
+45. ✅ Documentation dans l'application (`/help`, `modules/help/`, bouton « Documentation » dans les raccourcis et le panneau du profil) : une
+   rubrique par page sur `SectionHub`, textes dans `content/*.ts` (à quoi ça sert, ce que tu vois, comment faire, réglages, bon à savoir), rubriques
+   d'administration pour les admins seulement. **À mettre à jour dans la même PR dès qu'une page, un bouton ou un réglage change** ; une nouvelle `Page`
+   sans rubrique fait échouer la compilation de `HelpPage.test.tsx`. Limite connue, décrite dans la doc : sans aucune séance réalisée dans la
+   semaine, le débrief du dimanche ne crée pas de programme (`weekly_debrief_orchestrator.py`), et aucun bouton ne permet d'en créer un.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

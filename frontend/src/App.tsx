@@ -54,6 +54,7 @@ const NutritionPage = lazy(() => import('./modules/nutrition/NutritionPage').the
 const BudgetPage = lazy(() => import('./modules/budget/BudgetPage').then(module => ({ default: module.BudgetPage })))
 const LibraryPage = lazy(() => import('./modules/library/LibraryPage').then(module => ({ default: module.LibraryPage })))
 const AdminPage = lazy(() => import('./modules/admin/AdminPage').then(module => ({ default: module.AdminPage })))
+const HelpPage = lazy(() => import('./modules/help/HelpPage').then(module => ({ default: module.HelpPage })))
 const NotificationsPage = lazy(() => import('./modules/notifications/NotificationsPage').then(module => ({ default: module.NotificationsPage })))
 
 type Theme = 'light' | 'dark' | 'system'
@@ -512,6 +513,7 @@ function App() {
             {page === 'profile-sport' && <Profile />}
             {page === 'settings' && <Settings />}
             {page === 'admin' && <AdminPage />}
+            {page === 'help' && <HelpPage isAdmin={isAdmin} />}
           </Suspense>
 
           <BudgetPanel />

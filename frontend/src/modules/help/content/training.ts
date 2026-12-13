@@ -1,0 +1,227 @@
+import { BookOpen, CalendarDays, Dumbbell, Map, Timer } from 'lucide-react'
+
+import type { HelpTopic } from '../types'
+
+
+const group = 'Entraînement'
+
+export const TRAINING_TOPICS: HelpTopic[] = [
+  {
+    id: 'plan',
+    label: 'Plan',
+    description: 'Ta semaine d’entraînement.',
+    group,
+    icon: CalendarDays,
+    path: '/training',
+    intro: 'Toutes les séances de la semaine, jour par jour. Le coach crée la semaine suivante le dimanche soir.',
+    see: [
+      ['Flèches', 'Passer à la semaine d’avant ou d’après.'],
+      ['Séances, Temps, Charge', 'Ce que tu as fait par rapport à ce qui était prévu.'],
+      ['La bande des 7 jours', 'Plus la colonne est remplie, plus le jour est avancé.'],
+      ['Faite, À faire, Manquée', 'L’état de chaque séance. « Supplémentaire » : une sortie en plus du programme.'],
+      ['COROS', 'La séance est dans ton calendrier COROS.'],
+      ['Sortie longue visée', 'La durée et le D+ prévus pour ta prochaine course.'],
+      ['Le mot du coach', 'La séance clé de la semaine, la sortie longue et la place des autres sports.'],
+    ],
+    guides: [
+      {
+        title: 'Ajouter une sortie faite en plus',
+        steps: [
+          'Touche « + » sur le jour concerné.',
+          'Choisis COROS ou Intervals.icu pour prendre une sortie synchronisée, ou « Saisie manuelle ».',
+          'Enregistre : elle compte dans ta semaine.',
+        ],
+      },
+      {
+        title: 'Répondre à « Semaine chargée »',
+        steps: [
+          'Ce message apparaît quand la semaine dépasse nettement ton volume habituel.',
+          'Touche « Je valide » pour la garder.',
+          'Ou touche « Réduire à… » : le coach refait la semaine avec ton volume habituel.',
+        ],
+      },
+    ],
+    settings: [
+      ['Jours, séances et volume', 'Dans Profil sportif → Entraînement. Le changement compte pour la prochaine semaine créée.'],
+      ['Courses', 'Les dates et le type de tes courses fixent les phases du plan.'],
+    ],
+    tips: [
+      'Aucune séance faite dans la semaine : le programme suivant n’est pas créé. Ajoute au moins une sortie avant dimanche soir.',
+      'S’il reste une séance à régler le dimanche, le coach attend, au plus tard jusqu’à 23 h 45.',
+      'Les séances que tu déplaces, annules ou remplaces gardent ton choix si la semaine est refaite.',
+    ],
+    related: ['session', 'sport', 'races', 'library'],
+  },
+  {
+    id: 'session',
+    label: 'Page d’une séance',
+    description: 'Consignes, envoi à la montre, validation et débrief.',
+    group,
+    icon: Timer,
+    path: '/training',
+    intro: 'Touche une séance dans le Plan pour l’ouvrir. Avant : quoi faire et comment. Après : ce que tu as réussi.',
+    see: [
+      ['Entraînement prévu', 'Échauffement, cœur de séance et retour au calme, avec durée, fréquence cardiaque, allure et effort visés.'],
+      ['Pour toi', 'Des conseils selon ta forme, la météo, tes chaussures et ta prochaine course.'],
+      ['Conseils & contexte', 'Pourquoi cette séance, sur quel terrain, et les erreurs à éviter.'],
+      ['Débrief du coach', 'Après validation : objectif respecté ou non, points forts, points d’attention et conseil pour la suite.'],
+      ['Prévu et réalisé', 'La comparaison entre le programme et ta sortie.'],
+    ],
+    guides: [
+      {
+        title: 'Envoyer la séance à ta montre',
+        steps: [
+          'Touche « Envoyer vers COROS », puis confirme.',
+          'Ouvre l’application COROS pour que la montre la reçoive.',
+          'Si la séance change ensuite, touche « Mettre à jour dans COROS ».',
+        ],
+      },
+      {
+        title: 'Valider une séance faite',
+        steps: [
+          'Attends que ta sortie soit synchronisée (toutes les 15 minutes environ).',
+          'Ouvre la séance : ta sortie est proposée dans « Sortie réalisée ».',
+          'Choisis la sortie, vérifie les chaussures, puis touche « Valider la séance ».',
+          'Le débrief s’affiche.',
+        ],
+      },
+      {
+        title: 'Déplacer, inverser ou annuler',
+        steps: [
+          'Touche « Déplacer, inverser ou annuler ».',
+          'Regarde le pourcentage de chaque jour : il dit si la séance y est bien placée. L’étiquette montre ce qui est déjà prévu.',
+          'Choisis un jour libre, un échange avec une autre séance ou l’annulation, puis confirme.',
+        ],
+      },
+      {
+        title: 'Faire une autre séance du même genre',
+        steps: [
+          'Touche « Changer la séance ».',
+          'Choisis une autre forme de la même séance, ou une séance proche, jamais plus dure.',
+        ],
+      },
+      {
+        title: 'Trouver où courir',
+        steps: [
+          'Touche « Proposer un parcours » : la distance et le dénivelé de la séance sont déjà remplis.',
+        ],
+      },
+    ],
+    tips: [
+      'Avec COROS connecté, la séance du lendemain est envoyée toute seule à 20 h, du lundi au samedi. Le dimanche, envoie celle du lundi à la main si tu la veux sur la montre.',
+      'COROS n’accepte pas les séances de renforcement : lance-les dans OpenCoach.',
+      'Les séances de côte et de descente partent sans cible de fréquence cardiaque : cours-les à la sensation.',
+      'Séance pas faite ? Touche « Non réalisée » pour que le coach en tienne compte.',
+    ],
+    related: ['plan', 'strength', 'navigation', 'activities'],
+  },
+  {
+    id: 'strength',
+    label: 'Renforcement guidé',
+    description: 'Les exercices un par un, avec chronomètre.',
+    group,
+    icon: Dumbbell,
+    path: '/training',
+    intro: 'Sur la page d’une séance de renforcement, « Lancer la séance guidée » t’accompagne en plein écran, exercice après exercice.',
+    guides: [
+      {
+        title: 'Faire la séance',
+        steps: [
+          'Ouvre la séance dans le Plan et touche « Lancer la séance guidée ».',
+          'Suis les séries. Pour les exercices tenus, touche « Démarrer le chrono », un côté après l’autre.',
+          'La récupération se lance entre les séries ; tu peux l’allonger de 15 secondes ou reprendre tout de suite.',
+          'À la fin : « Marquer comme faite », ou ferme l’écran et associe la sortie enregistrée avec ta montre.',
+        ],
+      },
+    ],
+    see: [
+      ['À éviter', 'L’erreur la plus fréquente de l’exercice en cours.'],
+      ['Haut-parleur', 'Coupe ou remet les bips.'],
+    ],
+    tips: [
+      'L’écran reste allumé pendant la séance.',
+      'Tu fermes par erreur ? Tu peux reprendre où tu en étais pendant 6 heures.',
+      'Une séance prévue plus tard ne peut pas être marquée comme faite à l’avance.',
+    ],
+    related: ['session', 'library'],
+  },
+  {
+    id: 'library',
+    label: 'Bibliothèque de séances',
+    description: 'Toutes les séances et exercices possibles.',
+    group,
+    icon: BookOpen,
+    path: '/library',
+    intro: 'Le catalogue dans lequel le coach pioche : endurance, seuil, VMA, côtes, descentes, sorties longues et renforcement.',
+    see: [
+      ['Liste des familles', 'Choisis une famille (EF, SV1, SV2, VMA, D+, D−, SL…) pour filtrer.'],
+      ['Étiquettes de phase', 'À quel moment de la préparation la séance peut être proposée.'],
+      ['Exemple', 'Le contenu type, pour une durée donnée.'],
+      ['Œil « Comment faire »', 'La fiche d’un exercice : à faire, à éviter.'],
+    ],
+    settings: [
+      ['Cœur (favori)', 'Le coach proposera cette séance plus souvent.'],
+      ['Interdit (à éviter)', 'Le coach ne la proposera plus. Touche à nouveau pour annuler.'],
+    ],
+    tips: [
+      'Tes choix comptent pour les prochaines semaines créées, pas pour celle en cours.',
+      'Un exercice te fait mal ou demande du matériel que tu n’as pas ? Mets-le « à éviter ».',
+    ],
+    related: ['session', 'plan', 'strength'],
+  },
+  {
+    id: 'navigation',
+    label: 'Navigation',
+    description: 'Dessiner un parcours ou recevoir des idées de boucles.',
+    group,
+    icon: Map,
+    path: '/navigation',
+    intro: 'Prépare tes parcours sur une carte, puis exporte-les en GPX pour ta montre.',
+    guides: [
+      {
+        title: 'Dessiner un parcours',
+        steps: [
+          'Touche « Dessiner », puis cherche un lieu ou utilise ta position.',
+          'Touche la carte pour poser le départ, puis les points suivants. Le tracé suit les chemins.',
+          'Pour corriger : glisse un point pour le déplacer, touche le tracé pour en ajouter un, touche un point pour le supprimer.',
+          'Donne un nom et touche « Enregistrer ».',
+        ],
+      },
+      {
+        title: 'Recevoir des propositions de boucles',
+        steps: [
+          'Touche « Proposer une boucle » et choisis une séance, ou « Sortie libre ».',
+          'Indique le départ : une adresse, ta position ou « Choisir sur la carte » (un parking, une entrée de sentier…).',
+          'Vérifie la distance, le dénivelé, le terrain et l’écart accepté, puis touche « Chercher des boucles ».',
+          'Touche « Voir sur la carte » sur celle qui te plaît, pour la modifier ou l’enregistrer.',
+        ],
+      },
+      {
+        title: 'Mettre le parcours sur ta montre COROS',
+        steps: [
+          'Ouvre le parcours et touche « Exporter le GPX ».',
+          'Partage le fichier avec l’application COROS, qui l’ajoute à tes parcours.',
+          'Synchronise la montre. Les indications de direction sont ajoutées par COROS.',
+        ],
+      },
+    ],
+    see: [
+      ['Chemins, Route, Tout droit', 'La façon de relier deux points : par les sentiers, par la route, ou en ligne droite.'],
+      ['Fermer la boucle, Aller-retour, Inverser le sens', 'Pour finir le parcours en une touche.'],
+      ['% de route, % de chemins', 'La part goudronnée et non goudronnée de la boucle.'],
+      ['Parcours d’une course', 'Utilise ce tracé à la place du GPX d’une de tes courses.'],
+    ],
+    settings: [
+      ['Fond de carte', 'Sentiers, Relief, Plan IGN, Photo ou OpenStreetMap. Le choix par défaut se fait dans Réglages → Cartes.'],
+      ['Balisage', 'Affiche les GR et les circuits balisés.'],
+      ['Terrain', '« Route et chemins » ou « Route uniquement ».'],
+      ['Écart accepté', '10, 15 ou 20 %. Plus il est large, plus tu as de chances d’obtenir trois boucles.'],
+    ],
+    tips: [
+      'Tu peux quitter la page pendant la recherche, elle continue.',
+      'Le calcul ne connaît pas les fermetures, la chasse ou la boue : vérifie sur place.',
+      '« Ouvrir un GPX » permet de modifier un parcours reçu ou téléchargé.',
+    ],
+    related: ['maps', 'session', 'races'],
+  },
+]

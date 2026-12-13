@@ -1,0 +1,130 @@
+import { BookOpenText, Compass, Smartphone } from 'lucide-react'
+
+import type { HelpTopic } from '../types'
+
+
+const group = 'Premiers pas'
+
+export const START_TOPICS: HelpTopic[] = [
+  {
+    id: 'start',
+    label: 'Bien démarrer',
+    description: 'Les réglages à faire une seule fois, dans l’ordre.',
+    group,
+    icon: Compass,
+    intro: 'OpenCoach prépare ton programme de course semaine par semaine, à partir de ton profil, de tes courses et des données de ta montre. Dix minutes de réglages suffisent pour commencer.',
+    guides: [
+      {
+        title: 'Configurer OpenCoach',
+        steps: [
+          'Profil sportif : renseigne ta VMA, tes fréquences cardiaques, tes zones, tes jours disponibles et ton volume habituel.',
+          'Réglages → COROS : connecte ta montre. Tes sorties et tes données de récupération arrivent ensuite toutes seules.',
+          'Réglages → Localisation : choisis ta ville, pour la météo.',
+          'Courses : ajoute la course qui compte le plus pour toi, en « Objectif principal ».',
+          'Réglages → Notifications : active-les sur ton téléphone.',
+        ],
+      },
+      {
+        title: 'Obtenir ton premier programme',
+        steps: [
+          'Dans le Plan, touche « + » sur un jour de cette semaine et ajoute au moins une sortie déjà faite (importée de la montre ou saisie à la main).',
+          'Le dimanche soir, à partir de 20 h, le coach fait le point et crée la semaine suivante.',
+          'Chaque dimanche, il recommence : la nouvelle semaine tient compte de ce que tu as vraiment fait.',
+        ],
+      },
+      {
+        title: 'Une journée type',
+        steps: [
+          'Le matin : lis ta forme du jour et note ton ressenti.',
+          'Fais ta séance avec la montre.',
+          'Après la synchronisation, ouvre la séance, choisis ta sortie et touche « Valider la séance » : le débrief apparaît.',
+        ],
+      },
+    ],
+    tips: [
+      'Il faut au moins une séance faite dans la semaine pour que le programme suivant soit créé. Après une semaine sans rien, ajoute une sortie dans le Plan avant dimanche soir.',
+      'Plus ton profil est juste, plus les allures et les durées te correspondent.',
+      'Le coach applique des règles fixes : ce n’est pas un avis médical. En cas de douleur ou de doute, consulte.',
+    ],
+    related: ['sport', 'coros', 'races', 'plan'],
+  },
+  {
+    id: 'app',
+    label: 'Installer et se repérer',
+    description: 'Application sur le téléphone, menus, thème, hors ligne.',
+    group,
+    icon: Smartphone,
+    intro: 'OpenCoach s’ouvre dans un navigateur et s’installe aussi comme une application sur ton téléphone.',
+    guides: [
+      {
+        title: 'Installer sur iPhone',
+        steps: [
+          'Ouvre OpenCoach dans Safari.',
+          'Touche le bouton Partager, puis « Sur l’écran d’accueil ».',
+          'Ouvre OpenCoach depuis la nouvelle icône. Les notifications ne marchent sur iPhone que de cette façon.',
+        ],
+      },
+      {
+        title: 'Installer sur Android',
+        steps: [
+          'Ouvre OpenCoach dans Chrome.',
+          'Ouvre le menu (trois points), puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+        ],
+      },
+    ],
+    see: [
+      ['Les 4 onglets', 'Coach (ta journée), Plan (ta semaine), Activités (tes sorties) et Forme (ta récupération).'],
+      ['Plus / Raccourcis', 'Toutes les autres pages : courses, navigation, matériel, nutrition, budget… Sur mobile elles sont sous « Plus », sur ordinateur dans le menu de gauche.'],
+      ['Ta photo', 'En haut à droite sur mobile, en bas du menu sur ordinateur : notifications, profil, réglages, thème et déconnexion. La pastille compte les notifications non lues.'],
+      ['Titre OpenCoach', 'Sur ordinateur, touche-le pour réduire le menu en icônes, ou le rouvrir.'],
+    ],
+    settings: [
+      ['Thème', 'Clair, Sombre ou Auto (comme ton appareil), dans le panneau ouvert par ta photo.'],
+    ],
+    tips: [
+      'Sans réseau, tu peux relire les dernières données enregistrées sur l’appareil ; un bandeau te le signale. Pour modifier quelque chose, il faut être en ligne.',
+      'Quand une nouvelle version est prête, un message propose « Actualiser ».',
+      'Après 5 codes PIN faux, la connexion est bloquée 5 minutes. Code oublié : un administrateur peut t’en donner un nouveau.',
+    ],
+    related: ['start', 'notification-settings', 'profile'],
+  },
+  {
+    id: 'glossary',
+    label: 'Les mots du coach',
+    description: 'VMA, zones, charge, VFC… expliqués simplement.',
+    group,
+    icon: BookOpenText,
+    intro: 'Les termes que tu croises dans OpenCoach, en une phrase chacun.',
+    see: [
+      ['VMA', 'Vitesse maximale aérobie : la vitesse la plus rapide que tu tiens environ 6 minutes. Elle sert à calculer tes allures.'],
+      ['Zones Z1 à Z5', 'Cinq niveaux d’effort selon ta fréquence cardiaque : récupération, endurance, tempo, seuil, haute intensité.'],
+      ['Endurance facile', 'Tu peux parler en faisant des phrases entières. C’est la base de presque toutes les semaines.'],
+      ['SV1 (seuil 1)', 'La limite haute de l’effort facile : au-delà, la respiration s’accélère nettement.'],
+      ['SV2 (seuil 2)', 'L’effort soutenu que tu tiens environ une heure. On l’appelle aussi seuil lactique.'],
+      ['Allure ajustée', 'L’allure que tu aurais eue sur du plat avec le même effort.'],
+      ['Effort (RPE)', 'Ta sensation de difficulté, de 1 (très facile) à 10 (maximal).'],
+      ['D+ et D−', 'Les mètres montés et les mètres descendus.'],
+      ['km-effort', 'La distance plus 1 km par tranche de 100 m de D+. Pratique pour comparer deux trails.'],
+      ['VFC (ou HRV)', 'Les petites variations entre deux battements, mesurées la nuit. Nettement plus basse que d’habitude, c’est souvent un signe de fatigue.'],
+      ['FC de repos', 'Tes battements par minute au calme. Plus haute que d’habitude, elle peut signaler fatigue ou maladie.'],
+      ['Charge', 'Une note qui combine durée et intensité : plus c’est long ou dur, plus elle monte.'],
+      ['Forme (CTL)', 'Ta charge moyenne sur environ 6 semaines : ton niveau de fond.'],
+      ['Fatigue (ATL)', 'Ta charge moyenne sur environ 7 jours : la fatigue récente.'],
+      ['VO2max', 'La quantité maximale d’oxygène que ton corps utilise à l’effort, estimée par la montre.'],
+      ['Dérive cardiaque', 'Le cœur qui monte alors que l’allure ne change pas, en fin de sortie longue. Plus elle est basse, mieux tu tiens la durée.'],
+    ],
+    guides: [
+      {
+        title: 'Les phases de ton plan',
+        steps: [
+          'Fondation et Base : du volume facile, pour construire.',
+          'Développement : on ajoute de l’intensité.',
+          'Spécifique : des séances proches de ta course.',
+          'Affûtage : moins de volume, pour arriver avec des jambes fraîches.',
+          'Récupération : on laisse le corps encaisser.',
+        ],
+      },
+    ],
+    related: ['sport', 'health', 'plan'],
+  },
+]

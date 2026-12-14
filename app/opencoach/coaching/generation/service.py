@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from opencoach.planning.course_terrain import CourseTerrain
 from opencoach.planning.sessions.variant_preferences import VariantPreferences
+from opencoach.planning.sessions.prescription.intervals import work_seconds_of
 from opencoach.planning.physiology.snapshot import (
     PhysiologicalCalibrationSnapshot,
 )
@@ -99,7 +100,14 @@ class WeeklyTrainingGenerationService:
             in duration_allocations
         }
 
-        for slot in envelope.session_slots:
+        # Le seuil 1 passe en dernier : c'est lui qui change de forme si une
+        # séance clé de la semaine a déjà les mêmes répétitions.
+        week_formats: frozenset[int] = frozenset()
+        for slot in sorted(
+            envelope.session_slots,
+            key=lambda item: item.intent.primary_stimulus
+            is TrainingStimulus.AEROBIC_ENDURANCE,
+        ):
             session_date = _resolve_slot_date(
                 week_start=envelope.week_start,
                 week_end=envelope.week_end,
@@ -142,7 +150,10 @@ class WeeklyTrainingGenerationService:
                     and slot.intent.primary_stimulus
                     is TrainingStimulus.LONG_ENDURANCE
                 ),
-                variant_preferences=variant_preferences,
+                variant_preferences=replace(
+                    variant_preferences or VariantPreferences(),
+                    week_formats=week_formats,
+                ),
             )
 
             proposal = (
@@ -151,6 +162,11 @@ class WeeklyTrainingGenerationService:
                     request=request,
                 )
             )
+
+            if proposal.work_structure is not None:
+                week_formats |= work_seconds_of(
+                    proposal.work_structure.intervals
+                )
 
             generated_sessions.append(
                 GeneratedTrainingSession(

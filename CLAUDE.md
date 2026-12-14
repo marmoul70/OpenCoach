@@ -394,7 +394,7 @@ bash ./scripts/maintenance/shellcheck.sh
    entre paliers (pyramide, fartlek) manquaient, ils sont envoyés ; descentes techniques et activation d'avant-course envoyées sans cible ;
    consignes de plus de 1 000 caractères raccourcies sans perdre la structure (`_compact_course_description`), les sorties longues étaient
    refusées. Le circuit chaise-côte part en un groupe de trois étapes, la chaise en « récupération »
-   sans cible expliquée au début des consignes (`_build_circuit_group`, forme validée par l'athlète dans le gestionnaire COROS). Allures : seuil 82–87 % de la VMA, seuil 1 72–78 %, toujours en blocs dès 19 min.
+   sans cible expliquée au début des consignes (`_build_circuit_group`, forme validée par l'athlète dans le gestionnaire COROS). Allures : seuil 82–87 % de la VMA, seuil 1 72–78 % (bornes, resserrées au point 57), toujours en blocs dès 19 min.
    La durée prévue d'une pyramide ou d'un fartlek compte ses repos (`_sequence_seconds`). Garde-fou : `tests/test_interval_sessions_complete.py` vérifie chaque forme du catalogue.
 51. ✅ Séances de qualité progressives (demande de l'athlète) : le volume dépend des séances du même type **réellement faites** sur 10 semaines
    (`recent_session_counts`, posé dans `VariantPreferences.recent_sessions`), jamais du calendrier. Répétitions du minimum au maximum en 3 séances
@@ -423,6 +423,11 @@ bash ./scripts/maintenance/shellcheck.sh
 56. ✅ « Trouver le parcours » (à côté d'« Importer un GPX », course sans tracé) : `RaceDetails/FindCoursePanel.tsx` ouvre des recherches web déjà remplies
    (`courseSearch.ts`) ; **pas de téléchargement automatique** (comptes et règles des sites). Tracé importé comparé à la course (10 % de distance, 25 % de D+),
    rappel de vérifier le tracé officiel dans les 30 derniers jours.
+57. ✅ Allures de travail précises (demande de l'athlète, comme Runna ou VDOT) : ±5 s/km (1,5 % pour les allures lentes) autour d'un centre
+   (`vma_center` dans `prescription/physiological.py` : seuil 1 75 % de la VMA, seuil 84,5 %, VMA et vitesse selon la longueur de la fraction) ; les allures
+   faciles, longues et d'échauffement restent larges. Sur la montre, seuils guidés à la FC comme avant, allure visée ajoutée aux consignes
+   (`_work_pace_note`). Verdict des chronos avec 4 % de marge de mesure (`structure._CHRONO_TOLERANCE_PERCENT`). Deux séances d'une même semaine n'ont
+   jamais les mêmes répétitions si une autre forme tient (`VariantPreferences.week_formats`, le seuil 1 généré en dernier s'adapte).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

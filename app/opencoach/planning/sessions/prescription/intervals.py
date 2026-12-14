@@ -17,6 +17,7 @@ approximation.
 from __future__ import annotations
 
 from opencoach.planning.sessions.variant_preferences import (
+    format_already_planned,
     recent_session_count,
     rotation,
 )
@@ -1219,6 +1220,7 @@ _SV1_VARIANTS = (
     ("Seuil 1 long", _repeat_variant(work_seconds=900, recovery_seconds=180, minimum=2, maximum=2)),
     ("Seuil 1 court", _repeat_variant(work_seconds=480, recovery_seconds=90, minimum=2, maximum=4)),
     ("Seuil 1 très long", _repeat_variant(work_seconds=1200, recovery_seconds=180, minimum=2, maximum=2)),
+    ("Seuil 1 fractionné", _repeat_variant(work_seconds=360, recovery_seconds=60, minimum=3, maximum=5)),
 )
 
 # Côtes et descentes : une forme différente chaque semaine de la phase.
@@ -1307,10 +1309,19 @@ def _first_fitting_variant(
                 )
             ),
         )
-    for name, build in ordered:
-        intervals = build(available_seconds)
-        if intervals is None:
-            continue
+    fitting = [
+        (name, build, intervals)
+        for name, build in ordered
+        if (intervals := build(available_seconds)) is not None
+    ]
+    # Deux séances de la semaine n'ont pas les mêmes répétitions, sauf s'il
+    # n'existe aucune autre forme qui tienne dans le temps.
+    different = [
+        item
+        for item in fitting
+        if not format_already_planned(work_seconds_of(item[2]))
+    ]
+    for name, build, intervals in different or fitting:
         intervals = _progressive(
             intervals,
             stimulus=stimulus,
@@ -1324,6 +1335,17 @@ def _first_fitting_variant(
             description=_format_variant_description(name, intervals),
         )
     return None
+
+
+def work_seconds_of(intervals: tuple[WorkInterval, ...]) -> frozenset[int]:
+    """Durées de répétition ; vide pour une pyramide ou un fartlek."""
+
+    seconds = {
+        value
+        for interval in intervals
+        if (value := _interval_seconds(interval.work_duration, interval.work_unit))
+    }
+    return frozenset(seconds) if len(seconds) == 1 else frozenset()
 
 
 def _interval_seconds(

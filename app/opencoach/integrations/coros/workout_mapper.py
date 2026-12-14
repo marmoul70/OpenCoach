@@ -1147,6 +1147,10 @@ def _build_course_description(
             heading = " — ".join(part for part in (name, ", ".join(target_parts)) if part)
             if heading or detail:
                 parts.append(": ".join(part for part in (heading, detail) if part))
+            if block.get("phase") == "main" and (
+                pace := _work_pace_note(block, work_structure)
+            ):
+                parts.append(pace)
             block_intensity = block.get("intensity")
             block_targets = (
                 block_intensity.get("targets")
@@ -1272,6 +1276,7 @@ def _build_course_description(
             objective=parts[0],
             blocks=blocks if isinstance(blocks, list) else [],
             secondary_guidance=secondary_guidance,
+            work_structure=work_structure,
             limit=limit,
         )
     if len(description) > limit:
@@ -1283,11 +1288,39 @@ def _build_course_description(
     return description or "Séance planifiée par OpenCoach."
 
 
+def _work_pace_note(
+    block: dict[str, Any],
+    work_structure: dict[str, Any],
+) -> str | None:
+    """Allure visée des répétitions quand la montre les guide à la FC."""
+
+    intensity = block.get("intensity")
+    targets = intensity.get("targets") if isinstance(intensity, dict) else None
+    if not work_structure.get("intervals") or not isinstance(targets, list):
+        return None
+    by_reference = {
+        str(target.get("reference")): target
+        for target in targets
+        if isinstance(target, dict)
+    }
+    if "heart_rate" not in by_reference:
+        return None
+    derived = by_reference.get("vma_percent", {}).get("derived")
+    pace = derived.get("pace_seconds_per_km") if isinstance(derived, dict) else None
+    if not isinstance(pace, dict):
+        return None
+    return (
+        f"Allure visée sur le plat : {_format_pace(pace.get('fastest'))}–"
+        f"{_format_pace(pace.get('slowest'))}/km."
+    )
+
+
 def _compact_course_description(
     *,
     objective: str,
     blocks: list[Any],
     secondary_guidance: list[str],
+    work_structure: dict[str, Any],
     limit: int,
 ) -> str:
     """Version courte : durée de chaque bloc et détail du travail seulement.
@@ -1312,6 +1345,10 @@ def _compact_course_description(
                 "", f"Structure :{detail}"
             ).removeprefix("Structure :").strip()
         lines.append(f"{heading} : {detail}" if detail else f"{heading}.")
+        if block.get("phase") == "main" and (
+            pace := _work_pace_note(block, work_structure)
+        ):
+            lines.append(pace)
     description = " ".join(lines)
     for extra in (objective, *secondary_guidance):
         if len(description) + 1 + len(extra) <= limit:

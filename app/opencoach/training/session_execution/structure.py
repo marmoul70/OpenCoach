@@ -255,6 +255,7 @@ def _assess_work_duration(
             partial_percent=(
                 thresholds.work_duration_partial_percent
             ),
+            measure_tolerance_percent=_CHRONO_TOLERANCE_PERCENT,
         )
 
     if prescription.work_duration_seconds is not None:
@@ -649,6 +650,11 @@ def _compare_exact(
     )
 
 
+# La cible guide la séance ; le verdict laisse la marge d'un chrono ou d'un
+# GPS sur quelques centaines de mètres.
+_CHRONO_TOLERANCE_PERCENT = 4.0
+
+
 def _compare_range(
     *,
     key: str,
@@ -658,6 +664,7 @@ def _compare_range(
     actual: float,
     unit: str,
     partial_percent: float,
+    measure_tolerance_percent: float = 0.0,
 ) -> NumericMetricAssessment:
     target = NumericTarget(
         minimum=minimum,
@@ -665,7 +672,8 @@ def _compare_range(
         unit=unit,
     )
 
-    if minimum <= actual <= maximum:
+    margin = measure_tolerance_percent / 100.0
+    if minimum * (1 - margin) <= actual <= maximum * (1 + margin):
         return NumericMetricAssessment(
             key=key,
             label=label,

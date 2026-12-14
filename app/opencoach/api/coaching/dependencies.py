@@ -10,10 +10,14 @@ aucune règle métier d'entraînement.
 from __future__ import annotations
 
 from functools import partial
+from dataclasses import replace
 from uuid import UUID
 
 from opencoach.services.course_terrain import load_course_terrain
-from opencoach.services.session_preferences import load_variant_preferences
+from opencoach.services.session_preferences import (
+    load_variant_preferences,
+    planned_work_seconds,
+)
 from opencoach.services.return_to_training import load_engine_snapshot
 from opencoach.database.repositories.sql_physiological_test_proposal import (
     SqlPhysiologicalTestProposalRepository,
@@ -344,8 +348,12 @@ def get_athlete_weekly_training_generation_service(
                 reference_date=reference_date,
             )
         ),
-        variant_preferences_provider=lambda athlete_profile_id: (
-            load_variant_preferences(db, athlete_profile_id)
+        variant_preferences_provider=lambda athlete_profile_id, week_start: replace(
+            load_variant_preferences(db, athlete_profile_id),
+            # Semaine refaite : les séances gardées telles quelles comptent.
+            week_formats=planned_work_seconds(
+                db, athlete_profile_id, week_start, kept_only=True
+            ),
         ),
     )
 

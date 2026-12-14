@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from opencoach.database.models import TrainingSession
 from opencoach.database.models.session_preference import SessionPreference
+from opencoach.planning.sessions.athlete_swap import is_athlete_move, is_athlete_swap
 from opencoach.planning.sessions.variant_preferences import VariantPreferences
 
 PREFERENCES = ("favorite", "avoid")
@@ -44,6 +45,54 @@ def recent_session_counts(db: Session, athlete_profile_id: UUID) -> dict[str, in
             .group_by(TrainingSession.type)
         )
     }
+
+
+def prescribed_work_seconds(prescription: dict | None) -> frozenset[int]:
+    """Durée des répétitions d'une séance enregistrée ; vide si elle varie."""
+
+    structure = (prescription or {}).get("work_structure") or {}
+    seconds = {
+        interval["work_duration"] * (60 if interval.get("work_unit") == "minutes" else 1)
+        for interval in structure.get("intervals") or []
+        if interval.get("work_duration")
+    }
+    return frozenset(seconds) if len(seconds) == 1 else frozenset()
+
+
+def planned_work_seconds(
+    db: Session,
+    athlete_profile_id: UUID,
+    day: date,
+    *,
+    exclude_id: UUID | None = None,
+    kept_only: bool = False,
+) -> frozenset[int]:
+    """Durées de répétition des séances de la semaine de ``day``.
+
+    ``kept_only`` : seulement celles qu'une semaine refaite ne remplace pas
+    (faites, échangées ou déplacées par l'athlète).
+    """
+
+    monday = day - timedelta(days=day.weekday())
+    rows = db.scalars(
+        select(TrainingSession).where(
+            TrainingSession.athlete_profile_id == athlete_profile_id,
+            TrainingSession.date >= monday,
+            TrainingSession.date <= monday + timedelta(days=6),
+            TrainingSession.status.in_(("planned", "completed")),
+        )
+    )
+    return frozenset().union(*(
+        prescribed_work_seconds(row.prescription)
+        for row in rows
+        if row.id != exclude_id
+        and (
+            not kept_only
+            or row.status == "completed"
+            or is_athlete_swap(row)
+            or is_athlete_move(row)
+        )
+    ))
 
 
 def load_variant_preferences(db: Session, athlete_profile_id: UUID) -> VariantPreferences:

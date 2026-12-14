@@ -65,7 +65,7 @@ def test_eve_of_race_becomes_short_activation() -> None:
     slots = _by_day(result.slots)
     friday = slots[Weekday.FRIDAY]
     assert friday.intent.primary_stimulus is TrainingStimulus.PRE_RACE_ACTIVATION
-    assert friday.duration_available_minutes == 30
+    assert friday.duration_available_minutes == 40
     thursday = slots[Weekday.THURSDAY]
     assert thursday.intent.primary_stimulus is TrainingStimulus.AEROBIC_EASY
     assert thursday.duration_available_minutes == 45

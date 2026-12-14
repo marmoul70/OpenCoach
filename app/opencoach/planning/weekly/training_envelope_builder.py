@@ -820,7 +820,7 @@ def _inject_pre_race_activation(
                     TrainingModality.TRAIL_RUNNING,
                 ),
                 duration_min_minutes=20,
-                duration_max_minutes=30,
+                duration_max_minutes=40,
             )
         )
 

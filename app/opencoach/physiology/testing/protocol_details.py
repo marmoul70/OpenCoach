@@ -93,7 +93,7 @@ _HALF_COOPER = PhysiologicalTestProtocolDetails(
         PhysiologicalMetric.VMA,
     ),
     total_duration_minutes=(
-        35
+        45
     ),
     terrain_recommendation=(
         "Idéalement une piste d'athlétisme ou une portion "
@@ -125,7 +125,7 @@ _HALF_COOPER = PhysiologicalTestProtocolDetails(
                 "L'objectif est d'augmenter progressivement "
                 "la température corporelle sans créer de fatigue."
             ),
-            duration_minutes=15,
+            duration_minutes=20,
         ),
         PhysiologicalTestStep(
             title="Mobilité et préparation",
@@ -169,7 +169,7 @@ _HALF_COOPER = PhysiologicalTestProtocolDetails(
                 "Course très facile ou marche active pour faire "
                 "redescendre progressivement l'intensité."
             ),
-            duration_minutes=5,
+            duration_minutes=10,
         ),
     ),
     execution_advice=(

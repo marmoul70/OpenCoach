@@ -6,7 +6,7 @@ de course pouvait garder un footing de 90 minutes la veille du départ.
 
 Ce module ajuste les créneaux déjà placés :
 
-- veille de course : activation courte (30 min au plus) ;
+- veille de course : activation courte (40 min au plus, échauffement compris) ;
 - avant-veille : footing facile court (45 min au plus) ;
 - autres jours protégés avant la course : séance facile (60 min au plus) ;
 - jours de récupération après la course : séance facile courte, sans
@@ -52,7 +52,7 @@ _WEEKDAY_INDEX = {
 
 # Durée maximale selon le nombre de jours avant la course.
 _PRE_RACE_MAX_MINUTES = {
-    1: 30,
+    1: 40,
     2: 45,
 }
 _PROTECTED_MAX_MINUTES = 60

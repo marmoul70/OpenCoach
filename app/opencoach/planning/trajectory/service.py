@@ -842,7 +842,7 @@ def _apply_race_readiness(
 
 # Affûtage : durées maximales d'un footing et de la séance de rappel.
 _TAPER_EASY_MINUTES = 60
-_TAPER_QUALITY_MINUTES = 45
+_TAPER_QUALITY_MINUTES = 55
 
 
 def _freshen_taper_slots(slots, *, race_week: bool, available_days):
@@ -1175,9 +1175,11 @@ def _keep_most_useful_slots(slots, cap_minutes: float):
             _stimulus_load_category(stimulus)
             is _StimulusLoadCategory.QUALITY
         ):
-            return 1, 50
+            return 1, 60
         if stimulus is _TrainingStimulus.STRENGTH_LOWER_BODY:
             return 2, 15
+        if stimulus is _TrainingStimulus.AEROBIC_ENDURANCE:
+            return 3, 55
         if stimulus is _TrainingStimulus.STRENGTH_CORE:
             return 4, 15
         return 3, 40

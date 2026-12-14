@@ -374,8 +374,8 @@ def _allocate_with_long_endurance_reference(
 
 
 _FUNCTIONAL_MINIMUM_BY_FAMILY = {
-    StimulusFamily.THRESHOLD: 60,
-    StimulusFamily.HIGH_INTENSITY: 60,
+    StimulusFamily.THRESHOLD: 65,
+    StimulusFamily.HIGH_INTENSITY: 65,
     StimulusFamily.SPECIFIC: 60,
     # Cinq exercices ne tiennent pas en dix minutes.
     StimulusFamily.STRENGTH: 20,
@@ -385,15 +385,15 @@ _FUNCTIONAL_MINIMUM_BY_FAMILY = {
 # Séances de côte et de descente : échauffement, travail et retour au
 # calme demandent davantage qu'une séance de renforcement classique.
 _FUNCTIONAL_MINIMUM_BY_STIMULUS = {
-    TrainingStimulus.UPHILL_STRENGTH: 50,
-    TrainingStimulus.UPHILL_STRENGTH_ENDURANCE: 55,
-    TrainingStimulus.DOWNHILL_SPECIFICITY: 50,
+    TrainingStimulus.UPHILL_STRENGTH: 60,
+    TrainingStimulus.UPHILL_STRENGTH_ENDURANCE: 65,
+    TrainingStimulus.DOWNHILL_SPECIFICITY: 60,
 }
 
 
 # Échauffement et retour au calme compris, une séance de qualité plus courte
 # ne laisse presque plus de travail utile.
-QUALITY_SESSION_MINUTES = 50
+QUALITY_SESSION_MINUTES = 60
 
 
 # Volume restant sans footing pour l'accueillir : une séance de qualité ne

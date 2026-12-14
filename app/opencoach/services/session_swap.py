@@ -29,6 +29,7 @@ from opencoach.planning.sessions.athlete_swap import MOVE_MARKER, SWAP_MARKER
 from opencoach.planning.sessions.variant_preferences import VariantPreferences
 from opencoach.services.session_preferences import planned_work_seconds
 from opencoach.planning.physiology.snapshot import PhysiologicalCalibrationSnapshot
+from opencoach.planning.sessions.duration.warmup import minimum_session_minutes
 from opencoach.planning.sessions.generator_port import SessionGenerationRequest
 from opencoach.planning.sessions.generators import DeterministicSessionGenerator
 from opencoach.planning.sessions.intent import SessionIntent, SessionIntentImportance
@@ -209,7 +210,8 @@ class SessionSwapService:
             importance = SessionIntentImportance(session.planning_importance or "support")
         except ValueError:
             importance = SessionIntentImportance.SUPPORT
-        duration = max(10, session.duration_minutes)
+        # Échauffement et retour au calme complets, même si la séance s'allonge.
+        duration = max(10, session.duration_minutes, minimum_session_minutes(stimulus))
         slot = WeeklySessionIntentSlot(
             slot_id=f"swap-{stimulus.value}",
             day=day,

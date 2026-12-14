@@ -531,12 +531,12 @@ def test_generation_uses_long_endurance_reference() -> None:
 
     assert (
         durations["session-1-long_endurance"]
-        == 165
+        == 140
     )
 
     assert durations["session-2-easy"] == 30
     assert durations["session-3-easy"] == 30
-    assert durations["session-4-threshold"] == 30
+    assert durations["session-4-threshold"] == 55
 
     assert sum(
         durations.values()

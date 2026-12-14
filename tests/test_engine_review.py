@@ -88,7 +88,7 @@ def test_eve_of_the_main_goal_is_protected(programme):
     for session in _sessions(db):
         assert session.date != race_day
         if session.date == race_day - timedelta(days=1):
-            assert session.duration_minutes <= 30
+            assert session.duration_minutes <= 40
             assert session.type in {"pre_race_activation", "recovery", "aerobic_easy"}
 
 

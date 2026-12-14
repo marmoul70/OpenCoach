@@ -127,6 +127,7 @@ class DeterministicSessionGenerator:
                     request.physiology
                 ),
                 phase=request.phase,
+                work_structure=work_structure,
             )
         )
 

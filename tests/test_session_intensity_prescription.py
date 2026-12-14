@@ -187,8 +187,8 @@ def test_threshold_exposes_vma_fallback() -> None:
 
     assert target is not None
 
-    assert target.minimum == 82
-    assert target.maximum == 87
+    assert target.minimum == 83.0
+    assert target.maximum == 86
 
 
 def test_vo2max_uses_vma_as_primary_when_available() -> None:
@@ -208,12 +208,12 @@ def test_vo2max_uses_vma_as_primary_when_available() -> None:
 
     assert (
         prescription.primary_target.minimum
-        == 95
+        == 98
     )
 
     assert (
         prescription.primary_target.maximum
-        == 105
+        == 102.1
     )
 
 

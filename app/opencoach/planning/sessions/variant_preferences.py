@@ -29,6 +29,8 @@ class VariantPreferences:
     avoided: frozenset[str] = field(default_factory=frozenset)
     # Séances faites ces dernières semaines, par type ; None : inconnu.
     recent_sessions: Mapping[str, int] | None = field(default=None, hash=False)
+    # Durées de répétition (s) déjà prévues dans la semaine.
+    week_formats: frozenset[int] = field(default_factory=frozenset)
 
     @classmethod
     def of(cls, favorites=(), avoided=(), recent_sessions=None) -> "VariantPreferences":
@@ -71,6 +73,13 @@ def recent_session_count(session_type: str) -> int | None:
     if preferences is None or preferences.recent_sessions is None:
         return None
     return preferences.recent_sessions.get(session_type, 0)
+
+
+def format_already_planned(work_seconds: frozenset[int]) -> bool:
+    """Vrai si une autre séance de la semaine a déjà ces répétitions."""
+
+    preferences = _CURRENT.get()
+    return preferences is not None and bool(work_seconds & preferences.week_formats)
 
 
 def without_avoided(items: Sequence[T], name_of: Callable[[T], str], minimum: int = 1) -> list[T]:

@@ -71,7 +71,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     path: '/training',
     intro: 'Touche une séance dans le Plan pour l’ouvrir. Avant : quoi faire et comment. Après : ce que tu as réussi.',
     see: [
-      ['Entraînement prévu', 'Échauffement, cœur de séance et retour au calme, avec durée, fréquence cardiaque, allure et effort visés. Une endurance facile se court d’une traite, sans échauffement ni retour au calme.'],
+      ['Entraînement prévu', 'Échauffement, cœur de séance et retour au calme, avec durée, fréquence cardiaque, allure et effort visés. Une endurance facile se court d’une traite, sans échauffement ni retour au calme. Pour les blocs de travail, l’allure visée est précise (une dizaine de secondes au km) ; les allures faciles restent larges.'],
       ['Déroulé du fractionné', 'Nombre de répétitions, durée de chaque effort, repos entre deux et temps d’effort total. Les mêmes étapes partent sur ta montre. La chaise y apparaît comme une récupération sans cible : les consignes le rappellent.'],
       ['Progression', 'Le nombre de répétitions augmente avec les séances du même type que tu as vraiment faites. Une séance manquée ne fait pas monter d’un cran, et une longue coupure fait redescendre. La veille d’une grosse sortie longue reste facile.'],
       ['Pour toi', 'Des conseils selon ta forme, la météo, tes chaussures et ta prochaine course.'],

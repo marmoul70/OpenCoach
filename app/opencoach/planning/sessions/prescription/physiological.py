@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from opencoach.planning.physiology.snapshot import (
     PhysiologicalCalibrationMetric,
     PhysiologicalCalibrationSnapshot,
+)
+from opencoach.planning.sessions.prescription.intervals import (
+    WorkDurationUnit,
+    WorkStructure,
 )
 from opencoach.planning.sessions.prescription.models import (
     IntensityRange,
@@ -40,6 +44,9 @@ class StimulusIntensityPolicy:
     heart_rate_zone: str | None = None
     # Vrai : la cible va du bas de la zone 1 au haut de ``heart_rate_zone``.
     from_zone_1: bool = False
+    # Blocs de travail : allure resserrée autour d'un centre (% de VMA), dans
+    # les bornes ci-dessus. Les allures faciles gardent leur plage large.
+    vma_center: float | None = None
 
     guidance: tuple[
         str,
@@ -128,6 +135,7 @@ INTENSITY_POLICIES: dict[
             hrmax_max=0.80,
             vma_min=72,
             vma_max=78,
+            vma_center=75,
             guidance=(
                 "Maintenir un effort aérobie régulier et maîtrisé.",
             ),
@@ -159,6 +167,7 @@ INTENSITY_POLICIES: dict[
             heart_rate_zone="z4",
             vma_min=82,
             vma_max=87,
+            vma_center=84.5,
             prefer_threshold_hr2=True,
             guidance=(
                 "L'effort doit être soutenu mais contrôlé.",
@@ -186,6 +195,7 @@ INTENSITY_POLICIES: dict[
             rpe_max=9,
             vma_min=100,
             vma_max=115,
+            vma_center=107,
             guidance=(
                 "La priorité est la qualité de course "
                 "et non l'épuisement.",
@@ -203,6 +213,7 @@ INTENSITY_POLICIES: dict[
             rpe_max=9,
             vma_min=95,
             vma_max=105,
+            vma_center=100,
             guidance=(
                 "L'intensité concerne les fractions de travail.",
                 "La fréquence cardiaque n'est pas utilisée comme "
@@ -363,16 +374,86 @@ def canonical_intensity_for_stimulus(
     return "very_hard"
 
 
+# Écart de part et d'autre de l'allure visée d'un bloc de travail : 5 s/km,
+# un peu plus pour les allures lentes où 5 s ne représentent presque rien.
+WORK_PACE_HALF_WIDTH_SECONDS = 5
+_WORK_PACE_HALF_WIDTH_SHARE = 0.015
+
+
+def _work_center(
+    stimulus: TrainingStimulus,
+    policy: StimulusIntensityPolicy,
+    work_structure: WorkStructure | None,
+) -> float | None:
+    """Allure visée (% de VMA) : plus la fraction est longue, plus elle baisse."""
+
+    center = policy.vma_center
+    if center is None or work_structure is None or not work_structure.intervals:
+        return center
+    if stimulus is TrainingStimulus.VO2MAX:
+        seconds = [
+            interval.work_duration
+            * (60 if interval.work_unit is WorkDurationUnit.MINUTES else 1)
+            for interval in work_structure.intervals
+            if interval.work_duration
+        ]
+        if seconds:
+            # Pyramide, fartlek : une allure tenable sur la plus longue fraction.
+            longest = max(seconds)
+            return 102.5 if longest <= 60 else 100 if longest <= 120 else 97.5
+    if stimulus is TrainingStimulus.SPEED_DEVELOPMENT:
+        meters = [
+            interval.work_distance_meters
+            for interval in work_structure.intervals
+            if interval.work_distance_meters
+        ]
+        if meters:
+            longest = max(meters)
+            if longest <= 100:
+                return 112
+            return 109 if longest <= 200 else 106 if longest <= 300 else 104
+    return center
+
+
+def _narrowed_around(
+    center: float,
+    policy: StimulusIntensityPolicy,
+    vma_kmh: float,
+) -> tuple[float, float]:
+    """Plage de VMA donnant l'allure visée à quelques secondes près."""
+
+    assert policy.vma_min is not None and policy.vma_max is not None
+    pace = 360_000 / (vma_kmh * center)
+    half = max(
+        WORK_PACE_HALF_WIDTH_SECONDS,
+        round(pace * _WORK_PACE_HALF_WIDTH_SHARE),
+    )
+    return (
+        max(policy.vma_min, round(360_000 / (vma_kmh * (pace + half)), 1)),
+        min(policy.vma_max, round(360_000 / (vma_kmh * (pace - half)), 1)),
+    )
+
+
 def build_intensity_prescription(
     *,
     stimulus: TrainingStimulus,
     physiology: PhysiologicalCalibrationSnapshot | None,
     phase: TrainingPhase | None = None,
     policy: StimulusIntensityPolicy | None = None,
+    work_structure: WorkStructure | None = None,
 ) -> SessionIntensityPrescription:
     """Construit une prescription adaptée aux données disponibles."""
 
     policy = policy or intensity_policy_for(stimulus, phase)
+    center = _work_center(stimulus, policy, work_structure)
+    if (
+        center is not None
+        and physiology is not None
+        and _usable_value(physiology.vma)
+    ):
+        assert physiology.vma.value is not None
+        vma_min, vma_max = _narrowed_around(center, policy, physiology.vma.value)
+        policy = replace(policy, vma_min=vma_min, vma_max=vma_max)
 
     rpe = _build_rpe_target(
         policy

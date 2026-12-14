@@ -304,8 +304,8 @@ def test_threshold_week_exposes_vma_and_rpe_fallbacks() -> None:
 
     assert vma is not None
 
-    assert vma.minimum == 82
-    assert vma.maximum == 87
+    assert vma.minimum == 83.0
+    assert vma.maximum == 86
 
     assert rpe is not None
 
@@ -540,12 +540,12 @@ def test_speed_development_distance_interval_uses_vma_for_repetition_target() ->
 
     assert (
         interval.repetition_target.rounded_fast_seconds
-        == 42
+        == 43
     )
 
     assert (
         interval.repetition_target.rounded_slow_seconds
-        == 48
+        == 45
     )
 
 

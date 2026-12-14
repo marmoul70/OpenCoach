@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ElementTree
 from dataclasses import dataclass
 
 from opencoach.training.climb_profile import ClimbProfile
+from opencoach.training.pace_fade import second_half_slowdown
 
 
 MAX_GPX_BYTES = 15 * 1024 * 1024
@@ -31,7 +32,7 @@ _FLAT_GRADE = 0.03
 _MAX_SECTION_KM = 8.0
 # Un point de passage plus loin que ça de la trace est ignoré.
 _WAYPOINT_MAX_OFFSET_M = 300.0
-# Ralentissement progressif : le dernier tronçon est 10 % plus lent.
+# Ralentissement progressif sans mesure personnelle : dernier tronçon 10 % plus lent.
 _FATIGUE = 0.10
 # Une descente coûte aussi du temps : D- / 400 en km-effort.
 _DESCENT_EFFORT_DIVISOR = 400.0
@@ -103,6 +104,9 @@ class CoursePlan:
     waypoints: tuple[WaypointPass, ...]
     # Sorties ayant servi à caler les montées et descentes (None : modèle général).
     personal_activity_count: int | None = None
+    # Seconde moitié plus lente de x %, d'après les longues sorties de l'athlète.
+    slowdown_percent: int | None = None
+    slowdown_outing_count: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -464,11 +468,14 @@ def build_course_plan(
             for section in raw_sections
         ]
     total_distance = points[-1].distance_m / 1000 if points else 0.0
+    measured = climb_profile.fade if climb_profile is not None else None
+    personal_fade = measured.at(total_minutes) if measured and total_minutes else None
+    fade = _FATIGUE if personal_fade is None else personal_fade
     weights = []
     for section, effort in zip(raw_sections, efforts):
         middle = (section["start_km"] + section["end_km"]) / 2
         progress = middle / total_distance if total_distance else 0.0
-        weights.append(effort * (1 + _FATIGUE * progress))
+        weights.append(effort * (1 + fade * progress))
     weight_sum = sum(weights)
 
     sections: list[CourseSection] = []
@@ -507,6 +514,10 @@ def build_course_plan(
         personal_activity_count=(
             climb_profile.activity_count if climb_profile is not None else None
         ),
+        slowdown_percent=(
+            None if personal_fade is None else round(second_half_slowdown(personal_fade) * 100)
+        ),
+        slowdown_outing_count=None if personal_fade is None else measured.outing_count,
     )
 
 

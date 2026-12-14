@@ -332,6 +332,13 @@ export function RaceCourseSection({
               {course.pace_activity_count
                 ? `Montées et descentes calées sur ton allure réelle, mesurée sur ${course.pace_activity_count} sorties détaillées.`
                 : 'Montées et descentes estimées avec le modèle général (100 m de D+ ≈ 1 km). Il sera calé sur ton allure réelle dès 3 sorties en relief avec le détail de la montre.'}
+              {course.slowdown_percent != null && (
+                <span className="mt-1.5 block">
+                  Deuxième moitié prévue {course.slowdown_percent} % plus lente à effort égal, d’après tes{' '}
+                  {course.slowdown_outing_count} sorties d’au moins 2 h 30. Ce sont des temps probables, pas un rythme à
+                  forcer : partir un peu plus doucement te fera moins ralentir.
+                </span>
+              )}
             </p>
           )}
           <ol className="space-y-1.5">

@@ -16,8 +16,10 @@ Règles déterministes, aucun appel à un modèle de langage.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from statistics import median
+
+from opencoach.training.pace_fade import PaceFade, build_pace_fade, outing_fade_rate
 
 # Longueur des tronçons de mesure.
 _CHUNK_M = 100.0
@@ -64,6 +66,8 @@ class ClimbProfile:
 
     factors: dict[int, float]
     activity_count: int
+    # Ralentissement mesuré sur les sorties d'au moins 2 h 30.
+    fade: PaceFade | None = None
 
     def factor(self, grade: float) -> float:
         """Coût d'un kilomètre à cette pente, en kilomètres à plat."""
@@ -111,15 +115,15 @@ def _clean_samples(trace: ActivityTrace) -> list[tuple[float, float, float]]:
     return samples
 
 
-def activity_ratios(trace: ActivityTrace) -> dict[int, list[float]]:
-    """Rapports allure / allure à plat de la sortie, par tranche de pente."""
+def _chunks(trace: ActivityTrace) -> list[tuple[float, float, float]]:
+    """Tronçons de 100 m, arrêts exclus : (pente, minutes, km)."""
 
     samples = _clean_samples(trace)
     if len(samples) < 2:
-        return {}
+        return []
     altitudes = _smooth([sample[2] for sample in samples])
 
-    chunks: list[tuple[float, float]] = []  # (pente, allure min/km)
+    chunks: list[tuple[float, float, float]] = []
     start = 0
     for index in range(1, len(samples)):
         length = samples[index][1] - samples[start][1]
@@ -127,12 +131,22 @@ def activity_ratios(trace: ActivityTrace) -> dict[int, list[float]]:
             continue
         duration = samples[index][0] - samples[start][0]
         if duration > 0:
-            pace = duration / 60 / (length / 1000)
-            if pace <= _MAX_CHUNK_PACE_MIN_KM:
+            minutes, kilometers = duration / 60, length / 1000
+            if minutes / kilometers <= _MAX_CHUNK_PACE_MIN_KM:
                 grade = (altitudes[index] - altitudes[start]) / length
-                chunks.append((grade, pace))
+                chunks.append((grade, minutes, kilometers))
         start = index
+    return chunks
 
+
+def activity_ratios(trace: ActivityTrace) -> dict[int, list[float]]:
+    """Rapports allure / allure à plat de la sortie, par tranche de pente."""
+
+    return _ratios(_chunks(trace))
+
+
+def _ratios(measured: list[tuple[float, float, float]]) -> dict[int, list[float]]:
+    chunks = [(grade, minutes / kilometers) for grade, minutes, kilometers in measured]
     flat = [pace for grade, pace in chunks if abs(grade) < _FLAT_LIMIT]
     if len(flat) < _MIN_FLAT_CHUNKS:
         return {}
@@ -149,8 +163,9 @@ def build_climb_profile(traces: list[ActivityTrace]) -> ClimbProfile | None:
 
     pooled: dict[int, list[float]] = {}
     used = 0
-    for trace in traces:
-        ratios = activity_ratios(trace)
+    outings = [_chunks(trace) for trace in traces]
+    for chunks in outings:
+        ratios = _ratios(chunks)
         # Une sortie sans relief n'apprend rien sur les pentes.
         if not ratios or set(ratios) == {bucket_index(0.0)}:
             continue
@@ -173,4 +188,18 @@ def build_climb_profile(traces: list[ActivityTrace]) -> ClimbProfile | None:
         factors[index] = round(min(max(median(values), floor), ceiling), 3)
     if not factors:
         return None
-    return ClimbProfile(factors=factors, activity_count=used)
+    profile = ClimbProfile(factors=factors, activity_count=used)
+    return replace(
+        profile,
+        fade=build_pace_fade(
+            [
+                outing_fade_rate(
+                    [
+                        (minutes, kilometers * profile.factor(grade))
+                        for grade, minutes, kilometers in chunks
+                    ]
+                )
+                for chunks in outings
+            ]
+        ),
+    )

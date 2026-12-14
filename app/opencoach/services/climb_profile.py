@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from opencoach.database.models import Activity
 from opencoach.database.models.activity_detail import ActivityStream
+from opencoach.database.repositories.activity_dedup import deduplicate_activities
 from opencoach.services.training_trends import RUNNING_SPORT_TYPES
 from opencoach.training.climb_profile import (
     ActivityTrace,
@@ -61,13 +62,17 @@ def load_climb_profile(
         if isinstance(data, list):
             streams.setdefault(activity_id, {})[stream_type] = data
 
+    complete = [key for key, values in streams.items() if all(name in values for name in _STREAM_TYPES)]
+    # Une sortie reçue de deux fournisseurs ne compte qu'une fois.
+    activities = deduplicate_activities(
+        db.scalars(select(Activity).where(Activity.id.in_(complete))).all()
+    )
     traces = [
         ActivityTrace(
-            time_s=values["time"],
-            distance_m=values["distance"],
-            altitude_m=values["altitude"],
+            time_s=streams[activity.id]["time"],
+            distance_m=streams[activity.id]["distance"],
+            altitude_m=streams[activity.id]["altitude"],
         )
-        for values in streams.values()
-        if all(name in values for name in _STREAM_TYPES)
+        for activity in activities
     ]
     return build_climb_profile(traces)

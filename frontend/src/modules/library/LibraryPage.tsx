@@ -19,6 +19,7 @@ import {
   type SessionPreference,
   type SessionPreferences,
 } from './libraryApi'
+import { ExerciseDrawing } from '../exercises/ExerciseDrawing'
 import { MobilityButton } from '../mobility/MobilityButton'
 
 import { FamilySelect } from './FamilySelect'
@@ -187,11 +188,12 @@ function ExerciseList({
   )
 }
 
-/** Fiche d'un exercice : ce qu'il faut faire, ce qu'il faut éviter (illustrations à venir). */
+/** Fiche d'un exercice : ce qu'il faut faire, ce qu'il faut éviter, avec son dessin. */
 function ExerciseGuide({ exercise }: { exercise: LibraryExercise }) {
   return (
     <div className="space-y-4">
       <p className="text-[15px] font-semibold text-[var(--oc-text)]">{exercise.label}</p>
+      <ExerciseDrawing name={exercise.name || exercise.label} className="mx-auto w-full max-w-[320px]" />
       <section aria-label="À faire" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
         <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-accent)]">À faire</h3>
         <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{exercise.how}</p>

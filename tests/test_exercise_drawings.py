@@ -1,0 +1,25 @@
+"""Chaque exercice du moteur a son dessin, sous le même nom."""
+
+import re
+from pathlib import Path
+
+from opencoach.coaching.mobility import ROUTINES
+from opencoach.planning.sessions.library import build_session_library
+
+_SOURCE = Path(__file__).parents[1] / "frontend/src/modules/exercises/drawings.ts"
+# Le mouvement se fait vers l'avant, de face : illisible en dessin simple.
+_TEXT_ONLY = {"Pallof press (élastique)"}
+
+
+def test_tous_les_exercices_ont_un_dessin():
+    drawn = set(re.findall(r'^  "([^"]+)":', _SOURCE.read_text(encoding="utf-8"), re.MULTILINE))
+    strength = {
+        exercise.name
+        for family in build_session_library()
+        if family.key.startswith("strength")
+        for session in family.sessions
+        for exercise in session.exercises
+    }
+    stretches = {item.name for routine in ROUTINES for item in routine.stretches}
+    assert (strength | stretches) - drawn == _TEXT_ONLY
+    assert drawn <= strength | stretches

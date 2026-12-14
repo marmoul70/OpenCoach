@@ -148,6 +148,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       },
     ],
     see: [
+      ['Dessin', 'La position à prendre ou le mouvement en boucle. En orange : la zone qui travaille ou qui tire ; les flèches montrent le geste. Le texte fait foi si un détail n’est pas clair.'],
       ['À éviter', 'L’erreur la plus fréquente de l’exercice en cours.'],
       ['Haut-parleur', 'Coupe ou remet les bips.'],
     ],
@@ -204,7 +205,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Liste des familles', 'Touche-la et choisis une famille (EF, SV1, SV2, VMA, D+, D−, SL…) pour filtrer.'],
       ['Étiquettes de phase', 'À quel moment de la préparation la séance peut être proposée.'],
       ['Exemple', 'Le contenu type, pour une durée donnée.'],
-      ['Œil « Comment faire »', 'La fiche d’un exercice : à faire, à éviter.'],
+      ['Œil « Comment faire »', 'La fiche d’un exercice : son dessin, à faire, à éviter.'],
     ],
     settings: [
       ['Cœur (favori)', 'Le coach proposera cette séance plus souvent.'],

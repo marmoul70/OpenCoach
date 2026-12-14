@@ -456,6 +456,11 @@ bash ./scripts/maintenance/shellcheck.sh
    douleur est signalée ; lendemain de sortie longue = « Détente ». **Hors charge, hors programme, hors COROS** : ignorée, elle n'est ni manquée ni reportée.
    Lignes dans le Plan et sur Aujourd'hui, famille « Souplesse » de la bibliothèque (favori / à éviter). Même écran que le renforcement guidé avec un autre
    rythme (`GuidedPace.flowing` : 10 s pour changer de position, chrono relancé seul).
+64. ✅ Dessins des exercices (style validé par l'athlète : simple, léger, zone qui travaille en orange, flèches) : `modules/exercises/`, SVG calculé sans
+   image. `figure.ts` = personnage articulé à membres de longueur fixe (genoux et coudes calculés), `drawings.ts` = une pose (tenue) ou plusieurs (aller-retour
+   animé) par exercice, clé = **nom exact du moteur**. Affichés en séance guidée, dans le panneau Souplesse et « Comment faire ». Sans dessin : texte seul
+   (Pallof press, illisible de profil). `tests/test_exercise_drawings.py` échoue si un exercice ajouté ou renommé n'a pas de dessin ; toute pose nouvelle se
+   vérifie à l'œil, et doit correspondre au texte de `exercise_guide.py`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

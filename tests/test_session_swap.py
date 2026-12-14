@@ -73,6 +73,44 @@ def test_options_variantes_puis_seances_voisines_jamais_plus_dures(db):
     assert all(option.session.duration_minutes <= 60 for option in options)
 
 
+def test_options_sans_les_repetitions_deja_prevues_dans_la_semaine(db):
+    from opencoach.services.session_preferences import (
+        planned_work_seconds,
+        prescribed_work_seconds,
+    )
+
+    service, row = _setup(db)
+    lengths = [
+        prescribed_work_seconds(option.session.prescription)
+        for option in service.options(row.id)
+    ]
+    taken = next(length for length in lengths if length)
+    (seconds,) = taken
+    other = TrainingSession(
+        id=uuid4(), athlete_profile_id=row.athlete_profile_id,
+        date=date(2026, 12, 17), type="aerobic_endurance", sport_type="Run",
+        title="Seuil 1", description="x", duration_minutes=40, intensity="easy",
+        status="planned",
+        prescription={"work_structure": {"intervals": [
+            {"repetitions": 2, "work_duration": seconds, "work_unit": "seconds"},
+        ]}},
+    )
+    db.add(other)
+    db.commit()
+
+    options = service.options(row.id)
+    assert options
+    assert not any(
+        taken & prescribed_work_seconds(option.session.prescription) for option in options
+    )
+    # Semaine refaite : seule une séance gardée telle quelle compte.
+    pid = row.athlete_profile_id
+    assert planned_work_seconds(db, pid, TUESDAY, kept_only=True) == frozenset()
+    other.status = "completed"
+    db.commit()
+    assert planned_work_seconds(db, pid, TUESDAY, kept_only=True) == taken
+
+
 def test_echange_applique_et_marque(db):
     service, row = _setup(db)
     option = service.options(row.id)[-1]

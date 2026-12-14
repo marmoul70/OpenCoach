@@ -102,7 +102,11 @@ class WeeklyTrainingGenerationService:
 
         # Le seuil 1 passe en dernier : c'est lui qui change de forme si une
         # séance clé de la semaine a déjà les mêmes répétitions.
-        week_formats: frozenset[int] = frozenset()
+        week_formats: frozenset[int] = (
+            variant_preferences.week_formats
+            if variant_preferences is not None
+            else frozenset()
+        )
         for slot in sorted(
             envelope.session_slots,
             key=lambda item: item.intent.primary_stimulus

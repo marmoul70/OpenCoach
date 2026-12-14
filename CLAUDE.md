@@ -427,7 +427,8 @@ bash ./scripts/maintenance/shellcheck.sh
    (`vma_center` dans `prescription/physiological.py` : seuil 1 75 % de la VMA, seuil 84,5 %, VMA et vitesse selon la longueur de la fraction) ; les allures
    faciles, longues et d'échauffement restent larges. Sur la montre, seuils guidés à la FC comme avant, allure visée ajoutée aux consignes
    (`_work_pace_note`). Verdict des chronos avec 4 % de marge de mesure (`structure._CHRONO_TOLERANCE_PERCENT`). Deux séances d'une même semaine n'ont
-   jamais les mêmes répétitions si une autre forme tient (`VariantPreferences.week_formats`, le seuil 1 généré en dernier s'adapte).
+   **jamais la même durée de répétition**, même de types différents (demande de l'athlète) : autre forme, sinon répétitions plus courtes
+   (`VariantPreferences.week_formats`, `_with_another_duration`) ; vaut aussi pour « Changer la séance » et une semaine refaite (`planned_work_seconds`).
    Guidage des seuils à la FC sur la montre : choix confirmé par l'athlète, ne pas reproposer l'allure sans nouvelle demande.
 58. ✅ Journal du 2026-12-14 : app restée ouverte pendant une mise à jour = rechargement automatique, une fois par minute au plus (`ErrorBoundary`,
    `isOutdatedPage`) ; script anti-robots ajouté par Cloudflare, bloqué par la CSP sans effet, plus signalé (**ne pas assouplir la CSP**) ;

@@ -1314,8 +1314,8 @@ def _first_fitting_variant(
         for name, build in ordered
         if (intervals := build(available_seconds)) is not None
     ]
-    # Deux séances de la semaine n'ont pas les mêmes répétitions, sauf s'il
-    # n'existe aucune autre forme qui tienne dans le temps.
+    # Deux séances de la semaine n'ont jamais la même durée de répétition : une
+    # autre forme d'abord, sinon la même avec des répétitions plus courtes.
     different = [
         item
         for item in fitting
@@ -1327,6 +1327,8 @@ def _first_fitting_variant(
             stimulus=stimulus,
             minimum=getattr(build, "minimum_repetitions", None),
         )
+        if not different and len(intervals) == 1:
+            intervals = (_with_another_duration(intervals[0], available_seconds),)
         return WorkStructure(
             structure_type=structure_type,
             stimulus=stimulus,
@@ -1346,6 +1348,37 @@ def work_seconds_of(intervals: tuple[WorkInterval, ...]) -> frozenset[int]:
         if (value := _interval_seconds(interval.work_duration, interval.work_unit))
     }
     return frozenset(seconds) if len(seconds) == 1 else frozenset()
+
+
+def _with_another_duration(
+    interval: WorkInterval,
+    available_seconds: int,
+) -> WorkInterval:
+    """Même séance, répétitions un peu plus courtes que celles déjà prévues."""
+
+    work = _interval_seconds(interval.work_duration, interval.work_unit)
+    if not work or interval.recovery_duration is None:
+        return interval
+    recovery = _interval_seconds(interval.recovery_duration, interval.recovery_unit) or 0
+    step = 60 if work >= 180 else 15
+    best = interval
+    best_work = 0
+    for seconds in range(work - step, max(step, work // 2) - 1, -step):
+        if format_already_planned(frozenset({seconds})):
+            continue
+        # Jamais plus de travail que la séance d'origine.
+        repetitions = min(
+            (available_seconds + recovery) // (seconds + recovery),
+            interval.total_work_seconds // seconds,
+        )
+        if repetitions >= 2 and repetitions * seconds > best_work:
+            best_work = repetitions * seconds
+            best = _duration_interval(
+                repetitions=repetitions,
+                work_seconds=seconds,
+                recovery_seconds=recovery,
+            )
+    return best
 
 
 def _interval_seconds(
@@ -1922,13 +1955,20 @@ def _best_interval_structure(
                 label=label,
             )
 
+    different = tuple(
+        item
+        for item in compatible
+        if not format_already_planned(work_seconds_of((item,)))
+    )
     selected = max(
-        compatible,
+        different or compatible,
         key=lambda item: (
             item.total_work_seconds,
             item.total_duration_seconds,
         ),
     )
+    if not different:
+        selected = _with_another_duration(selected, available_seconds)
 
     description = (
         _format_interval_description(

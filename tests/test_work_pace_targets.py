@@ -113,17 +113,48 @@ def test_first_threshold_never_copies_the_key_session_format() -> None:
             assert first and not first & second, (phase, index)
 
 
-def test_same_format_kept_when_nothing_else_fits() -> None:
-    def build():
-        return iv._first_fitting_variant(
-            stimulus=S.THRESHOLD,
+_QUALITY = (
+    S.THRESHOLD,
+    S.VO2MAX,
+    S.UPHILL_THRESHOLD,
+    S.UPHILL_STRENGTH,
+    S.DOWNHILL_SPECIFICITY,
+    S.AEROBIC_ENDURANCE,
+)
+
+
+@pytest.mark.parametrize("first", _QUALITY)
+@pytest.mark.parametrize("second", _QUALITY)
+def test_no_pair_of_sessions_shares_its_repetition_length(first, second) -> None:
+    if first is second:
+        return
+    phases = (TrainingPhase.BASE, TrainingPhase.BUILD, TrainingPhase.SPECIFIC, TrainingPhase.TAPER)
+    for phase in phases:
+        for index in range(1, 8):
+            for minutes in (18, 20, 25, 30, 40, 50):
+                def build(stimulus):
+                    return iv.work_seconds_of(
+                        iv.build_work_structure(
+                            stimulus=stimulus, phase=phase,
+                            available_minutes=minutes, phase_week_index=index,
+                        ).intervals
+                    )
+
+                used = build(first)
+                with using_preferences(VariantPreferences(week_formats=used)):
+                    assert not used & build(second), (phase, index, minutes)
+
+
+def test_shorter_repetitions_when_no_other_form_fits() -> None:
+    with using_preferences(VariantPreferences(week_formats=frozenset({600}))):
+        work = iv._first_fitting_variant(
+            stimulus=S.AEROBIC_ENDURANCE,
             variants=(iv._SV1_VARIANTS[0],),
             available_minutes=22,
             phase_week_index=1,
         )
-
-    with using_preferences(VariantPreferences(week_formats=frozenset({600}))):
-        assert build() is not None
+    assert iv.work_seconds_of(work.intervals) == {540}
+    assert "2 × 9 min" in work.description
 
 
 def test_chrono_tolerance_keeps_the_verdict_fair() -> None:

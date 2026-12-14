@@ -62,7 +62,7 @@ class AthleteWeeklyTrainingGenerationService:
 
     # Séances favorites / à éviter de l'athlète (bibliothèque).
     variant_preferences_provider: (
-        Callable[[UUID], VariantPreferences] | None
+        Callable[[UUID, date], VariantPreferences] | None
     ) = None
 
     def generate(
@@ -119,7 +119,10 @@ class AthleteWeeklyTrainingGenerationService:
                     else None
                 ),
                 variant_preferences=(
-                    self.variant_preferences_provider(athlete_profile_id)
+                    self.variant_preferences_provider(
+                        athlete_profile_id,
+                        envelope.week_start,
+                    )
                     if self.variant_preferences_provider is not None
                     else None
                 ),

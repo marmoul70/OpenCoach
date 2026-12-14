@@ -1,6 +1,6 @@
 /**
  * Bibliothèque de séances : tout ce dont le coach dispose, par famille
- * (seuil 1 et 2, VMA, côtes, descentes, sorties longues, renforcement).
+ * (seuil 1 et 2, VMA, côtes, descentes, sorties longues, renforcement, souplesse).
  * Le contenu vient du moteur : il est toujours à jour.
  */
 
@@ -19,6 +19,8 @@ import {
   type SessionPreference,
   type SessionPreferences,
 } from './libraryApi'
+import { MobilityButton } from '../mobility/MobilityButton'
+
 import { FamilySelect } from './FamilySelect'
 import { PreferenceToggles } from './PreferenceToggles'
 
@@ -122,6 +124,7 @@ export function LibraryPage() {
                       {session.exercises && session.exercises.length > 0
                         ? <ExerciseList exercises={session.exercises} preferences={preferences} onChange={changePreference} />
                         : session.example && <SessionExample example={session.example} />}
+                      {family.key === 'mobility' && <MobilityButton name={session.name} />}
                     </li>
                   ))}
                 </ul>
@@ -231,6 +234,7 @@ const FAMILY_SHORT: Record<string, string> = {
   long: 'SL',
   strength_legs: 'Renfo',
   strength_body: 'Tronc',
+  mobility: 'Souple',
 }
 
 function shortTitle(title: string): string {

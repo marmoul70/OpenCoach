@@ -450,6 +450,12 @@ bash ./scripts/maintenance/shellcheck.sh
    source. La séance s'allonge plutôt que de rogner le travail (`with_room_for_warmup` avant la répartition des durées, `minimum_session_minutes` dans
    « Changer la séance ») ; jour trop court (< 45 min) = footing facile. Veille de course 40 min. Non concernés : EF et récupération (une traite,
    point 49), renforcement. Séances déjà créées inchangées.
+63. ✅ Souplesse (demande de l'athlète) : quatre séances d'étirements guidées, facultatives (`coaching/mobility.py` : contenu et règles pures,
+   `services/mobility.py`, `GET /api/coach/mobility`, `POST .../done`, table `mobility_logs`, migration `c8e0a2d4f6b9`, `modules/mobility/`). Deux propositions
+   par semaine au plus, jours sans séance d'abord puis footing facile ; jamais un jour de grosse séance, à un jour d'une course, pendant un arrêt ni si une
+   douleur est signalée ; lendemain de sortie longue = « Détente ». **Hors charge, hors programme, hors COROS** : ignorée, elle n'est ni manquée ni reportée.
+   Lignes dans le Plan et sur Aujourd'hui, famille « Souplesse » de la bibliothèque (favori / à éviter). Même écran que le renforcement guidé avec un autre
+   rythme (`GuidedPace.flowing` : 10 s pour changer de position, chrono relancé seul).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
@@ -458,7 +464,7 @@ Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup
 Constats VM :
 5. Systemd : 1 service + 5 timers actifs, derniers runs en succès. ✅ `health-refresh` et `training-reminder` (installées hors dépôt)
    sont maintenant versionnées dans `systemd/` et gérées par `install-services.sh`.
-6. Base : `data/opencoach.db` à jour (`alembic current` = head `b6d8f0a2c4e7` au 2026-12-13). ✅ Fichiers DB en 600 ; dernières sauvegardes
+6. Base : `data/opencoach.db` à jour (`alembic current` = head `c8e0a2d4f6b9` au 2026-12-15). ✅ Fichiers DB en 600 ; dernières sauvegardes
    dans `data/backups/` datées du 2026-11-22. ✅ `opencoach-backup.timer` installé (03:30, rétention 7 j, UMask 0077) ;
    archives conservées en local, copiées à la main sur le PC.
 7. ✅ `.env` (600) : les 7 variables `OPENCOACH_AI_*` ont été retirées.

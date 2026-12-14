@@ -6,6 +6,8 @@
  */
 
 import { PaceSuggestionCard } from '../profile/PaceSuggestionCard'
+import { MobilityRow } from '../mobility/MobilityRow'
+import { useMobility } from '../mobility/useMobility'
 import { ReturnToTrainingBanner } from '../feeling/ReturnToTraining/ReturnToTrainingBanner'
 import {
   useEffect,
@@ -132,6 +134,9 @@ export function TodayPage({
     (session) => session.date === today,
   )
 
+  const mobility =
+    useMobility(today, todaySessions.map((session) => `${session.id}:${session.status}`).join('|'))
+
   const nextRace =
     pickNextRace(races, today)
 
@@ -187,6 +192,7 @@ export function TodayPage({
               onOpenSession={onOpenSession}
               onOpenPlan={onOpenPlan}
             />
+            <MobilityRow week={mobility} date={today} className="mt-3" />
           </div>
 
           <div className="order-4">

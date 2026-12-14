@@ -17,6 +17,7 @@ from opencoach.database.models.race import Race
 from .race_course import RaceCourse
 from .calendar_feed import CalendarFeed
 from .session_preference import SessionPreference
+from .mobility_log import MobilityLog
 from .athlete_gear import AthleteGear
 from .budget_entry import BudgetEntry
 from .mail_settings import MailSettings
@@ -32,6 +33,7 @@ from .notification import Notification
 __all__ = [
     "CalendarFeed",
     "SessionPreference",
+    "MobilityLog",
     "AthleteGear",
     "BudgetEntry",
     "MailSettings",

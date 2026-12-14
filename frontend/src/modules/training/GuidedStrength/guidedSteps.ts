@@ -4,6 +4,16 @@ import type { StrengthExercise } from '../sessionGuidanceApi'
 
 
 export const REST_SECONDS = 75
+
+/** Rythme de la séance : récupération du renforcement ou simple changement de position. */
+export interface GuidedPace {
+  restSeconds: number
+  /** Souplesse : une pause après chaque étirement (côtés compris), puis le chrono repart seul. */
+  flowing: boolean
+}
+
+export const STRENGTH_PACE: GuidedPace = { restSeconds: REST_SECONDS, flowing: false }
+
 const MAX_AGE_MS = 6 * 3600 * 1000
 
 export interface GuidedStep {
@@ -41,10 +51,19 @@ export function buildSteps(exercises: StrengthExercise[]): GuidedStep[] {
 }
 
 /** Étape terminée : récupération, autre côté, ou fin de la séance. */
-export function completeStep(state: GuidedState, steps: GuidedStep[], now: number): GuidedState {
+export function completeStep(state: GuidedState, steps: GuidedStep[], now: number, pace = STRENGTH_PACE): GuidedState {
   if (state.index >= steps.length - 1) return { index: state.index, phase: 'done', endsAt: null }
-  if (steps[state.index].restAfter) return { index: state.index, phase: 'rest', endsAt: now + REST_SECONDS * 1000 }
+  if (steps[state.index].restAfter || pace.flowing) {
+    return { index: state.index, phase: 'rest', endsAt: now + pace.restSeconds * 1000 }
+  }
   return goTo(state.index + 1)
+}
+
+/** Après la pause : l'étape suivante, chrono lancé si la séance s'enchaîne. */
+export function afterRest(state: GuidedState, steps: GuidedStep[], now: number, pace = STRENGTH_PACE): GuidedState {
+  const next = goTo(state.index + 1)
+  const seconds = steps[next.index].seconds
+  return pace.flowing && seconds !== null ? { ...next, endsAt: now + seconds * 1000 } : next
 }
 
 export function goTo(index: number): GuidedState {
@@ -52,9 +71,12 @@ export function goTo(index: number): GuidedState {
 }
 
 /** Fait avancer un chrono arrivé à zéro ; même objet si rien ne change. */
-export function tick(state: GuidedState, steps: GuidedStep[], now: number): GuidedState {
+export function tick(state: GuidedState, steps: GuidedStep[], now: number, pace = STRENGTH_PACE): GuidedState {
   if (state.endsAt === null || now < state.endsAt) return state
-  return state.phase === 'rest' ? goTo(state.index + 1) : completeStep(state, steps, state.endsAt)
+  // Séance qui s'enchaîne : repartir de maintenant, sinon un retour sur
+  // l'application après une absence sauterait tous les étirements.
+  const from = pace.flowing ? now : state.endsAt
+  return state.phase === 'rest' ? afterRest(state, steps, from, pace) : completeStep(state, steps, from, pace)
 }
 
 /** Première étape de l'exercice suivant, ou null au dernier. */

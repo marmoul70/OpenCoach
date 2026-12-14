@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from opencoach.coaching.mobility import ROUTINES
 from opencoach.planning.sessions.generators import deterministic
 from opencoach.planning.sessions.prescription import intervals as iv
 from opencoach.planning.sessions.prescription import strength as st
@@ -234,6 +235,27 @@ def build_session_library() -> tuple[LibraryFamily, ...]:
                 _strength_sessions(st._CORE, "Tronc")
                 + _strength_sessions(st._UPPER_BODY, "Haut du corps")
                 + _strength_sessions(st._FULL_BODY, "Corps entier")
+            ),
+        ),
+        LibraryFamily(
+            key="mobility",
+            title="Souplesse",
+            description=(
+                "Étirements guidés, sans matériel, proposés une ou deux fois par semaine les jours calmes. "
+                "Facultatifs : ils ne comptent ni dans ta charge ni dans ton programme."
+            ),
+            sessions=tuple(
+                LibrarySession(
+                    name=routine.name,
+                    phases=(f"{routine.minutes} min",),
+                    example=routine.focus,
+                    exercises=tuple(
+                        LibraryExercise(name="", label=item.label, how=item.how, avoid=item.avoid)
+                        for item in routine.stretches
+                    ),
+                    preferable=True,
+                )
+                for routine in ROUTINES
             ),
         ),
     )

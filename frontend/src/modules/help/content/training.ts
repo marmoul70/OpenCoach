@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, Dumbbell, Map, Timer } from 'lucide-react'
+import { BookOpen, CalendarDays, Dumbbell, Map, PersonStanding, Timer } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -156,7 +156,41 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Tu fermes par erreur ? Tu peux reprendre où tu en étais pendant 6 heures.',
       'Une séance prévue plus tard ne peut pas être marquée comme faite à l’avance.',
     ],
-    related: ['session', 'library'],
+    related: ['session', 'mobility', 'library'],
+  },
+  {
+    id: 'mobility',
+    label: 'Souplesse',
+    description: 'Des étirements guidés, quand tu en as envie.',
+    group,
+    icon: PersonStanding,
+    path: '/library',
+    intro: 'Quatre séances d’étirements de 5 à 10 minutes environ, sans matériel. Le coach en propose une ou deux par semaine, les jours sans séance ou de footing facile.',
+    see: [
+      ['Ligne « Souplesse »', 'Sous le jour concerné dans le Plan, et sous la séance du jour sur Aujourd’hui.'],
+      ['Jambes, Hanches et dos, Corps entier', 'Elles tournent d’une fois à l’autre.'],
+      ['Détente', 'La plus douce, proposée le lendemain d’une sortie longue.'],
+    ],
+    guides: [
+      {
+        title: 'Faire une séance',
+        steps: [
+          'Touche la ligne « Souplesse », ou choisis une séance dans la Bibliothèque, famille Souplesse.',
+          'Touche « Commencer », mets-toi en place puis « Démarrer le chrono ».',
+          'Ensuite tout s’enchaîne : 10 secondes pour changer de côté ou de position, puis le chrono repart seul.',
+          'À la fin, « Marquer comme faite ».',
+        ],
+      },
+    ],
+    settings: [
+      ['Cœur et interdit', 'Dans la Bibliothèque : une séance favorite revient plus souvent, une séance « à éviter » n’est plus proposée. Mets les quatre « à éviter » pour ne plus avoir de proposition.'],
+    ],
+    tips: [
+      'C’est facultatif : ignorée, elle n’est ni manquée ni reportée, et ne compte pas dans ta charge.',
+      'Étire-toi muscles chauds, sans à-coups : ça doit tirer, jamais faire mal.',
+      'Pas de proposition les jours de grosse séance, autour d’une course, pendant un arrêt ou si tu as signalé une douleur.',
+    ],
+    related: ['library', 'strength', 'plan'],
   },
   {
     id: 'library',
@@ -165,7 +199,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     group,
     icon: BookOpen,
     path: '/library',
-    intro: 'Le catalogue dans lequel le coach pioche : endurance, seuil, VMA, côtes, descentes, sorties longues et renforcement.',
+    intro: 'Le catalogue dans lequel le coach pioche : endurance, seuil, VMA, côtes, descentes, sorties longues, renforcement et souplesse.',
     see: [
       ['Liste des familles', 'Touche-la et choisis une famille (EF, SV1, SV2, VMA, D+, D−, SL…) pour filtrer.'],
       ['Étiquettes de phase', 'À quel moment de la préparation la séance peut être proposée.'],
@@ -180,7 +214,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Tes choix comptent pour les prochaines semaines créées, pas pour celle en cours.',
       'Un exercice te fait mal ou demande du matériel que tu n’as pas ? Mets-le « à éviter ».',
     ],
-    related: ['session', 'plan', 'strength'],
+    related: ['session', 'plan', 'strength', 'mobility'],
   },
   {
     id: 'navigation',

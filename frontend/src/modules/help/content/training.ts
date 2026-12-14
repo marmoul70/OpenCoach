@@ -77,6 +77,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Pour toi', 'Des conseils selon ta forme, la météo, tes chaussures et ta prochaine course.'],
       ['Conseils & contexte', 'Pourquoi cette séance, sur quel terrain, et les erreurs à éviter. Touche la ligne pour l’ouvrir.'],
       ['Débrief du coach', 'Après validation : objectif respecté ou non, points forts, points d’attention et conseil pour la suite.'],
+      ['Tes répétitions', 'Pour le seuil 1, le seuil, la VMA et la vitesse : l’allure de chaque répétition face à la cible. Le relief et la chaleur sont pris en compte. Il faut avoir suivi la séance envoyée à la montre (ou appuyé sur « tour » à chaque étape).'],
       ['Prévu et réalisé', 'La comparaison entre le programme et ta sortie.'],
     ],
     guides: [

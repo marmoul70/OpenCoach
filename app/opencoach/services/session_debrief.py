@@ -15,6 +15,7 @@ from opencoach.coaching.activity_analysis import (
 )
 from opencoach.coaching.athlete_feel import athlete_feel
 from opencoach.coaching.endurance import LONG_RUN_SECONDS, EnduranceOuting
+from opencoach.coaching.repetition_paces import review_repetitions
 from opencoach.coaching.session_debrief import (
     COMPARISON_DAYS,
     DebriefContext,
@@ -197,6 +198,11 @@ class SessionDebriefBuilder:
             previous_repetitions=self._previous_repetitions(session),
             next_session=self._next_session(session),
             earlier_outings=self.earlier_outings,
+            repetitions=review_repetitions(
+                session,
+                detail,
+                temperature_c=(self.weather or {}).get("temperature_c"),
+            ),
         )
 
     def _previous_repetitions(

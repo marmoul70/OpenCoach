@@ -547,8 +547,32 @@ export interface SessionExecutionMetric {
 
 
 /** Absent des débriefs antérieurs au 12/12/2026. */
+export interface RepetitionPace {
+  number: number
+  seconds: number
+  distance_m: number
+  /** Secondes par kilomètre. */
+  pace: number
+  /** Équivalent à plat, quand le relief compte. */
+  flat_pace: number | null
+  heart_rate: number | null
+  status: 'in' | 'slow' | 'fast'
+  /** Écart à la cible, en s/km ; 0 dans la cible. */
+  gap: number
+}
+
+
+export interface RepetitionReview {
+  fastest: number
+  slowest: number
+  rows: RepetitionPace[]
+  summary: string
+}
+
+
 export interface SessionDebriefInsights {
   context: string[]
+  repetitions?: RepetitionReview
   comparison?: string
   nextStep?: string
 }
@@ -633,6 +657,7 @@ interface SessionExecutionDebriefApiResponse {
     context: string[]
     comparison: string | null
     next_step: string | null
+    repetitions?: RepetitionReview | null
   } | null
 }
 
@@ -738,6 +763,7 @@ function mapSessionExecutionDebrief(
             context: data.insights.context,
             comparison: data.insights.comparison ?? undefined,
             nextStep: data.insights.next_step ?? undefined,
+            repetitions: data.insights.repetitions ?? undefined,
           }
         : undefined,
   }

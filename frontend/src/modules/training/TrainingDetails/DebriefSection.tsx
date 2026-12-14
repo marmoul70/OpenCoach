@@ -9,6 +9,7 @@ import {
   type SessionExecutionDebrief,
 } from '../../../core/training/api'
 
+import { RepetitionPaces } from './RepetitionPaces'
 import {
   getDebriefBadgeClass,
   formatDebriefStatus,
@@ -130,6 +131,12 @@ export function DebriefSection({
         {debrief.debriefing}
       </p>
 
+
+      {debrief.insights?.repetitions && (
+        <DebriefBlock title="Tes répétitions">
+          <RepetitionPaces review={debrief.insights.repetitions} />
+        </DebriefBlock>
+      )}
 
       {debrief.strengths.length > 0 && (
         <div

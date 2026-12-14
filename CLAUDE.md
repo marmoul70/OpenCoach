@@ -433,6 +433,11 @@ bash ./scripts/maintenance/shellcheck.sh
 58. ✅ Journal du 2026-12-14 : app restée ouverte pendant une mise à jour = rechargement automatique, une fois par minute au plus (`ErrorBoundary`,
    `isOutdatedPage`) ; script anti-robots ajouté par Cloudflare, bloqué par la CSP sans effet, plus signalé (**ne pas assouplir la CSP**) ;
    la réponse COROS n'est journalisée que si elle est illisible.
+59. ✅ Débrief répétition par répétition (séances à allure imposée : seuil 1, seuil, VMA, vitesse ; nouvelles validations seulement) :
+   `session_execution/lap_alignment.py` retrouve la suite travail / repos dans les tours de la montre (un tour par étape ; sert aussi à
+   `detect_repetitions`, qui prenait un échauffement de 10 min pour une répétition), `coaching/repetition_paces.py` compare chaque allure à la cible (à plat
+   si le relief compte, chaleur ≥ 24 °C tolérée) et donne un seul conseil. Guidage à la FC oblige : une allure hors cible avec une FC juste
+   n'abaisse pas le verdict. Stocké dans `insights.repetitions`, affiché par `TrainingDetails/RepetitionPaces.tsx`. Sans tours : rien d'affiché.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -416,6 +416,7 @@ def test_get_debrief_after_validation() -> None:
             "context",
             "comparison",
             "next_step",
+            "repetitions",
         }
         assert payload["insights"] == validated.json()["analysis"]["insights"]
 

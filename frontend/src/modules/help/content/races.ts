@@ -92,6 +92,7 @@ export const RACE_TOPICS: HelpTopic[] = [
     ],
     tips: [
       'Les temps de passage se calent sur ta vraie allure en montée et en descente dès 3 sorties en relief avec le détail de la montre.',
+      'Sur une course d’au moins 2 h 30, ils tiennent aussi compte de ton ralentissement habituel en deuxième moitié, mesuré dès 3 sorties d’au moins 2 h 30.',
       'Pour le matériel obligatoire, seul le règlement de la course fait foi.',
     ],
     related: ['races', 'nutrition', 'equipment', 'budget'],

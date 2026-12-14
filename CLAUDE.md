@@ -442,6 +442,10 @@ bash ./scripts/maintenance/shellcheck.sh
    5 s/km du programme, toujours dans le même sens, pendant trois semaines (relevés depuis le 2026-12-08 : rien avant fin décembre). **Jamais
    automatique** : carte sur Aujourd'hui et le profil (`profile/PaceSuggestionCard.tsx`, `GET /api/profile/pace-suggestion`, `POST .../apply`), mesure
    historisée (`source="device"`). Une VMA mesurée ou validée depuis prime sur les relevés d'avant. Vaut pour les prochaines séances créées.
+61. ✅ Ralentissement en fin de course : `training/pace_fade.py` mesure, sur les sorties d'au moins 2 h 30 de l'année (3 minimum, médiane), l'allure à plat
+   équivalente de la 2e moitié face à la 1re (pentes pesées par le profil personnel) ; rapporté à la racine de la durée, borné de 5 à 30 %, il remplace
+   le 10 % fixe dans `build_course_plan` dès 2 h 30 de course (`ClimbProfile.fade`, `slowdown_percent` dans la réponse). Le temps total ne change pas,
+   seuls les passages bougent. Une sortie reçue de deux fournisseurs ne compte qu'une fois dans le profil.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

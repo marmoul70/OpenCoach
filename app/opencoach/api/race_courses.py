@@ -181,6 +181,8 @@ def build_course_response(
         total_minutes=total,
         time_basis=time_basis,
         pace_activity_count=plan.personal_activity_count,
+        slowdown_percent=plan.slowdown_percent,
+        slowdown_outing_count=plan.slowdown_outing_count,
         heat_fluids_per_hour_ml=heat_fluids,
         heat_temperature_max_c=heat_max,
         profile=[

@@ -1286,7 +1286,7 @@ def _build_long_endurance(
                     "Les premières minutes doivent être particulièrement "
                     "faciles afin de laisser l'organisme monter en régime."
                 ),
-                duration_minutes=15,
+                duration_minutes=20,
                 intensity_target="facile",
             ),
         ),
@@ -1307,7 +1307,7 @@ def _build_long_endurance(
                     "Réduire progressivement l'intensité "
                     "sur la fin de la sortie."
                 ),
-                duration_minutes=5,
+                duration_minutes=10,
                 intensity_target="très facile",
             ),
         ),
@@ -1377,7 +1377,7 @@ def _build_threshold(
                     "Course facile et progressive avant le travail "
                     "de qualité."
                 ),
-                duration_minutes=15,
+                duration_minutes=20,
                 intensity_target="facile",
             ),
             SessionGuidanceStep(
@@ -1469,7 +1469,7 @@ def _build_vo2max(
                 description=(
                     "Course facile progressive avant les répétitions."
                 ),
-                duration_minutes=15,
+                duration_minutes=20,
                 intensity_target="facile",
             ),
             SessionGuidanceStep(
@@ -1556,7 +1556,7 @@ def _build_speed_development(
             SessionGuidanceStep(
                 title="Course facile",
                 description="Échauffement progressif.",
-                duration_minutes=15,
+                duration_minutes=20,
                 intensity_target="facile",
             ),
             SessionGuidanceStep(

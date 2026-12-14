@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from opencoach.planning.sessions.duration.warmup import (
+    COOLDOWN_MINUTES,
+    WARMUP_MINUTES,
+    has_warmup,
+)
 from opencoach.planning.sessions.variant_preferences import rotation, using_preferences
 from math import ceil
 
@@ -497,7 +502,8 @@ def _build_session_content(
 
     warmup, main_available, cooldown = (
         _split_duration(
-            duration_minutes
+            duration_minutes,
+            stimulus,
         )
     )
 
@@ -601,6 +607,7 @@ def _build_session_content(
 
 def _split_duration(
     duration_minutes: int,
+    stimulus: TrainingStimulus,
 ) -> tuple[
     int,
     int,
@@ -608,14 +615,19 @@ def _split_duration(
 ]:
     """Découpe une durée en échauffement, corps et retour au calme."""
 
-    if duration_minutes < 30:
+    if has_warmup(stimulus):
+        # Minimums de l'athlète : la durée de la séance a été prévue pour.
+        warmup = WARMUP_MINUTES
+        cooldown = COOLDOWN_MINUTES if duration_minutes < 120 else 15
+
+    elif duration_minutes < 30:
         return (
             0,
             duration_minutes,
             0,
         )
 
-    if duration_minutes < 60:
+    elif duration_minutes < 60:
         warmup = 10
         cooldown = 5
 

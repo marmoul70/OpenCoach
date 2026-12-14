@@ -38,7 +38,7 @@ _WEEKDAY_INDEX = {
 }
 
 SV1_PHASES = frozenset({TrainingPhase.BASE, TrainingPhase.BUILD, TrainingPhase.SPECIFIC})
-_SV1_MIN_MINUTES = 40
+_SV1_MIN_MINUTES = 55
 _SV1_MAX_MINUTES = 75
 
 # Long trail : à partir de 40 km ou de 2 000 m de D+.

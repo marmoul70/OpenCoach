@@ -18,6 +18,7 @@ from opencoach.planning.sessions.generator_port import (
 from opencoach.planning.stimulus.training import (
     TrainingStimulus,
 )
+from opencoach.planning.sessions.duration.warmup import with_room_for_warmup
 from opencoach.planning.sessions.duration import (
     allocate_session_durations,
 )
@@ -72,6 +73,13 @@ class WeeklyTrainingGenerationService:
         variant_preferences: VariantPreferences | None = None,
     ) -> GeneratedTrainingWeek:
         """Génère toutes les séances de la semaine."""
+
+        envelope = replace(
+            envelope,
+            session_slots=tuple(
+                with_room_for_warmup(slot) for slot in envelope.session_slots
+            ),
+        )
 
         generated_sessions: list[
             GeneratedTrainingSession

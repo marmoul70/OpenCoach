@@ -30,13 +30,13 @@ def test_long_endurance_contains_full_workout() -> None:
 
     assert payload.description == (
         "Échauffement\n"
-        "- 15m\n"
+        "- 20m\n"
         "\n"
         "Sortie longue\n"
-        "- 40m\n"
+        "- 30m\n"
         "\n"
         "Retour au calme\n"
-        "- 5m"
+        "- 10m"
     )
 
 

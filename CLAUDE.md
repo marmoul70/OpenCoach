@@ -446,6 +446,10 @@ bash ./scripts/maintenance/shellcheck.sh
    équivalente de la 2e moitié face à la 1re (pentes pesées par le profil personnel) ; rapporté à la racine de la durée, borné de 5 à 30 %, il remplace
    le 10 % fixe dans `build_course_plan` dès 2 h 30 de course (`ClimbProfile.fade`, `slowdown_percent` dans la réponse). Le temps total ne change pas,
    seuls les passages bougent. Une sortie reçue de deux fournisseurs ne compte qu'une fois dans le profil.
+62. ✅ Échauffement **20 min minimum**, retour au calme **10 min minimum** (demande de l'athlète) : `planning/sessions/duration/warmup.py` est la seule
+   source. La séance s'allonge plutôt que de rogner le travail (`with_room_for_warmup` avant la répartition des durées, `minimum_session_minutes` dans
+   « Changer la séance ») ; jour trop court (< 45 min) = footing facile. Veille de course 40 min. Non concernés : EF et récupération (une traite,
+   point 49), renforcement. Séances déjà créées inchangées.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

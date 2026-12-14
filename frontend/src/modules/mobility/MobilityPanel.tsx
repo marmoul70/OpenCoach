@@ -4,6 +4,7 @@ import { Play } from 'lucide-react'
 import { useState } from 'react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
+import { ExerciseDrawing } from '../exercises/ExerciseDrawing'
 import { GuidedStrength } from '../training/GuidedStrength/GuidedStrength'
 
 import { saveMobilityDone, type MobilityRoutine } from './mobilityApi'
@@ -47,7 +48,10 @@ export function MobilityPanel({ routines, initial, reason, changeSeconds, onClos
                     {exercise.sets > 1 && `${exercise.sets} × `}{exercise.reps}
                   </p>
                 </div>
-                <p className="mt-1 text-[14px] leading-[1.55] text-[var(--oc-text-secondary)]">{exercise.how}</p>
+                <div className="mt-1 flex items-start gap-3">
+                  <ExerciseDrawing name={exercise.name} className="w-[116px] shrink-0" />
+                  <p className="min-w-0 flex-1 text-[14px] leading-[1.55] text-[var(--oc-text-secondary)]">{exercise.how}</p>
+                </div>
               </li>
             ))}
           </ol>

@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX, X } from 'lucide-rea
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { ExerciseDrawing } from '../../exercises/ExerciseDrawing'
 import type { StrengthExercise } from '../sessionGuidanceApi'
 
 import {
@@ -131,7 +132,7 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
         ))}
       </div>
 
-      <div className="mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-6">
+      <div className="mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-4">
         <div className="my-auto text-center">
           {done && (
             <>
@@ -151,15 +152,16 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
               <p className="text-[17px] font-semibold text-[var(--oc-muted)]">
                 {!flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : 'Mets-toi en place'}
               </p>
-              <p role="timer" className="mt-1 text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? 0)}</p>
-              <button type="button" className={`${SECONDARY} mt-5`} onClick={() => change({ ...state, endsAt: (state.endsAt ?? now) + 15000 })}>+ 15 s</button>
+              <p role="timer" className="mt-1 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? 0)}</p>
+              <button type="button" className={`${SECONDARY} mt-3`} onClick={() => change({ ...state, endsAt: (state.endsAt ?? now) + 15000 })}>+ 15 s</button>
               {upcoming && (
-                <div className="mt-8 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left">
+                <div className="mt-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left">
                   <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Ensuite</p>
                   <p className="mt-0.5 text-[17px] font-bold">{exercises[upcoming.exercise].name}</p>
                   <p className="text-[15px] text-[var(--oc-text-secondary)]">
                     {!flowing && `Série ${upcoming.set} sur ${exercises[upcoming.exercise].sets} · `}{exercises[upcoming.exercise].reps}
                   </p>
+                  <ExerciseDrawing name={exercises[upcoming.exercise].name} className="mx-auto mt-2 w-full max-w-[180px] sm:max-w-[220px]" />
                   {flowing && exercises[upcoming.exercise].how && (
                     <p className="mt-2 text-[15px] leading-[1.6]">{exercises[upcoming.exercise].how}</p>
                   )}
@@ -175,10 +177,11 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
               </p>
               <h2 className="mt-1 text-[28px] font-extrabold leading-tight tracking-[-0.025em]">{exercise.name}</h2>
               {step.seconds !== null
-                ? <p role="timer" className="mt-5 text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? step.seconds)}</p>
+                ? <p role="timer" className="mt-2 sm:mt-5 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? step.seconds)}</p>
                 : <Reps text={exercise.reps} />}
+              <ExerciseDrawing name={exercise.name} className="mx-auto mt-3 w-full max-w-[200px] sm:max-w-[260px]" />
               {(exercise.how || exercise.avoid) && (
-                <div className="mt-8 space-y-2 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left text-[15px] leading-[1.6]">
+                <div className="mt-4 space-y-2 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left text-[15px] leading-[1.6]">
                   {exercise.how && <p>{exercise.how}</p>}
                   {exercise.avoid && <p className="text-[var(--oc-text-secondary)]"><b>À éviter :</b> {exercise.avoid}</p>}
                 </div>
@@ -239,7 +242,7 @@ function Reps({ text }: { text: string }) {
   const [, count = text, detail = ''] = /^(\d+(?: m)?)\s*(.*)$/.exec(text) ?? []
   return (
     <p className="mt-5">
-      <span className="block text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{count}</span>
+      <span className="block text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{count}</span>
       <span className="mt-1 block text-[17px] text-[var(--oc-text-secondary)]">
         {count.endsWith('m') ? detail : `répétitions ${detail}`.trim()}
       </span>

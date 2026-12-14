@@ -19,6 +19,7 @@ from .repetition_boundary import (
 from .repetition_measurement import (
     measure_refined_repetition,
 )
+from .lap_alignment import align_laps
 from .interval_prescription import (
     IntervalSetPrescription,
 )
@@ -104,6 +105,23 @@ def detect_repetitions(
         raise ValueError(
             "La tolérance de distance "
             "ne peut pas être négative."
+        )
+
+    # Séance guidée par la montre : un tour par étape, rien à deviner.
+    aligned = align_laps(activity_detail, (prescription,))
+    if aligned:
+        return RepetitionDetectionResult(
+            expected_repetitions=prescription.repetitions,
+            repetitions=tuple(
+                _to_observed_repetition(
+                    _Candidate(
+                        interval=lap,
+                        duration_seconds=_interval_duration(lap),
+                        score=1.0,
+                    )
+                )
+                for lap in aligned
+            ),
         )
 
     if prescription.work_distance_m is not None:

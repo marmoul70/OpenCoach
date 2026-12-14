@@ -186,12 +186,33 @@ class SessionExecutionMetricResponse(BaseModel):
     message: str | None = None
 
 
+class RepetitionPaceResponse(BaseModel):
+    number: int
+    seconds: int
+    distance_m: int
+    pace: int
+    flat_pace: int | None = None
+    heart_rate: int | None = None
+    status: str
+    gap: int
+
+
+class RepetitionReviewResponse(BaseModel):
+    """Allure de chaque répétition, en secondes par kilomètre."""
+
+    fastest: int
+    slowest: int
+    rows: list[RepetitionPaceResponse]
+    summary: str
+
+
 class SessionDebriefInsightsResponse(BaseModel):
     """Contexte, comparaison et suite (débriefs depuis le 2026-12-12)."""
 
     context: list[str] = []
     comparison: str | None = None
     next_step: str | None = None
+    repetitions: RepetitionReviewResponse | None = None
 
 
 class SessionExecutionDebriefResponse(BaseModel):

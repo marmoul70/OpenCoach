@@ -136,9 +136,12 @@ class SessionDebriefInsights:
     context: tuple[str, ...] = ()
     comparison: str | None = None
     next_step: str | None = None
+    # Allure de chaque répétition (séances à allure imposée).
+    repetitions: dict | None = None
 
     def to_dict(self) -> dict:
         return {
+            "repetitions": self.repetitions,
             "context": list(self.context),
             "comparison": self.comparison,
             "next_step": self.next_step,

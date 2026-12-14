@@ -14,6 +14,7 @@ from datetime import date
 from statistics import median
 
 from opencoach.coaching.endurance import EnduranceOuting, compare_outing
+from opencoach.coaching.repetition_paces import RepetitionReview
 from opencoach.models import Activity, TrainingSession
 from opencoach.training.session_execution.goal_analysis.models import (
     GoalComplianceStatus,
@@ -110,6 +111,7 @@ class DebriefContext:
     next_session: TrainingSession | None = None
     # Sorties longues d'avant, pour juger la tenue sur la durée.
     earlier_outings: tuple[EnduranceOuting, ...] = ()
+    repetitions: RepetitionReview | None = None
 
 
 def build_session_debrief(
@@ -146,6 +148,15 @@ def build_session_debrief(
             excuse += " J'en tiens compte dans le verdict."
         goal = _endurance_goal(session, activity, goal, context, excuse)
     elif goal.goal_type is GoalType.INTERVALS:
+        review = context.repetitions
+        if (
+            review is not None
+            and review.missed
+            and goal.overall_status is GoalComplianceStatus.OK
+        ):
+            # Durées respectées, mais ni l'allure ni la FC du travail prévu.
+            goal = replace(goal, overall_status=GoalComplianceStatus.ATTENTION)
+            overall = AssessmentStatus.PARTIAL
         goal = _intervals_goal(goal, context)
 
     goal = replace(
@@ -168,6 +179,9 @@ def build_session_debrief(
                 else None
             ),
             next_step=_next_step(session, activity, goal, context),
+            repetitions=(
+                context.repetitions.to_dict() if context.repetitions else None
+            ),
         ),
     )
     return replace(assessment, overall_status=overall, goal_analysis=goal)
@@ -619,7 +633,12 @@ def _next_step(
 ) -> str | None:
     """Un seul conseil, relié à la prochaine séance prévue."""
 
-    parts = [_correction(session, goal), _next_session_advice(session, activity, goal, context)]
+    correction = (
+        context.repetitions.advice
+        if context.repetitions is not None
+        else _correction(session, goal)
+    )
+    parts = [correction, _next_session_advice(session, activity, goal, context)]
     return " ".join(part for part in parts if part) or None
 
 

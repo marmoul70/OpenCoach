@@ -4,6 +4,39 @@ Ce document décrit la procédure de référence pour installer OpenCoach, mettr
 
 L’objectif est qu’une VM Debian 13 neuve, le dépôt Git, la configuration locale et une sauvegarde des données suffisent à remettre OpenCoach en service.
 
+## Installation rapide
+
+Il te faut une machine ou une VM **Debian 13** neuve, un compte avec `sudo` (pas `root`), un accès à Internet et environ 5 Go libres.
+
+```bash
+sudo apt update && sudo apt install -y git
+git clone https://github.com/marmoul70/OpenCoach.git
+cd OpenCoach
+sudo ./scripts/bootstrap/install.sh
+```
+
+Le script installe tout, crée le fichier `.env` et génère les clés secrètes : **rien à remplir à la main**. À la fin, il affiche l’adresse de l’application, par exemple `http://ADRESSE_IP_DU_SERVEUR`.
+
+Ensuite, dans le navigateur :
+
+1. crée ton compte : le premier compte est l’administrateur ;
+2. complète ton profil sportif ;
+3. relie ta montre dans **Réglages → COROS** ou **Réglages → Intervals.icu** ;
+4. ajoute tes courses, puis crée ton programme dans **Plan**.
+
+Le calcul d’itinéraires télécharge environ 1 Go de cartes. Pour t’en passer : `sudo ./scripts/bootstrap/install.sh --without-routing`.
+
+| Tu veux… | Va à |
+|---|---|
+| Installer pas à pas | [section 4](#4-installation-complète-sur-une-nouvelle-vm) |
+| Accéder à l’application, depuis Internet aussi | [section 7](#7-accès-à-lapplication) |
+| Mettre à jour | [section 8](#8-mise-à-niveau-dune-installation-existante) |
+| Comprendre un problème | [sections 11 à 14](#11-vérification-des-services) |
+| Tout restaurer sur une nouvelle machine | [section 16](#16-repartir-complètement-de-zéro) |
+| Savoir quoi sauvegarder | [section 18](#18-que-faut-il-sauvegarder-hors-de-la-vm-) |
+
+---
+
 > **Principe important**
 >
 > Toute dépendance nécessaire au fonctionnement d’OpenCoach doit être intégrée aux scripts de bootstrap. Une installation ne doit pas dépendre d’une suite de commandes manuelles connue uniquement de la machine de développement.
@@ -163,45 +196,27 @@ Contrôler le dépôt :
 git status
 ```
 
-### 4.3 Créer la configuration locale
+### 4.3 Configuration locale (`.env`)
 
-Le fichier `.env` contient la configuration propre à l’instance et ne doit pas être versionné.
+Il n’y a rien à préparer pour une première installation. Le script crée `.env` à partir de `.env.example`, puis génère :
 
-Créer le fichier à partir de l’exemple :
+- la clé de chiffrement des identifiants (`OPENCOACH_SECRET_KEY`) ;
+- le secret des sessions (`OPENCOACH_AUTH_SESSION_SECRET`) ;
+- les clés des notifications (`OPENCOACH_VAPID_*`).
 
-```bash
-cp .env.example .env
-```
-
-Puis l’éditer :
-
-```bash
-nano .env
-```
-
-Renseigner les paramètres nécessaires à l’installation, notamment les secrets et paramètres d’intégration propres à l’instance.
+Une valeur déjà présente n’est jamais remplacée. Les identifiants COROS et Intervals.icu et le serveur d’e-mails se règlent dans l’application, pas dans ce fichier. Les options facultatives sont expliquées dans `.env.example`.
 
 #### Règle de sécurité
 
-Ne jamais ajouter `.env` au dépôt Git.
-
-Les informations nécessaires pour reconstruire ce fichier doivent être conservées séparément et de manière sécurisée.
+Ne jamais ajouter `.env` au dépôt Git. Garde-en une copie en lieu sûr : sans `OPENCOACH_SECRET_KEY`, les identifiants enregistrés ne peuvent plus être déchiffrés.
 
 ### 4.4 Lancer l’installation
-
-Pour une VM de développement :
-
-```bash
-sudo ./scripts/bootstrap/install.sh --dev
-```
-
-Pour une installation sans dépendances de développement :
 
 ```bash
 sudo ./scripts/bootstrap/install.sh
 ```
 
-Pour la VM de développement principale d’OpenCoach, la commande de référence est :
+Pour développer OpenCoach, ajoute les outils de test :
 
 ```bash
 sudo ./scripts/bootstrap/install.sh --dev
@@ -231,7 +246,8 @@ Installation des services
         |
         +--> systemd
         +--> backend FastAPI
-        +--> synchronisation Intervals
+        +--> synchronisations COROS et Intervals.icu
+        +--> santé, rappels, débrief et sauvegarde
         +--> frontend compilé
         +--> Nginx
         |
@@ -296,7 +312,7 @@ Il prend notamment en charge :
 - les permissions nécessaires ;
 - les unités systemd OpenCoach ;
 - le backend ;
-- le timer de synchronisation Intervals ;
+- les timers (COROS, Intervals.icu, santé, rappels, débrief, sauvegarde) ;
 - le déploiement du frontend compilé ;
 - la configuration Nginx ;
 - l’activation des services.
@@ -343,7 +359,7 @@ systemctl --user status opencoach-brouter.service --no-pager
 Exemple :
 
 ```text
-http://192.168.1.52
+http://192.168.1.10
 ```
 
 Depuis une autre machine du réseau :
@@ -353,6 +369,8 @@ http://ADRESSE_IP_DU_SERVEUR
 ```
 
 Nginx écoute sur le port HTTP standard `80`, d’où l’absence de port explicite dans l’adresse.
+
+Cette adresse ne fonctionne que sur le réseau local. Pour installer l’application sur le téléphone avec les notifications, il faut une adresse en **HTTPS**, par exemple avec un tunnel Cloudflare (voir la section 6 bis).
 
 ---
 
@@ -526,19 +544,19 @@ Pour une base SQLite fichier, OpenCoach configure notamment :
 ### Backend
 
 ```bash
-systemctl status   opencoach-backend.service   --no-pager   -l
+systemctl status opencoach-backend.service --no-pager -l
 ```
 
-### Synchronisation Intervals
+### Tâches planifiées
 
 ```bash
-systemctl status   opencoach-intervals-sync.timer   --no-pager   -l
+systemctl list-timers 'opencoach-*' --no-pager
 ```
 
 ### Nginx
 
 ```bash
-systemctl status   nginx.service   --no-pager   -l
+systemctl status nginx.service --no-pager -l
 ```
 
 ### 11.1 Vérifier les ports
@@ -566,14 +584,10 @@ curl -I http://127.0.0.1/
 ### API
 
 ```bash
-curl -s http://127.0.0.1/api/profile
+curl -s http://127.0.0.1/api/health/ready
 ```
 
-Pour un diagnostic HTTP plus détaillé :
-
-```bash
-curl -i http://127.0.0.1/api/profile
-```
+Les autres adresses de l’API répondent `401` tant qu’on n’est pas connecté : c’est normal.
 
 ---
 
@@ -610,13 +624,13 @@ sudo tail -f /var/log/nginx/error.log
 Derniers messages :
 
 ```bash
-journalctl   -u opencoach-backend.service   -n 100   --no-pager
+journalctl -u opencoach-backend.service -n 100 --no-pager
 ```
 
 Suivi en temps réel :
 
 ```bash
-journalctl   -u opencoach-backend.service   -f
+journalctl -u opencoach-backend.service -f
 ```
 
 ---
@@ -690,57 +704,45 @@ git clone https://github.com/marmoul70/OpenCoach.git
 cd OpenCoach
 ```
 
-### Étape 3 — Restaurer la configuration
-
-```bash
-cp .env.example .env
-nano .env
-```
-
-Remettre les paramètres et secrets de l’ancienne installation.
-
-### Étape 4 — Restaurer les données si nécessaire
-
-La base principale se trouve normalement sous :
-
-```text
-data/opencoach.db
-```
-
-Les sauvegardes automatiques d’upgrade sont conservées sous :
-
-```text
-data/backups/
-```
-
-Ne pas remplacer une base pendant que le backend est susceptible d’y écrire.
-
-Arrêter les services concernés avant une restauration manuelle :
-
-```bash
-sudo systemctl stop opencoach-backend.service
-sudo systemctl stop opencoach-intervals-sync.timer
-```
-
-### Étape 5 — Lancer le bootstrap
-
-Développement :
-
-```bash
-sudo ./scripts/bootstrap/install.sh --dev
-```
-
-Installation standard :
+### Étape 3 — Lancer l’installation
 
 ```bash
 sudo ./scripts/bootstrap/install.sh
 ```
 
+### Étape 4 — Restaurer la sauvegarde
+
+Ouvre OpenCoach dans le navigateur. Sur l’écran de création du premier compte, choisis la restauration et envoie la dernière archive `opencoach-*.zip` : elle contient la base et le fichier `.env`, clés comprises.
+
+### Étape 5 — Redémarrer le backend
+
+Nécessaire pour relire les clés restaurées :
+
+```bash
+sudo systemctl restart opencoach-backend.service
+```
+
+#### Si l’écran répond « Version de base incompatible »
+
+La sauvegarde vient d’une version plus ancienne. Remets alors les fichiers à la main ; la mise à niveau applique ensuite les migrations. Remplace `CHEMIN/opencoach-….zip` par ton archive :
+
+```bash
+sudo systemctl stop opencoach-backend.service 'opencoach-*.timer'
+mkdir -p ~/restauration && chmod 700 ~/restauration
+python3 -m zipfile -e CHEMIN/opencoach-….zip ~/restauration
+rm -f data/opencoach.db-wal data/opencoach.db-shm
+install -m 600 ~/restauration/opencoach.db data/opencoach.db
+install -m 600 ~/restauration/.env .env
+sudo ./scripts/bootstrap/upgrade.sh
+```
+
+Supprime ensuite le dossier `~/restauration` : il contient tes clés.
+
 ### Étape 6 — Vérifier les services
 
 ```bash
 systemctl status opencoach-backend.service --no-pager
-systemctl status opencoach-intervals-sync.timer --no-pager
+systemctl list-timers 'opencoach-*' --no-pager
 systemctl status nginx.service --no-pager
 ```
 
@@ -748,7 +750,7 @@ systemctl status nginx.service --no-pager
 
 ```bash
 curl -I http://127.0.0.1/
-curl -s http://127.0.0.1/api/profile
+curl -s http://127.0.0.1/api/health/ready
 ```
 
 ### Étape 8 — Accéder à OpenCoach
@@ -763,13 +765,7 @@ http://ADRESSE_IP_DU_SERVEUR
 
 Si aucune base ne doit être restaurée, ne pas créer manuellement les tables.
 
-Après configuration de `.env`, lancer :
-
-```bash
-sudo ./scripts/bootstrap/install.sh --dev
-```
-
-ou :
+Lancer simplement :
 
 ```bash
 sudo ./scripts/bootstrap/install.sh
@@ -1106,9 +1102,11 @@ La cible du système d’installation OpenCoach est la suivante :
 
 Cette règle doit être conservée lors des évolutions futures du projet.
 
-Le wiki intégré à l’interface pourra ultérieurement fournir une documentation plus riche sur l’API, le fonctionnement du moteur de planification, les intégrations et la configuration. La procédure de reconstruction doit néanmoins rester disponible dans le dépôt, car elle doit pouvoir être consultée même lorsqu’OpenCoach lui-même n’est plus accessible.
+L’utilisation de l’application est expliquée dans sa page **Documentation**. Ce guide reste dans le dépôt pour être lisible même quand OpenCoach n’est plus accessible.
 
-## Workflow hebdomadaire automatisé
+---
+
+## 24. Workflow hebdomadaire automatisé
 
 OpenCoach exécute automatiquement le workflow de fin de semaine le dimanche soir.
 

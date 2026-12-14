@@ -32,6 +32,24 @@ export function isNoise(message: string): boolean {
 }
 
 
+/**
+ * Après une mise à jour, l'app restée ouverte demande un fichier de page de
+ * l'ancienne version, qui n'existe plus : il suffit de recharger.
+ */
+export function isOutdatedPage(message: string): boolean {
+  return /dynamically imported module|Importing a module script failed|valid JavaScript MIME type|Unable to preload CSS/i.test(message)
+}
+
+
+/** Cloudflare ajoute à la page un script de détection de robots, bloqué sans effet pour l'app. */
+function isCloudflareScript(event: SecurityPolicyViolationEvent): boolean {
+  return event.blockedURI === 'inline'
+    && event.effectiveDirective.startsWith('script-src')
+    && [...document.querySelectorAll('script:not([src])')]
+      .some(script => script.textContent?.includes('/cdn-cgi/challenge-platform/'))
+}
+
+
 export function describeDevice(): string {
   const agent = navigator.userAgent
   const device = /iPhone/.test(agent) ? 'iPhone'
@@ -89,6 +107,7 @@ export function registerProblemReporter(): void {
   document.addEventListener('securitypolicyviolation', event => {
     // Les extensions du navigateur injectent leurs propres scripts.
     if (/extension/.test(`${event.blockedURI} ${event.sourceFile}`)) return
+    if (isCloudflareScript(event)) return
     const blocked = event.blockedURI.split('?')[0]
     reportProblem(`Contenu bloqué par la CSP : ${event.effectiveDirective} ${blocked}`, event.sourceFile)
   })

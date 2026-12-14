@@ -883,9 +883,12 @@ def push_training_session_to_coros(
                     ),
                 ) from exc
 
-            # Capture the actual details response shape for parser diagnostics.
+            details = _extract_coros_scheduled_details(details_result)
+            if details is not None:
+                break
+            # Réponse illisible seulement : gardée pour corriger la lecture.
             logger.warning(
-                "COROS scheduled workout details response for %s (id present: %s): %s",
+                "Détail de séance COROS illisible pour %s (identifiant connu : %s): %s",
                 lookup_date.isoformat(),
                 bool(training_session.coros_workout_id),
                 json.dumps(
@@ -901,9 +904,6 @@ def push_training_session_to_coros(
                     default=str,
                 )[:12000],
             )
-            details = _extract_coros_scheduled_details(details_result)
-            if details is not None:
-                break
 
         if details is None:
             raise HTTPException(

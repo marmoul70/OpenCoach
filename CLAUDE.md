@@ -43,7 +43,9 @@ bash ./scripts/maintenance/shellcheck.sh
 - Avant chaque commit : `pytest -q` vert et `ruff check` sans nouvelle erreur ; `npm run lint`, `npm test` et `npm run build` si le frontend change.
 - Une tâche ciblée par session. Ne pas reformater massivement des fichiers non concernés.
 - Migrations : **ne jamais supprimer ni modifier une migration existante** (y compris les anciennes `ai_*`). Ajouter une nouvelle migration.
-- Version : `VERSION` doit rester cohérent avec `frontend/package.json` (script check-version-consistency).
+- Version : **l'augmenter à chaque modification livrée** (demande de l'athlète, 2026-12-15), dans la même PR :
+  `./scripts/maintenance/set-version.sh X.Y.Z` (met à jour `VERSION`, `pyproject.toml`, `frontend/package.json` et son verrou). Correction ou
+  retouche = dernier chiffre ; nouvelle fonction = chiffre du milieu. Puis redémarrer le backend, qui lit `VERSION`.
 - Ne jamais committer `.env`, bases SQLite ou sauvegardes.
 - Langue : code et commentaires en français, comme l'existant.
 - Interface : **pas de contenu qui se déplie dans la page (dropdown, accordéon, « voir plus »)**. Le détail s'ouvre dans un panneau latéral

@@ -1,6 +1,7 @@
 /**
  * Renforcement guidé, en plein écran : un exercice à la fois, les séries,
- * le chrono des exercices tenus et la récupération.
+ * le chrono des exercices tenus et la récupération. Sert aussi aux séances
+ * de souplesse, avec un rythme qui s'enchaîne (`pace`).
  */
 
 import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX, X } from 'lucide-react'
@@ -10,7 +11,8 @@ import { createPortal } from 'react-dom'
 import type { StrengthExercise } from '../sessionGuidanceApi'
 
 import {
-  buildSteps, completeStep, goTo, loadProgress, nextExercise, saveProgress, START, tick, type GuidedState,
+  afterRest, buildSteps, completeStep, goTo, loadProgress, nextExercise, saveProgress, START, STRENGTH_PACE, tick,
+  type GuidedPace, type GuidedState,
 } from './guidedSteps'
 import { useCues, useScreenAwake } from './useCues'
 
@@ -24,12 +26,13 @@ function clock(seconds: number): string {
 }
 
 
-export function GuidedStrength({ sessionId, title, exercises, canComplete, onComplete, onClose }: {
+export function GuidedStrength({ sessionId, title, exercises, canComplete, pace = STRENGTH_PACE, onComplete, onClose }: {
   sessionId: string
   title: string
   exercises: StrengthExercise[]
   /** Faux pour une séance à venir : on peut l'essayer, pas la valider. */
   canComplete: boolean
+  pace?: GuidedPace
   onComplete: () => Promise<void>
   onClose: () => void
 }) {
@@ -54,14 +57,14 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, onCom
     const timer = window.setInterval(() => {
       const time = Date.now()
       setNow(time)
-      const next = tick(state, steps, time)
+      const next = tick(state, steps, time, pace)
       if (next !== state) {
         cue('end')
         setState(next)
       }
     }, 200)
     return () => window.clearInterval(timer)
-  }, [state, steps, cue])
+  }, [state, steps, pace, cue])
 
   // Trois derniers bips avant la fin d'un chrono.
   useEffect(() => {
@@ -88,6 +91,11 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, onCom
   const upcoming = steps[state.index + 1]
   const skipTo = nextExercise(state.index, steps)
   const done = state.phase === 'done'
+  const { flowing } = pace
+  const setLabel = [
+    !flowing || exercise.sets > 1 ? `Série ${step.set} sur ${exercise.sets}` : null,
+    step.side ? `${step.side === 1 ? 'premier' : 'deuxième'} côté` : null,
+  ].filter(Boolean).join(' · ')
 
   return createPortal(
     <div
@@ -129,7 +137,9 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, onCom
             <>
               <h2 className="text-[28px] font-extrabold tracking-[-0.025em]">Bien joué, c’est fini</h2>
               <p className="mt-3 text-[15px] leading-[1.6] text-[var(--oc-text-secondary)]">
-                {canComplete
+                {flowing
+                  ? 'Note-la en un geste. Elle ne compte pas dans ta charge d’entraînement.'
+                  : canComplete
                   ? 'Si tu l’as enregistrée avec ta montre, ferme cet écran et associe ta sortie après la synchro. Sinon, marque-la comme faite.'
                   : 'Cette séance est prévue plus tard : elle reste dans ton plan.'}
               </p>
@@ -138,7 +148,9 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, onCom
 
           {state.phase === 'rest' && (
             <>
-              <p className="text-[17px] font-semibold text-[var(--oc-muted)]">Récupération</p>
+              <p className="text-[17px] font-semibold text-[var(--oc-muted)]">
+                {!flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : 'Mets-toi en place'}
+              </p>
               <p role="timer" className="mt-1 text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? 0)}</p>
               <button type="button" className={`${SECONDARY} mt-5`} onClick={() => change({ ...state, endsAt: (state.endsAt ?? now) + 15000 })}>+ 15 s</button>
               {upcoming && (
@@ -146,8 +158,11 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, onCom
                   <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Ensuite</p>
                   <p className="mt-0.5 text-[17px] font-bold">{exercises[upcoming.exercise].name}</p>
                   <p className="text-[15px] text-[var(--oc-text-secondary)]">
-                    Série {upcoming.set} sur {exercises[upcoming.exercise].sets} · {exercises[upcoming.exercise].reps}
+                    {!flowing && `Série ${upcoming.set} sur ${exercises[upcoming.exercise].sets} · `}{exercises[upcoming.exercise].reps}
                   </p>
+                  {flowing && exercises[upcoming.exercise].how && (
+                    <p className="mt-2 text-[15px] leading-[1.6]">{exercises[upcoming.exercise].how}</p>
+                  )}
                 </div>
               )}
             </>
@@ -156,7 +171,7 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, onCom
           {state.phase === 'work' && (
             <>
               <p className="text-[15px] font-semibold text-[var(--oc-accent)]">
-                Série {step.set} sur {exercise.sets}{step.side ? ` · ${step.side === 1 ? 'premier' : 'deuxième'} côté` : ''}
+                {setLabel.charAt(0).toUpperCase() + setLabel.slice(1)}
               </p>
               <h2 className="mt-1 text-[28px] font-extrabold leading-tight tracking-[-0.025em]">{exercise.name}</h2>
               {step.seconds !== null
@@ -183,13 +198,13 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, onCom
         ) : (
           <>
             {state.phase === 'rest' ? (
-              <button type="button" className={PRIMARY} onClick={() => change(goTo(state.index + 1))}>Reprendre maintenant</button>
+              <button type="button" className={PRIMARY} onClick={() => change(afterRest(state, steps, Date.now(), pace))}>{flowing ? 'Je suis en place' : 'Reprendre maintenant'}</button>
             ) : step.seconds !== null && state.endsAt === null ? (
               <button type="button" className={PRIMARY} onClick={() => change({ ...state, endsAt: Date.now() + (step.seconds ?? 0) * 1000 })}>
                 <Play className="h-5 w-5" aria-hidden="true" />Démarrer le chrono
               </button>
             ) : (
-              <button type="button" className={PRIMARY} onClick={() => change(completeStep(state, steps, Date.now()))}>
+              <button type="button" className={PRIMARY} onClick={() => change(completeStep(state, steps, Date.now(), pace))}>
                 {step.seconds !== null ? 'Arrêter là' : 'Série terminée'}
               </button>
             )}

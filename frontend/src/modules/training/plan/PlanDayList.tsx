@@ -16,6 +16,14 @@ import {
   formatPhysiologicalTestProtocol,
 } from '../../physiological-tests'
 
+import {
+  MobilityRow,
+} from '../../mobility/MobilityRow'
+
+import {
+  useMobility,
+} from '../../mobility/useMobility'
+
 import type {
   PhysiologicalTestProposal,
 } from '../../physiological-tests'
@@ -35,6 +43,10 @@ import {
 import {
   IntervalsSyncStatus,
 } from '../IntervalsSyncStatus'
+
+import type {
+  MobilityWeek,
+} from '../../mobility/mobilityApi'
 
 import type {
   TrainingWeekDay,
@@ -63,12 +75,15 @@ export function PlanDayList({
   onOpenSession,
   onAddSession,
 }: PlanDayListProps) {
+  const mobility = useMobility(days[0]?.date, sessionsVersion(days))
+
   return (
     <section aria-label="Planning de la semaine" className="space-y-3">
       {days.map((day) => (
         <PlanDay
           key={day.date}
           day={day}
+          mobility={mobility}
           physiologicalTestProposals={physiologicalTestProposals}
           onOpenSession={onOpenSession}
           onAddSession={() => onAddSession(day.date)}
@@ -79,13 +94,23 @@ export function PlanDayList({
 }
 
 
+/** Les propositions de souplesse dépendent des séances de chaque jour. */
+function sessionsVersion(days: TrainingWeekDay[]): string {
+  return days
+    .flatMap(day => day.sessions.map(session => `${session.id}:${day.date}:${session.type}:${session.status}`))
+    .join('|')
+}
+
+
 function PlanDay({
   day,
+  mobility,
   physiologicalTestProposals,
   onOpenSession,
   onAddSession,
 }: {
   day: TrainingWeekDay
+  mobility: MobilityWeek | null
   physiologicalTestProposals: PhysiologicalTestProposal[]
   onOpenSession: (sessionId: string) => void
   onAddSession: () => void
@@ -149,6 +174,8 @@ function PlanDay({
             </span>
           </button>
         )}
+
+        <MobilityRow week={mobility} date={day.date} />
       </div>
     </article>
   )

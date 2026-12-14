@@ -52,6 +52,8 @@ import type {
   ThresholdSuggestion,
 } from './Profile/ThresholdSuggestionCard'
 
+import { PaceSuggestionCard } from './PaceSuggestionCard'
+
 import {
   buildHeartRateZone,
   displayValue,
@@ -789,6 +791,10 @@ export function Profile() {
 
 
           {/* PHYSIOLOGY */}
+
+          <PaceSuggestionCard
+            onApplied={(value) => setVma(String(value))}
+          />
 
           <ThresholdSuggestionCard
             onApply={

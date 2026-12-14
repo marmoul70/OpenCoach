@@ -22,6 +22,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
       ['Objectif principal', 'Ta course la plus importante et les jours qu’il reste.'],
       ['Météo', 'Le temps du moment. Touche la carte pour les prévisions complètes.'],
       ['À régler', 'Cet encart apparaît quand une séance passée n’est ni validée ni marquée comme non réalisée.'],
+      ['Tes allures peuvent monter', 'Cette carte apparaît quand ta montre mesure, depuis trois semaines, une allure au seuil différente de ton programme. Compare les allures, puis accepte ou garde les tiennes : rien ne change sans toi.'],
     ],
     guides: [
       {

@@ -5,6 +5,7 @@
  * coach, la semaine, le prochain objectif et la météo.
  */
 
+import { PaceSuggestionCard } from '../profile/PaceSuggestionCard'
 import { ReturnToTrainingBanner } from '../feeling/ReturnToTraining/ReturnToTrainingBanner'
 import {
   useEffect,
@@ -160,6 +161,7 @@ export function TodayPage({
         <PhysiologicalTestProposalCard />
         <SyncHealthBanner />
         <PendingSessionsCard />
+        <PaceSuggestionCard />
       </div>
 
       <div

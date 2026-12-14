@@ -307,3 +307,23 @@ class ThresholdSuggestionResponse(BaseModel):
     current_zone_max_bpm: dict[str, int]
     proposed_zone_max_bpm: dict[str, int]
     reason: str
+
+
+class PaceChangeResponse(BaseModel):
+    label: str
+    current: int
+    proposed: int
+
+
+class PaceSuggestionResponse(BaseModel):
+    """VMA proposée d'après l'allure au seuil de la montre (allures en s/km)."""
+
+    current_vma_kmh: float
+    proposed_vma_kmh: float
+    faster: bool
+    reason: str
+    paces: list[PaceChangeResponse]
+
+
+class PaceSuggestionApplyRequest(BaseModel):
+    vma_kmh: float

@@ -37,7 +37,12 @@ from opencoach.database.models import (
     AthleteProfile as AthleteProfileRecord,
 )
 from opencoach.physiology.threshold_suggestion import suggest_threshold
-from opencoach.schemas.profile import ThresholdSuggestionResponse
+from opencoach.schemas.profile import (
+    PaceSuggestionApplyRequest,
+    PaceSuggestionResponse,
+    ThresholdSuggestionResponse,
+)
+from opencoach.services.pace_suggestion import apply_pace_suggestion, load_pace_suggestion
 from datetime import date, datetime, timedelta
 from sqlalchemy import select
 
@@ -299,3 +304,29 @@ def get_threshold_suggestion(
         proposed_zone_max_bpm=suggestion.proposed_zone_max_bpm,
         reason=suggestion.reason,
     )
+
+
+@router.get("/pace-suggestion", response_model=PaceSuggestionResponse | None)
+def get_pace_suggestion(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> PaceSuggestionResponse | None:
+    """VMA qui suit l'allure au seuil de la montre, à valider par l'athlète."""
+
+    suggestion = load_pace_suggestion(db, athlete_profile_id)
+    if suggestion is None:
+        return None
+    return PaceSuggestionResponse.model_validate(suggestion, from_attributes=True)
+
+
+@router.post("/pace-suggestion/apply", status_code=204)
+def post_pace_suggestion(
+    payload: PaceSuggestionApplyRequest,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> None:
+    if not apply_pace_suggestion(db, athlete_profile_id, vma_kmh=payload.vma_kmh):
+        raise HTTPException(
+            status_code=409,
+            detail="Cette proposition n'est plus d'actualité. Recharge la page.",
+        )

@@ -438,6 +438,10 @@ bash ./scripts/maintenance/shellcheck.sh
    `detect_repetitions`, qui prenait un échauffement de 10 min pour une répétition), `coaching/repetition_paces.py` compare chaque allure à la cible (à plat
    si le relief compte, chaleur ≥ 24 °C tolérée) et donne un seul conseil. Guidage à la FC oblige : une allure hors cible avec une FC juste
    n'abaisse pas le verdict. Stocké dans `insights.repetitions`, affiché par `TrainingDetails/RepetitionPaces.tsx`. Sans tours : rien d'affiché.
+60. ✅ Allures qui suivent la forme : `coaching/pace_suggestion.py` propose une VMA quand l'allure au seuil relevée chaque jour par COROS s'écarte d'au moins
+   5 s/km du programme, toujours dans le même sens, pendant trois semaines (relevés depuis le 2026-12-08 : rien avant fin décembre). **Jamais
+   automatique** : carte sur Aujourd'hui et le profil (`profile/PaceSuggestionCard.tsx`, `GET /api/profile/pace-suggestion`, `POST .../apply`), mesure
+   historisée (`source="device"`). Une VMA mesurée ou validée depuis prime sur les relevés d'avant. Vaut pour les prochaines séances créées.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -67,6 +67,14 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
           'Touche « Appliquer… » pour les prendre, ou « Garder mes valeurs ».',
         ],
       },
+      {
+        title: 'Faire suivre tes allures à ta forme',
+        steps: [
+          'Quand ta montre mesure une allure au seuil différente de ton programme depuis trois semaines, une carte te propose une nouvelle VMA, ici et sur l’accueil.',
+          'Compare les allures actuelles et proposées.',
+          'Touche « Mettre à jour mes allures », ou « Garder les miennes ».',
+        ],
+      },
     ],
     tips: [
       'Déclare tes vrais jours libres, pas ceux que tu espères : un programme tenable est un programme suivi.',

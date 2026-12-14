@@ -422,8 +422,16 @@ async function staleWhileRevalidate(
         async (
           response,
         ) => {
+          // Fichier d'une ancienne version : le serveur répond
+          // la page d'accueil, à ne pas garder à sa place.
+          const isPage =
+            response.headers
+              .get('Content-Type')
+              ?.includes('text/html')
+
           if (
             response.ok
+            && !isPage
           ) {
             await cache.put(
               request,

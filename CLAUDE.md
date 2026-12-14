@@ -428,6 +428,10 @@ bash ./scripts/maintenance/shellcheck.sh
    faciles, longues et d'échauffement restent larges. Sur la montre, seuils guidés à la FC comme avant, allure visée ajoutée aux consignes
    (`_work_pace_note`). Verdict des chronos avec 4 % de marge de mesure (`structure._CHRONO_TOLERANCE_PERCENT`). Deux séances d'une même semaine n'ont
    jamais les mêmes répétitions si une autre forme tient (`VariantPreferences.week_formats`, le seuil 1 généré en dernier s'adapte).
+   Guidage des seuils à la FC sur la montre : choix confirmé par l'athlète, ne pas reproposer l'allure sans nouvelle demande.
+58. ✅ Journal du 2026-12-14 : app restée ouverte pendant une mise à jour = rechargement automatique, une fois par minute au plus (`ErrorBoundary`,
+   `isOutdatedPage`) ; script anti-robots ajouté par Cloudflare, bloqué par la CSP sans effet, plus signalé (**ne pas assouplir la CSP**) ;
+   la réponse COROS n'est journalisée que si elle est illisible.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

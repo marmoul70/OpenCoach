@@ -5,23 +5,54 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
-import { describeError, reportProblem } from '../../core/problems/reporter'
+import { describeError, isOutdatedPage, reportProblem } from '../../core/problems/reporter'
+
+const RELOADED_AT = 'opencoach.outdated-page-reload'
+/** Un second échec si proche n'est plus une simple mise à jour : on l'affiche. */
+const RELOAD_PAUSE_MS = 60_000
 
 
-export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
+function canReload(): boolean {
+  try {
+    return navigator.onLine
+      && Date.now() - Number(sessionStorage.getItem(RELOADED_AT) ?? 0) > RELOAD_PAUSE_MS
+  } catch {
+    return false
+  }
+}
 
-  static getDerivedStateFromError() {
-    return { failed: true }
+
+interface Props {
+  children: ReactNode
+  reload?: () => void
+}
+
+
+export class ErrorBoundary extends Component<Props, { failed: boolean, updating: boolean }> {
+  state = { failed: false, updating: false }
+
+  static getDerivedStateFromError(error: unknown) {
+    return {
+      failed: true,
+      updating: isOutdatedPage(describeError(error).message) && canReload(),
+    }
   }
 
   componentDidCatch(error: unknown, info: ErrorInfo) {
     const { message, stack } = describeError(error)
+    if (this.state.updating) {
+      // Nouvelle version en ligne : la même page se rouvre, à jour.
+      sessionStorage.setItem(RELOADED_AT, String(Date.now()))
+      const reload = this.props.reload ?? (() => window.location.reload())
+      reload()
+      return
+    }
     reportProblem(message, `${stack}\n${info.componentStack ?? ''}`)
   }
 
   render() {
     if (!this.state.failed) return this.props.children
+    if (this.state.updating) return null
 
     return (
       <main className="flex min-h-screen items-center justify-center bg-[var(--oc-page)] p-6">

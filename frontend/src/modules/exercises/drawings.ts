@@ -358,6 +358,56 @@ const DRAWINGS: Record<string, Drawing> = {
       { ...FRONT, h: [105, 56], n: [98, 124, 90], f: [112, 124, 90], a: [68, 6], b: [142, 6] },
     ],
   },
+  // --- Gammes d'échauffement (de profil, le coureur avance vers la droite) ---
+  "Montées de genoux": {
+    rel: true, hot: [['thigh', 0, 0.35]], arrows: [[150, 82, 150, 60]],
+    poses: [
+      { ...STAND, h: [95, 62], t: 2, n: [96, 132, 0], f: [127, 96, 30], kf: [128, 64], a: [16, 30], b: [-14, 32] },
+      { ...STAND, h: [95, 62], t: 2, n: [127, 96, 30], kn: [128, 64], f: [96, 132, 0], a: [-14, 32], b: [16, 30] },
+    ],
+  },
+  "Talons-fesses": {
+    rel: true, hot: HAMSTRINGS, arrows: [[52, 104, 52, 80]],
+    poses: [
+      { ...STAND, h: [95, 63], n: [97, 132, 0], f: [72, 76, 150], kf: [97, 97], a: [14, 32], b: [-12, 34] },
+      { ...STAND, h: [95, 63], n: [72, 76, 150], kn: [97, 97], f: [97, 132, 0], a: [-12, 34], b: [14, 32] },
+    ],
+  },
+  "Skipping bas": {
+    rel: true, hot: CALF, arrows: [[66, 128, 150, 128]],
+    poses: [
+      { ...STAND, h: [96, 60], t: 3, n: [98, 132, 0], f: [108, 120, 20], a: [14, 34], b: [-10, 36] },
+      { ...STAND, h: [96, 60], t: 3, n: [108, 120, 20], f: [98, 132, 0], a: [-10, 36], b: [14, 34] },
+    ],
+  },
+  "Jambes tendues": {
+    rel: true, hot: HAMSTRINGS, arrows: [[156, 104, 132, 126]],
+    poses: [
+      { ...STAND, h: [95, 64], n: [92, 132, 0], f: [125, 124, 10], kf: [110, 94], a: [16, 34], b: [-14, 34] },
+      { ...STAND, h: [95, 64], n: [125, 124, 10], kn: [110, 94], f: [92, 132, 0], a: [-14, 34], b: [16, 34] },
+    ],
+  },
+  "Pas chassés": {
+    view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[60, 40, 150, 40]],
+    poses: [
+      { ...FRONT, h: [105, 68], n: [80, 132, 120], f: [130, 132, 60], a: [-26, 32], b: [26, 32] },
+      { ...FRONT, h: [105, 62], n: [98, 126, 120], f: [112, 126, 60], a: [-26, 32], b: [26, 32] },
+    ],
+  },
+  "Pas croisés": {
+    view: 'front', rel: true, hot: [['torso', 0, 0.15]], arrows: [[60, 40, 150, 40]],
+    poses: [
+      { ...FRONT, h: [105, 66], n: [84, 132, 120], f: [126, 132, 60], a: [-24, 32], b: [24, 32] },
+      { ...FRONT, h: [105, 66], n: [114, 132, 120], f: [96, 132, 60], a: [-24, 32], b: [24, 32] },
+    ],
+  },
+  "Accélérations progressives": {
+    rel: true, hot: [...QUADS], arrows: [[44, 30, 160, 30]],
+    poses: [
+      { ...STAND, h: [96, 66], t: 10, hd: 8, n: [124, 130, 10], f: [64, 116, 70], a: [-16, 30], b: [22, 26] },
+      { ...STAND, h: [96, 66], t: 10, hd: 8, n: [64, 116, 70], f: [124, 130, 10], a: [22, 26], b: [-16, 30] },
+    ],
+  },
 }
 
 const NAMES = Object.keys(DRAWINGS).sort((a, b) => b.length - a.length)

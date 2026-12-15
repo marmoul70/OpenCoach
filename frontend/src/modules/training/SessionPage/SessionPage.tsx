@@ -18,6 +18,7 @@ import { CARD, CARD_TITLE } from '../../activities/ActivityDetailPage/styles'
 import { activityPath, type ActivityRef } from '../../activities/activityRoute'
 import { ActivityStreamsSection } from '../../activities/ActivityStreams/ActivityStreamsSection'
 import { GuidedStrengthButton } from '../GuidedStrength/GuidedStrengthButton'
+import { DrillsButton } from '../../routines/RoutineButtons'
 import { openRouteSuggestion } from '../../navigation/navigationRoute'
 import { openSessionPage } from '../sessionRoute'
 import { ActivitySection } from '../TrainingDetails/ActivitySection'
@@ -140,6 +141,9 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                     toast({ type: 'success', title: 'Séance faite', message: 'Elle compte dans ta semaine.' })
                   }}
                 />
+                {session.status === 'planned' && page.guidance?.drills && (
+                  <DrillsButton routine={page.guidance.drills} label="Gammes de fin d’échauffement" className="mb-4 w-full justify-center" />
+                )}
                 <TrainingGuidanceContent
                   loading={page.loadingGuidance}
                   guidance={page.guidance}

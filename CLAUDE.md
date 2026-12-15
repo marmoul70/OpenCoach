@@ -463,6 +463,13 @@ bash ./scripts/maintenance/shellcheck.sh
    animé) par exercice, clé = **nom exact du moteur**. Affichés en séance guidée, dans le panneau Souplesse et « Comment faire ». Sans dessin : texte seul
    (Pallof press, illisible de profil). `tests/test_exercise_drawings.py` échoue si un exercice ajouté ou renommé n'a pas de dessin ; toute pose nouvelle se
    vérifie à l'œil, et doit correspondre au texte de `exercise_guide.py`.
+65. ✅ Gammes et respiration (demande de l'athlète, version 1.3.0) : trois séries de gammes d'échauffement guidées (`coaching/drills.py` :
+   classiques, trail, courtes ; 20 s de retour en marchant ; `drills_for` choisit selon le type de séance, trail si le sport le dit), bouton
+   « Gammes de fin d'échauffement » sur la page des séances rapides (`drills` dans `/guidance`), même écran que la souplesse (`RoutineKind` dans
+   `modules/mobility/routineKind.ts`), rien d'enregistré. Respiration (`coaching/breathing.py`) : consigne de souffle de chaque exercice de
+   renforcement, souplesse et gamme (`breath`), conseil de souffle dans la fiche des séances de course, quatre exercices guidés (cercle qui
+   gonfle et se vide, `modules/routines/BreathingGuide.tsx`) et repères en courant ; `GET /api/coach/drills`, `GET /api/coach/breathing` ;
+   familles « Gammes » et « Respiration » de la bibliothèque. Dessins des gammes dans `drawings.ts` (« Bonds alternés » reprend celui du renforcement).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from opencoach.coaching.breathing import STRETCH_BREATH
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.coaching.mobility import CHANGE_SECONDS, ROUTINES
 from opencoach.database.session import get_db
@@ -43,6 +44,7 @@ def get_mobility(
                         "reps": item.reps,
                         "how": item.how,
                         "avoid": item.avoid,
+                        "breath": STRETCH_BREATH,
                     }
                     for item in routine.stretches
                 ],

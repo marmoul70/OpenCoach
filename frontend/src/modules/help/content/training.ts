@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, Dumbbell, Map, PersonStanding, Timer } from 'lucide-react'
+import { BookOpen, CalendarDays, Dumbbell, Footprints, Map, PersonStanding, Timer, Wind } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -151,6 +151,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     see: [
       ['Dessin', 'La position à prendre ou le mouvement en boucle. En orange : la zone qui travaille ou qui tire ; les flèches montrent le geste. Le texte fait foi si un détail n’est pas clair.'],
       ['À éviter', 'L’erreur la plus fréquente de l’exercice en cours.'],
+      ['Souffle', 'Quand inspirer et quand souffler pendant l’exercice.'],
       ['Haut-parleur', 'Coupe ou remet les bips.'],
     ],
     tips: [
@@ -195,13 +196,74 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     related: ['library', 'strength', 'plan'],
   },
   {
+    id: 'drills',
+    label: 'Gammes d’échauffement',
+    description: 'Les éducatifs de course, guidés.',
+    group,
+    icon: Footprints,
+    path: '/library',
+    intro: 'Trois séries d’éducatifs de 3 à 5 minutes (classiques, trail, courtes) à faire à la fin de l’échauffement, avant le travail rapide.',
+    see: [
+      ['« Gammes de fin d’échauffement »', 'Sur la page d’une séance de seuil, de VMA, de vitesse, de côtes ou d’une activation d’avant-course. Les gammes trail pour une séance de trail ou de côtes.'],
+      ['Dessin', 'Le geste en boucle, avec la zone qui travaille en orange.'],
+    ],
+    guides: [
+      {
+        title: 'Faire les gammes',
+        steps: [
+          'Après au moins 10 minutes de footing facile, trouve une ligne droite plate de 20 à 30 m.',
+          'Touche « Gammes de fin d’échauffement » puis « Commencer ».',
+          'Fais chaque gamme sur la distance, puis reviens en marchant : le chrono de 20 secondes te laisse le temps.',
+          'Les accélérations finales montent jusqu’à 90 % de ta vitesse, jamais à fond. Enchaîne ensuite sur ta séance.',
+        ],
+      },
+    ],
+    tips: [
+      'Elles sont aussi dans la Bibliothèque, famille Gammes, pour les faire quand tu veux.',
+      'Elles ne comptent pas à part : elles font partie de l’échauffement.',
+    ],
+    related: ['session', 'breathing', 'library'],
+  },
+  {
+    id: 'breathing',
+    label: 'Respiration',
+    description: 'Exercices guidés et repères de souffle.',
+    group,
+    icon: Wind,
+    path: '/library',
+    intro: 'Quatre exercices de 2 à 5 minutes et des repères pour respirer en courant. Chaque exercice de renforcement et de souplesse dit aussi comment respirer.',
+    see: [
+      ['Cohérence cardiaque', 'Inspire 5 secondes, expire 5 secondes : pour te calmer, le soir ou quand le stress monte.'],
+      ['Respiration ventrale', 'Pour apprendre à respirer avec le ventre.'],
+      ['Récupérer après l’effort', 'Expiration longue pour faire redescendre le souffle.'],
+      ['Avant le départ', 'Respiration carrée en quatre temps contre le trac.'],
+      ['Souffle', 'Sous chaque exercice de la séance guidée : quand inspirer et quand souffler.'],
+      ['Respiration (consignes)', 'Dans « Conseils & contexte » d’une séance de course : le rythme de souffle qui va avec l’allure.'],
+    ],
+    guides: [
+      {
+        title: 'Faire un exercice',
+        steps: [
+          'Dans la Bibliothèque, famille Respiration, touche « Faire cet exercice ».',
+          'Choisis-en un et touche « Commencer ».',
+          'Suis le cercle : il gonfle quand tu inspires, se vide quand tu expires. Un bip marque chaque changement.',
+        ],
+      },
+    ],
+    tips: [
+      'Point de côté : ralentis et expire longuement en appuyant sur le côté douloureux.',
+      'L’écran reste allumé pendant l’exercice.',
+    ],
+    related: ['drills', 'mobility', 'library'],
+  },
+  {
     id: 'library',
     label: 'Bibliothèque de séances',
     description: 'Toutes les séances et exercices possibles.',
     group,
     icon: BookOpen,
     path: '/library',
-    intro: 'Le catalogue dans lequel le coach pioche : endurance, seuil, VMA, côtes, descentes, sorties longues, renforcement et souplesse.',
+    intro: 'Le catalogue dans lequel le coach pioche : endurance, seuil, VMA, côtes, descentes, sorties longues, renforcement et souplesse, plus les gammes d’échauffement et la respiration.',
     see: [
       ['Liste des familles', 'Touche-la et choisis une famille (EF, SV1, SV2, VMA, D+, D−, SL…) pour filtrer.'],
       ['Étiquettes de phase', 'À quel moment de la préparation la séance peut être proposée.'],
@@ -216,7 +278,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Tes choix comptent pour les prochaines semaines créées, pas pour celle en cours.',
       'Un exercice te fait mal ou demande du matériel que tu n’as pas ? Mets-le « à éviter ».',
     ],
-    related: ['session', 'plan', 'strength', 'mobility'],
+    related: ['session', 'plan', 'strength', 'mobility', 'drills', 'breathing'],
   },
   {
     id: 'navigation',

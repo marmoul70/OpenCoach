@@ -1,4 +1,4 @@
-/** Contenu d'une séance de souplesse et lancement du mode guidé. */
+/** Contenu d'une séance de souplesse (ou de gammes) et lancement du mode guidé. */
 
 import { Play } from 'lucide-react'
 import { useState } from 'react'
@@ -6,29 +6,33 @@ import { useState } from 'react'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { ExerciseDrawing } from '../exercises/ExerciseDrawing'
 import { GuidedStrength } from '../training/GuidedStrength/GuidedStrength'
+import type { GuidedPace } from '../training/GuidedStrength/guidedSteps'
 
-import { saveMobilityDone, type MobilityRoutine } from './mobilityApi'
+import type { MobilityRoutine } from './mobilityApi'
+import { MOBILITY_KIND, type RoutineKind } from './routineKind'
 
-export function MobilityPanel({ routines, initial, reason, changeSeconds, onClose }: {
+export function MobilityPanel({ routines, initial, reason, changeSeconds, kind = MOBILITY_KIND, onClose }: {
   routines: MobilityRoutine[]
   initial: string
   reason?: string
   changeSeconds: number
+  kind?: RoutineKind
   onClose: () => void
 }) {
   const [selected, setSelected] = useState(initial)
   const [running, setRunning] = useState(false)
-  const [pace] = useState({ restSeconds: changeSeconds, flowing: true })
+  const [pace] = useState<GuidedPace>({ restSeconds: changeSeconds, flowing: true, ...kind.pace })
   const routine = routines.find(item => item.key === selected) ?? routines[0]
+  const save = kind.save
 
   return (
     <>
-      <PagePanel eyebrow={`Souplesse · environ ${routine.minutes} min`} title={routine.name} onClose={onClose}>
+      <PagePanel eyebrow={`${kind.label} · environ ${routine.minutes} min`} title={routine.name} onClose={onClose}>
         <div className="space-y-5">
           <div className="space-y-2 text-[15px] leading-[1.6] text-[var(--oc-text-secondary)]">
             <p>{routine.focus}</p>
             {reason && selected === initial && <p>{reason}</p>}
-            <p>Muscles chauds, sans à-coups : ça doit tirer, jamais faire mal.</p>
+            <p>{kind.advice}</p>
           </div>
 
           <button
@@ -56,7 +60,7 @@ export function MobilityPanel({ routines, initial, reason, changeSeconds, onClos
             ))}
           </ol>
 
-          <section aria-label="Autres séances de souplesse">
+          <section aria-label={kind.others}>
             <h3 className="text-[14px] font-semibold text-[var(--oc-muted)]">Plutôt une autre ?</h3>
             <div className="mt-2 flex flex-wrap gap-2">
               {routines.filter(item => item.key !== routine.key).map(item => (
@@ -79,10 +83,10 @@ export function MobilityPanel({ routines, initial, reason, changeSeconds, onClos
           sessionId={`mobility:${routine.key}`}
           title={routine.name}
           exercises={routine.exercises}
-          canComplete
+          canComplete={save !== undefined}
           pace={pace}
           onComplete={async () => {
-            await saveMobilityDone(routine.key)
+            await save?.(routine.key)
             onClose()
           }}
           onClose={() => setRunning(false)}

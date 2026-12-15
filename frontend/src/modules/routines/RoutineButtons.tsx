@@ -1,0 +1,70 @@
+/** Boutons qui ouvrent les gammes ou la respiration (bibliothèque, page d'une séance). */
+
+import { Play, Wind } from 'lucide-react'
+import { useState } from 'react'
+
+import { MobilityPanel } from '../mobility/MobilityPanel'
+import { DRILLS_KIND } from '../mobility/routineKind'
+
+import { BreathingPanel } from './BreathingPanel'
+import { fetchBreathing, fetchDrills, type BreathingContent, type DrillRoutine } from './routinesApi'
+
+const OUTLINE = 'inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-surface-hover)]'
+
+function failure(reason: unknown): string {
+  return reason instanceof Error ? reason.message : 'Chargement impossible.'
+}
+
+/** `routine` : clé (page d'une séance) ou nom (bibliothèque). */
+export function DrillsButton({ routine, label = 'Faire ces gammes', className = 'mt-3' }: {
+  routine: string
+  label?: string
+  className?: string
+}) {
+  const [routines, setRoutines] = useState<DrillRoutine[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const found = routines?.find(item => item.key === routine || item.name === routine)
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className={`${OUTLINE} ${className}`}
+        onClick={() => { setError(null); fetchDrills().then(data => setRoutines(data.routines)).catch(reason => setError(failure(reason))) }}
+      >
+        <Play className="h-4 w-4" aria-hidden="true" />{label}
+      </button>
+      {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {routines && found && (
+        <MobilityPanel
+          routines={routines}
+          initial={found.key}
+          changeSeconds={found.change_seconds}
+          kind={DRILLS_KIND}
+          onClose={() => setRoutines(null)}
+        />
+      )}
+    </>
+  )
+}
+
+export function BreathingButton({ label = 'Ouvrir', className = 'mt-3' }: { label?: string; className?: string }) {
+  const [content, setContent] = useState<BreathingContent | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className={`${OUTLINE} ${className}`}
+        onClick={() => { setError(null); fetchBreathing().then(setContent).catch(reason => setError(failure(reason))) }}
+      >
+        <Wind className="h-4 w-4" aria-hidden="true" />{label}
+      </button>
+      {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {content && <BreathingPanel content={content} onClose={() => setContent(null)} />}
+    </>
+  )
+}

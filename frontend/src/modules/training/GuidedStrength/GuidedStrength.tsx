@@ -4,7 +4,7 @@
  * de souplesse, avec un rythme qui s'enchaîne (`pace`).
  */
 
-import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX, Wind, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -138,11 +138,11 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
             <>
               <h2 className="text-[28px] font-extrabold tracking-[-0.025em]">Bien joué, c’est fini</h2>
               <p className="mt-3 text-[15px] leading-[1.6] text-[var(--oc-text-secondary)]">
-                {flowing
+                {pace.doneText ?? (flowing
                   ? 'Note-la en un geste. Elle ne compte pas dans ta charge d’entraînement.'
                   : canComplete
                   ? 'Si tu l’as enregistrée avec ta montre, ferme cet écran et associe ta sortie après la synchro. Sinon, marque-la comme faite.'
-                  : 'Cette séance est prévue plus tard : elle reste dans ton plan.'}
+                  : 'Cette séance est prévue plus tard : elle reste dans ton plan.')}
               </p>
             </>
           )}
@@ -150,7 +150,7 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
           {state.phase === 'rest' && (
             <>
               <p className="text-[17px] font-semibold text-[var(--oc-muted)]">
-                {!flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : 'Mets-toi en place'}
+                {!flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : pace.restLabel ?? 'Mets-toi en place'}
               </p>
               <p role="timer" className="mt-1 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? 0)}</p>
               <button type="button" className={`${SECONDARY} mt-3`} onClick={() => change({ ...state, endsAt: (state.endsAt ?? now) + 15000 })}>+ 15 s</button>
@@ -180,10 +180,16 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
                 ? <p role="timer" className="mt-2 sm:mt-5 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? step.seconds)}</p>
                 : <Reps text={exercise.reps} />}
               <ExerciseDrawing name={exercise.name} className="mx-auto mt-3 w-full max-w-[200px] sm:max-w-[260px]" />
-              {(exercise.how || exercise.avoid) && (
+              {(exercise.how || exercise.avoid || exercise.breath) && (
                 <div className="mt-4 space-y-2 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left text-[15px] leading-[1.6]">
                   {exercise.how && <p>{exercise.how}</p>}
                   {exercise.avoid && <p className="text-[var(--oc-text-secondary)]"><b>À éviter :</b> {exercise.avoid}</p>}
+                  {exercise.breath && (
+                    <p className="flex items-start gap-2 text-[var(--oc-accent)]">
+                      <Wind className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span><b>Souffle :</b> {exercise.breath}</span>
+                    </p>
+                  )}
                 </div>
               )}
             </>
@@ -201,7 +207,7 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
         ) : (
           <>
             {state.phase === 'rest' ? (
-              <button type="button" className={PRIMARY} onClick={() => change(afterRest(state, steps, Date.now(), pace))}>{flowing ? 'Je suis en place' : 'Reprendre maintenant'}</button>
+              <button type="button" className={PRIMARY} onClick={() => change(afterRest(state, steps, Date.now(), pace))}>{flowing ? pace.readyLabel ?? 'Je suis en place' : 'Reprendre maintenant'}</button>
             ) : step.seconds !== null && state.endsAt === null ? (
               <button type="button" className={PRIMARY} onClick={() => change({ ...state, endsAt: Date.now() + (step.seconds ?? 0) * 1000 })}>
                 <Play className="h-5 w-5" aria-hidden="true" />Démarrer le chrono

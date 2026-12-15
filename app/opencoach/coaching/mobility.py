@@ -48,11 +48,13 @@ class MobilityRoutine:
     name: str
     focus: str
     stretches: tuple[Stretch, ...]
+    # Temps entre deux étapes (changer de position, revenir en marchant).
+    change: int = CHANGE_SECONDS
 
     @property
     def minutes(self) -> int:
         seconds = sum(
-            (item.seconds + CHANGE_SECONDS) * item.sets * (2 if item.sides else 1)
+            (item.seconds + self.change) * item.sets * (2 if item.sides else 1)
             for item in self.stretches
         )
         return max(1, round(seconds / 60))

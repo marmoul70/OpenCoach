@@ -1,0 +1,51 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { breathAt, totalCycles } from './breathingSteps'
+import { BreathingButton, DrillsButton } from './RoutineButtons'
+import type { BreathingExercise } from './routinesApi'
+
+const square: BreathingExercise = {
+  key: 'square', name: 'Avant le départ', focus: 'Calme le trac.', how: 'Debout.',
+  inhale: 4, hold: 4, exhale: 4, hold_after: 4, minutes: 3,
+}
+
+describe('respiration', () => {
+  afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+  it('enchaîne les phases et gonfle puis vide le cercle', () => {
+    expect(totalCycles(square)).toBe(11)
+    expect(breathAt(square, 0)).toMatchObject({ phase: 'inhale', left: 4, fill: 0, cycle: 1 })
+    expect(breathAt(square, 2).fill).toBeCloseTo(0.5)
+    expect(breathAt(square, 5)).toMatchObject({ phase: 'hold', fill: 1 })
+    expect(breathAt(square, 10)).toMatchObject({ phase: 'exhale', left: 2 })
+    expect(breathAt(square, 13)).toMatchObject({ phase: 'holdAfter', fill: 0 })
+    expect(breathAt(square, 16)).toMatchObject({ phase: 'inhale', cycle: 2 })
+    expect(breathAt(square, 11 * 16).finished).toBe(true)
+    const coherence = { ...square, inhale: 5, hold: 0, exhale: 5, hold_after: 0, minutes: 5 }
+    expect(breathAt(coherence, 5)).toMatchObject({ phase: 'exhale', left: 5 })
+  })
+
+  it('ouvre les exercices et les repères en courant', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+      exercises: [square], running_tips: [{ title: 'Point de côté', text: 'Ralentis.' }],
+    }))))
+    render(<BreathingButton />)
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir' }))
+    expect(await screen.findByText('Point de côté')).toBeTruthy()
+    expect(screen.getByText('Rythme : inspire 4 s, garde 4 s, expire 4 s, vide 4 s')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Commencer' }))
+    expect(screen.getByRole('dialog', { name: 'Avant le départ' })).toBeTruthy()
+  })
+
+  it('ouvre les gammes demandées par la séance', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ routines: [{
+      key: 'classic', name: 'Gammes classiques', focus: 'Avant le seuil.', minutes: 5, change_seconds: 20,
+      exercises: [{ name: 'Skipping bas', sets: 1, reps: '15 s', how: 'Petits pas.', avoid: 'Talons.', breath: 'Respire.' }],
+    }] }))))
+    render(<DrillsButton routine="classic" label="Gammes de fin d’échauffement" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Gammes de fin d’échauffement' }))
+    expect(await screen.findByText('Gammes classiques')).toBeTruthy()
+    expect(screen.getByText(/ligne droite plate de 20 à 30 m/)).toBeTruthy()
+  })
+})

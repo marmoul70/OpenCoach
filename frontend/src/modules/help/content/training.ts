@@ -80,14 +80,15 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Débrief du coach', 'Après validation : objectif respecté ou non, points forts, points d’attention et conseil pour la suite.'],
       ['Tes répétitions', 'Pour le seuil 1, le seuil, la VMA et la vitesse : l’allure de chaque répétition face à la cible. Le relief et la chaleur sont pris en compte. Il faut avoir suivi la séance envoyée à la montre (ou appuyé sur « tour » à chaque étape).'],
       ['Prévu et réalisé', 'La comparaison entre le programme et ta sortie.'],
+      ['Options', 'Toutes les actions de la séance, en trois groupes : suivi (réalisée ou non), organiser (déplacer, inverser, annuler, changer la séance), montre et parcours. Sur téléphone, le bouton « Options » est dans la carte « Ta séance » ; sur ordinateur, en haut à droite de la séance, à côté de « Réalisée ». La ligne sous le bouton dit si la séance est sur ta montre.'],
     ],
     guides: [
       {
         title: 'Envoyer la séance à ta montre',
         steps: [
-          'Touche « Envoyer vers COROS », puis confirme.',
+          'Touche « Options », puis « Envoyer vers COROS », et confirme.',
           'Ouvre l’application COROS pour que la montre la reçoive.',
-          'Si la séance change ensuite, touche « Mettre à jour dans COROS ».',
+          'Si la séance change ensuite, choisis « Mettre à jour dans COROS » dans le même menu.',
         ],
       },
       {
@@ -102,7 +103,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Déplacer, inverser ou annuler',
         steps: [
-          'Touche « Déplacer, inverser ou annuler ».',
+          'Touche « Options », puis « Déplacer, inverser ou annuler ».',
           'Regarde le pourcentage de chaque jour : il dit si la séance y est bien placée. L’étiquette montre ce qui est déjà prévu.',
           'Choisis un jour libre, un échange avec une autre séance ou l’annulation, puis confirme.',
         ],
@@ -110,14 +111,14 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Faire une autre séance du même genre',
         steps: [
-          'Touche « Changer la séance ».',
+          'Touche « Options », puis « Changer la séance ».',
           'Choisis une autre forme de la même séance, ou une séance proche, jamais plus dure.',
         ],
       },
       {
         title: 'Trouver où courir',
         steps: [
-          'Touche « Proposer un parcours » : la distance et le dénivelé de la séance sont déjà remplis.',
+          'Touche « Options », puis « Proposer un parcours » : la distance et le dénivelé de la séance sont déjà remplis.',
         ],
       },
     ],
@@ -125,7 +126,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Avec COROS connecté, la séance du lendemain est envoyée toute seule à 20 h, du lundi au samedi. Le dimanche, envoie celle du lundi à la main si tu la veux sur la montre.',
       'COROS n’accepte pas les séances de renforcement : lance-les dans OpenCoach.',
       'Les séances de côte et de descente partent sans cible de fréquence cardiaque : cours-les à la sensation.',
-      'Séance pas faite ? Touche « Non réalisée » pour que le coach en tienne compte.',
+      'Séance pas faite ? Touche « Options », puis « Non réalisée », pour que le coach en tienne compte.',
     ],
     related: ['plan', 'strength', 'navigation', 'activities'],
   },

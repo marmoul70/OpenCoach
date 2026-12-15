@@ -11,12 +11,12 @@ vi.mock('../../../core/training/swapApi', () => ({
   swapTrainingSession: (...args: unknown[]) => swap(...args),
 }))
 
-import { SessionSwapButton } from './SessionSwapButton'
+import { SessionSwapPanel } from './SessionSwapPanel'
 import type { TrainingSession } from '../types'
 
 const session = { id: 's1', status: 'planned', type: 'threshold', corosSyncStatus: null } as unknown as TrainingSession
 
-describe('SessionSwapButton', () => {
+describe('SessionSwapPanel', () => {
   afterEach(() => { cleanup(); vi.clearAllMocks() })
 
   it('propose des séances et applique le choix', async () => {
@@ -27,8 +27,8 @@ describe('SessionSwapButton', () => {
     swap.mockResolvedValue(undefined)
     const onSwapped = vi.fn(async () => {})
 
-    render(<SessionSwapButton session={session} onSwapped={onSwapped} />)
-    fireEvent.click(screen.getByRole('button', { name: /Changer la séance/ }))
+    const onClose = vi.fn()
+    render(<SessionSwapPanel session={session} open onClose={onClose} onSwapped={onSwapped} />)
 
     expect(await screen.findByText('Autre forme')).toBeTruthy()
     expect(screen.getByText('Autre séance')).toBeTruthy()
@@ -37,12 +37,12 @@ describe('SessionSwapButton', () => {
     await waitFor(() => expect(onSwapped).toHaveBeenCalled())
     expect(swap).toHaveBeenCalledWith('s1', 'aerobic_easy:2')
     expect(toast).toHaveBeenCalled()
+    expect(onClose).toHaveBeenCalled()
   })
 
   it('affiche le refus du serveur', async () => {
     fetchOptions.mockRejectedValue(new Error('Cette séance est passée.'))
-    render(<SessionSwapButton session={session} onSwapped={vi.fn()} />)
-    fireEvent.click(screen.getByRole('button', { name: /Changer la séance/ }))
+    render(<SessionSwapPanel session={session} open onClose={vi.fn()} onSwapped={vi.fn()} />)
     expect(await screen.findByText('Cette séance est passée.')).toBeTruthy()
   })
 })

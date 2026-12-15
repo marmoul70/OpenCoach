@@ -1,7 +1,7 @@
 /** Carte principale d'une séance : titre, état, chiffres et intensité. */
 
 import { Watch } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 
 import { CardWatermark } from '../../../components/ui/CardWatermark'
 import type { ActivityDetailResponse } from '../../../core/activities'
@@ -24,8 +24,10 @@ import type { TrainingSession } from '../types'
 const CHIP = 'inline-flex items-center gap-1 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2 py-0.5 text-[13px] font-semibold text-[var(--oc-muted)]'
 
 
-export function SessionHero({ session, guidance, activity }: {
+export function SessionHero({ session, guidance, activity, actions = null }: {
   session: TrainingSession
+  /** PC : « Réalisée » et le menu Options, en haut à droite. */
+  actions?: ReactNode
   guidance: SessionGuidance | null
   activity: ActivityDetailResponse | null
 }) {
@@ -51,6 +53,7 @@ export function SessionHero({ session, guidance, activity }: {
         ? <CardWatermark variant="strata" profile={profile} />
         : <CardWatermark variant="waves" rhythm={['vo2max', 'threshold', 'interval', 'speed_development'].includes(session.type) ? 'lively' : 'steady'} />}
       <div className="relative">
+        {actions && <div className="float-right ml-6">{actions}</div>}
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={session.status} />
           <span className={CHIP}>{formatSportType(session.sportType)}</span>

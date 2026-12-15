@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
 
+from opencoach.coaching.breathing import running_breath_advice
 from opencoach.models import (
     TrainingSession,
 )
@@ -188,6 +189,13 @@ def build_session_guidance(
     prescribed_steps = _steps_from_prescription(
         session
     )
+
+    breath = running_breath_advice(session.type)
+    if breath is not None and breath not in guidance.execution_advice:
+        guidance = replace(
+            guidance,
+            execution_advice=(*guidance.execution_advice, breath),
+        )
 
     if prescribed_steps is not None:
         warmup, main_set, cooldown = prescribed_steps

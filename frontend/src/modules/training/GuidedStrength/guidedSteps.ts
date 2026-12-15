@@ -10,6 +10,10 @@ export interface GuidedPace {
   restSeconds: number
   /** Souplesse : une pause après chaque étirement (côtés compris), puis le chrono repart seul. */
   flowing: boolean
+  /** Textes propres à un rythme (gammes : retour en marchant). */
+  restLabel?: string
+  readyLabel?: string
+  doneText?: string
 }
 
 export const STRENGTH_PACE: GuidedPace = { restSeconds: REST_SECONDS, flowing: false }

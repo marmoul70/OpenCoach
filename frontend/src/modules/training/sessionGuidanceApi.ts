@@ -60,6 +60,8 @@ export interface StrengthExercise {
   reps: string
   how: string | null
   avoid: string | null
+  /** Comment respirer pendant l'exercice. */
+  breath?: string | null
 }
 
 export interface SessionGuidance {
@@ -89,6 +91,9 @@ export interface SessionGuidance {
 
   /** Renforcement détaillé : ouvre le mode guidé. */
   exercises?: StrengthExercise[]
+
+  /** Gammes de la fin d'échauffement (clé de `/api/coach/drills`). */
+  drills?: string | null
 }
 
 

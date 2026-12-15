@@ -318,6 +318,8 @@ class StrengthExerciseResponse(BaseModel):
     reps: str
     how: str | None = None
     avoid: str | None = None
+    # Comment respirer pendant l'exercice.
+    breath: str | None = None
 
 
 class SessionGuidanceResponse(
@@ -358,4 +360,7 @@ class SessionGuidanceResponse(
 
     # Séance de renforcement détaillée : sert au mode guidé.
     exercises: list[StrengthExerciseResponse] = Field(default_factory=list)
+
+    # Gammes à faire à la fin de l'échauffement (clé de ``/api/coach/drills``).
+    drills: str | None = None
 

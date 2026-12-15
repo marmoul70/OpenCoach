@@ -3,6 +3,7 @@
 import re
 from pathlib import Path
 
+from opencoach.coaching.drills import DRILL_ROUTINES
 from opencoach.coaching.mobility import ROUTINES
 from opencoach.planning.sessions.library import build_session_library
 
@@ -20,6 +21,6 @@ def test_tous_les_exercices_ont_un_dessin():
         for session in family.sessions
         for exercise in session.exercises
     }
-    stretches = {item.name for routine in ROUTINES for item in routine.stretches}
+    stretches = {item.name for routine in ROUTINES + DRILL_ROUTINES for item in routine.stretches}
     assert (strength | stretches) - drawn == _TEXT_ONLY
     assert drawn <= strength | stretches

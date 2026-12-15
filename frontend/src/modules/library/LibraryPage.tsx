@@ -21,6 +21,7 @@ import {
 } from './libraryApi'
 import { ExerciseDrawing } from '../exercises/ExerciseDrawing'
 import { MobilityButton } from '../mobility/MobilityButton'
+import { BreathingButton, DrillsButton } from '../routines/RoutineButtons'
 
 import { FamilySelect } from './FamilySelect'
 import { PreferenceToggles } from './PreferenceToggles'
@@ -126,6 +127,8 @@ export function LibraryPage() {
                         ? <ExerciseList exercises={session.exercises} preferences={preferences} onChange={changePreference} />
                         : session.example && <SessionExample example={session.example} />}
                       {family.key === 'mobility' && <MobilityButton name={session.name} />}
+                      {family.key === 'drills' && <DrillsButton routine={session.name} />}
+                      {family.key === 'breathing' && <BreathingButton label={session.phases[0] === 'Repères' ? 'Voir les repères' : 'Faire cet exercice'} />}
                     </li>
                   ))}
                 </ul>
@@ -237,6 +240,8 @@ const FAMILY_SHORT: Record<string, string> = {
   strength_legs: 'Renfo',
   strength_body: 'Tronc',
   mobility: 'Souple',
+  drills: 'Gammes',
+  breathing: 'Souffle',
 }
 
 function shortTitle(title: string): string {

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from opencoach.coaching.breathing import BREATHING_EXERCISES, RUNNING_TIPS
+from opencoach.coaching.drills import DRILL_ROUTINES
 from opencoach.coaching.mobility import ROUTINES
 from opencoach.planning.sessions.generators import deterministic
 from opencoach.planning.sessions.prescription import intervals as iv
@@ -256,6 +258,49 @@ def build_session_library() -> tuple[LibraryFamily, ...]:
                     preferable=True,
                 )
                 for routine in ROUTINES
+            ),
+        ),
+        LibraryFamily(
+            key="drills",
+            title="Gammes d'échauffement",
+            description=(
+                "Éducatifs de course sur 20 à 30 m, retour en marchant, à la fin de l'échauffement "
+                "des séances de seuil, de VMA, de vitesse et de côtes. La fiche de la séance te les propose."
+            ),
+            sessions=tuple(
+                LibrarySession(
+                    name=routine.name,
+                    phases=(f"{routine.minutes} min",),
+                    example=routine.focus,
+                    exercises=tuple(
+                        LibraryExercise(name="", label=item.label, how=item.how, avoid=item.avoid)
+                        for item in routine.stretches
+                    ),
+                )
+                for routine in DRILL_ROUTINES
+            ),
+        ),
+        LibraryFamily(
+            key="breathing",
+            title="Respiration",
+            description=(
+                "Exercices guidés de quelques minutes pour te calmer, récupérer ou gérer le trac, "
+                "et repères pour respirer en courant."
+            ),
+            sessions=tuple(
+                LibrarySession(
+                    name=item.name,
+                    phases=(f"{item.minutes} min",),
+                    example=item.focus,
+                )
+                for item in BREATHING_EXERCISES
+            )
+            + (
+                LibrarySession(
+                    name="Respirer en courant",
+                    phases=("Repères",),
+                    example=" ".join(f"{tip.title} : {tip.text}" for tip in RUNNING_TIPS),
+                ),
             ),
         ),
     )

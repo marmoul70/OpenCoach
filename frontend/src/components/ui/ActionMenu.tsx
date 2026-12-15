@@ -141,13 +141,13 @@ export function ActionMenu({ groups, label = 'Options', ariaLabel }: {
                       setOpen(false)
                       item.onSelect()
                     }}
-                    className="flex min-h-[52px] w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left text-[var(--oc-text)] transition hover:bg-[var(--oc-surface-muted)] focus-visible:bg-[var(--oc-surface-muted)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-45"
+                    className="flex min-h-[52px] w-full items-center gap-3 rounded-[10px] px-2.5 py-2 text-left text-[var(--oc-text)] transition hover:bg-[var(--oc-surface-muted)] focus-visible:bg-[var(--oc-surface-muted)] focus-visible:outline-none disabled:cursor-not-allowed disabled:hover:bg-transparent"
                   >
-                    <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+                    <span className={`flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] ${item.disabled ? 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>
                       {item.icon}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[15px] font-semibold leading-tight">{item.label}</span>
+                      <span className={`block text-[15px] font-semibold leading-tight ${item.disabled ? 'text-[var(--oc-muted)]' : ''}`}>{item.label}</span>
                       {item.description && <span className="mt-0.5 block text-[13px] leading-snug text-[var(--oc-muted)]">{item.description}</span>}
                     </span>
                   </button>

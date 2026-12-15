@@ -485,7 +485,8 @@ bash ./scripts/maintenance/shellcheck.sh
    « Options » en haut à droite de la carte de la séance, choix C de la maquette) ; `core/layout/useIsDesktop.ts` (partagé avec `SectionHub`).
    Groupes : Suivi (Réalisée, Non réalisée), Organiser (Déplacer/inverser/annuler, Changer la séance), Montre et parcours (COROS, Proposer un
    parcours). `SessionSwapButton` → `SessionSwapPanel` (panneau ouvert par le menu) ; `CorosWorkoutAction` ouvert par `ref.open()` avec
-   `hideButton`, libellé et état dans `corosAction.ts`.
+   `hideButton`, libellé et état dans `corosAction.ts`. Séance sans prescription (ajoutée à la main) : entrée COROS grisée qui dit pourquoi
+   (1.3.3, choix de l'athlète), texte d'une entrée grisée gardé lisible (pas d'opacité).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

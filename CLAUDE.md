@@ -50,7 +50,8 @@ bash ./scripts/maintenance/shellcheck.sh
 - Langue : code et commentaires en français, comme l'existant.
 - Interface : **pas de contenu qui se déplie dans la page (dropdown, accordéon, « voir plus »)**. Le détail s'ouvre dans un panneau latéral
   (`DetailRow` = ligne à toucher + panneau, `PagePanel` = panneau seul, `components/ui/DetailPanel.tsx`), formulaires d'ajout et de modification
-  compris (demande de l'athlète, 2026-12-13). Restent dans la page : « Voir plus » du fil des sorties (suite de la liste), champs `<select>` natifs.
+  compris (demande de l'athlète, 2026-12-13). Restent dans la page : « Voir plus » du fil des sorties (suite de la liste), champs `<select>` natifs, et le menu d'actions
+  « Options » (`components/ui/ActionMenu.tsx`, demande de l'athlète du 2026-12-15) : des actions seulement, jamais de contenu.
 
 ## Chantiers en cours (audit du 2026-12-02)
 1. ✅ Sécurité (PR #54, #55) : `users.is_admin` (premier compte = admin), inscription réservée à l'admin après la première installation,
@@ -477,6 +478,14 @@ bash ./scripts/maintenance/shellcheck.sh
    exercices de renforcement de la fiche d'une séance en liste (dessin, dose, comment faire, à éviter : `training/exerciseText.ts`,
    `ExerciseSteps.tsx`, relus dans le texte de la consigne) au lieu d'un pavé ; zones tactiles agrandies (carte d'une sortie, meilleurs
    efforts, déconnexion) ; nom du profil plus coupé ; zone FC de la séance du jour « Z4 · 163–170 bpm ».
+
+67. ✅ Actions d'une séance dans un menu « Options » (demande de l'athlète, version 1.3.2) : `components/ui/ActionMenu.tsx` (groupes séparés,
+   icône + phrase par action, posé au-dessus de la page par un portail, ouvert vers le haut ou la page remonte s'il manque de place, Échap
+   et flèches). `TrainingSessionActions` (`layout="card"` sur téléphone : carte « Ta séance » ; `layout="header"` sur PC : « Réalisée » +
+   « Options » en haut à droite de la carte de la séance, choix C de la maquette) ; `core/layout/useIsDesktop.ts` (partagé avec `SectionHub`).
+   Groupes : Suivi (Réalisée, Non réalisée), Organiser (Déplacer/inverser/annuler, Changer la séance), Montre et parcours (COROS, Proposer un
+   parcours). `SessionSwapButton` → `SessionSwapPanel` (panneau ouvert par le menu) ; `CorosWorkoutAction` ouvert par `ref.open()` avec
+   `hideButton`, libellé et état dans `corosAction.ts`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

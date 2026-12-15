@@ -64,7 +64,10 @@ describe('SessionPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Endurance facile' })).toBeTruthy()
     expect(screen.getByText('7,5 km')).toBeTruthy()
     expect(screen.getByRole('region', { name: 'Entraînement prévu' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Changer la séance/ })).toBeTruthy()
+    // jsdom n'a pas de matchMedia : la page s'affiche en version PC.
+    expect(screen.getByRole('button', { name: 'Options de la séance' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Options de la séance' }))
+    expect(screen.getByRole('menuitem', { name: /Changer la séance/ })).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Débrief du coach' })).toBeNull()
 
     const next = screen.getByRole('button', { name: 'Séance suivante' }) as HTMLButtonElement

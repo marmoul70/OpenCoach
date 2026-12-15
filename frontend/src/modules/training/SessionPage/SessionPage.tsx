@@ -6,11 +6,12 @@
 
 import '../TrainingDetailsV3.css'
 
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Map as MapIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 import { useToast } from '../../../components/ui/ToastProvider'
+import { useIsDesktop } from '../../../core/layout/useIsDesktop'
 import { ActivityEquipmentCard } from '../../activities/ActivityDetailPage/ActivityEquipmentCard'
 import { ActivityWeatherCard } from '../../activities/ActivityDetailPage/ActivityWeatherCard'
 import { AthleteFeelCard } from '../../activities/ActivityDetailPage/AthleteFeelCard'
@@ -19,12 +20,10 @@ import { activityPath, type ActivityRef } from '../../activities/activityRoute'
 import { ActivityStreamsSection } from '../../activities/ActivityStreams/ActivityStreamsSection'
 import { GuidedStrengthButton } from '../GuidedStrength/GuidedStrengthButton'
 import { DrillsButton } from '../../routines/RoutineButtons'
-import { openRouteSuggestion } from '../../navigation/navigationRoute'
 import { openSessionPage } from '../sessionRoute'
 import { ActivitySection } from '../TrainingDetails/ActivitySection'
 import { DebriefSection } from '../TrainingDetails/DebriefSection'
 import { TrainingGuidanceContent } from '../TrainingDetails/parts'
-import { SessionSwapButton } from '../TrainingDetails/SessionSwapButton'
 import { isFutureTrainingSession } from '../TrainingDetails/utils'
 import { TrainingSessionActions } from '../TrainingSessionActions'
 import { useTrainingSessions } from '../trainingStore'
@@ -91,6 +90,15 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
   const toSettle = session.status === 'planned' && !isRest && !isFutureTrainingSession(session.date)
     && page.activities.some(activity => activity.sportMatches)
   const rows = completed ? plannedVsActual(session, page.activityDetail, page.debrief) : []
+  // Téléphone : carte « Ta séance » ; PC : en haut de la carte de la séance.
+  const desktop = useIsDesktop()
+  const actions = {
+    session,
+    canSuggestRoute: OUTDOOR_RUNS.has(session.sportType ?? ''),
+    onRealized: () => activityRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+    onSkipped: page.skip,
+    onChanged: page.swapped,
+  }
 
   async function validate() {
     if (await page.validate()) {
@@ -101,7 +109,12 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
 
   return (
     <div className="space-y-4">
-      <SessionHero session={session} guidance={page.guidance} activity={page.activityDetail} />
+      <SessionHero
+        session={session}
+        guidance={page.guidance}
+        activity={page.activityDetail}
+        actions={desktop ? <TrainingSessionActions layout="header" {...actions} /> : null}
+      />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start">
         {/* Mobile : une colonne réordonnée ; PC : deux vraies colonnes. */}
@@ -181,28 +194,9 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
             </div>
           )}
 
-          {!isRest && session.status === 'planned' && (
+          {!desktop && (
             <div className={`min-w-0 ${toSettle ? 'order-3' : 'order-2'}`}>
-              <section className={CARD} aria-label="Actions">
-                <h2 className={CARD_TITLE}>Ta séance</h2>
-                <TrainingSessionActions
-                  session={session}
-                  onRealized={() => activityRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-                  onSkipped={page.skip}
-                  onChanged={page.swapped}
-                />
-                <SessionSwapButton session={session} onSwapped={page.swapped} />
-                {OUTDOOR_RUNS.has(session.sportType ?? '') && (
-                  <button
-                    type="button"
-                    onClick={() => openRouteSuggestion(session.id)}
-                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--oc-border)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]"
-                  >
-                    <MapIcon className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
-                    Proposer un parcours
-                  </button>
-                )}
-              </section>
+              <TrainingSessionActions layout="card" {...actions} />
             </div>
           )}
 

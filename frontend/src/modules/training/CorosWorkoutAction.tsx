@@ -8,7 +8,9 @@ import {
 } from 'lucide-react'
 
 import {
+  useImperativeHandle,
   useState,
+  type Ref,
 } from 'react'
 
 import {
@@ -23,6 +25,7 @@ import {
   useToast,
 } from '../../components/ui/ToastProvider'
 
+import { isPendingInProgress } from './corosAction'
 import type {
   TrainingSession,
 } from './types'
@@ -30,16 +33,34 @@ import type {
 
 interface CorosWorkoutActionProps {
   session: TrainingSession
+  /** Ouvre l'envoi depuis un menu (`open()`). */
+  ref?: Ref<CorosWorkoutHandle>
+  /** Le menu porte le bouton : seuls la fenêtre et l'erreur s'affichent ici. */
+  hideButton?: boolean
 }
 
+export interface CorosWorkoutHandle {
+  open: () => void
+}
 
 export function CorosWorkoutAction({
   session,
+  ref,
+  hideButton = false,
 }: CorosWorkoutActionProps) {
   const { toast } = useToast()
   const [saving, setSaving] = useState(false)
   const [confirmationOpen, setConfirmationOpen] = useState(false)
   const [confirmedNoDuplicate, setConfirmedNoDuplicate] = useState(false)
+
+  // Appelé depuis le menu des actions de la séance.
+  useImperativeHandle(ref, () => ({
+    open: () => {
+      if (saving || isPendingInProgress(session)) return
+      setConfirmedNoDuplicate(false)
+      setConfirmationOpen(true)
+    },
+  }))
 
   const normalizedSport = session.sportType
     .trim()
@@ -65,6 +86,7 @@ export function CorosWorkoutAction({
   }
 
   if (!session.prescription) {
+    if (hideButton) return null
     return (
       <div
         className="
@@ -155,8 +177,8 @@ export function CorosWorkoutAction({
   }
 
   return (
-    <div className="mt-2">
-      <button
+    <div className={hideButton ? '' : 'mt-2'}>
+      {!hideButton && <button
         type="button"
         disabled={saving || pendingInProgress}
         onClick={openConfirmation}
@@ -202,7 +224,7 @@ export function CorosWorkoutAction({
               : session.corosSyncStatus === 'failed'
                 ? 'Réessayer l’envoi COROS'
                 : 'Envoyer vers COROS'}
-      </button>
+      </button>}
       {session.corosSyncError && (
         <p
           className="

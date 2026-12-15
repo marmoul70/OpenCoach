@@ -3,8 +3,7 @@
  * séance, puis des séances voisines de même exigence ou plus douces.
  */
 
-import { Shuffle } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
@@ -15,29 +14,35 @@ import {
 } from '../../../core/training/swapApi'
 import type { TrainingSession } from '../types'
 
-export function SessionSwapButton({
+/** Panneau « Changer la séance », ouvert depuis le menu des actions. */
+export function SessionSwapPanel({
   session,
+  open,
+  onClose,
   onSwapped,
 }: {
   session: TrainingSession
+  open: boolean
+  onClose: () => void
   onSwapped: () => Promise<void>
 }) {
   const { toast } = useToast()
-  const [open, setOpen] = useState(false)
   const [options, setOptions] = useState<SessionSwapOption[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState<string | null>(null)
 
-  async function show() {
-    setOpen(true)
+  useEffect(() => {
+    if (!open) return
+    let active = true
     setError(null)
     setOptions(null)
-    try {
-      setOptions(await fetchSessionSwapOptions(session.id))
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Impossible de proposer d’autres séances.')
-    }
-  }
+    fetchSessionSwapOptions(session.id)
+      .then(found => { if (active) setOptions(found) })
+      .catch(reason => {
+        if (active) setError(reason instanceof Error ? reason.message : 'Impossible de proposer d’autres séances.')
+      })
+    return () => { active = false }
+  }, [open, session.id])
 
   async function choose(option: SessionSwapOption) {
     setSaving(option.key)
@@ -45,7 +50,7 @@ export function SessionSwapButton({
     try {
       await swapTrainingSession(session.id, option.key)
       await onSwapped()
-      setOpen(false)
+      onClose()
       toast({ type: 'success', title: 'Séance changée', message: option.title })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Impossible de changer la séance.')
@@ -54,20 +59,9 @@ export function SessionSwapButton({
     }
   }
 
+  if (!open) return null
   return (
-    <div className="mt-2.5">
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => { void show() }}
-        className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--oc-accent)] transition hover:bg-[var(--oc-surface-hover)]"
-      >
-        <Shuffle className="h-3.5 w-3.5" />
-        Changer la séance
-      </button>
-
-      {open && (
-        <PagePanel eyebrow={session.title} title="Changer la séance" onClose={() => setOpen(false)}>
+        <PagePanel eyebrow={session.title} title="Changer la séance" onClose={onClose}>
         <div className="space-y-2" aria-label="Autres séances possibles">
           {['synced', 'pending', 'unknown'].includes(session.corosSyncStatus ?? '') && (
             <p className="text-[13px] text-[var(--oc-muted)]">
@@ -101,7 +95,5 @@ export function SessionSwapButton({
           ))}
         </div>
         </PagePanel>
-      )}
-    </div>
   )
 }

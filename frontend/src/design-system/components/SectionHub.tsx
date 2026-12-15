@@ -11,6 +11,8 @@
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
+import { useIsDesktop } from '../../core/layout/useIsDesktop'
+
 import { PageHeader } from './PageHeader'
 
 
@@ -22,23 +24,7 @@ export interface HubSection<Id extends string = string> {
   icon: LucideIcon
 }
 
-const DESKTOP = '(min-width: 1024px)'
 const CARD = 'overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] shadow-[0_1px_2px_rgba(15,23,42,0.025)]'
-
-
-function useIsDesktop(): boolean {
-  const [desktop, setDesktop] = useState(
-    () => typeof window.matchMedia !== 'function' || window.matchMedia(DESKTOP).matches,
-  )
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return
-    const query = window.matchMedia(DESKTOP)
-    const update = () => setDesktop(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  return desktop
-}
 
 
 function sectionFromAddress(): string | null {

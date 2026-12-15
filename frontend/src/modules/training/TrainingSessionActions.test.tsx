@@ -2,10 +2,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./CorosWorkoutAction', () => ({ CorosWorkoutAction: () => null }))
+vi.mock('../navigation/navigationRoute', () => ({ openRouteSuggestion: vi.fn() }))
 vi.mock('../../core/training/sessionChange', () => ({ fetchChangeOptions: vi.fn(), changeSession: vi.fn() }))
 
 import { ToastProvider } from '../../components/ui/ToastProvider'
 import { changeSession, fetchChangeOptions, type ChangeSession } from '../../core/training/sessionChange'
+import { openRouteSuggestion } from '../navigation/navigationRoute'
 import { TrainingSessionActions } from './TrainingSessionActions'
 import type { TrainingSession } from './types'
 
@@ -44,10 +46,11 @@ describe('TrainingSessionActions', () => {
     const onChanged = vi.fn(async () => undefined)
     render(
       <ToastProvider>
-        <TrainingSessionActions session={session} onRealized={vi.fn()} onSkipped={vi.fn()} onChanged={onChanged} />
+        <TrainingSessionActions layout="card" canSuggestRoute session={session} onRealized={vi.fn()} onSkipped={vi.fn()} onChanged={onChanged} />
       </ToastProvider>,
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Déplacer, inverser ou annuler' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Options de la séance' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /Déplacer, inverser ou annuler/ }))
     expect(await screen.findByText('La déplacer')).toBeTruthy()
     expect(screen.getByText('91 %')).toBeTruthy()
     expect(screen.getByText('Endurance')).toBeTruthy()
@@ -59,5 +62,37 @@ describe('TrainingSessionActions', () => {
     await waitFor(() => expect(onChanged).toHaveBeenCalled())
     expect(changeSession).toHaveBeenCalledWith('s1', { action: 'move', target_date: '2026-12-18', kind: 'exchange' }, 'plan')
     expect(screen.getByText(/Mercredi 16 décembre : Footing/)).toBeTruthy()
+  })
+
+  it('regroupe les actions dans le menu Options sur téléphone', () => {
+    render(
+      <ToastProvider>
+        <TrainingSessionActions layout="card" canSuggestRoute session={session} onRealized={vi.fn()} onSkipped={vi.fn()} onChanged={vi.fn()} />
+      </ToastProvider>,
+    )
+    expect(screen.queryByRole('menu')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Options de la séance' }))
+    const groups = screen.getAllByRole('group').map(group => group.getAttribute('aria-label'))
+    expect(groups).toEqual(['Suivi', 'Organiser', 'Montre et parcours'])
+    expect(screen.getByRole('menuitem', { name: /Réalisée/ })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: /Changer la séance/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Proposer un parcours/ }))
+    expect(openRouteSuggestion).toHaveBeenCalledWith('s1')
+    expect(screen.queryByRole('menu')).toBeNull()
+  })
+
+  it('garde « Réalisée » visible à côté du menu sur PC', () => {
+    const onRealized = vi.fn()
+    render(
+      <ToastProvider>
+        <TrainingSessionActions layout="header" canSuggestRoute={false} session={session} onRealized={onRealized} onSkipped={vi.fn()} onChanged={vi.fn()} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Réalisée' }))
+    expect(onRealized).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Options de la séance' }))
+    expect(screen.queryByRole('menuitem', { name: /Réalisée/ })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: /Proposer un parcours/ })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: /Non réalisée/ })).toBeTruthy()
   })
 })

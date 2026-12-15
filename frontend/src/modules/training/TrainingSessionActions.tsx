@@ -175,7 +175,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
           </button>
           <ActionMenu groups={groups} ariaLabel="Options de la séance" />
         </div>
-        {watch && <WatchStatus text={watch.status} />}
+        {watch && !watch.unavailable && <WatchStatus text={watch.status} />}
         {panels}
       </div>
     )
@@ -186,7 +186,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Ta séance</h2>
-          {watch && <WatchStatus text={watch.status} />}
+          {watch && !watch.unavailable && <WatchStatus text={watch.status} />}
         </div>
         <ActionMenu groups={groups} ariaLabel="Options de la séance" />
       </div>

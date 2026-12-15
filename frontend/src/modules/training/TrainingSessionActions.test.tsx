@@ -95,4 +95,18 @@ describe('TrainingSessionActions', () => {
     expect(screen.queryByRole('menuitem', { name: /Proposer un parcours/ })).toBeNull()
     expect(screen.getByRole('menuitem', { name: /Non réalisée/ })).toBeTruthy()
   })
+
+  it('explique dans le menu pourquoi une séance ajoutée à la main ne part pas sur la montre', () => {
+    const manual = { ...session, sportType: 'Run', prescription: null, corosSyncStatus: null } as unknown as TrainingSession
+    render(
+      <ToastProvider>
+        <TrainingSessionActions layout="card" canSuggestRoute={false} session={manual} onRealized={vi.fn()} onSkipped={vi.fn()} onChanged={vi.fn()} />
+      </ToastProvider>,
+    )
+    expect(screen.queryByText(/Pas encore sur ta montre/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Options de la séance' }))
+    const coros = screen.getByRole('menuitem', { name: /Envoyer vers COROS/ }) as HTMLButtonElement
+    expect(coros.disabled).toBe(true)
+    expect(screen.getByText('Séance ajoutée à la main : pas d’étapes à envoyer')).toBeTruthy()
+  })
 })

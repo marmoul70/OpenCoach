@@ -125,6 +125,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     tips: [
       'Avec COROS connecté, la séance du lendemain est envoyée toute seule à 20 h, du lundi au samedi. Le dimanche, envoie celle du lundi à la main si tu la veux sur la montre.',
       'COROS n’accepte pas les séances de renforcement : lance-les dans OpenCoach.',
+      'Une séance ajoutée à la main n’a pas d’étapes : « Envoyer vers COROS » est grisé dans « Options ».',
       'Les séances de côte et de descente partent sans cible de fréquence cardiaque : cours-les à la sensation.',
       'Séance pas faite ? Touche « Options », puis « Non réalisée », pour que le coach en tienne compte.',
     ],

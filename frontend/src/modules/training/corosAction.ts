@@ -11,11 +11,22 @@ export function isPendingInProgress(session: TrainingSession): boolean {
     && Date.now() - new Date(session.corosSyncStartedAt as string).getTime() < 5 * 60 * 1000
 }
 
-/** Ce que le menu affiche pour l'envoi à la montre (null : pas d'envoi possible). */
-export function corosAction(session: TrainingSession): { label: string, status: string, busy: boolean } | null {
+export interface CorosMenuAction {
+  label: string
+  status: string
+  busy: boolean
+  /** Séance sans étapes (ajoutée à la main) : entrée grisée qui explique pourquoi. */
+  unavailable?: boolean
+}
+
+/** Ce que le menu affiche pour l'envoi à la montre (null : séance non concernée). */
+export function corosAction(session: TrainingSession): CorosMenuAction | null {
   const sport = (session.sportType ?? '').trim().toLowerCase().replace(/[\s_-]/g, '')
-  if (session.status !== 'planned' || session.type === 'rest' || !SUPPORTED_SPORTS.includes(sport) || !session.prescription) {
+  if (session.status !== 'planned' || session.type === 'rest' || !SUPPORTED_SPORTS.includes(sport)) {
     return null
+  }
+  if (!session.prescription) {
+    return { label: 'Envoyer vers COROS', status: 'Séance ajoutée à la main : pas d’étapes à envoyer', busy: true, unavailable: true }
   }
   const pending = isPendingInProgress(session)
   const unsure = session.corosSyncStatus === 'unknown' || (session.corosSyncStatus === 'pending' && !pending)

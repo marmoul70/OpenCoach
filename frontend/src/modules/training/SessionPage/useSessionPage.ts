@@ -215,6 +215,15 @@ export function useSessionPage(sessionId: string) {
       notifyChange()
       return true
     } catch (reason) {
+      // Réponse perdue en route (réseau mobile) puis demande renvoyée : le
+      // serveur répond « déjà validée ». On relit la séance plutôt que
+      // d'afficher un échec.
+      const current = await fetchTrainingSession(sessionId).catch(() => null)
+      if (current?.status === 'completed') {
+        setSession(current)
+        notifyChange()
+        return true
+      }
       setValidationError(message(reason, 'Impossible de valider la séance.'))
       return false
     } finally {

@@ -46,6 +46,21 @@ _OPEN_INTENSITY: ContextVar[bool] = ContextVar(
     default=False,
 )
 
+# Séances à allure imposée (demande de l'athlète, 2026-12-15) : les étapes de
+# travail sont guidées à l'allure, plus simple à tenir que la FC ; la FC reste
+# un repère dans les consignes. Échauffement, récupérations et retour au calme
+# restent à la FC.
+_PACE_GUIDED_SESSION_TYPES = frozenset(
+    {
+        "aerobic_endurance",
+        "tempo",
+        "threshold",
+        "vo2max",
+        "speed_development",
+    }
+)
+_PACE_WORK: ContextVar[bool] = ContextVar("_PACE_WORK", default=False)
+
 
 def map_training_session_to_coros(
     session: TrainingSession,
@@ -59,9 +74,11 @@ def map_training_session_to_coros(
     token = _OPEN_INTENSITY.set(
         session.type in _FEEL_BASED_SESSION_TYPES
     )
+    pace_token = _PACE_WORK.set(session.type in _PACE_GUIDED_SESSION_TYPES)
     try:
         return _map_training_session_to_coros(session)
     finally:
+        _PACE_WORK.reset(pace_token)
         _OPEN_INTENSITY.reset(token)
 
 
@@ -569,7 +586,7 @@ def _build_continuous_section(
         prescription,
         sport_type,
     )
-    section.update(_intensity_fields(intensity_source, sport_type))
+    section.update(_intensity_fields(intensity_source, sport_type, work=True))
     return section
 
 
@@ -841,7 +858,7 @@ def _build_work_section(
     if repetition_intensity is not None:
         section.update(repetition_intensity)
     else:
-        section.update(_intensity_fields(prescription, sport_type))
+        section.update(_intensity_fields(prescription, sport_type, work=True))
     return section
 
 
@@ -873,12 +890,22 @@ def _select_intensity_source(
 def _intensity_fields(
     prescription: dict[str, Any],
     sport_type: int,
+    *,
+    work: bool = False,
 ) -> dict[str, int]:
     intensity = prescription.get("intensity")
     targets = intensity.get("targets") if isinstance(intensity, dict) else None
     if not isinstance(targets, list):
         raise CorosWorkoutMappingError(
             "La séance ne possède pas de cible physiologique compatible avec COROS."
+        )
+    if work and _PACE_WORK.get() and sport_type in {1, 5}:
+        # L'allure passe devant la FC pour le travail d'une séance d'allure.
+        targets = sorted(
+            targets,
+            key=lambda target: not (
+                isinstance(target, dict) and target.get("reference") == "vma_percent"
+            ),
         )
 
     for target in targets:
@@ -1292,7 +1319,11 @@ def _work_pace_note(
     block: dict[str, Any],
     work_structure: dict[str, Any],
 ) -> str | None:
-    """Allure visée des répétitions quand la montre les guide à la FC."""
+    """Repère donné dans les consignes, en plus de la cible de la montre.
+
+    Séance d'allure : la montre guide à l'allure, la FC est un repère.
+    Sinon : la montre guide à la FC, l'allure visée est rappelée.
+    """
 
     intensity = block.get("intensity")
     targets = intensity.get("targets") if isinstance(intensity, dict) else None
@@ -1303,12 +1334,17 @@ def _work_pace_note(
         for target in targets
         if isinstance(target, dict)
     }
-    if "heart_rate" not in by_reference:
+    heart_rate = by_reference.get("heart_rate")
+    if heart_rate is None:
         return None
     derived = by_reference.get("vma_percent", {}).get("derived")
     pace = derived.get("pace_seconds_per_km") if isinstance(derived, dict) else None
     if not isinstance(pace, dict):
         return None
+    if _PACE_WORK.get():
+        return (
+            f"FC repère : {heart_rate.get('minimum')}–{heart_rate.get('maximum')} bpm."
+        )
     return (
         f"Allure visée sur le plat : {_format_pace(pace.get('fastest'))}–"
         f"{_format_pace(pace.get('slowest'))}/km."

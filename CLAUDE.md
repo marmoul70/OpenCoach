@@ -427,18 +427,18 @@ bash ./scripts/maintenance/shellcheck.sh
    rappel de vérifier le tracé officiel dans les 30 derniers jours.
 57. ✅ Allures de travail précises (demande de l'athlète, comme Runna ou VDOT) : ±5 s/km (1,5 % pour les allures lentes) autour d'un centre
    (`vma_center` dans `prescription/physiological.py` : seuil 1 75 % de la VMA, seuil 84,5 %, VMA et vitesse selon la longueur de la fraction) ; les allures
-   faciles, longues et d'échauffement restent larges. Sur la montre, seuils guidés à la FC comme avant, allure visée ajoutée aux consignes
-   (`_work_pace_note`). Verdict des chronos avec 4 % de marge de mesure (`structure._CHRONO_TOLERANCE_PERCENT`). Deux séances d'une même semaine n'ont
+   faciles, longues et d'échauffement restent larges. Sur la montre, **étapes de travail guidées à l'allure** pour seuil 1, tempo, seuil, VMA et vitesse
+   (`_PACE_GUIDED_SESSION_TYPES`, demande de l'athlète du 2026-12-15 : la FC est trop pénible à tenir), FC en repère dans les consignes (`_work_pace_note`) ;
+   échauffement, récupérations, retour au calme et sorties faciles restent à la FC. Verdict des chronos avec 4 % de marge de mesure (`structure._CHRONO_TOLERANCE_PERCENT`). Deux séances d'une même semaine n'ont
    **jamais la même durée de répétition**, même de types différents (demande de l'athlète) : autre forme, sinon répétitions plus courtes
    (`VariantPreferences.week_formats`, `_with_another_duration`) ; vaut aussi pour « Changer la séance » et une semaine refaite (`planned_work_seconds`).
-   Guidage des seuils à la FC sur la montre : choix confirmé par l'athlète, ne pas reproposer l'allure sans nouvelle demande.
 58. ✅ Journal du 2026-12-14 : app restée ouverte pendant une mise à jour = rechargement automatique, une fois par minute au plus (`ErrorBoundary`,
    `isOutdatedPage`) ; script anti-robots ajouté par Cloudflare, bloqué par la CSP sans effet, plus signalé (**ne pas assouplir la CSP**) ;
    la réponse COROS n'est journalisée que si elle est illisible.
 59. ✅ Débrief répétition par répétition (séances à allure imposée : seuil 1, seuil, VMA, vitesse ; nouvelles validations seulement) :
    `session_execution/lap_alignment.py` retrouve la suite travail / repos dans les tours de la montre (un tour par étape ; sert aussi à
    `detect_repetitions`, qui prenait un échauffement de 10 min pour une répétition), `coaching/repetition_paces.py` compare chaque allure à la cible (à plat
-   si le relief compte, chaleur ≥ 24 °C tolérée) et donne un seul conseil. Guidage à la FC oblige : une allure hors cible avec une FC juste
+   si le relief compte, chaleur ≥ 24 °C tolérée) et donne un seul conseil. La FC sert de contrôle : une allure hors cible avec une FC juste
    n'abaisse pas le verdict. Stocké dans `insights.repetitions`, affiché par `TrainingDetails/RepetitionPaces.tsx`. Sans tours : rien d'affiché.
 60. ✅ Allures qui suivent la forme : `coaching/pace_suggestion.py` propose une VMA quand l'allure au seuil relevée chaque jour par COROS s'écarte d'au moins
    5 s/km du programme, toujours dans le même sens, pendant trois semaines (relevés depuis le 2026-12-08 : rien avant fin décembre). **Jamais

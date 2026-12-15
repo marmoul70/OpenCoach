@@ -7,6 +7,8 @@ vi.mock('../../../core/training/api', async importOriginal => ({
   fetchTrainingSessions: vi.fn(),
   fetchTrainingSessionActivityCandidates: vi.fn(),
   fetchTrainingSessionDebrief: vi.fn(),
+  fetchTrainingEquipmentProposal: vi.fn(),
+  validateTrainingSession: vi.fn(),
 }))
 vi.mock('../../../core/activities', async importOriginal => ({
   ...await importOriginal<typeof import('../../../core/activities')>(),
@@ -112,6 +114,27 @@ describe('SessionPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Footing du matin/ }))
     expect(window.location.pathname).toBe('/activities/coros/42')
+  })
+
+  it('affiche la séance faite si la validation a abouti malgré une réponse perdue', async () => {
+    const today = { ...planned, date: '2026-12-10' }
+    vi.mocked(trainingApi.fetchTrainingSession)
+      .mockResolvedValueOnce(today)
+      .mockResolvedValue({ ...today, status: 'completed', activityId: 'a1' })
+    vi.mocked(trainingApi.fetchTrainingSessionActivityCandidates).mockResolvedValue([{
+      id: 'a1', provider: 'coros', providerActivityId: 'c1', name: 'Course extérieure', sportType: 'Run',
+      matchScore: 0.99, bestMatch: true, sportMatches: true, sportScore: 1,
+    }])
+    vi.mocked(trainingApi.fetchTrainingEquipmentProposal).mockResolvedValue({ activityId: 'a1', activityCategory: 'road_running', shoes: [] })
+    vi.mocked(trainingApi.validateTrainingSession).mockRejectedValue(new Error('Cette séance possède déjà une activité validée.'))
+    vi.mocked(trainingApi.fetchTrainingSessionDebrief).mockResolvedValue(null)
+    show()
+    fireEvent.click(await screen.findByText('Meilleur choix'))
+    const validate = screen.getByRole('button', { name: 'Valider la séance' }) as HTMLButtonElement
+    await waitFor(() => expect(validate.disabled).toBe(false))
+    fireEvent.click(validate)
+    expect(await screen.findByText('Réalisée')).toBeTruthy()
+    expect(screen.queryByText('Cette séance possède déjà une activité validée.')).toBeNull()
   })
 
   it('explique une séance introuvable', async () => {

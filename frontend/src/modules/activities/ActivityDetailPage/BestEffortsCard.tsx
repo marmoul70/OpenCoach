@@ -35,7 +35,7 @@ export function BestEffortsCard({ efforts, selected, onSelect }: Props) {
               return (
                 <tr key={effort.label} className={`border-t border-[var(--oc-border)] text-[var(--oc-text-secondary)] ${active ? 'bg-amber-400/10' : ''}`}>
                   <td className="py-1.5 pr-2">
-                    <button type="button" aria-pressed={active} onClick={() => onSelect(active ? null : range)} className="font-semibold underline decoration-dotted underline-offset-2" title="Voir sur la carte et les courbes">
+                    <button type="button" aria-pressed={active} onClick={() => onSelect(active ? null : range)} className="oc-tap font-semibold underline decoration-dotted underline-offset-2" title="Voir sur la carte et les courbes">
                       {effort.label}
                     </button>
                   </td>

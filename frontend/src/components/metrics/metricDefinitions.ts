@@ -24,7 +24,7 @@ export const METRIC_DEFINITIONS: Record<
   MetricDefinition
 > = {
   hrv: {
-    title: 'HRV — Variabilité de la fréquence cardiaque',
+    title: 'VFC — Variabilité de la fréquence cardiaque',
     description:
       'Variation du temps entre deux battements du cœur. '
       + 'OpenCoach la compare surtout à ta valeur habituelle. '

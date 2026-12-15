@@ -390,9 +390,10 @@ export function PersonalProfile() {
               >
                 <p
                   className="
-                    truncate
+                    break-words
                     text-[18px]
                     font-bold
+                    leading-tight
                     tracking-[-0.025em]
                     text-[var(--oc-text)]
                    

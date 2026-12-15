@@ -470,6 +470,13 @@ bash ./scripts/maintenance/shellcheck.sh
    renforcement, souplesse et gamme (`breath`), conseil de souffle dans la fiche des séances de course, quatre exercices guidés (cercle qui
    gonfle et se vide, `modules/routines/BreathingGuide.tsx`) et repères en courant ; `GET /api/coach/drills`, `GET /api/coach/breathing` ;
    familles « Gammes » et « Respiration » de la bibliothèque. Dessins des gammes dans `drawings.ts` (« Bonds alternés » reprend celui du renforcement).
+66. ✅ Audit du frontend (2026-12-15, version 1.3.1 ; toutes les pages en 360/1280 px clair et 390 px sombre, script de contrôle des débordements,
+   textes < 13 px, champs < 16 px et zones tactiles) : aucun débordement ni texte trop petit. Corrigés : textes du coach en français
+   (virgule décimale, « VFC » et « ta norme » au lieu de « HRV » et « baseline », pluriels sans « (s) » : `readiness/scoring.py`,
+   `weekly_debrief.py`, `weekly_assessment.py`) ; « VFC » partout dans l'interface ; charges entières dans la carte « Cette semaine » du Coach ;
+   exercices de renforcement de la fiche d'une séance en liste (dessin, dose, comment faire, à éviter : `training/exerciseText.ts`,
+   `ExerciseSteps.tsx`, relus dans le texte de la consigne) au lieu d'un pavé ; zones tactiles agrandies (carte d'une sortie, meilleurs
+   efforts, déconnexion) ; nom du profil plus coupé ; zone FC de la séance du jour « Z4 · 163–170 bpm ».
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -393,8 +393,11 @@ def build_weekly_debrief(
         )
     elif missed_sessions:
         warnings.append(
-            f"{missed_sessions} séance(s) planifiée(s) "
-            "n'ont pas été réalisée(s)."
+            (
+                "1 séance prévue n'a pas été faite."
+                if missed_sessions == 1
+                else f"{missed_sessions} séances prévues n'ont pas été faites."
+            )
         )
 
     if (
@@ -448,8 +451,12 @@ def build_weekly_debrief(
 
     if facts.compensated_sessions:
         strengths.append(
-            f"{facts.compensated_sessions} séance(s) manquée(s) "
-            "remplacée(s) par une sortie équivalente."
+            (
+                "1 séance manquée remplacée par une sortie équivalente."
+                if facts.compensated_sessions == 1
+                else f"{facts.compensated_sessions} séances manquées "
+                "remplacées par une sortie équivalente."
+            )
         )
 
     headline_by_verdict = {

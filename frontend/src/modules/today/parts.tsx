@@ -391,7 +391,8 @@ function sessionMeta(
   }
 
   parts.push(
-    session.heartRateZone
+    // « Z4: 163–170 bpm » enregistré → « Z4 · 163–170 bpm », comme ailleurs.
+    session.heartRateZone?.replace(/:\s*/, ' · ')
     ?? formatTrainingIntensity(session.intensity),
   )
 

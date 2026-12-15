@@ -619,6 +619,7 @@ export function AccountIdentitySection() {
             }}
             disabled={revoking}
             className="
+              oc-tap
               mt-3
               inline-flex
               items-center

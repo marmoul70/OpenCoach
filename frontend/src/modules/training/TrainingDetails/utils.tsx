@@ -231,7 +231,7 @@ export function formatDistance(
     `${
       (
         distanceM / 1000
-      ).toFixed(2)
+      ).toFixed(2).replace('.', ',')
     } km`
   )
 }

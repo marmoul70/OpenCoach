@@ -26,7 +26,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   activity_details: 'Détails et tours',
   fit_files: 'Fichiers FIT (données détaillées)',
   sleep: 'Sommeil et phases',
-  hrv: 'Variabilité cardiaque (HRV)',
+  hrv: 'Variabilité cardiaque (VFC)',
   heart_rate: 'Fréquence cardiaque',
   stress: 'Stress',
   daily_health: 'Santé quotidienne (pas, SpO₂…)',

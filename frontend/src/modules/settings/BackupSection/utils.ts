@@ -106,7 +106,7 @@ export function formatBytes(
         bytes
         / 1024
         / 1024
-      ).toFixed(1)
+      ).toFixed(1).replace('.', ',')
     } Mo`
   )
 }

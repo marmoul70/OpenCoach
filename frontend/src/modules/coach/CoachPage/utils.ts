@@ -200,7 +200,7 @@ export function humanizeReadinessMetric(
   > = {
     coros_recovery: 'Récupération COROS',
 
-    hrv: 'HRV',
+    hrv: 'VFC',
 
     resting_hr:
       'Fréquence cardiaque au repos',
@@ -343,7 +343,8 @@ export function formatNumber(
   return new Intl.NumberFormat(
     'fr-FR',
     {
-      maximumFractionDigits: 1,
+      // Charges et écarts : un entier suffit, les décimales n'aident pas à décider.
+      maximumFractionDigits: 0,
     },
   ).format(value)
 }

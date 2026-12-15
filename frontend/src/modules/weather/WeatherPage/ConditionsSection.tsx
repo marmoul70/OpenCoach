@@ -134,7 +134,7 @@ export function ConditionsSection({
           label="UV max"
           value={
             today
-              ? today.uvIndexMax.toFixed(1)
+              ? today.uvIndexMax.toFixed(1).replace('.', ',')
               : '—'
           }
         />
@@ -171,7 +171,7 @@ export function ConditionsSection({
               ? (
                   `${today
                     .precipitationSum
-                    .toFixed(1)} mm`
+                    .toFixed(1).replace('.', ',')} mm`
                 )
               : '—'
           }

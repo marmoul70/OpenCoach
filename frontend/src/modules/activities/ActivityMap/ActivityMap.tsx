@@ -114,9 +114,9 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null 
         <div ref={container} className="relative z-0 h-72 w-full sm:h-[440px]" data-testid="activity-map" />
         <div className="absolute right-3 top-3 z-[500] flex rounded-full bg-[var(--oc-surface)]/95 p-1 text-[13px] font-semibold shadow-md ring-1 ring-[var(--oc-border)] backdrop-blur" role="group" aria-label="Couleur de la trace">
           {zones.length > 0 && (
-            <button type="button" onClick={() => setMode('heart-rate')} aria-pressed={mode === 'heart-rate'} className={`rounded-full px-3 py-1 ${mode === 'heart-rate' ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-muted)]'}`}>Zones FC</button>
+            <button type="button" onClick={() => setMode('heart-rate')} aria-pressed={mode === 'heart-rate'} className={`min-h-9 rounded-full px-3.5 py-1.5 ${mode === 'heart-rate' ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-muted)]'}`}>Zones FC</button>
           )}
-          <button type="button" onClick={() => setMode('pace')} aria-pressed={mode === 'pace'} className={`rounded-full px-3 py-1 ${mode === 'pace' ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-muted)]'}`}>Allure</button>
+          <button type="button" onClick={() => setMode('pace')} aria-pressed={mode === 'pace'} className={`min-h-9 rounded-full px-3.5 py-1.5 ${mode === 'pace' ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-muted)]'}`}>Allure</button>
         </div>
       </div>
       {mode === 'pace' && (

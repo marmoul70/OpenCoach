@@ -393,7 +393,7 @@ export function CoachPage() {
           <p className="mt-4 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">
             {weeklyAssessment.instruction}
           </p>
-          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--oc-border)] pt-4 text-[14px]">
+          <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-2 border-t sm:grid-cols-2 border-[var(--oc-border)] pt-4 text-[14px]">
             <Detail label="Séances restantes" value={String(weeklyAssessment.remainingSessionsCount)} />
             <Detail label="Charge restante" value={formatNumber(weeklyAssessment.remainingPlannedLoad)} />
             <Detail

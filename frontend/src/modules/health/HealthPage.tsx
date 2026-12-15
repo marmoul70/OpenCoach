@@ -39,13 +39,13 @@ type HealthSectionKey = 'cardio' | 'recovery' | 'sleep'
 
 const HEALTH_SECTIONS = [
   { key: 'cardio', title: 'Cardio', description: 'Fréquence cardiaque et santé cardiovasculaire', icon: Heart, metrics: ['resting_hr', 'avg_hr', 'min_hr', 'max_hr', 'avg_sleeping_hr'], trends: ['resting_hr'] },
-  { key: 'recovery', title: 'Récupération', description: 'HRV, stress et charge d’entraînement', icon: Activity, metrics: ['hrv', 'hrv_baseline', 'stress_avg', 'fitness_ctl', 'fatigue_atl'], trends: ['hrv', 'fitness_ctl', 'fatigue_atl', 'stress_avg'] },
+  { key: 'recovery', title: 'Récupération', description: 'VFC, stress et charge d’entraînement', icon: Activity, metrics: ['hrv', 'hrv_baseline', 'stress_avg', 'fitness_ctl', 'fatigue_atl'], trends: ['hrv', 'fitness_ctl', 'fatigue_atl', 'stress_avg'] },
   { key: 'sleep', title: 'Sommeil', description: 'Qualité, durée et phases du sommeil', icon: Moon, metrics: ['sleep_score', 'sleep_seconds', 'sleep_deep_seconds', 'sleep_light_seconds', 'sleep_rem_seconds', 'sleep_awake_seconds'], trends: ['sleep_score', 'sleep_seconds'] },
 ] as const
 
 const METRICS = [
-  { key: 'hrv', label: 'HRV nocturne', unit: 'ms', group: 'Récupération' },
-  { key: 'hrv_baseline', label: 'Baseline HRV', unit: 'ms', group: 'Récupération' },
+  { key: 'hrv', label: 'VFC nocturne', unit: 'ms', group: 'Récupération' },
+  { key: 'hrv_baseline', label: 'Norme de VFC', unit: 'ms', group: 'Récupération' },
   { key: 'resting_hr', label: 'FC au repos', unit: 'bpm', group: 'Cardiaque' },
   { key: 'avg_hr', label: 'FC moyenne', unit: 'bpm', group: 'Cardiaque' },
   { key: 'min_hr', label: 'FC minimale', unit: 'bpm', group: 'Cardiaque' },
@@ -72,18 +72,18 @@ const TREND_TILES: Array<{
   section: HealthSectionKey
   color: string
 }> = [
-  { key: 'hrv', label: 'HRV nocturne', section: 'recovery', color: 'var(--oc-accent)' },
+  { key: 'hrv', label: 'VFC nocturne', section: 'recovery', color: 'var(--oc-accent)' },
   { key: 'resting_hr', label: 'FC au repos', section: 'cardio', color: 'var(--oc-zone-5)' },
   { key: 'sleep_score', label: 'Score sommeil', section: 'sleep', color: 'var(--oc-neutral-mark)' },
   { key: 'sleep_seconds', label: 'Durée de sommeil', section: 'sleep', color: 'var(--oc-neutral-mark)' },
   { key: 'fitness_ctl', label: 'Forme (CTL)', section: 'recovery', color: 'var(--oc-zone-2)' },
   { key: 'fatigue_atl', label: 'Fatigue (ATL)', section: 'recovery', color: 'var(--oc-zone-4)' },
   { key: 'stress_avg', label: 'Stress moyen', section: 'recovery', color: 'var(--oc-zone-3)' },
-  { key: 'hrv_baseline', label: 'HRV de référence', section: 'recovery', color: 'var(--oc-accent)' },
+  { key: 'hrv_baseline', label: 'Norme de VFC', section: 'recovery', color: 'var(--oc-accent)' },
 ]
 
 const SERIES_LABELS: Record<string, string> = {
-  sleep_hrv: 'HRV nocturne',
+  sleep_hrv: 'VFC nocturne',
   heart_rate: 'Fréquence cardiaque',
   stress: 'Stress',
   spo2: 'SpO₂',
@@ -355,7 +355,7 @@ export function HealthPage({
                       <div className="space-y-3">
                         {trendKeys.map((key) => {
                           const trendTitle: Record<string, string> = {
-                            hrv: 'HRV nocturne',
+                            hrv: 'VFC nocturne',
                             resting_hr: 'Fréquence cardiaque au repos',
                             sleep_score: 'Score de sommeil',
                             sleep_seconds: 'Durée du sommeil',
@@ -537,8 +537,8 @@ function MiniValue({ label, value }: { label: string; value: string }) {
 function formatMetric(value: number, unit: string): string {
   if (unit === 'duration') return formatDuration(value)
   if (unit === 'pas') return Math.round(value).toLocaleString('fr-FR')
-  if (unit === 'load') return value.toFixed(1)
-  return `${Number.isInteger(value) ? value : value.toFixed(1)} ${unit}`.trim()
+  if (unit === 'load') return value.toFixed(1).replace('.', ',')
+  return `${Number.isInteger(value) ? value : value.toFixed(1).replace('.', ',')} ${unit}`.trim()
 }
 
 function formatDuration(seconds: number): string {
@@ -549,7 +549,7 @@ function formatDuration(seconds: number): string {
 }
 
 function formatNumber(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(1)
+  return Number.isInteger(value) ? String(value) : value.toFixed(1).replace('.', ',')
 }
 
 function formatDate(value: string): string {

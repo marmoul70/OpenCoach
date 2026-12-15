@@ -278,21 +278,17 @@ def _build_analysis(
     if status is CoachWeeklyStatus.UNDER_TARGET:
         return (
             "La charge déjà réalisée et les séances restantes "
-            f"projettent la semaine à {abs(gap_percent):.1f} % "
+            f"projettent la semaine à {abs(gap_percent):.0f} % "
             "sous la cible. "
-            f"Il reste {projection.remaining_days} jour(s) "
-            f"et {projection.remaining_sessions_count} séance(s) "
-            "planifiée(s). "
+            f"{_remaining(projection.remaining_days, projection.remaining_sessions_count)} "
             + history_note
         )
 
     return (
         "La charge déjà réalisée et les séances restantes "
-        f"projettent la semaine à {abs(gap_percent):.1f} % "
+        f"projettent la semaine à {abs(gap_percent):.0f} % "
         "au-dessus de la cible. "
-        f"Il reste {projection.remaining_days} jour(s) "
-        f"et {projection.remaining_sessions_count} séance(s) "
-        "planifiée(s). "
+        f"{_remaining(projection.remaining_days, projection.remaining_sessions_count)} "
         + history_note
     )
 
@@ -370,3 +366,11 @@ def _build_history_note(
         "La référence hebdomadaire dispose désormais "
         "d'un historique complet et stable."
     )
+
+
+def _remaining(days: int, sessions: int) -> str:
+    """« Il reste 3 jours et 1 séance prévue. »"""
+
+    day_text = f"{days} jour{'s' if days > 1 else ''}"
+    session_text = f"{sessions} séance{'s' if sessions > 1 else ''} prévue{'s' if sessions > 1 else ''}"
+    return f"Il reste {day_text} et {session_text}."

@@ -184,7 +184,7 @@ def _evaluate_hrv(
             metric="hrv",
             level="unavailable",
             reason=(
-                "Baseline HRV insuffisante "
+                "Norme de VFC insuffisante "
                 "ou mesure indisponible."
             ),
             current_value=metric.current,
@@ -210,8 +210,8 @@ def _evaluate_hrv(
         metric="hrv",
         level=level,
         reason=(
-            f"HRV {metric.percent_delta:+.1f} % "
-            "par rapport à la baseline."
+            f"VFC {_signed(metric.percent_delta)} % "
+            "par rapport à ta norme."
         ),
         current_value=metric.current,
         reference_value=metric.baseline,
@@ -258,8 +258,8 @@ def _evaluate_resting_hr(
         metric="resting_hr",
         level=level,
         reason=(
-            f"FC repos {metric.percent_delta:+.1f} % "
-            "par rapport à la baseline."
+            f"FC repos {_signed(metric.percent_delta)} % "
+            "par rapport à ta norme."
         ),
         current_value=metric.current,
         reference_value=metric.baseline,
@@ -323,11 +323,11 @@ def _evaluate_sleep_duration(
         metric="sleep_duration",
         level=level,
         reason=(
-            f"Sommeil {current_hours:.1f} h"
+            f"Sommeil {_duration(current_hours)}"
             + (
                 (
-                    f", {metric.percent_delta:+.1f} % "
-                    "vs baseline."
+                    f", {_signed(metric.percent_delta)} % "
+                    "par rapport à ta norme."
                 )
                 if metric.percent_delta is not None
                 else "."
@@ -418,8 +418,8 @@ def _evaluate_training_load(
         metric="training_load",
         level=level,
         reason=(
-            f"Balance de charge CTL-ATL : "
-            f"{balance:+.1f}."
+            f"Forme (CTL − ATL) : "
+            f"{_signed(balance)}."
         ),
         current_value=round(
             balance,
@@ -672,3 +672,14 @@ def _base_score(
         COROS_RECOVERY_WEIGHT * recovery
         + (1 - COROS_RECOVERY_WEIGHT) * physiology
     )
+
+
+def _signed(value: float) -> str:
+    """Nombre signé à une décimale, à la française : « +31,7 », « −1,0 »."""
+
+    return f"{value:+.1f}".replace(".", ",").replace("-", "−")
+
+
+def _duration(hours: float) -> str:
+    total = round(hours * 60)
+    return f"{total // 60} h {total % 60:02d}"

@@ -14,6 +14,9 @@ import {
 
 import { DetailRow } from '../../components/ui/DetailPanel'
 
+import { ExerciseSteps } from './ExerciseSteps'
+import { splitExerciseText } from './exerciseText'
+
 import {
   PersonalAdviceSection,
 } from './PersonalAdviceSection'
@@ -532,6 +535,8 @@ function GuidanceStepCard({
       step.title,
     )
 
+  const exercises = step.description ? splitExerciseText(step.description) : null
+
   return (
     <div
       className={[
@@ -564,7 +569,7 @@ function GuidanceStepCard({
           sm:justify-between
         "
       >
-        <div className="min-w-0">
+        <div className="w-full min-w-0 sm:flex-1">
           {showTitle && (
             <p
               className="
@@ -580,7 +585,11 @@ function GuidanceStepCard({
             </p>
           )}
 
-          {step.description && (
+          {exercises ? (
+            <div className={showTitle ? 'mt-2' : ''}>
+              <ExerciseSteps text={exercises} />
+            </div>
+          ) : step.description && (
             <p
               className={[
                 (

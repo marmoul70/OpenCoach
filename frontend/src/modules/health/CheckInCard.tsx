@@ -16,7 +16,7 @@ import {
 } from '../../core/checkin'
 
 const CARD = 'flex h-full flex-col rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5'
-const TITLE = 'text-[14px] font-semibold text-[var(--oc-muted)]'
+const TITLE = 'text-[13px] font-semibold text-[var(--oc-muted)]'
 const SHORT_DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'narrow' })
 const LONG_DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' })
 
@@ -46,7 +46,7 @@ export function CheckInCard({ onOpen }: { onOpen: () => void }) {
 
   if (loading) {
     return (
-      <section aria-label="Ressenti du jour" className={`${CARD} min-h-[300px]`}>
+      <section aria-label="Ressenti du jour" className={`${CARD} min-h-[280px]`}>
         <h2 className={TITLE}>Ressenti du jour</h2>
       </section>
     )
@@ -81,43 +81,37 @@ export function CheckInCard({ onOpen }: { onOpen: () => void }) {
   return (
     <section
       aria-label="Ressenti du jour"
-      className={`${CARD} @container`}
-      style={{ backgroundImage: `radial-gradient(360px 280px at 14% 40%, ${halo}, transparent 70%)` }}
+      className={`${CARD} relative`}
+      style={{ backgroundImage: `radial-gradient(300px 220px at 12% 24%, ${halo}, transparent 70%)` }}
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className={TITLE}>Ressenti du jour</h2>
+      {/* Même mise en page que « Forme du jour », à côté : le visage tient la place de la jauge. */}
+      <div className="flex items-center gap-4 sm:gap-5">
+        <MoodFace score={mood.score} tone={mood.watch ? 'watch' : 'good'} className="h-20 w-20 sm:h-24 sm:w-24" />
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[13px] font-semibold text-[var(--oc-muted)]">Ressenti du jour</h2>
+          <p className={`mt-1 text-[20px] font-bold leading-tight tracking-[-0.02em] lg:text-[22px] ${status.tone === 'warning' ? 'text-[var(--oc-warning)]' : 'text-[var(--oc-text)]'}`}>
+            {status.label}
+          </p>
+          <p className="mt-1.5 text-[14px] leading-snug text-[var(--oc-muted)]">{sentence}</p>
+        </div>
         <button
           type="button"
           onClick={onOpen}
           aria-label="Modifier mon ressenti"
-          className="oc-tap inline-flex h-[34px] items-center gap-1.5 rounded-full bg-[var(--oc-surface-muted)] px-3 text-[13px] font-semibold text-[var(--oc-text)] transition hover:bg-[var(--oc-surface-hover)]"
+          title="Modifier mon ressenti"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center after:absolute after:-inset-1 rounded-full bg-[var(--oc-surface-muted)] text-[var(--oc-accent)] transition hover:bg-[var(--oc-surface-hover)]"
         >
-          <Pencil className="h-3.5 w-3.5 text-[var(--oc-accent)]" aria-hidden="true" />
-          Modifier
+          <Pencil className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      {/* Carte étroite : les notes passent sous le visage. */}
-      <div className="my-auto grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 py-4 @min-[500px]:gap-x-7 @min-[500px]:gap-y-3">
-        <MoodFace
-          score={mood.score}
-          tone={mood.watch ? 'watch' : 'good'}
-          className="h-[88px] w-[88px] @min-[400px]:h-[108px] @min-[400px]:w-[108px] @min-[500px]:row-span-2 @min-[500px]:h-[132px] @min-[500px]:w-[132px]"
-        />
-        <div className="min-w-0 @min-[500px]:self-end">
-          <p className={`text-[25px] font-extrabold leading-[1.1] tracking-[-0.035em] @min-[500px]:text-[30px] ${status.tone === 'warning' ? 'text-[var(--oc-warning)]' : 'text-[var(--oc-text)]'}`}>
-            {status.label}
-          </p>
-          <p className="mt-1.5 text-[14px] leading-[1.45] text-[var(--oc-muted)]">{sentence}</p>
-        </div>
-        <dl className="col-span-2 grid grid-cols-2 gap-5 @min-[500px]:col-span-1 @min-[500px]:self-start">
-          <Rating label="Énergie" value={checkin.energy_rating} Icon={Heart} tint="#fb8fa0" />
-          <Rating label="Bien-être" value={checkin.pain_wellness_rating} Icon={Star} tint="var(--oc-accent)" />
-        </dl>
-      </div>
+      <dl className="mt-4 grid grid-cols-2 gap-2.5">
+        <Rating label="Énergie" value={checkin.energy_rating} Icon={Heart} tint="#fb8fa0" />
+        <Rating label="Bien-être" value={checkin.pain_wellness_rating} Icon={Star} tint="var(--oc-accent)" />
+      </dl>
 
       {days.length > 0 && (
-        <ol aria-label="Tes 7 derniers jours" className="grid grid-cols-7 border-t border-[var(--oc-border)] pt-2.5">
+        <ol aria-label="Tes 7 derniers jours" className="mt-auto grid grid-cols-7 pt-2.5">
           {days.map((day, index) => <WeekDay key={day.day} day={day} today={index === days.length - 1} />)}
         </ol>
       )}
@@ -127,17 +121,17 @@ export function CheckInCard({ onOpen }: { onOpen: () => void }) {
 
 function Rating({ label, value, Icon, tint }: { label: string, value: number, Icon: typeof Heart, tint: string }) {
   return (
-    <div>
-      <div className="flex items-center gap-1.5 text-[14px] font-semibold text-[var(--oc-text)]">
-        <Icon className="h-4 w-4 shrink-0" style={{ color: tint, fill: tint }} aria-hidden="true" />
+    <div className="rounded-[14px] bg-[var(--oc-surface-muted)] px-3 py-2.5">
+      <div className="flex items-center gap-1.5 text-[13px] text-[var(--oc-muted)]">
+        <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: tint, fill: tint }} aria-hidden="true" />
         <dt>{label}</dt>
-        <dd className="ml-auto whitespace-nowrap text-[18px] font-extrabold tabular-nums">
+        <dd className="ml-auto whitespace-nowrap text-[17px] font-bold leading-none tabular-nums text-[var(--oc-text)]">
           {value}<span className="text-[13px] font-medium text-[var(--oc-muted)]"> / 5</span>
         </dd>
       </div>
-      <div className="mt-1.5 grid grid-cols-5 gap-[5px]" aria-hidden="true">
+      <div className="mt-2 grid grid-cols-5 gap-1" aria-hidden="true">
         {[1, 2, 3, 4, 5].map(step => (
-          <span key={step} className="h-2.5 rounded-full" style={{ background: step <= value ? tint : 'color-mix(in srgb, var(--oc-neutral-mark) 28%, transparent)' }} />
+          <span key={step} className="h-2 rounded-full" style={{ background: step <= value ? tint : 'color-mix(in srgb, var(--oc-neutral-mark) 32%, transparent)' }} />
         ))}
       </div>
     </div>
@@ -148,10 +142,10 @@ function WeekDay({ day, today }: { day: CheckInHistoryDay, today: boolean }) {
   const mood = moodOf(day)
   const date = new Date(`${day.day}T12:00:00`)
   return (
-    <li className={`flex flex-col items-center gap-1.5 rounded-[14px] py-2 ${today ? 'bg-[var(--oc-accent-soft)]' : ''}`}>
+    <li className={`flex flex-col items-center gap-1.5 rounded-[12px] py-1.5 ${today ? 'bg-[var(--oc-accent-soft)]' : ''}`}>
       {mood
-        ? <MoodFace score={mood.score} tone={mood.watch ? 'watch' : 'good'} className="h-7 w-7 @min-[500px]:h-8 @min-[500px]:w-8" />
-        : <span aria-hidden="true" className="h-7 w-7 rounded-full border-2 border-dashed border-[var(--oc-border-strong)] @min-[500px]:h-8 @min-[500px]:w-8" />}
+        ? <MoodFace score={mood.score} tone={mood.watch ? 'watch' : 'good'} className="h-7 w-7" />
+        : <span aria-hidden="true" className="h-7 w-7 rounded-full border-2 border-dashed border-[var(--oc-border-strong)]" />}
       <span aria-hidden="true" className={`text-[13px] uppercase leading-none ${today ? 'font-bold text-[var(--oc-accent)]' : 'font-medium text-[var(--oc-muted)]'}`}>
         {SHORT_DAY.format(date)}
       </span>

@@ -583,7 +583,8 @@ bash ./scripts/maintenance/shellcheck.sh
 
 79. ✅ « Ressenti du jour » de Forme refait (version 1.13.0, maquette A « Visage du jour » validée par l'athlète) : `health/CheckInCard.tsx`, visage
    `components/ui/MoodFace.tsx` (bouche selon la moyenne des deux notes), `core/checkin/mood.ts` (orange et jamais souriant si une note ≤ 2 ou maladie ;
-   comparaison au reste de la semaine dès trois jours notés), 7 derniers jours en petits visages. Mise en page selon la largeur de la carte (`@container`).
+   comparaison au reste de la semaine dès trois jours notés), 7 derniers jours en petits visages. Même mise en page et même hauteur
+   que « Forme du jour », à côté (demande de l'athlète, 1.13.1).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

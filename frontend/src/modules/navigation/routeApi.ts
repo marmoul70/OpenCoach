@@ -124,8 +124,26 @@ export async function importGpx(file: File): Promise<RouteDraft> {
   return response.json()
 }
 
-export async function fetchGpx(id: string): Promise<{ blob: Blob, fileName: string }> {
-  const response = await request(`/api/routes/${id}/gpx`, 'Impossible d’exporter le parcours.')
+export interface GpxFile {
+  blob: Blob
+  fileName: string
+}
+
+export async function fetchGpx(id: string): Promise<GpxFile> {
+  return gpxFile(await request(`/api/routes/${id}/gpx`, 'Impossible d’exporter le parcours.'))
+}
+
+/** Trace complète d'une sortie : heure, altitude, FC, cadence, puissance. */
+export async function fetchActivityGpx(activityId: string): Promise<GpxFile> {
+  return gpxFile(await request(`/api/activities/${encodeURIComponent(activityId)}/gpx`, 'Impossible de créer le GPX.'))
+}
+
+/** Range la trace d'une sortie dans « Mes parcours », une seule fois. */
+export async function saveActivityRoute(activityId: string): Promise<{ id: string, name: string, created: boolean, complete: boolean }> {
+  return (await request(`/api/activities/${encodeURIComponent(activityId)}/route`, 'Impossible de ranger ce parcours.', { method: 'POST' })).json()
+}
+
+async function gpxFile(response: Response): Promise<GpxFile> {
   const fileName = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '')?.[1] ?? 'parcours.gpx'
   return { blob: new Blob([await response.arrayBuffer()], { type: 'application/gpx+xml' }), fileName }
 }

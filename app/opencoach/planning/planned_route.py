@@ -7,6 +7,8 @@ que ses deux voisins, le reste d'un GPX importé ne bouge pas.
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from dataclasses import dataclass
 from xml.sax.saxutils import escape, quoteattr
 
@@ -108,6 +110,13 @@ def straight_points(
         )
         for index in range(count)
     ]
+
+
+def gpx_file_name(name: str) -> str:
+    """« Tour du lac » → « tour-du-lac.gpx »."""
+
+    ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return (re.sub(r"[^A-Za-z0-9]+", "-", ascii_name).strip("-").lower() or "parcours") + ".gpx"
 
 
 def build_gpx(name: str, track: list[TrackPoint], waypoints: list[dict]) -> str:

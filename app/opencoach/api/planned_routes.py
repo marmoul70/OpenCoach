@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import re
-import unicodedata
 from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
@@ -17,7 +15,7 @@ from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.models import AthleteProfile, PlannedRoute
 from opencoach.database.session import get_db
 from opencoach.integrations.route_planner import RouteLegError, routed_leg, search_places, straight_leg
-from opencoach.planning.planned_route import TrackPoint, build_gpx, import_route, join_legs, preview, split_track
+from opencoach.planning.planned_route import TrackPoint, build_gpx, gpx_file_name, import_route, join_legs, preview, split_track
 from opencoach.planning.race_course import MAX_GPX_BYTES, GpxError, measure_track
 from opencoach.services.route_suggestions import (
     MAX_DISTANCE_KM,
@@ -404,12 +402,10 @@ def export_gpx(
     db: Session = Depends(get_db),
 ) -> Response:
     route = _load(db, athlete_profile_id, route_id)
-    ascii_name = unicodedata.normalize("NFKD", route.name).encode("ascii", "ignore").decode()
-    file_name = re.sub(r"[^A-Za-z0-9]+", "-", ascii_name).strip("-").lower() or "parcours"
     return Response(
         content=_route_gpx(route),
         media_type="application/gpx+xml",
-        headers={"Content-Disposition": f'attachment; filename="{file_name}.gpx"'},
+        headers={"Content-Disposition": f'attachment; filename="{gpx_file_name(route.name)}"'},
     )
 
 

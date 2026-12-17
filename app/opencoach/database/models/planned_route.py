@@ -22,6 +22,9 @@ class PlannedRoute(Base):
         ForeignKey("athlete_profiles.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
+    # Sortie d'origine, sans clé étrangère : le parcours survit à sa suppression.
+    activity_id: Mapped[UUID | None] = mapped_column(nullable=True)
+
     name: Mapped[str] = mapped_column(String(120), nullable=False)
 
     distance_km: Mapped[float] = mapped_column(Float, nullable=False)

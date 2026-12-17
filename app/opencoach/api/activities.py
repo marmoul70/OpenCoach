@@ -1,7 +1,7 @@
 from datetime import date, datetime, time, timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -636,6 +636,66 @@ def get_activity_detail(
         raise HTTPException(status_code=404, detail="Activité introuvable.")
 
     return _activity_response(db, athlete_profile_id, activity)
+
+
+def _own_activity(db: Session, athlete_profile_id: UUID, activity_id: UUID):
+    from sqlalchemy import select
+
+    from opencoach.database.models import Activity as ActivityModel
+
+    activity = db.scalar(
+        select(ActivityModel).where(
+            ActivityModel.id == activity_id,
+            ActivityModel.athlete_profile_id == athlete_profile_id,
+        )
+    )
+    if activity is None:
+        raise HTTPException(status_code=404, detail="Activité introuvable.")
+    return activity
+
+
+@router.get("/{activity_id}/gpx")
+def export_activity_gpx(
+    activity_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Trace complète de la sortie : heure, altitude, FC, cadence, puissance."""
+    from opencoach.planning.planned_route import gpx_file_name
+    from opencoach.services.activity_route import ActivityRouteError, activity_gpx, route_name
+
+    activity = _own_activity(db, athlete_profile_id, activity_id)
+    try:
+        content = activity_gpx(db, activity)
+    except ActivityRouteError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return Response(
+        content=content,
+        media_type="application/gpx+xml",
+        headers={"Content-Disposition": f'attachment; filename="{gpx_file_name(route_name(activity))}"'},
+    )
+
+
+@router.post("/{activity_id}/route")
+def save_activity_as_route(
+    activity_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Range la trace de la sortie dans « Mes parcours » (une seule fois)."""
+    from opencoach.services.activity_route import ActivityRouteError, is_complete, save_activity_route
+
+    activity = _own_activity(db, athlete_profile_id, activity_id)
+    try:
+        route, created = save_activity_route(db, activity)
+    except ActivityRouteError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {
+        "id": str(route.id),
+        "name": route.name,
+        "created": created,
+        "complete": is_complete(route, activity),
+    }
 
 
 _FETCH_MESSAGES = {

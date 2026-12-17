@@ -18,6 +18,12 @@ export function navigationPath(routeId: string | null): string {
   return routeId ? `${PREFIX}/${routeId}` : PREFIX
 }
 
+/** Ouvre un parcours enregistré, depuis n'importe quel écran. */
+export function openSavedRoute(routeId: string): void {
+  window.history.pushState(null, '', navigationPath(routeId))
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
+
 /** Ouvre la recherche de parcours pour une séance, depuis n'importe quel écran. */
 export function openRouteSuggestion(sessionId: string): void {
   window.history.pushState(null, '', `${navigationPath(SUGGEST_ROUTE)}?for=${encodeURIComponent(sessionId)}`)

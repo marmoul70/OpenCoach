@@ -341,6 +341,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Tu peux quitter la page pendant la recherche, elle continue.',
       'Le calcul ne connaît pas les fermetures, la chasse ou la boue : vérifie sur place.',
       '« Ouvrir un GPX » permet de modifier un parcours reçu ou téléchargé.',
+      'Pour refaire une sortie, ouvre-la dans Activités et touche « Exporter en GPX » : elle arrive dans « Mes parcours ». Son D+ est recalculé sur le tracé, il peut être plus bas que celui de la montre.',
       'Un parcours modifié se renvoie à COROS : supprime d’abord l’ancien dans l’application COROS, elle refuse les doublons.',
     ],
     related: ['maps', 'session', 'races'],

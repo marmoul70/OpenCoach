@@ -575,6 +575,12 @@ bash ./scripts/maintenance/shellcheck.sh
 77. ✅ Durées du débrief écrites comme on les dit (version 1.11.1) : `training/session_execution/readable.py` (« 5 min », « 1 min 33 », « 2 h 07 »,
    virgule décimale), à utiliser pour tout nouveau texte du débrief. Les anciens débriefs sont réécrits à la lecture (`rewrite_stored_text`), jamais recalculés.
 
+78. ✅ Sortie → parcours (version 1.12.0) : « Exporter en GPX » sous le titre d'une sortie (`ActivityDetailPage/ExportGpxButton.tsx`, seulement si
+   elle a une trace GPS) la range dans Navigation → « Mes parcours » (`POST /api/activities/{id}/route`, une seule fois : `planned_routes.activity_id`,
+   migration `e1a3c5d7f9b2`) et donne le fichier complet (`GET /api/activities/{id}/gpx` : heure, altitude, FC, cadence, puissance au format Garmin).
+   Nettoyage dans `planning/activity_track.py` : trous, positions aberrantes, tremblement à l'arrêt. D+ du parcours recalculé sur la trace, donc sous
+   celui de la montre (COROS n'enregistre l'altitude qu'au mètre).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

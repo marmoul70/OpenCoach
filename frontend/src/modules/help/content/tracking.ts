@@ -41,6 +41,15 @@ export const TRACKING_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Garder le parcours d’une sortie (GPX)',
+        steps: [
+          'Ouvre la sortie et touche « Exporter en GPX », sous le titre.',
+          'Le parcours est rangé dans Navigation → « Mes parcours », une seule fois, avec la date de la sortie.',
+          'Le fichier GPX complet t’est aussi proposé : tracé, altitude, heure, et selon ta montre FC, cadence et puissance.',
+          'Le bouton n’apparaît que si la sortie a une trace GPS. Pour une ancienne sortie COROS, récupère d’abord son détail.',
+        ],
+      },
+      {
         title: 'Récupérer les courbes d’une ancienne sortie COROS',
         steps: [
           'Les courbes sont téléchargées seules pour les 3 derniers jours.',

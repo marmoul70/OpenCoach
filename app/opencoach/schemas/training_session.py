@@ -303,6 +303,10 @@ class SessionGuidanceStepResponse(
     interval_rounds: int = 1
     work_total: str | None = None
 
+    # Repère principal (celui de la montre) : "pace", "heart_rate" ou "rpe".
+    guide: str = "heart_rate"
+    cue: str | None = None
+
 
 class SessionPersonalAdviceResponse(
     BaseModel
@@ -320,6 +324,23 @@ class StrengthExerciseResponse(BaseModel):
     avoid: str | None = None
     # Comment respirer pendant l'exercice.
     breath: str | None = None
+
+
+class SessionBriefTileResponse(BaseModel):
+    category: str
+    title: str
+    detail: str
+    text: str
+
+
+class SessionBriefResponse(BaseModel):
+    """L'essentiel d'une séance à faire."""
+
+    key_title: str | None = None
+    key_detail: str | None = None
+    key_alert: bool = False
+    tiles: list[SessionBriefTileResponse] = Field(default_factory=list)
+    fuel_minutes: list[int] = Field(default_factory=list)
 
 
 class SessionGuidanceResponse(
@@ -357,6 +378,9 @@ class SessionGuidanceResponse(
     ] = Field(
         default_factory=list
     )
+
+    # Absent pour une séance déjà faite ou annulée.
+    brief: SessionBriefResponse | None = None
 
     # Séance de renforcement détaillée : sert au mode guidé.
     exercises: list[StrengthExerciseResponse] = Field(default_factory=list)

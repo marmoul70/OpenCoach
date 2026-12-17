@@ -110,7 +110,7 @@ def test_profile_nutrition_values_replace_defaults() -> None:
     )
 
     nutrition = advice["nutrition"].message
-    assert "120 à 120 g" in nutrition
+    assert "120 g de glucides" in nutrition
     assert "Repères par défaut" not in nutrition
 
 

@@ -561,6 +561,17 @@ bash ./scripts/maintenance/shellcheck.sh
    Profil d'une séance (`sessionShape.ts`, `SessionProfile.tsx`) : répétitions et récupérations lues dans `prescription.work_structure`.
    Phases en bleus et gris (`PHASE_COLORS`), jamais les couleurs des zones. Ont disparu : la charge en %, `PlanDayList`, `WeekLoadStrip`, `RaceReadinessLine`.
 
+76. ✅ « Entraînement prévu » refait (version 1.11.0, maquette « OpenCoach — entraînement prévu » validée par l'athlète) :
+   `training/PlannedWorkout/` remplace `SessionGuidancePanel` et `ExerciseSteps`. Dessin de la séance avec temps de passage (`profileTimes`, fin
+   progressive et blocs d'une sortie longue relus dans la consigne : `longRunSegments`), une ligne par étape avec **un seul repère**, celui de la montre
+   (`guide` ; types guidés à l'allure ou au ressenti dans `planning/sessions/watch_guidance.py`, source unique partagée avec l'envoi COROS) ; autres
+   repères, déroulé et conseils dans le panneau de l'étape (`StepPanel`), exercices de renforcement en liste (`ExerciseList`). Règles pures dans
+   `coaching/session_brief.py` (`brief` de `/guidance`, séances à faire seulement) : une consigne à retenir, remplacée par la forme du jour si malade,
+   douleur ou fatigue (`PersonalAdvice.alert`) ; cases « Avant de partir » (eau et prises, chaussures, météo, terrain) ; prises d'une sortie longue
+   tirées des produits en stock, deux produits au plus, caféine gardée pour la course. « Comprendre la séance » (`SessionContext`) garde **tous** les
+   conseils : colonne de droite en PC, bas de section sur téléphone. La fin progressive est une étape à l'écran seulement : COROS et Intervals
+   reçoivent toujours un effort continu (`split_long_run_finish` appelé par l'API, pas par `build_session_guidance`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

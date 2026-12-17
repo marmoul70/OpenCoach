@@ -73,12 +73,15 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     path: '/training',
     intro: 'Touche une séance dans le Plan pour l’ouvrir. Avant : quoi faire et comment. Après : ce que tu as réussi.',
     see: [
-      ['Entraînement prévu', 'Échauffement, cœur de séance et retour au calme, avec durée, fréquence cardiaque, allure et effort visés. L’échauffement dure au moins 20 min et le retour au calme au moins 10 min. Une endurance facile se court d’une traite, sans l’un ni l’autre. Pour les blocs de travail, l’allure visée est précise (une dizaine de secondes au km) ; les allures faciles restent larges. Dans une même semaine, deux séances n’ont jamais la même durée de répétition.'],
+      ['Entraînement prévu', 'Le dessin de la séance avec ses temps de passage, puis une ligne par étape avec le seul repère à suivre. Touche une étape pour voir les autres repères (FC, vitesse, part de ta VMA, effort) et comment faire. L’échauffement dure au moins 20 min et le retour au calme au moins 10 min. Une endurance facile se court d’une traite, sans l’un ni l’autre. Pour les blocs de travail, l’allure visée est précise (une dizaine de secondes au km) ; les allures faciles restent larges. Dans une même semaine, deux séances n’ont jamais la même durée de répétition.'],
       ['Cible sur la montre', 'Seuil 1, seuil, VMA et vitesse : chaque répétition est guidée à l’allure, la FC est rappelée dans les consignes. Échauffement, récupérations, retour au calme et sorties faciles restent guidés à la FC.'],
       ['Déroulé du fractionné', 'Nombre de répétitions, durée de chaque effort, repos entre deux et temps d’effort total. Les mêmes étapes partent sur ta montre. La chaise y apparaît comme une récupération sans cible : les consignes le rappellent.'],
       ['Progression', 'Le nombre de répétitions augmente avec les séances du même type que tu as vraiment faites. Une séance manquée ne fait pas monter d’un cran, et une longue coupure fait redescendre. La veille d’une grosse sortie longue reste facile.'],
-      ['Pour toi', 'Des conseils selon ta forme, la météo, tes chaussures et ta prochaine course.'],
-      ['Conseils & contexte', 'Pourquoi cette séance, sur quel terrain, et les erreurs à éviter. Touche la ligne pour l’ouvrir.'],
+      ['La consigne à retenir', 'Une seule phrase, à côté de l’ampoule. Si tu as signalé une maladie, une douleur ou de la fatigue, elle le dit à la place.'],
+      ['Avant de partir', 'Eau et prises, chaussures, météo et terrain. Touche une case pour le détail ; celle du terrain peut te proposer un parcours.'],
+      ['Prises d’une sortie longue', 'Dès 1 h 15 de séance, des gouttes placent les prises sous le dessin. Les quantités viennent de tes produits en stock ; s’il en manque, la case le dit.'],
+      ['Renforcement', 'Les exercices et leur dose, un par ligne. Touche un exercice pour voir le geste, l’erreur à éviter et le souffle.'],
+      ['Comprendre la séance', 'L’objectif, les conseils pour toi (course, allure, forme), le souffle, le terrain et les erreurs à éviter. À droite sur ordinateur, en bas sur téléphone.'],
       ['Débrief du coach', 'Après validation : objectif respecté ou non, points forts, points d’attention et conseil pour la suite.'],
       ['Ce que tu as pris', 'Compotes, gels et doses de poudre de la séance, retirés de ton stock, et tes glucides par heure.'],
       ['Tes répétitions', 'Pour le seuil 1, le seuil, la VMA et la vitesse : l’allure de chaque répétition face à la cible. Le relief et la chaleur sont pris en compte. Il faut avoir suivi la séance envoyée à la montre (ou appuyé sur « tour » à chaque étape).'],
@@ -243,7 +246,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Récupérer après l’effort', 'Expiration longue pour faire redescendre le souffle.'],
       ['Avant le départ', 'Respiration carrée en quatre temps contre le trac.'],
       ['Souffle', 'Sous chaque exercice de la séance guidée : quand inspirer et quand souffler.'],
-      ['Respiration (consignes)', 'Dans « Conseils & contexte » d’une séance de course : le rythme de souffle qui va avec l’allure.'],
+      ['Respiration (consignes)', 'Dans « Comprendre la séance » d’une séance de course : le rythme de souffle qui va avec l’allure.'],
     ],
     guides: [
       {

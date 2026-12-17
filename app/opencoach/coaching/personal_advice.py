@@ -29,6 +29,8 @@ class PersonalAdvice:
     category: str
     title: str
     message: str
+    # À montrer dans la page même : malade, douleur, fatigue.
+    alert: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +80,27 @@ class EasyPaceReference:
 
 
 @dataclass(frozen=True, slots=True)
+class StockedProduct:
+    """Produit de course qu'il reste dans la réserve de l'athlète."""
+
+    kind: str
+    name: str
+    carbohydrates_g: float
+    servings: float
+    caffeine_mg: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class FuelNeeds:
+    """Besoins d'une séance longue (bornes basse et haute)."""
+
+    minutes: int
+    carbs_g: tuple[int, int]
+    fluids_l: tuple[float, float]
+    sodium_mg: tuple[int, int]
+
+
+@dataclass(frozen=True, slots=True)
 class AthleteAdviceContext:
     age_years: int | None = None
     weight_kg: float | None = None
@@ -93,25 +116,26 @@ class AthleteAdviceContext:
     easy_pace: EasyPaceReference | None = None
     weather: WeatherSummary | None = None
     endurance: EnduranceSummary | None = None
+    stocked_products: tuple[StockedProduct, ...] = ()
 
 
-_UPHILL_TYPES = frozenset(
+UPHILL_TYPES = frozenset(
     {
         "uphill_strength",
         "uphill_strength_endurance",
         "uphill_threshold",
     }
 )
-_TRAIL_TYPES = _UPHILL_TYPES | {"downhill_specificity", "race_specific"}
-_QUALITY_TYPES = _UPHILL_TYPES | {
+_TRAIL_TYPES = UPHILL_TYPES | {"downhill_specificity", "race_specific"}
+_QUALITY_TYPES = UPHILL_TYPES | {
     "threshold",
     "vo2max",
     "speed_development",
     "downhill_specificity",
 }
 _EASY_TYPES = frozenset({"aerobic_easy", "long_endurance", "recovery"})
-_STRENGTH_TYPES = frozenset({"strength_lower_body", "strength_core"})
-_NON_RUNNING_TYPES = _STRENGTH_TYPES | {"rest", "supplementary"}
+STRENGTH_TYPES = frozenset({"strength_lower_body", "strength_core"})
+NON_RUNNING_TYPES = STRENGTH_TYPES | {"rest", "supplementary"}
 
 # Repères par défaut quand le profil ne précise pas les besoins.
 _DEFAULT_CARBS_LONG = (60, 75)
@@ -198,7 +222,7 @@ def _race_advice(
                 f" {goal[0].upper()}{goal[1:]} ; le temps conseillé est "
                 "dans le plan de course."
             )
-    elif session.type in _UPHILL_TYPES and race.elevation_gain_m:
+    elif session.type in UPHILL_TYPES and race.elevation_gain_m:
         message = (
             f"Les {int(race.elevation_gain_m)} m de D+ de {race.name} "
             f"({when}) se gagnent ici : chaque montée travaille la "
@@ -209,7 +233,7 @@ def _race_advice(
             f"Les descentes de {race.name} ({when}) usent les cuisses : "
             "cette séance les prépare à encaisser les chocs."
         )
-    elif session.type in _STRENGTH_TYPES:
+    elif session.type in STRENGTH_TYPES:
         message = (
             f"Le renforcement protège tes jambes pour {race.name} "
             f"({when}) : moins de fatigue musculaire en fin de course."
@@ -251,20 +275,19 @@ def _terrain_advice(
     context: AthleteAdviceContext,
     today: date,
 ) -> PersonalAdvice | None:
-    if session.type in _UPHILL_TYPES:
-        seconds = _longest_work_seconds(session)
+    if session.type in UPHILL_TYPES:
+        seconds = longest_work_seconds(session)
         vma = context.vma_kmh
         if seconds is None or not vma:
             return None
-        low = vma * _UPHILL_SPEED_RATIO[0] * seconds / 3.6
-        high = vma * _UPHILL_SPEED_RATIO[1] * seconds / 3.6
+        low, high = climb_length_m(seconds, vma)
         return PersonalAdvice(
             category="terrain",
             title="La côte à chercher",
             message=(
                 f"Pour des montées de {_format_seconds(seconds)}, il te faut "
-                f"une côte régulière de {_round_to(low, 10)} à "
-                f"{_round_to(high, 10)} m au moins, entre 6 et 10 %. "
+                f"une côte régulière de {low} à "
+                f"{high} m au moins, entre 6 et 10 %. "
                 "Plus raide, passe en marche active rapide ; repère-la "
                 "avant pour ne pas chercher pendant la séance."
             ),
@@ -288,7 +311,7 @@ def _terrain_advice(
             message=message,
         )
 
-    elevation = _planned_elevation(session)
+    elevation = planned_elevation(session)
     if session.type == "long_endurance" and elevation:
         return PersonalAdvice(
             category="terrain",
@@ -303,7 +326,17 @@ def _terrain_advice(
     return None
 
 
-def _longest_work_seconds(session: TrainingSession) -> int | None:
+def climb_length_m(seconds: int, vma_kmh: float) -> tuple[int, int]:
+    """Longueur de côte à chercher pour une montée de cette durée."""
+
+    low, high = (
+        _round_to(vma_kmh * ratio * seconds / 3.6, 10)
+        for ratio in _UPHILL_SPEED_RATIO
+    )
+    return low, high
+
+
+def longest_work_seconds(session: TrainingSession) -> int | None:
     prescription = session.prescription
     structure = (
         prescription.get("work_structure")
@@ -327,7 +360,7 @@ def _longest_work_seconds(session: TrainingSession) -> int | None:
     return longest
 
 
-def _planned_elevation(session: TrainingSession) -> float | None:
+def planned_elevation(session: TrainingSession) -> float | None:
     if session.elevation_gain_m:
         return session.elevation_gain_m
     prescription = session.prescription
@@ -346,14 +379,15 @@ def _planned_elevation(session: TrainingSession) -> float | None:
 # --- Alimentation -------------------------------------------------------------
 
 
-def _nutrition_advice(
+def fuel_needs(
     session: TrainingSession,
     context: AthleteAdviceContext,
-    today: date,
-) -> PersonalAdvice | None:
+) -> FuelNeeds | None:
+    """Eau, glucides et sodium à prévoir ; rien sous 1 h 15."""
+
     minutes = session.duration_minutes or 0
     if (
-        session.type in _NON_RUNNING_TYPES
+        session.type in NON_RUNNING_TYPES
         or minutes < _NUTRITION_MINIMUM_MINUTES
     ):
         return None
@@ -371,20 +405,41 @@ def _nutrition_advice(
         fluids = (fluids[0] + 150, fluids[1] + 250)
     sodium = _range_or_default(context.sodium_per_hour, _DEFAULT_SODIUM_MG)
 
-    carbs_total = (_round_to(carbs[0] * fed_hours, 5), _round_to(carbs[1] * fed_hours, 5))
-    fluids_total = (fluids[0] * hours / 1000, fluids[1] * hours / 1000)
-    sodium_total = (_round_to(sodium[0] * hours, 50), _round_to(sodium[1] * hours, 50))
+    return FuelNeeds(
+        minutes=minutes,
+        carbs_g=(_round_to(carbs[0] * fed_hours, 5), _round_to(carbs[1] * fed_hours, 5)),
+        fluids_l=(fluids[0] * hours / 1000, fluids[1] * hours / 1000),
+        sodium_mg=(_round_to(sodium[0] * hours, 50), _round_to(sodium[1] * hours, 50)),
+    )
+
+
+def _between(low: str, high: str) -> str:
+    """« 60 à 75 », ou « 110 » quand les deux bornes sont les mêmes."""
+
+    return low if low == high else f"{low} à {high}"
+
+
+def _nutrition_advice(
+    session: TrainingSession,
+    context: AthleteAdviceContext,
+    today: date,
+) -> PersonalAdvice | None:
+    needs = fuel_needs(session, context)
+    if needs is None:
+        return None
+    minutes = needs.minutes
     gels = (
-        max(1, math.floor(carbs_total[0] / 25)),
-        max(1, math.ceil(carbs_total[1] / 25)),
+        max(1, math.floor(needs.carbs_g[0] / 25)),
+        max(1, math.ceil(needs.carbs_g[1] / 25)),
     )
 
     message = (
-        f"Sur {_format_duration(minutes)} : {carbs_total[0]} à {carbs_total[1]} g "
-        f"de glucides (environ {gels[0]} à {gels[1]} gels ou l'équivalent "
-        f"en boisson), {_format_liters(fluids_total[0])} à "
-        f"{_format_liters(fluids_total[1])} L d'eau et {sodium_total[0]} à "
-        f"{sodium_total[1]} mg de sodium. Commence à manger dès 30-45 min, "
+        f"Sur {_format_duration(minutes)} : "
+        f"{_between(*(str(value) for value in needs.carbs_g))} g "
+        f"de glucides (environ {_between(*(str(value) for value in gels))} gels ou l'équivalent "
+        f"en boisson), {_between(*(_format_liters(value) for value in needs.fluids_l))} L d'eau et "
+        f"{_between(*(str(value) for value in needs.sodium_mg))} mg de sodium. "
+        "Commence à manger dès 30-45 min, "
         "puis par petites prises toutes les 20-30 min."
     )
     race = context.next_race
@@ -428,36 +483,54 @@ def _range_or_default(
 # --- Chaussures ---------------------------------------------------------------
 
 
+def suggested_shoe(
+    session: TrainingSession,
+    context: AthleteAdviceContext,
+) -> ShoeSummary | None:
+    """Paire à prendre : route ou trail, la préférée puis la moins usée."""
+
+    if session.type in NON_RUNNING_TYPES:
+        return None
+    category = "trail" if wants_trail(session) else "road"
+    candidates = [shoe for shoe in context.shoes if shoe.category == category]
+    return min(
+        candidates,
+        key=lambda shoe: (not shoe.preferred, shoe.distance_km),
+        default=None,
+    )
+
+
+def wants_trail(session: TrainingSession) -> bool:
+    return (
+        session.type in _TRAIL_TYPES
+        or session.sport_type in {"TrailRun", "Trail"}
+        or bool(planned_elevation(session))
+    )
+
+
+def shoe_is_worn(shoe: ShoeSummary) -> bool:
+    return bool(
+        shoe.warning_distance_km
+        and shoe.distance_km >= shoe.warning_distance_km
+    )
+
+
 def _shoe_advice(
     session: TrainingSession,
     context: AthleteAdviceContext,
     today: date,
 ) -> PersonalAdvice | None:
-    if session.type in _NON_RUNNING_TYPES or not context.shoes:
+    shoe = suggested_shoe(session, context)
+    if shoe is None:
         return None
-
-    wants_trail = (
-        session.type in _TRAIL_TYPES
-        or session.sport_type in {"TrailRun", "Trail"}
-        or bool(_planned_elevation(session))
-    )
-    category = "trail" if wants_trail else "road"
-    candidates = [shoe for shoe in context.shoes if shoe.category == category]
-    if not candidates:
-        return None
-    candidates.sort(key=lambda shoe: (not shoe.preferred, shoe.distance_km))
-    shoe = candidates[0]
 
     reason = (
         "accroche et protection pour le D+ et les sentiers"
-        if category == "trail"
+        if shoe.category == "trail"
         else "amorti pour le bitume et les sorties faciles"
     )
     message = f"{shoe.label} : {reason}."
-    if (
-        shoe.warning_distance_km
-        and shoe.distance_km >= shoe.warning_distance_km
-    ):
+    if shoe_is_worn(shoe):
         message += (
             f" Elle a déjà {int(shoe.distance_km)} km : vérifie l'usure "
             "de la semelle et de l'amorti."
@@ -472,13 +545,20 @@ def _shoe_advice(
 # --- Météo --------------------------------------------------------------------
 
 
+def is_rainy(weather: WeatherSummary) -> bool:
+    return (
+        weather.max_precipitation_probability is not None
+        and weather.max_precipitation_probability >= 60
+    ) or weather.total_precipitation_mm >= 2
+
+
 def _weather_advice(
     session: TrainingSession,
     context: AthleteAdviceContext,
     today: date,
 ) -> PersonalAdvice | None:
     weather = context.weather
-    if weather is None or session.type in _NON_RUNNING_TYPES:
+    if weather is None or session.type in NON_RUNNING_TYPES:
         return None
 
     notes: list[str] = []
@@ -499,12 +579,8 @@ def _weather_advice(
             f"Jusqu'à {weather.max_temperature_c:.0f} °C : pars tôt le "
             "matin, bois plus et ralentis si la fréquence cardiaque dérive"
         )
-    rainy = (
-        weather.max_precipitation_probability is not None
-        and weather.max_precipitation_probability >= 60
-    ) or weather.total_precipitation_mm >= 2
-    if rainy:
-        trail = session.type in _TRAIL_TYPES or bool(_planned_elevation(session))
+    if is_rainy(weather):
+        trail = session.type in _TRAIL_TYPES or bool(planned_elevation(session))
         notes.append(
             "Pluie annoncée : veste légère, et prudence dans les "
             "descentes et sur les racines mouillées"
@@ -560,6 +636,7 @@ def _form_advice(
                 "Tu as signalé être malade : annule la séance ou "
                 "inverse-la avec une plus facile. On reprend quand ça va mieux."
             ),
+            alert=True,
         )
 
     if tired or sore or overloaded:
@@ -577,6 +654,7 @@ def _form_advice(
                 f"{reason} : inverse la séance avec une plus facile, "
                 "ou annule-la."
             ),
+            alert=True,
         )
 
     fresh = (
@@ -623,7 +701,7 @@ def _pace_advice(
         f"Tes {reference.activity_count} dernières sorties faciles sur route : "
         f"{pace}{heart_rate}. "
     )
-    if session.type == "long_endurance" and _planned_elevation(session):
+    if session.type == "long_endurance" and planned_elevation(session):
         message += (
             "Avec du D+, l'allure n'est plus un repère : fie-toi à la "
             "fréquence cardiaque et à l'aisance respiratoire."
@@ -671,7 +749,7 @@ def _profile_advice(
     age = context.age_years
     if age is None or age < 40:
         return None
-    if session.type in _STRENGTH_TYPES:
+    if session.type in STRENGTH_TYPES:
         return PersonalAdvice(
             category="profile",
             title="Après 40 ans",

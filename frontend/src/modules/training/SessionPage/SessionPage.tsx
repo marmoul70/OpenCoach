@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
+import { DetailRow } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
 import { useIsDesktop } from '../../../core/layout/useIsDesktop'
 import { ActivityEquipmentCard } from '../../activities/ActivityDetailPage/ActivityEquipmentCard'
@@ -24,10 +25,14 @@ import { FuelCard } from '../../nutrition/stock/FuelCard'
 import { openSessionPage } from '../sessionRoute'
 import { ActivitySection } from '../TrainingDetails/ActivitySection'
 import { DebriefSection } from '../TrainingDetails/DebriefSection'
-import { TrainingGuidanceContent } from '../TrainingDetails/parts'
+import { PlannedWorkout } from '../PlannedWorkout/PlannedWorkout'
+import { SessionContext } from '../PlannedWorkout/SessionContext'
+import { GuidanceState } from '../TrainingDetails/parts'
 import { isFutureTrainingSession } from '../TrainingDetails/utils'
 import { TrainingSessionActions } from '../TrainingSessionActions'
 import { useTrainingSessions } from '../trainingStore'
+import { formatMinutes } from '../plan/weekLoad'
+import type { SessionGuidance } from '../sessionGuidanceApi'
 import type { TrainingSession } from '../types'
 
 import { plannedVsActual } from './plannedVsActual'
@@ -148,30 +153,54 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
           )}
           <div className={`min-w-0 ${completed ? 'order-9' : 'order-4'}`}>
             <section className={CARD} aria-label={isRest ? 'Consignes' : 'Entraînement prévu'}>
-              <h2 className={CARD_TITLE}>{isRest ? 'Consignes' : 'Entraînement prévu'}</h2>
-              <div className="mt-3">
-                <GuidedStrengthButton
-                  session={session}
-                  exercises={page.guidance?.exercises ?? []}
-                  onComplete={async () => {
-                    await page.complete()
-                    toast({ type: 'success', title: 'Séance faite', message: 'Elle compte dans ta semaine.' })
-                  }}
-                />
-                {session.status === 'planned' && page.guidance?.drills && (
-                  <DrillsButton routine={page.guidance.drills} label="Gammes de fin d’échauffement" className="mb-4 w-full justify-center" />
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className={CARD_TITLE}>{isRest ? 'Consignes' : 'Entraînement prévu'}</h2>
+                {!isRest && session.durationMinutes > 0 && (
+                  <strong className="text-[16px] tabular-nums text-[var(--oc-text)]">{formatMinutes(session.durationMinutes)}</strong>
                 )}
-                <TrainingGuidanceContent
-                  loading={page.loadingGuidance}
-                  guidance={page.guidance}
-                  error={page.guidanceError}
-                />
+              </div>
+              <div className="mt-2">
+                <GuidanceState loading={page.loadingGuidance} guidance={page.guidance} error={page.guidanceError}>
+                  {guidance => (
+                    <>
+                      {isRest
+                        ? <SessionContext guidance={guidance} />
+                        : (
+                            <PlannedWorkout
+                              session={session}
+                              guidance={guidance}
+                              start={(
+                                <GuidedStrengthButton
+                                  session={session}
+                                  exercises={guidance.exercises ?? []}
+                                  onComplete={async () => {
+                                    await page.complete()
+                                    toast({ type: 'success', title: 'Séance faite', message: 'Elle compte dans ta semaine.' })
+                                  }}
+                                />
+                              )}
+                              drills={session.status === 'planned' && guidance.drills
+                                ? <DrillsButton routine={guidance.drills} label="Gammes de fin d’échauffement" className="" />
+                                : null}
+                            />
+                          )}
+                      {!isRest && !desktop && <UnderstandRow guidance={guidance} title={session.title} />}
+                    </>
+                  )}
+                </GuidanceState>
               </div>
             </section>
           </div>
         </div>
 
         <div className="contents lg:block lg:min-w-0 lg:space-y-4">
+          {desktop && !isRest && !completed && page.guidance && (
+            <section className={CARD} aria-label="Comprendre la séance">
+              <h2 className={CARD_TITLE}>Comprendre la séance</h2>
+              <p className="mt-2 text-[14px] leading-[1.55] text-[var(--oc-muted)]">{page.guidance.coach_rationale}</p>
+              <UnderstandRow guidance={page.guidance} title={session.title} label="Objectif, souffle et conseils pour toi" />
+            </section>
+          )}
           {rows.length > 0 && (
             <div className="order-2 min-w-0">
               <section className={CARD} aria-label="Prévu et réalisé">
@@ -249,6 +278,19 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
         </div>
       </div>
     </div>
+  )
+}
+
+
+/** Ligne qui ouvre l'objectif, les conseils, le terrain et les erreurs à éviter. */
+function UnderstandRow({ guidance, title, label = 'Comprendre la séance' }: { guidance: SessionGuidance, title: string, label?: string }) {
+  const hint = label === 'Comprendre la séance'
+    ? `Objectif, ${guidance.session_type.startsWith('strength') ? '' : 'souffle '}et conseils pour toi`.replace(', et', ' et')
+    : undefined
+  return (
+    <DetailRow label={label} hint={hint} eyebrow={title} title="Comprendre la séance" className="mt-5">
+      <SessionContext guidance={guidance} />
+    </DetailRow>
   )
 }
 

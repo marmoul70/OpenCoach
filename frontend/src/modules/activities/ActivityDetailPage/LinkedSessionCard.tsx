@@ -15,7 +15,11 @@ import {
 import { DetailRow } from '../../../components/ui/DetailPanel'
 import { openSessionPage } from '../../training/sessionRoute'
 import { DebriefSection } from '../../training/TrainingDetails/DebriefSection'
-import { TrainingGuidanceContent } from '../../training/TrainingDetails/parts'
+import { SessionContext } from '../../training/PlannedWorkout/SessionContext'
+import { ExerciseList } from '../../training/PlannedWorkout/ExerciseList'
+import { listExercises } from '../../training/PlannedWorkout/exercises'
+import { StepList } from '../../training/PlannedWorkout/StepList'
+import { GuidanceState } from '../../training/TrainingDetails/parts'
 
 import { CARD, CARD_TITLE } from './styles'
 
@@ -76,7 +80,16 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
       </div>
 
       <DetailRow label="Consignes données par le coach" eyebrow="Séance du coach" title={session.title} className="mt-4">
-        <TrainingGuidanceContent loading={loadingGuidance} guidance={guidance} error={guidanceError} contextInline />
+        <GuidanceState loading={loadingGuidance} guidance={guidance} error={guidanceError}>
+          {value => (
+            <div className="space-y-6">
+              {listExercises(value).length > 0
+                ? <ExerciseList guidance={value} title={session.title} />
+                : <StepList guidance={value} zone={2} onWatch={false} title={session.title} />}
+              <SessionContext guidance={value} />
+            </div>
+          )}
+        </GuidanceState>
       </DetailRow>
     </section>
   )

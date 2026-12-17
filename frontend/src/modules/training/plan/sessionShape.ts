@@ -30,8 +30,14 @@ interface Target {
   pace_slowest_seconds_per_km?: number | null
 }
 
+/** `raised` : même zone que le reste, mais un peu plus vite (fin progressive d'une sortie longue). */
+export interface ProfileSegment extends ZoneSegment {
+  raised?: boolean
+}
+
 interface Block {
   phase?: string
+  description?: string | null
   duration_minutes?: number | null
   intensity?: { targets?: Target[] }
 }
@@ -87,12 +93,59 @@ function repetitionSegments(session: TrainingSession): ZoneSegment[] | null {
   return segments.length > 1 && segments.length <= MAX_BARS ? segments : null
 }
 
-export function profileSegments(session: TrainingSession): ZoneSegment[] {
+const FINISH = /(\d+) dernières min (?:en endurance active|à l'effort du jour J)/
+const LONG_BLOCKS = /(\d+) × (\d+) min [^.]*?récup (\d+) min/
+
+/** Sortie longue : fin plus rapide ou blocs au milieu, écrits dans la consigne. */
+function longRunSegments(session: TrainingSession, base: ZoneSegment): ProfileSegment[] | null {
+  if (session.type !== 'long_endurance') return null
+  const text = blocksOf(session).find(block => block.phase === 'main')?.description ?? ''
+  const { zone, minutes } = base
+
+  const finish = Number(FINISH.exec(text)?.[1] ?? 0)
+  if (finish && finish < minutes) return [{ zone, minutes: minutes - finish }, { zone, minutes: finish, raised: true }]
+
+  const blocks = LONG_BLOCKS.exec(text)
+  if (!blocks) return null
+  const [count, work, rest] = blocks.slice(1).map(Number)
+  const free = minutes - count * work - (count - 1) * rest
+  if (free <= 0) return null
+  const before = text.includes('après 30 min faciles') ? Math.min(30, free) : free / 2
+  return [
+    { zone, minutes: before },
+    ...Array.from({ length: count }, (_, index): ProfileSegment[] => [
+      ...(index > 0 ? [{ zone, minutes: rest }] : []),
+      { zone, minutes: work, raised: true },
+    ]).flat(),
+    { zone, minutes: free - before },
+  ].filter(segment => segment.minutes > 0)
+}
+
+export function profileSegments(session: TrainingSession): ProfileSegment[] {
   const blocks = blocksOf(session).filter(block => (block.duration_minutes ?? 0) > 0)
   const base = sessionZoneSegments(session)
   const repetitions = repetitionSegments(session)
-  if (!repetitions || base.length !== blocks.length) return base
-  return base.flatMap((segment, index) => (blocks[index].phase === 'main' ? repetitions : [segment]))
+  if (base.length !== blocks.length) return base
+  return base.flatMap((segment, index) => (
+    blocks[index].phase === 'main' ? repetitions ?? longRunSegments(session, segment) ?? [segment] : [segment]
+  ))
+}
+
+/** Temps de passage sous le profil : départ, début et fin du travail, arrivée (position en %). */
+export function profileTimes(session: TrainingSession): { percent: number, text: string }[] {
+  const clock = (minutes: number) => `${Math.floor(minutes / 60)}:${String(Math.round(minutes % 60)).padStart(2, '0')}`
+  const blocks = blocksOf(session).filter(block => (block.duration_minutes ?? 0) > 0)
+  const total = blocks.reduce((sum, block) => sum + (block.duration_minutes ?? 0), 0) || session.durationMinutes
+  if (!total) return []
+  const times = [{ percent: 0, text: clock(0) }]
+  let elapsed = 0
+  for (const block of blocks.slice(0, -1)) {
+    elapsed += block.duration_minutes ?? 0
+    const percent = elapsed / total * 100
+    // Trop près du précédent ou de l'arrivée : les textes se toucheraient.
+    if (percent - times[times.length - 1].percent >= 12 && percent <= 80) times.push({ percent, text: clock(elapsed) })
+  }
+  return [...times, { percent: 100, text: clock(total) }]
 }
 
 /** Repères sous le profil : « Échauffement 20 min », « Travail 23 min », « Calme 12 min ». */

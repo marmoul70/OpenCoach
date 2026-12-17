@@ -79,7 +79,8 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
             ))}
           </dl>
         )}
-        {!isRest && <div className="mt-5"><ZoneBar session={session} /></div>}
+        {/* À faire : le profil complet est dans « Entraînement prévu », juste en dessous. */}
+        {!isRest && session.status !== 'planned' && <div className="mt-5"><ZoneBar session={session} /></div>}
         <div className="mt-3"><IntervalsSyncStatus session={session} header /></div>
       </div>
     </section>

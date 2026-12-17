@@ -1,502 +1,6 @@
 /* =========================================================
-   OpenCoach - Workout Cockpit V3
-   Scoped to TrainingDetails only.
+   OpenCoach - Page d'une séance : sortie à associer et débrief.
    ========================================================= */
-
-
-/* ---------------------------------------------------------
-   Root
-   --------------------------------------------------------- */
-
-
-/* ---------------------------------------------------------
-   HERO
-   --------------------------------------------------------- */
-
-
-/* Header session */
-
-
-/* ---------------------------------------------------------
-   SUMMARY METRICS
-   --------------------------------------------------------- */
-
-
-/* Séparateurs entre métriques */
-
-
-/* ---------------------------------------------------------
-   MAIN DISCLOSURE SECTIONS
-   --------------------------------------------------------- */
-
-
-/* Summary */
-
-
-/*
- * Fine accent line for open section
- */
-
-
-/* Content */
-
-
-/* ---------------------------------------------------------
-   GENERIC DAISYUI CLEANUP INSIDE WORKOUT ONLY
-   --------------------------------------------------------- */
-
-/* Spinner */
-
-/* ---------------------------------------------------------
-   GUIDANCE = TIMELINE
-   --------------------------------------------------------- */
-
-.training-guidance-v3 {
-  position: relative;
-
-  display: flex;
-  flex-direction: column;
-
-  gap: 0;
-}
-
-.training-guidance-v3 > div:first-child {
-  position: relative;
-}
-
-
-/* Vertical rail */
-
-.training-guidance-v3 > div:first-child::before {
-  content: "";
-
-  position: absolute;
-
-  top: 20px;
-  bottom: 20px;
-  left: 13px;
-
-  width: 1px;
-
-  background:
-    linear-gradient(
-      to bottom,
-      rgb(46 91 255 / 0.35),
-      rgb(148 163 184 / 0.15)
-    );
-}
-
-
-/* Stage */
-
-.training-guidance-v3__stage {
-  position: relative;
-
-  padding: 4px 0 18px 42px !important;
-
-  border: 0 !important;
-}
-
-.training-guidance-v3__stage:last-child {
-  padding-bottom: 4px !important;
-}
-
-.training-guidance-v3__stage > div:first-child {
-  position: relative;
-
-  margin: 0 0 8px !important;
-
-  min-height: 28px;
-}
-
-
-/* Stage number */
-
-.training-guidance-v3__stage > div:first-child > span:first-child {
-  position: absolute;
-
-  left: -42px;
-  top: 0;
-
-  width: 28px !important;
-  height: 28px !important;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid rgb(46 91 255 / 0.18);
-
-  background: var(--oc-accent-soft) !important;
-
-  color: var(--oc-accent) !important;
-
-  font-size: 13px !important;
-  font-weight: 750 !important;
-}
-
-[data-theme="dark"]
-.training-guidance-v3__stage > div:first-child > span:first-child {
-  border-color: rgb(46 91 255 / 0.22);
-
-  background: rgb(46 91 255 / 0.09) !important;
-
-  color: var(--oc-accent) !important;
-}
-
-
-/* Stage title */
-
-.training-guidance-v3__stage h3 {
-  font-size: 13px !important;
-  font-weight: 700 !important;
-
-  color: var(--oc-text) !important;
-}
-
-[data-theme="dark"]
-.training-guidance-v3__stage h3 {
-  color: var(--oc-text) !important;
-}
-
-
-/* ---------------------------------------------------------
-   GUIDANCE STEPS
-   --------------------------------------------------------- */
-
-.training-guidance-v3__step {
-  position: relative;
-
-  padding: 11px 12px !important;
-
-  border: 1px solid var(--oc-border) !important;
-  border-radius: 10px !important;
-
-  background: var(--oc-surface-muted) !important;
-}
-
-[data-theme="dark"]
-.training-guidance-v3__step {
-  border-color: var(--oc-border) !important;
-
-  background: var(--oc-surface-muted) !important;
-}
-
-.training-guidance-v3__step p {
-  font-size: 13px !important;
-  line-height: 1.55 !important;
-}
-
-.training-guidance-v3__step p:first-child {
-  font-size: 13px !important;
-  font-weight: 650 !important;
-
-  color: var(--oc-text) !important;
-}
-
-[data-theme="dark"]
-.training-guidance-v3__step p:first-child {
-  color: var(--oc-text) !important;
-}
-
-
-/* Nested interval blocks */
-.training-guidance-v3__step
-.rounded-xl.border {
-  border-radius: 9px !important;
-  border-color: var(--oc-border) !important;
-
-  background: white !important;
-}
-
-[data-theme="dark"]
-.training-guidance-v3__step
-.rounded-xl.border {
-  border-color: var(--oc-border) !important;
-
-  background: rgb(0 0 0 / 0.12) !important;
-}
-
-
-/* ---------------------------------------------------------
-   COACH CONTEXT
-   --------------------------------------------------------- */
-
-.training-guidance-v3 > details {
-  margin-top: 12px !important;
-}
-
-.training-guidance-v3 section {
-  border-radius: 10px !important;
-}
-
-.training-guidance-v3 section[class*="border-emerald-500"] {
-  border-color: rgb(46 91 255 / 0.16) !important;
-  background: rgb(46 91 255 / 0.055) !important;
-}
-
-
-/* ---------------------------------------------------------
-   ACTIVITY MATCHING
-   --------------------------------------------------------- */
-
-
-/* Activity cards */
-
-
-/* Selected activity */
-
-
-/* ---------------------------------------------------------
-   Debrief
-   --------------------------------------------------------- */
-
-
-/* ---------------------------------------------------------
-   Mobile
-   --------------------------------------------------------- */
-
-@media (max-width: 639px) {
-
-  .training-guidance-v3__stage {
-    padding-left: 38px !important;
-  }
-
-  .training-guidance-v3__stage
-  > div:first-child
-  > span:first-child {
-    left: -38px;
-  }
-
-}
-
-
-/* ---------------------------------------------------------
-   Desktop
-   --------------------------------------------------------- */
-
-
-/* =========================================================
-   OPENCOACH WORKOUT COCKPIT V3 STEP 2
-   Timeline / Activity matching / Debrief
-   ========================================================= */
-
-
-/* ---------------------------------------------------------
-   PLAN DE SÉANCE
-   --------------------------------------------------------- */
-
-.training-guidance-v3 {
-  gap: 14px;
-}
-
-
-/*
- * Plus de gros séparateurs DaisyUI entre les étapes.
- */
-.training-guidance-v3 > div:first-child {
-  border: 0 !important;
-}
-
-.training-guidance-v3__stage {
-  border: 0 !important;
-}
-
-
-/*
- * Numéro de l'étape = point de timeline.
- */
-.training-guidance-v3__stage
-> div:first-child
-> span:first-child {
-  z-index: 2;
-
-  box-shadow:
-    0 0 0 4px var(--oc-surface);
-}
-
-[data-theme="dark"]
-.training-guidance-v3__stage
-> div:first-child
-> span:first-child {
-  box-shadow:
-    0 0 0 4px var(--oc-surface);
-}
-
-
-/*
- * Étape principale légèrement plus marquée.
- */
-.training-guidance-v3__stage:nth-child(2)
-.training-guidance-v3__step {
-  border-color:
-    rgb(46 91 255 / 0.18) !important;
-
-  background:
-    linear-gradient(
-      135deg,
-      rgb(46 91 255 / 0.06),
-      transparent 60%
-    ),
-    var(--oc-surface-muted) !important;
-}
-
-[data-theme="dark"]
-.training-guidance-v3__stage:nth-child(2)
-.training-guidance-v3__step {
-  background:
-    linear-gradient(
-      135deg,
-      rgb(46 91 255 / 0.07),
-      transparent 60%
-    ),
-    var(--oc-surface-muted) !important;
-}
-
-
-/*
- * Titre d'étape.
- */
-.training-guidance-v3__stage
-> div:first-child {
-  display: flex;
-
-  align-items: center;
-
-  min-height: 28px;
-}
-
-.training-guidance-v3__stage
-> div:first-child
-h3 {
-  margin: 0;
-
-  font-size: 13px !important;
-}
-
-
-/*
- * Les cartes d'exécution deviennent plus plates.
- */
-.training-guidance-v3__step {
-  box-shadow: none;
-
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
-}
-
-
-/*
- * Titre et durée.
- */
-.training-guidance-v3__step
-> div:first-child {
-  align-items: center !important;
-}
-
-.training-guidance-v3__step
-> div:first-child
-> p {
-  font-size: 13px !important;
-}
-
-
-/*
- * Badge durée transformé en méta-information.
- */
-[data-theme="dark"]
-/* ---------------------------------------------------------
-   CONSEILS DU COACH
-   --------------------------------------------------------- */
-
-.workout-coach-context {
-  margin-top: 4px !important;
-
-  border:
-    1px solid var(--oc-border) !important;
-
-  border-radius: 11px !important;
-
-  background: transparent !important;
-}
-
-[data-theme="dark"]
-.workout-coach-context {
-  border-color:
-    var(--oc-border) !important;
-}
-
-
-/*
- * Objectif = élément prioritaire.
- */
-.workout-objective-card {
-  position: relative;
-
-  overflow: hidden;
-
-  border:
-    1px solid rgb(46 91 255 / 0.16) !important;
-
-  border-radius: 10px !important;
-
-  background:
-    linear-gradient(
-      135deg,
-      rgb(46 91 255 / 0.08),
-      rgb(46 91 255 / 0.025)
-    ) !important;
-
-  padding:
-    12px !important;
-}
-
-[data-theme="dark"]
-.workout-objective-card {
-  background:
-    linear-gradient(
-      135deg,
-      rgb(46 91 255 / 0.09),
-      rgb(46 91 255 / 0.025)
-    ) !important;
-}
-
-
-/*
- * Sections Pourquoi / Terrain / Conseils
- * ressemblent maintenant à des lignes de lecture.
- */
-.workout-coach-context
-> div
-> section:not(.workout-objective-card) {
-  padding:
-    0 !important;
-
-  border: 0 !important;
-
-  background:
-    transparent !important;
-}
-
-.workout-coach-context
-> div
-> section:not(:last-child) {
-  padding-bottom:
-    12px !important;
-
-  border-bottom:
-    1px solid var(--oc-border) !important;
-}
-
-[data-theme="dark"]
-.workout-coach-context
-> div
-> section:not(:last-child) {
-  border-bottom-color:
-    var(--oc-border) !important;
-}
-
 
 /* ---------------------------------------------------------
    ACTIVITÉ RÉALISÉE
@@ -524,7 +28,6 @@ h3 {
     var(--oc-surface) !important;
 }
 
-
 /*
  * Header de la section.
  */
@@ -533,7 +36,6 @@ h3 {
   padding:
     12px 13px !important;
 }
-
 
 /*
  * Carte d'activité.
@@ -568,7 +70,6 @@ h3 {
     var(--oc-surface-muted) !important;
 }
 
-
 /*
  * Hover.
  */
@@ -579,7 +80,6 @@ h3 {
   background:
     rgb(46 91 255 / 0.035) !important;
 }
-
 
 /*
  * Activité sélectionnée.
@@ -594,7 +94,6 @@ h3 {
   box-shadow:
     inset 3px 0 0 var(--oc-accent) !important;
 }
-
 
 /*
  * Titre activité.
@@ -615,7 +114,6 @@ p.font-semibold {
     var(--oc-text) !important;
 }
 
-
 /*
  * Données activité.
  */
@@ -624,7 +122,6 @@ p.font-semibold {
   font-size:
     13px !important;
 }
-
 
 /*
  * Best match = petit signal vert.
@@ -674,7 +171,6 @@ p.font-semibold {
     rgb(100 116 139 / 0.55) !important;
 }
 
-
 /* ---------------------------------------------------------
    DÉBRIEFING COACH
    --------------------------------------------------------- */
@@ -715,7 +211,6 @@ p.font-semibold {
     var(--oc-surface-muted) !important;
 }
 
-
 /*
  * Titre Débriefing coach.
  */
@@ -729,7 +224,6 @@ p.font-semibold {
   color:
     var(--oc-accent) !important;
 }
-
 
 /*
  * Objectif analysé.
@@ -753,7 +247,6 @@ p.font-semibold {
   color:
     var(--oc-text) !important;
 }
-
 
 /*
  * Texte principal du coach.
@@ -780,7 +273,6 @@ p.font-semibold {
     var(--oc-text-secondary) !important;
 }
 
-
 /*
  * Points forts.
  */
@@ -792,14 +284,6 @@ ul {
   line-height:
     1.5;
 }
-
-
-/*
- * Badge statut debrief.
- */
-/* ---------------------------------------------------------
-   ERROR / EMPTY STATES
-   --------------------------------------------------------- */
 
 /* ---------------------------------------------------------
    MOBILE
@@ -837,261 +321,6 @@ ul {
 
 }
 
-
-/* =========================================================
-   OPENCOACH WORKOUT COCKPIT V3 FINAL
-   ========================================================= */
-
-
-/* ---------------------------------------------------------
-   TYPOGRAPHIE GLOBALE
-   --------------------------------------------------------- */
-
-
-/* ---------------------------------------------------------
-   HERO : meilleure hiérarchie
-   --------------------------------------------------------- */
-
-
-/* Statut séance */
-
-/* ---------------------------------------------------------
-   BARRE MÉTRIQUES
-   --------------------------------------------------------- */
-
-
-/* ---------------------------------------------------------
-   ACCORDÉONS
-   --------------------------------------------------------- */
-
-
-/* ---------------------------------------------------------
-   TIMELINE
-   --------------------------------------------------------- */
-
-.training-guidance-v3
-> div:first-child::before {
-  left:
-    13.5px;
-}
-
-.training-guidance-v3__stage {
-  padding-bottom:
-    20px !important;
-}
-
-
-/*
- * Le cœur de séance doit être immédiatement visible.
- */
-.training-guidance-v3__stage:nth-child(2)
-> div:first-child
-h3 {
-  color:
-    var(--oc-accent) !important;
-}
-
-[data-theme="dark"]
-.training-guidance-v3__stage:nth-child(2)
-> div:first-child
-h3 {
-  color:
-    var(--oc-accent) !important;
-}
-
-
-/* ---------------------------------------------------------
-   ÉTAPES
-   --------------------------------------------------------- */
-
-.training-guidance-v3__step {
-  padding:
-    12px 13px !important;
-}
-
-.training-guidance-v3__step
-> p {
-  color:
-    #64748b !important;
-}
-
-[data-theme="dark"]
-.training-guidance-v3__step
-> p {
-  color:
-    var(--oc-muted) !important;
-}
-
-
-/* ---------------------------------------------------------
-   BLOCS INTERVALLES
-   --------------------------------------------------------- */
-
-.training-guidance-v3__step
-.rounded-xl.border {
-  margin-top:
-    10px !important;
-
-  overflow:
-    hidden;
-
-  border-radius:
-    9px !important;
-}
-
-
-/*
- * Bloc effort.
- */
-.training-guidance-v3__step
-.rounded-xl.border
-> div {
-  padding:
-    10px 11px !important;
-}
-
-
-/*
- * Labels Effort / Récupération.
- */
-.training-guidance-v3__step
-.rounded-xl.border
-.text-xs.font-semibold.uppercase {
-  font-size:
-    13px !important;
-
-  letter-spacing: normal !important;
-
-  color:
-    var(--oc-accent) !important;
-}
-
-
-/*
- * Valeur principale.
- */
-.training-guidance-v3__step
-.rounded-xl.border
-.text-base.font-bold {
-  font-size:
-    13px !important;
-
-  font-weight:
-    700 !important;
-}
-
-
-/* ---------------------------------------------------------
-   CIBLES D'INTENSITÉ
-   --------------------------------------------------------- */
-
-[data-theme="dark"]
-/* ---------------------------------------------------------
-   CONSEILS / CONTEXTE
-   --------------------------------------------------------- */
-
-.workout-coach-context
-> div {
-  padding:
-    13px !important;
-}
-
-
-/*
- * Les icônes coach deviennent de petits blocs visuels.
- */
-.workout-coach-context
-section
-> div:first-child
-> span:first-child {
-  display:
-    flex;
-
-  width:
-    28px;
-
-  height:
-    28px;
-
-  flex-shrink:
-    0;
-
-  align-items:
-    center;
-
-  justify-content:
-    center;
-
-  border-radius:
-    8px;
-
-  background:
-    rgb(46 91 255 / 0.07);
-
-  color:
-    var(--oc-accent);
-}
-
-[data-theme="dark"]
-.workout-coach-context
-section
-> div:first-child
-> span:first-child {
-  background:
-    rgb(46 91 255 / 0.08);
-
-  color:
-    var(--oc-accent);
-}
-
-
-/* Texte conseils */
-
-.workout-coach-context
-section p,
-.workout-coach-context
-section li {
-  font-size:
-    13px !important;
-
-  line-height:
-    1.55 !important;
-
-  color:
-    #64748b !important;
-}
-
-[data-theme="dark"]
-.workout-coach-context
-section p,
-[data-theme="dark"]
-.workout-coach-context
-section li {
-  color:
-    var(--oc-muted) !important;
-}
-
-
-/* ---------------------------------------------------------
-   WARNINGS
-   --------------------------------------------------------- */
-
-.workout-coach-context
-section[class*="border-amber-500"] {
-  border:
-    1px solid rgb(245 158 11 / 0.16) !important;
-
-  background:
-    rgb(245 158 11 / 0.045) !important;
-
-  border-radius:
-    10px !important;
-
-  padding:
-    11px !important;
-}
-
-
 /* ---------------------------------------------------------
    ACTIVITÉS
    --------------------------------------------------------- */
@@ -1107,7 +336,6 @@ section[class*="border-amber-500"] {
   transform:
     translateY(-1px);
 }
-
 
 /*
  * Activité sélectionnée : vrai signal visuel.
@@ -1135,7 +363,6 @@ section[class*="border-amber-500"] {
     var(--oc-accent);
 }
 
-
 /*
  * Informations secondaires.
  */
@@ -1144,11 +371,6 @@ section[class*="border-amber-500"] {
   color:
     var(--oc-muted) !important;
 }
-
-
-/*
- * Score matching.
- */
 /* ---------------------------------------------------------
    FEEL STARS
    --------------------------------------------------------- */
@@ -1158,7 +380,6 @@ svg {
   flex-shrink:
     0;
 }
-
 
 /* ---------------------------------------------------------
    VALIDATION
@@ -1183,7 +404,6 @@ svg {
     translateY(0);
 }
 
-
 /* ---------------------------------------------------------
    DEBRIEF
    --------------------------------------------------------- */
@@ -1193,7 +413,6 @@ svg {
     0 1px 2px rgb(15 23 42 / 0.025);
 }
 
-
 /*
  * Points forts / axes d'amélioration.
  */
@@ -1202,11 +421,6 @@ svg {
   margin-top:
     14px;
 }
-
-
-/*
- * Titres secondaires.
- */
 /*
  * Listes débrief.
  */
@@ -1224,38 +438,11 @@ svg {
     var(--oc-muted) !important;
 }
 
-
-/* ---------------------------------------------------------
-   EMPTY STATES
-   --------------------------------------------------------- */
-
-
-/* ---------------------------------------------------------
-   SCROLL
-   --------------------------------------------------------- */
-
-
 /* ---------------------------------------------------------
    MOBILE
    --------------------------------------------------------- */
 
 @media (max-width: 639px) {
-
-  .training-guidance-v3__stage {
-    padding-bottom:
-      16px !important;
-  }
-
-  .training-guidance-v3__step {
-    padding:
-      10px 11px !important;
-  }
-
-  .workout-coach-context
-  > div {
-    padding:
-      11px !important;
-  }
 
   .workout-activity-card {
     transform:
@@ -1263,26 +450,6 @@ svg {
   }
 
 }
-
-
-/* ---------------------------------------------------------
-   REDUCED MOTION
-   --------------------------------------------------------- */
-
-@media (prefers-reduced-motion: reduce) {
-
-  .training-guidance-v3 * {
-    transition:
-      none !important;
-  }
-
-}
-
-
-/* ---------------------------------------------------------
-   SESSION SUMMARY — métriques lisibles
-   --------------------------------------------------------- */
-
 
 /* ---------------------------------------------------------
    ACTIVITY MATCH — lecture des données
@@ -1309,7 +476,6 @@ svg {
   font-size: 13px !important;
   font-variant-numeric: tabular-nums;
 }
-
 
 /* ---------------------------------------------------------
    DEBRIEF — hiérarchie et confort de lecture
@@ -1350,126 +516,5 @@ svg {
 
   .workout-debrief-card {
     padding: 12px !important;
-  }
-}
-
-
-/* ---------------------------------------------------------
-   GUIDAGE — étapes et consignes plus lisibles
-   --------------------------------------------------------- */
-
-.training-guidance-v3__stage-title {
-  color: var(--oc-text) !important;
-  font-size: 13px !important;
-  font-weight: 750 !important;
-  letter-spacing: normal !important;
-}
-
-.training-guidance-v3__stage:nth-child(2)
-.training-guidance-v3__stage-title {
-  color: var(--oc-accent) !important;
-}
-
-.training-guidance-v3__step {
-  padding: 13px 15px !important;
-}
-
-.training-guidance-v3__step-title {
-  color: var(--oc-text) !important;
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
-  line-height: 1.45 !important;
-}
-
-.training-guidance-v3__step-description {
-  color: var(--oc-text-secondary) !important;
-  font-size: 13px !important;
-  line-height: 1.65 !important;
-}
-
-.training-guidance-v3__interval {
-  margin-top: 13px !important;
-  padding-top: 12px !important;
-}
-
-.training-guidance-v3__interval > div:first-child > div > p:last-child {
-  color: var(--oc-text) !important;
-  font-size: 14px !important;
-  font-weight: 750 !important;
-  font-variant-numeric: tabular-nums;
-}
-
-.training-guidance-v3__interval > div:first-child > p {
-  color: var(--oc-text-secondary) !important;
-  font-size: 13px !important;
-  font-variant-numeric: tabular-nums;
-}
-
-.training-guidance-v3__targets {
-  gap: 9px 12px !important;
-  padding-top: 11px !important;
-}
-
-.training-guidance-v3__target-value > span:last-child {
-  color: var(--oc-text) !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  font-variant-numeric: tabular-nums;
-}
-
-.training-guidance-v3__step > div > div > span {
-  font-size: 13px !important;
-}
-
-.workout-coach-context > div {
-  padding: 16px !important;
-  gap: 18px !important;
-}
-
-.workout-coach-context .workout-objective-card {
-  padding: 15px !important;
-}
-
-.workout-coach-context .workout-objective-card p:last-child {
-  font-size: 13px !important;
-  line-height: 1.65 !important;
-}
-
-.workout-coach-context section > div > h3 {
-  font-size: 13px !important;
-}
-
-.workout-coach-context section > div + div,
-.workout-coach-context section > p,
-.workout-coach-context section ul {
-  color: var(--oc-text-secondary) !important;
-  font-size: 13px !important;
-  line-height: 1.7 !important;
-}
-
-.workout-coach-context section li {
-  padding-block: 2px;
-}
-
-@media (max-width: 639px) {
-  .training-guidance-v3__step {
-    padding: 10px 11px !important;
-  }
-
-  .training-guidance-v3__step-title {
-    font-size: 13px !important;
-  }
-
-  .training-guidance-v3__step-description {
-    font-size: 13px !important;
-  }
-
-  .training-guidance-v3__interval > div:first-child > div > p:last-child {
-    font-size: 13px !important;
-  }
-
-  .workout-coach-context > div {
-    padding: 12px !important;
-    gap: 15px !important;
   }
 }

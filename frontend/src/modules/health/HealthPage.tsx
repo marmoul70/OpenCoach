@@ -174,6 +174,8 @@ export function HealthPage({
         type: 'error',
         title: 'Synchro COROS impossible',
         message: reason instanceof Error ? reason.message : 'Réessaie dans quelques minutes.',
+        actionLabel: 'Réessayer',
+        onAction: () => void handleSync(),
       })
     } finally {
       setSyncing(false)

@@ -8,7 +8,9 @@ import {
 } from 'lucide-react'
 
 import {
+  useEffect,
   useImperativeHandle,
+  useRef,
   useState,
   type Ref,
 } from 'react'
@@ -26,6 +28,7 @@ import {
 } from '../../components/ui/ToastProvider'
 
 import { isPendingInProgress } from './corosAction'
+import { openSessionPage } from './sessionRoute'
 import type {
   TrainingSession,
 } from './types'
@@ -53,14 +56,21 @@ export function CorosWorkoutAction({
   const [confirmationOpen, setConfirmationOpen] = useState(false)
   const [confirmedNoDuplicate, setConfirmedNoDuplicate] = useState(false)
 
+  function open() {
+    if (saving || isPendingInProgress(session)) return
+    setConfirmedNoDuplicate(false)
+    setConfirmationOpen(true)
+  }
+
   // Appelé depuis le menu des actions de la séance.
-  useImperativeHandle(ref, () => ({
-    open: () => {
-      if (saving || isPendingInProgress(session)) return
-      setConfirmedNoDuplicate(false)
-      setConfirmationOpen(true)
-    },
-  }))
+  useImperativeHandle(ref, () => ({ open }))
+
+  // Et depuis « Réessayer » : toujours avec l'état à jour de la séance.
+  const openRef = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    openRef.current = open
+    return () => { openRef.current = null }
+  })
 
   const normalizedSport = session.sportType
     .trim()
@@ -170,7 +180,17 @@ export function CorosWorkoutAction({
         message: error instanceof Error
           ? error.message
           : 'Une erreur inattendue est survenue.',
+        actionLabel: 'Réessayer',
+        // Repasse par la confirmation : elle évite un doublon si l'envoi est incertain.
+        onAction: () => {
+          if (openRef.current) openRef.current()
+          else openSessionPage(session.id)
+        },
       })
+      // Le plan garde le résultat de l'essai : la confirmation en dépend.
+      window.dispatchEvent(
+        new Event(TRAINING_SESSION_UPDATED_EVENT),
+      )
     } finally {
       setSaving(false)
     }

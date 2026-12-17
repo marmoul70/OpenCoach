@@ -39,7 +39,7 @@ export function SendToCorosButton({ send, disabled = false, className = '' }: {
         message: 'Il apparaît dans « Parcours » de l’application COROS d’ici quelques minutes. Synchronise ensuite ta montre.',
       })
     } catch (reason) {
-      toast({ type: 'error', title: 'Parcours non envoyé', message: reason instanceof Error ? reason.message : 'Envoi à COROS impossible.' })
+      toast({ type: 'error', title: 'Parcours non envoyé', message: reason instanceof Error ? reason.message : 'Envoi à COROS impossible.', actionLabel: 'Réessayer', onAction: () => void run() })
     } finally {
       setSending(false)
     }

@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { useToast } from '../../components/ui/ToastProvider'
+
 import {
   fetchCorosConnection,
   pollCorosOAuth,
@@ -52,6 +54,7 @@ export function CorosSection() {
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
   const [syncing, setSyncing] = useState(false)
+  const { toast, dismissToast } = useToast()
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [availableTools, setAvailableTools] = useState<CorosAvailableTool[]>([])
@@ -152,17 +155,25 @@ export function CorosSection() {
     setSyncing(true)
     setError(null)
     setMessage(null)
+    const progress = toast({
+      type: 'loading',
+      title: 'Import COROS en cours',
+      message: 'Historique et récupération. Cela peut prendre quelques minutes.',
+    })
     try {
       const result = await syncCorosHistory()
       const total = Object.values(result.imported_snapshots).reduce((sum, count) => sum + count, 0)
       const activities = result.imported_snapshots.activities ?? 0
       const skipped = result.skipped.length ? ` Éléments ignorés : ${result.skipped.join(', ')}.` : ''
       setMessage(`Import terminé : ${activities} activité(s) et ${total} instantanés enregistrés (${result.start_date} → ${result.end_date}).${skipped}`)
+      toast({ type: 'success', title: 'Import COROS terminé' })
       const refreshed = await fetchCorosConnection()
       setConnection(refreshed)
     } catch (reason) {
       setError(errorMessage(reason))
+      toast({ type: 'error', title: 'Import COROS impossible', message: errorMessage(reason) })
     } finally {
+      dismissToast(progress)
       setSyncing(false)
     }
   }
@@ -214,21 +225,6 @@ export function CorosSection() {
 
   return (
     <>
-      {syncing && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed right-5 top-5 z-[100] flex max-w-sm items-start gap-3 rounded-xl border border-[var(--oc-accent)]/30 bg-[#0c0e10] px-4 py-3 text-white shadow-2xl"
-        >
-          <LoaderCircle className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-[var(--oc-accent)]" />
-          <div>
-            <p className="text-sm font-semibold">Import COROS en cours</p>
-            <p className="mt-1 text-[13px] leading-5 text-[var(--oc-muted-soft)]">
-              Récupération de ton historique et de tes données de récupération. Cela peut prendre quelques minutes.
-            </p>
-          </div>
-        </div>
-      )}
       <div className="space-y-5 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">

@@ -1,5 +1,6 @@
 import {
   cleanup,
+  fireEvent,
   render,
   screen,
 } from '@testing-library/react'
@@ -13,39 +14,12 @@ import {
 
 import {
   WeekOutlookCard,
-  WeekOutlookList,
 } from './WeekOutlookCard'
 
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
-})
-
-
-describe('WeekOutlookList', () => {
-  it('affiche les éléments du coach', () => {
-    render(
-      <WeekOutlookList
-        items={[
-          {
-            category: 'key_session',
-            title: 'Séance clé',
-            message: 'Force en montée, lundi.',
-          },
-        ]}
-      />,
-    )
-
-    expect(screen.getByText('Le mot du coach')).toBeTruthy()
-    expect(screen.getByText('Force en montée, lundi.')).toBeTruthy()
-  })
-
-  it('ne rend rien sans élément', () => {
-    const { container } = render(<WeekOutlookList items={[]} />)
-
-    expect(container.innerHTML).toBe('')
-  })
 })
 
 
@@ -58,7 +32,7 @@ describe('WeekOutlookCard', () => {
           {
             category: 'long_run',
             title: 'Sortie longue',
-            message: 'Dimanche : 2 h 30.',
+            message: 'Dimanche : 2 h 30, plus longue que la précédente.',
           },
         ],
       }),
@@ -67,9 +41,19 @@ describe('WeekOutlookCard', () => {
 
     render(<WeekOutlookCard weekStart="2026-12-07" />)
 
-    expect(await screen.findByText('Dimanche : 2 h 30.')).toBeTruthy()
+    // Une ligne dans la page, le message entier dans le panneau.
+    fireEvent.click(await screen.findByRole('button', { name: /Le mot du coach.*Sortie longue : Dimanche/ }))
+    expect(screen.getByText('Dimanche : 2 h 30, plus longue que la précédente.')).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledWith(
       '/api/coach/weeks/2026-12-07/outlook',
     )
+  })
+
+  it('ne rend rien sans élément', async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ items: [] }) }))
+    vi.stubGlobal('fetch', fetchMock)
+    const { container } = render(<WeekOutlookCard weekStart="2026-12-07" />)
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
+    expect(container.innerHTML).toBe('')
   })
 })

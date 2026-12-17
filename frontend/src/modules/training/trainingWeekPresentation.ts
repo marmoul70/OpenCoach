@@ -182,62 +182,14 @@ export function formatTrainingPhase(
 }
 
 
-export function formatTrainingWeekRange(
-  start: string,
-  end: string,
-): string {
-  const startDate = new Date(
-    `${start}T12:00:00`,
-  )
-
-  const endDate = new Date(
-    `${end}T12:00:00`,
-  )
-
-  const startDay =
-    new Intl.DateTimeFormat(
-      'fr-FR',
-      {
-        day: 'numeric',
-      },
-    ).format(
-      startDate,
-    )
-
-  const endDateFormatted =
-    new Intl.DateTimeFormat(
-      'fr-FR',
-      {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      },
-    ).format(
-      endDate,
-    )
-
-  return (
-    `Semaine du ${startDay} au ${endDateFormatted}`
-  )
-}
-
-
-export function humanizeWeeklyTrainingStatus(
-  status: string,
-): string {
-  if (status === 'aligned') {
-    return 'Semaine dans la cible'
-  }
-
-  if (status === 'under_target') {
-    return 'Charge sous la cible'
-  }
-
-  if (status === 'over_target') {
-    return 'Charge au-dessus de la cible'
-  }
-
-  return 'Cible en cours d’évaluation'
+/** « 14 – 20 déc. » ou « 28 déc. – 3 janv. ». */
+export function formatShortWeekRange(start: string, end: string): string {
+  const from = new Date(`${start}T12:00:00`)
+  const to = new Date(`${end}T12:00:00`)
+  const full = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+  return from.getMonth() === to.getMonth()
+    ? `${from.getDate()} – ${full.format(to)}`
+    : `${full.format(from)} – ${full.format(to)}`
 }
 
 

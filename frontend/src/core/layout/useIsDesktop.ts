@@ -1,19 +1,23 @@
 import { useEffect, useState } from 'react'
 
-/** Même seuil que `lg:` de Tailwind. */
-const DESKTOP = '(min-width: 1024px)'
-
-/** Vrai sur un écran de PC (≥ 1024 px), suit le redimensionnement. */
-export function useIsDesktop(): boolean {
-  const [desktop, setDesktop] = useState(
-    () => typeof window.matchMedia !== 'function' || window.matchMedia(DESKTOP).matches,
+/** Vrai quand la fenêtre fait au moins `width` px ; suit le redimensionnement. */
+export function useMinWidth(width: number): boolean {
+  const query = `(min-width: ${width}px)`
+  const [matches, setMatches] = useState(
+    () => typeof window.matchMedia !== 'function' || window.matchMedia(query).matches,
   )
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
-    const query = window.matchMedia(DESKTOP)
-    const update = () => setDesktop(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  return desktop
+    const media = window.matchMedia(query)
+    const update = () => setMatches(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [query])
+  return matches
+}
+
+/** Vrai sur un écran de PC (≥ 1024 px, même seuil que `lg:` de Tailwind). */
+export function useIsDesktop(): boolean {
+  return useMinWidth(1024)
 }

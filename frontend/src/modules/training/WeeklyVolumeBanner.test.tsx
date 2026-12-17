@@ -21,7 +21,7 @@ const volume = (overrides: Partial<WeeklyVolume> = {}): WeeklyVolume => ({
 function show(value: WeeklyVolume, editable = true) {
   vi.mocked(fetchWeeklyVolume).mockResolvedValue(value)
   const onWeekChanged = vi.fn()
-  const view = render(<WeeklyVolumeBanner weekStart="2027-01-04" editable={editable} onWeekChanged={onWeekChanged} />)
+  const view = render(<WeeklyVolumeBanner weekStart="2027-01-04" editable={editable} onWeekChanged={onWeekChanged}>À venir</WeeklyVolumeBanner>)
   return { ...view, onWeekChanged }
 }
 
@@ -41,7 +41,7 @@ describe('WeeklyVolumeBanner', () => {
   it('refait la semaine avec le temps choisi', async () => {
     vi.mocked(decideWeeklyVolume).mockResolvedValue(volume({ plannedMinutes: 240, overrun: false, decision: 'reduced' }))
     const { onWeekChanged } = show(volume())
-    fireEvent.click(await screen.findByText('Pas le temps de tout faire ?'))
+    fireEvent.click(await screen.findByText('Moins de temps ?'))
     fireEvent.click(screen.getByRole('button', { name: '4 h' }))
     await waitFor(() => expect(onWeekChanged).toHaveBeenCalledTimes(1))
     expect(decideWeeklyVolume).toHaveBeenCalledWith('2027-01-04', 'reduced', 240)
@@ -58,7 +58,7 @@ describe('WeeklyVolumeBanner', () => {
 
   it('reste utilisable pour une semaine ordinaire', async () => {
     show(volume({ plannedMinutes: 280, overrun: false }))
-    expect(await screen.findByText('Pas le temps de tout faire ?')).toBeTruthy()
+    expect(await screen.findByText('Moins de temps ?')).toBeTruthy()
     expect(screen.queryByText(/Grosse semaine/)).toBeNull()
   })
 
@@ -69,7 +69,7 @@ describe('WeeklyVolumeBanner', () => {
     cleanup()
     const { container } = show(volume({ hasPlan: false, plannedMinutes: 200, overrun: false }))
     await waitFor(() => expect(fetchWeeklyVolume).toHaveBeenCalledTimes(2))
-    expect(container.textContent).toBe('')
+    expect(container.textContent).toBe('À venir')
   })
 
   it('propose des durées sous le programme et pas encore faites', () => {

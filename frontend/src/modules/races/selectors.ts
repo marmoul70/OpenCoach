@@ -61,34 +61,3 @@ export function getNextPrimaryRace(
       race.priority === 'primary',
   )
 }
-
-export function getTrainingRacesBeforeNextPrimary(
-  races: Race[],
-  today = new Date(),
-): Race[] {
-  const nextPrimaryRace =
-    getNextPrimaryRace(
-      races,
-      today,
-    )
-
-  if (!nextPrimaryRace) {
-    return []
-  }
-
-  const primaryDate =
-    new Date(
-      `${nextPrimaryRace.date}T12:00:00`,
-    )
-
-  return getUpcomingRaces(
-    races,
-    today,
-  ).filter(
-    (race) =>
-      race.priority === 'training'
-      && new Date(
-        `${race.date}T12:00:00`,
-      ) < primaryDate,
-  )
-}

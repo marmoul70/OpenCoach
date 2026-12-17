@@ -1,6 +1,5 @@
 /**
- * Altitudes du parcours GPX d'une course, pour dessiner son vrai profil en
- * filigrane. null tant que rien n'est chargé, ou sans parcours importé.
+ * Altitudes du parcours GPX d'une course, pour dessiner son vrai profil. null tant que rien n'est chargé, ou sans parcours importé.
  */
 
 import {
@@ -21,9 +20,11 @@ export function useRaceProfile(
   useEffect(() => {
     let active = true
 
-    fetchRaceCourse(raceId)
+    const load = () => fetchRaceCourse(raceId)
       .then((course) => {
-        if (!active || !course) {
+        if (!active) return
+        if (!course) {
+          setProfile(null)
           return
         }
 
@@ -34,11 +35,18 @@ export function useRaceProfile(
         setProfile(values.length >= 2 ? { raceId, values } : null)
       })
       .catch(() => {
-        // Filigrane décoratif : sans parcours, le relief reste générique.
+        // Dessin décoratif : sans parcours, pas de profil.
       })
+
+    const onCourse = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === raceId) void load()
+    }
+    void load()
+    window.addEventListener('opencoach:race-course-updated', onCourse)
 
     return () => {
       active = false
+      window.removeEventListener('opencoach:race-course-updated', onCourse)
     }
   }, [raceId])
 

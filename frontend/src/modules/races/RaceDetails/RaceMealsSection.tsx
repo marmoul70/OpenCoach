@@ -8,11 +8,7 @@ import { useEffect, useState } from 'react'
 
 import { SidePanel } from '../../../components/ui/SidePanel'
 import { fetchRaceMeals, type RaceMeal, type RaceMeals } from '../raceMealsApi'
-
-function clock(value: string) {
-  const [hours, minutes] = value.split(':')
-  return minutes === '00' ? `${Number(hours)} h` : `${Number(hours)} h ${minutes}`
-}
+import { clock } from './raceTiles'
 
 function dayName(value: string) {
   return new Date(`${value}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -39,6 +35,36 @@ function MealRow({ meal }: { meal: RaceMeal }) {
   )
 }
 
+/** Le menu complet, dans un panneau. */
+export function RaceMealsView({ menu }: { menu: RaceMeals }) {
+  return (
+    <>
+      <p className="px-1 text-[14px] text-[var(--oc-text-secondary)]">{menu.summary}</p>
+      {menu.start_assumed && (
+        <p className="mt-1 px-1 text-[13px] text-[var(--oc-muted)]">Départ supposé à 8 h : indique l’heure de départ sur la page de la course pour caler les repas.</p>
+      )}
+      <div className="mt-3 space-y-3">
+        {menu.days.map(day => (
+          <div key={day.date} className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 pb-1">
+            <h3 className="text-[15px] font-bold text-[var(--oc-text)]">
+              {day.label} <span className="font-medium text-[var(--oc-muted)]">· {dayName(day.date)}</span>
+            </h3>
+            <p className="text-[13px] text-[var(--oc-muted)]">{day.advice}</p>
+            <ul className="mt-1">
+              {day.meals.map(meal => <MealRow key={meal.time + meal.title} meal={meal} />)}
+            </ul>
+          </div>
+        ))}
+        <ul className="list-disc space-y-1 rounded-[10px] bg-[var(--oc-surface-muted)] py-2.5 pl-7 pr-3 text-[13px] text-[var(--oc-text-secondary)]">
+          {menu.weight_assumed && <li>Quantités pour 70 kg : indique ton poids dans ton profil pour les ajuster.</li>}
+          {menu.notes.map(note => <li key={note}>{note}</li>)}
+        </ul>
+      </div>
+    </>
+  )
+}
+
+/** Carte à toucher (page Nutrition) ; la page d'une course a sa propre tuile. */
 export function RaceMealsSection({ raceId, startTime }: { raceId: string, startTime?: string | null }) {
   const [menu, setMenu] = useState<RaceMeals | null>(null)
   const [open, setOpen] = useState(false)
@@ -73,27 +99,7 @@ export function RaceMealsSection({ raceId, startTime }: { raceId: string, startT
 
       {open && (
         <SidePanel open eyebrow="Nutrition" title="Tes repas avant la course" onClose={() => setOpen(false)}>
-          <p className="px-1 text-[14px] text-[var(--oc-text-secondary)]">{menu.summary}</p>
-          {menu.start_assumed && (
-            <p className="mt-1 px-1 text-[13px] text-[var(--oc-muted)]">Départ supposé à 8 h : indique l’heure de départ sur la page de la course pour caler les repas.</p>
-          )}
-          <div className="mt-3 space-y-3">
-            {menu.days.map(day => (
-              <div key={day.date} className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 pb-1">
-                <h3 className="text-[15px] font-bold text-[var(--oc-text)]">
-                  {day.label} <span className="font-medium text-[var(--oc-muted)]">· {dayName(day.date)}</span>
-                </h3>
-                <p className="text-[13px] text-[var(--oc-muted)]">{day.advice}</p>
-                <ul className="mt-1">
-                  {day.meals.map(meal => <MealRow key={meal.time + meal.title} meal={meal} />)}
-                </ul>
-              </div>
-            ))}
-            <ul className="list-disc space-y-1 rounded-[10px] bg-[var(--oc-surface-muted)] py-2.5 pl-7 pr-3 text-[13px] text-[var(--oc-text-secondary)]">
-              {menu.weight_assumed && <li>Quantités pour 70 kg : indique ton poids dans ton profil pour les ajuster.</li>}
-              {menu.notes.map(note => <li key={note}>{note}</li>)}
-            </ul>
-          </div>
+          <RaceMealsView menu={menu} />
         </SidePanel>
       )}
     </section>

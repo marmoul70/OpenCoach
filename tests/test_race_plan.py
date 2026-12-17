@@ -1,5 +1,6 @@
 from datetime import date
 
+from opencoach.planning.race_nutrition import NutritionProductInput
 from opencoach.planning.race_plan import (
     RacePlanInput,
     TrailReference,
@@ -122,3 +123,19 @@ def test_short_trail_estimate_uses_a_higher_share_of_vma():
     assert 70 <= short[1] <= 80
     # Format long inchangé : 61,6 km-effort à 48-55 % de VMA.
     assert long == (450, 515)
+
+
+def test_tiles_get_first_hour_cap_and_fuel_in_short() -> None:
+    plan = build_race_plan(race(), today=TODAY)
+    assert plan.first_hour_max_bpm == 149
+    assert (plan.fuel.carbs_min_per_hour, plan.fuel.carbs_max_per_hour) == (60, 75)
+    assert plan.fuel.quantities == ()
+
+    gel = NutritionProductInput("gel", "Gel test", 25)
+    counted = build_race_plan(race(nutrition_products=(gel,), carbohydrates_per_hour=60), today=TODAY)
+    assert counted.fuel.carbs_min_per_hour == counted.fuel.carbs_max_per_hour
+    assert [(item.kind, item.name) for item in counted.fuel.quantities] == [("gel", "Gel test")]
+
+    # Moins de 1 h 15 : rien à emporter.
+    short = build_race_plan(race(distance_km=8, elevation_gain_m=0, target_time_minutes=45), today=TODAY)
+    assert short.fuel is None

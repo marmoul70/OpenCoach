@@ -2,7 +2,6 @@
 import type {
   Race,
   RaceStatus,
-  RaceType,
 } from '../types'
 
 
@@ -35,24 +34,6 @@ export function daysUntil(
 }
 
 
-export function formatDateLong(
-  value: string,
-): string {
-  return new Intl.DateTimeFormat(
-    'fr-FR',
-    {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    },
-  ).format(
-    new Date(
-      `${value}T12:00:00`,
-    ),
-  )
-}
-
-
 export function formatDateShort(
   value: string,
 ): string {
@@ -68,23 +49,6 @@ export function formatDateShort(
       `${value}T12:00:00`,
     ),
   )
-}
-
-
-export function formatRaceType(
-  value: RaceType,
-): string {
-  const labels: Record<
-    RaceType,
-    string
-  > = {
-    trail: 'Trail',
-    road: 'Route',
-    ultra: 'Ultra',
-    other: 'Autre',
-  }
-
-  return labels[value]
 }
 
 

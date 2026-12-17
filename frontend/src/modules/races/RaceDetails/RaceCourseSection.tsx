@@ -12,6 +12,8 @@ import {
 import { createPortal } from 'react-dom'
 
 import { SendToCorosButton } from '../../../components/ui/SendToCorosButton'
+import { ActionMenu } from '../../../components/ui/ActionMenu'
+import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { SidePanel } from '../../../components/ui/SidePanel'
 import { sendRaceCourseToCoros } from '../../../core/integrations/corosRoutes'
 
@@ -80,9 +82,14 @@ function km(value: number): string {
 export function RaceCourseSection({
   race,
   canEdit = true,
+  passagesOpen,
+  onPassagesChange,
 }: {
   race: CourseRace
   canEdit?: boolean
+  /** Panneau des tronçons piloté par la tuile « Passages » ; sinon une ligne l'ouvre ici. */
+  passagesOpen?: boolean
+  onPassagesChange?: (open: boolean) => void
 }) {
   const raceId = race.id
   const [course, setCourse] = useState<RaceCourse | null>(null)
@@ -90,7 +97,10 @@ export function RaceCourseSection({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
-  const [panelOpen, setPanelOpen] = useState(false)
+  const [ownPanelOpen, setOwnPanelOpen] = useState(false)
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const panelOpen = passagesOpen ?? ownPanelOpen
+  const setPanelOpen = onPassagesChange ?? setOwnPanelOpen
   const [searchOpen, setSearchOpen] = useState(false)
   const input = useRef<HTMLInputElement | null>(null)
 
@@ -129,14 +139,15 @@ export function RaceCourseSection({
   }
 
   async function remove() {
-    if (!window.confirm('Supprimer le parcours importé ?')) return
     setBusy(true)
     setError(null)
     try {
       await deleteRaceCourse(raceId)
       setCourse(null)
+      setRemoveOpen(false)
       window.dispatchEvent(new CustomEvent('opencoach:race-course-updated', { detail: raceId }))
     } catch (reason) {
+      setRemoveOpen(false)
       setError(reason instanceof Error ? reason.message : 'Suppression impossible.')
     } finally {
       setBusy(false)
@@ -222,107 +233,99 @@ export function RaceCourseSection({
   return (
     <section
       aria-label="Parcours"
-      className="space-y-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5"
+      className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]"
     >
       {fileInput}
+      <RaceCourseMap course={course} selected={selected} className="h-[210px] w-full sm:h-[260px]" />
 
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[15px] font-bold text-[var(--oc-text)]">Parcours</p>
-          <p className="truncate text-[13px] text-[var(--oc-muted)]">{course.file_name}</p>
-        </div>
-        {canEdit && (
-          <div className="flex shrink-0 gap-1.5">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => input.current?.click()}
-              aria-label="Remplacer le fichier GPX"
-              title="Remplacer le fichier GPX"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--oc-border)] text-[var(--oc-muted)] hover:text-[var(--oc-text)] disabled:opacity-50"
-            >
-              <RefreshCw className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void remove()}
-              aria-label="Supprimer le parcours"
-              title="Supprimer le parcours"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--oc-border)] text-[var(--oc-muted)] hover:text-[var(--oc-danger)] disabled:opacity-50"
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
+      <div className="space-y-3.5 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Parcours</h2>
+            <p className="whitespace-nowrap text-[13px] tabular-nums text-[var(--oc-muted)]">
+              {km(course.distance_km)} km
+              {course.elevation_gain_m != null && ` · ${Math.round(course.elevation_gain_m).toLocaleString('fr-FR')} m D+`}
+            </p>
           </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <SendToCorosButton
+              short
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] px-3.5 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] disabled:opacity-50"
+              send={() => sendRaceCourseToCoros(raceId)}
+            />
+            {canEdit && (
+              <ActionMenu
+                compact
+                ariaLabel="Options du parcours"
+                groups={[{
+                  items: [
+                    { key: 'replace', label: 'Remplacer le GPX', description: course.file_name, icon: <RefreshCw className="h-4 w-4" />, disabled: busy, onSelect: () => input.current?.click() },
+                    { key: 'remove', label: 'Supprimer le parcours', description: 'La course reste, sans tracé ni passages', icon: <Trash2 className="h-4 w-4" />, disabled: busy, onSelect: () => setRemoveOpen(true) },
+                  ],
+                }]}
+              />
+            )}
+          </div>
+        </div>
+
+        {error && <p className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+
+        {mismatch && (
+          <p role="status" className="rounded-[10px] bg-[var(--oc-warning-soft)] px-3 py-2 text-[13px] leading-[1.5] text-[var(--oc-text)]">
+            {mismatch}
+          </p>
         )}
-      </div>
+        {shouldCheckOfficialCourse(race.date, new Date().toLocaleDateString('sv-SE')) && (
+          <p className="text-[13px] leading-[1.5] text-[var(--oc-muted)]">
+            La course approche : vérifie que ce tracé est bien celui de cette année sur le site de l’organisateur.
+          </p>
+        )}
 
-      {error && <p className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+        <RaceCourseProfile course={course} selected={selected} onSelect={setSelected} />
 
-      {mismatch && (
-        <p role="status" className="rounded-[10px] bg-[var(--oc-warning-soft)] px-3 py-2 text-[13px] leading-[1.5] text-[var(--oc-text)]">
-          {mismatch}
-        </p>
-      )}
-      {shouldCheckOfficialCourse(race.date, new Date().toLocaleDateString('sv-SE')) && (
-        <p className="text-[13px] leading-[1.5] text-[var(--oc-muted)]">
-          La course approche : vérifie que ce tracé est bien celui de cette année sur le site de l’organisateur.
-        </p>
-      )}
-
-      <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4">
-        <Figure label="Distance" value={`${km(course.distance_km)} km`} />
-        <Figure label="D+" value={course.elevation_gain_m != null ? `${Math.round(course.elevation_gain_m)} m` : '—'} />
-        <Figure label="D−" value={course.elevation_loss_m != null ? `${Math.round(course.elevation_loss_m)} m` : '—'} />
-        <Figure
-          label={course.time_basis === 'target' ? 'Objectif' : 'Temps estimé'}
-          value={course.total_minutes ? formatPlanDuration(course.total_minutes) : '—'}
-        />
-      </div>
-
-      <RaceCourseProfile course={course} selected={selected} onSelect={setSelected} />
-
-      <RaceCourseMap course={course} selected={selected} />
-
-      <SendToCorosButton
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] disabled:opacity-50"
-        send={() => sendRaceCourseToCoros(raceId)}
-      />
-
-      <div className="space-y-2">
         {selectedSection && (
           <ol aria-label="Tronçon sélectionné">
-            <SectionRow
-              section={selectedSection}
-              active
-              onClick={() => setSelected(null)}
-            />
+            <SectionRow section={selectedSection} active onClick={() => setSelected(null)} />
           </ol>
         )}
-        <button
-          type="button"
-          onClick={() => setPanelOpen(true)}
-          className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--oc-border)] px-3.5 py-3 text-left transition hover:bg-[var(--oc-surface-muted)]"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
-            <ListOrdered className="h-4 w-4" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[14px] font-semibold text-[var(--oc-text)]">
-              Tronçons et temps de passage
-            </span>
-            <span className="block text-[13px] text-[var(--oc-muted)]">
-              {course.sections.length} tronçon{course.sections.length > 1 ? 's' : ''}
-              {course.total_minutes == null
-                ? ' · temps de passage indisponibles'
-                : course.pace_activity_count
-                  ? ' · calés sur ton allure en relief'
-                  : ' · consignes et temps de passage'}
-            </span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" />
-        </button>
+        {passagesOpen === undefined && (
+            <button
+              type="button"
+              onClick={() => setPanelOpen(true)}
+              className="flex w-full items-center gap-3 rounded-[12px] border border-[var(--oc-border)] px-3.5 py-3 text-left transition hover:bg-[var(--oc-surface-muted)]"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+                <ListOrdered className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-semibold text-[var(--oc-text)]">
+                  Tronçons et temps de passage
+                </span>
+                <span className="block text-[13px] text-[var(--oc-muted)]">
+                  {course.sections.length} tronçon{course.sections.length > 1 ? 's' : ''}
+                  {course.total_minutes == null
+                    ? ' · temps de passage indisponibles'
+                    : course.pace_activity_count
+                      ? ' · calés sur ton allure en relief'
+                      : ' · consignes et temps de passage'}
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" />
+            </button>
+        )}
       </div>
+
+      <ConfirmDialog
+        open={removeOpen}
+        title="Supprimer le parcours ?"
+        confirmLabel="Supprimer"
+        tone="danger"
+        busy={busy}
+        onConfirm={() => void remove()}
+        onCancel={() => setRemoveOpen(false)}
+      >
+        <p>La course reste dans tes objectifs, mais sans tracé, tronçons ni temps de passage.</p>
+      </ConfirmDialog>
 
       {createPortal(
         <SidePanel
@@ -331,6 +334,15 @@ export function RaceCourseSection({
           title="Tronçons et temps de passage"
           onClose={() => setPanelOpen(false)}
         >
+          <div className="mb-4 grid grid-cols-2 gap-x-5 gap-y-3 rounded-[14px] border border-[var(--oc-border)] p-4">
+            <Figure label="Distance" value={`${km(course.distance_km)} km`} />
+            <Figure
+              label={course.time_basis === 'target' ? 'Objectif' : 'Temps estimé'}
+              value={course.total_minutes ? formatPlanDuration(course.total_minutes) : '—'}
+            />
+            <Figure label="D+" value={course.elevation_gain_m != null ? `${Math.round(course.elevation_gain_m)} m` : '—'} />
+            <Figure label="D−" value={course.elevation_loss_m != null ? `${Math.round(course.elevation_loss_m)} m` : '—'} />
+          </div>
           <p className="mb-3 text-[13px] text-[var(--oc-muted)]">
             Temps de course à la fin de chaque tronçon. Touche un tronçon pour le repérer sur le profil et la carte.
           </p>
@@ -366,50 +378,47 @@ export function RaceCourseSection({
               Renseigne un objectif de temps ou ta VMA pour obtenir les temps de passage.
             </p>
           )}
+          {aidStations.length > 0 && (
+            <div className="mt-6">
+              <h3 className="mb-2 text-[15px] font-bold text-[var(--oc-text)]">Points de passage</h3>
+              {heatFluidsNote(course) && (
+                <p className="mb-2 rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2 text-[13px] text-[var(--oc-text-secondary)]">
+                  {heatFluidsNote(course)}
+                </p>
+              )}
+              <ul className="divide-y divide-[var(--oc-border)]">
+                {aidStations.map(waypoint => (
+                  <li key={`${waypoint.name}-${waypoint.distance_km}`} className="flex gap-3 py-2.5">
+                    <span
+                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                        waypoint.kind === 'aid'
+                          ? 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
+                          : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'
+                      }`}
+                    >
+                      {waypoint.kind === 'aid' ? <Droplets className="h-3.5 w-3.5" /> : <MapPin className="h-3.5 w-3.5" />}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="truncate text-[14px] font-semibold text-[var(--oc-text)]">{waypoint.name}</p>
+                        {waypoint.arrival_minutes != null && (
+                          <span className="shrink-0 text-[14px] font-bold tabular-nums text-[var(--oc-text)]">
+                            {formatPlanDuration(waypoint.arrival_minutes)}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[13px] text-[var(--oc-muted)]">km {km(waypoint.distance_km)}</p>
+                      {waypoint.advice && (
+                        <p className="mt-1 text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">{waypoint.advice}</p>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </SidePanel>,
         document.body,
-      )}
-
-      {aidStations.length > 0 && (
-        <div>
-          <h4 className="mb-2 text-[13px] font-bold text-[var(--oc-text)]">
-            Points de passage
-          </h4>
-          {heatFluidsNote(course) && (
-            <p className="mb-2 rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2 text-[13px] text-[var(--oc-text-secondary)]">
-              {heatFluidsNote(course)}
-            </p>
-          )}
-          <ul className="divide-y divide-[var(--oc-border)]">
-            {aidStations.map(waypoint => (
-              <li key={`${waypoint.name}-${waypoint.distance_km}`} className="flex gap-3 py-2.5">
-                <span
-                  className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                    waypoint.kind === 'aid'
-                      ? 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
-                      : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'
-                  }`}
-                >
-                  {waypoint.kind === 'aid' ? <Droplets className="h-3.5 w-3.5" /> : <MapPin className="h-3.5 w-3.5" />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p className="truncate text-[14px] font-semibold text-[var(--oc-text)]">{waypoint.name}</p>
-                    {waypoint.arrival_minutes != null && (
-                      <span className="shrink-0 text-[14px] font-bold tabular-nums text-[var(--oc-text)]">
-                        {formatPlanDuration(waypoint.arrival_minutes)}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[13px] text-[var(--oc-muted)]">km {km(waypoint.distance_km)}</p>
-                  {waypoint.advice && (
-                    <p className="mt-1 text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">{waypoint.advice}</p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
       )}
     </section>
   )

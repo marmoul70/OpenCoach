@@ -160,7 +160,7 @@ export function formatDuration(
     roundedMinutes % 60
 
   return (
-    `${hours}h${
+    `${hours} h ${
       minutes
         .toString()
         .padStart(
@@ -183,25 +183,6 @@ export function formatNumber(
   ).format(
     value,
   )
-}
-
-
-export function formatRaceType(
-  type: Race['type'],
-): string {
-  switch (type) {
-    case 'trail':
-      return 'Trail'
-
-    case 'road':
-      return 'Route'
-
-    case 'ultra':
-      return 'Ultra'
-
-    default:
-      return 'Autre'
-  }
 }
 
 

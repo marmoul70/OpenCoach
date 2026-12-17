@@ -14,6 +14,16 @@ export interface RacePlan {
   verdict: 'realistic' | 'ambitious' | 'comfortable' | null
   summary: string
   sections: RacePlanSection[]
+  /** Fréquence cardiaque à ne pas dépasser la première heure (haut de la zone 2). */
+  first_hour_max_bpm?: number | null
+  /** Ravitaillement en bref ; null : course courte (moins de 1 h 15) ou durée inconnue. */
+  fuel?: RaceFuel | null
+}
+
+export interface RaceFuel {
+  carbs_min_per_hour: number
+  carbs_max_per_hour: number
+  quantities: { name: string, kind: string, count: number }[]
 }
 
 

@@ -25,11 +25,14 @@ import {
   useRaces,
 } from './raceStore'
 
+import { toRaceWritePayload } from './RaceDetails/utils'
+
 import {
   uploadRaceCourse,
 } from './raceCourseApi'
 
 import type {
+  Race,
   RacePriority,
   RaceType,
 } from './types'
@@ -40,17 +43,21 @@ import type {
 
 
 interface RaceFormProps {
+  /** Course à modifier ; sans elle, le formulaire en ajoute une. */
+  race?: Race
   open: boolean
   onClose: () => void
 }
 
 
 export function RaceForm({
+  race,
   open,
   onClose,
 }: RaceFormProps) {
   const {
     addRace,
+    updateRace,
   } = useRaces()
 
   const {
@@ -60,51 +67,51 @@ export function RaceForm({
   const [
     name,
     setName,
-  ] = useState('')
+  ] = useState(race?.name ?? '')
 
   const [
     date,
     setDate,
-  ] = useState('')
+  ] = useState(race?.date ?? '')
 
   const [
     location,
     setLocation,
-  ] = useState('')
+  ] = useState(race?.location ?? '')
 
   const [
     type,
     setType,
   ] = useState<RaceType>(
-    'trail',
+    race?.type ?? 'trail',
   )
 
   const [
     priority,
     setPriority,
   ] = useState<RacePriority>(
-    'training',
+    race?.priority ?? 'training',
   )
 
   const [
     distanceKm,
     setDistanceKm,
-  ] = useState('')
+  ] = useState(race?.distanceKm?.toString() ?? '')
 
   const [
     elevationGainM,
     setElevationGainM,
-  ] = useState('')
+  ] = useState(race?.elevationGainM?.toString() ?? '')
 
   const [
     targetTime,
     setTargetTime,
-  ] = useState('')
+  ] = useState(race?.targetTimeMinutes?.toString() ?? '')
 
   const [
     startTime,
     setStartTime,
-  ] = useState('')
+  ] = useState(race?.startTime ?? '')
 
   const [
     gpxFile,
@@ -205,9 +212,21 @@ export function RaceForm({
     setSaving(true)
 
     try {
-      const createdRace = await addRace(
-        payload,
-      )
+      if (race) {
+        const updated = await updateRace(race.id, {
+          ...toRaceWritePayload(race),
+          ...payload,
+          status: race.status,
+          notes: race.notes ?? '',
+        })
+        toast(updated.planningWarning
+          ? { type: 'warning', title: 'Course modifiée — préparation trop courte', message: updated.planningWarning, duration: 9000 }
+          : { type: 'success', title: 'Course modifiée' })
+        onClose()
+        return
+      }
+
+      const createdRace = await addRace(payload)
 
       if (gpxFile) {
         try {
@@ -239,6 +258,8 @@ export function RaceForm({
 
       resetForm()
       onClose()
+    } catch (reason) {
+      toast({ type: 'error', title: 'Course non enregistrée', message: reason instanceof Error ? reason.message : 'Réessaie dans un instant.' })
     } finally {
       setSaving(false)
     }
@@ -252,7 +273,7 @@ export function RaceForm({
         handleClose
       }
       eyebrow="Course"
-      title="Ajouter une course"
+      title={race ? 'Modifier la course' : 'Ajouter une course'}
     >
       <form
         onSubmit={
@@ -449,7 +470,7 @@ export function RaceForm({
                   "
                 />
               }
-              eyebrow="A-Race"
+              eyebrow="Priorité A"
               title="Objectif principal"
               description="
                 Course cible de la préparation.
@@ -475,7 +496,7 @@ export function RaceForm({
                   "
                 />
               }
-              eyebrow="B-Race"
+              eyebrow="Priorité B"
               title="Course de préparation"
               description="
                 Course intégrée comme séance
@@ -586,7 +607,8 @@ export function RaceForm({
             </Field>
 
 
-            <Field
+            {!race && (
+<Field
               label="Trace GPX (facultatif)"
               icon={Route}
               wide
@@ -607,6 +629,7 @@ export function RaceForm({
                 Tronçons, ravitaillements et temps de passage calculés dès l’enregistrement. Tu pourras aussi l’ajouter plus tard.
               </p>
             </Field>
+)}
           </div>
         </FormSection>
 
@@ -695,7 +718,7 @@ export function RaceForm({
               />
             )}
 
-            Ajouter la course
+            {race ? 'Enregistrer' : 'Ajouter la course'}
           </button>
         </div>
       </form>

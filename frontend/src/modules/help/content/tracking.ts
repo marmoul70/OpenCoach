@@ -17,7 +17,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     see: [
       ['Volume de la période', 'Tes kilomètres en grand, l’écart avec la période d’avant et une barre par jour, semaine, mois ou année. La page montre les 7 derniers jours au départ. Touche une barre pour voir son détail.'],
       ['Sports', 'Touche un sport pour ne voir que lui : les chiffres et les barres suivent. Sans distance (renforcement), c’est le temps qui s’affiche.'],
-      ['Recherche et ordre', 'Sur téléphone, derrière la loupe en haut à droite ; sur PC, à côté des sports.'],
+      ['Recherche et ordre', 'Sur téléphone, la loupe ouvre un champ à la place du titre ; « Chercher partout » étend la recherche à toutes tes sorties. Les deux flèches changent l’ordre. Sur PC, tout est à côté des sports.'],
       ['Carte et courbes', 'Glisse sur les courbes : le point correspondant se déplace sur la carte. Le tracé se colore selon ta zone ou ton allure.'],
       ['Temps par zone', 'La part de ta sortie passée dans chaque zone cardiaque.'],
       ['Montées et descentes', 'Pente, temps et vitesse de chaque relief. Touche-en une pour la voir sur la carte, ou « Tout voir » pour la liste complète.'],

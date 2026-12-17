@@ -212,7 +212,7 @@ describe('ActivityPage', () => {
     expect(screen.getAllByText('Footing matinal').length).toBeGreaterThan(0)
   })
 
-  it('filtre par sport, montre le détail d’une barre et ouvre la recherche', async () => {
+  it('filtre par sport, montre le détail d’une barre et cherche depuis la ligne du titre', async () => {
     const now = new Date().toISOString()
     vi.mocked(activitiesApi.fetchActivities).mockResolvedValue([
       { ...activity('Footing matinal', 'running', 1, 10), start_at: now },
@@ -235,7 +235,17 @@ describe('ActivityPage', () => {
     fireEvent.click(bars[0])
     expect(card.textContent).toContain('1 sortie ·')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Rechercher et trier' }))
-    expect(await screen.findByRole('button', { name: 'Voir 1 sortie' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Rechercher une sortie' }))
+    const field = screen.getByLabelText('Nom ou sport')
+    expect(document.activeElement).toBe(field)
+    fireEvent.change(field, { target: { value: 'vélo' } })
+    expect(screen.getByRole('status').textContent).toBe('0 sortie sur 7 jours')
+    fireEvent.click(screen.getByRole('button', { name: 'Chercher partout' }))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('0 sortie depuis le début'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' }))
+    expect(screen.queryByLabelText('Nom ou sport')).toBeNull()
+    expect(screen.getByRole('button', { name: '7 j' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getAllByText('Footing matinal').length).toBeGreaterThan(0)
   })
 })

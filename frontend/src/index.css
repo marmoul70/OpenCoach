@@ -462,3 +462,15 @@ body {
     display: none;
   }
 }
+
+/* Champ de recherche qui s'ouvre depuis la loupe, à droite du titre. */
+@keyframes oc-search-open {
+  from { opacity: 0; clip-path: inset(0 0 0 60% round 999px); }
+  to { opacity: 1; clip-path: inset(-4px round 999px); }
+}
+
+.oc-search-open { animation: oc-search-open 180ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-search-open { animation: none; }
+}

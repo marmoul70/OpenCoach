@@ -50,7 +50,7 @@ export function PersonalAdviceSection({
       aria-label="Conseils pour toi"
       className="
         personal-advice
-        rounded-xl
+        rounded-[14px]
         border
         border-[var(--oc-accent)]/30
         bg-[var(--oc-accent-soft)]
@@ -93,7 +93,7 @@ export function PersonalAdviceSection({
               <div className="min-w-0">
                 <p
                   className="
-                    text-[13px]
+                    text-[14px]
                     font-semibold
                     text-[var(--oc-text)]
                   "
@@ -102,7 +102,7 @@ export function PersonalAdviceSection({
                 </p>
                 <p
                   className="
-                    text-[13px]
+                    text-[14px]
                     leading-[1.55]
                     text-[var(--oc-text-secondary)]
                   "

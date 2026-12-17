@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import {
   Check,
   Star,
@@ -11,11 +13,6 @@ import type {
 import type {
   SessionGuidance,
 } from '../sessionGuidanceApi'
-
-import {
-  SessionGuidancePanel,
-} from '../SessionGuidancePanel'
-
 
 
 export function SectionLoader() {
@@ -45,17 +42,17 @@ export function SectionLoader() {
 }
 
 
-export function TrainingGuidanceContent({
+/** Chargement, erreur, puis le contenu une fois les consignes arrivées. */
+export function GuidanceState({
   loading,
   guidance,
   error,
-  contextInline = false,
+  children,
 }: {
   loading: boolean
   guidance: SessionGuidance | null
   error: string | null
-  /** Déjà dans un panneau : objectif, terrain et conseils à la suite. */
-  contextInline?: boolean
+  children: (guidance: SessionGuidance) => ReactNode
 }) {
   if (loading) {
     return (
@@ -64,12 +61,7 @@ export function TrainingGuidanceContent({
   }
 
   if (guidance) {
-    return (
-      <SessionGuidancePanel
-        guidance={guidance}
-        contextInline={contextInline}
-      />
-    )
+    return children(guidance)
   }
 
   if (error) {

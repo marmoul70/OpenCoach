@@ -30,7 +30,7 @@ export function SessionProfile({ session, height, className = '' }: {
           className="min-w-[1px]"
           style={{
             flex: `${segment.minutes} 1 0`,
-            height: `${ZONE_HEIGHT[segment.zone]}%`,
+            height: `${ZONE_HEIGHT[segment.zone] + (segment.raised ? 18 : 0)}%`,
             borderRadius: segments.length > 10 ? 1.5 : Math.min(5, height / 9),
             background: zoneColor(segment.zone),
           }}

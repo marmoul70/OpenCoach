@@ -44,6 +44,30 @@ export interface SessionGuidanceStep {
   intervals?: { work: string; recovery: string | null }[]
   interval_rounds?: number
   work_total?: string | null
+
+  /** Repère principal, celui que suit la montre. */
+  guide?: 'pace' | 'heart_rate' | 'rpe'
+  /** Une ligne sous le repère. */
+  cue?: string | null
+}
+
+export interface SessionBriefTile {
+  category: string
+  title: string
+  detail: string
+  /** Version complète, montrée dans le panneau. */
+  text: string
+}
+
+/** L'essentiel d'une séance encore à faire. */
+export interface SessionBrief {
+  key_title: string | null
+  key_detail: string | null
+  /** La consigne vient de ta forme du jour. */
+  key_alert: boolean
+  tiles: SessionBriefTile[]
+  /** Prises, en minutes depuis le départ. */
+  fuel_minutes: number[]
 }
 
 
@@ -88,6 +112,8 @@ export interface SessionGuidance {
   analysis_targets: string[]
 
   personal_advice?: SessionPersonalAdvice[]
+
+  brief?: SessionBrief | null
 
   /** Renforcement détaillé : ouvre le mode guidé. */
   exercises?: StrengthExercise[]

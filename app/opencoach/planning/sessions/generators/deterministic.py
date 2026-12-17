@@ -754,6 +754,16 @@ _WEEKEND_SHOCK_VARIANTS = {
 }
 
 
+def long_run_variant_in(description: str) -> str | None:
+    """Forme de la sortie longue écrite dans la description de son bloc."""
+
+    known = (
+        *(text for texts in _LONG_RUN_VARIANTS.values() for text in texts),
+        *_WEEKEND_SHOCK_VARIANTS.values(),
+    )
+    return next((text for text in known if text in description), None)
+
+
 def _session_title(default: str, request: SessionGenerationRequest) -> str:
     """Titre de la séance : variante de la semaine quand il y en a une."""
 

@@ -7,7 +7,7 @@ import type { TrainingSession } from '../types'
 
 import { mainSession, sessionState, splitDays } from './weekDays'
 import { phaseGroups, raceRoad } from './raceRoadWeeks'
-import { profileLabels, profileSegments, workSummary } from './sessionShape'
+import { profileLabels, profileSegments, profileTimes, workSummary } from './sessionShape'
 
 function session(overrides: Partial<TrainingSession> = {}): TrainingSession {
   return {
@@ -46,6 +46,25 @@ describe('profil d’une séance', () => {
   it('estime la durée d’une répétition en distance', () => {
     const work = profileSegments(intervals({ repetitions: 2, work_distance_meters: 1000, recovery_duration: 90, recovery_unit: 'seconds' }))[1]
     expect(work.minutes).toBeCloseTo(4.73, 1)
+  })
+
+  it('dessine la fin progressive et les blocs d’une sortie longue', () => {
+    const longRun = (description: string) => session({
+      type: 'long_endurance', durationMinutes: 140,
+      prescription: {
+        blocks: [
+          { phase: 'warmup', duration_minutes: 20, intensity: heartRate('Z2') },
+          { phase: 'main', duration_minutes: 105, description, intensity: heartRate('Z2') },
+          { phase: 'cooldown', duration_minutes: 15, intensity: heartRate('Z2') },
+        ],
+      },
+    })
+    const shape = (description: string) => profileSegments(longRun(description)).map(item => `${item.raised ? '+' : ''}${item.minutes}`)
+    expect(shape('Facile. Fin progressive : 20 dernières min en endurance active.')).toEqual(['20', '85', '+20', '15'])
+    expect(shape('2 × 20 min au seuil 1 (SV1) sur terrain roulant, récup 5 min en trottinant, après 30 min faciles.')).toEqual(['20', '30', '+20', '5', '+20', '30', '15'])
+    expect(shape('Allure régulière et facile.')).toEqual(['20', '105', '15'])
+    // Arrivée trop proche de la fin du travail : son temps n'est pas écrit.
+    expect(profileTimes(longRun('Facile.')).map(time => time.text)).toEqual(['0:00', '0:20', '2:20'])
   })
 
   it('garde un seul bloc sans détail prescrit', () => {

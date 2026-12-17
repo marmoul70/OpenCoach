@@ -1,3 +1,4 @@
+from dataclasses import asdict
 from datetime import date
 from uuid import UUID
 
@@ -22,7 +23,14 @@ from opencoach.coaching.personal_advice import (
 from opencoach.coaching.personal_advice_context import (
     load_personal_advice_context,
 )
+from opencoach.coaching.session_brief import (
+    build_session_brief,
+    split_long_run_finish,
+    step_cue,
+    step_guide,
+)
 from opencoach.coaching.session_guidance import (
+    SessionGuidance,
     SessionGuidanceStep,
     build_session_guidance,
 )
@@ -57,6 +65,7 @@ from opencoach.planning.sessions.prescription.strength import parse_strength_exe
 from opencoach.coaching.breathing import strength_breath
 from opencoach.coaching.drills import drills_for
 from opencoach.schemas.training_session import (
+    SessionBriefResponse,
     SessionGuidanceIntensityTargetResponse,
     SessionGuidanceStepResponse,
     SessionGuidanceResponse,
@@ -668,8 +677,16 @@ def get_training_session_guidance(
         )
     )
 
+    advice, brief = _advice_and_brief(
+        db,
+        athlete_profile_id=athlete_profile_id,
+        session=session,
+        guidance=guidance,
+    )
+
     def map_step(
         step: SessionGuidanceStep,
+        phase: str,
     ) -> SessionGuidanceStepResponse:
         return SessionGuidanceStepResponse(
             title=step.title,
@@ -729,6 +746,8 @@ def get_training_session_guidance(
             ],
             interval_rounds=step.interval_rounds,
             work_total=step.work_total,
+            guide=step_guide(session.type, phase, step.title),
+            cue=step_cue(session, step, phase),
         )
 
     return SessionGuidanceResponse(
@@ -748,17 +767,17 @@ def get_training_session_guidance(
             guidance.preparation
         ),
         warmup=[
-            map_step(step)
+            map_step(step, "warmup")
             for step
             in guidance.warmup
         ],
         main_set=[
-            map_step(step)
+            map_step(step, "main")
             for step
-            in guidance.main_set
+            in split_long_run_finish(session, guidance.main_set)
         ],
         cooldown=[
-            map_step(step)
+            map_step(step, "cooldown")
             for step
             in guidance.cooldown
         ],
@@ -773,16 +792,13 @@ def get_training_session_guidance(
         ),
         personal_advice=[
             SessionPersonalAdviceResponse(
-                category=advice.category,
-                title=advice.title,
-                message=advice.message,
+                category=item.category,
+                title=item.title,
+                message=item.message,
             )
-            for advice in _personal_advice(
-                db,
-                athlete_profile_id=athlete_profile_id,
-                session=session,
-            )
+            for item in advice
         ],
+        brief=brief,
         exercises=_strength_exercises(session),
         drills=drills_for(
             session.type, trail="trail" in (session.sport_type or "").lower()
@@ -813,16 +829,17 @@ def _strength_exercises(session) -> list[StrengthExerciseResponse]:
     return exercises
 
 
-def _personal_advice(
+def _advice_and_brief(
     db: Session,
     *,
     athlete_profile_id: UUID,
-    session,
-) -> tuple[PersonalAdvice, ...]:
-    """Conseils « Pour toi » d'une séance encore à faire."""
+    session: TrainingSession,
+    guidance: SessionGuidance,
+) -> tuple[tuple[PersonalAdvice, ...], SessionBriefResponse | None]:
+    """Conseils « Pour toi » et essentiel d'une séance encore à faire."""
 
-    if session.status != "planned":
-        return ()
+    if session.status != "planned" or session.type == "rest":
+        return (), None
 
     today = date.today()
     context = load_personal_advice_context(
@@ -831,11 +848,9 @@ def _personal_advice(
         session_date=session.date,
         today=today,
     )
-    return build_personal_advice(
-        session,
-        context,
-        today=today,
-    )
+    advice = build_personal_advice(session, context, today=today)
+    brief = build_session_brief(session, guidance, advice, context)
+    return advice, SessionBriefResponse.model_validate(asdict(brief))
 
 
 @router.post(

@@ -12,6 +12,10 @@ from hashlib import sha256
 from typing import Any
 
 from opencoach.models import TrainingSession
+from opencoach.planning.sessions.watch_guidance import (
+    FEEL_GUIDED_SESSION_TYPES,
+    PACE_GUIDED_SESSION_TYPES,
+)
 
 
 class CorosWorkoutMappingError(ValueError):
@@ -30,35 +34,11 @@ class CorosScheduledWorkoutPayload:
         return {"date": self.date, "course": self.course}
 
 
-# Séances guidées au ressenti : la fréquence cardiaque et l'allure n'y sont
-# pas des cibles pertinentes (côtes courtes, descentes techniques).
-_FEEL_BASED_SESSION_TYPES = frozenset(
-    {
-        "uphill_strength",
-        "uphill_strength_endurance",
-        "downhill_specificity",
-        "pre_race_activation",
-    }
-)
-
 _OPEN_INTENSITY: ContextVar[bool] = ContextVar(
     "_OPEN_INTENSITY",
     default=False,
 )
 
-# Séances à allure imposée (demande de l'athlète, 2026-12-15) : les étapes de
-# travail sont guidées à l'allure, plus simple à tenir que la FC ; la FC reste
-# un repère dans les consignes. Échauffement, récupérations et retour au calme
-# restent à la FC.
-_PACE_GUIDED_SESSION_TYPES = frozenset(
-    {
-        "aerobic_endurance",
-        "tempo",
-        "threshold",
-        "vo2max",
-        "speed_development",
-    }
-)
 _PACE_WORK: ContextVar[bool] = ContextVar("_PACE_WORK", default=False)
 
 
@@ -72,9 +52,9 @@ def map_training_session_to_coros(
     """
 
     token = _OPEN_INTENSITY.set(
-        session.type in _FEEL_BASED_SESSION_TYPES
+        session.type in FEEL_GUIDED_SESSION_TYPES
     )
-    pace_token = _PACE_WORK.set(session.type in _PACE_GUIDED_SESSION_TYPES)
+    pace_token = _PACE_WORK.set(session.type in PACE_GUIDED_SESSION_TYPES)
     try:
         return _map_training_session_to_coros(session)
     finally:

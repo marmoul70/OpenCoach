@@ -22,17 +22,20 @@ from opencoach.coaching.personal_advice import (
     EasyPaceReference,
     RaceSummary,
     ShoeSummary,
+    StockedProduct,
     WeatherSummary,
 )
 from opencoach.database.models import (
     Activity,
     AthleteProfile,
     DailyCheckIn,
+    NutritionProduct,
     Race,
     Shoe,
     WellnessDaily,
 )
 from opencoach.services.endurance import load_endurance_summary
+from opencoach.services.nutrition_stock import stock_by_product
 from opencoach.planning.race_plan import TrailReference
 from opencoach.weather.models import WeatherForecast
 
@@ -86,6 +89,35 @@ def load_personal_advice_context(
             forecast_provider=forecast_provider,
         ),
         endurance=load_endurance_summary(db, athlete_profile_id, today=today),
+        stocked_products=_stocked_products(db, athlete_profile_id),
+    )
+
+
+def _stocked_products(
+    db: Session,
+    athlete_profile_id: UUID,
+) -> tuple[StockedProduct, ...]:
+    """Produits comptés dont il reste au moins une portion."""
+
+    stock = stock_by_product(db, athlete_profile_id)
+    products = db.scalars(
+        select(NutritionProduct)
+        .where(
+            NutritionProduct.athlete_profile_id == athlete_profile_id,
+            NutritionProduct.active.is_(True),
+        )
+        .order_by(NutritionProduct.name)
+    )
+    return tuple(
+        StockedProduct(
+            kind=product.kind,
+            name=product.name,
+            carbohydrates_g=product.carbohydrates_g,
+            servings=stock[str(product.id)],
+            caffeine_mg=product.caffeine_mg,
+        )
+        for product in products
+        if stock.get(str(product.id), 0) >= 1
     )
 
 

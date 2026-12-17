@@ -32,7 +32,8 @@ import { useCoachToday } from '../coach/useCoachToday'
 import { CorosFitnessCard } from '../fitness/CorosFitnessCard'
 import { LongTermTrends } from './LongTermTrends/LongTermTrends'
 import { ReadinessHero } from '../today/parts'
-import { CheckInCard, MetricTrendTile } from './FormeParts'
+import { CheckInCard } from './CheckInCard'
+import { MetricTrendTile } from './FormeParts'
 import { BestEffortsCard } from '../widgets/BestEffortsCard'
 import { RegularityCard } from '../widgets/RegularityCard'
 
@@ -235,7 +236,7 @@ export function HealthPage({
           </div>
         </header>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch">
           <ReadinessHero
             rhythm="lively"
             readiness={coach?.readiness ?? null}

@@ -449,7 +449,8 @@ def map_coros_wellness_report(
         entries = [(fallback_date, text)]
 
     result: list[WellnessDay] = []
-    header_resting_hr = re.search(r"Resting HR:\s*(\d+)\s*bpm", text, re.IGNORECASE)
+    # « Resting HR: 52 bpm », devenu « Resting HR (current): 52 bpm » le 2026-12-17.
+    header_resting_hr = re.search(r"Resting HR(?:\s*\(current\))?:\s*(\d+)\s*bpm", text, re.IGNORECASE)
     header_hrv_baseline = re.search(r"HRV Baseline:\s*(\d+(?:\.\d+)?)\s*ms", text, re.IGNORECASE)
 
     for day, block in entries:
@@ -463,9 +464,23 @@ def map_coros_wellness_report(
                 seconds = _duration_seconds(total_sleep.group(1))
                 if seconds is not None:
                     values["sleepSeconds"] = seconds
-            stress = re.search(r"Stress:\s*Avg\s*(\d+(?:\.\d+)?)", block, re.IGNORECASE)
+            # « Stress: Avg 35 », devenu « Average Stress: 13 » le 2026-12-17.
+            stress = re.search(
+                r"(?:Stress:\s*Avg|Average Stress:)\s*(\d+(?:\.\d+)?)", block, re.IGNORECASE,
+            )
             if stress:
                 values["stressAvg"] = float(stress.group(1))
+            # FC du jour, dans le résumé depuis le 2026-12-17 (ancien outil à part).
+            heart = re.search(
+                r"^\s*Heart Rate:\s*Avg\s*(\d+(?:\.\d+)?)\s*bpm\s*\|\s*Min\s*(\d+(?:\.\d+)?)\s*bpm"
+                r"\s*\|\s*Max\s*(\d+(?:\.\d+)?)\s*bpm",
+                block,
+                re.IGNORECASE | re.MULTILINE,
+            )
+            if heart:
+                values["avgHr"] = float(heart.group(1))
+                values["minHr"] = float(heart.group(2))
+                values["maxHr"] = float(heart.group(3))
             for label, field in (
                 ("Deep", "sleepDeepSeconds"),
                 ("Light", "sleepLightSeconds"),

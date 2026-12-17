@@ -900,3 +900,68 @@ def test_rebuild_coros_activities_reuses_archived_activity_snapshots():
     activities = [row for row in db.added if isinstance(row, Activity)]
     assert len(activities) == 1
     assert activities[0].start_at_local == datetime(2026, 11, 10, 9, 15)
+
+
+# Format du 2026-12-17 : outils renommés et résumé quotidien enrichi.
+DAILY_HEALTH_2026_12_17 = """Daily Health Data — Last 2 days | Resting HR (current): 52 bpm | HRV Baseline: 32 ms
+Note: sleep entries are dated by their wake-up day.
+
+--- 20260602 ---
+Steps: 205 | Calories: 24 kcal | Exercise: 0 min
+Average Stress: 13
+Relaxed: No data
+Heart Rate: Avg 49 bpm | Min 43 bpm | Max 67 bpm
+Test RHR: 49 bpm
+Sleep Summary:
+  Total: 9h 54min | Deep: 1h 6min | Light: 6h 15min | REM: 2h 15min | Awake: 18 min
+  Sleep HR: Avg 50 bpm | Min 44 bpm | Max 64 bpm
+
+--- 20260601 ---
+Steps: 9,313 | Calories: 473 kcal | Exercise: 15 min
+Average Stress: 25
+Heart Rate: Avg 60 bpm | Min 43 bpm | Max 103 bpm
+"""
+
+
+def test_le_resume_quotidien_du_17_decembre_donne_fc_repos_stress_et_fc_du_jour():
+    from opencoach.integrations.coros.wellness_mapper import map_coros_wellness_report
+
+    days = {day.date: day for day in map_coros_wellness_report(
+        "daily_health", {"data": DAILY_HEALTH_2026_12_17}, date(2026, 6, 2),
+    )}
+    today, yesterday = days[date(2026, 6, 2)], days[date(2026, 6, 1)]
+    assert today.resting_hr == 52
+    assert (today.stress_avg, today.avg_hr, today.min_hr, today.max_hr) == (13, 49, 43, 67)
+    # La FC du sommeil n'est pas prise pour celle de la journée.
+    assert today.avg_sleeping_hr == 50
+    assert (yesterday.stress_avg, yesterday.avg_hr, yesterday.max_hr) == (25, 60, 103)
+    assert yesterday.resting_hr is None
+
+
+def test_la_charge_coros_vient_de_queryevolab_et_les_anciens_outils_ne_sont_plus_appeles():
+    from opencoach.database.models import WellnessDaily
+
+    class EvoLabClient(FakeClient):
+        def list_tools(self):
+            return [{"name": "queryEvoLab"}, {"name": "queryDailyHealthData"}]
+
+        def call_tool(self, name, arguments):
+            self.calls.append((name, arguments))
+            return {"content": [{"type": "text", "text": (
+                "Training Load Assessment\n====\n\n2026-06-02\nComment: Maintaining\n"
+                "Short-Term Load: 56\nLong-Term Load: 59\nLoad Ratio: 0.94\n"
+            )}]}
+
+    client = EvoLabClient()
+    db = FakeDb()
+    result = CorosImportService(client, db, profile_id="00000000-0000-0000-0000-000000000001").import_history(
+        {"activities": False, "training_load": True, "heart_rate": True, "stress": True, "resting_heart_rate": True},
+        start_date=date(2026, 6, 2),
+        today=date(2026, 6, 2),
+    )
+
+    assert client.calls == [("queryEvoLab", {"days": 7, "section": "trainingLoad"})]
+    assert result["skipped"] == []
+    wellness = [row for row in db.added if isinstance(row, WellnessDaily)]
+    assert [(row.date, row.fitness_ctl, row.fatigue_atl) for row in wellness] == [(date(2026, 6, 2), 59, 56)]
+

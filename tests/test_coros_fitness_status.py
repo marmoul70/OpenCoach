@@ -84,8 +84,10 @@ class FakeClient:
         self.calls = []
 
     def call_tool(self, name, arguments):
-        self.calls.append(name)
-        return _response(RECOVERY_TEXT if name == "queryRecoveryStatus" else FITNESS_TEXT)
+        # Un seul outil depuis le 2026-12-17 : queryEvoLab, choisi par section.
+        assert name == "queryEvoLab"
+        self.calls.append(arguments["section"])
+        return _response(RECOVERY_TEXT if arguments["section"] == "recovery" else FITNESS_TEXT)
 
 
 def test_releve_enregistre_un_bilan_par_jour(session, profile):

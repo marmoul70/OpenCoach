@@ -27,13 +27,20 @@ CATEGORY_TO_TOOL = {
     "daily_health": "queryDailyHealthData",
     "sleep": "querySleepOverview",
     "hrv": "querySleepHrv",
-    "heart_rate": "queryAvgHeartRate",
-    "resting_heart_rate": "queryRestingHeartRate",
-    "stress": "queryStressLevel",
     "stress_timeseries": "queryStressTimeSeries",
     "health_check": "queryHealthCheckTimeSeries",
-    "training_load": "queryTrainingLoadAssessment",
+    "training_load": "queryEvoLab",
 }
+# Paramètres fixes ajoutés à l'appel d'une catégorie.
+CATEGORY_EXTRA_ARGUMENTS = {
+    "training_load": {"section": "trainingLoad"},
+}
+# Depuis le 2026-12-17, COROS ne fournit plus queryAvgHeartRate,
+# queryRestingHeartRate, queryStressLevel ni queryTrainingLoadAssessment :
+# FC du jour, FC de repos et stress moyen viennent du résumé quotidien
+# (daily_health), la charge de queryEvoLab section=trainingLoad. Les
+# catégories heart_rate, resting_heart_rate et stress restent lues dans les
+# relevés déjà enregistrés.
 
 def months_ago(day: date, months: int) -> date:
     if months < 0:
@@ -579,7 +586,8 @@ class CorosImportService:
         count = 0
         if category in {"daily_health", "resting_heart_rate", "stress", "training_load"}:
             # Ces endpoints exposent une fenêtre glissante récente uniquement.
-            count = self._call_and_store(tool_name, {"days": 7}, category, end)
+            arguments = {"days": 7, **CATEGORY_EXTRA_ARGUMENTS.get(category, {})}
+            count = self._call_and_store(tool_name, arguments, category, end)
             self.db.commit()
             self._checkpoint(category, None)
             return count

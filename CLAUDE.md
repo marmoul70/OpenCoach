@@ -488,6 +488,13 @@ bash ./scripts/maintenance/shellcheck.sh
    `hideButton`, libellé et état dans `corosAction.ts`. Séance sans prescription (ajoutée à la main) : entrée COROS grisée qui dit pourquoi
    (1.3.3, choix de l'athlète), texte d'une entrée grisée gardé lisible (pas d'opacité).
 
+68. ✅ COROS a changé son serveur MCP le 2026-12-17 (version 1.3.4) : `queryRecoveryStatus`, `queryFitnessAssessmentOverview` et
+   `queryTrainingLoadAssessment` regroupés dans `queryEvoLab` (`section` = `recovery`, `overview`, `trainingLoad`) ; `queryAvgHeartRate`,
+   `queryRestingHeartRate` et `queryStressLevel` supprimés : FC du jour, FC de repos (« Resting HR (current) ») et stress moyen (« Average
+   Stress ») lus dans le résumé `queryDailyHealthData` (`wellness_mapper.py`, anciens formats toujours acceptés). `CATEGORY_TO_TOOL` +
+   `CATEGORY_EXTRA_ARGUMENTS` dans `integrations/coros/sync.py`, `EVOLAB_TOOL` dans `services/coros_fitness_status.py`. Si le journal montre
+   « Unknown tool », comparer `CorosMcpClient.list_tools()` aux noms utilisés.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

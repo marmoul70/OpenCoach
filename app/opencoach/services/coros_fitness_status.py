@@ -28,9 +28,12 @@ logger = logging.getLogger(__name__)
 RECOVERY_CATEGORY = "recovery_status"
 FITNESS_CATEGORY = "fitness_assessment"
 
+# COROS a regroupé ces bilans dans « queryEvoLab » le 2026-12-17
+# (anciens outils queryRecoveryStatus et queryFitnessAssessmentOverview).
+EVOLAB_TOOL = "queryEvoLab"
 BILANS = (
-    (RECOVERY_CATEGORY, "queryRecoveryStatus", parse_recovery_status),
-    (FITNESS_CATEGORY, "queryFitnessAssessmentOverview", parse_fitness_assessment),
+    (RECOVERY_CATEGORY, {"section": "recovery"}, parse_recovery_status),
+    (FITNESS_CATEGORY, {"section": "overview"}, parse_fitness_assessment),
 )
 
 # Synchro légère (toutes les 15 min) : un relevé par heure suffit.
@@ -85,10 +88,10 @@ def refresh_coros_fitness_status(
 
     today = moment.astimezone(ATHLETE_TIMEZONE).date()
     saved = 0
-    for category, tool, parse in BILANS:
-        parsed = parse(collect_text(client.call_tool(tool, {})))
+    for category, arguments, parse in BILANS:
+        parsed = parse(collect_text(client.call_tool(EVOLAB_TOOL, dict(arguments))))
         if parsed is None:
-            logger.warning("Bilan COROS %s illisible.", tool)
+            logger.warning("Bilan COROS %s illisible.", arguments["section"])
             continue
         payload = {**parsed, "fetched_at": moment.isoformat()}
         row = db.scalar(select(CorosDailyData).where(

@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from uuid import uuid4
 
 from fastapi.testclient import (
@@ -18,7 +18,7 @@ from opencoach.api.races import (
 from opencoach.api.coaching.dependencies import (
     get_current_week_planning_service,
 )
-from opencoach.models import Race
+from opencoach.models import Activity, Race
 
 
 TODAY = date(
@@ -900,3 +900,82 @@ def test_races_api_keeps_start_time() -> None:
     assert response.status_code == 201
     assert response.json()["start_time"] == "06:30:00"
     assert repository.saved[0][1].start_time == time(6, 30)
+
+
+def _full_payload(race, **changes) -> dict:
+    return {
+        "date": race.date.isoformat(),
+        "name": race.name,
+        "location": race.location,
+        "race_type": race.race_type,
+        "priority": race.priority,
+        "distance_km": race.distance_km,
+        "status": race.status,
+    } | changes
+
+
+def test_races_api_saves_outcome_and_activity_together() -> None:
+    repository = FakeRaceRepository()
+    race = create_race()
+    repository.races = [race]
+    client, _ = create_client(repository)
+    activity_id = uuid4()
+
+    for status in ("completed", "abandoned"):
+        response = client.put(
+            f"/api/races/{race.id}",
+            json=_full_payload(race, status=status, activity_id=str(activity_id)),
+        )
+        assert response.status_code == 200
+        assert response.json()["status"] == status
+        assert response.json()["activity_id"] == str(activity_id)
+
+
+def test_not_starting_a_race_refreshes_the_week() -> None:
+    """Non-départ annoncé tôt, ou noté juste après : le plan est refait."""
+
+    for days, calls in ((60, 1), (-3, 1), (-40, 0)):
+        repository = FakeRaceRepository()
+        race = create_race(priority="training")
+        race.date = date.today() + timedelta(days=days)
+        repository.races = [race]
+        planning = FakeCurrentWeekPlanningService()
+        client, _ = create_client(repository, planning_service=planning)
+
+        response = client.put(
+            f"/api/races/{race.id}",
+            json=_full_payload(race, status="not_participated"),
+        )
+
+        assert response.status_code == 200
+        assert response.json()["planning_warning"] is None
+        assert len(planning.calls) == calls
+
+
+def _outing(provider: str, hour: int) -> Activity:
+    start = datetime(2027, 7, 10, hour, 0)
+    return Activity(
+        id=uuid4(),
+        provider=provider,
+        provider_activity_id=f"{provider}-{hour}",
+        name="Course",
+        sport_type="Run",
+        start_at=start,
+        start_at_local=start,
+    )
+
+
+def test_candidate_activities_hide_provider_duplicates() -> None:
+    repository = FakeRaceRepository()
+    race = create_race()
+    repository.races = [race]
+    coros, copy, evening = _outing("coros", 8), _outing("intervals", 8), _outing("coros", 18)
+    repository.activities = [coros, copy, evening]
+    client, _ = create_client(repository)
+    url = f"/api/races/{race.id}/candidate-activities"
+
+    assert [item["id"] for item in client.get(url).json()] == [str(coros.id), str(evening.id)]
+
+    # La copie déjà associée reste celle qui est montrée.
+    race.activity_id = copy.id
+    assert [item["id"] for item in client.get(url).json()] == [str(copy.id), str(evening.id)]

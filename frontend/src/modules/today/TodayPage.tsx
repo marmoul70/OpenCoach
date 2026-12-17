@@ -314,7 +314,7 @@ function pickNextRace(
   today: string,
 ): Race | null {
   const upcoming = races
-    .filter((race) => race.date >= today)
+    .filter((race) => race.status === 'planned' && race.date >= today)
     .sort((left, right) => left.date.localeCompare(right.date))
 
   return (

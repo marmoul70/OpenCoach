@@ -1,3 +1,4 @@
+import { formatPlanDuration } from '../racePlanApi'
 
 import {
   type RaceWritePayload,
@@ -102,8 +103,8 @@ export function formatActivityCandidate(
     !== undefined
   ) {
     parts.push(
-      formatDuration(
-        activity.movingTimeSeconds / 60,
+      formatPlanDuration(
+        Math.round(activity.movingTimeSeconds / 60),
       ),
     )
   }

@@ -311,7 +311,12 @@ class PlanningContextService:
             )
         )
 
-        return past_goals + close_goals + tuple(races)
+        # Pas de départ (DNS) : ni jour de course, ni récupération derrière.
+        return tuple(
+            race
+            for race in past_goals + close_goals + tuple(races)
+            if race.status != "not_participated"
+        )
 
     def _get_readiness(
         self,

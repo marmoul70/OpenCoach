@@ -18,16 +18,16 @@ export const RACE_TOPICS: HelpTopic[] = [
       {
         title: 'Ajouter une course',
         steps: [
-          'Touche « + » en haut de la page (« Ajouter une course » sur ordinateur).',
-          'Remplis le nom, la date, le lieu, le type, la distance et le dénivelé.',
-          'Choisis son rôle : « Objectif principal » ou « Course de préparation ».',
-          'Si tu les as, ajoute l’heure de départ, ton objectif de temps et le fichier GPX.',
+          'Touche « Ajouter » en haut de la page.',
+          'Remplis le nom, le type, la date, le lieu, la distance et le dénivelé : l’aperçu en haut se complète au fur et à mesure.',
+          'Choisis son rôle : « Objectif principal » ou « Préparation ».',
+          'Si tu les as, ajoute l’heure de départ, ton objectif de temps (heures et minutes) et le fichier GPX.',
         ],
       },
     ],
     see: [
-      ['Objectif principal (A)', 'La course pour laquelle tu veux être au mieux : le plan monte jusqu’à elle.'],
-      ['Course de préparation (B)', 'Elle a sa propre préparation : développement, séances spécifiques, semaine allégée avant, récupération après. Le but reste de la finir sans trop de fatigue.'],
+      ['Objectif principal', 'La course pour laquelle tu veux être au mieux : le plan monte jusqu’à elle.'],
+      ['Course de préparation', 'Elle a sa propre préparation : développement, séances spécifiques, semaine allégée avant, récupération après. Le but reste de la finir sans trop de fatigue.'],
       ['La carte du haut', 'Ta prochaine course : jours restants, distance, dénivelé, objectif et vrai profil si tu as importé son GPX. Touche-la pour ouvrir sa page.'],
       ['Ta saison', 'Tes courses sur une ligne qui monte jusqu’à ton objectif principal.'],
       ['Ensuite', 'Les courses suivantes, dans l’ordre. L’objectif principal est entouré en bleu.'],
@@ -94,10 +94,10 @@ export const RACE_TOPICS: HelpTopic[] = [
       {
         title: 'Enregistrer ton résultat',
         steps: [
-          'Le résultat et la sortie associée apparaissent à partir du jour de la course.',
-          'Associe ta sortie dans « Activité réelle ».',
-          'Si elle manque, importe son fichier FIT.',
-          'Complète le statut, le classement et tes notes, puis touche « Enregistrer ».',
+          'À partir du jour de la course, la carte « Alors, cette course ? » apparaît sur sa page. Choisis « Terminée », « Abandon » (DNF) ou « Pas de départ » (DNS).',
+          'Terminée ou abandon : choisis ta sortie du jour. Si une seule ressemble à la course, elle est déjà cochée.',
+          'Elle manque ? Touche « Synchroniser COROS » ou « Importer un FIT ». Sans sortie, note la distance et le temps à la main.',
+          'Touche « Enregistrer ». Tu peux corriger plus tard avec « Modifier », ou « ⋯ » puis « Résultat ».',
         ],
       },
     ],
@@ -107,6 +107,7 @@ export const RACE_TOPICS: HelpTopic[] = [
       ['Tarif', 'Dans « ⋯ » : inscription, trajet, hébergement : repris dans la page Budget.'],
     ],
     tips: [
+      'Tu sais déjà que tu ne prendras pas le départ ? « ⋯ » puis « Résultat » : le coach ne prévoit plus cette course et refait ta semaine.',
       'Les temps de passage se calent sur ta vraie allure en montée et en descente dès 3 sorties en relief avec le détail de la montre.',
       'Sur une course d’au moins 2 h 30, ils tiennent aussi compte de ton ralentissement habituel en deuxième moitié, mesuré dès 3 sorties d’au moins 2 h 30.',
       'Pour le matériel obligatoire, seul le règlement de la course fait foi.',

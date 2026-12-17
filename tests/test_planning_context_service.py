@@ -721,3 +721,19 @@ def test_withdrawn_last_primary_switches_to_general_development() -> None:
         rebuilt_context.goal_resolution.target_race
         is None
     )
+
+
+def test_race_not_started_needs_no_preparation_nor_recovery() -> None:
+    """Non-départ (DNS) : la course disparaît du programme, objectif compris."""
+
+    goal = create_race(name="Objectif", race_date=date(2026, 8, 16), priority="primary")
+    other = create_race(name="Autre", race_date=date(2026, 8, 18), priority="training")
+    goal.status = other.status = "completed"
+    service = create_dynamic_planning_context_service([goal, other])
+
+    context = service.build(uuid4(), PLANNING_DATE)
+    assert {race.name for race in context.training_races} == {"Objectif", "Autre"}
+
+    goal.status = other.status = "not_participated"
+
+    assert service.build(uuid4(), PLANNING_DATE).training_races == ()

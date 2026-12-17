@@ -34,17 +34,16 @@ describe('RaceForm', () => {
     const { container } = render(<RaceForm open onClose={onClose} />)
 
     fill(container)
-    const textInputs = Array.from(document.querySelectorAll('input')).filter(input => input.type === 'text' || input.type === '')
-    const location = textInputs.find(input => input.placeholder !== 'Trail des Vosges')!
-    fireEvent.change(location, { target: { value: 'Volvic' } })
-    const numbers = Array.from(document.querySelectorAll('input[type="number"]'))
-    fireEvent.change(numbers[0], { target: { value: '21' } })
+    fireEvent.change(screen.getByLabelText('Lieu'), { target: { value: 'Volvic' } })
+    fireEvent.change(screen.getByLabelText('Distance'), { target: { value: '21,1' } })
+    fireEvent.change(screen.getByLabelText('Objectif de temps, heures'), { target: { value: '2' } })
+    fireEvent.change(screen.getByLabelText('Objectif de temps, minutes'), { target: { value: '15' } })
     const gpx = new File(['<gpx/>'], 'monts.gpx', { type: 'application/gpx+xml' })
     fireEvent.change(screen.getByLabelText('Trace GPX'), { target: { files: [gpx] } })
     fireEvent.click(screen.getByRole('button', { name: /Ajouter la course/ }))
 
     await waitFor(() => expect(uploadRaceCourse).toHaveBeenCalledWith('race-9', gpx))
-    expect(addRace.mock.calls[0][0]).toMatchObject({ name: 'Trail des Monts', startTime: '07:30', distanceKm: 21 })
+    expect(addRace.mock.calls[0][0]).toMatchObject({ name: 'Trail des Monts', startTime: '07:30', distanceKm: 21.1, targetTimeMinutes: 135 })
     await waitFor(() => expect(onClose).toHaveBeenCalled())
   })
 

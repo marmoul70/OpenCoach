@@ -602,6 +602,13 @@ bash ./scripts/maintenance/shellcheck.sh
    (« À compléter » sans résultat). `fetchRaceCourse` partage les lectures simultanées du même parcours. Supprimés : `RaceHeader`, `RacePlanSection`,
    `RaceStartTime`, `RaceTimeline`.
 
+82. ✅ Ajout et résultat d'une course (version 1.16.0) : bouton « Ajouter » discret ; `RaceForm.tsx` réécrit (aperçu qui se remplit, objectif en heures et minutes,
+   champs communs `races/formStyles.tsx`). Résultat en un seul panneau `RaceDetails/RaceOutcomePanel.tsx` (règles pures `raceOutcome.ts`) : Terminée, Abandon (DNF),
+   Pas de départ (DNS) ; statut, sortie du jour et chiffres partent en **un seul** `PUT /api/races/{id}`. Ouvert par la carte « Alors, cette course ? » dès le jour de la
+   course, « Modifier » du résultat, ou « ⋯ » → « Résultat » (DNS seulement avant ce jour-là). Une sortie n'est cochée d'office que si elle est la seule à pied d'au
+   moins 70 % de la distance. Sorties du jour sans doublon entre fournisseurs. Un non-départ refait la semaine (`_start_changed`) et ne compte plus dans le
+   programme (ni jour de course, ni récupération). Supprimés : `RaceActivitySection`, `RaceResultForm`, `RaceActualResultPanel`, `parts.tsx`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

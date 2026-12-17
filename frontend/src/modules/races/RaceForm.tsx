@@ -1,263 +1,151 @@
-import {
-  CalendarDays,
-  Clock3,
-  Flag,
-  MapPin,
-  Mountain,
-  Route,
-  Sparkles,
-  Trophy,
-} from 'lucide-react'
+/**
+ * Ajout ou modification d'une course, dans un panneau latéral : un aperçu qui
+ * se remplit en tapant, puis les champs du plus important au moins important.
+ */
 
-import {
-  useState,
-} from 'react'
+import { Check, FileUp } from 'lucide-react'
+import { useRef, useState } from 'react'
 
-import {
-  SidePanel,
-} from '../../components/ui/SidePanel'
-
-import {
-  useToast,
-} from '../../components/ui/ToastProvider'
-
-import {
-  useRaces,
-} from './raceStore'
-
+import { SidePanel } from '../../components/ui/SidePanel'
+import { useToast } from '../../components/ui/ToastProvider'
+import type { RaceWritePayload } from '../../core/races/api'
+import { CANCEL, DurationField, Field, INPUT, SAVE, UnitField } from './formStyles'
+import { uploadRaceCourse } from './raceCourseApi'
+import { minutesFrom, parseNumber, splitMinutes } from './RaceDetails/raceOutcome'
+import { clock } from './RaceDetails/raceTiles'
 import { toRaceWritePayload } from './RaceDetails/utils'
-
-import {
-  uploadRaceCourse,
-} from './raceCourseApi'
-
-import type {
-  Race,
-  RacePriority,
-  RaceType,
-} from './types'
-
-import type {
-  RaceWritePayload,
-} from '../../core/races/api'
+import { daysUntil } from './RacePage/utils'
+import { formatPlanDuration } from './racePlanApi'
+import { useRaces } from './raceStore'
+import type { Race, RacePriority, RaceType } from './types'
 
 
-interface RaceFormProps {
+const TYPES: [RaceType, string][] = [['trail', 'Trail'], ['road', 'Route'], ['ultra', 'Ultra'], ['other', 'Autre']]
+const ROLES: { value: RacePriority, label: string, hint: string }[] = [
+  { value: 'primary', label: 'Objectif principal', hint: 'Tout le plan monte jusqu’à cette course.' },
+  { value: 'training', label: 'Préparation', hint: 'Elle a ses propres séances, mais le but reste de la finir en contrôle.' },
+]
+
+interface Draft {
+  name: string
+  date: string
+  startTime: string
+  location: string
+  type: RaceType
+  priority: RacePriority
+  distance: string
+  elevation: string
+  hours: string
+  minutes: string
+}
+
+function initialDraft(race?: Race): Draft {
+  const [hours, minutes] = splitMinutes(race?.targetTimeMinutes)
+  return {
+    name: race?.name ?? '',
+    date: race?.date ?? '',
+    startTime: race?.startTime ?? '',
+    location: race?.location ?? '',
+    type: race?.type ?? 'trail',
+    priority: race?.priority ?? 'training',
+    distance: race?.distanceKm?.toString().replace('.', ',') ?? '',
+    elevation: race?.elevationGainM?.toString() ?? '',
+    hours,
+    minutes,
+  }
+}
+
+/** La carte nuit de la course, en petit : elle se remplit au fil de la saisie. */
+function Preview({ draft }: { draft: Draft }) {
+  const days = draft.date ? daysUntil(draft.date) : null
+  const target = minutesFrom(draft.hours, draft.minutes)
+  const day = draft.date ? new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'long' }).format(new Date(`${draft.date}T12:00:00`)) : null
+  const when = [day, draft.startTime ? clock(draft.startTime) : null, draft.location.trim() || null].filter(Boolean).join(' · ')
+  const facts = [
+    draft.distance ? `${draft.distance} km` : null,
+    draft.elevation ? `${draft.elevation} m D+` : null,
+    target ? `objectif ${formatPlanDuration(target)}` : null,
+  ].filter(Boolean).join(' · ')
+  return (
+    <div aria-hidden="true" className="flex items-center justify-between gap-4 rounded-[18px] bg-[#141a2b] p-4 text-white" style={{ backgroundImage: 'radial-gradient(280px 180px at 96% 0%, rgba(91,131,255,0.46), transparent 70%)' }}>
+      <div className="min-w-0">
+        <p className="truncate text-[18px] font-extrabold tracking-[-0.03em]">{draft.name.trim() || 'Ta course'}</p>
+        <p className="mt-0.5 truncate text-[13px] text-[#c3cce4]">{when || 'Date et lieu'}</p>
+        <p className="mt-1.5 truncate text-[13px] font-semibold">{facts || 'Distance et dénivelé'}</p>
+      </div>
+      {days !== null && days >= 0 && (
+        <p className="shrink-0 text-[34px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
+          <span className="mr-0.5 text-[17px] tracking-normal text-[#a9bcff]">J-</span>{days}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function RaceForm({ race, open, onClose }: {
   /** Course à modifier ; sans elle, le formulaire en ajoute une. */
   race?: Race
   open: boolean
   onClose: () => void
-}
+}) {
+  const { addRace, updateRace } = useRaces()
+  const { toast } = useToast()
+  const [draft, setDraft] = useState(() => initialDraft(race))
+  const [gpxFile, setGpxFile] = useState<File | null>(null)
+  const [saving, setSaving] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const change = (fields: Partial<Draft>) => setDraft(current => ({ ...current, ...fields }))
+  const distance = parseNumber(draft.distance)
+  const valid = Boolean(draft.name.trim() && draft.date && draft.location.trim() && distance)
 
-
-export function RaceForm({
-  race,
-  open,
-  onClose,
-}: RaceFormProps) {
-  const {
-    addRace,
-    updateRace,
-  } = useRaces()
-
-  const {
-    toast,
-  } = useToast()
-
-  const [
-    name,
-    setName,
-  ] = useState(race?.name ?? '')
-
-  const [
-    date,
-    setDate,
-  ] = useState(race?.date ?? '')
-
-  const [
-    location,
-    setLocation,
-  ] = useState(race?.location ?? '')
-
-  const [
-    type,
-    setType,
-  ] = useState<RaceType>(
-    race?.type ?? 'trail',
-  )
-
-  const [
-    priority,
-    setPriority,
-  ] = useState<RacePriority>(
-    race?.priority ?? 'training',
-  )
-
-  const [
-    distanceKm,
-    setDistanceKm,
-  ] = useState(race?.distanceKm?.toString() ?? '')
-
-  const [
-    elevationGainM,
-    setElevationGainM,
-  ] = useState(race?.elevationGainM?.toString() ?? '')
-
-  const [
-    targetTime,
-    setTargetTime,
-  ] = useState(race?.targetTimeMinutes?.toString() ?? '')
-
-  const [
-    startTime,
-    setStartTime,
-  ] = useState(race?.startTime ?? '')
-
-  const [
-    gpxFile,
-    setGpxFile,
-  ] = useState<File | null>(null)
-
-  const [
-    saving,
-    setSaving,
-  ] = useState(false)
-
-
-  function resetForm() {
-    setName('')
-    setDate('')
-    setLocation('')
-    setType('trail')
-    setPriority('training')
-    setDistanceKm('')
-    setElevationGainM('')
-    setTargetTime('')
-    setStartTime('')
+  function close() {
+    setDraft(initialDraft(race))
     setGpxFile(null)
-  }
-
-
-  function handleClose() {
-    resetForm()
     onClose()
   }
 
-
-  async function handleSubmit(
-    event:
-      React.FormEvent<HTMLFormElement>,
-  ) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault()
-
-    const distance =
-      Number(
-        distanceKm,
-      )
-
-    if (
-      !name.trim()
-      || !date
-      || !location.trim()
-      || !distanceKm
-      || !Number.isFinite(
-        distance,
-      )
-      || distance <= 0
-    ) {
-      return
+    if (!valid || !distance) return
+    const fields = {
+      name: draft.name.trim(),
+      location: draft.location.trim(),
+      date: draft.date,
+      raceType: draft.type,
+      priority: draft.priority,
+      distanceKm: distance,
+      elevationGainM: parseNumber(draft.elevation),
+      targetTimeMinutes: minutesFrom(draft.hours, draft.minutes),
+      startTime: draft.startTime || undefined,
     }
-
-    const payload: RaceWritePayload = {
-      name:
-        name.trim(),
-
-      location:
-        location.trim(),
-
-      date,
-
-      raceType:
-        type,
-
-      priority,
-
-      distanceKm:
-        distance,
-
-      elevationGainM:
-        elevationGainM
-          ? Number(
-              elevationGainM,
-            )
-          : undefined,
-
-      targetTimeMinutes:
-        targetTime
-          ? Number(
-              targetTime,
-            )
-          : undefined,
-
-      startTime:
-        startTime || undefined,
-
-      status:
-        'planned',
-
-      notes:
-        '',
-    }
-
     setSaving(true)
-
     try {
       if (race) {
-        const updated = await updateRace(race.id, {
-          ...toRaceWritePayload(race),
-          ...payload,
-          status: race.status,
-          notes: race.notes ?? '',
-        })
+        const updated = await updateRace(race.id, { ...toRaceWritePayload(race), ...fields, notes: race.notes ?? '' })
         toast(updated.planningWarning
           ? { type: 'warning', title: 'Course modifiée — préparation trop courte', message: updated.planningWarning, duration: 9000 }
           : { type: 'success', title: 'Course modifiée' })
         onClose()
         return
       }
-
-      const createdRace = await addRace(payload)
-
+      const payload: RaceWritePayload = { ...fields, status: 'planned', notes: '' }
+      const created = await addRace(payload)
       if (gpxFile) {
         try {
-          await uploadRaceCourse(
-            createdRace.id,
-            gpxFile,
-          )
-        } catch (gpxError) {
+          await uploadRaceCourse(created.id, gpxFile)
+        } catch (reason) {
           toast({
             type: 'warning',
             title: 'Course enregistrée, trace GPX refusée',
-            message:
-              gpxError instanceof Error
-                ? `${gpxError.message} Ajoute-la depuis la fiche de la course.`
-                : 'Ajoute-la depuis la fiche de la course.',
+            message: `${reason instanceof Error ? `${reason.message} ` : ''}Ajoute-la depuis la page de la course.`,
             duration: 9000,
           })
         }
       }
-
-      if (createdRace.planningWarning) {
-        toast({
-          type: 'warning',
-          title: 'Course enregistrée — préparation trop courte',
-          message: createdRace.planningWarning,
-          duration: 9000,
-        })
+      if (created.planningWarning) {
+        toast({ type: 'warning', title: 'Course enregistrée — préparation trop courte', message: created.planningWarning, duration: 9000 })
       }
-
-      resetForm()
-      onClose()
+      close()
     } catch (reason) {
       toast({ type: 'error', title: 'Course non enregistrée', message: reason instanceof Error ? reason.message : 'Réessaie dans un instant.' })
     } finally {
@@ -265,863 +153,102 @@ export function RaceForm({
     }
   }
 
-
   return (
-    <SidePanel
-      open={open}
-      onClose={
-        handleClose
-      }
-      eyebrow="Course"
-      title={race ? 'Modifier la course' : 'Ajouter une course'}
-    >
-      <form
-        onSubmit={
-          handleSubmit
-        }
-        className="
-          space-y-4
-        "
-      >
+    <SidePanel open={open} onClose={close} eyebrow="Course" title={race ? 'Modifier la course' : 'Ajouter une course'}>
+      <form onSubmit={event => void submit(event)} className="space-y-5">
+        <Preview draft={draft} />
 
-        {/* ================================================
-            IDENTITÉ
-            ================================================ */}
+        <Field label="Nom">
+          <input className={INPUT} value={draft.name} placeholder="Trail des Vosges" maxLength={160} required onChange={event => change({ name: event.target.value })} />
+        </Field>
 
-        <FormSection
-          eyebrow="Course"
-          title="Informations principales"
-        >
-          <div
-            className="
-              grid
-              gap-3
-              sm:grid-cols-2
-            "
-          >
-            <Field
-              label="Nom de la course"
-              icon={Flag}
-              required
-              wide
+        <div role="group" aria-label="Type de course" className="grid grid-cols-4 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1">
+          {TYPES.map(([type, label]) => (
+            <button
+              key={type}
+              type="button"
+              aria-pressed={draft.type === type}
+              onClick={() => change({ type })}
+              className={`h-10 rounded-[9px] text-[14px] font-semibold transition ${draft.type === type ? 'bg-[var(--oc-surface)] text-[var(--oc-accent)] shadow-[0_1px_3px_rgba(14,17,19,0.16)] dark:bg-[var(--oc-accent-soft)]' : 'text-[var(--oc-muted)] hover:text-[var(--oc-text)]'}`}
             >
-              <TextInput
-                value={name}
-                onChange={
-                  setName
-                }
-                placeholder="Trail des Vosges"
-                required
-              />
-            </Field>
+              {label}
+            </button>
+          ))}
+        </div>
 
+        <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-3">
+          <Field label="Date">
+            <input type="date" className={INPUT} value={draft.date} required onChange={event => change({ date: event.target.value })} />
+          </Field>
+          <Field label="Départ">
+            <input type="time" aria-label="Heure de départ" className={INPUT} value={draft.startTime} onChange={event => change({ startTime: event.target.value })} />
+          </Field>
+        </div>
 
-            <Field
-              label="Date"
-              icon={CalendarDays}
-              required
-            >
-              <input
-                type="date"
-                value={date}
-                onChange={
-                  event =>
-                    setDate(
-                      event.target.value,
-                    )
-                }
-                className="
-                  h-10
-                  w-full
-                  rounded-[9px]
-                  border
-                  border-[var(--oc-border)]
-                  bg-[var(--oc-surface-muted)]
-                  px-3
-                  text-[13px]
-                  font-medium
-                  text-[var(--oc-text-secondary)]
-                  outline-none
-                  transition
-                  focus:border-[var(--oc-accent)]/30
-                  focus:bg-[var(--oc-surface)]
-                 
-                  dark:bg-[var(--oc-surface-muted)]
-                  dark:text-[var(--oc-text-secondary)]
-                "
-                required
-              />
-            </Field>
+        <Field label="Lieu">
+          <input className={INPUT} value={draft.location} placeholder="Gérardmer" maxLength={120} required onChange={event => change({ location: event.target.value })} />
+        </Field>
 
+        <div className="grid grid-cols-2 gap-3">
+          <UnitField label="Distance" unit="km" value={draft.distance} placeholder="42" required onChange={value => change({ distance: value })} />
+          <UnitField label="Dénivelé" unit="m" value={draft.elevation} placeholder="1800" onChange={elevation => change({ elevation })} />
+        </div>
 
-            <Field
-              label="Heure de départ"
-              icon={Clock3}
-            >
-              <input
-                type="time"
-                aria-label="Heure de départ"
-                value={startTime}
-                onChange={
-                  event =>
-                    setStartTime(
-                      event.target.value,
-                    )
-                }
-                className="h-10 w-full rounded-[9px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-3 text-[13px] font-medium text-[var(--oc-text-secondary)] outline-none transition focus:border-[var(--oc-accent)]/30 focus:bg-[var(--oc-surface)]"
-              />
-            </Field>
+        <DurationField label="Objectif de temps" optional hours={draft.hours} minutes={draft.minutes} onChange={(hours, minutes) => change({ hours, minutes })} />
 
-
-            <Field
-              label="Lieu"
-              icon={MapPin}
-              required
-            >
-              <TextInput
-                value={location}
-                onChange={
-                  setLocation
-                }
-                placeholder="Gérardmer"
-                required
-              />
-            </Field>
-
-
-            <Field
-              label="Type"
-              icon={Flag}
-            >
-              <select
-                value={type}
-                onChange={
-                  event =>
-                    setType(
-                      event.target
-                        .value as RaceType,
-                    )
-                }
-                className="
-                  h-10
-                  w-full
-                  rounded-[9px]
-                  border
-                  border-[var(--oc-border)]
-                  bg-[var(--oc-surface-muted)]
-                  px-3
-                  text-[13px]
-                  font-medium
-                  text-[var(--oc-text-secondary)]
-                  outline-none
-                  transition
-                  focus:border-[var(--oc-accent)]/30
-                  focus:bg-[var(--oc-surface)]
-                 
-                  dark:bg-[var(--oc-surface-muted)]
-                  dark:text-[var(--oc-text-secondary)]
-                "
-              >
-                <option value="trail">
-                  Trail
-                </option>
-
-                <option value="road">
-                  Route
-                </option>
-
-                <option value="ultra">
-                  Ultra
-                </option>
-
-                <option value="other">
-                  Autre
-                </option>
-              </select>
-            </Field>
+        <div>
+          <p id="race-role" className="mb-1.5 text-[13px] font-semibold text-[var(--oc-text-secondary)]">Son rôle dans ta saison</p>
+          <div role="group" aria-labelledby="race-role" className="grid gap-2 sm:grid-cols-2">
+            {ROLES.map(({ value, label, hint }) => {
+              const selected = draft.priority === value
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => change({ priority: value })}
+                  className={`flex items-start gap-3 rounded-[14px] border p-3.5 text-left transition ${selected ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)]' : 'border-[var(--oc-border)] hover:border-[var(--oc-border-strong)]'}`}
+                >
+                  <span className={`mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${selected ? 'bg-[var(--oc-accent)] text-white' : 'border-2 border-[var(--oc-border-strong)]'}`}>
+                    {selected && <Check className="h-3 w-3" strokeWidth={3.5} aria-hidden="true" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[14px] font-bold leading-tight text-[var(--oc-text)]">{label}</span>
+                    <span className="mt-1 block text-[13px] leading-[1.4] text-[var(--oc-muted)]">{hint}</span>
+                  </span>
+                </button>
+              )
+            })}
           </div>
-        </FormSection>
+        </div>
 
-
-        {/* ================================================
-            PRIORITÉ
-            ================================================ */}
-
-        <FormSection
-          eyebrow="Stratégie"
-          title="Rôle dans la préparation"
-        >
-          <div
-            className="
-              grid
-              gap-2.5
-              sm:grid-cols-2
-            "
-          >
-            <PriorityCard
-              active={
-                priority === 'primary'
-              }
-              icon={
-                <Trophy
-                  className="
-                    h-4
-                    w-4
-                  "
-                />
-              }
-              eyebrow="Priorité A"
-              title="Objectif principal"
-              description="
-                Course cible de la préparation.
-                Le plan est construit pour arriver
-                au meilleur niveau de forme.
-              "
-              onClick={() =>
-                setPriority(
-                  'primary',
-                )
-              }
+        {!race && (
+          <div>
+            <input
+              ref={fileInput}
+              type="file"
+              accept=".gpx,application/gpx+xml,application/xml,text/xml"
+              aria-label="Trace GPX"
+              className="hidden"
+              onChange={event => setGpxFile(event.target.files?.[0] ?? null)}
             />
-
-            <PriorityCard
-              active={
-                priority === 'training'
-              }
-              icon={
-                <Flag
-                  className="
-                    h-4
-                    w-4
-                  "
-                />
-              }
-              eyebrow="Priorité B"
-              title="Course de préparation"
-              description="
-                Course intégrée comme séance
-                spécifique sans remplacer
-                l’objectif principal.
-              "
-              onClick={() =>
-                setPriority(
-                  'training',
-                )
-              }
-            />
+            <button type="button" onClick={() => fileInput.current?.click()} className="flex min-h-[60px] w-full items-center gap-3 rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-3.5 py-2.5 text-left transition hover:border-[var(--oc-accent)]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+                {gpxFile ? <Check className="h-[18px] w-[18px]" aria-hidden="true" /> : <FileUp className="h-[18px] w-[18px]" aria-hidden="true" />}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[14px] font-semibold text-[var(--oc-text)]">{gpxFile ? gpxFile.name : 'Ajouter la trace GPX'}</span>
+                <span className="block text-[13px] text-[var(--oc-muted)]">{gpxFile ? 'Touche pour changer de fichier' : 'Facultatif : profil, tronçons et temps de passage'}</span>
+              </span>
+            </button>
           </div>
-        </FormSection>
+        )}
 
-
-        {/* ================================================
-            PERFORMANCE
-            ================================================ */}
-
-        <FormSection
-          eyebrow="Données"
-          title="Profil de la course"
-        >
-          <div
-            className="
-              grid
-              gap-3
-              sm:grid-cols-2
-            "
-          >
-            <Field
-              label="Distance"
-              icon={Route}
-              required
-            >
-              <UnitInput
-                value={distanceKm}
-                onChange={
-                  setDistanceKm
-                }
-                min="0.1"
-                step="0.1"
-                placeholder="42"
-                unit="km"
-                required
-              />
-            </Field>
-
-
-            <Field
-              label="Dénivelé positif"
-              icon={Mountain}
-            >
-              <UnitInput
-                value={
-                  elevationGainM
-                }
-                onChange={
-                  setElevationGainM
-                }
-                min="0"
-                step="1"
-                placeholder="1800"
-                unit="m"
-              />
-            </Field>
-
-
-            <Field
-              label="Objectif chrono"
-              icon={Clock3}
-              wide
-            >
-              <UnitInput
-                value={targetTime}
-                onChange={
-                  setTargetTime
-                }
-                min="1"
-                step="1"
-                placeholder="300"
-                unit="min"
-              />
-
-              <div
-                className="
-                  mt-2
-                  flex
-                  items-center
-                  gap-1.5
-                  text-[13px]
-                  text-[var(--oc-muted-soft)]
-                  dark:text-[var(--oc-muted-soft)]
-                "
-              >
-                <Sparkles
-                  className="
-                    h-3
-                    w-3
-                    text-[var(--oc-accent)]
-                  "
-                />
-
-                Exemple :
-                300 min = 5 h 00.
-              </div>
-            </Field>
-
-
-            {!race && (
-<Field
-              label="Trace GPX (facultatif)"
-              icon={Route}
-              wide
-            >
-              <input
-                type="file"
-                accept=".gpx,application/gpx+xml,application/xml,text/xml"
-                aria-label="Trace GPX"
-                onChange={
-                  event =>
-                    setGpxFile(
-                      event.target.files?.[0] ?? null,
-                    )
-                }
-                className="block w-full text-[13px] text-[var(--oc-text-secondary)] file:mr-3 file:rounded-full file:border-0 file:bg-[var(--oc-accent-soft)] file:px-3.5 file:py-1.5 file:text-[13px] file:font-semibold file:text-[var(--oc-accent)]"
-              />
-              <p className="mt-2 text-[13px] text-[var(--oc-muted-soft)]">
-                Tronçons, ravitaillements et temps de passage calculés dès l’enregistrement. Tu pourras aussi l’ajouter plus tard.
-              </p>
-            </Field>
-)}
-          </div>
-        </FormSection>
-
-
-        {/* ================================================
-            ACTIONS
-            ================================================ */}
-
-        <div
-          className="
-            flex
-            items-center
-            justify-end
-            gap-2
-            border-t
-            border-[var(--oc-border)]
-            pt-3
-           
-          "
-        >
-          <button
-            type="button"
-            onClick={
-              handleClose
-            }
-            disabled={saving}
-            className="
-              h-9
-              rounded-[8px]
-              px-3
-              text-[13px]
-              font-semibold
-              text-[var(--oc-muted-soft)]
-              transition
-              hover:bg-[var(--oc-surface-muted)]
-              hover:text-[var(--oc-text-secondary)]
-              disabled:opacity-40
-              dark:hover:bg-[var(--oc-surface-hover)]
-              dark:hover:text-[var(--oc-text-secondary)]
-            "
-          >
-            Annuler
-          </button>
-
-          <button
-            type="submit"
-            disabled={saving}
-            className="
-              inline-flex
-              h-9
-              items-center
-              justify-center
-              gap-1.5
-              rounded-[8px]
-              border
-              border-[var(--oc-accent)]/30
-              bg-[var(--oc-accent-soft)]
-              px-3.5
-              text-[13px]
-              font-semibold
-              text-[var(--oc-accent)]
-              transition
-              hover:bg-[var(--oc-accent-soft)]
-              disabled:opacity-40
-             
-            "
-          >
-            {saving ? (
-              <span
-                className="
-                  h-3.5
-                  w-3.5
-                  animate-spin
-                  rounded-full
-                  border-2
-                  border-[var(--oc-accent)]/30
-                  border-t-[var(--oc-accent)]
-                "
-              />
-            ) : (
-              <Flag
-                className="
-                  h-3.5
-                  w-3.5
-                "
-              />
-            )}
-
-            {race ? 'Enregistrer' : 'Ajouter la course'}
-          </button>
+        <div className="flex items-center justify-end gap-2 border-t border-[var(--oc-border)] pt-4">
+          <button type="button" onClick={close} disabled={saving} className={CANCEL}>Annuler</button>
+          <button type="submit" disabled={saving || !valid} className={SAVE}>{saving ? 'Enregistrement…' : race ? 'Enregistrer' : 'Ajouter la course'}</button>
         </div>
       </form>
     </SidePanel>
-  )
-}
-
-
-/* ============================================================
-   SECTIONS
-   ============================================================ */
-
-function FormSection({
-  eyebrow,
-  title,
-  children,
-}: {
-  eyebrow: string
-  title: string
-  children: React.ReactNode
-}) {
-  return (
-    <section
-      className="
-        rounded-[12px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface)]
-        p-4
-       
-       
-      "
-    >
-      <div className="mb-3">
-        <p
-          className="
-            text-[13px]
-            font-bold
-                                    text-[var(--oc-muted-soft)]
-            dark:text-[var(--oc-muted-soft)]
-          "
-        >
-          {eyebrow}
-        </p>
-
-        <h3
-          className="
-            mt-0.5
-            text-[13px]
-            font-semibold
-            text-[var(--oc-text-secondary)]
-            dark:text-[var(--oc-text-secondary)]
-          "
-        >
-          {title}
-        </h3>
-      </div>
-
-      {children}
-    </section>
-  )
-}
-
-
-/* ============================================================
-   FIELD
-   ============================================================ */
-
-interface FieldProps {
-  label: string
-  icon:
-    typeof Flag
-  children:
-    React.ReactNode
-  required?: boolean
-  wide?: boolean
-}
-
-
-function Field({
-  label,
-  icon: Icon,
-  children,
-  required = false,
-  wide = false,
-}: FieldProps) {
-  return (
-    <label
-      className={
-        wide
-          ? 'block sm:col-span-2'
-          : 'block'
-      }
-    >
-      <span
-        className="
-          mb-1.5
-          flex
-          items-center
-          gap-1.5
-          text-[13px]
-          font-semibold
-                              text-[var(--oc-muted-soft)]
-          dark:text-[var(--oc-muted-soft)]
-        "
-      >
-        <Icon
-          className="
-            h-3.5
-            w-3.5
-            text-[var(--oc-accent)]
-          "
-        />
-
-        {label}
-
-        {required && (
-          <span
-            className="
-              text-red-400
-            "
-          >
-            *
-          </span>
-        )}
-      </span>
-
-      {children}
-    </label>
-  )
-}
-
-
-/* ============================================================
-   TEXT INPUT
-   ============================================================ */
-
-function TextInput({
-  value,
-  onChange,
-  placeholder,
-  required = false,
-}: {
-  value: string
-  onChange:
-    (value: string) => void
-  placeholder: string
-  required?: boolean
-}) {
-  return (
-    <input
-      type="text"
-      value={value}
-      onChange={
-        event =>
-          onChange(
-            event.target.value,
-          )
-      }
-      placeholder={placeholder}
-      required={required}
-      className="
-        h-10
-        w-full
-        rounded-[9px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface-muted)]
-        px-3
-        text-[13px]
-        font-medium
-        text-[var(--oc-text-secondary)]
-        outline-none
-        transition
-        placeholder:text-[var(--oc-muted-soft)]
-        focus:border-[var(--oc-accent)]/30
-        focus:bg-[var(--oc-surface)]
-       
-        dark:bg-[var(--oc-surface-muted)]
-        dark:text-[var(--oc-text-secondary)]
-      "
-    />
-  )
-}
-
-
-/* ============================================================
-   UNIT INPUT
-   ============================================================ */
-
-interface UnitInputProps {
-  value: string
-  onChange:
-    (value: string) => void
-  min: string
-  step: string
-  placeholder: string
-  unit: string
-  required?: boolean
-}
-
-
-function UnitInput({
-  value,
-  onChange,
-  min,
-  step,
-  placeholder,
-  unit,
-  required = false,
-}: UnitInputProps) {
-  return (
-    <div
-      className="
-        flex
-        h-10
-        overflow-hidden
-        rounded-[9px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface-muted)]
-        transition
-        focus-within:border-[var(--oc-accent)]/30
-        focus-within:bg-[var(--oc-surface)]
-       
-        dark:bg-[var(--oc-surface-muted)]
-      "
-    >
-      <input
-        type="number"
-        min={min}
-        step={step}
-        value={value}
-        onChange={
-          event =>
-            onChange(
-              event.target.value,
-            )
-        }
-        placeholder={placeholder}
-        required={required}
-        className="
-          min-w-0
-          flex-1
-          bg-transparent
-          px-3
-          text-[13px]
-          font-medium
-          text-[var(--oc-text-secondary)]
-          outline-none
-          placeholder:text-[var(--oc-muted-soft)]
-          dark:text-[var(--oc-text-secondary)]
-        "
-      />
-
-      <span
-        className="
-          flex
-          items-center
-          border-l
-          border-[var(--oc-border)]
-          px-3
-          text-[13px]
-          font-semibold
-          text-[var(--oc-muted-soft)]
-         
-          dark:text-[var(--oc-muted-soft)]
-        "
-      >
-        {unit}
-      </span>
-    </div>
-  )
-}
-
-
-/* ============================================================
-   PRIORITY CARD
-   ============================================================ */
-
-function PriorityCard({
-  active,
-  icon,
-  eyebrow,
-  title,
-  description,
-  onClick,
-}: {
-  active: boolean
-  icon: React.ReactNode
-  eyebrow: string
-  title: string
-  description: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={[
-        (
-          'relative overflow-hidden '
-          + 'rounded-[11px] border '
-          + 'p-3.5 text-left '
-          + 'transition'
-        ),
-        active
-          ? (
-              'border-[var(--oc-accent)]/30 '
-              + 'bg-[var(--oc-accent-soft)] '
-              + 'shadow-[inset_0_0_0_1px_rgba(16,185,129,0.06)]'
-            )
-          : (
-              'border-[var(--oc-border)] '
-              + 'bg-[var(--oc-surface-muted)] '
-              + 'hover:border-[var(--oc-border)] '
-              + ' '
-              + 'dark:bg-[var(--oc-surface-muted)] '
-              + ''
-            ),
-      ].join(' ')}
-    >
-      <div
-        className="
-          flex
-          items-center
-          justify-between
-          gap-3
-        "
-      >
-        <div
-          className={[
-            (
-              'flex h-8 w-8 '
-              + 'items-center justify-center '
-              + 'rounded-[8px]'
-            ),
-            active
-              ? (
-                  'bg-[var(--oc-accent-soft)] '
-                  + 'text-[var(--oc-accent)] '
-                  + ''
-                )
-              : (
-                  'bg-[var(--oc-surface-muted)] '
-                  + 'text-[var(--oc-muted-soft)] '
-                  + 'dark:bg-[var(--oc-surface-muted)]'
-                ),
-          ].join(' ')}
-        >
-          {icon}
-        </div>
-
-        <span
-          className={[
-            (
-              'rounded-full '
-              + 'px-2 py-0.5 '
-              + 'text-[13px] '
-              + 'font-bold '
-              + ''
-              + ''
-            ),
-            active
-              ? (
-                  'bg-[var(--oc-accent-soft)] '
-                  + 'text-[var(--oc-accent)] '
-                  + ''
-                )
-              : (
-                  'bg-[var(--oc-surface-muted)] '
-                  + 'text-[var(--oc-muted-soft)] '
-                  + 'dark:bg-[var(--oc-surface-muted)]'
-                ),
-          ].join(' ')}
-        >
-          {eyebrow}
-        </span>
-      </div>
-
-      <p
-        className="
-          mt-3
-          text-[13px]
-          font-semibold
-          text-[var(--oc-text-secondary)]
-          dark:text-[var(--oc-text-secondary)]
-        "
-      >
-        {title}
-      </p>
-
-      <p
-        className="
-          mt-1
-          text-[13px]
-          leading-[1.6]
-          text-[var(--oc-muted-soft)]
-          dark:text-[var(--oc-muted-soft)]
-        "
-      >
-        {description}
-      </p>
-    </button>
   )
 }

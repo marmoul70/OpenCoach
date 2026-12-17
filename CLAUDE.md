@@ -575,7 +575,7 @@ bash ./scripts/maintenance/shellcheck.sh
 77. ✅ Durées du débrief écrites comme on les dit (version 1.11.1) : `training/session_execution/readable.py` (« 5 min », « 1 min 33 », « 2 h 07 »,
    virgule décimale), à utiliser pour tout nouveau texte du débrief. Les anciens débriefs sont réécrits à la lecture (`rewrite_stored_text`), jamais recalculés.
 
-78. ✅ Sortie → parcours (version 1.12.0) : « Exporter en GPX » sous le titre d'une sortie (`ActivityDetailPage/ExportGpxButton.tsx`, seulement si
+78. ✅ Sortie → parcours (version 1.12.0) : petite pastille « GPX » en haut de la page d'une sortie, à côté des flèches (`ActivityDetailPage/ExportGpxButton.tsx`, seulement si
    elle a une trace GPS) la range dans Navigation → « Mes parcours » (`POST /api/activities/{id}/route`, une seule fois : `planned_routes.activity_id`,
    migration `e1a3c5d7f9b2`) et donne le fichier complet (`GET /api/activities/{id}/gpx` : heure, altitude, FC, cadence, puissance au format Garmin).
    Nettoyage dans `planning/activity_track.py` : trous, positions aberrantes, tremblement à l'arrêt. D+ du parcours recalculé sur la trace, donc sous

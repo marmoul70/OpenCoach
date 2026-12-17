@@ -119,7 +119,10 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
         <button type="button" onClick={onBack} className="-ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Activités
         </button>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          {!loading && detail && chart.some(point => point.latitude != null && point.longitude != null) && (
+            <ExportGpxButton key={detail.id} activityId={detail.id} title={detail.name} />
+          )}
           <button
             type="button"
             disabled={!previous}
@@ -170,9 +173,6 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
                 </span>
               )}
             </div>
-            {chart.some(point => point.latitude != null && point.longitude != null) && (
-              <ExportGpxButton key={detail.id} activityId={detail.id} title={detail.name} />
-            )}
           </header>
 
           {detail.detail?.available && (

@@ -25,10 +25,12 @@ export interface ActionMenuGroup {
 }
 
 
-export function ActionMenu({ groups, label = 'Options', ariaLabel }: {
+export function ActionMenu({ groups, label = 'Options', ariaLabel, compact = false }: {
   groups: ActionMenuGroup[]
   label?: string
   ariaLabel?: string
+  /** Bouton réduit à l'icône (lignes d'un tableau) ; `ariaLabel` obligatoire. */
+  compact?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const menuId = useId()
@@ -109,10 +111,12 @@ export function ActionMenu({ groups, label = 'Options', ariaLabel }: {
         aria-controls={open ? menuId : undefined}
         aria-label={ariaLabel}
         onClick={() => setOpen(current => !current)}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-3.5 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] ${open ? 'bg-[var(--oc-surface-muted)]' : 'bg-[var(--oc-surface)]'}`}
+        className={compact
+          ? `inline-flex h-11 w-11 items-center justify-center rounded-[12px] text-[var(--oc-muted)] transition hover:bg-[var(--oc-surface-muted)] hover:text-[var(--oc-text)] ${open ? 'bg-[var(--oc-surface-muted)] text-[var(--oc-text)]' : ''}`
+          : `inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-3.5 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] ${open ? 'bg-[var(--oc-surface-muted)]' : 'bg-[var(--oc-surface)]'}`}
       >
         <MoreHorizontal className="h-[18px] w-[18px]" aria-hidden="true" />
-        {label}
+        {!compact && label}
       </button>
 
       {open && createPortal(

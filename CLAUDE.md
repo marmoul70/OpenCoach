@@ -609,6 +609,14 @@ bash ./scripts/maintenance/shellcheck.sh
    moins 70 % de la distance. Sorties du jour sans doublon entre fournisseurs. Un non-départ refait la semaine (`_start_changed`) et ne compte plus dans le
    programme (ni jour de course, ni récupération). Supprimés : `RaceActivitySection`, `RaceResultForm`, `RaceActualResultPanel`, `parts.tsx`.
 
+83. ✅ Course courue = page d'une séance faite (version 1.17.0, demande de l'athlète) : `RaceDetails/FinishedRace.tsx` (terminée ou abandonnée) avec bilan, carte,
+   courbes, zones, tours, montées, « Résultat » prévu / réalisé (`CompletedRace`), « Ta sortie » (`RaceActivityCard`), ressenti, météo, prises, matériel ; composants
+   partagés avec la page d'une sortie, qui renvoie vers sa course (`race` dans `/api/activities/{id}/detail`, `LinkedRaceCard`). Bilan **gardé en base** (table `race_debriefs`,
+   migration `f3b5d7e9a1c4`) : refait seulement si le résultat, la sortie, son détail ou le parcours change (`_signature` dans `api/race_debrief.py`) ou si `DEBRIEF_VERSION`
+   augmente ; la prochaine course est toujours relue. Il existe aussi pour un DNF (pas d'objectif jugé, tronçons parcourus seulement) et reprend la lecture de la sortie
+   (`activity_notes`, textes de course via `is_race` dans `activity_analysis.py`). Les chiffres de la sortie sont recopiés sur la course (`_keep_activity_figures`). Détail
+   de la montre absent : demandé tout seul à COROS pour cette sortie (`MissingDetailNotice auto`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

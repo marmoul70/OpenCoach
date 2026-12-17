@@ -11,9 +11,9 @@ import { ActionMenu } from '../../components/ui/ActionMenu'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { findBudgetItem, formatEuros, openBudgetPanel, refreshBudget, useBudget } from '../../core/budget/budgetStore'
 import { CompletedRace } from './RaceDetails/CompletedRace'
+import { FinishedRace } from './RaceDetails/FinishedRace'
 import { PreviousEditionSection } from './RaceDetails/PreviousEditionSection'
 import { RaceCourseSection } from './RaceDetails/RaceCourseSection'
-import { RaceDebriefSection } from './RaceDetails/RaceDebriefSection'
 import { RaceOutcomeCard, RaceOutcomePanel } from './RaceDetails/RaceOutcomePanel'
 import { RacePreparationSection } from './RaceDetails/RacePreparationSection'
 import { RaceSheet } from './RaceDetails/RaceSheet'
@@ -43,6 +43,7 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
 
   const planned = race.status === 'planned'
   const days = daysUntil(race.date)
+  const finished = race.status === 'completed' || race.status === 'abandoned'
   const ahead = planned && days >= 0
   const day = useRaceDay(race, ahead)
   const budgetItem = findBudgetItem(budget, 'race', race.id)
@@ -121,22 +122,22 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
       <div className="space-y-4 lg:space-y-5">
         <RaceHero race={race} onAddStartTime={ahead ? () => setEditOpen(true) : undefined} />
 
-        {race.status === 'completed' && <RaceDebriefSection raceId={race.id} />}
-
         {ahead && <RaceTiles race={race} day={day} onOpenPassages={openPassages} />}
         {/* Le matin de la course, les conseils restent devant le résultat à noter. */}
         {planned && days <= 0 && <RaceOutcomeCard onChoose={status => setOutcome({ status })} />}
 
+        {finished && <FinishedRace race={race} course={course} onEdit={() => setOutcome({})} />}
+
         {/* PC : parcours à gauche ; téléphone : le temps et la préparation passent d'abord. */}
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
+        {!finished && <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
           <div className="min-w-0 space-y-4 lg:order-2">
             {ahead && day.plan && <RaceTimeCard plan={day.plan} primary={race.priority === 'primary'} targetMinutes={race.targetTimeMinutes} />}
             {ahead && <RacePreparationSection race={race} />}
             {!planned && <CompletedRace race={race} onEdit={() => setOutcome({})} />}
-            {(planned || race.status === 'completed') && <PreviousEditionSection raceId={race.id} />}
+            {planned && <PreviousEditionSection raceId={race.id} />}
           </div>
           <div className="min-w-0 lg:order-1">{course}</div>
-        </div>
+        </div>}
       </div>
 
       {sheetOpen && <RaceSheet race={race} onClose={() => setSheetOpen(false)} />}

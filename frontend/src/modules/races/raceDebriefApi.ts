@@ -16,6 +16,9 @@ export interface RaceDebriefSection {
 
 export interface RaceDebrief {
   race_id: string
+  status: 'completed' | 'abandoned'
+  /** Distance réellement parcourue. */
+  distance_km: number | null
   verdict: 'ahead' | 'on_target' | 'behind' | null
   headline: string
   race_minutes: number | null
@@ -32,6 +35,8 @@ export interface RaceDebrief {
     planned_split_ratio: number | null
   } | null
   highlights: string[]
+  /** Lecture de la sortie associée : intensité, dérive, cadence, ressenti. */
+  activity_notes?: string[]
   recovery: {
     easy_days: number
     intensity_from: string

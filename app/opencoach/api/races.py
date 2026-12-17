@@ -344,6 +344,30 @@ def create_domain_race(
     )
 
 
+def _keep_activity_figures(
+    race: Race,
+    athlete_profile_id: UUID,
+    activity_repository: SqlActivityRepository,
+) -> None:
+    """Recopie les chiffres de la sortie : la course les garde, même si la
+    sortie est dissociée ou disparaît un jour."""
+
+    if race.activity_id is None or race.status not in {"completed", "abandoned"}:
+        return
+    activity = activity_repository.get_activity(
+        athlete_profile_id, race.activity_id
+    )
+    if activity is None:
+        return
+    seconds = activity.moving_time_seconds or activity.elapsed_time_seconds
+    if activity.distance_m:
+        race.actual_distance_km = round(activity.distance_m / 1000, 2)
+    if activity.elevation_gain_m is not None:
+        race.actual_elevation_gain_m = activity.elevation_gain_m
+    if seconds:
+        race.actual_time_minutes = round(seconds / 60)
+
+
 @router.get(
     "",
     response_model=list[
@@ -916,6 +940,10 @@ def update_race(
         race = create_domain_race(
             payload,
             race_id=race_id,
+        )
+
+        _keep_activity_figures(
+            race, athlete_profile_id, activity_repository
         )
 
         updated_race = (

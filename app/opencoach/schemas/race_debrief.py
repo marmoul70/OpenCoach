@@ -39,6 +39,8 @@ class RaceDebriefNextRaceResponse(BaseModel):
 
 class RaceDebriefResponse(BaseModel):
     race_id: UUID
+    status: str = "completed"
+    distance_km: float | None = None
     verdict: str | None
     headline: str
     race_minutes: float | None
@@ -50,5 +52,7 @@ class RaceDebriefResponse(BaseModel):
     sections: list[RaceDebriefSectionResponse]
     pacing: RaceDebriefPacingResponse | None
     highlights: list[str]
+    # Lecture de la sortie associée : intensité, dérive, cadence, ressenti.
+    activity_notes: list[str] = []
     recovery: RaceDebriefRecoveryResponse | None
     next_race: RaceDebriefNextRaceResponse | None

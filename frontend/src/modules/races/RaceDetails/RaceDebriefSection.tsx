@@ -1,5 +1,5 @@
 /**
- * Bilan d'une course terminée : temps comparé à l'objectif, tronçons,
+ * Bilan d'une course terminée ou abandonnée : temps comparé à l'objectif, tronçons,
  * gestion de l'allure, récupération et prochaine course.
  */
 
@@ -34,6 +34,8 @@ const VERDICTS = {
   on_target: { label: 'Objectif tenu', className: 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]' },
   behind: { label: "Au-delà de l'objectif", className: 'bg-[var(--oc-warning-soft)] text-[var(--oc-warning)]' },
 } as const
+
+const ABANDONED = { label: 'DNF', className: 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)]' }
 
 const NEXT_VERDICTS: Record<string, string> = {
   realistic: 'objectif réaliste',
@@ -70,7 +72,7 @@ function longDate(value: string): string {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-  })
+  }).replace(/ 1 /, ' 1er ')
 }
 
 
@@ -109,7 +111,8 @@ export function RaceDebriefSection({ raceId }: { raceId: string }) {
     return <div className="py-2"><LoadingBar /></div>
   }
 
-  const verdict = debrief.verdict ? VERDICTS[debrief.verdict] : null
+  const abandoned = debrief.status === 'abandoned'
+  const verdict = abandoned ? ABANDONED : debrief.verdict ? VERDICTS[debrief.verdict] : null
   const hasEstimate = debrief.estimated_time_min_minutes != null && debrief.estimated_time_max_minutes != null
 
   return (
@@ -136,11 +139,17 @@ export function RaceDebriefSection({ raceId }: { raceId: string }) {
       {debrief.race_minutes != null && (
         <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4">
           <Figure label="Temps de course" value={formatPlanDuration(debrief.race_minutes)} />
-          <Figure label="Objectif" value={debrief.target_minutes ? formatPlanDuration(debrief.target_minutes) : '—'} />
-          <Figure
-            label="Écart"
-            value={debrief.delta_target_minutes != null ? signedDuration(debrief.delta_target_minutes) : '—'}
-          />
+          {abandoned
+            ? <Figure label="Distance" value={debrief.distance_km != null ? `${km(debrief.distance_km)} km` : '—'} />
+            : (
+                <>
+                  <Figure label="Objectif" value={debrief.target_minutes ? formatPlanDuration(debrief.target_minutes) : '—'} />
+                  <Figure
+                    label="Écart"
+                    value={debrief.delta_target_minutes != null ? signedDuration(debrief.delta_target_minutes) : '—'}
+                  />
+                </>
+              )}
           <Figure label="Arrêts" value={debrief.stop_minutes != null ? formatPlanDuration(debrief.stop_minutes) : '—'} />
         </div>
       )}
@@ -213,6 +222,15 @@ export function RaceDebriefSection({ raceId }: { raceId: string }) {
           <h4 className="mb-1.5 text-[13px] font-bold text-[var(--oc-text)]">À retenir</h4>
           <ul className="list-disc space-y-1 pl-5 text-[13px] leading-[1.55] text-[var(--oc-text-secondary)]">
             {debrief.highlights.map(item => <li key={item}>{item}</li>)}
+          </ul>
+        </div>
+      )}
+
+      {(debrief.activity_notes?.length ?? 0) > 0 && (
+        <div>
+          <h4 className="mb-1.5 text-[13px] font-bold text-[var(--oc-text)]">Ce que dit ta sortie</h4>
+          <ul className="list-disc space-y-1 pl-5 text-[13px] leading-[1.55] text-[var(--oc-text-secondary)]">
+            {debrief.activity_notes?.map(item => <li key={item}>{item}</li>)}
           </ul>
         </div>
       )}

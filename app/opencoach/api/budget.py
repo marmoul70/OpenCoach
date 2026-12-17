@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
-from opencoach.database.models import BudgetEntry
+from opencoach.database.models import BudgetEntry, NutritionProduct
 from opencoach.database.session import get_db
 from opencoach.services.budget import (
     CATEGORIES,
@@ -25,6 +25,7 @@ from opencoach.services.budget import (
     undated_total,
     year_totals,
 )
+from opencoach.services.nutrition_stock import consumed_from, set_lot_servings
 
 router = APIRouter(prefix="/api/budget", tags=["budget"])
 
@@ -37,6 +38,8 @@ class EntryFields(BaseModel):
     expires_on: date | None = None
     notes: str | None = Field(default=None, max_length=300)
     finished: bool = False
+    # Nutrition : portions achetées. Absent = inchangé.
+    servings: float | None = Field(default=None, gt=0, le=2000)
 
 
 class NewItem(BaseModel):
@@ -64,7 +67,9 @@ class EntryUpdate(EntryFields):
 def _check(fields: EntryFields, kind: str) -> None:
     if fields.expires_on is not None and kind != "nutrition":
         raise HTTPException(status_code=422, detail="La date d'expiration ne concerne que la nutrition.")
-    if fields.amount_eur is None and fields.expires_on is None:
+    if fields.servings is not None and kind != "nutrition":
+        raise HTTPException(status_code=422, detail="Les portions ne concernent que la nutrition.")
+    if fields.amount_eur is None and fields.expires_on is None and fields.servings is None:
         raise HTTPException(status_code=422, detail="Indique un tarif.")
 
 
@@ -78,6 +83,8 @@ def _entry_payload(entry: BudgetEntry, item: BudgetItem) -> dict:
         "expires_on": entry.expires_on.isoformat() if entry.expires_on else None,
         "finished": entry.finished,
         "notes": entry.notes,
+        "servings": entry.servings,
+        "servings_left": entry.servings_left,
     }
 
 
@@ -104,6 +111,7 @@ def get_budget(
                 "event_date": item.event_date.isoformat() if item.event_date else None,
                 "total_eur": item.total_cents / 100,
                 "cost_per_km": item.cost_per_km,
+                "pack_servings": item.pack_servings,
                 "entries": [_entry_payload(entry, item) for entry in item.entries],
             }
             for item in items
@@ -150,20 +158,35 @@ def create_entry(
         label=label,
         category=category,
     )
-    _apply(entry, payload)
+    _apply(db, entry, payload)
     db.add(entry)
+    if payload.kind == "nutrition" and payload.servings is not None:
+        # Racheter un produit rangé le remet en service.
+        db.get(NutritionProduct, UUID(ref_id)).active = True
     db.commit()
     return {"id": str(entry.id), "kind": entry.kind, "ref_id": ref_id, "name": label}
 
 
-def _apply(entry: BudgetEntry, fields: EntryFields) -> None:
+def _apply(db: Session, entry: BudgetEntry, fields: EntryFields) -> None:
     entry.amount_cents = None if fields.amount_eur is None else round(fields.amount_eur * 100)
     entry.purchased_on = fields.purchased_on
     if entry.expires_on != fields.expires_on:
         entry.expiry_notified = None
     entry.expires_on = fields.expires_on
     entry.notes = fields.notes or None
+    was_finished = bool(entry.finished)
     entry.finished = fields.finished
+    if "servings" in fields.model_fields_set:
+        before = entry.servings
+        set_lot_servings(entry, fields.servings)
+        if was_finished and entry.servings != before and entry.servings_left:
+            entry.finished = False
+    if entry.servings is not None and entry.finished != was_finished:
+        if entry.finished:
+            entry.servings_left = 0.0
+        elif not entry.servings_left:
+            # « Il m'en reste » : tout sauf ce qui a été pris en séance.
+            entry.servings_left = max(0.0, round(entry.servings - consumed_from(db, entry), 3))
 
 
 def _load(db: Session, athlete_profile_id: UUID, entry_id: UUID) -> BudgetEntry:
@@ -184,7 +207,7 @@ def update_entry(
     _check(payload, entry.kind)
     if entry.kind == "other" and payload.label:
         entry.label = payload.label
-    _apply(entry, payload)
+    _apply(db, entry, payload)
     db.commit()
     return {"id": str(entry.id)}
 

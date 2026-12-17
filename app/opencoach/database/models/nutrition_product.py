@@ -35,7 +35,20 @@ class NutritionProduct(Base):
     caffeine_mg: Mapped[float | None] = mapped_column(Float, nullable=True)
     # Poudre : volume d'eau pour une dose (ml).
     serving_volume_ml: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # Code-barres de l'emballage acheté (EAN-13 le plus souvent).
+    barcode: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    # Portions par emballage (boîte de 10). Poudre : déduites du poids du
+    # sachet et de celui d'une dose.
+    pack_servings: Mapped[float | None] = mapped_column(Float, nullable=True)
+    pack_weight_g: Mapped[float | None] = mapped_column(Float, nullable=True)
+    serving_weight_g: Mapped[float | None] = mapped_column(Float, nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+    @property
+    def servings_per_pack(self) -> float | None:
+        if self.pack_weight_g and self.serving_weight_g:
+            return round(self.pack_weight_g / self.serving_weight_g, 1)
+        return self.pack_servings
 
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now, onupdate=_now)

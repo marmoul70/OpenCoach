@@ -64,24 +64,52 @@ export const GEAR_TOPICS: HelpTopic[] = [
     intro: 'Ce que tu prends pendant l’effort. Le coach calcule ensuite les quantités pour chaque course.',
     guides: [
       {
-        title: 'Ajouter un produit',
+        title: 'Racheter un produit en scannant',
         steps: [
-          'Dans « Mes produits de course », touche « Ajouter ».',
-          'Choisis le type : gel, compote, barre, poudre…',
+          'Dans « Mes produits de course », touche « Scanner » et place le code-barres dans le cadre. Tu peux aussi prendre le code en photo ou taper ses chiffres.',
+          'Produit connu : la boîte et le dernier prix sont déjà remplis. Ajoute la date d’expiration, puis « Ajouter au stock ».',
+          'Code inconnu : touche le produit de ta liste auquel il correspond, ou crée une nouvelle fiche. Il sera reconnu la fois suivante.',
+        ],
+      },
+      {
+        title: 'Racheter sans scanner',
+        steps: [
+          'Sur la ligne du produit, touche « J’en ai racheté ».',
+          'Choisis le nombre de boîtes ou de sachets, vérifie le prix et la date. Le stock augmente et l’ancien achat reste dans ton budget.',
+        ],
+      },
+      {
+        title: 'Ajouter un nouveau produit',
+        steps: [
+          'Touche « Ajouter » et choisis le type : gel, compote, barre, poudre…',
           'Recopie l’étiquette : glucides, sodium et caféine par portion. Pour une poudre, indique aussi l’eau d’une dose.',
-          'Ajoute le prix et la date d’expiration si tu veux les suivre.',
+          'Indique le contenu de la boîte. Pour une poudre : le poids du sachet et celui d’une dose, par exemple 3000 g et 90 g. Le nombre de doses est calculé.',
+        ],
+      },
+      {
+        title: 'Noter ce que tu as pris pendant une séance',
+        steps: [
+          'Ouvre la séance faite, ou la sortie dans Activités.',
+          'Sous le débrief, touche « Noter ce que tu as pris » et règle le nombre de compotes, de gels ou de doses (par demi-dose pour une poudre).',
+          'Enregistre : le stock baisse et tu vois tes glucides par heure. Si tu corriges, le stock est corrigé aussi.',
         ],
       },
     ],
     see: [
       ['Pour ta prochaine course', 'Combien de gels, de compotes et de doses emporter, et à quel rythme.'],
       ['Tes repas avant la course', 'Le menu des 48 heures avant ta prochaine course. Touche la carte pour l’ouvrir.'],
+      ['Stock', 'Ce qu’il te reste, toutes boîtes réunies. En orange à partir de deux portions. Pour une poudre, le poids restant est estimé.'],
+      ['Bouton « … »', 'Corriger ou commencer à compter le stock, modifier la fiche, ranger ou supprimer le produit.'],
+      ['Réunir les deux fiches', 'Proposé quand un produit est deux fois dans ta liste. Tous les achats sont gardés.'],
       ['Périmés ou bientôt', 'Les produits à finir ou à jeter. Touche « Je n’en ai plus » dans sa fiche pour arrêter l’alerte.'],
     ],
     settings: [
       ['Objectifs par heure', 'Glucides, eau et sodium que tu supportes bien. Touche « Modifier » pour les changer.'],
     ],
     tips: [
+      'Ce que tu prends est retiré de la boîte qui expire en premier. Une boîte vide ne déclenche plus d’alerte.',
+      'Tu n’es pas obligé de tout noter : « Corriger le stock » remet le compte juste, sans changer ton budget.',
+      'Quand un code-barres est inconnu, seul ce code est envoyé à Open Food Facts pour préremplir la fiche. La photo reste sur ton appareil.',
       'Commence bas et augmente petit à petit à l’entraînement : le ventre s’habitue aussi.',
       'Ne découvre jamais un produit le jour de la course.',
     ],

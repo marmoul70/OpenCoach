@@ -33,6 +33,7 @@ import { BestEffortsCard } from './BestEffortsCard'
 import { ClimbsCard } from './ClimbsCard'
 import { ActivityWeatherCard } from './ActivityWeatherCard'
 import { CoachAnalysisCard } from './CoachAnalysisCard'
+import { FuelCard } from '../../nutrition/stock/FuelCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { MissingDetailNotice } from './MissingDetailNotice'
 import { CARD, CARD_TITLE } from './styles'
@@ -214,6 +215,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
               <AthleteFeelCard feel={feel} />
               <CoachAnalysisCard analysis={detail.coach_analysis} />
               <LinkedSessionCard session={detail.training_session} />
+              <FuelCard target={{ activityId: detail.id }} className={CARD} />
               <ActivityWeatherCard activityId={detail.id} />
               <ActivityEquipmentCard key={detail.id} activityId={detail.id} equipment={detail.equipment} />
               {(built.effort.aerobic || built.effort.anaerobic || built.effort.focus || watchEffort || built.effort.movingPace) && (

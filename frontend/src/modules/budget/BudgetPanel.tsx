@@ -173,7 +173,20 @@ function NewExpenseForm({ type, items, onBack }: { type: TypeChoice, items: Budg
       {!free && existing.length > 0 && (
         <label className={LABEL}>
           {race ? 'Course' : 'Élément'}
-          <select className={`${FIELD} mt-1`} value={target} required onChange={event => setTarget(event.target.value)}>
+          <select
+            className={`${FIELD} mt-1`}
+            value={target}
+            required
+            onChange={event => {
+              const next = event.target.value
+              setTarget(next)
+              // Produit connu : une boîte par défaut, pour le stock.
+              if (type.kind === 'nutrition') {
+                const pack = existing.find(item => item.ref_id === next)?.pack_servings
+                setPurchase(current => ({ ...current, servings: emptyPurchase('', pack).servings }))
+              }
+            }}
+          >
             {race ? <option value="" disabled>Choisis la course</option> : <option value={NEW}>Nouveau</option>}
             {existing.map(item => (
               <option key={item.ref_id} value={item.ref_id ?? ''}>
@@ -260,7 +273,7 @@ function EntryForm({ item, entry, onDone, onCancel }: {
   const { busy, run } = useSubmit()
   const race = item.kind === 'race'
   const nutrition = item.kind === 'nutrition'
-  const [purchase, setPurchase] = useState(() => (entry ? purchaseFromEntry(entry) : emptyPurchase(race ? '' : undefined)))
+  const [purchase, setPurchase] = useState(() => (entry ? purchaseFromEntry(entry) : emptyPurchase(race ? '' : undefined, item.pack_servings)))
   const [notes, setNotes] = useState(entry?.notes ?? '')
   const [label, setLabel] = useState(item.name)
   const fields = purchaseToFields(purchase)
@@ -315,7 +328,7 @@ function ItemDetail({ item }: { item: BudgetItem }) {
         amount_eur: entry.amount_eur, purchased_on: entry.purchased_on, expires_on: entry.expires_on,
         notes: entry.notes, finished: !entry.finished,
       }),
-      entry.finished ? 'Alerte réactivée' : 'Produit terminé, plus d’alerte',
+      entry.finished ? 'Achat remis en stock' : 'Achat terminé, plus d’alerte',
     )
   }
 
@@ -353,9 +366,15 @@ function ItemDetail({ item }: { item: BudgetItem }) {
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
-                {entry.expires_on && (
+                {(entry.expires_on || entry.servings != null) && (
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--oc-border)] pt-2 text-[13px] text-[var(--oc-text-secondary)]">
-                    <span>{entry.finished ? 'Terminé · ' : ''}Expire le {formatDay(entry.expires_on)}</span>
+                    <span>
+                      {[
+                        entry.finished ? 'Terminé' : null,
+                        entry.servings != null ? `${(entry.servings_left ?? 0).toLocaleString('fr-FR')} sur ${entry.servings.toLocaleString('fr-FR')} en stock` : null,
+                        entry.expires_on ? `Expire le ${formatDay(entry.expires_on)}` : null,
+                      ].filter(Boolean).join(' · ')}
+                    </span>
                     <button type="button" disabled={busy} onClick={() => toggleFinished(entry)} className="min-h-9 font-semibold text-[var(--oc-accent)]">
                       {entry.finished ? 'Il m’en reste' : 'Je n’en ai plus'}
                     </button>

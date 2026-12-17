@@ -589,7 +589,8 @@ bash ./scripts/maintenance/shellcheck.sh
 80. ✅ En-tête d'Activités refait (version 1.14.0, maquette A « Le volume en barres » validée par l'athlète) : `ActivityPage/PeriodCard.tsx` (kilomètres en
    grand, ou temps si aucune distance ; écart avec la période d'avant de même longueur ; barres touchables par jour, semaine, mois ou année), règles pures
    dans `ActivityPage/period.ts`. « 7 j » = sept jours entiers, aujourd'hui compris. La page charge la période et celle d'avant. Sports en pastilles, filtrés
-   **par famille** (`sportFamily`), plus par libellé de fournisseur. Téléphone : recherche et ordre dans un volet (`SearchPanel`) ; PC : une ligne, et
+   **par famille** (`sportFamily`), plus par libellé de fournisseur. Téléphone : la loupe change la ligne du titre en champ (`SearchBar`, carte masquée
+   pendant la recherche, « Chercher partout » ; 1.14.1, un volet du bas passait sous le clavier de l'iPhone : **pas de champ dans un volet du bas**) ; PC : une ligne, et
    sorties sur deux colonnes dès 1 280 px.
 
 ## État de la VM (audit du 2026-12-03)

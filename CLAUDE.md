@@ -520,6 +520,14 @@ bash ./scripts/maintenance/shellcheck.sh
    (`services/best_efforts.py`, flux temps + distance, empreinte en mémoire comme les vignettes, < 2:40 /km écarté,
    `GET /api/training-stats/best-efforts`).
 
+71. ✅ Page Matériel en tableau (version 1.6.0) : chaussures, vélos, montres (profil) et autre matériel réunis dans un seul inventaire
+   (`modules/equipment/inventory.ts` : lignes communes, recherche sans accents, filtre par type, tri par type / nom / usure, rangé caché par
+   défaut ; `useInventory.ts` : enregistrement direct par `updateAthleteProfile` ou `gearApi`, une seule paire préférée par catégorie). Résumé
+   en tête (`InventorySummary.tsx` : en service, à surveiller, km des chaussures, dépense lue dans Budget), tableau en PC et lignes compactes sur
+   téléphone (`InventoryTable.tsx`, actions dans `ActionMenu` `compact`), ajout et modification dans un `PagePanel` (`ItemForm.tsx`). Pastille
+   = initiales de la marque + icône du type (`BrandBadge.tsx`) : **pas de vrais logos** (marques déposées, et la CSP bloque les images
+   extérieures). L'ancien éditeur `AthleteEquipmentSection` et `GearSection` sont supprimés.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

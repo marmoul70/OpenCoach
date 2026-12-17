@@ -326,3 +326,37 @@ def remove_course(
     ):
         raise HTTPException(status_code=404, detail="Aucun parcours importé.")
     return Response(status_code=204)
+
+
+@router.post(
+    "/{race_id}/course/coros",
+    status_code=204,
+)
+def send_course_to_coros(
+    race_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    repository: SqlRaceRepository = Depends(get_race_repository),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Range le parcours de la course dans « Parcours » de l'application COROS."""
+
+    from opencoach.planning.planned_route import build_gpx
+    from opencoach.planning.race_course import points_from_json
+    from opencoach.services.coros_routes import CorosRouteError, send_route_to_coros
+
+    race = load_race(repository, athlete_profile_id, race_id)
+    record = get_race_course(db, athlete_profile_id=athlete_profile_id, race_id=race_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Aucun parcours importé pour cette course.")
+    track = [(point.latitude, point.longitude, point.elevation_m) for point in points_from_json(record.points)]
+    waypoints = [
+        {"name": item["name"], "latitude": item["latitude"], "longitude": item["longitude"]}
+        for item in (record.waypoints or [])
+        if isinstance(item, dict) and {"name", "latitude", "longitude"} <= item.keys()
+    ]
+    try:
+        send_route_to_coros(db, athlete_profile_id, name=race.name, gpx=build_gpx(race.name, track, waypoints))
+    except CorosRouteError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return Response(status_code=204)
+

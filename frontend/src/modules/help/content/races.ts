@@ -66,6 +66,7 @@ export const RACE_TOPICS: HelpTopic[] = [
           'Sinon, touche « Trouver le parcours » : les recherches sont déjà remplies avec le nom de ta course. Télécharge le GPX, puis importe-le.',
           'Un message te prévient si la distance ou le D+ ne correspond pas à ta course.',
           'Touche un tronçon pour le repérer sur le profil et la carte.',
+          'Touche « Envoyer vers COROS » pour avoir le parcours sur ta montre (dans « Parcours » de l’application COROS).',
         ],
       },
       {

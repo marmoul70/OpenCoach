@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+// Le bouton COROS a son propre test ; ici il ne doit pas consommer les fetch simulés.
+vi.mock('../../../components/ui/SendToCorosButton', () => ({ SendToCorosButton: () => null }))
 vi.mock('./RaceCourseMap', () => ({
   RaceCourseMap: () => <div data-testid="map" />,
 }))

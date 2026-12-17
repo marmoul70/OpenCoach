@@ -11,7 +11,9 @@ import {
 
 import { createPortal } from 'react-dom'
 
+import { SendToCorosButton } from '../../../components/ui/SendToCorosButton'
 import { SidePanel } from '../../../components/ui/SidePanel'
+import { sendRaceCourseToCoros } from '../../../core/integrations/corosRoutes'
 
 import {
   ArrowDownRight,
@@ -281,6 +283,11 @@ export function RaceCourseSection({
       <RaceCourseProfile course={course} selected={selected} onSelect={setSelected} />
 
       <RaceCourseMap course={course} selected={selected} />
+
+      <SendToCorosButton
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] disabled:opacity-50"
+        send={() => sendRaceCourseToCoros(raceId)}
+      />
 
       <div className="space-y-2">
         {selectedSection && (

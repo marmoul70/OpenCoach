@@ -175,3 +175,28 @@ def test_troncon_par_l_api(client, monkeypatch):
     body = client.get("/api/routes/leg", params={"start": "45,5", "end": "45.01,5"}).json()
     assert body == {"points": [], "problem": "Aucun chemin trouvé entre ces deux points."}
     assert client.get("/api/routes/leg", params={"start": "x", "end": "95,5"}).status_code == 422
+
+
+def test_envoi_du_parcours_vers_coros(client, monkeypatch):
+    import opencoach.services.coros_routes as coros_routes
+    from opencoach.services.coros_routes import CorosRouteError
+
+    sent = []
+
+    def fake_send(db, athlete_profile_id, *, name, gpx):
+        sent.append((name, parse_gpx(gpx.encode()).distance_km))
+
+    monkeypatch.setattr(coros_routes, "send_route_to_coros", fake_send)
+    draft = client.post("/api/routes/import", content=gpx().encode()).json()
+    route = client.post("/api/routes", json=draft).json()
+    assert client.post(f"/api/routes/{route['id']}/coros").status_code == 204
+    assert sent == [("Tour du lac", route["distance_km"])]
+
+    def refused(db, athlete_profile_id, *, name, gpx):
+        raise CorosRouteError("Ce parcours est déjà dans COROS.")
+
+    monkeypatch.setattr(coros_routes, "send_route_to_coros", refused)
+    answer = client.post(f"/api/routes/{route['id']}/coros")
+    assert answer.status_code == 409 and answer.json()["detail"] == "Ce parcours est déjà dans COROS."
+    client.use_other_athlete()
+    assert client.post(f"/api/routes/{route['id']}/coros").status_code == 404

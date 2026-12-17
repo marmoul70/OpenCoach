@@ -102,3 +102,41 @@ def parse_fitness_assessment(text: str) -> dict[str, Any] | None:
     if result["vo2max"] is None and result["threshold_pace_seconds_per_km"] is None and not predictions:
         return None
     return result
+
+
+# [ \t] et non \s : une journée vide ne doit pas prendre la ligne suivante.
+_HISTORY_LINE = re.compile(r"^[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*:[ \t]*(.*)$", re.MULTILINE)
+
+
+def parse_evolab_history(text: str) -> list[dict[str, Any]]:
+    """Historique EvoLab, une ligne par jour (plus récent d'abord chez COROS) :
+
+        2026-12-15: VO2max 49, running level 80.3, threshold pace 4:45 /km,
+                    threshold HR 163 bpm, load 6-week 61, load 7-day 77, ratio 1.26
+        2026-12-14: load 6-week 60, load 7-day 69, ratio 1.15
+
+    Retourne, du plus ancien au plus récent, ``{"date", "vo2max",
+    "running_level", "threshold_pace_seconds_per_km", "threshold_hr",
+    "load_long", "load_short"}`` ; les jours vides sont ignorés.
+    """
+
+    def number(pattern: str, body: str) -> float | None:
+        match = re.search(pattern, body, re.IGNORECASE)
+        return float(match.group(1)) if match else None
+
+    days: list[dict[str, Any]] = []
+    for day, body in _HISTORY_LINE.findall(text):
+        pace = re.search(r"threshold pace\s*(\d+:\d{2})", body, re.IGNORECASE)
+        vo2max = number(r"VO2\s*max\s*(\d+(?:\.\d+)?)", body)
+        entry = {
+            "date": day,
+            "vo2max": int(vo2max) if vo2max is not None else None,
+            "running_level": number(r"running level\s*(\d+(?:\.\d+)?)", body),
+            "threshold_pace_seconds_per_km": _clock_seconds(pace.group(1)) if pace else None,
+            "threshold_hr": number(r"threshold HR\s*(\d+)", body),
+            "load_long": number(r"load 6-week\s*(\d+(?:\.\d+)?)", body),
+            "load_short": number(r"load 7-day\s*(\d+(?:\.\d+)?)", body),
+        }
+        if any(value is not None for key, value in entry.items() if key != "date"):
+            days.append(entry)
+    return sorted(days, key=lambda entry: entry["date"])

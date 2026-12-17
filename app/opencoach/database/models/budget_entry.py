@@ -3,7 +3,7 @@
 from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from opencoach.database.base import Base
@@ -41,6 +41,9 @@ class BudgetEntry(Base):
 
     # Nutrition seulement.
     expires_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # Portions achetées et restantes. NULL : lot non compté.
+    servings: Mapped[float | None] = mapped_column(Float, nullable=True)
+    servings_left: Mapped[float | None] = mapped_column(Float, nullable=True)
     # Lot fini ou jeté : plus d'alerte de péremption.
     finished: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     # Dernière alerte envoyée : "soon" ou "expired".

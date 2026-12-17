@@ -78,6 +78,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Pour toi', 'Des conseils selon ta forme, la météo, tes chaussures et ta prochaine course.'],
       ['Conseils & contexte', 'Pourquoi cette séance, sur quel terrain, et les erreurs à éviter. Touche la ligne pour l’ouvrir.'],
       ['Débrief du coach', 'Après validation : objectif respecté ou non, points forts, points d’attention et conseil pour la suite.'],
+      ['Ce que tu as pris', 'Compotes, gels et doses de poudre de la séance, retirés de ton stock, et tes glucides par heure.'],
       ['Tes répétitions', 'Pour le seuil 1, le seuil, la VMA et la vitesse : l’allure de chaque répétition face à la cible. Le relief et la chaleur sont pris en compte. Il faut avoir suivi la séance envoyée à la montre (ou appuyé sur « tour » à chaque étape).'],
       ['Prévu et réalisé', 'La comparaison entre le programme et ta sortie.'],
       ['Options', 'Toutes les actions de la séance, en trois groupes : suivi (réalisée ou non), organiser (déplacer, inverser, annuler, changer la séance), montre et parcours. Sur téléphone, le bouton « Options » est dans la carte « Ta séance » ; sur ordinateur, en haut à droite de la séance, à côté de « Réalisée ». La ligne sous le bouton dit si la séance est sur ta montre.'],

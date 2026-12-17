@@ -59,6 +59,8 @@ class BudgetItem:
     distance_km: float | None = None
     # Course : date retenue quand l'achat n'est pas daté.
     event_date: date | None = None
+    # Nutrition : portions par emballage, proposées pour un nouvel achat.
+    pack_servings: float | None = None
     entries: list[BudgetEntry] = field(default_factory=list)
 
     @property
@@ -116,6 +118,7 @@ def load_items(db: Session, athlete_profile_id: UUID) -> dict[tuple[str, str], B
         items.append(BudgetItem(
             "nutrition", str(product.id), "nutrition", _name(product.brand, product.name),
             detail=PRODUCT_KINDS.get(product.kind), active=product.active,
+            pack_servings=product.servings_per_pack,
         ))
     for race in rows(Race):
         items.append(BudgetItem(

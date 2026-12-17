@@ -528,6 +528,18 @@ bash ./scripts/maintenance/shellcheck.sh
    = initiales de la marque + icône du type (`BrandBadge.tsx`) : **pas de vrais logos** (marques déposées, et la CSP bloque les images
    extérieures). L'ancien éditeur `AthleteEquipmentSection` et `GearSection` sont supprimés.
 
+72. ✅ Stock de nutrition (demande de l'athlète, version 1.7.0, migration `d0f2b4c6e8a1`) : un achat compté (`budget_entries.servings` /
+   `servings_left`) est un lot ; racheter = nouvel achat sur la même fiche (`RestockForm`, boîte et dernier prix proposés, produit rangé remis
+   en service), le budget garde tout. Règles dans `services/nutrition_stock.py` : une prise vide le lot qui périme en premier, lot vide =
+   `finished`, « Corriger le stock » ne touche jamais aux dépenses, stock `None` = jamais compté. Emballage : `pack_servings`, ou poids du sachet
+   / poids d'une dose pour une poudre (`servings_per_pack`). Prises en séance (table `nutrition_consumptions`, `GET/PUT /api/nutrition/consumption`
+   avec `session_id` ou `activity_id`, même prise si associées ; `allocations` rend les portions en cas de correction) : carte `FuelCard` sous le
+   débrief et sur la page d'une sortie — saisie **facultative**, demandée par l'athlète (exception à « pas de saisie à la main »).
+   Code-barres : `BarcodeScanner` (caméra, photo, chiffres), lu sur l'appareil par `@zxing/library` chargé à la demande
+   (`barcodeDecoder.ts`) ; code inconnu = associer à un produit ou fiche préremplie par Open Food Facts (`integrations/open_food_facts.py`,
+   seul le code part). Caméra en direct : `Permissions-Policy camera=(self)` dans nginx (à installer avec sudo), sinon repli sur la photo.
+   Doublons : `POST /api/nutrition/products/{id}/merge`. Frontend : `modules/nutrition/stock/` (remplace `NutritionProductsSection`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

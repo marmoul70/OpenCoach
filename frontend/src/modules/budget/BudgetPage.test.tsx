@@ -118,8 +118,8 @@ describe('saisie d’un achat', () => {
   })
 
   it('accepte une péremption sans tarif', () => {
-    expect(purchaseToFields({ amount: '', purchasedOn: '2026-12-12', expiresOn: '' })).toBeNull()
-    expect(purchaseToFields({ amount: '', purchasedOn: '', expiresOn: '2027-01-01' }))
-      .toEqual({ amount_eur: null, purchased_on: null, expires_on: '2027-01-01' })
+    expect(purchaseToFields({ amount: '', purchasedOn: '2026-12-12', expiresOn: '', servings: '' })).toBeNull()
+    expect(purchaseToFields({ amount: '', purchasedOn: '', expiresOn: '2027-01-01', servings: '' }))
+      .toEqual({ amount_eur: null, purchased_on: null, expires_on: '2027-01-01', servings: null })
   })
 })

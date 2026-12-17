@@ -24,6 +24,7 @@ from .mail_settings import MailSettings
 from .problem_report import ProblemReport
 from .activity_durability import ActivityDurability
 from .planned_route import PlannedRoute
+from .nutrition_consumption import NutritionConsumption
 from .nutrition_product import NutritionProduct
 from .return_to_training import ReturnToTrainingProgress
 from .athlete_constraint import AthleteConstraint
@@ -40,6 +41,7 @@ __all__ = [
     "ProblemReport",
     "ActivityDurability",
     "PlannedRoute",
+    "NutritionConsumption",
     "NutritionProduct",
     "DailyAdaptationProposal",
     "DailyCheckIn",

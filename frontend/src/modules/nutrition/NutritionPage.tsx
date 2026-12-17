@@ -12,11 +12,11 @@ import { useAthleteProfile } from '../../core/profile'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { ExpiringProducts } from '../budget/ExpiringProducts'
 import { AthleteNutritionSection } from '../profile/sections/AthleteNutritionSection'
-import { NutritionProductsSection } from '../profile/sections/NutritionProductsSection'
 import { fetchRacePlan } from '../races/racePlanApi'
 import { RaceMealsSection } from '../races/RaceDetails/RaceMealsSection'
 import { openRacePage } from '../races/raceRoute'
 import { useRaces } from '../races/raceStore'
+import { ProductsSection } from './stock/ProductsSection'
 
 function NextRaceNutrition() {
   const { races } = useRaces()
@@ -86,7 +86,7 @@ export function NutritionPage() {
             <AthleteNutritionSection nutrition={profile.nutrition} />
             <NextRaceNutrition />
           </div>
-          <NutritionProductsSection />
+          <ProductsSection />
         </div>
       </div>
     </main>

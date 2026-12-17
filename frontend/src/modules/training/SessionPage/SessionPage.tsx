@@ -20,6 +20,7 @@ import { activityPath, type ActivityRef } from '../../activities/activityRoute'
 import { ActivityStreamsSection } from '../../activities/ActivityStreams/ActivityStreamsSection'
 import { GuidedStrengthButton } from '../GuidedStrength/GuidedStrengthButton'
 import { DrillsButton } from '../../routines/RoutineButtons'
+import { FuelCard } from '../../nutrition/stock/FuelCard'
 import { openSessionPage } from '../sessionRoute'
 import { ActivitySection } from '../TrainingDetails/ActivitySection'
 import { DebriefSection } from '../TrainingDetails/DebriefSection'
@@ -136,6 +137,9 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                 </div>
               </section>
             </div>
+          )}
+          {completed && !session.type.startsWith('strength') && (
+            <div className="order-1 min-w-0 empty:hidden"><FuelCard target={{ sessionId: session.id }} className={CARD} /></div>
           )}
           {completed && page.activityDetail && (
             <div className="order-5 min-w-0">

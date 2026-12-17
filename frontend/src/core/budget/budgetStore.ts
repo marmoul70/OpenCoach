@@ -17,6 +17,9 @@ export interface BudgetEntry {
   expires_on: string | null
   finished: boolean
   notes: string | null
+  /** Nutrition : portions achetées et restantes (nul : non compté). */
+  servings?: number | null
+  servings_left?: number | null
 }
 
 export interface BudgetItem {
@@ -30,6 +33,7 @@ export interface BudgetItem {
   event_date: string | null
   total_eur: number
   cost_per_km: number | null
+  pack_servings?: number | null
   entries: BudgetEntry[]
 }
 
@@ -64,6 +68,7 @@ export interface EntryFields {
   expires_on?: string | null
   notes?: string | null
   finished?: boolean
+  servings?: number | null
   label?: string | null
 }
 

@@ -33,6 +33,8 @@ import { CorosFitnessCard } from '../fitness/CorosFitnessCard'
 import { LongTermTrends } from './LongTermTrends/LongTermTrends'
 import { ReadinessHero } from '../today/parts'
 import { CheckInCard, MetricTrendTile } from './FormeParts'
+import { BestEffortsCard } from '../widgets/BestEffortsCard'
+import { RegularityCard } from '../widgets/RegularityCard'
 
 type WindowSize = 7 | 14 | 30
 type HealthSectionKey = 'cardio' | 'recovery' | 'sleep'
@@ -70,16 +72,15 @@ const TREND_TILES: Array<{
   key: keyof WellnessTrends['metrics']
   label: string
   section: HealthSectionKey
-  color: string
 }> = [
-  { key: 'hrv', label: 'VFC nocturne', section: 'recovery', color: 'var(--oc-accent)' },
-  { key: 'resting_hr', label: 'FC au repos', section: 'cardio', color: 'var(--oc-zone-5)' },
-  { key: 'sleep_score', label: 'Score sommeil', section: 'sleep', color: 'var(--oc-neutral-mark)' },
-  { key: 'sleep_seconds', label: 'Durée de sommeil', section: 'sleep', color: 'var(--oc-neutral-mark)' },
-  { key: 'fitness_ctl', label: 'Forme (CTL)', section: 'recovery', color: 'var(--oc-zone-2)' },
-  { key: 'fatigue_atl', label: 'Fatigue (ATL)', section: 'recovery', color: 'var(--oc-zone-4)' },
-  { key: 'stress_avg', label: 'Stress moyen', section: 'recovery', color: 'var(--oc-zone-3)' },
-  { key: 'hrv_baseline', label: 'Norme de VFC', section: 'recovery', color: 'var(--oc-accent)' },
+  { key: 'hrv', label: 'VFC nocturne', section: 'recovery' },
+  { key: 'resting_hr', label: 'FC au repos', section: 'cardio' },
+  { key: 'sleep_score', label: 'Score sommeil', section: 'sleep' },
+  { key: 'sleep_seconds', label: 'Durée de sommeil', section: 'sleep' },
+  { key: 'fitness_ctl', label: 'Forme (CTL)', section: 'recovery' },
+  { key: 'fatigue_atl', label: 'Fatigue (ATL)', section: 'recovery' },
+  { key: 'stress_avg', label: 'Stress moyen', section: 'recovery' },
+  { key: 'hrv_baseline', label: 'Norme de VFC', section: 'recovery' },
 ]
 
 const SERIES_LABELS: Record<string, string> = {
@@ -296,8 +297,8 @@ export function HealthPage({
                       label={tile.label}
                       value={metric?.current == null ? '—' : formatMetric(metric.current, unit)}
                       detail={metric?.average == null ? 'Pas de moyenne' : `moy. ${windowSize} j : ${formatMetric(metric.average, unit)}`}
+                      chip={deltaChip(metric?.current ?? null, metric?.average ?? null, unit)}
                       points={trendPoints(tile.key)}
-                      color={tile.color}
                       onOpen={() => setSelectedSection(tile.section)}
                     />
                   )
@@ -306,6 +307,11 @@ export function HealthPage({
             </section>
 
             <CorosFitnessCard key={`coros-${refreshKey}`} />
+
+            <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+              <RegularityCard key={`regularite-${refreshKey}`} />
+              <BestEffortsCard key={`records-${refreshKey}`} />
+            </div>
 
             <FeelingLoadCard key={`charge-${refreshKey}`} />
 
@@ -532,6 +538,15 @@ function MiniValue({ label, value }: { label: string; value: string }) {
       <p className="mt-0.5 oc-type-body font-semibold text-[var(--oc-text-secondary)]">{value}</p>
     </div>
   )
+}
+
+/** « +3 ms vs moy. », ou « dans ta moyenne » si l'écart est sous 2 %. */
+function deltaChip(current: number | null, average: number | null, unit: string): string | null {
+  if (current == null || average == null) return null
+  const difference = current - average
+  if (Math.abs(difference) <= Math.abs(average) * 0.02) return 'dans ta moyenne'
+  const magnitude = formatMetric(Math.abs(difference), unit)
+  return `${difference > 0 ? '+' : '−'}${magnitude} vs moy.`
 }
 
 function formatMetric(value: number, unit: string): string {

@@ -3,7 +3,9 @@
  * curseur et infobulle au survol (ou au toucher).
  */
 
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
+
+import { areaPath, roundedBar, segments, smoothPath } from '../../../components/charts/paths'
 
 import { formatWeek } from './trendsApi'
 
@@ -31,6 +33,9 @@ export function TrendChart({
   pointTitle = week => `Semaine du ${formatWeek(week)}`,
   domain,
   irregular = false,
+  highlightLast = false,
+  average,
+  area = true,
 }: {
   weeks: string[]
   series: TrendSeries[]
@@ -47,8 +52,15 @@ export function TrendChart({
   domain?: [number, number]
   /** Points à dates irrégulières, sur plusieurs années : repères espacés, avec l'année. */
   irregular?: boolean
+  /** Barres : la dernière (semaine en cours) en couleur, les autres en neutre. */
+  highlightLast?: boolean
+  /** Ligne de moyenne en pointillés, avec son libellé. */
+  average?: { value: number, label: string }
+  /** Courbes : aire en dégradé sous la première série. */
+  area?: boolean
 }) {
   const [hover, setHover] = useState<number | null>(null)
+  const gradientId = `trend-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
   const scale = useMemo(() => {
     const values = series.flatMap(item => item.values).filter((value): value is number => value !== null)
@@ -120,35 +132,68 @@ export function TrendChart({
               />
             ))}
 
+            {kind === 'line' && area && series[0] && (
+              <>
+                <defs>
+                  <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor={series[0].color} stopOpacity="0.16" />
+                    <stop offset="1" stopColor={series[0].color} stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {segments(series[0].values).map(part => (
+                  <path
+                    key={part.start}
+                    d={areaPath(part.values.map((value, offset) => [x(part.start + offset), scale.y(value)] as const), HEIGHT - PAD)}
+                    fill={`url(#${gradientId})`}
+                  />
+                ))}
+              </>
+            )}
+
             {kind === 'bar' && series[0].values.map((value, index) => {
               if (value === null || value <= 0) return null
               const top = scale.y(value)
               const width = Math.max(2, step - 4)
+              const last = index === series[0].values.length - 1
+              const fill = highlightLast ? (last ? 'var(--oc-accent)' : 'var(--oc-neutral-mark)') : series[0].color
               return (
-                <rect
+                <path
                   key={index}
-                  x={x(index) - width / 2}
-                  y={top}
-                  width={width}
-                  height={HEIGHT - PAD - top}
-                  rx={3}
-                  fill={series[0].color}
+                  d={roundedBar(x(index) - width / 2, top, width, HEIGHT - PAD, 4)}
+                  fill={fill}
                   opacity={hover === null || hover === index ? 1 : 0.45}
                 />
               )
             })}
 
-            {kind === 'line' && series.map(item => (
-              <path
-                key={item.key}
-                d={linePath(item.values, x, scale.y)}
-                fill="none"
-                stroke={item.color}
-                strokeWidth={2}
-                strokeLinejoin="round"
-                strokeLinecap="round"
+            {average && (
+              <line
+                x1={0}
+                x2={WIDTH}
+                y1={scale.y(average.value)}
+                y2={scale.y(average.value)}
+                stroke="var(--oc-text)"
+                strokeOpacity={0.4}
+                strokeWidth={1.5}
+                strokeDasharray="5 4"
                 vectorEffect="non-scaling-stroke"
               />
+            )}
+
+            {kind === 'line' && series.map(item => (
+              <g key={item.key}>
+                {segments(item.values).filter(part => part.values.length > 1).map(part => (
+                  <path
+                    key={part.start}
+                    d={smoothPath(part.values.map((value, offset) => [x(part.start + offset), scale.y(value)] as const))}
+                    fill="none"
+                    stroke={item.color}
+                    strokeWidth={2.25}
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+              </g>
             ))}
 
             {kind === 'line' && series.map(item => item.values.map((value, index) => {
@@ -185,6 +230,15 @@ export function TrendChart({
             )}
           </svg>
 
+          {average && (
+            <span
+              className="pointer-events-none absolute left-1 -translate-y-[calc(100%+2px)] rounded-[6px] bg-[var(--oc-surface)] px-1.5 text-[13px] font-medium text-[var(--oc-text-secondary)] shadow-sm"
+              style={{ top: `${(scale.y(average.value) / HEIGHT) * 100}%` }}
+            >
+              {average.label}
+            </span>
+          )}
+
           {kind === 'line' && hover !== null && series.map(item => {
             const value = item.values[hover]
             if (value === null) return null
@@ -200,18 +254,18 @@ export function TrendChart({
           {hover !== null && (
             <div
               role="status"
-              className="pointer-events-none absolute top-0 z-10 min-w-[140px] rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2.5 py-2 text-[13px] shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
+              className="pointer-events-none absolute top-0 z-10 min-w-[140px] rounded-[12px] bg-[var(--oc-nav-bg)] px-3 py-2 text-[13px] text-white shadow-[0_10px_28px_rgba(15,23,42,0.28)] ring-1 ring-white/10"
               style={hoverLeft > 55 ? { right: `${100 - hoverLeft + 2}%` } : { left: `${hoverLeft + 2}%` }}
             >
-              <p className="font-semibold text-[var(--oc-text)]">{pointTitle(weeks[hover])}</p>
+              <p className="font-semibold text-white/70">{pointTitle(weeks[hover])}</p>
               {series.map(item => (
-                <p key={item.key} className="flex items-center gap-1.5 text-[var(--oc-text-secondary)]">
+                <p key={item.key} className="flex items-center gap-1.5 font-semibold text-white">
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.color }} />
                   {item.label} : {item.values[hover] === null ? '—' : format(item.values[hover]!)}
                 </p>
               ))}
               {details?.(hover).map(line => (
-                <p key={line} className="text-[var(--oc-muted)]">{line}</p>
+                <p key={line} className="text-white/70">{line}</p>
               ))}
             </div>
           )}
@@ -239,23 +293,4 @@ export function TrendChart({
       </div>
     </div>
   )
-}
-
-
-function linePath(
-  values: (number | null)[],
-  x: (index: number) => number,
-  y: (value: number) => number,
-): string {
-  let path = ''
-  let drawing = false
-  values.forEach((value, index) => {
-    if (value === null) {
-      drawing = false
-      return
-    }
-    path += `${drawing ? 'L' : 'M'}${x(index).toFixed(1)} ${y(value).toFixed(1)} `
-    drawing = true
-  })
-  return path.trim()
 }

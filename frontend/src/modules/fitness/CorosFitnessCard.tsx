@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { RingGauge } from '../../components/charts/RingGauge'
 import { RunningLevelCard } from './RunningLevelCard'
 import {
   fetchCorosFitnessStatus,
@@ -14,17 +15,17 @@ import {
   recoveryTone,
 } from './corosFitness'
 
-const TONE_CLASSES = {
-  good: { bar: 'bg-[var(--oc-accent)]', text: 'text-[var(--oc-success)]' },
-  medium: { bar: 'bg-amber-400', text: 'text-amber-600 dark:text-amber-300' },
-  low: { bar: 'bg-red-500', text: 'text-red-600 dark:text-red-400' },
+const TONE_COLORS = {
+  good: 'var(--oc-accent)',
+  medium: 'var(--oc-warning)',
+  low: 'var(--oc-danger)',
 } as const
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string | null }) {
   return (
     <div>
       <p className="text-[13px] font-semibold text-[var(--oc-muted)]">{label}</p>
-      <p className="mt-1 text-base font-bold tabular-nums text-[var(--oc-text)]">{value}</p>
+      <p className="mt-1 text-[20px] font-bold tabular-nums tracking-[-0.01em] text-[var(--oc-text)]">{value}</p>
       {hint && <p className="text-[13px] text-[var(--oc-muted)]">{hint}</p>}
     </div>
   )
@@ -45,7 +46,7 @@ export function CorosFitnessCard() {
 
   const recovery = status.recovery
   const percent = recovery?.recovery_percent ?? null
-  const tone = percent != null ? TONE_CLASSES[recoveryTone(percent)] : null
+  const tone = percent != null ? TONE_COLORS[recoveryTone(percent)] : null
   const fitness = status.fitness
   const threshold = formatThresholdPace(fitness?.threshold_pace_seconds_per_km ?? null)
   const predictions = PREDICTION_LABELS.filter(([key]) => fitness?.predictions[key] != null)
@@ -61,38 +62,41 @@ export function CorosFitnessCard() {
     >
       <p className="text-[13px] font-bold text-[var(--oc-success)]">Forme COROS</p>
 
-      {percent != null && tone && (
-        <div className="mt-3">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Récupération</p>
-            <p className={`text-2xl font-bold tabular-nums ${tone.text}`}>{percent} %</p>
+      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
+        {percent != null && tone && (
+          <div className="flex items-center gap-4">
+            <RingGauge value={percent / 100} size={104} stroke={11} sweep={360} color={tone} label={`Récupération ${percent} %`}>
+              <span aria-hidden="true" className="text-[26px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-[var(--oc-text)]">
+                {percent}<span className="text-[14px] font-bold text-[var(--oc-muted)]"> %</span>
+              </span>
+            </RingGauge>
+            <div className="max-w-[12rem]">
+              <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Récupération</p>
+              <p className="mt-1 text-[14px] text-[var(--oc-text-secondary)]">
+                {recovery?.stale
+                  ? 'Relevé ancien : la montre n’a pas été synchronisée récemment.'
+                  : formatRecoveryDelay(recovery?.full_recovery_hours ?? null)}
+              </p>
+            </div>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--oc-surface-muted)]">
-            <span className={`block h-full ${tone.bar}`} style={{ width: `${percent}%` }} />
-          </div>
-          <p className="mt-1.5 text-[13px] text-[var(--oc-muted)]">
-            {recovery?.stale
-              ? 'Relevé ancien : la montre n’a pas été synchronisée récemment.'
-              : formatRecoveryDelay(recovery?.full_recovery_hours ?? null)}
-          </p>
-        </div>
-      )}
+        )}
 
-      {fitness && (
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          {fitness.vo2max != null && <Stat label="VO2max" value={String(fitness.vo2max)} hint={formatVo2maxChange(fitness.vo2max_change_90_days)} />}
-          {threshold && <Stat label="Allure seuil" value={threshold} />}
-        </div>
-      )}
+        {fitness && (
+          <div className="grid w-full grid-cols-2 gap-3 sm:w-auto sm:min-w-[16rem] sm:flex-1">
+            {fitness.vo2max != null && <Stat label="VO2max" value={String(fitness.vo2max)} hint={formatVo2maxChange(fitness.vo2max_change_90_days)} />}
+            {threshold && <Stat label="Allure seuil" value={threshold} />}
+          </div>
+        )}
+      </div>
 
       {predictions.length > 0 && (
         <div className="mt-4 border-t border-[var(--oc-border)] pt-3">
           <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Prédictions de course</p>
-          <dl className="mt-2 grid grid-cols-4 gap-2 text-center">
+          <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {predictions.map(([key, label]) => (
-              <div key={key}>
+              <div key={key} className="rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2">
                 <dt className="text-[13px] text-[var(--oc-muted)]">{label}</dt>
-                <dd className="text-[13px] font-bold tabular-nums text-[var(--oc-text-secondary)]">{formatRaceTime(fitness!.predictions[key]!)}</dd>
+                <dd className="text-[17px] font-bold tabular-nums tracking-[-0.01em] text-[var(--oc-text)]">{formatRaceTime(fitness!.predictions[key]!)}</dd>
               </div>
             ))}
           </dl>

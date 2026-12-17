@@ -6,15 +6,14 @@
  */
 
 import { openRacePage } from '../races/raceRoute'
-import {
-  useId,
-  type ReactNode,
-} from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+
+import { fetchCoachTrajectory, type CoachTrajectory } from '../training/trajectoryApi'
+import { currentLongRun, phaseSegments, weeksUntilRace } from '../widgets/racePhases'
 
 import {
   ArrowRight,
   Check,
-  Flag,
   Moon,
   X,
 } from 'lucide-react'
@@ -42,6 +41,9 @@ import { isExtraSession, isTrainingSession } from '../training/plan/weekLoad'
 import { SessionAlert } from '../feeling/SessionAlert'
 
 import { readinessTiles } from './readinessTiles'
+
+import { NormBar } from '../../components/charts/NormBar'
+import { RingGauge } from '../../components/charts/RingGauge'
 
 import {
   CardWatermark,
@@ -208,7 +210,7 @@ export function ReadinessHero({
   if (loading) {
     return (
       <Panel className="flex items-center gap-5">
-        <Skeleton className="h-[86px] w-[136px]" />
+        <Skeleton className="h-[124px] w-[124px] rounded-full" />
         <div className="flex-1 space-y-3">
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-6 w-48" />
@@ -281,7 +283,12 @@ export function ReadinessHero({
                 {tile.value}
                 {tile.unit && <span className="ml-1 text-[13px] font-semibold text-[var(--oc-muted)]">{tile.unit}</span>}
               </p>
-              {tile.note && <p className="text-[13px] text-[var(--oc-muted-soft)]">{tile.note}</p>}
+              {tile.scale && (
+                <span className="mt-1.5 block">
+                  <NormBar scale={tile.scale} value={tile.raw} tone={tile.tone} />
+                </span>
+              )}
+              {tile.note && <p className="mt-1 text-[13px] text-[var(--oc-muted-soft)]">{tile.note}</p>}
             </li>
           ))}
         </ul>
@@ -298,39 +305,20 @@ const TILE_DOTS = {
 } as const
 
 
-/** Jauge en demi-cercle, dégradé de la couleur du niveau. */
+/** Anneau de la note du jour, ouvert en bas, graduations au quart. */
 function ReadinessGauge({ score, color }: { score: number, color: string }) {
-  // Identifiant utilisable dans url(#…) : sans les caractères spéciaux de useId.
-  const gradientId = `forme-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
-  const length = Math.PI * 50
   return (
-    <svg
-      viewBox="0 0 120 76"
-      role="img"
-      aria-label={`Forme du jour : ${score} sur 100`}
-      className="h-[86px] w-[136px] shrink-0"
+    <RingGauge
+      value={score / 100}
+      size={124}
+      stroke={13}
+      color={color}
+      ticks={[0.25, 0.5, 0.75]}
+      label={`Forme du jour : ${score} sur 100`}
     >
-      <defs>
-        <linearGradient id={gradientId} x1="0" x2="1">
-          <stop offset="0" stopColor={color} stopOpacity="0.45" />
-          <stop offset="1" stopColor={color} />
-        </linearGradient>
-      </defs>
-      <path d="M10 66 A50 50 0 0 1 110 66" fill="none" stroke="var(--oc-surface-muted)" strokeWidth="11" strokeLinecap="round" />
-      {score > 0 && (
-        <path
-          d="M10 66 A50 50 0 0 1 110 66"
-          fill="none"
-          stroke={`url(#${gradientId})`}
-          strokeWidth="11"
-          strokeLinecap="round"
-          strokeDasharray={`${(length * Math.min(score, 100)) / 100} ${length + 1}`}
-        />
-      )}
-      <text x="60" y="63" textAnchor="middle" fontSize="34" fontWeight="800" letterSpacing="-1.5" fill="var(--oc-text)">
-        {score}
-      </text>
-    </svg>
+      <span aria-hidden="true" className="text-[38px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[var(--oc-text)]">{score}</span>
+      <span aria-hidden="true" className="mt-0.5 text-[13px] text-[var(--oc-muted)]">sur 100</span>
+    </RingGauge>
   )
 }
 
@@ -412,12 +400,12 @@ export function ZoneBar({
     <div
       role="img"
       aria-label="Profil d’intensité de la séance"
-      className="flex h-2.5 gap-[3px] overflow-hidden rounded-full"
+      className="flex h-2.5 gap-[3px]"
     >
       {segments.map((segment, index) => (
         <span
           key={index}
-          className="h-full first:rounded-l-full last:rounded-r-full"
+          className="h-full min-w-[6px] rounded-full"
           style={{
             flexGrow: segment.minutes,
             background: zoneColor(segment.zone),
@@ -670,24 +658,30 @@ export function WeekRibbon({
         onClick={onOpenPlan}
         className="block w-full text-left"
       >
-        <div className="flex items-end justify-between gap-3">
-          <div>
+        <div className="flex items-center gap-4">
+          <WeekRings
+            time={totals.plannedMinutes > 0 ? totals.doneMinutes / totals.plannedMinutes : 0}
+            sessions={totals.sessions > 0 ? totals.doneSessions / totals.sessions : 0}
+          />
+          <div className="min-w-0 flex-1">
             <Kicker>Cette semaine</Kicker>
-            <p className="mt-1 text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
+            <p className="mt-1 flex items-center gap-2 text-[22px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
+              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--oc-accent)]" />
               {formatDuration(totals.doneMinutes)}
-              <span className="text-[16px] font-semibold text-[var(--oc-muted)]">
-                {' '}/ {formatDuration(totals.plannedMinutes)}
+              <span className="text-[15px] font-semibold text-[var(--oc-muted)]">
+                / {formatDuration(totals.plannedMinutes)}
               </span>
             </p>
+            <p className="mt-1.5 flex items-center gap-2 text-[15px] font-semibold text-[var(--oc-text-secondary)]">
+              <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--oc-chart-1)] opacity-60" />
+              {totals.doneSessions} / {totals.sessions} séances
+              {totals.extraSessions > 0 && (
+                <span className="text-[13px] font-semibold text-[var(--oc-accent)]">
+                  + {totals.extraSessions} en plus
+                </span>
+              )}
+            </p>
           </div>
-          <p className="text-right text-[14px] text-[var(--oc-muted)]">
-            {totals.doneSessions} / {totals.sessions} séances
-            {totals.extraSessions > 0 && (
-              <span className="block text-[13px] font-semibold text-[var(--oc-accent)]">
-                + {totals.extraSessions} en plus
-              </span>
-            )}
-          </p>
         </div>
 
         <div className="mt-4 grid grid-cols-7 gap-1.5">
@@ -764,6 +758,24 @@ export function WeekRibbon({
 }
 
 
+/** Deux anneaux : temps fait (extérieur) et séances faites (intérieur). */
+function WeekRings({ time, sessions }: { time: number, sessions: number }) {
+  return (
+    <span className="relative block h-[76px] w-[76px] shrink-0" aria-hidden="true">
+      <RingGauge value={time} size={76} stroke={9} sweep={360} className="absolute left-0 top-0" />
+      <RingGauge
+        value={sessions}
+        size={50}
+        stroke={9}
+        sweep={360}
+        color="color-mix(in srgb, var(--oc-chart-1) 60%, transparent)"
+        className="absolute left-[13px] top-[13px]"
+      />
+    </span>
+  )
+}
+
+
 /* ====================================================
    Prochain objectif
    ==================================================== */
@@ -777,6 +789,18 @@ export function NextRace({
   today: string
   onOpenRaces: () => void
 }) {
+  const [trajectory, setTrajectory] = useState<CoachTrajectory | null>(null)
+
+  const raceId = race?.id
+  useEffect(() => {
+    if (!raceId) return
+    let cancelled = false
+    fetchCoachTrajectory()
+      .then(value => { if (!cancelled) setTrajectory(value) })
+      .catch(() => { if (!cancelled) setTrajectory(null) })
+    return () => { cancelled = true }
+  }, [raceId])
+
   if (!race) {
     return (
       <Panel ariaLabel="Prochain objectif">
@@ -807,36 +831,70 @@ export function NextRace({
     date,
   ].filter(Boolean).join(' · ')
 
+  const weeks = weeksUntilRace(trajectory, race.date)
+  const segments = phaseSegments(weeks)
+  const current = segments.find(segment => segment.current)
+  const longRun = currentLongRun(weeks)
+  const totalWeeks = segments.reduce((total, segment) => total + segment.weeks, 0)
+
   return (
-    <Panel ariaLabel="Prochain objectif">
+    <section
+      aria-label="Prochain objectif"
+      className="rounded-[14px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5"
+    >
       <button
         type="button"
         onClick={() => openRacePage(race.id)}
-        className="flex w-full items-center gap-4 text-left"
+        className="block w-full text-left"
       >
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
-          <Flag aria-hidden="true" className="h-5 w-5" />
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="text-[13px] font-semibold text-white/70">
+            {race.priority === 'primary' ? 'Objectif principal' : 'Prochaine course'}
+          </span>
+          <span className="text-[13px] text-white/70">{date}</span>
         </span>
 
-        <span className="min-w-0 flex-1">
-          <Kicker>{race.priority === 'primary' ? 'Objectif principal' : 'Prochaine course'}</Kicker>
-          <span className="block truncate text-[17px] font-bold tracking-[-0.01em] text-[var(--oc-text)]">
-            {race.name}
-          </span>
-          <span className="block text-[14px] text-[var(--oc-muted)]">
-            {details}
-          </span>
-        </span>
-
-        <span className="shrink-0 text-right">
-          <span className="block text-[28px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
-            {days}
-          </span>
-          <span className="text-[13px] text-[var(--oc-muted)]">
+        <span className="mt-2 flex items-baseline gap-2.5">
+          <span className="text-[52px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{days}</span>
+          <span className="text-[15px] text-white/70">
             {days > 1 ? 'jours' : 'jour'}
+            {days >= 14 && ` · ${Math.floor(days / 7)} semaines`}
           </span>
         </span>
+
+        <span className="mt-2 block truncate text-[17px] font-bold tracking-[-0.01em]">{race.name}</span>
+        <span className="block text-[14px] text-white/70">{details}</span>
+
+        {segments.length > 1 && (
+          <span className="mt-4 block" aria-hidden="true">
+            <span className="flex h-2.5 gap-[3px]">
+              {segments.map(segment => (
+                <span
+                  key={`${segment.phase}-${segment.label}`}
+                  className={`min-w-[6px] rounded-full ${segment.done || segment.current ? 'bg-[var(--oc-chart-1)]' : 'bg-white/15'}`}
+                  style={{ flexGrow: segment.weeks / totalWeeks, flexBasis: 0 }}
+                />
+              ))}
+            </span>
+            <span className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-[13px]">
+              {segments.map(segment => (
+                <span key={`${segment.phase}-l`} className={segment.current ? 'font-semibold text-white' : 'text-white/60'}>
+                  {segment.label}
+                </span>
+              ))}
+            </span>
+          </span>
+        )}
+
+        {(current || longRun) && (
+          <span className="mt-3 block text-[13px] text-white/70">
+            {[
+              current ? `Phase en cours : ${current.label.toLowerCase()}` : null,
+              longRun ? `sortie longue visée : ${formatDuration(longRun)}` : null,
+            ].filter(Boolean).join(' · ')}
+          </span>
+        )}
       </button>
-    </Panel>
+    </section>
   )
 }

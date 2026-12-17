@@ -507,6 +507,19 @@ bash ./scripts/maintenance/shellcheck.sh
    `components/ui/SendToCorosButton.tsx` caché sans COROS ; COROS refuse un doublon (message : supprimer l'ancien dans l'appli). Le parcours
    reste indépendant des séances (le lien parcours ↔ séance a été refusé).
 
+70. ✅ Graphiques, jauges et widgets (version 1.5.0, maquette « OpenCoach — graphiques, jauges et widgets » validée par l'athlète) :
+   briques communes `components/charts/` (`paths.ts` : courbe monotone `smoothPath` sans dépassement, `areaPath`, `segments` pour les
+   séries à trous, `roundedBar`, `arcPath`, `usualRange` ; `RingGauge` 270° ou 360°, cercles pour l'anneau complet ; `NormBar`).
+   Forme du jour en anneau, chaque mesure sur une barre de norme (plages = seuils de `thresholds.toml`, `readinessTiles.normScale`) ;
+   tendances lissées sur une seule couleur, plage habituelle (quartiles) en fond, pastille d'écart à la moyenne ; Forme COROS en anneau ;
+   `TrendChart` lissé avec aire, bulle sombre, `highlightLast` + `average` (volume) ; zones FC en segments arrondis. Widgets
+   (`modules/widgets/`) : anneaux de la semaine (temps / séances), compte à rebours sur fond nuit avec frise des phases jusqu'à la course
+   (`racePhases.ts`, affûtages des courses de préparation fondus dans la phase), meilleur créneau du jour (`bestSlot.ts`, météo heure par
+   heure déjà chargée), usure des chaussures (800 km par défaut, orange dès 85 %), régularité sur 16 semaines (`training/regularity.py`,
+   paliers relatifs à la médiane, semaine régulière = 3 jours actifs, `GET /api/training-stats/regularity`) et meilleurs temps de l'année
+   (`services/best_efforts.py`, flux temps + distance, empreinte en mémoire comme les vignettes, < 2:40 /km écarté,
+   `GET /api/training-stats/best-efforts`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

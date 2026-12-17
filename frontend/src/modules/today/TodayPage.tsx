@@ -62,6 +62,9 @@ import {
   WeatherWidget,
 } from '../weather/WeatherWidget'
 
+import { BestSlotCard } from '../widgets/BestSlotCard'
+import { ShoeWearCard } from '../widgets/ShoeWearCard'
+
 import {
   CoachWord,
   NextRace,
@@ -193,6 +196,9 @@ export function TodayPage({
               onOpenPlan={onOpenPlan}
             />
             <MobilityRow week={mobility} date={today} className="mt-3" />
+            <div className="mt-3 empty:hidden">
+              <BestSlotCard sessions={todaySessions} date={today} />
+            </div>
           </div>
 
           <div className="order-4">
@@ -227,6 +233,10 @@ export function TodayPage({
             <WeatherWidget
               onClick={onOpenWeather}
             />
+          </div>
+
+          <div className="order-7 empty:hidden">
+            <ShoeWearCard />
           </div>
         </div>
       </div>

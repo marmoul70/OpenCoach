@@ -15,7 +15,8 @@ const STROKE = 12
 const START = 150
 const SWEEP = 240
 const SEGMENTS = 5
-const GAP = 3
+// Écart assez large pour les bouts ronds de chaque segment.
+const GAP = 10
 
 export function RunningLevelCard({ level, zones }: { level: number; zones: CorosPaceZone[] }) {
   const ratio = Math.max(0, Math.min(1, level / 100))
@@ -40,7 +41,7 @@ export function RunningLevelCard({ level, zones }: { level: number; zones: Coros
             const filledTo = Math.min(to, needle)
             return (
               <g key={index}>
-                <path d={gaugeArc(center, center, RADIUS, from, to)} fill="none" stroke="var(--oc-surface-muted)" strokeWidth={STROKE} strokeLinecap="butt" />
+                <path d={gaugeArc(center, center, RADIUS, from, to)} fill="none" stroke="var(--oc-surface-muted)" strokeWidth={STROKE} strokeLinecap="round" />
                 {filledTo > from && (
                   <path
                     d={gaugeArc(center, center, RADIUS, from, filledTo)}
@@ -48,20 +49,19 @@ export function RunningLevelCard({ level, zones }: { level: number; zones: Coros
                     stroke="var(--oc-accent)"
                     strokeOpacity={0.45 + 0.55 * ((index + 1) / SEGMENTS)}
                     strokeWidth={STROKE}
-                    strokeLinecap="butt"
+                    strokeLinecap="round"
                   />
                 )}
               </g>
             )
           })}
-          <line
-            x1={center + Math.cos(needleRad) * (RADIUS - 24)}
-            y1={center + Math.sin(needleRad) * (RADIUS - 24)}
-            x2={center + Math.cos(needleRad) * (RADIUS - 10)}
-            y2={center + Math.sin(needleRad) * (RADIUS - 10)}
+          <circle
+            cx={center + Math.cos(needleRad) * RADIUS}
+            cy={center + Math.sin(needleRad) * RADIUS}
+            r={STROKE / 2 + 3}
+            fill="var(--oc-surface)"
             stroke="var(--oc-text)"
             strokeWidth={3}
-            strokeLinecap="round"
           />
         </svg>
         <p className="absolute inset-x-0 top-[38%] text-center text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-[var(--oc-text)]">

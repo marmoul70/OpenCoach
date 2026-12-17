@@ -73,6 +73,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     path: '/health',
     intro: 'Comment ton corps récupère et comment tu progresses, sur quelques jours comme sur plusieurs années.',
     see: [
+      ['Ressenti du jour', 'Un visage qui suit tes notes du matin, ton énergie et ton bien-être sur 5, et tes 7 derniers jours. Un visage orange signale un jour à surveiller : note de 1 ou 2, ou maladie. Un rond en pointillés : jour non noté.'],
       ['Tendances', 'VFC, FC de repos, sommeil, forme et fatigue sur 7, 14 ou 30 jours. La bande grise montre la plage où se trouvent la moitié de tes mesures, la pastille l’écart du jour à ta moyenne. Touche une mesure pour son détail.'],
       ['Niveau de course à pied', 'Tes allures d’endurance, de seuil, de vitesse et de sprint, et le temps passé dans chacune.'],
       ['Forme COROS', 'Récupération, VO2max, allure seuil et temps estimés sur 5 km, 10 km, semi et marathon.'],

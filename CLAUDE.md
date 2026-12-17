@@ -581,6 +581,10 @@ bash ./scripts/maintenance/shellcheck.sh
    Nettoyage dans `planning/activity_track.py` : trous, positions aberrantes, tremblement à l'arrêt. D+ du parcours recalculé sur la trace, donc sous
    celui de la montre (COROS n'enregistre l'altitude qu'au mètre).
 
+79. ✅ « Ressenti du jour » de Forme refait (version 1.13.0, maquette A « Visage du jour » validée par l'athlète) : `health/CheckInCard.tsx`, visage
+   `components/ui/MoodFace.tsx` (bouche selon la moyenne des deux notes), `core/checkin/mood.ts` (orange et jamais souriant si une note ≤ 2 ou maladie ;
+   comparaison au reste de la semaine dès trois jours notés), 7 derniers jours en petits visages. Mise en page selon la largeur de la carte (`@container`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

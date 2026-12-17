@@ -14,4 +14,5 @@ export {
   type SaveDailyCheckInPayload,
 } from './api'
 
+export { moodOf, weekComparison, type Mood } from './mood'
 export { checkInCoachNote, checkInStatus, type CheckInTone } from './status'

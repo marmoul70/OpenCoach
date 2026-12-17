@@ -546,6 +546,13 @@ def test_long_run_gets_estimated_distance_and_elevation() -> None:
     # 60 min × 15 km/h × 0,62 = 9,3 km-effort, moins 3 km-effort de D+.
     assert session.distance_km == 6.5
 
+    # Avec l'historique, c'est la vitesse réelle de l'athlète qui compte.
+    session = generated_session_to_training_session(
+        dc_replace(generated, long_run_speed_kmh=11.0),
+        planning_key="2027-07-05:long",
+    )
+    assert session.distance_km == 8.0
+
 
 def test_quality_session_has_no_estimated_distance() -> None:
     from dataclasses import replace as dc_replace

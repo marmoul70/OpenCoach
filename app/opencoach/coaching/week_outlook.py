@@ -49,6 +49,7 @@ class OutlookRace:
     distance_km: float | None
     elevation_gain_m: float | None
     target_time_minutes: int | None
+    expected_minutes: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,6 +182,7 @@ def _long_run(
             elevation_gain_m=race.elevation_gain_m,
             target_time_minutes=race.target_time_minutes,
             primary=race.priority == "primary",
+            expected_minutes=race.expected_minutes,
         )
         peak = int(peak_long_run_minutes(goal))
         peak_week = peak_week_start(goal)

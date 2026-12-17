@@ -617,6 +617,15 @@ bash ./scripts/maintenance/shellcheck.sh
    (`activity_notes`, textes de course via `is_race` dans `activity_analysis.py`). Les chiffres de la sortie sont recopiés sur la course (`_keep_activity_figures`). Détail
    de la montre absent : demandé tout seul à COROS pour cette sortie (`MissingDetailNotice auto`).
 
+84. ✅ Le coach se sert de l'historique (version 1.18.0, demande de l'athlète) : `planning/race_estimate.py` (règles pures) est **la seule** source du temps
+   estimé d'une course : moyenne des trois meilleurs efforts comparables des 12 derniers mois (au moins la moitié de la longueur en km-effort, relief
+   proche, exposants calés sur de vrais trails), la VMA ne complétant que s'il y en a moins de trois. Les sorties tranquilles ne ralentissent pas l'estimation ; haut de
+   fourchette relevé tant que la plus longue sortie des 10 dernières semaines est courte. Données lues par `services/effort_history.py` (sans doublon, jamais la
+   course elle-même). Utilisé aussi par la préparation des courses sans objectif de temps (`RaceReadinessGoal.expected_minutes` ; le temps cible passe toujours
+   en premier), le relief des séances, l'agenda, et la distance prévue des sorties longues (vitesse médiane des 4 derniers mois,
+   `VariantPreferences.long_run_speed_kmh`). Course de préparation : le temps à viser est l'objectif s'il est plus tranquille que l'estimation. Panneau
+   « Ton temps » : sorties retenues (`reference_efforts`), une touche ouvre la sortie. Changer le calcul = augmenter `DEBRIEF_VERSION`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -34,6 +34,9 @@ class GeneratedTrainingSession:
 
     planning_importance: str | None = None
 
+    # Vitesse habituelle en sortie longue (km-effort/h), None si inconnue.
+    long_run_speed_kmh: float | None = None
+
     def __post_init__(
         self,
     ) -> None:

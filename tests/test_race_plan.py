@@ -1,9 +1,9 @@
 from datetime import date
 
 from opencoach.planning.race_nutrition import NutritionProductInput
+from opencoach.planning.race_estimate import PastEffort
 from opencoach.planning.race_plan import (
     RacePlanInput,
-    TrailReference,
     build_race_plan,
 )
 
@@ -13,7 +13,7 @@ TODAY = date(2026, 12, 6)
 
 def race(**overrides) -> RacePlanInput:
     values = dict(
-        name="La trace des maquisards",
+        name="Trail des Crêtes",
         date=date(2027, 2, 6),
         priority="training",
         distance_km=42,
@@ -43,15 +43,42 @@ def test_km_effort_and_vma_estimate() -> None:
     assert plan.verdict == "ambitious"
 
 
-def test_recent_trail_runs_refine_the_estimate() -> None:
-    plan = build_race_plan(
-        race(trail_reference=TrailReference(km_effort=20.65, moving_minutes=106)),
-        today=TODAY,
+def efforts(*rows) -> tuple[PastEffort, ...]:
+    return tuple(
+        PastEffort(
+            day=day, distance_km=km, elevation_gain_m=gain, moving_minutes=minutes,
+            name="Sortie", provider="fit", provider_activity_id=str(index),
+        )
+        for index, (day, km, gain, minutes) in enumerate(rows)
     )
 
-    assert (plan.estimated_time_min_minutes, plan.estimated_time_max_minutes) == (355, 400)
-    assert plan.verdict == "realistic"
-    assert "sorties trail récentes" in plan.summary
+
+HARD_TRAILS = efforts(
+    (date(2026, 3, 1), 30, 1000, 220),
+    (date(2026, 4, 5), 34, 1100, 250),
+    (date(2026, 5, 3), 28, 900, 200),
+)
+
+
+def test_best_past_efforts_replace_the_vma_estimate() -> None:
+    plan = build_race_plan(race(past_efforts=HARD_TRAILS), today=TODAY)
+
+    assert 290 <= plan.estimated_time_min_minutes <= 310
+    assert 340 <= plan.estimated_time_max_minutes <= 400
+    assert len(plan.reference_efforts) == 3
+    assert "tes 3 meilleurs efforts comparables" in plan.summary
+    assert "VMA" not in plan.summary
+    # Aucune sortie longue récente : la fourchette s'élargit, et c'est dit.
+    assert "encore courtes" in plan.summary
+
+
+def test_training_race_keeps_a_calmer_target() -> None:
+    plan = build_race_plan(
+        race(past_efforts=HARD_TRAILS, target_time_minutes=420), today=TODAY
+    )
+
+    assert plan.verdict == "comfortable"
+    assert plan.recommended_time_minutes == 420
 
 
 def test_training_race_aims_for_controlled_finish_and_eats_for_it() -> None:

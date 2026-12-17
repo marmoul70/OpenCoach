@@ -85,7 +85,7 @@ def generated_session_to_training_session(
     )
 
 
-# Allure de sortie longue : environ 62 % de la VMA en kilomètres-effort
+# Sans historique, allure de sortie longue : environ 62 % de la VMA en kilomètres-effort
 # (1 km-effort = 1 km à plat ou 100 m de D+).
 _LONG_RUN_VMA_SHARE = 0.62
 
@@ -108,9 +108,11 @@ def _estimate_distance_km(
     """Distance estimée d'une sortie longue, D+ compris."""
 
     proposal = generated.proposal
+    speed = generated.long_run_speed_kmh or (
+        (generated.vma_kmh or 0) * _LONG_RUN_VMA_SHARE
+    )
     if (
-        generated.vma_kmh is None
-        or generated.vma_kmh <= 0
+        speed <= 0
         or proposal.covered_stimuli[0]
         is not TrainingStimulus.LONG_ENDURANCE
     ):
@@ -119,8 +121,7 @@ def _estimate_distance_km(
     km_effort = (
         proposal.duration_minutes
         / 60.0
-        * generated.vma_kmh
-        * _LONG_RUN_VMA_SHARE
+        * speed
     )
     elevation = _planned_elevation_gain_m(generated) or 0.0
     distance = km_effort - elevation / 100.0

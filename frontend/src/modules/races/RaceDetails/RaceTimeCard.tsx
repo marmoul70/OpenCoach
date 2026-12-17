@@ -4,7 +4,9 @@ import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
-import { formatPlanDuration, type RacePlan } from '../racePlanApi'
+import { activityPath } from '../../activities/activityRoute'
+import { openPath } from '../../widgets/openPath'
+import { formatPlanDuration, type RacePlan, type RacePlanEffort } from '../racePlanApi'
 import { timeAdvice, timeScale } from './raceTiles'
 
 
@@ -12,6 +14,41 @@ const VERDICTS: Record<string, string> = {
   realistic: 'Objectif réaliste',
   ambitious: 'Objectif ambitieux',
   comfortable: 'Objectif avec de la marge',
+}
+
+const effortDay = (day: string) =>
+  new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+/** Les sorties qui ont servi au calcul ; toucher une ligne ouvre la sortie. */
+function ReferenceEfforts({ efforts }: { efforts: RacePlanEffort[] }) {
+  return (
+    <section className="mt-5" aria-label="Sorties retenues">
+      <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Calculé d’après</h3>
+      <ul className="mt-2 divide-y divide-[var(--oc-border)] rounded-[14px] border border-[var(--oc-border)]">
+        {efforts.map(effort => (
+          <li key={`${effort.provider}-${effort.provider_activity_id}`}>
+            <button
+              type="button"
+              onClick={() => openPath(activityPath({ provider: effort.provider, providerActivityId: effort.provider_activity_id }))}
+              className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-[var(--oc-surface-hover)]"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-[14px] font-semibold text-[var(--oc-text)]">{effort.name || 'Sortie'}</span>
+                <span className="block text-[13px] text-[var(--oc-muted)]">
+                  {effortDay(effort.day)} · {effort.distance_km.toLocaleString('fr-FR')} km · {effort.elevation_gain_m.toLocaleString('fr-FR')} m D+
+                </span>
+              </span>
+              <span className="shrink-0 text-[14px] font-semibold tabular-nums text-[var(--oc-text)]">{formatPlanDuration(effort.moving_minutes)}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
+        Tes meilleurs efforts de l’année au relief et à la longueur comparables, ramenés à cette course. Tes sorties tranquilles ne ralentissent pas l’estimation.
+      </p>
+    </section>
+  )
 }
 
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`
@@ -84,6 +121,7 @@ export function RaceTimeCard({ plan, primary, targetMinutes }: {
               </div>
             ))}
           </dl>
+          {(plan.reference_efforts?.length ?? 0) > 0 && <ReferenceEfforts efforts={plan.reference_efforts ?? []} />}
           <p className="mt-3 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
             Un kilomètre-effort compte la distance et le relief : 100 m de D+ valent un kilomètre.
           </p>

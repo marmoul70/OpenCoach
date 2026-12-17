@@ -83,6 +83,8 @@ class RaceReadinessGoal:
     elevation_gain_m: float | None = None
     target_time_minutes: float | None = None
     primary: bool = False
+    # Durée attendue d'après l'historique de l'athlète, sans temps cible.
+    expected_minutes: float | None = None
 
     def __post_init__(self) -> None:
         if self.distance_km <= 0:
@@ -115,10 +117,12 @@ def week_start_of(value: date) -> date:
 
 
 def estimate_race_duration_minutes(goal: RaceReadinessGoal) -> float:
-    """Durée estimée : temps cible, sinon kilomètres-effort."""
+    """Durée : temps cible, sinon historique de l'athlète, sinon barème."""
 
     if goal.target_time_minutes is not None and goal.target_time_minutes > 0:
         return float(goal.target_time_minutes)
+    if goal.expected_minutes is not None and goal.expected_minutes > 0:
+        return float(goal.expected_minutes)
 
     elevation = goal.elevation_gain_m or 0.0
     km_effort = goal.distance_km + elevation / 100.0

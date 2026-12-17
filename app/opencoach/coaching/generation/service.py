@@ -190,6 +190,11 @@ class WeeklyTrainingGenerationService:
                     planning_importance=(
                         slot.intent.importance.value
                     ),
+                    long_run_speed_kmh=(
+                        variant_preferences.long_run_speed_kmh
+                        if variant_preferences is not None
+                        else None
+                    ),
                     vma_kmh=(
                         physiology.vma.value
                         if (

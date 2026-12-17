@@ -162,3 +162,17 @@ def test_week_after_a_race_is_a_recovery_week() -> None:
     assert target.long_run_minutes == 120.0
     assert target.weekly_minutes_floor == 200.0
     assert any("Semaine qui suit" in note for note in target.notes)
+
+
+def test_goals_use_the_athlete_history_when_no_target_is_set() -> None:
+    race = _Race("prepa", date(2027, 2, 6), 42.0, "training")
+    goals = build_race_readiness_goals(
+        primary_race=None, training_races=(race,), expected_minutes=lambda item: 300.0
+    )
+    assert estimate_race_duration_minutes(goals[0]) == 300.0
+    # Le temps cible de l'athlète passe toujours en premier.
+    race.target_time_minutes = 360
+    goals = build_race_readiness_goals(
+        primary_race=None, training_races=(race,), expected_minutes=lambda item: 300.0
+    )
+    assert estimate_race_duration_minutes(goals[0]) == 360.0

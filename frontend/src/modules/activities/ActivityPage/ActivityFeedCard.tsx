@@ -96,9 +96,9 @@ export function ActivityFeedCard({
           </h3>
 
           {metrics.length > 0 && (
-            <dl className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5">
+            <dl className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 sm:gap-x-5">
               {metrics.map((metric, index) => (
-                <div key={metric.label} className={index >= 3 ? 'hidden min-w-0 sm:block' : 'min-w-0'}>
+                <div key={metric.label} className={index >= 3 ? 'hidden min-w-0 sm:block xl:hidden 2xl:block' : 'min-w-0'}>
                   <dt className="text-[13px] text-[var(--oc-muted)]">
                     {metric.label}
                   </dt>

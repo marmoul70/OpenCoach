@@ -1,8 +1,11 @@
 /**
  * Onglet Activités (OpenCoach Allure, lot 4) : fil des sorties en cartes,
- * regroupées par semaine, avec la période et les totaux en tête.
+ * regroupées par semaine, avec le volume de la période en tête.
  * Une sortie ouverte a sa propre page (/activities/<fournisseur>/<id>).
  */
+
+import { Search } from 'lucide-react'
+import { useState } from 'react'
 
 import {
   ActivityDetailPage,
@@ -13,10 +16,13 @@ import {
 } from './ActivityPage/ActivityFeed'
 
 import {
-  ActivityFilters,
-  PeriodPicker,
-  PeriodTotals,
-} from './ActivityPage/ActivityOverview'
+  SearchField,
+  SearchPanel,
+  SortSelect,
+  SportChips,
+} from './ActivityPage/ActivityFilters'
+
+import { PeriodCard } from './ActivityPage/PeriodCard'
 
 import {
   useActivityPage,
@@ -36,6 +42,8 @@ const SHELL = `
 export function ActivityPage() {
   const page =
     useActivityPage()
+
+  const [searching, setSearching] = useState(false)
 
   const {
     loading,
@@ -60,37 +68,49 @@ export function ActivityPage() {
 
   return (
     <main className={SHELL}>
-      <header className="mb-6 flex items-end justify-between gap-3 lg:mb-8">
-        <div>
-          <p className="text-[15px] font-medium text-[var(--oc-muted)]">
-            Tes sorties
-          </p>
-          <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
-            Activités
-          </h1>
+      <header className="mb-3.5 -mt-2 flex items-center justify-between gap-3 lg:mb-5 lg:mt-0">
+        <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.04em] text-[var(--oc-text)] lg:text-[44px]">
+          Activités
+        </h1>
+        <div className="flex gap-2">
+          {ready && (
+            <button
+              type="button"
+              aria-label="Rechercher et trier"
+              onClick={() => setSearching(true)}
+              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-accent)] lg:hidden"
+            >
+              <Search className="h-[18px] w-[18px]" aria-hidden="true" />
+              {(page.search.trim() || page.sort !== 'recent') && (
+                <span className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-[var(--oc-surface)] bg-[var(--oc-accent)]" />
+              )}
+            </button>
+          )}
+          <FitImportButton
+            compact
+            onImported={(result) => {
+              page.reloadActivities()
+              setSelectedActivity({ provider: result.provider, providerActivityId: result.provider_activity_id })
+            }}
+          />
         </div>
-        <FitImportButton
-          onImported={(result) => {
-            page.reloadActivities()
-            setSelectedActivity({ provider: result.provider, providerActivityId: result.provider_activity_id })
-          }}
-        />
       </header>
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
-        {ready && (
-          <aside className="mb-6 space-y-3 lg:sticky lg:top-8 lg:order-2 lg:mb-0">
-            <PeriodPicker page={page} />
-            <PeriodTotals page={page} />
-            <ActivityFilters page={page} />
-          </aside>
-        )}
-
-        <div className="min-w-0 lg:order-1">
-          <ActivityFeed page={page} />
+      {ready && (
+        <div className="mb-4 space-y-2 lg:mb-7 lg:space-y-3">
+          <PeriodCard page={page} />
+          <div className="lg:flex lg:flex-wrap lg:items-center lg:gap-x-3 lg:gap-y-2">
+            <SportChips page={page} />
+            <div className="hidden min-w-[420px] flex-1 items-center gap-2 lg:flex">
+              <SearchField page={page} className="min-w-0 flex-1" />
+              <SortSelect page={page} />
+            </div>
+          </div>
+          <SearchPanel page={page} open={searching} onClose={() => setSearching(false)} />
         </div>
-      </div>
+      )}
 
+      <ActivityFeed page={page} />
     </main>
   )
 }

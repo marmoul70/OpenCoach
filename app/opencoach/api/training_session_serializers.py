@@ -7,6 +7,7 @@ from opencoach.schemas.training_session import (
     SessionExecutionMetricResponse,
     TrainingSessionResponse,
 )
+from opencoach.training.session_execution.readable import rewrite_stored_text
 
 
 def to_response(
@@ -124,13 +125,9 @@ def _debrief_response(
             for metric
             in analysis.metrics
         ],
-        strengths=list(
-            analysis.strengths
-        ),
-        attention_points=list(
-            analysis.attention_points
-        ),
-        debriefing=analysis.debriefing,
+        strengths=[rewrite_stored_text(text) for text in analysis.strengths],
+        attention_points=[rewrite_stored_text(text) for text in analysis.attention_points],
+        debriefing=rewrite_stored_text(analysis.debriefing),
         derived_results=[
             {
                 "key": key,

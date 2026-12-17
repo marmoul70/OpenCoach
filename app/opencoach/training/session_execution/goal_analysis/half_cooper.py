@@ -15,6 +15,7 @@ from ..continuous_effort_detection import (
     locate_continuous_effort_window,
 )
 
+from ..readable import readable_decimal, readable_seconds
 from .models import (
     GoalComplianceStatus,
 )
@@ -197,8 +198,8 @@ def analyze_half_cooper(
         message=(
             f"Test demi-Cooper exploitable : "
             f"{distance:.0f} m parcourus sur les "
-            f"{window.duration_seconds:.0f} s du segment test. "
-            f"VMA estimée à {vma:.2f} km/h."
+            f"{readable_seconds(window.duration_seconds)} du segment test. "
+            f"VMA estimée à {readable_decimal(vma, 2)} km/h."
         ),
     )
 

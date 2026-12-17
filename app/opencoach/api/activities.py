@@ -23,7 +23,7 @@ router = APIRouter(
 )
 
 
-def _activity_response(db: Session, athlete_profile_id: UUID, activity) -> dict:
+def activity_payload(db: Session, athlete_profile_id: UUID, activity) -> dict:
     record = coros_activity_record(db, athlete_profile_id, activity)
     return {
         "id": str(activity.id),
@@ -66,7 +66,7 @@ def _page_extras(
         analyze_activity,
     )
     from opencoach.coaching.athlete_feel import athlete_feel
-    from opencoach.database.models import AthleteProfile, TrainingSession
+    from opencoach.database.models import AthleteProfile, Race, TrainingSession
     from opencoach.database.repositories import SqlActivityDetailRepository
     from opencoach.coaching.endurance import LONG_RUN_SECONDS
     from opencoach.services.endurance import (
@@ -95,6 +95,12 @@ def _page_extras(
         select(TrainingSession).where(
             TrainingSession.athlete_profile_id == athlete_profile_id,
             TrainingSession.activity_id == activity.id,
+        )
+    )
+    race = db.scalar(
+        select(Race).where(
+            Race.athlete_profile_id == athlete_profile_id,
+            Race.activity_id == activity.id,
         )
     )
     climbs = detect_climbs(detail)
@@ -130,6 +136,7 @@ def _page_extras(
             climbs=climbs,
             earlier_outings=earlier,
             temperature_c=temperature,
+            is_race=race is not None,
         )
     )
     return {
@@ -146,12 +153,23 @@ def _page_extras(
             if session is not None
             else None
         ),
+        "race": (
+            {
+                "id": str(race.id),
+                "name": race.name,
+                "date": race.date.isoformat(),
+                "status": race.status,
+            }
+            if race is not None
+            else None
+        ),
         "coach_analysis": (
             {
                 "summary": analysis.summary,
                 "observations": list(analysis.observations),
                 "advice": list(analysis.advice),
                 "metrics": analysis.metrics,
+                "split_observation": analysis.split_observation,
             }
             if analysis is not None
             else None
@@ -635,7 +653,7 @@ def get_activity_detail(
     if activity is None:
         raise HTTPException(status_code=404, detail="Activité introuvable.")
 
-    return _activity_response(db, athlete_profile_id, activity)
+    return activity_payload(db, athlete_profile_id, activity)
 
 
 def _own_activity(db: Session, athlete_profile_id: UUID, activity_id: UUID):
@@ -767,4 +785,4 @@ def get_activity_detail_by_provider_id(
     if activity is None:
         raise HTTPException(status_code=404, detail="Activité introuvable.")
 
-    return _activity_response(db, athlete_profile_id, activity)
+    return activity_payload(db, athlete_profile_id, activity)

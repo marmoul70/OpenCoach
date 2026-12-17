@@ -1,13 +1,7 @@
-/** Résultat d'une course courue, abandonnée (DNF) ou sans départ (DNS). */
+/** Résultat d'une course courue, abandonnée (DNF) ou sans départ (DNS) : prévu et réalisé. */
 
-import { ChevronRight, Link2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
-
-import { fetchRaceActivityCandidates } from '../../../core/races/api'
-import { activityPath } from '../../activities/activityRoute'
-import { openPath } from '../../widgets/openPath'
 import { formatPlanDuration } from '../racePlanApi'
-import type { Race, RaceActivityCandidate } from '../types'
+import type { Race } from '../types'
 import { EditOutcomeButton } from './RaceOutcomePanel'
 import { formatNumber } from './utils'
 
@@ -18,60 +12,55 @@ const TITLES: Record<string, string> = {
   not_participated: 'Pas de départ · DNS',
 }
 
+interface Row { label: string, planned: string, actual: string }
+
+function resultRows(race: Race): Row[] {
+  if (race.status === 'not_participated') return []
+  const { distanceKm, elevationGainM, durationMinutes, trainingLoad } = race.actualResult
+  const rows: Row[] = []
+  if (durationMinutes !== undefined) rows.push({ label: 'Temps', planned: race.targetTimeMinutes ? formatPlanDuration(race.targetTimeMinutes) : '—', actual: formatPlanDuration(Math.round(durationMinutes)) })
+  if (distanceKm !== undefined) rows.push({ label: 'Distance', planned: `${formatNumber(race.distanceKm)} km`, actual: `${formatNumber(distanceKm)} km` })
+  if (elevationGainM !== undefined) rows.push({ label: 'Dénivelé', planned: race.elevationGainM ? `${formatNumber(race.elevationGainM)} m` : '—', actual: `${formatNumber(Math.round(elevationGainM))} m` })
+  if (trainingLoad !== undefined) rows.push({ label: 'Charge', planned: '—', actual: formatNumber(Math.round(trainingLoad)) })
+  if (race.ranking !== undefined && race.status === 'completed') rows.push({ label: 'Classement', planned: '—', actual: race.ranking === 1 ? '1er' : `${race.ranking}e` })
+  return rows
+}
+
 export function CompletedRace({ race, onEdit }: { race: Race, onEdit: () => void }) {
-  const result = race.actualResult
-  const [linked, setLinked] = useState<RaceActivityCandidate | null>(null)
-
-  useEffect(() => {
-    if (!race.activityId) return setLinked(null)
-    let active = true
-    fetchRaceActivityCandidates(race.id)
-      .then(items => { if (active) setLinked(items.find(item => item.id === race.activityId) ?? null) })
-      .catch(() => { if (active) setLinked(null) })
-    return () => { active = false }
-  }, [race.id, race.activityId])
-
-  const figures: [string, string][] = race.status === 'not_participated' ? [] : [
-    ...(result.distanceKm !== undefined ? [['Distance', `${formatNumber(result.distanceKm)} km`] as [string, string]] : []),
-    ...(result.elevationGainM !== undefined ? [['Dénivelé', `${formatNumber(Math.round(result.elevationGainM))} m`] as [string, string]] : []),
-    ...(result.durationMinutes !== undefined ? [['Temps', formatPlanDuration(Math.round(result.durationMinutes))] as [string, string]] : []),
-    ...(race.ranking !== undefined && race.status === 'completed' ? [['Classement', `${race.ranking}e`] as [string, string]] : []),
-    ...(result.trainingLoad !== undefined ? [['Charge', formatNumber(result.trainingLoad)] as [string, string]] : []),
-  ]
-
+  const rows = resultRows(race)
   return (
-    <section aria-label="Résultat" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <section aria-label="Résultat" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Résultat</h2>
+          <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Résultat</h2>
           <p className="text-[14px] text-[var(--oc-muted)]">{TITLES[race.status]}</p>
         </div>
         <EditOutcomeButton onOpen={onEdit} />
       </div>
 
-      {figures.length > 0 && (
-        <dl className="mt-4 grid grid-cols-3 gap-x-4 gap-y-3.5">
-          {figures.map(([label, value]) => (
-            <div key={label} className="min-w-0">
-              <dt className="text-[13px] text-[var(--oc-muted)]">{label}</dt>
-              <dd className="whitespace-nowrap text-[18px] font-extrabold tabular-nums tracking-[-0.03em] text-[var(--oc-text)]">{value}</dd>
-            </div>
-          ))}
-        </dl>
+      {rows.length > 0 && (
+        <table className="mt-3 w-full text-[14px] tabular-nums">
+          <thead>
+            <tr className="text-left text-[13px] text-[var(--oc-muted)]">
+              <th className="pb-1.5 font-medium"><span className="sr-only">Mesure</span></th>
+              <th className="pb-1.5 text-right font-medium">Prévu</th>
+              <th className="pb-1.5 pl-3 text-right font-medium">Réalisé</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--oc-border)] border-t border-[var(--oc-border)]">
+            {rows.map(row => (
+              <tr key={row.label}>
+                <th scope="row" className="py-2 text-left font-normal text-[var(--oc-text-secondary)]">{row.label}</th>
+                <td className="whitespace-nowrap py-2 text-right text-[var(--oc-muted)]">{row.planned}</td>
+                <td className="whitespace-nowrap py-2 pl-3 text-right font-bold text-[var(--oc-text)]">{row.actual}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
 
-      {linked && (
-        <button type="button" onClick={() => openPath(activityPath({ provider: linked.provider, providerActivityId: linked.providerActivityId }))} className="mt-4 flex min-h-12 w-full items-center gap-3 rounded-[12px] bg-[var(--oc-surface-muted)] px-3.5 py-2.5 text-left transition hover:bg-[var(--oc-surface-hover)]">
-          <Link2 className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-semibold text-[var(--oc-text)]">{linked.name}</span>
-            <span className="block text-[13px] text-[var(--oc-muted)]">Voir la sortie associée</span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />
-        </button>
-      )}
-      {race.status === 'completed' && !race.activityId && (
-        <p className="mt-3 text-[13px] leading-[1.45] text-[var(--oc-muted)]">Aucune sortie associée : touche « Modifier » pour relier celle de ta montre.</p>
+      {race.status !== 'not_participated' && !race.activityId && (
+        <p className="mt-3 text-[13px] leading-[1.45] text-[var(--oc-muted)]">Aucune sortie associée : touche « Modifier » pour relier celle de ta montre. Tu retrouveras ici la carte et les courbes.</p>
       )}
       {race.notes && (
         <p className="mt-4 whitespace-pre-wrap border-t border-[var(--oc-border)] pt-3 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{race.notes}</p>

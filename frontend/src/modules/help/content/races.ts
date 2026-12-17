@@ -62,7 +62,9 @@ export const RACE_TOPICS: HelpTopic[] = [
       ['Ta préparation', 'Ta sortie longue semaine par semaine jusqu’à la course, colorée selon la phase. Touche la carte pour le détail de chaque semaine.'],
       ['Parcours', 'La carte et le profil du GPX : montées en orange, descentes en bleu. Touche un tronçon du profil pour le repérer sur la carte.'],
       ['Édition précédente', 'Ton résultat de l’année d’avant, si tu as déjà couru cette course.'],
-      ['Bilan de course', 'Après l’arrivée : objectif tenu ou non, gestion de l’allure, tronçons et leçons pour la suite.'],
+      ['Bilan de course', 'Après l’arrivée : objectif tenu ou non, gestion de l’allure, tronçons, ce que dit ta sortie et récupération. Il est gardé, et refait seulement si tu changes le résultat, la sortie ou le parcours.'],
+      ['Ta sortie', 'Avec une sortie associée, la page d’une course courue montre la carte, les courbes, les montées, ton ressenti, la météo et le matériel. « Voir toute la sortie » ouvre sa page complète, qui renvoie aussi vers la course.'],
+      ['Résultat', 'Temps, distance et dénivelé, prévus et réalisés. Ces chiffres restent sur la course même si tu dissocies la sortie.'],
     ],
     guides: [
       {

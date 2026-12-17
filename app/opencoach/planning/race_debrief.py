@@ -1,4 +1,4 @@
-"""Bilan d'une course terminée.
+"""Bilan d'une course terminée ou abandonnée.
 
 Temps réel comparé à l'objectif et à l'estimation d'avant course,
 tronçon par tronçon quand un parcours GPX et les données de la montre
@@ -48,6 +48,8 @@ class RaceDebriefInput:
     stream_time_s: tuple[float, ...] = ()
     # Jours déjà protégés par le plan après une course de préparation.
     planned_recovery_days: int | None = None
+    # Abandon (DNF) : pas d'objectif à juger, tronçons parcourus seulement.
+    finished: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,7 +103,7 @@ def build_race_debrief(race: RaceDebriefInput) -> RaceDebrief:
     reference = race.target_minutes
     delta = None
     verdict = None
-    if race_minutes and reference:
+    if race_minutes and reference and race.finished:
         delta = round(race_minutes - reference, 1)
         if abs(delta) <= reference * _ON_TARGET_RATIO:
             verdict = "on_target"
@@ -112,7 +114,7 @@ def build_race_debrief(race: RaceDebriefInput) -> RaceDebrief:
 
     clock = _clock(race)
     sections = _compare_sections(race, clock) if clock else ()
-    pacing = _pacing(race, clock) if clock else None
+    pacing = _pacing(race, clock) if clock and race.finished else None
 
     return RaceDebrief(
         verdict=verdict,
@@ -136,6 +138,10 @@ def _headline(
     delta: float | None,
     verdict: str | None,
 ) -> str:
+    if not race.finished:
+        where = f" au km {race.distance_km:.1f}".replace(".", ",").replace(",0", "") if race.distance_km else ""
+        after = f" après {format_minutes(race_minutes)}" if race_minutes else ""
+        return f"Abandon{where}{after}."
     if not race_minutes:
         return (
             "Associe la sortie de la course ou saisis ton temps pour "
@@ -201,12 +207,14 @@ def _compare_sections(
     if any(section.minutes is None for section in race.planned_sections):
         return ()
     # La montre et le GPX ne mesurent jamais exactement la même distance.
-    scale = clock[-1][0] / race.course_distance_km
+    scale = clock[-1][0] / race.course_distance_km if race.finished else 1.0
     if not 0.85 <= scale <= 1.15:
         return ()
 
     comparisons: list[SectionComparison] = []
     for section in race.planned_sections:
+        if not race.finished and section.end_km > clock[-1][0]:
+            break
         start = _minutes_at(clock, section.start_km * scale)
         end = _minutes_at(clock, section.end_km * scale)
         actual = max(0.0, end - start)
@@ -353,12 +361,17 @@ def _recovery(
     items = [
         "J+1 et J+2 : repos, marche ou vélo très facile ; hydratation et "
         "repas riches en protéines.",
-        f"Jusqu'au {intensity_from.day} {_MONTHS[intensity_from.month - 1]} : "
+        f"Jusqu'au {'1er' if intensity_from.day == 1 else intensity_from.day} {_MONTHS[intensity_from.month - 1]} : "
         "footings courts et faciles uniquement, pas d'intensité.",
         "Reprends l'intensité seulement si les jambes sont légères, la "
         "VFC et la FC de repos dans ta norme.",
     ]
-    if race.priority == "training":
+    if not race.finished:
+        items.append(
+            "Note ce qui t'a arrêté pendant que c'est frais : ça servira "
+            "pour la prochaine."
+        )
+    elif race.priority == "training":
         items.append(
             "Course de préparation : le plan allège déjà les jours qui "
             "suivent avant de reprendre le bloc."

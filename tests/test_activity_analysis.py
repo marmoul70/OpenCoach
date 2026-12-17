@@ -127,3 +127,21 @@ def test_sans_donnee_pas_d_analyse():
         average_cadence=None,
         detail=None,
     )) is None
+
+
+def test_course_jugee_comme_une_course():
+    """Du Z3 en course n'est pas une faute, et le bilan donne la récupération."""
+
+    analysis = analyze_activity(ActivityAnalysisInput(
+        sport_type="Trail", moving_time_seconds=9000, distance_m=21000,
+        elevation_gain_m=700, average_cadence=160, detail=None,
+        heart_rate_zones=_zones(5, 15, 50, 25, 5), session_type="long_endurance",
+        is_race=True,
+    ))
+
+    text = " ".join(analysis.observations + analysis.advice)
+    assert "Intensité de ta course : 20 % du temps en Z1–Z2, 50 % en Z3" in text
+    assert "Trop de Z3" not in text
+    assert "Cadence" not in text
+    assert "Séance" not in text
+    assert analysis.summary == "Course analysée."

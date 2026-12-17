@@ -35,6 +35,7 @@ import { ActivityWeatherCard } from './ActivityWeatherCard'
 import { CoachAnalysisCard } from './CoachAnalysisCard'
 import { FuelCard } from '../../nutrition/stock/FuelCard'
 import { ExportGpxButton } from './ExportGpxButton'
+import { LinkedRaceCard } from './LinkedRaceCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { MissingDetailNotice } from './MissingDetailNotice'
 import { CARD, CARD_TITLE } from './styles'
@@ -216,6 +217,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
               )}
             </div>
             <aside className="space-y-5">
+              <LinkedRaceCard race={detail.race} />
               <AthleteFeelCard feel={feel} />
               <CoachAnalysisCard analysis={detail.coach_analysis} />
               <LinkedSessionCard session={detail.training_session} />

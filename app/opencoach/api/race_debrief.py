@@ -1,6 +1,7 @@
-"""Bilan d'une course terminée."""
+"""Bilan d'une course terminée ou abandonnée."""
 
 from datetime import date, datetime, time, timedelta
+from hashlib import sha256
 from uuid import UUID
 
 from fastapi import (
@@ -9,9 +10,11 @@ from fastapi import (
     HTTPException,
 )
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from opencoach.services.climb_profile import load_climb_profile
+from opencoach.api.activities import activity_payload
 from opencoach.api.race_courses import load_race
 from opencoach.api.races import (
     get_race_repository,
@@ -22,6 +25,7 @@ from opencoach.authentication.dependencies import (
 )
 from opencoach.database.models import Activity
 from opencoach.database.models.activity_detail import ActivityStream
+from opencoach.database.models.race_debrief import RaceDebriefRecord
 from opencoach.database.repositories import (
     RaceRepositoryError,
     SqlRaceRepository,
@@ -55,6 +59,10 @@ router = APIRouter(
     prefix="/api/races",
     tags=["races"],
 )
+
+# À augmenter quand le calcul du bilan change : les bilans gardés sont refaits.
+DEBRIEF_VERSION = 1
+_DEBRIEF_STATUSES = ("completed", "abandoned")
 
 
 def _race_activity(
@@ -131,14 +139,111 @@ def get_race_debrief(
     repository: SqlRaceRepository = Depends(get_race_repository),
     db: Session = Depends(get_db),
 ) -> RaceDebriefResponse:
-    """Bilan d'une course terminée : temps, tronçons, allure, récupération."""
+    """Bilan d'une course, gardé en base une fois établi.
+
+    Refait seulement si le résultat, la sortie ou le parcours change ; la
+    prochaine course, elle, est toujours relue.
+    """
 
     race = load_race(repository, athlete_profile_id, race_id)
-    if race.status != "completed":
+    if race.status not in _DEBRIEF_STATUSES:
         raise HTTPException(
             status_code=409,
-            detail="Le bilan est disponible une fois la course terminée.",
+            detail="Le bilan est disponible une fois la course courue.",
         )
+
+    activity = _race_activity(db, athlete_profile_id, race)
+    course = get_race_course(
+        db,
+        athlete_profile_id=athlete_profile_id,
+        race_id=race_id,
+    )
+    signature = _signature(db, race, activity, course)
+    record = db.scalar(
+        select(RaceDebriefRecord).where(
+            RaceDebriefRecord.race_id == race_id,
+            RaceDebriefRecord.athlete_profile_id == athlete_profile_id,
+        )
+    )
+    if record is None or record.signature != signature:
+        debrief = _build_debrief(db, athlete_profile_id, race, activity, course)
+        payload = debrief.model_dump(mode="json")
+        if record is None:
+            record = RaceDebriefRecord(
+                race_id=race_id, athlete_profile_id=athlete_profile_id
+            )
+            db.add(record)
+        record.signature = signature
+        record.payload = payload
+        try:
+            db.commit()
+        except IntegrityError:
+            # Deux lectures en même temps : l'autre vient d'enregistrer le même.
+            db.rollback()
+    else:
+        debrief = RaceDebriefResponse.model_validate(record.payload)
+
+    debrief.next_race = _next_race(repository, db, athlete_profile_id, race)
+    return debrief
+
+
+def _signature(db: Session, race: Race, activity: Activity | None, course) -> str:
+    """Empreinte de tout ce que l'athlète ou la montre peut changer."""
+
+    streams = []
+    if activity is not None:
+        streams = sorted(
+            db.scalars(
+                select(ActivityStream.stream_type).where(
+                    ActivityStream.activity_id == activity.id
+                )
+            ).all()
+        )
+    parts = [
+        DEBRIEF_VERSION,
+        race.status, race.date, race.priority, race.distance_km,
+        race.elevation_gain_m, race.target_time_minutes,
+        race.actual_distance_km, race.actual_elevation_gain_m,
+        race.actual_time_minutes,
+        activity and (
+            activity.id, activity.distance_m, activity.elevation_gain_m,
+            activity.moving_time_seconds, activity.elapsed_time_seconds,
+            activity.sport_type,
+        ),
+        streams,
+        course and (course.id, course.created_at, course.distance_km),
+    ]
+    return sha256(repr([str(part) for part in parts]).encode()).hexdigest()
+
+
+def _activity_notes(
+    db: Session,
+    athlete_profile_id: UUID,
+    activity: Activity | None,
+    pacing_known: bool,
+) -> list[str]:
+    if activity is None:
+        return []
+    analysis = activity_payload(db, athlete_profile_id, activity)["coach_analysis"]
+    if analysis is None:
+        return []
+    return [
+        text
+        for text in analysis["observations"]
+        if not (pacing_known and text == analysis["split_observation"])
+    ]
+
+
+def _build_debrief(
+    db: Session,
+    athlete_profile_id: UUID,
+    race: Race,
+    activity: Activity | None,
+    course,
+) -> RaceDebriefResponse:
+    """Temps, tronçons, allure, lecture de la sortie et récupération."""
+
+    finished = race.status == "completed"
 
     # Estimation telle qu'elle était la veille de la course.
     plan_input = race_plan_input(
@@ -149,7 +254,6 @@ def get_race_debrief(
     )
     before = build_race_plan(plan_input, today=race.date - timedelta(days=1))
 
-    activity = _race_activity(db, athlete_profile_id, race)
     streams = _streams(db, activity) if activity is not None else {}
 
     moving = elapsed = None
@@ -166,17 +270,13 @@ def get_race_debrief(
             elevation = activity.elevation_gain_m
     if moving is None and elapsed is None and race.actual_time_minutes:
         moving = float(race.actual_time_minutes)
-    distance = distance or race.distance_km
-    if elevation is None:
+    if finished:
+        distance = distance or race.distance_km
+    if elevation is None and finished:
         elevation = race.elevation_gain_m
 
     target = race.target_time_minutes
     planned_total = target or before.recommended_time_minutes
-    course = get_race_course(
-        db,
-        athlete_profile_id=athlete_profile_id,
-        race_id=race_id,
-    )
     sections = ()
     if course is not None and planned_total:
         sections = build_course_plan(
@@ -206,11 +306,14 @@ def get_race_debrief(
             course_distance_km=course.distance_km if course else None,
             stream_distance_m=tuple(streams.get("distance") or ()),
             stream_time_s=tuple(streams.get("time") or ()),
+            finished=finished,
         )
     )
 
     return RaceDebriefResponse(
-        race_id=race_id,
+        race_id=race.id,
+        status=race.status,
+        distance_km=None if distance is None else round(distance, 2),
         verdict=debrief.verdict,
         headline=debrief.headline,
         race_minutes=debrief.race_minutes,
@@ -251,5 +354,8 @@ def get_race_debrief(
             if debrief.recovery
             else None
         ),
-        next_race=_next_race(repository, db, athlete_profile_id, race),
+        activity_notes=_activity_notes(
+            db, athlete_profile_id, activity, debrief.pacing is not None
+        ),
+        next_race=None,
     )

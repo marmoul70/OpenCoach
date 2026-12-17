@@ -114,3 +114,74 @@ def test_debrief_requires_a_completed_race_of_the_athlete():
 
     app.dependency_overrides[get_current_athlete_profile_id] = lambda: uuid4()
     assert client.get(f"/api/races/{upcoming_id}/debrief").status_code == 404
+
+
+def _payload(client, race_id, **changes) -> dict:
+    keys = (
+        "date", "name", "location", "race_type", "priority", "distance_km",
+        "elevation_gain_m", "target_time_minutes", "status", "activity_id",
+    )
+    race = client.get(f"/api/races/{race_id}").json()
+    return {key: race[key] for key in keys} | changes
+
+
+def test_debrief_is_kept_until_the_race_changes(monkeypatch):
+    from opencoach.api import race_debrief as api
+
+    client, _, (_, race_id, _) = _setup()
+    built = []
+    original = api._build_debrief
+    monkeypatch.setattr(
+        api, "_build_debrief", lambda *args: built.append(1) or original(*args)
+    )
+    url = f"/api/races/{race_id}/debrief"
+
+    first = client.get(url).json()
+    assert client.get(url).json() == first
+    assert len(built) == 1
+
+    # Parcours ajouté, puis objectif changé : le bilan est refait.
+    client.put(f"/api/races/{race_id}/course", content=_gpx())
+    assert client.get(url).json()["sections"]
+    client.put(f"/api/races/{race_id}", json=_payload(client, race_id, target_time_minutes=90))
+    assert client.get(url).json()["verdict"] == "ahead"
+    assert len(built) == 3
+
+
+def test_race_keeps_the_figures_of_its_activity():
+    client, _, (_, race_id, _) = _setup()
+
+    saved = client.put(f"/api/races/{race_id}", json=_payload(client, race_id)).json()
+
+    assert saved["actual_distance_km"] == 10
+    assert saved["actual_elevation_gain_m"] == 300
+    assert saved["actual_time_minutes"] == 72
+
+
+def test_activity_page_names_its_race():
+    client, _, (_, race_id, _) = _setup()
+    activity_id = client.get(f"/api/races/{race_id}").json()["activity_id"]
+
+    page = client.get(f"/api/activities/{activity_id}/detail").json()
+
+    assert page["race"] == {
+        "id": str(race_id), "name": "Trail test",
+        "date": RACE_DAY.isoformat(), "status": "completed",
+    }
+
+
+def test_debrief_of_an_abandoned_race():
+    client, _, (_, race_id, _) = _setup()
+    client.put(
+        f"/api/races/{race_id}",
+        json=_payload(client, race_id, status="abandoned", distance_km=20),
+    )
+
+    payload = client.get(f"/api/races/{race_id}/debrief").json()
+
+    assert payload["status"] == "abandoned"
+    assert payload["headline"] == "Abandon au km 10 après 1 h 12."
+    assert payload["verdict"] is None
+    assert payload["pacing"] is None
+    assert payload["distance_km"] == 10
+    assert payload["recovery"]["easy_days"] >= 2

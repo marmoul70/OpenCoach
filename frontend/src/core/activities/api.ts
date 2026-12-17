@@ -78,6 +78,7 @@ export interface ActivityDetailResponse {
   detail?: ActivityStreamsView | null
   device_name?: string | null
   training_session?: ActivityLinkedSession | null
+  race?: ActivityLinkedRace | null
   coach_analysis?: ActivityCoachAnalysis | null
   navigation?: {
     previous: ActivityNeighbour | null
@@ -199,6 +200,14 @@ export interface ActivityLinkedSession {
   status: string
 }
 
+/** Course à laquelle la sortie est associée. */
+export interface ActivityLinkedRace {
+  id: string
+  name: string
+  date: string
+  status: string
+}
+
 export interface ActivityCoachAnalysis {
   summary: string
   observations: string[]
@@ -266,6 +275,13 @@ export async function fetchActivityDetail(
     throw new Error(message || `Erreur HTTP ${response.status}`)
   }
 
+  return response.json() as Promise<ActivityDetailResponse>
+}
+
+/** Même fiche, à partir de l'identifiant OpenCoach de la sortie. */
+export async function fetchActivityDetailById(activityId: string): Promise<ActivityDetailResponse> {
+  const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/detail`)
+  if (!response.ok) throw new Error('Impossible de charger la sortie.')
   return response.json() as Promise<ActivityDetailResponse>
 }
 

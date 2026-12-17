@@ -6,6 +6,8 @@ import { RaceDebriefSection } from './RaceDebriefSection'
 
 const debrief: RaceDebrief = {
   race_id: 'race-1',
+  status: 'completed',
+  distance_km: 21.3,
   verdict: 'ahead',
   headline: 'Objectif battu : 1 h 55 pour 2 h visées (5 min de mieux).',
   race_minutes: 115,
@@ -19,6 +21,7 @@ const debrief: RaceDebrief = {
     { index: 2, kind: 'descent', start_km: 5, end_km: 10, planned_minutes: 30, actual_minutes: 26, delta_minutes: -4 },
   ],
   pacing: { first_half_minutes: 50, second_half_minutes: 65, split_ratio: 1.3, planned_split_ratio: 1.05 },
+  activity_notes: ['Intensité de ta course : 20 % du temps en Z1–Z2, 50 % en Z3, 30 % en Z4–Z5.'],
   highlights: ['Le départ était sans doute trop rapide.'],
   recovery: { easy_days: 4, intensity_from: '2027-02-11', items: ['J+1 et J+2 : repos.'] },
   next_race: {
@@ -43,6 +46,7 @@ describe('RaceDebriefSection', () => {
     expect(await screen.findByText('Objectif battu')).toBeTruthy()
     expect(screen.getByText(debrief.headline)).toBeTruthy()
     expect(screen.getByText('−5 min')).toBeTruthy()
+    expect(screen.getByText(/Intensité de ta course/)).toBeTruthy()
     expect(screen.getByText('+6 min')).toBeTruthy()
     expect(screen.getByText('−4 min')).toBeTruthy()
     expect(screen.getByText('+30 % (prévu +5 %)')).toBeTruthy()
@@ -51,5 +55,15 @@ describe('RaceDebriefSection', () => {
     expect(screen.getByText('Trail des reculées')).toBeTruthy()
     expect(screen.getByText(/5 h à 5 h 40/)).toBeTruthy()
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toBe('/api/races/race-1/debrief')
+  })
+
+  it('résume un abandon sans juger l’objectif', async () => {
+    const dnf = { ...debrief, status: 'abandoned', verdict: null, headline: 'Abandon au km 14 après 1 h 55.', distance_km: 14, delta_target_minutes: null, pacing: null, sections: [] }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => dnf }))
+    render(<RaceDebriefSection raceId="race-1" />)
+
+    expect(await screen.findByText('DNF')).toBeTruthy()
+    expect(screen.getByText('14 km')).toBeTruthy()
+    expect(screen.queryByText('Objectif')).toBeNull()
   })
 })

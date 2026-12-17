@@ -51,6 +51,8 @@ class ActivityAnalysisInput:
     # Sorties longues d'avant, pour situer celle-ci.
     earlier_outings: tuple[EnduranceOuting, ...] = ()
     temperature_c: float | None = None
+    # Sortie associée à une course : textes et conseils propres à la course.
+    is_race: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +61,8 @@ class ActivityAnalysis:
     observations: tuple[str, ...]
     advice: tuple[str, ...]
     metrics: dict[str, float | None]
+    # Phrase sur la gestion de l'allure, déjà dite par le bilan d'une course.
+    split_observation: str | None = None
 
 
 def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
@@ -81,7 +85,9 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
     advice: list[str] = []
 
     if zones:
-        observations.append(_intensity_observation(zones))
+        observations.append(
+            _race_intensity_observation(zones) if data.is_race else _intensity_observation(zones)
+        )
     if drift is not None:
         observations.append(_drift_observation(drift))
         comparison = compare_outing(
@@ -92,9 +98,12 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
         )
         if comparison:
             observations.append(comparison)
-    if split is not None:
-        observations.append(_split_observation(split, data.detail))
-    if running and data.average_cadence:
+    split_text = _split_observation(split, data.detail) if split is not None else None
+    if split_text:
+        observations.append(split_text)
+    # En course vallonnée, la marche en montée fait baisser la moyenne.
+    walked = data.is_race and climbing is not None and climbing >= HILLY_METERS_PER_KM
+    if running and data.average_cadence and not walked:
         cadence_text = _cadence_observation(data.average_cadence)
         if cadence_text:
             observations.append(cadence_text)
@@ -112,7 +121,7 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
     grey_share = zones.get("Z3", 0)
     easy_share = zones.get("Z1", 0) + zones.get("Z2", 0)
     feel = data.feel_level
-    tired_on_easy = feel is not None and feel >= 4 and bool(zones) and easy_share >= 70
+    tired_on_easy = not data.is_race and feel is not None and feel >= 4 and bool(zones) and easy_share >= 70
     feel_text = _feel_observation(data, zones, tired_on_easy)
     if feel_text:
         observations.append(feel_text)
@@ -159,13 +168,22 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
             "Ajoute quelques gammes (montées de genoux, foulées bondissantes) "
             "et pense à des pas plus courts pour gagner en cadence."
         )
+    if data.is_race:
+        advice = [
+            "Course : suis les jours faciles donnés dans son bilan avant de "
+            "reprendre l'intensité."
+        ] + [text for text in advice if text.startswith("Dérive")]
     if not advice:
         advice.append(
             "Récupération normale : tu peux suivre le programme prévu."
         )
 
     return ActivityAnalysis(
-        summary=_summary(zones, drift, data, tired_on_easy),
+        summary=(
+            _race_summary(drift, split)
+            if data.is_race
+            else _summary(zones, drift, data, tired_on_easy)
+        ),
         observations=tuple(observations),
         advice=tuple(advice),
         metrics={
@@ -176,6 +194,7 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
             "hard_share_percent": round(hard_share, 1) if zones else None,
             "feel_level": float(feel) if feel is not None else None,
         },
+        split_observation=split_text,
     )
 
 
@@ -329,6 +348,15 @@ def _intensity_observation(zones: dict[str, float]) -> str:
     )
 
 
+def _race_intensity_observation(zones: dict[str, float]) -> str:
+    easy = zones.get("Z1", 0) + zones.get("Z2", 0)
+    hard = zones.get("Z4", 0) + zones.get("Z5", 0)
+    return (
+        f"Intensité de ta course : {round(easy)} % du temps en Z1–Z2, "
+        f"{round(zones.get('Z3', 0))} % en Z3, {round(hard)} % en Z4–Z5."
+    )
+
+
 def _drift_observation(drift: float) -> str:
     if drift <= -5:
         return (
@@ -403,9 +431,9 @@ def _feel_observation(
             "endurance : le corps fatigue plus que le cardio, signe de fatigue accumulée."
         )
     if feel <= 2 and hard >= 10:
-        return f"Séance intense mais ressentie « {label} » : tu es en forme."
+        return f"{'Course' if data.is_race else 'Séance'} intense mais ressentie « {label} » : tu es en forme."
     if feel >= 4 and hard >= 10:
-        return f"Ressenti « {label} », cohérent avec l'intensité de la séance."
+        return f"Ressenti « {label} », cohérent avec l'intensité de la {'course' if data.is_race else 'séance'}."
     if feel <= 2:
         return f"Ressenti « {label} » : bonnes sensations."
     return f"Ressenti « {label} » en fin de sortie."
@@ -438,6 +466,18 @@ def _summary(
     if data.session_type and data.session_type in EASY_SESSION_TYPES and hard + grey >= 25:
         return f"{verdict}, plus appuyée que prévu."
     return f"{verdict}, bien maîtrisée." if verdict != "Sortie" else "Sortie analysée."
+
+
+def _race_summary(drift: float | None, split: float | None) -> str:
+    if drift is not None and drift > 10:
+        return "Course avec une fin difficile."
+    if split is None:
+        return "Course analysée."
+    if split <= -5:
+        return "Course avec un ralentissement en deuxième moitié."
+    if split >= 2:
+        return "Course bien gérée, finie plus vite que commencée."
+    return "Course régulière du début à la fin."
 
 
 def _signed(value: float) -> str:

@@ -133,12 +133,3 @@ export function formatMinutes(
   return `${hours} h ${String(rest).padStart(2, '0')}`
 }
 
-
-/** Fait défiler la page jusqu'au jour (carte id="plan-day-<date>"). */
-export function scrollToDay(
-  date: string,
-) {
-  document
-    .getElementById(`plan-day-${date}`)
-    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}

@@ -553,6 +553,14 @@ bash ./scripts/maintenance/shellcheck.sh
    (`actionLabel` + `onAction`) sur l'envoi d'une séance à COROS (repasse par la fenêtre de confirmation, contre les doublons), d'un parcours et sur
    la synchro de Forme. Les notifications push restent dessinées par le téléphone.
 
+75. ✅ Page Plan refaite (version 1.10.0, maquette « OpenCoach — page Plan » validée par l'athlète) : `TrainingWeek.tsx` ne fait que la mise en page,
+   données dans `plan/usePlanWeek.ts`. Téléphone : la semaine en une carte (`WeekStrip`, un jour touché ouvre `DayPanel`), séance du jour en grand
+   (`TodayCard`, menu `TrainingSessionActions` `layout="menu"`), « À venir », « Plus tôt cette semaine » (un repos passé n'est pas listé) ; seconde vue
+   « Jusqu'à la course » (`RaceRoad.tsx`, `raceRoadWeeks.ts` : semaines de la trajectoire jusqu'à la prochaine course, touchables). PC dès 1 200 px
+   (`useMinWidth`) : séance du jour et course en haut, sept colonnes dessous (`PlanDays.tsx`) ; entre 1 024 et 1 200 px, mise en page du téléphone.
+   Profil d'une séance (`sessionShape.ts`, `SessionProfile.tsx`) : répétitions et récupérations lues dans `prescription.work_structure`.
+   Phases en bleus et gris (`PHASE_COLORS`), jamais les couleurs des zones. Ont disparu : la charge en %, `PlanDayList`, `WeekLoadStrip`, `RaceReadinessLine`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

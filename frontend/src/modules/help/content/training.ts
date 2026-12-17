@@ -13,15 +13,17 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     group,
     icon: CalendarDays,
     path: '/training',
-    intro: 'Toutes les séances de la semaine, jour par jour. Le coach crée la semaine suivante le dimanche soir.',
+    intro: 'Ta semaine d’un coup d’œil, la séance du jour en grand et le chemin jusqu’à ta prochaine course. Le coach crée la semaine suivante le dimanche soir.',
     see: [
-      ['Flèches', 'Passer à la semaine d’avant ou d’après.'],
-      ['Séances, Temps, Charge', 'Ce que tu as fait par rapport à ce qui était prévu. Tes séances en plus sont comptées à part (« + 1 en plus ») et leur durée s’ajoute au temps réalisé.'],
-      ['La bande des 7 jours', 'Plus la colonne est remplie, plus le jour est avancé.'],
-      ['Faite, À faire, Manquée', 'L’état de chaque séance. « Supplémentaire » : une sortie en plus du programme.'],
-      ['COROS', 'La séance est dans ton calendrier COROS.'],
-      ['Sortie longue visée', 'La durée et le D+ prévus pour ta prochaine course.'],
-      ['Le mot du coach', 'La séance clé de la semaine, la sortie longue et la place des autres sports.'],
+      ['Flèches', 'Passer à la semaine d’avant ou d’après. « Revenir à cette semaine » te ramène à aujourd’hui.'],
+      ['Semaine, Jusqu’à la course', 'Sur téléphone, deux vues : les séances de la semaine, ou toutes les semaines jusqu’à ta prochaine course avec leur phase, leur charge et la sortie longue visée. Sur PC, ces semaines sont dans la carte de la course, en haut à droite. Touche une semaine pour l’ouvrir.'],
+      ['Aujourd’hui', 'La séance du jour et son profil : un bloc par étape, plus haut quand l’intensité monte. Les trois points ouvrent les options (réalisée, déplacer, changer, montre…).'],
+      ['Temps et séances', 'Ce que tu as fait par rapport à ce qui était prévu, et si ta charge est dans la cible. Tes séances en plus sont comptées à part (« + 1 en plus ») et leur durée s’ajoute au temps réalisé.'],
+      ['Les 7 jours', 'Sur téléphone, chaque bloc a la couleur de l’intensité du jour : coché quand c’est fait, croix si c’est manqué. Touche un jour pour voir ses séances ou en ajouter une. Sur PC, les 7 jours sont côte à côte.'],
+      ['Faite, À faire, Manquée, Annulée', 'L’état de chaque séance. « En plus » : une sortie hors du programme.'],
+      ['Souplesse', 'Sous le jour conseillé, facultative : elle ne compte ni dans la charge ni dans les séances.'],
+      ['Petite montre', 'La séance est dans ton calendrier COROS.'],
+      ['Le mot du coach', 'Touche la ligne pour tout lire : la séance clé de la semaine, la sortie longue et la place des autres sports.'],
     ],
     guides: [
       {
@@ -35,7 +37,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Ajouter une sortie faite en plus',
         steps: [
-          'Touche « + » sur le jour concerné.',
+          'Touche « + » sur le jour concerné. Sur téléphone, touche le jour dans la carte du haut, puis « Ajouter une séance ».',
           'Choisis COROS ou Intervals.icu pour prendre une sortie synchronisée, ou « Saisie manuelle ».',
           'Enregistre : elle compte dans ta semaine.',
         ],
@@ -44,7 +46,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Dire que tu n’as pas le temps cette semaine',
         steps: [
           'Une grosse semaine est normale : le coach n’attend aucune validation.',
-          'Si le temps manque, touche « Pas le temps de tout faire ? » et choisis ta durée : la sortie longue et une séance de qualité sont gardées en premier.',
+          'Si le temps manque, touche « Moins de temps ? » et choisis ta durée : la sortie longue et une séance de qualité sont gardées en premier.',
           'Tu changes d’avis ? Touche « Remettre le programme complet ».',
         ],
       },

@@ -1,15 +1,24 @@
 /** Ligne « Souplesse » d'un jour : proposition facultative, ou séance faite. */
 
-import { Check, ChevronRight } from 'lucide-react'
+import { Check, ChevronRight, PersonStanding } from 'lucide-react'
 import { useState } from 'react'
 
 import { MobilityPanel } from './MobilityPanel'
 import type { MobilityWeek } from './mobilityApi'
 
-export function MobilityRow({ week, date, className = '' }: {
+const FRAME = 'border border-dashed border-[var(--oc-border-strong)] rounded-[14px] hover:bg-[var(--oc-surface)]'
+const LAYOUTS = {
+  card: `min-h-12 items-center gap-3 px-4 py-2.5 ${FRAME}`,
+  line: 'min-h-12 items-center gap-2.5 rounded-[8px] py-1 hover:bg-[var(--oc-surface-hover)]',
+  column: `min-h-12 items-start gap-1.5 p-2.5 ${FRAME}`,
+}
+
+export function MobilityRow({ week, date, className = '', variant = 'card' }: {
   week: MobilityWeek | null
   date: string
   className?: string
+  /** `line` : dans la carte d'un jour ; `column` : colonne étroite du PC. */
+  variant?: keyof typeof LAYOUTS
 }) {
   const [open, setOpen] = useState(false)
   const done = week?.done.find(item => item.date === date)
@@ -24,17 +33,18 @@ export function MobilityRow({ week, date, className = '' }: {
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="flex min-h-12 w-full items-center gap-3 rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-4 py-2.5 text-left transition hover:bg-[var(--oc-surface)]"
+        className={`flex w-full text-left transition ${LAYOUTS[variant]}`}
       >
+        {variant !== 'card' && <PersonStanding className="h-[18px] w-[18px] shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />}
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold text-[var(--oc-text)]">{routine.name}</span>
+          <span className={`block font-semibold leading-snug text-[var(--oc-text)] ${variant === 'column' ? 'text-[13px]' : variant === 'line' ? 'text-[14px]' : 'text-[15px]'}`}>{routine.name}</span>
           <span className="block text-[13px] text-[var(--oc-muted)]">
-            {done ? 'Faite' : `${routine.minutes} min · si tu en as envie`}
+            {done ? 'Faite' : variant === 'column' ? `${routine.minutes} min` : `${routine.minutes} min · si tu en as envie`}
           </span>
         </span>
-        {done
+        {variant !== 'column' && (done
           ? <Check className="h-4 w-4 shrink-0 text-[var(--oc-success)]" aria-hidden="true" />
-          : <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />}
+          : <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />)}
       </button>
       {open && (
         <MobilityPanel

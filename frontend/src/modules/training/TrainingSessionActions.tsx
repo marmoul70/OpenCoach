@@ -6,6 +6,7 @@
  * `card` (téléphone) : carte « Ta séance », toutes les actions dans le menu.
  * `header` (PC) : en haut de la carte de la séance, « Réalisée » visible et
  * le reste dans le menu.
+ * `menu` (Plan) : le menu seul, réduit à son icône.
  */
 
 import { CalendarDays, Check, CloudUpload, Map as MapIcon, RefreshCw, Shuffle, X } from 'lucide-react'
@@ -30,7 +31,7 @@ const ICON = 'h-[18px] w-[18px]'
 
 export function TrainingSessionActions({ session, layout, canSuggestRoute, onRealized, onSkipped, onChanged }: {
   session: TrainingSession
-  layout: 'card' | 'header'
+  layout: 'card' | 'header' | 'menu'
   canSuggestRoute: boolean
   onRealized: () => void
   onSkipped: () => Promise<void>
@@ -79,9 +80,9 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
   }
   const groups: ActionMenuGroup[] = [
     {
-      label: layout === 'card' ? 'Suivi' : undefined,
+      label: layout === 'header' ? undefined : 'Suivi',
       items: [
-        ...(layout === 'card' ? [realized] : []),
+        ...(layout === 'header' ? [] : [realized]),
         {
           key: 'skipped',
           label: 'Non réalisée',
@@ -159,6 +160,15 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
       )}
     </>
   )
+
+  if (layout === 'menu') {
+    return (
+      <div className="rounded-[12px] bg-[var(--oc-surface-muted)]">
+        <ActionMenu groups={groups} ariaLabel="Options de la séance" compact />
+        {panels}
+      </div>
+    )
+  }
 
   if (layout === 'header') {
     return (

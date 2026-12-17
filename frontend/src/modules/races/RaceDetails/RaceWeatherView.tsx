@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react'
-
 import { CloudSun } from 'lucide-react'
 
 import { formatTemperature, windDirection } from '../../activities/ActivityDetailPage/weatherFormat'
 import { WeatherIcon } from '../../weather/components/WeatherIcon'
 import { getWeatherDescription } from '../../weather/logic'
 
-import { fetchRaceWeather, type RaceWeatherResponse } from '../raceWeatherApi'
+import type { RaceWeatherResponse } from '../raceWeatherApi'
 
 const LOCATION_NOTES: Record<string, string> = {
   gpx: 'Au départ de la trace GPX.',
@@ -15,35 +13,16 @@ const LOCATION_NOTES: Record<string, string> = {
 }
 
 /** Météo prévue le jour J (à partir de J-16) et consignes associées. */
-export function RaceWeatherSection({ raceId, startTime }: { raceId: string, startTime?: string }) {
-  const [data, setData] = useState<RaceWeatherResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [version, setVersion] = useState(0)
-
-  useEffect(() => {
-    // Nouvelle trace GPX : le point de départ peut changer.
-    const refresh = () => setVersion(value => value + 1)
-    window.addEventListener('opencoach:race-course-updated', refresh)
-    return () => window.removeEventListener('opencoach:race-course-updated', refresh)
-  }, [])
-
-  useEffect(() => {
-    let active = true
-    setError(null)
-    fetchRaceWeather(raceId)
-      .then(value => { if (active) setData(value) })
-      .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Prévisions indisponibles.') })
-    return () => { active = false }
-  }, [raceId, version, startTime])
-
-  if (error) {
+export function RaceWeatherView({ data }: { data: RaceWeatherResponse | null }) {
+  if (!data || data.status === 'past' || data.status === 'no_location') {
     return (
-      <section aria-label="Météo du jour J" className="rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
-        <p className="text-[13px] text-[var(--oc-muted)]">{error}</p>
-      </section>
+      <p className="text-[14px] text-[var(--oc-muted)]">
+        {data?.status === 'no_location'
+          ? 'Lieu introuvable : précise le lieu de la course (Options, Modifier) ou importe son GPX.'
+          : 'Prévisions indisponibles pour le moment.'}
+      </p>
     )
   }
-  if (!data || data.status === 'past' || data.status === 'no_location') return null
 
   if (data.status === 'too_early' && data.climate_lines && data.climate_lines.length > 0) {
     return (
@@ -52,7 +31,7 @@ export function RaceWeatherSection({ raceId, startTime }: { raceId: string, star
           <CloudSun className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
           <h3 className="text-[15px] font-semibold text-[var(--oc-text)]">Météo habituelle à cette période</h3>
         </div>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-[var(--oc-text-secondary)]">
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">
           {data.climate_lines.map(line => <li key={line}>{line}</li>)}
         </ul>
       </section>

@@ -10,10 +10,12 @@ import { fetchCorosConnection } from '../../core/integrations/coros'
 import { useToast } from './ToastProvider'
 
 
-export function SendToCorosButton({ send, disabled = false, className = '' }: {
+export function SendToCorosButton({ send, disabled = false, className = '', short = false }: {
   send: () => Promise<void>
   disabled?: boolean
   className?: string
+  /** Bouton « COROS » seulement, quand la place manque. */
+  short?: boolean
 }) {
   const { toast } = useToast()
   const [connected, setConnected] = useState(false)
@@ -46,9 +48,9 @@ export function SendToCorosButton({ send, disabled = false, className = '' }: {
   }
 
   return (
-    <button type="button" className={className} disabled={disabled || sending} onClick={() => void run()}>
+    <button type="button" aria-label={short ? 'Envoyer vers COROS' : undefined} className={className} disabled={disabled || sending} onClick={() => void run()}>
       <Watch className="h-4 w-4" aria-hidden="true" />
-      {sending ? 'Envoi à COROS…' : 'Envoyer vers COROS'}
+      {sending ? (short ? 'Envoi…' : 'Envoi à COROS…') : short ? 'COROS' : 'Envoyer vers COROS'}
     </button>
   )
 }

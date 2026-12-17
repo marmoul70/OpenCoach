@@ -71,6 +71,7 @@ describe('RaceCourseSection', () => {
     const [url, init] = vi.mocked(fetch).mock.calls[1]
     expect(String(url)).toBe('/api/races/race-1/course?file_name=trail.gpx')
     expect(init?.method).toBe('PUT')
+    fireEvent.click(screen.getByRole('button', { name: /Tronçons et temps de passage/ }))
     expect(screen.getByText('Ravito du sommet')).toBeTruthy()
     expect(screen.getByText(/0,4 L d'eau/)).toBeTruthy()
     expect(screen.getAllByText('1 h 30').length).toBeGreaterThan(0)

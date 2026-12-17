@@ -222,6 +222,20 @@ class RacePlanSectionResponse(BaseModel):
     items: list[str]
 
 
+class RaceFuelProductResponse(BaseModel):
+    name: str
+    kind: str
+    count: int
+
+
+class RaceFuelResponse(BaseModel):
+    """Ravitaillement en bref (tuile de la page d'une course)."""
+
+    carbs_min_per_hour: int
+    carbs_max_per_hour: int
+    quantities: list[RaceFuelProductResponse] = []
+
+
 class RacePlanResponse(BaseModel):
     race_id: UUID
     km_effort: float | None = None
@@ -233,3 +247,5 @@ class RacePlanResponse(BaseModel):
     verdict: str | None = None
     summary: str
     sections: list[RacePlanSectionResponse]
+    first_hour_max_bpm: int | None = None
+    fuel: RaceFuelResponse | None = None

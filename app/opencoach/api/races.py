@@ -58,6 +58,8 @@ from opencoach.schemas.race import (
     RaceActivityUpdate,
     RaceActualResultResponse,
     RaceCreate,
+    RaceFuelProductResponse,
+    RaceFuelResponse,
     RacePlanResponse,
     RacePlanSectionResponse,
     RaceResponse,
@@ -674,6 +676,19 @@ def get_race_plan(
             )
             for section in plan.sections
         ],
+        first_hour_max_bpm=plan.first_hour_max_bpm,
+        fuel=(
+            RaceFuelResponse(
+                carbs_min_per_hour=plan.fuel.carbs_min_per_hour,
+                carbs_max_per_hour=plan.fuel.carbs_max_per_hour,
+                quantities=[
+                    RaceFuelProductResponse(name=item.name, kind=item.kind, count=item.count)
+                    for item in plan.fuel.quantities
+                ],
+            )
+            if plan.fuel is not None
+            else None
+        ),
     )
 
 

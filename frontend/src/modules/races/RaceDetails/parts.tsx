@@ -8,42 +8,6 @@ import type {
 } from '../types'
 
 
-export function HeroMetric({
-  label,
-  value,
-}: {
-  label: string
-  value: string
-}) {
-  return (
-    <div>
-      <p
-        className="
-          text-[13px]
-          font-medium
-          text-[var(--oc-muted)]
-        "
-      >
-        {label}
-      </p>
-
-      <p
-        className="
-          mt-1
-          text-[20px]
-          font-extrabold
-          tabular-nums
-          tracking-[-0.03em]
-          text-[var(--oc-text)]
-        "
-      >
-        {value}
-      </p>
-    </div>
-  )
-}
-
-
 export function StatusButton({
   active,
   variant,
@@ -281,42 +245,6 @@ export function ResultItem({
         {value}
       </p>
     </div>
-  )
-}
-
-
-export function RacePriorityBadge({
-  priority,
-}: {
-  priority: Race['priority']
-}) {
-  const primary =
-    priority === 'primary'
-
-  return (
-    <span
-      className={[
-        (
-          'inline-flex items-center '
-          + 'rounded-full px-2 py-1 '
-          + 'text-[13px] font-bold '
-          + ''
-        ),
-        primary
-          ? (
-              'bg-[var(--oc-accent-soft)] '
-              + 'text-[var(--oc-accent)]'
-            )
-          : (
-              'bg-[var(--oc-surface-muted)] '
-              + 'text-[var(--oc-muted)]'
-            ),
-      ].join(' ')}
-    >
-      {primary
-        ? 'A-Race'
-        : 'B-Race'}
-    </span>
   )
 }
 

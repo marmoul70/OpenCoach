@@ -593,6 +593,15 @@ bash ./scripts/maintenance/shellcheck.sh
    pendant la recherche, « Chercher partout » ; 1.14.1, un volet du bas passait sous le clavier de l'iPhone : **pas de champ dans un volet du bas**) ; PC : une ligne, et
    sorties sur deux colonnes dès 1 280 px.
 
+81. ✅ Courses refaites (version 1.15.0, maquette A « Tableau de bord » validée par l'athlète) : carte nuit `RaceHero.tsx` partagée (liste et page, vrai
+   profil GPX `RaceRelief`, textes dans `raceHeroText.ts`). Page d'une course : six tuiles « Le jour J » (`RaceDetails/RaceTiles.tsx`, textes purs dans
+   `raceTiles.ts`, données chargées une fois par `useRaceDay.ts`), chacune ouvre son détail en panneau : **aucun conseil retiré, seulement rangé** ;
+   « Ton temps » (`RaceTimeCard`), « Ta préparation » en barres (`preparationBars`), parcours avec la carte en tête. `/plan` donne `first_hour_max_bpm`
+   et `fuel`. Menu « ⋯ » : Modifier (`RaceForm` avec `race`, heure de départ comprise), Tarif, Supprimer. Résultat et sortie associée à partir du
+   jour de la course seulement, après les tuiles. Liste : prochaine course en grand, « Ta saison » (`season.ts`, `SeasonCard`), « Ensuite », passées
+   (« À compléter » sans résultat). `fetchRaceCourse` partage les lectures simultanées du même parcours. Supprimés : `RaceHeader`, `RacePlanSection`,
+   `RaceStartTime`, `RaceTimeline`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

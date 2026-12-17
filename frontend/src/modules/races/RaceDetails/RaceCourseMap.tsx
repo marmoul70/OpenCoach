@@ -12,9 +12,11 @@ import type { RaceCourse } from '../raceCourseApi'
 export function RaceCourseMap({
   course,
   selected,
+  className = 'h-[240px] w-full overflow-hidden rounded-[12px] border border-[var(--oc-border)] sm:h-[300px]',
 }: {
   course: RaceCourse
   selected: number | null
+  className?: string
 }) {
   const { saved } = useMapPreferences()
   const container = useRef<HTMLDivElement | null>(null)
@@ -76,7 +78,7 @@ export function RaceCourseMap({
   return (
     <div
       ref={container}
-      className="h-[240px] w-full overflow-hidden rounded-[12px] border border-[var(--oc-border)] sm:h-[300px]"
+      className={className}
       aria-label="Carte du parcours"
     />
   )

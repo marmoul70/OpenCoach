@@ -75,8 +75,25 @@ async function errorMessage(
 }
 
 
-/** Parcours de la course, ou null si aucun GPX n'a été importé. */
-export async function fetchRaceCourse(
+const pending = new Map<string, Promise<RaceCourse | null>>()
+
+/**
+ * Parcours de la course, ou null si aucun GPX n'a été importé. Les demandes
+ * faites en même temps par plusieurs cartes partagent la même lecture.
+ */
+export function fetchRaceCourse(
+  raceId: string,
+): Promise<RaceCourse | null> {
+  const running = pending.get(raceId)
+  if (running) return running
+  const request = readRaceCourse(raceId).finally(() => {
+    if (pending.get(raceId) === request) pending.delete(raceId)
+  })
+  pending.set(raceId, request)
+  return request
+}
+
+async function readRaceCourse(
   raceId: string,
 ): Promise<RaceCourse | null> {
   const response = await fetch(`/api/races/${raceId}/course`)

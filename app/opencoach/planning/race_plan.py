@@ -15,7 +15,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from opencoach.planning.race_nutrition import NutritionProductInput, plan_race_nutrition
+from opencoach.planning.race_nutrition import (
+    NutritionProductInput,
+    ProductQuantity,
+    RaceNutritionPlan,
+    plan_race_nutrition,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +60,15 @@ class RacePlanSection:
 
 
 @dataclass(frozen=True, slots=True)
+class RaceFuel:
+    """Ravitaillement en bref : glucides par heure et produits à emporter."""
+
+    carbs_min_per_hour: int
+    carbs_max_per_hour: int
+    quantities: tuple[ProductQuantity, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class RacePlan:
     km_effort: float | None
     days_until: int
@@ -65,6 +79,8 @@ class RacePlan:
     verdict: str | None
     summary: str
     sections: tuple[RacePlanSection, ...]
+    first_hour_max_bpm: int | None = None
+    fuel: RaceFuel | None = None
 
 
 # Part de la VMA tenable en km-effort sur un trail de 4 à 8 h.
@@ -80,6 +96,8 @@ _DEFAULT_CARBS = (60, 75)
 _DEFAULT_FLUIDS_ML = (500, 750)
 _DEFAULT_SODIUM_MG = (400, 700)
 _GEL_CARBS_G = 25
+# En dessous, de l'eau suffit.
+_FUEL_FROM_MINUTES = 75
 
 
 def build_race_plan(
@@ -119,12 +137,14 @@ def build_race_plan(
         else (recommended or race.target_time_minutes)
     )
 
+    products_plan = _products_plan(race, planned_minutes)
+
     sections = tuple(
         section
         for section in (
             _strategy_section(race, recommended, primary),
             _intensity_section(race, primary),
-            _nutrition_section(race, planned_minutes),
+            _nutrition_section(race, planned_minutes, products_plan),
             _equipment_section(race, planned_minutes),
             _countdown_section(race, today),
             _rehearsal_section(race, today),
@@ -142,6 +162,8 @@ def build_race_plan(
         verdict=verdict,
         summary=_summary(race, estimate, verdict, required_percent, primary),
         sections=sections,
+        first_hour_max_bpm=race.zone_two_max_bpm,
+        fuel=_fuel(race, planned_minutes, products_plan),
     )
 
 
@@ -352,11 +374,44 @@ def _span(low: str, high: str) -> str:
     return low if low == high else f"{low} à {high}"
 
 
+def _products_plan(
+    race: RacePlanInput,
+    minutes: int | None,
+) -> RaceNutritionPlan | None:
+    """Quantités précises d'après les produits enregistrés."""
+
+    if not minutes or minutes < _FUEL_FROM_MINUTES:
+        return None
+    return plan_race_nutrition(
+        minutes=minutes,
+        products=race.nutrition_products,
+        carbs_per_hour=race.carbohydrates_per_hour,
+        fluids_per_hour_ml=race.fluids_per_hour,
+        sodium_per_hour_mg=race.sodium_per_hour,
+        aid_station_count=race.aid_station_count,
+    )
+
+
+def _fuel(
+    race: RacePlanInput,
+    minutes: int | None,
+    products_plan: RaceNutritionPlan | None,
+) -> RaceFuel | None:
+    if not minutes or minutes < _FUEL_FROM_MINUTES:
+        return None
+    if products_plan is not None:
+        carbs = products_plan.carbs_per_hour
+        return RaceFuel(carbs, carbs, products_plan.quantities)
+    low, high = _rate(race.carbohydrates_per_hour, _DEFAULT_CARBS)
+    return RaceFuel(round(low), round(high))
+
+
 def _nutrition_section(
     race: RacePlanInput,
     minutes: int | None,
+    products_plan: RaceNutritionPlan | None,
 ) -> RacePlanSection | None:
-    if not minutes or minutes < 75:
+    if not minutes or minutes < _FUEL_FROM_MINUTES:
         return None
     hours = minutes / 60
     carbs = _rate(race.carbohydrates_per_hour, _DEFAULT_CARBS)
@@ -369,15 +424,6 @@ def _nutrition_section(
         f"Boire {_span(f'{fluids[0]:g}', f'{fluids[1]:g}')} ml par heure, soit "
         f"{_span(_liters(fluids[0] * hours), _liters(fluids[1] * hours))} L au "
         "total : repère où remplir aux ravitaillements."
-    )
-    # Produits enregistrés : quantités précises de chacun.
-    products_plan = plan_race_nutrition(
-        minutes=minutes,
-        products=race.nutrition_products,
-        carbs_per_hour=race.carbohydrates_per_hour,
-        fluids_per_hour_ml=race.fluids_per_hour,
-        sodium_per_hour_mg=race.sodium_per_hour,
-        aid_station_count=race.aid_station_count,
     )
     if products_plan is not None:
         items = [*products_plan.lines, fluids_line]

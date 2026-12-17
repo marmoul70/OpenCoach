@@ -84,7 +84,8 @@ export function RaceCourseProfile({
   const ticks = Array.from(
     { length: Math.floor(geometry.maxKm / tickStep(geometry.maxKm)) + 1 },
     (_, index) => index * tickStep(geometry.maxKm),
-  )
+    // Le dernier repère toucherait « km », écrit au bout de l'axe.
+  ).filter(km => km / geometry.maxKm < 0.9)
 
   return (
     <div>

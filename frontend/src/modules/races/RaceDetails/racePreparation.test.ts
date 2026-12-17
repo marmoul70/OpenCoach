@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { CoachTrajectory, CoachTrajectoryWeek } from '../../training/trajectoryApi'
-import { nextMilestone, preparationWeeks } from './racePreparation'
+import { nextMilestone, preparationBars, preparationWeeks } from './racePreparation'
 
 function week(weekStart: string, extra: Partial<CoachTrajectoryWeek> = {}): CoachTrajectoryWeek {
   return {
@@ -38,5 +38,14 @@ describe('preparationWeeks', () => {
   it('ne renvoie rien sans trajectoire ou pour une autre course', () => {
     expect(preparationWeeks(null, { name: 'VVX', date: '2027-05-07' })).toEqual([])
     expect(preparationWeeks(trajectory, { name: 'Autre', date: '2027-06-01' })).toEqual([])
+  })
+
+  it('dessine la sortie longue, avec deux durées écrites et un drapeau', () => {
+    const long = { ...trajectory, weeks: trajectory.weeks.map((item, index) => ({ ...item, longRunTargetMinutes: [60, 100, 110, 175, 90, 90][index] })) }
+    const bars = preparationBars(preparationWeeks(long, { name: 'VVX', date: '2027-05-07' }, new Date(2027, 2, 30)))
+    expect(bars.map(bar => bar.value)).toEqual(['1 h 40', '', '2 h 55', '', ''])
+    expect(bars.map(bar => bar.label)).toEqual(['29/3', '5/4', '12', '26', '3/5'])
+    expect(bars[2].share).toBe(1)
+    expect(bars.map(bar => bar.race)).toEqual([false, false, false, false, true])
   })
 })

@@ -135,10 +135,10 @@ export function RacePage() {
           type="button"
           onClick={() => setIsAddModalOpen(true)}
           aria-label="Ajouter une course"
-          className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] text-[15px] font-semibold text-white hover:bg-[var(--oc-accent-hover)] sm:px-5"
+          className="oc-tap inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] pl-2.5 pr-3.5 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]"
         >
-          <Plus className="h-5 w-5" aria-hidden="true" />
-          <span className="hidden sm:inline">Ajouter une course</span>
+          <Plus className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
+          Ajouter
         </button>
       </header>
 

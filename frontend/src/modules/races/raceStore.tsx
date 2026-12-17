@@ -14,7 +14,6 @@ import {
   deleteRace,
   fetchRaces,
   updateRace,
-  updateRaceActivity,
   type RaceWritePayload,
 } from '../../core/races/api'
 
@@ -43,11 +42,6 @@ interface RaceStoreValue {
   removeRace: (
     raceId: string,
   ) => Promise<void>
-
-  setRaceActivity: (
-    raceId: string,
-    activityId?: string,
-  ) => Promise<Race>
 }
 
 
@@ -257,46 +251,6 @@ export function RaceProvider({
     )
 
 
-  const setRaceActivity =
-    useCallback(
-      async (
-        raceId: string,
-        activityId?: string,
-      ): Promise<Race> => {
-        setError(null)
-
-        try {
-          const updatedRace =
-            await updateRaceActivity(
-              raceId,
-              activityId,
-            )
-
-          updateStoredRace(
-            updatedRace,
-          )
-
-          return updatedRace
-        } catch (caughtError) {
-          const message =
-            caughtError instanceof Error
-              ? caughtError.message
-              : (
-                'Impossible de modifier '
-                + "l'activité associée."
-              )
-
-          setError(
-            message,
-          )
-
-          throw caughtError
-        }
-      },
-      [updateStoredRace],
-    )
-
-
   const value =
     useMemo<RaceStoreValue>(
       () => ({
@@ -314,7 +268,6 @@ export function RaceProvider({
 
         removeRace,
 
-        setRaceActivity,
       }),
       [
         races,
@@ -324,7 +277,6 @@ export function RaceProvider({
         addRace,
         updateRaceEntry,
         removeRace,
-        setRaceActivity,
       ],
     )
 

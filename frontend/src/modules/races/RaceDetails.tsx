@@ -1,10 +1,10 @@
 /**
  * Page d'une course. À venir : carte nuit, tuiles du jour J, temps estimé,
- * préparation et parcours. Le résultat et la sortie associée n'apparaissent
- * qu'à partir du jour de la course ; courue : bilan et résultat.
+ * préparation et parcours. À partir du jour de la course, une carte demande le
+ * résultat (terminée, DNF, DNS) ; courue : bilan et résultat.
  */
 
-import { ArrowLeft, FileText, Pencil, Trash2, Wallet } from 'lucide-react'
+import { ArrowLeft, FileText, Flag, Pencil, Trash2, Wallet } from 'lucide-react'
 import { useState } from 'react'
 
 import { ActionMenu } from '../../components/ui/ActionMenu'
@@ -12,16 +12,15 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { findBudgetItem, formatEuros, openBudgetPanel, refreshBudget, useBudget } from '../../core/budget/budgetStore'
 import { CompletedRace } from './RaceDetails/CompletedRace'
 import { PreviousEditionSection } from './RaceDetails/PreviousEditionSection'
-import { RaceActivitySection } from './RaceDetails/RaceActivitySection'
-import { RaceActualResultPanel } from './RaceDetails/RaceActualResultPanel'
 import { RaceCourseSection } from './RaceDetails/RaceCourseSection'
 import { RaceDebriefSection } from './RaceDetails/RaceDebriefSection'
+import { RaceOutcomeCard, RaceOutcomePanel } from './RaceDetails/RaceOutcomePanel'
 import { RacePreparationSection } from './RaceDetails/RacePreparationSection'
-import { RaceResultForm } from './RaceDetails/RaceResultForm'
 import { RaceSheet } from './RaceDetails/RaceSheet'
 import { RaceTiles } from './RaceDetails/RaceTiles'
 import { RaceTimeCard } from './RaceDetails/RaceTimeCard'
 import { useRaceDay } from './RaceDetails/useRaceDay'
+import type { ResultStatus } from './RaceDetails/utils'
 import { RaceForm } from './RaceForm'
 import { RaceHero } from './RaceHero'
 import { daysUntil } from './RacePage/utils'
@@ -36,6 +35,7 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
   const { budget } = useBudget()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
+  const [outcome, setOutcome] = useState<{ status?: ResultStatus } | null>(null)
   const [passagesOpen, setPassagesOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -44,7 +44,6 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
   const planned = race.status === 'planned'
   const days = daysUntil(race.date)
   const ahead = planned && days >= 0
-  const raceDayReached = !planned || days <= 0
   const day = useRaceDay(race, ahead)
   const budgetItem = findBudgetItem(budget, 'race', race.id)
   const priced = budgetItem?.entries.some(entry => entry.amount_eur !== null)
@@ -80,14 +79,6 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
       />
     </div>
   )
-  const result = raceDayReached && (
-    <>
-      <RaceActivitySection race={race} />
-      {planned && <RaceActualResultPanel race={race} />}
-      {planned ? <RaceResultForm race={race} onSaved={() => window.scrollTo({ top: 0 })} /> : <CompletedRace race={race} />}
-    </>
-  )
-
   return (
     <>
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -110,6 +101,13 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
                 {
                   items: [
                     ...(planned ? [{ key: 'edit', label: 'Modifier', description: 'Date, heure de départ, objectif, distance…', icon: <Pencil className="h-4 w-4" />, onSelect: () => setEditOpen(true) }] : []),
+                    {
+                      key: 'outcome',
+                      label: 'Résultat',
+                      description: planned && days > 0 ? 'Pas de départ (DNS) ; le reste, dès le jour de la course' : 'Associer ta sortie, abandon (DNF), pas de départ (DNS)',
+                      icon: <Flag className="h-4 w-4" />,
+                      onSelect: () => setOutcome({}),
+                    },
                     { key: 'price', label: 'Tarif', description: priced && budgetItem ? `${formatEuros(budgetItem.total_eur)} : inscription, trajet, hébergement…` : 'Inscription, trajet, hébergement…', icon: <Wallet className="h-4 w-4" />, onSelect: () => void openPrice() },
                   ],
                 },
@@ -127,14 +125,14 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
 
         {ahead && <RaceTiles race={race} day={day} onOpenPassages={openPassages} />}
         {/* Le matin de la course, les conseils restent devant le résultat à noter. */}
-        {planned && result && <div className="grid gap-4 lg:grid-cols-2 lg:items-start">{result}</div>}
+        {planned && days <= 0 && <RaceOutcomeCard onChoose={status => setOutcome({ status })} />}
 
         {/* PC : parcours à gauche ; téléphone : le temps et la préparation passent d'abord. */}
         <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-5">
           <div className="min-w-0 space-y-4 lg:order-2">
             {ahead && day.plan && <RaceTimeCard plan={day.plan} primary={race.priority === 'primary'} targetMinutes={race.targetTimeMinutes} />}
             {ahead && <RacePreparationSection race={race} />}
-            {!planned && result}
+            {!planned && <CompletedRace race={race} onEdit={() => setOutcome({})} />}
             {(planned || race.status === 'completed') && <PreviousEditionSection raceId={race.id} />}
           </div>
           <div className="min-w-0 lg:order-1">{course}</div>
@@ -142,6 +140,7 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
       </div>
 
       {sheetOpen && <RaceSheet race={race} onClose={() => setSheetOpen(false)} />}
+      {outcome && <RaceOutcomePanel race={race} initialStatus={outcome.status} onClose={() => setOutcome(null)} />}
       {editOpen && <RaceForm open race={race} onClose={() => setEditOpen(false)} />}
       <ConfirmDialog
         open={deleteOpen}

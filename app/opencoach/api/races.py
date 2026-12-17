@@ -23,6 +23,7 @@ from opencoach.coaching.generation import (
     WeeklyTrainingGenerationError,
     WeeklyTrainingPersistenceError,
 )
+from opencoach.database.repositories.activity_dedup import deduplicate_activities
 from opencoach.database.repositories import (
     RaceRepositoryError,
     SqlActivityRepository,
@@ -110,6 +111,18 @@ def _is_near(race: Race) -> bool:
     )
 
 
+def _start_changed(race: Race, previous: Race | None) -> bool:
+    """Non-départ (DNS) annoncé ou annulé : le plan ne vise plus la même
+    course, et la récupération prévue derrière n'a plus lieu d'être."""
+
+    if previous is None:
+        return False
+    skipped = "not_participated"
+    if (race.status == skipped) == (previous.status == skipped):
+        return False
+    return (date.today() - race.date).days <= _NEAR_RACE_DAYS
+
+
 def refresh_current_week_for_race(
     *,
     race: Race,
@@ -124,7 +137,11 @@ def refresh_current_week_for_race(
     """
 
     primary = race_affects_current_trajectory(race)
-    near = _is_near(race) or (previous is not None and _is_near(previous))
+    near = (
+        _is_near(race)
+        or (previous is not None and _is_near(previous))
+        or _start_changed(race, previous)
+    )
     if not primary and not near:
         return None
 
@@ -147,7 +164,7 @@ def refresh_current_week_for_race(
             ),
         )
     except InsufficientPreparationTimeError:
-        return _TOO_SHORT_MESSAGE
+        return _TOO_SHORT_MESSAGE if race.status == "planned" else None
     except _PLANNING_ERRORS:
         # La course est enregistrée : un profil incomplet ou une semaine
         # impossible à refaire ne doit pas la faire passer pour perdue.
@@ -789,6 +806,33 @@ def list_race_candidate_activities(
                 race.date,
             )
         )
+
+        # Même sortie chez deux fournisseurs : une seule ligne, en gardant
+        # celle qui est déjà associée.
+        kept = {
+            activity.id
+            for activity in deduplicate_activities(activities)
+        }
+        linked = next(
+            (
+                activity
+                for activity in activities
+                if activity.id == race.activity_id
+            ),
+            None,
+        )
+        if linked is not None and linked.id not in kept:
+            kept = {linked.id} | {
+                activity.id
+                for activity in activities
+                if activity.id in kept
+                and len(deduplicate_activities([linked, activity])) == 2
+            }
+        activities = [
+            activity
+            for activity in activities
+            if activity.id in kept
+        ]
 
     except HTTPException:
         raise

@@ -1,12 +1,16 @@
 /**
  * Navigation OpenCoach Allure.
  *
- * Quatre onglets : Coach (écran du jour), Plan, Activités, Forme.
+ * Quatre onglets : Coach (écran du jour), Plan, Activités, Forme ; les
+ * autres pages sont rangées en trois groupes (`menu.ts`) : Préparer,
+ * Suivre, Gérer.
  * - Mobile : barre flottante à 5 boutons (4 onglets + « Plus », qui ouvre
- *   le panneau des raccourcis), en-tête avec l'avatar.
- * - PC : menu latéral nuit sur toute la hauteur, rubriques Principal et
- *   Raccourcis ; la zone du titre le replie en colonne d'icônes (choix
- *   gardé sur l'appareil) ; carte du profil en bas.
+ *   le volet « Toutes les pages » au-dessus de la barre), en-tête avec l'avatar.
+ * - PC : menu latéral nuit sur toute la hauteur ; la zone du titre le
+ *   replie en colonne d'icônes (choix gardé sur l'appareil) ;
+ *   documentation et carte du profil en bas.
+ * Pastilles (`useMenuBadges.ts`) : jours avant la prochaine course,
+ * produits dont la date de péremption est à vérifier.
  * L'avatar porte le compteur des notifications non lues ; il ouvre le
  * panneau du profil : notifications, compte, thème.
  */
@@ -18,40 +22,46 @@ import {
 } from 'react'
 
 import {
-  Activity,
-  Backpack,
-  BookOpen,
-  CalendarDays,
   ChevronRight,
-  CircleHelp,
-  CloudSun,
-  Flag,
-  Gauge,
-  HeartPulse,
   LogOut,
-  Map as MapIcon,
-  MoreHorizontal,
-  MessageSquareQuote,
   Monitor,
   Moon,
-  Settings,
-  ShieldCheck,
   Sun,
-  Sunrise,
-  Trophy,
-  UserRound,
-  Wallet,
-  Utensils,
   type LucideIcon,
 } from 'lucide-react'
+
+import {
+  Logo,
+} from '../brand/Logo'
 
 import {
   SidePanel,
 } from '../ui/SidePanel'
 
 import {
+  DuoIcon,
+  type DuoShape,
+} from './DuoIcon'
+
+import {
+  ACCOUNT_LINKS,
+  ADMIN_LINK,
+  GROUPS,
+  HELP_LINK,
+  isMenuPage,
+  MORE_SHAPE,
+  TABS,
+  type MenuItem,
+} from './menu'
+
+import {
   NotificationList,
 } from './NotificationList'
+
+import {
+  useMenuBadges,
+  type MenuBadge,
+} from './useMenuBadges'
 
 import {
   useNotificationFeed,
@@ -60,7 +70,6 @@ import {
 import {
   tabForPage,
   type Page,
-  type Tab,
 } from '../../app/routes'
 
 
@@ -89,143 +98,6 @@ interface AppNavigationProps {
   onLogout: () => void
   /** Compte administrateur : le lien Administration apparaît sous Réglages. */
   isAdmin?: boolean
-}
-
-
-interface TabItem {
-  tab: Tab
-  page: NavigationPage
-  label: string
-  icon: LucideIcon
-}
-
-
-const TABS: TabItem[] = [
-  {
-    tab: 'today',
-    page: 'dashboard',
-    label: 'Coach',
-    icon: Sunrise,
-  },
-  {
-    tab: 'plan',
-    page: 'training',
-    label: 'Plan',
-    icon: CalendarDays,
-  },
-  {
-    tab: 'activities',
-    page: 'activities',
-    label: 'Activités',
-    icon: Activity,
-  },
-  {
-    tab: 'fitness',
-    page: 'health',
-    label: 'Forme',
-    icon: HeartPulse,
-  },
-]
-
-
-interface ShortcutItem {
-  page: NavigationPage
-  label: string
-  icon: LucideIcon
-}
-
-
-const SHORTCUTS: ShortcutItem[] = [
-  {
-    page: 'coach',
-    label: 'Analyse du coach',
-    icon: MessageSquareQuote,
-  },
-  {
-    page: 'races',
-    label: 'Courses',
-    icon: Flag,
-  },
-  {
-    page: 'navigation',
-    label: 'Navigation',
-    icon: MapIcon,
-  },
-  {
-    page: 'library',
-    label: 'Bibliothèque de séances',
-    icon: BookOpen,
-  },
-  {
-    page: 'equipment',
-    label: 'Matériel',
-    icon: Backpack,
-  },
-  {
-    page: 'nutrition',
-    label: 'Nutrition',
-    icon: Utensils,
-  },
-  {
-    page: 'budget',
-    label: 'Budget',
-    icon: Wallet,
-  },
-  {
-    page: 'season',
-    label: 'Bilan de saison',
-    icon: Trophy,
-  },
-  {
-    page: 'weather',
-    label: 'Météo',
-    icon: CloudSun,
-  },
-  {
-    page: 'feeling',
-    label: 'Ressenti',
-    icon: Gauge,
-  },
-  {
-    page: 'help',
-    label: 'Documentation',
-    icon: CircleHelp,
-  },
-]
-
-
-const ACCOUNT_LINKS: ShortcutItem[] = [
-  {
-    page: 'profile-personal',
-    label: 'Profil',
-    icon: UserRound,
-  },
-  {
-    page: 'profile-sport',
-    label: 'Profil sportif',
-    icon: HeartPulse,
-  },
-  {
-    page: 'settings',
-    label: 'Réglages',
-    icon: Settings,
-  },
-]
-
-
-// Réservé à l'administrateur de l'instance, juste sous Réglages.
-const ADMIN_LINK: ShortcutItem = {
-  page: 'admin',
-  label: 'Administration',
-  icon: ShieldCheck,
-}
-
-
-// Aussi dans les raccourcis ; ici, à côté des réglages qu'elle explique.
-const HELP_LINK: ShortcutItem = {
-  page: 'help',
-  label: 'Documentation',
-  icon: CircleHelp,
 }
 
 
@@ -289,8 +161,11 @@ export function AppNavigation({
   const activeTab =
     tabForPage(activePage)
 
-  const onShortcutPage =
-    SHORTCUTS.some((item) => item.page === activePage)
+  const onMenuPage =
+    isMenuPage(activePage)
+
+  const badges =
+    useMenuBadges()
 
   const initials =
     getInitials(firstName, lastName)
@@ -337,14 +212,13 @@ export function AppNavigation({
         />
 
         <div className="oc-sidebar-scroll min-h-0 flex-1 overflow-y-auto px-3 pb-3" onScroll={hideTooltip}>
-          <SidebarGroup title="Principal" collapsed={collapsed}>
+          <SidebarGroup title="Principal" collapsed={collapsed} first>
             {TABS.map((item) => (
               <SidebarItem
                 key={item.tab}
-                icon={item.icon}
-                label={item.label}
+                item={item}
                 collapsed={collapsed}
-                active={activeTab === item.tab && !SHORTCUTS.some(shortcut => shortcut.page === activePage)}
+                active={activeTab === item.tab && !onMenuPage}
                 onHover={showTooltip}
                 onLeave={hideTooltip}
                 onClick={() => navigate(item.page)}
@@ -352,24 +226,33 @@ export function AppNavigation({
             ))}
           </SidebarGroup>
 
-          <SidebarGroup title="Raccourcis" collapsed={collapsed}>
-            {SHORTCUTS.map((item) => (
-              <SidebarItem
-                key={item.page}
-                icon={item.icon}
-                label={item.label}
-                collapsed={collapsed}
-                active={activePage === item.page}
-                onHover={showTooltip}
-                onLeave={hideTooltip}
-                onClick={() => navigate(item.page)}
-              />
-            ))}
-          </SidebarGroup>
-
+          {GROUPS.map((group) => (
+            <SidebarGroup key={group.title} title={group.title} collapsed={collapsed}>
+              {group.items.map((item) => (
+                <SidebarItem
+                  key={item.page}
+                  item={item}
+                  badge={badges[item.page]}
+                  collapsed={collapsed}
+                  active={activePage === item.page}
+                  onHover={showTooltip}
+                  onLeave={hideTooltip}
+                  onClick={() => navigate(item.page)}
+                />
+              ))}
+            </SidebarGroup>
+          ))}
         </div>
 
-        <div className="shrink-0 p-3 pt-0">
+        <div className="mx-3 flex shrink-0 flex-col gap-1 border-t border-[var(--oc-nav-divider)] pb-3 pt-2">
+          <SidebarItem
+            item={HELP_LINK}
+            collapsed={collapsed}
+            active={activePage === HELP_LINK.page}
+            onHover={showTooltip}
+            onLeave={hideTooltip}
+            onClick={() => navigate(HELP_LINK.page)}
+          />
           <button
             type="button"
             onClick={() => setAccountOpen(true)}
@@ -377,10 +260,10 @@ export function AppNavigation({
             onMouseEnter={event => showTooltip(event.currentTarget, `${fullName} · Profil`)}
             onMouseLeave={hideTooltip}
             className={[
-              'flex w-full items-center gap-3 text-left transition',
+              'flex items-center gap-3 text-left transition-colors',
               collapsed
-                ? 'justify-center rounded-full p-1 hover:bg-[var(--oc-nav-hover)]'
-                : 'rounded-[14px] bg-[var(--oc-nav-active-bg)] px-3 py-2.5 text-[var(--oc-nav-active-text)] hover:opacity-95',
+                ? 'mx-auto justify-center rounded-full p-1 hover:bg-[var(--oc-nav-hover)]'
+                : 'w-full rounded-[14px] bg-[var(--oc-nav-hover)] px-3 py-2.5 text-[var(--oc-nav-text)] hover:bg-[var(--oc-nav-divider)]',
             ].join(' ')}
           >
             <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
@@ -389,8 +272,8 @@ export function AppNavigation({
                 <span className="block truncate text-[15px] font-semibold">
                   {fullName}
                 </span>
-                <span className="block text-[13px] opacity-70">
-                  Profil
+                <span className="block text-[13px] text-[var(--oc-nav-muted)]">
+                  Profil et réglages
                 </span>
               </span>
             )}
@@ -448,16 +331,16 @@ export function AppNavigation({
          ================================================ */}
       <nav
         aria-label="Onglets"
-        className="
-          fixed inset-x-0 bottom-0 z-40
-          px-2 pb-[max(6px,calc(env(safe-area-inset-bottom)-18px))]
-          pointer-events-none
-          lg:hidden
-        "
+        className={[
+          'pointer-events-none fixed inset-x-0 bottom-0 px-2 lg:hidden',
+          'pb-[max(6px,calc(env(safe-area-inset-bottom)-18px))]',
+          // Au-dessus du volet « Toutes les pages », jusqu'à la fin de sa fermeture.
+          shortcutsOpen ? 'z-[90]' : 'z-40 transition-[z-index] delay-[280ms] duration-0',
+        ].join(' ')}
       >
         <div
           className="
-            pointer-events-auto mx-auto grid h-[66px] max-w-md grid-cols-5 items-center
+            pointer-events-auto mx-auto grid h-[66px] max-w-md grid-cols-5 items-center overflow-hidden
             rounded-[24px] border border-[var(--oc-border)]
             bg-[var(--oc-surface)]/90 px-0.5
             shadow-[0_10px_30px_rgba(15,23,42,0.10)]
@@ -468,46 +351,60 @@ export function AppNavigation({
           {TABS.map((item) => (
             <MobileTab
               key={item.tab}
-              icon={item.icon}
+              shape={item.shape}
               label={item.label}
-              active={!shortcutsOpen && !onShortcutPage && activeTab === item.tab}
+              active={!shortcutsOpen && !onMenuPage && activeTab === item.tab}
               onClick={() => navigate(item.page)}
             />
           ))}
           <MobileTab
-            icon={MoreHorizontal}
+            shape={MORE_SHAPE}
             label="Plus"
-            active={shortcutsOpen || onShortcutPage}
+            active={shortcutsOpen || onMenuPage}
             expanded={shortcutsOpen}
-            onClick={() => setShortcutsOpen(true)}
+            onClick={() => setShortcutsOpen(open => !open)}
           />
         </div>
       </nav>
 
       {/* ================================================
-          Mobile : raccourcis (bouton « Plus »)
+          Mobile : toutes les pages (bouton « Plus »)
          ================================================ */}
       <SidePanel
         open={shortcutsOpen}
-        eyebrow="OpenCoach"
-        title="Raccourcis"
+        placement="bottom"
+        title="Toutes les pages"
         onClose={() => setShortcutsOpen(false)}
       >
-        <div className="grid grid-cols-2 gap-3">
-          {SHORTCUTS.map((item) => (
-            <ShortcutTile
-              key={item.page}
-              item={item}
-              active={activePage === item.page}
-              onClick={() => navigate(item.page)}
-            />
-          ))}
+        <div className="space-y-4 pb-[76px]">
+          {GROUPS.map((group, index) => {
+            const items = index === GROUPS.length - 1 ? [...group.items, HELP_LINK] : group.items
+            return (
+              <section key={group.title} aria-label={group.title}>
+                <h3 className="mb-2 text-[14px] font-semibold text-[var(--oc-muted)]">
+                  {group.title}
+                </h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {items.map((item, position) => (
+                    <MenuTile
+                      key={item.page}
+                      item={item}
+                      badge={badges[item.page]}
+                      wide={items.length % 2 === 1 && position === 0}
+                      active={activePage === item.page}
+                      onClick={() => navigate(item.page)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )
+          })}
         </div>
       </SidePanel>
 
 
       {/* ================================================
-          Profil, raccourcis, réglages
+          Profil, réglages
          ================================================ */}
       <SidePanel
         open={accountOpen}
@@ -614,16 +511,7 @@ function Brand({
         collapsed ? 'justify-center px-3' : 'px-5',
       ].join(' ')}
     >
-      <span
-        aria-hidden="true"
-        className="
-          flex h-10 w-10 shrink-0 items-center justify-center
-          rounded-full bg-[linear-gradient(135deg,var(--oc-accent),#6d5bff)]
-          text-[15px] font-extrabold tracking-[-0.04em] text-white
-        "
-      >
-        OC
-      </span>
+      <Logo className="h-9 w-9" />
       {!collapsed && (
         <span className="text-[18px] font-bold tracking-[-0.02em] text-[var(--oc-nav-text)]">
           OpenCoach
@@ -645,16 +533,7 @@ function MobileBrand({
       onClick={onClick}
       className="flex items-center gap-2.5 rounded-[8px]"
     >
-      <span
-        aria-hidden="true"
-        className="
-          flex h-8 w-8 items-center justify-center
-          rounded-full bg-[linear-gradient(135deg,var(--oc-accent),#6d5bff)]
-          text-[13px] font-extrabold tracking-[-0.04em] text-white
-        "
-      >
-        OC
-      </span>
+      <Logo className="h-8 w-8" />
       <span className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
         OpenCoach
       </span>
@@ -666,18 +545,21 @@ function MobileBrand({
 function SidebarGroup({
   title,
   collapsed,
+  first = false,
   children,
 }: {
   title: string
   collapsed: boolean
+  /** Pages principales : ni titre ni trait au-dessus. */
+  first?: boolean
   children: ReactNode
 }) {
   return (
-    <div role="group" aria-label={title} className="mt-3 first:mt-1">
-      {collapsed
-        ? <div aria-hidden="true" className="mx-auto my-3 h-px w-8 bg-[var(--oc-nav-divider)]" />
-        : <p className="px-3 pb-1.5 pt-2 text-[14px] font-medium text-[var(--oc-nav-text)]">{title}</p>}
-      <nav className="flex flex-col gap-0.5">
+    <div role="group" aria-label={title}>
+      {!first && (collapsed
+        ? <div aria-hidden="true" className="mx-auto my-3 h-px w-7 bg-[var(--oc-nav-divider)]" />
+        : <p className="px-3 pb-1 pt-3 text-[13px] font-medium text-[var(--oc-nav-muted)]">{title}</p>)}
+      <nav aria-label={title} className="flex flex-col gap-0.5">
         {children}
       </nav>
     </div>
@@ -686,59 +568,75 @@ function SidebarGroup({
 
 
 function SidebarItem({
-  icon: Icon,
-  label,
+  item,
+  badge,
   active,
   collapsed,
   onHover,
   onLeave,
   onClick,
 }: {
-  icon: LucideIcon
-  label: string
+  item: MenuItem
+  badge?: MenuBadge
   active: boolean
   collapsed: boolean
   onHover: (target: HTMLElement, label: string) => void
   onLeave: () => void
   onClick: () => void
 }) {
+  const fullLabel = badge ? `${item.label}, ${badge.description}` : item.label
   return (
     <button
       type="button"
       aria-current={active ? 'page' : undefined}
-      aria-label={collapsed ? label : undefined}
-      onMouseEnter={event => onHover(event.currentTarget, label)}
+      aria-label={collapsed || badge ? fullLabel : undefined}
+      onMouseEnter={event => onHover(event.currentTarget, fullLabel)}
       onMouseLeave={onLeave}
-      onFocus={event => onHover(event.currentTarget, label)}
+      onFocus={event => onHover(event.currentTarget, fullLabel)}
       onBlur={onLeave}
       onClick={onClick}
       className={[
-        'flex items-center rounded-[10px] text-[14px] transition-colors',
-        collapsed ? 'mx-auto h-10 w-12 justify-center' : 'w-full gap-3 px-3 py-2 text-left',
+        'relative flex h-[38px] shrink-0 items-center rounded-[12px] text-[15px] transition-colors',
+        collapsed ? 'mx-auto w-12 justify-center' : 'w-full gap-3 px-3 text-left',
         active
           ? 'bg-[var(--oc-nav-active-bg)] font-semibold text-[var(--oc-nav-active-text)]'
           : 'font-medium text-[var(--oc-nav-text)]/85 hover:bg-[var(--oc-nav-hover)] hover:text-[var(--oc-nav-text)]',
       ].join(' ')}
     >
-      <Icon
-        aria-hidden="true"
-        className="h-[18px] w-[18px] shrink-0"
-        strokeWidth={active ? 2.2 : 1.8}
+      <DuoIcon
+        shape={item.shape}
+        className={`h-5 w-5 ${active ? 'text-[var(--oc-nav-active-icon)]' : ''}`}
+        tint="var(--oc-nav-tint)"
+        tintOpacity={active ? 0.5 : 0.24}
       />
-      {!collapsed && <span className="truncate">{label}</span>}
+      {!collapsed && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+      {badge && (collapsed
+        ? badge.alert && <span aria-hidden="true" className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-[var(--oc-nav-alert)]" />
+        : (
+          <span
+            className={[
+              'rounded-full px-2 py-0.5 text-[13px] font-semibold leading-[18px] tabular-nums',
+              badge.alert
+                ? 'bg-[var(--oc-nav-alert)] text-[var(--oc-nav-alert-text)]'
+                : 'bg-[var(--oc-nav-divider)] text-[var(--oc-nav-text)]',
+            ].join(' ')}
+          >
+            {badge.text}
+          </span>
+        ))}
     </button>
   )
 }
 
 
 function MobileTab({
-  icon: Icon,
+  shape,
   label,
   active,
   expanded,
   onClick,
 }: {
-  icon: LucideIcon
+  shape: DuoShape
   label: string
   active: boolean
   expanded?: boolean
@@ -750,28 +648,28 @@ function MobileTab({
       aria-current={active && expanded === undefined ? 'page' : undefined}
       aria-expanded={expanded}
       onClick={onClick}
-      className="group flex h-full flex-col items-center justify-center gap-1"
+      className={[
+        'relative flex h-full flex-col items-center justify-center gap-[5px] transition-colors',
+        active ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]',
+      ].join(' ')}
     >
       <span
+        aria-hidden="true"
         className={[
-          'flex h-8 w-12 items-center justify-center rounded-full transition-all duration-200',
-          active
-            ? 'bg-[var(--oc-accent)] text-white'
-            : 'text-[var(--oc-muted)] group-active:scale-95 group-active:bg-[var(--oc-surface-hover)]',
+          'absolute top-0 h-[3px] rounded-b-[3px] bg-[var(--oc-accent)] transition-[width] duration-200',
+          active ? 'w-[26px]' : 'w-0',
         ].join(' ')}
-      >
-        <Icon
-          aria-hidden="true"
-          className="h-[20px] w-[20px]"
-          strokeWidth={active ? 2.4 : 1.9}
-        />
-      </span>
+      />
+      <DuoIcon
+        shape={shape}
+        className="h-6 w-6"
+        strokeWidth={active ? 2 : 1.8}
+        tintOpacity={active ? 0.28 : 0}
+      />
       <span
         className={[
-          'whitespace-nowrap text-[13px] leading-none tracking-[-0.03em] transition-colors',
-          active
-            ? 'font-semibold text-[var(--oc-text)]'
-            : 'font-medium text-[var(--oc-muted)]',
+          'whitespace-nowrap text-[13px] leading-none tracking-[-0.03em]',
+          active ? 'font-bold' : 'font-medium',
         ].join(' ')}
       >
         {label}
@@ -781,42 +679,50 @@ function MobileTab({
 }
 
 
-function ShortcutTile({
+function MenuTile({
   item,
+  badge,
+  wide,
   active,
   onClick,
 }: {
-  item: ShortcutItem
+  item: MenuItem
+  badge?: MenuBadge
+  /** Première tuile d'un groupe impair : toute la largeur. */
+  wide: boolean
   active: boolean
   onClick: () => void
 }) {
-  const Icon = item.icon
-
   return (
     <button
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
+      aria-label={badge ? `${item.label}, ${badge.description}` : undefined}
       className={[
-        'flex flex-col items-start gap-3 rounded-[14px] border p-4 text-left transition-colors',
+        'flex h-[54px] min-w-0 items-center gap-2 rounded-[16px] px-2.5 text-left min-[380px]:gap-2.5 min-[380px]:px-3 transition-colors',
+        wide ? 'col-span-2' : '',
         active
-          ? 'border-[var(--oc-accent)]/40 bg-[var(--oc-accent-soft)]'
-          : 'border-[var(--oc-border)] bg-[var(--oc-surface)] hover:bg-[var(--oc-surface-hover)]',
+          ? 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
+          : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text)] active:bg-[var(--oc-surface-hover)]',
       ].join(' ')}
     >
-      <span
-        className={[
-          'flex h-10 w-10 items-center justify-center rounded-full',
-          active
-            ? 'bg-[var(--oc-accent)] text-white'
-            : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]',
-        ].join(' ')}
-      >
-        <Icon aria-hidden="true" className="h-5 w-5" />
-      </span>
-      <span className="text-[15px] font-semibold text-[var(--oc-text)]">
+      <DuoIcon shape={item.shape} className="h-6 w-6 text-[var(--oc-accent)]" strokeWidth={1.7} />
+      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.02em]">
         {item.label}
       </span>
+      {badge && (
+        <span
+          className={[
+            'rounded-full px-1.5 py-0.5 text-[13px] font-bold tracking-[-0.02em] leading-[18px] tabular-nums',
+            badge.alert
+              ? 'bg-[var(--oc-nav-alert)] text-[var(--oc-nav-alert-text)]'
+              : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]',
+          ].join(' ')}
+        >
+          {badge.text}
+        </span>
+      )}
     </button>
   )
 }
@@ -857,12 +763,10 @@ function PanelLink({
   active,
   onClick,
 }: {
-  item: ShortcutItem
+  item: MenuItem
   active: boolean
   onClick: () => void
 }) {
-  const Icon = item.icon
-
   return (
     <button
       type="button"
@@ -875,12 +779,9 @@ function PanelLink({
         hover:bg-[var(--oc-surface-hover)]
       "
     >
-      <Icon
-        aria-hidden="true"
-        className={[
-          'h-[18px] w-[18px]',
-          active ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]',
-        ].join(' ')}
+      <DuoIcon
+        shape={item.shape}
+        className={`h-5 w-5 ${active ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'}`}
       />
 
       <span

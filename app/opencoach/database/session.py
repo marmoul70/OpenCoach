@@ -75,6 +75,33 @@ def _sqlite_connect_args(
     }
 
 
+def _sqlite_pool_args(
+    database_url: str,
+) -> dict[str, object]:
+    """Réserve de connexions sans plafond pour une base SQLite fichier.
+
+    Avec le plafond par défaut (15), une rafale de requêtes figeait tout le
+    serveur : le contrôle de session attendait une connexion en bloquant la
+    boucle asyncio, donc les requêtes en cours ne rendaient plus les leurs.
+    """
+
+    url = make_url(
+        database_url
+    )
+
+    if (
+        url.get_backend_name() != "sqlite"
+        or not url.database
+        or url.database == ":memory:"
+    ):
+        return {}
+
+    return {
+        "pool_size": 10,
+        "max_overflow": -1,
+    }
+
+
 def _configure_sqlite_connection(
     dbapi_connection: object,
     _connection_record: object,
@@ -138,6 +165,9 @@ def create_database_engine(
             _sqlite_connect_args(
                 database_url
             )
+        ),
+        **_sqlite_pool_args(
+            database_url
         ),
     )
 

@@ -64,9 +64,11 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     path: '/health',
     intro: 'Comment ton corps récupère et comment tu progresses, sur quelques jours comme sur plusieurs années.',
     see: [
-      ['Tendances', 'VFC, FC de repos, sommeil, forme et fatigue sur 7, 14 ou 30 jours. Touche une mesure pour son détail.'],
+      ['Tendances', 'VFC, FC de repos, sommeil, forme et fatigue sur 7, 14 ou 30 jours. La bande grise montre la plage où se trouvent la moitié de tes mesures, la pastille l’écart du jour à ta moyenne. Touche une mesure pour son détail.'],
       ['Niveau de course à pied', 'Tes allures d’endurance, de seuil, de vitesse et de sprint, et le temps passé dans chacune.'],
       ['Forme COROS', 'Récupération, VO2max, allure seuil et temps estimés sur 5 km, 10 km, semi et marathon.'],
+      ['Régularité', 'Une case par jour sur 16 semaines, plus foncée quand la journée a été chargée (par rapport à tes journées habituelles). Une semaine compte comme régulière à partir de 3 jours actifs ; la pastille donne la série en cours.'],
+      ['Tes meilleurs temps', 'Ton meilleur passage de l’année sur 1 km, 5 km, 10 km, semi et marathon, pris dans tes sorties de course à pied, avec sa progression mois par mois. Touche une ligne pour ouvrir la sortie.'],
       ['Ressenti et charge', 'Ta charge et tes notes du matin, jour par jour, sur 8 semaines.'],
       ['Endurance en sortie longue', 'Les battements en plus qu’il te faut en deuxième moitié. Plus c’est bas, mieux tu tiens.'],
       ['Progression', 'Forme, volume, efficacité, FC de repos, VFC et VO2max, semaine par semaine. À la première synchro, OpenCoach reprend l’historique gardé par COROS (VO2max, allure seuil, forme) : les courbes commencent avant la date où tu as connecté ta montre. Les temps estimés (5 km, 10 km…) ne sont relevés que depuis la connexion.'],

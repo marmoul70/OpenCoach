@@ -31,7 +31,7 @@ describe('CorosFitnessCard', () => {
 
     render(<CorosFitnessCard />)
 
-    await waitFor(() => expect(screen.getByText('77 %')).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('img', { name: 'Récupération 77 %' })).toBeTruthy())
     expect(screen.getByText('pleine récupération dans 24 h')).toBeTruthy()
     expect(screen.getByText('49')).toBeTruthy()
     expect(screen.getByText('+2 sur 90 jours')).toBeTruthy()
@@ -48,7 +48,7 @@ describe('CorosFitnessCard', () => {
 
     render(<CorosFitnessCard />)
 
-    await waitFor(() => expect(screen.getByText('30 %')).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('img', { name: 'Récupération 30 %' })).toBeTruthy())
     expect(screen.getByText(/Relevé ancien/)).toBeTruthy()
   })
 

@@ -125,6 +125,8 @@ export function LongTermTrends() {
               <TrendChart
                 weeks={labels}
                 kind="bar"
+                highlightLast
+                average={weeklyAverage(data.weeks.slice(0, -1).map(week => week.running_km))}
                 ariaLabel="Kilomètres de course par semaine"
                 series={[{ key: 'km', label: 'Distance', values: data.weeks.map(week => week.running_km), color: CHART_1 }]}
                 format={value => `${value.toFixed(0)} km`}
@@ -264,4 +266,13 @@ function ChartCard({
       {children}
     </div>
   )
+}
+
+
+/** Moyenne des semaines passées (semaine en cours exclue), pour la ligne en pointillés. */
+function weeklyAverage(values: (number | null)[]): { value: number, label: string } | undefined {
+  const known = values.filter((value): value is number => value !== null)
+  if (known.length < 3) return undefined
+  const value = known.reduce((total, item) => total + item, 0) / known.length
+  return { value, label: `moy. ${Math.round(value)} km` }
 }

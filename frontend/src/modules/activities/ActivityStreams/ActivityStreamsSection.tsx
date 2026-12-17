@@ -30,9 +30,14 @@ function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
   return (
     <section className={CARD} aria-label="Temps par zone cardiaque">
       <h4 className={TITLE}>Temps par zone FC</h4>
-      <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-[var(--oc-border)]">
+      {/* Segments séparés et arrondis ; une zone minuscule garde une largeur lisible. */}
+      <div className="mt-3 flex h-3 gap-[3px]">
         {zones.filter(zone => zone.percent > 0).map(zone => (
-          <span key={zone.zone} className={ZONE_COLORS[zone.zone] ?? 'bg-slate-400'} style={{ width: `${zone.percent}%` }} />
+          <span
+            key={zone.zone}
+            className={`min-w-[6px] rounded-full ${ZONE_COLORS[zone.zone] ?? 'bg-slate-400'}`}
+            style={{ flexGrow: zone.percent, flexBasis: 0 }}
+          />
         ))}
       </div>
       <ul className="mt-3 space-y-1.5 text-[13px]">

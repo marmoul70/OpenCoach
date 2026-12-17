@@ -22,12 +22,18 @@ from opencoach.database.repositories import (
 )
 from opencoach.database.session import get_db
 from opencoach.schemas.training_stats import (
+    BestEffortsResponse,
+    RegularityDayResponse,
+    RegularityResponse,
+    YearBestResponse,
     FitnessPointResponse,
     TrainingStatsResponse,
     TrainingTrendsResponse,
     TrendWeekResponse,
 )
 from opencoach.services.training_trends import build_training_trends
+from opencoach.services.best_efforts import year_best_efforts
+from opencoach.training.regularity import build_regularity
 from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
 from opencoach.coaching.endurance import summarize_endurance
 from opencoach.schemas.training_stats import (
@@ -209,6 +215,56 @@ def get_feeling_load(
     return FeelingLoadResponse(
         days=[FeelingLoadDayResponse(**asdict(day)) for day in series],
         insight=feeling_load_insight(series),
+    )
+
+
+@router.get(
+    "/regularity",
+    response_model=RegularityResponse,
+)
+def get_regularity(
+    weeks: int = Query(default=16, ge=4, le=52),
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    db: Session = Depends(get_db),
+) -> RegularityResponse:
+    """Une case par jour (lundi de la première semaine à aujourd'hui) et série en cours."""
+
+    loads = DailyTrainingLoadService(
+        activity_repository=SqlActivityRepository(db),
+        training_session_repository=SqlTrainingSessionRepository(db),
+    )
+    today = date.today()
+    start = today - timedelta(days=today.weekday() + 7 * (weeks - 1))
+    daily = loads.calculate_range(athlete_profile_id, start, today)
+    result = build_regularity([(item.date, item.total_load) for item in daily], today=today)
+    return RegularityResponse(
+        days=[RegularityDayResponse(**asdict(item)) for item in result.days],
+        streak_weeks=result.streak_weeks,
+        active_days=result.active_days,
+    )
+
+
+@router.get(
+    "/best-efforts",
+    response_model=BestEffortsResponse,
+)
+def get_best_efforts(
+    year: int | None = Query(default=None, ge=2000, le=2100),
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    db: Session = Depends(get_db),
+) -> BestEffortsResponse:
+    """Meilleurs temps de l'année en course à pied, avec leur progression mois par mois."""
+
+    today = date.today()
+    chosen = year or today.year
+    efforts = year_best_efforts(db, athlete_profile_id, year=chosen, today=today)
+    return BestEffortsResponse(
+        year=chosen,
+        efforts=[YearBestResponse(**{**asdict(item), "monthly": list(item.monthly)}) for item in efforts],
     )
 
 

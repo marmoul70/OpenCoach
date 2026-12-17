@@ -94,10 +94,13 @@ def clear_activity_preview_cache():
     """Chaque test part d'un cache de vignettes vide."""
 
     from opencoach.services.activity_previews import clear_preview_cache
+    from opencoach.services.best_efforts import clear_best_efforts_cache
 
     clear_preview_cache()
+    clear_best_efforts_cache()
     yield
     clear_preview_cache()
+    clear_best_efforts_cache()
 
 
 @pytest.fixture(

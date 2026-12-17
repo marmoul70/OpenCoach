@@ -62,6 +62,34 @@ class FeelingLoadResponse(BaseModel):
     insight: str | None = None
 
 
+class RegularityDayResponse(BaseModel):
+    day: date
+    load: float
+    level: int
+
+
+class RegularityResponse(BaseModel):
+    days: list[RegularityDayResponse]
+    streak_weeks: int
+    active_days: int
+
+
+class YearBestResponse(BaseModel):
+    label: str
+    distance_m: float
+    duration_seconds: int
+    day: date
+    activity_id: str
+    provider: str
+    provider_activity_id: str
+    monthly: list[int | None]
+
+
+class BestEffortsResponse(BaseModel):
+    year: int
+    efforts: list[YearBestResponse]
+
+
 class EnduranceOutingResponse(BaseModel):
     day: date
     minutes: int

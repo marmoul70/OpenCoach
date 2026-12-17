@@ -572,6 +572,9 @@ bash ./scripts/maintenance/shellcheck.sh
    conseils : colonne de droite en PC, bas de section sur téléphone. La fin progressive est une étape à l'écran seulement : COROS et Intervals
    reçoivent toujours un effort continu (`split_long_run_finish` appelé par l'API, pas par `build_session_guidance`).
 
+77. ✅ Durées du débrief écrites comme on les dit (version 1.11.1) : `training/session_execution/readable.py` (« 5 min », « 1 min 33 », « 2 h 07 »,
+   virgule décimale), à utiliser pour tout nouveau texte du débrief. Les anciens débriefs sont réécrits à la lecture (`rewrite_stored_text`), jamais recalculés.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

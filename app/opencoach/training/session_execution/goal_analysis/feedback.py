@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..readable import readable_decimal, readable_minutes, readable_seconds
 from .models import (
     GoalComplianceStatus,
     GoalMetricAssessment,
@@ -269,8 +270,8 @@ def _build_endurance_debriefing(
         ):
             sentences.append(
                 f"La durée prévue est respectée : "
-                f"{actual:.0f} min pour "
-                f"{target:.0f} min prescrites."
+                f"{readable_minutes(actual)} pour "
+                f"{readable_minutes(target)} prescrites."
             )
 
         elif (
@@ -282,8 +283,8 @@ def _build_endurance_debriefing(
             )
 
             message = (
-                f"La séance a duré {actual:.0f} min au lieu "
-                f"des {target:.0f} min prescrites"
+                f"La séance a duré {readable_minutes(actual)} au lieu "
+                f"des {readable_minutes(target)} prescrites"
             )
 
             if percentage is not None:
@@ -305,8 +306,8 @@ def _build_endurance_debriefing(
             )
 
             message = (
-                f"La séance a duré {actual:.0f} min au lieu "
-                f"des {target:.0f} min prescrites"
+                f"La séance a duré {readable_minutes(actual)} au lieu "
+                f"des {readable_minutes(target)} prescrites"
             )
 
             if percentage is not None:
@@ -494,17 +495,18 @@ def _build_intervals_debriefing(
         and recovery.actual_value is not None
     ):
         if recovery.target_minimum is not None:
+            actual_rest = readable_seconds(recovery.actual_value)
+            target_rest = readable_seconds(recovery.target_minimum)
             structure_parts.append(
-                f"récupérations de "
-                f"{recovery.actual_value:.1f} s "
-                f"pour "
-                f"{recovery.target_minimum:.0f} s prévues"
+                f"récupérations de {actual_rest}, comme prévu"
+                if actual_rest == target_rest
+                else f"récupérations de {actual_rest} au lieu de {target_rest}"
             )
 
         else:
             structure_parts.append(
                 f"récupérations de "
-                f"{recovery.actual_value:.1f} s"
+                f"{readable_seconds(recovery.actual_value)}"
             )
 
     if structure_parts:
@@ -544,14 +546,20 @@ def _build_intervals_debriefing(
             target = work_duration.target_minimum
 
         if target is not None:
+            actual_text = readable_seconds(actual)
+            target_text = readable_seconds(target)
+
             if (
                 work_duration.status
                 is GoalComplianceStatus.OK
             ):
                 sentences.append(
-                    f"L'intensité est correctement respectée : "
-                    f"{actual:.1f} s de moyenne pour une cible "
-                    f"de {target:.1f} s."
+                    f"Tes répétitions ont duré {actual_text} en moyenne, "
+                    + (
+                        "comme prévu."
+                        if actual_text == target_text
+                        else f"pour {target_text} visées : c'est dans la cible."
+                    )
                 )
 
             elif (
@@ -594,21 +602,21 @@ def _build_intervals_debriefing(
                 ):
                     message = (
                         f"Les fractions ont été courues en moyenne "
-                        f"à {actual_pace} ({actual:.1f} s) au lieu "
-                        f"de {target_pace} ({target:.1f} s)"
+                        f"à {actual_pace} ({actual_text}) au lieu "
+                        f"de {target_pace} ({target_text})"
                     )
 
                 else:
                     message = (
                         f"Les fractions ont été courues en "
-                        f"{actual:.1f} s de moyenne au lieu de "
-                        f"{target:.1f} s"
+                        f"{actual_text} de moyenne au lieu de "
+                        f"{target_text}"
                     )
 
                 if percentage is not None:
                     message += (
                         f", soit environ "
-                        f"{percentage:.1f} % trop vite"
+                        f"{readable_decimal(percentage)} % trop vite"
                     )
 
                 message += "."
@@ -631,14 +639,14 @@ def _build_intervals_debriefing(
 
                 message = (
                     f"Les fractions ont été courues en "
-                    f"{actual:.1f} s de moyenne au lieu de "
-                    f"{target:.1f} s"
+                    f"{actual_text} de moyenne au lieu de "
+                    f"{target_text}"
                 )
 
                 if percentage is not None:
                     message += (
                         f", soit environ "
-                        f"{percentage:.1f} % trop lentement"
+                        f"{readable_decimal(percentage)} % trop lentement"
                     )
 
                 message += "."
@@ -669,7 +677,7 @@ def _build_intervals_debriefing(
         ):
             sentences.append(
                 f"La régularité est légèrement perfectible "
-                f"({regularity.actual_value:.1f} % de dispersion)."
+                f"({readable_decimal(regularity.actual_value)} % de dispersion)."
             )
 
         elif (
@@ -678,7 +686,7 @@ def _build_intervals_debriefing(
         ):
             sentences.append(
                 f"La série manque de régularité "
-                f"({regularity.actual_value:.1f} % de dispersion)."
+                f"({readable_decimal(regularity.actual_value)} % de dispersion)."
             )
 
     # Le conseil pour la suite est donné à part, avec la prochaine séance

@@ -18,6 +18,8 @@ interface SidePanelProps {
   title?: string
   eyebrow?: string
   onClose: () => void
+  /** `bottom` : volet qui monte du bas (menu mobile) ; se ferme aussi en le tirant vers le bas. */
+  placement?: 'right' | 'bottom'
   children: ReactNode
 }
 
@@ -34,6 +36,7 @@ export function SidePanel({
   title,
   eyebrow = 'Détail',
   onClose,
+  placement = 'right',
   children,
 }: SidePanelProps) {
   const [
@@ -52,6 +55,11 @@ export function SidePanel({
     )
 
   const frameRef =
+    useRef<number | null>(
+      null,
+    )
+
+  const dragStartRef =
     useRef<number | null>(
       null,
     )
@@ -273,6 +281,8 @@ export function SidePanel({
     return null
   }
 
+  const fromBottom = placement === 'bottom'
+
 
   return (
     <div
@@ -309,111 +319,147 @@ export function SidePanel({
       <aside
         className={[
           (
-            'absolute inset-y-0 right-0 '
-            + 'h-[100dvh] max-h-[100dvh] '
-            + 'flex w-full flex-col '
-            + 'oc-panel-surface '
-            + 'md:w-[max(36vw,460px)] '
-            + 'md:min-w-[max(36vw,460px)] '
-            + 'md:max-w-none '
-            + 'transform-gpu '
+            fromBottom
+              ? (
+                'absolute inset-x-0 bottom-0 '
+                + 'flex max-h-[calc(100dvh-3rem-env(safe-area-inset-top))] w-full flex-col '
+                + 'overflow-hidden rounded-t-[28px] bg-[var(--oc-surface)] '
+              )
+              : (
+                'absolute inset-y-0 right-0 '
+                + 'h-[100dvh] max-h-[100dvh] '
+                + 'flex w-full flex-col '
+                + 'oc-panel-surface '
+                + 'md:w-[max(36vw,460px)] '
+                + 'md:min-w-[max(36vw,460px)] '
+                + 'md:max-w-none '
+              )
+          ),
+          (
+            'transform-gpu '
             + 'transition-transform '
             + 'duration-[280ms] '
             + 'ease-[cubic-bezier(0.22,1,0.36,1)]'
           ),
           visible
-            ? 'translate-x-0'
-            : 'translate-x-full',
+            ? 'translate-x-0 translate-y-0'
+            : fromBottom ? 'translate-y-full' : 'translate-x-full',
         ].join(' ')}
       >
-        <header
-          className="
-            oc-panel-header
-            flex
-            min-h-[calc(52px+env(safe-area-inset-top))]
-            shrink-0
-            pt-[env(safe-area-inset-top)]
-            sm:min-h-[58px]
-            sm:pt-0
-            items-center
-            justify-between
-            gap-3
-            px-4
-            sm:px-5
-          "
-        >
-          <div className="min-w-0">
-            <p
-              className="
-                text-[13px]
-                font-medium
-                text-[var(--oc-muted)]
-              "
-            >
-              {eyebrow}
-            </p>
-
-            {title && (
-              <h2
-                className="
-                  mt-0.5
-                  truncate
-                  text-[19px]
-                  font-extrabold
-                  tracking-[-0.025em]
-                  text-[var(--oc-text)]
-                "
+        {fromBottom ? (
+          <header
+            className="shrink-0 px-4 pb-3 pt-2.5 [touch-action:none]"
+            onTouchStart={event => { dragStartRef.current = event.touches[0].clientY }}
+            onTouchMove={event => {
+              if (dragStartRef.current !== null && event.touches[0].clientY - dragStartRef.current > 40) {
+                dragStartRef.current = null
+                requestClose()
+              }
+            }}
+          >
+            <span aria-hidden="true" className="mx-auto block h-[5px] w-10 rounded-full bg-[var(--oc-border-strong)]" />
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <h2 className="text-[22px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)]">{title}</h2>
+              <button
+                type="button"
+                onClick={requestClose}
+                aria-label="Fermer le détail"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--oc-muted)]"
               >
-                {title}
-              </h2>
-            )}
-          </div>
-
-
-          <button
-            type="button"
-            onClick={
-              requestClose
-            }
-            aria-label="Fermer le détail"
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          </header>
+        ) : (
+          <header
             className="
+              oc-panel-header
               flex
-              h-8
-              w-8
+              min-h-[calc(52px+env(safe-area-inset-top))]
               shrink-0
+              pt-[env(safe-area-inset-top)]
+              sm:min-h-[58px]
+              sm:pt-0
               items-center
-              justify-center
-
-              rounded-[9px]
-
-              border
-              border-[var(--oc-border)]
-
-              bg-[var(--oc-surface)]
-
-              text-[var(--oc-muted)]
-
-              transition
-
-              hover:border-[var(--oc-border-strong)]
-              hover:bg-[var(--oc-surface-hover)]
-              hover:text-[var(--oc-text)]
-
-              border-[var(--oc-border)]
-              dark:bg-[var(--oc-surface)]/[0.035]
-              text-[var(--oc-muted)]
-              dark:hover:bg-[var(--oc-surface)]/[0.06]
-              hover:text-[var(--oc-text)]
+              justify-between
+              gap-3
+              px-4
+              sm:px-5
             "
           >
-            <X
+            <div className="min-w-0">
+              <p
+                className="
+                  text-[13px]
+                  font-medium
+                  text-[var(--oc-muted)]
+                "
+              >
+                {eyebrow}
+              </p>
+
+              {title && (
+                <h2
+                  className="
+                    mt-0.5
+                    truncate
+                    text-[19px]
+                    font-extrabold
+                    tracking-[-0.025em]
+                    text-[var(--oc-text)]
+                  "
+                >
+                  {title}
+                </h2>
+              )}
+            </div>
+
+
+            <button
+              type="button"
+              onClick={
+                requestClose
+              }
+              aria-label="Fermer le détail"
               className="
-                h-4
-                w-4
+                flex
+                h-8
+                w-8
+                shrink-0
+                items-center
+                justify-center
+
+                rounded-[9px]
+
+                border
+                border-[var(--oc-border)]
+
+                bg-[var(--oc-surface)]
+
+                text-[var(--oc-muted)]
+
+                transition
+
+                hover:border-[var(--oc-border-strong)]
+                hover:bg-[var(--oc-surface-hover)]
+                hover:text-[var(--oc-text)]
+
+                border-[var(--oc-border)]
+                dark:bg-[var(--oc-surface)]/[0.035]
+                text-[var(--oc-muted)]
+                dark:hover:bg-[var(--oc-surface)]/[0.06]
+                hover:text-[var(--oc-text)]
               "
-            />
-          </button>
-        </header>
+            >
+              <X
+                className="
+                  h-4
+                  w-4
+                "
+              />
+            </button>
+          </header>
+        )}
 
 
         <div

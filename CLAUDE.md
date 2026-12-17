@@ -540,6 +540,13 @@ bash ./scripts/maintenance/shellcheck.sh
    seul le code part). Caméra en direct : `Permissions-Policy camera=(self)` dans nginx (à installer avec sudo), sinon repli sur la photo.
    Doublons : `POST /api/nutrition/products/{id}/merge`. Frontend : `modules/nutrition/stock/` (remplace `NutritionProductsSection`).
 
+73. ✅ Menus, icônes et logo (version 1.8.0, maquette « OpenCoach — menus, icônes et logo », logo B choisi par l'athlète) : logo « Sommet »
+   (`components/brand/Logo.tsx`, même tracé que `public/favicon.svg`, d'où sont tirés tous les PNG : modifier les deux ensemble, puis augmenter
+   la version des caches de `sw.js`). Pages rangées en trois groupes Préparer / Suivre / Gérer, communs au PC et au mobile
+   (`components/navigation/menu.ts` : toute nouvelle page s'y ajoute avec son aplat) ; icônes deux tons (`DuoIcon.tsx`) ; pastilles J-x et produits
+   à vérifier (`useMenuBadges.ts`) ; « Plus » ouvre un volet du bas (`SidePanel` `placement="bottom"`), sous la barre d'onglets qui reste visible.
+   Base : réserve de connexions SQLite sans plafond (`_sqlite_pool_args`), une rafale de plus de 15 requêtes figeait tout le serveur 30 s.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -39,8 +39,12 @@
   --oc-nav-muted: #9aa2b6;
   --oc-nav-hover: rgba(255, 255, 255, 0.08);
   --oc-nav-divider: rgba(255, 255, 255, 0.14);
-  --oc-nav-active-bg: #ffffff;
-  --oc-nav-active-text: #141a2b;
+  --oc-nav-active-bg: rgba(91, 131, 255, 0.24);
+  --oc-nav-active-text: #ffffff;
+  --oc-nav-active-icon: #a9bcff;
+  --oc-nav-tint: #8fa8ff;
+  --oc-nav-alert: #f2994a;
+  --oc-nav-alert-text: #1b1206;
   --oc-zone-2: #3c8dde;
   --oc-zone-3: #f2b33d;
   --oc-zone-4: #f07b2b;

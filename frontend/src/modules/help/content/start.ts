@@ -75,7 +75,8 @@ export const START_TOPICS: HelpTopic[] = [
     ],
     see: [
       ['Les 4 onglets', 'Coach (ta journée), Plan (ta semaine), Activités (tes sorties) et Forme (ta récupération).'],
-      ['Plus / Raccourcis', 'Toutes les autres pages : courses, navigation, matériel, nutrition, budget… Sur mobile elles sont sous « Plus », sur ordinateur dans le menu de gauche.'],
+      ['Toutes les pages', 'Les autres pages sont rangées en trois groupes : Préparer (courses, navigation, bibliothèque, météo), Suivre (analyse du coach, ressenti, bilan de saison) et Gérer (matériel, nutrition, budget). Sur mobile, touche « Plus » ; sur ordinateur, elles sont dans le menu de gauche.'],
+      ['Pastilles du menu', 'À côté de Courses, les jours avant ta prochaine course (J-24). À côté de Nutrition, en orange, le nombre de produits périmés ou qui périment bientôt.'],
       ['Ta photo', 'En haut à droite sur mobile, en bas du menu sur ordinateur : notifications, profil, réglages, thème et déconnexion. La pastille compte les notifications non lues.'],
       ['Titre OpenCoach', 'Sur ordinateur, touche-le pour réduire le menu en icônes, ou le rouvrir.'],
     ],

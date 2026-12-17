@@ -2,10 +2,10 @@ const CACHE_PREFIX =
   'opencoach'
 
 const SHELL_CACHE =
-  `${CACHE_PREFIX}-shell-v2`
+  `${CACHE_PREFIX}-shell-v3`
 
 const RUNTIME_CACHE =
-  `${CACHE_PREFIX}-runtime-v2`
+  `${CACHE_PREFIX}-runtime-v3`
 
 /*
  * Mode hors ligne : dernière réponse connue des lectures utiles
@@ -47,6 +47,7 @@ const SHELL_FILES = [
   '/index.html',
   '/manifest.webmanifest',
   '/favicon.png',
+  '/favicon.svg',
   '/opencoach-logo.png',
   '/icons/apple-touch-icon.png',
   '/icons/icon-192.png',

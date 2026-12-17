@@ -1,12 +1,26 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { RaceProvider } from '../../modules/races/raceStore'
 import { AppNavigation } from './AppNavigation'
 
+function inDays(days: number): string {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
+}
+
 function renderNavigation(onNavigate = vi.fn(), isAdmin = false) {
-  vi.stubGlobal('fetch', vi.fn(() => Promise.resolve({ ok: true, json: async () => [] })))
+  vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve({
+    ok: true,
+    json: async () => {
+      if (url.startsWith('/api/budget')) return { items: [], expiring: [{ entry_id: 'a' }, { entry_id: 'b' }] }
+      if (url.startsWith('/api/races')) return [{ id: 'r1', name: 'Trail test', date: inDays(12), status: 'planned', priority: 'primary', actual_result: { source: 'none' } }]
+      return []
+    },
+  })))
   render(
-    <AppNavigation
+    <RaceProvider><AppNavigation
       activePage="nutrition"
       firstName="Eva"
       lastName="Murphy"
@@ -15,7 +29,7 @@ function renderNavigation(onNavigate = vi.fn(), isAdmin = false) {
       onThemeChange={vi.fn()}
       onLogout={vi.fn()}
       isAdmin={isAdmin}
-    />,
+    /></RaceProvider>,
   )
   return within(screen.getByRole('complementary', { name: 'Navigation principale' }))
 }
@@ -28,14 +42,16 @@ describe('AppNavigation (menu latéral)', () => {
     delete document.documentElement.dataset.sidebar
   })
 
-  it('range les liens en deux rubriques, avec Nutrition dans les raccourcis', () => {
+  it('range les pages en trois groupes sous les pages principales', () => {
     const onNavigate = vi.fn()
     const sidebar = renderNavigation(onNavigate)
-    const shortcuts = within(sidebar.getByRole('group', { name: 'Raccourcis' }))
-    expect(shortcuts.getByRole('button', { name: /Nutrition/ }).getAttribute('aria-current')).toBe('page')
+    const prepare = within(sidebar.getByRole('group', { name: 'Préparer' }))
+    const manage = within(sidebar.getByRole('group', { name: 'Gérer' }))
+    expect(sidebar.getByRole('group', { name: 'Suivre' })).toBeTruthy()
+    expect(manage.getByRole('button', { name: /Nutrition/ }).getAttribute('aria-current')).toBe('page')
     expect(sidebar.getByRole('group', { name: 'Principal' })).toBeTruthy()
     expect(sidebar.queryByRole('group', { name: 'Compte' })).toBeNull()
-    fireEvent.click(shortcuts.getByRole('button', { name: /Courses/ }))
+    fireEvent.click(prepare.getByRole('button', { name: /Courses/ }))
     expect(onNavigate).toHaveBeenCalledWith('races')
   })
 
@@ -44,12 +60,12 @@ describe('AppNavigation (menu latéral)', () => {
     fireEvent.click(sidebar.getByRole('button', { name: 'Replier le menu' }))
     expect(document.documentElement.dataset.sidebar).toBe('collapsed')
     expect(window.localStorage.getItem('opencoach.sidebar.collapsed')).toBe('1')
-    expect(sidebar.queryByText('Raccourcis')).toBeNull()
-    expect(sidebar.getByRole('button', { name: 'Nutrition' })).toBeTruthy()
+    expect(sidebar.queryByText('Préparer')).toBeNull()
+    expect(sidebar.getByRole('button', { name: /^Nutrition/ })).toBeTruthy()
     // Survol d'une icône : bulle avec le nom.
-    fireEvent.mouseEnter(sidebar.getByRole('button', { name: 'Nutrition' }))
-    expect(sidebar.getByRole('tooltip').textContent).toBe('Nutrition')
-    fireEvent.mouseLeave(sidebar.getByRole('button', { name: 'Nutrition' }))
+    fireEvent.mouseEnter(sidebar.getByRole('button', { name: /^Nutrition/ }))
+    expect(sidebar.getByRole('tooltip').textContent).toMatch(/^Nutrition/)
+    fireEvent.mouseLeave(sidebar.getByRole('button', { name: /^Nutrition/ }))
     expect(sidebar.queryByRole('tooltip')).toBeNull()
     expect(sidebar.getByRole('button', { name: 'Profil de Eva Murphy' })).toBeTruthy()
     fireEvent.click(sidebar.getByRole('button', { name: 'Déplier le menu' }))
@@ -76,6 +92,28 @@ describe('AppNavigation (menu latéral)', () => {
     fireEvent.click(sidebar.getByRole('button', { name: /Profil de Eva Murphy/ }))
     const panel = within(screen.getByRole('dialog', { name: 'Eva Murphy' }))
     expect(panel.getByRole('button', { name: /Documentation/ })).toBeTruthy()
+  })
+
+  it('affiche les jours avant la course et les produits à vérifier', async () => {
+    const sidebar = renderNavigation()
+    expect(await sidebar.findByRole('button', { name: 'Courses, prochaine course dans 12 jours' })).toBeTruthy()
+    expect(sidebar.getByText('J-12')).toBeTruthy()
+    expect(await sidebar.findByRole('button', { name: 'Nutrition, 2 produits à vérifier (date de péremption)' })).toBeTruthy()
+  })
+
+  it('ouvre toutes les pages depuis « Plus » et referme au second appui', async () => {
+    const onNavigate = vi.fn()
+    renderNavigation(onNavigate)
+    const more = screen.getByRole('button', { name: 'Plus' })
+    fireEvent.click(more)
+    const sheet = within(screen.getByRole('dialog', { name: 'Toutes les pages' }))
+    fireEvent.click(sheet.getByRole('button', { name: 'Budget' }))
+    expect(onNavigate).toHaveBeenCalledWith('budget')
+    expect(more.getAttribute('aria-expanded')).toBe('false')
+    fireEvent.click(more)
+    expect(more.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(more)
+    expect(more.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('cache Administration aux autres comptes', () => {

@@ -547,6 +547,12 @@ bash ./scripts/maintenance/shellcheck.sh
    à vérifier (`useMenuBadges.ts`) ; « Plus » ouvre un volet du bas (`SidePanel` `placement="bottom"`), sous la barre d'onglets qui reste visible.
    Base : réserve de connexions SQLite sans plafond (`_sqlite_pool_args`), une rafale de plus de 15 requêtes figeait tout le serveur 30 s.
 
+74. ✅ Messages de l'application (version 1.9.0, maquette « OpenCoach — messages à l'écran », carte nuit choisie par l'athlète) :
+   `components/ui/ToastProvider.tsx`, en haut de l'écran (en haut à droite sur PC). Confirmation : 5 s ; erreur et chargement (`type: 'loading'`) :
+   restent jusqu'à leur fermeture ; trois au plus, jamais deux fois le même ; fermeture par la croix ou en poussant vers le haut. « Réessayer »
+   (`actionLabel` + `onAction`) sur l'envoi d'une séance à COROS (repasse par la fenêtre de confirmation, contre les doublons), d'un parcours et sur
+   la synchro de Forme. Les notifications push restent dessinées par le téléphone.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

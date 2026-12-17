@@ -85,6 +85,7 @@ export const START_TOPICS: HelpTopic[] = [
     ],
     tips: [
       'Sans réseau, tu peux relire les dernières données enregistrées sur l’appareil ; un bandeau te le signale. Pour modifier quelque chose, il faut être en ligne.',
+      'Les messages de l’application s’affichent en haut de l’écran. Une confirmation part toute seule ; une erreur reste jusqu’à ce que tu la fermes, avec la croix ou en la poussant vers le haut. « Réessayer » relance l’action quand c’est possible.',
       'Quand une nouvelle version est prête, un message propose « Actualiser ».',
       'Après 5 codes PIN faux, la connexion est bloquée 5 minutes. Code oublié : un administrateur peut t’en donner un nouveau.',
     ],

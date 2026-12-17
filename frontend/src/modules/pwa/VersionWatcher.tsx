@@ -4,6 +4,8 @@ import {
   useRef,
 } from 'react'
 
+import { RefreshCw } from 'lucide-react'
+
 import {
   useToast,
 } from '../../components/ui/ToastProvider'
@@ -99,6 +101,7 @@ export function VersionWatcher() {
               `OpenCoach ${latest.version} `
               + 'est prêt.',
             duration: null,
+            icon: RefreshCw,
             actionLabel: 'Actualiser',
             onAction: () => {
               window.location.reload()

@@ -123,3 +123,27 @@ def test_invalid_gpx_is_rejected():
 
     assert response.status_code == 422
     assert "GPX" in response.json()["detail"]
+
+
+def test_course_sent_to_coros(monkeypatch):
+    import opencoach.services.coros_routes as coros_routes
+    from opencoach.planning.race_course import parse_gpx
+
+    app, (profile_id, other_id), (race_id, _) = _setup()
+    current = {"id": profile_id}
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: current["id"]
+    client = TestClient(app)
+    sent = []
+    monkeypatch.setattr(
+        coros_routes, "send_route_to_coros",
+        lambda db, athlete, *, name, gpx: sent.append((name, parse_gpx(gpx.encode()))),
+    )
+
+    assert client.post(f"/api/races/{race_id}/course/coros").status_code == 404
+    client.put(f"/api/races/{race_id}/course", content=_gpx(waypoints=_wpt("Ravito", 5)))
+    assert client.post(f"/api/races/{race_id}/course/coros").status_code == 204
+    name, course = sent[0]
+    assert name == "Trail test" and abs(course.distance_km - 10) < 0.2
+    assert [waypoint.name for waypoint in course.waypoints] == ["Ravito"]
+    current["id"] = other_id
+    assert client.post(f"/api/races/{race_id}/course/coros").status_code == 404

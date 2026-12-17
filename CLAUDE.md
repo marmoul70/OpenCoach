@@ -336,7 +336,7 @@ bash ./scripts/maintenance/shellcheck.sh
    chemins via BRouter (point 41) ou en ligne droite (altitude IGN),
    appelés par le serveur (`integrations/route_planner.py`, seules les coordonnées partent). `api/planned_routes.py` (`/api/routes`,
    `/leg`, `/import`, `/{id}/gpx`). Un parcours peut remplacer le GPX d'une course. Partage de fichier commun : `core/files/shareFile.ts`.
-   Pas d'envoi direct de parcours à la montre : l'athlète importe le GPX dans l'application COROS.
+   Envoi direct à COROS depuis la version 1.4.0 (point 69).
 40. ✅ Boucles proposées (`/navigation/suggest`, `RouteSuggestions.tsx`, bouton « Proposer un parcours » sur la page d'une séance de course) :
    départ (adresse via la Géoplateforme IGN, `/api/routes/places`, ou point touché sur la carte, `StartPicker.tsx`), distance et D+ choisis ou repris d'une séance des 14 prochains jours
    (`services/route_suggestions.py` : distance = durée × allure en km-effort des 120 derniers jours − D+/100 ; D+ habituel si la séance n'en
@@ -494,6 +494,18 @@ bash ./scripts/maintenance/shellcheck.sh
    Stress ») lus dans le résumé `queryDailyHealthData` (`wellness_mapper.py`, anciens formats toujours acceptés). `CATEGORY_TO_TOOL` +
    `CATEGORY_EXTRA_ARGUMENTS` dans `integrations/coros/sync.py`, `EVOLAB_TOOL` dans `services/coros_fitness_status.py`. Si le journal montre
    « Unknown tool », comparer `CorosMcpClient.list_tools()` aux noms utilisés.
+
+69. ✅ Suite COROS (version 1.4.0) : alerte quand un outil COROS disparaît (`integrations/coros/required_tools.py`, `REQUIRED_TOOLS` comparé à
+   `list_tools()` à chaque synchro, erreur dans le journal donc notifiée aux admins ; `tests/test_coros_fitness_history.py` échoue si un
+   `call_tool("…")` n'y figure pas). Historique de forme relevé **une fois** par compte (`services/coros_fitness_history.py`, drapeau
+   `config["coros_evolab_history"]`, appelé après les bilans) : `queryEvoLab` overview sur 366 jours, lu par `parse_evolab_history` ; jours de
+   bilan ajoutés dans `fitness_assessment` (`source="evolab_history"`, sans prédictions : COROS n'en garde pas l'historique), charge ajoutée
+   avant les relevés existants (relevé `training_load` au même texte + journées sans CTL). Jamais d'écrasement. Ce ne sont que des mesures de
+   forme : l'historique des sorties n'est toujours pas rattrapé.
+   Envoi d'un parcours dans « Parcours » de l'application COROS (`uploadRouteFile`, `services/coros_routes.py`, toujours à pied) :
+   `POST /api/routes/{id}/coros` (éditeur de Navigation) et `POST /api/races/{id}/course/coros` (parcours d'une course), bouton partagé
+   `components/ui/SendToCorosButton.tsx` caché sans COROS ; COROS refuse un doublon (message : supprimer l'ancien dans l'appli). Le parcours
+   reste indépendant des séances (le lien parcours ↔ séance a été refusé).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

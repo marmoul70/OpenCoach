@@ -126,16 +126,22 @@ def refresh_fitness_status_safely(
 
     from opencoach.integrations.coros.client import CorosMcpClient
 
+    client = CorosMcpClient(access_token)
     try:
         refresh_coros_fitness_status(
             db,
             athlete_profile_id,
-            CorosMcpClient(access_token),
+            client,
             min_age=min_age,
         )
     except Exception:  # noqa: BLE001
         db.rollback()
         (log or logger).exception("Relevé des bilans COROS impossible.")
+
+    # Une seule fois : le passé (VO2max, seuil, charge) que COROS garde.
+    from opencoach.services.coros_fitness_history import import_fitness_history_once_safely
+
+    import_fitness_history_once_safely(db, athlete_profile_id, client, log=log)
 
     # Seuil 1 : aucune source ne le donne, on l'estime s'il manque.
     from opencoach.services.aerobic_threshold import fill_missing_aerobic_threshold_safely

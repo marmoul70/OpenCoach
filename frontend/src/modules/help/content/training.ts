@@ -289,7 +289,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     group,
     icon: Map,
     path: '/navigation',
-    intro: 'Prépare tes parcours sur une carte, puis exporte-les en GPX pour ta montre.',
+    intro: 'Prépare tes parcours sur une carte, puis envoie-les sur ta montre COROS ou exporte-les en GPX.',
     guides: [
       {
         title: 'Dessiner un parcours',
@@ -312,9 +312,10 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Mettre le parcours sur ta montre COROS',
         steps: [
-          'Ouvre le parcours et touche « Exporter le GPX ».',
-          'Partage le fichier avec l’application COROS, qui l’ajoute à tes parcours.',
+          'Ouvre le parcours et touche « Envoyer vers COROS » (COROS doit être connecté dans les Réglages).',
+          'Le parcours arrive dans « Parcours » de l’application COROS d’ici quelques minutes.',
           'Synchronise la montre. Les indications de direction sont ajoutées par COROS.',
+          'Sans COROS, touche « Exporter le GPX » et importe le fichier dans l’application de ta montre.',
         ],
       },
     ],
@@ -334,6 +335,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Tu peux quitter la page pendant la recherche, elle continue.',
       'Le calcul ne connaît pas les fermetures, la chasse ou la boue : vérifie sur place.',
       '« Ouvrir un GPX » permet de modifier un parcours reçu ou téléchargé.',
+      'Un parcours modifié se renvoie à COROS : supprime d’abord l’ancien dans l’application COROS, elle refuse les doublons.',
     ],
     related: ['maps', 'session', 'races'],
   },

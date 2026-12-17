@@ -404,11 +404,36 @@ def export_gpx(
     db: Session = Depends(get_db),
 ) -> Response:
     route = _load(db, athlete_profile_id, route_id)
-    track = join_legs([[tuple(point) for point in leg["points"]] for leg in route.legs])
     ascii_name = unicodedata.normalize("NFKD", route.name).encode("ascii", "ignore").decode()
     file_name = re.sub(r"[^A-Za-z0-9]+", "-", ascii_name).strip("-").lower() or "parcours"
     return Response(
-        content=build_gpx(route.name, track, route.waypoints),
+        content=_route_gpx(route),
         media_type="application/gpx+xml",
         headers={"Content-Disposition": f'attachment; filename="{file_name}.gpx"'},
     )
+
+
+def _route_gpx(route: PlannedRoute) -> str:
+    track = join_legs([[tuple(point) for point in leg["points"]] for leg in route.legs])
+    return build_gpx(route.name, track, route.waypoints)
+
+
+@router.post("/{route_id}/coros", status_code=204)
+def send_route_to_watch(
+    route_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Range le parcours dans « Parcours » de l'application COROS."""
+
+    from opencoach.services.coros_routes import CorosRouteError, send_route_to_coros
+
+    route = _load(db, athlete_profile_id, route_id)
+    if sum(len(leg["points"]) for leg in route.legs) < 2:
+        raise HTTPException(status_code=422, detail="Le parcours est vide.")
+    try:
+        send_route_to_coros(db, athlete_profile_id, name=route.name, gpx=_route_gpx(route))
+    except CorosRouteError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return Response(status_code=204)
+

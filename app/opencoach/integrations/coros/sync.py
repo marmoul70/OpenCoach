@@ -14,6 +14,7 @@ from opencoach.database.models import CorosDailyData
 from opencoach.database.repositories import SqlWellnessRepository
 from opencoach.integrations.coros.activity_mapper import upsert_coros_activity
 from opencoach.integrations.coros.client import CorosMcpClient
+from opencoach.integrations.coros.required_tools import report_missing_tools
 from opencoach.integrations.coros.wellness_mapper import (
     map_coros_health_check_time_series,
     map_coros_hrv_time_series,
@@ -437,6 +438,8 @@ class CorosImportService:
             if item.get("name")
         }
         tools = set(tool_definitions)
+        # Un outil renommé par COROS ne doit plus passer inaperçu.
+        report_missing_tools(tools)
         imported: dict[str, int] = {}
         skipped: list[str] = []
 

@@ -69,7 +69,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
       ['Forme COROS', 'Récupération, VO2max, allure seuil et temps estimés sur 5 km, 10 km, semi et marathon.'],
       ['Ressenti et charge', 'Ta charge et tes notes du matin, jour par jour, sur 8 semaines.'],
       ['Endurance en sortie longue', 'Les battements en plus qu’il te faut en deuxième moitié. Plus c’est bas, mieux tu tiens.'],
-      ['Progression', 'Forme, volume, efficacité, FC de repos, VFC et VO2max, semaine par semaine.'],
+      ['Progression', 'Forme, volume, efficacité, FC de repos, VFC et VO2max, semaine par semaine. À la première synchro, OpenCoach reprend l’historique gardé par COROS (VO2max, allure seuil, forme) : les courbes commencent avant la date où tu as connecté ta montre. Les temps estimés (5 km, 10 km…) ne sont relevés que depuis la connexion.'],
     ],
     guides: [
       {

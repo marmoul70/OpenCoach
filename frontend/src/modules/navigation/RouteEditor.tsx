@@ -4,8 +4,10 @@ import { ArrowLeft, Download, Redo2, Trash2, Undo2 } from 'lucide-react'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { SendToCorosButton } from '../../components/ui/SendToCorosButton'
 import { useToast } from '../../components/ui/ToastProvider'
 import { shareFile } from '../../core/files/shareFile'
+import { sendPlannedRouteToCoros } from '../../core/integrations/corosRoutes'
 import { useAthleteProfile } from '../../core/profile'
 import { uploadRaceCourse } from '../races/raceCourseApi'
 import { useRaces } from '../races/raceStore'
@@ -219,6 +221,11 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
             <button type="button" className={`${TOOL} mt-3 w-full`} disabled={saving || !editor.ready} onClick={() => void download()}>
               <Download className="h-4 w-4" aria-hidden="true" />Exporter le GPX
             </button>
+            <SendToCorosButton
+              className={`${TOOL} mt-2 w-full`}
+              disabled={saving || !editor.ready}
+              send={async () => sendPlannedRouteToCoros(await persist())}
+            />
             {upcoming.length > 0 && (
               <div className="mt-3">
                 <label className="block text-[13px] font-semibold text-[var(--oc-muted)]">

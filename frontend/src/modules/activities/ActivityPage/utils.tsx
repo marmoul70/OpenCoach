@@ -48,55 +48,6 @@ export function formatIsoDate(
 }
 
 
-export function getPeriodCutoff(
-  period: PeriodFilter,
-): Date | null {
-  if (period === 'all') {
-    return null
-  }
-
-  const now =
-    new Date()
-
-  const cutoff =
-    new Date(
-      now,
-    )
-
-  if (period === '7d') {
-    cutoff.setDate(
-      cutoff.getDate() - 7,
-    )
-  }
-
-  if (period === '30d') {
-    cutoff.setDate(
-      cutoff.getDate() - 30,
-    )
-  }
-
-  if (period === '3m') {
-    cutoff.setMonth(
-      cutoff.getMonth() - 3,
-    )
-  }
-
-  if (period === '6m') {
-    cutoff.setMonth(
-      cutoff.getMonth() - 6,
-    )
-  }
-
-  if (period === '1y') {
-    cutoff.setFullYear(
-      cutoff.getFullYear() - 1,
-    )
-  }
-
-  return cutoff
-}
-
-
 export function compareActivities(
   left: ActivitySummary,
   right: ActivitySummary,

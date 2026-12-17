@@ -158,7 +158,7 @@ export function ActivityFeed({
     return (
       <div>
         {refreshBar}
-        <div className="space-y-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2 xl:items-start xl:gap-4">
           {visible.map(renderCard)}
         </div>
         {more}
@@ -181,7 +181,7 @@ export function ActivityFeed({
             </p>
           </header>
 
-          <div className="space-y-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-2 xl:items-start xl:gap-4">
             {week.activities.map(renderCard)}
           </div>
         </section>

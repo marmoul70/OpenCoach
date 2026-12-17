@@ -586,6 +586,12 @@ bash ./scripts/maintenance/shellcheck.sh
    comparaison au reste de la semaine dès trois jours notés), 7 derniers jours en petits visages. Même mise en page et même hauteur
    que « Forme du jour », à côté (demande de l'athlète, 1.13.1).
 
+80. ✅ En-tête d'Activités refait (version 1.14.0, maquette A « Le volume en barres » validée par l'athlète) : `ActivityPage/PeriodCard.tsx` (kilomètres en
+   grand, ou temps si aucune distance ; écart avec la période d'avant de même longueur ; barres touchables par jour, semaine, mois ou année), règles pures
+   dans `ActivityPage/period.ts`. « 7 j » = sept jours entiers, aujourd'hui compris. La page charge la période et celle d'avant. Sports en pastilles, filtrés
+   **par famille** (`sportFamily`), plus par libellé de fournisseur. Téléphone : recherche et ordre dans un volet (`SearchPanel`) ; PC : une ligne, et
+   sorties sur deux colonnes dès 1 280 px.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

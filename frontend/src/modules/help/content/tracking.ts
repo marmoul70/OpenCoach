@@ -15,7 +15,9 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     path: '/activities',
     intro: 'Toutes tes sorties, importées automatiquement de ta montre. Touche une sortie pour voir son analyse complète.',
     see: [
-      ['Période, recherche, sport, tri', 'Pour retrouver une sortie. La page montre les 7 derniers jours au départ.'],
+      ['Volume de la période', 'Tes kilomètres en grand, l’écart avec la période d’avant et une barre par jour, semaine, mois ou année. La page montre les 7 derniers jours au départ. Touche une barre pour voir son détail.'],
+      ['Sports', 'Touche un sport pour ne voir que lui : les chiffres et les barres suivent. Sans distance (renforcement), c’est le temps qui s’affiche.'],
+      ['Recherche et ordre', 'Sur téléphone, derrière la loupe en haut à droite ; sur PC, à côté des sports.'],
       ['Carte et courbes', 'Glisse sur les courbes : le point correspondant se déplace sur la carte. Le tracé se colore selon ta zone ou ton allure.'],
       ['Temps par zone', 'La part de ta sortie passée dans chaque zone cardiaque.'],
       ['Montées et descentes', 'Pente, temps et vitesse de chaque relief. Touche-en une pour la voir sur la carte, ou « Tout voir » pour la liste complète.'],
@@ -27,7 +29,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
       {
         title: 'Ajouter une sortie qui manque',
         steps: [
-          'Touche « Importer un FIT » et choisis le fichier de la sortie (depuis Strava, par exemple).',
+          'Touche le bouton d’import en haut à droite (« Importer un FIT » sur PC) et choisis le fichier de la sortie (depuis Strava, par exemple).',
           'Si elle existe déjà, elle n’est pas ajoutée en double.',
           'Pour tout un historique, passe plutôt par Réglages → Strava.',
         ],

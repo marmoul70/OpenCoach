@@ -31,10 +31,19 @@ import type {
 
 import {
   formatIsoDate,
-  getPeriodCutoff,
   compareActivities,
   formatSportType,
 } from './utils'
+
+import {
+  activityDate,
+  familyCounts,
+  periodBuckets,
+  periodRange,
+  totalsOf,
+} from './period'
+
+import { sportFamily, type SportFamily } from './sport'
 
 import type {
   PeriodFilter,
@@ -44,10 +53,10 @@ import type {
 
 const DEFAULT_PERIOD: PeriodFilter = '7d'
 
-/** Premier jour chargé pour une période (``null`` : tout l'historique). */
+/** Premier jour chargé : la période et celle d'avant, pour l'écart (``null`` : tout l'historique). */
 function periodSince(period: PeriodFilter): string | null {
-  const cutoff = getPeriodCutoff(period)
-  return cutoff ? formatIsoDate(cutoff) : null
+  const { previousStart } = periodRange(period)
+  return previousStart ? formatIsoDate(previousStart) : null
 }
 
 /** Vrai si les sorties chargées depuis ``loaded`` couvrent ``wanted``. */
@@ -62,7 +71,7 @@ function covers(loaded: string | null, wanted: string | null): boolean {
  */
 export function useActivityPage() {
   const [
-    activities,
+    loadedActivities,
     setActivities,
   ] = useState<ActivitySummary[]>([])
 
@@ -93,7 +102,7 @@ export function useActivityPage() {
   const [
     sport,
     setSport,
-  ] = useState('all')
+  ] = useState<SportFamily | 'all'>('all')
 
   const [
     sort,
@@ -115,7 +124,7 @@ export function useActivityPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const reloadActivities = useCallback(() => setReloadKey(key => key + 1), [])
 
-  // Seules les sorties de la période choisie sont demandées au serveur ;
+  // Seules les sorties de la période choisie et de celle d'avant sont demandées au serveur ;
   // une période plus courte que celle déjà chargée réutilise les données.
   const since = periodSince(period)
   const [loadedSince, setLoadedSince] = useState<string | null | undefined>(undefined)
@@ -221,7 +230,7 @@ export function useActivityPage() {
 
 
   useEffect(() => {
-    if (activities.length === 0) {
+    if (loadedActivities.length === 0) {
       setTrainingSessions(
         [],
       )
@@ -232,7 +241,7 @@ export function useActivityPage() {
     let cancelled = false
 
     const timestamps =
-      activities
+      loadedActivities
         .map(
           (activity) =>
             new Date(
@@ -292,161 +301,46 @@ export function useActivityPage() {
       cancelled = true
     }
   }, [
-    activities,
+    loadedActivities,
   ])
 
 
-  const sportOptions =
-    useMemo(
-      () => (
-        Array.from(
-          new Set(
-            activities.map(
-              (activity) =>
-                activity.sport_type,
-            ),
-          ),
-        ).sort(
-          (left, right) =>
-            formatSportType(
-              left,
-            ).localeCompare(
-              formatSportType(
-                right,
-              ),
-              'fr',
-            ),
-        )
-      ),
-      [
-        activities,
-      ],
-    )
+  // Sorties de la période, tous sports confondus.
+  const activities = useMemo(() => {
+    const { start } = periodRange(period)
+    return start ? loadedActivities.filter(activity => activityDate(activity) >= start) : loadedActivities
+  }, [loadedActivities, period])
 
+  const matches = useCallback((activity: ActivitySummary) => {
+    const wanted = search.trim().toLocaleLowerCase('fr')
+    return (sport === 'all' || sportFamily(activity.sport_type) === sport)
+      && (
+        !wanted
+        || activity.name.toLocaleLowerCase('fr').includes(wanted)
+        || formatSportType(activity.sport_type).toLocaleLowerCase('fr').includes(wanted)
+      )
+  }, [search, sport])
 
-  const filteredActivities =
-    useMemo(
-      () => {
-        const normalizedSearch =
-          search
-            .trim()
-            .toLocaleLowerCase(
-              'fr',
-            )
+  const sportCounts = useMemo(() => familyCounts(activities, sport), [activities, sport])
 
-        const cutoff =
-          getPeriodCutoff(
-            period,
-          )
+  const filteredActivities = useMemo(
+    () => activities.filter(matches).sort((left, right) => compareActivities(left, right, sort)),
+    [activities, matches, sort],
+  )
 
-        const result =
-          activities.filter(
-            (activity) => {
-              const activityDate =
-                new Date(
-                  activity.start_at_local
-                  ?? activity.start_at,
-                )
+  const summary = useMemo(() => totalsOf(filteredActivities), [filteredActivities])
+  const buckets = useMemo(() => periodBuckets(filteredActivities, period), [filteredActivities, period])
 
-              if (
-                cutoff
-                && activityDate < cutoff
-              ) {
-                return false
-              }
-
-              if (
-                sport !== 'all'
-                && activity.sport_type
-                  !== sport
-              ) {
-                return false
-              }
-
-              if (
-                normalizedSearch
-                && !(
-                  activity.name
-                    .toLocaleLowerCase(
-                      'fr',
-                    )
-                    .includes(
-                      normalizedSearch,
-                    )
-                  || formatSportType(
-                    activity.sport_type,
-                  )
-                    .toLocaleLowerCase(
-                      'fr',
-                    )
-                    .includes(
-                      normalizedSearch,
-                    )
-                )
-              ) {
-                return false
-              }
-
-              return true
-            },
-          )
-
-        return result.sort(
-          (left, right) =>
-            compareActivities(
-              left,
-              right,
-              sort,
-            ),
-        )
-      },
-      [
-        activities,
-        period,
-        search,
-        sort,
-        sport,
-      ],
-    )
-
-
-  const summary =
-    useMemo(
-      () => {
-        let distanceM = 0
-        let durationSeconds = 0
-        let elevationM = 0
-
-        for (
-          const activity
-          of filteredActivities
-        ) {
-          distanceM +=
-            activity.distance_m
-            ?? 0
-
-          durationSeconds +=
-            activity.moving_time_seconds
-            ?? activity.elapsed_time_seconds
-            ?? 0
-
-          elevationM +=
-            activity.elevation_gain_m
-            ?? 0
-        }
-
-        return {
-          count:
-            filteredActivities.length,
-          distanceM,
-          durationSeconds,
-          elevationM,
-        }
-      },
-      [
-        filteredActivities,
-      ],
-    )
+  // Mêmes filtres sur la période d'avant, de même longueur.
+  const previousSummary = useMemo(() => {
+    const { start, previousStart } = periodRange(period)
+    return totalsOf(start && previousStart
+      ? loadedActivities.filter(activity => {
+          const date = activityDate(activity)
+          return date >= previousStart && date < start && matches(activity)
+        })
+      : [])
+  }, [loadedActivities, matches, period])
 
 
   const sessionsByActivityId =
@@ -482,7 +376,6 @@ export function useActivityPage() {
 
   const filtersAreActive = (
     search.trim() !== ''
-    || period !== DEFAULT_PERIOD
     || sport !== 'all'
     || sort !== 'recent'
   )
@@ -490,7 +383,6 @@ export function useActivityPage() {
 
   function resetFilters() {
     setSearch('')
-    setPeriod(DEFAULT_PERIOD)
     setSport('all')
     setSort('recent')
   }
@@ -513,9 +405,11 @@ export function useActivityPage() {
     trainingSessions,
     selectedActivity,
     setSelectedActivity,
-    sportOptions,
+    sportCounts,
     filteredActivities,
     summary,
+    previousSummary,
+    buckets,
     sessionsByActivityId,
     filtersAreActive,
     resetFilters,

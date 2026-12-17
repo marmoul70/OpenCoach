@@ -6,6 +6,7 @@ import {
   renderHook,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import {
   afterEach,
@@ -89,7 +90,7 @@ describe('useActivityPage', () => {
     const { result } = renderHook(() => useActivityPage())
 
     await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(activitiesApi.fetchActivities).toHaveBeenCalledWith('2026-11-26')
+    expect(activitiesApi.fetchActivities).toHaveBeenCalledWith('2026-11-20')
 
     expect(result.current.filteredActivities.map(a => a.name)).toEqual([
       'Footing matinal',
@@ -124,7 +125,7 @@ describe('useActivityPage', () => {
 
     act(() => {
       result.current.setSearch('')
-      result.current.setSport('trail_running')
+      result.current.setSport('trail')
     })
     expect(result.current.filteredActivities.map(a => a.name)).toEqual([
       'Sortie trail longue',
@@ -132,7 +133,8 @@ describe('useActivityPage', () => {
     expect(result.current.filtersAreActive).toBe(true)
 
     act(() => result.current.resetFilters())
-    expect(result.current.filteredActivities).toHaveLength(2)
+    expect(result.current.filteredActivities).toHaveLength(3)
+    expect(result.current.period).toBe('all')
     expect(result.current.filtersAreActive).toBe(false)
   })
 
@@ -202,11 +204,38 @@ describe('ActivityPage', () => {
     )
 
     fireEvent.change(
-      screen.getByPlaceholderText('Rechercher une activité…'),
+      screen.getByPlaceholderText('Rechercher une sortie…'),
       { target: { value: 'footing' } },
     )
 
     expect(screen.queryAllByText('Sortie vélo')).toHaveLength(0)
     expect(screen.getAllByText('Footing matinal').length).toBeGreaterThan(0)
+  })
+
+  it('filtre par sport, montre le détail d’une barre et ouvre la recherche', async () => {
+    const now = new Date().toISOString()
+    vi.mocked(activitiesApi.fetchActivities).mockResolvedValue([
+      { ...activity('Footing matinal', 'running', 1, 10), start_at: now },
+      { ...activity('Sortie vélo', 'cycling', 2, 40), start_at: now },
+    ])
+
+    render(<ActivityPage />)
+    const card = await screen.findByRole('region', { name: 'Résumé de la période' })
+    expect(card.textContent).toContain('50,0')
+    expect(card.textContent).toContain('2 sorties · 2 h 00 · 200 m D+')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Course 1' }))
+    expect(card.textContent).toContain('10,0')
+    expect(screen.queryByText('Sortie vélo')).toBeNull()
+
+    const bars = within(screen.getByRole('group', { name: 'Volume de la période' })).getAllByRole('button')
+    expect(bars).toHaveLength(7)
+    fireEvent.click(bars[0])
+    expect(card.textContent).toContain('0 sortie')
+    fireEvent.click(bars[0])
+    expect(card.textContent).toContain('1 sortie ·')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rechercher et trier' }))
+    expect(await screen.findByRole('button', { name: 'Voir 1 sortie' })).toBeTruthy()
   })
 })

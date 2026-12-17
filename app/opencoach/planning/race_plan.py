@@ -1,6 +1,7 @@
 """Plan de course personnalisé.
 
-Pour chaque course prévue : temps estimé d'après la VMA et le profil,
+Pour chaque course prévue : temps estimé d'après les vrais efforts
+de l'athlète (``race_estimate``),
 lecture de l'objectif (réaliste, ambitieux, avec de la marge), stratégie
 selon la priorité de la course, plafonds de fréquence cardiaque,
 alimentation chiffrée, matériel et préparation des derniers jours.
@@ -13,22 +14,19 @@ Règles déterministes, aucun appel à un modèle de langage.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
+from opencoach.planning.race_estimate import (
+    PastEffort,
+    RaceEstimate,
+    estimate_race,
+)
 from opencoach.planning.race_nutrition import (
     NutritionProductInput,
     ProductQuantity,
     RaceNutritionPlan,
     plan_race_nutrition,
 )
-
-
-@dataclass(frozen=True, slots=True)
-class TrailReference:
-    """Plus longue sortie trail récente : km-effort et temps en mouvement."""
-
-    km_effort: float
-    moving_minutes: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,7 +46,8 @@ class RacePlanInput:
     fluids_per_hour: float | None = None
     sodium_per_hour: float | None = None
     trail_shoe: str | None = None
-    trail_reference: TrailReference | None = None
+    # Sorties et courses de l'année, lues par ``services.effort_history``.
+    past_efforts: tuple[PastEffort, ...] = ()
     nutrition_products: tuple[NutritionProductInput, ...] = ()
     aid_station_count: int | None = None
 
@@ -81,16 +80,9 @@ class RacePlan:
     sections: tuple[RacePlanSection, ...]
     first_hour_max_bpm: int | None = None
     fuel: RaceFuel | None = None
+    # Sorties sur lesquelles repose l'estimation.
+    reference_efforts: tuple[PastEffort, ...] = ()
 
-
-# Part de la VMA tenable en km-effort sur un trail de 4 à 8 h.
-_VMA_RATIO_BY_EXPERIENCE = {
-    "beginner": (0.44, 0.50),
-    "intermediate": (0.48, 0.55),
-    "advanced": (0.53, 0.60),
-    "expert": (0.56, 0.63),
-}
-_DEFAULT_VMA_RATIO = _VMA_RATIO_BY_EXPERIENCE["intermediate"]
 
 _DEFAULT_CARBS = (60, 75)
 _DEFAULT_FLUIDS_ML = (500, 750)
@@ -106,13 +98,26 @@ def build_race_plan(
     today: date,
 ) -> RacePlan:
     km_effort = _km_effort(race)
-    estimate = _estimate_minutes(race, km_effort)
+    expected = _estimate(race, today)
+    estimate = (
+        (
+            _round_to(expected.low_minutes, 5),
+            _round_to(expected.high_minutes, 5),
+        )
+        if expected is not None
+        else None
+    )
     primary = race.priority == "primary"
 
     recommended = None
     if estimate is not None:
-        # Course de préparation : viser le bas de l'estimation, en contrôle.
-        recommended = estimate[0] if primary else estimate[1]
+        # Course de préparation : viser le bas de l'estimation, en contrôle,
+        # ou l'objectif de l'athlète s'il est plus tranquille encore.
+        recommended = (
+            estimate[0]
+            if primary
+            else max(estimate[1], race.target_time_minutes or 0)
+        )
         if primary and race.target_time_minutes:
             recommended = race.target_time_minutes
 
@@ -160,10 +165,11 @@ def build_race_plan(
         recommended_time_minutes=recommended,
         required_vma_percent=required_percent,
         verdict=verdict,
-        summary=_summary(race, estimate, verdict, required_percent, primary),
+        summary=_summary(race, expected, estimate, verdict, primary),
         sections=sections,
         first_hour_max_bpm=race.zone_two_max_bpm,
         fuel=_fuel(race, planned_minutes, products_plan),
+        reference_efforts=expected.efforts if expected is not None else (),
     )
 
 
@@ -173,106 +179,38 @@ def _km_effort(race: RacePlanInput) -> float | None:
     return race.distance_km + (race.elevation_gain_m or 0) / 100
 
 
-def _estimate_minutes(
-    race: RacePlanInput,
-    km_effort: float | None,
-) -> tuple[int, int] | None:
-    """Fourchette de temps : VMA et, si possible, sorties trail réelles."""
+def _estimate(race: RacePlanInput, today: date) -> RaceEstimate | None:
+    """Temps attendu : vrais efforts de l'athlète, VMA s'ils manquent."""
 
-    if not km_effort:
-        return None
-    estimates: list[tuple[float, float]] = []
-    vma = _vma_estimate(race, km_effort)
-    if vma is not None:
-        estimates.append(vma)
-    history = _history_estimate(race.trail_reference, km_effort)
-    if history is not None:
-        estimates.append(history)
-    if not estimates:
-        return None
-    fastest = sum(low for low, _ in estimates) / len(estimates)
-    slowest = sum(high for _, high in estimates) / len(estimates)
-    return (_round_to(fastest, 5), _round_to(slowest, 5))
-
-
-def _vma_estimate(
-    race: RacePlanInput,
-    km_effort: float,
-) -> tuple[float, float] | None:
-    if not race.vma_kmh:
-        return None
-    low, high = _VMA_RATIO_BY_EXPERIENCE.get(
-        race.experience or "", _DEFAULT_VMA_RATIO
-    )
-    factor = _short_race_factor(km_effort)
-    low, high = low * factor, high * factor
-    return (
-        km_effort / (race.vma_kmh * high) * 60,
-        km_effort / (race.vma_kmh * low) * 60,
-    )
-
-
-# Les ratios ci-dessus valent pour 4 à 8 h d'effort. Sur un format
-# court, la part de VMA tenable est plus élevée : jusqu'à +35 % à
-# 12 km-effort, sans changement à partir de 40 km-effort.
-_SHORT_RACE_KM_EFFORT = 12.0
-_LONG_RACE_KM_EFFORT = 40.0
-_SHORT_RACE_BONUS = 0.35
-
-
-def _short_race_factor(km_effort: float) -> float:
-    if km_effort >= _LONG_RACE_KM_EFFORT:
-        return 1.0
-    if km_effort <= _SHORT_RACE_KM_EFFORT:
-        return 1.0 + _SHORT_RACE_BONUS
-    share = (_LONG_RACE_KM_EFFORT - km_effort) / (
-        _LONG_RACE_KM_EFFORT - _SHORT_RACE_KM_EFFORT
-    )
-    return 1.0 + _SHORT_RACE_BONUS * share
-
-
-# Extrapolation de Riegel, plus pénalisante en trail que sur route.
-_RIEGEL_EXPONENTS = (1.10, 1.20)
-
-
-def _history_estimate(
-    reference: TrailReference | None,
-    km_effort: float,
-) -> tuple[float, float] | None:
-    if (
-        reference is None
-        or reference.km_effort <= 0
-        or reference.moving_minutes <= 0
-        or reference.km_effort >= km_effort
-    ):
-        return None
-    ratio = km_effort / reference.km_effort
-    return tuple(
-        reference.moving_minutes * ratio**exponent
-        for exponent in _RIEGEL_EXPONENTS
+    return estimate_race(
+        distance_km=race.distance_km,
+        elevation_gain_m=race.elevation_gain_m,
+        as_of=min(today, race.date - timedelta(days=1)),
+        efforts=race.past_efforts,
+        vma_kmh=race.vma_kmh,
+        experience=race.experience,
     )
 
 
 def _summary(
     race: RacePlanInput,
+    expected: RaceEstimate | None,
     estimate: tuple[int, int] | None,
     verdict: str | None,
-    required_percent: int | None,
     primary: bool,
 ) -> str:
     parts: list[str] = []
-    if estimate is not None:
-        source = (
-            "ta VMA et tes sorties trail récentes"
-            if race.trail_reference is not None and race.vma_kmh
-            else "tes sorties trail récentes"
-            if race.trail_reference is not None
-            else "ta VMA"
-        )
+    if expected is not None and estimate is not None:
         parts.append(
-            f"D'après {source}, ce parcours se boucle en "
+            f"D'après {_estimate_source(expected)}, ce parcours se boucle en "
             f"{format_duration(estimate[0])} à {format_duration(estimate[1])}."
         )
+        if expected.endurance_to_build:
+            parts.append(
+                "Tes sorties longues récentes sont encore courtes pour cette "
+                "course : le haut de la fourchette en tient compte, et il "
+                "baissera à mesure qu'elles s'allongent."
+            )
     if race.target_time_minutes and verdict is not None:
         target = format_duration(race.target_time_minutes)
         if verdict == "ambitious":
@@ -298,6 +236,20 @@ def _summary(
             "pour reprendre l'entraînement vite derrière."
         )
     return " ".join(parts) or f"Plan de course pour {race.name}."
+
+
+def _estimate_source(expected: RaceEstimate) -> str:
+    count = len(expected.efforts)
+    if not count:
+        return "ta VMA"
+    efforts = (
+        "ton meilleur effort comparable"
+        if count == 1
+        else f"tes {count} meilleurs efforts comparables"
+    )
+    return f"{efforts} des 12 derniers mois" + (
+        " et ta VMA" if expected.uses_vma else ""
+    )
 
 
 def _strategy_section(

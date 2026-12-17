@@ -26,6 +26,7 @@ from opencoach.database.models import (
     TrainingSession,
 )
 from opencoach.database.session import get_db
+from opencoach.services.effort_history import race_minutes_estimator
 from opencoach.services.endurance import load_endurance_summary
 
 
@@ -182,6 +183,9 @@ def _next_race(
         distance_km=race.distance_km,
         elevation_gain_m=race.elevation_gain_m,
         target_time_minutes=race.target_time_minutes,
+        expected_minutes=race_minutes_estimator(
+            db, athlete_profile_id=athlete_profile_id, today=date.today()
+        )(race),
     )
 
 

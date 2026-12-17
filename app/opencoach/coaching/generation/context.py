@@ -121,6 +121,11 @@ class WeeklyPlanningContextBuilder:
     # dans le cycle charge / récupération et dans la préparation.
     cycle_reader: object | None = None
 
+    # Durée attendue d'une course d'après l'historique (optionnel).
+    race_minutes_provider: (
+        Callable[[UUID, date], Callable[[object], float | None]] | None
+    ) = None
+
     def build(
         self,
         *,
@@ -489,6 +494,14 @@ class WeeklyPlanningContextBuilder:
                             primary_race=context.primary_race,
                             training_races=(
                                 context.training_races
+                            ),
+                            expected_minutes=(
+                                self.race_minutes_provider(
+                                    athlete_profile_id,
+                                    planning_date,
+                                )
+                                if self.race_minutes_provider is not None
+                                else None
                             ),
                         )
                     ),

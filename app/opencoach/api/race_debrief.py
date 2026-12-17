@@ -61,7 +61,7 @@ router = APIRouter(
 )
 
 # À augmenter quand le calcul du bilan change : les bilans gardés sont refaits.
-DEBRIEF_VERSION = 1
+DEBRIEF_VERSION = 2
 _DEBRIEF_STATUSES = ("completed", "abandoned")
 
 

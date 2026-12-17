@@ -18,6 +18,18 @@ export interface RacePlan {
   first_hour_max_bpm?: number | null
   /** Ravitaillement en bref ; null : course courte (moins de 1 h 15) ou durée inconnue. */
   fuel?: RaceFuel | null
+  /** Sorties sur lesquelles repose le temps estimé ; vide : calcul d'après la VMA. */
+  reference_efforts?: RacePlanEffort[]
+}
+
+export interface RacePlanEffort {
+  name: string
+  day: string
+  distance_km: number
+  elevation_gain_m: number
+  moving_minutes: number
+  provider: string
+  provider_activity_id: string
 }
 
 export interface RaceFuel {

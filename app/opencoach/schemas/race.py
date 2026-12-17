@@ -236,6 +236,18 @@ class RaceFuelResponse(BaseModel):
     quantities: list[RaceFuelProductResponse] = []
 
 
+class RacePlanEffortResponse(BaseModel):
+    """Sortie sur laquelle repose le temps estimé."""
+
+    name: str
+    day: date
+    distance_km: float
+    elevation_gain_m: int
+    moving_minutes: int
+    provider: str
+    provider_activity_id: str
+
+
 class RacePlanResponse(BaseModel):
     race_id: UUID
     km_effort: float | None = None
@@ -249,3 +261,4 @@ class RacePlanResponse(BaseModel):
     sections: list[RacePlanSectionResponse]
     first_hour_max_bpm: int | None = None
     fuel: RaceFuelResponse | None = None
+    reference_efforts: list[RacePlanEffortResponse] = []

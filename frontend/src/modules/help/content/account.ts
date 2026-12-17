@@ -43,7 +43,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     intro: 'La page la plus importante à bien remplir : toutes tes allures, tes zones et tes semaines en dépendent.',
     settings: [
       ['Physique', 'Taille et poids.'],
-      ['VMA', 'En km/h. Elle fixe tes allures et l’estimation de tes temps de course.'],
+      ['VMA', 'En km/h. Elle fixe tes allures. Elle sert aussi à estimer tes temps de course tant que tu as peu d’efforts comparables.'],
       ['FC max et FC repos', 'Tes vraies valeurs, si possible mesurées, plutôt qu’une formule.'],
       ['SV1 et SV2', 'Tes deux seuils. Si SV1 est vide, OpenCoach l’estime.'],
       ['Zones cardiaques', 'La limite haute de chaque zone, de Z1 à Z5.'],

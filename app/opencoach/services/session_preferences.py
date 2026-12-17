@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from opencoach.database.models import TrainingSession
 from opencoach.database.models.session_preference import SessionPreference
 from opencoach.planning.sessions.athlete_swap import is_athlete_move, is_athlete_swap
 from opencoach.planning.sessions.variant_preferences import VariantPreferences
+from opencoach.services.effort_history import load_long_run_speed
 
 PREFERENCES = ("favorite", "avoid")
 _MAX_NAME_LENGTH = 255
@@ -97,10 +99,15 @@ def planned_work_seconds(
 
 def load_variant_preferences(db: Session, athlete_profile_id: UUID) -> VariantPreferences:
     preferences = preference_map(db, athlete_profile_id)
-    return VariantPreferences.of(
-        favorites=[name for name, value in preferences.items() if value == "favorite"],
-        avoided=[name for name, value in preferences.items() if value == "avoid"],
-        recent_sessions=recent_session_counts(db, athlete_profile_id),
+    return replace(
+        VariantPreferences.of(
+            favorites=[name for name, value in preferences.items() if value == "favorite"],
+            avoided=[name for name, value in preferences.items() if value == "avoid"],
+            recent_sessions=recent_session_counts(db, athlete_profile_id),
+        ),
+        long_run_speed_kmh=load_long_run_speed(
+            db, athlete_profile_id=athlete_profile_id, today=date.today()
+        ),
     )
 
 

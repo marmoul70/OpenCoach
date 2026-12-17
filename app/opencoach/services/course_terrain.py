@@ -30,6 +30,7 @@ from opencoach.planning.race_course import (
     waypoints_from_json,
 )
 from opencoach.services.climb_profile import load_climb_profile
+from opencoach.services.effort_history import race_minutes_estimator
 
 # Au-delà, la course est trop lointaine pour orienter les séances.
 _HORIZON_DAYS = 26 * 7
@@ -37,9 +38,16 @@ _HORIZON_DAYS = 26 * 7
 _EFFORT_VMA_SHARE = 0.62
 
 
-def _estimated_minutes(race: Race, course: RaceCourse, vma_kmh: float | None) -> float | None:
+def _estimated_minutes(
+    race: Race,
+    course: RaceCourse,
+    vma_kmh: float | None,
+    expected_minutes: float | None = None,
+) -> float | None:
     if race.target_time_minutes:
         return float(race.target_time_minutes)
+    if expected_minutes:
+        return expected_minutes
     if not vma_kmh:
         return None
     effort_km = course.distance_km + (course.elevation_gain_m or 0) / 100
@@ -88,7 +96,14 @@ def load_course_terrain(
     plan = build_course_plan(
         points_from_json(course.points),
         waypoints_from_json(course.waypoints),
-        total_minutes=_estimated_minutes(race, course, profile.vma if profile else None),
+        total_minutes=_estimated_minutes(
+            race,
+            course,
+            profile.vma if profile else None,
+            race_minutes_estimator(
+                db, athlete_profile_id=athlete_profile_id, today=reference_date
+            )(race),
+        ),
         climb_profile=load_climb_profile(db, athlete_profile_id=athlete_profile_id),
     )
     return build_course_terrain(

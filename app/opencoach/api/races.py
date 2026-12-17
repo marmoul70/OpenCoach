@@ -33,7 +33,6 @@ from opencoach.database.session import (
     get_db,
 )
 from opencoach.coaching.personal_advice_context import (
-    load_trail_reference,
     load_trail_shoe_label,
 )
 from opencoach.database.models import AthleteProfile
@@ -46,6 +45,7 @@ from opencoach.planning.race_plan import (
     RacePlanInput,
     build_race_plan,
 )
+from opencoach.services.effort_history import load_past_efforts
 from opencoach.planning.trajectory.coaching_phase_allocation import (
     InsufficientPreparationTimeError,
     calculate_minimum_preparation_weeks,
@@ -61,6 +61,7 @@ from opencoach.schemas.race import (
     RaceCreate,
     RaceFuelProductResponse,
     RaceFuelResponse,
+    RacePlanEffortResponse,
     RacePlanResponse,
     RacePlanSectionResponse,
     RaceResponse,
@@ -650,10 +651,11 @@ def race_plan_input(
             db,
             athlete_profile_id=athlete_profile_id,
         ),
-        trail_reference=load_trail_reference(
+        past_efforts=load_past_efforts(
             db,
             athlete_profile_id=athlete_profile_id,
             today=today or date.today(),
+            before=race.date,
         ),
     )
 
@@ -718,6 +720,18 @@ def get_race_plan(
             for section in plan.sections
         ],
         first_hour_max_bpm=plan.first_hour_max_bpm,
+        reference_efforts=[
+            RacePlanEffortResponse(
+                name=effort.name,
+                day=effort.day,
+                distance_km=round(effort.distance_km, 1),
+                elevation_gain_m=round(effort.elevation_gain_m),
+                moving_minutes=round(effort.moving_minutes),
+                provider=effort.provider,
+                provider_activity_id=effort.provider_activity_id,
+            )
+            for effort in plan.reference_efforts
+        ],
         fuel=(
             RaceFuelResponse(
                 carbs_min_per_hour=plan.fuel.carbs_min_per_hour,

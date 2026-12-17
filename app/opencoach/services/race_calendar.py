@@ -14,6 +14,7 @@ from opencoach.database.models import CalendarFeed
 from opencoach.database.models.race import Race
 from opencoach.planning.race_calendar import CalendarRace, build_race_calendar
 from opencoach.security import SecretCipher, SecretCipherError
+from opencoach.services.effort_history import race_minutes_estimator
 
 FEED_PATH = "/api/calendar/feed/"
 # Courses passées gardées dans l'agenda.
@@ -81,6 +82,9 @@ def calendar_for_token(db: Session, token: str, *, today: date | None = None) ->
             Race.date >= since,
         )
     ).all()
+    expected = race_minutes_estimator(
+        db, athlete_profile_id=feed.athlete_profile_id, today=today or date.today()
+    )
     return build_race_calendar(
         [
             CalendarRace(
@@ -95,7 +99,7 @@ def calendar_for_token(db: Session, token: str, *, today: date | None = None) ->
                 target_time_minutes=race.target_time_minutes,
                 actual_time_minutes=race.actual_time_minutes,
                 start_time=race.start_time,
-                expected_minutes=race.target_time_minutes,
+                expected_minutes=race.target_time_minutes or expected(race),
             )
             for race in races
         ],

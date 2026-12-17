@@ -229,6 +229,7 @@ class SessionSwapService:
             fatigue_budget=FatigueBudget.HIGH if importance is SessionIntentImportance.KEY else FatigueBudget.MODERATE,
         )
         try:
+            preferences = self.preferences_provider() or VariantPreferences()
             proposal = DeterministicSessionGenerator().generate_session(
                 request=SessionGenerationRequest(
                     phase=phase,
@@ -238,7 +239,7 @@ class SessionSwapService:
                     physiology=physiology,
                     course_terrain=terrain,
                     variant_preferences=replace(
-                        self.preferences_provider() or VariantPreferences(),
+                        preferences,
                         week_formats=planned_work_seconds(
                             self.db,
                             self.athlete_profile_id,
@@ -257,6 +258,7 @@ class SessionSwapService:
                     proposal=proposal,
                     planning_importance=importance.value,
                     vma_kmh=_usable_vma(physiology),
+                    long_run_speed_kmh=preferences.long_run_speed_kmh,
                 ),
                 planning_key=session.planning_key or "swap",
             )

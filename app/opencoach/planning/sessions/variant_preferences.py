@@ -31,6 +31,8 @@ class VariantPreferences:
     recent_sessions: Mapping[str, int] | None = field(default=None, hash=False)
     # Durées de répétition (s) déjà prévues dans la semaine.
     week_formats: frozenset[int] = field(default_factory=frozenset)
+    # Vitesse habituelle de l'athlète en sortie longue (km-effort/h).
+    long_run_speed_kmh: float | None = None
 
     @classmethod
     def of(cls, favorites=(), avoided=(), recent_sessions=None) -> "VariantPreferences":

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from opencoach.models import Race
 from opencoach.planning.readiness.race_readiness import (
     RaceReadinessGoal,
@@ -15,6 +17,7 @@ def build_race_readiness_goals(
     *,
     primary_race: Race | None,
     training_races: tuple[Race, ...],
+    expected_minutes: Callable[[Race], float | None] | None = None,
 ) -> tuple[RaceReadinessGoal, ...]:
     """Toutes les courses planifiées, objectif compris."""
 
@@ -42,6 +45,9 @@ def build_race_readiness_goals(
                 else None
             ),
             primary=race.priority == "primary",
+            expected_minutes=(
+                expected_minutes(race) if expected_minutes is not None else None
+            ),
         )
 
     return tuple(sorted(goals.values(), key=lambda goal: goal.race_date))

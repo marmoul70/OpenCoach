@@ -34,6 +34,7 @@ import { ClimbsCard } from './ClimbsCard'
 import { ActivityWeatherCard } from './ActivityWeatherCard'
 import { CoachAnalysisCard } from './CoachAnalysisCard'
 import { FuelCard } from '../../nutrition/stock/FuelCard'
+import { ExportGpxButton } from './ExportGpxButton'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { MissingDetailNotice } from './MissingDetailNotice'
 import { CARD, CARD_TITLE } from './styles'
@@ -169,6 +170,9 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
                 </span>
               )}
             </div>
+            {chart.some(point => point.latitude != null && point.longitude != null) && (
+              <ExportGpxButton key={detail.id} activityId={detail.id} title={detail.name} />
+            )}
           </header>
 
           {detail.detail?.available && (

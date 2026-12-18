@@ -74,6 +74,13 @@ class RegularityResponse(BaseModel):
     active_days: int
 
 
+class TotalsResponse(BaseModel):
+    activities: int
+    distance_km: float
+    races: int
+    first_activity: str | None = None
+
+
 class YearBestResponse(BaseModel):
     label: str
     distance_m: float

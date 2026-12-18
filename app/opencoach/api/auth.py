@@ -144,6 +144,7 @@ class AccountResponse(
     email: str
     active: bool
     is_admin: bool = False
+    created_at: str | None = None
 
 
 class UpdateAccountRequest(
@@ -776,6 +777,7 @@ def get_account(
             email=user.email,
             active=user.active,
             is_admin=user.is_admin,
+            created_at=user.created_at.date().isoformat() if user.created_at else None,
         )
 
     finally:
@@ -857,6 +859,7 @@ def update_account(
             email=user.email,
             active=user.active,
             is_admin=user.is_admin,
+            created_at=user.created_at.date().isoformat() if user.created_at else None,
         )
 
     except HTTPException:

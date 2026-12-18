@@ -351,6 +351,8 @@ export interface AccountInfo {
   email: string
   active: boolean
   is_admin: boolean
+  /** Date de création du compte (AAAA-MM-JJ). */
+  created_at?: string | null
 }
 
 

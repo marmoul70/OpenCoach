@@ -149,3 +149,38 @@ def test_routes_regularite_et_meilleurs_temps():
     finally:
         app.dependency_overrides.clear()
         engine.dispose()
+
+
+def test_totaux_depuis_le_debut():
+    from fastapi.testclient import TestClient
+    from sqlalchemy.pool import StaticPool
+
+    from opencoach.api.app import app
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id
+    from opencoach.database.models.race import Race
+    from opencoach.database.session import get_db
+
+    engine = create_engine("sqlite+pysqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        pid = _profile(session)
+        _run(session, pid, datetime(2025, 4, 1, 8), 300, km=10)
+        _run(session, pid, datetime(2026, 4, 1, 8), 300, km=5)
+        # Même sortie reçue d'Intervals : comptée une fois.
+        _run(session, pid, datetime(2026, 4, 1, 8, 1), 300, provider="intervals", km=5)
+        for status in ("completed", "abandoned", "planned"):
+            session.add(Race(id=uuid4(), athlete_profile_id=pid, name="Course", date=date(2026, 5, 1), location="", race_type="trail", priority="B", distance_km=20.0, status=status))
+        session.commit()
+
+    def _db():
+        with Session(engine) as session:
+            yield session
+
+    app.dependency_overrides[get_db] = _db
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: pid
+    try:
+        totals = TestClient(app).get("/api/training-stats/totals").json()
+        assert totals == {"activities": 2, "distance_km": 15.0, "races": 2, "first_activity": "2025-04-01"}
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()

@@ -1,1345 +1,255 @@
-import {
-  Camera,
-  Check,
-  Pencil,
-  Trash2,
-  UserRound,
-} from 'lucide-react'
+/**
+ * Profil perso : la carte d'identité. Carte nuit (photo, nom, âge,
+ * anniversaire, chiffres depuis le début), puis Toi, Ton compte (identifiant
+ * en lecture seule, e-mail), Sécurité (code PIN, appareils) et des raccourcis.
+ * Chaque « Modifier » ouvre son formulaire dans un panneau latéral.
+ */
 
-import {
-  useState,
-  type ChangeEvent,
-  type ReactNode,
-} from 'react'
+import { AtSign, BellRing, BookOpen, Cake, ChevronRight, HeartPulse, KeyRound, MonitorSmartphone, Pencil, Settings, UserRound, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 
-import {
-  updateAthleteProfile,
-  useAthleteProfile,
-} from '../../core/profile'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { useToast } from '../../components/ui/ToastProvider'
+import { useAthleteProfile } from '../../core/profile'
+import { fetchAccount, logoutAllDevices, type AccountInfo } from '../auth/api'
+import { fetchNotificationKinds } from '../notifications/notificationPreferencesApi'
 
-import {
-  AccountIdentitySection,
-} from '../auth/AccountIdentityCard'
+import { Avatar } from './personal/Avatar'
+import { ageOn, formatDay, fullName, genderLabel, memberSince, nextBirthday } from './personal/identity'
+import { EmailPanel, IdentityPanel, PinPanel } from './personal/PersonalPanels'
 
-import {
-  AccountSecurityCard,
-} from '../auth/AccountSecurityCard'
+type PanelKey = 'identity' | 'email' | 'pin'
 
-const MAX_AVATAR_SIZE =
-  2 * 1024 * 1024
+interface Totals {
+  activities: number
+  distance_km: number
+  races: number
+  first_activity?: string | null
+}
 
-const AVATAR_ACCEPTED_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-]
+const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
 
+function goTo(path: string) {
+  window.history.pushState(null, '', path)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}
 
-function readAvatarFile(
-  file: File,
-): Promise<string> {
-  return new Promise(
-    (resolve, reject) => {
-      if (
-        !AVATAR_ACCEPTED_TYPES
-          .includes(file.type)
-      ) {
-        reject(
-          new Error(
-            'Format non pris en charge. '
-            + 'Utilise une image JPG, PNG ou WebP.',
-          ),
-        )
-
-        return
-      }
-
-      if (
-        file.size
-        > MAX_AVATAR_SIZE
-      ) {
-        reject(
-          new Error(
-            "L'image ne doit pas dépasser 2 Mo.",
-          ),
-        )
-
-        return
-      }
-
-      const reader =
-        new FileReader()
-
-      reader.onload = () => {
-        if (
-          typeof reader.result
-          !== 'string'
-        ) {
-          reject(
-            new Error(
-              "Impossible de lire l'image.",
-            ),
-          )
-
-          return
-        }
-
-        resolve(
-          reader.result,
-        )
-      }
-
-      reader.onerror = () => {
-        reject(
-          new Error(
-            "Impossible de lire l'image.",
-          ),
-        )
-      }
-
-      reader.readAsDataURL(
-        file,
-      )
-    },
+function EditButton({ onClick, label, text = 'Modifier', night = false }: { onClick: () => void, label: string, text?: string, night?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition ${night ? 'bg-white/10 text-[#dfe5f3] hover:bg-white/15' : 'border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-accent)] hover:border-[var(--oc-accent)]'}`}
+    >
+      <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> {text}
+    </button>
   )
 }
 
-
-export function PersonalProfile() {
-  const profile =
-    useAthleteProfile()
-
-  const [
-    editing,
-    setEditing,
-  ] = useState(false)
-
-  const [
-    firstName,
-    setFirstName,
-  ] = useState(
-    profile.identity.firstName,
-  )
-
-  const [
-    lastName,
-    setLastName,
-  ] = useState(
-    profile.identity.lastName,
-  )
-
-  const [
-    birthDate,
-    setBirthDate,
-  ] = useState(
-    profile.identity.birthDate,
-  )
-
-  const [
-    gender,
-    setGender,
-  ] = useState(
-    profile.identity.gender
-    ?? 'unspecified',
-  )
-
-  const [
-    avatar,
-    setAvatar,
-  ] = useState(
-    profile.identity.avatar
-    ?? '',
-  )
-
-  const [
-    avatarError,
-    setAvatarError,
-  ] = useState<
-    string | null
-  >(null)
-
-  const [
-    saved,
-    setSaved,
-  ] = useState(false)
-
-
-  async function handleAvatarChange(
-    event:
-      ChangeEvent<HTMLInputElement>,
-  ) {
-    const file =
-      event.target.files?.[0]
-
-    if (!file) {
-      return
-    }
-
-    setAvatarError(null)
-
-    try {
-      const dataUrl =
-        await readAvatarFile(
-          file,
-        )
-
-      setAvatar(dataUrl)
-    } catch (reason: unknown) {
-      setAvatarError(
-        reason instanceof Error
-          ? reason.message
-          : (
-              "Impossible de charger "
-              + "l'image."
-            ),
-      )
-    }
-
-    event.target.value = ''
-  }
-
-
-  async function handleSave() {
-    await updateAthleteProfile(
-      currentProfile => ({
-        ...currentProfile,
-
-        identity: {
-          ...currentProfile
-            .identity,
-
-          firstName:
-            firstName.trim(),
-
-          lastName:
-            lastName.trim(),
-
-          birthDate,
-          gender,
-
-          avatar:
-            avatar
-            || undefined,
-        },
-      }),
-    )
-
-    setEditing(false)
-    setSaved(true)
-
-    window.setTimeout(
-      () => setSaved(false),
-      2000,
-    )
-  }
-
-
-  function handleReset() {
-    setFirstName(
-      profile.identity.firstName,
-    )
-
-    setLastName(
-      profile.identity.lastName,
-    )
-
-    setBirthDate(
-      profile.identity.birthDate,
-    )
-
-    setGender(
-      profile.identity.gender
-      ?? 'unspecified',
-    )
-
-    setAvatar(
-      profile.identity.avatar
-      ?? '',
-    )
-
-    setAvatarError(null)
-    setSaved(false)
-    setEditing(false)
-  }
-
-
+function CardTitle({ children, action }: { children: ReactNode, action?: ReactNode }) {
   return (
-    <main
-      className="
-        min-h-screen
-        bg-[var(--oc-page)]
-        dark:bg-[var(--oc-page)]
-      "
-    >
-      <div
-        className="
-          mx-auto
-          max-w-[1380px]
-          px-3
-          py-4
-          sm:px-5
-          lg:px-5
-          lg:py-[18px]
-        "
-      >
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">{children}</h2>
+      {action}
+    </div>
+  )
+}
 
-        {/* HEADER */}
+function Row({ icon: Icon, label, value, action, first = false }: { icon: LucideIcon, label: string, value: ReactNode, action?: ReactNode, first?: boolean }) {
+  return (
+    <div className={`flex items-center gap-3 py-3 ${first ? '' : 'border-t border-[var(--oc-border)]'}`}>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] text-[var(--oc-muted)]">{label}</p>
+        <p className="truncate text-[15px] font-bold text-[var(--oc-text)]">{value}</p>
+      </div>
+      {action}
+    </div>
+  )
+}
 
-        <header
-          className="
-            mb-4
-          "
-        >
-          <p
-            className="
-              oc-page-eyebrow
-            "
-          >
-            Compte
-          </p>
-
-          <h1
-            className="
-              oc-page-title
-            "
-          >
-            Profil personnel
-          </h1>
-
-          <p
-            className="
-              oc-page-description
-            "
-          >
-            Ton identité et ta photo
-            utilisées dans OpenCoach.
-          </p>
-        </header>
-
-
-
-        {/* IDENTITY CARD */}
-
-        <section
-          className="
-            overflow-hidden
-            rounded-[14px]
-            border
-            border-[var(--oc-border)]
-            bg-[var(--oc-surface)]
-            shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-           
-           
-          "
-        >
-
-          {/* HERO */}
-
-          <div
-            className="
-              relative
-              overflow-hidden
-              border-b
-              border-[var(--oc-border)]
-              px-4
-              py-5
-             
-              sm:px-5
-            "
-          >
-            <div
-              className="
-                pointer-events-none
-                absolute
-                -right-16
-                -top-24
-                h-52
-                w-52
-                rounded-full
-                bg-[var(--oc-accent-soft)]
-                blur-3xl
-               
-              "
-            />
-
-            <div
-              className="
-                relative
-                flex
-                items-center
-                gap-4
-              "
-            >
-              <AvatarPreview
-                firstName={
-                  firstName
-                }
-                lastName={
-                  lastName
-                }
-                avatar={
-                  avatar
-                }
-              />
-
-              <div
-                className="
-                  min-w-0
-                  flex-1
-                "
-              >
-                <p
-                  className="
-                    break-words
-                    text-[18px]
-                    font-bold
-                    leading-tight
-                    tracking-[-0.025em]
-                    text-[var(--oc-text)]
-                   
-                  "
-                >
-                  {
-                    fullName(
-                      firstName,
-                      lastName,
-                    )
-                  }
-                </p>
-
-                <p
-                  className="
-                    mt-1
-                    text-[13px]
-                    text-[var(--oc-muted)]
-                   
-                  "
-                >
-                  {
-                    identitySummary(
-                      birthDate,
-                      gender,
-                    )
-                  }
-                </p>
-
-                {saved && (
-                  <div
-                    className="
-                      mt-2
-                      inline-flex
-                      items-center
-                      gap-1
-                      rounded-full
-                      bg-[var(--oc-accent-soft)]
-                      px-2
-                      py-1
-                      text-[13px]
-                      font-semibold
-                      text-[var(--oc-accent)]
-                     
-                     
-                    "
-                  >
-                    <Check
-                      className="
-                        h-3
-                        w-3
-                      "
-                    />
-
-                    Enregistré
-                  </div>
-                )}
-              </div>
-
-
-              {!editing && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setEditing(
-                      true,
-                    )
-                  }
-                  className="
-                    flex
-                    h-8
-                    shrink-0
-                    items-center
-                    gap-1.5
-                    rounded-[8px]
-                    border
-                    border-[var(--oc-border)]
-                    px-2.5
-                    text-[13px]
-                    font-semibold
-                    text-[var(--oc-muted)]
-                    transition
-                    hover:bg-[var(--oc-surface-hover)]
-                    hover:text-[var(--oc-text)]
-                   
-                   
-                   
-                   
-                  "
-                >
-                  <Pencil
-                    className="
-                      h-3
-                      w-3
-                    "
-                  />
-
-                  Modifier
-                </button>
-              )}
-            </div>
-          </div>
-
-
-          {!editing ? (
-
-            /* ==============================
-               READ MODE
-               ============================== */
-
-            <div
-              className="
-                grid
-                grid-cols-2
-                divide-x
-                divide-y
-                divide-[var(--oc-border)]
-               
-                sm:grid-cols-4
-                sm:divide-y-0
-              "
-            >
-              <IdentityMetric
-                label="Prénom"
-                value={
-                  firstName
-                  || '—'
-                }
-              />
-
-              <IdentityMetric
-                label="Nom"
-                value={
-                  lastName
-                  || '—'
-                }
-              />
-
-              <IdentityMetric
-                label="Naissance"
-                value={
-                  formatBirthDate(
-                    birthDate,
-                  )
-                }
-              />
-
-              <IdentityMetric
-                label="Sexe"
-                value={
-                  genderLabel(
-                    gender,
-                  )
-                }
-              />
-            </div>
-
-          ) : (
-
-            /* ==============================
-               EDIT MODE
-               ============================== */
-
-            <div
-              className="
-                p-4
-                sm:p-5
-              "
-            >
-
-              {/* AVATAR EDIT */}
-
-              <div
-                className="
-                  flex
-                  flex-col
-                  gap-3
-                  rounded-[11px]
-                  border
-                  border-[var(--oc-border)]
-                  bg-[var(--oc-surface-muted)]
-                  p-3
-                 
-                 
-                  sm:flex-row
-                  sm:items-center
-                "
-              >
-                <div
-                  className="
-                    flex
-                    h-9
-                    w-9
-                    shrink-0
-                    items-center
-                    justify-center
-                    rounded-[9px]
-                    bg-[var(--oc-accent-soft)]
-                    text-[var(--oc-accent)]
-                   
-                   
-                  "
-                >
-                  <Camera
-                    className="
-                      h-4
-                      w-4
-                    "
-                  />
-                </div>
-
-                <div className="flex-1">
-                  <p
-                    className="
-                      text-[13px]
-                      font-semibold
-                      text-[var(--oc-text)]
-                     
-                    "
-                  >
-                    Photo de profil
-                  </p>
-
-                  <p
-                    className="
-                      mt-0.5
-                      text-[13px]
-                      text-[var(--oc-muted)]
-                     
-                    "
-                  >
-                    JPG, PNG ou WebP
-                    · 2 Mo maximum
-                  </p>
-                </div>
-
-                <div
-                  className="
-                    flex
-                    gap-1.5
-                  "
-                >
-                  <label
-                    className="
-                      flex
-                      h-8
-                      cursor-pointer
-                      items-center
-                      gap-1.5
-                      rounded-[8px]
-                      bg-[var(--oc-accent)]
-                      px-2.5
-                      text-[13px]
-                      font-semibold
-                      text-white
-                      transition
-                      hover:bg-[var(--oc-accent-hover)]
-                    "
-                  >
-                    <Camera
-                      className="
-                        h-3
-                        w-3
-                      "
-                    />
-
-                    Choisir
-
-                    <input
-                      type="file"
-                      accept="
-                        image/jpeg,
-                        image/png,
-                        image/webp
-                      "
-                      className="hidden"
-                      onChange={
-                        handleAvatarChange
-                      }
-                    />
-                  </label>
-
-                  {avatar && (
-                    <button
-                      type="button"
-                      aria-label="
-                        Supprimer la photo
-                      "
-                      onClick={() => {
-                        setAvatar('')
-                        setAvatarError(
-                          null,
-                        )
-                      }}
-                      className="
-                        flex
-                        h-8
-                        w-8
-                        items-center
-                        justify-center
-                        rounded-[8px]
-                        text-[var(--oc-muted)]
-                        transition
-                        hover:bg-red-50
-                        hover:text-red-500
-                        dark:hover:bg-red-500/[0.07]
-                      "
-                    >
-                      <Trash2
-                        className="
-                          h-3.5
-                          w-3.5
-                        "
-                      />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-
-              {avatarError && (
-                <div
-                  className="
-                    mt-2
-                    rounded-[8px]
-                    border
-                    border-red-500/15
-                    bg-red-50
-                    px-2.5
-                    py-2
-                    text-[13px]
-                    text-red-600
-                    dark:bg-red-500/[0.06]
-                    dark:text-red-400
-                  "
-                >
-                  {avatarError}
-                </div>
-              )}
-
-
-              {/* FORM */}
-
-              <div
-                className="
-                  mt-4
-                  grid
-                  gap-3
-                  sm:grid-cols-2
-                "
-              >
-                <ModernField
-                  label="Prénom"
-                  value={
-                    firstName
-                  }
-                  onChange={
-                    setFirstName
-                  }
-                  placeholder="Prénom"
-                />
-
-                <ModernField
-                  label="Nom"
-                  value={
-                    lastName
-                  }
-                  onChange={
-                    setLastName
-                  }
-                  placeholder="Nom"
-                />
-
-                <ModernField
-                  label="Date de naissance"
-                  type="date"
-                  value={
-                    birthDate
-                  }
-                  onChange={
-                    setBirthDate
-                  }
-                />
-
-                <GenderField
-                  value={
-                    gender
-                  }
-                  onChange={
-                    setGender
-                  }
-                />
-              </div>
-
-
-              {/* ACTIONS */}
-
-              <div
-                className="
-                  mt-4
-                  flex
-                  justify-end
-                  gap-2
-                  border-t
-                  border-[var(--oc-border)]
-                  pt-3
-                 
-                "
-              >
-                <button
-                  type="button"
-                  onClick={
-                    handleReset
-                  }
-                  className="
-                    h-8
-                    rounded-[8px]
-                    px-3
-                    text-[13px]
-                    font-semibold
-                    text-[var(--oc-muted)]
-                    transition
-                    hover:bg-[var(--oc-surface-hover)]
-                    hover:text-[var(--oc-text-secondary)]
-                   
-                   
-                  "
-                >
-                  Annuler
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    void handleSave()
-                  }
-                  className="
-                    h-8
-                    rounded-[8px]
-                    bg-[var(--oc-accent)]
-                    px-3
-                    text-[13px]
-                    font-semibold
-                    text-white
-                    transition
-                    hover:bg-[var(--oc-accent-hover)]
-                  "
-                >
-                  Enregistrer
-                </button>
-              </div>
-            </div>
-          )}
-
-          <AccountIdentitySection />
-        </section>
-
-        <div className="mt-4">
-          <AccountSecurityCard />
+function BirthdayLine({ birthDate, firstName, notified }: { birthDate: string, firstName: string, notified: boolean | null }) {
+  const next = nextBirthday(birthDate, new Date())
+  if (!next) {
+    return (
+      <p className="mt-4 flex items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.07] px-3.5 py-3 text-[14px] text-[#d8deee]">
+        <Cake className="h-5 w-5 shrink-0 text-[#c3cce4]" aria-hidden="true" />
+        Ajoute ta date de naissance : OpenCoach te souhaitera ton anniversaire.
+      </p>
+    )
+  }
+  if (next.days === 0) {
+    return (
+      <div className="mt-4 flex items-center gap-3 rounded-[14px] border border-[rgba(255,190,120,0.35)] bg-[linear-gradient(90deg,rgba(255,176,92,0.22),rgba(255,255,255,0.06))] px-3.5 py-3">
+        <Cake className="h-6 w-6 shrink-0 text-[#ffc27a]" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="text-[16px] font-extrabold">Joyeux anniversaire{firstName.trim() ? ` ${firstName.trim()}` : ''} !</p>
+          <p className="text-[13px] text-[#d8deee]">{next.age} ans aujourd’hui. Une belle sortie pour fêter ça ?</p>
         </div>
       </div>
+    )
+  }
+  return (
+    <div className="mt-4 flex items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.07] px-3.5 py-3">
+      <Cake className="h-5 w-5 shrink-0 text-[#c3cce4]" aria-hidden="true" />
+      <p className="min-w-0 flex-1 text-[14px] text-[#d8deee]">
+        {next.days === 1 ? 'Ton anniversaire, c’est demain' : <>Ton anniversaire dans <b className="text-white">{next.days} jours</b></>}, le {formatDay(next.date, false)}
+      </p>
+      {notified !== null && <span className="shrink-0 text-[13px] text-[#a9b6d6]">{notified ? 'notif. activée' : 'notif. coupée'}</span>}
+    </div>
+  )
+}
+
+export function PersonalProfile() {
+  const profile = useAthleteProfile()
+  const { toast } = useToast()
+  const [panel, setPanel] = useState<PanelKey | null>(null)
+  const [account, setAccount] = useState<AccountInfo | null>(null)
+  const [totals, setTotals] = useState<Totals | null>(null)
+  const [notified, setNotified] = useState<boolean | null>(null)
+  const [confirmLogout, setConfirmLogout] = useState(false)
+  const [revoking, setRevoking] = useState(false)
+  const close = () => setPanel(null)
+
+  useEffect(() => {
+    let alive = true
+    fetchAccount().then(value => { if (alive) setAccount(value) }).catch(() => undefined)
+    fetch('/api/training-stats/totals', { credentials: 'same-origin' })
+      .then(response => (response.ok ? response.json() as Promise<Totals> : null))
+      .then(value => { if (alive && value) setTotals(value) })
+      .catch(() => undefined)
+    fetchNotificationKinds()
+      .then(kinds => { if (alive) setNotified(kinds.find(kind => kind.key === 'birthday')?.enabled ?? null) })
+      .catch(() => undefined)
+    return () => { alive = false }
+  }, [])
+
+  const identity = profile.identity
+  const age = ageOn(identity.birthDate, new Date())
+  // Les sorties importées peuvent précéder le compte : la plus ancienne date l'emporte.
+  const start = [account?.created_at, totals?.first_activity].filter((value): value is string => Boolean(value)).sort()[0]
+  const since = memberSince(start)
+  const subtitle = [age != null ? `${age} ans` : null, since ? `suivi depuis ${since}` : null].filter(Boolean).join(' · ')
+
+  const logoutEverywhere = async () => {
+    setRevoking(true)
+    try {
+      await logoutAllDevices()
+      window.location.reload()
+    } catch (reason) {
+      setRevoking(false)
+      setConfirmLogout(false)
+      toast({ type: 'error', title: 'Déconnexion impossible', message: reason instanceof Error ? reason.message : undefined })
+    }
+  }
+
+  const figures: [string, string][] = totals
+    ? [['Sorties', totals.activities.toLocaleString('fr-FR')], ['Kilomètres', Math.round(totals.distance_km).toLocaleString('fr-FR')], ['Courses', totals.races.toLocaleString('fr-FR')]]
+    : []
+
+  return (
+    <main className="mx-auto max-w-[1380px] space-y-4 px-3 py-4 pb-10 sm:px-5 lg:space-y-5 lg:py-[18px]">
+      <header>
+        <p className="oc-page-eyebrow">Compte</p>
+        <h1 className="oc-page-title">Profil perso</h1>
+      </header>
+
+      <section
+        aria-label="Ta carte"
+        className="relative overflow-hidden rounded-[20px] bg-[#141a2b] px-4 py-5 text-white sm:px-6 lg:px-7 lg:py-6"
+        style={{ backgroundImage: 'radial-gradient(520px 320px at 92% 0%, rgba(91,131,255,0.42), transparent 70%)' }}
+      >
+        <div className="flex items-center gap-4">
+          <Avatar firstName={identity.firstName} lastName={identity.lastName} avatar={identity.avatar} size={68} />
+          <div className="min-w-0 flex-1">
+            <p className="break-words text-[24px] font-extrabold leading-[1.1] tracking-[-0.035em] lg:text-[30px]">{fullName(identity.firstName, identity.lastName)}</p>
+            {subtitle && <p className="mt-1 text-[14px] text-[#c3cce4]">{subtitle}</p>}
+          </div>
+          <span className="self-start"><EditButton onClick={() => setPanel('identity')} label="Modifier ton identité et ta photo" night /></span>
+        </div>
+        <BirthdayLine birthDate={identity.birthDate} firstName={identity.firstName} notified={notified} />
+        {figures.length > 0 && (
+          <dl className="mt-3 grid grid-cols-3 gap-2">
+            {figures.map(([label, value]) => (
+              <div key={label} className="min-w-0 rounded-[12px] border border-white/10 bg-white/[0.07] px-3 py-2.5">
+                <dt className="text-[13px] text-[#a9b6d6]">{label}</dt>
+                <dd className="text-[18px] font-extrabold tracking-[-0.03em] tabular-nums lg:text-[20px]">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2 lg:gap-5">
+        <div className="space-y-4 lg:space-y-5">
+          <section className={CARD} aria-label="Toi">
+            <CardTitle action={<EditButton onClick={() => setPanel('identity')} label="Modifier ton identité" />}>Toi</CardTitle>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
+              {([['Prénom', identity.firstName || '—'], ['Nom', identity.lastName || '—'], ['Naissance', formatDay(identity.birthDate)], ['Sexe', genderLabel(identity.gender)]] as const).map(([label, value]) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-[13px] text-[var(--oc-muted)]">{label}</dt>
+                  <dd className="break-words text-[16px] font-bold text-[var(--oc-text)]">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-[13px] text-[var(--oc-muted)]">Ta date de naissance sert à te souhaiter ton anniversaire, le jour même.</p>
+          </section>
+
+          <section className={CARD} aria-label="Ton compte">
+            <CardTitle>Ton compte</CardTitle>
+            <div className="mt-1">
+              <Row first icon={UserRound} label="Identifiant de connexion" value={<span className="font-mono">{account?.username ?? '—'}</span>} action={<span className="shrink-0 text-[13px] text-[var(--oc-muted)]">Non modifiable</span>} />
+              <Row icon={AtSign} label="E-mail" value={account?.email || '—'} action={account ? <EditButton onClick={() => setPanel('email')} label="Modifier ton adresse e-mail" /> : undefined} />
+            </div>
+          </section>
+        </div>
+
+        <div className="space-y-4 lg:space-y-5">
+          <section className={CARD} aria-label="Sécurité">
+            <CardTitle>Sécurité</CardTitle>
+            <div className="mt-1">
+              <Row first icon={KeyRound} label="Code PIN" value="••••••" action={<EditButton onClick={() => setPanel('pin')} label="Changer ton code PIN" text="Changer" />} />
+              <Row
+                icon={MonitorSmartphone}
+                label="Appareils connectés"
+                value="Tous tes appareils"
+                action={<button type="button" onClick={() => setConfirmLogout(true)} className="oc-tap shrink-0 text-[13px] font-semibold text-[#c2570c] hover:underline">Déconnecter</button>}
+              />
+            </div>
+          </section>
+
+          <nav className={CARD} aria-label="Aller plus loin">
+            <CardTitle>Aller plus loin</CardTitle>
+            <ul className="mt-1">
+              {([[HeartPulse, 'Profil sportif', '/profile/sport'], [BellRing, 'Notifications', '/settings?section=notifications'], [Settings, 'Réglages', '/settings'], [BookOpen, 'Documentation', '/help']] as const).map(([Icon, label, path], index) => (
+                <li key={path} className={index ? 'border-t border-[var(--oc-border)]' : ''}>
+                  <a href={path} onClick={event => { event.preventDefault(); goTo(path) }} className="flex items-center gap-3 py-2.5 text-[15px] font-semibold text-[var(--oc-text)]">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+                    <span className="flex-1">{label}</span>
+                    <ChevronRight className="h-4 w-4 text-[var(--oc-muted)]" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </div>
+
+      {panel === 'identity' && <IdentityPanel profile={profile} onClose={close} />}
+      {panel === 'email' && account && <EmailPanel email={account.email} onClose={close} onSaved={email => setAccount({ ...account, email })} />}
+      {panel === 'pin' && <PinPanel username={account?.username ?? ''} onClose={close} />}
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Déconnecter tous les appareils ?"
+        confirmLabel="Déconnecter"
+        tone="danger"
+        busy={revoking}
+        onConfirm={() => { void logoutEverywhere() }}
+        onCancel={() => setConfirmLogout(false)}
+      >
+        OpenCoach se ferme partout, y compris ici. Tu te reconnectes avec ton identifiant et ton code PIN.
+      </ConfirmDialog>
     </main>
   )
-}
-
-
-function AvatarPreview({
-  firstName,
-  lastName,
-  avatar,
-}: {
-  firstName: string
-  lastName: string
-  avatar: string
-}) {
-  if (avatar) {
-    return (
-      <div
-        className="
-          h-[64px]
-          w-[64px]
-          shrink-0
-          overflow-hidden
-          rounded-full
-          border
-          border-[var(--oc-border)]
-          bg-[var(--oc-surface-muted)]
-          shadow-sm
-         
-        "
-      >
-        <img
-          src={avatar}
-          alt="
-            Aperçu de l'avatar
-          "
-          className="
-            h-full
-            w-full
-            object-cover
-          "
-        />
-      </div>
-    )
-  }
-
-  return (
-    <div
-      className="
-        flex
-        h-[64px]
-        w-[64px]
-        shrink-0
-        items-center
-        justify-center
-        rounded-full
-        bg-[var(--oc-accent)]
-        text-white
-        shadow-sm
-      "
-    >
-      {
-        firstName
-        || lastName
-          ? (
-              <span
-                className="
-                  text-[17px]
-                  font-bold
-                  tracking-[-0.02em]
-                "
-              >
-                {
-                  getInitials(
-                    firstName,
-                    lastName,
-                  )
-                }
-              </span>
-            )
-          : (
-              <UserRound
-                className="
-                  h-6
-                  w-6
-                "
-              />
-            )
-      }
-    </div>
-  )
-}
-
-
-function IdentityMetric({
-  label,
-  value,
-}: {
-  label: string
-  value: string
-}) {
-  return (
-    <div
-      className="
-        min-w-0
-        px-3
-        py-3
-        text-center
-        sm:px-4
-      "
-    >
-      <p
-        className="
-          truncate
-          text-[13px]
-          font-semibold
-          text-[var(--oc-text)]
-         
-        "
-      >
-        {value}
-      </p>
-
-      <p
-        className="
-          mt-1
-          text-[13px]
-          font-semibold
-                              text-[var(--oc-muted)]
-         
-        "
-      >
-        {label}
-      </p>
-    </div>
-  )
-}
-
-
-function ModernField({
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = 'text',
-}: {
-  label: ReactNode
-  value: string
-  onChange:
-    (value: string) => void
-  placeholder?: string
-  type?: string
-}) {
-  return (
-    <label>
-      <span
-        className="
-          mb-1.5
-          block
-          text-[13px]
-          font-semibold
-                              text-[var(--oc-muted)]
-         
-        "
-      >
-        {label}
-      </span>
-
-      <input
-        type={type}
-        value={value}
-        placeholder={
-          placeholder
-        }
-        onChange={
-          event =>
-            onChange(
-              event.target.value,
-            )
-        }
-        className="
-          h-10
-          w-full
-          rounded-[9px]
-          border
-          border-[var(--oc-border)]
-          bg-[var(--oc-surface-muted)]
-          px-3
-          text-[13px]
-          font-medium
-          text-[var(--oc-text)]
-          outline-none
-          transition
-          placeholder:text-[var(--oc-muted-soft)]
-          focus:border-[var(--oc-accent)]/30
-          focus:ring-2
-          focus:ring-[var(--oc-accent)]/20
-         
-         
-         
-          dark:placeholder:text-[var(--oc-text-secondary)]
-        "
-      />
-    </label>
-  )
-}
-
-
-function GenderField({
-  value,
-  onChange,
-}: {
-  value: string
-  onChange:
-    (
-      value:
-        | 'male'
-        | 'female'
-        | 'other'
-        | 'unspecified',
-    ) => void
-}) {
-  const options = [
-    {
-      value: 'male',
-      label: 'Homme',
-    },
-    {
-      value: 'female',
-      label: 'Femme',
-    },
-    {
-      value: 'other',
-      label: 'Autre',
-    },
-    {
-      value:
-        'unspecified',
-      label:
-        'Non renseigné',
-    },
-  ] as const
-
-  return (
-    <div>
-      <p
-        className="
-          mb-1.5
-          text-[13px]
-          font-semibold
-                              text-[var(--oc-muted)]
-         
-        "
-      >
-        Sexe
-      </p>
-
-      <div
-        className="
-          grid
-          grid-cols-2
-          gap-1
-        "
-      >
-        {options.map(
-          option => {
-            const active =
-              value
-              === option.value
-
-            return (
-              <button
-                key={
-                  option.value
-                }
-                type="button"
-                onClick={() =>
-                  onChange(
-                    option.value,
-                  )
-                }
-                className={[
-                  (
-                    'h-[19px] '
-                    + 'rounded-[6px] '
-                    + 'border '
-                    + 'text-[13px] '
-                    + 'font-semibold '
-                    + 'transition'
-                  ),
-                  active
-                    ? (
-                        'border-[var(--oc-accent)]/30 '
-                        + 'bg-[var(--oc-accent-soft)] '
-                        + 'text-[var(--oc-accent)] '
-                        + ' '
-                        + ''
-                      )
-                    : (
-                        'border-[var(--oc-border)] '
-                        + 'bg-[var(--oc-surface-muted)] '
-                        + 'text-[var(--oc-muted)] '
-                        + ' '
-                        + ''
-                      ),
-                ].join(' ')}
-              >
-                {option.label}
-              </button>
-            )
-          },
-        )}
-      </div>
-    </div>
-  )
-}
-
-
-function fullName(
-  firstName: string,
-  lastName: string,
-): string {
-  const value = [
-    firstName.trim(),
-    lastName.trim(),
-  ]
-    .filter(Boolean)
-    .join(' ')
-
-  return value
-    || 'Profil OpenCoach'
-}
-
-
-function getInitials(
-  firstName: string,
-  lastName: string,
-): string {
-  const initials =
-    `${
-      firstName
-        .trim()
-        .charAt(0)
-    }${
-      lastName
-        .trim()
-        .charAt(0)
-    }`
-      .toUpperCase()
-
-  return initials
-    || 'OC'
-}
-
-
-function genderLabel(
-  value: string,
-): string {
-  switch (value) {
-    case 'male':
-      return 'Homme'
-
-    case 'female':
-      return 'Femme'
-
-    case 'other':
-      return 'Autre'
-
-    default:
-      return 'Non renseigné'
-  }
-}
-
-
-function formatBirthDate(
-  value: string,
-): string {
-  if (!value) {
-    return '—'
-  }
-
-  const date =
-    new Date(
-      `${value}T12:00:00`,
-    )
-
-  if (
-    Number.isNaN(
-      date.getTime(),
-    )
-  ) {
-    return value
-  }
-
-  return (
-    new Intl.DateTimeFormat(
-      'fr-FR',
-      {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-      },
-    )
-      .format(date)
-  )
-}
-
-
-function identitySummary(
-  birthDate: string,
-  gender: string,
-): string {
-  const values:
-    string[] = []
-
-  const age =
-    calculateAge(
-      birthDate,
-    )
-
-  if (
-    age !== undefined
-  ) {
-    values.push(
-      `${age} ans`,
-    )
-  }
-
-  if (
-    gender
-    !== 'unspecified'
-  ) {
-    values.push(
-      genderLabel(
-        gender,
-      ),
-    )
-  }
-
-  return values.length
-    ? values.join(' · ')
-    : 'Profil personnel OpenCoach'
-}
-
-
-function calculateAge(
-  value: string,
-): number | undefined {
-  if (!value) {
-    return undefined
-  }
-
-  const birth =
-    new Date(
-      `${value}T12:00:00`,
-    )
-
-  if (
-    Number.isNaN(
-      birth.getTime(),
-    )
-  ) {
-    return undefined
-  }
-
-  const today =
-    new Date()
-
-  let age =
-    today.getFullYear()
-    - birth.getFullYear()
-
-  const month =
-    today.getMonth()
-    - birth.getMonth()
-
-  if (
-    month < 0
-    || (
-      month === 0
-      && today.getDate()
-      < birth.getDate()
-    )
-  ) {
-    age -= 1
-  }
-
-  return age
 }

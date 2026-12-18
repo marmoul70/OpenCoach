@@ -25,6 +25,7 @@ from opencoach.schemas.training_stats import (
     BestEffortsResponse,
     RegularityDayResponse,
     RegularityResponse,
+    TotalsResponse,
     YearBestResponse,
     FitnessPointResponse,
     TrainingStatsResponse,
@@ -215,6 +216,39 @@ def get_feeling_load(
     return FeelingLoadResponse(
         days=[FeelingLoadDayResponse(**asdict(day)) for day in series],
         insight=feeling_load_insight(series),
+    )
+
+
+@router.get(
+    "/totals",
+    response_model=TotalsResponse,
+)
+def get_totals(
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    db: Session = Depends(get_db),
+) -> TotalsResponse:
+    """Depuis le début : sorties (sans doublon entre fournisseurs), kilomètres, courses courues."""
+
+    from sqlalchemy import func, select
+
+    from opencoach.database.models.race import Race
+
+    activities = SqlActivityRepository(db).list_activities(athlete_profile_id)
+    distance = sum((activity.distance_m or 0) for activity in activities) / 1000
+    races = db.scalar(
+        select(func.count(Race.id)).where(
+            Race.athlete_profile_id == athlete_profile_id,
+            Race.status.in_(("completed", "abandoned")),
+        )
+    ) or 0
+    first = min((activity.start_at for activity in activities if activity.start_at), default=None)
+    return TotalsResponse(
+        activities=len(activities),
+        distance_km=round(distance, 1),
+        races=int(races),
+        first_activity=first.date().isoformat() if first else None,
     )
 
 

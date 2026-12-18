@@ -28,11 +28,14 @@ describe('RaceMealsSection', () => {
   it('ouvre le menu dans un panneau latéral', async () => {
     stub()
     render(<RaceMealsSection raceId="r1" startTime="13:00" />)
-    await waitFor(() => expect(screen.getByText(/dernier repas à 9 h/)).toBeTruthy())
-    expect(screen.queryByText('100 g de pâtes')).toBeNull()
+    // La carte montre le dernier repas puis le départ ; le détail reste dans le panneau.
+    await waitFor(() => expect(screen.getByText('Pâtes d’avant course')).toBeTruthy())
+    expect(screen.getByText('Départ')).toBeTruthy()
+    expect(screen.getByText('13 h')).toBeTruthy()
+    expect(screen.queryByText('Sinon : riz blanc.')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /Tes repas avant la course/ }))
     expect(screen.getByRole('dialog', { name: 'Tes repas avant la course' })).toBeTruthy()
-    expect(screen.getByText('100 g de pâtes')).toBeTruthy()
+    expect(screen.getByText(/dernier repas à 9 h/)).toBeTruthy()
     expect(screen.getByText('Sinon : riz blanc.')).toBeTruthy()
   })
 })

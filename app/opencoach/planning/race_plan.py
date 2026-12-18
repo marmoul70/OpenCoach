@@ -65,6 +65,8 @@ class RaceFuel:
     carbs_min_per_hour: int
     carbs_max_per_hour: int
     quantities: tuple[ProductQuantity, ...] = ()
+    # Plan détaillé (heures des prises), seulement avec les produits de l'athlète.
+    nutrition: RaceNutritionPlan | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -353,7 +355,7 @@ def _fuel(
         return None
     if products_plan is not None:
         carbs = products_plan.carbs_per_hour
-        return RaceFuel(carbs, carbs, products_plan.quantities)
+        return RaceFuel(carbs, carbs, products_plan.quantities, products_plan)
     low, high = _rate(race.carbohydrates_per_hour, _DEFAULT_CARBS)
     return RaceFuel(round(low), round(high))
 

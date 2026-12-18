@@ -1,93 +1,73 @@
 /**
- * Page Nutrition : objectifs par heure (glucides, eau, sodium) et produits
- * de course, sortis du profil sportif, avec les quantités prévues pour la
- * prochaine course.
+ * Page Nutrition : la prochaine course d'abord (bilan par heure, frise des
+ * prises, ce qu'il faut emporter), tes repères et tes repas d'avant course,
+ * puis ton stock de produits face au besoin de la course.
  */
 
-import { CardWatermark } from '../../components/ui/CardWatermark'
-import { ChevronRight, Flag } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { useMinWidth } from '../../core/layout/useIsDesktop'
 import { useAthleteProfile } from '../../core/profile'
-import { PageHeader } from '../../design-system/components/PageHeader'
 import { ExpiringProducts } from '../budget/ExpiringProducts'
-import { AthleteNutritionSection } from '../profile/sections/AthleteNutritionSection'
-import { fetchRacePlan } from '../races/racePlanApi'
+import { localToday, nextRace } from '../equipment/raceReady'
+import { fetchRacePlan, type RaceFuel } from '../races/racePlanApi'
 import { RaceMealsSection } from '../races/RaceDetails/RaceMealsSection'
-import { openRacePage } from '../races/raceRoute'
 import { useRaces } from '../races/raceStore'
+import { needsByProduct } from './fuelPlan'
+import { GoalsCard } from './GoalsCard'
+import { RaceFuelHero } from './RaceFuelHero'
 import { ProductsSection } from './stock/ProductsSection'
 
-function NextRaceNutrition() {
-  const { races } = useRaces()
-  const today = new Date().toISOString().slice(0, 10)
-  const next = races
-    .filter(race => race.status === 'planned' && race.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date))[0]
-  const [items, setItems] = useState<string[] | null>(null)
-
-  const nextId = next?.id
-
-  useEffect(() => {
-    if (!nextId) return
-    let active = true
-    fetchRacePlan(nextId)
-      .then(plan => {
-        if (active) setItems(plan.sections.find(section => section.title === 'Alimentation')?.items ?? [])
-      })
-      .catch(() => { if (active) setItems([]) })
-    return () => { active = false }
-  }, [nextId])
-
-  if (!next) return null
-  return (
-    <>
-    <section aria-label="Prochaine course" className="oc-watermarked rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
-      <CardWatermark variant="waves" rhythm="calm" />
-      <button type="button" onClick={() => openRacePage(next.id)} className="flex w-full items-center gap-3 text-left">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
-          <Flag className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-medium text-[var(--oc-muted)]">Pour ta prochaine course</span>
-          <span className="block truncate text-[17px] font-bold text-[var(--oc-text)]">{next.name}</span>
-        </span>
-        <ChevronRight className="h-4 w-4 text-[var(--oc-muted-soft)]" aria-hidden="true" />
-      </button>
-      {items === null && <p className="mt-3 text-[14px] text-[var(--oc-muted)]">Calcul des quantités…</p>}
-      {items !== null && items.length === 0 && (
-        <p className="mt-3 text-[14px] text-[var(--oc-muted)]">Course trop courte pour un plan d’alimentation.</p>
-      )}
-      {items !== null && items.length > 0 && (
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-[14px] text-[var(--oc-text-secondary)]">
-          {items.map(item => <li key={item}>{item}</li>)}
-        </ul>
-      )}
-    </section>
-    <RaceMealsSection raceId={next.id} startTime={next.startTime} />
-    </>
-  )
+interface FuelState {
+  raceId: string
+  fuel: RaceFuel | null
+  details: string[]
 }
 
 export function NutritionPage() {
   const profile = useAthleteProfile()
+  const { races } = useRaces()
+  const race = nextRace(races, localToday())
+  const [state, setState] = useState<FuelState | null>(null)
+  const raceId = race?.id
+  const goals = JSON.stringify(profile.nutrition ?? {})
+
+  useEffect(() => {
+    if (!raceId) return
+    let active = true
+    fetchRacePlan(raceId)
+      .then(plan => {
+        if (active) setState({ raceId, fuel: plan.fuel ?? null, details: plan.sections.find(section => section.title === 'Alimentation')?.items ?? [] })
+      })
+      .catch(() => { if (active) setState({ raceId, fuel: null, details: [] }) })
+    return () => { active = false }
+    // Recalculé quand les repères changent.
+  }, [raceId, goals])
+
+  const current = state && state.raceId === raceId ? state : null
+  const wide = useMinWidth(1024)
+  const side = (
+    <>
+      <GoalsCard nutrition={profile.nutrition ?? {}} />
+      {race && <RaceMealsSection raceId={race.id} startTime={race.startTime} />}
+    </>
+  )
 
   return (
-    <main className="oc-app-shell min-h-screen">
-      <div className="mx-auto max-w-[1120px] space-y-3 px-3 py-4 sm:px-5 lg:py-5">
-        <PageHeader
-          eyebrow="Ton ravitaillement"
-          title="Nutrition"
-          description="Tes repères par heure et tes produits : le coach calcule ce qu’il faut emporter pour chaque course."
-        />
-        <ExpiringProducts />
-        <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
-          <div className="space-y-3">
-            <AthleteNutritionSection nutrition={profile.nutrition} />
-            <NextRaceNutrition />
+    <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+      <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Nutrition</h1>
+
+      <div className="mt-4 space-y-3.5 lg:mt-5 lg:space-y-[18px]">
+        {race ? (
+          <div className="grid gap-3.5 lg:grid-cols-[1.6fr_1fr] lg:gap-[18px]">
+            <RaceFuelHero race={race} fuel={current ? current.fuel : undefined} details={current?.details ?? []} />
+            {/* Téléphone : le stock vient avant les repères et les repas (voir plus bas). */}
+            {wide && <div className="flex flex-col gap-[18px]">{side}</div>}
           </div>
-          <ProductsSection />
-        </div>
+        ) : side}
+        <ExpiringProducts />
+        <ProductsSection needs={needsByProduct(current?.fuel ?? null)} />
+        {race && !wide && side}
       </div>
     </main>
   )

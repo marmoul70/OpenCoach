@@ -166,6 +166,7 @@ def load_nutrition_products(db: Session, athlete_profile_id: UUID) -> tuple[Nutr
             sodium_mg=item.sodium_mg,
             caffeine_mg=item.caffeine_mg,
             serving_volume_ml=item.serving_volume_ml,
+            product_id=str(item.id),
         )
         for item in db.scalars(
             select(NutritionProduct)

@@ -68,7 +68,7 @@ export const GEAR_TOPICS: HelpTopic[] = [
       {
         title: 'Racheter un produit en scannant',
         steps: [
-          'Dans « Mes produits de course », touche « Scanner » et place le code-barres dans le cadre. Tu peux aussi prendre le code en photo ou taper ses chiffres.',
+          'Dans « Ton stock », touche « Scanner » (l’icône de code-barres sur téléphone) et place le code-barres dans le cadre. Tu peux aussi prendre le code en photo ou taper ses chiffres.',
           'Produit connu : la boîte et le dernier prix sont déjà remplis. Ajoute la date d’expiration, puis « Ajouter au stock ».',
           'Code inconnu : touche le produit de ta liste auquel il correspond, ou crée une nouvelle fiche. Il sera reconnu la fois suivante.',
         ],
@@ -76,14 +76,14 @@ export const GEAR_TOPICS: HelpTopic[] = [
       {
         title: 'Racheter sans scanner',
         steps: [
-          'Sur la ligne du produit, touche « J’en ai racheté ».',
+          'Sur la carte du produit, touche « Racheté ».',
           'Choisis le nombre de boîtes ou de sachets, vérifie le prix et la date. Le stock augmente et l’ancien achat reste dans ton budget.',
         ],
       },
       {
         title: 'Ajouter un nouveau produit',
         steps: [
-          'Touche « Ajouter » et choisis le type : gel, compote, barre, poudre…',
+          'Dans « Ton stock », touche « Ajouter » (le « + » sur téléphone) et choisis le type : gel, compote, barre, poudre…',
           'Recopie l’étiquette : glucides, sodium et caféine par portion. Pour une poudre, indique aussi l’eau d’une dose.',
           'Indique le contenu de la boîte. Pour une poudre : le poids du sachet et celui d’une dose, par exemple 3000 g et 90 g. Le nombre de doses est calculé.',
         ],
@@ -98,15 +98,16 @@ export const GEAR_TOPICS: HelpTopic[] = [
       },
     ],
     see: [
-      ['Pour ta prochaine course', 'Combien de gels, de compotes et de doses emporter, et à quel rythme.'],
-      ['Tes repas avant la course', 'Le menu des 48 heures avant ta prochaine course. Touche la carte pour l’ouvrir.'],
-      ['Stock', 'Ce qu’il te reste, toutes boîtes réunies. En orange à partir de deux portions. Pour une poudre, le poids restant est estimé.'],
+      ['Prochaine course', 'La carte du haut : glucides, eau et sodium par heure face à tes objectifs, puis ce qu’il faut emporter, gel de secours compris.'],
+      ['Tes prises, heure par heure', 'La frise de la course : gels en haut (en orange les caféinés, en seconde moitié), compotes et barres dessous, et un trait pour chaque flasque de boisson. « Le détail du plan » donne tout par écrit, heure par heure.'],
+      ['Tes repas avant la course', 'Le dernier repas, la collation, puis le départ. Touche la carte pour le menu complet des 48 heures.'],
+      ['Stock', 'Une carte par produit : ce qu’il te reste, toutes boîtes réunies, et une barre face à ce qu’il faut pour la prochaine course (orange s’il en manque). Un produit périmé ne compte pas. Pour une poudre, le poids restant est estimé.'],
       ['Bouton « … »', 'Corriger ou commencer à compter le stock, modifier la fiche, ranger ou supprimer le produit.'],
       ['Réunir les deux fiches', 'Proposé quand un produit est deux fois dans ta liste. Tous les achats sont gardés.'],
       ['Périmés ou bientôt', 'Les produits à finir ou à jeter. Touche « Je n’en ai plus » dans sa fiche pour arrêter l’alerte.'],
     ],
     settings: [
-      ['Objectifs par heure', 'Glucides, eau et sodium que tu supportes bien. Touche « Modifier » pour les changer.'],
+      ['Tes repères par heure', 'Glucides, eau et sodium que tu supportes bien. Touche « Modifier » pour les changer. Laissé vide, le coach prend 70 g, 600 ml et 500 mg par heure.'],
     ],
     tips: [
       'Ce que tu prends est retiré de la boîte qui expire en premier. Une boîte vide ne déclenche plus d’alerte.',
@@ -129,7 +130,7 @@ export const GEAR_TOPICS: HelpTopic[] = [
       {
         title: 'Ajouter une dépense',
         steps: [
-          'Touche « Ajouter » et choisis le type : chaussures, course, nutrition, autre dépense…',
+          'Dans « Ton stock », touche « Ajouter » (le « + » sur téléphone) et choisis le type : chaussures, course, nutrition, autre dépense…',
           'Choisis un élément existant, ou « Nouveau ».',
           'Indique le montant et la date d’achat.',
         ],

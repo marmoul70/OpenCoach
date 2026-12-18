@@ -43,6 +43,7 @@ class NutritionProductInput:
     sodium_mg: float | None = None
     caffeine_mg: float | None = None
     serving_volume_ml: float | None = None
+    product_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +51,17 @@ class ProductQuantity:
     name: str
     kind: str
     count: int
+    product_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Intake:
+    """Une prise pendant la course, en minutes depuis le départ."""
+
+    minute: int
+    kind: str
+    name: str
+    caffeine: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +70,14 @@ class RaceNutritionPlan:
     carbs_per_hour: int
     sodium_per_hour: int
     lines: tuple[str, ...]
+    # Pour la frise de la page Nutrition : objectifs retenus et heure de chaque prise.
+    minutes: int = 0
+    carbs_target: int = 0
+    sodium_target: int = 0
+    fluids_per_hour_ml: int = 0
+    schedule: tuple[Intake, ...] = ()
+    drink_minutes: tuple[int, ...] = ()
+    spare_kind: str | None = None
 
 
 def _plural(count: int, word: str) -> str:
@@ -129,6 +149,8 @@ def plan_race_nutrition(
 
     quantities: list[ProductQuantity] = []
     lines: list[str] = []
+    schedule: list[Intake] = []
+    drink_minutes: list[int] = []
     carbs = 0.0
     sodium = 0.0
 
@@ -139,7 +161,9 @@ def plan_race_nutrition(
         occasions = aid_station_count + 1 if aid_station_count else None
         wanted = carbs_needed * (1 if not solids else _DRINK_SHARE) / drink.carbohydrates_g
         doses, pattern = _powder_pattern(wanted, fills, occasions, only_drink=not solids)
-        quantities.append(ProductQuantity(drink.name, "drink", doses))
+        quantities.append(ProductQuantity(drink.name, "drink", doses, drink.product_id))
+        # Flasques avec de la poudre, réparties sur la course.
+        drink_minutes = [round(index * minutes / doses / 5) * 5 for index in range(doses)]
         carbs += doses * drink.carbohydrates_g
         sodium += doses * (drink.sodium_mg or 0)
         lines.append(
@@ -161,7 +185,11 @@ def plan_race_nutrition(
             count = math.ceil(remaining / product.carbohydrates_g)
         if count <= 0:
             continue
-        quantities.append(ProductQuantity(product.name, kind, count))
+        quantities.append(ProductQuantity(product.name, kind, count, product.product_id))
+        schedule.extend(
+            Intake(minute, kind, product.name)
+            for minute in _spread(count, minutes, first=every_hours * 60, every=every_hours * 60)
+        )
         carbs += count * product.carbohydrates_g
         sodium += count * (product.sodium_mg or 0)
         slow_budget -= count * product.carbohydrates_g
@@ -184,14 +212,20 @@ def plan_race_nutrition(
             remaining -= caffeine_count * caffeine.carbohydrates_g
         count = max(0, math.ceil(max(0.0, remaining) / main.carbohydrates_g))
         if count:
-            quantities.append(ProductQuantity(main.name, main.kind, count))
+            quantities.append(ProductQuantity(main.name, main.kind, count, main.product_id))
             carbs += count * main.carbohydrates_g
             sodium += count * (main.sodium_mg or 0)
         if caffeine is not None and caffeine_count:
-            quantities.append(ProductQuantity(caffeine.name, caffeine.kind, caffeine_count))
+            quantities.append(ProductQuantity(caffeine.name, caffeine.kind, caffeine_count, caffeine.product_id))
             carbs += caffeine_count * caffeine.carbohydrates_g
             sodium += caffeine_count * (caffeine.sodium_mg or 0)
         total = count + caffeine_count
+        # Les caféinés prennent les dernières places, en seconde moitié.
+        gap = max(10, round(fed_hours * 60 / total / 5) * 5) if total else None
+        for index, minute in enumerate(_spread(total, minutes, first=30, every=gap)):
+            late = caffeine is not None and index >= total - caffeine_count
+            product = caffeine if late and caffeine is not None else main
+            schedule.append(Intake(minute, product.kind, product.name, caffeine=late))
         if total:
             interval = max(10, round(fed_hours * 60 / total / 5) * 5)
             unit = "gel" if main.kind == "gel" else "prise"
@@ -235,4 +269,26 @@ def plan_race_nutrition(
         carbs_per_hour=carbs_hour,
         sodium_per_hour=sodium_hour,
         lines=tuple(lines),
+        minutes=round(minutes),
+        carbs_target=round(carbs_rate),
+        sodium_target=round(sodium_rate),
+        fluids_per_hour_ml=round(fluids_rate),
+        schedule=tuple(sorted(schedule, key=lambda intake: intake.minute)),
+        drink_minutes=tuple(drink_minutes),
+        spare_kind=spare.kind if spare else None,
     )
+
+
+def _spread(count: int, minutes: float, *, first: int, every: int | None = None) -> list[int]:
+    """Heures de `count` prises : au rythme `every` s'il tient dans la course, sinon réparties
+    régulièrement entre la 30e minute et 10 min de l'arrivée ; arrondies à 5 min."""
+
+    if count <= 0:
+        return []
+    last = max(first, minutes - 10)
+    if every is not None and first + (count - 1) * every <= last:
+        times = [first + index * every for index in range(count)]
+    else:
+        step = (last - 30) / count
+        times = [30 + (index + 0.5) * step for index in range(count)]
+    return [round(time / 5) * 5 for time in times]

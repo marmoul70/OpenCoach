@@ -52,7 +52,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       },
     ],
     settings: [
-      ['Jours, séances et volume', 'Dans Profil sportif → Entraînement. Le changement compte pour la prochaine semaine créée.'],
+      ['Jours, séances et volume', 'Dans Profil sportif → Ta semaine type. Le changement compte pour la prochaine semaine créée.'],
       ['Courses', 'Les dates et le type de tes courses fixent les phases du plan.'],
     ],
     tips: [

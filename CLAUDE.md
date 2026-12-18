@@ -684,6 +684,13 @@ bash ./scripts/maintenance/shellcheck.sh
    d'altitude ici (`showProfile`). Les passages s'ouvrent en `PagePanel` (au-dessus d'un autre panneau). Cartes partagées avec la course courue et la
    page d'une séance gardées (prop `bare` pour les panneaux).
 
+93. ✅ Profil sportif refait (version 1.27.0, maquette A « Tes repères d'abord » validée par l'athlète) : `profile/Profile.tsx` réécrit. Carte nuit
+   (VMA en grand, quatre allures de travail déduites par `profile/sport/paces.ts` avec les pourcentages du moteur : endurance 67–73 %, seuil 1 75 %,
+   seuil 84,5 %, VMA ; FC max, FC repos, niveau), zones cardiaques en barre avec SV1 et SV2 posés dessus, semaine type (jours en pastilles), corps.
+   Chaque « Modifier » ouvre un formulaire en `PagePanel` (`sport/ProfilePanels.tsx`, virgule décimale acceptée, temps de la semaine en heures,
+   libellés dans `sport/labels.ts`). Suggestions VMA et seuil inchangées, en tête. Supprimés : `AthleteTrainingSection`, `Profile/parts`,
+   `ProfileCard`, `HeartRateZone`, `Profile/utils`, `sections/format`, `MetricTooltip` ; `sections/shared` reste (Nutrition).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

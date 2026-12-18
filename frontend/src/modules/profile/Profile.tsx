@@ -1,1160 +1,250 @@
-import {
-  Activity,
-  Gauge,
-  HeartPulse,
-  Ruler,
-  Scale,
-} from 'lucide-react'
+/**
+ * Profil sportif : tes repères d'abord. Carte nuit avec la VMA et les allures
+ * de travail qu'elle donne, puis les zones cardiaques, la semaine type et le
+ * corps. Chaque « Modifier » ouvre son formulaire dans un panneau latéral.
+ */
 
-import {
-  useState,
-} from 'react'
+import { Mountain, Pencil, Route } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 
-import {
-  MetricTooltip,
-} from '../../components/metrics/MetricTooltip'
-
-import {
-  updateAthleteProfile,
-  useAthleteProfile,
-} from '../../core/profile'
-
-
-
-import {
-  AthleteTrainingSection,
-} from './sections/AthleteTrainingSection'
-
-import {
-  parseOptionalNumber,
-} from '../../lib/number'
-
-import {
-  ProfileCard,
-} from './Profile/ProfileCard'
-
-import {
-  SnapshotMetric,
-  ReadMetric,
-  CompactMetric,
-  ModernField,
-} from './Profile/parts'
-
-import {
-  HeartRateZone,
-} from './Profile/HeartRateZone'
-
-import {
-  ThresholdSuggestionCard,
-} from './Profile/ThresholdSuggestionCard'
-
-import type {
-  ThresholdSuggestion,
-} from './Profile/ThresholdSuggestionCard'
+import { updateAthleteProfile, useAthleteProfile, type AthleteProfile } from '../../core/profile'
 
 import { PaceSuggestionCard } from './PaceSuggestionCard'
+import { ThresholdSuggestionCard, type ThresholdSuggestion } from './Profile/ThresholdSuggestionCard'
+import { workPaces, zoneRange, zoneRows } from './sport/paces'
+import { DAYS, EXPERIENCE } from './sport/labels'
+import { BodyPanel, MarkersPanel, TrainingPanel, ZonesPanel } from './sport/ProfilePanels'
 
-import {
-  buildHeartRateZone,
-  displayValue,
-  valueWithUnit,
-} from './Profile/utils'
+type PanelKey = 'markers' | 'zones' | 'training' | 'body'
 
+const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
+const ZONE_COLORS = ['var(--oc-zone-1)', 'var(--oc-zone-2)', 'var(--oc-zone-3)', 'var(--oc-zone-4)', 'var(--oc-zone-5)']
 
-export function Profile() {
-  const profile =
-    useAthleteProfile()
-
-  const [
-    heightCm,
-    setHeightCm,
-  ] = useState(
-    profile.body.heightCm
-      ?.toString()
-    ?? '',
+function EditButton({ onClick, label, night = false }: { onClick: () => void, label: string, night?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition ${night ? 'bg-white/10 text-[#dfe5f3] hover:bg-white/15' : 'border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-accent)] hover:border-[var(--oc-accent)]'}`}
+    >
+      <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Modifier
+    </button>
   )
+}
 
-  const [
-    weightKg,
-    setWeightKg,
-  ] = useState(
-    profile.body.weightKg
-      ?.toString()
-    ?? '',
+function CardHead({ title, onEdit, label }: { title: string, onEdit: () => void, label: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">{title}</h2>
+      <EditButton onClick={onEdit} label={label} />
+    </div>
   )
+}
 
-  const [
-    maxHeartRate,
-    setMaxHeartRate,
-  ] = useState(
-    profile.physiology
-      .maxHeartRate
-      ?.toString()
-    ?? '',
+function Figure({ label, value, unit }: { label: string, value: ReactNode, unit?: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[13px] text-[var(--oc-muted)]">{label}</p>
+      <p className="text-[22px] font-extrabold leading-tight tracking-[-0.03em] tabular-nums text-[var(--oc-text)]">
+        {value}
+        {unit && <span className="ml-1 text-[13px] font-semibold tracking-normal text-[var(--oc-muted)]">{unit}</span>}
+      </p>
+    </div>
   )
+}
 
-  const [
-    restingHeartRate,
-    setRestingHeartRate,
-  ] = useState(
-    profile.physiology
-      .restingHeartRate
-      ?.toString()
-    ?? '',
+function MarkersHero({ profile, onEdit }: { profile: AthleteProfile, onEdit: () => void }) {
+  const { physiology, training } = profile
+  const paces = workPaces(physiology)
+  const line: [string, string][] = [
+    ['FC max', physiology.maxHeartRate ? `${physiology.maxHeartRate} bpm` : ''],
+    ['FC repos', physiology.restingHeartRate ? `${physiology.restingHeartRate} bpm` : ''],
+    ['Niveau', training.experience ? EXPERIENCE[training.experience].toLowerCase() : ''],
+  ]
+  return (
+    <section
+      aria-label="Tes repères"
+      className="relative overflow-hidden rounded-[20px] bg-[#141a2b] px-4 py-5 text-white sm:px-6 lg:px-7 lg:py-6"
+      style={{ backgroundImage: 'radial-gradient(520px 320px at 92% 0%, rgba(91,131,255,0.42), transparent 70%)' }}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[13px] text-[#c3cce4]">Ta VMA</p>
+          <p className="text-[46px] font-extrabold leading-none tracking-[-0.05em] tabular-nums lg:text-[56px]">
+            {physiology.vma ? physiology.vma.toLocaleString('fr-FR') : '—'}
+            <span className="ml-1.5 text-[18px] font-semibold tracking-normal text-[#c3cce4]">km/h</span>
+          </p>
+          <p className="mt-1.5 text-[13px] text-[#a9b6d6]">{physiology.vma ? 'Elle règle toutes tes allures de travail.' : 'Renseigne-la : le coach en déduit tes allures.'}</p>
+        </div>
+        <EditButton onClick={onEdit} label="Modifier tes repères" night />
+      </div>
+
+      {paces.length > 0 && (
+        <>
+          <p className="mt-5 text-[13px] text-[#c3cce4]">Tes allures de travail</p>
+          <dl className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {paces.map(pace => (
+              <div key={pace.label} className="min-w-0 rounded-[12px] border border-white/10 bg-white/[0.07] px-3 py-2.5">
+                <dt className="text-[13px] text-[#a9b6d6]">{pace.label}</dt>
+                <dd className="text-[19px] font-extrabold tracking-[-0.03em] tabular-nums">
+                  {pace.pace}<span className="ml-0.5 text-[13px] font-semibold tracking-normal text-[#c3cce4]">/km</span>
+                </dd>
+                <dd className="text-[13px] text-[#a9b6d6]">{pace.note}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+
+      <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+        {line.filter(([, value]) => value).map(([label, value]) => (
+          <div key={label} className="flex gap-1">
+            <dt className="text-[#a9b6d6]">{label}</dt>
+            <dd className="font-bold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
+}
 
-  const [
-    vma,
-    setVma,
-  ] = useState(
-    profile.physiology.vma
-      ?.toString()
-    ?? '',
-  )
-
-  const [
-    thresholdHeartRate1,
-    setThresholdHeartRate1,
-  ] = useState(
-    profile.physiology
-      .thresholdHeartRate1
-      ?.toString()
-    ?? '',
-  )
-
-  const [
-    thresholdHeartRate2,
-    setThresholdHeartRate2,
-  ] = useState(
-    profile.physiology
-      .thresholdHeartRate2
-      ?.toString()
-    ?? '',
-  )
-
-  const [
-    z1Max,
-    setZ1Max,
-  ] = useState(
-    profile.physiology
-      .heartRateZones
-      .z1
-      ?.maxBpm
-      ?.toString()
-    ?? '',
-  )
-
-  const [
-    z2Max,
-    setZ2Max,
-  ] = useState(
-    profile.physiology
-      .heartRateZones
-      .z2
-      ?.maxBpm
-      ?.toString()
-    ?? '',
-  )
-
-  const [
-    z3Max,
-    setZ3Max,
-  ] = useState(
-    profile.physiology
-      .heartRateZones
-      .z3
-      ?.maxBpm
-      ?.toString()
-    ?? '',
-  )
-
-  const [
-    z4Max,
-    setZ4Max,
-  ] = useState(
-    profile.physiology
-      .heartRateZones
-      .z4
-      ?.maxBpm
-      ?.toString()
-    ?? '',
-  )
-
-  const [
-    z5Max,
-    setZ5Max,
-  ] = useState(
-    profile.physiology
-      .heartRateZones
-      .z5
-      ?.maxBpm
-      ?.toString()
-    ?? '',
-  )
-
-  const [
-    editingBody,
-    setEditingBody,
-  ] = useState(false)
-
-  const [
-    editingPhysiology,
-    setEditingPhysiology,
-  ] = useState(false)
-
-  const [
-    savedSection,
-    setSavedSection,
-  ] = useState<string | null>(
-    null,
-  )
-
-
-  async function handleSaveBody() {
-    await updateAthleteProfile(
-      currentProfile => ({
-        ...currentProfile,
-
-        body: {
-          ...currentProfile.body,
-
-          heightCm:
-            parseOptionalNumber(
-              heightCm,
-            ),
-
-          weightKg:
-            parseOptionalNumber(
-              weightKg,
-            ),
-        },
-      }),
-    )
-
-    setEditingBody(false)
-
-    showSaved('body')
-  }
-
-
-  async function handleSavePhysiology() {
-    await updateAthleteProfile(
-      currentProfile => ({
-        ...currentProfile,
-
-        physiology: {
-          ...currentProfile
-            .physiology,
-
-          vma:
-            parseOptionalNumber(
-              vma,
-            ),
-
-          maxHeartRate:
-            parseOptionalNumber(
-              maxHeartRate,
-            ),
-
-          restingHeartRate:
-            parseOptionalNumber(
-              restingHeartRate,
-            ),
-
-          thresholdHeartRate1:
-            parseOptionalNumber(
-              thresholdHeartRate1,
-            ),
-
-          thresholdHeartRate2:
-            parseOptionalNumber(
-              thresholdHeartRate2,
-            ),
-
-          heartRateZones: {
-            z1:
-              buildHeartRateZone(
-                z1Max,
-              ),
-
-            z2:
-              buildHeartRateZone(
-                z2Max,
-              ),
-
-            z3:
-              buildHeartRateZone(
-                z3Max,
-              ),
-
-            z4:
-              buildHeartRateZone(
-                z4Max,
-              ),
-
-            z5:
-              buildHeartRateZone(
-                z5Max,
-              ),
-          },
-        },
-      }),
-    )
-
-    setEditingPhysiology(false)
-
-    showSaved(
-      'physiology',
-    )
-  }
-
-
-  async function handleApplyThresholdSuggestion(
-    suggestion: ThresholdSuggestion,
-  ) {
-    const zones = suggestion.proposed_zone_max_bpm
-    const zone = (name: string) =>
-      zones[name] === undefined
-        ? undefined
-        : { maxBpm: zones[name] }
-
-    await updateAthleteProfile(
-      currentProfile => ({
-        ...currentProfile,
-        physiology: {
-          ...currentProfile.physiology,
-          thresholdHeartRate2:
-            suggestion.lactate_threshold_bpm,
-          heartRateZones: {
-            z1: zone('z1'),
-            z2: zone('z2'),
-            z3: zone('z3'),
-            z4: zone('z4'),
-            z5: zone('z5'),
-          },
-        },
-      }),
-    )
-
-    setThresholdHeartRate2(
-      String(suggestion.lactate_threshold_bpm),
-    )
-    setZ1Max(zones.z1?.toString() ?? '')
-    setZ2Max(zones.z2?.toString() ?? '')
-    setZ3Max(zones.z3?.toString() ?? '')
-    setZ4Max(zones.z4?.toString() ?? '')
-    setZ5Max(zones.z5?.toString() ?? '')
-
-    showSaved(
-      'physiology',
-    )
-  }
-
-
-  function handleResetBody() {
-    setHeightCm(
-      profile.body.heightCm
-        ?.toString()
-      ?? '',
-    )
-
-    setWeightKg(
-      profile.body.weightKg
-        ?.toString()
-      ?? '',
-    )
-
-    setEditingBody(false)
-    setSavedSection(null)
-  }
-
-
-  function handleResetPhysiology() {
-    setMaxHeartRate(
-      profile.physiology
-        .maxHeartRate
-        ?.toString()
-      ?? '',
-    )
-
-    setRestingHeartRate(
-      profile.physiology
-        .restingHeartRate
-        ?.toString()
-      ?? '',
-    )
-
-    setVma(
-      profile.physiology.vma
-        ?.toString()
-      ?? '',
-    )
-
-    setThresholdHeartRate1(
-      profile.physiology
-        .thresholdHeartRate1
-        ?.toString()
-      ?? '',
-    )
-
-    setThresholdHeartRate2(
-      profile.physiology
-        .thresholdHeartRate2
-        ?.toString()
-      ?? '',
-    )
-
-    setZ1Max(
-      profile.physiology
-        .heartRateZones
-        .z1
-        ?.maxBpm
-        ?.toString()
-      ?? '',
-    )
-
-    setZ2Max(
-      profile.physiology
-        .heartRateZones
-        .z2
-        ?.maxBpm
-        ?.toString()
-      ?? '',
-    )
-
-    setZ3Max(
-      profile.physiology
-        .heartRateZones
-        .z3
-        ?.maxBpm
-        ?.toString()
-      ?? '',
-    )
-
-    setZ4Max(
-      profile.physiology
-        .heartRateZones
-        .z4
-        ?.maxBpm
-        ?.toString()
-      ?? '',
-    )
-
-    setZ5Max(
-      profile.physiology
-        .heartRateZones
-        .z5
-        ?.maxBpm
-        ?.toString()
-      ?? '',
-    )
-
-    setEditingPhysiology(false)
-    setSavedSection(null)
-  }
-
-
-  function showSaved(
-    section: string,
-  ) {
-    setSavedSection(section)
-
-    window.setTimeout(
-      () => {
-        setSavedSection(
-          current =>
-            current === section
-              ? null
-              : current,
-        )
-      },
-      2000,
-    )
-  }
-
+function ZonesCard({ profile, onEdit }: { profile: AthleteProfile, onEdit: () => void }) {
+  const { physiology } = profile
+  const rows = zoneRows(physiology)
+  const known = rows.filter(row => row.max != null)
+  // Barre de 110 bpm à la FC max : la zone 1 ne mange pas toute la place.
+  const top = physiology.maxHeartRate ?? known[known.length - 1]?.max ?? 0
+  const bottom = Math.min(110, (known[0]?.max ?? 110) - 20)
+  const position = (bpm: number) => Math.min(100, Math.max(0, (bpm - bottom) / (top - bottom) * 100))
+  const marks: [string, number | undefined][] = [['SV1', physiology.thresholdHeartRate1], ['SV2', physiology.thresholdHeartRate2]]
+  const canDraw = known.length === rows.length && top > bottom
 
   return (
-    <main
-      className="
-        min-h-screen
-        bg-[var(--oc-page)]
-        dark:bg-[var(--oc-page)]
-      "
-    >
-      <div
-        className="
-          mx-auto
-          max-w-[1380px]
-          px-3
-          py-4
-          sm:px-5
-          lg:px-5
-          lg:py-[18px]
-        "
-      >
-
-        {/* PAGE HEADER */}
-
-        <header
-          className="
-            mb-4
-            flex
-            items-end
-            justify-between
-            gap-4
-          "
-        >
-          <div>
-            <p
-              className="oc-page-eyebrow"
-            >
-              Ton profil d'athlète
-            </p>
-
-            <h1
-              className="
-                oc-page-title
-              "
-            >
-              Profil sportif
-            </h1>
-
-            <p
-              className="
-                mt-1
-                max-w-2xl
-                text-[13px]
-                text-[var(--oc-muted)]
-               
-              "
-            >
-              Les données utilisées par
-              OpenCoach pour individualiser
-              ton entraînement.
-            </p>
+    <section className={CARD} aria-label="Tes zones cardiaques">
+      <CardHead title="Tes zones cardiaques" onEdit={onEdit} label="Modifier tes zones cardiaques" />
+      {canDraw && (
+        <div className="relative mb-9 mt-5" aria-hidden="true">
+          <div className="flex gap-[3px]">
+            {rows.map((row, index) => {
+              const start = position(Math.max(bottom, row.min ?? bottom))
+              const end = position(row.max ?? top)
+              return <span key={row.key} className="h-4 rounded-[5px]" style={{ flex: `${Math.max(end - start, 1)} 1 0`, background: ZONE_COLORS[index] }} />
+            })}
           </div>
-        </header>
-
-
-        {/* ATHLETE SNAPSHOT */}
-
-        <section
-          className="
-            overflow-hidden
-            rounded-[14px]
-            border
-            border-[var(--oc-border)]
-            bg-[var(--oc-surface)]
-            shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-           
-           
-          "
-        >
-          <div
-            className="
-              border-b
-              border-[var(--oc-border)]
-              px-3.5
-              py-3
-             
-              sm:px-4
-            "
-          >
-            <div
-              className="
-                flex
-                items-center
-                gap-2
-              "
-            >
-              <div
-                className="
-                  flex
-                  h-8
-                  w-8
-                  items-center
-                  justify-center
-                  rounded-[9px]
-                  bg-[var(--oc-accent-soft)]
-                  text-[var(--oc-accent)]
-                 
-                 
-                "
-              >
-                <Activity
-                  className="
-                    h-4
-                    w-4
-                  "
-                />
-              </div>
-
-              <div>
-                <h2
-                  className="
-                    text-[13px]
-                    font-semibold
-                    text-[var(--oc-text)]
-                   
-                  "
-                >
-                  Profil athlète
-                </h2>
-
-                <p
-                  className="
-                    mt-0.5
-                    text-[13px]
-                    text-[var(--oc-muted)]
-                   
-                  "
-                >
-                  Paramètres principaux
-                </p>
-              </div>
-            </div>
-          </div>
-
-
-          <div
-            className="
-              grid
-              grid-cols-2
-              divide-x
-              divide-y
-              divide-[var(--oc-border)]
-             
-              sm:grid-cols-4
-              sm:divide-y-0
-            "
-          >
-            <SnapshotMetric
-              label="VMA"
-              value={
-                displayValue(
-                  vma,
-                  '—',
-                )
-              }
-              unit="km/h"
-            />
-
-            <SnapshotMetric
-              label="FC max"
-              value={
-                displayValue(
-                  maxHeartRate,
-                  '—',
-                )
-              }
-              unit="bpm"
-            />
-
-            <SnapshotMetric
-              label="FC repos"
-              value={
-                displayValue(
-                  restingHeartRate,
-                  '—',
-                )
-              }
-              unit="bpm"
-            />
-
-            <SnapshotMetric
-              label="Poids"
-              value={
-                displayValue(
-                  weightKg,
-                  '—',
-                )
-              }
-              unit="kg"
-            />
-          </div>
-        </section>
-
-
-        {/* MAIN GRID */}
-
-        <div
-          className="
-            mt-3
-            grid
-            gap-3
-            lg:grid-cols-[0.72fr_1.28fr]
-          "
-        >
-
-          {/* BODY */}
-
-          <ProfileCard
-            title="Physique"
-            description="Mensurations corporelles"
-            icon={
-              <Scale
-                className="h-4 w-4"
-              />
-            }
-            editing={editingBody}
-            saved={
-              savedSection === 'body'
-            }
-            onEdit={() =>
-              setEditingBody(true)
-            }
-            onCancel={
-              handleResetBody
-            }
-            onSave={
-              handleSaveBody
-            }
-          >
-            {editingBody ? (
-              <div
-                className="
-                  grid
-                  gap-3
-                  sm:grid-cols-2
-                  lg:grid-cols-1
-                  xl:grid-cols-2
-                "
-              >
-                <ModernField
-                  label="Taille"
-                  value={heightCm}
-                  onChange={
-                    setHeightCm
-                  }
-                  unit="cm"
-                  min="100"
-                  max="250"
-                  step="1"
-                />
-
-                <ModernField
-                  label="Poids"
-                  value={weightKg}
-                  onChange={
-                    setWeightKg
-                  }
-                  unit="kg"
-                  min="30"
-                  max="250"
-                  step="0.1"
-                />
-              </div>
-            ) : (
-              <div
-                className="
-                  grid
-                  grid-cols-2
-                  gap-2
-                "
-              >
-                <ReadMetric
-                  icon={
-                    <Ruler
-                      className="
-                        h-3.5
-                        w-3.5
-                      "
-                    />
-                  }
-                  label="Taille"
-                  value={
-                    heightCm
-                      ? `${heightCm} cm`
-                      : 'Non renseignée'
-                  }
-                />
-
-                <ReadMetric
-                  icon={
-                    <Scale
-                      className="
-                        h-3.5
-                        w-3.5
-                      "
-                    />
-                  }
-                  label="Poids"
-                  value={
-                    weightKg
-                      ? `${weightKg} kg`
-                      : 'Non renseigné'
-                  }
-                />
-              </div>
-            )}
-          </ProfileCard>
-
-
-          {/* PHYSIOLOGY */}
-
-          <PaceSuggestionCard
-            onApplied={(value) => setVma(String(value))}
-          />
-
-          <ThresholdSuggestionCard
-            onApply={
-              handleApplyThresholdSuggestion
-            }
-          />
-
-          <ProfileCard
-            title="Physiologie"
-            description="Repères de performance"
-            icon={
-              <HeartPulse
-                className="h-4 w-4"
-              />
-            }
-            editing={
-              editingPhysiology
-            }
-            saved={
-              savedSection
-              === 'physiology'
-            }
-            onEdit={() =>
-              setEditingPhysiology(
-                true,
-              )
-            }
-            onCancel={
-              handleResetPhysiology
-            }
-            onSave={
-              handleSavePhysiology
-            }
-          >
-            {editingPhysiology ? (
-              <div
-                className="
-                  grid
-                  gap-3
-                  sm:grid-cols-2
-                  xl:grid-cols-5
-                "
-              >
-                <ModernField
-                  label={
-                    <MetricTooltip
-                      metric="vma"
-                      label="VMA"
-                    />
-                  }
-                  value={vma}
-                  onChange={setVma}
-                  unit="km/h"
-                  min="5"
-                  max="30"
-                  step="0.1"
-                />
-
-                <ModernField
-                  label={
-                    <MetricTooltip
-                      metric="max_hr"
-                      label="FC max"
-                    />
-                  }
-                  value={
-                    maxHeartRate
-                  }
-                  onChange={
-                    setMaxHeartRate
-                  }
-                  unit="bpm"
-                  min="100"
-                  max="230"
-                  step="1"
-                />
-
-                <ModernField
-                  label="FC repos"
-                  value={
-                    restingHeartRate
-                  }
-                  onChange={
-                    setRestingHeartRate
-                  }
-                  unit="bpm"
-                  min="30"
-                  max="120"
-                  step="1"
-                />
-
-                <ModernField
-                  label={
-                    <MetricTooltip
-                      metric="sv1"
-                      label="SV1"
-                    />
-                  }
-                  value={
-                    thresholdHeartRate1
-                  }
-                  onChange={
-                    setThresholdHeartRate1
-                  }
-                  unit="bpm"
-                  min="100"
-                  max="220"
-                  step="1"
-                />
-
-                <ModernField
-                  label={
-                    <MetricTooltip
-                      metric="sv2"
-                      label="SV2"
-                    />
-                  }
-                  value={
-                    thresholdHeartRate2
-                  }
-                  onChange={
-                    setThresholdHeartRate2
-                  }
-                  unit="bpm"
-                  min="100"
-                  max="220"
-                  step="1"
-                />
-              </div>
-            ) : (
-              <div
-                className="
-                  grid
-                  grid-cols-2
-                  gap-2
-                  sm:grid-cols-5
-                "
-              >
-                <CompactMetric
-                  label="VMA"
-                  value={
-                    valueWithUnit(
-                      vma,
-                      'km/h',
-                    )
-                  }
-                />
-
-                <CompactMetric
-                  label="FC max"
-                  value={
-                    valueWithUnit(
-                      maxHeartRate,
-                      'bpm',
-                    )
-                  }
-                />
-
-                <CompactMetric
-                  label="FC repos"
-                  value={
-                    valueWithUnit(
-                      restingHeartRate,
-                      'bpm',
-                    )
-                  }
-                />
-
-                <CompactMetric
-                  label="SV1"
-                  value={
-                    valueWithUnit(
-                      thresholdHeartRate1,
-                      'bpm',
-                    )
-                  }
-                />
-
-                <CompactMetric
-                  label="SV2"
-                  value={
-                    valueWithUnit(
-                      thresholdHeartRate2,
-                      'bpm',
-                    )
-                  }
-                />
-              </div>
-            )}
-          </ProfileCard>
+          {marks.filter((mark): mark is [string, number] => mark[1] != null).map(([label, bpm]) => (
+            <span key={label}>
+              <span className="absolute -bottom-1 -top-1 w-0.5 rounded-full bg-[var(--oc-text)]" style={{ left: `${position(bpm)}%` }} />
+              <span className="absolute top-6 -translate-x-1/2 whitespace-nowrap text-[13px] font-bold text-[var(--oc-text)]" style={{ left: `${position(bpm)}%` }}>{label} {bpm}</span>
+            </span>
+          ))}
         </div>
+      )}
+      <ul className={canDraw ? '' : 'mt-3'}>
+        {rows.map((row, index) => (
+          <li key={row.key} className="grid grid-cols-[12px_30px_1fr_auto] items-center gap-2 border-t border-[var(--oc-border)] py-2 text-[14px] first:border-t-0">
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: ZONE_COLORS[index] }} aria-hidden="true" />
+            <span className="font-bold text-[var(--oc-text)]">{row.label}</span>
+            <span className="text-[var(--oc-muted)]">{row.name}</span>
+            <span className="font-bold tabular-nums text-[var(--oc-text)]">{zoneRange(row)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Calées sur ton seuil (SV2). Les séances envoyées à ta montre utilisent les mêmes.</p>
+    </section>
+  )
+}
 
+function WeekCard({ profile, onEdit }: { profile: AthleteProfile, onEdit: () => void }) {
+  const { training } = profile
+  const hours = training.weeklyDurationMinutes != null ? (Math.round(training.weeklyDurationMinutes / 6) / 10).toLocaleString('fr-FR') : '—'
+  const disciplines = training.sportDisciplines ?? []
+  return (
+    <section className={CARD} aria-label="Ta semaine type">
+      <CardHead title="Ta semaine type" onEdit={onEdit} label="Modifier ta semaine type" />
+      <div className="mt-3 grid grid-cols-3 gap-3">
+        <Figure label="Séances" value={training.weeklySessions ?? '—'} unit="/ sem." />
+        <Figure label="Temps" value={hours} unit="h" />
+        <Figure label="Distance" value={training.weeklyDistanceKm ?? '—'} unit="km" />
+      </div>
+      <p className="mt-4 text-[13px] text-[var(--oc-muted)]">Jours où tu peux courir</p>
+      <ul className="mt-1.5 grid grid-cols-7 gap-1.5">
+        {DAYS.map(day => {
+          const on = training.availableDays.includes(day.value)
+          return (
+            <li key={day.value} title={day.name} aria-label={`${day.name} : ${on ? 'disponible' : 'pas disponible'}`} className={`grid h-9 place-items-center rounded-[10px] text-[14px] font-bold ${on ? 'bg-[var(--oc-accent)] text-white' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'}`}>
+              {day.label}
+            </li>
+          )
+        })}
+      </ul>
+      <div className="mt-4 flex flex-wrap gap-1.5 text-[13px] font-semibold">
+        {disciplines.includes('road_running') && <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--oc-accent-soft)] px-3 text-[var(--oc-accent)]"><Route className="h-3.5 w-3.5" aria-hidden="true" />Route</span>}
+        {disciplines.includes('trail_running') && <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--oc-accent-soft)] px-3 text-[var(--oc-accent)]"><Mountain className="h-3.5 w-3.5" aria-hidden="true" />Trail</span>}
+        {training.fatigueThreshold != null && (
+          <span className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--oc-surface-muted)] px-3 font-normal text-[var(--oc-muted)]">Fatigue max <b className="font-bold text-[var(--oc-text)]">{training.fatigueThreshold} %</b></span>
+        )}
+      </div>
+      <p className="mt-3 text-[13px] text-[var(--oc-muted)]">Une moyenne, pas un plafond : le coach fait progresser.</p>
+    </section>
+  )
+}
 
-        {/* HR ZONES */}
+function BodyCard({ profile, onEdit }: { profile: AthleteProfile, onEdit: () => void }) {
+  return (
+    <section className={CARD} aria-label="Ton corps">
+      <CardHead title="Ton corps" onEdit={onEdit} label="Modifier ta taille et ton poids" />
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Figure label="Taille" value={profile.body.heightCm ?? '—'} unit="cm" />
+        <Figure label="Poids" value={profile.body.weightKg != null ? profile.body.weightKg.toLocaleString('fr-FR') : '—'} unit="kg" />
+      </div>
+      <p className="mt-3 text-[13px] text-[var(--oc-muted)]">Le poids sert aux portions des repas d’avant-course.</p>
+    </section>
+  )
+}
 
-        <section
-          className="
-            mt-3
-            rounded-[14px]
-            border
-            border-[var(--oc-border)]
-            bg-[var(--oc-surface)]
-            p-3.5
-            shadow-[0_1px_2px_rgba(15,23,42,0.025)]
-           
-           
-            sm:p-4
-          "
-        >
-          <div
-            className="
-              flex
-              items-start
-              justify-between
-              gap-4
-            "
-          >
-            <div>
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-2
-                "
-              >
-                <div
-                  className="
-                    flex
-                    h-8
-                    w-8
-                    items-center
-                    justify-center
-                    rounded-[9px]
-                    bg-[var(--oc-accent-soft)]
-                    text-[var(--oc-accent)]
-                   
-                   
-                  "
-                >
-                  <Gauge
-                    className="
-                      h-4
-                      w-4
-                    "
-                  />
-                </div>
+export function Profile() {
+  const profile = useAthleteProfile()
+  const [panel, setPanel] = useState<PanelKey | null>(null)
+  const close = () => setPanel(null)
 
-                <div>
-                  <h2
-                    className="
-                      text-[13px]
-                      font-semibold
-                      text-[var(--oc-text)]
-                     
-                    "
-                  >
-                    Zones cardiaques
-                  </h2>
+  const applyThreshold = async (suggestion: ThresholdSuggestion) => {
+    const zones = suggestion.proposed_zone_max_bpm
+    const zone = (name: string) => (zones[name] === undefined ? undefined : { maxBpm: zones[name] })
+    await updateAthleteProfile(current => ({
+      ...current,
+      physiology: {
+        ...current.physiology,
+        thresholdHeartRate2: suggestion.lactate_threshold_bpm,
+        heartRateZones: { z1: zone('z1'), z2: zone('z2'), z3: zone('z3'), z4: zone('z4'), z5: zone('z5') },
+      },
+    }))
+  }
 
-                  <p
-                    className="
-                      mt-0.5
-                      text-[13px]
-                      text-[var(--oc-muted)]
-                     
-                    "
-                  >
-                    Limites supérieures
-                    utilisées par OpenCoach
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+  return (
+    <main className="mx-auto max-w-[1380px] space-y-4 px-3 py-4 pb-10 sm:px-5 lg:space-y-5 lg:py-[18px]">
+      <header>
+        <p className="oc-page-eyebrow">Ton profil d’athlète</p>
+        <h1 className="oc-page-title">Profil sportif</h1>
+      </header>
 
+      <PaceSuggestionCard />
+      <ThresholdSuggestionCard onApply={applyThreshold} />
 
-          <div
-            className="
-              mt-4
-              space-y-2
-            "
-          >
-            <HeartRateZone
-              zone="Z1"
-              label="Récupération"
-              value={z1Max}
-              editing={
-                editingPhysiology
-              }
-              onChange={
-                setZ1Max
-              }
-            />
+      <MarkersHero profile={profile} onEdit={() => setPanel('markers')} />
 
-            <HeartRateZone
-              zone="Z2"
-              label="Endurance"
-              value={z2Max}
-              editing={
-                editingPhysiology
-              }
-              onChange={
-                setZ2Max
-              }
-            />
-
-            <HeartRateZone
-              zone="Z3"
-              label="Tempo"
-              value={z3Max}
-              editing={
-                editingPhysiology
-              }
-              onChange={
-                setZ3Max
-              }
-            />
-
-            <HeartRateZone
-              zone="Z4"
-              label="Seuil"
-              value={z4Max}
-              editing={
-                editingPhysiology
-              }
-              onChange={
-                setZ4Max
-              }
-            />
-
-            <HeartRateZone
-              zone="Z5"
-              label="Haute intensité"
-              value={z5Max}
-              editing={
-                editingPhysiology
-              }
-              onChange={
-                setZ5Max
-              }
-            />
-          </div>
-        </section>
-
-
-        {/* EXISTING ADVANCED SECTIONS */}
-
-        <div
-          className="
-            mt-3
-            space-y-3
-          "
-        >
-          <AthleteTrainingSection
-            training={
-              profile.training
-            }
-          />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-5">
+        <ZonesCard profile={profile} onEdit={() => setPanel('zones')} />
+        <div className="space-y-4 lg:space-y-5">
+          <WeekCard profile={profile} onEdit={() => setPanel('training')} />
+          <BodyCard profile={profile} onEdit={() => setPanel('body')} />
         </div>
       </div>
+
+      {panel === 'markers' && <MarkersPanel profile={profile} onClose={close} />}
+      {panel === 'zones' && <ZonesPanel profile={profile} onClose={close} />}
+      {panel === 'training' && <TrainingPanel profile={profile} onClose={close} />}
+      {panel === 'body' && <BodyPanel profile={profile} onClose={close} />}
     </main>
   )
 }

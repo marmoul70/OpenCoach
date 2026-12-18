@@ -666,6 +666,11 @@ bash ./scripts/maintenance/shellcheck.sh
    jours, temps fait / prévu via `useWeekProgress`, consigne du coach : **plus de charge « cible » théorique affichée**), `LastWeekCard.tsx` (score, chiffres,
    ce qui a marché / à corriger, suite décidée). Pièces devenues inutiles supprimées (`presentation.ts`, `ScoreRing`, `ReasonRow`…).
 
+91. ✅ Page Météo retouchée (version 1.25.0, demande de l'athlète : « améliorer un peu ») : carte nuit `weather/WeatherPage/WeatherHero.tsx` (temps actuel, avis
+   pour courir dehors repris de `getTrainingWeatherAssessment`, meilleur créneau calculé par `widgets/bestSlot.ts` sur la séance du jour, comme sur Aujourd'hui),
+   à la place de la carte du temps et de `TrainingWeatherInsight` (supprimé : il affichait « 23:00 → 23:00 »). Créneau au sec : seulement les heures à venir, fin =
+   heure suivante (`formatBestWeatherWindow`). Prochaines heures en tuiles qui défilent, en-têtes de cartes `SectionHead`, plus de vert ni de bleu ciel (cobalt).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

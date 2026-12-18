@@ -16,6 +16,7 @@ import type {
 
 import {
   ConditionCard,
+  SectionHead,
 } from './parts'
 
 import {
@@ -31,66 +32,8 @@ export function ConditionsSection({
   today?: DailyWeather
 }) {
   return (
-    <section
-      className="
-        rounded-[16px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface)]
-        p-4
-        sm:p-5
-        xl:col-span-4
-       
-       
-      "
-    >
-      <div
-        className="
-          flex
-          items-end
-          justify-between
-          gap-3
-        "
-      >
-        <div>
-          <p
-            className="
-              text-[13px]
-              font-bold
-                                          text-[var(--oc-success)]
-             
-            "
-          >
-            Conditions
-          </p>
-
-          <h2
-            className="
-              mt-1
-              text-[14px]
-              font-semibold
-              text-[var(--oc-text)]
-             
-            "
-          >
-            Détails du jour
-          </h2>
-        </div>
-
-        <p
-          className="
-            hidden
-            text-[13px]
-            text-[var(--oc-muted)]
-            sm:block
-           
-          "
-        >
-          Valeurs locales
-        </p>
-      </div>
-
-
+    <section aria-label="Conditions du jour" className="h-full rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+      <SectionHead title="Conditions du jour" />
       <div
         className="
           mt-4

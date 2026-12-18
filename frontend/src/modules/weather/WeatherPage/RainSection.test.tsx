@@ -28,3 +28,20 @@ describe('RainSection', () => {
     expect(shortWindow('Aucun créneau idéal')).toBe('aucun')
   })
 })
+
+describe('RainSection, le soir', () => {
+  afterEach(cleanup)
+
+  it('ne propose pas un créneau au sec déjà passé', () => {
+    render(<RainSection hours={hours} now={20} />)
+    expect(screen.getByText('aucun')).toBeTruthy()
+  })
+})
+
+describe('créneau au sec', () => {
+  it('une heure au sec couvre toute l’heure', () => {
+    render(<RainSection hours={hours.map((hour, index) => ({ ...hour, precipitationProbability: index === 23 ? 0 : 100 }))} now={20} />)
+    expect(screen.getByText('23 h–24 h')).toBeTruthy()
+    cleanup()
+  })
+})

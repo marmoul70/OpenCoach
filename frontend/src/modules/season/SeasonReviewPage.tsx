@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react'
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { useToast } from '../../components/ui/ToastProvider'
 import { shareFile } from '../../core/files/shareFile'
-import { fetchSeasonReview, type SeasonReview } from './seasonApi'
+import { emailSeasonReview, fetchSeasonReview, type SeasonReview } from './seasonApi'
 import { drawYearImage } from './shareImage'
 import { YearAdvice, YearHours, YearRaces, YearRecords, YearRegularity } from './YearCards'
 import { YearCompare } from './YearCompare'
@@ -25,6 +25,7 @@ export function SeasonReviewPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [sharing, setSharing] = useState(false)
+  const [mailing, setMailing] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -48,6 +49,17 @@ export function SeasonReviewPage() {
     }
   }
 
+  async function mail(current: SeasonReview) {
+    setMailing(true)
+    try {
+      toast({ type: 'success', title: `Ton année ${current.year} est partie`, message: await emailSeasonReview(current.year) })
+    } catch (reason) {
+      toast({ type: 'error', title: 'E-mail non envoyé', message: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setMailing(false)
+    }
+  }
+
   const comparable = Boolean(review?.previous && review.previous_cumulative.length > 0)
   return (
     <main className={SHELL}>
@@ -57,7 +69,7 @@ export function SeasonReviewPage() {
 
       {review && (
         <div className={`mt-4 transition-opacity lg:mt-5 ${ROW} ${loading ? 'opacity-60' : ''}`}>
-          <YearHero review={review} sharing={sharing} onYear={setYear} onShare={() => void share(review)} />
+          <YearHero review={review} sharing={sharing} mailing={mailing} onYear={setYear} onShare={() => void share(review)} onMail={() => void mail(review)} />
           {review.totals.count > 0 && (
             <>
               <div className={`${ROW} ${comparable ? 'lg:grid-cols-[1.35fr_1fr]' : ''}`}>

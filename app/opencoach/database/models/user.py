@@ -82,6 +82,12 @@ class User(Base):
         nullable=False,
     )
 
+    # Dernière année dont le souvenir est parti par e-mail (une fois par an).
+    year_souvenir_sent: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+
     # Types de notifications coupés par l'athlète ({"monthly_summary": false}).
     notification_preferences: Mapped[dict | None] = mapped_column(
         JSON,

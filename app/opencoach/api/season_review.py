@@ -4,12 +4,21 @@ from dataclasses import asdict
 from datetime import date
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from opencoach.authentication.dependencies import get_current_athlete_profile_id
+from opencoach.authentication.dependencies import get_current_athlete_profile_id, get_current_user_id
+from opencoach.database.models.user import User
 from opencoach.database.session import get_db
+from opencoach.email_service import describe_mail_error
+from opencoach.security import SecretCipherError
+from opencoach.services.mail_settings import MailNotConfiguredError
 from opencoach.services.season_review import altitude_profiles, available_years, build_review_for
+from opencoach.services.year_souvenir import NothingToShowError, send_souvenir
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/season-review", tags=["coach"])
 
@@ -30,3 +39,27 @@ def get_season_review(
         record["profile"] = profiles.get(f"{record['provider']}/{record['provider_activity_id']}", [])
     payload["available_years"] = available_years(db, athlete_profile_id, today)
     return payload
+
+
+@router.post("/email")
+def email_season_review(
+    year: int | None = Query(default=None, ge=2000, le=2100),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    """Envoie le souvenir de l'année à l'adresse du compte, sans attendre le 31 décembre."""
+
+    today = date.today()
+    recipient = db.get(User, user_id).email
+    try:
+        send_souvenir(db, athlete_profile_id=athlete_profile_id, recipient=recipient, year=year or today.year, today=today)
+    except (MailNotConfiguredError, SecretCipherError) as exc:
+        raise HTTPException(status_code=409, detail="Aucun serveur d'e-mails n'est prêt : vois avec l'administrateur.") from exc
+    except NothingToShowError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001  (cause expliquée en clair)
+        logger.warning("Souvenir de l'année non envoyé : %s", type(exc).__name__)
+        # 422 plutôt que 502 : Cloudflare remplace le corps des réponses 502.
+        raise HTTPException(status_code=422, detail=describe_mail_error(exc)) from exc
+    return {"message": f"Envoyé à {recipient}."}

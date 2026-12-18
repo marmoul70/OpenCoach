@@ -1,6 +1,6 @@
 /** Carte nuit : les kilomètres de l'année et leur relief, semaine par semaine. */
 
-import { ChevronLeft, ChevronRight, Share } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Mail, Share } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 
 import { areaPath, smoothPath } from '../../components/charts/paths'
@@ -53,11 +53,13 @@ function Relief({ review }: { review: SeasonReview }) {
   )
 }
 
-export function YearHero({ review, sharing, onYear, onShare }: {
+export function YearHero({ review, sharing, mailing, onYear, onShare, onMail }: {
   review: SeasonReview
   sharing: boolean
+  mailing: boolean
   onYear: (year: number) => void
   onShare: () => void
+  onMail: () => void
 }) {
   const { totals, year, available_years: years } = review
   const hours = Math.floor(totals.minutes / 60)
@@ -79,7 +81,12 @@ export function YearHero({ review, sharing, onYear, onShare }: {
             <span className="px-1 text-[20px] font-extrabold tabular-nums">{year}</span>
             <RoundButton label={`Année ${year + 1}`} disabled={!years.includes(year + 1)} onClick={() => onYear(year + 1)}><ChevronRight className="h-5 w-5" aria-hidden="true" /></RoundButton>
           </div>
-          {totals.count > 0 && <RoundButton label="Partager mon année" disabled={sharing} onClick={onShare}><Share className="h-5 w-5" aria-hidden="true" /></RoundButton>}
+          {totals.count > 0 && (
+            <div className="flex gap-2">
+              <RoundButton label="Recevoir par e-mail" disabled={mailing} onClick={onMail}><Mail className="h-5 w-5" aria-hidden="true" /></RoundButton>
+              <RoundButton label="Partager mon année" disabled={sharing} onClick={onShare}><Share className="h-5 w-5" aria-hidden="true" /></RoundButton>
+            </div>
+          )}
         </div>
         {totals.count > 0 ? (
           <div className="mt-5 flex flex-col gap-[18px] lg:flex-row lg:items-end lg:justify-between">

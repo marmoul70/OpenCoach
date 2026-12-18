@@ -130,6 +130,14 @@ export const TRACKING_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Recevoir ton année par e-mail',
+        steps: [
+          'Le 31 décembre au soir, ton année arrive toute seule dans ta boîte mail, écran par écran : kilomètres, dénivelé, régularité, plus longue sortie, courses et le mot du coach.',
+          'Pour la recevoir avant, touche l’enveloppe en haut de la carte : l’année affichée part tout de suite.',
+          'L’envoi automatique se coupe dans Réglages → Notifications, « Souvenir de l’année ».',
+        ],
+      },
+      {
         title: 'Partager ton année',
         steps: ['Touche l’icône de partage en haut de la carte : l’image de ton année s’ouvre dans le menu de partage du téléphone, ou se télécharge sur PC.'],
       },

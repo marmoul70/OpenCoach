@@ -73,6 +73,14 @@ export async function fetchSeasonReview(year?: number): Promise<SeasonReview> {
   return response.json() as Promise<SeasonReview>
 }
 
+/** Envoie le souvenir de l'année à l'adresse du compte ; rend le message à afficher. */
+export async function emailSeasonReview(year: number): Promise<string> {
+  const response = await fetch(`/api/season-review/email?year=${year}`, { method: 'POST', credentials: 'include' })
+  const body = await response.json().catch(() => ({})) as { message?: string, detail?: string }
+  if (!response.ok) throw new Error(body.detail ?? 'L’e-mail n’a pas pu partir.')
+  return body.message ?? 'E-mail envoyé.'
+}
+
 export function formatHours(minutes: number): string {
   const total = Math.round(minutes)
   const hours = Math.floor(total / 60)

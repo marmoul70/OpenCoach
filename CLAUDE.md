@@ -632,6 +632,13 @@ bash ./scripts/maintenance/shellcheck.sh
    dessinée sur l'appareil (`shareImage.ts`). Bouton « C'était une course » sur la page d'une sortie à pied (`ActivityDetailPage/MarkRaceButton.tsx`) : crée la course
    terminée ou abandonnée et lui associe la sortie ; une course déjà inscrite ce jour-là est proposée d'abord. Jamais automatique.
 
+86. ✅ Souvenir de l'année par e-mail (version 1.20.0, demande de l'athlète : le diaporama B en souvenir) : `coaching/year_souvenir.py` (règles pures : objet,
+   texte simple, page HTML en tableaux, écrans kilomètres, dénivelé ramené au mont Blanc, série de semaines, plus longue sortie, courses ou heures, mot du coach),
+   images PNG dessinées sans dépendance (`coaching/relief_image.py` : le SVG est retiré par les messageries), jointes par `cid:` (`send_email` accepte `html` et
+   `images`). `services/year_souvenir.py` : le 31 décembre dès 18 h, essais le 1er janvier 9 h–21 h, **une fois par an et par compte** (`users.year_souvenir_sent`,
+   migration `a5c7e9b1d3f6`, réservé avant l'envoi, rendu si l'envoi échoue), puis notification ; type `year_souvenir`, porté par la tâche COROS des 15 min.
+   Enveloppe sur la carte du bilan : `POST /api/season-review/email` envoie l'année affichée tout de suite.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -104,7 +104,7 @@ interface LaneSpec {
 }
 
 const SPECS: LaneSpec[] = [
-  { key: 'heart-rate', label: 'FC', color: 'text-rose-500', value: point => point.heart_rate, format: formatUnit('bpm'), robust: true },
+  { key: 'heart-rate', label: 'FC', color: 'text-[var(--oc-zone-5)]', value: point => point.heart_rate, format: formatUnit('bpm'), robust: true },
   {
     key: 'pace',
     label: 'Allure',
@@ -116,9 +116,9 @@ const SPECS: LaneSpec[] = [
     invert: true,
     robust: true,
   },
-  { key: 'altitude', label: 'Altitude', color: 'text-sky-500', value: point => point.altitude_m, format: formatUnit('m'), area: true },
-  { key: 'cadence', label: 'Cadence', color: 'text-violet-500', value: point => point.cadence, format: formatUnit('pas/min'), robust: true },
-  { key: 'power', label: 'Puissance', color: 'text-amber-500', value: point => point.power, format: formatUnit('W'), robust: true },
+  { key: 'altitude', label: 'Altitude', color: 'text-[var(--oc-neutral-mark)]', value: point => point.altitude_m, format: formatUnit('m'), area: true },
+  { key: 'cadence', label: 'Cadence', color: 'text-[var(--oc-neutral-mark)]', value: point => point.cadence, format: formatUnit('pas/min'), robust: true },
+  { key: 'power', label: 'Puissance', color: 'text-[var(--oc-neutral-mark)]', value: point => point.power, format: formatUnit('W'), robust: true },
 ]
 
 /** Une piste par mesure disponible, toutes sur la même abscisse. */

@@ -108,7 +108,7 @@ function MarkRacePanel({ detail, onClose, onSaved }: { detail: ActivityDetailRes
   )
 }
 
-export function MarkRaceButton({ detail, onSaved }: { detail: ActivityDetailResponse, onSaved: () => void }) {
+export function MarkRaceButton({ detail, onSaved, tone = 'card' }: { detail: ActivityDetailResponse, onSaved: () => void, tone?: 'card' | 'night' }) {
   const [open, setOpen] = useState(false)
   // Distance arrondie au-dessus de zéro : une course sans distance n'existe pas.
   if (detail.race || !RUNNING.has(detail.sport_type) || (detail.distance_m ?? 0) < 100) return null
@@ -118,7 +118,7 @@ export function MarkRaceButton({ detail, onSaved }: { detail: ActivityDetailResp
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="oc-tap relative inline-flex items-center gap-1.5 rounded-full bg-[var(--oc-surface)] px-3 py-1 text-[13px] font-semibold text-[var(--oc-accent)] ring-1 ring-[var(--oc-border)] transition hover:ring-[var(--oc-accent)]"
+        className={`oc-tap relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold transition ${tone === 'night' ? 'bg-[#a9bcff]/20 text-[#d6deff] ring-1 ring-[#a9bcff]/30 hover:ring-[#a9bcff]' : 'bg-[var(--oc-surface)] text-[var(--oc-accent)] ring-1 ring-[var(--oc-border)] hover:ring-[var(--oc-accent)]'}`}
       >
         <Flag className="h-3.5 w-3.5" aria-hidden="true" /> C’était une course
       </button>

@@ -14,7 +14,13 @@ function shoeLabel(shoe: ActivityShoe): string {
 }
 
 /** Matériel de la sortie : paire utilisée (modifiable) et montre. */
-export function ActivityEquipmentCard({ activityId, equipment }: { activityId: string; equipment: ActivityEquipment | null | undefined }) {
+export function ActivityEquipmentCard({ activityId, equipment, onChange, bare = false }: {
+  activityId: string
+  equipment: ActivityEquipment | null | undefined
+  onChange?: (equipment: ActivityEquipment) => void
+  /** Sans cadre ni titre, dans un panneau. */
+  bare?: boolean
+}) {
   const [current, setCurrent] = useState<ActivityEquipment | null>(equipment ?? null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -25,7 +31,9 @@ export function ActivityEquipmentCard({ activityId, equipment }: { activityId: s
     setSaving(true)
     setError(null)
     try {
-      setCurrent(await updateActivityShoe(activityId, value || null))
+      const next = await updateActivityShoe(activityId, value || null)
+      setCurrent(next)
+      onChange?.(next)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Modification impossible.')
     } finally {
@@ -34,9 +42,9 @@ export function ActivityEquipmentCard({ activityId, equipment }: { activityId: s
   }
 
   return (
-    <section className={CARD} aria-label="Matériel utilisé">
-      <h2 className={CARD_TITLE}>Matériel utilisé</h2>
-      <div className="mt-3 space-y-3 text-sm">
+    <section className={bare ? '' : CARD} aria-label="Matériel utilisé">
+      {!bare && <h2 className={CARD_TITLE}>Matériel utilisé</h2>}
+      <div className={`${bare ? '' : 'mt-3 '}space-y-3 text-sm`}>
         {(current.shoe || current.shoe_options.length > 0) && (
           <div className="flex items-start gap-3">
             <Footprints className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />

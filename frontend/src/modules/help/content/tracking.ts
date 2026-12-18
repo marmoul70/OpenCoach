@@ -18,12 +18,13 @@ export const TRACKING_TOPICS: HelpTopic[] = [
       ['Volume de la période', 'Tes kilomètres en grand, l’écart avec la période d’avant et une barre par jour, semaine, mois ou année. La page montre les 7 derniers jours au départ. Touche une barre pour voir son détail.'],
       ['Sports', 'Touche un sport pour ne voir que lui : les chiffres et les barres suivent. Sans distance (renforcement), c’est le temps qui s’affiche.'],
       ['Recherche et ordre', 'Sur téléphone, la loupe ouvre un champ à la place du titre ; « Chercher partout » étend la recherche à toutes tes sorties. Les deux flèches changent l’ordre. Sur PC, tout est à côté des sports.'],
-      ['Carte et courbes', 'Glisse sur les courbes : le point correspondant se déplace sur la carte. Le tracé se colore selon ta zone ou ton allure.'],
-      ['Temps par zone', 'La part de ta sortie passée dans chaque zone cardiaque.'],
-      ['Montées et descentes', 'Pente, temps et vitesse de chaque relief. Touche-en une pour la voir sur la carte, ou « Tout voir » pour la liste complète.'],
+      ['En-tête d’une sortie', 'Date, nom, sport et montre, puis distance, durée, allure et FC en grand, les autres chiffres sur une ligne et le relief de la sortie en fond. Sur téléphone, le verdict du coach y est rappelé : touche-le pour l’analyse complète.'],
+      ['Carte et courbes', 'Glisse sur les courbes : le point correspondant se déplace sur la carte. Le tracé se colore selon ta zone ou ton allure. Les pastilles au-dessus des courbes choisissent celles qui s’affichent ; ton choix est gardé pour les autres sorties.'],
+      ['Temps par zone', 'La part de ta sortie passée dans chaque zone cardiaque ; les zones où tu n’es pas allé sont grisées.'],
+      ['Tuiles', 'Tours, meilleurs efforts, montées et descentes, même boucle et bilan de la montre : chaque tuile ouvre son détail dans un panneau. Touche une montée ou une distance : le panneau se ferme et le tronçon est surligné sur la carte et les courbes (« Tout le parcours » pour revenir).'],
       ['Tes passages', 'Ton classement sur la même montée ou la même boucle, comparé à tes autres sorties.'],
-      ['Meilleurs efforts', 'Tes meilleurs temps sur 400 m, 1 km, 5 km… pendant cette sortie.'],
-      ['Analyse du coach', 'Ce que la sortie montre, et des conseils pour la suite.'],
+      ['Analyse du coach', 'Ce que la sortie montre, et des conseils pour la suite. Sur PC, en haut de la colonne de droite.'],
+      ['Autour de la sortie', 'Ton ressenti, la météo, tes chaussures (modifiables) et ce que tu as pris, réunis dans une carte ; chaque ligne ouvre son détail.'],
     ],
     guides: [
       {

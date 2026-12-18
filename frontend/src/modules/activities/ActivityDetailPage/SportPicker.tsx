@@ -5,10 +5,12 @@ import { useState } from 'react'
 import { updateActivitySport } from '../../../core/activities/api'
 import { ACTIVITY_SPORT_LABELS } from '../../../core/activities/sportLabels'
 
-export function SportPicker({ activityId, sportType, onChange }: {
+export function SportPicker({ activityId, sportType, onChange, tone = 'card' }: {
   activityId: string
   sportType: string
   onChange: (sportType: string) => void
+  /** `night` : sur la carte nuit en tête de page. */
+  tone?: 'card' | 'night'
 }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -33,9 +35,9 @@ export function SportPicker({ activityId, sportType, onChange }: {
   return (
     <>
       {/* Sélecteur natif invisible posé sur la pastille : largeur du texte affiché. */}
-      <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[var(--oc-surface-muted)] px-3 py-1 text-[var(--oc-text-secondary)] ring-1 ring-[var(--oc-border)] focus-within:ring-[var(--oc-accent)]">
+      <span className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${tone === 'night' ? 'bg-white/10 text-white ring-1 ring-white/15 focus-within:ring-[#a9bcff]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] ring-1 ring-[var(--oc-border)] focus-within:ring-[var(--oc-accent)]'}`}>
         <span>{sportType}</span>
-        <span aria-hidden="true" className="text-[13px] text-[var(--oc-muted)]">▾</span>
+        <span aria-hidden="true" className={`text-[13px] ${tone === 'night' ? 'text-[#c3cce4]' : 'text-[var(--oc-muted)]'}`}>▾</span>
         <select
           aria-label="Sport de la sortie"
           value={sportType}
@@ -46,7 +48,7 @@ export function SportPicker({ activityId, sportType, onChange }: {
           {options.map(label => <option key={label} value={label}>{label}</option>)}
         </select>
       </span>
-      {error && <span role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</span>}
+      {error && <span role="alert" className={`text-[13px] ${tone === 'night' ? 'text-[#ffb27a]' : 'text-[var(--oc-danger)]'}`}>{error}</span>}
     </>
   )
 }

@@ -26,10 +26,14 @@ const ZONE_COLORS: Record<string, string> = {
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5'
 const TITLE = 'text-[15px] font-bold text-[var(--oc-text)]'
 
-function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
+export function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
+  const total = zones.reduce((sum, zone) => sum + zone.seconds, 0)
   return (
     <section className={CARD} aria-label="Temps par zone cardiaque">
-      <h4 className={TITLE}>Temps par zone FC</h4>
+      <div className="flex items-baseline justify-between gap-2">
+        <h4 className={TITLE}>Temps par zone FC</h4>
+        {total > 0 && <span className="text-[13px] tabular-nums text-[var(--oc-muted)]">{formatClock(total)}</span>}
+      </div>
       {/* Segments séparés et arrondis ; une zone minuscule garde une largeur lisible. */}
       <div className="mt-3 flex h-3 gap-[3px]">
         {zones.filter(zone => zone.percent > 0).map(zone => (
@@ -42,14 +46,14 @@ function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
       </div>
       <ul className="mt-3 space-y-1.5 text-[13px]">
         {zones.map(zone => (
-          <li key={zone.zone} className="flex items-center gap-2">
+          <li key={zone.zone} className={`flex items-center gap-2 ${zone.seconds > 0 ? '' : 'opacity-45'}`}>
             <span className={`h-2 w-2 shrink-0 rounded-full ${ZONE_COLORS[zone.zone] ?? 'bg-slate-400'}`} />
             <span className="w-7 font-semibold text-[var(--oc-text-secondary)]">{zone.zone}</span>
             <span className="flex-1 text-[var(--oc-muted-soft)]">
               {zone.min_bpm != null ? `${zone.min_bpm}–${zone.max_bpm} bpm` : `≤ ${zone.max_bpm} bpm`}
             </span>
             <span className="tabular-nums text-[var(--oc-text-secondary)]">{formatClock(zone.seconds)}</span>
-            <span className="w-12 text-right tabular-nums text-[var(--oc-muted)]">{zone.percent.toLocaleString('fr-FR')} %</span>
+            <span className="w-12 text-right font-semibold tabular-nums text-[var(--oc-text)]">{zone.percent.toLocaleString('fr-FR')} %</span>
           </li>
         ))}
       </ul>
@@ -59,7 +63,7 @@ function HeartRateZones({ zones }: { zones: HeartRateZoneTime[] }) {
 
 const FIRST_LAPS = 10
 
-function LapRows({ laps }: { laps: ActivityLap[] }) {
+export function LapRows({ laps }: { laps: ActivityLap[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-[13px] tabular-nums">
@@ -109,13 +113,15 @@ interface Props {
   hoverIndex?: number | null
   onHover?: (index: number | null) => void
   highlight?: DistanceRange | null
+  /** Parties affichées ; toutes par défaut. */
+  parts?: ('chart' | 'zones' | 'laps')[]
 }
 
-export function ActivityStreamsSection({ view, hoverIndex, onHover, highlight }: Props) {
+export function ActivityStreamsSection({ view, hoverIndex, onHover, highlight, parts = ['chart', 'zones', 'laps'] }: Props) {
   if (!view?.available) return null
-  const hasZones = view.heart_rate_zones.length > 0
-  const hasChart = view.chart.length > 1
-  const hasLaps = view.laps.length > 1
+  const hasZones = parts.includes('zones') && view.heart_rate_zones.length > 0
+  const hasChart = parts.includes('chart') && view.chart.length > 1
+  const hasLaps = parts.includes('laps') && view.laps.length > 1
   if (!hasZones && !hasChart && !hasLaps) return null
   return (
     <div className="space-y-4">

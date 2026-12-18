@@ -1,58 +1,24 @@
-import { fetchActivityPassages, type ActivityPassages } from '../../../core/activities/passagesApi'
-import { RoutePassagesCard } from './Passages'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { SportPicker } from './SportPicker'
-import {
-  Activity,
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Flame,
-  Footprints,
-  Gauge,
-  HeartPulse,
-  Mountain,
-  Timer,
-  TrendingUp,
-  Zap,
-} from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
 
-import {
-  fetchActivityDetail,
-  type ActivityDetailResponse,
-} from '../../../core/activities'
+import { PagePanel } from '../../../components/ui/DetailPanel'
+import { fetchActivityDetail, type ActivityDetailResponse } from '../../../core/activities'
+import { fetchActivityPassages, type ActivityPassages } from '../../../core/activities/passagesApi'
+import { useIsDesktop } from '../../../core/layout/useIsDesktop'
 import type { ActivityRef } from '../activityRoute'
 import type { DistanceRange } from '../ActivityCharts/lanes'
 import { ActivityMap } from '../ActivityMap/ActivityMap'
-import { ActivityStreamsSection } from '../ActivityStreams/ActivityStreamsSection'
+import { ActivityStreamsSection, HeartRateZones } from '../ActivityStreams/ActivityStreamsSection'
 
-import { buildActivityMetrics, type MetricIcon } from './activityMetrics'
-import { ActivityEquipmentCard } from './ActivityEquipmentCard'
-import { AthleteFeelCard } from './AthleteFeelCard'
-import { BestEffortsCard } from './BestEffortsCard'
-import { ClimbsCard } from './ClimbsCard'
-import { ActivityWeatherCard } from './ActivityWeatherCard'
+import { ActivityHero } from './ActivityHero'
+import { ActivityTiles, HighlightBar } from './ActivityTiles'
+import { buildActivityMetrics } from './activityMetrics'
+import { AroundCard } from './AroundCard'
 import { CoachAnalysisCard } from './CoachAnalysisCard'
-import { FuelCard } from '../../nutrition/stock/FuelCard'
 import { ExportGpxButton } from './ExportGpxButton'
 import { LinkedRaceCard } from './LinkedRaceCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
-import { MarkRaceButton } from './MarkRaceButton'
 import { MissingDetailNotice } from './MissingDetailNotice'
-import { CARD, CARD_TITLE } from './styles'
-import { CardWatermark } from '../../../components/ui/CardWatermark'
-
-const ICONS: Record<MetricIcon, typeof Activity> = {
-  distance: Footprints,
-  duration: Timer,
-  pace: Gauge,
-  trend: TrendingUp,
-  elevation: Mountain,
-  heart: HeartPulse,
-  power: Zap,
-  cadence: Activity,
-  calories: Flame,
-}
 
 interface Props {
   activity: ActivityRef
@@ -67,6 +33,8 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const [highlight, setHighlight] = useState<DistanceRange | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [coachOpen, setCoachOpen] = useState(false)
+  const isDesktop = useIsDesktop()
   const shownActivity = useRef<string | null>(null)
   const { provider, providerActivityId } = activity
 
@@ -105,7 +73,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const previous = detail?.navigation?.previous ?? null
   const next = detail?.navigation?.next ?? null
   const chart = detail?.detail?.chart ?? []
-  // Vrai profil de la sortie pour le filigrane des chiffres clés.
+  // Vrai profil de la sortie pour le relief de l'en-tête.
   const chartPoints = detail?.detail?.chart
   const altitudeProfile = useMemo(
     () => (chartPoints ?? []).map(point => point.altitude_m).filter((value): value is number => value != null),
@@ -114,6 +82,11 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const hoverPoint = hoverIndex != null ? chart[hoverIndex] ?? null : null
   const feel = detail?.athlete_feel ?? null
   const watchEffort = feel ? null : built?.effort.effort ?? null
+  const altitudeRange = altitudeProfile.length > 1
+    ? `${Math.round(Math.min(...altitudeProfile))}–${Math.round(Math.max(...altitudeProfile))} m`
+    : null
+  const zones = detail?.detail?.available ? detail.detail.heart_rate_zones : []
+  const zonesCard = zones.length > 0 ? <HeartRateZones zones={zones} /> : null
 
   return (
     <div className="space-y-5 pb-10">
@@ -153,63 +126,35 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
 
       {!loading && detail && built && (
         <>
-          <header>
-            <p className="text-[15px] font-medium text-[var(--oc-muted)] first-letter:uppercase">
-              {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'full', timeStyle: 'short' }).format(new Date(detail.start_at_local ?? detail.start_at))}
-            </p>
-            <h1 className="mt-1 text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[40px]">{detail.name}</h1>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[13px] font-semibold">
-              <SportPicker
-                activityId={detail.id}
-                sportType={detail.sport_type}
-                onChange={sportType => setDetail(current => current && { ...current, sport_type: sportType })}
-              />
-              {(detail.equipment?.watch ?? detail.device_name) && (
-                <span className="rounded-full bg-[var(--oc-surface-muted)] px-3 py-1 text-[var(--oc-muted)] ring-1 ring-[var(--oc-border)]">
-                  {detail.equipment?.watch ?? detail.device_name}
-                </span>
-              )}
-              {detail.training_session && (
-                <span className="rounded-full bg-[var(--oc-accent-soft)] px-3 py-1 text-[var(--oc-accent)]">
-                  Séance du coach : {detail.training_session.title}
-                </span>
-              )}
-              <MarkRaceButton key={detail.id} detail={detail} onSaved={() => setReloadKey(key => key + 1)} />
-            </div>
-          </header>
-
-          {detail.detail?.available && (
-            <ActivityMap key={detail.id} chart={detail.detail.chart} zones={detail.detail.heart_rate_zones} hoverPoint={hoverPoint} highlight={highlight} />
-          )}
-
-          <section aria-label="Chiffres clés" className="oc-watermarked grid grid-cols-2 gap-x-4 gap-y-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:grid-cols-4">
-            <CardWatermark variant="strata" profile={altitudeProfile} />
-            {built.metrics.map((metric, index) => {
-              const Icon = ICONS[metric.icon]
-              return (
-                <div key={metric.label} className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[var(--oc-muted)]">
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="text-[13px] font-medium">{metric.label}</span>
-                  </div>
-                  <p className={`mt-0.5 font-extrabold leading-tight tabular-nums tracking-[-0.03em] text-[var(--oc-text)] ${index < 4 ? 'text-[26px]' : 'text-[19px]'}`}>{metric.value}</p>
-                </div>
-              )
-            })}
-          </section>
+          <ActivityHero
+            detail={detail}
+            metrics={built.metrics}
+            altitudeProfile={altitudeProfile}
+            altitudeRange={altitudeRange}
+            onSportChange={sportType => setDetail(current => current && { ...current, sport_type: sportType })}
+            onRaceSaved={() => setReloadKey(key => key + 1)}
+            onOpenCoach={isDesktop ? undefined : () => setCoachOpen(true)}
+          />
 
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0 space-y-5">
-              <ActivityStreamsSection view={detail.detail} hoverIndex={hoverIndex} onHover={setHoverIndex} highlight={highlight} />
-              <ClimbsCard
-                climbs={detail.climbs ?? []}
-                selected={highlight}
-                onSelect={setHighlight}
-                passages={passages?.segments}
-                onOpenActivity={onNavigate}
+              {detail.detail?.available && (
+                <div className="space-y-2.5">
+                  <HighlightBar highlight={highlight} onClear={() => setHighlight(null)} />
+                  <ActivityMap key={detail.id} chart={detail.detail.chart} zones={detail.detail.heart_rate_zones} hoverPoint={hoverPoint} highlight={highlight} showProfile={false} />
+                </div>
+              )}
+              <ActivityStreamsSection view={detail.detail} hoverIndex={hoverIndex} onHover={setHoverIndex} highlight={highlight} parts={['chart']} />
+              {!isDesktop && zonesCard}
+              <ActivityTiles
+                detail={detail}
+                passages={passages}
+                effort={built.effort}
+                watchEffort={watchEffort}
+                highlight={highlight}
+                onHighlight={setHighlight}
+                onNavigate={onNavigate}
               />
-              <RoutePassagesCard route={passages?.route ?? null} onOpen={onNavigate} />
-              <BestEffortsCard efforts={detail.best_efforts} selected={highlight} onSelect={setHighlight} />
               {!detail.detail?.available && (
                 <MissingDetailNotice
                   activityId={detail.id}
@@ -220,26 +165,18 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
             </div>
             <aside className="space-y-5">
               <LinkedRaceCard race={detail.race} />
-              <AthleteFeelCard feel={feel} />
-              <CoachAnalysisCard analysis={detail.coach_analysis} />
+              {isDesktop && <CoachAnalysisCard analysis={detail.coach_analysis} />}
               <LinkedSessionCard session={detail.training_session} />
-              <FuelCard target={{ activityId: detail.id }} className={CARD} />
-              <ActivityWeatherCard activityId={detail.id} />
-              <ActivityEquipmentCard key={detail.id} activityId={detail.id} equipment={detail.equipment} />
-              {(built.effort.aerobic || built.effort.anaerobic || built.effort.focus || watchEffort || built.effort.movingPace) && (
-                <section className={CARD} aria-label="Bilan de la montre">
-                  <h2 className={CARD_TITLE}>Bilan de la montre</h2>
-                  <dl className="mt-3 grid grid-cols-2 gap-3 text-[13px]">
-                    {built.effort.movingPace && <div><dt className="text-[var(--oc-muted-soft)]">Allure en mouvement</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.movingPace}</dd></div>}
-                    {built.effort.aerobic && <div><dt className="text-[var(--oc-muted-soft)]">Effet aérobie</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.aerobic}</dd></div>}
-                    {built.effort.anaerobic && <div><dt className="text-[var(--oc-muted-soft)]">Effet anaérobie</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.anaerobic}</dd></div>}
-                    {built.effort.focus && <div><dt className="text-[var(--oc-muted-soft)]">Objectif physiologique</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{built.effort.focus}</dd></div>}
-                    {watchEffort && <div><dt className="text-[var(--oc-muted-soft)]">Effort perçu</dt><dd className="mt-1 font-semibold text-[var(--oc-text-secondary)]">{watchEffort}</dd></div>}
-                  </dl>
-                </section>
-              )}
+              {isDesktop && zonesCard}
+              <AroundCard key={detail.id} detail={detail} />
             </aside>
           </div>
+
+          {coachOpen && detail.coach_analysis && (
+            <PagePanel eyebrow="Ta sortie" title="Analyse du coach" onClose={() => setCoachOpen(false)}>
+              <CoachAnalysisCard analysis={detail.coach_analysis} />
+            </PagePanel>
+          )}
         </>
       )}
     </div>

@@ -660,6 +660,12 @@ bash ./scripts/maintenance/shellcheck.sh
    et « Sans tarif »), `SideCards.tsx` (inscriptions des courses à venir, prix du kilomètre des chaussures). Règles pures dans `budgetMath.ts` (une ligne
    par achat, course datée à son jour sans date d'achat). Calculs côté navigateur à partir de `GET /api/budget`, serveur inchangé.
 
+90. ✅ Page « Analyse du coach » refaite (version 1.24.0, maquette A « La décision d'abord » validée par l'athlète) : carte nuit `coach/CoachPage/CoachHero.tsx`
+   (décision, séance du jour et autres séances, forme du jour en anneau, mesures de la veille dites en une phrase au lieu du bandeau orange),
+   `SignalsCard.tsx` (une tuile par mesure, valeur et norme dans `signals.ts`, explication en `SidePanel`), `WeekCard.tsx` (séances du programme, sept
+   jours, temps fait / prévu via `useWeekProgress`, consigne du coach : **plus de charge « cible » théorique affichée**), `LastWeekCard.tsx` (score, chiffres,
+   ce qui a marché / à corriger, suite décidée). Pièces devenues inutiles supprimées (`presentation.ts`, `ScoreRing`, `ReasonRow`…).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

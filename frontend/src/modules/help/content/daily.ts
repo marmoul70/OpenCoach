@@ -93,12 +93,11 @@ export const DAILY_TOPICS: HelpTopic[] = [
     path: '/coach',
     intro: 'Le détail du raisonnement : pourquoi garder ta séance, où en est ta charge et comment s’est passée la semaine dernière.',
     see: [
-      ['Décision du jour', 'Garder la séance, la faire en restant à l’écoute, ou repos si rien n’est prévu.'],
-      ['Pourquoi cette décision ?', 'Chaque mesure utilisée, avec ce qui est bon et ce qui est à surveiller.'],
-      ['Cette semaine', 'Charge déjà réalisée, charge visée et charge prévue d’ici dimanche. « Charge élevée » veut dire : n’ajoute rien.'],
-      ['Semaine passée', 'Séances faites, durée, charge, points forts et points de vigilance.'],
-      ['Adhérence', 'À quel point ta semaine a ressemblé au programme, sur 100.'],
-      ['Décision du coach pour cette semaine', 'Ce que le coach a choisi pour la suite : maintenir, alléger, augmenter ou récupérer.'],
+      ['Décision du jour', 'La carte du haut : garder la séance, la faire en restant à l’écoute, ou repos si rien n’est prévu. Touche la séance pour l’ouvrir.'],
+      ['Forme du jour', 'Ton score sur 100, dans l’anneau. Si les mesures du jour ne sont pas encore arrivées, le coach le dit et s’appuie sur celles de la veille.'],
+      ['Pourquoi cette décision ?', 'Une tuile par mesure, avec sa valeur et ta norme : coche si elle est bonne, « ! » orange si elle est à surveiller. Touche une tuile pour lire ce qu’en dit le coach.'],
+      ['Cette semaine', 'Séances faites sur le programme, les sept jours (fait, manqué, aujourd’hui, à venir), le temps fait sur le temps prévu et la consigne du coach.'],
+      ['La semaine passée', 'Score sur 100, séances, durée, charge, régularité (à quel point ta semaine a ressemblé au programme), ce qui a marché et ce qui est à corriger, puis ce que le coach a choisi pour la suite.'],
     ],
     tips: [
       'Tu ne valides pas une séance faite ? Elle manque dans le bilan. Pense à associer tes sorties.',

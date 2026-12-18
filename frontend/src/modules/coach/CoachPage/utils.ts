@@ -1,30 +1,3 @@
-import type {
-  CoachWeeklyDebrief,
-} from '../types'
-
-
-export function buildWeeklyDebriefSummary(
-  debrief: CoachWeeklyDebrief,
-): string {
-  const durationPercent =
-    Math.round(
-      debrief.durationRatio * 100,
-    )
-
-  const loadPercent =
-    Math.round(
-      debrief.loadRatio * 100,
-    )
-
-  return [
-    `Conformité globale : ${Math.round(debrief.overallScore)}/100.`,
-    `Séances réalisées : ${debrief.completedSessions}/${debrief.plannedSessions}${debrief.supplementarySessions + debrief.compensatedSessions > 0 ? `, plus ${debrief.supplementarySessions + debrief.compensatedSessions} en plus` : ''}.`,
-    `Temps réalisé : ${Math.round(debrief.actualDurationMinutes)} min sur ${Math.round(debrief.plannedDurationMinutes)} min prévues (${durationPercent} %).`,
-    `Charge réalisée : ${formatNumber(debrief.actualLoad)} sur ${formatNumber(debrief.plannedLoad)} prévue (${loadPercent} %).`,
-  ].join(' ')
-}
-
-
 export function formatDebriefPeriod(
   weekStart: string,
   weekEnd: string,
@@ -300,41 +273,6 @@ export function humanizeSessionType(
 }
 
 
-export function humanizeIntensity(
-  intensity: string,
-): string {
-  const labels: Record<
-    string,
-    string
-  > = {
-    easy: 'Facile',
-    moderate: 'Modérée',
-    hard: 'Soutenue',
-    very_hard: 'Très soutenue',
-    high: 'Soutenue',
-  }
-
-  return (
-    labels[intensity]
-    ?? intensity
-  )
-}
-
-
-export function percentageOfTarget(
-  value: number,
-  target: number,
-): number {
-  if (target <= 0) {
-    return 0
-  }
-
-  return (
-    value
-    / target
-    * 100
-  )
-}
 
 
 export function formatNumber(
@@ -347,48 +285,4 @@ export function formatNumber(
       maximumFractionDigits: 0,
     },
   ).format(value)
-}
-
-
-export function formatSigned(
-  value: number,
-): string {
-  if (value > 0) {
-    return `+${formatNumber(value)}`
-  }
-
-  return formatNumber(value)
-}
-
-
-export function formatConfidence(
-  level: string,
-): string {
-  if (level === 'low') {
-    return 'encore faible'
-  }
-
-  if (level === 'moderate') {
-    return 'moyenne'
-  }
-
-  if (level === 'good') {
-    return 'bonne'
-  }
-
-  return 'élevée'
-}
-
-
-export function formatTodayShort(): string {
-  return new Intl.DateTimeFormat(
-    'fr-FR',
-    {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'long',
-    },
-  ).format(
-    new Date(),
-  )
 }

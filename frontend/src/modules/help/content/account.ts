@@ -15,22 +15,37 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     icon: UserRound,
     path: '/profile',
     intro: 'Tes informations personnelles et l’accès à ton compte.',
+    see: [
+      ['Ta carte', 'Ta photo, ton nom, ton âge et depuis quand tes sorties sont suivies ; ton prochain anniversaire ; tes sorties, kilomètres et courses depuis le début.'],
+      ['Toi', 'Prénom, nom, date de naissance et sexe.'],
+      ['Ton compte', 'Ton identifiant de connexion, en lecture seule, et ton adresse e-mail.'],
+      ['Sécurité', 'Ton code PIN et la déconnexion de tous les appareils.'],
+      ['Aller plus loin', 'Profil sportif, Notifications, Réglages et Documentation.'],
+    ],
     guides: [
       {
         title: 'Changer ton code PIN',
         steps: [
-          'Dans « Sécurité », saisis ton code actuel.',
-          'Saisis deux fois le nouveau code, à 6 chiffres.',
-          'Touche « Modifier mon PIN ».',
+          'Dans « Sécurité », touche « Changer » : le panneau rappelle ton identifiant de connexion.',
+          'Saisis ton code actuel, puis deux fois le nouveau, à 6 chiffres.',
+          'Touche « Changer le PIN ».',
+        ],
+      },
+      {
+        title: 'Recevoir un mot pour ton anniversaire',
+        steps: [
+          'Touche « Modifier » sur ta carte et renseigne ta date de naissance.',
+          'Le jour venu, une notification part à partir de 9 h, une seule fois, et ta carte te le souhaite.',
+          'Pour la couper : Réglages → Notifications, « Anniversaire ».',
         ],
       },
     ],
     settings: [
-      ['Identité', 'Prénom, nom, date de naissance, sexe et photo (JPG, PNG ou WebP, 2 Mo au plus). L’âge sert à certains conseils.'],
-      ['Adresse e-mail', 'Touche le crayon pour la modifier.'],
+      ['Identité', 'Prénom, nom, date de naissance, sexe et photo (JPG, PNG ou WebP, 2 Mo au plus), dans un panneau.'],
+      ['Adresse e-mail', 'Touche « Modifier » à côté. Elle sert aux e-mails d’OpenCoach, pas à te connecter.'],
       ['Déconnecter tous les appareils', 'Utile si tu as perdu un téléphone. Tu devras te reconnecter partout, ici compris.'],
     ],
-    tips: ['Ton identifiant de connexion ne change jamais : note-le.'],
+    tips: ['Ton identifiant de connexion ne change jamais : note-le. Un 29 février se fête le 28 les années non bissextiles.'],
     related: ['sport', 'app'],
   },
   {
@@ -253,6 +268,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Programme de la semaine', 'Le dimanche soir.'],
       ['Bilan du mois', 'En tout début de mois.'],
       ['Souvenir de l’année', 'Ton année par e-mail et en notification, le 31 décembre au soir.'],
+      ['Anniversaire', 'Un petit mot le jour de ton anniversaire, à partir de 9 h, si ta date de naissance est dans ton profil perso.'],
       ['Produits bientôt périmés', '30 jours avant la date, puis une fois périmés.'],
       ['Problèmes de synchronisation', 'Quand COROS ou Intervals.icu ne répond plus.'],
       ['Alertes météo', 'Neige, orage, vent… un seul message par jour.'],

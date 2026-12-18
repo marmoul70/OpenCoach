@@ -691,6 +691,15 @@ bash ./scripts/maintenance/shellcheck.sh
    libellés dans `sport/labels.ts`). Suggestions VMA et seuil inchangées, en tête. Supprimés : `AthleteTrainingSection`, `Profile/parts`,
    `ProfileCard`, `HeartRateZone`, `Profile/utils`, `sections/format`, `MetricTooltip` ; `sections/shared` reste (Nutrition).
 
+94. ✅ Profil perso refait (version 1.28.0, maquette A « La carte d'identité » validée par l'athlète) : `profile/PersonalProfile.tsx` réécrit. Carte nuit
+   (photo `personal/Avatar.tsx`, nom, âge, « suivi depuis » = plus ancienne date entre le compte, `created_at` de `/api/auth/account`, et la première sortie ;
+   prochain anniversaire ; sorties, km et courses courues depuis le début, `GET /api/training-stats/totals`, sans doublon entre fournisseurs), Toi, Ton compte
+   (**identifiant de connexion en lecture seule**, demandé par l'athlète, aussi rappelé dans le panneau du PIN), Sécurité (PIN, déconnecter partout via
+   `ConfirmDialog`), raccourcis. Formulaires en `PagePanel` (`personal/PersonalPanels.tsx`), `profile/PanelForm.tsx` partagé avec le profil sportif ;
+   règles pures dans `personal/identity.ts`. Supprimés : `auth/AccountIdentityCard`, `auth/AccountSecurityCard`.
+   Notification « Joyeux anniversaire » (`services/birthday.py`, type `birthday`, activé par défaut) : le jour même dès 9 h (Paris), une fois, si la date de
+   naissance est renseignée ; 29 février fêté le 28 hors année bissextile ; portée par la tâche COROS des 15 min.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

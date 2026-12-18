@@ -3,10 +3,8 @@
  * repères (VMA, FC, seuils), zones cardiaques, semaine type et corps.
  */
 
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
-import { PagePanel } from '../../../components/ui/DetailPanel'
-import { useToast } from '../../../components/ui/ToastProvider'
 import {
   updateAthleteProfile,
   type AthleteProfile,
@@ -16,7 +14,8 @@ import { parseOptionalNumber } from '../../../lib/number'
 
 /** Accepte la virgule décimale (« 15,5 »). */
 const num = (value: string) => parseOptionalNumber(value.replace(',', '.'))
-import { CANCEL, Field, INPUT, SAVE, UnitField } from '../../races/formStyles'
+import { Field, INPUT, UnitField } from '../../races/formStyles'
+import { PanelForm } from '../PanelForm'
 
 import { DAYS, EXPERIENCE } from './labels'
 import { zoneRows } from './paces'
@@ -24,42 +23,6 @@ import { zoneRows } from './paces'
 type SportDiscipline = AthleteTraining['sportDisciplines'][number]
 
 const text = (value: number | undefined) => value?.toString() ?? ''
-
-function PanelForm({ title, onClose, onSave, hint, children }: {
-  title: string
-  onClose: () => void
-  onSave: () => Promise<void>
-  hint?: string
-  children: ReactNode
-}) {
-  const { toast } = useToast()
-  const [saving, setSaving] = useState(false)
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    setSaving(true)
-    try {
-      await onSave()
-      toast({ type: 'success', title: 'Profil enregistré' })
-      onClose()
-    } catch (reason) {
-      toast({ type: 'error', title: 'Enregistrement impossible', message: reason instanceof Error ? reason.message : undefined })
-    } finally {
-      setSaving(false)
-    }
-  }
-  return (
-    <PagePanel eyebrow="Profil sportif" title={title} onClose={onClose}>
-      <form className="space-y-4" onSubmit={event => { void submit(event) }}>
-        {hint && <p className="text-[14px] leading-[1.5] text-[var(--oc-muted)]">{hint}</p>}
-        {children}
-        <div className="flex items-center justify-end gap-2 pt-1">
-          <button type="button" className={CANCEL} onClick={onClose}>Annuler</button>
-          <button type="submit" className={SAVE} disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</button>
-        </div>
-      </form>
-    </PagePanel>
-  )
-}
 
 export function MarkersPanel({ profile, onClose }: { profile: AthleteProfile, onClose: () => void }) {
   const physiology = profile.physiology

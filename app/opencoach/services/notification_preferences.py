@@ -27,6 +27,7 @@ NOTIFICATION_KINDS: tuple[NotificationKind, ...] = (
     NotificationKind("checkin_noon", "Ressenti oublié à midi", "À midi, si le ressenti du jour n'est pas encore renseigné."),
     NotificationKind("weekly_program", "Programme de la semaine", "Débrief et nouveau programme, le dimanche soir."),
     NotificationKind("monthly_summary", "Bilan du mois", "Kilomètres, D+ et courses du mois écoulé, le 1er."),
+    NotificationKind("birthday", "Anniversaire", "Un petit mot le jour de ton anniversaire, si ta date de naissance est renseignée."),
     NotificationKind("year_souvenir", "Souvenir de l'année", "Ton année en e-mail, le 31 décembre au soir."),
     NotificationKind("nutrition_expiry", "Produits bientôt périmés", "Gels, barres, poudres : 30 jours avant la date, puis une fois périmés."),
     NotificationKind("sync_errors", "Problèmes de synchronisation", "COROS, Intervals.icu ou données santé indisponibles."),

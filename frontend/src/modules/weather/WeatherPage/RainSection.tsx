@@ -9,6 +9,7 @@ import { useState } from 'react'
 import type { HourlyWeather } from '../types'
 
 import { SectionHead } from './parts'
+import { SunCurve, SunTimes } from './SunCurve'
 import { formatBestWeatherWindow, formatHour, shortWindow } from './utils'
 
 const TICKS = [0, 6, 12, 18]
@@ -18,7 +19,7 @@ function hourOf(value: string): number {
   return Number.isNaN(date.getTime()) ? -1 : date.getHours()
 }
 
-export function RainSection({ hours, now = new Date().getHours() }: { hours: HourlyWeather[], now?: number }) {
+export function RainSection({ hours, now = new Date().getHours(), sun }: { hours: HourlyWeather[], now?: number, sun?: { sunrise: string, sunset: string } }) {
   const [selected, setSelected] = useState<number | null>(null)
 
   const wettest = hours.reduce<HourlyWeather | null>(
@@ -32,7 +33,7 @@ export function RainSection({ hours, now = new Date().getHours() }: { hours: Hou
 
   return (
     <section aria-label="Pluie aujourd’hui" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
-      <SectionHead title="Pluie aujourd’hui" aside="risque heure par heure" />
+      <SectionHead title="Pluie aujourd’hui" aside="et course du soleil" />
 
       <dl className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2">
@@ -50,7 +51,8 @@ export function RainSection({ hours, now = new Date().getHours() }: { hours: Hou
       </dl>
 
       <div className="mt-4">
-        <div className="flex h-[96px] items-end gap-[2px]" role="list" aria-label="Risque de pluie heure par heure">
+        <div className="relative">
+        <div className="flex h-[120px] items-end gap-[2px]" role="list" aria-label="Risque de pluie heure par heure">
           {hours.map((hour, index) => {
             const value = Math.max(0, Math.min(100, hour.precipitationProbability))
             const active = selected === index
@@ -75,6 +77,8 @@ export function RainSection({ hours, now = new Date().getHours() }: { hours: Hou
             )
           })}
         </div>
+        {sun && <SunCurve sunrise={sun.sunrise} sunset={sun.sunset} now={new Date().getHours() + new Date().getMinutes() / 60} />}
+        </div>
         <div className="relative mt-1 h-4 text-[13px] text-[var(--oc-muted)]" aria-hidden="true">
           {TICKS.map(tick => (
             <span key={tick} className="absolute -translate-x-1/2 first:translate-x-0" style={{ left: `${(tick / 24) * 100}%` }}>
@@ -82,6 +86,7 @@ export function RainSection({ hours, now = new Date().getHours() }: { hours: Hou
             </span>
           ))}
         </div>
+        {sun && <SunTimes sunrise={sun.sunrise} sunset={sun.sunset} />}
       </div>
 
       <p className="mt-3 min-h-[20px] text-[13px] text-[var(--oc-text-secondary)]" aria-live="polite">

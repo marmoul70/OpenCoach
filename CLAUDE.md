@@ -670,6 +670,8 @@ bash ./scripts/maintenance/shellcheck.sh
    pour courir dehors repris de `getTrainingWeatherAssessment`, meilleur créneau calculé par `widgets/bestSlot.ts` sur la séance du jour, comme sur Aujourd'hui),
    à la place de la carte du temps et de `TrainingWeatherInsight` (supprimé : il affichait « 23:00 → 23:00 »). Créneau au sec : seulement les heures à venir, fin =
    heure suivante (`formatBestWeatherWindow`). Prochaines heures en tuiles qui défilent, en-têtes de cartes `SectionHead`, plus de vert ni de bleu ciel (cobalt).
+   1.25.1 (demande de l'athlète) : course du soleil **par-dessus** les barres de pluie (`SunCurve.tsx`, ne capte pas le toucher), tuiles Lever / Coucher retirées
+   des conditions ; prochaines heures sur toute la largeur, pluie et conditions côte à côte en PC.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -61,11 +61,10 @@ export function WeatherContent({ weather, alerts }: { weather: WeatherData, aler
       <WeatherAlertBanner alerts={alerts} />
       <WeatherHero weather={weather} today={today} todayHours={todayHours} />
 
+      <HourlySection hours={upcomingHours} />
+
       <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-[18px]">
-        <div className="min-w-0 space-y-3.5 lg:space-y-[18px]">
-          <HourlySection hours={upcomingHours} />
-          <RainSection hours={todayHours} />
-        </div>
+        <RainSection hours={todayHours} sun={today ? { sunrise: today.sunrise, sunset: today.sunset } : undefined} />
         <ConditionsSection weather={weather} today={today} />
       </div>
 

@@ -3,8 +3,6 @@ import {
   CloudRain,
   Droplets,
   Sun,
-  Sunrise,
-  Sunset,
   Thermometer,
   Wind,
 } from 'lucide-react'
@@ -19,9 +17,6 @@ import {
   SectionHead,
 } from './parts'
 
-import {
-  formatHour,
-} from './utils'
 
 
 export function ConditionsSection({
@@ -32,12 +27,14 @@ export function ConditionsSection({
   today?: DailyWeather
 }) {
   return (
-    <section aria-label="Conditions du jour" className="h-full rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+    <section aria-label="Conditions du jour" className="flex h-full flex-col rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
       <SectionHead title="Conditions du jour" />
       <div
         className="
           mt-4
           grid
+          flex-1
+          auto-rows-fr
           grid-cols-2
           gap-2
         "
@@ -78,30 +75,6 @@ export function ConditionsSection({
           value={
             today
               ? today.uvIndexMax.toFixed(1).replace('.', ',')
-              : '—'
-          }
-        />
-
-        <ConditionCard
-          icon={Sunrise}
-          label="Lever"
-          value={
-            today
-              ? formatHour(
-                  today.sunrise,
-                )
-              : '—'
-          }
-        />
-
-        <ConditionCard
-          icon={Sunset}
-          label="Coucher"
-          value={
-            today
-              ? formatHour(
-                  today.sunset,
-                )
               : '—'
           }
         />

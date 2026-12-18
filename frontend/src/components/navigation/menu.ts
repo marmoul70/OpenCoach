@@ -67,7 +67,7 @@ export const GROUPS: MenuGroup[] = [
     items: [
       { page: 'coach', label: 'Analyse du coach', shape: { icon: MessageSquareQuote, fill: 'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7l-5 5V5a2 2 0 0 1 2-2z' } },
       { page: 'feeling', label: 'Ressenti', shape: { icon: Gauge, fill: 'M3.3 19a10 10 0 1 1 17.4 0z' } },
-      { page: 'season', label: 'Bilan de saison', shape: { icon: Trophy, fill: 'M6 3h12v6a6 6 0 0 1-12 0z' } },
+      { page: 'season', label: 'Bilan de l’année', shape: { icon: Trophy, fill: 'M6 3h12v6a6 6 0 0 1-12 0z' } },
     ],
   },
   {

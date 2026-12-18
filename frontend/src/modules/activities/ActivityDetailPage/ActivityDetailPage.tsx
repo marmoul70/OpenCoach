@@ -37,6 +37,7 @@ import { FuelCard } from '../../nutrition/stock/FuelCard'
 import { ExportGpxButton } from './ExportGpxButton'
 import { LinkedRaceCard } from './LinkedRaceCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
+import { MarkRaceButton } from './MarkRaceButton'
 import { MissingDetailNotice } from './MissingDetailNotice'
 import { CARD, CARD_TITLE } from './styles'
 import { CardWatermark } from '../../../components/ui/CardWatermark'
@@ -173,6 +174,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
                   Séance du coach : {detail.training_session.title}
                 </span>
               )}
+              <MarkRaceButton key={detail.id} detail={detail} onSaved={() => setReloadKey(key => key + 1)} />
             </div>
           </header>
 

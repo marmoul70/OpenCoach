@@ -1,4 +1,4 @@
-/** Bilan de saison (année civile). */
+/** Bilan de l'année (année civile). */
 
 export interface SeasonTotals {
   distance_km: number
@@ -7,29 +7,69 @@ export interface SeasonTotals {
   count: number
 }
 
+/** Sortie marquante ; `profile` : altitudes allégées, vide sans relevé. */
+export interface SeasonRecord {
+  label: string
+  value: string
+  name: string
+  day: string
+  provider: string
+  provider_activity_id: string
+  profile?: number[]
+}
+
+export interface SeasonMonth {
+  month: number
+  label: string
+  distance_km: number
+  elevation_gain_m: number
+  minutes: number
+  count: number
+  previous_distance_km: number | null
+  longest: SeasonRecord | null
+}
+
+export interface SeasonRace {
+  id: string
+  status: string
+  day: string
+  name: string
+  distance_km: number | null
+  elevation_gain_m: number | null
+  time_minutes: number | null
+}
+
 export interface SeasonReview {
   year: number
+  /** Vrai : année en cours, comparée à la précédente à la même date. */
+  in_progress: boolean
   totals: SeasonTotals
   previous: SeasonTotals | null
-  months: { month: number; label: string; distance_km: number; elevation_gain_m: number }[]
+  months: SeasonMonth[]
+  /** Une entrée par semaine de l'année ; null : pas encore commencée. */
+  weeks: { monday: string; distance_km: number | null }[]
+  cumulative: number[]
+  previous_cumulative: number[]
   active_weeks: number
   elapsed_weeks: number
   longest_streak_weeks: number
-  records: { label: string; value: string; name: string; day: string }[]
-  races: { day: string; name: string; distance_km: number | null; elevation_gain_m: number | null; time_minutes: number | null }[]
-  other_minutes: number
+  streak_start: string | null
+  streak_end: string | null
+  records: SeasonRecord[]
+  races: SeasonRace[]
+  sports: { label: string; minutes: number }[]
   planned_sessions: number
   completed_sessions: number
   headline: string
-  highlights: string[]
-  advice: string[]
+  coach_word: string
+  advice: { title: string; text: string }[]
   available_years: number[]
 }
 
 export async function fetchSeasonReview(year?: number): Promise<SeasonReview> {
   const query = year ? `?year=${year}` : ''
   const response = await fetch(`/api/season-review${query}`, { credentials: 'include' })
-  if (!response.ok) throw new Error('Impossible de charger le bilan de saison.')
+  if (!response.ok) throw new Error('Impossible de charger le bilan de l’année.')
   return response.json() as Promise<SeasonReview>
 }
 

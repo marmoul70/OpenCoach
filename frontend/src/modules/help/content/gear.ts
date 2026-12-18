@@ -18,7 +18,7 @@ export const GEAR_TOPICS: HelpTopic[] = [
       {
         title: 'Ajouter du matériel',
         steps: [
-          'Touche « Ajouter » en haut de la page.',
+          'Touche « Ajouter » (le « + » sur téléphone), à côté de la recherche.',
           'Choisis le type : Chaussures, Vélos, Montres ou Autre matériel.',
           'Remplis la marque et le modèle. Pour une paire : la catégorie (Route, Trail ou Mixte), les kilomètres déjà faits, le seuil d’alerte et la durée de vie (800 km si tu la laisses vide).',
           'Tu peux noter le prix et la date d’achat : la dépense part dans Budget. Touche « Ajouter ».',
@@ -28,24 +28,26 @@ export const GEAR_TOPICS: HelpTopic[] = [
         title: 'Retrouver un objet',
         steps: [
           'Tape une marque, un modèle, une catégorie ou un mot de la note dans la recherche.',
-          'Touche un type (Chaussures, Vélos…) pour ne voir que lui. Le chiffre indique combien tu en as.',
-          'Choisis « par usure » dans Trier pour voir d’abord ce qui arrive en fin de vie ou à l’entretien.',
+          'Touche un usage (Chaussures, Porter, Emporter, Montres, Vélos…) pour ne voir que lui. Le chiffre indique combien tu en as.',
+          'Pendant une recherche, tes paires préférées apparaissent aussi dans la liste.',
         ],
       },
       {
         title: 'Modifier, préférer, ranger ou supprimer',
         steps: [
-          'Touche le nom d’un objet pour le modifier dans un panneau.',
+          'Touche un objet pour le modifier dans un panneau. Ses achats y sont aussi, avec l’étiquette de prix.',
           'Le bouton « … » au bout de la ligne propose : Modifier, Préférer (chaussures et vélos), Ranger ou Remettre en service, Supprimer.',
+          'Pour revoir le matériel rangé, touche « Matériel rangé » en bas de la page.',
         ],
       },
     ],
     see: [
-      ['Résumé', 'Ce qui est en service, ce qui est à surveiller (touche la case pour trier par usure), les kilomètres de tes chaussures et ta dépense en matériel.'],
-      ['Pastille', 'Les initiales de la marque, avec l’icône du type en coin. Les vrais logos des marques ne sont pas repris.'],
-      ['Barre d’usure', 'Kilomètres faits face à la durée de vie (chaussures) ou à l’entretien (vélos). Bleue, puis orange quand il faut surveiller, rouge quand la paire est à remplacer.'],
-      ['Préféré', 'Proposé en premier pour les nouvelles sorties de sa catégorie. Un seul par catégorie.'],
-      ['Rangé', 'Un objet que tu n’utilises plus, gardé avec son historique. Coche « Afficher le matériel rangé » pour le revoir.'],
+      ['Tes chaussures', 'En haut, tes deux paires préférées : kilomètres, usure et ce qu’il leur reste. Tes autres paires sont dans « Chaussures », plus bas.'],
+      ['Prochaine course', 'Le matériel conseillé pour ta prochaine course que tu as déjà, et ce qui manque, souvent obligatoire d’abord. Touche « Voir le matériel de la course » pour le détail.'],
+      ['Groupes par usage', 'Porter (vêtements), Emporter (sac, flasques, lampe…), Montres, Vélos, Autre : rangés d’après la catégorie de chaque objet, avec son icône.'],
+      ['Barre d’usure', 'Kilomètres faits face à la durée de vie (chaussures) ou à l’entretien (vélos). Bleue, puis orange quand il faut surveiller ou remplacer.'],
+      ['Préférée', 'L’étoile : proposée en premier pour les nouvelles sorties de sa catégorie. Un seul par catégorie.'],
+      ['En bas', '« Matériel rangé » (ce que tu n’utilises plus, gardé avec son historique) et ta dépense en matériel, qui ouvre Budget.'],
     ],
     tips: [
       'Les nouvelles sorties sont rattachées toutes seules à une paire. Tu peux la changer sur la page de la sortie.',

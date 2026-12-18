@@ -639,6 +639,13 @@ bash ./scripts/maintenance/shellcheck.sh
    migration `a5c7e9b1d3f6`, réservé avant l'envoi, rendu si l'envoi échoue), puis notification ; type `year_souvenir`, porté par la tâche COROS des 15 min.
    Enveloppe sur la carte du bilan : `POST /api/season-review/email` envoie l'année affichée tout de suite.
 
+87. ✅ Page Matériel refaite (version 1.21.0, maquette A « Rangé par usage » validée par l'athlète, avec **seulement les deux paires préférées en haut** : il a
+   quatre paires) : carte nuit `ShoeHero.tsx` (`heroShoes`, préférées en service, les plus usées d'abord), carte « Prochaine course » (`RaceReadyCard.tsx`, règles pures
+   `raceReady.ts` : matériel conseillé déjà possédé, ce qui manque, souvent obligatoire d'abord), puis une carte par usage (`UsageGroup.tsx` ; `Usage` et `gearUsage`
+   dans `inventory.ts` d'après la catégorie du catalogue : Chaussures, Porter, Emporter, Montres, Vélos, Autre), deux colonnes équilibrées en PC (`balanceColumns`).
+   Icône par catégorie (`ItemIcon.tsx`) à la place des initiales ; rangé et dépense en bas (`InventoryFooter.tsx`, rangé dans un panneau, dépense → Budget) ; étiquette de
+   prix dans le panneau de l'objet. Supprimés : `InventoryTable`, `InventorySummary`, `BrandBadge`, le tri.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

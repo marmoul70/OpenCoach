@@ -43,8 +43,15 @@ def send_email(
     recipient_email: str,
     subject: str,
     body: str,
+    html: str | None = None,
+    images: dict[str, bytes] | None = None,
 ) -> None:
-    """Envoie un e-mail en texte simple ; lève l'erreur SMTP d'origine."""
+    """Envoie un e-mail ; lève l'erreur SMTP d'origine.
+
+    ``html`` : version mise en page, ``body`` restant le texte simple.
+    ``images`` : PNG joints dans le message, repris dans la page par
+    ``cid:<nom>``.
+    """
 
     message = EmailMessage()
     message["Subject"] = subject
@@ -54,6 +61,11 @@ def send_email(
     )
     message["To"] = recipient_email
     message.set_content(body)
+    if html is not None:
+        message.add_alternative(html, subtype="html")
+        page = message.get_payload()[-1]
+        for name, data in (images or {}).items():
+            page.add_related(data, maintype="image", subtype="png", cid=f"<{name}>", filename=f"{name}.png")
 
     with _connect(config) as smtp:
         if config.security == "starttls":

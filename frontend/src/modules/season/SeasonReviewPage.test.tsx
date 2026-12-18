@@ -34,16 +34,17 @@ const review: SeasonReview = {
   available_years: [2026, 2025],
 }
 
-const mocks = vi.hoisted(() => ({ fetch: vi.fn(), draw: vi.fn(), share: vi.fn(), open: vi.fn(), race: vi.fn() }))
+const mocks = vi.hoisted(() => ({ mail: vi.fn(), toast: vi.fn(), fetch: vi.fn(), draw: vi.fn(), share: vi.fn(), open: vi.fn(), race: vi.fn() }))
 vi.mock('./seasonApi', async importOriginal => ({
   ...(await importOriginal<typeof import('./seasonApi')>()),
   fetchSeasonReview: mocks.fetch,
+  emailSeasonReview: mocks.mail,
 }))
 vi.mock('./shareImage', () => ({ drawYearImage: mocks.draw }))
 vi.mock('../../core/files/shareFile', () => ({ shareFile: mocks.share }))
 vi.mock('../widgets/openPath', () => ({ openPath: mocks.open }))
 vi.mock('../races/raceRoute', () => ({ openRacePage: mocks.race }))
-vi.mock('../../components/ui/ToastProvider', () => ({ useToast: () => ({ toast: vi.fn() }) }))
+vi.mock('../../components/ui/ToastProvider', () => ({ useToast: () => ({ toast: mocks.toast }) }))
 
 import { SeasonReviewPage } from './SeasonReviewPage'
 
@@ -91,6 +92,14 @@ describe('SeasonReviewPage', () => {
     render(<SeasonReviewPage />)
     fireEvent.click(await screen.findByRole('button', { name: 'Partager mon année' }))
     await vi.waitFor(() => expect(mocks.share).toHaveBeenCalledWith(blob, 'opencoach-2026.png', 'Mon année 2026'))
+  })
+
+  it('envoie l’année par e-mail', async () => {
+    mocks.mail.mockResolvedValue('Envoyé à toi@example.test.')
+    render(<SeasonReviewPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Recevoir par e-mail' }))
+    await vi.waitFor(() => expect(mocks.toast).toHaveBeenCalledWith({ type: 'success', title: 'Ton année 2026 est partie', message: 'Envoyé à toi@example.test.' }))
+    expect(mocks.mail).toHaveBeenCalledWith(2026)
   })
 
   it('reste simple sans sortie', async () => {

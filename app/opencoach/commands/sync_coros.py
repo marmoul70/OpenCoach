@@ -344,6 +344,7 @@ def _run_watchdog() -> None:
         send_expiry_reminders_safely,
     )
     from opencoach.services.sync_watchdog import run_watchdog_safely
+    from opencoach.services.year_souvenir import send_year_souvenirs_safely
 
     with SessionLocal() as session:
         run_watchdog_safely(session)
@@ -351,6 +352,7 @@ def _run_watchdog() -> None:
         # de ressenti de midi (envoyé une fois, entre 12 h et 13 h).
         send_noon_checkin_reminders_safely(session)
         send_expiry_reminders_safely(session)
+        send_year_souvenirs_safely(session)
         update_endurance_safely(session)
 
 

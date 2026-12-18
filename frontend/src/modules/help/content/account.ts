@@ -246,6 +246,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Ressenti oublié à midi', 'Si tu n’as encore rien noté.'],
       ['Programme de la semaine', 'Le dimanche soir.'],
       ['Bilan du mois', 'En tout début de mois.'],
+      ['Souvenir de l’année', 'Ton année par e-mail et en notification, le 31 décembre au soir.'],
       ['Produits bientôt périmés', '30 jours avant la date, puis une fois périmés.'],
       ['Problèmes de synchronisation', 'Quand COROS ou Intervals.icu ne répond plus.'],
       ['Alertes météo', 'Neige, orage, vent… un seul message par jour.'],

@@ -64,22 +64,29 @@ describe('BudgetPage', () => {
   it('montre l’année en cours et permet de remonter dans le temps', async () => {
     await show()
     const stats = screen.getByRole('region', { name: 'Dépenses par année' })
+    const share = screen.getByRole('region', { name: 'Où part l’argent' })
     expect(stats.textContent).toContain(`Dépensé en ${year}`)
-    expect(stats.textContent).toContain('Chaussures')
-    fireEvent.click(within(stats).getByRole('button', { name: new RegExp(`^${year - 1}`) }))
+    expect(share.textContent).toContain('Chaussures')
+    fireEvent.click(within(stats).getByRole('button', { name: String(year - 1) }))
     expect(stats.textContent).toContain(`Dépensé en ${year - 1}`)
-    expect(stats.textContent).toContain('Courses')
+    expect(share.textContent).toContain('Courses')
     expect(screen.getByRole('region', { name: 'Péremption' }).textContent).toContain('Gel 100')
   })
 
-  it('liste les éléments et filtre ceux sans tarif', async () => {
+  it('range les achats par mois et filtre ceux sans tarif', async () => {
     await show()
-    const list = screen.getByRole('region', { name: 'Mes éléments' })
+    const list = screen.getByRole('region', { name: 'Tes achats' })
     expect(list.textContent).toContain('Asics Trabuco')
+    expect(list.textContent).toContain(`Mars ${year}`)
     expect(list.textContent).not.toContain('Vieux trail')
-    fireEvent.click(within(list).getByRole('button', { name: 'Sans tarif (1)' }))
+    fireEvent.click(within(list).getByRole('button', { name: 'Sans tarif · 1' }))
     expect(list.textContent).not.toContain('Asics Trabuco')
     expect(list.textContent).toContain('Hoka Speedgoat')
+  })
+
+  it('donne le prix du kilomètre des chaussures', async () => {
+    await show()
+    expect(screen.getByRole('region', { name: 'Le prix du kilomètre' }).textContent).toContain('0,26')
   })
 
   it('ajoute une paire neuve au bon endroit', async () => {
@@ -100,6 +107,7 @@ describe('BudgetPage', () => {
 
   it('ajoute un tarif à un élément existant depuis la liste', async () => {
     await show()
+    fireEvent.click(screen.getByRole('button', { name: 'Sans tarif · 1' }))
     fireEvent.click(screen.getByRole('button', { name: /Hoka Speedgoat/ }))
     const panel = await screen.findByRole('dialog', { name: 'Hoka Speedgoat' })
     fireEvent.change(within(panel).getByLabelText(/^Tarif/), { target: { value: '150' } })

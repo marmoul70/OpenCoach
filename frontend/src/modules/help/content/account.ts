@@ -41,13 +41,19 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     icon: HeartPulse,
     path: '/profile/sport',
     intro: 'La page la plus importante à bien remplir : toutes tes allures, tes zones et tes semaines en dépendent.',
+    see: [
+      ['Tes repères', 'Ta VMA en grand, puis les quatre allures de travail qu’elle donne (endurance, seuil 1, seuil, VMA) avec leur part de VMA et ta FC de seuil, puis FC max, FC repos et niveau.'],
+      ['Tes zones cardiaques', 'Une barre de Z1 à Z5 avec tes seuils SV1 et SV2 posés dessus, puis les bpm de chaque zone.'],
+      ['Ta semaine type', 'Séances, temps et distance moyens, tes jours disponibles, route ou trail et la fatigue maximale.'],
+      ['Ton corps', 'Taille et poids.'],
+    ],
     settings: [
-      ['Physique', 'Taille et poids.'],
-      ['VMA', 'En km/h. Elle fixe tes allures. Elle sert aussi à estimer tes temps de course tant que tu as peu d’efforts comparables.'],
+      ['Taille et poids', 'Le poids sert aux portions des repas d’avant-course.'],
+      ['VMA', 'En km/h, virgule acceptée. Elle fixe tes allures. Elle sert aussi à estimer tes temps de course tant que tu as peu d’efforts comparables.'],
       ['FC max et FC repos', 'Tes vraies valeurs, si possible mesurées, plutôt qu’une formule.'],
       ['SV1 et SV2', 'Tes deux seuils. Si SV1 est vide, OpenCoach l’estime.'],
       ['Zones cardiaques', 'La limite haute de chaque zone, de Z1 à Z5.'],
-      ['Séances, volume et distance', 'Ta semaine habituelle. Le volume est une moyenne, pas un maximum : pour progresser, certaines semaines le dépassent.'],
+      ['Séances, temps et distance', 'Ta semaine habituelle, le temps en heures (5,5 pour 5 h 30). Le volume est une moyenne, pas un maximum : pour progresser, certaines semaines le dépassent.'],
       ['Jours disponibles', 'Le coach ne place des séances que ces jours-là.'],
       ['Disciplines et niveau', 'Route, trail, et ton expérience.'],
     ],
@@ -55,7 +61,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       {
         title: 'Modifier une valeur',
         steps: [
-          'Touche « Modifier » dans le bloc concerné.',
+          'Touche « Modifier » sur la carte concernée : le formulaire s’ouvre dans un panneau.',
           'Change la valeur, puis touche « Enregistrer ».',
         ],
       },

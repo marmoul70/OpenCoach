@@ -226,14 +226,31 @@ class RaceFuelProductResponse(BaseModel):
     name: str
     kind: str
     count: int
+    product_id: str | None = None
+
+
+class RaceIntakeResponse(BaseModel):
+    minute: int
+    kind: str
+    name: str
+    caffeine: bool = False
 
 
 class RaceFuelResponse(BaseModel):
-    """Ravitaillement en bref (tuile de la page d'une course)."""
+    """Ravitaillement : tuile de la page d'une course, frise de la page Nutrition."""
 
     carbs_min_per_hour: int
     carbs_max_per_hour: int
     quantities: list[RaceFuelProductResponse] = []
+    # Plan détaillé, seulement avec les produits de l'athlète.
+    minutes: int | None = None
+    carbs_target: int | None = None
+    sodium_per_hour: int | None = None
+    sodium_target: int | None = None
+    fluids_per_hour_ml: int | None = None
+    schedule: list[RaceIntakeResponse] = []
+    drink_minutes: list[int] = []
+    spare_kind: str | None = None
 
 
 class RacePlanEffortResponse(BaseModel):

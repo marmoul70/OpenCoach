@@ -646,6 +646,14 @@ bash ./scripts/maintenance/shellcheck.sh
    Icône par catégorie (`ItemIcon.tsx`) à la place des initiales ; rangé et dépense en bas (`InventoryFooter.tsx`, rangé dans un panneau, dépense → Budget) ; étiquette de
    prix dans le panneau de l'objet. Supprimés : `InventoryTable`, `InventorySummary`, `BrandBadge`, le tri.
 
+88. ✅ Page Nutrition refaite (version 1.22.0, maquette A « La course d'abord » validée par l'athlète) : carte nuit `nutrition/RaceFuelHero.tsx` (bilan
+   glucides / eau / sodium face aux objectifs, **frise des prises** heure par heure, gels en haut et compotes ou barres dessous, traits des flasques,
+   « À emporter » gel de secours compris, « Le détail du plan » en `SidePanel` : aucun texte du plan retiré). Heures calculées par le serveur :
+   `Intake`, `schedule`, `drink_minutes` dans `planning/race_nutrition.py` (`_spread`), exposés par `fuel` de `GET /api/races/{id}/plan`
+   (`_fuel_detail`) ; `product_id` relie quantités et produits. Repères par heure (`GoalsCard.tsx`, modifiés dans un panneau, valeurs par défaut du
+   coach rappelées) et repas en frise (`RaceMealsSection`, `lastMeals`) à droite en PC, après le stock sur téléphone. Stock en cartes avec barre face
+   au besoin de la course (`fuelPlan.ts` : `needsByProduct`, `needNote` ; périmé = ne compte pas). `AthleteNutritionSection` supprimé.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -1,6 +1,7 @@
 /**
- * « Mes produits de course » : stock restant, rachat en deux touches, lecture
- * du code-barres. Un produit racheté garde sa fiche et tous ses achats.
+ * « Ton stock » : une carte par produit avec ce qu'il reste face au besoin de la
+ * prochaine course, rachat en deux touches, lecture du code-barres. Un produit
+ * racheté garde sa fiche et tous ses achats.
  */
 
 import { Archive, ArchiveRestore, ListChecks, Pencil, Plus, ScanBarcode, Trash2 } from 'lucide-react'
@@ -22,7 +23,9 @@ import {
   type ProductInput,
 } from '../../../core/nutrition/productsApi'
 import { ExpiryNote, PriceTag } from '../../budget/PriceTag'
-import { findDuplicate, fullName, KINDS, productInput, stockLabel } from './product'
+import { needNote } from '../fuelPlan'
+import { KIND_ICONS } from '../kindIcons'
+import { findDuplicate, formatNumber, formatWeight, fullName, KINDS, productInput, unitPlural } from './product'
 import { ProductForm } from './ProductForm'
 import { RestockForm } from './RestockForm'
 import { ScanFlow } from './ScanFlow'
@@ -41,12 +44,6 @@ const TITLES: Record<Panel['mode'], string> = {
   stock: 'Corriger le stock',
 }
 
-const STOCK_TONES = {
-  ok: 'text-[var(--oc-text)]',
-  low: 'text-[var(--oc-zone-4)]',
-  unknown: 'font-normal text-[var(--oc-muted)]',
-}
-
 function details(item: NutritionProduct): string {
   return [
     item.kind_label,
@@ -57,7 +54,7 @@ function details(item: NutritionProduct): string {
   ].filter(Boolean).join(' · ')
 }
 
-export function ProductsSection() {
+export function ProductsSection({ needs = new Map() }: { needs?: Map<string, number> }) {
   const { toast } = useToast()
   const { budget } = useBudget()
   const [items, setItems] = useState<NutritionProduct[] | null>(null)
@@ -115,18 +112,22 @@ export function ProductsSection() {
   const double = findDuplicate(items ?? [])
 
   return (
-    <section aria-label="Mes produits de course" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
-      <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Mes produits de course</h2>
-      <p className="text-[13px] text-[var(--oc-muted)]">Ce qu’il te reste, boîte après boîte. Ce que tu notes après une séance est retiré tout seul.</p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setPanel({ mode: 'scan' })} className="inline-flex h-11 items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent)] px-3 text-[14px] font-semibold text-white">
-          <ScanBarcode className="h-[18px] w-[18px]" aria-hidden="true" />
-          Scanner
-        </button>
-        <button type="button" onClick={() => setPanel({ mode: 'add' })} className="inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-3 text-[14px] font-semibold text-[var(--oc-text)] hover:border-[var(--oc-accent)]">
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Ajouter
-        </button>
+    <section aria-label="Ton stock">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[19px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)] lg:text-[20px]">Ton stock</h2>
+          <p className="text-[13px] text-[var(--oc-muted)]">Ce que tu notes après une séance est retiré tout seul.</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" aria-label="Scanner" onClick={() => setPanel({ mode: 'scan' })} className="inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[14px] font-semibold text-[var(--oc-text)] hover:border-[var(--oc-accent)] sm:w-auto sm:px-3.5">
+            <ScanBarcode className="h-[18px] w-[18px]" aria-hidden="true" />
+            <span className="hidden sm:inline">Scanner</span>
+          </button>
+          <button type="button" aria-label="Ajouter" onClick={() => setPanel({ mode: 'add' })} className="inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded-[12px] bg-[var(--oc-accent)] text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-hover)] sm:w-auto sm:px-3.5">
+            <Plus className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Ajouter</span>
+          </button>
+        </div>
       </div>
 
       {double && (
@@ -155,17 +156,23 @@ export function ProductsSection() {
         </p>
       )}
 
-      <ul className="mt-3 divide-y divide-[var(--oc-border)]">
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {sorted.map(item => {
-          const stock = stockLabel(item)
+          const Icon = KIND_ICONS[item.kind] ?? KIND_ICONS.other
+          const expired = budget?.expiring.some(entry => entry.ref_id === item.id && entry.status === 'expired') ?? false
+          const need = item.active ? needs.get(item.id) : undefined
+          const note = expired ? null : needNote(item.stock, need)
+          const stock = item.stock
+          const ratio = need && stock != null ? Math.min(1, stock / need) : null
           return (
-            <li key={item.id} className="py-3">
-              <div className="flex items-start gap-2">
-                <div className={`min-w-0 flex-1 ${item.active ? '' : 'opacity-60'}`}>
-                  <p className="break-words text-[15px] font-semibold text-[var(--oc-text)]">{fullName(item)}{item.active ? '' : ' (rangé)'}</p>
+            <li key={item.id} className="flex min-w-0 flex-col rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3.5">
+              <div className="flex items-start gap-3">
+                <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] ${item.active && !expired ? 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'}`}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-[15px] font-bold leading-snug text-[var(--oc-text)]">{fullName(item)}{item.active ? '' : ' (rangé)'}</p>
                   <p className="text-[13px] text-[var(--oc-muted)]">{details(item)}</p>
-                  <p className={`mt-1 text-[15px] font-bold tabular-nums ${STOCK_TONES[stock.tone]}`}>{stock.text}</p>
-                  <ExpiryNote refId={item.id} />
                 </div>
                 <ActionMenu
                   compact
@@ -184,12 +191,37 @@ export function ProductsSection() {
                   ]}
                 />
               </div>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                <button type="button" aria-label={`J’ai racheté ${item.name}`} onClick={() => setPanel({ mode: 'restock', product: item })} className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--oc-accent-soft)] px-3 text-[14px] font-semibold text-[var(--oc-accent)]">
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  J’en ai racheté
+              {stock == null ? (
+                <button type="button" onClick={() => setPanel({ mode: 'stock', product: item })} className="mt-3 min-h-9 text-left text-[14px] font-semibold text-[var(--oc-accent)]">
+                  Stock non compté : compter
                 </button>
-                <PriceTag kind="nutrition" refId={item.id} name={item.name} />
+              ) : (
+                <p className="mt-3 flex items-baseline gap-1.5">
+                  <span className={`text-[30px] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${expired || stock <= 0 ? 'text-[var(--oc-muted)]' : 'text-[var(--oc-text)]'}`}>{formatNumber(stock)}</span>
+                  <span className="text-[14px] text-[var(--oc-muted)]">
+                    {stock >= 2 ? unitPlural(item.kind) : unitPlural(item.kind).slice(0, -1)}
+                    {item.kind === 'drink' && item.serving_weight_g && stock > 0 ? ` · ${formatWeight(stock * item.serving_weight_g)}` : ''}
+                  </span>
+                </p>
+              )}
+              {ratio !== null && !expired && (
+                <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-[var(--oc-surface-muted)]">
+                  <span className={`block h-full rounded-full ${note?.short ? 'bg-[var(--oc-zone-4)]' : 'bg-[var(--oc-accent)]'}`} style={{ width: `${ratio * 100}%` }} />
+                </span>
+              )}
+              {expired && <p className="mt-1.5 text-[13px] font-semibold text-[var(--oc-zone-4)]">Périmé : ne compte pas pour la course</p>}
+              {note && <p className={`mt-1.5 text-[13px] ${note.short ? 'font-semibold text-[var(--oc-zone-4)]' : 'text-[var(--oc-muted)]'}`}>{note.text}</p>}
+              {!note && !expired && stock != null && stock <= 0 && <p className="mt-1.5 text-[13px] font-semibold text-[var(--oc-zone-4)]">Plus en stock</p>}
+              <div aria-hidden="true" className="min-h-3 flex-1" />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--oc-border)] pt-2.5">
+                <ExpiryNote refId={item.id} />
+                <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                  <button type="button" aria-label={`J’ai racheté ${item.name}`} onClick={() => setPanel({ mode: 'restock', product: item })} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[var(--oc-accent-soft)] px-3 text-[14px] font-semibold text-[var(--oc-accent)]">
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    Racheté
+                  </button>
+                  <PriceTag kind="nutrition" refId={item.id} name={item.name} />
+                </div>
               </div>
             </li>
           )

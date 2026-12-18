@@ -61,6 +61,7 @@ from opencoach.schemas.race import (
     RaceCreate,
     RaceFuelProductResponse,
     RaceFuelResponse,
+    RaceIntakeResponse,
     RacePlanEffortResponse,
     RacePlanResponse,
     RacePlanSectionResponse,
@@ -737,14 +738,35 @@ def get_race_plan(
                 carbs_min_per_hour=plan.fuel.carbs_min_per_hour,
                 carbs_max_per_hour=plan.fuel.carbs_max_per_hour,
                 quantities=[
-                    RaceFuelProductResponse(name=item.name, kind=item.kind, count=item.count)
+                    RaceFuelProductResponse(name=item.name, kind=item.kind, count=item.count, product_id=item.product_id)
                     for item in plan.fuel.quantities
                 ],
+                **_fuel_detail(plan.fuel.nutrition),
             )
             if plan.fuel is not None
             else None
         ),
     )
+
+
+def _fuel_detail(nutrition) -> dict:
+    """Heures des prises et objectifs retenus, pour la frise de la page Nutrition."""
+
+    if nutrition is None:
+        return {}
+    return {
+        "minutes": nutrition.minutes,
+        "carbs_target": nutrition.carbs_target,
+        "sodium_per_hour": nutrition.sodium_per_hour,
+        "sodium_target": nutrition.sodium_target,
+        "fluids_per_hour_ml": nutrition.fluids_per_hour_ml,
+        "schedule": [
+            RaceIntakeResponse(minute=intake.minute, kind=intake.kind, name=intake.name, caffeine=intake.caffeine)
+            for intake in nutrition.schedule
+        ],
+        "drink_minutes": list(nutrition.drink_minutes),
+        "spare_kind": nutrition.spare_kind,
+    }
 
 
 @router.patch(

@@ -29,3 +29,14 @@ export async function fetchRaceMeals(raceId: string): Promise<RaceMeals> {
   if (!response.ok) throw new Error('Repas indisponibles.')
   return response.json()
 }
+
+/** Derniers repas du jour J (dès le « dernier repas »), puis le départ : la frise de la carte. */
+export function lastMeals(menu: RaceMeals, startTime?: string | null): { time: string, title: string, detail: string, start: boolean }[] {
+  const meals = menu.days.flatMap(day => day.meals)
+  const from = meals.findIndex(meal => meal.last_meal)
+  const kept = from >= 0 ? meals.slice(from) : meals.slice(-2)
+  return [
+    ...kept.map(meal => ({ time: meal.time, title: meal.title, detail: meal.foods.slice(0, 3).join(', '), start: false })),
+    { time: startTime ?? '08:00', title: 'Départ', detail: '', start: true },
+  ]
+}

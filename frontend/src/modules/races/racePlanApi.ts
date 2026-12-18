@@ -32,10 +32,27 @@ export interface RacePlanEffort {
   provider_activity_id: string
 }
 
+export interface RaceIntake {
+  /** Minutes depuis le départ. */
+  minute: number
+  kind: string
+  name: string
+  caffeine: boolean
+}
+
 export interface RaceFuel {
   carbs_min_per_hour: number
   carbs_max_per_hour: number
-  quantities: { name: string, kind: string, count: number }[]
+  quantities: { name: string, kind: string, count: number, product_id?: string | null }[]
+  /** Plan détaillé, seulement avec les produits de l'athlète. */
+  minutes?: number | null
+  carbs_target?: number | null
+  sodium_per_hour?: number | null
+  sodium_target?: number | null
+  fluids_per_hour_ml?: number | null
+  schedule?: RaceIntake[]
+  drink_minutes?: number[]
+  spare_kind?: string | null
 }
 
 

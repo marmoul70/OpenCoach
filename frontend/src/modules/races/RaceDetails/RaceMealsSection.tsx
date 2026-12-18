@@ -3,11 +3,11 @@
  * ouvert dans un panneau latéral.
  */
 
-import { ChevronRight, Utensils } from 'lucide-react'
+import { ChevronRight, Flag, Utensils } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { SidePanel } from '../../../components/ui/SidePanel'
-import { fetchRaceMeals, type RaceMeal, type RaceMeals } from '../raceMealsApi'
+import { fetchRaceMeals, lastMeals, type RaceMeal, type RaceMeals } from '../raceMealsApi'
 import { clock } from './raceTiles'
 
 function dayName(value: string) {
@@ -78,23 +78,36 @@ export function RaceMealsSection({ raceId, startTime }: { raceId: string, startT
   }, [raceId, startTime])
 
   if (!menu) return null
+  const steps = lastMeals(menu, startTime)
 
   return (
-    <section aria-label="Tes repas avant la course">
+    <section aria-label="Tes repas avant la course" className="h-full">
       <button
         type="button"
         aria-haspopup="dialog"
+        aria-label="Tes repas avant la course : voir le menu"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-left transition hover:bg-[var(--oc-surface-muted)]"
+        className="block h-full w-full rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left transition hover:bg-[var(--oc-surface-muted)]"
       >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
-          <Utensils className="h-4 w-4" aria-hidden="true" />
+        <span className="flex items-baseline justify-between gap-3">
+          <span className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes repas avant la course</span>
+          <span className="flex shrink-0 items-center gap-0.5 text-[14px] font-semibold text-[var(--oc-accent)]">Le menu<ChevronRight className="h-4 w-4" aria-hidden="true" /></span>
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[14px] font-semibold text-[var(--oc-text)]">Tes repas avant la course</span>
-          <span className="block text-[13px] text-[var(--oc-muted)]">{menu.summary}</span>
+        <span className="mt-3.5 block">
+          {steps.map((step, index) => (
+            <span key={step.time + step.title} className={`relative flex items-start gap-3 ${index < steps.length - 1 ? 'pb-3.5' : ''}`}>
+              {index < steps.length - 1 && <i aria-hidden="true" className="absolute bottom-0 left-[17px] top-9 w-0.5 bg-[var(--oc-border)]" />}
+              <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${step.start ? 'bg-[var(--oc-accent)] text-white' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>
+                {step.start ? <Flag className="h-4 w-4" /> : <Utensils className="h-4 w-4" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13px] tabular-nums text-[var(--oc-muted)]">{clock(step.time)}</span>
+                <span className="block text-[15px] font-semibold leading-snug text-[var(--oc-text)]">{step.title}</span>
+                {step.detail && <span className="block text-[13px] text-[var(--oc-muted)]">{step.detail}</span>}
+              </span>
+            </span>
+          ))}
         </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />
       </button>
 
       {open && (

@@ -80,3 +80,31 @@ def test_products_crud_feed_race_plan():
     assert client.delete(f"/api/nutrition/products/{gel['id']}").status_code == 404
     app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile_id
     assert client.delete(f"/api/nutrition/products/{gel['id']}").status_code == 204
+
+
+def test_schedule_gives_each_intake_its_minute_for_the_timeline():
+    plan = plan_race_nutrition(
+        minutes=360, products=[GEL, CAFFEINE_GEL, COMPOTE, POWDER],
+        carbs_per_hour=60, fluids_per_hour_ml=750, sodium_per_hour_mg=500,
+    )
+    gels = [intake for intake in plan.schedule if intake.kind == "gel"]
+    counts = {item.name: item.count for item in plan.quantities}
+    # Autant de prises que de produits à emporter (hors gel de secours), dans la course.
+    assert len(gels) == counts["Maurten 100"] + counts["Maurten Caf 100"]
+    assert len([intake for intake in plan.schedule if intake.kind == "compote"]) == counts["Pom'Potes"]
+    assert all(30 <= intake.minute <= 350 and intake.minute % 5 == 0 for intake in plan.schedule)
+    assert gels[0].minute == 30
+    # Caféine en fin de liste, seconde moitié.
+    caffeinated = [intake for intake in gels if intake.caffeine]
+    assert len(caffeinated) == counts["Maurten Caf 100"] and all(intake.minute >= 180 for intake in caffeinated)
+    assert plan.schedule == tuple(sorted(plan.schedule, key=lambda intake: intake.minute))
+    assert len(plan.drink_minutes) == counts["Tailwind"] and plan.drink_minutes[0] == 0
+    assert (plan.minutes, plan.carbs_target, plan.sodium_target, plan.fluids_per_hour_ml) == (360, 60, 500, 750)
+    assert plan.spare_kind == "gel"
+
+
+def test_compotes_that_do_not_fit_every_two_hours_are_spread_over_the_race():
+    plan = plan_race_nutrition(minutes=150, products=[COMPOTE])
+    minutes = [intake.minute for intake in plan.schedule]
+    assert len(minutes) == plan.quantities[0].count
+    assert minutes == sorted(minutes) and minutes[-1] <= 140 and len(set(minutes)) == len(minutes)

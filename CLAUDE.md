@@ -654,6 +654,12 @@ bash ./scripts/maintenance/shellcheck.sh
    coach rappelées) et repas en frise (`RaceMealsSection`, `lastMeals`) à droite en PC, après le stock sur téléphone. Stock en cartes avec barre face
    au besoin de la course (`fuelPlan.ts` : `needsByProduct`, `needNote` ; périmé = ne compte pas). `AthleteNutritionSection` supprimé.
 
+89. ✅ Page Budget refaite (version 1.23.0, maquette A « L'année en courbe » validée par l'athlète) : carte nuit `budget/YearHero.tsx` (dépensé, par mois,
+   écart avec l'année d'avant **à la même date** pour l'année en cours, courbe cumulée mois par mois avec l'année d'avant en pointillé, choix de l'année),
+   `CategoryShare.tsx` (barre découpée en teintes de cobalt, `categoryLook.ts`), `Purchases.tsx` (achats de l'année rangés par mois, filtres par catégorie
+   et « Sans tarif »), `SideCards.tsx` (inscriptions des courses à venir, prix du kilomètre des chaussures). Règles pures dans `budgetMath.ts` (une ligne
+   par achat, course datée à son jour sans date d'achat). Calculs côté navigateur à partir de `GET /api/budget`, serveur inchangé.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

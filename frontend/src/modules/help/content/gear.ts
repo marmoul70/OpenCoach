@@ -130,7 +130,7 @@ export const GEAR_TOPICS: HelpTopic[] = [
       {
         title: 'Ajouter une dépense',
         steps: [
-          'Dans « Ton stock », touche « Ajouter » (le « + » sur téléphone) et choisis le type : chaussures, course, nutrition, autre dépense…',
+          'Touche « Ajouter » en haut de la page (le « + » sur téléphone) et choisis le type : chaussures, course, nutrition, autre dépense…',
           'Choisis un élément existant, ou « Nouveau ».',
           'Indique le montant et la date d’achat.',
         ],
@@ -138,14 +138,18 @@ export const GEAR_TOPICS: HelpTopic[] = [
       {
         title: 'Compléter un tarif manquant',
         steps: [
-          'Filtre sur « Sans tarif » quand ce choix apparaît.',
+          'Dans « Tes achats », touche le filtre « Sans tarif » quand il apparaît.',
           'Touche la ligne et saisis son prix. Tu peux noter plusieurs achats pour le même élément.',
+          'Une course à venir sans tarif propose aussi « Ajouter » dans « Tes inscriptions ».',
         ],
       },
     ],
     see: [
-      ['Année', 'Touche une barre pour voir une autre année.'],
-      ['Prix par km', 'Ce que te coûte chaque kilomètre avec une paire de chaussures.'],
+      ['L’année', 'Ce que tu as dépensé, par mois en moyenne, et l’écart avec l’année d’avant (à la même date pour l’année en cours). La courbe cumule les dépenses mois par mois, l’année d’avant en pointillé. Touche une année en haut de la carte pour la changer.'],
+      ['Où part l’argent', 'La part de chaque catégorie dans l’année choisie.'],
+      ['Tes achats', 'Les achats de l’année, du plus récent au plus ancien, rangés par mois avec leur total. Filtre par catégorie ; touche une ligne pour la modifier.'],
+      ['Tes inscriptions', 'Les courses à venir et ce que tu as payé pour t’y inscrire.'],
+      ['Le prix du kilomètre', 'Ce que te coûte chaque kilomètre avec une paire de chaussures : il baisse à chaque sortie.'],
     ],
     tips: [
       'Un nouvel élément créé ici est rangé tout seul dans Matériel ou Nutrition.',

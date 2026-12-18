@@ -13,7 +13,7 @@ export function HourlySection({ hours }: { hours: HourlyWeather[] }) {
     <section aria-label="Prochaines heures" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
       <SectionHead title="Prochaines heures" aside="température · pluie · vent" />
       <div className="-mx-4 mt-3 overflow-x-auto px-4 pb-1 sm:-mx-5 sm:px-5">
-        <ol className="flex min-w-max gap-1.5">
+        <ol className="flex min-w-max gap-1.5 lg:min-w-0">
           {hours.map((hour, index) => {
             const label = getWeatherDescription(hour.weatherCode).label
             const rain = Math.round(hour.precipitationProbability)
@@ -21,7 +21,7 @@ export function HourlySection({ hours }: { hours: HourlyWeather[] }) {
               <li
                 key={hour.time}
                 aria-label={`${formatHour(hour.time)} : ${Math.round(hour.temperature)}°, ${label}, pluie ${rain} %, vent ${Math.round(hour.windSpeed)} km/h`}
-                className={`flex w-[68px] flex-col items-center rounded-[12px] px-1 py-2.5 text-center ${index === 0 ? 'bg-[var(--oc-accent-soft)]' : 'bg-[var(--oc-surface-muted)]'}`}
+                className={`flex w-[68px] flex-col lg:w-auto lg:flex-1 items-center rounded-[12px] px-1 py-2.5 text-center ${index === 0 ? 'bg-[var(--oc-accent-soft)]' : 'bg-[var(--oc-surface-muted)]'}`}
               >
                 <span aria-hidden="true" className={`text-[13px] font-semibold ${index === 0 ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'}`}>
                   {formatHour(hour.time).replace(':00', ' h')}

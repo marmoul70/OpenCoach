@@ -156,8 +156,8 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     see: [
       ['La carte du haut', 'Le temps qu’il fait, le ressenti, le minimum et le maximum du jour ; à droite (dessous sur téléphone), l’avis pour courir dehors et le meilleur créneau pour ta séance du jour, d’après sa durée (une heure s’il n’y a pas de séance).'],
       ['Prochaines heures', 'Les 12 prochaines heures : température, risque de pluie et vent. Fais glisser sur téléphone.'],
-      ['Pluie aujourd’hui', 'Le risque heure par heure, le pic et les prochaines heures au sec (jamais un créneau déjà passé). Touche une barre pour l’heure exacte.'],
-      ['Conditions du jour', 'Vent, rafales, humidité, UV, lever et coucher du soleil, cumul de pluie, ressenti.'],
+      ['Pluie aujourd’hui', 'Le risque heure par heure, le pic et les prochaines heures au sec (jamais un créneau déjà passé). La courbe orange par-dessus suit le soleil : au-dessus du pointillé entre le lever et le coucher, heures écrites dessous. Touche une barre pour l’heure exacte.'],
+      ['Conditions du jour', 'Vent, rafales, humidité, UV, cumul de pluie, ressenti.'],
       ['7 prochains jours', 'Le temps, la pluie et l’écart de température de chaque jour.'],
     ],
     settings: [

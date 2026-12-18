@@ -30,16 +30,16 @@ export function DailyRow({
   return (
     <div
       className={`border-b border-[var(--oc-border)] py-3 last:border-b-0 ${
-        today ? '-mx-2 rounded-[10px] bg-[var(--oc-success-soft)] px-2' : ''
+        today ? '-mx-2 rounded-[10px] bg-[var(--oc-accent-soft)] px-2' : ''
       }`}
     >
       <div className="flex items-center gap-3">
-        <p className={`w-[84px] shrink-0 text-[14px] font-semibold ${today ? 'text-[var(--oc-success)]' : 'text-[var(--oc-text-secondary)]'}`}>
+        <p className={`w-[84px] shrink-0 text-[14px] font-semibold ${today ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-text-secondary)]'}`}>
           {today ? 'Aujourd’hui' : formatDay(day.date)}
         </p>
         <WeatherIcon weatherCode={day.weatherCode} size={24} />
         <p className="min-w-0 flex-1 truncate text-[13px] text-[var(--oc-muted)]">{description.label}</p>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-sky-600 dark:text-sky-400">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-[var(--oc-accent)]">
           <Droplets className="h-3.5 w-3.5" aria-hidden="true" />
           {rain} %
           {day.precipitationSum > 0 && (
@@ -51,7 +51,7 @@ export function DailyRow({
         <span className="w-8 shrink-0 text-right text-[13px] font-medium text-[var(--oc-muted)]">{Math.round(day.temperatureMin)}°</span>
         <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--oc-surface-muted)]">
           <div
-            className="absolute inset-y-0 rounded-full bg-gradient-to-r from-sky-400/70 via-[var(--oc-zone-2)] to-amber-400/80"
+            className="absolute inset-y-0 rounded-full bg-gradient-to-r from-[#8aa6ff] via-[var(--oc-accent)] to-[#ffb27a]"
             style={{ left: `${start}%`, width: `${Math.min(width, 100 - start)}%` }}
           />
         </div>

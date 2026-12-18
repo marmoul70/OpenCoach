@@ -2,22 +2,15 @@ import {
   MapPin,
 } from 'lucide-react'
 
-import { CardWatermark } from '../../../components/ui/CardWatermark'
 import type {
   WeatherAlert,
 } from '../alerts'
 
-import {
-  getWeatherDescription,
-} from '../logic'
 
 import type {
   WeatherData,
 } from '../types'
 
-import {
-  WeatherIcon,
-} from '../components/WeatherIcon'
 
 import {
   DailySection,
@@ -27,9 +20,7 @@ import {
   WeatherAlertBanner,
 } from './WeatherAlertBanner'
 
-import {
-  TrainingWeatherInsight,
-} from './TrainingWeatherInsight'
+import { WeatherHero } from './WeatherHero'
 
 import {
   formatHour,
@@ -48,372 +39,37 @@ import {
 } from './ConditionsSection'
 
 
-export function WeatherContent({
-  weather,
-  alerts,
-}: {
-  weather: WeatherData
-  alerts: WeatherAlert[]
-}) {
-  const todayDate =
-    weather.current.time.slice(
-      0,
-      10,
-    )
-
-  const today =
-    weather.daily.find(
-      (day) =>
-        day.date === todayDate,
-    )
-    ?? weather.daily[0]
-
-  const upcomingHours =
-    weather.hourly
-      .filter(
-        (hour) =>
-          hour.time
-          >= weather.current.time,
-      )
-      .slice(
-        0,
-        12,
-      )
-
-  const todayHours =
-    weather.hourly.filter(
-      (hour) =>
-        hour.time.slice(
-          0,
-          10,
-        ) === todayDate,
-    )
-
-  const description =
-    getWeatherDescription(
-      weather.current.weatherCode,
-    )
-
+export function WeatherContent({ weather, alerts }: { weather: WeatherData, alerts: WeatherAlert[] }) {
+  const todayDate = weather.current.time.slice(0, 10)
+  const today = weather.daily.find(day => day.date === todayDate) ?? weather.daily[0]
+  const upcomingHours = weather.hourly.filter(hour => hour.time >= weather.current.time).slice(0, 12)
+  const todayHours = weather.hourly.filter(hour => hour.time.slice(0, 10) === todayDate)
 
   return (
-    <div className="space-y-4">
-
-      {/* =====================================================
-          HEADER
-         ===================================================== */}
-
-      <header
-        className="
-          flex
-          flex-col
-          gap-4
-          sm:flex-row
-          sm:items-end
-          sm:justify-between
-        "
-      >
-        <div>
-          <div className="flex items-center gap-2 text-[14px] font-medium text-[var(--oc-muted)]">
-            <MapPin className="h-3.5 w-3.5" strokeWidth={1.8} />
-            {weather.location.name ?? 'Ma position'}
-            <a href="/settings" className="oc-tap text-[13px] font-semibold text-[var(--oc-accent)] hover:underline">
-              Changer
-            </a>
-          </div>
-
-          <h1
-            className="
-              oc-page-title
-            "
-          >
-            Météo
-          </h1>
-
-          <p
-            className="
-              mt-1
-              text-[13px]
-              text-[var(--oc-muted)]
-             
-            "
-          >
-            Prévisions locales pour
-            organiser tes entraînements.
-          </p>
-        </div>
-
-        <p
-          className="
-            text-[13px]
-            text-[var(--oc-muted)]
-           
-          "
-        >
-          Mis à jour à{' '}
-          {formatHour(
-            weather.current.time,
-          )}
+    <div className="space-y-3.5 lg:space-y-[18px]">
+      <header>
+        <p className="flex flex-wrap items-center gap-x-2 text-[14px] text-[var(--oc-muted)]">
+          <MapPin className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+          {weather.location.name ?? 'Ma position'}
+          <a href="/settings" className="oc-tap text-[13px] font-semibold text-[var(--oc-accent)] hover:underline">Changer</a>
+          <span aria-hidden="true">·</span>
+          <span>mis à jour à {formatHour(weather.current.time)}</span>
         </p>
+        <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Météo</h1>
       </header>
 
+      <WeatherAlertBanner alerts={alerts} />
+      <WeatherHero weather={weather} today={today} todayHours={todayHours} />
 
-      {/* =====================================================
-          HERO + ALERTES
-         ===================================================== */}
-
-      <WeatherAlertBanner
-        alerts={alerts}
-      />
-
-
-      <div>
-        <section
-          className="
-            oc-watermarked
-            rounded-[16px]
-            border
-            border-[var(--oc-border)]
-            bg-[var(--oc-surface)]
-            p-5
-            shadow-[0_1px_2px_rgba(15,23,42,0.02)]
-            sm:p-5
-           
-           
-            dark:shadow-none
-          "
-        >
-          <CardWatermark variant="waves" rhythm="lively" />
-          <div
-            className="
-              flex
-              flex-col
-              gap-6
-              md:flex-row
-              md:items-center
-              md:justify-between
-            "
-          >
-            <div
-              className="
-                flex
-                items-center
-                gap-5
-              "
-            >
-              <div
-                className="
-                  flex
-                  h-[72px]
-                  w-[72px]
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-[16px]
-                  bg-[var(--oc-surface-muted)]
-                 
-                "
-              >
-                <WeatherIcon
-                  weatherCode={
-                    weather.current.weatherCode
-                  }
-                  size={49}
-                />
-              </div>
-
-              <div>
-                <div
-                  className="
-                    flex
-                    items-start
-                    gap-1
-                  "
-                >
-                  <span
-                    className="
-                      text-[54px]
-                      font-semibold
-                      leading-none
-                      tracking-[-0.06em]
-                      text-[var(--oc-text)]
-                     
-                    "
-                  >
-                    {Math.round(
-                      weather.current.temperature,
-                    )}
-                  </span>
-
-                  <span
-                    className="
-                      mt-1
-                      text-[18px]
-                      font-medium
-                      text-[var(--oc-muted)]
-                     
-                    "
-                  >
-                    °C
-                  </span>
-                </div>
-
-                <p
-                  className="
-                    mt-2
-                    text-[13px]
-                    font-semibold
-                    text-[var(--oc-text-secondary)]
-                   
-                  "
-                >
-                  {description.label}
-                </p>
-
-                <p
-                  className="
-                    mt-1
-                    text-[13px]
-                    text-[var(--oc-muted)]
-                   
-                  "
-                >
-                  Ressenti{' '}
-                  {Math.round(
-                    weather.current
-                      .apparentTemperature,
-                  )}
-                  °
-                </p>
-              </div>
-            </div>
-
-
-            {today && (
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-4
-                  md:text-right
-                "
-              >
-                <div>
-                  <p
-                    className="
-                      text-[13px]
-                                                                  text-[var(--oc-muted)]
-                     
-                    "
-                  >
-                    Minimum
-                  </p>
-
-                  <p
-                    className="
-                      mt-1
-                      text-[17px]
-                      font-semibold
-                      text-[var(--oc-text-secondary)]
-                     
-                    "
-                  >
-                    {Math.round(
-                      today.temperatureMin,
-                    )}
-                    °
-                  </p>
-                </div>
-
-                <div
-                  className="
-                    h-8
-                    w-px
-                    bg-black/[0.06]
-                   
-                  "
-                />
-
-                <div>
-                  <p
-                    className="
-                      text-[13px]
-                                                                  text-[var(--oc-muted)]
-                     
-                    "
-                  >
-                    Maximum
-                  </p>
-
-                  <p
-                    className="
-                      mt-1
-                      text-[17px]
-                      font-semibold
-                      text-[var(--oc-text-secondary)]
-                     
-                    "
-                  >
-                    {Math.round(
-                      today.temperatureMax,
-                    )}
-                    °
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-
-
-        </section>
+      <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-[18px]">
+        <div className="min-w-0 space-y-3.5 lg:space-y-[18px]">
+          <HourlySection hours={upcomingHours} />
+          <RainSection hours={todayHours} />
+        </div>
+        <ConditionsSection weather={weather} today={today} />
       </div>
 
-
-      <TrainingWeatherInsight
-        weather={weather}
-        todayHours={todayHours}
-      />
-
-
-      {/* =====================================================
-          PLUIE AUJOURD'HUI
-         ===================================================== */}
-
-      <RainSection
-        hours={todayHours}
-      />
-
-
-      {/* =====================================================
-          HOURLY
-         ===================================================== */}
-
-      <HourlySection
-        hours={upcomingHours}
-      />
-
-
-      {/* =====================================================
-          DAILY + CONDITIONS
-         ===================================================== */}
-
-      <div
-        className="
-          grid
-          gap-5
-          xl:grid-cols-12
-          xl:items-start
-        "
-      >
-        <DailySection
-          days={weather.daily}
-        />
-
-        <ConditionsSection
-          weather={weather}
-          today={today}
-        />
-      </div>
+      <DailySection days={weather.daily} />
     </div>
   )
 }

@@ -8,6 +8,7 @@ import { useState } from 'react'
 
 import type { HourlyWeather } from '../types'
 
+import { SectionHead } from './parts'
 import { formatBestWeatherWindow, formatHour, shortWindow } from './utils'
 
 const TICKS = [0, 6, 12, 18]
@@ -17,7 +18,7 @@ function hourOf(value: string): number {
   return Number.isNaN(date.getTime()) ? -1 : date.getHours()
 }
 
-export function RainSection({ hours }: { hours: HourlyWeather[] }) {
+export function RainSection({ hours, now = new Date().getHours() }: { hours: HourlyWeather[], now?: number }) {
   const [selected, setSelected] = useState<number | null>(null)
 
   const wettest = hours.reduce<HourlyWeather | null>(
@@ -25,14 +26,13 @@ export function RainSection({ hours }: { hours: HourlyWeather[] }) {
     null,
   )
   const maxRain = wettest?.precipitationProbability ?? 0
-  const dryWindow = formatBestWeatherWindow(hours.filter(hour => hour.precipitationProbability <= 20))
-  const now = new Date().getHours()
+  // Au sec : seulement les heures qui restent, un créneau passé ne sert plus à rien.
+  const dryWindow = formatBestWeatherWindow(hours.filter(hour => hourOf(hour.time) >= now && hour.precipitationProbability <= 20))
   const detail = selected != null ? hours[selected] : null
 
   return (
-    <section className="rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
-      <p className="text-[13px] font-bold text-sky-600 dark:text-sky-400">Pluie aujourd’hui</p>
-      <h2 className="mt-1 text-[14px] font-semibold tracking-[-0.015em] text-[var(--oc-text)]">Risque de précipitations</h2>
+    <section aria-label="Pluie aujourd’hui" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+      <SectionHead title="Pluie aujourd’hui" aside="risque heure par heure" />
 
       <dl className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2">
@@ -44,7 +44,7 @@ export function RainSection({ hours }: { hours: HourlyWeather[] }) {
           <dd className="text-[15px] font-bold text-[var(--oc-text)]">{wettest && maxRain > 0 ? formatHour(wettest.time) : '—'}</dd>
         </div>
         <div className="rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2">
-          <dt className="text-[13px] text-[var(--oc-muted)]">Au sec</dt>
+          <dt className="text-[13px] text-[var(--oc-muted)]">Au sec ensuite</dt>
           <dd className="truncate text-[15px] font-bold text-[var(--oc-text)]" title={dryWindow}>{shortWindow(dryWindow)}</dd>
         </div>
       </dl>
@@ -67,7 +67,7 @@ export function RainSection({ hours }: { hours: HourlyWeather[] }) {
               >
                 <span
                   className={`block w-full rounded-t-[3px] transition ${
-                    active ? 'bg-sky-600 dark:bg-sky-300' : past ? 'bg-sky-500/35' : 'bg-sky-500/80 dark:bg-sky-400/80'
+                    active ? 'bg-[var(--oc-text)]' : past ? 'bg-[var(--oc-accent)] opacity-25' : 'bg-[var(--oc-accent)]'
                   }`}
                   style={{ height: `${Math.max(3, value)}%` }}
                 />

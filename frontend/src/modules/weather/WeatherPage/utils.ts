@@ -206,13 +206,11 @@ export function formatBestWeatherWindow(
   }
 
 
-  return (
-    `${formatHour(
-      bestStart.time,
-    )} → ${formatHour(
-      bestEnd.time,
-    )}`
-  )
+  // Une heure prévue couvre toute l'heure : le créneau finit à l'heure suivante.
+  const end = new Date(new Date(bestEnd.time).getTime() + 60 * 60 * 1000)
+  const endLabel = `${String(end.getHours()).padStart(2, '0')}:00`
+
+  return `${formatHour(bestStart.time)} → ${endLabel === '00:00' ? '24:00' : endLabel}`
 }
 
 

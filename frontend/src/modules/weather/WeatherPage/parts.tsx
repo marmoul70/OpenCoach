@@ -96,110 +96,26 @@ export function HeroMetric({
 }
 
 
-export function DailySection({
-  days,
-}: {
-  days: DailyWeather[]
-}) {
-  const weeklyMin =
-    Math.min(
-      ...days.map(
-        (day) =>
-          day.temperatureMin,
-      ),
-    )
-
-  const weeklyMax =
-    Math.max(
-      ...days.map(
-        (day) =>
-          day.temperatureMax,
-      ),
-    )
-
+export function SectionHead({ title, aside }: { title: string, aside?: string }) {
   return (
-    <section
-      className="
-        rounded-[16px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface)]
-        p-4
-        sm:p-5
-        xl:col-span-8
-        xl:min-h-full
-       
-       
-      "
-    >
-      <div
-        className="
-          flex
-          items-end
-          justify-between
-          gap-4
-        "
-      >
-        <div>
-          <p
-            className="
-              text-[13px]
-              font-bold
-                                          text-[var(--oc-success)]
-             
-            "
-          >
-            7 prochains jours
-          </p>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+      <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">{title}</h2>
+      {aside && <span className="text-[13px] text-[var(--oc-muted)]">{aside}</span>}
+    </div>
+  )
+}
 
-          <h2
-            className="
-              mt-1
-              text-[14px]
-              font-semibold
-              text-[var(--oc-text)]
-             
-            "
-          >
-            Tendance de la semaine
-          </h2>
-        </div>
 
-        <p
-          className="
-            hidden
-            text-[13px]
-            text-[var(--oc-muted)]
-            sm:block
-           
-          "
-        >
-          {Math.round(
-            weeklyMin,
-          )}
-          ° →{' '}
-          {Math.round(
-            weeklyMax,
-          )}
-          °
-        </p>
-      </div>
-
+export function DailySection({ days }: { days: DailyWeather[] }) {
+  const weeklyMin = Math.min(...days.map(day => day.temperatureMin))
+  const weeklyMax = Math.max(...days.map(day => day.temperatureMax))
+  return (
+    <section aria-label="7 prochains jours" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+      <SectionHead title="7 prochains jours" aside={`${Math.round(weeklyMin)}° → ${Math.round(weeklyMax)}°`} />
       <div className="mt-3">
-        {days.map(
-          (
-            day,
-            index,
-          ) => (
-            <DailyRow
-              key={day.date}
-              day={day}
-              today={index === 0}
-              weeklyMin={weeklyMin}
-              weeklyMax={weeklyMax}
-            />
-          ),
-        )}
+        {days.map((day, index) => (
+          <DailyRow key={day.date} day={day} today={index === 0} weeklyMin={weeklyMin} weeklyMax={weeklyMax} />
+        ))}
       </div>
     </section>
   )
@@ -271,9 +187,9 @@ export function ConditionCard({
             className="
               mt-0.5
               truncate
-              text-[13px]
-              font-semibold
-              text-[var(--oc-text-secondary)]
+              text-[15px]
+              font-bold
+              text-[var(--oc-text)]
              
             "
           >

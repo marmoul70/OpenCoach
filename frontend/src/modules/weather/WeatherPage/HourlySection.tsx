@@ -1,254 +1,45 @@
-import {
-  Droplets,
-  Wind,
-} from 'lucide-react'
+/** Les 12 prochaines heures : icône, température, risque de pluie et vent ; défile sur téléphone. */
 
-import {
-  getWeatherDescription,
-} from '../logic'
+import { Droplets, Wind } from 'lucide-react'
 
-import type {
-  HourlyWeather,
-} from '../types'
+import { WeatherIcon } from '../components/WeatherIcon'
+import { getWeatherDescription } from '../logic'
+import type { HourlyWeather } from '../types'
+import { SectionHead } from './parts'
+import { formatHour } from './utils'
 
-import {
-  WeatherIcon,
-} from '../components/WeatherIcon'
-
-import {
-  formatHour,
-} from './utils'
-
-
-export function HourlySection({
-  hours,
-}: {
-  hours: HourlyWeather[]
-}) {
+export function HourlySection({ hours }: { hours: HourlyWeather[] }) {
   return (
-    <section
-      className="
-        overflow-hidden
-        rounded-[16px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface)]
-        p-4
-        sm:p-5
-       
-       
-      "
-    >
-      <div
-        className="
-          flex
-          items-end
-          justify-between
-          gap-4
-        "
-      >
-        <div>
-          <p
-            className="
-              text-[13px]
-              font-bold
-                                          text-[var(--oc-success)]
-             
-            "
-          >
-            Prochaines heures
-          </p>
-
-          <h2
-            className="
-              mt-1
-              text-[14px]
-              font-semibold
-              tracking-[-0.015em]
-              text-[var(--oc-text)]
-             
-            "
-          >
-            Évolution heure par heure
-          </h2>
-        </div>
-
-        <p
-          className="
-            hidden
-            text-[13px]
-            text-[var(--oc-muted)]
-            sm:block
-           
-          "
-        >
-          Température · pluie · vent
-        </p>
+    <section aria-label="Prochaines heures" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+      <SectionHead title="Prochaines heures" aside="température · pluie · vent" />
+      <div className="-mx-4 mt-3 overflow-x-auto px-4 pb-1 sm:-mx-5 sm:px-5">
+        <ol className="flex min-w-max gap-1.5">
+          {hours.map((hour, index) => {
+            const label = getWeatherDescription(hour.weatherCode).label
+            const rain = Math.round(hour.precipitationProbability)
+            return (
+              <li
+                key={hour.time}
+                aria-label={`${formatHour(hour.time)} : ${Math.round(hour.temperature)}°, ${label}, pluie ${rain} %, vent ${Math.round(hour.windSpeed)} km/h`}
+                className={`flex w-[68px] flex-col items-center rounded-[12px] px-1 py-2.5 text-center ${index === 0 ? 'bg-[var(--oc-accent-soft)]' : 'bg-[var(--oc-surface-muted)]'}`}
+              >
+                <span aria-hidden="true" className={`text-[13px] font-semibold ${index === 0 ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'}`}>
+                  {formatHour(hour.time).replace(':00', ' h')}
+                </span>
+                <span aria-hidden="true" className="mt-1.5" title={label}><WeatherIcon weatherCode={hour.weatherCode} size={26} /></span>
+                <span aria-hidden="true" className="mt-1 text-[16px] font-bold tabular-nums text-[var(--oc-text)]">{Math.round(hour.temperature)}°</span>
+                <span aria-hidden="true" className={`mt-1 flex items-center gap-0.5 text-[13px] font-semibold tabular-nums ${rain >= 50 ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'}`}>
+                  <Droplets className="h-3 w-3" strokeWidth={2} />{rain} %
+                </span>
+                <span aria-hidden="true" className="mt-0.5 flex items-center gap-0.5 whitespace-nowrap text-[13px] tabular-nums text-[var(--oc-muted)]">
+                  <Wind className="h-3 w-3" strokeWidth={2} />{Math.round(hour.windSpeed)}
+                </span>
+              </li>
+            )
+          })}
+        </ol>
       </div>
-
-
-      <div
-        className="
-          mt-5
-          overflow-x-auto
-          pb-1
-        "
-      >
-        <div
-          className="
-            grid
-            min-w-[980px]
-            grid-cols-12
-            gap-0
-          "
-        >
-          {hours.map(
-            (
-              hour,
-              index,
-            ) => {
-              const description =
-                getWeatherDescription(
-                  hour.weatherCode,
-                )
-
-              return (
-                <div
-                  key={hour.time}
-                  className={[
-                    (
-                      'relative '
-                      + 'px-3 '
-                      + 'py-2.5 '
-                      + 'text-center'
-                    ),
-                    (
-                      index !== 0
-                        ? (
-                            'border-l '
-                            + 'border-[var(--oc-border)] '
-                            + ''
-                          )
-                        : ''
-                    ),
-                  ].join(' ')}
-                >
-                  <p
-                    className="
-                      text-[13px]
-                      font-medium
-                      text-[var(--oc-muted)]
-                     
-                    "
-                  >
-                    {formatHour(
-                      hour.time,
-                    )}
-                  </p>
-
-                  <div
-                    className="
-                      mt-2.5
-                      flex
-                      justify-center
-                    "
-                  >
-                    <WeatherIcon
-                      weatherCode={
-                        hour.weatherCode
-                      }
-                      size={27}
-                    />
-                  </div>
-
-                  <p
-                    className="
-                      mt-2
-                      text-[15px]
-                      font-semibold
-                      tracking-[-0.02em]
-                      text-[var(--oc-text)]
-                     
-                    "
-                  >
-                    {Math.round(
-                      hour.temperature,
-                    )}
-                    °
-                  </p>
-
-                  <p
-                    className="
-                      mt-1
-                      truncate
-                      text-[13px]
-                      text-[var(--oc-muted)]
-                     
-                    "
-                  >
-                    {description.label}
-                  </p>
-
-
-                  <div
-                    className="
-                      mt-3
-                      flex
-                      flex-col
-                      items-center
-                      gap-1.5
-                    "
-                  >
-                    <div
-                      className="
-                        inline-flex
-                        items-center
-                        gap-1
-                        text-[13px]
-                        font-medium
-                        text-sky-500
-                        dark:text-sky-400
-                      "
-                    >
-                      <Droplets
-                        className="h-3 w-3"
-                        strokeWidth={1.8}
-                      />
-
-                      {Math.round(
-                        hour
-                          .precipitationProbability,
-                      )}
-                      %
-                    </div>
-
-                    <div
-                      className="
-                        inline-flex
-                        items-center
-                        gap-1
-                        text-[13px]
-                        text-[var(--oc-muted)]
-                       
-                      "
-                    >
-                      <Wind
-                        className="h-3 w-3"
-                        strokeWidth={1.8}
-                      />
-
-                      {Math.round(
-                        hour.windSpeed,
-                      )}
-                      {' '}km/h
-                    </div>
-                  </div>
-                </div>
-              )
-            },
-          )}
-        </div>
-      </div>
+      <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Vent en km/h.</p>
     </section>
   )
 }

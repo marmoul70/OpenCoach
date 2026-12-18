@@ -626,6 +626,12 @@ bash ./scripts/maintenance/shellcheck.sh
    `VariantPreferences.long_run_speed_kmh`). Course de préparation : le temps à viser est l'objectif s'il est plus tranquille que l'estimation. Panneau
    « Ton temps » : sorties retenues (`reference_efforts`), une touche ouvre la sortie. Changer le calcul = augmenter `DEBRIEF_VERSION`.
 
+85. ✅ « Bilan de l'année » (version 1.19.0, maquette A validée par l'athlète ; ancien « Bilan de saison », toujours `/season`) : règles pures dans
+   `coaching/season_review.py`, données dans `services/season_review.py`. Une année en cours se compare à la précédente **à la même date**. Page découpée dans
+   `modules/season/` (`YearHero` relief des kilomètres et drapeaux, `YearCompare`, `YearMonths`, `YearCards`, calculs dans `seasonMath.ts`) ; image à partager
+   dessinée sur l'appareil (`shareImage.ts`). Bouton « C'était une course » sur la page d'une sortie à pied (`ActivityDetailPage/MarkRaceButton.tsx`) : crée la course
+   terminée ou abandonnée et lui associe la sortie ; une course déjà inscrite ce jour-là est proposée d'abord. Jamais automatique.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -9,10 +9,8 @@ import { useState } from 'react'
 import type { HourlyWeather } from '../types'
 
 import { SectionHead } from './parts'
-import { SunCurve, SunTimes } from './SunCurve'
+import { RainSunChart } from './SunCurve'
 import { formatBestWeatherWindow, formatHour, shortWindow } from './utils'
-
-const TICKS = [0, 6, 12, 18]
 
 function hourOf(value: string): number {
   const date = new Date(value)
@@ -51,42 +49,7 @@ export function RainSection({ hours, now = new Date().getHours(), sun }: { hours
       </dl>
 
       <div className="mt-4">
-        <div className="relative">
-        <div className="flex h-[120px] items-end gap-[2px]" role="list" aria-label="Risque de pluie heure par heure">
-          {hours.map((hour, index) => {
-            const value = Math.max(0, Math.min(100, hour.precipitationProbability))
-            const active = selected === index
-            const past = hourOf(hour.time) < now
-            return (
-              <button
-                key={hour.time}
-                type="button"
-                role="listitem"
-                aria-label={`${formatHour(hour.time)} : ${value} %`}
-                onClick={() => setSelected(active ? null : index)}
-                onMouseEnter={() => setSelected(index)}
-                className="flex h-full flex-1 items-end"
-              >
-                <span
-                  className={`block w-full rounded-t-[3px] transition ${
-                    active ? 'bg-[var(--oc-text)]' : past ? 'bg-[var(--oc-accent)] opacity-25' : 'bg-[var(--oc-accent)]'
-                  }`}
-                  style={{ height: `${Math.max(3, value)}%` }}
-                />
-              </button>
-            )
-          })}
-        </div>
-        {sun && <SunCurve sunrise={sun.sunrise} sunset={sun.sunset} now={new Date().getHours() + new Date().getMinutes() / 60} />}
-        </div>
-        <div className="relative mt-1 h-4 text-[13px] text-[var(--oc-muted)]" aria-hidden="true">
-          {TICKS.map(tick => (
-            <span key={tick} className="absolute -translate-x-1/2 first:translate-x-0" style={{ left: `${(tick / 24) * 100}%` }}>
-              {tick} h
-            </span>
-          ))}
-        </div>
-        {sun && <SunTimes sunrise={sun.sunrise} sunset={sun.sunset} />}
+        <RainSunChart hours={hours} selected={selected} onSelect={setSelected} now={new Date().getHours() + new Date().getMinutes() / 60} sun={sun} />
       </div>
 
       <p className="mt-3 min-h-[20px] text-[13px] text-[var(--oc-text-secondary)]" aria-live="polite">

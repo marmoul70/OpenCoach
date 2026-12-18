@@ -672,6 +672,8 @@ bash ./scripts/maintenance/shellcheck.sh
    heure suivante (`formatBestWeatherWindow`). Prochaines heures en tuiles qui défilent, en-têtes de cartes `SectionHead`, plus de vert ni de bleu ciel (cobalt).
    1.25.1 (demande de l'athlète) : course du soleil **par-dessus** les barres de pluie (`SunCurve.tsx`, ne capte pas le toucher), tuiles Lever / Coucher retirées
    des conditions ; prochaines heures sur toute la largeur, pluie et conditions côte à côte en PC.
+   1.25.2 : graphique redessiné (`RainSunChart` dans `SunCurve.tsx`, règles dans `sunPath.ts`) : nuit teintée, jour en fondu chaud, arc lissé,
+   soleil lumineux à sa place, trait de l'heure actuelle, lever et coucher posés à leur heure sous l'axe.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

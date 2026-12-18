@@ -1,69 +1,118 @@
 /**
- * Course du soleil par-dessus les barres de pluie : courbe sur 24 h, au-dessus de
- * l'horizon entre le lever et le coucher, position du soleil maintenant. Ne capte
- * pas le toucher : les barres restent touchables à travers.
+ * Graphique « Pluie aujourd'hui » : nuit teintée en fond, barres de risque de pluie
+ * touchables, arc du soleil par-dessus (sans capter le toucher), trait de l'heure
+ * actuelle, puis l'axe des heures et le lever et le coucher à leur place.
  */
 
+import { Sunrise, Sunset } from 'lucide-react'
+
+import { smoothPath, areaPath, type Point } from '../../../components/charts/paths'
+import type { HourlyWeather } from '../types'
+import { clock, decimalHour, sunHeight } from './sunPath'
+import { formatHour } from './utils'
+
+const W = 240
 const H = 100
-const HORIZON = 82
+const BASE = 96
+const TOP = 24
+const TICKS = [0, 6, 12, 18, 24]
 
-function decimalHour(value: string): number | null {
-  const match = /T(\d{2}):(\d{2})/.exec(value)
-  return match ? Number(match[1]) + Number(match[2]) / 60 : null
+function barTone(value: number, past: boolean, active: boolean): string {
+  if (active) return 'bg-[var(--oc-text)]'
+  const color = value >= 60 ? 'bg-[var(--oc-accent)]' : value >= 30 ? 'bg-[color-mix(in_srgb,var(--oc-accent)_60%,var(--oc-surface))]' : 'bg-[color-mix(in_srgb,var(--oc-accent)_28%,var(--oc-surface))]'
+  return `${color} ${past ? 'opacity-40' : ''}`
 }
 
-/** Hauteur du soleil (1 = midi solaire, 0 = horizon, négatif la nuit). */
-function height(hour: number, rise: number, set: number): number {
-  if (hour >= rise && hour <= set) return Math.sin(Math.PI * (hour - rise) / (set - rise))
-  const night = 24 - (set - rise)
-  const since = hour > set ? hour - set : hour + 24 - set
-  return -0.15 * Math.sin(Math.PI * since / night)
-}
-
-const y = (value: number) => HORIZON - value * (HORIZON - 6)
-
-function label(hour: number): string {
-  const minutes = Math.round(hour * 60)
-  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`
-}
-
-/** Courbe posée sur toute la zone des barres (le parent est en position relative). */
-export function SunCurve({ sunrise, sunset, now }: { sunrise: string, sunset: string, now: number | null }) {
-  const rise = decimalHour(sunrise)
-  const set = decimalHour(sunset)
-  if (rise === null || set === null || set <= rise) return null
-  const points = Array.from({ length: 97 }, (_, index) => index / 4).map(hour => `${hour.toFixed(2)},${y(height(hour, rise, set)).toFixed(2)}`)
-  const day = Array.from({ length: 41 }, (_, index) => rise + (set - rise) * index / 40).map(hour => `${hour.toFixed(2)},${y(height(hour, rise, set)).toFixed(2)}`)
-  const sunUp = now !== null && now >= rise && now <= set
+export function RainSunChart({ hours, selected, onSelect, now, sun }: {
+  hours: HourlyWeather[]
+  selected: number | null
+  onSelect: (index: number | null) => void
+  now: number
+  sun?: { sunrise: string, sunset: string }
+}) {
+  const rise = sun ? decimalHour(sun.sunrise) : null
+  const set = sun ? decimalHour(sun.sunset) : null
+  const hasSun = rise !== null && set !== null && set > rise
+  const arc: Point[] = hasSun
+    ? Array.from({ length: 49 }, (_, index) => rise + (set - rise) * index / 48).map(hour => [hour / 24 * W, BASE - (sunHeight(hour, rise, set) ?? 0) * (BASE - TOP)])
+    : []
+  const sunNow = hasSun ? sunHeight(now, rise, set) : null
 
   return (
-    <div className="pointer-events-none absolute inset-0">
-      <svg viewBox={`0 0 24 ${H}`} preserveAspectRatio="none" className="block h-full w-full overflow-visible" role="img" aria-label={`Soleil : lever à ${label(rise)}, coucher à ${label(set)}`}>
-        <polygon points={`${rise},${HORIZON} ${day.join(' ')} ${set},${HORIZON}`} fill="#ffb27a" opacity="0.18" />
-        <line x1="0" x2="24" y1={HORIZON} y2={HORIZON} stroke="#f08a3c" strokeOpacity="0.5" strokeWidth="1" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-        <polyline points={points.join(' ')} fill="none" stroke="#f08a3c" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-      </svg>
-      {sunUp && (
-        <span
-          aria-hidden="true"
-          className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--oc-surface)] bg-[#f08a3c]"
-          style={{ left: `${now / 24 * 100}%`, top: `${y(height(now, rise, set))}%` }}
-        />
+    <div>
+      <div className="relative h-[150px] overflow-hidden rounded-[12px] bg-[color-mix(in_srgb,var(--oc-accent)_9%,var(--oc-surface-muted))]">
+        {hasSun && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-y-0"
+            style={{ left: `${(rise - 0.6) / 24 * 100}%`, width: `${(set - rise + 1.2) / 24 * 100}%`, background: 'linear-gradient(to bottom, color-mix(in srgb, #ffb547 16%, var(--oc-surface)), var(--oc-surface))', maskImage: 'linear-gradient(to right, transparent, black 14%, black 86%, transparent)', WebkitMaskImage: 'linear-gradient(to right, transparent, black 14%, black 86%, transparent)' }}
+          />
+        )}
+
+        <div className="absolute inset-x-1 bottom-0 top-0 flex items-end gap-[3px]" role="list" aria-label="Risque de pluie heure par heure">
+          {hours.map((hour, index) => {
+            const value = Math.max(0, Math.min(100, hour.precipitationProbability))
+            const active = selected === index
+            const past = new Date(hour.time).getHours() < Math.floor(now)
+            return (
+              <button
+                key={hour.time}
+                type="button"
+                role="listitem"
+                aria-label={`${formatHour(hour.time)} : ${value} %`}
+                onClick={() => onSelect(active ? null : index)}
+                onMouseEnter={() => onSelect(index)}
+                className="relative flex h-full flex-1 items-end"
+              >
+                <span className={`block w-full rounded-t-[5px] transition ${barTone(value, past, active)}`} style={{ height: value > 0 ? `${4 + value * 0.66}%` : '3px' }} />
+              </button>
+            )
+          })}
+        </div>
+
+        {hasSun && (
+          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+            <defs>
+              <linearGradient id="sun-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#ffb547" stopOpacity="0.28" />
+                <stop offset="1" stopColor="#ffb547" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="sun-stroke" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#f2793a" />
+                <stop offset="0.5" stopColor="#ffb21f" />
+                <stop offset="1" stopColor="#f2793a" />
+              </linearGradient>
+            </defs>
+            <path d={areaPath(arc, BASE)} fill="url(#sun-fill)" />
+            <path d={smoothPath(arc)} fill="none" stroke="url(#sun-stroke)" strokeWidth="3" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          </svg>
+        )}
+
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-px bg-[var(--oc-text)] opacity-30" style={{ left: `${now / 24 * 100}%` }} />
+        {sunNow !== null && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ffb21f]"
+            style={{ left: `${now / 24 * 100}%`, top: `${(BASE - sunNow * (BASE - TOP)) / H * 100}%`, boxShadow: '0 0 0 4px rgba(255,178,31,0.28), 0 0 16px 4px rgba(255,150,40,0.55)' }}
+          />
+        )}
+      </div>
+
+      <div className="relative mt-1.5 h-4 text-[13px] text-[var(--oc-muted)]" aria-hidden="true">
+        {TICKS.map(tick => (
+          <span key={tick} className={`absolute whitespace-nowrap ${tick === 0 ? '' : tick === 24 ? '-translate-x-full' : '-translate-x-1/2'}`} style={{ left: `${tick / 24 * 100}%` }}>{tick} h</span>
+        ))}
+      </div>
+      {hasSun && (
+        <div className="relative mt-1.5 h-5 text-[13px] font-semibold text-[var(--oc-warning)]" role="img" aria-label={`Lever du soleil à ${clock(rise)}, coucher à ${clock(set)}`}>
+          <span className="absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap" style={{ left: `${rise / 24 * 100}%` }}>
+            <Sunrise className="h-4 w-4" aria-hidden="true" />{clock(rise)}
+          </span>
+          <span className="absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap" style={{ left: `${set / 24 * 100}%` }}>
+            <Sunset className="h-4 w-4" aria-hidden="true" />{clock(set)}
+          </span>
+        </div>
       )}
     </div>
-  )
-}
-
-/** Heures de lever et de coucher, sous l'axe des heures. */
-export function SunTimes({ sunrise, sunset }: { sunrise: string, sunset: string }) {
-  const rise = decimalHour(sunrise)
-  const set = decimalHour(sunset)
-  if (rise === null || set === null) return null
-  return (
-    <p className="mt-1 flex gap-4 text-[13px] text-[var(--oc-muted)]">
-      <span className="flex items-center gap-1.5"><i aria-hidden="true" className="h-[3px] w-3.5 rounded-full bg-[#f08a3c]" />Soleil</span>
-      <span>Lever <b className="font-semibold text-[var(--oc-text)]">{label(rise)}</b></span>
-      <span>Coucher <b className="font-semibold text-[var(--oc-text)]">{label(set)}</b></span>
-    </p>
   )
 }

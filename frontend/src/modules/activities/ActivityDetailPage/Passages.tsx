@@ -3,7 +3,7 @@
 import { ChevronRight, Trophy } from 'lucide-react'
 import { useState } from 'react'
 
-import { SidePanel } from '../../../components/ui/SidePanel'
+import { PagePanel } from '../../../components/ui/DetailPanel'
 
 import type { PassageEffort, PassageRanking } from '../../../core/activities/passagesApi'
 import type { ActivityRef } from '../activityRoute'
@@ -45,6 +45,32 @@ function EffortRow({ effort, best, onOpen }: { effort: PassageEffort, best: numb
   )
 }
 
+/** Liste des passages, du meilleur temps au moins bon ; une date ouvre la sortie. */
+export function PassagesList({ ranking, onOpen }: { ranking: PassageRanking, onOpen: (ref: ActivityRef) => void }) {
+  const best = Math.min(...ranking.efforts.map(effort => effort.duration_seconds))
+  return (
+    <>
+      <p className="mb-3 flex items-center gap-1.5 text-[15px] font-semibold text-[var(--oc-text)]">
+        {ranking.rank === 1 && <Trophy className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />}
+        {rankLabel(ranking)}
+      </p>
+      <div className="space-y-0.5 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2">
+        {ranking.efforts.map(effort => (
+          <EffortRow key={`${effort.activity_id}-${effort.current}`} effort={effort} best={best} onOpen={onOpen} />
+        ))}
+      </div>
+      {ranking.count > ranking.efforts.length && (
+        <p className="mt-2 px-1 text-[13px] text-[var(--oc-muted)]">
+          {ranking.efforts.findIndex(effort => effort.current) + 1 !== ranking.rank
+            ? `Les ${ranking.efforts.length - 1} meilleurs temps, puis cette sortie.`
+            : `Les ${ranking.efforts.length} meilleurs temps sur ${ranking.count}.`}
+        </p>
+      )}
+      <p className="mt-3 px-1 text-[13px] text-[var(--oc-muted)]">Touche une date pour ouvrir la sortie correspondante.</p>
+    </>
+  )
+}
+
 /** Ligne de classement ; la liste des passages s'ouvre dans un panneau latéral. */
 export function PassagesSummary({
   ranking,
@@ -57,7 +83,6 @@ export function PassagesSummary({
   title?: string
 }) {
   const [open, setOpen] = useState(false)
-  const best = Math.min(...ranking.efforts.map(effort => effort.duration_seconds))
   return (
     <div className="mt-1.5">
       <button
@@ -71,25 +96,9 @@ export function PassagesSummary({
         <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {open && (
-        <SidePanel open eyebrow="Tes passages" title={title} onClose={() => setOpen(false)}>
-          <p className="mb-3 flex items-center gap-1.5 text-[15px] font-semibold text-[var(--oc-text)]">
-            {ranking.rank === 1 && <Trophy className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />}
-            {rankLabel(ranking)}
-          </p>
-          <div className="space-y-0.5 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2">
-            {ranking.efforts.map(effort => (
-              <EffortRow key={`${effort.activity_id}-${effort.current}`} effort={effort} best={best} onOpen={onOpen} />
-            ))}
-          </div>
-          {ranking.count > ranking.efforts.length && (
-            <p className="mt-2 px-1 text-[13px] text-[var(--oc-muted)]">
-              {ranking.efforts.findIndex(effort => effort.current) + 1 !== ranking.rank
-                ? `Les ${ranking.efforts.length - 1} meilleurs temps, puis cette sortie.`
-                : `Les ${ranking.efforts.length} meilleurs temps sur ${ranking.count}.`}
-            </p>
-          )}
-          <p className="mt-3 px-1 text-[13px] text-[var(--oc-muted)]">Touche une date pour ouvrir la sortie correspondante.</p>
-        </SidePanel>
+        <PagePanel eyebrow="Tes passages" title={title} onClose={() => setOpen(false)}>
+          <PassagesList ranking={ranking} onOpen={onOpen} />
+        </PagePanel>
       )}
     </div>
   )

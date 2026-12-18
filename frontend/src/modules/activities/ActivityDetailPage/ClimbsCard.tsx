@@ -17,6 +17,10 @@ interface Props {
   /** Tes autres passages sur chaque montée/descente (chargés à part). */
   passages?: SegmentPassages[]
   onOpenActivity?: (ref: ActivityRef) => void
+  /** Appelé après le choix d'un tronçon (le panneau qui la contient se ferme). */
+  onPicked?: () => void
+  /** Sans cadre ni titre, dans un panneau. */
+  bare?: boolean
 }
 
 function km(meters: number): string {
@@ -31,7 +35,7 @@ function grade(value: number): string {
 const FIRST_SHOWN = 8
 
 /** Montées et descentes marquantes ; un clic surligne le tronçon. */
-export function ClimbsCard({ climbs, selected, onSelect, passages = [], onOpenActivity }: Props) {
+export function ClimbsCard({ climbs, selected, onSelect, passages = [], onOpenActivity, onPicked, bare = false }: Props) {
   if (climbs.length === 0) return null
   const biggest = new Set(
     [...climbs].sort((left, right) => right.elevation_m - left.elevation_m).slice(0, FIRST_SHOWN),
@@ -50,6 +54,7 @@ export function ClimbsCard({ climbs, selected, onSelect, passages = [], onOpenAc
           onClick={() => {
             onSelect(active ? null : { startMeters: climb.start_distance_m, endMeters: climb.end_distance_m })
             afterSelect?.()
+            onPicked?.()
           }}
           className={`w-full rounded-[8px] border p-3 text-left text-[13px] transition-colors ${active ? 'border-amber-400 bg-amber-400/10' : 'border-[var(--oc-border)] hover:border-amber-400/60'}`}
         >
@@ -76,6 +81,8 @@ export function ClimbsCard({ climbs, selected, onSelect, passages = [], onOpenAc
       </li>
     )
   }
+
+  if (bare) return <ul className="space-y-2">{climbs.map(climb => renderClimb(climb))}</ul>
 
   return (
     <section className={CARD} aria-label="Montées et descentes">

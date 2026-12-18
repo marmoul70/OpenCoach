@@ -110,44 +110,71 @@ describe('ActivityDetailPage', () => {
     render(<ActivityDetailPage activity={{ provider: 'coros', providerActivityId: '482' }} onBack={onBack} onNavigate={onNavigate} />)
 
     await waitFor(() => expect(screen.getByText('Trail du matin')).toBeTruthy())
-    expect(screen.getAllByText(/COROS PACE 4 Pro/).length).toBe(2)
-    expect(screen.getByText('9,92 km')).toBeTruthy()
-    expect(screen.getByText('5:52 /km')).toBeTruthy()
+    expect(screen.getByText('COROS PACE 4 Pro')).toBeTruthy()
+    expect(screen.getByText('9,92')).toBeTruthy()
+    expect(screen.getByText('5:52')).toBeTruthy()
+
+    // Sur PC, l'analyse du coach est en tête de la colonne de droite.
     expect(screen.getByText('Analyse du coach')).toBeTruthy()
     expect(screen.getByText("Sortie d'endurance, bien maîtrisée.")).toBeTruthy()
     expect(screen.getByText('Conseils pour la suite')).toBeTruthy()
+
+    // Bilan de la montre en tuile.
+    fireEvent.click(screen.getByText('Bilan de la montre'))
     expect(screen.getByText('Base aérobie')).toBeTruthy()
     // Ressenti : le bonhomme remplace la ligne « Effort perçu » du bilan.
+    expect(screen.queryByText('Effort perçu')).toBeNull()
+    fireEvent.click(screen.getAllByLabelText('Fermer')[0])
     expect(screen.getByText('Ton ressenti')).toBeTruthy()
     expect(screen.getByText('Facile')).toBeTruthy()
-    expect(screen.queryByText('Effort perçu')).toBeNull()
 
     await waitFor(() => expect(screen.getByText('Pas encore de débrief pour cette séance.')).toBeTruthy())
     expect(trainingApi.fetchTrainingSessionDebrief).toHaveBeenCalledWith('s1')
     fireEvent.click(screen.getByText('Consignes données par le coach'))
     expect(screen.getByText('Consignes indisponibles.')).toBeTruthy()
 
-    // Météo pendant la sortie.
-    await waitFor(() => expect(screen.getByText('-2 °C')).toBeTruthy())
-    expect(screen.getByText(/ressenti -5 °C/)).toBeTruthy()
-    expect(screen.getByText('5 km/h O')).toBeTruthy()
+    // Météo pendant la sortie : résumé dans « Autour de la sortie », détail dans un panneau.
+    await waitFor(() => expect(screen.getByText(/^-2 °C/)).toBeTruthy())
     expect(activitiesApi.fetchActivityWeather).toHaveBeenCalledWith('a1')
+    fireEvent.click(screen.getByText('Météo'))
+    expect(screen.getByText('5 km/h O')).toBeTruthy()
+    expect(screen.getAllByText(/ressenti -5 °C/).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getAllByLabelText('Fermer')[0])
 
     // Matériel : changement de paire.
     expect(screen.getByText('895,9 km au compteur')).toBeTruthy()
+    fireEvent.click(screen.getByText('Chaussures'))
     vi.mocked(activitiesApi.updateActivityShoe).mockResolvedValue({
       ...detail.equipment!,
       shoe: { id: 'nimbus', model: 'Gel-Nimbus 27', brand: 'Asics', category: 'road', distance_km: 512.9, active: true },
     })
     fireEvent.change(screen.getByLabelText('Chaussures de la sortie'), { target: { value: 'nimbus' } })
-    await waitFor(() => expect(screen.getByText('512,9 km au compteur')).toBeTruthy())
+    await waitFor(() => expect(screen.getAllByText('512,9 km au compteur').length).toBe(2))
     expect(activitiesApi.updateActivityShoe).toHaveBeenCalledWith('a1', 'nimbus')
+    fireEvent.click(screen.getAllByLabelText('Fermer')[0])
 
     fireEvent.click(screen.getByLabelText('Sortie précédente'))
     expect(onNavigate).toHaveBeenCalledWith({ provider: 'coros', providerActivityId: '481' })
     expect((screen.getByLabelText('Sortie suivante') as HTMLButtonElement).disabled).toBe(true)
     fireEvent.click(screen.getByText('Activités'))
     expect(onBack).toHaveBeenCalled()
+  })
+
+  it('sur téléphone, le verdict du coach est dans l’en-tête et ouvre l’analyse', async () => {
+    const original = window.matchMedia
+    window.matchMedia = vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia
+    try {
+      vi.mocked(activitiesApi.fetchActivityDetail).mockResolvedValue(detail)
+      vi.mocked(trainingApi.fetchTrainingSessionDebrief).mockResolvedValue(null)
+      render(<ActivityDetailPage activity={{ provider: 'coros', providerActivityId: '482' }} onBack={vi.fn()} onNavigate={vi.fn()} />)
+      await waitFor(() => expect(screen.getByText('Trail du matin')).toBeTruthy())
+      expect(screen.queryByText('Conseils pour la suite')).toBeNull()
+      fireEvent.click(screen.getByText("Sortie d'endurance, bien maîtrisée."))
+      expect(screen.getByRole('dialog', { name: 'Analyse du coach' })).toBeTruthy()
+      expect(screen.getByText('Conseils pour la suite')).toBeTruthy()
+    } finally {
+      window.matchMedia = original
+    }
   })
 
   it('affiche une erreur de chargement', async () => {

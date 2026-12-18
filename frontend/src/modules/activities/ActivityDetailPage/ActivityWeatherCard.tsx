@@ -1,42 +1,30 @@
-import { useEffect, useState } from 'react'
 import { CloudSun } from 'lucide-react'
-
-import {
-  fetchActivityWeather,
-  type ActivityWeatherResponse,
-} from '../../../core/activities'
 import { WeatherIcon } from '../../weather/components/WeatherIcon'
 import { getWeatherDescription } from '../../weather/logic'
 
 import { CARD, CARD_TITLE } from './styles'
+import { useActivityWeather, type ActivityWeatherState } from './useActivityWeather'
 import { formatTemperature, windDirection } from './weatherFormat'
 
-/** Conditions pendant la sortie (Open-Meteo), chargées à part. */
+/** Carte autonome : charge sa météo. */
 export function ActivityWeatherCard({ activityId }: { activityId: string }) {
-  const [data, setData] = useState<ActivityWeatherResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  return <ActivityWeatherView state={useActivityWeather(activityId)} />
+}
 
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setError(null)
-    fetchActivityWeather(activityId)
-      .then(value => { if (active) setData(value) })
-      .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Météo indisponible.') })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [activityId])
-
+/** Conditions pendant la sortie ; `bare` : sans cadre ni titre, dans un panneau. */
+export function ActivityWeatherView({ state, bare = false }: { state: ActivityWeatherState, bare?: boolean }) {
+  const { data, error, loading } = state
   const weather = data?.weather ?? null
   if (!loading && !error && !weather) return null
 
   return (
-    <section className={CARD} aria-label="Météo pendant la sortie">
-      <div className="flex items-center gap-2">
-        <CloudSun className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
-        <h2 className={CARD_TITLE}>Météo pendant la sortie</h2>
-      </div>
+    <section className={bare ? '' : CARD} aria-label="Météo pendant la sortie">
+      {!bare && (
+        <div className="flex items-center gap-2">
+          <CloudSun className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
+          <h2 className={CARD_TITLE}>Météo pendant la sortie</h2>
+        </div>
+      )}
       {loading && <p className="mt-3 text-sm text-[var(--oc-muted)]">Chargement de la météo…</p>}
       {error && <p className="mt-3 text-sm text-amber-600 dark:text-amber-300">{error}</p>}
       {weather && (

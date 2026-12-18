@@ -675,6 +675,15 @@ bash ./scripts/maintenance/shellcheck.sh
    1.25.2 : graphique redessiné (`RainSunChart` dans `SunCurve.tsx`, règles dans `sunPath.ts`) : nuit teintée, jour en fondu chaud, arc lissé,
    soleil lumineux à sa place, trait de l'heure actuelle, lever et coucher posés à leur heure sous l'axe.
 
+92. ✅ Page d'une sortie refaite (version 1.26.0, maquette A « Le résumé d'abord » validée par l'athlète) : carte nuit `ActivityDetailPage/ActivityHero.tsx`
+   (date, nom, sport, montre, « C'était une course » en `tone="night"`, quatre chiffres en grand et les autres sur une ligne : `heroFigures.ts`, relief en fond ;
+   sur téléphone, le verdict du coach ouvre l'analyse en panneau, sur PC elle est en tête de la colonne de droite). Courbes : FC et allure en couleur, le
+   reste en gris, pastilles pour choisir les courbes (`opencoach.activity.hiddenLanes`). Tuiles (`ActivityTiles.tsx`, résumés purs dans `tiles.ts`) :
+   tours, meilleurs efforts, montées, même boucle, bilan de la montre ; un tronçon choisi ferme le panneau et se surligne (`HighlightBar`). « Autour de la
+   sortie » (`AroundCard.tsx`) : ressenti, météo (`useActivityWeather`, `ActivityWeatherView`), chaussures, prises. Carte plus basse, sans son profil
+   d'altitude ici (`showProfile`). Les passages s'ouvrent en `PagePanel` (au-dessus d'un autre panneau). Cartes partagées avec la course courue et la
+   page d'une séance gardées (prop `bare` pour les panneaux).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

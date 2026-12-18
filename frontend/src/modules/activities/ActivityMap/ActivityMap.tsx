@@ -26,10 +26,12 @@ interface Props {
   hoverPoint?: ActivityChartPoint | null
   /** Tronçon surligné (montée, meilleur effort). */
   highlight?: DistanceRange | null
+  /** Profil d'altitude sous la carte (déjà dans l'en-tête et les courbes d'une sortie). */
+  showProfile?: boolean
 }
 
 /** Trace GPS sur le fond de carte du compte, colorée par zone FC ou par allure. */
-export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null }: Props) {
+export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null, showProfile = true }: Props) {
   const { saved } = useMapPreferences()
   const container = useRef<HTMLDivElement | null>(null)
   const map = useRef<L.Map | null>(null)
@@ -111,7 +113,7 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null 
   return (
     <section className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]" aria-label="Carte de la sortie">
       <div className="relative">
-        <div ref={container} className="relative z-0 h-72 w-full sm:h-[440px]" data-testid="activity-map" />
+        <div ref={container} className="relative z-0 h-56 w-full sm:h-[360px]" data-testid="activity-map" />
         <div className="absolute right-3 top-3 z-[500] flex rounded-full bg-[var(--oc-surface)]/95 p-1 text-[13px] font-semibold shadow-md ring-1 ring-[var(--oc-border)] backdrop-blur" role="group" aria-label="Couleur de la trace">
           {zones.length > 0 && (
             <button type="button" onClick={() => setMode('heart-rate')} aria-pressed={mode === 'heart-rate'} className={`min-h-9 rounded-full px-3.5 py-1.5 ${mode === 'heart-rate' ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-muted)]'}`}>Zones FC</button>
@@ -126,7 +128,7 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null 
           <span>Rapide</span>
         </div>
       )}
-      {profile && (
+      {showProfile && profile && (
         <div className="px-4 pb-3 pt-2">
           <div className="flex justify-between text-[13px] tabular-nums text-[var(--oc-muted-soft)]">
             <span>Profil d'altitude</span>

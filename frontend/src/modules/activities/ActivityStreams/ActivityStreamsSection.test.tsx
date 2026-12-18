@@ -28,7 +28,7 @@ describe('ActivityStreamsSection', () => {
   it('affiche la courbe, les zones et les tours', () => {
     const { container } = render(<ActivityStreamsSection view={view} />)
 
-    expect(screen.getByText('Courbe de la sortie')).toBeTruthy()
+    expect(screen.getByText('Courbes')).toBeTruthy()
     expect(container.querySelector('[data-series="heart-rate"]')?.getAttribute('d')).toMatch(/^M0\.0 /)
     expect(screen.getByText('Temps par zone FC')).toBeTruthy()
     expect(screen.getByText('≤ 144 bpm')).toBeTruthy()

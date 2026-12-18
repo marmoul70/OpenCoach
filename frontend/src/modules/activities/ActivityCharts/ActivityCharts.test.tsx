@@ -56,7 +56,7 @@ describe('ActivityCharts', () => {
   it('affiche les valeurs du point survolé et le tronçon surligné', () => {
     const onHover = vi.fn()
     const { container, rerender } = render(<ActivityCharts points={points} onHover={onHover} />)
-    expect(screen.getByText('Courbe de la sortie')).toBeTruthy()
+    expect(screen.getByText('Courbes')).toBeTruthy()
     expect(screen.getByText('Pointillés : allure ajustée à la pente')).toBeTruthy()
 
     const stack = screen.getByTestId('activity-charts')

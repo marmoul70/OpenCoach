@@ -1,6 +1,7 @@
 /**
  * Badges du menu qui suivent la journée : séance du jour (Plan), nouvelles
- * sorties (Activités) et vigilance météo en cours (Météo). Règles pures.
+ * sorties (Activités), vigilance météo en cours (Météo) et ressenti du jour
+ * pas encore noté (Ressenti). Règles pures.
  */
 
 import type { WeatherAlert } from '../../modules/weather/alerts'
@@ -54,6 +55,12 @@ export function weatherBadge(alerts: WeatherAlert[], now: Date): MenuBadge | und
     description: `vigilance météo aujourd’hui : ${titles.join(', ').toLowerCase()}`,
     alert: true,
   }
+}
+
+/** Ressenti du jour pas encore noté : une action à faire, donc en orange. */
+export function checkinBadge(noted: boolean): MenuBadge | undefined {
+  if (noted) return undefined
+  return { text: 'À noter', description: 'ressenti du jour pas encore noté', alert: true }
 }
 
 export function localDay(date: Date): string {

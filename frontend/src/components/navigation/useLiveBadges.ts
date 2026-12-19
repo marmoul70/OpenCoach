@@ -1,6 +1,7 @@
 /**
  * Charge de quoi poser les badges du jour : séances d'aujourd'hui, sorties
- * arrivées depuis la dernière visite d'Activités, vigilance météo. Relu au
+ * arrivées depuis la dernière visite d'Activités, vigilance météo, ressenti
+ * du jour pas encore noté (relu dès qu'il est enregistré). Relu au
  * retour sur l'application et toutes les 10 minutes ; chaque source peut
  * manquer sans gêner les autres.
  */
@@ -9,12 +10,13 @@ import { useCallback, useEffect, useState } from 'react'
 
 import type { Page } from '../../app/routes'
 import { fetchActivities } from '../../core/activities'
+import { CHECKIN_SAVED_EVENT, fetchTodayCheckIn } from '../../core/checkin'
 import { useAthleteProfile } from '../../core/profile'
 import { fetchTrainingSessions } from '../../core/training/api'
 import { getWeatherAlerts, type WeatherAlert } from '../../modules/weather/alerts'
 import { getWeather } from '../../modules/weather/api'
 
-import { localDay, newActivitiesBadge, todaySessionBadge, weatherBadge } from './liveBadges'
+import { checkinBadge, localDay, newActivitiesBadge, todaySessionBadge, weatherBadge } from './liveBadges'
 import type { MenuBadges } from './useMenuBadges'
 
 const SEEN_KEY = 'opencoach.activities.seenAt'
@@ -81,6 +83,22 @@ export function useLiveBadges(activePage: Page): MenuBadges {
     setBadges(current => ({ ...current, activities: undefined }))
     return () => writeSeen(new Date().toISOString())
   }, [onActivities])
+
+  // Ressenti : relu au changement de page, au retour sur l'app et dès qu'il est enregistré.
+  useEffect(() => {
+    const check = () => {
+      fetchTodayCheckIn()
+        .then(state => setBadges(current => ({ ...current, feeling: checkinBadge(state != null) })), () => undefined)
+    }
+    check()
+    window.addEventListener(CHECKIN_SAVED_EVENT, check)
+    const onVisible = () => { if (document.visibilityState === 'visible') check() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.removeEventListener(CHECKIN_SAVED_EVENT, check)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [activePage])
 
   // Séance faite ou déplacée : le badge du Plan suit dès qu'on change de page.
   useEffect(() => {

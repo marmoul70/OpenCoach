@@ -722,6 +722,11 @@ bash ./scripts/maintenance/shellcheck.sh
    Enchaînements inchangés (seuils du panneau, zones de douleur, pause du plan). Supprimés : `EnergyWidget`, `PainWidget`, `StateToggle`, `RatingButtons`,
    `FeelingCard`, `ratingStyles`, `CheckInSummary`.
 
+99. ✅ Ressenti harmonisé (version 1.32.0, demande de l'athlète) : énergie en rose et bien-être en cobalt partout, couleurs communes dans
+   `core/checkin/colors.ts` (`CHECKIN_TINTS`, cobalt éclairci `wellnessNight` sur carte nuit), utilisées par Forme (`health/CheckInCard.tsx`) et la page Ressenti.
+   Badge orange « À noter » sur Ressenti tant que le ressenti du jour n'est pas rempli (`checkinBadge`, `useLiveBadges` : relu au changement de page, au
+   retour sur l'app et dès l'enregistrement, `saveDailyCheckIn` émet `CHECKIN_SAVED_EVENT`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

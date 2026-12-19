@@ -700,6 +700,13 @@ bash ./scripts/maintenance/shellcheck.sh
    Notification « Joyeux anniversaire » (`services/birthday.py`, type `birthday`, activé par défaut) : le jour même dès 9 h (Paris), une fois, si la date de
    naissance est renseignée ; 29 février fêté le 28 hors année bissextile ; portée par la tâche COROS des 15 min.
 
+95. ✅ Réglages d'un coup d'œil (version 1.29.0, demande de l'athlète : « tout d'un coup d'œil », chaque rubrique en panneau latéral) : `settings/Settings.tsx`
+   n'utilise plus `SectionHub` (Administration le garde). Une tuile par rubrique (Connexions : COROS, Intervals.icu, Import Strava ; Au quotidien :
+   Notifications, Agenda ; Affichage : Localisation, Cartes, Apparence) avec son état (`overview/summaries.ts`, règles pures ; données chargées par
+   `overview/useSettingsOverview.ts`, relues à la fermeture d'un panneau) ; ce qui demande une action en tête (COROS en retard, notifications bloquées ou
+   pas activées sur l'appareil, ville absente). La tuile ouvre la rubrique existante dans un `PagePanel` ; `?section=` toujours accepté et tenu à jour.
+   Nouvelle rubrique Apparence (`AppearanceSection.tsx`) : thème clair / sombre / automatique, état tenu par `App.tsx` (props `theme`, `onThemeChange`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -62,6 +62,7 @@ def test_lien_cree_puis_garde_et_page_publique(setup):
     assert page.status_code == 200
     assert "Boucle &lt;des&gt; crêtes" in page.text and "<des>" not in page.text
     assert "12,4 km · 322 m D+" in page.text
+    assert f'<a href="http://testserver{path}/card.png' in page.text  # l'image s'ouvre en grand
     assert 'og:image' in page.text and f"{path}/card.png" in page.text
     assert page.headers["x-robots-tag"] == "noindex"
     assert client.get(f"{path}/card.png").content == PNG + b"2"

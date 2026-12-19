@@ -62,7 +62,7 @@ p{{font-size:14px;color:#5b646c;line-height:1.5;margin:14px 2px 0}}
 <body>
 <main>
 <div class="brand">OpenCoach</div>
-<img src="{escape(image_url)}" alt="Carte du parcours {title}" width="1080" height="1350">
+<a href="{escape(image_url)}"><img src="{escape(image_url)}" alt="Carte du parcours {title}" width="1080" height="1350"></a>
 <h1>{title}</h1>
 <div class="sum">{summary}</div>
 <a class="gpx" href="{escape(gpx_url)}" download>Télécharger le GPX</a>

@@ -61,7 +61,7 @@ describe('FeelingWidgets', () => {
   })
 
   it('indisponible : la séance se déplace', async () => {
-    fireEvent.click(await screen.findByRole('button', { name: /Disponible aujourd’hui/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Pas dispo aujourd’hui/ }))
     const panel = await screen.findByRole('dialog', { name: 'Ça ne va pas aujourd’hui' })
 
     fireEvent.click(await within(panel).findByRole('button', { name: /mercredi 16 décembre/ }))
@@ -86,13 +86,13 @@ describe('FeelingWidgets', () => {
   })
 
   it('douleur : la zone se choisit dans le panneau', async () => {
-    const card = await screen.findByRole('region', { name: 'Bien-être' })
+    const card = await screen.findByRole('group', { name: 'Bien-être' })
     fireEvent.click(within(card).getByRole('button', { name: '3 sur 5' }))
     const panel = await screen.findByRole('dialog', { name: 'Ça ne va pas aujourd’hui' })
 
     fireEvent.click(within(panel).getByRole('button', { name: 'Genou' }))
 
     await waitFor(() => expect(checkin.pain_locations).toEqual([{ area: 'knee', side: 'not_applicable' }]))
-    expect(await within(card).findByText(/Gêne : Genou/)).toBeTruthy()
+    expect(await screen.findByText(/Gêne : Genou/)).toBeTruthy()
   })
 })

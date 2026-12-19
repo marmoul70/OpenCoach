@@ -35,7 +35,7 @@ export function SportPicker({ activityId, sportType, onChange, tone = 'card' }: 
   return (
     <>
       {/* Sélecteur natif invisible posé sur la pastille : largeur du texte affiché. */}
-      <span className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${tone === 'night' ? 'bg-white/10 text-white ring-1 ring-white/15 focus-within:ring-[#a9bcff]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] ring-1 ring-[var(--oc-border)] focus-within:ring-[var(--oc-accent)]'}`}>
+      <span className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ${tone === 'night' ? 'bg-white/10 text-white ring-1 ring-white/15 focus-within:ring-[#a9bcff]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] ring-1 ring-[var(--oc-border)] focus-within:ring-[var(--oc-accent)]'}`}>
         <span>{sportType}</span>
         <span aria-hidden="true" className={`text-[13px] ${tone === 'night' ? 'text-[#c3cce4]' : 'text-[var(--oc-muted)]'}`}>▾</span>
         <select

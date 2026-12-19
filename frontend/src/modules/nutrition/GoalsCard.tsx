@@ -8,7 +8,7 @@ import { useToast } from '../../components/ui/ToastProvider'
 import { updateAthleteProfile } from '../../core/profile'
 import type { AthleteNutrition } from '../../core/profile/types'
 import { parseOptionalNumber } from '../../lib/number'
-import { ModernNumberField } from '../profile/sections/shared'
+import { NumberField } from './NumberField'
 import { DEFAULT_GOALS } from './fuelPlan'
 
 const GOALS = [
@@ -50,7 +50,7 @@ function GoalsForm({ nutrition, onDone }: { nutrition: AthleteNutrition, onDone:
         Ce que tu supportes bien pendant l’effort, par heure. Le coach s’en sert pour les sorties longues et les quantités de chaque course.
       </p>
       {GOALS.map(goal => (
-        <ModernNumberField
+        <NumberField
           key={goal.key}
           label={goal.label}
           unit={goal.unit}

@@ -144,35 +144,6 @@ export function formatDate(
 }
 
 
-export function formatDuration(
-  totalMinutes: number,
-): string {
-  const roundedMinutes =
-    Math.round(
-      totalMinutes,
-    )
-
-  const hours =
-    Math.floor(
-      roundedMinutes / 60,
-    )
-
-  const minutes =
-    roundedMinutes % 60
-
-  return (
-    `${hours} h ${
-      minutes
-        .toString()
-        .padStart(
-          2,
-          '0',
-        )
-    }`
-  )
-}
-
-
 export function formatNumber(
   value: number,
 ): string {

@@ -48,16 +48,3 @@ export function getNextRace(
   )[0]
 }
 
-
-export function getNextPrimaryRace(
-  races: Race[],
-  today = new Date(),
-): Race | undefined {
-  return getUpcomingRaces(
-    races,
-    today,
-  ).find(
-    (race) =>
-      race.priority === 'primary',
-  )
-}

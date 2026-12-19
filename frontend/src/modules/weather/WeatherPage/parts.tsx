@@ -43,59 +43,6 @@ export function WeatherPageShell({
 }
 
 
-export function HeroMetric({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof Wind
-  label: string
-  value: string
-}) {
-  return (
-    <div
-      className="
-        rounded-[11px]
-        bg-[var(--oc-surface-muted)]
-        px-3
-        py-2.5
-       
-      "
-    >
-      <div
-        className="
-          flex
-          items-center
-          gap-1.5
-          text-[13px]
-          text-[var(--oc-muted)]
-         
-        "
-      >
-        <Icon
-          className="h-3.5 w-3.5"
-          strokeWidth={1.8}
-        />
-
-        {label}
-      </div>
-
-      <p
-        className="
-          mt-1
-          text-[13px]
-          font-semibold
-          text-[var(--oc-text-secondary)]
-         
-        "
-      >
-        {value}
-      </p>
-    </div>
-  )
-}
-
-
 export function SectionHead({ title, aside }: { title: string, aside?: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-3">

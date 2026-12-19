@@ -102,19 +102,10 @@ export function weatherLine(weather: HourlyWeather): string {
   return parts.join(' · ')
 }
 
-const decimal = (value: number) => value.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-
 export interface ShareFigures {
   distanceKm: number
   gain: number | null
   loss: number | null
-}
-
-/** « 12,4 km · 320 m D+ » ; le dénivelé seulement s'il y en a. */
-export function figuresLine({ distanceKm, gain }: ShareFigures): string {
-  const parts = [`${decimal(distanceKm)} km`]
-  if (gain != null && Math.round(gain) > 0) parts.push(`${Math.round(gain)} m D+`)
-  return parts.join(' · ')
 }
 
 export interface ShareLink {

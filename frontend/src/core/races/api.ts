@@ -338,28 +338,6 @@ export async function fetchRaces(
 }
 
 
-export async function fetchRace(
-  raceId: string,
-): Promise<Race> {
-  const response = await fetch(
-    `/api/races/${raceId}`,
-  )
-
-  if (!response.ok) {
-    throw new Error(
-      `Impossible de charger la course (${response.status}).`,
-    )
-  }
-
-  const data =
-    await response.json() as RaceApiResponse
-
-  return mapRace(
-    data,
-  )
-}
-
-
 export async function createRace(
   payload: RaceWritePayload,
 ): Promise<Race> {

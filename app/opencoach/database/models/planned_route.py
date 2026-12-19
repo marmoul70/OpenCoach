@@ -40,5 +40,8 @@ class PlannedRoute(Base):
     # Trace allégée pour la liste.
     preview: Mapped[list] = mapped_column(JSON, nullable=False)
 
+    # Empreinte du GPX déjà rangé dans COROS : COROS refuse un doublon.
+    coros_sent_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now, onupdate=_now)

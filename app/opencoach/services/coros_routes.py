@@ -1,7 +1,8 @@
 """Envoi d'un parcours (GPX) dans l'application COROS.
 
 COROS range le fichier dans « Parcours » ; l'athlète le synchronise ensuite
-sur la montre pour la navigation. Le parcours reste indépendant des séances.
+sur la montre pour la navigation. Un parcours associé à une séance part la
+veille avec elle (``services/session_route.py``).
 Toujours à pied (``routeType`` 2) : OpenCoach ne dessine que des parcours
 de course et de randonnée.
 """
@@ -26,6 +27,10 @@ NAME_MAX = 95
 
 class CorosRouteError(Exception):
     """Message prêt à montrer à l'athlète."""
+
+
+class DuplicateRouteError(CorosRouteError):
+    """Le parcours est déjà dans COROS."""
 
 
 def gpx_file_name(name: str) -> str:
@@ -61,7 +66,7 @@ def send_route_to_coros(
     except CorosMcpToolError as error:
         detail = str(error).lower()
         if "already" in detail or "exist" in detail or "duplicate" in detail:
-            raise CorosRouteError(
+            raise DuplicateRouteError(
                 "Ce parcours est déjà dans COROS. Pour l’envoyer de nouveau, supprime-le d’abord dans l’application COROS."
             ) from error
         logger.warning("Parcours refusé par COROS : %s", error)

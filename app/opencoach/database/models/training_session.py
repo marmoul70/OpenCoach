@@ -119,6 +119,10 @@ class TrainingSession(Base):
         nullable=False,
     )
 
+    # Parcours de la page Navigation, sans clé étrangère : envoyé à COROS
+    # la veille avec la séance ; sa suppression retire l'association.
+    planned_route_id: Mapped[UUID | None] = mapped_column(nullable=True)
+
     activity_id: Mapped[UUID | None] = mapped_column(
         ForeignKey(
             "activities.id",

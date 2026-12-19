@@ -12,6 +12,8 @@ import { fetchRoute, fetchRoutes, importGpx, type RouteDraft, type RouteSummary 
 import { RouteEditor } from './RouteEditor'
 import { RouteSuggestions } from './RouteSuggestions'
 import { RouteThumbnail } from './RouteThumbnail'
+import { attachSessionRoute } from '../training/SessionRoute/sessionRouteApi'
+import { openSessionPage } from '../training/sessionRoute'
 
 
 interface Opened {
@@ -21,7 +23,11 @@ interface Opened {
   draft: RouteDraft | null
   /** Boucle proposée : le retour ramène aux propositions. */
   suggested?: boolean
+  /** Ouvert depuis une séance : le parcours s'y associe au premier enregistrement. */
+  forSession?: string | null
 }
+
+const sessionParam = () => new URLSearchParams(window.location.search).get('for')
 
 const currentId = () => parseNavigationPath(window.location.pathname)
 
@@ -69,7 +75,7 @@ export function NavigationPage() {
       return
     }
     if (routeId === NEW_ROUTE) {
-      setOpened({ key: NEW_ROUTE, id: null, draft: null })
+      setOpened({ key: NEW_ROUTE, id: null, draft: null, forSession: sessionParam() })
       return
     }
     let active = true
@@ -79,6 +85,21 @@ export function NavigationPage() {
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Parcours introuvable.') })
     return () => { active = false }
   }, [routeId, openedId])
+
+  async function attachToSession(sessionId: string, routeId: string) {
+    try {
+      await attachSessionRoute(sessionId, routeId)
+      toast({
+        type: 'success',
+        title: 'Parcours associé à ta séance',
+        message: 'Il partira dans COROS la veille au soir, avec la séance.',
+        actionLabel: 'Voir la séance',
+        onAction: () => openSessionPage(sessionId),
+      })
+    } catch (reason) {
+      toast({ type: 'error', title: 'Parcours non associé', message: reason instanceof Error ? reason.message : undefined })
+    }
+  }
 
   async function openFile(file: File) {
     try {
@@ -98,7 +119,7 @@ export function NavigationPage() {
           <RouteSuggestions
             onBack={() => go(null)}
             onChoose={draft => {
-              setOpened({ key: `suggest-${Date.now()}`, id: null, draft, suggested: true })
+              setOpened({ key: `suggest-${Date.now()}`, id: null, draft, suggested: true, forSession: sessionParam() })
               go(NEW_ROUTE)
             }}
           />
@@ -119,8 +140,9 @@ export function NavigationPage() {
             backLabel={opened.suggested ? 'Propositions' : 'Mes parcours'}
             onSaved={route => {
               if (opened.id === route.id) return
-              setOpened({ ...opened, id: route.id })
+              setOpened({ ...opened, id: route.id, forSession: null })
               go(route.id, true)
+              if (opened.forSession) void attachToSession(opened.forSession, route.id)
             }}
             onClose={() => go(opened.suggested ? SUGGEST_ROUTE : null)}
           />

@@ -1,9 +1,17 @@
 from types import SimpleNamespace
 from uuid import uuid4
 
+import pytest
 from fastapi import HTTPException
 
 from opencoach.commands import send_tomorrow_training_reminder as reminder_command
+
+
+@pytest.fixture(autouse=True)
+def no_session_route(monkeypatch):
+    """Le parcours associé est testé à part (test_session_route.py)."""
+
+    monkeypatch.setattr(reminder_command, "_send_session_route", lambda *_args, **_kwargs: None)
 
 
 class FakeDatabase:

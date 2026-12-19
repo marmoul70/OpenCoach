@@ -129,6 +129,13 @@ def _sync_session_to_coros(
     if connection is None or not connection.enabled:
         return None
 
+    text = _push_session(database, athlete_profile_id=athlete_profile_id, session_id=session_id)
+    # Le parcours part même si la séance n'a pas pu partir (renforcement refusé…).
+    route_message = _send_session_route(database, athlete_profile_id=athlete_profile_id, session_id=session_id)
+    return f"{text} {route_message}" if route_message else text
+
+
+def _push_session(database, *, athlete_profile_id: UUID, session_id: UUID) -> str:
     try:
         result = push_training_session_to_coros(
             session_id=session_id,
@@ -158,10 +165,25 @@ def _sync_session_to_coros(
 
     message = result.get("message") if isinstance(result, dict) else None
     if isinstance(message, str) and message.strip():
-        return f"COROS : {message.strip()}"
-    if isinstance(result, dict) and result.get("status") == "synced":
-        return "COROS : séance synchronisée."
-    return "Synchronisation COROS non confirmée."
+        text = f"COROS : {message.strip()}"
+    elif isinstance(result, dict) and result.get("status") == "synced":
+        text = "COROS : séance synchronisée."
+    else:
+        text = "Synchronisation COROS non confirmée."
+    return text
+
+
+def _send_session_route(database, *, athlete_profile_id: UUID, session_id: UUID) -> str | None:
+    """Parcours associé à la séance, rangé dans COROS la veille."""
+
+    from opencoach.services.session_route import send_session_route
+
+    try:
+        return send_session_route(database, athlete_profile_id, session_id)
+    except Exception as exc:  # noqa: BLE001 - le rappel part quand même
+        database.rollback()
+        print(f"[AVERTISSEMENT] Parcours de la séance {session_id} non envoyé à COROS : {exc}")
+        return None
 
 
 def main() -> int:

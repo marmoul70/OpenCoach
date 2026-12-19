@@ -9,8 +9,6 @@ import type { PassageEffort, PassageRanking } from '../../../core/activities/pas
 import type { ActivityRef } from '../activityRoute'
 import { formatClock } from '../ActivityStreams/format'
 
-import { CARD, CARD_TITLE } from './styles'
-
 const DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 
 function rankLabel(ranking: PassageRanking): string {
@@ -101,17 +99,5 @@ export function PassagesSummary({
         </PagePanel>
       )}
     </div>
-  )
-}
-
-/** Même boucle (départ, arrivée, distance et tracé concordants). */
-export function RoutePassagesCard({ route, onOpen }: { route: PassageRanking | null, onOpen: (ref: ActivityRef) => void }) {
-  if (!route) return null
-  return (
-    <section className={CARD} aria-label="Même boucle">
-      <h2 className={CARD_TITLE}>Même boucle</h2>
-      <p className="mt-1 text-[13px] text-[var(--oc-muted)]">Tes sorties sur ce parcours, temps en mouvement.</p>
-      <PassagesSummary ranking={route} onOpen={onOpen} title="Même boucle" />
-    </section>
   )
 }

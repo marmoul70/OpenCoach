@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { HourlyWeather } from '../../weather/types'
-import { defaultWhen, figuresLine, fitView, plainAttribution, project, shareLinks, tilesFor, weatherAt, weatherLine } from './shareCard'
+import { defaultWhen, fitView, plainAttribution, project, shareLinks, tilesFor, weatherAt, weatherLine } from './shareCard'
 
 const hour = (time: string, extra: Partial<HourlyWeather> = {}): HourlyWeather => ({
   time, temperature: 6.4, apparentTemperature: 4, humidity: 80, precipitationProbability: 20, precipitation: 0,
@@ -43,11 +43,6 @@ describe('carte à partager', () => {
     expect(weatherLine(hour('t'))).toBe('6 °C, couvert · pluie 20 % · vent 15 km/h')
     expect(weatherLine(hour('t', { precipitationProbability: 0, windSpeed: 4 }))).toBe('6 °C, couvert')
     expect(weatherLine(hour('t', { weatherCode: 61, windSpeed: 4 }))).not.toMatch(/pluie.*pluie/)
-  })
-
-  it('n’annonce le dénivelé que s’il y en a', () => {
-    expect(figuresLine({ distanceKm: 12.44, gain: 321.6, loss: 320 })).toBe('12,4 km · 322 m D+')
-    expect(figuresLine({ distanceKm: 8, gain: null, loss: null })).toBe('8,0 km')
   })
 
   it('n’envoie que le lien ; SMS et Messenger seulement sur téléphone', () => {

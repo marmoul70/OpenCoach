@@ -184,7 +184,7 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
       {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
       {!routes && !error && <LoadingBar />}
       {routes?.length === 0 && <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">Aucun parcours pour l’instant.</p>}
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {routes?.map(route => (
           <li key={route.id}>
             <button type="button" onClick={() => onOpen(route.id)} className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3 text-left transition hover:border-[var(--oc-border-strong)]">

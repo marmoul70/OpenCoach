@@ -61,7 +61,7 @@ export function WeekCard({ coach, sessions }: { coach: CoachToday, sessions: Tra
       {coach.weeklyAssessment.instruction && (
         <p className="mt-3 rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2.5 text-[14px] leading-[1.5] text-[var(--oc-text)]">{coach.weeklyAssessment.instruction}</p>
       )}
-      <button type="button" onClick={() => openPath('/training')} className="mt-3 text-[14px] font-semibold text-[var(--oc-accent)] hover:underline">
+      <button type="button" onClick={() => openPath('/training')} className="oc-tap mt-3 text-[14px] font-semibold text-[var(--oc-accent)] hover:underline">
         Voir le plan de la semaine
       </button>
     </section>

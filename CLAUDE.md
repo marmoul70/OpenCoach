@@ -735,6 +735,13 @@ bash ./scripts/maintenance/shellcheck.sh
    un lien par parcours, gardé quand l'image change, retirable). Envoi : **le lien seul** (1.33.1, demande de l'athlète : en SMS l'image partait sans le lien, donc sans bouton GPX), par le menu de partage de l'appareil, WhatsApp, e-mail, et SMS /
    Messenger sur téléphone seulement (`pointer: coarse`), copier le lien, image, GPX. Page publique sans script (`planning/route_share_page.py`).
 
+101. ✅ Audit du 2026-12-19 (version 1.33.2) : 27 pages contrôlées en 360 px clair, 390 px sombre et 1280 px (débordements comparés à la largeur
+   réelle de l'écran, `clientWidth` : sur téléphone, un élément trop large élargit `innerWidth` et se cache). Corrigé : liste « Mes parcours » qui
+   débordait (grille sans `grid-cols-[minmax(0,1fr)]` : **toujours fixer la colonne d'une grille dont un texte est tronqué**), zones tactiles
+   (lien du Coach, pastille du sport). Code mort retiré : `components/ui/Card`, `core/readiness`, index et `MetricCard` du design-system,
+   `CoachBriefing`, `readinessNote`, `profile/sections/shared` (son seul champ encore utilisé devient `nutrition/NumberField.tsx`), et une
+   vingtaine de fonctions jamais appelées.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

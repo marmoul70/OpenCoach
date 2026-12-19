@@ -133,62 +133,6 @@ export function formatSortLabel(
 }
 
 
-export function formatDate(
-  value: string,
-): string {
-  return new Intl.DateTimeFormat(
-    'fr-FR',
-    {
-      day: '2-digit',
-      month: '2-digit',
-      year: '2-digit',
-    },
-  ).format(
-    new Date(
-      value,
-    ),
-  )
-}
-
-
-export function formatTime(
-  value: string,
-): string {
-  return new Intl.DateTimeFormat(
-    'fr-FR',
-    {
-      hour: '2-digit',
-      minute: '2-digit',
-    },
-  ).format(
-    new Date(
-      value,
-    ),
-  )
-}
-
-
-export function formatDistance(
-  distanceM: number | null | undefined,
-): string {
-  if (distanceM == null) {
-    return '—'
-  }
-
-  return (
-    `${(
-      distanceM / 1000
-    ).toLocaleString(
-      'fr-FR',
-      {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 2,
-      },
-    )} km`
-  )
-}
-
-
 export function formatSummaryDistance(
   distanceM: number,
 ): string {
@@ -202,66 +146,6 @@ export function formatSummaryDistance(
         maximumFractionDigits: 1,
       },
     )} km`
-  )
-}
-
-
-export function formatDuration(
-  seconds: number | null | undefined,
-): string {
-  if (seconds == null) {
-    return '—'
-  }
-
-  const rounded =
-    Math.round(
-      seconds,
-    )
-
-  const hours =
-    Math.floor(
-      rounded / 3600,
-    )
-
-  const minutes =
-    Math.floor(
-      (
-        rounded
-        % 3600
-      ) / 60,
-    )
-
-  const remainingSeconds =
-    rounded
-    % 60
-
-  if (hours > 0) {
-    return (
-      `${hours}:`
-      + minutes
-        .toString()
-        .padStart(
-          2,
-          '0',
-        )
-      + ':'
-      + remainingSeconds
-        .toString()
-        .padStart(
-          2,
-          '0',
-        )
-    )
-  }
-
-  return (
-    `${minutes}:`
-    + remainingSeconds
-      .toString()
-      .padStart(
-        2,
-        '0',
-      )
   )
 }
 
@@ -294,29 +178,6 @@ export function formatSummaryDuration(
         2,
         '0',
       )
-  )
-}
-
-
-export function formatPace(
-  distanceM: number | null | undefined,
-  movingTimeSeconds:
-    number | null | undefined,
-): string {
-  const pace =
-    calculatePaceSecondsPerKm(
-      distanceM,
-      movingTimeSeconds,
-    )
-
-  if (pace == null) {
-    return '—'
-  }
-
-  return (
-    `${formatPaceSeconds(
-      pace,
-    )}/km`
   )
 }
 
@@ -368,36 +229,6 @@ export function formatPaceSeconds(
         2,
         '0',
       )
-  )
-}
-
-
-export function formatElevation(
-  elevationM: number | null | undefined,
-): string {
-  if (elevationM == null) {
-    return '—'
-  }
-
-  return (
-    `${Math.round(
-      elevationM,
-    ).toLocaleString(
-      'fr-FR',
-    )} m`
-  )
-}
-
-
-export function formatSummaryElevation(
-  elevationM: number,
-): string {
-  return (
-    `${Math.round(
-      elevationM,
-    ).toLocaleString(
-      'fr-FR',
-    )} m`
   )
 }
 

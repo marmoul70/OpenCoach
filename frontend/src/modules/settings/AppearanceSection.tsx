@@ -2,7 +2,7 @@
 
 import { Moon, Smartphone, Sun, type LucideIcon } from 'lucide-react'
 
-import { THEME_LABELS, type Theme } from './overview/summaries'
+import { THEME_LABELS, type Theme } from './theme'
 
 const CHOICES: { value: Theme, icon: LucideIcon, note: string }[] = [
   { value: 'light', icon: Sun, note: 'Toujours' },

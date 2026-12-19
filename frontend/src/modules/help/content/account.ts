@@ -112,9 +112,6 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     icon: MapPin,
     path: '/settings?section=location',
     intro: 'Ta ville sert à la météo, au briefing du matin et aux alertes.',
-    see: [
-      ['La page Réglages', 'Une tuile par rubrique dit où elle en est : COROS synchronisé, notifications activées, ville, fond de carte, thème… Ce qui demande une action est signalé en haut, avec le bouton pour le régler. Touche une tuile : ses réglages s’ouvrent dans un panneau.'],
-    ],
     guides: [
       {
         title: 'Choisir ta ville',

@@ -104,15 +104,6 @@ def rotation(items: Sequence[T], name_of: Callable[[T], str]) -> list[T]:
     return kept + [item for item in kept if preferences.likes(name_of(item))]
 
 
-def favorites_first(items: Sequence[T], name_of: Callable[[T], str]) -> list[T]:
-    preferences = current_preferences()
-    if not preferences:
-        return list(items)
-    return [item for item in items if preferences.likes(name_of(item))] + [
-        item for item in items if not preferences.likes(name_of(item))
-    ]
-
-
 def is_favorite(name: str) -> bool:
     preferences = current_preferences()
     return bool(preferences) and preferences.likes(name)

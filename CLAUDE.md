@@ -751,6 +751,17 @@ bash ./scripts/maintenance/shellcheck.sh
    répétitions, récupérations, paliers d'une pyramide ; icône pour renfo, souplesse, gammes, respiration), détail et exercices dans un `PagePanel`.
    `FamilySelect` supprimé.
 
+103. ✅ Audit du serveur (version 1.34.1, 2026-12-19) : toutes les routes de lecture chronométrées sur copie de base (presque toutes < 20 ms).
+   Le filtre des doublons entre fournisseurs (`activity_dedup.py`) comparait chaque sortie à toutes les autres : liste triée + dichotomie,
+   résultat identique (vérifié sur 3 000 listes au hasard), activités et totaux 80 → 25 ms. Profil personnel en relief gardé en mémoire
+   (`services/climb_profile.py`, empreinte sorties + taille des flux, `clear_climb_profile_cache` dans `conftest.py`) : parcours d'une course
+   290 → 22 ms, « Changer la séance » 340 → 36 ms (préférences lues une fois par requête). Conseil du jour : récupération COROS seule
+   (`coros_recovery_status`), sans les zones d'allure. Tâches : `systemctl list-unit-files 'opencoach-*.timer'` (0,4 s → 9 ms). Caches
+   préparés au démarrage dans un fil à part (`services/cache_warmup.py`, lancé par le `lifespan` d'`api/app.py`, jamais en test) : plus de
+   premier affichage de 3 s après une mise à jour. Code mort retiré (~2 400 lignes avec leurs tests) : `analysis`, `main.py`,
+   `profile_data_evidence`, `recommendation_safety`, `proposal_validator`, `prescription/continuous`, `weekly/volume_trajectory` et six
+   fonctions jamais appelées. Les `except Exception` des tâches planifiées sont voulus (un compte en erreur ne bloque pas les autres).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

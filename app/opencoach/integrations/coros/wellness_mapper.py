@@ -364,7 +364,7 @@ def map_coros_health_check_time_series(payload: Any) -> list[CorosTimeSeriesSamp
     if default_epoch is not None:
         measured_at = _sample_datetime(default_epoch)
         if measured_at is not None:
-            for label, metric, unit, pattern in (
+            for _label, metric, unit, pattern in (
                 ("Resting Heart Rate", "resting_hr", "bpm", r"Resting Heart Rate:\s*(\d+(?:\.\d+)?)\s*bpm"),
                 ("Stress Level", "stress_level_score", "level", r"Stress Level:\s*(\d+(?:\.\d+)?)"),
             ):

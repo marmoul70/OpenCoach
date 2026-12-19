@@ -54,12 +54,20 @@ def _service(
         except Exception:  # noqa: BLE001 - sans parcours, séances génériques
             return None
 
+    loaded: list = []
+
+    def preferences_provider():
+        # Lues une seule fois par requête : chaque séance proposée en a besoin.
+        if not loaded:
+            loaded.append(load_variant_preferences(db, athlete_profile_id))
+        return loaded[0]
+
     return SessionSwapService(
         db=db,
         athlete_profile_id=athlete_profile_id,
         physiology_provider=physiology_provider,
         course_terrain_provider=terrain_provider,
-        preferences_provider=lambda: load_variant_preferences(db, athlete_profile_id),
+        preferences_provider=preferences_provider,
     )
 
 

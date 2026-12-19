@@ -137,4 +137,10 @@ def test_service_reads_running_streams_of_the_athlete():
         db.flush()
         profile = load_climb_profile(db, athlete_profile_id=mine, now=now)
         assert profile is not None and profile.activity_count == 3
+        # Gardé en mémoire tant que les sorties ne changent pas…
+        assert load_climb_profile(db, athlete_profile_id=mine, now=now) is profile
+        # … recalculé dès qu'une sortie arrive.
+        add(mine, "Trail", 6)
+        db.flush()
+        assert load_climb_profile(db, athlete_profile_id=mine, now=now).activity_count == 4
     engine.dispose()

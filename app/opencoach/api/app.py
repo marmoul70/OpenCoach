@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -72,10 +73,19 @@ def _application_version() -> str:
         return "inconnue"
 
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    from opencoach.services.cache_warmup import start_cache_warmup
+
+    start_cache_warmup()
+    yield
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="OpenCoach API",
         version=_application_version(),
+        lifespan=_lifespan,
     )
     app.add_middleware(AuthenticationMiddleware)
     # Ajouté en dernier, donc exécuté en premier : il voit tous les échecs.

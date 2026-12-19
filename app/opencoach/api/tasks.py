@@ -67,6 +67,8 @@ def _list_opencoach_timers() -> list[str]:
         "--no-legend",
         "--no-pager",
         "--plain",
+        # Le motif évite de parcourir toutes les unités du système (~0,4 s).
+        "opencoach-*.timer",
     )
 
     timers: list[str] = []

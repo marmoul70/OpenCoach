@@ -5,7 +5,6 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from opencoach.database.models.race import Race
 from opencoach.database.models.race_course import RaceCourse
 from opencoach.planning.race_course import (
     Course,
@@ -25,23 +24,6 @@ def get_race_course(
             RaceCourse.athlete_profile_id == athlete_profile_id,
             RaceCourse.race_id == race_id,
         )
-    )
-
-
-def race_belongs_to_athlete(
-    db: Session,
-    *,
-    athlete_profile_id: UUID,
-    race_id: UUID,
-) -> bool:
-    return (
-        db.scalar(
-            select(Race.id).where(
-                Race.id == race_id,
-                Race.athlete_profile_id == athlete_profile_id,
-            )
-        )
-        is not None
     )
 
 

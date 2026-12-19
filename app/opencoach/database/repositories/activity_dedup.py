@@ -8,6 +8,7 @@ supprimé en base ; seules les listes lues sont filtrées.
 
 from __future__ import annotations
 
+from bisect import bisect_left, insort
 from datetime import datetime, timedelta
 from typing import TypeVar
 
@@ -33,16 +34,26 @@ def deduplicate_activities(activities: list[T] | tuple[T, ...]) -> list[T]:
         key=lambda index: (PROVIDER_PRIORITY.get(items[index].provider, 9), _start(items[index])),
     )
     kept: list[int] = []
-    by_start = []  # (départ, fournisseur) des sorties gardées
+    # Départs des sorties gardées, triés : seules celles à moins de
+    # DUPLICATE_WINDOW sont comparées (dichotomie, pas tout l'historique).
+    starts: list[datetime] = []
+    providers: dict[datetime, set[str]] = {}
     for index in ranked:
         item = items[index]
         start = _start(item)
-        if any(
-            provider != item.provider and abs(other - start) <= DUPLICATE_WINDOW
-            for other, provider in by_start
-        ):
+        position = bisect_left(starts, start - DUPLICATE_WINDOW)
+        duplicate = False
+        while position < len(starts) and starts[position] <= start + DUPLICATE_WINDOW:
+            if providers[starts[position]] - {item.provider}:
+                duplicate = True
+                break
+            position += 1
+        if duplicate:
             continue
         kept.append(index)
-        by_start.append((start, item.provider))
+        if start not in providers:
+            insort(starts, start)
+            providers[start] = set()
+        providers[start].add(item.provider)
     keep = set(kept)
     return [item for index, item in enumerate(items) if index in keep]

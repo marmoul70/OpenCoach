@@ -20,12 +20,6 @@ DEFAULT_COROS_SCOPES = "openid offline_access mcp.tools"
 
 
 @dataclass(frozen=True, slots=True)
-class CorosOAuthClient:
-    client_id: str
-    redirect_uri: str
-
-
-@dataclass(frozen=True, slots=True)
 class CorosPendingLogin:
     client_id: str
     code_verifier: str

@@ -10,7 +10,9 @@
  *   replie en colonne d'icônes (choix gardé sur l'appareil) ;
  *   documentation et carte du profil en bas.
  * Pastilles (`useMenuBadges.ts`) : jours avant la prochaine course,
- * produits dont la date de péremption est à vérifier.
+ * produits dont la date de péremption est à vérifier, séance du jour (Plan),
+ * nouvelles sorties (Activités) et vigilance météo. Sur téléphone, une
+ * pastille orange sur « Plus » signale une alerte rangée dans le volet.
  * L'avatar porte le compteur des notifications non lues ; il ouvre le
  * panneau du profil : notifications, compte, thème.
  */
@@ -165,7 +167,11 @@ export function AppNavigation({
     isMenuPage(activePage)
 
   const badges =
-    useMenuBadges()
+    useMenuBadges(activePage)
+
+  // Alerte rangée dans le volet « Plus » (téléphone) : signalée sur l'onglet.
+  const hiddenAlert =
+    GROUPS.some(group => group.items.some(item => badges[item.page]?.alert))
 
   const initials =
     getInitials(firstName, lastName)
@@ -217,6 +223,7 @@ export function AppNavigation({
               <SidebarItem
                 key={item.tab}
                 item={item}
+                badge={badges[item.page]}
                 collapsed={collapsed}
                 active={activeTab === item.tab && !onMenuPage}
                 onHover={showTooltip}
@@ -353,6 +360,7 @@ export function AppNavigation({
               key={item.tab}
               shape={item.shape}
               label={item.label}
+              badge={badges[item.page]}
               active={!shortcutsOpen && !onMenuPage && activeTab === item.tab}
               onClick={() => navigate(item.page)}
             />
@@ -360,6 +368,7 @@ export function AppNavigation({
           <MobileTab
             shape={MORE_SHAPE}
             label="Plus"
+            badge={hiddenAlert ? { text: '', description: 'une alerte à voir', alert: true } : undefined}
             active={shortcutsOpen || onMenuPage}
             expanded={shortcutsOpen}
             onClick={() => setShortcutsOpen(open => !open)}
@@ -632,12 +641,14 @@ function SidebarItem({
 function MobileTab({
   shape,
   label,
+  badge,
   active,
   expanded,
   onClick,
 }: {
   shape: DuoShape
   label: string
+  badge?: MenuBadge
   active: boolean
   expanded?: boolean
   onClick: () => void
@@ -647,6 +658,7 @@ function MobileTab({
       type="button"
       aria-current={active && expanded === undefined ? 'page' : undefined}
       aria-expanded={expanded}
+      aria-label={badge ? `${label}, ${badge.description}` : undefined}
       onClick={onClick}
       className={[
         'relative flex h-full flex-col items-center justify-center gap-[5px] transition-colors',
@@ -660,12 +672,15 @@ function MobileTab({
           active ? 'w-[26px]' : 'w-0',
         ].join(' ')}
       />
-      <DuoIcon
-        shape={shape}
-        className="h-6 w-6"
-        strokeWidth={active ? 2 : 1.8}
-        tintOpacity={active ? 0.28 : 0}
-      />
+      <span className="relative">
+        <DuoIcon
+          shape={shape}
+          className="h-6 w-6"
+          strokeWidth={active ? 2 : 1.8}
+          tintOpacity={active ? 0.28 : 0}
+        />
+        {badge && <TabBadge badge={badge} />}
+      </span>
       <span
         className={[
           'whitespace-nowrap text-[13px] leading-none tracking-[-0.03em]',
@@ -675,6 +690,23 @@ function MobileTab({
         {label}
       </span>
     </button>
+  )
+}
+
+
+/** Pastille posée sur l'icône d'un onglet : point seul, ou court texte. */
+function TabBadge({ badge }: { badge: MenuBadge }) {
+  const color = badge.alert
+    ? 'bg-[var(--oc-nav-alert)] text-[var(--oc-nav-alert-text)]'
+    : 'bg-[var(--oc-accent)] text-white'
+  // Texte de plus de deux signes (« Auj. ») : un point suffit, le détail est lu à voix haute.
+  if (!badge.text || badge.text.length > 2) {
+    return <span aria-hidden="true" className={`absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--oc-surface)] ${color}`} />
+  }
+  return (
+    <span aria-hidden="true" className={`absolute -right-2.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[13px] font-bold leading-none tabular-nums ring-2 ring-[var(--oc-surface)] ${color}`}>
+      {badge.text}
+    </span>
   )
 }
 

@@ -32,10 +32,14 @@ from .return_to_training import ReturnToTrainingProgress
 from .athlete_constraint import AthleteConstraint
 from .physiological_measurement import PhysiologicalMeasurement
 from .notification import Notification
+from .coach_ai import CoachAIConversation, CoachAIMessage, CoachAISettings
 
 __all__ = [
     "CalendarFeed",
     "RouteShare",
+    "CoachAISettings",
+    "CoachAIConversation",
+    "CoachAIMessage",
     "SessionPreference",
     "MobilityLog",
     "AthleteGear",

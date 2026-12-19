@@ -1,0 +1,311 @@
+"""CoachIA : compte IA par utilisateur, conversations et réponses au fil de l'eau.
+
+Aucun test n'appelle le vrai Claude : un faux fournisseur, un faux programme
+« claude » et un faux client Anthropic jouent leur rôle.
+"""
+
+import json
+import os
+import stat
+import sys
+from contextlib import contextmanager
+from datetime import date, timedelta
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+from cryptography.fernet import Fernet
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from opencoach.api.app import create_app
+from opencoach.authentication.dependencies import get_current_athlete_profile_id, get_current_user_id
+from opencoach.database.base import Base
+from opencoach.database.models import (
+    AthleteProfile,
+    CoachAIMessage,
+    CoachAISettings,
+    Race,
+    TrainingSession,
+    User,
+)
+from opencoach.database.session import get_db
+from opencoach.integrations.coach_ai.anthropic_api import AnthropicApiProvider
+from opencoach.integrations.coach_ai.base import ChatMessage, CoachAIError, Finished, TextDelta
+from opencoach.integrations.coach_ai.claude_code import ClaudeCodeProvider, transcript
+from opencoach.services.coach_ai import chat
+from opencoach.services.coach_ai import settings as coach_settings
+from opencoach.services.coach_ai.context import athlete_situation
+
+TOKEN = "sk-ant-oat01-" + "a" * 40
+
+
+class FakeProvider:
+    """Répond « Bonjour » en deux morceaux et garde ce qu'il a reçu."""
+
+    calls: list[dict] = []
+    error: CoachAIError | None = None
+
+    def __init__(self, account):
+        self.account = account
+
+    def stream(self, *, system, messages, model):
+        FakeProvider.calls.append({"system": system, "messages": messages, "model": model})
+        yield TextDelta("Bon")
+        if FakeProvider.error is not None:
+            raise FakeProvider.error
+        yield TextDelta("jour")
+        yield Finished(model="claude-test", usage={"output_tokens": 2}, limits={"five_hour": 0.3})
+
+
+@pytest.fixture
+def setup(monkeypatch):
+    monkeypatch.setenv("OPENCOACH_SECRET_KEY", Fernet.generate_key().decode())
+    monkeypatch.setenv("OPENCOACH_IA_ENABLED", "1")
+    FakeProvider.calls = []
+    FakeProvider.error = None
+    monkeypatch.setattr(coach_settings, "build_provider", FakeProvider)
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    db = Session(engine)
+    people = []
+    for _ in range(2):
+        user = User(id=uuid4(), email=f"{uuid4()}@example.test")
+        db.add(user)
+        db.flush()
+        profile = AthleteProfile(id=uuid4(), user_id=user.id, vma=15.0, max_heart_rate=190)
+        db.add(profile)
+        people.append((user, profile))
+    today = date.today()
+    db.add(TrainingSession(
+        athlete_profile_id=people[0][1].id, date=today, type="threshold", title="Travail au seuil",
+        description="3 × 10 min au seuil, 3 min de trot.", duration_minutes=60, status="planned",
+    ))
+    db.add(Race(
+        athlete_profile_id=people[0][1].id, date=today + timedelta(days=40), name="Trail des essais",
+        location="", race_type="trail", priority="A", distance_km=42.0, elevation_gain_m=1300.0, notes="",
+    ))
+    db.commit()
+    current = {"index": 0}
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: Session(engine)
+    app.dependency_overrides[get_current_user_id] = lambda: people[current["index"]][0].id
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: people[current["index"]][1].id
+    yield SimpleNamespace(client=TestClient(app), db=db, people=people, current=current, engine=engine)
+    db.close()
+
+
+def _events(response):
+    events = []
+    for block in response.text.strip().split("\n\n"):
+        lines = dict(line.split(": ", 1) for line in block.splitlines())
+        events.append((lines["event"], json.loads(lines["data"])))
+    return events
+
+
+def _connect(client, **extra):
+    body = {"provider": "subscription", "secret": TOKEN, "model": "sonnet", **extra}
+    return client.put("/api/coach-ai/settings", json=body)
+
+
+def test_sans_installation_rien_n_existe(setup, monkeypatch):
+    monkeypatch.delenv("OPENCOACH_IA_ENABLED")
+    assert setup.client.get("/api/coach-ai/status").json()["installed"] is False
+    assert _connect(setup.client).status_code == 404
+    assert setup.client.post("/api/coach-ai/chat", json={"message": "Salut"}).status_code == 404
+    assert setup.client.get("/api/coach-ai/conversations").status_code == 404
+
+
+def test_le_jeton_est_chiffre_et_jamais_renvoye(setup):
+    assert _connect(setup.client, secret="pas-un-jeton").status_code == 400
+    response = _connect(setup.client)
+    assert response.status_code == 200
+    assert TOKEN not in response.text
+    status = setup.client.get("/api/coach-ai/status").json()
+    assert status["configured"] is True and status["provider"] == "subscription" and status["model"] == "sonnet"
+    stored = setup.db.scalar(select(CoachAISettings))
+    assert TOKEN.encode() not in stored.encrypted_secret
+    # Changer de modèle sans recoller le jeton : gardé.
+    assert setup.client.put("/api/coach-ai/settings", json={"provider": "subscription", "model": "opus"}).status_code == 200
+    assert coach_settings.load_account(setup.db, setup.people[0][0].id).secret == TOKEN
+    # Changer de mode exige la nouvelle clé : l'ancien jeton ne part jamais ailleurs.
+    assert setup.client.put("/api/coach-ai/settings", json={"provider": "api_key"}).status_code == 400
+    # Chaque compte a le sien : l'autre athlète n'a rien.
+    setup.current["index"] = 1
+    assert setup.client.get("/api/coach-ai/status").json()["configured"] is False
+
+
+def test_sans_compte_branche_pas_de_discussion(setup):
+    response = setup.client.post("/api/coach-ai/chat", json={"message": "Salut"})
+    assert response.status_code == 409
+    assert "Réglages → CoachIA" in response.json()["detail"]
+
+
+def test_discussion_au_fil_de_l_eau_et_gardee(setup):
+    _connect(setup.client)
+    session_id = str(setup.db.scalar(select(TrainingSession)).id)
+    response = setup.client.post(
+        "/api/coach-ai/chat",
+        json={"message": "Pourquoi cette séance ?", "page": {"kind": "session", "id": session_id}},
+    )
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    events = _events(response)
+    assert [name for name, _ in events] == ["conversation", "delta", "delta", "done"]
+    assert "".join(data["text"] for name, data in events if name == "delta") == "Bonjour"
+    conversation_id = events[0][1]["id"]
+    call = FakeProvider.calls[0]
+    assert call["model"] == "sonnet"
+    assert "Travail au seuil" in call["system"] and "Trail des essais" in call["system"]
+    assert "3 × 10 min au seuil" in call["system"]  # page ouverte et consigne du jour
+    assert "ni le code, ni la configuration" in call["system"]
+
+    setup.client.post("/api/coach-ai/chat", json={"message": "Et demain ?", "conversation_id": conversation_id})
+    assert [message.content for message in FakeProvider.calls[1]["messages"]] == [
+        "Pourquoi cette séance ?", "Bonjour", "Et demain ?",
+    ]
+    detail = setup.client.get(f"/api/coach-ai/conversations/{conversation_id}").json()
+    assert detail["title"] == "Pourquoi cette séance ?"
+    assert [message["role"] for message in detail["messages"]] == ["user", "assistant", "user", "assistant"]
+
+    # Les conversations sont à l'athlète : invisibles et fermées aux autres.
+    setup.current["index"] = 1
+    _connect(setup.client)
+    assert setup.client.get(f"/api/coach-ai/conversations/{conversation_id}").status_code == 404
+    assert setup.client.get("/api/coach-ai/conversations").json() == []
+    assert setup.client.post(
+        "/api/coach-ai/chat", json={"message": "Coucou", "conversation_id": conversation_id}
+    ).status_code == 404
+
+
+def test_une_erreur_est_expliquee_et_ecartee_de_la_memoire(setup):
+    _connect(setup.client)
+    FakeProvider.error = CoachAIError("La limite de ton abonnement Claude est atteinte.", "quota")
+    events = _events(setup.client.post("/api/coach-ai/chat", json={"message": "Salut"}))
+    assert events[-1][0] == "error" and events[-1][1]["kind"] == "quota"
+    stored = setup.db.scalars(select(CoachAIMessage).where(CoachAIMessage.role == "assistant")).all()
+    assert stored[-1].meta["error"] == "quota"
+    FakeProvider.error = None
+    conversation_id = events[0][1]["id"]
+    setup.client.post("/api/coach-ai/chat", json={"message": "Encore ?", "conversation_id": conversation_id})
+    assert [message.content for message in FakeProvider.calls[-1]["messages"]] == ["Salut", "Encore ?"]
+
+
+def test_effacer_les_conversations(setup):
+    _connect(setup.client)
+    first = _events(setup.client.post("/api/coach-ai/chat", json={"message": "Un"}))[0][1]["id"]
+    _events(setup.client.post("/api/coach-ai/chat", json={"message": "Deux"}))
+    assert setup.client.delete(f"/api/coach-ai/conversations/{first}").status_code == 204
+    assert [item["title"] for item in setup.client.get("/api/coach-ai/conversations").json()] == ["Deux"]
+    assert setup.client.delete("/api/coach-ai/conversations").json() == {"deleted": 1}
+    assert setup.db.scalars(select(CoachAIMessage)).all() == []
+
+
+def test_situation_sans_donnees_de_forme(setup):
+    # Pas de données de forme : la rubrique est omise, le reste est là.
+    text = athlete_situation(setup.db, setup.people[0][1].id)
+    assert "VMA 15 km/h" in text
+    assert "Travail au seuil" in text and "Trail des essais" in text
+    assert "pas noté" in text
+
+
+def test_memoire_limitee_aux_derniers_echanges():
+    messages = [
+        CoachAIMessage(role="user" if index % 2 == 0 else "assistant", content=f"m{index}") for index in range(30)
+    ]
+    kept = chat.history(messages)
+    assert len(kept) == chat.HISTORY_MESSAGES and kept[-1].content == "m29"
+
+
+def _fake_claude(tmp_path, lines, exit_code=0):
+    script = tmp_path / "claude"
+    script.write_text(
+        f"#!{sys.executable}\n"
+        "import json, os, sys\n"
+        "prompt = sys.stdin.read()\n"
+        "seen = {'token': os.environ.get('CLAUDE_CODE_OAUTH_TOKEN'), 'home': os.environ.get('HOME'),\n"
+        "        'api_key': os.environ.get('ANTHROPIC_API_KEY'), 'args': sys.argv[1:], 'prompt': prompt}\n"
+        f"open({str(tmp_path / 'seen.json')!r}, 'w').write(json.dumps(seen))\n"
+        f"for line in {lines!r}:\n"
+        "    print(json.dumps(line), flush=True)\n"
+        f"sys.exit({exit_code})\n"
+    )
+    script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    return script
+
+
+def test_abonnement_claude_code_bride(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "ne-doit-pas-passer")
+    delta = {"type": "stream_event", "event": {"type": "content_block_delta", "delta": {"type": "text_delta", "text": "Salut"}}}
+    limits = {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed", "unifiedWindows": {"five_hour": {"utilization": 0.4}}}}
+    result = {"type": "result", "is_error": False, "usage": {"output_tokens": 3}}
+    script = _fake_claude(tmp_path, [{"type": "system", "subtype": "init", "model": "claude-sonnet-5-5"}, delta, limits, result])
+    provider = ClaudeCodeProvider(TOKEN, binary=str(script))
+    events = list(provider.stream(
+        system="Consignes",
+        messages=[ChatMessage("user", "Bonjour"), ChatMessage("assistant", "Salut"), ChatMessage("user", "Ça va ?")],
+        model="sonnet",
+    ))
+    assert events == [TextDelta("Salut"), Finished(model="claude-sonnet-5-5", usage={"output_tokens": 3}, limits={"five_hour": 0.4})]
+    seen = json.loads((tmp_path / "seen.json").read_text())
+    assert seen["token"] == TOKEN and seen["api_key"] is None
+    assert seen["home"] != os.environ.get("HOME") and not os.path.exists(seen["home"])  # dossier temporaire effacé
+    args = seen["args"]
+    assert args[args.index("--tools") + 1] == "" and "--strict-mcp-config" in args and "--no-session-persistence" in args
+    assert seen["prompt"].endswith("Ça va ?") and "CoachIA : Salut" in seen["prompt"]
+
+
+def test_abonnement_jeton_refuse(tmp_path):
+    script = _fake_claude(tmp_path, [{"type": "result", "is_error": True, "result": "API Error: 401 Invalid bearer token"}])
+    with pytest.raises(CoachAIError) as error:
+        list(ClaudeCodeProvider(TOKEN, binary=str(script)).stream(system="", messages=[ChatMessage("user", "x")], model="opus"))
+    assert error.value.kind == "auth" and "claude setup-token" in str(error.value)
+
+
+def test_transcript_d_un_seul_message():
+    assert transcript([ChatMessage("user", "Bonjour")]) == "Bonjour"
+
+
+class FakeStream:
+    def __init__(self, stop_reason="end_turn"):
+        self.text_stream = iter(["Bon", "jour"])
+        self._final = SimpleNamespace(
+            stop_reason=stop_reason, model="claude-opus-5-5", usage=SimpleNamespace(input_tokens=10, output_tokens=2)
+        )
+
+    def get_final_message(self):
+        return self._final
+
+
+def _fake_client(requests, stop_reason="end_turn"):
+    @contextmanager
+    def opener(**request):
+        requests.append(request)
+        yield FakeStream(stop_reason)
+
+    messages = SimpleNamespace(stream=opener)
+    return SimpleNamespace(messages=messages, beta=SimpleNamespace(messages=messages))
+
+
+def test_cle_api_au_fil_de_l_eau():
+    requests = []
+    provider = AnthropicApiProvider("sk-ant-api03-x", client_factory=lambda key: _fake_client(requests))
+    events = list(provider.stream(
+        system="Consignes", messages=[ChatMessage("assistant", "orphelin"), ChatMessage("user", "Salut")], model="opus",
+    ))
+    assert [event.text for event in events if isinstance(event, TextDelta)] == ["Bon", "jour"]
+    assert events[-1].usage == {"input_tokens": 10, "output_tokens": 2}
+    request = requests[0]
+    assert request["model"] == "claude-opus-5-5" and request["fallbacks"] == "default"
+    assert request["messages"] == [{"role": "user", "content": "Salut"}]
+    list(provider.stream(system="", messages=[ChatMessage("user", "x")], model="haiku"))
+    assert requests[1]["model"] == "claude-haiku-5-5" and "fallbacks" not in requests[1]
+
+
+def test_cle_api_refus():
+    provider = AnthropicApiProvider("sk-ant-api03-x", client_factory=lambda key: _fake_client([], "refusal"))
+    with pytest.raises(CoachAIError) as error:
+        list(provider.stream(system="", messages=[ChatMessage("user", "x")], model="sonnet"))
+    assert error.value.kind == "refusal"

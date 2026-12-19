@@ -1,7 +1,7 @@
 # OpenCoach — instructions pour Claude Code
 
 Coach d'entraînement personnel (course/trail), auto-hébergé sur une VM Debian (Proxmox).
-**Coach 100 % Python, déterministe : aucune IA/LLM.** Ne jamais réintroduire d'appel à un modèle de langage.
+**Coach 100 % Python, déterministe : le moteur ne fait jamais appel à une IA.** Seule exception, voulue par l'athlète (2026-12-19) : CoachIA (point 105), discussion **facultative** installée avec `--ia`, avec le compte IA de chaque athlète, qui explique et propose mais ne décide rien et ne touche jamais au code ni à la structure d'OpenCoach. Sans `--ia`, aucun appel à un modèle de langage.
 
 ## Stack
 - Backend : Python 3.13, FastAPI, SQLAlchemy 2, Alembic, SQLite. Code dans `app/opencoach/`.
@@ -772,6 +772,18 @@ bash ./scripts/maintenance/shellcheck.sh
    d'une séance de course dehors (`training/SessionRoute/` : `TrackMap`, profil d'altitude, Changer / Retirer / Ouvrir dans Navigation),
    panneau `RouteChooser` (mes parcours, importer un GPX, proposer une boucle, dessiner), « Options » → « Associer un parcours ».
    Un parcours créé depuis la séance (`?for=<séance>` dans Navigation) s'y associe au premier enregistrement.
+
+105. ✅ CoachIA, étape 1 : le serveur (version 1.36.0, demande de l'athlète du 2026-12-19). Facultatif : tout répond 404 sauf
+   `GET /api/coach-ai/status` tant que `OPENCOACH_IA_ENABLED` n'est pas posé (installation `--ia`, étape 4). Chaque utilisateur branche **son**
+   compte (table `coach_ai_settings`, migration `d2a4c6e8f0b1`, secret chiffré jamais renvoyé, `services/coach_ai/settings.py`) : abonnement Claude
+   (jeton de `claude setup-token`, `integrations/coach_ai/claude_code.py` : `claude -p` sans outil, sans réglage local ni MCP, rien d'enregistré,
+   dossier temporaire vide par appel, 180 s au plus) ou clé API (`anthropic_api.py`, bibliothèque `anthropic` chargée seulement si installée, repli
+   serveur `fallbacks`). Situation de l'athlète résumée sans IA (`services/coach_ai/context.py`, une rubrique en échec est omise) + page ouverte
+   (séance, sortie, course). Conversations par athlète (`coach_ai_conversations`, `coach_ai_messages`, donc dans les sauvegardes), 20 derniers messages
+   envoyés, réponses d'erreur écartées de la mémoire ; `POST /api/coach-ai/chat` répond en flux SSE (`X-Accel-Buffering: no` : rien à changer dans
+   nginx), deux réponses à la fois au plus (`services/coach_ai/chat.py`). Tests avec un faux Claude seulement (`tests/test_coach_ai.py`) : **jamais
+   d'appel au vrai Claude en test**. Prochaines étapes : bouton flottant et panneau de discussion, Réglages → CoachIA (2) ; propositions d'actions
+   confirmées par l'athlète, limitées à ses données d'entraînement (3) ; `--ia` dans les scripts d'installation (4).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

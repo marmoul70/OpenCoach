@@ -127,10 +127,20 @@ export const TRAINING_TOPICS: HelpTopic[] = [
           'Touche « Options », puis « Proposer un parcours » : la distance et le dénivelé de la séance sont déjà remplis.',
         ],
       },
+      {
+        title: 'Associer un parcours (GPX) à la séance',
+        steps: [
+          'Sur une séance de course dehors, touche « Choisir un parcours » dans la carte « Parcours », ou « Options » puis « Associer un parcours ».',
+          'Prends un de tes parcours, importe un GPX (il est rangé dans Navigation au passage), dessine-le ou laisse le coach proposer une boucle : un parcours créé depuis la séance s’y associe dès son enregistrement.',
+          'La carte, la distance, le dénivelé et le profil s’affichent sur la page de la séance.',
+          'Avec COROS connecté, le parcours part dans « Parcours » de l’application COROS la veille au soir, avec la séance. Synchronise ta montre pour l’avoir.',
+        ],
+      },
     ],
     tips: [
       'Avec COROS connecté, la séance du lendemain est envoyée toute seule à 20 h, du lundi au samedi. Le dimanche, envoie celle du lundi à la main si tu la veux sur la montre.',
       'COROS n’accepte pas les séances de renforcement : lance-les dans OpenCoach.',
+      'Un parcours déjà envoyé à COROS n’est pas renvoyé tant que tu ne le modifies pas : COROS refuse les doublons.',
       'Une séance ajoutée à la main n’a pas d’étapes : « Envoyer vers COROS » est grisé dans « Options ».',
       'Les séances de côte et de descente partent sans cible de fréquence cardiaque : cours-les à la sensation.',
       'Séance pas faite ? Touche « Options », puis « Non réalisée », pour que le coach en tienne compte.',

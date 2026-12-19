@@ -37,6 +37,7 @@ import type { TrainingSession } from '../types'
 
 import { plannedVsActual } from './plannedVsActual'
 import { SessionHero } from './SessionHero'
+import { SessionRouteCard } from '../SessionRoute/SessionRouteCard'
 import { SessionWeatherCard } from './SessionWeatherCard'
 import { useSessionPage } from './useSessionPage'
 
@@ -191,6 +192,11 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
               </div>
             </section>
           </div>
+          {!isRest && OUTDOOR_RUNS.has(session.sportType ?? '') && (
+            <div className={`min-w-0 empty:hidden ${completed ? 'order-9' : 'order-4'}`}>
+              <SessionRouteCard sessionId={session.id} title={session.title} editable={session.status === 'planned'} />
+            </div>
+          )}
         </div>
 
         <div className="contents lg:block lg:min-w-0 lg:space-y-4">

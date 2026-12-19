@@ -504,8 +504,8 @@ bash ./scripts/maintenance/shellcheck.sh
    forme : l'historique des sorties n'est toujours pas rattrapé.
    Envoi d'un parcours dans « Parcours » de l'application COROS (`uploadRouteFile`, `services/coros_routes.py`, toujours à pied) :
    `POST /api/routes/{id}/coros` (éditeur de Navigation) et `POST /api/races/{id}/course/coros` (parcours d'une course), bouton partagé
-   `components/ui/SendToCorosButton.tsx` caché sans COROS ; COROS refuse un doublon (message : supprimer l'ancien dans l'appli). Le parcours
-   reste indépendant des séances (le lien parcours ↔ séance a été refusé).
+   `components/ui/SendToCorosButton.tsx` caché sans COROS ; COROS refuse un doublon (message : supprimer l'ancien dans l'appli). Lien parcours ↔ séance :
+   ajouté en 1.35.0 à la demande de l'athlète (point 104).
 
 70. ✅ Graphiques, jauges et widgets (version 1.5.0, maquette « OpenCoach — graphiques, jauges et widgets » validée par l'athlète) :
    briques communes `components/charts/` (`paths.ts` : courbe monotone `smoothPath` sans dépassement, `areaPath`, `segments` pour les
@@ -761,6 +761,17 @@ bash ./scripts/maintenance/shellcheck.sh
    premier affichage de 3 s après une mise à jour. Code mort retiré (~2 400 lignes avec leurs tests) : `analysis`, `main.py`,
    `profile_data_evidence`, `recommendation_safety`, `proposal_validator`, `prescription/continuous`, `weekly/volume_trajectory` et six
    fonctions jamais appelées. Les `except Exception` des tâches planifiées sont voulus (un compte en erreur ne bloque pas les autres).
+
+104. ✅ Parcours associé à une séance (version 1.35.0, demande de l'athlète du 2026-12-19, qui revient sur le refus du 2026-12-13) :
+   `training_sessions.planned_route_id` (sans clé étrangère, survit aux semaines refaites : `save_session` met la ligne à jour) et
+   `planned_routes.coros_sent_hash` (empreinte du GPX déjà dans COROS), migration `c9e1f3a5b7d0`. `services/session_route.py`
+   (associer, retirer, `forget_route` à la suppression du parcours, `send_session_route`), `api/session_route.py`
+   (`GET/PUT/DELETE /api/training-sessions/{id}/route`, tracé allégé à 1 500 points). **Envoi automatique la veille** : le rappel de 20 h
+   (et la clôture du dimanche, même fonction `_sync_session_to_coros`) range le parcours dans COROS après la séance, même si la séance
+   a été refusée ; jamais deux fois le même tracé (doublon COROS = noté comme envoyé, sans erreur). Écran : carte « Parcours » sur la page
+   d'une séance de course dehors (`training/SessionRoute/` : `TrackMap`, profil d'altitude, Changer / Retirer / Ouvrir dans Navigation),
+   panneau `RouteChooser` (mes parcours, importer un GPX, proposer une boucle, dessiner), « Options » → « Associer un parcours ».
+   Un parcours créé depuis la séance (`?for=<séance>` dans Navigation) s'y associe au premier enregistrement.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

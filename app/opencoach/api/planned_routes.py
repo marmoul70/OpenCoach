@@ -15,7 +15,7 @@ from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.models import AthleteProfile, PlannedRoute
 from opencoach.database.session import get_db
 from opencoach.integrations.route_planner import RouteLegError, routed_leg, search_places, straight_leg
-from opencoach.planning.planned_route import TrackPoint, build_gpx, gpx_file_name, import_route, join_legs, preview, split_track
+from opencoach.planning.planned_route import TrackPoint, gpx_file_name, import_route, join_legs, preview, split_track
 from opencoach.planning.race_course import MAX_GPX_BYTES, GpxError, measure_track
 from opencoach.services.route_suggestions import (
     MAX_DISTANCE_KM,
@@ -390,7 +390,10 @@ def delete_route(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
 ) -> Response:
+    from opencoach.services.session_route import forget_route
+
     db.delete(_load(db, athlete_profile_id, route_id))
+    forget_route(db, athlete_profile_id, route_id)
     db.commit()
     return Response(status_code=204)
 
@@ -410,8 +413,9 @@ def export_gpx(
 
 
 def _route_gpx(route: PlannedRoute) -> str:
-    track = join_legs([[tuple(point) for point in leg["points"]] for leg in route.legs])
-    return build_gpx(route.name, track, route.waypoints)
+    from opencoach.services.session_route import route_gpx
+
+    return route_gpx(route)
 
 
 @router.post("/{route_id}/coros", status_code=204)
@@ -422,14 +426,23 @@ def send_route_to_watch(
 ) -> Response:
     """Range le parcours dans « Parcours » de l'application COROS."""
 
-    from opencoach.services.coros_routes import CorosRouteError, send_route_to_coros
+    from opencoach.services.coros_routes import CorosRouteError, DuplicateRouteError, send_route_to_coros
+    from opencoach.services.session_route import gpx_hash
 
     route = _load(db, athlete_profile_id, route_id)
     if sum(len(leg["points"]) for leg in route.legs) < 2:
         raise HTTPException(status_code=422, detail="Le parcours est vide.")
+    gpx = _route_gpx(route)
     try:
-        send_route_to_coros(db, athlete_profile_id, name=route.name, gpx=_route_gpx(route))
+        send_route_to_coros(db, athlete_profile_id, name=route.name, gpx=gpx)
+    except DuplicateRouteError as error:
+        # Déjà dans COROS : la veille d'une séance, il ne sera pas renvoyé.
+        route.coros_sent_hash = gpx_hash(gpx)
+        db.commit()
+        raise HTTPException(status_code=409, detail=str(error)) from error
     except CorosRouteError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
+    route.coros_sent_hash = gpx_hash(gpx)
+    db.commit()
     return Response(status_code=204)
 

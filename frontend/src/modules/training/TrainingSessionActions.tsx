@@ -9,7 +9,7 @@
  * `menu` (Plan) : le menu seul, réduit à son icône.
  */
 
-import { CalendarDays, Check, CloudUpload, Map as MapIcon, RefreshCw, Shuffle, X } from 'lucide-react'
+import { CalendarDays, Check, CloudUpload, Map as MapIcon, RefreshCw, Route, Shuffle, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -23,6 +23,7 @@ import { corosAction } from './corosAction'
 import { CorosWorkoutAction, type CorosWorkoutHandle } from './CorosWorkoutAction'
 import { SessionSwapPanel } from './TrainingDetails/SessionSwapPanel'
 import type { TrainingSession } from './types'
+import { RouteChooser } from './SessionRoute/RouteChooser'
 
 
 const SENT_TO_COROS = ['synced', 'pending', 'unknown', 'failed']
@@ -40,6 +41,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
   const { toast } = useToast()
   const [changing, setChanging] = useState(false)
   const [swapping, setSwapping] = useState(false)
+  const [choosingRoute, setChoosingRoute] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const coros = useRef<CorosWorkoutHandle | null>(null)
@@ -127,6 +129,13 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
           onSelect: () => coros.current?.open(),
           disabled: watch.busy,
         }] : []),
+        ...(canSuggestRoute && session.status === 'planned' ? [{
+          key: 'session-route',
+          label: 'Associer un parcours',
+          description: 'GPX envoyé à ta montre la veille',
+          icon: <Route className={ICON} aria-hidden="true" />,
+          onSelect: () => setChoosingRoute(true),
+        }] : []),
         ...(canSuggestRoute ? [{
           key: 'route',
           label: 'Proposer un parcours',
@@ -142,6 +151,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
     <>
       <CorosWorkoutAction ref={coros} session={session} hideButton />
       {error && <p role="alert" className="mt-2 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {choosingRoute && <RouteChooser sessionId={session.id} title={session.title} onClose={() => setChoosingRoute(false)} />}
       <SessionSwapPanel session={session} open={swapping} onClose={() => setSwapping(false)} onSwapped={onChanged} />
       {createPortal(
         <SidePanel open={changing} eyebrow="Ta séance" title="Déplacer, inverser ou annuler" onClose={() => setChanging(false)}>

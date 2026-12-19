@@ -1,6 +1,8 @@
 import L from 'leaflet'
 import { useEffect, type RefObject } from 'react'
 
+import './leafletGuard'
+
 import { MAP_LAYERS, MARKED_TRAILS, type MapLayerKey } from './mapLayers'
 
 

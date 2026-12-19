@@ -21,7 +21,7 @@ export function FeelingPage() {
       <div
         className="
           mx-auto
-          max-w-[1120px]
+          max-w-[1180px]
           px-3
           py-4
           sm:px-5
@@ -29,9 +29,8 @@ export function FeelingPage() {
         "
       >
         <PageHeader
-          eyebrow={`Check-in du jour · ${TODAY_LABEL.format(new Date())}`}
+          eyebrow={`Check-in · ${TODAY_LABEL.format(new Date())}`}
           title="Ressenti"
-          description="Quelques secondes : si ça ne va pas, tu inverses ta séance avec une plus facile ou tu l’annules."
         />
 
 

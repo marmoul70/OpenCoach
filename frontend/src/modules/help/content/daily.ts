@@ -51,17 +51,18 @@ export const DAILY_TOPICS: HelpTopic[] = [
     path: '/feeling',
     intro: 'Quelques secondes chaque matin pour dire au coach comment tu vas. Si ça ne va pas, tu changes ta séance au même endroit.',
     see: [
-      ['Énergie', 'De 1 (épuisé) à 5 (très frais).'],
-      ['Bien-être', 'De 1 (très gêné) à 5 (aucune gêne). En cas de gêne, tu peux préciser où tu as mal.'],
-      ['Je suis malade', 'À activer dès les premiers symptômes.'],
-      ['Disponible aujourd’hui', 'À couper si tu ne peux pas t’entraîner (travail, déplacement…).'],
-      ['Tes 7 derniers jours', 'Tes notes récentes, pour voir une tendance.'],
+      ['Le visage du jour', 'En haut, sur fond nuit : ton état en un mot (en forme, correct, à surveiller…) et, dès trois jours notés, la comparaison avec le reste de ta semaine.'],
+      ['Énergie', 'De 1 (à plat) à 5 (plein d’énergie). Touche directement le chiffre.'],
+      ['Bien-être', 'De 1 (forte gêne) à 5 (aucune gêne). En cas de gêne, « Préciser où tu as mal ».'],
+      ['Ta séance du jour', 'Ce que le coach en fait. Si ça ne va pas : « La garder » ou « Inverser ou annuler ».'],
+      ['Quelque chose à signaler ?', 'Une gêne (la zone se choisit dans le panneau), « Je suis malade », « Pas dispo aujourd’hui ».'],
+      ['Ta semaine', 'Un visage par jour, tes deux notes dessous, et une phrase si un creux apparaît.'],
     ],
     guides: [
       {
         title: 'Changer ta séance du jour',
         steps: [
-          'Note ton état. Le panneau s’ouvre tout seul si tu signales une maladie ou une gêne, ou si tu n’es pas disponible. Avec une énergie de 3 ou moins, touche « Changer ma séance ».',
+          'Note ton état. Le panneau s’ouvre tout seul si tu signales une maladie ou une gêne, ou si tu n’es pas disponible. Sinon, touche « Inverser ou annuler » sous ta séance du jour.',
           'Choisis : l’inverser avec une plus facile, l’annuler ou la garder. « La déplacer » est proposé quand tu n’es pas disponible.',
           'Valide. Si la séance était déjà dans COROS, elle y est déplacée aussi.',
         ],

@@ -714,6 +714,14 @@ bash ./scripts/maintenance/shellcheck.sh
    météo Open-Meteo gardée 30 min), réunis par `useMenuBadges(activePage)`. Onglets du téléphone : pastille sur l'icône (`TabBadge`, point seul au-delà de
    deux signes), point orange sur « Plus » si une alerte est rangée dans le volet.
 
+98. ✅ Page Ressenti refaite (version 1.31.0, maquette A « Le visage du jour » validée par l'athlète) : `feeling/FeelingWidgets.tsx` fait la mise en page
+   (téléphone : visage, séance, signalements, semaine ; PC : deux colonnes via `contents` + `order-*`). Carte nuit `FeelingDay/FeelingHero.tsx` (`MoodFace`,
+   mot du jour, `weekComparison`, notes 1 à 5 touchées directement), `SessionToday.tsx` (avis `checkInCoachNote`, « La garder » seulement si une décision est
+   attendue, « Inverser ou annuler » ouvre `FeelingPanel`), `SignalCard.tsx` (gêne → panneau ; malade et « Pas dispo » en interrupteurs), `WeekFaces.tsx`
+   (visages des 7 jours). Textes purs dans `feelingText.ts` (libellés neutres : « À plat », « Plein d'énergie », « Forte gêne » ; `moodTitle`, `weekNote`).
+   Enchaînements inchangés (seuils du panneau, zones de douleur, pause du plan). Supprimés : `EnergyWidget`, `PainWidget`, `StateToggle`, `RatingButtons`,
+   `FeelingCard`, `ratingStyles`, `CheckInSummary`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

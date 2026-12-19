@@ -117,30 +117,26 @@ export function figuresLine({ distanceKm, gain }: ShareFigures): string {
   return parts.join(' · ')
 }
 
-export function shareMessage(name: string, figures: ShareFigures, weather: { when: string, line: string } | null, url: string | null): string {
-  const lines = [`Parcours « ${name} » : ${figuresLine(figures)}`]
-  if (weather) lines.push(`Météo prévue ${weather.when} : ${weather.line}`)
-  if (url) lines.push(`Carte et GPX : ${url}`)
-  return lines.join('\n')
-}
-
 export interface ShareLink {
   key: 'whatsapp' | 'email' | 'sms' | 'messenger'
   label: string
   href: string
 }
 
-/** Applications de partage ; SMS et Messenger seulement sur téléphone. */
-export function shareLinks(subject: string, message: string, url: string, phone: boolean): ShareLink[] {
-  const text = encodeURIComponent(message)
+/**
+ * Applications de partage : on n'envoie que le lien (la page montre l'image
+ * complète et le bouton GPX). SMS et Messenger seulement sur téléphone.
+ */
+export function shareLinks(subject: string, url: string, phone: boolean): ShareLink[] {
+  const link = encodeURIComponent(url)
   const links: ShareLink[] = [
-    { key: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${text}` },
-    { key: 'email', label: 'E-mail', href: `mailto:?subject=${encodeURIComponent(subject)}&body=${text}` },
+    { key: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${link}` },
+    { key: 'email', label: 'E-mail', href: `mailto:?subject=${encodeURIComponent(subject)}&body=${link}` },
   ]
   if (phone) {
     // « sms:?&body= » est compris par iOS comme par Android.
-    links.push({ key: 'sms', label: 'SMS', href: `sms:?&body=${text}` })
-    links.push({ key: 'messenger', label: 'Messenger', href: `fb-messenger://share/?link=${encodeURIComponent(url)}` })
+    links.push({ key: 'sms', label: 'SMS', href: `sms:?&body=${link}` })
+    links.push({ key: 'messenger', label: 'Messenger', href: `fb-messenger://share/?link=${link}` })
   }
   return links
 }

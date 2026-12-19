@@ -320,8 +320,8 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         steps: [
           'Ouvre le parcours et touche « Partager le parcours ».',
           'Une image est préparée : la carte avec le tracé, la distance, le dénivelé s’il y en a, et la météo prévue au départ. Choisis le jour et l’heure, la météo est connue 7 jours à l’avance.',
-          'Touche « Partager… » pour choisir une application du téléphone ou de l’ordinateur, ou directement WhatsApp, E-mail, SMS ou Messenger (ces deux derniers sur téléphone).',
-          'Le message contient un lien : la personne voit la carte et touche « Télécharger le GPX », sans compte OpenCoach.',
+          'Touche « Partager… » pour choisir une application du téléphone ou de l’ordinateur, ou directement WhatsApp, E-mail, SMS ou Messenger (ces deux derniers sur téléphone). Seul le lien part.',
+          'En touchant le lien, la personne voit l’image complète et touche « Télécharger le GPX », sans compte OpenCoach.',
         ],
       },
       {

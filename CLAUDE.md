@@ -732,7 +732,7 @@ bash ./scripts/maintenance/shellcheck.sh
    D+ / D− s'il y en a, profil, météo prévue au départ à l'heure choisie, 7 jours au plus ; règles pures dans `shareCard.ts`). Lien public (table
    `route_shares`, migration `b7d9f1a3c5e8`, `services/route_shares.py`, `api/route_shares.py` : `GET/PUT/DELETE /api/routes/{id}/share`, page
    `GET /api/share/routes/{jeton}` avec aperçu Open Graph, `/card.png`, `/gpx` ; préfixe dans `PUBLIC_PREFIXES`, jeton haché et chiffré comme l'agenda,
-   un lien par parcours, gardé quand l'image change, retirable). Envoi : menu de partage de l'appareil (image + message), WhatsApp, e-mail, et SMS /
+   un lien par parcours, gardé quand l'image change, retirable). Envoi : **le lien seul** (1.33.1, demande de l'athlète : en SMS l'image partait sans le lien, donc sans bouton GPX), par le menu de partage de l'appareil, WhatsApp, e-mail, et SMS /
    Messenger sur téléphone seulement (`pointer: coarse`), copier le lien, image, GPX. Page publique sans script (`planning/route_share_page.py`).
 
 ## État de la VM (audit du 2026-12-03)

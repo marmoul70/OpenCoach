@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { HourlyWeather } from '../../weather/types'
-import { defaultWhen, figuresLine, fitView, plainAttribution, project, shareLinks, shareMessage, tilesFor, weatherAt, weatherLine } from './shareCard'
+import { defaultWhen, figuresLine, fitView, plainAttribution, project, shareLinks, tilesFor, weatherAt, weatherLine } from './shareCard'
 
 const hour = (time: string, extra: Partial<HourlyWeather> = {}): HourlyWeather => ({
   time, temperature: 6.4, apparentTemperature: 4, humidity: 80, precipitationProbability: 20, precipitation: 0,
@@ -50,17 +50,14 @@ describe('carte à partager', () => {
     expect(figuresLine({ distanceKm: 8, gain: null, loss: null })).toBe('8,0 km')
   })
 
-  it('écrit le message avec la météo et le lien', () => {
-    const text = shareMessage('Tour du lac', { distanceKm: 10, gain: 120, loss: 120 }, { when: 'sam. 20 déc. à 9 h', line: '6 °C, couvert' }, 'https://exemple.test/x')
-    expect(text).toBe('Parcours « Tour du lac » : 10,0 km · 120 m D+\nMétéo prévue sam. 20 déc. à 9 h : 6 °C, couvert\nCarte et GPX : https://exemple.test/x')
-  })
-
-  it('propose SMS et Messenger seulement sur téléphone', () => {
-    expect(shareLinks('S', 'M', 'u', false).map(link => link.key)).toEqual(['whatsapp', 'email'])
-    const phone = shareLinks('Sujet', 'Mot & lien', 'https://exemple.test/x', true)
+  it('n’envoie que le lien ; SMS et Messenger seulement sur téléphone', () => {
+    expect(shareLinks('S', 'u', false).map(link => link.key)).toEqual(['whatsapp', 'email'])
+    const url = 'https://exemple.test/x'
+    const phone = shareLinks('Sujet', url, true)
     expect(phone.map(link => link.key)).toEqual(['whatsapp', 'email', 'sms', 'messenger'])
-    expect(phone[0].href).toBe('https://wa.me/?text=Mot%20%26%20lien')
-    expect(phone[3].href).toContain(encodeURIComponent('https://exemple.test/x'))
+    expect(phone[0].href).toBe(`https://wa.me/?text=${encodeURIComponent(url)}`)
+    expect(phone[2].href).toBe(`sms:?&body=${encodeURIComponent(url)}`)
+    expect(phone[1].href).toBe(`mailto:?subject=Sujet&body=${encodeURIComponent(url)}`)
   })
 
   it('propose la prochaine heure, ou demain matin le soir venu', () => {

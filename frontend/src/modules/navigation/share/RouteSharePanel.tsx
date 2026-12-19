@@ -18,7 +18,7 @@ import { fetchGpx, type TrackPoint } from '../routeApi'
 import type { RouteStats } from '../routeGeometry'
 import { drawShareCard } from './drawShareCard'
 import { publishRouteCard, removeRouteShare } from './shareApi'
-import { defaultWhen, plainAttribution, shareLinks, shareMessage, weatherAt, weatherLine, whenLabel, type ShareLink } from './shareCard'
+import { defaultWhen, plainAttribution, shareLinks, weatherAt, weatherLine, whenLabel, type ShareLink } from './shareCard'
 
 
 const ACTION = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] disabled:cursor-not-allowed disabled:opacity-40'
@@ -41,7 +41,6 @@ export function RouteSharePanel({ routeId, name, track, stats, onClose }: {
   const [when, setWhen] = useState(() => defaultWhen(new Date()))
   const [withWeather, setWithWeather] = useState(true)
   const [forecast, setForecast] = useState<HourlyWeather[] | null>(null)
-  const [image, setImage] = useState<Blob | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [link, setLink] = useState<string | null>(null)
   const [busy, setBusy] = useState(true)
@@ -79,7 +78,6 @@ export function RouteSharePanel({ routeId, name, track, stats, onClose }: {
       drawShareCard({ name: title, track, figures, profile: stats.profile, weather, layerUrl: layer.url, attribution: plainAttribution(layer.attribution) })
         .then(async blob => {
           if (!active) return
-          setImage(blob)
           setPreview(URL.createObjectURL(blob))
           if (!removed) {
             const url = await publishRouteCard(routeId, blob)
@@ -94,18 +92,13 @@ export function RouteSharePanel({ routeId, name, track, stats, onClose }: {
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview) }, [preview])
 
-  const message = shareMessage(title, figures, weather, link)
-  const file = image ? new File([image], 'parcours.png', { type: 'image/png' }) : null
   const canShare = typeof navigator.share === 'function'
 
+  // Le lien seul : en SMS comme ailleurs, il ouvre l'image complète et le bouton GPX.
   async function shareNative() {
-    if (!file) return
+    if (!link) return
     try {
-      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title, text: message })
-      } else {
-        await navigator.share({ title, text: message, url: link ?? undefined })
-      }
+      await navigator.share({ title, url: link })
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) toast({ type: 'error', title: 'Partage impossible', message: 'Essaie une des applications ci-dessous.' })
     }
@@ -201,12 +194,12 @@ export function RouteSharePanel({ routeId, name, track, stats, onClose }: {
         <section aria-label="Envoyer" className="space-y-2">
           <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Envoyer</h3>
           {canShare && (
-            <button type="button" disabled={!file || busy} onClick={() => void shareNative()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 text-[15px] font-bold text-white transition hover:opacity-90 disabled:opacity-40">
+            <button type="button" disabled={!link || busy} onClick={() => void shareNative()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 text-[15px] font-bold text-white transition hover:opacity-90 disabled:opacity-40">
               <Share2 className="h-4 w-4" aria-hidden="true" />Partager…
             </button>
           )}
           <div className="grid grid-cols-2 gap-2">
-            {shareLinks(`Parcours « ${title} »`, message, link ?? '', isPhone()).map(item => {
+            {shareLinks(`Parcours « ${title} »`, link ?? '', isPhone()).map(item => {
               const Icon = LINK_ICONS[item.key]
               return link && !busy
                 ? <a key={item.key} href={item.href} target={item.key === 'whatsapp' ? '_blank' : undefined} rel="noopener" className={ACTION}><Icon className="h-4 w-4" aria-hidden="true" />{item.label}</a>
@@ -227,7 +220,7 @@ export function RouteSharePanel({ routeId, name, track, stats, onClose }: {
           ) : (
             <>
               <p className="text-[14px] leading-snug text-[var(--oc-muted)]">
-                Le message contient un lien : qui le reçoit voit la carte et télécharge le GPX, sans compte. Il reste actif tant que tu ne le retires pas.
+                Tu n’envoies que le lien : en le touchant, on voit l’image complète et on télécharge le GPX, sans compte. Il reste actif tant que tu ne le retires pas.
               </p>
               <button type="button" disabled={!link} onClick={() => void unlink()} className="oc-tap mt-1 inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--oc-danger)] disabled:opacity-40">
                 <Unlink className="h-4 w-4" aria-hidden="true" />Retirer le lien

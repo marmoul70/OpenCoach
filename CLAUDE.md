@@ -727,6 +727,14 @@ bash ./scripts/maintenance/shellcheck.sh
    Badge orange « À noter » sur Ressenti tant que le ressenti du jour n'est pas rempli (`checkinBadge`, `useLiveBadges` : relu au changement de page, au
    retour sur l'app et dès l'enregistrement, `saveDailyCheckIn` émet `CHECKIN_SAVED_EVENT`).
 
+100. ✅ Partager un parcours (version 1.33.0, demande de l'athlète) : bouton « Partager le parcours » dans l'éditeur de Navigation, panneau
+   `navigation/share/RouteSharePanel.tsx`. Image PNG 1080 × 1350 dessinée sur l'appareil (`drawShareCard.ts` : tuiles du fond choisi, tracé, distance,
+   D+ / D− s'il y en a, profil, météo prévue au départ à l'heure choisie, 7 jours au plus ; règles pures dans `shareCard.ts`). Lien public (table
+   `route_shares`, migration `b7d9f1a3c5e8`, `services/route_shares.py`, `api/route_shares.py` : `GET/PUT/DELETE /api/routes/{id}/share`, page
+   `GET /api/share/routes/{jeton}` avec aperçu Open Graph, `/card.png`, `/gpx` ; préfixe dans `PUBLIC_PREFIXES`, jeton haché et chiffré comme l'agenda,
+   un lien par parcours, gardé quand l'image change, retirable). Envoi : menu de partage de l'appareil (image + message), WhatsApp, e-mail, et SMS /
+   Messenger sur téléphone seulement (`pointer: coarse`), copier le lien, image, GPX. Page publique sans script (`planning/route_share_page.py`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

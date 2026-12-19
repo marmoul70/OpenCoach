@@ -34,6 +34,7 @@ from opencoach.api.equipment_gear import router as equipment_gear_router
 from opencoach.api.nutrition_products import router as nutrition_products_router
 from opencoach.api.map_preferences import router as map_preferences_router
 from opencoach.api.planned_routes import router as planned_routes_router
+from opencoach.api.route_shares import router as route_shares_router
 from opencoach.api.session_change import router as session_change_router
 from opencoach.api.session_swap import router as session_swap_router
 from opencoach.api.season_review import router as season_review_router
@@ -106,6 +107,7 @@ def create_app() -> FastAPI:
     app.include_router(nutrition_products_router)
     app.include_router(admin_mail_router)
     app.include_router(problems_router)
+    app.include_router(route_shares_router)
     app.include_router(planned_routes_router)
     app.include_router(map_preferences_router)
     app.include_router(session_change_router)

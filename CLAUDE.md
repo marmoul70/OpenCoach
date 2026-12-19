@@ -700,13 +700,9 @@ bash ./scripts/maintenance/shellcheck.sh
    Notification « Joyeux anniversaire » (`services/birthday.py`, type `birthday`, activé par défaut) : le jour même dès 9 h (Paris), une fois, si la date de
    naissance est renseignée ; 29 février fêté le 28 hors année bissextile ; portée par la tâche COROS des 15 min.
 
-95. ✅ Réglages d'un coup d'œil (version 1.29.0, demande de l'athlète : « tout d'un coup d'œil », chaque rubrique en panneau latéral) : `settings/Settings.tsx`
-   n'utilise plus `SectionHub` (Administration le garde). Une tuile par rubrique (Connexions : COROS, Intervals.icu, Import Strava ; Au quotidien :
-   Notifications, Agenda ; Affichage : Localisation, Cartes, Apparence) avec son état (`overview/summaries.ts`, règles pures ; données chargées par
-   `overview/useSettingsOverview.ts`, relues à la fermeture d'un panneau) ; ce qui demande une action en tête (COROS en retard, notifications bloquées ou
-   pas activées sur l'appareil, ville absente). La tuile ouvre la rubrique existante dans un `PagePanel` ; `?section=` toujours accepté et tenu à jour.
-   Nouvelle rubrique Apparence (`AppearanceSection.tsx`) : thème clair / sombre / automatique, état tenu par `App.tsx` (props `theme`, `onThemeChange`).
-
+95. ✅ Réglages : tuiles d'état essayées en 1.29.0 puis **retirées à la demande de l'athlète** (1.29.2 : pas cohérent avec Documentation et
+   Administration) ; la page reste sur `SectionHub`, comme Administration et Documentation. Seule la rubrique Apparence est restée (groupe Général,
+   `AppearanceSection.tsx`, `settings/theme.ts`) : thème clair / sombre / automatique, état tenu par `App.tsx` (props `theme`, `onThemeChange`).
 96. ✅ Journal du 2026-12-18 (version 1.29.1) : carte lancée d'un geste puis retirée (changement de page, carte recréée) = plantage Safari
    « e.classList » dans le glissement d'inertie de Leaflet (`panBy` à l'image suivante). `core/map/leafletGuard.ts` (chargé par `useBaseLayer`, donc par
    toutes les cartes) fait ignorer `panBy` à une carte retirée. Ne pas retirer : Leaflet 1.9 ne le gère pas.

@@ -742,6 +742,15 @@ bash ./scripts/maintenance/shellcheck.sh
    `CoachBriefing`, `readinessNote`, `profile/sections/shared` (son seul champ encore utilisé devient `nutrition/NumberField.tsx`), et une
    vingtaine de fonctions jamais appelées.
 
+102. ✅ Notifications et Bibliothèque refaites (version 1.34.0, maquette A des deux pages validée par l'athlète). Notifications
+   (`notifications/NotificationsPage.tsx`, règles pures `notificationGroups.ts`) : carte nuit « À lire » (ou « Tout est lu »), filtres Toutes / Non lues /
+   Coach / Entraînement / Système, messages rangés par jour (Aujourd'hui, Hier, Cette semaine, puis par mois) sur deux lignes ; un message touché
+   s'ouvre en entier (`PagePanel` sur téléphone, colonne de droite sur PC), est marqué lu, et son bouton mène à son adresse (`destinationLabel`).
+   « Tout effacer » passe par `ConfirmDialog`. Bibliothèque (`library/LibraryPage.tsx`) : une famille à la fois en tuiles (sigles et titres courts dans
+   `libraryText.ts`, recherche sans accents dans toutes les familles), séances en lignes avec un petit dessin lu dans l'exemple (`sessionSketch.ts` :
+   répétitions, récupérations, paliers d'une pyramide ; icône pour renfo, souplesse, gammes, respiration), détail et exercices dans un `PagePanel`.
+   `FamilySelect` supprimé.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

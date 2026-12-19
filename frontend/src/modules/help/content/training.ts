@@ -273,10 +273,12 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     path: '/library',
     intro: 'Le catalogue dans lequel le coach pioche : endurance, seuil, VMA, côtes, descentes, sorties longues, renforcement et souplesse, plus les gammes d’échauffement et la respiration.',
     see: [
-      ['Liste des familles', 'Touche-la et choisis une famille (EF, SV1, SV2, VMA, D+, D−, SL…) pour filtrer.'],
-      ['Étiquettes de phase', 'À quel moment de la préparation la séance peut être proposée.'],
-      ['Exemple', 'Le contenu type, pour une durée donnée.'],
-      ['Œil « Comment faire »', 'La fiche d’un exercice : son dessin, à faire, à éviter.'],
+      ['Carte du haut', 'Le nombre de séances, de familles, de favorites et de séances « à éviter ».'],
+      ['Recherche', 'Cherche dans toutes les familles : nom de la séance, exemple ou exercice (« gainage », « côtes », « 30/30 »…).'],
+      ['Tuiles des familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, souplesse, gammes, respiration : touche-en une pour voir ses séances.'],
+      ['Petit dessin', 'La forme de la séance : échauffement, répétitions (en bleu), récupérations et retour au calme.'],
+      ['Séance touchée', 'S’ouvre dans un panneau : phases où elle peut être proposée, exemple complet ou liste des exercices.'],
+      ['Exercice touché', 'Sa fiche : dessin, à faire, à éviter.'],
     ],
     settings: [
       ['Cœur (favori)', 'Le coach proposera cette séance plus souvent.'],

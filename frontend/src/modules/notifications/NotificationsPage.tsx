@@ -1,370 +1,285 @@
-import { useCallback, useEffect, useState } from 'react'
-import {
-  Bell,
-  Check,
-  CheckCheck,
-  CircleAlert,
-  Clock3,
-  Info,
-  Trash2,
-  TriangleAlert,
-} from 'lucide-react'
+/**
+ * Notifications : non lues et filtres par type dans la carte nuit, messages
+ * rangés par jour sur deux lignes. Un message touché s'ouvre en entier (panneau
+ * sur téléphone, colonne de droite sur PC) avec le bouton qui mène où il faut.
+ */
 
+import { Activity, Bell, CheckCheck, CircleAlert, Info, MessageSquareText, Trash2, type LucideIcon } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { PagePanel } from '../../components/ui/DetailPanel'
+import { useToast } from '../../components/ui/ToastProvider'
+import { useIsDesktop } from '../../core/layout/useIsDesktop'
+import { PageHeader } from '../../design-system/components/PageHeader'
+import { openPath } from '../widgets/openPath'
 import {
   deleteAllNotifications,
   deleteNotification,
   fetchNotifications,
-  formatNotificationDate,
   markAllNotificationsRead,
   markNotificationRead,
   type AppNotification,
 } from './notificationsApi'
+import { destinationLabel, FILTERS, fullTime, groupByDay, KIND_LABELS, kindOf, matches, shortTime, type NotificationFilter } from './notificationGroups'
 
 
-type Filter = 'all' | 'unread'
+const PAGE_SIZE = 100
+
+function iconOf(item: AppNotification): { Icon: LucideIcon, tone: string } {
+  if (item.severity === 'error' || item.severity === 'warning') return { Icon: CircleAlert, tone: 'bg-[var(--oc-warning-soft)] text-[var(--oc-warning)]' }
+  const kind = kindOf(item)
+  if (kind === 'coaching') return { Icon: MessageSquareText, tone: 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]' }
+  if (kind === 'training') return { Icon: Activity, tone: 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]' }
+  return { Icon: Info, tone: 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)]' }
+}
 
 
 export function NotificationsPage() {
-  const [filter, setFilter] = useState<Filter>('all')
+  const { toast } = useToast()
+  const desktop = useIsDesktop()
   const [items, setItems] = useState<AppNotification[]>([])
   const [total, setTotal] = useState(0)
-  const [unreadCount, setUnreadCount] = useState(0)
+  const [unread, setUnread] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [filter, setFilter] = useState<NotificationFilter>('all')
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [asking, setAsking] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [loadingMore, setLoadingMore] = useState(false)
 
-  const refresh = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await fetchNotifications({
-        unreadOnly: filter === 'unread',
-        limit: 100,
-      })
-      setItems(data.items)
-      setTotal(data.total)
-      setUnreadCount(data.unread_count)
-    } catch (reason) {
-      setError(
-        reason instanceof Error
-          ? reason.message
-          : 'Impossible de charger les notifications.',
-      )
-    } finally {
-      setLoading(false)
-    }
-  }, [filter])
+  const load = useCallback(async (offset = 0) => {
+    const data = await fetchNotifications({ limit: PAGE_SIZE, offset })
+    setItems(current => (offset === 0 ? data.items : [...current, ...data.items]))
+    setTotal(data.total)
+    setUnread(data.unread_count)
+  }, [])
 
   useEffect(() => {
-    void refresh()
-  }, [refresh])
+    load()
+      .catch(reason => setError(reason instanceof Error ? reason.message : 'Impossible de charger les notifications.'))
+      .finally(() => setLoading(false))
+  }, [load])
 
-  async function loadMore() {
-    if (loadingMore || items.length >= total) return
-    setLoadingMore(true)
-    try {
-      const data = await fetchNotifications({
-        unreadOnly: filter === 'unread',
-        limit: 100,
-        offset: items.length,
-      })
-      setItems((current) => [...current, ...data.items])
-      setUnreadCount(data.unread_count)
-      setTotal(data.total)
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Chargement impossible.')
-    } finally {
-      setLoadingMore(false)
-    }
+  const now = new Date()
+  const shown = useMemo(() => items.filter(item => matches(item, filter)), [items, filter])
+  const groups = groupByDay(shown, now)
+  const opened = items.find(item => item.id === openId) ?? null
+
+  function fail(title: string, reason: unknown) {
+    toast({ type: 'error', title, message: reason instanceof Error ? reason.message : undefined })
   }
 
-  async function markRead(item: AppNotification) {
+  function open(item: AppNotification) {
+    setOpenId(item.id)
     if (item.read_at) return
-    setBusy(true)
-    try {
-      await markNotificationRead(item.id)
-      await refresh()
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Action impossible.')
-    } finally {
-      setBusy(false)
-    }
+    const readAt = new Date().toISOString()
+    setItems(current => current.map(entry => (entry.id === item.id ? { ...entry, read_at: readAt } : entry)))
+    setUnread(count => Math.max(0, count - 1))
+    markNotificationRead(item.id).catch(() => undefined)
   }
 
   async function remove(item: AppNotification) {
-    setBusy(true)
     try {
       await deleteNotification(item.id)
-      await refresh()
+      setItems(current => current.filter(entry => entry.id !== item.id))
+      setTotal(count => count - 1)
+      if (!item.read_at) setUnread(count => Math.max(0, count - 1))
+      setOpenId(null)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Suppression impossible.')
-    } finally {
-      setBusy(false)
+      fail('Suppression impossible', reason)
     }
   }
 
-  async function markAllRead() {
+  async function readAll() {
     setBusy(true)
     try {
       await markAllNotificationsRead()
-      await refresh()
+      const readAt = new Date().toISOString()
+      setItems(current => current.map(entry => ({ ...entry, read_at: entry.read_at ?? readAt })))
+      setUnread(0)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Action impossible.')
+      fail('Action impossible', reason)
     } finally {
       setBusy(false)
     }
   }
 
   async function clearAll() {
-    if (!window.confirm('Supprimer définitivement toutes les notifications ?')) {
-      return
-    }
     setBusy(true)
     try {
       await deleteAllNotifications()
-      await refresh()
+      setItems([])
+      setTotal(0)
+      setUnread(0)
+      setOpenId(null)
+      setAsking(false)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Suppression impossible.')
+      fail('Suppression impossible', reason)
     } finally {
       setBusy(false)
     }
   }
 
+  async function more() {
+    setBusy(true)
+    try {
+      await load(items.length)
+    } catch (reason) {
+      fail('Chargement impossible', reason)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const detail = opened && (
+    <MessageDetail item={opened} now={now} onGo={url => openPath(url)} onDelete={() => void remove(opened)} />
+  )
+
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="
-            flex h-11 w-11 items-center justify-center rounded-2xl
-            bg-[var(--oc-surface-muted)] text-[var(--oc-accent)]
-          ">
-            <Bell className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-[13px] font-bold text-[var(--oc-muted)]">
-              OpenCoach
-            </p>
-            <h1 className="mt-1 text-xl font-bold tracking-tight text-[var(--oc-text)]">
-              Centre de notifications
-            </h1>
-            <p className="mt-1 text-[13px] text-[var(--oc-muted)]">
-              Historique conservé dans OpenCoach, indépendamment de ton iPhone.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={busy || unreadCount === 0}
-            onClick={() => void markAllRead()}
-            className="
-              inline-flex items-center gap-2 rounded-xl border
-              border-[var(--oc-border)] px-3 py-2 text-[13px]
-              font-semibold text-[var(--oc-text-secondary)]
-              transition hover:bg-[var(--oc-surface-hover)]
-              disabled:cursor-not-allowed disabled:opacity-40
-            "
-          >
-            <CheckCheck className="h-3.5 w-3.5" />
-            Tout marquer comme lu
-          </button>
-          <button
-            type="button"
-            disabled={busy || total === 0}
-            onClick={() => void clearAll()}
-            className="
-              inline-flex items-center gap-2 rounded-xl border
-              border-rose-500/20 px-3 py-2 text-[13px]
-              font-semibold text-rose-600 transition
-              hover:bg-rose-500/[0.06]
-              disabled:cursor-not-allowed disabled:opacity-40
-              dark:text-rose-400
-            "
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            Tout effacer
-          </button>
-        </div>
-      </header>
+    <main className="oc-app-shell min-h-screen">
+      <div className="mx-auto max-w-[1180px] px-3 py-4 sm:px-5 lg:py-5">
+        <PageHeader eyebrow="Profil" title="Notifications" />
 
-      <section className="
-        mt-6 overflow-hidden rounded-2xl border
-        border-[var(--oc-border)] bg-[var(--oc-surface)]
-      ">
-        <div className="
-          flex flex-wrap items-center justify-between gap-3
-          border-b border-[var(--oc-border)] px-4 py-3
-        ">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setFilter('all')}
-              aria-pressed={filter === 'all'}
-              className={[
-                'rounded-full px-3 py-1.5 text-[13px] font-semibold transition',
-                filter === 'all'
-                  ? 'bg-[var(--oc-text)] text-[var(--oc-surface)]'
-                  : 'text-[var(--oc-muted)] hover:bg-[var(--oc-surface-hover)]',
-              ].join(' ')}
-            >
-              Toutes
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter('unread')}
-              aria-pressed={filter === 'unread'}
-              className={[
-                'rounded-full px-3 py-1.5 text-[13px] font-semibold transition',
-                filter === 'unread'
-                  ? 'bg-[var(--oc-text)] text-[var(--oc-surface)]'
-                  : 'text-[var(--oc-muted)] hover:bg-[var(--oc-surface-hover)]',
-              ].join(' ')}
-            >
-              Non lues
-              {unreadCount > 0 && (
-                <span className="ml-1.5 tabular-nums">{unreadCount}</span>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
+          <div className="min-w-0 space-y-4">
+            <section aria-label="Tes notifications" className="relative overflow-hidden rounded-[20px] bg-[#141a2b] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
+              <p className="text-[13px] text-[#c3cce4]">À lire</p>
+              {unread > 0 ? (
+                <p className="mt-0.5 text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+                  {unread}
+                  <span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4]">{unread > 1 ? 'non lues' : 'non lue'} sur {total}</span>
+                </p>
+              ) : (
+                <p className="mt-0.5 text-[28px] font-extrabold leading-tight tracking-[-0.03em]">
+                  Tout est lu
+                  <span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4] tabular-nums">{total} {total > 1 ? 'messages' : 'message'}</span>
+                </p>
               )}
-            </button>
-          </div>
-          <span className="text-[13px] text-[var(--oc-muted)]">
-            {total} notification(s)
-          </span>
-        </div>
-
-        {error && (
-          <div role="alert" className="border-b border-rose-500/15 bg-rose-500/[0.05] px-4 py-3 text-[13px] text-rose-600 dark:text-rose-400">
-            {error}
-            <button type="button" onClick={() => void refresh()} className="ml-2 font-semibold underline">
-              Réessayer
-            </button>
-          </div>
-        )}
-
-        {loading ? (
-          <p className="px-4 py-12 text-center text-[13px] text-[var(--oc-muted)]">
-            Chargement des notifications…
-          </p>
-        ) : items.length === 0 ? (
-          <div className="flex flex-col items-center px-5 py-14 text-center">
-            <Bell className="h-8 w-8 text-[var(--oc-muted-soft)]" />
-            <p className="mt-3 text-sm font-semibold text-[var(--oc-text)]">
-              {filter === 'unread' ? 'Aucune notification non lue' : 'Aucune notification pour le moment'}
-            </p>
-            <p className="mt-1 max-w-sm text-[13px] leading-5 text-[var(--oc-muted)]">
-              Les alertes de synchronisation, les rappels et les informations du coach seront conservés ici.
-            </p>
-          </div>
-        ) : (
-          <div>
-            {items.map((item) => (
-              <NotificationRow
-                key={item.id}
-                item={item}
-                disabled={busy}
-                onRead={() => void markRead(item)}
-                onDelete={() => void remove(item)}
-              />
-            ))}
-            {items.length < total && (
-              <div className="border-t border-[var(--oc-border)] px-4 py-3 text-center">
-                <button
-                  type="button"
-                  disabled={loadingMore || busy}
-                  onClick={() => void loadMore()}
-                  className="text-[13px] font-semibold text-[var(--oc-accent)] hover:underline disabled:opacity-50"
-                >
-                  {loadingMore ? 'Chargement…' : 'Charger les notifications suivantes'}
+              <div role="group" aria-label="Filtrer" className="mt-3 flex flex-wrap gap-1.5">
+                {FILTERS.map(option => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    aria-pressed={filter === option.key}
+                    onClick={() => setFilter(option.key)}
+                    className={`min-h-9 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition ${filter === option.key ? 'bg-white text-[#141a2b]' : 'bg-white/[0.08] text-white ring-1 ring-white/15 hover:bg-white/[0.14]'}`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                {unread > 0 && <button type="button" disabled={busy} onClick={() => void readAll()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-[#141a2b] transition hover:bg-white/90 disabled:opacity-40">
+                  <CheckCheck className="h-4 w-4" aria-hidden="true" />Tout marquer comme lu
+                </button>}
+                <button type="button" disabled={busy || total === 0} onClick={() => setAsking(true)} className="oc-tap inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#ffb38a] disabled:opacity-40">
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />Tout effacer
                 </button>
               </div>
+            </section>
+
+            {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+            {loading && <p className="px-1 text-[14px] text-[var(--oc-muted)]">Chargement des notifications…</p>}
+
+            {!loading && shown.length === 0 && (
+              <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-10 text-center">
+                <Bell className="h-7 w-7 text-[var(--oc-muted)]" aria-hidden="true" />
+                <p className="mt-2 text-[15px] font-semibold text-[var(--oc-text)]">{filter === 'all' ? 'Aucune notification' : 'Rien ici'}</p>
+                <p className="mt-1 max-w-sm text-[14px] leading-snug text-[var(--oc-muted)]">Les messages du coach, les rappels et les alertes restent ici, même effacés du téléphone.</p>
+              </div>
+            )}
+
+            {groups.map(group => (
+              <section key={group.label} aria-label={group.label}>
+                <h2 className="mb-1.5 px-1 text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--oc-muted)]">{group.label}</h2>
+                <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]">
+                  {group.items.map(item => (
+                    <li key={item.id} className="border-t border-[var(--oc-border)] first:border-t-0">
+                      <MessageRow item={item} now={now} active={desktop && item.id === openId} onOpen={() => open(item)} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+
+            {!loading && items.length < total && filter === 'all' && (
+              <button type="button" disabled={busy} onClick={() => void more()} className="mx-auto flex min-h-11 items-center rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-40">
+                Messages plus anciens
+              </button>
             )}
           </div>
-        )}
-      </section>
+
+          {desktop && (
+            <aside aria-label="Message" className="sticky top-5 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+              {detail || <p className="py-10 text-center text-[14px] text-[var(--oc-muted)]">Touche un message pour le lire en entier.</p>}
+            </aside>
+          )}
+        </div>
+      </div>
+
+      {!desktop && opened && (
+        <PagePanel eyebrow={KIND_LABELS[kindOf(opened)]} title={opened.title} onClose={() => setOpenId(null)}>
+          {detail}
+        </PagePanel>
+      )}
+
+      <ConfirmDialog
+        open={asking}
+        title="Tout effacer ?"
+        confirmLabel="Tout effacer"
+        tone="danger"
+        busy={busy}
+        onConfirm={() => void clearAll()}
+        onCancel={() => setAsking(false)}
+      >
+        Toutes tes notifications seront supprimées d’OpenCoach. Celles du téléphone ne changent pas.
+      </ConfirmDialog>
     </main>
   )
 }
 
 
-function NotificationRow({
-  item,
-  disabled,
-  onRead,
-  onDelete,
-}: {
-  item: AppNotification
-  disabled: boolean
-  onRead: () => void
-  onDelete: () => void
-}) {
-  const Icon = item.severity === 'error'
-    ? CircleAlert
-    : item.severity === 'warning'
-      ? TriangleAlert
-      : item.category === 'training'
-        ? Clock3
-        : Info
-
+function MessageRow({ item, now, active, onOpen }: { item: AppNotification, now: Date, active: boolean, onOpen: () => void }) {
+  const { Icon, tone } = iconOf(item)
   return (
-    <article className={[
-      'flex items-start gap-3 border-b border-[var(--oc-border)] px-4 py-4 last:border-b-0 sm:px-5',
-      item.read_at ? '' : 'bg-[var(--oc-surface-muted)]/45',
-    ].join(' ')}>
-      <div className="
-        flex h-9 w-9 shrink-0 items-center justify-center
-        rounded-xl bg-[var(--oc-surface-muted)]
-        text-[var(--oc-text-secondary)]
-      ">
-        <Icon className="h-4 w-4" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-[13px] font-semibold text-[var(--oc-text)]">
-            {item.title}
-          </h2>
-          {!item.read_at && (
-            <span className="rounded-full bg-[var(--oc-accent)]/10 px-2 py-0.5 text-[13px] font-semibold text-[var(--oc-accent)]">
-              Non lue
-            </span>
-          )}
-        </div>
-        <p className="mt-1 whitespace-pre-wrap text-[13px] leading-5 text-[var(--oc-muted)]">
-          {item.body}
-        </p>
-        <p className="mt-2 text-[13px] text-[var(--oc-muted-soft)]">
-          {formatNotificationDate(item.created_at)}
-          <span className="mx-1.5">·</span>
-          {item.category === 'training'
-            ? 'Entraînement'
-            : item.category === 'coaching'
-              ? 'Coach'
-              : 'Système'}
-        </p>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {!item.read_at && (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={onRead}
-            aria-label="Marquer comme lue"
-            title="Marquer comme lue"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--oc-muted)] transition hover:bg-[var(--oc-success-soft)] hover:text-[var(--oc-success)] disabled:opacity-40"
-          >
-            <Check className="h-4 w-4" />
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={onOpen}
+      className={`flex w-full items-start gap-3 px-3.5 py-3 text-left transition hover:bg-[var(--oc-surface-hover)] ${active ? 'bg-[var(--oc-accent-soft)]' : ''}`}
+    >
+      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${tone}`}><Icon className="h-4 w-4" aria-hidden="true" /></span>
+      <span className="min-w-0 flex-1">
+        <span className={`block truncate text-[15px] text-[var(--oc-text)] ${item.read_at ? 'font-semibold' : 'font-bold'}`}>{item.title}</span>
+        <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-[var(--oc-muted)]">{item.body}</span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end gap-1.5 pt-0.5">
+        <span className="text-[13px] tabular-nums text-[var(--oc-muted)]">{shortTime(item.created_at, now)}</span>
+        {!item.read_at && <span className="h-2 w-2 rounded-full bg-[var(--oc-accent)]" aria-label="non lue" />}
+      </span>
+    </button>
+  )
+}
+
+
+function MessageDetail({ item, now, onGo, onDelete }: { item: AppNotification, now: Date, onGo: (url: string) => void, onDelete: () => void }) {
+  const go = destinationLabel(item.url)
+  return (
+    <div>
+      <p className="text-[13px] text-[var(--oc-muted)]">{KIND_LABELS[kindOf(item)]} · {fullTime(item.created_at, now)}</p>
+      <h2 className="mt-1 hidden text-[20px] font-extrabold tracking-[-0.02em] text-[var(--oc-text)] lg:block">{item.title}</h2>
+      <p className="mt-3 whitespace-pre-wrap text-[15px] leading-[1.6] text-[var(--oc-text)]">{item.body}</p>
+      <div className="mt-5 grid gap-2">
+        {go && item.url && (
+          <button type="button" onClick={() => onGo(item.url as string)} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-bold text-white transition hover:opacity-90">
+            {go}
           </button>
         )}
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onDelete}
-          aria-label="Supprimer la notification"
-          title="Supprimer"
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--oc-muted)] transition hover:bg-rose-500/10 hover:text-rose-600 disabled:opacity-40"
-        >
-          <Trash2 className="h-4 w-4" />
+        <button type="button" onClick={onDelete} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-danger)] transition hover:bg-[var(--oc-surface-hover)]">
+          <Trash2 className="h-4 w-4" aria-hidden="true" />Supprimer ce message
         </button>
       </div>
-    </article>
+    </div>
   )
 }

@@ -1,38 +1,45 @@
 /**
- * Bibliothèque de séances : tout ce dont le coach dispose, par famille
- * (seuil 1 et 2, VMA, côtes, descentes, sorties longues, renforcement, souplesse).
- * Le contenu vient du moteur : il est toujours à jour.
+ * Bibliothèque de séances : tout ce dont le coach dispose, une famille à la fois
+ * (endurance, seuils, VMA, côtes, descentes, sorties longues, renforcement,
+ * souplesse, gammes, respiration). Le contenu vient du moteur : toujours à jour.
+ * Une séance touchée s'ouvre dans un panneau.
  */
 
+import { ChevronRight, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
-import { Eye } from 'lucide-react'
-
-import { SidePanel } from '../../components/ui/SidePanel'
-
+import { PagePanel } from '../../components/ui/DetailPanel'
+import { useIsDesktop } from '../../core/layout/useIsDesktop'
+import { PageHeader } from '../../design-system/components/PageHeader'
+import { ExerciseDrawing } from '../exercises/ExerciseDrawing'
+import { MobilityButton } from '../mobility/MobilityButton'
+import { BreathingButton, DrillsButton } from '../routines/RoutineButtons'
 import {
   fetchSessionLibrary,
   fetchSessionPreferences,
   saveSessionPreference,
   type LibraryExercise,
   type LibraryFamily,
+  type LibrarySession,
   type SessionPreference,
   type SessionPreferences,
 } from './libraryApi'
-import { ExerciseDrawing } from '../exercises/ExerciseDrawing'
-import { MobilityButton } from '../mobility/MobilityButton'
-import { BreathingButton, DrillsButton } from '../routines/RoutineButtons'
-
-import { FamilySelect } from './FamilySelect'
+import { familyShort, familyTitle, searchLibrary } from './libraryText'
 import { PreferenceToggles } from './PreferenceToggles'
+import { SessionSketch } from './SessionSketch'
+import { shortExample } from './sessionSketch'
 
-const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
+
+type Opened = { family: LibraryFamily, session: LibrarySession }
 
 export function LibraryPage() {
+  const desktop = useIsDesktop()
   const [families, setFamilies] = useState<LibraryFamily[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [selected, setSelected] = useState<string>('all')
+  const [selected, setSelected] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
   const [preferences, setPreferences] = useState<SessionPreferences>({})
+  const [opened, setOpened] = useState<Opened | null>(null)
 
   useEffect(() => {
     let active = true
@@ -59,140 +66,197 @@ export function LibraryPage() {
       })
   }
 
-  const total = useMemo(
-    () => (families ?? []).reduce((sum, family) => sum + family.sessions.length, 0),
-    [families],
+  const list = useMemo(() => families ?? [], [families])
+  const total = useMemo(() => list.reduce((sum, family) => sum + family.sessions.length, 0), [list])
+  const favorites = Object.values(preferences).filter(value => value === 'favorite').length
+  const avoided = Object.values(preferences).filter(value => value === 'avoid').length
+  const current = list.find(family => family.key === selected) ?? list[0]
+  const results = query.trim() ? searchLibrary(list, query) : null
+
+  const hero = (
+    <section aria-label="La bibliothèque" className="relative overflow-hidden rounded-[20px] bg-[#141a2b] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
+      <p className="text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+        {total}<span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4]">séances · {list.length} familles</span>
+      </p>
+      <p className="mt-2 text-[14px] leading-snug text-[#c3cce4]">
+        {favorites} {favorites > 1 ? 'favorites' : 'favorite'} · {avoided} à éviter. Le coach choisit selon ta phase, ta prochaine course et le temps disponible.
+      </p>
+    </section>
   )
-  const shown = (families ?? []).filter(family => selected === 'all' || family.key === selected)
+
+  const tiles = (
+    <div role="group" aria-label="Familles de séances" className="grid grid-cols-3 gap-2 lg:grid-cols-2">
+      {list.map(family => {
+        const active = !results && family.key === current?.key
+        return (
+          <button
+            key={family.key}
+            type="button"
+            aria-pressed={active}
+            onClick={() => { setSelected(family.key); setQuery('') }}
+            className={`min-w-0 rounded-[14px] border bg-[var(--oc-surface)] p-2.5 text-left transition ${active ? 'border-[var(--oc-accent)] ring-1 ring-inset ring-[var(--oc-accent)]' : 'border-[var(--oc-border)] hover:border-[var(--oc-border-strong)]'}`}
+          >
+            <span className="inline-flex h-[26px] min-w-[38px] items-center justify-center rounded-[8px] bg-[var(--oc-accent-soft)] px-1.5 text-[13px] font-extrabold text-[var(--oc-accent)]">{familyShort(family)}</span>
+            <span className="mt-1.5 line-clamp-2 text-[14px] font-bold leading-tight text-[var(--oc-text)]">{familyTitle(family)}</span>
+            <span className="block text-[13px] tabular-nums text-[var(--oc-muted)]">{family.sessions.length}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+
+  const search = (
+    <label className="flex h-12 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 focus-within:border-[var(--oc-accent)]">
+      <Search className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
+      <input
+        type="search"
+        value={query}
+        onChange={event => setQuery(event.target.value)}
+        placeholder="Chercher une séance, un exercice"
+        aria-label="Chercher une séance ou un exercice"
+        className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--oc-text)] outline-none placeholder:text-[var(--oc-muted)] lg:text-[15px]"
+      />
+    </label>
+  )
+
+  const rows = (family: LibraryFamily, sessions: LibrarySession[]) => (
+    <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]">
+      {sessions.map(session => (
+        <li key={session.name} className="flex items-center gap-2 border-t border-[var(--oc-border)] pr-3 first:border-t-0">
+          <button type="button" aria-haspopup="dialog" onClick={() => setOpened({ family, session })} className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-3 text-left transition hover:opacity-80">
+            <SessionSketch family={family.key} example={session.example} />
+            <span className="min-w-0 flex-1">
+              <span className="line-clamp-2 text-[15px] font-semibold leading-snug text-[var(--oc-text)]">{session.name}</span>
+              {session.example && <span className="mt-0.5 block truncate text-[13px] text-[var(--oc-muted)]">{shortExample(session.example)}</span>}
+            </span>
+            {desktop && session.phases[0] && <span className="shrink-0 rounded-full bg-[var(--oc-surface-muted)] px-2 py-0.5 text-[13px] font-medium text-[var(--oc-text-secondary)]">{session.phases[0]}</span>}
+          </button>
+          {session.preferable && <PreferenceToggles name={session.name} value={preferences[session.name]} onChange={changePreference} />}
+        </li>
+      ))}
+    </ul>
+  )
 
   return (
-    <main className={SHELL}>
-      <header className="mb-5 lg:mb-7">
-        <p className="text-[15px] font-medium text-[var(--oc-muted)]">Coach</p>
-        <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
-          Bibliothèque de séances
-        </h1>
+    <main className="oc-app-shell min-h-screen">
+      <div className="mx-auto max-w-[1180px] px-3 py-4 sm:px-5 lg:py-5">
+        <PageHeader eyebrow="Coach" title="Bibliothèque" />
+
+        {error && <p role="alert" className="mb-3 text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+        {!families && !error && <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
+
         {families && (
-          <p className="mt-2 text-[15px] text-[var(--oc-muted)]">
-            {total} séances dans {families.length} familles. Le coach choisit selon ta phase,
-            ta prochaine course et le temps disponible. ♥ : il la proposera plus souvent ;
-            ⊘ : il ne la proposera plus.
-          </p>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+            <div className="contents lg:block lg:min-w-0 lg:space-y-4">
+              <div className="order-3">{search}</div>
+              <div className="order-5 min-w-0 space-y-4 lg:mt-4">
+                {results ? (
+                  results.length === 0
+                    ? <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">Rien ne correspond à « {query.trim()} ».</p>
+                    : results.map(({ family, sessions }) => (
+                      <section key={family.key} aria-label={familyTitle(family)}>
+                        <h2 className="mb-1.5 px-1 text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--oc-muted)]">{familyTitle(family)} · {sessions.length}</h2>
+                        {rows(family, sessions)}
+                      </section>
+                    ))
+                ) : current && (
+                  <section aria-label={familyTitle(current)}>
+                    <h2 className="px-1 text-[18px] font-extrabold tracking-[-0.02em] text-[var(--oc-text)]">{current.title}</h2>
+                    <p className="mb-2.5 mt-0.5 px-1 text-[14px] leading-snug text-[var(--oc-muted)]">{current.description}</p>
+                    {rows(current, current.sessions)}
+                  </section>
+                )}
+              </div>
+            </div>
+            <aside className="contents lg:sticky lg:top-5 lg:block lg:space-y-3">
+              <div className="order-1">{hero}</div>
+              <div className="order-4">{tiles}</div>
+            </aside>
+          </div>
         )}
-      </header>
+      </div>
 
-      {error && <p className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
-      {!families && !error && <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
-
-      {families && (
-        <>
-          <div className="mb-6">
-            <FamilySelect
-              value={selected}
-              onChange={setSelected}
-              options={[
-                { key: 'all', short: 'Tout', title: 'Toutes les familles', count: total },
-                ...families.map(family => ({
-                  key: family.key,
-                  short: FAMILY_SHORT[family.key] ?? shortTitle(family.title),
-                  title: family.title.split(' — ')[0],
-                  count: family.sessions.length,
-                })),
-              ]}
-            />
-          </div>
-
-          <div className="space-y-6">
-            {shown.map(family => (
-              <section key={family.key} aria-label={family.title}>
-                <h2 className="text-[20px] font-extrabold tracking-[-0.02em] text-[var(--oc-text)]">{family.title}</h2>
-                <p className="mt-1 text-[14px] leading-[1.55] text-[var(--oc-muted)]">{family.description}</p>
-                <ul className="mt-3 grid gap-2.5 md:grid-cols-2">
-                  {family.sessions.map(session => (
-                    <li key={session.name} className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-[15px] font-semibold text-[var(--oc-text)]">{session.name}</p>
-                        {session.preferable && (
-                          <PreferenceToggles name={session.name} value={preferences[session.name]} onChange={changePreference} />
-                        )}
-                      </div>
-                      <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {session.phases.map(phase => (
-                          <span key={phase} className="rounded-full bg-[var(--oc-accent-soft)] px-2 py-0.5 text-[13px] font-medium text-[var(--oc-accent)]">
-                            {phase}
-                          </span>
-                        ))}
-                      </div>
-                      {session.exercises && session.exercises.length > 0
-                        ? <ExerciseList exercises={session.exercises} preferences={preferences} onChange={changePreference} />
-                        : session.example && <SessionExample example={session.example} />}
-                      {family.key === 'mobility' && <MobilityButton name={session.name} />}
-                      {family.key === 'drills' && <DrillsButton routine={session.name} />}
-                      {family.key === 'breathing' && <BreathingButton label={session.phases[0] === 'Repères' ? 'Voir les repères' : 'Faire cet exercice'} />}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        </>
+      {opened && (
+        <PagePanel eyebrow={familyTitle(opened.family)} title={opened.session.name} onClose={() => setOpened(null)}>
+          <SessionDetail family={opened.family} session={opened.session} preferences={preferences} onChange={changePreference} />
+        </PagePanel>
       )}
     </main>
   )
 }
 
-function ExerciseList({
-  exercises,
-  preferences,
-  onChange,
-}: {
+
+function SessionDetail({ family, session, preferences, onChange }: {
+  family: LibraryFamily
+  session: LibrarySession
+  preferences: SessionPreferences
+  onChange: (name: string, next: SessionPreference | null) => void
+}) {
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-1.5">
+        {session.phases.map(phase => (
+          <span key={phase} className="rounded-full bg-[var(--oc-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--oc-accent)]">{phase}</span>
+        ))}
+      </div>
+      {session.exercises && session.exercises.length > 0
+        ? <ExerciseList exercises={session.exercises} preferences={preferences} onChange={onChange} />
+        : session.example && <p className="text-[15px] leading-[1.6] text-[var(--oc-text)]">{session.example}</p>}
+      {family.key === 'mobility' && <MobilityButton name={session.name} />}
+      {family.key === 'drills' && <DrillsButton routine={session.name} />}
+      {family.key === 'breathing' && <BreathingButton label={session.phases[0] === 'Repères' ? 'Voir les repères' : 'Faire cet exercice'} />}
+      {session.preferable && (
+        <div className="flex items-center justify-between gap-3 rounded-[14px] bg-[var(--oc-surface-muted)] p-3">
+          <p className="text-[14px] leading-snug text-[var(--oc-text-secondary)]">♥ : le coach la proposera plus souvent. ⊘ : il ne la proposera plus.</p>
+          <PreferenceToggles name={session.name} value={preferences[session.name]} onChange={onChange} />
+        </div>
+      )}
+      <p className="text-[14px] leading-snug text-[var(--oc-muted)]">{family.description}</p>
+    </div>
+  )
+}
+
+
+function ExerciseList({ exercises, preferences, onChange }: {
   exercises: LibraryExercise[]
   preferences: SessionPreferences
   onChange: (name: string, next: SessionPreference | null) => void
 }) {
   const [guide, setGuide] = useState<LibraryExercise | null>(null)
-
   return (
     <>
-      <ul className="mt-2 space-y-1.5">
+      <p className="text-[14px] text-[var(--oc-muted)]">Touche un exercice pour voir comment le faire.</p>
+      <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)]">
         {exercises.map(exercise => (
-          <li key={exercise.label}>
-            <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 flex-1 text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">· {exercise.label}</p>
-              <span className="inline-flex shrink-0 gap-1">
-                {exercise.how && (
-                  <button
-                    type="button"
-                    aria-label={`Comment faire : ${exercise.name || exercise.label}`}
-                    title="Comment faire"
-                    onClick={() => setGuide(exercise)}
-                    className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition ${guide?.label === exercise.label
-                      ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
-                      : 'border-[var(--oc-border)] text-[var(--oc-muted)] hover:text-[var(--oc-accent)]'}`}
-                  >
-                    <Eye className="h-3.5 w-3.5" />
-                  </button>
-                )}
-                {exercise.name && (
-                  <PreferenceToggles name={exercise.name} value={preferences[exercise.name]} onChange={onChange} />
-                )}
-              </span>
-            </div>
+          <li key={exercise.label} className="flex items-center gap-2 border-t border-[var(--oc-border)] pr-2 first:border-t-0">
+            {exercise.how ? (
+              <button
+                type="button"
+                aria-label={`Comment faire : ${exercise.name || exercise.label}`}
+                onClick={() => setGuide(exercise)}
+                className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pl-3 text-left"
+              >
+                <span className="min-w-0 flex-1 text-[14px] leading-snug text-[var(--oc-text)]">{exercise.label}</span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
+              </button>
+            ) : <span className="min-w-0 flex-1 py-2.5 pl-3 text-[14px] text-[var(--oc-text)]">{exercise.label}</span>}
+            {exercise.name && <PreferenceToggles name={exercise.name} value={preferences[exercise.name]} onChange={onChange} />}
           </li>
         ))}
       </ul>
-
       {guide && (
-        <SidePanel open eyebrow="Comment faire" title={guide.name || guide.label} onClose={() => setGuide(null)}>
+        <PagePanel eyebrow="Comment faire" title={guide.name || guide.label} onClose={() => setGuide(null)}>
           <ExerciseGuide exercise={guide} />
-        </SidePanel>
+        </PagePanel>
       )}
     </>
   )
 }
 
+
 /** Fiche d'un exercice : ce qu'il faut faire, ce qu'il faut éviter, avec son dessin. */
 function ExerciseGuide({ exercise }: { exercise: LibraryExercise }) {
+  const avoid = exercise.avoid ? exercise.avoid.charAt(0).toUpperCase() + exercise.avoid.slice(1) : ''
   return (
     <div className="space-y-4">
       <p className="text-[15px] font-semibold text-[var(--oc-text)]">{exercise.label}</p>
@@ -201,49 +265,12 @@ function ExerciseGuide({ exercise }: { exercise: LibraryExercise }) {
         <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-accent)]">À faire</h3>
         <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{exercise.how}</p>
       </section>
-      {exercise.avoid && (
+      {avoid && (
         <section aria-label="À éviter" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
           <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-warning)]">À éviter</h3>
-          <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{capitalize(exercise.avoid)}</p>
+          <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{avoid}</p>
         </section>
       )}
     </div>
   )
-}
-
-function capitalize(text: string): string {
-  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text
-}
-
-function SessionExample({ example }: { example: string }) {
-  // Renforcement : « Exercice 3 × 12; Autre 3 × 10 » → une ligne par exercice.
-  const exercises = example.startsWith('Exemple') || example.startsWith('Circuit') ? [] : example.split('; ')
-  if (exercises.length > 1) {
-    return (
-      <ul className="mt-2 space-y-0.5 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
-        {exercises.map(exercise => <li key={exercise}>· {exercise}</li>)}
-      </ul>
-    )
-  }
-  return <p className="mt-2 text-[13px] leading-[1.5] text-[var(--oc-muted)]">{example}</p>
-}
-
-// Sigles des familles dans le choix.
-const FAMILY_SHORT: Record<string, string> = {
-  easy: 'EF',
-  sv1: 'SV1',
-  sv2: 'SV2',
-  vo2max: 'VMA',
-  uphill: 'D+',
-  downhill: 'D−',
-  long: 'SL',
-  strength_legs: 'Renfo',
-  strength_body: 'Tronc',
-  mobility: 'Souple',
-  drills: 'Gammes',
-  breathing: 'Souffle',
-}
-
-function shortTitle(title: string): string {
-  return title.split(' — ')[0].replace('Renforcement tronc, haut du corps, corps entier', 'Renfo tronc / haut / corps entier')
 }

@@ -1,4 +1,4 @@
-import { Activity, Bell, CalendarDays, FileArchive, HeartPulse, Link2, Map, MapPin, UserRound } from 'lucide-react'
+import { Activity, Bell, CalendarDays, FileArchive, HeartPulse, Link2, Map, MapPin, SunMoon, UserRound } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -112,6 +112,9 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     icon: MapPin,
     path: '/settings?section=location',
     intro: 'Ta ville sert à la météo, au briefing du matin et aux alertes.',
+    see: [
+      ['La page Réglages', 'Une tuile par rubrique dit où elle en est : COROS synchronisé, notifications activées, ville, fond de carte, thème… Ce qui demande une action est signalé en haut, avec le bouton pour le régler. Touche une tuile : ses réglages s’ouvrent dans un panneau.'],
+    ],
     guides: [
       {
         title: 'Choisir ta ville',
@@ -123,6 +126,22 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       'La météo d’une course est prise au départ de son parcours GPX, pas dans ta ville.',
     ],
     related: ['weather'],
+  },
+  {
+    id: 'appearance',
+    label: 'Apparence',
+    description: 'Thème clair, sombre ou automatique.',
+    group: settings,
+    icon: SunMoon,
+    path: '/settings?section=appearance',
+    intro: 'Choisis l’allure de l’application sur cet appareil.',
+    settings: [
+      ['Clair', 'Toujours en clair.'],
+      ['Sombre', 'Toujours en sombre.'],
+      ['Automatique', 'Comme le téléphone : en sombre le soir s’il le fait.'],
+    ],
+    tips: ['Le choix est gardé sur cet appareil seulement. Le même réglage est aussi dans le panneau du profil.'],
+    related: ['profile'],
   },
   {
     id: 'maps',

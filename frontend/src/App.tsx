@@ -511,7 +511,7 @@ function App() {
             {page === 'season' && <SeasonReviewPage />}
             {page === 'profile-personal' && <PersonalProfile />}
             {page === 'profile-sport' && <Profile />}
-            {page === 'settings' && <Settings />}
+            {page === 'settings' && <Settings theme={theme} onThemeChange={setTheme} />}
             {page === 'admin' && <AdminPage />}
             {page === 'help' && <HelpPage isAdmin={isAdmin} />}
           </Suspense>

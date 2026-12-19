@@ -707,6 +707,10 @@ bash ./scripts/maintenance/shellcheck.sh
    pas activées sur l'appareil, ville absente). La tuile ouvre la rubrique existante dans un `PagePanel` ; `?section=` toujours accepté et tenu à jour.
    Nouvelle rubrique Apparence (`AppearanceSection.tsx`) : thème clair / sombre / automatique, état tenu par `App.tsx` (props `theme`, `onThemeChange`).
 
+96. ✅ Journal du 2026-12-18 (version 1.29.1) : carte lancée d'un geste puis retirée (changement de page, carte recréée) = plantage Safari
+   « e.classList » dans le glissement d'inertie de Leaflet (`panBy` à l'image suivante). `core/map/leafletGuard.ts` (chargé par `useBaseLayer`, donc par
+   toutes les cartes) fait ignorer `panBy` à une carte retirée. Ne pas retirer : Leaflet 1.9 ne le gère pas.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

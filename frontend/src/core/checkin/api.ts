@@ -1,3 +1,5 @@
+import { CHECKIN_SAVED_EVENT } from './colors'
+
 export type PainArea =
   | 'head'
   | 'neck'
@@ -142,7 +144,9 @@ export async function saveDailyCheckIn(
     )
   }
 
-  return response.json() as Promise<DailyCheckInState>
+  const state = await response.json() as DailyCheckInState
+  window.dispatchEvent(new Event(CHECKIN_SAVED_EVENT))
+  return state
 }
 
 export async function declineDailyAdaptation(

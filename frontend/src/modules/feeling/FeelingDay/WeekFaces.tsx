@@ -1,7 +1,9 @@
 /** « Ta semaine » : un visage par jour, les deux notes dessous, et une phrase. */
 
+import { Heart, Star } from 'lucide-react'
+
 import { MoodFace } from '../../../components/ui/MoodFace'
-import { moodOf, type CheckInHistoryDay } from '../../../core/checkin'
+import { CHECKIN_TINTS, moodOf, type CheckInHistoryDay } from '../../../core/checkin'
 import { weekNote } from '../feelingText'
 
 const WEEKDAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'narrow' })
@@ -16,7 +18,10 @@ export function WeekFaces({ days }: { days: CheckInHistoryDay[] | null }) {
     <section aria-label="Ta semaine" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Ta semaine</h2>
-        <span className="text-[13px] text-[var(--oc-muted)]">énergie · bien-être</span>
+        <span className="flex items-center gap-1 text-[13px] text-[var(--oc-muted)]">
+          <Heart className="h-3 w-3" style={{ color: CHECKIN_TINTS.energy, fill: CHECKIN_TINTS.energy }} aria-hidden="true" />énergie ·
+          <Star className="h-3 w-3" style={{ color: CHECKIN_TINTS.wellness, fill: CHECKIN_TINTS.wellness }} aria-hidden="true" />bien-être
+        </span>
       </div>
       <ol className="mt-3 grid grid-cols-7 gap-1">
         {days.map((day, index) => {

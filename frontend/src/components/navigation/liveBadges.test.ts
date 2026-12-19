@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { newActivitiesBadge, todaySessionBadge, weatherBadge } from './liveBadges'
+import { checkinBadge, newActivitiesBadge, todaySessionBadge, weatherBadge } from './liveBadges'
 
 describe('badges du jour', () => {
   it('signale une séance encore à faire aujourd’hui', () => {
@@ -28,5 +28,10 @@ describe('badges du jour', () => {
     expect(weatherBadge([{ ...wind, time: '2026-12-19T09:00', endTime: '2026-12-19T11:00' }], now)).toBeUndefined()
     expect(weatherBadge([{ ...wind, severity: 'info' }], now)).toBeUndefined()
     expect(weatherBadge([{ ...wind, time: '2026-12-20T09:00', endTime: undefined }], now)).toBeUndefined()
+  })
+
+  it('rappelle le ressenti du jour tant qu’il n’est pas noté', () => {
+    expect(checkinBadge(false)).toEqual({ text: 'À noter', description: 'ressenti du jour pas encore noté', alert: true })
+    expect(checkinBadge(true)).toBeUndefined()
   })
 })

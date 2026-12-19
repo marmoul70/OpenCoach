@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { MoodFace } from '../../components/ui/MoodFace'
 import {
+  CHECKIN_TINTS,
   checkInCoachNote,
   checkInStatus,
   fetchCheckInHistory,
@@ -106,8 +107,8 @@ export function CheckInCard({ onOpen }: { onOpen: () => void }) {
       </div>
 
       <dl className="mt-4 grid grid-cols-2 gap-2.5">
-        <Rating label="Énergie" value={checkin.energy_rating} Icon={Heart} tint="#fb8fa0" />
-        <Rating label="Bien-être" value={checkin.pain_wellness_rating} Icon={Star} tint="var(--oc-accent)" />
+        <Rating label="Énergie" value={checkin.energy_rating} Icon={Heart} tint={CHECKIN_TINTS.energy} />
+        <Rating label="Bien-être" value={checkin.pain_wellness_rating} Icon={Star} tint={CHECKIN_TINTS.wellness} />
       </dl>
 
       {days.length > 0 && (

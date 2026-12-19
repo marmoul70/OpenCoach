@@ -61,27 +61,3 @@ def get_heart_rate_zone(
         max_bpm=zone.max_bpm,
     )
 
-
-def resolve_heart_rate_zone(
-    physiology: AthletePhysiology,
-    bpm: int,
-) -> str | None:
-    for name in (
-        "z1",
-        "z2",
-        "z3",
-        "z4",
-        "z5",
-    ):
-        zone = getattr(
-            physiology.heart_rate_zones,
-            name,
-        )
-
-        if (
-            zone is not None
-            and bpm <= zone.max_bpm
-        ):
-            return name.upper()
-
-    return None

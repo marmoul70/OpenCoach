@@ -139,12 +139,6 @@ def _chunks(trace: ActivityTrace) -> list[tuple[float, float, float]]:
     return chunks
 
 
-def activity_ratios(trace: ActivityTrace) -> dict[int, list[float]]:
-    """Rapports allure / allure à plat de la sortie, par tranche de pente."""
-
-    return _ratios(_chunks(trace))
-
-
 def _ratios(measured: list[tuple[float, float, float]]) -> dict[int, list[float]]:
     chunks = [(grade, minutes / kilometers) for grade, minutes, kilometers in measured]
     flat = [pace for grade, pace in chunks if abs(grade) < _FLAT_LIMIT]

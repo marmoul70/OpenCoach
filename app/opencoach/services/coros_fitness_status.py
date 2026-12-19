@@ -180,6 +180,28 @@ def fresh_recovery_percent(
     return float(percent) if isinstance(percent, (int, float)) else None
 
 
+def coros_recovery_status(
+    db: Session,
+    athlete_profile_id: UUID,
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any] | None:
+    """Dernière récupération COROS seule (conseil du jour : rien d'autre à calculer)."""
+
+    moment = now or _utc_now()
+    recovery_row = _latest(db, athlete_profile_id, RECOVERY_CATEGORY)
+    if recovery_row is None:
+        return None
+    fetched_at = _fetched_at(recovery_row)
+    return {
+        "recovery_percent": recovery_row.payload.get("recovery_percent"),
+        "level": recovery_row.payload.get("level"),
+        "full_recovery_hours": recovery_row.payload.get("full_recovery_hours"),
+        "fetched_at": fetched_at.isoformat() if fetched_at else None,
+        "stale": fetched_at is None or moment - fetched_at > RECOVERY_STALE_AFTER,
+    }
+
+
 def coros_fitness_status(
     db: Session,
     athlete_profile_id: UUID,
@@ -189,19 +211,8 @@ def coros_fitness_status(
     """Derniers bilans COROS, avec l'évolution de la VO2max sur 90 jours."""
 
     moment = now or _utc_now()
-    recovery_row = _latest(db, athlete_profile_id, RECOVERY_CATEGORY)
+    recovery = coros_recovery_status(db, athlete_profile_id, now=moment)
     fitness_row = _latest(db, athlete_profile_id, FITNESS_CATEGORY)
-
-    recovery = None
-    if recovery_row is not None:
-        fetched_at = _fetched_at(recovery_row)
-        recovery = {
-            "recovery_percent": recovery_row.payload.get("recovery_percent"),
-            "level": recovery_row.payload.get("level"),
-            "full_recovery_hours": recovery_row.payload.get("full_recovery_hours"),
-            "fetched_at": fetched_at.isoformat() if fetched_at else None,
-            "stale": fetched_at is None or moment - fetched_at > RECOVERY_STALE_AFTER,
-        }
 
     fitness = None
     if fitness_row is not None:

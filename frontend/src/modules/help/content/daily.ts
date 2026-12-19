@@ -115,11 +115,17 @@ export const DAILY_TOPICS: HelpTopic[] = [
     path: '/notifications',
     intro: 'L’historique de tes notifications, même celles que tu as effacées de ton téléphone. Touche ta photo pour voir les non lues, puis ouvre le centre pour tout revoir.',
     see: [
-      ['Toutes / Non lues', 'Pour filtrer la liste.'],
+      ['Carte « À lire »', 'Le nombre de messages non lus, ou « Tout est lu ».'],
+      ['Toutes, Non lues, Coach, Entraînement, Système', 'Pour ne voir qu’un type de messages.'],
+      ['Aujourd’hui, Hier, Cette semaine, puis par mois', 'Les messages rangés par jour, deux lignes chacun. Le point bleu signale un message non lu.'],
       ['Tout marquer comme lu', 'Remet à zéro la pastille sur ta photo et sur l’icône de l’application.'],
-      ['Tout effacer', 'Supprime définitivement tous les messages.'],
+      ['Tout effacer', 'Supprime tous les messages d’OpenCoach, après confirmation. Ceux du téléphone ne changent pas.'],
     ],
-    tips: ['Touche un message pour ouvrir la page concernée.'],
+    tips: [
+      'Touche un message pour le lire en entier : il s’ouvre dans un panneau sur téléphone, à droite sur PC. Il est alors marqué comme lu.',
+      'Le bouton du message mène où il faut : la séance, la forme du jour, le journal…',
+      'Pour supprimer un seul message, ouvre-le puis touche « Supprimer ce message ».',
+    ],
     related: ['notification-settings'],
   },
 ]

@@ -25,6 +25,7 @@ from .mail_settings import MailSettings
 from .problem_report import ProblemReport
 from .activity_durability import ActivityDurability
 from .planned_route import PlannedRoute
+from .route_share import RouteShare
 from .nutrition_consumption import NutritionConsumption
 from .nutrition_product import NutritionProduct
 from .return_to_training import ReturnToTrainingProgress
@@ -34,6 +35,7 @@ from .notification import Notification
 
 __all__ = [
     "CalendarFeed",
+    "RouteShare",
     "SessionPreference",
     "MobilityLog",
     "AthleteGear",

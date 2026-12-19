@@ -316,6 +316,15 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Partager un parcours',
+        steps: [
+          'Ouvre le parcours et touche « Partager le parcours ».',
+          'Une image est préparée : la carte avec le tracé, la distance, le dénivelé s’il y en a, et la météo prévue au départ. Choisis le jour et l’heure, la météo est connue 7 jours à l’avance.',
+          'Touche « Partager… » pour choisir une application du téléphone ou de l’ordinateur, ou directement WhatsApp, E-mail, SMS ou Messenger (ces deux derniers sur téléphone).',
+          'Le message contient un lien : la personne voit la carte et touche « Télécharger le GPX », sans compte OpenCoach.',
+        ],
+      },
+      {
         title: 'Mettre le parcours sur ta montre COROS',
         steps: [
           'Ouvre le parcours et touche « Envoyer vers COROS » (COROS doit être connecté dans les Réglages).',
@@ -330,6 +339,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Fermer la boucle, Aller-retour, Inverser le sens', 'Pour finir le parcours en une touche.'],
       ['% de route, % de chemins', 'La part goudronnée et non goudronnée de la boucle.'],
       ['Parcours d’une course', 'Utilise ce tracé à la place du GPX d’une de tes courses.'],
+      ['Partager le parcours', 'Image de la carte et lien vers le GPX, à envoyer par message ou par e-mail.'],
     ],
     settings: [
       ['Fond de carte', 'Sentiers, Relief, Plan IGN, Photo ou OpenStreetMap. Le choix par défaut se fait dans Réglages → Cartes.'],
@@ -342,6 +352,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Le calcul ne connaît pas les fermetures, la chasse ou la boue : vérifie sur place.',
       '« Ouvrir un GPX » permet de modifier un parcours reçu ou téléchargé.',
       'Pour refaire une sortie, ouvre-la dans Activités et touche « GPX » : elle arrive dans « Mes parcours ». Son D+ est recalculé sur le tracé, il peut être plus bas que celui de la montre.',
+      'Le lien d’un parcours partagé reste actif tant que tu ne le retires pas (« Retirer le lien », dans le panneau de partage). Il est mis à jour si tu modifies le parcours puis le partages de nouveau.',
       'Un parcours modifié se renvoie à COROS : supprime d’abord l’ancien dans l’application COROS, elle refuse les doublons.',
     ],
     related: ['maps', 'session', 'races'],

@@ -35,6 +35,8 @@ PUBLIC_PATHS = {
 # Chemins publics par préfixe (jeton secret dans l'adresse).
 PUBLIC_PREFIXES = (
     "/api/calendar/feed/",
+    # Parcours partagés : la page, sa carte et son GPX (jeton secret dans l'adresse).
+    "/api/share/routes/",
 )
 
 PROTECTED_EXACT_PATHS = {

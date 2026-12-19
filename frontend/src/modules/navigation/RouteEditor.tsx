@@ -1,6 +1,6 @@
 /** Éditeur d'un parcours : carte, outils, profil, enregistrement et GPX. */
 
-import { ArrowLeft, Download, Redo2, Trash2, Undo2 } from 'lucide-react'
+import { ArrowLeft, Download, Redo2, Share2, Trash2, Undo2 } from 'lucide-react'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -16,6 +16,8 @@ import { LayerSelect } from './LayerSelect'
 import { PlaceSearch } from './PlaceSearch'
 import { deleteRoute, fetchGpx, saveRoute, type Position, type RouteDraft, type SavedRoute } from './routeApi'
 import { RouteMap } from './RouteMap'
+import { joinLegs } from './routeGeometry'
+import { RouteSharePanel } from './share/RouteSharePanel'
 import { useRouteEditor } from './useRouteEditor'
 
 
@@ -45,6 +47,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
   const [saving, setSaving] = useState(false)
   const [asking, setAsking] = useState<'leave' | 'delete' | null>(null)
   const [raceId, setRaceId] = useState('')
+  const [sharing, setSharing] = useState<string | null>(null)
   // Dernier état enregistré ; un GPX importé n'est pas encore enregistré.
   const [saved, setSaved] = useState(() => (routeId ? { state: editor.present, name } : null))
 
@@ -96,6 +99,10 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
   const save = () => run('Parcours non enregistré', async () => {
     await persist()
     toast({ type: 'success', title: 'Parcours enregistré' })
+  })
+
+  const share = () => run('Partage impossible', async () => {
+    setSharing(await persist())
   })
 
   const download = () => run('Export impossible', async () => {
@@ -218,7 +225,10 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
 
           <section className={CARD} aria-label="Utiliser le parcours">
             <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Utiliser</h2>
-            <button type="button" className={`${TOOL} mt-3 w-full`} disabled={saving || !editor.ready} onClick={() => void download()}>
+            <button type="button" className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--oc-accent)] px-3 text-[14px] font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40" disabled={saving || !editor.ready} onClick={() => void share()}>
+              <Share2 className="h-4 w-4" aria-hidden="true" />Partager le parcours
+            </button>
+            <button type="button" className={`${TOOL} mt-2 w-full`} disabled={saving || !editor.ready} onClick={() => void download()}>
               <Download className="h-4 w-4" aria-hidden="true" />Exporter le GPX
             </button>
             <SendToCorosButton
@@ -255,6 +265,15 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
       <ConfirmDialog open={asking === 'delete'} title="Supprimer ce parcours ?" confirmLabel="Supprimer" tone="danger" busy={saving} onConfirm={() => void remove()} onCancel={() => setAsking(null)}>
         Cette suppression est définitive. Une course qui utilise ce parcours garde son GPX.
       </ConfirmDialog>
+      {sharing && (
+        <RouteSharePanel
+          routeId={sharing}
+          name={name}
+          track={joinLegs(editor.drawn.map(leg => leg.points))}
+          stats={editor.stats}
+          onClose={() => setSharing(null)}
+        />
+      )}
     </div>
   )
 }

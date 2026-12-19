@@ -707,6 +707,13 @@ bash ./scripts/maintenance/shellcheck.sh
    « e.classList » dans le glissement d'inertie de Leaflet (`panBy` à l'image suivante). `core/map/leafletGuard.ts` (chargé par `useBaseLayer`, donc par
    toutes les cartes) fait ignorer `panBy` à une carte retirée. Ne pas retirer : Leaflet 1.9 ne le gère pas.
 
+97. ✅ Badges du jour dans le menu (version 1.30.0, demande de l'athlète) : Plan « Auj. » si une séance reste à faire aujourd'hui (repos, faites et annulées
+   écartées), Activités = sorties arrivées depuis la dernière visite de la page (`opencoach.activities.seenAt` sur l'appareil, posé à la première ouverture :
+   pas de badge pour l'historique), Météo en orange si vigilance (orange ou rouge, pas `info`) aujourd'hui pas encore finie. Règles pures
+   `navigation/liveBadges.ts`, chargement `useLiveBadges.ts` (au retour sur l'app, toutes les 10 min, séance du jour à chaque changement de page,
+   météo Open-Meteo gardée 30 min), réunis par `useMenuBadges(activePage)`. Onglets du téléphone : pastille sur l'icône (`TabBadge`, point seul au-delà de
+   deux signes), point orange sur « Plus » si une alerte est rangée dans le volet.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

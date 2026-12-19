@@ -15,6 +15,7 @@ function renderNavigation(onNavigate = vi.fn(), isAdmin = false) {
     ok: true,
     json: async () => {
       if (url.startsWith('/api/budget')) return { items: [], expiring: [{ entry_id: 'a' }, { entry_id: 'b' }] }
+      if (url.startsWith('/api/training-sessions')) return [{ id: 's1', date: inDays(0), type: 'easy_run', status: 'planned', title: 'Footing', duration_minutes: 45 }]
       if (url.startsWith('/api/races')) return [{ id: 'r1', name: 'Trail test', date: inDays(12), status: 'planned', priority: 'primary', actual_result: { source: 'none' } }]
       return []
     },
@@ -101,10 +102,16 @@ describe('AppNavigation (menu latéral)', () => {
     expect(await sidebar.findByRole('button', { name: 'Nutrition, 2 produits à vérifier (date de péremption)' })).toBeTruthy()
   })
 
+  it('signale la séance du jour sur Plan et l’alerte rangée dans « Plus »', async () => {
+    const sidebar = renderNavigation()
+    expect(await sidebar.findByRole('button', { name: 'Plan, séance prévue aujourd’hui' })).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Plus, une alerte à voir' })).toBeTruthy()
+  })
+
   it('ouvre toutes les pages depuis « Plus » et referme au second appui', async () => {
     const onNavigate = vi.fn()
     renderNavigation(onNavigate)
-    const more = screen.getByRole('button', { name: 'Plus' })
+    const more = screen.getByRole('button', { name: /^Plus/ })
     fireEvent.click(more)
     const sheet = within(screen.getByRole('dialog', { name: 'Toutes les pages' }))
     fireEvent.click(sheet.getByRole('button', { name: 'Budget' }))

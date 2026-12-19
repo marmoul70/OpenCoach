@@ -1,10 +1,15 @@
-/** Infos affichées dans les menus : prochaine course et produits à vérifier. */
+/**
+ * Infos affichées dans les menus : prochaine course, produits à vérifier, et
+ * badges du jour (séance prévue, nouvelles sorties, vigilance météo).
+ */
 
 import type { Page } from '../../app/routes'
 import { useBudget } from '../../core/budget/budgetStore'
 import { useRaces } from '../../modules/races/raceStore'
 import { daysUntil } from '../../modules/races/RacePage/utils'
 import { getNextRace } from '../../modules/races/selectors'
+
+import { useLiveBadges } from './useLiveBadges'
 
 export interface MenuBadge {
   text: string
@@ -16,10 +21,10 @@ export interface MenuBadge {
 
 export type MenuBadges = Partial<Record<Page, MenuBadge>>
 
-export function useMenuBadges(): MenuBadges {
+export function useMenuBadges(activePage: Page): MenuBadges {
   const { races } = useRaces()
   const { budget } = useBudget()
-  const badges: MenuBadges = {}
+  const badges: MenuBadges = { ...useLiveBadges(activePage) }
 
   const race = getNextRace(races)
   if (race) {

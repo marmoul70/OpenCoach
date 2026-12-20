@@ -368,3 +368,13 @@ def test_plan_veille_de_course_et_aujourdhui_indisponible_ecartes(env):
     assert [item["date"] for item in plan_options(env, hard)] == [
         day(offset).isoformat() for offset in (2, 3, 6)
     ]
+
+
+def test_plan_deux_sorties_longues_rapprochees_signalees(env):
+    env.add(0, "long_endurance", "Sortie longue", 140, status="completed")
+    long_run = env.add(6, "long_endurance", "Sortie longue", 120)
+
+    options = {item["date"]: item for item in plan_options(env, long_run)}
+
+    assert "Autre sortie longue à 2 jours d'écart." in options[day(2).isoformat()]["warnings"]
+    assert not any("sortie longue" in text for text in options[day(5).isoformat()]["warnings"])

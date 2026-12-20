@@ -183,6 +183,14 @@ export const GEAR_TOPICS: HelpTopic[] = [
           'La notification ouvrira directement la page de la course.',
         ],
       },
+      {
+        title: 'En le demandant à CoachIA',
+        steps: [
+          'Si CoachIA est installé, demande-lui par exemple « rappelle-moi le 7 février à 9 h l’ouverture des inscriptions », ou de décaler ou supprimer un rappel.',
+          'Il te montre une carte : rien ne change tant que tu n’as pas touché « Appliquer ».',
+          'S’il lui manque la date, il te la demande. Une modification garde la note et la course du rappel.',
+        ],
+      },
     ],
     see: [
       ['À venir', 'Tes rappels du plus proche au plus lointain, avec le temps qu’il reste. Touche une ligne pour la modifier ou la supprimer.'],

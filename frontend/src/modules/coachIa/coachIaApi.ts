@@ -1,6 +1,7 @@
 /** CoachIA : compte IA du compte, conversations et réponses au fil de l'eau. */
 
 import { fetchTodayCheckIn, saveDailyCheckIn } from '../../core/checkin/api'
+import { deleteReminder, fetchReminders, notifyRemindersChanged, saveReminder } from '../reminders/remindersApi'
 
 import { createSseParser } from './sse'
 
@@ -30,7 +31,8 @@ export interface ConversationSummary {
 export interface Proposal {
   id: string
   kind: 'move' | 'exchange' | 'cancel' | 'swap' | 'route' | 'unroute' | 'checkin'
-  /** Vides pour le ressenti du jour. */
+    | 'reminder_new' | 'reminder_edit' | 'reminder_delete'
+  /** Vides pour le ressenti du jour et les rappels. */
   session_id: string
   session_title: string
   session_date: string
@@ -45,6 +47,11 @@ export interface Proposal {
   wellness?: number | null
   illness?: boolean | null
   unavailable?: boolean | null
+  /** Rappel : celui modifié ou supprimé, puis le titre, le jour (AAAA-MM-JJ) et l'heure (HH:MM) voulus. */
+  reminder_id?: string | null
+  reminder_title?: string | null
+  remind_on?: string | null
+  remind_at?: string | null
   state: 'applied' | 'declined' | null
 }
 
@@ -224,6 +231,11 @@ export async function applyProposal(proposal: Proposal): Promise<string | null> 
     await applyCheckIn(proposal)
     return null
   }
+  if (proposal.kind.startsWith('reminder_')) {
+    await applyReminder(proposal)
+    notifyRemindersChanged()
+    return null
+  }
   const session = `/api/training-sessions/${encodeURIComponent(proposal.session_id)}`
   if (proposal.kind === 'route') {
     await request(`${session}/route`, 'Ce parcours ne peut plus être associé.', { ...json({ route_id: proposal.route_id }), method: 'PUT' })
@@ -243,6 +255,26 @@ export async function applyProposal(proposal: Proposal): Promise<string | null> 
   const result = await (await request(`${session}/change`, 'Ce changement n’est plus possible.', json(body))).json() as { watch_manual?: string[] }
   const manual = result.watch_manual ?? []
   return manual.length ? `Pense à retirer « ${manual.join(' », « ')} » de ta montre COROS.` : null
+}
+
+export function isReminderProposal(proposal: Proposal): boolean {
+  return proposal.kind.startsWith('reminder_')
+}
+
+/** Rappel : la page des rappels revérifie tout ; une modification garde la note et la course du rappel. */
+async function applyReminder(proposal: Proposal): Promise<void> {
+  if (proposal.kind === 'reminder_delete') {
+    await deleteReminder(proposal.reminder_id ?? '')
+    return
+  }
+  const values = { title: proposal.reminder_title ?? '', remind_on: proposal.remind_on ?? '', remind_at: proposal.remind_at ?? '09:00' }
+  if (proposal.kind === 'reminder_new') {
+    await saveReminder({ ...values, note: null, race_id: null })
+    return
+  }
+  const current = (await fetchReminders()).find(item => item.id === proposal.reminder_id && !item.sent)
+  if (!current) throw new Error('Ce rappel n’existe plus ou il est déjà parti.')
+  await saveReminder({ ...values, note: current.note, race_id: current.race_id }, current.id)
 }
 
 /** Ressenti du jour : seules les notes proposées changent, zones de douleur et note écrite restent. */

@@ -23,6 +23,13 @@ export interface ReminderDraft {
 
 const BASE = '/api/reminders'
 
+/** Émis quand un rappel change ailleurs que sur sa page (carte de CoachIA). */
+export const REMINDERS_CHANGED_EVENT = 'opencoach:reminders-changed'
+
+export function notifyRemindersChanged(): void {
+  window.dispatchEvent(new Event(REMINDERS_CHANGED_EVENT))
+}
+
 async function request(url: string, fallback: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(url, init)
   if (response.ok) return response

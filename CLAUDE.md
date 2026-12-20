@@ -840,6 +840,12 @@ bash ./scripts/maintenance/shellcheck.sh
    Page `/reminders` (`modules/reminders/`, groupe Gérer du menu), formulaire en `PagePanel` ; « ⋯ » → « Rappel » sur la page d'une course à venir
    (`openNewReminder`, `?new=1&title=…&race=…`).
 
+112. ✅ CoachIA et les rappels (version 1.43.0, demande de l'athlète) : CoachIA peut proposer de **créer, modifier ou supprimer un rappel**.
+   Seule exception au catalogue fermé (la date et le titre viennent de ce que l'athlète a dit) : `[[rappel:nouveau|AAAA-MM-JJ|HH:MM|titre]]`,
+   `[[rappel:<numéro>|…]]`, `[[rappel:<numéro>|supprimer]]`, lus par `ActionCatalog.resolve_reminder` (format, moment à venir à l'heure de Paris,
+   numéro d'un rappel à venir de la liste `ReminderChoice`, titre ≤ 120 caractères, modification sans changement écartée). « Appliquer » passe par
+   `/api/reminders` (une modification garde la note et la course), puis `REMINDERS_CHANGED_EVENT` recharge la page des rappels.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

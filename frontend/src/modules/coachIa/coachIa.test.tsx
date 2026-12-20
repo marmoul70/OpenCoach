@@ -242,6 +242,7 @@ describe('propositions d’actions', () => {
   it('masque les codes, même à moitié reçus', () => {
     expect(hideActionCodes('Voilà.\n[[action:D1-1]]\nFin')).toBe('Voilà.\n\nFin')
     expect(hideActionCodes('Voilà.\n[[acti')).toBe('Voilà.\n')
+    expect(hideActionCodes('Noté.\n[[rappel:nouveau|2027-02-07|09:00|Inscriptions]]')).toBe('Noté.\n')
   })
 
   it('applique par la route habituelle puis note le choix', async () => {
@@ -311,6 +312,46 @@ describe('propositions d’actions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }))
     expect(await screen.findByText('Parcours retiré')).toBeTruthy()
     expect(fetchMock.mock.calls[0]).toEqual(['/api/training-sessions/s1/route', { method: 'DELETE' }])
+  })
+
+  it('crée, modifie ou supprime un rappel par la page des rappels', async () => {
+    const stored = { id: 'rem1', title: 'Inscriptions', note: 'Site du trail', remind_on: '2027-02-07', remind_at: '09:00', race_id: 'race1', race_name: 'Trail', sent: false }
+    const fetchMock = vi.fn((url: string) => Promise.resolve({ ok: true, json: () => Promise.resolve(url === '/api/reminders' ? [stored] : {}) }))
+    vi.stubGlobal('fetch', fetchMock)
+    const changed = vi.fn()
+    window.addEventListener('opencoach:reminders-changed', changed)
+    const base: Proposal = {
+      id: 'Nabc', kind: 'reminder_new', session_id: '', session_title: '', session_date: '', label: 'Créer le rappel « Gels »',
+      target_date: null, swap_key: null, warnings: [], reminder_title: 'Gels', remind_on: '2026-12-24', remind_at: '09:00', state: null,
+    }
+    render(<ToastProvider><ProposalCard proposal={base} messageId={null} onState={vi.fn()} /></ToastProvider>)
+    expect(screen.getByText('Mes rappels')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }))
+    expect(await screen.findByText('Rappel créé')).toBeTruthy()
+    const [postUrl, postInit] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(postUrl).toBe('/api/reminders')
+    expect(postInit.method).toBe('POST')
+    expect(JSON.parse(String(postInit.body))).toEqual(
+      { title: 'Gels', remind_on: '2026-12-24', remind_at: '09:00', note: null, race_id: null },
+    )
+    cleanup()
+    fetchMock.mockClear()
+    // Modification : la note et la course du rappel restent.
+    const edit: Proposal = { ...base, id: 'E1abc', kind: 'reminder_edit', reminder_id: 'rem1', reminder_title: 'Inscriptions', remind_on: '2027-02-06', remind_at: '18:00' }
+    render(<ToastProvider><ProposalCard proposal={edit} messageId={null} onState={vi.fn()} /></ToastProvider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }))
+    expect(await screen.findByText('Rappel modifié')).toBeTruthy()
+    const put = fetchMock.mock.calls.find(call => call[0] === '/api/reminders/rem1') as unknown as [string, RequestInit]
+    expect(put[1].method).toBe('PUT')
+    expect(JSON.parse(String(put[1].body))).toEqual({ title: 'Inscriptions', remind_on: '2027-02-06', remind_at: '18:00', note: 'Site du trail', race_id: 'race1' })
+    cleanup()
+    fetchMock.mockClear()
+    render(<ToastProvider><ProposalCard proposal={{ ...edit, id: 'Z1', kind: 'reminder_delete' }} messageId={null} onState={vi.fn()} /></ToastProvider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }))
+    expect(await screen.findByText('Rappel supprimé')).toBeTruthy()
+    expect(fetchMock.mock.calls[0]).toEqual(['/api/reminders/rem1', { method: 'DELETE' }])
+    expect(changed).toHaveBeenCalledTimes(3)
+    window.removeEventListener('opencoach:reminders-changed', changed)
   })
 
   it('« Non merci » ne change rien au plan', async () => {

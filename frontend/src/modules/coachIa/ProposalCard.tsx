@@ -1,15 +1,15 @@
 /**
  * Carte d'une action proposée par CoachIA. Rien ne change tant que
  * l'athlète n'a pas touché « Appliquer » ; l'action passe alors par les
- * routes habituelles (séances, parcours, ressenti), qui revérifient les règles d'OpenCoach.
+ * routes habituelles (séances, parcours, ressenti, rappels), qui revérifient les règles d'OpenCoach.
  */
 
-import { CalendarClock, Check, Route, Smile, X } from 'lucide-react'
+import { BellRing, CalendarClock, Check, Route, Smile, X } from 'lucide-react'
 import { useState } from 'react'
 
 import { useToast } from '../../components/ui/ToastProvider'
 import { notifyTrainingSessionUpdated } from '../../core/events'
-import { applyProposal, setProposalState, type Proposal } from './coachIaApi'
+import { applyProposal, isReminderProposal, setProposalState, type Proposal } from './coachIaApi'
 
 
 const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
@@ -25,10 +25,15 @@ const DONE: Partial<Record<Proposal['kind'], string>> = {
   checkin: 'Ressenti noté',
   route: 'Parcours associé',
   unroute: 'Parcours retiré',
+  reminder_new: 'Rappel créé',
+  reminder_edit: 'Rappel modifié',
+  reminder_delete: 'Rappel supprimé',
 }
 
 function KindIcon({ kind }: { kind: Proposal['kind'] }) {
-  const Icon = kind === 'checkin' ? Smile : kind === 'route' || kind === 'unroute' ? Route : CalendarClock
+  const Icon = kind === 'checkin' ? Smile
+    : kind === 'route' || kind === 'unroute' ? Route
+      : kind.startsWith('reminder_') ? BellRing : CalendarClock
   return <Icon className="h-4 w-4" aria-hidden="true" />
 }
 
@@ -51,11 +56,15 @@ export function ProposalCard({ proposal, messageId, onState }: {
     setBusy('apply')
     setError(null)
     try {
-      const reminder = await applyProposal(proposal)
-      if (proposal.kind !== 'checkin') notifyTrainingSessionUpdated()
+      const watchNote = await applyProposal(proposal)
+      const reminder = isReminderProposal(proposal)
+      if (proposal.kind !== 'checkin' && !reminder) notifyTrainingSessionUpdated()
       await remember('applied')
-      const done = proposal.kind === 'checkin' ? 'Il compte pour le conseil du jour.' : `« ${proposal.session_title} » : c’est fait.`
-      toast({ type: 'success', title: DONE[proposal.kind] ?? 'Plan modifié', message: reminder ?? done })
+      const done = proposal.kind === 'checkin' ? 'Il compte pour le conseil du jour.'
+        : proposal.kind === 'reminder_delete' ? 'Il ne partira pas.'
+          : reminder ? 'Retrouve-le dans Mes rappels.'
+          : `« ${proposal.session_title} » : c’est fait.`
+      toast({ type: 'success', title: DONE[proposal.kind] ?? 'Plan modifié', message: watchNote ?? done })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Ce changement n’est plus possible.')
     } finally {
@@ -77,7 +86,8 @@ export function ProposalCard({ proposal, messageId, onState }: {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] text-[var(--oc-muted)]">
-            {proposal.session_date ? `${proposal.session_title} · ${shortDay(proposal.session_date)}` : 'Ressenti du jour'}
+            {proposal.session_date ? `${proposal.session_title} · ${shortDay(proposal.session_date)}`
+              : isReminderProposal(proposal) ? 'Mes rappels' : 'Ressenti du jour'}
           </p>
           <p className="text-[15px] font-semibold leading-5 text-[var(--oc-text)]">{proposal.label}</p>
           {proposal.warnings.map(warning => (

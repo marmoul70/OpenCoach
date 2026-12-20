@@ -58,6 +58,8 @@ export const TRACKING_TOPICS: HelpTopic[] = [
         steps: [
           'Les courbes sont téléchargées seules pour les 3 derniers jours.',
           'Pour une sortie plus ancienne, ouvre-la et touche « Récupérer le détail ».',
+          'Au-delà de trois mois environ, COROS ne fournit plus le fichier : exporte-le au format FIT depuis l’application COROS, puis touche « Importer le fichier » sur la page de la sortie. Il complète la sortie sans en créer une autre.',
+          'Un fichier d’une autre sortie (heure de départ ou distance différente) est refusé.',
         ],
       },
     ],

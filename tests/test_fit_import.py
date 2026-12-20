@@ -107,3 +107,88 @@ def test_api_change_le_sport_et_limite_la_liste_a_la_periode():
     assert len(client.get("/api/activities").json()) == 1
     assert client.get("/api/activities/previews?since=2026-12-05").json() == {}
     assert str(activity.id) in client.get("/api/activities/previews?since=2026-11-20").json()
+
+
+def _coros_activity(db, profile, *, start=START, distance_m=3600.0, label="480642937015795717"):
+    activity = Activity(
+        athlete_profile_id=profile.id, provider="coros", provider_activity_id=label,
+        name="Trail", sport_type="Trail", start_at=start.replace(tzinfo=None), distance_m=distance_m,
+    )
+    db.add(activity)
+    db.commit()
+    return activity
+
+
+def _streams(db, activity):
+    return set(db.scalars(select(ActivityStream.stream_type).where(ActivityStream.activity_id == activity.id)).all())
+
+
+def test_fichier_complete_une_sortie_coros_sans_detail():
+    """COROS ne fournit plus le fichier des vieilles sorties : celui exporté de la montre les complète."""
+    from opencoach.services.fit_import import DetailMismatchError, attach_detail_from_file
+
+    db, profile = _db()
+    activity = _coros_activity(db, profile)
+    assert attach_detail_from_file(db, profile.id, activity, _fit(), file_name="trail.fit") == "imported"
+    assert {"heartrate", "distance", "time"} <= _streams(db, activity)
+    assert attach_detail_from_file(db, profile.id, activity, _fit()) == "already"
+    assert len(db.scalars(select(Activity)).all()) == 1  # aucune sortie en plus
+
+    other = _coros_activity(db, profile, start=datetime(2026, 11, 30, 8, 30, tzinfo=timezone.utc), label="autre")
+    try:
+        attach_detail_from_file(db, profile.id, other, _fit())
+        raise AssertionError("le fichier d'une autre sortie doit être refusé")
+    except DetailMismatchError:
+        pass
+    assert _streams(db, other) == set()
+
+
+def test_import_general_complete_la_sortie_existante():
+    db, profile = _db()
+    activity = _coros_activity(db, profile)
+    result = import_fit_activity(db, profile.id, _fit(), file_name="trail.fit")
+    assert result.created is False and result.activity.id == activity.id
+    assert {"heartrate", "distance"} <= _streams(db, activity)
+    # Distance trop différente : même heure mais pas la même sortie, rien n'est ajouté.
+    db2, profile2 = _db()
+    far = _coros_activity(db2, profile2, distance_m=20000.0)
+    import_fit_activity(db2, profile2.id, _fit())
+    assert _streams(db2, far) == set()
+
+
+def test_api_detail_upload():
+    from opencoach.api.app import create_app
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id
+    from opencoach.database.session import get_db
+
+    db, profile = _db()
+    activity = _coros_activity(db, profile)
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile.id
+    client = TestClient(app)
+    url = f"/api/activities/{activity.id}/detail/upload?file_name=trail.fit"
+    assert client.post(url, content=b"pas un fit").status_code == 422
+    assert client.post(url, content=b"").status_code == 422
+    response = client.post(url, content=_fit())
+    assert response.status_code == 200 and response.json() == {"status": "imported"}
+    assert client.post(f"/api/activities/{uuid4()}/detail/upload", content=_fit()).status_code == 404
+
+
+def test_coros_sans_fichier_pour_une_vieille_sortie():
+    from opencoach.integrations.coros.errors import CorosMcpToolError
+    from opencoach.services.coros_activity_details import import_single_activity_detail
+
+    db, profile = _db()
+    activity = _coros_activity(db, profile)
+
+    class Client:
+        def __init__(self, message):
+            self.message = message
+
+        def call_tool(self, *_args, **_kwargs):
+            raise CorosMcpToolError(self.message)
+
+    old = Client(f"L'outil COROS a refusé la requête : COROS did not return a FIT file URL for labelId: {activity.provider_activity_id}")
+    assert import_single_activity_detail(db, profile.id, activity, old) == "unavailable"
+    assert import_single_activity_detail(db, profile.id, activity, Client("Too many requests")) == "quota"

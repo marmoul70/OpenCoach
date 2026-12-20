@@ -846,6 +846,12 @@ bash ./scripts/maintenance/shellcheck.sh
    numéro d'un rappel à venir de la liste `ReminderChoice`, titre ≤ 120 caractères, modification sans changement écartée). « Appliquer » passe par
    `/api/reminders` (une modification garde la note et la course), puis `REMINDERS_CHANGED_EVENT` recharge la page des rappels.
 
+113. ✅ Détail d'une vieille sortie COROS (version 1.43.1) : COROS ne donne plus le fichier FIT des sorties de plus de trois mois environ (réponse
+   « did not return a FIT file URL », vérifiée le 2026-12-20 : début octobre oui, début septembre non). Statut `unavailable` (`NO_FIT_FILE` dans
+   `services/coros_activity_details.py`) au lieu de « limite du jour atteinte ». Le fichier exporté de la montre complète la sortie existante :
+   `POST /api/activities/{id}/detail/upload` (`fit_import.attach_detail_from_file`, même heure à ±10 min et distance à ±15 %, sinon refus), bouton
+   « Importer le fichier » de `MissingDetailNotice` (tous fournisseurs) ; l'import général (`/import-fit`) complète aussi une sortie déjà là sans détail.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -287,6 +287,24 @@ export async function fetchActivityDetailById(activityId: string): Promise<Activ
 
 
 /** Récupère à la demande le détail COROS (fichier de la montre) d'une sortie. */
+/** Complète une sortie avec le fichier exporté de la montre (FIT, GPX ou TCX). */
+export async function uploadActivityDetailFile(activityId: string, file: File): Promise<void> {
+  const response = await fetch(
+    `/api/activities/${encodeURIComponent(activityId)}/detail/upload?file_name=${encodeURIComponent(file.name)}`,
+    { method: 'POST', body: file },
+  )
+  if (!response.ok) {
+    let message = 'Import impossible pour le moment.'
+    try {
+      const body = await response.json()
+      if (typeof body?.detail === 'string') message = body.detail
+    } catch {
+      // réponse sans JSON : message par défaut
+    }
+    throw new Error(message)
+  }
+}
+
 export async function requestActivityDetailImport(activityId: string): Promise<void> {
   const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/detail/fetch`, { method: 'POST' })
   if (!response.ok) {

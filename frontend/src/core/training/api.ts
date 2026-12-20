@@ -569,7 +569,24 @@ export interface RepetitionReview {
 }
 
 
+export interface CoachNote {
+  status: 'success' | 'partial' | 'missed' | string
+  headline: string
+  summary?: string
+  points: string[]
+  nextStep?: string
+  nextSession?: {
+    id: string | null
+    date: string
+    title: string
+    durationMinutes: number | null
+  }
+}
+
+
 export interface SessionDebriefInsights {
+  // Le mot du coach (débriefs validés depuis la 1.47.0).
+  coach?: CoachNote
   context: string[]
   repetitions?: RepetitionReview
   comparison?: string
@@ -653,6 +670,19 @@ interface SessionExecutionDebriefApiResponse {
   analyzed_at: string
 
   insights?: {
+    coach?: {
+      status: string
+      headline: string
+      summary: string | null
+      points: string[]
+      next_step: string | null
+      next_session: {
+        id: string | null
+        date: string
+        title: string
+        duration_minutes: number | null
+      } | null
+    } | null
     context: string[]
     comparison: string | null
     next_step: string | null
@@ -759,6 +789,23 @@ function mapSessionExecutionDebrief(
     insights:
       data.insights
         ? {
+            coach: data.insights.coach
+              ? {
+                  status: data.insights.coach.status,
+                  headline: data.insights.coach.headline,
+                  summary: data.insights.coach.summary ?? undefined,
+                  points: data.insights.coach.points,
+                  nextStep: data.insights.coach.next_step ?? undefined,
+                  nextSession: data.insights.coach.next_session
+                    ? {
+                        id: data.insights.coach.next_session.id,
+                        date: data.insights.coach.next_session.date,
+                        title: data.insights.coach.next_session.title,
+                        durationMinutes: data.insights.coach.next_session.duration_minutes,
+                      }
+                    : undefined,
+                }
+              : undefined,
             context: data.insights.context,
             comparison: data.insights.comparison ?? undefined,
             nextStep: data.insights.next_step ?? undefined,

@@ -206,8 +206,28 @@ class RepetitionReviewResponse(BaseModel):
     summary: str
 
 
+class CoachNextSessionResponse(BaseModel):
+    id: str | None = None
+    date: date
+    title: str
+    duration_minutes: int | None = None
+
+
+class CoachNoteResponse(BaseModel):
+    """Le mot du coach après la séance (débriefs depuis 1.47.0)."""
+
+    status: str
+    headline: str
+    summary: str | None = None
+    points: list[str] = []
+    next_step: str | None = None
+    next_session: CoachNextSessionResponse | None = None
+
+
 class SessionDebriefInsightsResponse(BaseModel):
     """Contexte, comparaison et suite (débriefs depuis le 2026-12-12)."""
+
+    coach: CoachNoteResponse | None = None
 
     context: list[str] = []
     comparison: str | None = None

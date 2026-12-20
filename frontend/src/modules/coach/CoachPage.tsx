@@ -10,6 +10,8 @@ import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { useTrainingSessions } from '../training/trainingStore'
 import { CoachHero } from './CoachPage/CoachHero'
 import { LastWeekCard } from './CoachPage/LastWeekCard'
+import { useWeeklyReview } from './WeeklyReview/useWeeklyReview'
+import { WeeklyReviewCard } from './WeeklyReview/WeeklyReviewCard'
 import { PageContainer } from './CoachPage/parts'
 import { SignalsCard } from './CoachPage/SignalsCard'
 import { WeekCard } from './CoachPage/WeekCard'
@@ -23,6 +25,7 @@ function formatToday(): string {
 export function CoachPage() {
   const { sessions } = useTrainingSessions()
   const { coach, loading, unavailable, error } = useCoachToday()
+  const review = useWeeklyReview()
 
   const header = (
     <header className="mb-4 lg:mb-5">
@@ -67,11 +70,14 @@ export function CoachPage() {
       {header}
       <div className="space-y-3.5 lg:space-y-[18px]">
         <CoachHero coach={coach} others={others} />
+        {/* En début de semaine, le bilan passe juste sous la décision du jour. */}
+        {review?.showOnToday && <WeeklyReviewCard review={review} />}
         <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-[18px]">
           <SignalsCard coach={coach} />
           <WeekCard coach={coach} sessions={sessions} />
         </div>
-        {coach.weeklyDebrief && <LastWeekCard debrief={coach.weeklyDebrief} />}
+        {review && !review.showOnToday && <WeeklyReviewCard review={review} />}
+        {!review && coach.weeklyDebrief && <LastWeekCard debrief={coach.weeklyDebrief} />}
       </div>
     </PageContainer>
   )

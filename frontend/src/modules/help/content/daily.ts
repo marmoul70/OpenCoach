@@ -20,6 +20,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
       ['Meilleur créneau', 'Quand une séance de course reste à faire, le moment le plus agréable de la journée d’après la météo heure par heure (pluie, vent, froid ou chaleur ressentis), avant la nuit.'],
       ['Cette semaine', 'L’anneau extérieur montre le temps déjà fait, l’anneau intérieur les séances validées ; dessous, la durée de chaque jour. Touche la carte pour ouvrir le Plan.'],
       ['Le mot du coach', 'Le résumé du matin : récupération, consigne pour la séance, points à surveiller.'],
+      ['Bilan de la semaine', 'Du dimanche soir au mercredi, la semaine écoulée en une phrase. Touche la carte pour lire le bilan complet sur la page du coach.'],
       ['Objectif principal', 'Ta course la plus importante, les jours qu’il reste et la frise des phases de ta préparation jusqu’au jour J, avec la phase en cours et la sortie longue visée.'],
       ['Météo', 'Le temps du moment. Touche la carte pour les prévisions complètes.'],
       ['Tes chaussures', 'Un anneau par paire : kilomètres faits sur sa durée de vie (800 km si tu ne l’as pas indiquée). Il passe en orange quand la paire arrive en fin de vie. Touche la carte pour ouvrir Matériel.'],
@@ -98,7 +99,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
       ['Forme du jour', 'Ton score sur 100, dans l’anneau. Si les mesures du jour ne sont pas encore arrivées, le coach le dit et s’appuie sur celles de la veille.'],
       ['Pourquoi cette décision ?', 'Une tuile par mesure, avec sa valeur et ta norme : coche si elle est bonne, « ! » orange si elle est à surveiller. Touche une tuile pour lire ce qu’en dit le coach.'],
       ['Cette semaine', 'Séances faites sur le programme, les sept jours (fait, manqué, aujourd’hui, à venir), le temps fait sur le temps prévu et la consigne du coach.'],
-      ['La semaine passée', 'Score sur 100, séances, durée, charge, régularité (à quel point ta semaine a ressemblé au programme), ce qui a marché et ce qui est à corriger, puis ce que le coach a choisi pour la suite.'],
+      ['Bilan de la semaine', 'La semaine écoulée en une phrase et sa place dans la préparation ; « Ce qui progresse » et « À travailler », reliés à ta prochaine course ; « Ton corps » (ressenti et récupération) ; puis « La semaine prochaine » : ce qui change, pourquoi, et une consigne pour les séances qui comptent. Du dimanche soir au mercredi, il passe juste sous la décision du jour. La notification du dimanche l’ouvre.'],
     ],
     tips: [
       'Tu ne valides pas une séance faite ? Elle manque dans le bilan. Pense à associer tes sorties.',

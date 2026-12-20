@@ -9,6 +9,7 @@ import {
   type SessionExecutionDebrief,
 } from '../../../core/training/api'
 
+import { CoachNoteCard } from './CoachNoteCard'
 import { RepetitionPaces } from './RepetitionPaces'
 import {
   getDebriefBadgeClass,
@@ -65,6 +66,22 @@ export function DebriefSection({
 
   if (!debrief) {
     return null
+  }
+
+
+  // Débrief depuis la 1.47.0 : le mot du coach remplace la relecture des chiffres.
+  const coach = debrief.insights?.coach
+  if (coach) {
+    return (
+      <div className="workout-debrief-card space-y-4">
+        <CoachNoteCard note={coach} />
+        {debrief.insights?.repetitions && (
+          <DebriefBlock title="Tes répétitions">
+            <RepetitionPaces review={debrief.insights.repetitions} />
+          </DebriefBlock>
+        )}
+      </div>
+    )
   }
 
 

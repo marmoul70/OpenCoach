@@ -82,7 +82,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Prises d’une sortie longue', 'Dès 1 h 15 de séance, des gouttes placent les prises sous le dessin. Les quantités viennent de tes produits en stock ; s’il en manque, la case le dit.'],
       ['Renforcement', 'Les exercices et leur dose, un par ligne. Touche un exercice pour voir le geste, l’erreur à éviter et le souffle.'],
       ['Comprendre la séance', 'L’objectif, les conseils pour toi (course, allure, forme), le souffle, le terrain et les erreurs à éviter. À droite sur ordinateur, en bas sur téléphone.'],
-      ['Débrief du coach', 'Après validation : objectif respecté ou non, points forts, points d’attention et conseil pour la suite. Avec COROS, il compare aussi l’effet mesuré par la montre au travail prévu.'],
+      ['Débrief du coach', 'Après validation, une carte courte : en une phrase, si la séance a fait son travail ; « À retenir », deux points au plus qui expliquent (relief, froid, réserve, progrès, fatigue) sans répéter les chiffres de la page ; « Pour la suite », une seule chose à faire, avec la prochaine séance à toucher. Le tableau des répétitions reste dessous. Les séances validées avant la version 1.47.0 gardent leur ancien débrief.'],
       ['Ce que tu as pris', 'Compotes, gels et doses de poudre de la séance, retirés de ton stock, et tes glucides par heure.'],
       ['Tes répétitions', 'Pour le seuil 1, le seuil, la VMA et la vitesse : l’allure de chaque répétition face à la cible. Le relief et la chaleur sont pris en compte. Il faut avoir suivi la séance envoyée à la montre (ou appuyé sur « tour » à chaque étape).'],
       ['Prévu et réalisé', 'La comparaison entre le programme et ta sortie.'],

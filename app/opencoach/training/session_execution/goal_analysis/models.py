@@ -138,9 +138,12 @@ class SessionDebriefInsights:
     next_step: str | None = None
     # Allure de chaque répétition (séances à allure imposée).
     repetitions: dict | None = None
+    # Le mot du coach : verdict, à retenir, pour la suite (débriefs depuis 1.47.0).
+    coach: dict | None = None
 
     def to_dict(self) -> dict:
         return {
+            "coach": self.coach,
             "repetitions": self.repetitions,
             "context": list(self.context),
             "comparison": self.comparison,

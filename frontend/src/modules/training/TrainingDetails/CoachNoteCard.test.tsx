@@ -1,0 +1,47 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { CoachNoteCard } from './CoachNoteCard'
+import { DebriefSection } from './DebriefSection'
+import type { SessionExecutionDebrief } from '../../../core/training/api'
+
+const note = {
+  status: 'success',
+  headline: "Le travail d'endurance est fait.",
+  summary: 'Tu as tenu la durée en restant en aisance.',
+  points: ['Premier point.', 'Second point.'],
+  nextStep: 'Dors bien.',
+  nextSession: { id: 's2', date: '2030-03-05', title: 'Endurance facile', durationMinutes: 80 },
+}
+
+afterEach(cleanup)
+
+describe('CoachNoteCard', () => {
+  it('affiche verdict, points numérotés et prochaine séance', () => {
+    const listener = vi.fn()
+    window.addEventListener('popstate', listener)
+    render(<CoachNoteCard note={note} />)
+    expect(screen.getByText('Réussie')).toBeTruthy()
+    expect(screen.getByText("Le travail d'endurance est fait.")).toBeTruthy()
+    expect(screen.getByText('Second point.')).toBeTruthy()
+    expect(screen.getByText('Prochaine séance · mar. 5 · 1 h 20')).toBeTruthy()
+    fireEvent.click(screen.getByText('Endurance facile'))
+    expect(window.location.pathname).toBe('/training/s2')
+    expect(listener).toHaveBeenCalled()
+    window.removeEventListener('popstate', listener)
+  })
+
+  it('garde l’ancien affichage sans mot du coach', () => {
+    const debrief = {
+      objective: 'Endurance',
+      overallStatus: 'compliant',
+      debriefing: 'Ancien texte.',
+      strengths: [],
+      attentionPoints: [],
+      insights: { context: [] },
+    } as unknown as SessionExecutionDebrief
+    render(<DebriefSection loading={false} debrief={debrief} />)
+    expect(screen.getByText('Ancien texte.')).toBeTruthy()
+    expect(screen.queryByText('DÉBRIEF DU COACH')).toBeNull()
+  })
+})

@@ -64,6 +64,8 @@ import {
 
 import { BestSlotCard } from '../widgets/BestSlotCard'
 import { ShoeWearCard } from '../widgets/ShoeWearCard'
+import { useWeeklyReview } from '../coach/WeeklyReview/useWeeklyReview'
+import { WeeklyReviewTeaser } from '../coach/WeeklyReview/WeeklyReviewCard'
 
 import {
   CoachWord,
@@ -101,6 +103,9 @@ export function TodayPage({
     coach,
     loading: coachLoading,
   } = useCoachToday()
+
+  // Bilan de la semaine : du dimanche soir au mercredi.
+  const weeklyReview = useWeeklyReview()
 
   const {
     sessions,
@@ -213,6 +218,12 @@ export function TodayPage({
         </div>
 
         <div className="contents lg:flex lg:flex-col lg:gap-5">
+          {weeklyReview?.showOnToday && (
+            <div className="order-3">
+              <WeeklyReviewTeaser review={weeklyReview} onOpen={onOpenCoach} />
+            </div>
+          )}
+
           <div className="order-3">
             <CoachWord
               lines={coach?.briefing ?? []}

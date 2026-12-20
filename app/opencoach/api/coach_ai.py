@@ -53,6 +53,8 @@ class SettingsPayload(BaseModel):
 class PagePayload(BaseModel):
     kind: Literal["session", "activity", "race", "page"]
     id: str | None = Field(default=None, max_length=64)
+    # Sortie : fournisseur de l'adresse /activities/<fournisseur>/<identifiant>.
+    provider: str | None = Field(default=None, max_length=20)
     path: str | None = Field(default=None, max_length=200)
 
 

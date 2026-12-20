@@ -1,0 +1,247 @@
+/**
+ * Réglages → CoachIA : chaque athlète branche, s'il le veut, son propre
+ * compte IA (abonnement Claude ou clé API Anthropic). Le secret part chiffré
+ * sur le serveur et n'est jamais réaffiché.
+ */
+
+import { useEffect, useState, type FormEvent } from 'react'
+
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { useToast } from '../../components/ui/ToastProvider'
+import {
+  checkCoachIaAccount,
+  deleteAllConversations,
+  deleteCoachIaSettings,
+  saveCoachIaSettings,
+  type CoachIaModel,
+  type CoachIaProvider,
+  type CoachIaStatus,
+} from '../coachIa/coachIaApi'
+import { useCoachIaStatus } from '../coachIa/useCoachIaStatus'
+
+
+const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
+const PRIMARY = 'inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50'
+const SECONDARY = 'inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
+const DANGER = 'inline-flex min-h-11 items-center justify-center rounded-full px-4 text-[14px] font-semibold text-[var(--oc-danger)] transition hover:bg-[var(--oc-danger-soft)] disabled:opacity-50'
+
+const PROVIDERS: { id: CoachIaProvider, label: string, description: string, prefix: string }[] = [
+  {
+    id: 'subscription',
+    label: 'Abonnement Claude',
+    description: 'Ton abonnement Claude Pro ou Max, sans coût en plus. Les réponses comptent dans tes limites d’usage.',
+    prefix: 'sk-ant-oat',
+  },
+  {
+    id: 'api_key',
+    label: 'Clé API Anthropic',
+    description: 'Payée à l’usage sur ton compte Anthropic (console). Quelques centimes par discussion.',
+    prefix: 'sk-ant-api',
+  },
+]
+
+const MODELS: { id: CoachIaModel, label: string, description: string }[] = [
+  { id: 'opus', label: 'Opus', description: 'Le plus fin' },
+  { id: 'sonnet', label: 'Sonnet', description: 'Rapide' },
+  { id: 'haiku', label: 'Haiku', description: 'Le plus léger' },
+]
+
+function providerAvailable(status: CoachIaStatus, provider: CoachIaProvider): boolean {
+  return provider === 'subscription' ? status.subscription_available : status.api_key_available
+}
+
+export function CoachIaSection() {
+  const status = useCoachIaStatus()
+  if (status === null) return <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>
+  if (!status.installed) {
+    return (
+      <div className={CARD}>
+        <p className="text-[15px] font-semibold text-[var(--oc-text)]">CoachIA n’est pas installé</p>
+        <p className="mt-1 text-[14px] leading-5 text-[var(--oc-muted)]">
+          Ce serveur fonctionne sans IA. L’administrateur peut ajouter CoachIA avec l’option <code>--ia</code> du script d’installation.
+        </p>
+      </div>
+    )
+  }
+  return <CoachIaSettings status={status} />
+}
+
+function CoachIaSettings({ status }: { status: CoachIaStatus }) {
+  const { toast } = useToast()
+  const [provider, setProvider] = useState<CoachIaProvider>(status.provider ?? (status.subscription_available ? 'subscription' : 'api_key'))
+  const [model, setModel] = useState<CoachIaModel>(status.model ?? 'opus')
+  const [secret, setSecret] = useState('')
+  const [busy, setBusy] = useState<null | 'save' | 'test' | 'unplug' | 'erase'>(null)
+  const [confirm, setConfirm] = useState<null | 'unplug' | 'erase'>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (status.provider) setProvider(status.provider)
+    if (status.model) setModel(status.model)
+  }, [status.provider, status.model])
+
+  const current = PROVIDERS.find(item => item.id === provider)!
+  const keepsSecret = status.configured && status.provider === provider
+  const available = providerAvailable(status, provider)
+
+  async function save(event: FormEvent) {
+    event.preventDefault()
+    setError(null)
+    setBusy('save')
+    try {
+      await saveCoachIaSettings({ provider, model, actions_enabled: status.actions_enabled || !status.configured, secret: secret.trim() || undefined })
+      setSecret('')
+      toast({ type: 'success', title: 'CoachIA est branché', message: 'Touche « Tester » pour vérifier ton compte.' })
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Réglage non enregistré.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function test() {
+    setError(null)
+    setBusy('test')
+    try {
+      const result = await checkCoachIaAccount()
+      if (result.ok) toast({ type: 'success', title: 'Compte vérifié', message: 'CoachIA répond avec ton compte.' })
+      else toast({ type: 'error', title: 'Le test a échoué', message: result.message ?? 'Vérifie ton jeton ou ta clé.' })
+    } catch (reason) {
+      toast({ type: 'error', title: 'Le test a échoué', message: reason instanceof Error ? reason.message : 'Test impossible.' })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function unplug() {
+    setBusy('unplug')
+    try {
+      await deleteCoachIaSettings()
+      setConfirm(null)
+      toast({ type: 'success', title: 'Compte IA débranché', message: 'Ton jeton ou ta clé est effacé du serveur.' })
+    } catch (reason) {
+      toast({ type: 'error', title: 'Action impossible', message: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function erase() {
+    setBusy('erase')
+    try {
+      const deleted = await deleteAllConversations()
+      setConfirm(null)
+      toast({ type: 'success', title: 'Conversations effacées', message: deleted > 1 ? `${deleted} conversations effacées.` : deleted === 1 ? 'Une conversation effacée.' : 'Il n’y en avait aucune.' })
+    } catch (reason) {
+      toast({ type: 'error', title: 'Action impossible', message: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <form onSubmit={save} className={`${CARD} space-y-4`}>
+        <div>
+          <p className="text-[15px] font-semibold text-[var(--oc-text)]">Ton compte IA</p>
+          <p className="mt-1 text-[14px] leading-5 text-[var(--oc-muted)]">
+            {status.configured
+              ? `Branché : ${PROVIDERS.find(item => item.id === status.provider)?.label ?? ''}, modèle ${MODELS.find(item => item.id === status.model)?.label ?? ''}.`
+              : 'Pas encore branché. CoachIA utilise ton propre compte : personne d’autre ne s’en sert.'}
+          </p>
+        </div>
+
+        <fieldset className="space-y-2">
+          <legend className="pb-1 text-[13px] font-semibold uppercase tracking-[0.06em] text-[var(--oc-muted)]">Mode</legend>
+          {PROVIDERS.map(item => {
+            const enabled = providerAvailable(status, item.id)
+            const selected = provider === item.id
+            return (
+              <label key={item.id} className={`flex cursor-pointer gap-3 rounded-[12px] border p-3 ${selected ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)]' : 'border-[var(--oc-border)]'}`}>
+                <input type="radio" name="coach-ia-provider" value={item.id} checked={selected} onChange={() => { setProvider(item.id); setSecret('') }} className="mt-1 h-4 w-4 accent-[var(--oc-accent)]" />
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-semibold text-[var(--oc-text)]">{item.label}</span>
+                  <span className="block text-[13px] leading-5 text-[var(--oc-muted)]">{item.description}</span>
+                  {!enabled && <span className="mt-1 block text-[13px] leading-5 text-[var(--oc-warning)]">Pas disponible sur ce serveur pour l’instant : l’administrateur doit l’installer.</span>}
+                </span>
+              </label>
+            )
+          })}
+        </fieldset>
+
+        <div className="space-y-1.5">
+          <label htmlFor="coach-ia-secret" className="block text-[14px] font-semibold text-[var(--oc-text)]">
+            {provider === 'subscription' ? 'Jeton de ton abonnement' : 'Clé API'}
+          </label>
+          <input
+            id="coach-ia-secret"
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            value={secret}
+            onChange={event => setSecret(event.target.value)}
+            placeholder={keepsSecret ? 'Laisse vide pour garder l’actuel' : `Commence par ${current.prefix}…`}
+            className="min-h-11 w-full rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[16px] text-[var(--oc-text)] outline-none placeholder:text-[var(--oc-muted)] focus:border-[var(--oc-accent)]"
+          />
+          <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
+            {provider === 'subscription'
+              ? <>Sur un ordinateur où Claude Code est installé, lance <code>claude setup-token</code>, connecte-toi, puis colle ici le jeton affiché.</>
+              : <>Crée une clé dans la console Anthropic (platform.claude.com), rubrique « API keys », puis colle-la ici.</>}
+            {' '}Il est chiffré sur le serveur et n’est jamais réaffiché.
+          </p>
+        </div>
+
+        <fieldset>
+          <legend className="pb-1.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-[var(--oc-muted)]">Modèle</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {MODELS.map(item => (
+              <label key={item.id} className={`flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-[12px] border px-2 py-2 text-center ${model === item.id ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)]' : 'border-[var(--oc-border)]'}`}>
+                <input type="radio" name="coach-ia-model" value={item.id} checked={model === item.id} onChange={() => setModel(item.id)} className="sr-only" />
+                <span className="text-[14px] font-semibold text-[var(--oc-text)]">{item.label}</span>
+                <span className="text-[13px] text-[var(--oc-muted)]">{item.description}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" className={PRIMARY} disabled={busy !== null || !available || (!keepsSecret && !secret.trim())}>
+            {busy === 'save' ? 'Enregistrement…' : 'Enregistrer'}
+          </button>
+          {status.configured && (
+            <button type="button" className={SECONDARY} disabled={busy !== null} onClick={() => void test()}>
+              {busy === 'test' ? 'Test en cours…' : 'Tester'}
+            </button>
+          )}
+          {status.configured && (
+            <button type="button" className={DANGER} disabled={busy !== null} onClick={() => setConfirm('unplug')}>Débrancher</button>
+          )}
+        </div>
+      </form>
+
+      <div className={CARD}>
+        <p className="text-[15px] font-semibold text-[var(--oc-text)]">Ce que CoachIA peut faire</p>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] leading-5 text-[var(--oc-muted)]">
+          <li>Lire ton profil, ta forme, ton ressenti, tes séances, tes sorties et tes courses pour te répondre.</li>
+          <li>Expliquer et conseiller. Ton plan reste celui du coach d’OpenCoach : CoachIA ne change rien tout seul.</li>
+          <li>Jamais : toucher au code, aux réglages, aux comptes ou aux données des autres.</li>
+        </ul>
+      </div>
+
+      <div className={CARD}>
+        <p className="text-[15px] font-semibold text-[var(--oc-text)]">Tes conversations</p>
+        <p className="mt-1 text-[14px] leading-5 text-[var(--oc-muted)]">Gardées sur ce serveur et dans ses sauvegardes, comme le reste de tes données.</p>
+        <button type="button" className={`${DANGER} mt-2 -ml-4`} disabled={busy !== null} onClick={() => setConfirm('erase')}>Effacer mes conversations</button>
+      </div>
+
+      <ConfirmDialog open={confirm === 'unplug'} title="Débrancher ton compte IA ?" confirmLabel="Débrancher" tone="danger" busy={busy === 'unplug'} onConfirm={() => void unplug()} onCancel={() => setConfirm(null)}>
+        Ton jeton ou ta clé est effacé du serveur. Tes conversations restent.
+      </ConfirmDialog>
+      <ConfirmDialog open={confirm === 'erase'} title="Effacer toutes tes conversations ?" confirmLabel="Tout effacer" tone="danger" busy={busy === 'erase'} onConfirm={() => void erase()} onCancel={() => setConfirm(null)}>
+        Toutes tes conversations avec CoachIA seront effacées pour de bon.
+      </ConfirmDialog>
+    </div>
+  )
+}

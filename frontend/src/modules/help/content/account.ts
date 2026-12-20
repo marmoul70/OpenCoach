@@ -1,4 +1,4 @@
-import { Activity, Bell, CalendarDays, FileArchive, HeartPulse, Link2, Map, MapPin, SunMoon, UserRound } from 'lucide-react'
+import { Activity, Bell, CalendarDays, FileArchive, HeartPulse, Link2, Map, MapPin, MessageCircle, SunMoon, UserRound } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -249,6 +249,50 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       'Fais-le plutôt sur un ordinateur : le fichier peut être lourd.',
     ],
     related: ['activities', 'season'],
+  },
+  {
+    id: 'coachia',
+    label: 'CoachIA',
+    description: 'Discuter avec une IA qui connaît ton entraînement.',
+    group: settings,
+    icon: MessageCircle,
+    path: '/settings?section=coachia',
+    intro: 'CoachIA est une discussion facultative avec Claude, l’IA d’Anthropic, branchée sur ton propre compte. Il connaît ton profil, ta forme, tes séances, tes sorties et tes courses, explique et conseille. Ton plan reste celui du coach d’OpenCoach.',
+    see: [
+      ['Bouton « CoachIA »', 'En bas à gauche de toutes les pages. Il ouvre la discussion dans un panneau.'],
+      ['Page ouverte', 'Depuis une séance, une sortie ou une course, CoachIA sait de laquelle tu parles.'],
+      ['Mes conversations', 'Reprends ou efface une ancienne conversation.'],
+    ],
+    guides: [
+      {
+        title: 'Brancher ton abonnement Claude',
+        steps: [
+          'Sur un ordinateur où Claude Code est installé, lance « claude setup-token » et connecte-toi.',
+          'Dans Réglages → CoachIA, choisis « Abonnement Claude » et colle le jeton affiché (il commence par sk-ant-oat).',
+          'Touche « Enregistrer », puis « Tester ».',
+        ],
+      },
+      {
+        title: 'Brancher une clé API',
+        steps: [
+          'Crée une clé dans la console Anthropic, rubrique « API keys ».',
+          'Dans Réglages → CoachIA, choisis « Clé API Anthropic », colle la clé, puis « Enregistrer » et « Tester ».',
+        ],
+      },
+    ],
+    settings: [
+      ['Mode', 'Abonnement Claude (dans tes limites d’usage) ou clé API (payée à l’usage).'],
+      ['Modèle', 'Opus, le plus fin ; Sonnet, rapide ; Haiku, le plus léger.'],
+      ['Débrancher', 'Efface ton jeton ou ta clé du serveur. Tes conversations restent.'],
+      ['Effacer mes conversations', 'Efface toutes tes conversations pour de bon.'],
+    ],
+    tips: [
+      'CoachIA n’existe que si le serveur a été installé avec l’option --ia. Sans compte branché, le bouton t’amène ici.',
+      'Chaque athlète branche son propre compte, s’il le veut. Ton jeton est chiffré et jamais réaffiché.',
+      'CoachIA ne change rien tout seul et ne touche jamais au code, aux réglages ni aux comptes.',
+      'Tes conversations sont gardées sur le serveur et dans ses sauvegardes.',
+    ],
+    related: ['coach'],
   },
   {
     id: 'notification-settings',

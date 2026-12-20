@@ -795,6 +795,14 @@ bash ./scripts/maintenance/shellcheck.sh
    jeton en champ mot de passe jamais réaffiché, modèle, Tester, Débrancher, « Effacer mes conversations ». Ne jamais nommer un composant `CoachAIChat`
    (garde-fou de `tests/test_architecture_ai_independence.py`). Activé sur la VM le 2026-12-20 (`OPENCOACH_IA_ENABLED=1` dans `.env`, à remplacer par `--ia` à l'étape 4).
 
+107. ✅ Brancher son abonnement Claude sans terminal (version 1.38.0, demande de l'athlète) : Réglages → CoachIA → « Me connecter à Claude ».
+   Le serveur lance `claude setup-token` dans un pseudo-terminal (`integrations/coach_ai/subscription_login.py` : dossier temporaire vide, terminal de
+   2 000 colonnes, `BROWSER=/bin/false`), lit le lien de connexion, l'athlète se connecte à Claude dans son navigateur et recopie le code
+   (`settings/CoachIaLogin.tsx`) ; le jeton lu dans la sortie est enregistré chiffré, **jamais renvoyé** (`POST /api/coach-ai/subscription/login`,
+   `.../login/finish`, `DELETE .../login`). Un parcours par compte, en mémoire (un seul processus uvicorn), arrêté au bout de 10 minutes ou après
+   un code refusé. Dépend de ce qu'affiche Claude Code : si une mise à jour le casse, « Ou colle un jeton d'abonnement » reste en secours.
+   Testé avec un faux `claude` qui imite l'affichage réel (liens OSC 8, curseur à la place des espaces).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

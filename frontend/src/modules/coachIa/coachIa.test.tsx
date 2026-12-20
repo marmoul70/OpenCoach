@@ -156,7 +156,7 @@ describe('bouton et réglages', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     render(<ToastProvider><CoachIaSection /></ToastProvider>)
-    const field = await screen.findByLabelText('Jeton de ton abonnement') as HTMLInputElement
+    const field = await screen.findByLabelText('Ou colle un jeton d’abonnement') as HTMLInputElement
     expect(field.type).toBe('password')
     fireEvent.change(field, { target: { value: 'sk-ant-oat-test' } })
     fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
@@ -169,5 +169,24 @@ describe('bouton et réglages', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ ...installed, installed: false }) }))
     render(<ToastProvider><CoachIaSection /></ToastProvider>)
     expect(await screen.findByText('CoachIA n’est pas installé')).toBeTruthy()
+  })
+
+  it('branche l’abonnement avec le code donné par Claude', async () => {
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith('/subscription/login') && init?.method === 'POST') return Promise.resolve({ ok: true, json: () => Promise.resolve({ url: 'https://claude.ai/oauth/authorize?abc' }) })
+      if (url.endsWith('/subscription/login/finish')) return Promise.resolve({ ok: true, json: () => Promise.resolve(installed) })
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ ...installed, configured: false, provider: null, model: null }) })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<ToastProvider><CoachIaSection /></ToastProvider>)
+    fireEvent.click(await screen.findByRole('button', { name: 'Me connecter à Claude' }))
+    const link = await screen.findByRole('link', { name: /Ouvrir la connexion Claude/ })
+    expect(link.getAttribute('href')).toBe('https://claude.ai/oauth/authorize?abc')
+    expect(link.getAttribute('rel')).toContain('noopener')
+    fireEvent.change(screen.getByLabelText('2. Colle le code affiché par Claude'), { target: { value: 'abc#def' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Valider' }))
+    expect(await screen.findByText('Abonnement branché')).toBeTruthy()
+    const finish = fetchMock.mock.calls.find(call => call[0].endsWith('/finish'))!
+    expect(JSON.parse(String(finish[1]!.body))).toEqual({ code: 'abc#def', model: 'opus' })
   })
 })

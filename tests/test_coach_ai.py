@@ -327,3 +327,80 @@ def test_cle_api_refus():
     with pytest.raises(CoachAIError) as error:
         list(provider.stream(system="", messages=[ChatMessage("user", "x")], model="sonnet"))
     assert error.value.kind == "refusal"
+
+
+# --- Connexion à l'abonnement depuis OpenCoach (faux « claude setup-token ») ---
+
+FAKE_TOKEN = "sk-ant-oat01-" + "Ab3_x-" * 15
+
+SETUP_TOKEN_SCRIPT = r'''
+import sys
+assert sys.argv[1:] == ["setup-token"], sys.argv
+out = sys.stdout
+url = "https://claude.ai/oauth/authorize?FAUXLIEN123"
+out.write("\x1b[1mWelcome\x1b[1Cto\x1b[1CClaude\x1b[1CCode\x1b[0m\r\n")
+out.write("Browser didn't open? Use the url below\r\n")
+out.write("\x1b]8;id=1;" + url + "\x1b\\" + url + "\x1b]8;;\x1b\\\r\n")
+out.write("Paste\x1b[1Ccode\x1b[1Chere\x1b[1Cif\x1b[1Cprompted\r\n> ")
+out.flush()
+code = sys.stdin.readline().strip()
+if code == "bon#code":
+    out.write("\r\n\x1b[32mToken created\x1b[0m\r\nYour OAuth token:\r\n\r\n" + TOKEN + "\x1b[1CStore\x1b[1Cit\r\n")
+    out.flush()
+else:
+    out.write("\r\nOAuth error: invalid code\r\n")
+    out.flush()
+    sys.exit(1)
+'''
+
+
+@pytest.fixture
+def fake_setup_token(tmp_path, monkeypatch):
+    script = tmp_path / "claude"
+    script.write_text(f"#!{sys.executable}\nTOKEN = {FAKE_TOKEN!r}\n" + SETUP_TOKEN_SCRIPT)
+    script.chmod(0o700)
+    monkeypatch.setenv("OPENCOACH_IA_CLAUDE_BIN", str(script))
+    return script
+
+
+def test_lecture_du_lien_et_du_jeton():
+    from opencoach.integrations.coach_ai.subscription_login import find_token, find_url
+
+    raw = "\x1b]8;id=1;https://claude.ai/oauth/authorize?abc\x1b\\https://claude.ai/oauth/authorize?abc\x1b]8;;\x1b\\"
+    assert find_url(raw) == "https://claude.ai/oauth/authorize?abc"
+    assert find_token("Token:\x1b[1C" + FAKE_TOKEN + "\x1b[1CStore") == FAKE_TOKEN
+    assert find_token("rien ici") is None
+
+
+def test_connexion_abonnement_depuis_opencoach(setup, fake_setup_token):
+    started = setup.client.post("/api/coach-ai/subscription/login")
+    assert started.status_code == 200
+    assert started.json() == {"url": "https://claude.ai/oauth/authorize?FAUXLIEN123"}
+    finished = setup.client.post("/api/coach-ai/subscription/login/finish", json={"code": "bon#code", "model": "haiku"})
+    assert finished.status_code == 200
+    body = finished.json()
+    assert body["configured"] and body["provider"] == "subscription" and body["model"] == "haiku"
+    # Le jeton n'est jamais renvoyé, mais il est bien enregistré, chiffré.
+    assert FAKE_TOKEN not in finished.text
+    stored = setup.db.scalars(select(CoachAISettings)).one()
+    assert FAKE_TOKEN.encode() not in stored.encrypted_secret
+    account = coach_settings.load_account(setup.db, setup.people[0][0].id)
+    assert account.secret == FAKE_TOKEN
+
+
+def test_connexion_abonnement_code_refuse(setup, fake_setup_token):
+    assert setup.client.post("/api/coach-ai/subscription/login").status_code == 200
+    refused = setup.client.post("/api/coach-ai/subscription/login/finish", json={"code": "mauvais"})
+    assert refused.status_code == 400
+    assert "refusé" in refused.json()["detail"]
+    # Le parcours est terminé : il faut le relancer.
+    again = setup.client.post("/api/coach-ai/subscription/login/finish", json={"code": "bon#code"})
+    assert again.status_code == 400 and "expiré" in again.json()["detail"]
+    assert setup.db.scalars(select(CoachAISettings)).all() == []
+
+
+def test_connexion_abonnement_annulee(setup, fake_setup_token):
+    assert setup.client.post("/api/coach-ai/subscription/login").status_code == 200
+    assert setup.client.delete("/api/coach-ai/subscription/login").status_code == 204
+    late = setup.client.post("/api/coach-ai/subscription/login/finish", json={"code": "bon#code"})
+    assert late.status_code == 400

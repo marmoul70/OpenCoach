@@ -134,10 +134,12 @@ def test_api_reservee_a_l_admin_et_sans_jeton(tmp_path, monkeypatch):
 
     system = FakeSystem(tmp_path)
     monkeypatch.setattr(tunnel, "TunnelSystem", lambda: system)
+    from opencoach.api.admin_tunnel import router
+
+    # Toutes les routes passent par require_admin.
+    assert any(dependency.dependency is require_admin for dependency in router.dependencies)
     app = create_app()
     client = TestClient(app)
-    assert client.get("/api/admin/tunnel").status_code in (401, 403)
-
     app.dependency_overrides[require_admin] = lambda: None
     assert client.get("/api/admin/tunnel").json()["has_token"] is False
     assert client.put("/api/admin/tunnel/token", json={"token": "n'importe quoi"}).status_code == 422

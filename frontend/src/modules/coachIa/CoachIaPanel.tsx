@@ -24,7 +24,7 @@ import { hideActionCodes, limitsLabel, suggestions } from './chatText'
 import { Markdown } from './markdown'
 import { pageContext, pageLabel } from './pageContext'
 import { ProposalCard } from './ProposalCard'
-import { useKeyboardInset } from './useKeyboardInset'
+import { useKeyboardArea } from './useKeyboardInset'
 
 
 export interface UiMessage {
@@ -59,7 +59,7 @@ export function CoachIaPanel({ open, onClose, status }: { open: boolean, onClose
   const abortRef = useRef<AbortController | null>(null)
   const endRef = useRef<HTMLDivElement | null>(null)
   const fieldRef = useRef<HTMLTextAreaElement | null>(null)
-  const keyboard = useKeyboardInset(open && focused)
+  const keyboard = useKeyboardArea(open && focused)
   const context = pageContext(window.location)
 
   useEffect(() => {
@@ -158,11 +158,11 @@ export function CoachIaPanel({ open, onClose, status }: { open: boolean, onClose
   const quota = limitsLabel(limits)
 
   return (
-    <SidePanel open={open} onClose={onClose} title="CoachIA" eyebrow="Discussion">
+    <SidePanel open={open} onClose={onClose} title="CoachIA" eyebrow="Discussion" fitTo={keyboard}>
       {!status.configured ? (
         <SetupInvite onOpenSettings={() => { onClose(); openSettings() }} />
       ) : (
-        <div className="flex h-full min-h-0 flex-col" style={keyboard ? { paddingBottom: keyboard } : undefined}>
+        <div className="flex h-full min-h-0 flex-col">
           <div className="flex shrink-0 items-center justify-between gap-2 pb-2">
             <button type="button" onClick={startNew} className="oc-tap flex min-h-11 items-center gap-1.5 rounded-[10px] px-2 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-accent-soft)]">
               <MessageCirclePlus className="h-4 w-4" aria-hidden="true" />

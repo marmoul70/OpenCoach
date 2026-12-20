@@ -791,7 +791,8 @@ bash ./scripts/maintenance/shellcheck.sh
    `useCoachIaStatus.ts` (relu à l'événement `COACH_IA_CHANGED`). Discussion dans un `SidePanel` (`CoachIaPanel.tsx`) : réponse au fil de l'eau lue par `fetch`
    (`sse.ts`, `coachIaApi.ts`, EventSource ne sait pas envoyer de POST), bouton d'arrêt, suggestions selon la page, page ouverte envoyée (`pageContext.ts` :
    séance, course, sortie par fournisseur + identifiant), ligne du quota de l'abonnement, « Mes conversations » dans un second panneau, clavier de l'iPhone
-   suivi par `visualViewport` (`useKeyboardInset.ts`). Mise en forme des réponses en éléments React, **jamais de HTML brut** (`markdown.tsx`, `markdownBlocks.ts`).
+   suivi par `visualViewport` (`useKeyboardInset.ts`, 1.40.3 : panneau posé sur la zone visible, prop `fitTo` de `SidePanel`, fond prolongé sous le clavier ; une marge
+   en bas ne suffit pas, Safari fait défiler la zone visible). Mise en forme des réponses en éléments React, **jamais de HTML brut** (`markdown.tsx`, `markdownBlocks.ts`).
    Sans compte branché, le panneau invite à Réglages → CoachIA (`settings/CoachIaSection.tsx`, rubrique visible seulement avec `--ia`) : mode abonnement ou clé API,
    jeton en champ mot de passe jamais réaffiché, modèle, Tester, Débrancher, « Effacer mes conversations ». Ne jamais nommer un composant `CoachAIChat`
    (garde-fou de `tests/test_architecture_ai_independence.py`). Activé sur la VM le 2026-12-20 (`OPENCOACH_IA_ENABLED=1` dans `.env`, à remplacer par `--ia` à l'étape 4).

@@ -11,7 +11,7 @@ import { Markdown } from './markdown'
 import { parseBlocks } from './markdownBlocks'
 import { pageContext, pageLabel } from './pageContext'
 import { createSseParser } from './sse'
-import { keyboardInset } from './useKeyboardInset'
+import { keyboardArea } from './useKeyboardInset'
 import { resetCoachIaStatus } from './useCoachIaStatus'
 
 
@@ -123,8 +123,10 @@ describe('petits calculs', () => {
   })
 
   it('ne prend pas la barre du navigateur pour un clavier', () => {
-    expect(keyboardInset(800, { height: 760, offsetTop: 0 })).toBe(0)
-    expect(keyboardInset(800, { height: 460, offsetTop: 0 })).toBe(340)
+    expect(keyboardArea(800, { height: 760, offsetTop: 0 })).toBeNull()
+    expect(keyboardArea(800, { height: 460, offsetTop: 0 })).toEqual({ top: 0, height: 460 })
+    // Safari a fait défiler la zone visible : le panneau la suit.
+    expect(keyboardArea(800, { height: 460, offsetTop: 210.4 })).toEqual({ top: 210, height: 460 })
   })
 })
 

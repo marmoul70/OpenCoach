@@ -20,8 +20,16 @@ interface SidePanelProps {
   onClose: () => void
   /** `bottom` : volet qui monte du bas (menu mobile) ; se ferme aussi en le tirant vers le bas. */
   placement?: 'right' | 'bottom'
+  /**
+   * Zone visible de l'écran (clavier de l'iPhone ouvert) : le panneau s'y cale. Son fond
+   * continue sous le clavier, translucide, pour ne pas laisser voir la page derrière.
+   */
+  fitTo?: { top: number, height: number } | null
   children: ReactNode
 }
+
+// Fond prolongé sous le clavier : plus haut que n'importe quel clavier.
+const UNDER_KEYBOARD_PX = 600
 
 
 const SIDE_PANEL_ANIMATION_MS = 280
@@ -37,6 +45,7 @@ export function SidePanel({
   eyebrow = 'Détail',
   onClose,
   placement = 'right',
+  fitTo = null,
   children,
 }: SidePanelProps) {
   const [
@@ -345,6 +354,13 @@ export function SidePanel({
             ? 'translate-x-0 translate-y-0'
             : fromBottom ? 'translate-y-full' : 'translate-x-full',
         ].join(' ')}
+        style={fitTo && !fromBottom ? {
+          top: fitTo.top,
+          bottom: 'auto',
+          height: fitTo.height + UNDER_KEYBOARD_PX,
+          maxHeight: 'none',
+          paddingBottom: UNDER_KEYBOARD_PX,
+        } : undefined}
       >
         {fromBottom ? (
           <header
@@ -478,6 +494,7 @@ export function SidePanel({
             sm:px-4
             sm:py-4
           "
+          style={fitTo && !fromBottom ? { paddingBottom: '0.75rem' } : undefined}
         >
           {children}
         </div>

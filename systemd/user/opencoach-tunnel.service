@@ -1,0 +1,16 @@
+[Unit]
+Description=Tunnel Cloudflare (OpenCoach, Administration → Accès internet)
+After=network-online.target
+# Pas de jeton enregistré : rien à lancer.
+ConditionPathExists=%h/.config/opencoach/tunnel-token
+
+[Service]
+Type=simple
+# Mesures locales seulement : /ready dit si le tunnel est connecté.
+ExecStart=%h/.local/bin/cloudflared --no-autoupdate tunnel --metrics 127.0.0.1:20251 run --token-file %h/.config/opencoach/tunnel-token
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

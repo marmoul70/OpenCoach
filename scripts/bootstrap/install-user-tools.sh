@@ -175,6 +175,26 @@ install_routing() {
 }
 
 
+install_tunnel() {
+    log_info \
+        "Accès internet : cloudflared (le jeton se colle ensuite dans Administration)"
+
+    if start_user_services_manager \
+        && run_as_project_owner \
+            bash "$PROJECT_ROOT/scripts/maintenance/install-cloudflared.sh"; then
+
+        log_success \
+            "cloudflared installé."
+    else
+        log_warning \
+            "cloudflared non installé : Administration → Accès internet restera indisponible."
+
+        log_warning \
+            "Pour réessayer, sans sudo : ./scripts/maintenance/install-cloudflared.sh"
+    fi
+}
+
+
 install_development_node() {
     if (( DEV_REQUESTED == 0 )); then
         return 0
@@ -237,6 +257,8 @@ main() {
     resolve_project_owner
 
     install_routing
+
+    install_tunnel
 
     install_development_node
 

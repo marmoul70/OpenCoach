@@ -14,6 +14,7 @@ from opencoach.coaching.activity_analysis import (
     analyze_activity,
 )
 from opencoach.coaching.athlete_feel import athlete_feel
+from opencoach.coaching.training_effect import parse_training_effect, review_effect
 from opencoach.coaching.endurance import LONG_RUN_SECONDS, EnduranceOuting
 from opencoach.coaching.repetition_paces import review_repetitions
 from opencoach.coaching.session_debrief import (
@@ -156,10 +157,11 @@ class SessionDebriefBuilder:
         detail: ActivityDetail | None,
     ) -> DebriefContext:
         profile = self.db.get(AthleteProfile, self.athlete_profile_id)
+        coros_detail = (
+            coros_activity_record(self.db, self.athlete_profile_id, activity) or {}
+        ).get("activity_detail")
         feel = athlete_feel(
-            coros_activity_detail=(
-                coros_activity_record(self.db, self.athlete_profile_id, activity) or {}
-            ).get("activity_detail"),
+            coros_activity_detail=coros_detail,
             intervals_feel=activity.feel,
         ) or {}
         analysis = analyze_activity(
@@ -172,6 +174,20 @@ class SessionDebriefBuilder:
                 detail=detail,
                 session_type=session.type,
             )
+        )
+        effect = parse_training_effect(coros_detail)
+        effect_review = (
+            review_effect(
+                effect,
+                session.type,
+                meters_per_km=(
+                    activity.elevation_gain_m / (activity.distance_m / 1000)
+                    if activity.elevation_gain_m and activity.distance_m
+                    else None
+                ),
+            )
+            if effect is not None
+            else None
         )
         metrics = analysis.metrics if analysis is not None else {}
         checkin = SqlDailyCheckInRepository(self.db).get_for_date(
@@ -198,6 +214,7 @@ class SessionDebriefBuilder:
             previous_repetitions=self._previous_repetitions(session),
             next_session=self._next_session(session),
             earlier_outings=self.earlier_outings,
+            effect_review=effect_review,
             repetitions=review_repetitions(
                 session,
                 detail,

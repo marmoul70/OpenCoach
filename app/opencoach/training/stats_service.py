@@ -147,6 +147,7 @@ class TrainingStatsService:
                 self.activity_repository,
                 athlete_profile_id,
                 end_date,
+                self.training_session_repository,
             )
             if manual_sessions
             else 1.0

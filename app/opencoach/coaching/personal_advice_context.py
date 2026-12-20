@@ -35,6 +35,7 @@ from opencoach.database.models import (
     WellnessDaily,
 )
 from opencoach.services.endurance import load_endurance_summary
+from opencoach.services.recovery_heart_rate import load_recovery_summary
 from opencoach.services.nutrition_stock import stock_by_product
 from opencoach.weather.models import WeatherForecast
 
@@ -88,6 +89,7 @@ def load_personal_advice_context(
             forecast_provider=forecast_provider,
         ),
         endurance=load_endurance_summary(db, athlete_profile_id, today=today),
+        recovery_heart_rate=load_recovery_summary(db, athlete_profile_id, today=today),
         stocked_products=_stocked_products(db, athlete_profile_id),
     )
 

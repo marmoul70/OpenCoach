@@ -105,6 +105,22 @@ class EnduranceOutingResponse(BaseModel):
     hot: bool
 
 
+class RecoveryHeartRatePoint(BaseModel):
+    day: date
+    start_bpm: int
+    two_min_bpm: int
+    drop_bpm: int
+
+
+class RecoveryHeartRateResponse(BaseModel):
+    readings: list[RecoveryHeartRatePoint]
+    # None tant qu'il n'y a pas assez de relevés pour comparer.
+    recent_drop: float | None = None
+    usual_drop: float | None = None
+    trend: str | None = None
+    message: str | None = None
+
+
 class EnduranceResponse(BaseModel):
     outings: list[EnduranceOutingResponse]
     # None sans 3 sorties longues comparables.

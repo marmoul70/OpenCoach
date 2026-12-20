@@ -93,6 +93,7 @@ class SqlWeekContextReader:
 
     def __init__(self, database: Session) -> None:
         self.activities = SqlActivityRepository(database)
+        self.sessions = SqlTrainingSessionRepository(database)
         self.races = SqlRaceRepository(database)
         self.cycle = SqlTrainingCycleReader(
             database,
@@ -106,7 +107,7 @@ class SqlWeekContextReader:
         self, athlete_profile_id: UUID, week_start: date
     ) -> float:
         return athlete_load_scale(
-            self.activities, athlete_profile_id, week_start
+            self.activities, athlete_profile_id, week_start, self.sessions
         )
 
     def usual_load(

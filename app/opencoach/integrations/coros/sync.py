@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 from calendar import monthrange
 from datetime import date, datetime, timedelta, timezone
@@ -14,6 +15,11 @@ from opencoach.database.models import CorosDailyData
 from opencoach.database.repositories import SqlWellnessRepository
 from opencoach.integrations.coros.activity_mapper import upsert_coros_activity
 from opencoach.integrations.coros.client import CorosMcpClient
+from opencoach.integrations.coros.recovery_heart_rate import (
+    RECOVERY_DETAIL_TOOL,
+    RECOVERY_KEY,
+    parse_recovery_heart_rate,
+)
 from opencoach.integrations.coros.required_tools import report_missing_tools
 from opencoach.integrations.coros.wellness_mapper import (
     map_coros_health_check_time_series,
@@ -21,6 +27,8 @@ from opencoach.integrations.coros.wellness_mapper import (
     map_coros_stress_time_series,
     map_coros_wellness_report,
 )
+
+logger = logging.getLogger(__name__)
 
 
 DATE_KEYS = ("date", "day", "metricDate", "startDate", "wakeDate", "recordDate")
@@ -262,6 +270,30 @@ ACTIVITY_SUMMARY_TOOLS = ("queryActivitySummary", "getActivityDetail")
 
 def _activity_summary_tool(tool_definitions: dict[str, Any]) -> str | None:
     return next((name for name in ACTIVITY_SUMMARY_TOOLS if name in tool_definitions), None)
+
+
+def _stored_activity(
+    db: Session, profile_id: UUID, metric_date: date, label_id: object
+) -> dict[str, Any] | None:
+    """Activité déjà gardée dans le relevé du jour, s'il y en a une."""
+
+    if label_id is None:
+        return None
+    row = db.scalar(select(CorosDailyData).where(
+        CorosDailyData.athlete_profile_id == profile_id,
+        CorosDailyData.metric_date == metric_date,
+        CorosDailyData.category == "activities",
+    ))
+    payload = row.payload if row is not None and isinstance(row.payload, dict) else {}
+    items = payload.get("activities") if isinstance(payload.get("activities"), list) else [payload]
+    return next(
+        (
+            item for item in items
+            if isinstance(item, dict)
+            and str(item.get("labelId") or item.get("label_id")) == str(label_id)
+        ),
+        None,
+    )
 
 
 def _upsert_activity_snapshot(
@@ -619,6 +651,34 @@ class CorosImportService:
             self._checkpoint(category, cursor if cursor <= end else None)
         return count
 
+    def _recovery_heart_rate(
+        self,
+        tool_definitions: dict[str, Any],
+        record: dict[str, Any],
+        metric_date: date,
+    ) -> dict[str, Any] | None:
+        """FC de récupération, demandée une seule fois par sortie (None : pas d'outil)."""
+
+        label_id = record.get("labelId") or record.get("label_id")
+        stored = _stored_activity(self.db, self.profile_id, metric_date, label_id)
+        if stored is not None and isinstance(stored.get(RECOVERY_KEY), dict):
+            return stored[RECOVERY_KEY]
+        tool = tool_definitions.get(RECOVERY_DETAIL_TOOL)
+        if tool is None:
+            return None
+        arguments = _build_tool_arguments(
+            tool,
+            {"labelId": label_id, "sportType": record.get("sportType") or record.get("sport_type")},
+        )
+        if arguments is None:
+            return None
+        try:
+            raw = self.client.call_tool(RECOVERY_DETAIL_TOOL, arguments)
+        except Exception:  # noqa: BLE001 - un relevé manquant ne bloque pas la synchro
+            logger.warning("FC de récupération COROS indisponible pour une sortie.")
+            return None
+        return parse_recovery_heart_rate(_decode_tool_result(raw))
+
     def _import_activities(self, start: date, end: date, tool_definitions: dict[str, dict[str, Any]], categories: dict[str, bool], resume_date: str | None = None) -> int:
         count = 0
         cursor = max(start, date.fromisoformat(resume_date)) if resume_date else start
@@ -661,6 +721,12 @@ class CorosImportService:
                             self.client.call_tool(summary_tool, detail_arguments)
                         )
                         payload["activity_detail"] = detail
+                if categories.get("activity_details"):
+                    payload[RECOVERY_KEY] = self._recovery_heart_rate(
+                        tool_definitions, record, metric_date
+                    )
+                    if payload[RECOVERY_KEY] is None:
+                        del payload[RECOVERY_KEY]
                 if not upsert_coros_activity(self.db, self.profile_id, payload):
                     continue
                 _upsert_activity_snapshot(self.db, self.profile_id, metric_date, payload)

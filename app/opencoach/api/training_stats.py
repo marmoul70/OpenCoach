@@ -37,13 +37,17 @@ from opencoach.services.best_efforts import year_best_efforts
 from opencoach.training.regularity import build_regularity
 from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
 from opencoach.coaching.endurance import summarize_endurance
+from opencoach.coaching.recovery_heart_rate import summarize_recovery, usable
 from opencoach.schemas.training_stats import (
     EnduranceOutingResponse,
     EnduranceResponse,
+    RecoveryHeartRatePoint,
+    RecoveryHeartRateResponse,
     FeelingLoadDayResponse,
     FeelingLoadResponse,
 )
 from opencoach.services.endurance import load_endurance_outings, refresh_endurance
+from opencoach.services.recovery_heart_rate import load_recovery_readings
 from opencoach.training import (
     DailyTrainingLoadService,
     TrainingStatsService,
@@ -331,6 +335,38 @@ def get_endurance(
         ],
         recent_percent=summary.recent_percent if summary else None,
         previous_percent=summary.previous_percent if summary else None,
+        message=summary.message if summary else None,
+    )
+
+
+@router.get(
+    "/recovery-heart-rate",
+    response_model=RecoveryHeartRateResponse,
+)
+def get_recovery_heart_rate(
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    db: Session = Depends(get_db),
+) -> RecoveryHeartRateResponse:
+    """Baisse de FC dans les deux minutes après l'arrêt, sortie après sortie."""
+
+    today = date.today()
+    readings = usable(load_recovery_readings(db, athlete_profile_id, today=today))
+    summary = summarize_recovery(readings, today=today)
+    return RecoveryHeartRateResponse(
+        readings=[
+            RecoveryHeartRatePoint(
+                day=item.day,
+                start_bpm=item.start_bpm,
+                two_min_bpm=item.two_min_bpm,
+                drop_bpm=item.drop_bpm,
+            )
+            for item in readings
+        ],
+        recent_drop=summary.recent_drop if summary else None,
+        usual_drop=summary.usual_drop if summary else None,
+        trend=summary.trend if summary else None,
         message=summary.message if summary else None,
     )
 

@@ -127,3 +127,25 @@ def test_une_note_de_quatre_ne_rend_pas_prudent():
         checkin=BriefingCheckIn(energy_rating=4, pain_rating=4, illness=False),
     )
     assert lines[-1].startswith("Feu vert pour Footing")
+
+
+def test_seance_gardee_grace_au_ressenti():
+    signals = (BriefingSignal("resting_hr", "critical", 61.0, 53.0), *NORMAL[2:])
+    lines = build_daily_briefing(
+        signals=signals,
+        data_age_days=0,
+        sessions=(
+            _session(
+                title="Sortie longue",
+                type="long_endurance",
+                duration_minutes=140,
+                action="keep",
+                reason=(
+                    "Ta FC de repos est au-dessus de ta norme, mais tu te sens bien et le reste "
+                    "est dans ta norme : garde la séance, en restant attentif à tes sensations."
+                ),
+            ),
+        ),
+        checkin=BriefingCheckIn(energy_rating=5, pain_rating=5, illness=False),
+    )
+    assert lines[-1].endswith("Pour Sortie longue (2 h 20) : reste en Z2 (145–153 bpm), pars lentement et mange dès la première heure.")

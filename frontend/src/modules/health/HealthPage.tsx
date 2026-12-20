@@ -1,4 +1,5 @@
 import { EnduranceCard } from './Endurance/EnduranceCard'
+import { RecoveryHeartRateCard } from './RecoveryHeartRate/RecoveryHeartRateCard'
 import { FeelingLoadCard } from './FeelingLoad/FeelingLoadCard'
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import {
@@ -319,6 +320,8 @@ export function HealthPage({
             <FeelingLoadCard key={`charge-${refreshKey}`} />
 
             <EnduranceCard key={`endurance-${refreshKey}`} />
+
+            <RecoveryHeartRateCard key={`recuperation-${refreshKey}`} />
 
             <LongTermTrends key={`tendances-${refreshKey}`} />
 

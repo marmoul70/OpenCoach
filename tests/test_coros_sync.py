@@ -965,3 +965,50 @@ def test_la_charge_coros_vient_de_queryevolab_et_les_anciens_outils_ne_sont_plus
     wellness = [row for row in db.added if isinstance(row, WellnessDaily)]
     assert [(row.date, row.fitness_ctl, row.fatigue_atl) for row in wellness] == [(date(2026, 6, 2), 59, 56)]
 
+
+
+class FakeRecoveryClient(FakeActivityClient):
+    def list_tools(self):
+        return super().list_tools() + [{
+            "name": "queryActivityDetail",
+            "inputSchema": {
+                "type": "object",
+                "properties": {"labelId": {"type": "string"}, "sportType": {"type": "integer"}},
+                "required": ["labelId", "sportType"],
+            },
+        }]
+
+    def call_tool(self, name, arguments):
+        if name == "queryActivityDetail":
+            self.calls.append((name, arguments))
+            return {"content": [{"type": "text", "text": (
+                "Activity detail activity-1 (Outdoor Run)\n"
+                "Recovery heart rate: stopped 2026-09-21 10:23:45 +02:00, 150 → 112 bpm; "
+                "1 min 128 bpm, 2 min 112 bpm (120 samples)\n"
+            )}]}
+        return super().call_tool(name, arguments)
+
+
+def test_fc_de_recuperation_relevee_avec_la_sortie():
+    from opencoach.database.models import CorosDailyData
+
+    client = FakeRecoveryClient()
+    db = FakeDb()
+    CorosImportService(client, db, profile_id="00000000-0000-0000-0000-000000000001").import_history(
+        {"activities": True, "activity_details": True},
+        start_date=date(2026, 9, 21),
+        today=date(2026, 9, 21),
+    )
+    snapshot = next(row for row in db.added if isinstance(row, CorosDailyData) and row.category == "activities")
+    assert snapshot.payload["activities"][0]["recovery_heart_rate"] == {
+        "start_bpm": 150, "one_min_bpm": 128, "two_min_bpm": 112,
+    }
+
+
+def test_lecture_de_la_fc_de_recuperation():
+    from opencoach.integrations.coros.recovery_heart_rate import parse_recovery_heart_rate
+
+    assert parse_recovery_heart_rate("Recovery heart rate: not recorded") == {}
+    assert parse_recovery_heart_rate(
+        "Recovery heart rate: stopped x, 146 → 113 bpm; 1 min 127 bpm, 2 min 113 bpm"
+    ) == {"start_bpm": 146, "one_min_bpm": 127, "two_min_bpm": 113}

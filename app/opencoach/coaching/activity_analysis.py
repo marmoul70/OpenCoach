@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from opencoach.coaching.endurance import EnduranceOuting, compare_outing
+from opencoach.coaching.training_effect import TrainingEffect, review_effect
 from opencoach.models import ActivityDetail
 from opencoach.models.activity_detail import normalize_stream_number
 from opencoach.training.durability import measure_drift
@@ -53,6 +54,8 @@ class ActivityAnalysisInput:
     temperature_c: float | None = None
     # Sortie associée à une course : textes et conseils propres à la course.
     is_race: bool = False
+    # Effet aérobie / anaérobie mesuré par la montre (COROS).
+    training_effect: TrainingEffect | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,10 +129,20 @@ def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
     if feel_text:
         observations.append(feel_text)
 
+    effect_review = (
+        review_effect(data.training_effect, data.session_type, meters_per_km=climbing)
+        if data.training_effect is not None and not data.is_race
+        else None
+    )
+    if effect_review is not None:
+        observations.append(effect_review.text)
+
     if not observations:
         return None
 
     duration = data.moving_time_seconds or 0
+    if effect_review is not None and effect_review.advice:
+        advice.append(effect_review.advice)
 
     if hard_share >= 10:
         advice.append(

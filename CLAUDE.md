@@ -886,6 +886,20 @@ bash ./scripts/maintenance/shellcheck.sh
    « récupération basse » pour une seule FC de repos) ; briefing : mots du Ressenti (4 = « Bien », jamais « légère fatigue »), une note de 4 ne
    rend plus prudent, ressenti au top face à une mesure en alerte dit franchement. Semaine dont tout le programme est fait : jamais « sous la cible ».
 
+117. ✅ Coaching amélioré (version 1.46.0, demande de l'athlète) : **ressenti qui compte** (`coaching/decision.py` `_lone_measure`, `_feels_good`) :
+   une seule mesure de la nuit hors norme (FC de repos, VFC, sommeil), score ≥ 50, récupération COROS ≥ 80 % si connue, et ressenti du jour ≥ 4/5 en
+   énergie et bien-être sans maladie = séance gardée (`keep`, repère `FEELING_KEPT_MARK` repris par le briefing). **Charge prévue recalée** :
+   `LoadScale` (un `float` avec `corrections` par famille endurance / qualité / renforcement, `training/load_estimation.py`), calculée par
+   `athlete_load_scale(…, training_session_repository)` sur les séances du programme faites et associées des 10 dernières semaines (médiane
+   mesuré / estimé, 3 séances au moins, 2 pour le renforcement, compté au tiers par défaut : la montre le mesure à peine). **Effet de la séance** :
+   « Aerobic TE », « Anaerobic TE », « Training Focus » du résumé COROS (`coaching/training_effect.py`, règles pures, marge en relief) comparés
+   au type de séance, dans l'analyse d'une sortie et le débrief (`DebriefContext.effect_review`, nouvelles validations seulement).
+   **FC de récupération** : `queryActivityDetail` appelé **une fois par sortie** pendant la synchro (`integrations/coros/recovery_heart_rate.py`,
+   clé `recovery_heart_rate` gardée dans le relevé `activities`, ajouté à `REQUIRED_TOOLS`), règles `coaching/recovery_heart_rate.py`
+   (baisse en 2 min, arrêts < 110 bpm écartés, 3 relevés sur 10 jours face à 6 sur les 90 jours d'avant, écart ≥ 6 bpm), carte Forme
+   `health/RecoveryHeartRate/`, `GET /api/training-stats/recovery-heart-rate`, conseil « Après l'effort » dans « Pour toi » si le cœur
+   redescend moins vite. Pas de rattrapage : les relevés commencent avec les nouvelles sorties.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

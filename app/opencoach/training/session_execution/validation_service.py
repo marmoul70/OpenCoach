@@ -165,6 +165,7 @@ class ValidateTrainingSessionService:
                 self.activity_repository,
                 athlete_profile_id,
                 session.date,
+                self.training_session_repository,
             ),
         )
         return TrainingSessionReviewResult(
@@ -272,6 +273,7 @@ class ValidateTrainingSessionService:
                 self.activity_repository,
                 athlete_profile_id,
                 session.date,
+                self.training_session_repository,
             ),
         )
 

@@ -420,6 +420,15 @@ def test_connexion_abonnement_code_refuse(setup, fake_setup_token):
     assert setup.db.scalars(select(CoachAISettings)).all() == []
 
 
+def test_connexion_abonnement_email_jamais_envoye(setup, fake_setup_token):
+    assert setup.client.post("/api/coach-ai/subscription/login").status_code == 200
+    filled = setup.client.post("/api/coach-ai/subscription/login/finish", json={"code": "athlete@example.com"})
+    assert filled.status_code == 400 and "pas le code" in filled.json()["detail"]
+    # Rien n'est parti à Claude : le parcours attend toujours le vrai code.
+    finished = setup.client.post("/api/coach-ai/subscription/login/finish", json={"code": "bon#code"})
+    assert finished.status_code == 200
+
+
 def test_connexion_abonnement_annulee(setup, fake_setup_token):
     assert setup.client.post("/api/coach-ai/subscription/login").status_code == 200
     assert setup.client.delete("/api/coach-ai/subscription/login").status_code == 204

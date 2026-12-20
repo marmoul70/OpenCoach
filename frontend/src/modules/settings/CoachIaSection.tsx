@@ -19,6 +19,7 @@ import {
 } from '../coachIa/coachIaApi'
 import { useCoachIaStatus } from '../coachIa/useCoachIaStatus'
 import { CoachIaLogin } from './CoachIaLogin'
+import { looksAutofilled, useNoAutofill } from './noAutofill'
 
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
@@ -75,6 +76,7 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
   const [busy, setBusy] = useState<null | 'save' | 'test' | 'unplug' | 'erase'>(null)
   const [confirm, setConfirm] = useState<null | 'unplug' | 'erase'>(null)
   const [error, setError] = useState<string | null>(null)
+  const secretField = useNoAutofill(true)
 
   useEffect(() => {
     if (status.provider) setProvider(status.provider)
@@ -87,6 +89,11 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
 
   async function save(event: FormEvent) {
     event.preventDefault()
+    const typed = secret.trim()
+    if (typed && (looksAutofilled(typed) || !typed.startsWith('sk-ant-'))) {
+      setError(`Ce n’est pas ${provider === 'subscription' ? 'un jeton d’abonnement' : 'une clé API'} (le navigateur a peut-être rempli le champ) : il commence par ${current.prefix}.`)
+      return
+    }
     setError(null)
     setBusy('save')
     try {
@@ -142,7 +149,7 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
 
   return (
     <div className="space-y-4">
-      <form onSubmit={save} className={`${CARD} space-y-4`}>
+      <form onSubmit={save} autoComplete="off" className={`${CARD} space-y-4`}>
         <div>
           <p className="text-[15px] font-semibold text-[var(--oc-text)]">Ton compte IA</p>
           <p className="mt-1 text-[14px] leading-5 text-[var(--oc-muted)]">
@@ -179,8 +186,7 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
           <input
             id="coach-ia-secret"
             type="password"
-            autoComplete="off"
-            spellCheck={false}
+            {...secretField}
             value={secret}
             onChange={event => setSecret(event.target.value)}
             placeholder={keepsSecret ? 'Laisse vide pour garder l’actuel' : `Commence par ${current.prefix}…`}

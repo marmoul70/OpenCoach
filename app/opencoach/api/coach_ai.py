@@ -15,18 +15,29 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from opencoach.api import session_change as session_change_api
 from opencoach.api import session_swap as session_swap_api
 from opencoach.authentication.dependencies import get_current_athlete_profile_id, get_current_user_id
+from opencoach.database.models.daily_checkin import DailyCheckIn
+from opencoach.database.models.planned_route import PlannedRoute
+from opencoach.database.models.training_session import TrainingSession as TrainingSessionModel
 from opencoach.database.repositories.sql_training_session import SqlTrainingSessionRepository
 from opencoach.database.session import get_db
 from opencoach.integrations.coach_ai import subscription_login
 from opencoach.integrations.coach_ai.base import CoachAIError
 from opencoach.services.coach_ai import chat
 from opencoach.services.coach_ai import settings as coach_settings
-from opencoach.services.coach_ai.actions import HORIZON_DAYS, ActionCatalog, build_catalog, upcoming_sessions
+from opencoach.services.coach_ai.actions import (
+    HORIZON_DAYS,
+    MAX_ROUTES,
+    ActionCatalog,
+    RouteChoice,
+    build_catalog,
+    upcoming_sessions,
+)
 from opencoach.services.session_change import SessionChangeService
 from opencoach.services.session_swap import SessionSwapService
 
@@ -317,10 +328,31 @@ def post_chat(
         sessions = SqlTrainingSessionRepository(db).list_sessions_between(
             athlete_profile_id, today, today + timedelta(days=HORIZON_DAYS)
         )
+        upcoming = upcoming_sessions(sessions, today)
+        routes = db.execute(
+            select(PlannedRoute.id, PlannedRoute.name, PlannedRoute.distance_km, PlannedRoute.elevation_gain_m)
+            .where(PlannedRoute.athlete_profile_id == athlete_profile_id)
+            .order_by(PlannedRoute.updated_at.desc())
+            .limit(MAX_ROUTES)
+        ).all()
+        linked = db.execute(
+            select(TrainingSessionModel.id, TrainingSessionModel.planned_route_id).where(
+                TrainingSessionModel.athlete_profile_id == athlete_profile_id,
+                TrainingSessionModel.id.in_([session.id for session in upcoming]),
+                TrainingSessionModel.planned_route_id.is_not(None),
+            )
+        ).all()
+        checkin = db.scalar(
+            select(DailyCheckIn).where(DailyCheckIn.athlete_profile_id == athlete_profile_id, DailyCheckIn.date == today)
+        )
         return build_catalog(
-            upcoming_sessions(sessions, today),
+            upcoming,
             change_options=lambda session: change_service.options(session.id, "plan")[1],
             swap_options=lambda session: swap_service.options(session.id),
+            routes=[RouteChoice(str(row.id), row.name, row.distance_km, row.elevation_gain_m) for row in routes],
+            current_routes={str(row.id): str(row.planned_route_id) for row in linked},
+            checkin=checkin,
+            checkin_allowed=True,
         )
 
     try:

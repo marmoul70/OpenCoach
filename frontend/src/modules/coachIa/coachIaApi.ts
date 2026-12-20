@@ -1,5 +1,7 @@
 /** CoachIA : compte IA du compte, conversations et réponses au fil de l'eau. */
 
+import { fetchTodayCheckIn, saveDailyCheckIn } from '../../core/checkin/api'
+
 import { createSseParser } from './sse'
 
 
@@ -27,7 +29,8 @@ export interface ConversationSummary {
 /** Action proposée par CoachIA, calculée par les règles d'OpenCoach, à confirmer. */
 export interface Proposal {
   id: string
-  kind: 'move' | 'exchange' | 'cancel' | 'swap'
+  kind: 'move' | 'exchange' | 'cancel' | 'swap' | 'route' | 'unroute' | 'checkin'
+  /** Vides pour le ressenti du jour. */
   session_id: string
   session_title: string
   session_date: string
@@ -35,6 +38,13 @@ export interface Proposal {
   target_date: string | null
   swap_key: string | null
   warnings: string[]
+  route_id?: string | null
+  route_name?: string | null
+  /** Ressenti : notes de 1 à 5 ; malade / pas dispo à true, ou null pour garder ce qui est déjà noté. */
+  energy?: number | null
+  wellness?: number | null
+  illness?: boolean | null
+  unavailable?: boolean | null
   state: 'applied' | 'declined' | null
 }
 
@@ -210,7 +220,19 @@ export async function setProposalState(messageId: string, proposalId: string, st
  * (séance à retirer à la main de la montre).
  */
 export async function applyProposal(proposal: Proposal): Promise<string | null> {
+  if (proposal.kind === 'checkin') {
+    await applyCheckIn(proposal)
+    return null
+  }
   const session = `/api/training-sessions/${encodeURIComponent(proposal.session_id)}`
+  if (proposal.kind === 'route') {
+    await request(`${session}/route`, 'Ce parcours ne peut plus être associé.', { ...json({ route_id: proposal.route_id }), method: 'PUT' })
+    return null
+  }
+  if (proposal.kind === 'unroute') {
+    await request(`${session}/route`, 'Le parcours n’a pas pu être retiré.', { method: 'DELETE' })
+    return null
+  }
   if (proposal.kind === 'swap') {
     await request(`${session}/swap`, 'Ce changement n’est plus possible.', json({ key: proposal.swap_key }))
     return null
@@ -221,4 +243,18 @@ export async function applyProposal(proposal: Proposal): Promise<string | null> 
   const result = await (await request(`${session}/change`, 'Ce changement n’est plus possible.', json(body))).json() as { watch_manual?: string[] }
   const manual = result.watch_manual ?? []
   return manual.length ? `Pense à retirer « ${manual.join(' », « ')} » de ta montre COROS.` : null
+}
+
+/** Ressenti du jour : seules les notes proposées changent, zones de douleur et note écrite restent. */
+async function applyCheckIn(proposal: Proposal): Promise<void> {
+  const today = await fetchTodayCheckIn()
+  const current = today?.checkin
+  await saveDailyCheckIn({
+    energy_rating: proposal.energy ?? current?.energy_rating ?? 3,
+    pain_wellness_rating: proposal.wellness ?? current?.pain_wellness_rating ?? 3,
+    illness: proposal.illness ?? current?.illness ?? false,
+    unavailable: proposal.unavailable ?? current?.unavailable ?? false,
+    pain_locations: current?.pain_locations ?? [],
+    note: current?.note ?? null,
+  })
 }

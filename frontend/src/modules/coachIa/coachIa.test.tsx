@@ -272,6 +272,47 @@ describe('propositions d’actions', () => {
     expect(onState).not.toHaveBeenCalled()
   })
 
+  it('note le ressenti en gardant les zones de douleur et la note', async () => {
+    const today = { checkin: { id: 'c1', date: '2026-12-20', energy_rating: 4, pain_wellness_rating: 4, illness: false, unavailable: false, pain_locations: [{ area: 'knee', side: 'left' }], note: 'Genou' }, planned_sessions: [], adaptation: null }
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/coach/check-in/today') return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(today) })
+      if (url === '/api/coach/check-in' && init?.method === 'POST') return Promise.resolve({ ok: true, json: () => Promise.resolve(today) })
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const onState = vi.fn()
+    const mood: Proposal = {
+      id: 'R25M', kind: 'checkin', session_id: '', session_title: '', session_date: '', label: 'Noter ton ressenti du jour : énergie 2/5, bien-être 5/5, malade',
+      target_date: null, swap_key: null, warnings: [], energy: 2, wellness: 5, illness: true, unavailable: null, state: null,
+    }
+    render(<ToastProvider><ProposalCard proposal={mood} messageId="m1" onState={onState} /></ToastProvider>)
+    expect(screen.getByText('Ressenti du jour')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }))
+    await waitFor(() => expect(onState).toHaveBeenCalledWith('applied'))
+    const post = fetchMock.mock.calls.find(call => call[0] === '/api/coach/check-in')!
+    expect(JSON.parse(String(post[1]!.body))).toEqual({
+      energy_rating: 2, pain_wellness_rating: 5, illness: true, unavailable: false, pain_locations: [{ area: 'knee', side: 'left' }], note: 'Genou',
+    })
+    expect(await screen.findByText('Ressenti noté')).toBeTruthy()
+  })
+
+  it('associe ou retire un parcours par les routes de la séance', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) })
+    vi.stubGlobal('fetch', fetchMock)
+    const route: Proposal = { ...proposal, id: 'P1-1', kind: 'route', label: 'Lui associer le parcours « Boucle »', route_id: 'r1', route_name: 'Boucle', warnings: [] }
+    render(<ToastProvider><ProposalCard proposal={route} messageId={null} onState={vi.fn()} /></ToastProvider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }))
+    expect(await screen.findByText('Parcours associé')).toBeTruthy()
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/training-sessions/s1/route')
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'PUT', body: JSON.stringify({ route_id: 'r1' }) })
+    cleanup()
+    fetchMock.mockClear()
+    render(<ToastProvider><ProposalCard proposal={{ ...route, id: 'X1', kind: 'unroute', label: 'Retirer son parcours' }} messageId={null} onState={vi.fn()} /></ToastProvider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }))
+    expect(await screen.findByText('Parcours retiré')).toBeTruthy()
+    expect(fetchMock.mock.calls[0]).toEqual(['/api/training-sessions/s1/route', { method: 'DELETE' }])
+  })
+
   it('« Non merci » ne change rien au plan', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) })
     vi.stubGlobal('fetch', fetchMock)

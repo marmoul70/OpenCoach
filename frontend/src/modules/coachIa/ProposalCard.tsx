@@ -1,10 +1,10 @@
 /**
  * Carte d'une action proposée par CoachIA. Rien ne change tant que
  * l'athlète n'a pas touché « Appliquer » ; l'action passe alors par les
- * routes habituelles des séances, qui revérifient les règles d'OpenCoach.
+ * routes habituelles (séances, parcours, ressenti), qui revérifient les règles d'OpenCoach.
  */
 
-import { CalendarClock, Check, X } from 'lucide-react'
+import { CalendarClock, Check, Route, Smile, X } from 'lucide-react'
 import { useState } from 'react'
 
 import { useToast } from '../../components/ui/ToastProvider'
@@ -19,6 +19,17 @@ function shortDay(iso: string): string {
   const [year, month, day] = iso.split('-').map(Number)
   const date = new Date(year, month - 1, day)
   return `${DAYS[date.getDay()]} ${day} ${MONTHS[month - 1]}`
+}
+
+const DONE: Partial<Record<Proposal['kind'], string>> = {
+  checkin: 'Ressenti noté',
+  route: 'Parcours associé',
+  unroute: 'Parcours retiré',
+}
+
+function KindIcon({ kind }: { kind: Proposal['kind'] }) {
+  const Icon = kind === 'checkin' ? Smile : kind === 'route' || kind === 'unroute' ? Route : CalendarClock
+  return <Icon className="h-4 w-4" aria-hidden="true" />
 }
 
 export function ProposalCard({ proposal, messageId, onState }: {
@@ -41,9 +52,10 @@ export function ProposalCard({ proposal, messageId, onState }: {
     setError(null)
     try {
       const reminder = await applyProposal(proposal)
-      notifyTrainingSessionUpdated()
+      if (proposal.kind !== 'checkin') notifyTrainingSessionUpdated()
       await remember('applied')
-      toast({ type: 'success', title: 'Plan modifié', message: reminder ?? `« ${proposal.session_title} » : c’est fait.` })
+      const done = proposal.kind === 'checkin' ? 'Il compte pour le conseil du jour.' : `« ${proposal.session_title} » : c’est fait.`
+      toast({ type: 'success', title: DONE[proposal.kind] ?? 'Plan modifié', message: reminder ?? done })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Ce changement n’est plus possible.')
     } finally {
@@ -61,11 +73,11 @@ export function ProposalCard({ proposal, messageId, onState }: {
     <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3">
       <div className="flex items-start gap-2.5">
         <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
-          <CalendarClock className="h-4 w-4" aria-hidden="true" />
+          <KindIcon kind={proposal.kind} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] text-[var(--oc-muted)]">
-            {proposal.session_title} · {shortDay(proposal.session_date)}
+            {proposal.session_date ? `${proposal.session_title} · ${shortDay(proposal.session_date)}` : 'Ressenti du jour'}
           </p>
           <p className="text-[15px] font-semibold leading-5 text-[var(--oc-text)]">{proposal.label}</p>
           {proposal.warnings.map(warning => (

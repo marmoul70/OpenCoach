@@ -281,7 +281,7 @@ function ActionsToggle({ status, provider, model }: { status: CoachIaStatus, pro
       <div className="min-w-0">
         <p id="coach-ia-actions" className="text-[15px] font-semibold text-[var(--oc-text)]">Propositions d’actions</p>
         <p className="mt-1 text-[14px] leading-5 text-[var(--oc-muted)]">
-          CoachIA peut te proposer de changer une séance. Chaque proposition s’affiche en carte, et c’est toi qui l’appliques.
+          CoachIA peut te proposer de changer une séance, de lui associer un parcours ou de noter ton ressenti du jour. Chaque proposition s’affiche en carte, et c’est toi qui l’appliques.
         </p>
       </div>
       <button

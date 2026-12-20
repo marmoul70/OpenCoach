@@ -802,7 +802,8 @@ bash ./scripts/maintenance/shellcheck.sh
    (`settings/CoachIaLogin.tsx`) ; le jeton lu dans la sortie est enregistré chiffré, **jamais renvoyé** (`POST /api/coach-ai/subscription/login`,
    `.../login/finish`, `DELETE .../login`). Un parcours par compte, en mémoire (un seul processus uvicorn), arrêté au bout de 10 minutes ou après
    un code refusé. Dépend de ce qu'affiche Claude Code : si une mise à jour le casse, « Ou colle un jeton d'abonnement » reste en secours.
-   Testé avec un faux `claude` qui imite l'affichage réel (liens OSC 8, curseur à la place des espaces).
+   Testé avec un faux `claude` qui imite l'affichage réel (liens OSC 8, curseur à la place des espaces) et sa saisie en mode brut : **le code puis Entrée
+   séparément** (1.40.1 : envoyés ensemble, Claude Code les prend pour un collage, garde Entrée dans le texte et attend sans fin).
 
 108. ✅ CoachIA, étape 3 : propositions d'actions (version 1.39.0). CoachIA ne choisit **jamais** une date ni une séance : `services/coach_ai/actions.py`
    calcule pour chaque séance prévue des 7 prochains jours les choix déjà permis par OpenCoach (`SessionChangeService.options(…, "plan")` : 4 meilleurs

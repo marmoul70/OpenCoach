@@ -1,12 +1,13 @@
 /**
- * Copie automatique de la sauvegarde de nuit vers un dossier externe
- * (NAS). Le dossier se règle dans le .env (OPENCOACH_BACKUP_EXPORT_DIR).
+ * Copie automatique de la sauvegarde de nuit vers le NAS (partage réseau ou
+ * dossier monté), réglée dans un panneau (`ExportPanel`).
  */
 
 import { useEffect, useState } from 'react'
 
 import { HardDrive } from 'lucide-react'
 
+import { ExportPanel } from './ExportPanel'
 import { fetchBackupExport, runBackupExport, type BackupExportState } from './exportApi'
 
 function formatMoment(value: string): string {
@@ -18,6 +19,7 @@ export function ExportCard() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
 
   useEffect(() => {
     fetchBackupExport().then(setState).catch(() => setState(null))
@@ -40,18 +42,24 @@ export function ExportCard() {
 
   if (!state) return null
 
+  const paused = state.settings !== null && !state.settings.enabled
+  const linkButton = 'inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 text-[13px] font-semibold text-[var(--oc-accent)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
+
   return (
-    <section className="space-y-2.5 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4" aria-label="Copie vers un dossier externe">
+    <section className="space-y-2.5 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4" aria-label="Copie vers le NAS">
       <div className="flex items-center gap-2">
         <HardDrive className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
-        <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Copie vers un dossier externe</h3>
+        <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Copie vers le NAS</h3>
       </div>
       {state.configured ? (
         <>
           <p className="text-[13px] leading-[1.55] text-[var(--oc-muted)]">
-            Chaque sauvegarde de nuit est copiée dans <span className="font-semibold text-[var(--oc-text)]">{state.directory}</span>,
+            Chaque sauvegarde de nuit est copiée dans <span className="break-all font-semibold text-[var(--oc-text)]">{state.directory}</span>,
             conservée {state.retention_days} jours.
           </p>
+          {state.source === 'env' && (
+            <p className="text-[13px] text-[var(--oc-text-secondary)]">Réglée dans le fichier .env : touche « Régler » pour la reprendre ici.</p>
+          )}
           {state.last && (
             <p className={`text-[13px] ${state.last.status === 'success' ? 'text-[var(--oc-text-secondary)]' : 'text-[var(--oc-danger)]'}`}>
               {state.last.status === 'success'
@@ -59,24 +67,33 @@ export function ExportCard() {
                 : `Dernière copie en échec le ${formatMoment(state.last.executed_at)} : ${state.last.error}`}
             </p>
           )}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void copyNow()}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--oc-accent)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50"
-          >
-            {busy ? 'Copie…' : 'Copier la dernière sauvegarde maintenant'}
-          </button>
         </>
       ) : (
         <p className="text-[13px] leading-[1.55] text-[var(--oc-muted)]">
-          Aucun dossier configuré : les sauvegardes restent sur la VM. Quand ton NAS sera monté
-          (par exemple sur /mnt/nas/opencoach), ajoute <code>OPENCOACH_BACKUP_EXPORT_DIR</code> dans le .env
-          et chaque sauvegarde de nuit y sera copiée.
+          {paused
+            ? 'Copie coupée : les sauvegardes restent sur la VM. Touche « Régler » pour la remettre.'
+            : 'Aucune copie : les sauvegardes restent seulement sur la VM. Règle ton NAS pour en garder une copie ailleurs.'}
         </p>
       )}
-      {message && <p className="text-[13px] text-[var(--oc-accent)]">{message}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => setEditing(true)} className={linkButton}>
+          {state.configured || paused ? 'Régler' : 'Régler le NAS'}
+        </button>
+        {state.configured && (
+          <button type="button" disabled={busy} onClick={() => void copyNow()} className={linkButton}>
+            {busy ? 'Copie…' : 'Copier la dernière sauvegarde maintenant'}
+          </button>
+        )}
+      </div>
+      {message && <p className="break-all text-[13px] text-[var(--oc-accent)]">{message}</p>}
       {error && <p className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {editing && (
+        <ExportPanel
+          state={state}
+          onClose={() => setEditing(false)}
+          onSaved={next => { setState(next); setMessage(null); setError(null) }}
+        />
+      )}
     </section>
   )
 }

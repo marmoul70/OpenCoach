@@ -121,6 +121,15 @@ export const ADMIN_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Copier chaque nuit sur ton NAS',
+        steps: [
+          'Sur le NAS (ZimaOS par exemple), partage un dossier sur le réseau et note son nom, l’adresse IP du NAS et un compte qui peut y écrire.',
+          'Ici, dans « Copie vers le NAS », touche « Régler le NAS » puis choisis « Partage du NAS ».',
+          'Remplis l’adresse, le dossier partagé, un sous-dossier si tu veux (créé s’il manque), l’utilisateur et le mot de passe, puis touche « Tester ».',
+          'Si le test est bon, touche « Enregistrer », puis « Copier la dernière sauvegarde maintenant » pour vérifier.',
+        ],
+      },
+      {
         title: 'Restaurer',
         steps: [
           'Choisis une sauvegarde de la liste, ou « Importer » pour un fichier ZIP.',
@@ -130,9 +139,14 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       },
     ],
     settings: [
-      ['Copie vers un dossier externe', 'Copie chaque sauvegarde de nuit vers un NAS, une fois le dossier configuré sur le serveur.'],
+      ['Copie vers le NAS', 'Partage réseau du NAS (OpenCoach y écrit lui-même, rien à installer sur la VM) ou dossier déjà monté sur la VM. Le mot de passe est chiffré et n’est jamais réaffiché : laisse-le vide pour le garder.'],
+      ['Durée de conservation', 'Les archives OpenCoach plus anciennes sont effacées du NAS ; tes autres fichiers n’y sont jamais touchés.'],
+      ['Copier chaque sauvegarde de nuit', 'Décoche pour couper la copie sans perdre le réglage.'],
     ],
-    tips: ['Le fichier contient les données de tous les comptes : garde-le en lieu sûr.'],
+    tips: [
+      'Le fichier contient les données de tous les comptes : garde-le en lieu sûr.',
+      'Une copie qui échoue (NAS éteint, mot de passe changé) ne bloque pas la sauvegarde : tu reçois une notification et la VM garde ses 7 jours.',
+    ],
     related: ['admin-tasks'],
   },
 ]

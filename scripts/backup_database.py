@@ -112,7 +112,7 @@ def main() -> None:
                             "La sauvegarde automatique "
                             "a échoué."
                         ),
-                        url="/settings",
+                        url="/admin?section=backup",
                     )
 
                 notification_state.mark_failed(
@@ -155,7 +155,8 @@ def export_copy(path: Path) -> None:
 
     notification_state = SystemNotificationState()
     try:
-        result = run_export(path)
+        with SessionLocal() as session:
+            result = run_export(path, session)
     except BackupExportError as exc:
         print(f"ERREUR copie de la sauvegarde : {exc}")
         if notification_state.should_notify("backup_export"):
@@ -163,8 +164,8 @@ def export_copy(path: Path) -> None:
                 with SessionLocal() as session:
                     PushNotificationService(session).send_system_backup_error(
                         title="Copie de la sauvegarde",
-                        body=f"La copie vers le dossier d'export a échoué : {exc}",
-                        url="/settings",
+                        body=f"La copie vers le NAS a échoué : {exc}",
+                        url="/admin?section=backup",
                     )
                 notification_state.mark_failed("backup_export")
             except Exception as notification_exc:

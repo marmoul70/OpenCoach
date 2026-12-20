@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../../components/ui/ToastProvider'
 import { CoachIaSection } from '../settings/CoachIaSection'
 import { CoachIaLauncher } from './CoachIaLauncher'
-import { sendChatMessage, type CoachIaStatus } from './coachIaApi'
-import { limitsLabel, suggestions } from './chatText'
+import { sendChatMessage, type CoachIaStatus, type Proposal } from './coachIaApi'
+import { ProposalCard } from './ProposalCard'
+import { hideActionCodes, limitsLabel, suggestions } from './chatText'
 import { Markdown } from './markdown'
 import { parseBlocks } from './markdownBlocks'
 import { pageContext, pageLabel } from './pageContext'
@@ -66,7 +67,7 @@ describe('envoi d’un message', () => {
     await sendChatMessage({ message: 'Bonjour', conversation_id: null, page: null }, handlers)
     expect(handlers.onConversation).toHaveBeenCalledWith('c1')
     expect(handlers.onDelta.mock.calls.map(call => call[0]).join('')).toBe('Salut toi')
-    expect(handlers.onDone).toHaveBeenCalledWith({ limits: { five_hour: 0.42 } })
+    expect(handlers.onDone).toHaveBeenCalledWith({ limits: { five_hour: 0.42 }, content: null, proposals: [], messageId: null })
     expect(handlers.onError).not.toHaveBeenCalled()
   })
 
@@ -190,3 +191,60 @@ describe('bouton et réglages', () => {
     expect(JSON.parse(String(finish[1]!.body))).toEqual({ code: 'abc#def', model: 'opus' })
   })
 })
+
+describe('propositions d’actions', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  const proposal: Proposal = {
+    id: 'D1-1', kind: 'move', session_id: 's1', session_title: 'Travail au seuil', session_date: '2026-12-22',
+    label: 'La déplacer au jeudi 24 déc.', target_date: '2026-12-24', swap_key: null,
+    warnings: ['Veille de sortie longue'], state: null,
+  }
+
+  it('masque les codes, même à moitié reçus', () => {
+    expect(hideActionCodes('Voilà.\n[[action:D1-1]]\nFin')).toBe('Voilà.\n\nFin')
+    expect(hideActionCodes('Voilà.\n[[acti')).toBe('Voilà.\n')
+  })
+
+  it('applique par la route habituelle puis note le choix', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ watch_manual: [] }) })
+    vi.stubGlobal('fetch', fetchMock)
+    const onState = vi.fn()
+    const updated = vi.fn()
+    window.addEventListener('opencoach:training-session-updated', updated)
+    render(<ToastProvider><ProposalCard proposal={proposal} messageId="m1" onState={onState} /></ToastProvider>)
+    expect(screen.getByText('Veille de sortie longue')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }))
+    await waitFor(() => expect(onState).toHaveBeenCalledWith('applied'))
+    const [changeUrl, changeInit] = fetchMock.mock.calls[0]
+    expect(changeUrl).toBe('/api/training-sessions/s1/change')
+    expect(JSON.parse(String(changeInit.body))).toEqual({ action: 'move', mode: 'plan', target_date: '2026-12-24', kind: 'move' })
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/coach-ai/messages/m1/proposals/D1-1')
+    expect(updated).toHaveBeenCalled()
+    window.removeEventListener('opencoach:training-session-updated', updated)
+  })
+
+  it('garde la carte ouverte si le changement n’est plus possible', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: () => Promise.resolve({ detail: 'Ce jour n’est plus libre.' }) }))
+    const onState = vi.fn()
+    render(<ToastProvider><ProposalCard proposal={{ ...proposal, kind: 'swap', swap_key: 'k1' }} messageId="m1" onState={onState} /></ToastProvider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Appliquer' }))
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(screen.getByText('Ce jour n’est plus libre.')).toBeTruthy()
+    expect(onState).not.toHaveBeenCalled()
+  })
+
+  it('« Non merci » ne change rien au plan', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) })
+    vi.stubGlobal('fetch', fetchMock)
+    const onState = vi.fn()
+    render(<ToastProvider><ProposalCard proposal={proposal} messageId="m1" onState={onState} /></ToastProvider>)
+    fireEvent.click(screen.getByRole('button', { name: 'Non merci' }))
+    await waitFor(() => expect(onState).toHaveBeenCalledWith('declined'))
+    expect(fetchMock.mock.calls.every(call => !String(call[0]).startsWith('/api/training-sessions'))).toBe(true)
+  })
+})
+

@@ -24,3 +24,14 @@ export function limitsLabel(limits: Limits | null): string | null {
   const percent = Math.round(limits.five_hour <= 1 ? limits.five_hour * 100 : limits.five_hour)
   return `Abonnement Claude : ${percent} % de la fenêtre de 5 h utilisés.`
 }
+
+/**
+ * Pendant que la réponse arrive, les codes d'action ([[action:D1-1]]) ne
+ * s'affichent pas, même à moitié reçus : le serveur les remplace à la fin par des cartes.
+ */
+export function hideActionCodes(text: string): string {
+  return text
+    .replace(/\[\[\s*action\s*:[^\]]*\]\]/g, '')
+    .replace(/\[\[[^\]]*$|\[$/, '')
+    .replace(/\n{3,}/g, '\n\n')
+}

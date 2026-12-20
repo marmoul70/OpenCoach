@@ -803,6 +803,16 @@ bash ./scripts/maintenance/shellcheck.sh
    un code refusé. Dépend de ce qu'affiche Claude Code : si une mise à jour le casse, « Ou colle un jeton d'abonnement » reste en secours.
    Testé avec un faux `claude` qui imite l'affichage réel (liens OSC 8, curseur à la place des espaces).
 
+108. ✅ CoachIA, étape 3 : propositions d'actions (version 1.39.0). CoachIA ne choisit **jamais** une date ni une séance : `services/coach_ai/actions.py`
+   calcule pour chaque séance prévue des 7 prochains jours les choix déjà permis par OpenCoach (`SessionChangeService.options(…, "plan")` : 4 meilleurs
+   déplacements ou inversions + annuler ; `SessionSwapService.options` : 3 autres formes) et les numérote (`D1-2`, `A1`, `S1-3`). CoachIA ne peut que citer
+   un code (`[[action:D1-2]]`) ; le serveur retire les codes du texte, écarte tout code inconnu (3 cartes au plus) et garde les cartes dans
+   `coach_ai_messages.meta["proposals"]` (événement `done` : `content` nettoyé + `proposals`). L'athlète applique ou refuse chaque carte
+   (`coachIa/ProposalCard.tsx`) : « Appliquer » passe par les routes habituelles (`POST /api/training-sessions/{id}/change` en mode `plan`, `/swap`),
+   qui recalculent tout avant d'écrire, puis émet `TRAINING_SESSION_UPDATED_EVENT` ; le choix est noté (`PUT /api/coach-ai/messages/{id}/proposals/{code}`)
+   et rappelé à CoachIA dans la suite de la conversation (`history_note`). Coupé par l'interrupteur « Propositions d'actions » (`actions_enabled`), il
+   explique seulement le menu « Options ». **Tests sur copie de base : ne jamais appliquer une carte** (un déplacement renvoie la séance à la vraie montre COROS).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

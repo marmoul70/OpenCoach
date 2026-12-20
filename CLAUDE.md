@@ -804,6 +804,8 @@ bash ./scripts/maintenance/shellcheck.sh
    un code refusé. Dépend de ce qu'affiche Claude Code : si une mise à jour le casse, « Ou colle un jeton d'abonnement » reste en secours.
    Testé avec un faux `claude` qui imite l'affichage réel (liens OSC 8, curseur à la place des espaces) et sa saisie en mode brut : **le code puis Entrée
    séparément** (1.40.1 : envoyés ensemble, Claude Code les prend pour un collage, garde Entrée dans le texte et attend sans fin).
+   Champs du code, du jeton et de la clé API protégés du remplissage automatique (1.40.2, `settings/noAutofill.ts` : lecture seule jusqu'au premier
+   toucher, attributs des gestionnaires de mots de passe) ; un e-mail ou un texte avec espaces n'est jamais envoyé, ni par l'écran ni par le serveur.
 
 108. ✅ CoachIA, étape 3 : propositions d'actions (version 1.39.0). CoachIA ne choisit **jamais** une date ni une séance : `services/coach_ai/actions.py`
    calcule pour chaque séance prévue des 7 prochains jours les choix déjà permis par OpenCoach (`SessionChangeService.options(…, "plan")` : 4 meilleurs

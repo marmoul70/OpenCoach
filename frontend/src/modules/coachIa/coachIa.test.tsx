@@ -166,6 +166,39 @@ describe('bouton et réglages', () => {
     expect(JSON.parse(String(put[1]!.body))).toEqual({ provider: 'subscription', model: 'opus', actions_enabled: true, secret: 'sk-ant-oat-test' })
   })
 
+  it('ne laisse pas le navigateur remplir le jeton ni le code', async () => {
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith('/subscription/login') && init?.method === 'POST') return Promise.resolve({ ok: true, json: () => Promise.resolve({ url: 'https://claude.ai/oauth/authorize?abc' }) })
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ ...installed, configured: false, provider: null, model: null }) })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<ToastProvider><CoachIaSection /></ToastProvider>)
+    const secret = await screen.findByLabelText('Ou colle un jeton d’abonnement') as HTMLInputElement
+    // Lecture seule tant que personne n'y a touché : aucun remplissage automatique.
+    expect(secret.readOnly).toBe(true)
+    expect(secret.autocomplete).toBe('new-password')
+    expect(secret.getAttribute('data-1p-ignore')).toBe('true')
+    fireEvent.pointerDown(secret)
+    expect(secret.readOnly).toBe(false)
+    // Un e-mail glissé dans le champ n'est jamais envoyé.
+    fireEvent.change(secret, { target: { value: 'athlete@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    expect(await screen.findByText(/le navigateur a peut-être rempli le champ/)).toBeTruthy()
+    expect(fetchMock.mock.calls.some(call => call[1]?.method === 'PUT')).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Me connecter à Claude' }))
+    const code = await screen.findByLabelText('2. Colle le code affiché par Claude') as HTMLInputElement
+    expect(code.readOnly).toBe(true)
+    fireEvent.focus(code)
+    expect(code.readOnly).toBe(false)
+    fireEvent.change(code, { target: { value: 'athlete@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Valider' }))
+    expect(await screen.findByText(/Ce n’est pas le code de Claude/)).toBeTruthy()
+    expect(fetchMock.mock.calls.some(call => call[0].endsWith('/finish'))).toBe(false)
+    // Le lien reste ouvert : il suffit de coller le bon code.
+    expect(screen.getByRole('link', { name: /Ouvrir la connexion Claude/ })).toBeTruthy()
+  })
+
   it('dit quand CoachIA n’est pas installé', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ ...installed, installed: false }) }))
     render(<ToastProvider><CoachIaSection /></ToastProvider>)

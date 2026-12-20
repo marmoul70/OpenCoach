@@ -188,6 +188,9 @@ def finish_login(key: str, code: str) -> str:
     code = code.strip()
     if not code or len(code) > MAX_CODE_CHARS or any(ord(char) < 32 for char in code):
         raise CoachAIError("Ce code n'est pas valable : recopie-le en entier.", "auth")
+    # Un e-mail ou des mots glissés par le navigateur : jamais envoyés à Claude (le parcours reste ouvert).
+    if "@" in code or any(char.isspace() for char in code):
+        raise CoachAIError("Ce n'est pas le code de Claude : colle le code affiché après ta connexion.", "auth")
     with _lock:
         _forget_expired()
         flow = _flows.pop(key, None)

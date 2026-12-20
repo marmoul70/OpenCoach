@@ -270,7 +270,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
         steps: [
           'Dans Réglages → CoachIA, choisis « Abonnement Claude », puis touche « Me connecter à Claude ».',
           'Touche « Ouvrir la connexion Claude » et connecte-toi à ton compte Claude.',
-          'Copie le code que Claude affiche, colle-le dans OpenCoach et touche « Valider ». Le lien reste valable 10 minutes.',
+          'Copie le code que Claude affiche, colle-le dans OpenCoach et touche « Valider ». Le lien reste valable 10 minutes. Le navigateur ne peut pas remplir ce champ tout seul : touche-le, puis colle le code.',
           'Touche « Tester » pour vérifier.',
         ],
       },

@@ -14,6 +14,7 @@ import {
   startSubscriptionLogin,
   type CoachIaModel,
 } from '../coachIa/coachIaApi'
+import { looksAutofilled, useNoAutofill } from './noAutofill'
 
 
 const PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50'
@@ -25,6 +26,7 @@ export function CoachIaLogin({ model, disabled, connected }: { model: CoachIaMod
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState<null | 'start' | 'finish'>(null)
   const [error, setError] = useState<string | null>(null)
+  const codeField = useNoAutofill()
 
   // Page quittée en cours de route : le serveur arrête la commande.
   useEffect(() => () => { if (url) void cancelSubscriptionLogin() }, [url])
@@ -44,6 +46,11 @@ export function CoachIaLogin({ model, disabled, connected }: { model: CoachIaMod
 
   async function finish() {
     if (!code.trim()) return
+    // Vérifié avant l'envoi : un code refusé par le serveur oblige à tout relancer.
+    if (looksAutofilled(code)) {
+      setError('Ce n’est pas le code de Claude (le navigateur a peut-être rempli le champ) : colle le code affiché par Claude.')
+      return
+    }
     setError(null)
     setBusy('finish')
     try {
@@ -99,9 +106,7 @@ export function CoachIaLogin({ model, disabled, connected }: { model: CoachIaMod
             <input
               id="coach-ia-code"
               type="text"
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
+              {...codeField}
               value={code}
               onChange={event => setCode(event.target.value)}
               onKeyDown={onKeyDown}

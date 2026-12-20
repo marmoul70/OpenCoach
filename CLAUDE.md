@@ -852,6 +852,15 @@ bash ./scripts/maintenance/shellcheck.sh
    `POST /api/activities/{id}/detail/upload` (`fit_import.attach_detail_from_file`, même heure à ±10 min et distance à ±15 %, sinon refus), bouton
    « Importer le fichier » de `MissingDetailNotice` (tous fournisseurs) ; l'import général (`/import-fit`) complète aussi une sortie déjà là sans détail.
 
+114. ✅ Copie des sauvegardes vers le NAS réglée dans l'interface (version 1.44.0, demande de l'athlète : NAS ZimaOS) : Administration → Sauvegardes →
+   « Copie vers le NAS » (`BackupSection/ExportPanel.tsx`). Partage réseau SMB écrit directement par OpenCoach (bibliothèque `smbprotocol`, `SmbTarget` dans
+   `backup/export.py` : sans montage ni sudo, sous-dossier créé, fichier temporaire puis renommage, erreurs dites simplement sans le mot de passe) ou dossier
+   monté sur la VM (`FolderTarget`). Réglage en base (table `backup_export_settings`, une ligne, migration `f6c8a0e2b4d7`,
+   `services/backup_export_settings.py`) : mot de passe chiffré, jamais renvoyé, gardé seulement pour la même adresse et le même identifiant ;
+   `OPENCOACH_BACKUP_EXPORT_DIR` ne sert que sans réglage. `PUT /api/backups/export/settings`, `POST /api/backups/export/test` (écrit puis efface
+   `.opencoach-test`, sans rien enregistrer), `POST /api/backups/export` (copie maintenant). Rétention : seules les archives `opencoach-*.zip` sont effacées.
+   Tests avec un faux `smbclient` seulement.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

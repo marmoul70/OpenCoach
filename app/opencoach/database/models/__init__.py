@@ -21,6 +21,7 @@ from .session_preference import SessionPreference
 from .mobility_log import MobilityLog
 from .athlete_gear import AthleteGear
 from .budget_entry import BudgetEntry
+from .backup_export_settings import BackupExportSettings
 from .mail_settings import MailSettings
 from .problem_report import ProblemReport
 from .activity_durability import ActivityDurability
@@ -46,6 +47,7 @@ __all__ = [
     "MobilityLog",
     "AthleteGear",
     "BudgetEntry",
+    "BackupExportSettings",
     "MailSettings",
     "ProblemReport",
     "ActivityDurability",

@@ -20,7 +20,8 @@ from fastapi.responses import (
     FileResponse,
     Response,
 )
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
 from opencoach.backup import (
     BackupInfo,
@@ -32,6 +33,7 @@ from opencoach.database.session import (
     PROJECT_ROOT,
     SessionLocal,
     engine,
+    get_db,
 )
 from opencoach.authentication.dependencies import require_admin
 from opencoach.database.models.user import User
@@ -327,46 +329,121 @@ def create_backup() -> BackupResponse:
     )
 
 
+class BackupExportPayload(BaseModel):
+    mode: Literal["smb", "folder"]
+    enabled: bool = True
+    smb_host: str | None = Field(default=None, max_length=255)
+    smb_share: str | None = Field(default=None, max_length=255)
+    smb_path: str | None = Field(default=None, max_length=500)
+    smb_username: str | None = Field(default=None, max_length=255)
+    # Vide : mot de passe enregistré gardé (même NAS, même identifiant).
+    password: str | None = Field(default=None, max_length=500)
+    folder_path: str | None = Field(default=None, max_length=500)
+    retention_days: int = 30
+
+    def draft(self):
+        from opencoach.services.backup_export_settings import ExportDraft
+
+        return ExportDraft(**self.model_dump())
+
+
+def _export_state(db: Session) -> dict:
+    from opencoach.backup.export import read_export_status
+    from opencoach.services.backup_export_settings import load_destination, stored_settings
+
+    stored = stored_settings(db)
+    destination = load_destination(db)
+    settings = None
+    if stored is not None:
+        settings = {
+            "mode": stored.mode,
+            "enabled": stored.enabled,
+            "smb_host": stored.smb_host,
+            "smb_share": stored.smb_share,
+            "smb_path": (stored.smb_path or "").replace("\\", "/") or None,
+            "smb_username": stored.smb_username,
+            "has_password": stored.encrypted_password is not None,
+            "folder_path": stored.folder_path,
+            "retention_days": stored.retention_days,
+        }
+    return {
+        "configured": destination is not None,
+        # "settings" : réglé ici ; "env" : ancienne variable du .env.
+        "source": "settings" if stored is not None else ("env" if destination is not None else None),
+        "directory": destination[0].label if destination else None,
+        "retention_days": destination[1] if destination else None,
+        "settings": settings,
+        "last": read_export_status(),
+    }
+
+
 @router.get(
     "/export",
     dependencies=[Depends(require_admin)],
 )
-def get_backup_export() -> dict:
-    """Dossier d'export (NAS) configuré et résultat de la dernière copie."""
+def get_backup_export(db: Session = Depends(get_db)) -> dict:
+    """Destination externe (NAS) réglée et résultat de la dernière copie."""
 
-    from opencoach.backup.export import export_directory, export_retention_days, read_export_status
+    return _export_state(db)
 
-    directory = export_directory()
-    return {
-        "configured": directory is not None,
-        "directory": str(directory) if directory else None,
-        "retention_days": export_retention_days(),
-        "last": read_export_status(),
-    }
+
+@router.put(
+    "/export/settings",
+    dependencies=[Depends(require_admin)],
+)
+def put_backup_export_settings(payload: BackupExportPayload, db: Session = Depends(get_db)) -> dict:
+    from opencoach.services.backup_export_settings import BackupExportSettingsError, save_settings
+
+    try:
+        save_settings(db, payload.draft())
+    except BackupExportSettingsError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return _export_state(db)
+
+
+@router.post(
+    "/export/test",
+    dependencies=[Depends(require_admin)],
+)
+def test_backup_export(payload: BackupExportPayload, db: Session = Depends(get_db)) -> dict:
+    """Essaie la destination sans l'enregistrer : écrit puis efface un petit fichier."""
+
+    from opencoach.backup.export import BackupExportError
+    from opencoach.services.backup_export_settings import BackupExportSettingsError, target_for
+
+    try:
+        target = target_for(db, payload.draft())
+    except BackupExportSettingsError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    try:
+        target.check()
+    except BackupExportError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    finally:
+        target.close()
+    return {"destination": target.label}
 
 
 @router.post(
     "/export",
     dependencies=[Depends(require_admin)],
 )
-def run_backup_export() -> dict:
-    """Copie tout de suite la dernière sauvegarde vers le dossier d'export."""
+def run_backup_export(db: Session = Depends(get_db)) -> dict:
+    """Copie tout de suite la dernière sauvegarde vers la destination externe."""
 
-    from opencoach.backup.export import BackupExportError, export_directory, run_export
+    from opencoach.backup.export import BackupExportError, run_export
+    from opencoach.services.backup_export_settings import load_destination
 
-    if export_directory() is None:
-        raise HTTPException(
-            status_code=409,
-            detail="Aucun dossier d'export configuré (OPENCOACH_BACKUP_EXPORT_DIR).",
-        )
+    if load_destination(db) is None:
+        raise HTTPException(status_code=409, detail="Aucune destination réglée pour la copie des sauvegardes.")
     backups = _service().list_backups()
     if not backups:
         raise HTTPException(status_code=409, detail="Aucune sauvegarde à copier : crée-en une d'abord.")
     try:
-        result = run_export(backups[0].path)
+        result = run_export(backups[0].path, db)
     except BackupExportError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
-    return {"filename": result.path.name, "directory": str(result.path.parent), "deleted": result.deleted}
+    return {"filename": result.filename, "directory": result.destination, "deleted": result.deleted}
 
 
 @router.get(

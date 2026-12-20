@@ -255,3 +255,24 @@ def test_api_dossier_de_la_vm_et_ancienne_variable(tmp_path, monkeypatch):
     saved = client.put("/api/backups/export/settings", json={"mode": "folder", "folder_path": str(other)}).json()
     assert saved["source"] == "settings" and saved["directory"] == str(other)  # le réglage passe avant le .env
     assert client.post("/api/backups/export").json()["directory"] == str(other)
+
+
+def test_adresse_et_partage_colles_depuis_le_nas():
+    from opencoach.services.backup_export_settings import _host_of, _share_of
+
+    url = "http://192.168.1.20/modules/files/#/files/Volume/Backup/opencoach-backup"
+    assert _host_of(url) == "192.168.1.20"
+    assert _host_of(" smb://nas.local/partage ") == "nas.local"
+    assert _host_of("192.168.1.20") == "192.168.1.20"
+    assert _share_of(url) == "opencoach-backup"
+    assert _share_of("Volume/Backup/opencoach-backup") == "opencoach-backup"
+    assert _share_of("\\\\192.168.1.20\\opencoach-backup") == "opencoach-backup"
+    assert _share_of(" Backups ") == "Backups"
+
+
+def test_connexion_invitee_expliquee():
+    from opencoach.backup.export import SmbTarget, _smb_message
+
+    target = SmbTarget(host="192.168.1.20", share="Backups", client=object())
+    error = Exception("SMB encryption or signing was required but session was authenticated as a guest")
+    assert "utilisateur du NAS" in _smb_message(error, target)

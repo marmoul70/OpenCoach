@@ -859,7 +859,9 @@ bash ./scripts/maintenance/shellcheck.sh
    `services/backup_export_settings.py`) : mot de passe chiffré, jamais renvoyé, gardé seulement pour la même adresse et le même identifiant ;
    `OPENCOACH_BACKUP_EXPORT_DIR` ne sert que sans réglage. `PUT /api/backups/export/settings`, `POST /api/backups/export/test` (écrit puis efface
    `.opencoach-test`, sans rien enregistrer), `POST /api/backups/export` (copie maintenant). Rétention : seules les archives `opencoach-*.zip` sont effacées.
-   Tests avec un faux `smbclient` seulement.
+   Tests avec un faux `smbclient` seulement. 1.45.2 : textes génériques à tout NAS (encart « D'abord, sur ton NAS » :
+   partage SMB activé, utilisateur avec mot de passe ; l'accès invité est refusé, connexion signée exigée) ; adresse et partage acceptés même collés
+   (`_host_of`, `_share_of` : le partage = dernier dossier du chemin).
 
 115. ✅ Accès internet réglé dans l'interface (version 1.45.0, demande de l'athlète : plus besoin de console) : Administration → Accès internet
    (`modules/admin/TunnelSection.tsx`, textes `tunnelText.ts`). cloudflared installé sans sudo par `scripts/maintenance/install-cloudflared.sh` (version

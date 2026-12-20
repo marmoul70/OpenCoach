@@ -3,8 +3,8 @@
 Deux destinations possibles, réglées dans Administration → Sauvegardes
 (``services/backup_export_settings.py``) :
 
-- ``SmbTarget`` : le partage réseau du NAS (SMB, celui de ZimaOS, Synology,
-  Windows…), écrit directement par OpenCoach, sans montage ni droit root ;
+- ``SmbTarget`` : le partage réseau SMB du NAS (Synology, QNAP, TrueNAS,
+  ZimaOS, Windows…), écrit directement par OpenCoach, sans montage ni droit root ;
 - ``FolderTarget`` : un dossier déjà monté sur la VM. Il doit exister : si le
   partage n'est pas monté, la copie échoue au lieu d'écrire en silence sur le
   disque local.
@@ -117,7 +117,12 @@ def _smb_message(exc: BaseException, target: SmbTarget) -> str:
     if "Authentication" in text or "LOGON_FAILURE" in text or "logon failure" in text.lower():
         return "Le NAS refuse l'identifiant ou le mot de passe."
     if "BAD_NETWORK_NAME" in text or "BadNetworkName" in text:
-        return f"Le partage « {target.share} » n'existe pas sur le NAS (vérifie son nom dans ZimaOS)."
+        return (
+            f"Le partage « {target.share} » n'existe pas sur le NAS : vérifie que le partage SMB du dossier est activé "
+            "et que son nom est bien écrit."
+        )
+    if "guest" in text.lower() or "signing key" in text.lower():
+        return "Le NAS t'a connecté en invité : indique un utilisateur du NAS et son mot de passe."
     if "ACCESS_DENIED" in text or "AccessDenied" in text:
         return "Le NAS refuse l'écriture dans ce dossier : donne le droit d'écriture à cet utilisateur."
     if isinstance(exc, (OSError, ValueError)) or "connect" in text.lower() or "timed out" in text.lower():

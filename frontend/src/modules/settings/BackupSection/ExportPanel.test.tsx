@@ -36,9 +36,10 @@ describe('ExportPanel', () => {
     const onClose = vi.fn()
     render(<ExportPanel state={null} onClose={onClose} onSaved={onSaved} />)
 
+    expect(screen.getByRole('region', { name: 'À préparer sur le NAS' }).textContent).toContain('SMB')
     type(/^Adresse du NAS/, '192.168.1.20')
-    type('Dossier partagé', 'Backups')
-    type('Utilisateur', 'athlete')
+    type(/^Dossier partagé/, 'Backups')
+    type(/^Utilisateur du NAS/, 'athlete')
     type('Mot de passe', 'secret')
     fireEvent.click(screen.getByRole('button', { name: 'Tester' }))
     expect((await screen.findByRole('status')).textContent).toContain('OpenCoach peut écrire dans')
@@ -59,7 +60,7 @@ describe('ExportPanel', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Le NAS refuse l’identifiant ou le mot de passe.')
     expect(testExportSettings.mock.calls[0][0]).toMatchObject({ password: '' })
     // Autre utilisateur : le mot de passe enregistré ne vaut plus.
-    type('Utilisateur', 'autre')
+    type(/^Utilisateur du NAS/, 'autre')
     expect(screen.getByLabelText('Mot de passe').getAttribute('placeholder')).toBe('')
   })
 

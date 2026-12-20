@@ -1,6 +1,6 @@
 /**
  * Réglage de la copie des sauvegardes vers le NAS, dans un panneau : partage
- * réseau (SMB, comme ZimaOS) ou dossier déjà monté sur la VM. « Tester » écrit
+ * réseau (SMB, sur n'importe quel NAS) ou dossier déjà monté sur la VM. « Tester » écrit
  * puis efface un petit fichier sans rien enregistrer.
  */
 
@@ -100,18 +100,30 @@ export function ExportPanel({ state, onClose, onSaved }: {
 
         {draft.mode === 'smb' ? (
           <>
-            <p className={HINT}>
-              Sur ZimaOS, partage un dossier sur le réseau (SMB), puis indique ici l’adresse du NAS, le nom de ce dossier
-              partagé et un compte qui peut y écrire. Rien à installer ni à monter sur la VM.
-            </p>
+            <section aria-label="À préparer sur le NAS" className="rounded-[12px] bg-[var(--oc-surface-muted)] p-3">
+              <p className="text-[13px] font-semibold text-[var(--oc-text)]">D’abord, sur ton NAS</p>
+              <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-[13px] leading-[1.5] text-[var(--oc-text-secondary)]">
+                <li>Choisis ou crée le dossier qui recevra les sauvegardes.</li>
+                <li>
+                  <span className="font-semibold text-[var(--oc-text)]">Active son partage réseau en SMB</span> (parfois appelé « partage Windows »
+                  ou « Samba ») : sans lui, OpenCoach ne voit pas le dossier.
+                </li>
+                <li>
+                  <span className="font-semibold text-[var(--oc-text)]">Configure un utilisateur avec un mot de passe</span> qui a le droit d’écrire
+                  dans ce partage. L’accès invité, sans mot de passe, ne marche pas.
+                </li>
+              </ol>
+              <p className="mt-1.5 text-[13px] leading-[1.5] text-[var(--oc-muted)]">Rien à installer ni à monter sur la VM.</p>
+            </section>
             <label className={LABEL}>
               Adresse du NAS
               <input {...plain} className={FIELD} value={draft.smb_host} onChange={event => update('smb_host', event.target.value)} placeholder="192.168.1.20" maxLength={255} required />
-              <span className={HINT}>Son adresse IP sur ton réseau (visible dans ZimaOS ou dans ta box). Mieux qu’un nom en .local.</span>
+              <span className={HINT}>Son adresse IP sur ton réseau, celle qui ouvre l’interface du NAS dans le navigateur (par exemple 192.168.1.20). Mieux qu’un nom en .local.</span>
             </label>
             <label className={LABEL}>
               Dossier partagé
-              <input {...plain} className={FIELD} value={draft.smb_share} onChange={event => update('smb_share', event.target.value)} placeholder="Backups" maxLength={80} required />
+              <input {...plain} className={FIELD} value={draft.smb_share} onChange={event => update('smb_share', event.target.value)} placeholder="opencoach-backup" maxLength={500} required />
+              <span className={HINT}>Le nom du partage SMB, seul (pas son chemin). Tu peux aussi coller le chemin ou l’adresse du dossier : OpenCoach garde le dernier dossier.</span>
             </label>
             <label className={LABEL}>
               Sous-dossier <span className="font-normal text-[var(--oc-muted)]">(facultatif, créé s’il manque)</span>
@@ -119,8 +131,8 @@ export function ExportPanel({ state, onClose, onSaved }: {
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={LABEL}>
-                Utilisateur
-                <input {...plain} className={FIELD} value={draft.smb_username} onChange={event => update('smb_username', event.target.value)} maxLength={255} />
+                Utilisateur du NAS
+                <input {...plain} className={FIELD} value={draft.smb_username} onChange={event => update('smb_username', event.target.value)} maxLength={255} required />
               </label>
               <label className={LABEL}>
                 Mot de passe

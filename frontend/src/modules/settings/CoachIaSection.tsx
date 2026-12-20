@@ -18,6 +18,7 @@ import {
   type CoachIaStatus,
 } from '../coachIa/coachIaApi'
 import { useCoachIaStatus } from '../coachIa/useCoachIaStatus'
+import { CoachIaLogin } from './CoachIaLogin'
 
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
@@ -169,9 +170,11 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
           })}
         </fieldset>
 
+        {provider === 'subscription' && <CoachIaLogin model={model} disabled={!available} connected={keepsSecret} />}
+
         <div className="space-y-1.5">
           <label htmlFor="coach-ia-secret" className="block text-[14px] font-semibold text-[var(--oc-text)]">
-            {provider === 'subscription' ? 'Jeton de ton abonnement' : 'Clé API'}
+            {provider === 'subscription' ? 'Ou colle un jeton d’abonnement' : 'Clé API'}
           </label>
           <input
             id="coach-ia-secret"
@@ -185,7 +188,7 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
           />
           <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
             {provider === 'subscription'
-              ? <>Sur un ordinateur où Claude Code est installé, lance <code>claude setup-token</code>, connecte-toi, puis colle ici le jeton affiché.</>
+              ? <>Créé sur un ordinateur où Claude Code est installé, avec <code>claude setup-token</code>.</>
               : <>Crée une clé dans la console Anthropic (platform.claude.com), rubrique « API keys », puis colle-la ici.</>}
             {' '}Il est chiffré sur le serveur et n’est jamais réaffiché.
           </p>

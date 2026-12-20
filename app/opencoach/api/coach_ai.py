@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from opencoach.authentication.dependencies import get_current_athlete_profile_id, get_current_user_id
 from opencoach.database.session import get_db
+from opencoach.integrations.coach_ai import subscription_login
 from opencoach.integrations.coach_ai.base import CoachAIError
 from opencoach.services.coach_ai import chat
 from opencoach.services.coach_ai import settings as coach_settings
@@ -142,6 +143,63 @@ def test_settings(
         return chat.check_account(account)
     except CoachAIError as error:
         return {"ok": False, "message": str(error), "kind": error.kind}
+
+
+class LoginFinishPayload(BaseModel):
+    code: str = Field(min_length=1, max_length=subscription_login.MAX_CODE_CHARS)
+    model: Literal["opus", "sonnet", "haiku"] | None = None
+
+
+def _require_subscription() -> None:
+    if not coach_settings.provider_available("subscription"):
+        raise HTTPException(status_code=409, detail="Claude Code n'est pas installé sur ce serveur.")
+
+
+@router.post("/subscription/login", dependencies=[Depends(require_installed), Depends(_require_subscription)])
+def start_subscription_login(user_id: UUID = Depends(get_current_user_id)) -> dict:
+    """Lance ``claude setup-token`` sur le serveur et rend le lien de connexion à Claude."""
+
+    try:
+        return {"url": subscription_login.start_login(str(user_id))}
+    except CoachAIError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+
+@router.post(
+    "/subscription/login/finish",
+    response_model=StatusResponse,
+    dependencies=[Depends(require_installed), Depends(_require_subscription)],
+)
+def finish_subscription_login(
+    payload: LoginFinishPayload,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> StatusResponse:
+    """Transmet le code de validation ; le jeton obtenu est enregistré chiffré, jamais renvoyé."""
+
+    try:
+        token = subscription_login.finish_login(str(user_id), payload.code)
+    except CoachAIError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    stored = coach_settings.stored_settings(db, user_id)
+    try:
+        coach_settings.save_settings(
+            db,
+            user_id,
+            provider="subscription",
+            model=payload.model or (stored.model if stored else coach_settings.DEFAULT_MODEL),
+            actions_enabled=stored.actions_enabled if stored else True,
+            secret=token,
+        )
+    except coach_settings.CoachAISettingsError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    return get_status(user_id, db)
+
+
+@router.delete("/subscription/login", status_code=204, dependencies=[Depends(require_installed)])
+def cancel_subscription_login(user_id: UUID = Depends(get_current_user_id)) -> Response:
+    subscription_login.cancel_login(str(user_id))
+    return Response(status_code=204)
 
 
 @router.get("/conversations", response_model=list[ConversationSummary], dependencies=[Depends(require_installed)])

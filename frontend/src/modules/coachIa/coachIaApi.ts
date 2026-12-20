@@ -158,3 +158,19 @@ export async function sendChatMessage(
   parse(decoder.decode())
   if (!finished) handlers.onError('La réponse a été coupée. Réessaie.')
 }
+
+/** Connexion à l'abonnement sans terminal : le serveur lance `claude setup-token`. */
+export async function startSubscriptionLogin(): Promise<string> {
+  const body = await (await request(`${BASE}/subscription/login`, 'Connexion impossible pour le moment.', { method: 'POST' })).json() as { url: string }
+  return body.url
+}
+
+export async function finishSubscriptionLogin(code: string, model: CoachIaModel): Promise<CoachIaStatus> {
+  const status = await (await request(`${BASE}/subscription/login/finish`, 'Code refusé.', json({ code, model }))).json()
+  window.dispatchEvent(new Event(COACH_IA_CHANGED))
+  return status
+}
+
+export async function cancelSubscriptionLogin(): Promise<void> {
+  await fetch(`${BASE}/subscription/login`, { method: 'DELETE' }).catch(() => undefined)
+}

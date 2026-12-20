@@ -267,9 +267,17 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       {
         title: 'Brancher ton abonnement Claude',
         steps: [
+          'Dans Réglages → CoachIA, choisis « Abonnement Claude », puis touche « Me connecter à Claude ».',
+          'Touche « Ouvrir la connexion Claude » et connecte-toi à ton compte Claude.',
+          'Copie le code que Claude affiche, colle-le dans OpenCoach et touche « Valider ». Le lien reste valable 10 minutes.',
+          'Touche « Tester » pour vérifier.',
+        ],
+      },
+      {
+        title: 'Autre méthode : coller un jeton',
+        steps: [
           'Sur un ordinateur où Claude Code est installé, lance « claude setup-token » et connecte-toi.',
-          'Dans Réglages → CoachIA, choisis « Abonnement Claude » et colle le jeton affiché (il commence par sk-ant-oat).',
-          'Touche « Enregistrer », puis « Tester ».',
+          'Colle le jeton affiché (il commence par sk-ant-oat) dans « Ou colle un jeton d’abonnement », puis « Enregistrer ».',
         ],
       },
       {

@@ -917,6 +917,14 @@ bash ./scripts/maintenance/shellcheck.sh
    doucement » au lieu d'« allonge l'échauffement » (elles n'en ont pas). Semaine sans séance restante : consigne « Semaine bouclée » au lieu de
    « Garde le programme ». Phrase de projection de la semaine corrigée (« 12.7 % de la cible » ne voulait rien dire).
 
+120. ✅ Planning relu (version 1.48.1) : **« Pas le temps de tout faire ? » respecte enfin le temps donné**. Une séance déplacée par l'athlète
+   (`athlete_move`) bloquait tout : jamais retirée, jamais raccourcie (200 min demandées → 265 prévues). Désormais, pendant une décision de volume
+   (`VOLUME_CHANGE`, ContextVar de `coaching/generation/persistence.py` posée par `api/coaching/volume.py`), elle garde son jour mais prend la durée
+   recalculée (`_at_athlete_date`, identifiants COROS gardés), et une semaine réduite peut la retirer (`reduced_week`) ; les séances déjà sur la montre
+   dont le contenu change y sont renvoyées (`_refresh_watch`). La semaine est refaite depuis son lundi (`trajectory_start_date=week_start`, comme la
+   clôture du dimanche) : avant, « Tout remettre » rendait 195 min au lieu des 280 prévues. « Déplacer, inverser » : sortie longue à 4 jours ou moins
+   d'une autre signalée (`LONG_RUN_SPACING_DAYS` dans `coaching/session_change.py`). Nom d'une vraie course retiré des tests publics.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

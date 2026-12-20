@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from contextvars import ContextVar
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from uuid import UUID
 
@@ -26,7 +27,7 @@ from opencoach.planning.sessions.prescription.integrity import (
 from .mapper import (
     generated_session_to_training_session,
 )
-from opencoach.planning.sessions.athlete_swap import is_athlete_move, is_athlete_swap
+from opencoach.planning.sessions.athlete_swap import MOVE_MARKER, is_athlete_move, is_athlete_swap
 
 from .models import (
     GeneratedTrainingWeek,
@@ -147,8 +148,20 @@ class WeeklyTrainingPersistenceService:
             or generated.date >= reconcile_from_date
         }
 
+        # Semaine réduite par l'athlète : son temps disponible passe avant les
+        # dates qu'il avait choisies (une séance retirée n'a plus de date).
+        reader = getattr(self.weekly_plan_repository, "get_plan_for_week", None)
+        current_plan = (
+            reader(athlete_profile_id, week.week_start) if reader is not None else None
+        )
+        reduced = (
+            current_plan is not None
+            and getattr(current_plan, "volume_decision", None) == "reduced"
+        )
+
         _remove_obsolete_generated_sessions(
             repository=self.repository,
+            reduced_week=reduced,
             athlete_profile_id=(
                 athlete_profile_id
             ),
@@ -236,8 +249,18 @@ class WeeklyTrainingPersistenceService:
                 )
 
             # Séance échangée ou déplacée par l'athlète : son choix est conservé.
-            if existing is not None and (
-                is_athlete_swap(existing) or is_athlete_move(existing)
+            # Semaine réduite ou remise en entier : une séance déplacée garde sa
+            # date, mais prend la durée recalculée pour le temps choisi.
+            keep_date_only = (
+                (reduced or VOLUME_CHANGE.get())
+                and existing is not None
+                and is_athlete_move(existing)
+                and not is_athlete_swap(existing)
+            )
+            if (
+                existing is not None
+                and not keep_date_only
+                and (is_athlete_swap(existing) or is_athlete_move(existing))
             ):
                 persisted.append(existing)
                 continue
@@ -253,6 +276,9 @@ class WeeklyTrainingPersistenceService:
                     ),
                 )
             )
+
+            if keep_date_only:
+                mapped = _at_athlete_date(mapped, existing)
 
             if existing is None and _duplicates_athlete_move(
                 mapped,
@@ -354,6 +380,29 @@ def _find_existing_session(
 
     return matching[0]
 
+# Posé par « Pas le temps de tout faire ? » pendant que la semaine est refaite.
+VOLUME_CHANGE: ContextVar[bool] = ContextVar("volume_change", default=False)
+
+
+def _at_athlete_date(
+    mapped: TrainingSession,
+    existing: TrainingSession,
+) -> TrainingSession:
+    """Contenu recalculé, posé au jour choisi par l'athlète (repère gardé)."""
+
+    marker = (existing.prescription or {}).get(MOVE_MARKER)
+    prescription = dict(mapped.prescription or {})
+    if marker is not None:
+        prescription = {MOVE_MARKER: marker, **prescription}
+    return replace(
+        mapped,
+        date=existing.date,
+        prescription=prescription,
+        coros_workout_id=existing.coros_workout_id,
+        coros_sync_status=existing.coros_sync_status,
+    )
+
+
 def _remove_obsolete_generated_sessions(
     *,
     repository: TrainingSessionRepository,
@@ -363,6 +412,7 @@ def _remove_obsolete_generated_sessions(
     ],
     generated_planning_keys: set[str],
     reconcile_from_date: date | None = None,
+    reduced_week: bool = False,
 ) -> None:
     """Supprime les anciennes séances générées devenues obsolètes.
 
@@ -392,7 +442,9 @@ def _remove_obsolete_generated_sessions(
         ):
             continue
 
-        if session.planning_key is None or is_athlete_move(session):
+        if session.planning_key is None:
+            continue
+        if is_athlete_move(session) and not reduced_week:
             continue
 
         if session.status != "planned":

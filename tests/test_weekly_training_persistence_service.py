@@ -755,3 +755,42 @@ def test_session_moved_to_next_week_is_not_recreated() -> None:
     repository = _persist(existing)
 
     assert len(repository.sessions) == 1
+
+
+def test_volume_change_recomputes_moved_session_at_its_day() -> None:
+    from opencoach.coaching.generation.persistence import VOLUME_CHANGE
+
+    existing = create_existing_session(status="planned")
+    existing.prescription = {"athlete_move": existing.date.isoformat()}
+    existing.date = create_week().week_end
+    existing.coros_workout_id = "77"
+
+    token = VOLUME_CHANGE.set(True)
+    try:
+        repository = _persist(existing)
+    finally:
+        VOLUME_CHANGE.reset(token)
+
+    [saved] = repository.sessions
+    assert saved.id == existing.id
+    assert saved.date == create_week().week_end
+    assert saved.title != "Ancienne séance"
+    assert saved.prescription["athlete_move"] == existing.prescription["athlete_move"]
+    assert saved.coros_workout_id == "77"
+
+
+def test_reduced_week_can_drop_a_moved_session() -> None:
+    from opencoach.coaching.generation.persistence import _remove_obsolete_generated_sessions
+
+    existing = create_existing_session(status="planned")
+    existing.prescription = {"athlete_move": existing.date.isoformat()}
+    for reduced, expected in ((False, 1), (True, 0)):
+        repository = FakeTrainingSessionRepository((existing,))
+        _remove_obsolete_generated_sessions(
+            repository=repository,
+            athlete_profile_id=uuid4(),
+            existing_sessions=[existing],
+            generated_planning_keys=set(),
+            reduced_week=reduced,
+        )
+        assert len(repository.sessions) == expected

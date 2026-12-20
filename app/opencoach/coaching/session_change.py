@@ -234,6 +234,11 @@ def _plan_exchange(
     return ChangeOption("exchange", day.date, other, warnings, score=min(score, other_score), planned=(other,))
 
 
+LONG_RUN = "long_endurance"
+# Écart minimal entre deux sorties longues sans avertissement.
+LONG_RUN_SPACING_DAYS = 4
+
+
 def _score_day(
     session: TrainingSession,
     day: DayAvailability,
@@ -275,6 +280,18 @@ def _score_day(
         if after:
             warnings.append("Grosse séance le lendemain.")
     score -= _neighbour_cost(moving, before, after)
+
+    # Deux sorties longues rapprochées : la seconde ne construit plus rien.
+    if session.type == LONG_RUN:
+        gaps = [
+            abs((item.date - day.date).days)
+            for item in others
+            if item.type == LONG_RUN and item.date != day.date
+        ]
+        closest = min(gaps, default=None)
+        if closest is not None and closest <= LONG_RUN_SPACING_DAYS:
+            warnings.append(f"Autre sortie longue à {closest} jour{'s' if closest > 1 else ''} d'écart.")
+            score -= 30 if closest <= 2 else 18
 
     return max(1, min(100, score)), tuple(warnings)
 

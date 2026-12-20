@@ -7,6 +7,7 @@ programme complet peut être remis à tout moment.
 
 from __future__ import annotations
 
+import logging
 from datetime import date, timedelta
 from typing import Literal
 from uuid import UUID
@@ -44,12 +45,16 @@ from opencoach.database.repositories import (
 from opencoach.database.repositories.sql_weekly_training_plan import (
     SqlWeeklyTrainingPlanRepository,
 )
+from opencoach.coaching.generation.persistence import VOLUME_CHANGE
 from opencoach.database.session import get_db
 
 from .dependencies import (
     get_generate_planned_training_week_service,
     get_weekly_planning_context_builder,
 )
+
+logger = logging.getLogger(__name__)
+_ON_WATCH = {"synced", "unknown", "pending"}
 
 
 router = APIRouter(
@@ -228,12 +233,15 @@ def decide_weekly_volume(
             detail="Aucun plan pour cette semaine.",
         )
 
+    watch_before = _watch_snapshot(db, athlete_profile_id, week_start)
     planning_date = max(today, week_start)
+    token = VOLUME_CHANGE.set(True)
     try:
         prepared = context_builder.build(
             athlete_profile_id=athlete_profile_id,
             planning_date=planning_date,
-            trajectory_start_date=min(_monday(today), week_start),
+            # Même départ que la clôture du dimanche : même programme.
+            trajectory_start_date=week_start,
         )
         generation_service.execute(
             athlete_profile_id=athlete_profile_id,
@@ -265,6 +273,10 @@ def decide_weekly_volume(
             status_code=409,
             detail=str(exc),
         ) from exc
+    finally:
+        VOLUME_CHANGE.reset(token)
+
+    _refresh_watch(db, athlete_profile_id, week_start, watch_before)
 
     return _response(
         _volume_status(
@@ -273,4 +285,46 @@ def decide_weekly_volume(
             week_start=week_start,
             declared_minutes=declared,
         )
+    )
+
+
+def _watch_snapshot(db: Session, athlete_profile_id: UUID, week_start: date) -> dict:
+    """Séances déjà sur la montre : ce qu'elles contiennent avant la régénération."""
+
+    sessions = SqlTrainingSessionRepository(db).list_sessions_between(
+        athlete_profile_id, week_start, week_start + timedelta(days=6)
+    )
+    return {
+        session.id: (session.date, session.duration_minutes, session.description)
+        for session in sessions
+        if session.id is not None
+        and session.status == "planned"
+        and (session.coros_workout_id is not None or session.coros_sync_status in _ON_WATCH)
+    }
+
+
+def _refresh_watch(db: Session, athlete_profile_id: UUID, week_start: date, before: dict) -> None:
+    """Renvoie à COROS une séance de la montre dont le contenu a changé."""
+
+    if not before:
+        return
+    for session in SqlTrainingSessionRepository(db).list_sessions_between(
+        athlete_profile_id, week_start, week_start + timedelta(days=6)
+    ):
+        previous = before.get(session.id)
+        if previous is None or session.status != "planned":
+            continue
+        if previous == (session.date, session.duration_minutes, session.description):
+            continue
+        try:
+            push_to_watch(session.id, athlete_profile_id=athlete_profile_id, db=db)
+        except Exception:  # noqa: BLE001 - à renvoyer depuis la page de la séance
+            logger.warning("Semaine réduite : séance non mise à jour sur la montre COROS.")
+
+
+def push_to_watch(session_id: UUID, *, athlete_profile_id: UUID, db: Session) -> None:
+    from opencoach.api.coros import CorosWorkoutPushRequest, push_training_session_to_coros
+
+    push_training_session_to_coros(
+        session_id, CorosWorkoutPushRequest(), athlete_profile_id=athlete_profile_id, db=db
     )

@@ -17,7 +17,7 @@ from opencoach.weather.models import HourlyWeather, WeatherForecast
 
 TODAY = date(2026, 12, 6)
 RACE = RaceSummary(
-    name="La trace des maquisards",
+    name="Trail des Crêtes",
     date=date(2027, 2, 6),
     priority="training",
     distance_km=42,
@@ -89,7 +89,7 @@ def test_long_run_gives_nutrition_totals_and_race_rehearsal() -> None:
     nutrition = advice["nutrition"].message
     assert "Sur 2 h 30" in nutrition
     assert "120 à 150 g de glucides" in nutrition
-    assert "La trace des maquisards" in nutrition
+    assert "Trail des Crêtes" in nutrition
     assert "Repères par défaut" in nutrition
     assert "finir en gardant de la marge" in advice["race"].message
     assert "Visé : 6 h" not in advice["race"].message

@@ -146,6 +146,9 @@ _DEFAULT_CARBS_MEDIUM = (30, 45)
 _DEFAULT_FLUIDS_ML = (500, 750)
 _DEFAULT_SODIUM_MG = (400, 600)
 _NUTRITION_MINIMUM_MINUTES = 75
+# Une sortie facile brûle surtout des graisses : on ne mange qu'au-delà de 1 h 40.
+_EASY_NUTRITION_MINIMUM_MINUTES = 100
+_NO_FUEL_EASY_TYPES = frozenset({"aerobic_easy", "recovery", "return_to_running"})
 
 # Vitesse au sol en côte à 6-10 %, effort soutenu, en fraction de la VMA.
 _UPHILL_SPEED_RATIO = (0.50, 0.65)
@@ -383,6 +386,14 @@ def planned_elevation(session: TrainingSession) -> float | None:
 # --- Alimentation -------------------------------------------------------------
 
 
+def no_fuel_minutes(session: TrainingSession) -> int:
+    """Durée sous laquelle on ne mange pas : 1 h 15, ou 1 h 40 en endurance facile."""
+
+    if session.type in _NO_FUEL_EASY_TYPES:
+        return _EASY_NUTRITION_MINIMUM_MINUTES
+    return _NUTRITION_MINIMUM_MINUTES
+
+
 def fuel_needs(
     session: TrainingSession,
     context: AthleteAdviceContext,
@@ -392,7 +403,7 @@ def fuel_needs(
     minutes = session.duration_minutes or 0
     if (
         session.type in NON_RUNNING_TYPES
-        or minutes < _NUTRITION_MINIMUM_MINUTES
+        or minutes < no_fuel_minutes(session)
     ):
         return None
 
@@ -569,14 +580,20 @@ def _weather_advice(
     if weather.min_temperature_c <= 0:
         notes.append(
             f"Jusqu'à {weather.min_temperature_c:.0f} °C : couches fines, "
-            "gants et bonnet, échauffement plus long ; attention au "
+            "gants et bonnet, départ très progressif ; attention au "
             "verglas dans les descentes"
         )
     elif weather.min_temperature_c <= 5:
+        # Les sorties faciles n'ont pas d'échauffement : on part doucement.
+        start = (
+            "pars tout doucement les premières minutes"
+            if session.type in _NO_FUEL_EASY_TYPES
+            else "allonge un peu l'échauffement"
+        )
         notes.append(
             f"Frais ({weather.min_temperature_c:.0f} à "
             f"{weather.max_temperature_c:.0f} °C) : couvre les extrémités "
-            "et allonge un peu l'échauffement"
+            f"et {start}"
         )
     if weather.max_temperature_c >= 25:
         notes.append(

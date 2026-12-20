@@ -114,6 +114,11 @@ def build_coach_weekly_assessment(
     instruction = _build_instruction(
         status=status,
     )
+    if projection.remaining_sessions_count == 0 and status is not CoachWeeklyStatus.UNKNOWN:
+        # Plus rien de prévu : « garde le programme » n'a plus de sens.
+        instruction = (
+            "Semaine bouclée : rien à ajouter. Récupère, le bilan arrive dimanche soir."
+        )
 
     return CoachWeeklyAssessment(
         status=status,
@@ -279,8 +284,8 @@ def _build_analysis(
     if status is CoachWeeklyStatus.ALIGNED:
         return (
             "En tenant compte de la charge déjà réalisée "
-            "et des séances encore prévues, ta projection "
-            f"termine à {abs(gap_percent):.1f} % de la cible. "
+            "et des séances encore prévues, ta semaine "
+            f"finit à {abs(gap_percent):.0f} % près de la cible. "
             "La trajectoire actuelle est cohérente. "
             + history_note
         )

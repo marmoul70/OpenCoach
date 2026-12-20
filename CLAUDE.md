@@ -32,6 +32,7 @@ alembic upgrade head                        # migrations
 cd frontend && npm ci && npm run lint && npm test && npm run build   # tests : Vitest + jsdom (*.test.tsx)
 ./scripts/deploy-frontend.sh                # déploiement atomique (frontend seul)
 sudo ./scripts/bootstrap/upgrade.sh --pull  # mise à niveau complète de la VM (sauvegarde, migrations, services)
+sudo ./scripts/bootstrap/upgrade.sh --ia    # + CoachIA (Claude Code, bibliothèque Anthropic) ; sans --ia : aucune IA
 
 # Contrôles CI locaux
 bash ./scripts/maintenance/shellcheck.sh
@@ -812,6 +813,14 @@ bash ./scripts/maintenance/shellcheck.sh
    qui recalculent tout avant d'écrire, puis émet `TRAINING_SESSION_UPDATED_EVENT` ; le choix est noté (`PUT /api/coach-ai/messages/{id}/proposals/{code}`)
    et rappelé à CoachIA dans la suite de la conversation (`history_note`). Coupé par l'interrupteur « Propositions d'actions » (`actions_enabled`), il
    explique seulement le menu « Options ». **Tests sur copie de base : ne jamais appliquer une carte** (un déplacement renvoie la séance à la vraie montre COROS).
+
+109. ✅ CoachIA, étape 4 : option `--ia` des scripts (version 1.40.0). `install.sh`, `upgrade.sh` et `install-user-tools.sh` acceptent `--ia`, qui lance
+   `scripts/maintenance/install-coach-ia.sh` avec le compte du projet (sans sudo, rejouable, jamais bloquant) : Claude Code par l'installateur officiel dans
+   `~/.local/bin` (ou `claude update` s'il existe), extra Python `ia` (`anthropic>=2.23,<3`, versions verrouillées dans `requirements/constraints.txt`,
+   régénéré par `update-python-dependencies.sh`), `OPENCOACH_IA_ENABLED=1` dans `.env` ; puis `install-user-tools.sh` redémarre le serveur.
+   `install-coach-ia.sh --disable` coupe CoachIA (conversations gardées). Sans `--ia`, rien n'est installé ni modifié : une mise à jour sans `--ia` garde
+   l'état actuel. Tests : `tests/test-install-user-tools.sh` (appels, redémarrage, échec non bloquant, `.env` sans doublon). VM : bibliothèque installée
+   le 2026-12-20 (mode clé API disponible), Claude Code déjà présent.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

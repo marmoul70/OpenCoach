@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "opencoach"
-version = "1.39.0"
+version = "1.40.0"
 description = "OpenCoach - Personal trail running coach"
 requires-python = ">=3.11"
 dependencies = [
@@ -25,6 +25,10 @@ dev = [
     "httpx>=0.28,<1",
     "pip-tools>=7.6,<8",
     "ruff==0.17.6",
+]
+# CoachIA (installation avec --ia) : clé API Anthropic. Le mode abonnement passe par Claude Code.
+ia = [
+    "anthropic>=2.23,<3",
 ]
 
 [tool.ruff]

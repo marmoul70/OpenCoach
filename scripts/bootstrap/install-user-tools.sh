@@ -5,7 +5,9 @@
 # Responsabilités :
 # - calcul d'itinéraires de la page Navigation : Java, BRouter et cartes de
 #   France (environ 1 Go), lancés par un service utilisateur ;
-# - avec --dev : Node.js 22, exigé par les tests du frontend.
+# - avec --dev : Node.js 22, exigé par les tests du frontend ;
+# - avec --ia : CoachIA, la discussion IA facultative (Claude Code et
+#   bibliothèque Anthropic). Sans --ia, OpenCoach ne fait appel à aucune IA.
 #
 # Rien d'ici n'est indispensable : sans BRouter, OpenCoach utilise le service
 # public. Un échec est signalé sans interrompre l'installation.
@@ -14,6 +16,7 @@
 #   sudo ./scripts/bootstrap/install-user-tools.sh
 #   sudo ./scripts/bootstrap/install-user-tools.sh --dev
 #   sudo ./scripts/bootstrap/install-user-tools.sh --without-routing
+#   sudo ./scripts/bootstrap/install-user-tools.sh --ia
 
 set -Eeuo pipefail
 
@@ -34,6 +37,7 @@ source "$PROJECT_ROOT/scripts/lib/log.sh"
 
 DEV_REQUESTED=0
 ROUTING_REQUESTED=1
+IA_REQUESTED=0
 
 OPENCOACH_USER=""
 OPENCOACH_UID=""
@@ -51,9 +55,13 @@ parse_arguments() {
                 ROUTING_REQUESTED=0
                 ;;
 
+            "--ia")
+                IA_REQUESTED=1
+                ;;
+
             "--help"|"-h")
                 printf '%s\n' \
-                    "Utilisation : $0 [--dev] [--without-routing]"
+                    "Utilisation : $0 [--dev] [--without-routing] [--ia]"
                 exit 0
                 ;;
 
@@ -187,6 +195,35 @@ install_development_node() {
 }
 
 
+install_coach_ia() {
+    if (( IA_REQUESTED == 0 )); then
+        return 0
+    fi
+
+    log_info \
+        "CoachIA : Claude Code et bibliothèque Anthropic"
+
+    if run_as_project_owner \
+        bash "$PROJECT_ROOT/scripts/maintenance/install-coach-ia.sh"; then
+
+        log_success \
+            "CoachIA installé : chaque athlète branche son compte dans Réglages → CoachIA."
+    else
+        log_warning \
+            "CoachIA installé en partie : voir les messages ci-dessus."
+
+        log_warning \
+            "Pour réessayer, sans sudo : ./scripts/maintenance/install-coach-ia.sh"
+    fi
+
+    # Le serveur relit .env à son démarrage.
+    if systemctl is-active --quiet opencoach-backend; then
+        systemctl restart opencoach-backend \
+            || log_warning "Redémarrage du serveur impossible : sudo systemctl restart opencoach-backend"
+    fi
+}
+
+
 main() {
     parse_arguments "$@"
 
@@ -202,6 +239,8 @@ main() {
     install_routing
 
     install_development_node
+
+    install_coach_ia
 }
 
 

@@ -20,6 +20,7 @@
 #   sudo ./scripts/bootstrap/upgrade.sh --pull
 #   sudo ./scripts/bootstrap/upgrade.sh --dev --pull
 #   sudo ./scripts/bootstrap/upgrade.sh --without-routing
+#   sudo ./scripts/bootstrap/upgrade.sh --ia
 
 set -Eeuo pipefail
 
@@ -43,6 +44,7 @@ source "$PROJECT_ROOT/scripts/lib/log.sh"
 DEV_REQUESTED=0
 PULL_REQUESTED=0
 ROUTING_REQUESTED=1
+IA_REQUESTED=0
 
 OPENCOACH_USER=""
 
@@ -81,6 +83,9 @@ show_help() {
 
     printf '%s\n' \
         "--without-routing  N'installe pas le calcul d'itinéraires (environ 1 Go)."
+
+    printf '%s\n' \
+        "--ia   Installe ou met à jour CoachIA, la discussion IA facultative."
 }
 
 
@@ -97,6 +102,10 @@ parse_arguments() {
 
             "--without-routing")
                 ROUTING_REQUESTED=0
+                ;;
+
+            "--ia")
+                IA_REQUESTED=1
                 ;;
 
             "--help"|"-h")
@@ -538,6 +547,12 @@ install_user_tools() {
     if (( ROUTING_REQUESTED == 0 )); then
         arguments+=(
             "--without-routing"
+        )
+    fi
+
+    if (( IA_REQUESTED == 1 )); then
+        arguments+=(
+            "--ia"
         )
     fi
 

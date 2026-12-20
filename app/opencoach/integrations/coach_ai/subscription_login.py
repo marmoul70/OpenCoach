@@ -34,6 +34,7 @@ from .claude_code import claude_binary
 
 URL_TIMEOUT_SECONDS = 30
 TOKEN_TIMEOUT_SECONDS = 60
+ENTER_DELAY_SECONDS = 0.5
 # Un parcours abandonné est arrêté au bout de 10 minutes.
 FLOW_LIFETIME_SECONDS = 600
 MAX_CODE_CHARS = 500
@@ -193,8 +194,14 @@ def finish_login(key: str, code: str) -> str:
     if flow is None:
         raise CoachAIError("La connexion a expiré : relance-la.", "timeout")
     try:
+        # Le code puis Entrée, séparément : arrivés ensemble, Claude Code les prend pour un
+        # collage et garde Entrée dans le texte, puis attend sans fin (vu le 2026-12-20).
+        os.write(flow.master, code.encode())
+        pause = time.monotonic() + ENTER_DELAY_SECONDS
+        while time.monotonic() < pause:
+            flow.read(0.1)
         mark = len(flow.output)
-        os.write(flow.master, code.encode() + b"\r")
+        os.write(flow.master, b"\r")
         deadline = time.monotonic() + TOKEN_TIMEOUT_SECONDS
         alive = True
         while time.monotonic() < deadline:
@@ -203,7 +210,8 @@ def finish_login(key: str, code: str) -> str:
                 # Attend la fin de la ligne : un jeton peut arriver en deux morceaux.
                 flow.read(0.3)
                 return find_token(flow.output[mark:]) or token
-            if not alive:
+            # Code refusé : Claude Code propose de réessayer et ne s'arrête pas, inutile d'attendre.
+            if not alive or _FAILURE.search(readable(flow.output[mark:])):
                 break
             alive = flow.read(0.5)
         after = readable(flow.output[mark:])

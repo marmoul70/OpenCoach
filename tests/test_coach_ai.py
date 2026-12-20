@@ -351,14 +351,27 @@ out.write("Browser didn't open? Use the url below\r\n")
 out.write("\x1b]8;id=1;" + url + "\x1b\\" + url + "\x1b]8;;\x1b\\\r\n")
 out.write("Paste\x1b[1Ccode\x1b[1Chere\x1b[1Cif\x1b[1Cprompted\r\n> ")
 out.flush()
-code = sys.stdin.readline().strip()
+# Comme le vrai : terminal en mode brut ; un code arrivé avec Entrée est un collage,
+# Entrée y reste comme du texte et la commande attend toujours.
+import os, time, tty
+tty.setraw(0)
+typed = b""
+while True:
+    chunk = os.read(0, 4096)
+    if not chunk:
+        sys.exit(1)
+    if chunk == b"\r":
+        break
+    typed += chunk.replace(b"\r", b"")
+code = typed.decode().strip()
 if code == "bon#code":
     out.write("\r\n\x1b[32mToken created\x1b[0m\r\nYour OAuth token:\r\n\r\n" + TOKEN + "\x1b[1CStore\x1b[1Cit\r\n")
     out.flush()
 else:
-    out.write("\r\nOAuth error: invalid code\r\n")
+    # Le vrai ne s'arrête pas : il propose de réessayer.
+    out.write("\r\nOAuth error: That code wasn't accepted.\r\nPress Enter to retry\r\n")
     out.flush()
-    sys.exit(1)
+    time.sleep(120)
 '''
 
 

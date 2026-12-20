@@ -4,12 +4,13 @@
  * résultat (terminée, DNF, DNS) ; courue : bilan et résultat.
  */
 
-import { ArrowLeft, FileText, Flag, Pencil, Trash2, Wallet } from 'lucide-react'
+import { ArrowLeft, BellRing, FileText, Flag, Pencil, Trash2, Wallet } from 'lucide-react'
 import { useState } from 'react'
 
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { findBudgetItem, formatEuros, openBudgetPanel, refreshBudget, useBudget } from '../../core/budget/budgetStore'
+import { openNewReminder } from '../reminders/remindersApi'
 import { CompletedRace } from './RaceDetails/CompletedRace'
 import { FinishedRace } from './RaceDetails/FinishedRace'
 import { PreviousEditionSection } from './RaceDetails/PreviousEditionSection'
@@ -110,6 +111,7 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
                       onSelect: () => setOutcome({}),
                     },
                     { key: 'price', label: 'Tarif', description: priced && budgetItem ? `${formatEuros(budgetItem.total_eur)} : inscription, trajet, hébergement…` : 'Inscription, trajet, hébergement…', icon: <Wallet className="h-4 w-4" />, onSelect: () => void openPrice() },
+                    ...(planned ? [{ key: 'reminder', label: 'Rappel', description: 'Ouverture des inscriptions, dossard à retirer… : une notification le jour venu', icon: <BellRing className="h-4 w-4" />, onSelect: () => openNewReminder({ title: `Inscriptions : ${race.name}`, raceId: race.id }) }] : []),
                   ],
                 },
                 { items: [{ key: 'delete', label: 'Supprimer la course', icon: <Trash2 className="h-4 w-4" />, onSelect: () => setDeleteOpen(true) }] },

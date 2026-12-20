@@ -1,4 +1,4 @@
-import { Backpack, Utensils, Wallet } from 'lucide-react'
+import { Backpack, BellRing, Utensils, Wallet } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -157,5 +157,44 @@ export const GEAR_TOPICS: HelpTopic[] = [
       'Tu peux supprimer un objet sans perdre ses dépenses.',
     ],
     related: ['equipment', 'nutrition', 'races'],
+  },
+  {
+    id: 'reminders',
+    label: 'Rappels',
+    description: 'Ce que tu ne veux pas oublier, au jour et à l’heure choisis.',
+    group,
+    icon: BellRing,
+    path: '/reminders',
+    intro: 'Ouverture des inscriptions d’une course, matériel à commander, visite médicale : OpenCoach te prévient le moment venu.',
+    guides: [
+      {
+        title: 'Ajouter un rappel',
+        steps: [
+          'Touche « Nouveau rappel » (le « + » sur téléphone).',
+          'Écris ce qu’il ne faut pas oublier, puis choisis le jour et l’heure. Tu peux relier le rappel à une course et ajouter une note : lien du site, prix, code promo…',
+          'Touche « Enregistrer » : la notification arrivera à ce moment-là, à un quart d’heure près.',
+        ],
+      },
+      {
+        title: 'Depuis la page d’une course',
+        steps: [
+          'Ouvre la course, touche « ⋯ » puis « Rappel ».',
+          'Le rappel est déjà relié à la course : choisis le jour et l’heure, par exemple l’ouverture des inscriptions.',
+          'La notification ouvrira directement la page de la course.',
+        ],
+      },
+    ],
+    see: [
+      ['À venir', 'Tes rappels du plus proche au plus lointain, avec le temps qu’il reste. Touche une ligne pour la modifier ou la supprimer.'],
+      ['Déjà passés', 'Ceux dont la notification est partie, pendant trois mois.'],
+    ],
+    settings: [
+      ['Notification « Mes rappels »', 'Dans Réglages → Notifications. Coupée, le rappel ne s’affiche ni sur tes appareils ni dans le centre de notifications.'],
+    ],
+    tips: [
+      'Un rappel déplacé à une autre date repartira à ce nouveau moment, même s’il était déjà passé.',
+      'Supprimer la course ne supprime pas ses rappels.',
+    ],
+    related: ['races', 'notifications', 'budget'],
   },
 ]

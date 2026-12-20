@@ -25,6 +25,7 @@ const TOPIC_OF_PAGE: Record<Exclude<Page, 'help'>, string> = {
   equipment: 'equipment',
   nutrition: 'nutrition',
   budget: 'budget',
+  reminders: 'reminders',
   navigation: 'navigation',
   admin: 'admin-accounts',
 }

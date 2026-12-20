@@ -344,6 +344,7 @@ def _run_watchdog() -> None:
     from opencoach.services.nutrition_expiry import (
         send_expiry_reminders_safely,
     )
+    from opencoach.services.reminders import send_due_reminders_safely
     from opencoach.services.sync_watchdog import run_watchdog_safely
     from opencoach.services.year_souvenir import send_year_souvenirs_safely
 
@@ -355,6 +356,7 @@ def _run_watchdog() -> None:
         send_expiry_reminders_safely(session)
         send_year_souvenirs_safely(session)
         send_birthday_wishes_safely(session)
+        send_due_reminders_safely(session)
         update_endurance_safely(session)
 
 

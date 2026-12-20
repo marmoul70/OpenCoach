@@ -19,7 +19,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
       ['Séance du jour', 'Ce qui est prévu, avec sa durée et sa zone. « Voir la séance » donne tout le détail.'],
       ['Meilleur créneau', 'Quand une séance de course reste à faire, le moment le plus agréable de la journée d’après la météo heure par heure (pluie, vent, froid ou chaleur ressentis), avant la nuit.'],
       ['Cette semaine', 'L’anneau extérieur montre le temps déjà fait, l’anneau intérieur les séances validées ; dessous, la durée de chaque jour. Touche la carte pour ouvrir le Plan.'],
-      ['Le mot du coach', 'Le résumé du matin : récupération, consigne pour la séance, points à surveiller.'],
+      ['Le mot du coach', 'Le résumé du matin : récupération, consigne pour la séance, points à surveiller. Une charge élevée voulue par le programme n’est pas signalée comme de la fatigue tant que ta nuit, ta montre et ton ressenti vont bien.'],
       ['Bilan de la semaine', 'Du dimanche soir au mercredi, la semaine écoulée en une phrase. Touche la carte pour lire le bilan complet sur la page du coach.'],
       ['Objectif principal', 'Ta course la plus importante, les jours qu’il reste et la frise des phases de ta préparation jusqu’au jour J, avec la phase en cours et la sortie longue visée.'],
       ['Météo', 'Le temps du moment. Touche la carte pour les prévisions complètes.'],

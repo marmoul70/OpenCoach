@@ -16,6 +16,7 @@ from opencoach.api.training_session_serializers import (
     to_response,
 )
 
+from opencoach.services.session_purpose import load_session_purpose
 from opencoach.coaching.personal_advice import (
     PersonalAdvice,
     build_personal_advice,
@@ -758,7 +759,8 @@ def get_training_session_guidance(
             guidance.objective
         ),
         coach_rationale=(
-            guidance.coach_rationale
+            load_session_purpose(db, athlete_profile_id, session)
+            or guidance.coach_rationale
         ),
         terrain_recommendation=(
             guidance.terrain_recommendation

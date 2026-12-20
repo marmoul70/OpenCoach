@@ -909,6 +909,14 @@ bash ./scripts/maintenance/shellcheck.sh
    `coach/WeeklyReview/` sur la page du coach (remplace `LastWeekCard`, gardé en secours), version courte sur Aujourd'hui du dimanche soir au mercredi ;
    la notification du dimanche reprend sa phrase et ouvre `/coach` (`review_resolver`, l'ancien message en secours).
 
+119. ✅ Coaching relu (version 1.48.0, demande de l'athlète : « comme le ferait une IA », toujours sans IA) : **pourquoi cette séance ce jour-là**
+   (`coaching/session_purpose.py`, règles pures ; `services/session_purpose.py` lit la semaine et ses deux jours voisins, le plan de la semaine, la
+   sortie longue précédente et la prochaine course) remplace le texte générique `coach_rationale` de `/guidance` (repli sur l'ancien en cas d'erreur).
+   Briefing : une forme (CTL − ATL) en alerte **seule**, avec nuit, récupération COROS (≥ 70 %) et ressenti bons, n'est plus « fatigue accumulée »
+   ni une mise en garde (`_load_absorbed`). Endurance facile, récupération, reprise : **rien à manger sous 1 h 40** (`no_fuel_minutes`), « pars
+   doucement » au lieu d'« allonge l'échauffement » (elles n'en ont pas). Semaine sans séance restante : consigne « Semaine bouclée » au lieu de
+   « Garde le programme ». Phrase de projection de la semaine corrigée (« 12.7 % de la cible » ne voulait rien dire).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -312,7 +312,7 @@ def test_service_exposes_weekly_context_for_coach_text() -> None:
     )
 
     assert (
-        "0.9 %"
+        "à 1 % près de la cible"
         in result.analysis
     )
 

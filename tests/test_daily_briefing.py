@@ -149,3 +149,29 @@ def test_seance_gardee_grace_au_ressenti():
         checkin=BriefingCheckIn(energy_rating=5, pain_rating=5, illness=False),
     )
     assert lines[-1].endswith("Pour Sortie longue (2 h 20) : reste en Z2 (145–153 bpm), pars lentement et mange dès la première heure.")
+
+
+def test_charge_elevee_bien_encaissee_n_est_pas_de_la_fatigue():
+    signals = (*NORMAL[:3], BriefingSignal("training_load", "warning", -27.0, None))
+    lines = build_daily_briefing(
+        signals=signals,
+        data_age_days=0,
+        sessions=(_session(),),
+        checkin=BriefingCheckIn(energy_rating=5, pain_rating=5, illness=False),
+    )
+    assert lines[0].endswith(
+        "nuit dans ta norme. La charge des derniers jours est élevée, c'est voulu, "
+        "et ton corps l'encaisse bien."
+    )
+    assert "fatigue accumulée" not in " ".join(lines)
+
+
+def test_charge_elevee_et_ressenti_moyen_reste_a_surveiller():
+    signals = (*NORMAL[:3], BriefingSignal("training_load", "warning", -27.0, None))
+    lines = build_daily_briefing(
+        signals=signals,
+        data_age_days=0,
+        sessions=(_session(),),
+        checkin=BriefingCheckIn(energy_rating=3, pain_rating=5, illness=False),
+    )
+    assert lines[0].endswith("à surveiller : fatigue accumulée.")

@@ -23,6 +23,7 @@ from opencoach.coaching.personal_advice import (
     fuel_needs,
     is_rainy,
     longest_work_seconds,
+    no_fuel_minutes,
     planned_elevation,
     shoe_is_worn,
     suggested_shoe,
@@ -321,13 +322,21 @@ def _fuel_tile(
     needs = fuel_needs(session, context)
     if needs is None:
         hot = context.weather is not None and context.weather.max_temperature_c >= 22
+        easy = no_fuel_minutes(session) > 75
+        limit = "1 h 40" if easy else "1 h 15"
+        limit_label = f"Séance de moins de {limit}"
         return BriefTile(
             category="nutrition",
             title="De l'eau suffit",
-            detail="Prends une flasque, il fait chaud" if hot else "Séance de moins de 1 h 15",
+            detail="Prends une flasque, il fait chaud" if hot else limit_label,
             text=(
-                "Sous 1 h 15, tes réserves suffisent : bois selon ta soif, "
-                "sans rien manger pendant la séance."
+                f"Sous {limit}, tes réserves suffisent : bois avant de partir et "
+                "selon ta soif, sans rien manger pendant la séance."
+                + (
+                    " En endurance facile, ton corps puise surtout dans ses graisses."
+                    if easy
+                    else ""
+                )
             ),
         ), ()
 

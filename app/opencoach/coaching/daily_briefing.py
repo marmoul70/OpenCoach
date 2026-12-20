@@ -63,12 +63,13 @@ def build_daily_briefing(
     checkin: BriefingCheckIn | None,
     coros_recovery: BriefingCorosRecovery | None = None,
 ) -> tuple[str, ...]:
+    absorbed = _load_absorbed(signals, coros_recovery, checkin)
     lines = [
-        _recovery_line(signals, data_age_days),
+        _recovery_line(signals, data_age_days, absorbed=absorbed),
         _coros_recovery_line(coros_recovery),
         _checkin_line(checkin),
     ]
-    caution = _needs_caution(signals, checkin)
+    caution = _needs_caution(signals, checkin, absorbed=absorbed)
     planned = [s for s in sessions if s.type not in _IGNORED_TYPES]
     if not planned:
         lines.append(
@@ -85,9 +86,33 @@ def build_daily_briefing(
 # ----------------------------------------------------------------------
 
 
+def _load_absorbed(
+    signals: tuple[BriefingSignal, ...],
+    coros_recovery: BriefingCorosRecovery | None,
+    checkin: BriefingCheckIn | None,
+) -> bool:
+    """Seule la charge est en alerte, et le corps dit qu'il l'encaisse.
+
+    Une forme (CTL − ATL) très négative est voulue en bloc de travail ; tant
+    que la nuit (VFC, FC de repos, sommeil), la montre et le ressenti vont
+    bien, ce n'est pas de la « fatigue accumulée » à surveiller.
+    """
+
+    alerts = {s.metric for s in signals if s.level in {"warning", "critical"}}
+    if alerts != {"training_load"}:
+        return False
+    if coros_recovery is not None and coros_recovery.percent < 70:
+        return False
+    if checkin is not None and not _feels_good(checkin):
+        return False
+    return coros_recovery is not None or checkin is not None
+
+
 def _recovery_line(
     signals: tuple[BriefingSignal, ...],
     data_age_days: int,
+    *,
+    absorbed: bool = False,
 ) -> str | None:
     by_metric = {signal.metric: signal for signal in signals}
     parts = []
@@ -114,7 +139,12 @@ def _recovery_line(
         for signal in signals
         if signal.level in {"warning", "critical"} and signal.metric in _ALERT_LABELS
     ]
-    if alerts:
+    if absorbed:
+        verdict = (
+            "nuit dans ta norme. La charge des derniers jours est élevée, c'est voulu, "
+            "et ton corps l'encaisse bien"
+        )
+    elif alerts:
         verdict = "à surveiller : " + ", ".join(alerts)
     else:
         verdict = "tout est dans ta norme"
@@ -188,8 +218,10 @@ def _feels_good(checkin: BriefingCheckIn | None) -> bool:
 def _needs_caution(
     signals: tuple[BriefingSignal, ...],
     checkin: BriefingCheckIn | None,
+    *,
+    absorbed: bool = False,
 ) -> bool:
-    if any(signal.level in {"warning", "critical"} for signal in signals):
+    if not absorbed and any(signal.level in {"warning", "critical"} for signal in signals):
         return True
     # Une note de 4 sur 5 veut dire « Bien » : pas de mise en garde pour ça.
     return checkin is not None and (

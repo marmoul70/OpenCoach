@@ -103,8 +103,11 @@ describe('SessionPage', () => {
     show()
     expect(await screen.findByText('Bien géré.')).toBeTruthy()
     const table = await screen.findByRole('region', { name: 'Prévu et réalisé' })
-    expect(table.textContent).toContain('45 min')
-    expect(table.textContent).toContain('48 min')
+    // Séance, sortie et débrief arrivent l'un après l'autre : attendre la ligne complète.
+    await waitFor(() => {
+      expect(table.textContent).toContain('45 min')
+      expect(table.textContent).toContain('48 min')
+    })
     expect(table.textContent).toContain('8,1 km')
     expect(table.textContent).toContain('Temps sous 153 bpm')
     expect(table.textContent).toContain('88 %')

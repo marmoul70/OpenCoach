@@ -94,7 +94,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
     path: '/coach',
     intro: 'Le détail du raisonnement : pourquoi garder ta séance, où en est ta charge et comment s’est passée la semaine dernière.',
     see: [
-      ['Décision du jour', 'La carte du haut : garder la séance, la faire en restant à l’écoute, ou repos si rien n’est prévu. Une fois la séance faite, le coach ne parle plus de fatigue : la récupération baisse forcément après l’effort, c’est celle d’avant ta séance qui compte pour la forme du jour. Touche la séance pour l’ouvrir.'],
+      ['Décision du jour', 'La carte du haut : garder la séance, la faire en restant à l’écoute, ou repos si rien n’est prévu. Une fois la séance faite, le coach ne parle plus de fatigue : la récupération baisse forcément après l’effort, c’est celle d’avant ta séance qui compte pour la forme du jour. Si une seule mesure de la nuit est hors norme (FC de repos, VFC ou sommeil) alors que ta récupération est bonne et que tu as noté au moins 4/5 en énergie et en bien-être, ton ressenti compte : le coach garde la séance et te demande de rester attentif. Touche la séance pour l’ouvrir.'],
       ['Forme du jour', 'Ton score sur 100, dans l’anneau. Si les mesures du jour ne sont pas encore arrivées, le coach le dit et s’appuie sur celles de la veille.'],
       ['Pourquoi cette décision ?', 'Une tuile par mesure, avec sa valeur et ta norme : coche si elle est bonne, « ! » orange si elle est à surveiller. Touche une tuile pour lire ce qu’en dit le coach.'],
       ['Cette semaine', 'Séances faites sur le programme, les sept jours (fait, manqué, aujourd’hui, à venir), le temps fait sur le temps prévu et la consigne du coach.'],

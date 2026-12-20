@@ -122,6 +122,17 @@ class CoachDecisionService:
             else get_threshold_settings()
         )
 
+    def _checkin(self, athlete_profile_id: UUID, target_date: date):
+        """Ressenti du jour, s'il est noté (il peut peser dans la décision)."""
+
+        repository = getattr(self.readiness_service, "daily_checkin_repository", None)
+        if repository is None:
+            return None
+        try:
+            return repository.get_for_date(athlete_profile_id, target_date)
+        except Exception:  # noqa: BLE001 - le ressenti ne doit jamais bloquer le conseil
+            return None
+
     def calculate_next(
         self,
         athlete_profile_id: UUID,
@@ -242,6 +253,7 @@ class CoachDecisionService:
                 ),
             )
 
+        checkin = self._checkin(athlete_profile_id, target_date)
         session_decisions = tuple(
             CoachSessionDecision(
                 session=session,
@@ -257,6 +269,7 @@ class CoachDecisionService:
                     recent_load=(
                         recent_load_assessment
                     ),
+                    checkin=checkin,
                 ),
             )
             for session

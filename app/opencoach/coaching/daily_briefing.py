@@ -9,6 +9,8 @@ Règles déterministes, aucun appel à un modèle de langage.
 
 from __future__ import annotations
 
+from opencoach.coaching.decision import FEELING_KEPT_MARK
+
 from dataclasses import dataclass
 
 
@@ -224,8 +226,11 @@ def _session_line(session: BriefingSession, caution: bool, *, feels_good: bool =
             "sinon, inverse-la avec une séance plus facile ou annule-la."
         )
 
-    start = "Feu vert prudent pour" if caution else "Feu vert pour"
     advice = _intensity_hint(session)
+    if session.action == "keep" and FEELING_KEPT_MARK in (session.reason or ""):
+        # Le coach garde la séance grâce au ressenti : il l'a déjà dit.
+        return f"{session.reason} Pour {label} : {advice}."
+    start = "Feu vert prudent pour" if caution else "Feu vert pour"
     if caution:
         advice += " ; si tu n'es pas en forme, inverse-la avec une plus facile ou annule-la"
     return f"{start} {label} : {advice}."

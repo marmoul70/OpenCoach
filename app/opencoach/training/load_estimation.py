@@ -110,6 +110,37 @@ def estimate_load(
     )
 
 
+class LoadScale(float):
+    """Échelle de charge de l'athlète, avec une correction par famille de séance.
+
+    Se comporte comme un nombre (l'échelle générale) ; ``corrections`` ramène
+    l'estimation d'une famille de séances (renforcement, qualité, endurance)
+    à ce que la montre mesure vraiment pour cet athlète.
+    """
+
+    corrections: dict[str, float]
+
+    def __new__(cls, value: float, corrections: dict[str, float] | None = None):
+        scale = super().__new__(cls, value)
+        scale.corrections = dict(corrections or {})
+        return scale
+
+
+def session_family(session: TrainingSession) -> str | None:
+    """Famille de charge d'une séance prescrite (None : séance en plus ou repos)."""
+
+    session_type = str(session.type or "")
+    if session_type in {"rest", "supplementary", ""}:
+        return None
+    if session_type.startswith("strength"):
+        return "strength"
+    try:
+        intensity = normalize_intensity(session.intensity)
+    except ValueError:
+        intensity = "easy"
+    return "quality" if intensity in {"hard", "very_hard"} else "endurance"
+
+
 def estimate_prescribed_load(
     session: TrainingSession,
     scale: float = 1.0,
@@ -119,11 +150,16 @@ def estimate_prescribed_load(
     if session.type == "rest":
         return 0.0
 
-    return estimate_load(
+    load = estimate_load(
         duration_minutes=session.duration_minutes,
         intensity=session.intensity,
         scale=scale,
     )
+    corrections = getattr(scale, "corrections", None)
+    family = session_family(session)
+    if not corrections or family not in corrections:
+        return load
+    return round(load * corrections[family], 2)
 
 
 def estimate_session_load(

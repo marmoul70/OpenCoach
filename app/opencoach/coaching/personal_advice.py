@@ -14,6 +14,7 @@ import math
 from dataclasses import dataclass
 from datetime import date
 
+from opencoach.coaching.recovery_heart_rate import RecoverySummary
 from opencoach.coaching.endurance import (
     LONG_RUN_SECONDS,
     EnduranceSummary,
@@ -116,6 +117,8 @@ class AthleteAdviceContext:
     easy_pace: EasyPaceReference | None = None
     weather: WeatherSummary | None = None
     endurance: EnduranceSummary | None = None
+    # FC de récupération après l'effort (COROS), comparée à l'habitude.
+    recovery_heart_rate: RecoverySummary | None = None
     stocked_products: tuple[StockedProduct, ...] = ()
 
 
@@ -168,6 +171,7 @@ def build_personal_advice(
         _form_advice,
         _pace_advice,
         _endurance_advice,
+        _recovery_heart_rate_advice,
         _profile_advice,
     )
     advice: list[PersonalAdvice] = []
@@ -738,6 +742,25 @@ def _endurance_advice(
         category="endurance",
         title="Tenir la durée",
         message=long_run_advice(context.endurance),
+    )
+
+
+def _recovery_heart_rate_advice(
+    session: TrainingSession,
+    context: AthleteAdviceContext,
+    today: date,
+) -> PersonalAdvice | None:
+    summary = context.recovery_heart_rate
+    if (
+        summary is None
+        or summary.trend != "slower"
+        or not 0 <= (session.date - today).days <= 1
+    ):
+        return None
+    return PersonalAdvice(
+        category="recovery",
+        title="Après l'effort",
+        message=summary.message,
     )
 
 

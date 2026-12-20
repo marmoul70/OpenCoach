@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from statistics import median
 
+from opencoach.coaching.training_effect import EffectReview
 from opencoach.coaching.endurance import EnduranceOuting, compare_outing
 from opencoach.coaching.repetition_paces import RepetitionReview
 from opencoach.models import Activity, TrainingSession
@@ -112,6 +113,8 @@ class DebriefContext:
     # Sorties longues d'avant, pour juger la tenue sur la durée.
     earlier_outings: tuple[EnduranceOuting, ...] = ()
     repetitions: RepetitionReview | None = None
+    # Effet mesuré par la montre, comparé au travail prévu.
+    effect_review: EffectReview | None = None
 
 
 def build_session_debrief(
@@ -456,6 +459,10 @@ def _context_lines(context: DebriefContext, climb: float | None) -> Iterable[str
             yield f"Bonne énergie notée ce jour-là ({energy}/5)."
     if context.pain_rating is not None and context.pain_rating <= 2:
         yield f"Gêne ou douleur signalée ce jour-là ({context.pain_rating}/5)."
+
+    review = context.effect_review
+    if review is not None:
+        yield _join(review.text, review.advice)
 
 
 def _is_hot(weather: dict | None) -> bool:

@@ -77,3 +77,48 @@ def test_l_alerte_nomme_la_mesure_en_cause():
     )
     assert decision.action == "caution"
     assert decision.reason == "À surveiller : ta FC de repos est au-dessus de ta norme."
+
+
+def _readiness_lone_resting_hr(recovery=100.0):
+    from opencoach.readiness import ReadinessSignal
+
+    signals = (
+        ReadinessSignal(metric="coros_recovery", level="normal", reason="", current_value=recovery),
+        ReadinessSignal(metric="hrv", level="normal", reason=""),
+        ReadinessSignal(metric="resting_hr", level="critical", reason="", current_value=61.0),
+    )
+    return DailyReadiness(
+        score=60.0, level="moderate", signals=signals, warning_count=0, critical_count=1,
+        training_constraints=(), fitness_ctl=40.0, fatigue_atl=37.0, training_balance=3.0,
+    )
+
+
+def _decide_with(readiness, checkin):
+    return decide_training_session(
+        session=TrainingSession(
+            id=None, date=date(2026, 12, 20), type="long_endurance", sport_type="Run",
+            title="Sortie longue", description="", duration_minutes=140, intensity="easy",
+        ),
+        readiness=readiness,
+        thresholds=load_threshold_settings().coach_decision,
+        checkin=checkin,
+    )
+
+
+def test_le_ressenti_compte_face_a_une_seule_mesure():
+    from opencoach.coaching.daily_checkin import AthleteDailyCheckIn
+
+    good = AthleteDailyCheckIn(date=date(2026, 12, 20), energy_rating=5, pain_wellness_rating=5)
+    decision = _decide_with(_readiness_lone_resting_hr(), good)
+    assert decision.action == "keep"
+    assert decision.reason.startswith("Ta FC de repos est au-dessus de ta norme, mais tu te sens bien")
+
+
+def test_le_ressenti_ne_suffit_pas_si_la_recuperation_est_basse_ou_le_ressenti_moyen():
+    from opencoach.coaching.daily_checkin import AthleteDailyCheckIn
+
+    good = AthleteDailyCheckIn(date=date(2026, 12, 20), energy_rating=5, pain_wellness_rating=5)
+    middling = AthleteDailyCheckIn(date=date(2026, 12, 20), energy_rating=3, pain_wellness_rating=5)
+    assert _decide_with(_readiness_lone_resting_hr(recovery=60.0), good).action == "caution"
+    assert _decide_with(_readiness_lone_resting_hr(), middling).action == "caution"
+    assert _decide_with(_readiness_lone_resting_hr(), None).action == "caution"

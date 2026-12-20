@@ -23,7 +23,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
       ['Temps par zone', 'La part de ta sortie passée dans chaque zone cardiaque ; les zones où tu n’es pas allé sont grisées.'],
       ['Tuiles', 'Tours, meilleurs efforts, montées et descentes, même boucle et bilan de la montre : chaque tuile ouvre son détail dans un panneau. Touche une montée ou une distance : le panneau se ferme et le tronçon est surligné sur la carte et les courbes (« Tout le parcours » pour revenir).'],
       ['Tes passages', 'Ton classement sur la même montée ou la même boucle, comparé à tes autres sorties.'],
-      ['Analyse du coach', 'Ce que la sortie montre, et des conseils pour la suite. Sur PC, en haut de la colonne de droite.'],
+      ['Analyse du coach', 'Ce que la sortie montre, et des conseils pour la suite. Avec COROS, elle dit aussi l’effet de la sortie mesuré par la montre (aérobie et anaérobie, de 0 à 5) et s’il correspond à la séance prévue : une sortie facile trop dure, un fractionné trop mou. Sur PC, en haut de la colonne de droite.'],
       ['Autour de la sortie', 'Ton ressenti, la météo, tes chaussures (modifiables) et ce que tu as pris, réunis dans une carte ; chaque ligne ouvre son détail.'],
     ],
     guides: [
@@ -87,6 +87,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
       ['Tes meilleurs temps', 'Ton meilleur passage de l’année sur 1 km, 5 km, 10 km, semi et marathon, pris dans tes sorties de course à pied, avec sa progression mois par mois. Touche une ligne pour ouvrir la sortie.'],
       ['Ressenti et charge', 'Ta charge et tes notes du matin, jour par jour, sur 8 semaines.'],
       ['Endurance en sortie longue', 'Les battements en plus qu’il te faut en deuxième moitié. Plus c’est bas, mieux tu tiens.'],
+      ['Récupération après l’effort', 'De combien ton cœur redescend dans les deux minutes après l’arrêt, relevé par ta montre COROS après chaque sortie. Plus c’est haut, mieux tu récupères. Le coach compare tes 10 derniers jours à ton habitude et te prévient dans « Pour toi » si ton cœur redescend nettement moins vite (signe possible de fatigue).'],
       ['Progression', 'Forme, volume, efficacité, FC de repos, VFC et VO2max, semaine par semaine. À la première synchro, OpenCoach reprend l’historique gardé par COROS (VO2max, allure seuil, forme) : les courbes commencent avant la date où tu as connecté ta montre. Les temps estimés (5 km, 10 km…) ne sont relevés que depuis la connexion.'],
     ],
     guides: [

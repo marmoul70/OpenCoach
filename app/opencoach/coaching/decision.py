@@ -5,6 +5,7 @@ alerte. Si l'athlète n'est pas en forme, c'est à lui de l'inverser avec
 une plus facile ou de l'annuler.
 """
 
+from opencoach.coaching.daily_checkin import AthleteDailyCheckIn
 from opencoach.config import CoachDecisionThresholds
 from opencoach.models import TrainingSession
 from opencoach.planning.sessions.athlete_swap import MOVE_MARKER, is_athlete_move
@@ -20,6 +21,7 @@ def decide_training_session(
     readiness: DailyReadiness,
     thresholds: CoachDecisionThresholds,
     recent_load: RecentLoadAssessment | None = None,
+    checkin: AthleteDailyCheckIn | None = None,
 ) -> CoachDecision:
     """Garde la séance, ou alerte sur la charge récente ou la récupération."""
 
@@ -44,6 +46,18 @@ def decide_training_session(
         )
 
     if readiness.score < thresholds.keep_min:
+        lone = _lone_measure(readiness)
+        if lone is not None and _feels_good(checkin):
+            # Une seule mesure de la nuit hors norme, tout le reste bon et
+            # l'athlète qui se sent bien : son ressenti compte, on garde.
+            return CoachDecision(
+                action="keep",
+                reason=(
+                    f"{_CAUSES[lone][0].upper()}{_CAUSES[lone][1:]}, {FEELING_KEPT_MARK} "
+                    "et le reste est dans ta norme : garde la séance, en restant "
+                    "attentif à tes sensations."
+                ),
+            )
         return CoachDecision(
             action="caution",
             reason=_caution_reason(readiness),
@@ -68,6 +82,40 @@ _CAUSES = {
     "sleep_score": "ton sommeil a été moins bon",
     "training_load": "ta fatigue récente dépasse ta forme de fond",
 }
+
+
+# Repère des séances gardées grâce au ressenti (repris par le briefing).
+FEELING_KEPT_MARK = "mais tu te sens bien"
+
+# Mesures de la nuit qu'un bon ressenti peut contrebalancer seules.
+_NIGHT_MEASURES = {"hrv", "resting_hr", "sleep_duration", "sleep_score"}
+# Récupération COROS minimale pour faire confiance au ressenti.
+_RECOVERED_PERCENT = 80.0
+# En dessous, la forme est trop basse pour passer outre, même en forme.
+_LONE_MEASURE_MIN_SCORE = 50.0
+
+
+def _feels_good(checkin: AthleteDailyCheckIn | None) -> bool:
+    return (
+        checkin is not None
+        and not checkin.illness
+        and checkin.energy_rating >= 4
+        and checkin.pain_wellness_rating >= 4
+    )
+
+
+def _lone_measure(readiness: DailyReadiness) -> str | None:
+    """La seule mesure de la nuit en alerte, si tout le reste va bien."""
+
+    if readiness.score < _LONE_MEASURE_MIN_SCORE:
+        return None
+    flagged = [signal for signal in readiness.signals if signal.level in {"warning", "critical"}]
+    if len(flagged) != 1 or flagged[0].metric not in _NIGHT_MEASURES:
+        return None
+    recovery = next((signal for signal in readiness.signals if signal.metric == "coros_recovery"), None)
+    if recovery is not None and (recovery.current_value or 0) < _RECOVERED_PERCENT:
+        return None
+    return flagged[0].metric
 
 
 def _caution_reason(readiness: DailyReadiness) -> str:

@@ -41,6 +41,7 @@ class DailyTrainingLoadService:
                 self.activity_repository,
                 athlete_profile_id,
                 reference_date,
+                self.training_session_repository,
             )
         return self._load_scales[key]
 

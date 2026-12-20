@@ -66,6 +66,7 @@ def _page_extras(
         analyze_activity,
     )
     from opencoach.coaching.athlete_feel import athlete_feel
+    from opencoach.coaching.training_effect import parse_training_effect
     from opencoach.database.models import AthleteProfile, Race, TrainingSession
     from opencoach.database.repositories import SqlActivityDetailRepository
     from opencoach.coaching.endurance import LONG_RUN_SECONDS
@@ -133,6 +134,7 @@ def _page_extras(
             session_type=session.type if session is not None else None,
             feel_level=feel["level"] if feel else None,
             feel_label=feel["label"] if feel else None,
+            training_effect=parse_training_effect((coros_record or {}).get("activity_detail")),
             climbs=climbs,
             earlier_outings=earlier,
             temperature_c=temperature,

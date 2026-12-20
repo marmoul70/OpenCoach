@@ -161,9 +161,10 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       {
         title: 'Brancher le tunnel',
         steps: [
+          'Il te faut un compte Cloudflare (gratuit) et ton nom de domaine géré par Cloudflare.',
           'Sur le site de Cloudflare, ouvre Zero Trust → Réseaux → Tunnels et crée un tunnel « Cloudflared » (ou ouvre le tien et touche « Configurer »).',
-          'Copie la commande d’installation affichée : elle contient le jeton.',
-          'Dans « Nom d’hôte public », relie ton domaine au service HTTP localhost:80.',
+          'Copie la commande d’installation affichée, sans la lancer : elle contient le jeton.',
+          'Dans « Nom d’hôte public » (ou « Routes d’application publiées »), relie un sous-domaine au service HTTP localhost:80.',
           'Ici, colle la commande ou le jeton, puis touche « Essayer et enregistrer ».',
         ],
       },

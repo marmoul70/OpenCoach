@@ -833,6 +833,13 @@ bash ./scripts/maintenance/shellcheck.sh
    bornes : écartés). « Appliquer » passe par `PUT/DELETE /api/training-sessions/{id}/route` et `POST /api/coach/check-in` ; le ressenti garde les zones de
    douleur et la note écrite déjà enregistrées (`applyCheckIn` dans `coachIaApi.ts`).
 
+111. ✅ Rappels datés (version 1.42.0, demande de l'athlète : « l'ouverture des inscriptions de la course, je veux un rappel pour ne pas oublier ») :
+   table `reminders` (migration `e5b7d9f1a3c6`, `race_id` sans clé étrangère), `services/reminders.py` (moment à venir obligatoire, un rappel déplacé
+   repart, envoi **une seule fois** : `sent_at` posé avant l'envoi), `api/reminders.py` (`GET/POST /api/reminders`, `PUT/DELETE /api/reminders/{id}`).
+   Notification type `reminders` (« Mes rappels »), portée par la tâche COROS des 15 min (`send_due_reminders_safely`), ouvre la course si le rappel en a une.
+   Page `/reminders` (`modules/reminders/`, groupe Gérer du menu), formulaire en `PagePanel` ; « ⋯ » → « Rappel » sur la page d'une course à venir
+   (`openNewReminder`, `?new=1&title=…&race=…`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

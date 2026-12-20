@@ -3,6 +3,7 @@
 import {
   Activity,
   Backpack,
+  BellRing,
   BookOpen,
   CalendarDays,
   CircleHelp,
@@ -76,6 +77,7 @@ export const GROUPS: MenuGroup[] = [
       { page: 'equipment', label: 'Matériel', shape: { icon: Backpack, fill: 'M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z' } },
       { page: 'nutrition', label: 'Nutrition', shape: { icon: Utensils, fill: 'M16 15V4c2.5 0 5 3 5 6.5V15zM3 2h8v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z' } },
       { page: 'budget', label: 'Budget', shape: { icon: Wallet, fill: 'M3 7h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2z' } },
+      { page: 'reminders', label: 'Rappels', shape: { icon: BellRing, fill: 'M6 9a6 6 0 0 1 12 0v4l2 4H4l2-4z' } },
     ],
   },
 ]

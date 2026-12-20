@@ -870,6 +870,8 @@ bash ./scripts/maintenance/shellcheck.sh
    `~/.config/opencoach/tunnel-token`, jamais renvoyé ; `systemctl --user` piloté avec `XDG_RUNTIME_DIR` posé (le backend ne l'a pas).
    `GET /api/admin/tunnel`, `PUT .../token`, `POST .../restart`, `POST .../stop` (admin). L'ancien service système `cloudflared` peut tourner à côté ;
    une fois le nouveau connecté, la page donne `sudo systemctl disable --now cloudflared`. Tests avec un faux système seulement.
+   Encart « Chez Cloudflare » (`CloudflareGuide.tsx`, 1.45.1) : prérequis, créer le tunnel, copier la commande sans la lancer, relier un
+   sous-domaine à `localhost:80` ; avant le formulaire tant que le tunnel n'est pas connecté, après sinon.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

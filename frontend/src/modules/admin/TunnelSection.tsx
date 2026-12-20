@@ -10,6 +10,7 @@ import { Globe, RotateCw, Power } from 'lucide-react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { useNoAutofill } from '../settings/noAutofill'
+import { CloudflareGuide } from './CloudflareGuide'
 import { fetchTunnel, restartTunnel, saveTunnelToken, stopTunnel, type TunnelState } from './tunnelApi'
 import { tunnelHeadline } from './tunnelText'
 
@@ -108,15 +109,14 @@ export function TunnelSection() {
         )}
       </section>
 
+      {state.installed && !state.connected && <CloudflareGuide />}
+
       {state.installed && (
         <form className={CARD} onSubmit={save} autoComplete="off" aria-label="Réglage du tunnel">
           <h3 className="text-[15px] font-bold text-[var(--oc-text)]">{state.has_token ? 'Changer de jeton' : 'Brancher le tunnel'}</h3>
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] leading-[1.55] text-[var(--oc-muted)]">
-            <li>Sur le site de Cloudflare, ouvre Zero Trust → Réseaux → Tunnels, puis crée un tunnel « Cloudflared » (ou ouvre le tien et touche « Configurer »).</li>
-            <li>Copie la commande d’installation affichée, pour n’importe quel système : elle contient le jeton.</li>
-            <li>Dans « Nom d’hôte public », relie ton domaine au service HTTP <code className={CODE}>localhost:80</code>.</li>
-            <li>Colle la commande ou le jeton ci-dessous : OpenCoach l’essaie (30 s au plus) et ne le garde que s’il se connecte.</li>
-          </ol>
+          <p className="mt-1 text-[13px] leading-[1.55] text-[var(--oc-muted)]">
+            Colle la commande copiée chez Cloudflare, ou le jeton seul : OpenCoach l’essaie (30 s au plus) et ne le garde que s’il se connecte.
+          </p>
           <label className="mt-3 block text-[13px] font-semibold text-[var(--oc-text)]">
             Jeton du tunnel
             <input
@@ -139,6 +139,8 @@ export function TunnelSection() {
           </button>
         </form>
       )}
+
+      {state.installed && state.connected && <CloudflareGuide />}
 
       {message && <p role="status" className="rounded-[10px] bg-[var(--oc-accent-soft)] px-3 py-2 text-[13px] text-[var(--oc-text)]">{message}</p>}
       {error && <p role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</p>}

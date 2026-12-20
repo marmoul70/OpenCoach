@@ -1,4 +1,4 @@
-import { Database, ListChecks, Mail, ScrollText, Users } from 'lucide-react'
+import { Database, Globe, ListChecks, Mail, ScrollText, Users } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -148,5 +148,42 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       'Une copie qui échoue (NAS éteint, mot de passe changé) ne bloque pas la sauvegarde : tu reçois une notification et la VM garde ses 7 jours.',
     ],
     related: ['admin-tasks'],
+  },
+  {
+    ...shared,
+    id: 'admin-tunnel',
+    label: 'Accès internet',
+    description: 'Rendre OpenCoach joignable hors de chez toi.',
+    icon: Globe,
+    path: '/admin?section=tunnel',
+    intro: 'OpenCoach passe par un tunnel Cloudflare : ton domaine mène à la VM sans ouvrir de port sur ta box. Il se branche ici, avec son seul jeton.',
+    guides: [
+      {
+        title: 'Brancher le tunnel',
+        steps: [
+          'Sur le site de Cloudflare, ouvre Zero Trust → Réseaux → Tunnels et crée un tunnel « Cloudflared » (ou ouvre le tien et touche « Configurer »).',
+          'Copie la commande d’installation affichée : elle contient le jeton.',
+          'Dans « Nom d’hôte public », relie ton domaine au service HTTP localhost:80.',
+          'Ici, colle la commande ou le jeton, puis touche « Essayer et enregistrer ».',
+        ],
+      },
+      {
+        title: 'Si le tunnel ne répond plus',
+        steps: [
+          'Chez toi, ouvre OpenCoach par l’adresse locale de la VM (http:// suivi de son adresse IP).',
+          'Touche « Relancer ». Si Cloudflare refuse le jeton, recopie-le depuis le site de Cloudflare.',
+        ],
+      },
+    ],
+    settings: [
+      ['Jeton du tunnel', 'Essayé à côté du tunnel en place (30 s au plus) et gardé seulement s’il se connecte : un jeton faux ne coupe jamais l’accès. Il n’est jamais réaffiché.'],
+      ['Relancer', 'Redémarre le tunnel, par exemple après une coupure de réseau.'],
+      ['Couper', 'Arrête le tunnel : OpenCoach n’est plus joignable que sur ton réseau local.'],
+    ],
+    tips: [
+      'cloudflared s’installe avec la mise à jour d’OpenCoach, sans sudo.',
+      'Un ancien tunnel installé avec sudo peut tourner à côté sans gêne ; une fois le nouveau connecté, la page donne la commande pour le retirer.',
+    ],
+    related: ['admin-backup'],
   },
 ]

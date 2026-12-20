@@ -1,6 +1,6 @@
 /**
  * Page Administration (`/admin`) : comptes, serveur d'e-mails, tâches
- * planifiées, journal des problèmes et sauvegardes, sur le même modèle que
+ * planifiées, journal des problèmes, sauvegardes et accès internet, sur le même modèle que
  * les Réglages. Réservée à l'administrateur de l'instance : le lien
  * n'apparaît que pour lui et le backend refuse (403) ces routes aux autres
  * comptes.
@@ -8,6 +8,7 @@
 
 import {
   Database,
+  Globe,
   ListChecks,
   Mail,
   ScrollText,
@@ -25,14 +26,15 @@ import { BackupSection } from '../settings/BackupSection'
 import { TasksSection } from '../settings/TasksSection'
 import { JournalSection } from './JournalSection'
 import { MailSection } from './MailSection'
+import { TunnelSection } from './TunnelSection'
 
 
-type AdminSection = 'accounts' | 'mail' | 'tasks' | 'journal' | 'backup'
+type AdminSection = 'accounts' | 'mail' | 'tasks' | 'journal' | 'backup' | 'tunnel'
 
 const HEADING = {
   eyebrow: 'Instance OpenCoach',
   title: 'Administration',
-  description: 'Comptes, e-mails, tâches automatiques, journal et sauvegardes : réservé aux administrateurs.',
+  description: 'Comptes, e-mails, tâches automatiques, journal, sauvegardes et accès internet : réservé aux administrateurs.',
 }
 
 const SECTIONS: HubSection<AdminSection>[] = [
@@ -41,6 +43,7 @@ const SECTIONS: HubSection<AdminSection>[] = [
   { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', group: 'Suivi', icon: ListChecks },
   { id: 'journal', label: 'Journal', description: 'Problèmes rencontrés par le serveur, les tâches et l’interface.', group: 'Suivi', icon: ScrollText },
   { id: 'backup', label: 'Sauvegardes', description: 'Sauvegardes, export et restauration des données.', group: 'Données', icon: Database },
+  { id: 'tunnel', label: 'Accès internet', description: 'Tunnel Cloudflare : coller le jeton, relancer ou couper.', group: 'Serveur', icon: Globe },
 ]
 
 
@@ -66,6 +69,7 @@ export function AdminPage() {
             case 'tasks': return <TasksSection />
             case 'journal': return <JournalSection />
             case 'backup': return <BackupSection />
+            case 'tunnel': return <TunnelSection />
             default: return <AccountsSection />
           }
         }}

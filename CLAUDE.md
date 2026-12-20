@@ -361,7 +361,7 @@ bash ./scripts/maintenance/shellcheck.sh
    usage modéré et mention obligatoire), Navigation seulement.
 44. ✅ Installation complète : `bootstrap/install-user-tools.sh` (appelé par `install.sh` et `upgrade.sh`) pose BRouter, Java, les cartes et
    `enable-linger`, plus Node 22 avec `--dev` (`maintenance/install-node.sh`) ; jamais bloquant, `--without-routing` pour s'en passer.
-   Restent à la main : `cloudflared` (jeton secret). Toute nouvelle dépendance de la VM doit passer par ces scripts.
+   `cloudflared` s'installe aussi sans sudo (point 115), son jeton se colle dans Administration → Accès internet. Toute nouvelle dépendance de la VM doit passer par ces scripts.
 45. ✅ Documentation dans l'application (`/help`, `modules/help/`, bouton « Documentation » dans les raccourcis et le panneau du profil) : une
    rubrique par page sur `SectionHub`, textes dans `content/*.ts` (à quoi ça sert, ce que tu vois, comment faire, réglages, bon à savoir), rubriques
    d'administration pour les admins seulement. **À mettre à jour dans la même PR dès qu'une page, un bouton ou un réglage change** ; une nouvelle `Page`
@@ -860,6 +860,16 @@ bash ./scripts/maintenance/shellcheck.sh
    `OPENCOACH_BACKUP_EXPORT_DIR` ne sert que sans réglage. `PUT /api/backups/export/settings`, `POST /api/backups/export/test` (écrit puis efface
    `.opencoach-test`, sans rien enregistrer), `POST /api/backups/export` (copie maintenant). Rétention : seules les archives `opencoach-*.zip` sont effacées.
    Tests avec un faux `smbclient` seulement.
+
+115. ✅ Accès internet réglé dans l'interface (version 1.45.0, demande de l'athlète : plus besoin de console) : Administration → Accès internet
+   (`modules/admin/TunnelSection.tsx`, textes `tunnelText.ts`). cloudflared installé sans sudo par `scripts/maintenance/install-cloudflared.sh` (version
+   épinglée et empreinte vérifiée, `~/.local/opt/cloudflared`, appelé par `install-user-tools.sh`, jamais bloquant), service utilisateur
+   `opencoach-tunnel` (`systemd/user/`, ne démarre qu'avec un jeton, mesures sur 127.0.0.1:20251 : **hors de 20241-20245**, plage par défaut de
+   cloudflared prise par l'ancien tunnel). `services/tunnel.py` : jeton lu même collé avec la commande de Cloudflare, **essayé par un connecteur
+   temporaire (port 20252, 30 s) et gardé seulement s'il se connecte** (un jeton faux ne coupe jamais l'accès), écrit en 600 dans
+   `~/.config/opencoach/tunnel-token`, jamais renvoyé ; `systemctl --user` piloté avec `XDG_RUNTIME_DIR` posé (le backend ne l'a pas).
+   `GET /api/admin/tunnel`, `PUT .../token`, `POST .../restart`, `POST .../stop` (admin). L'ancien service système `cloudflared` peut tourner à côté ;
+   une fois le nouveau connecté, la page donne `sudo systemctl disable --now cloudflared`. Tests avec un faux système seulement.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -842,6 +842,7 @@ def _to_response(
                     reference_value=(
                         signal.reference_value
                     ),
+                    note=signal.note,
                 )
                 for signal in readiness.signals
             ],

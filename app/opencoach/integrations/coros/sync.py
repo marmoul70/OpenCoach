@@ -252,6 +252,18 @@ def _upsert_snapshot(db: Session, profile_id: UUID, metric_date: date, category:
         row.imported_at = datetime.now(timezone.utc)
 
 
+# Résumé texte d'une sortie (charge, dénivelé, ressenti…). COROS a renommé
+# l'outil le 2026-12-17 : « getActivityDetail » est devenu
+# « queryActivitySummary » (« queryActivityDetail » ne donne plus que
+# l'appareil, la météo et la FC de récupération). L'ancien nom reste
+# accepté pour un serveur qui ne serait pas encore passé au nouveau.
+ACTIVITY_SUMMARY_TOOLS = ("queryActivitySummary", "getActivityDetail")
+
+
+def _activity_summary_tool(tool_definitions: dict[str, Any]) -> str | None:
+    return next((name for name in ACTIVITY_SUMMARY_TOOLS if name in tool_definitions), None)
+
+
 def _upsert_activity_snapshot(
     db: Session,
     profile_id: UUID,
@@ -635,9 +647,10 @@ class CorosImportService:
             for record in records:
                 metric_date = _row_date(record, cursor)
                 payload = dict(record)
-                if categories.get("activity_details") and "getActivityDetail" in tool_definitions:
+                summary_tool = _activity_summary_tool(tool_definitions)
+                if categories.get("activity_details") and summary_tool is not None:
                     detail_arguments = _build_tool_arguments(
-                        tool_definitions["getActivityDetail"],
+                        tool_definitions[summary_tool],
                         {
                             "labelId": record.get("labelId") or record.get("label_id"),
                             "sportType": record.get("sportType") or record.get("sport_type"),
@@ -645,7 +658,7 @@ class CorosImportService:
                     )
                     if detail_arguments is not None:
                         detail = _decode_tool_result(
-                            self.client.call_tool("getActivityDetail", detail_arguments)
+                            self.client.call_tool(summary_tool, detail_arguments)
                         )
                         payload["activity_detail"] = detail
                 if not upsert_coros_activity(self.db, self.profile_id, payload):

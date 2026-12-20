@@ -7,7 +7,8 @@ import { SessionAlert } from '../../feeling/SessionAlert'
 import { openSessionPage } from '../../training/sessionRoute'
 import type { TrainingSession } from '../../training/types'
 import type { CoachToday } from '../types'
-import { buildDailyDecisionHeadline, humanizeSessionType, readinessStateLabel, readinessSummary, resolveReadinessTone } from './utils'
+import { dayState, decisionHeadline, decisionSummary, levelLabel, levelTone } from './decisionText'
+import { humanizeSessionType } from './utils'
 
 const RING: Record<string, string> = { good: '#a9bcff', warning: '#ffb27a', critical: '#ff9a8a' }
 
@@ -39,12 +40,17 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
   const { readiness, recentLoadAssessment } = coach
   const todayItem = coach.sessionDecisions.find(item => item.session?.date === coach.date)
   const session = todayItem?.session ?? null
-  const tone = resolveReadinessTone(readiness.score, readiness.criticalCount, readiness.warningCount)
+  const tone = levelTone(readiness.level)
   const signals = readiness.signals.filter(signal => signal.level !== 'normal').length + (recentLoadAssessment?.signals.length ?? 0)
-  const headline = buildDailyDecisionHeadline(
-    readiness.score, readiness.criticalCount, readiness.warningCount,
-    recentLoadAssessment?.hasCritical ?? false, recentLoadAssessment?.hasOverload ?? false,
-  )
+  const state = dayState(coach)
+  const headline = decisionHeadline({
+    state,
+    score: readiness.score,
+    criticalCount: readiness.criticalCount,
+    warningCount: readiness.warningCount,
+    loadCritical: recentLoadAssessment?.hasCritical ?? false,
+    loadOverload: recentLoadAssessment?.hasOverload ?? false,
+  })
   const stale = readiness.dataStatus === 'stale'
   const score = Math.round(readiness.score)
   const sessionKicker = !session ? '' : session.status === 'completed' ? 'Séance du jour · faite'
@@ -61,7 +67,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
         <div className="min-w-0">
           <p className="text-[13px] text-[#c3cce4]">Décision du jour</p>
           <h2 className="mt-1.5 text-[27px] font-extrabold leading-[1.1] tracking-[-0.04em] lg:text-[34px]">{headline}.</h2>
-          <p className="mt-2 max-w-[560px] text-[15px] leading-[1.5] text-[#c3cce4]">{readinessSummary(readiness.score, signals)}</p>
+          <p className="mt-2 max-w-[560px] text-[15px] leading-[1.5] text-[#c3cce4]">{decisionSummary(state, readiness.score, signals)}</p>
           <div className="mt-4 space-y-2">
             {session ? (
               <SessionTile
@@ -98,7 +104,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
           </RingGauge>
           <div>
             <p className="text-[13px] text-[#a9b6d6]">Forme du jour</p>
-            <p className="text-[18px] font-bold" style={{ color: RING[tone] }}>{readinessStateLabel(readiness.score, readiness.criticalCount, readiness.warningCount)}</p>
+            <p className="text-[18px] font-bold" style={{ color: RING[tone] }}>{levelLabel(readiness.level)}</p>
             <p className="text-[13px] text-[#a9b6d6]">
               {stale ? `mesures du ${shortDay(readiness.sourceDate)}` : 'mesures du jour'}
             </p>

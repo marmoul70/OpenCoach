@@ -21,108 +21,9 @@ export function formatDebriefPeriod(
 }
 
 
-export function readinessStateLabel(
-  score: number,
-  criticalCount: number,
-  warningCount: number,
-): string {
-  if (criticalCount > 0 || score < 50) {
-    return 'Faible'
-  }
-
-  if (warningCount > 0 || score < 70) {
-    return 'À surveiller'
-  }
-
-  if (score >= 85) {
-    return 'Excellente'
-  }
-
-  return 'Très bonne'
-}
-
-
-
 /* ============================================================
    COACH COCKPIT V3 - PRESENTATION HELPERS
    ============================================================ */
-
-
-export function resolveReadinessTone(
-  score: number,
-  criticalCount: number,
-  warningCount: number,
-):
-  | 'good'
-  | 'warning'
-  | 'critical' {
-  if (
-    criticalCount > 0
-    || score < 50
-  ) {
-    return 'critical'
-  }
-
-  if (
-    warningCount > 0
-    || score < 70
-  ) {
-    return 'warning'
-  }
-
-  return 'good'
-}
-
-
-export function buildDailyDecisionHeadline(
-  score: number,
-  criticalCount: number,
-  warningCount: number,
-  loadCritical: boolean,
-  loadOverload: boolean,
-): string {
-  if (
-    criticalCount > 0
-    || loadCritical
-    || score < 50
-  ) {
-    return (
-      'Aujourd’hui, la récupération '
-      + 'passe avant la charge'
-    )
-  }
-
-  if (
-    loadOverload
-    && score < 80
-  ) {
-    return (
-      'Reste strictement sur '
-      + 'le programme prévu'
-    )
-  }
-
-  if (
-    score >= 80
-    && warningCount === 0
-  ) {
-    return (
-      'Garde la séance prévue'
-    )
-  }
-
-  if (score >= 70) {
-    return (
-      'Le programme reste adapté '
-      + 'à ton état du jour'
-    )
-  }
-
-  return (
-    'Écoute tes sensations '
-    + 'aujourd’hui'
-  )
-}
 
 
 export function humanizeTrainingPhaseV2(
@@ -203,41 +104,6 @@ export function humanizeReadinessMetric(
       '_',
       ' ',
     )
-  )
-}
-
-
-export function readinessSummary(
-  score: number,
-  signalCount: number,
-): string {
-  if (
-    score >= 80
-    && signalCount === 0
-  ) {
-    return (
-      'Tes indicateurs sont favorables et cohérents '
-      + 'avec le programme prévu.'
-    )
-  }
-
-  if (score >= 80) {
-    return (
-      'Ta forme générale reste bonne malgré quelques '
-      + 'éléments à surveiller.'
-    )
-  }
-
-  if (score >= 60) {
-    return (
-      'La situation reste correcte, mais tes sensations '
-      + 'devront guider les séances du jour.'
-    )
-  }
-
-  return (
-    'Plusieurs indicateurs invitent à favoriser '
-    + 'la récupération.'
   )
 }
 

@@ -51,6 +51,18 @@ class ReadinessSignal:
     current_value: float | None = None
     reference_value: float | None = None
 
+    # Précision sur le moment de la mesure (« avant ta séance »).
+    note: str | None = None
+
+
+@dataclass(frozen=True)
+class RecoveryReading:
+    """Récupération COROS retenue pour le score du jour."""
+
+    percent: float
+    # « avant ta séance » quand la valeur est celle d'avant la première sortie.
+    note: str | None = None
+
 
 @dataclass(frozen=True)
 class DailyReadiness:

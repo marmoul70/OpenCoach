@@ -50,7 +50,7 @@ def test_signal_d_alerte_et_ressenti_rendent_prudent():
     )
     assert lines[0].startswith("Récupération (nuit précédente) : VFC 31 ms")
     assert lines[0].endswith("à surveiller : VFC basse.")
-    assert lines[1] == "Ressenti du jour : légère fatigue, aucune douleur."
+    assert lines[1] == "Ressenti du jour : bonne énergie, aucune gêne."
     assert lines[2].startswith("Feu vert prudent pour Fractionné")
     assert "inverse-la avec une plus facile ou annule-la" in lines[2]
 
@@ -94,3 +94,36 @@ def test_seance_deja_faite():
         checkin=None,
     )
     assert line.startswith("Endurance facile : faite, bravo.")
+
+
+def test_mesure_en_alerte_mais_athlete_en_forme():
+    """Ressenti au top : le coach le dit au lieu de faire croire à de la fatigue."""
+    [_, checkin_line, line] = build_daily_briefing(
+        signals=NORMAL,
+        data_age_days=0,
+        sessions=(
+            _session(
+                title="Sortie longue",
+                type="long_endurance",
+                duration_minutes=140,
+                action="caution",
+                reason="À surveiller : ta FC de repos est au-dessus de ta norme.",
+            ),
+        ),
+        checkin=BriefingCheckIn(energy_rating=5, pain_rating=5, illness=False),
+    )
+    assert checkin_line == "Ressenti du jour : plein d'énergie, aucune gêne."
+    assert line.startswith(
+        "À surveiller : ta FC de repos est au-dessus de ta norme. Tu te sens bien : "
+        "garde Sortie longue (2 h 20) en restant à l'écoute"
+    )
+
+
+def test_une_note_de_quatre_ne_rend_pas_prudent():
+    lines = build_daily_briefing(
+        signals=NORMAL,
+        data_age_days=0,
+        sessions=(_session(type="aerobic_easy", title="Footing", heart_rate_zone=None),),
+        checkin=BriefingCheckIn(energy_rating=4, pain_rating=4, illness=False),
+    )
+    assert lines[-1].startswith("Feu vert pour Footing")

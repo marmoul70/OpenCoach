@@ -66,7 +66,7 @@ function tile(signal: CoachReadinessSignal, sleepSeconds: number | undefined): R
   const base = { metric: signal.metric, tone: tone(signal.level), raw: value, scale: normScale(signal.metric, value, signal.referenceValue) }
   switch (signal.metric) {
     case 'coros_recovery':
-      return { ...base, label: 'Récup', value: String(Math.round(value)), unit: '%', note: value >= 95 ? 'complète' : 'en cours' }
+      return { ...base, label: 'Récup', value: String(Math.round(value)), unit: '%', note: signal.note ?? (value >= 95 ? 'complète' : 'en cours') }
     case 'hrv':
       return { ...base, label: 'VFC nuit', value: String(Math.round(value)), unit: 'ms', note: norm(signal) }
     case 'resting_hr':

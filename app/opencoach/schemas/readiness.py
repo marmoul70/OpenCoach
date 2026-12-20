@@ -23,6 +23,7 @@ class ReadinessSignalResponse(BaseModel):
     reason: str
     current_value: float | None
     reference_value: float | None
+    note: str | None = None
 
 
 class DailyReadinessResponse(BaseModel):

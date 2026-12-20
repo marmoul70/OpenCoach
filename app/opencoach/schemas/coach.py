@@ -33,6 +33,8 @@ class CoachReadinessSignalResponse(BaseModel):
 
     current_value: float | None
     reference_value: float | None
+    # Moment de la mesure, par exemple « avant ta séance ».
+    note: str | None = None
 
 class CoachReadinessResponse(BaseModel):
     score: float

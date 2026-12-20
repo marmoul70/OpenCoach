@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 REQUIRED_TOOLS = {
     # Sorties
     "querySportRecords": "liste des sorties",
+    "queryActivitySummary": "résumé des sorties (charge, dénivelé, ressenti)",
     "queryActivityFitFileDownloadUrls": "détail des sorties (fichiers FIT)",
     # Santé et forme
     "queryDailyHealthData": "résumé santé du jour (pas, FC, stress)",

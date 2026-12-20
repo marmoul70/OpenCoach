@@ -875,6 +875,17 @@ bash ./scripts/maintenance/shellcheck.sh
    Encart « Chez Cloudflare » (`CloudflareGuide.tsx`, 1.45.1) : prérequis, créer le tunnel, copier la commande sans la lancer, relier un
    sous-domaine à `localhost:80` ; avant le formulaire tant que le tunnel n'est pas connecté, après sinon.
 
+116. ✅ Audit du coach (version 1.45.3, 2026-12-20, demande de l'athlète : « il me dit que je suis fatigué alors que j'ai déjà fait ma séance »).
+   **COROS a renommé `getActivityDetail` en `queryActivitySummary` le 2026-12-17** (`queryActivityDetail` ne donne plus que appareil, météo,
+   FC de récupération) : charge, dénivelé et ressenti des sorties n'étaient plus lus, la semaine paraissait presque vide (« sous la cible »).
+   `ACTIVITY_SUMMARY_TOOLS` dans `integrations/coros/sync.py` (ancien nom en secours), outil ajouté à `REQUIRED_TOOLS` ; sorties du 17 au 20 relues
+   une fois. Récupération COROS **d'avant la première sortie du jour** gardée (`before_training_percent` dans `coros_daily_data`,
+   `fresh_recovery_percent` → `RecoveryReading`, signal noté « avant ta séance ») : la baisse après l'effort ne pèse plus sur la forme du jour.
+   Page du Coach : titre et phrase selon l'état réel des séances du jour (`CoachPage/decisionText.ts` : faite, non faite, repos, à surveiller,
+   gardée), mot de forme = niveau du serveur comme sur Aujourd'hui. Mise en garde qui nomme la mesure en cause (`_caution_reason`, plus de
+   « récupération basse » pour une seule FC de repos) ; briefing : mots du Ressenti (4 = « Bien », jamais « légère fatigue »), une note de 4 ne
+   rend plus prudent, ressenti au top face à une mesure en alerte dit franchement. Semaine dont tout le programme est fait : jamais « sous la cible ».
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

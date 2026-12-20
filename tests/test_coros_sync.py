@@ -230,7 +230,7 @@ class FakeActivityClient:
                 },
             },
             {
-                "name": "getActivityDetail",
+                "name": "queryActivitySummary",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -268,8 +268,8 @@ def test_activity_details_use_discovered_tool_schema_during_import():
     )
 
     assert result["imported_snapshots"]["activities"] == 1
-    detail_calls = [call for call in client.calls if call[0] == "getActivityDetail"]
-    assert detail_calls == [("getActivityDetail", {"labelId": "activity-1", "sportType": 102})]
+    detail_calls = [call for call in client.calls if call[0] == "queryActivitySummary"]
+    assert detail_calls == [("queryActivitySummary", {"labelId": "activity-1", "sportType": 102})]
     from opencoach.database.models import CorosDailyData
     activity_snapshot = next(
         row for row in db.added

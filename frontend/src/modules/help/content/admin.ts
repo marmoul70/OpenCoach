@@ -123,9 +123,11 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       {
         title: 'Copier chaque nuit sur ton NAS',
         steps: [
-          'Sur le NAS (ZimaOS par exemple), partage un dossier sur le réseau et note son nom, l’adresse IP du NAS et un compte qui peut y écrire.',
+          'Sur ton NAS, quel qu’il soit, choisis le dossier qui recevra les sauvegardes et active son partage réseau en SMB (parfois appelé « partage Windows » ou « Samba ») : sans lui, OpenCoach ne voit pas le dossier.',
+          'Toujours sur le NAS, configure un utilisateur avec un mot de passe qui a le droit d’écrire dans ce partage. L’accès invité, sans mot de passe, ne marche pas.',
+          'Note l’adresse IP du NAS et le nom du partage.',
           'Ici, dans « Copie vers le NAS », touche « Régler le NAS » puis choisis « Partage du NAS ».',
-          'Remplis l’adresse, le dossier partagé, un sous-dossier si tu veux (créé s’il manque), l’utilisateur et le mot de passe, puis touche « Tester ».',
+          'Remplis l’adresse, le nom du dossier partagé seul (par exemple « opencoach-backup », pas « Volume/Backup/opencoach-backup »), un sous-dossier si tu veux (créé s’il manque, laisse vide pour écrire directement dedans), l’utilisateur et le mot de passe, puis touche « Tester ».',
           'Si le test est bon, touche « Enregistrer », puis « Copier la dernière sauvegarde maintenant » pour vérifier.',
         ],
       },
@@ -145,7 +147,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
     ],
     tips: [
       'Le fichier contient les données de tous les comptes : garde-le en lieu sûr.',
-      'Une copie qui échoue (NAS éteint, mot de passe changé) ne bloque pas la sauvegarde : tu reçois une notification et la VM garde ses 7 jours.',
+      'Une copie qui échoue (NAS éteint, partage SMB coupé, mot de passe changé) ne bloque pas la sauvegarde : tu reçois une notification et la VM garde ses 7 jours.',
     ],
     related: ['admin-tasks'],
   },

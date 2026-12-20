@@ -66,6 +66,28 @@ def _clean_path(raw: str | None) -> str:
     return "\\".join(parts)
 
 
+def _host_of(raw: str | None) -> str:
+    """Adresse seule, même collée depuis le navigateur (« http://192.168.1.32/modules/… »)."""
+
+    text = (raw or "").strip()
+    text = re.sub(r"^[a-z]+://", "", text, flags=re.IGNORECASE).lstrip("\\/")
+    return re.split(r"[\\/#?]", text, maxsplit=1)[0].strip()
+
+
+def _share_of(raw: str | None) -> str:
+    """Nom du partage : le dernier dossier d'un chemin ou d'une adresse collés.
+
+    Un NAS partage en général un dossier sous son propre nom : « Volume/Backup/opencoach-backup »
+    (chemin ou adresse de son explorateur de fichiers) devient « opencoach-backup ».
+    """
+
+    text = (raw or "").strip()
+    if "://" in text:
+        text = text.split("#", 1)[-1] if "#" in text else text.split("://", 1)[1]
+    parts = [part.strip() for part in re.split(r"[\\/]+", text) if part.strip()]
+    return parts[-1] if parts else ""
+
+
 def _clean(draft: ExportDraft) -> ExportDraft:
     if draft.mode not in MODES:
         raise BackupExportSettingsError("Destination inconnue.")
@@ -76,12 +98,14 @@ def _clean(draft: ExportDraft) -> ExportDraft:
         if not folder.startswith("/"):
             raise BackupExportSettingsError("Indique le chemin complet du dossier, par exemple /mnt/nas/opencoach.")
         return ExportDraft(mode="folder", enabled=draft.enabled, folder_path=folder, retention_days=draft.retention_days)
-    host = (draft.smb_host or "").strip().removeprefix("smb://").strip("\\/ ")
-    share = (draft.smb_share or "").strip().strip("\\/ ")
+    host = _host_of(draft.smb_host)
+    share = _share_of(draft.smb_share)
     if not _HOST.match(host):
         raise BackupExportSettingsError("Indique l'adresse du NAS, par exemple 192.168.1.20.")
     if not _NAME.match(share):
-        raise BackupExportSettingsError("Indique le nom du dossier partagé, tel qu'il apparaît dans ZimaOS.")
+        raise BackupExportSettingsError(
+            "Indique le nom du partage SMB du dossier, par exemple « opencoach-backup »."
+        )
     return ExportDraft(
         mode="smb",
         enabled=draft.enabled,

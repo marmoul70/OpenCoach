@@ -262,7 +262,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Bouton « CoachIA »', 'En bas à gauche de toutes les pages. Il ouvre la discussion dans un panneau.'],
       ['Page ouverte', 'Depuis une séance, une sortie ou une course, CoachIA sait de laquelle tu parles.'],
       ['Mes conversations', 'Reprends ou efface une ancienne conversation.'],
-      ['Cartes de proposition', 'CoachIA peut proposer de déplacer, inverser, annuler ou remplacer une séance, d’associer un de tes parcours à une séance de course dehors (ou de le retirer), et de noter ton ressenti du jour d’après ce que tu lui dis. « Appliquer » fait le changement, « Non merci » ne change rien.'],
+      ['Cartes de proposition', 'CoachIA peut proposer de déplacer, inverser, annuler ou remplacer une séance, d’associer un de tes parcours à une séance de course dehors (ou de le retirer), de noter ton ressenti du jour d’après ce que tu lui dis, et de créer, modifier ou supprimer un rappel à la date que tu lui donnes. « Appliquer » fait le changement, « Non merci » ne change rien.'],
     ],
     guides: [
       {
@@ -292,7 +292,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     settings: [
       ['Mode', 'Abonnement Claude (dans tes limites d’usage) ou clé API (payée à l’usage).'],
       ['Modèle', 'Opus, le plus fin ; Sonnet, rapide ; Haiku, le plus léger.'],
-      ['Propositions d’actions', 'Permet à CoachIA de proposer en cartes des changements de séance, un parcours et ton ressenti du jour. Coupé, il explique seulement comment faire.'],
+      ['Propositions d’actions', 'Permet à CoachIA de proposer en cartes des changements de séance, un parcours, ton ressenti du jour et tes rappels. Coupé, il explique seulement comment faire.'],
       ['Débrancher', 'Efface ton jeton ou ta clé du serveur. Tes conversations restent.'],
       ['Effacer mes conversations', 'Efface toutes tes conversations pour de bon.'],
     ],

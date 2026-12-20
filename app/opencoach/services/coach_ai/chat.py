@@ -59,7 +59,7 @@ def _now() -> datetime:
 def system_prompt(
     db: Session, athlete_profile_id: UUID, page: dict | None, catalog: ActionCatalog | None = None
 ) -> str:
-    with_actions = bool(catalog and (catalog.proposals or catalog.route_sessions or catalog.checkin_allowed))
+    with_actions = bool(catalog and catalog.has_actions)
     parts = [RULES, PROMPT_RULES if with_actions else NO_ACTIONS]
     parts.extend(["", "# Situation de l'athlète", athlete_situation(db, athlete_profile_id)])
     details = page_details(db, athlete_profile_id, page)

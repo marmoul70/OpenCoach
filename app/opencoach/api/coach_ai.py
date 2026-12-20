@@ -29,11 +29,13 @@ from opencoach.database.session import get_db
 from opencoach.integrations.coach_ai import subscription_login
 from opencoach.integrations.coach_ai.base import CoachAIError
 from opencoach.services.coach_ai import chat
+from opencoach.services import reminders as reminder_service
 from opencoach.services.coach_ai import settings as coach_settings
 from opencoach.services.coach_ai.actions import (
     HORIZON_DAYS,
     MAX_ROUTES,
     ActionCatalog,
+    ReminderChoice,
     RouteChoice,
     build_catalog,
     upcoming_sessions,
@@ -353,6 +355,12 @@ def post_chat(
             current_routes={str(row.id): str(row.planned_route_id) for row in linked},
             checkin=checkin,
             checkin_allowed=True,
+            reminders=[
+                ReminderChoice(str(row.id), row.title, row.remind_on, row.remind_at)
+                for row in reminder_service.list_reminders(db, athlete_profile_id)
+                if row.sent_at is None
+            ],
+            now=reminder_service.local_now(),
         )
 
     try:

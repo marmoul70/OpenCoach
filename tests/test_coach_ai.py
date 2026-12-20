@@ -497,6 +497,67 @@ def test_catalogue_parcours_et_ressenti():
     assert extract_proposals("[[action:R33]] [[action:P1-1]]", closed)[1] == []
 
 
+def test_catalogue_rappels():
+    from datetime import datetime, time
+
+    from opencoach.services.coach_ai.actions import ReminderChoice, build_catalog, extract_proposals
+
+    ventoux = ReminderChoice("rem-1", "Inscriptions du trail", date(2027, 2, 7), time(9, 0))
+    now = datetime(2026, 12, 20, 15, 0)
+    catalog = build_catalog([], change_options=lambda _s: [], swap_options=lambda _s: [], reminders=[ventoux], now=now)
+    assert catalog.has_actions
+    text = "\n".join(catalog.lines)
+    assert "Rappel 1 : « Inscriptions du trail » — dimanche 7 févr. 2027 à 09:00" in text
+    assert "[[rappel:nouveau|AAAA-MM-JJ|HH:MM|titre court]]" in text
+
+    cleaned, found = extract_proposals(
+        "C'est noté.\n[[rappel:1|2027-02-06|18h|Inscriptions du trail]]\n"
+        "[[rappel:nouveau|2026-12-24|9:00|  Acheter des gels  ]]\n[[rappel:1|supprimer]]",
+        catalog,
+    )
+    assert cleaned == "C'est noté."
+    edit, new, delete = found
+    assert edit.kind == "reminder_edit" and edit.reminder_id == "rem-1"
+    assert (edit.remind_on, edit.remind_at, edit.reminder_title) == ("2027-02-06", "18:00", "Inscriptions du trail")
+    assert edit.label == "Changer le rappel « Inscriptions du trail » : le samedi 6 févr. 2027 à 18:00"
+    assert new.kind == "reminder_new" and new.reminder_id is None and new.reminder_title == "Acheter des gels"
+    assert new.label == "Créer le rappel « Acheter des gels » le jeudi 24 déc. à 09:00"
+    assert delete.kind == "reminder_delete" and delete.id == "Z1" and delete.reminder_id == "rem-1"
+
+    invalid = (
+        "[[rappel:nouveau|2026-12-20|14:00|Passé]]"  # déjà passé
+        "[[rappel:2|2027-01-01|09:00|Inconnu]]"  # pas de rappel 2
+        "[[rappel:1|2027-02-07|09:00|Inscriptions du trail]]"  # rien ne change
+        "[[rappel:nouveau|2027-13-01|09:00|Date]]"  # date impossible
+        "[[rappel:nouveau|2027-01-01|25:00|Heure]]"  # heure impossible
+        "[[rappel:nouveau|2027-01-01|09:00|   ]]"  # sans titre
+        "[[rappel:nouveau|2027-01-01|Sans heure]]"  # format incomplet
+    )
+    assert extract_proposals(invalid, catalog) == ("", [])
+    # Sans l'heure du moment (rappels non permis) : aucune carte de rappel.
+    closed = build_catalog([], change_options=lambda _s: [], swap_options=lambda _s: [], reminders=[ventoux])
+    assert not closed.has_actions
+    assert extract_proposals("[[rappel:nouveau|2027-01-01|09:00|Gels]]", closed)[1] == []
+
+
+def test_rappel_propose_par_coachia(setup):
+    _connect(setup.client)
+    FakeProvider.reply = ["Je te le note.\n[[rappel:nouveau|2030-02-07|09:00|Ouverture des inscriptions]]"]
+    events = _events(setup.client.post("/api/coach-ai/chat", json={"message": "Rappelle-moi le 7 février 2030"}))
+    assert "Rappels datés : aucun rappel à venir." in FakeProvider.calls[0]["system"]
+    proposal = events[-1][1]["proposals"][0]
+    assert proposal["kind"] == "reminder_new" and proposal["remind_on"] == "2030-02-07"
+    created = setup.client.post(
+        "/api/reminders",
+        json={"title": proposal["reminder_title"], "remind_on": proposal["remind_on"], "remind_at": proposal["remind_at"]},
+    )
+    assert created.status_code == 201
+    # Le rappel créé apparaît ensuite dans la liste donnée à CoachIA.
+    FakeProvider.reply = ["Il est là."]
+    setup.client.post("/api/coach-ai/chat", json={"message": "Et mes rappels ?"})
+    assert "Rappel 1 : « Ouverture des inscriptions » — jeudi 7 févr. 2030 à 09:00" in FakeProvider.calls[-1]["system"]
+
+
 def test_action_proposee_verifiee_puis_appliquee(setup):
     _connect(setup.client)
     FakeProvider.reply = ["Je te propose une forme plus courte.\n[[act", "ion:S1-2]]\n[[action:D9-9]]\n[[action:S1-2]]"]

@@ -26,12 +26,12 @@ export function limitsLabel(limits: Limits | null): string | null {
 }
 
 /**
- * Pendant que la réponse arrive, les codes d'action ([[action:D1-1]]) ne
+ * Pendant que la réponse arrive, les codes d'action ([[action:D1-1]], [[rappel:…]]) ne
  * s'affichent pas, même à moitié reçus : le serveur les remplace à la fin par des cartes.
  */
 export function hideActionCodes(text: string): string {
   return text
-    .replace(/\[\[\s*action\s*:[^\]]*\]\]/g, '')
+    .replace(/\[\[\s*(?:action|rappel)\s*:[^\]]*\]\]/g, '')
     .replace(/\[\[[^\]]*$|\[$/, '')
     .replace(/\n{3,}/g, '\n\n')
 }

@@ -14,7 +14,7 @@ import { useToast } from '../../components/ui/ToastProvider'
 import { useRaces } from '../races/raceStore'
 import { ReminderForm } from './ReminderForm'
 import type { ReminderPrefill } from './reminderDraft'
-import { deleteReminder, fetchReminders, saveReminder, type Reminder, type ReminderDraft } from './remindersApi'
+import { deleteReminder, fetchReminders, REMINDERS_CHANGED_EVENT, saveReminder, type Reminder, type ReminderDraft } from './remindersApi'
 import { countdown, dayTile, hourLabel, longDay } from './reminderText'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
@@ -91,8 +91,14 @@ export function RemindersPage() {
         setEditing(next)
       }
     }
+    // Rappel créé ou modifié par une carte de CoachIA pendant que la page est ouverte.
+    const onChanged = () => void load()
     window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
+    window.addEventListener(REMINDERS_CHANGED_EVENT, onChanged)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      window.removeEventListener(REMINDERS_CHANGED_EVENT, onChanged)
+    }
   }, [load])
 
   function open(next: Editing) {

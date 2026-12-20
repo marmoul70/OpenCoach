@@ -163,7 +163,7 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
                 <span className="min-w-0">
                   <span className="block text-[15px] font-semibold text-[var(--oc-text)]">{item.label}</span>
                   <span className="block text-[13px] leading-5 text-[var(--oc-muted)]">{item.description}</span>
-                  {!enabled && <span className="mt-1 block text-[13px] leading-5 text-[var(--oc-warning)]">Pas disponible sur ce serveur pour l’instant : l’administrateur doit l’installer.</span>}
+                  {!enabled && <span className="mt-1 block text-[13px] leading-5 text-[var(--oc-warning)]">Pas disponible sur ce serveur : l’administrateur peut l’ajouter avec l’option --ia de la mise à jour.</span>}
                 </span>
               </label>
             )

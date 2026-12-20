@@ -8,6 +8,7 @@
 #   sudo ./scripts/bootstrap/install.sh
 #   sudo ./scripts/bootstrap/install.sh --dev
 #   sudo ./scripts/bootstrap/install.sh --without-routing
+#   sudo ./scripts/bootstrap/install.sh --ia
 
 set -Eeuo pipefail
 
@@ -28,6 +29,7 @@ source "$PROJECT_ROOT/scripts/lib/log.sh"
 
 DEV_REQUESTED=0
 ROUTING_REQUESTED=1
+IA_REQUESTED=0
 
 
 show_help() {
@@ -44,6 +46,8 @@ show_help() {
     printf '%s\n' \
         "  --without-routing  N'installe pas le calcul d'itinéraires (environ 1 Go)."
     printf '%s\n' \
+        "  --ia        Installe CoachIA, la discussion IA facultative (Claude Code, Anthropic)."
+    printf '%s\n' \
         "  --help      Affiche cette aide."
 }
 
@@ -57,6 +61,10 @@ parse_arguments() {
 
             "--without-routing")
                 ROUTING_REQUESTED=0
+                ;;
+
+            "--ia")
+                IA_REQUESTED=1
                 ;;
 
             "--help"|"-h")
@@ -204,6 +212,12 @@ main() {
     if (( ROUTING_REQUESTED == 0 )); then
         user_tools_arguments+=(
             "--without-routing"
+        )
+    fi
+
+    if (( IA_REQUESTED == 1 )); then
+        user_tools_arguments+=(
+            "--ia"
         )
     fi
 

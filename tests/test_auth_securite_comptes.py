@@ -157,6 +157,7 @@ def test_deconnexion_de_tous_les_appareils(environnement):
     assert client.post("/api/auth/logout-all").status_code == 200
 
     # Le cookie émis avant la révocation n'est plus accepté.
+    client.cookies.clear()
     client.cookies.set(COOKIE_NAME, ancien_cookie)
     assert client.get("/api/auth/session").status_code == 401
     assert client.get("/api/auth/account").status_code == 401
@@ -183,6 +184,9 @@ def test_changement_de_pin_revoque_les_autres_sessions(environnement):
     # L'appareil courant reste connecté avec son nouveau cookie.
     assert client.get("/api/auth/account").status_code == 200
 
+    # L'autre appareil n'a que l'ancien cookie (vider d'abord : selon la version
+    # du client de test, « set » ajoute un second cookie au lieu de remplacer).
+    client.cookies.clear()
     client.cookies.set(COOKIE_NAME, autre_appareil)
     assert client.get("/api/auth/account").status_code == 401
 

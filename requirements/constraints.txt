@@ -16,9 +16,13 @@ annotated-doc==0.0.5
     # via fastapi
 annotated-types==0.8.0
     # via pydantic
+anthropic==2.23.0
+    # via opencoach (pyproject.toml)
 anyio==4.14.2
     # via
+    #   anthropic
     #   httpx
+    #   httpx2
     #   starlette
     #   watchfiles
 attrs==26.1.0
@@ -44,6 +48,8 @@ cryptography==46.0.7
     #   opencoach (pyproject.toml)
     #   py-vapid
     #   pywebpush
+docstring-parser==0.18.0
+    # via anthropic
 fastapi==0.141.1
     # via opencoach (pyproject.toml)
 fitdecode==0.11.0
@@ -57,23 +63,31 @@ greenlet==3.5.5
 h11==0.16.0
     # via
     #   httpcore
+    #   httpcore2
     #   uvicorn
 http-ece==1.2.1
     # via pywebpush
 httpcore==1.0.9
     # via httpx
+httpcore2==2.18.1
+    # via httpx2
 httptools==0.8.0
     # via uvicorn
 httpx==0.28.1
     # via opencoach (pyproject.toml)
+httpx2==2.18.1
+    # via anthropic
 idna==3.19
     # via
     #   anyio
     #   httpx
+    #   httpx2
     #   requests
     #   yarl
 iniconfig==2.3.0
     # via pytest
+jiter==0.21.0
+    # via anthropic
 mako==1.4.1
     # via alembic
 markupsafe==3.0.3
@@ -82,6 +96,8 @@ multidict==6.7.1
     # via
     #   aiohttp
     #   yarl
+opentelemetry-api==1.46.2
+    # via anthropic
 packaging==26.3
     # via
     #   build
@@ -100,7 +116,10 @@ py-vapid==1.9.4
 pycparser==3.0
     # via cffi
 pydantic==2.13.4
-    # via fastapi
+    # via
+    #   anthropic
+    #   fastapi
+    #   opencoach (pyproject.toml)
 pydantic-core==2.46.4
     # via pydantic
 pygments==2.21.0
@@ -121,16 +140,24 @@ requests==2.34.2
     # via pywebpush
 ruff==0.17.6
     # via opencoach (pyproject.toml)
+sniffio==1.3.1
+    # via anthropic
 sqlalchemy==2.0.52
     # via
     #   alembic
     #   opencoach (pyproject.toml)
 starlette==1.6.0
     # via fastapi
+truststore==0.10.5
+    # via
+    #   httpcore2
+    #   httpx2
 typing-extensions==4.16.0
     # via
     #   alembic
+    #   anthropic
     #   fastapi
+    #   opentelemetry-api
     #   pydantic
     #   pydantic-core
     #   sqlalchemy

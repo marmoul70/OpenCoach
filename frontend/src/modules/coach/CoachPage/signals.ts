@@ -34,7 +34,7 @@ function figures(signal: CoachReadinessSignal): { value: string, detail: string 
   if (current === undefined || current === null) return null
   const norm = (text: string) => (reference === undefined || reference === null ? '' : `ta norme : ${text}`)
   switch (signal.metric) {
-    case 'coros_recovery': return { value: `${number(current)} %`, detail: 'mesurée par la montre' }
+    case 'coros_recovery': return { value: `${number(current)} %`, detail: signal.note ? `mesurée ${signal.note}` : 'mesurée par la montre' }
     case 'hrv': return { value: `${number(current)} ms`, detail: norm(`${number(reference ?? 0)} ms`) }
     case 'resting_hr': return { value: `${number(current)} bpm`, detail: norm(`${number(reference ?? 0)} bpm`) }
     case 'sleep_duration': return { value: duration(current), detail: norm(duration(reference ?? 0)) }

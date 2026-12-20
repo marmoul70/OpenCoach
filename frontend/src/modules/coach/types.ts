@@ -49,6 +49,8 @@ export interface CoachReadinessSignal {
 
   currentValue?: number
   referenceValue?: number
+  /** Moment de la mesure, par exemple « avant ta séance ». */
+  note?: string
 }
 
 

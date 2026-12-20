@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 from datetime import date, datetime, timedelta, timezone
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -22,6 +22,9 @@ from opencoach.integrations.coros.fitness_status import (
     parse_fitness_assessment,
     parse_recovery_status,
 )
+
+if TYPE_CHECKING:
+    from opencoach.readiness.models import RecoveryReading
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +44,13 @@ LIGHT_SYNC_MIN_AGE = timedelta(hours=1)
 
 # Au-delà, le pourcentage de récupération n'est plus affiché comme actuel.
 RECOVERY_STALE_AFTER = timedelta(hours=12)
+
+# Récupération relevée avant la première sortie du jour : c'est elle qui
+# dit dans quel état l'athlète a commencé sa journée. Après une séance,
+# COROS la fait baisser, ce qui est normal et ne doit pas peser sur le
+# conseil du jour.
+BEFORE_TRAINING_KEY = "before_training_percent"
+BEFORE_TRAINING_NOTE = "avant ta séance"
 
 
 def _utc_now() -> datetime:
@@ -99,6 +109,15 @@ def refresh_coros_fitness_status(
             CorosDailyData.metric_date == today,
             CorosDailyData.category == category,
         ))
+        if category == RECOVERY_CATEGORY:
+            payload = _with_before_training(
+                db,
+                athlete_profile_id,
+                payload,
+                row.payload if row is not None else None,
+                today=today,
+                moment=moment,
+            )
         if row is None:
             db.add(CorosDailyData(
                 athlete_profile_id=athlete_profile_id,
@@ -112,6 +131,77 @@ def refresh_coros_fitness_status(
         saved += 1
     db.commit()
     return saved
+
+
+def _first_activity_start(
+    db: Session,
+    athlete_profile_id: UUID,
+    today: date,
+    moment: datetime,
+) -> datetime | None:
+    """Début (UTC) de la première sortie du jour déjà commencée, s'il y en a une."""
+
+    from opencoach.database.models import Activity
+
+    day_start = (
+        datetime.combine(today, datetime.min.time(), tzinfo=ATHLETE_TIMEZONE)
+        .astimezone(timezone.utc)
+        .replace(tzinfo=None)
+    )
+    first = db.scalar(
+        select(Activity.start_at)
+        .where(
+            Activity.athlete_profile_id == athlete_profile_id,
+            Activity.start_at >= day_start,
+            Activity.start_at <= moment.astimezone(timezone.utc).replace(tzinfo=None),
+        )
+        .order_by(Activity.start_at)
+        .limit(1)
+    )
+    return first.replace(tzinfo=timezone.utc) if first is not None else None
+
+
+def _with_before_training(
+    db: Session,
+    athlete_profile_id: UUID,
+    payload: dict[str, Any],
+    previous: dict[str, Any] | None,
+    *,
+    today: date,
+    moment: datetime,
+) -> dict[str, Any]:
+    """Garde la récupération du jour d'avant la première sortie.
+
+    Sans sortie commencée, le relevé du moment est celui d'avant séance :
+    rien à ajouter. Une fois la sortie faite, on garde la valeur déjà
+    figée, ou le dernier relevé pris avant le départ.
+    """
+
+    first = _first_activity_start(db, athlete_profile_id, today, moment)
+    if first is None or previous is None:
+        return payload
+    kept = previous.get(BEFORE_TRAINING_KEY)
+    if not isinstance(kept, (int, float)):
+        previous_at = _fetched_at_from(previous)
+        kept = (
+            previous.get("recovery_percent")
+            if previous_at is not None and previous_at <= first
+            else None
+        )
+    if not isinstance(kept, (int, float)):
+        return payload
+    return {**payload, BEFORE_TRAINING_KEY: kept}
+
+
+def _fetched_at_from(payload: dict[str, Any]) -> datetime | None:
+    raw = payload.get("fetched_at")
+    if not isinstance(raw, str):
+        return None
+    try:
+        value = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
 
 
 def refresh_fitness_status_safely(
@@ -155,11 +245,12 @@ def fresh_recovery_percent(
     day: date,
     *,
     now: datetime | None = None,
-) -> float | None:
+) -> RecoveryReading | None:
     """Récupération COROS du jour demandé, si le relevé a moins de 12 h.
 
     Utilisée par le score de forme : un relevé ancien ou d'un autre jour
-    ne doit pas décider de la séance du jour.
+    ne doit pas décider de la séance du jour. Une fois la première sortie
+    du jour faite, c'est la valeur d'avant la séance qui compte.
     """
 
     row = db.scalar(
@@ -176,8 +267,14 @@ def fresh_recovery_percent(
     if fetched_at is None or (now or _utc_now()) - fetched_at > RECOVERY_STALE_AFTER:
         return None
 
-    percent = (row.payload or {}).get("recovery_percent")
-    return float(percent) if isinstance(percent, (int, float)) else None
+    from opencoach.readiness.models import RecoveryReading
+
+    payload = row.payload or {}
+    before = payload.get(BEFORE_TRAINING_KEY)
+    if isinstance(before, (int, float)):
+        return RecoveryReading(percent=float(before), note=BEFORE_TRAINING_NOTE)
+    percent = payload.get("recovery_percent")
+    return RecoveryReading(percent=float(percent)) if isinstance(percent, (int, float)) else None
 
 
 def coros_recovery_status(

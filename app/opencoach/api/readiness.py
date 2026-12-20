@@ -173,6 +173,7 @@ def _to_response(
                     reason=signal.reason,
                     current_value=signal.current_value,
                     reference_value=signal.reference_value,
+                    note=signal.note,
                 )
                 for signal in assessment.readiness.signals
             ],

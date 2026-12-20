@@ -53,3 +53,27 @@ def test_seance_deja_choisie_par_l_athlete_sans_seconde_alerte():
     assert decide(40.0, prescription={"athlete_move": "2026-08-19"}).action == "keep"
     # Une séance repoussée à aujourd'hui reste surveillée.
     assert decide(40.0, prescription={"athlete_move": "2026-08-15"}).action == "caution"
+
+
+def test_l_alerte_nomme_la_mesure_en_cause():
+    """Une seule mesure hors norme : le coach la nomme, sans parler de récupération basse."""
+    from opencoach.readiness import ReadinessSignal
+
+    signals = (
+        ReadinessSignal(metric="coros_recovery", level="normal", reason="", current_value=100.0),
+        ReadinessSignal(metric="hrv", level="normal", reason=""),
+        ReadinessSignal(metric="resting_hr", level="critical", reason="", current_value=61.0),
+    )
+    decision = decide_training_session(
+        session=TrainingSession(
+            id=None, date=date(2026, 12, 20), type="long_endurance", sport_type="Run",
+            title="Sortie longue", description="", duration_minutes=140, intensity="easy",
+        ),
+        readiness=DailyReadiness(
+            score=60.0, level="moderate", signals=signals, warning_count=0, critical_count=1,
+            training_constraints=(), fitness_ctl=40.0, fatigue_atl=37.0, training_balance=3.0,
+        ),
+        thresholds=load_threshold_settings().coach_decision,
+    )
+    assert decision.action == "caution"
+    assert decision.reason == "À surveiller : ta FC de repos est au-dessus de ta norme."

@@ -74,7 +74,7 @@ def build_daily_briefing(
             "une marche ou de la mobilité suffisent."
         )
     for session in planned:
-        lines.append(_session_line(session, caution))
+        lines.append(_session_line(session, caution, feels_good=_feels_good(checkin)))
     return tuple(line for line in lines if line)
 
 
@@ -164,13 +164,23 @@ def _checkin_line(checkin: BriefingCheckIn | None) -> str | None:
         return None
     if checkin.illness:
         return "Ressenti : maladie déclarée, le repos passe avant tout."
-    energy = {5: "en forme", 4: "légère fatigue", 3: "fatigue modérée"}.get(
-        checkin.energy_rating, "très fatigué"
+    # Mêmes mots que la page Ressenti (4 = « Bien », jamais « fatigue »).
+    energy = {5: "plein d'énergie", 4: "bonne énergie", 3: "énergie correcte", 2: "fatigue"}.get(
+        checkin.energy_rating, "à plat"
     )
-    pain = {5: "aucune douleur", 4: "petite gêne", 3: "douleur modérée"}.get(
-        checkin.pain_rating, "douleur importante"
+    pain = {5: "aucune gêne", 4: "bien", 3: "gêne moyenne", 2: "gêne"}.get(
+        checkin.pain_rating, "forte gêne"
     )
     return f"Ressenti du jour : {energy}, {pain}."
+
+
+def _feels_good(checkin: BriefingCheckIn | None) -> bool:
+    return (
+        checkin is not None
+        and not checkin.illness
+        and checkin.energy_rating >= 4
+        and checkin.pain_rating >= 4
+    )
 
 
 def _needs_caution(
@@ -179,8 +189,9 @@ def _needs_caution(
 ) -> bool:
     if any(signal.level in {"warning", "critical"} for signal in signals):
         return True
+    # Une note de 4 sur 5 veut dire « Bien » : pas de mise en garde pour ça.
     return checkin is not None and (
-        checkin.energy_rating <= 4 or checkin.pain_rating <= 4
+        checkin.illness or checkin.energy_rating <= 3 or checkin.pain_rating <= 3
     )
 
 
@@ -189,7 +200,7 @@ def _needs_caution(
 # ----------------------------------------------------------------------
 
 
-def _session_line(session: BriefingSession, caution: bool) -> str:
+def _session_line(session: BriefingSession, caution: bool, *, feels_good: bool = False) -> str:
     label = f"{session.title} ({_format_duration(session.duration_minutes)})"
     if session.status == "completed":
         return (
@@ -200,6 +211,14 @@ def _session_line(session: BriefingSession, caution: bool) -> str:
         return f"{session.title} : marquée non réalisée, pas de rattrapage à faire."
 
     if session.action == "caution":
+        if feels_good:
+            # Les mesures et le ressenti ne disent pas la même chose : on
+            # le dit, sans faire croire à l'athlète qu'il est épuisé.
+            return (
+                f"{session.reason} Tu te sens bien : garde {label} en restant "
+                "à l'écoute ; si les sensations ne suivent pas, inverse-la avec "
+                "une séance plus facile ou annule-la."
+            )
         return (
             f"{session.reason} Garde {label} seulement si tu te sens bien ; "
             "sinon, inverse-la avec une séance plus facile ou annule-la."

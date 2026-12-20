@@ -169,4 +169,8 @@ def test_tous_les_outils_appeles_sont_surveilles():
         text = path.read_text(encoding="utf-8")
         called |= set(re.findall(r"call_tool\(\s*\"([A-Za-z]+)\"", text))
     called |= {"queryEvoLab"}
-    assert called <= set(REQUIRED_TOOLS) | {"getActivityDetail"}, called - set(REQUIRED_TOOLS)
+    assert called <= set(REQUIRED_TOOLS), called - set(REQUIRED_TOOLS)
+    # Résumé des sorties : appelé par son nom dans une variable.
+    from opencoach.integrations.coros.sync import ACTIVITY_SUMMARY_TOOLS
+
+    assert ACTIVITY_SUMMARY_TOOLS[0] in REQUIRED_TOOLS

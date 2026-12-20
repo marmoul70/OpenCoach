@@ -102,6 +102,7 @@ interface CoachTodayApiResponse {
 
       current_value: number | null
       reference_value: number | null
+      note?: string | null
     }>
 
     source_date: string
@@ -457,6 +458,10 @@ Promise<CoachToday> {
 
             referenceValue:
               signal.reference_value
+              ?? undefined,
+
+            note:
+              signal.note
               ?? undefined,
           }),
         ),

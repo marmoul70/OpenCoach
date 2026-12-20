@@ -273,3 +273,20 @@ def test_invalid_history_confidence_is_rejected(
             history_window_days=7,
             history_confidence=confidence,
         )
+
+
+def test_programme_entierement_fait_jamais_sous_la_cible() -> None:
+    """Toutes les séances faites : l'écart d'estimation ne compte pas contre l'athlète."""
+    from dataclasses import replace
+
+    projection = replace(
+        create_projection(projected_week_load=615.0, projected_gap=-168.0, projected_gap_percent=-21.4),
+        completed_sessions_count=5,
+        missed_sessions_count=0,
+        remaining_sessions_count=0,
+        remaining_days=0,
+    )
+    assessment = build_coach_weekly_assessment(
+        projection=projection, history_window_days=28, history_confidence=1.0,
+    )
+    assert assessment.status is CoachWeeklyStatus.ALIGNED

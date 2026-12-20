@@ -21,7 +21,7 @@ from opencoach.recovery_assessment import (
 from .baseline import calculate_readiness_baseline
 from .comparison import ReadinessComparison, compare_with_baseline
 from .context import apply_daily_context
-from .models import DailyReadiness, ReadinessBaseline
+from .models import DailyReadiness, ReadinessBaseline, RecoveryReading
 from .scoring import calculate_daily_readiness
 
 
@@ -76,7 +76,7 @@ class ReadinessService:
         daily_checkin_repository: DailyCheckInRepository | None = None,
         thresholds: ThresholdSettings | None = None,
         reference_date_provider=date.today,
-        coros_recovery_provider: Callable[[UUID, date], float | None] | None = None,
+        coros_recovery_provider: Callable[[UUID, date], RecoveryReading | float | None] | None = None,
     ) -> None:
         self.repository = repository
         # Récupération COROS du jour (pourcentage), si un relevé récent existe.
@@ -178,16 +178,21 @@ class ReadinessService:
             minimum_samples=baseline_thresholds.minimum_samples,
         )
         comparison = compare_with_baseline(current, baseline)
-        coros_recovery = (
+        reading = (
             self.coros_recovery_provider(athlete_profile_id, target_date)
             if self.coros_recovery_provider is not None
             else None
         )
+        if isinstance(reading, RecoveryReading):
+            coros_recovery, recovery_note = reading.percent, reading.note
+        else:
+            coros_recovery, recovery_note = reading, None
         readiness = calculate_daily_readiness(
             current=current,
             comparison=comparison,
             thresholds=self.thresholds.readiness,
             coros_recovery_percent=coros_recovery,
+            coros_recovery_note=recovery_note,
         )
 
         context = self._get_daily_context(athlete_profile_id, target_date)

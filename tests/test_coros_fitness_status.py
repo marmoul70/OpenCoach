@@ -159,3 +159,67 @@ def test_briefing_mentionne_la_recuperation_coros():
         coros_recovery=BriefingCorosRecovery(percent=77, full_recovery_hours=24),
     )
     assert lines[0] == "Récupération COROS : 77 %, pleine récupération dans 24 h."
+
+
+class RecoveryClient(FakeClient):
+    """Renvoie la récupération demandée, comme COROS au fil de la journée."""
+
+    def __init__(self, percent):
+        super().__init__()
+        self.percent = percent
+
+    def call_tool(self, name, arguments):
+        if arguments["section"] == "recovery":
+            return _response(RECOVERY_TEXT.replace("77%", f"{self.percent}%"))
+        return super().call_tool(name, arguments)
+
+
+def test_recuperation_d_avant_la_seance_gardee_pour_le_score(session, profile):
+    """Après la sortie du jour, COROS baisse : le score garde la valeur du matin."""
+    from opencoach.database.models import Activity
+    from opencoach.services.coros_fitness_status import fresh_recovery_percent
+
+    morning = datetime(2026, 12, 20, 6, 30, tzinfo=timezone.utc)
+    day = date(2026, 12, 20)
+    client = RecoveryClient(100)
+    refresh_coros_fitness_status(session, profile.id, client, now=morning)
+    reading = fresh_recovery_percent(session, profile.id, day, now=morning)
+    assert (reading.percent, reading.note) == (100.0, None)
+
+    session.add(Activity(
+        athlete_profile_id=profile.id,
+        provider="coros",
+        provider_activity_id="sortie-du-jour",
+        name="Course",
+        sport_type="Run",
+        start_at=datetime(2026, 12, 20, 7, 8),
+    ))
+    session.commit()
+    client.percent = 76
+    afternoon = datetime(2026, 12, 20, 14, 0, tzinfo=timezone.utc)
+    refresh_coros_fitness_status(session, profile.id, client, now=afternoon)
+    refresh_coros_fitness_status(session, profile.id, RecoveryClient(70), now=afternoon + timedelta(hours=1))
+
+    reading = fresh_recovery_percent(session, profile.id, day, now=afternoon + timedelta(hours=1))
+    assert (reading.percent, reading.note) == (100.0, "avant ta séance")
+    # L'écran garde la valeur du moment, qui baisse normalement après l'effort.
+    assert coros_fitness_status(session, profile.id, now=afternoon)["recovery"]["recovery_percent"] == 70
+
+
+def test_sans_releve_avant_la_seance_valeur_du_moment(session, profile):
+    from opencoach.database.models import Activity
+    from opencoach.services.coros_fitness_status import fresh_recovery_percent
+
+    session.add(Activity(
+        athlete_profile_id=profile.id,
+        provider="coros",
+        provider_activity_id="sortie-tot",
+        name="Course",
+        sport_type="Run",
+        start_at=datetime(2026, 12, 20, 5, 0),
+    ))
+    session.commit()
+    moment = datetime(2026, 12, 20, 9, 0, tzinfo=timezone.utc)
+    refresh_coros_fitness_status(session, profile.id, RecoveryClient(80), now=moment)
+    reading = fresh_recovery_percent(session, profile.id, date(2026, 12, 20), now=moment)
+    assert (reading.percent, reading.note) == (80.0, None)

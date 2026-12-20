@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -17,12 +17,18 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from opencoach.api import session_change as session_change_api
+from opencoach.api import session_swap as session_swap_api
 from opencoach.authentication.dependencies import get_current_athlete_profile_id, get_current_user_id
+from opencoach.database.repositories.sql_training_session import SqlTrainingSessionRepository
 from opencoach.database.session import get_db
 from opencoach.integrations.coach_ai import subscription_login
 from opencoach.integrations.coach_ai.base import CoachAIError
 from opencoach.services.coach_ai import chat
 from opencoach.services.coach_ai import settings as coach_settings
+from opencoach.services.coach_ai.actions import HORIZON_DAYS, ActionCatalog, build_catalog, upcoming_sessions
+from opencoach.services.session_change import SessionChangeService
+from opencoach.services.session_swap import SessionSwapService
 
 router = APIRouter(prefix="/api/coach-ai", tags=["coach-ai"])
 
@@ -77,6 +83,12 @@ class MessageResponse(BaseModel):
     content: str
     created_at: datetime
     error: bool = False
+    # Actions proposées par CoachIA, vérifiées par le serveur, avec le choix de l'athlète.
+    proposals: list[dict] = Field(default_factory=list)
+
+
+class ProposalStatePayload(BaseModel):
+    state: Literal["applied", "declined"]
 
 
 class ConversationResponse(ConversationSummary):
@@ -238,10 +250,30 @@ def get_conversation(
                 content=message.content,
                 created_at=message.created_at,
                 error=bool((message.meta or {}).get("error")),
+                proposals=list((message.meta or {}).get("proposals") or []),
             )
             for message in chat.conversation_messages(db, conversation.id)
         ],
     )
+
+
+@router.put(
+    "/messages/{message_id}/proposals/{proposal_id}",
+    dependencies=[Depends(require_installed)],
+)
+def put_proposal_state(
+    message_id: UUID,
+    proposal_id: str,
+    payload: ProposalStatePayload,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Garde sur la carte le choix de l'athlète : appliquée ou refusée."""
+
+    try:
+        return chat.set_proposal_state(db, athlete_profile_id, message_id, proposal_id[:12], payload.state)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
 
 
 @router.delete("/conversations/{conversation_id}", status_code=204, dependencies=[Depends(require_installed)])
@@ -276,7 +308,21 @@ def post_chat(
     user_id: UUID = Depends(get_current_user_id),
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
+    change_service: SessionChangeService = Depends(session_change_api._service),
+    swap_service: SessionSwapService = Depends(session_swap_api._service),
 ) -> StreamingResponse:
+    def catalog_builder() -> ActionCatalog:
+        # Seulement les choix que les règles d'OpenCoach permettent déjà, séance par séance.
+        today = date.today()
+        sessions = SqlTrainingSessionRepository(db).list_sessions_between(
+            athlete_profile_id, today, today + timedelta(days=HORIZON_DAYS)
+        )
+        return build_catalog(
+            upcoming_sessions(sessions, today),
+            change_options=lambda session: change_service.options(session.id, "plan")[1],
+            swap_options=lambda session: swap_service.options(session.id),
+        )
+
     try:
         turn = chat.prepare_turn(
             db,
@@ -285,6 +331,7 @@ def post_chat(
             conversation_id=payload.conversation_id,
             text=payload.message,
             page=payload.page.model_dump(exclude_none=True) if payload.page else None,
+            catalog_builder=catalog_builder,
         )
     except chat.CoachAIUnavailableError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error

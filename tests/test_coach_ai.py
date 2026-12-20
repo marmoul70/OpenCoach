@@ -52,8 +52,15 @@ class FakeProvider:
     def __init__(self, account):
         self.account = account
 
+    reply: list[str] | None = None
+
     def stream(self, *, system, messages, model):
         FakeProvider.calls.append({"system": system, "messages": messages, "model": model})
+        if FakeProvider.reply is not None:
+            for part in FakeProvider.reply:
+                yield TextDelta(part)
+            yield Finished(model="claude-test", usage={}, limits=None)
+            return
         yield TextDelta("Bon")
         if FakeProvider.error is not None:
             raise FakeProvider.error
@@ -67,6 +74,7 @@ def setup(monkeypatch):
     monkeypatch.setenv("OPENCOACH_IA_ENABLED", "1")
     FakeProvider.calls = []
     FakeProvider.error = None
+    FakeProvider.reply = None
     monkeypatch.setattr(coach_settings, "build_provider", FakeProvider)
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
@@ -404,3 +412,70 @@ def test_connexion_abonnement_annulee(setup, fake_setup_token):
     assert setup.client.delete("/api/coach-ai/subscription/login").status_code == 204
     late = setup.client.post("/api/coach-ai/subscription/login/finish", json={"code": "bon#code"})
     assert late.status_code == 400
+
+
+# --- Actions proposées par CoachIA, confirmées par l'athlète ---
+
+
+def test_catalogue_et_codes_inconnus_ecartes():
+    from opencoach.services.coach_ai.actions import build_catalog, extract_proposals
+
+    session = SimpleNamespace(id=uuid4(), title="Seuil", date=date(2026, 12, 22), duration_minutes=60, status="planned")
+    other = SimpleNamespace(title="Footing", date=date(2026, 12, 23))
+    move = SimpleNamespace(kind="move", date=date(2026, 12, 24), other=None, warnings=(), recommended=True, score=82, planned=())
+    swap = SimpleNamespace(kind="exchange", date=date(2026, 12, 23), other=other, warnings=("Deux grosses séances de suite",), recommended=False, score=40, planned=())
+    catalog = build_catalog([session], change_options=lambda _s: [swap, move], swap_options=lambda _s: [])
+    assert list(catalog.proposals) == ["D1-1", "D1-2", "A1"]  # le conseillé d'abord, puis l'annulation
+    text = "\n".join(catalog.lines)
+    assert "[[action:D1-1]] La déplacer au jeudi 24 déc. (placement 82 %, conseillé)" in text
+    assert "L'inverser avec « Footing » du mercredi 23 déc." in text and "attention : Deux grosses" in text
+
+    cleaned, found = extract_proposals("Voilà.\n[[action:D1-1]]\n[[action:Z9]]\n[[ action : D1-1 ]]\n[[action:A1]]", catalog)
+    assert cleaned == "Voilà."
+    assert [item.id for item in found] == ["D1-1", "A1"]
+    assert found[0].target_date == "2026-12-24" and found[0].session_id == str(session.id)
+    # Sans catalogue (actions coupées), aucun code ne donne de carte.
+    assert extract_proposals("[[action:D1-1]] ok", None) == ("ok", [])
+
+
+def test_action_proposee_verifiee_puis_appliquee(setup):
+    _connect(setup.client)
+    FakeProvider.reply = ["Je te propose une forme plus courte.\n[[act", "ion:S1-2]]\n[[action:D9-9]]\n[[action:S1-2]]"]
+    events = _events(setup.client.post("/api/coach-ai/chat", json={"message": "Une autre forme ?"}))
+    assert "[[action:S1-2]]" in FakeProvider.calls[0]["system"]
+    done = events[-1][1]
+    assert events[-1][0] == "done"
+    assert done["content"] == "Je te propose une forme plus courte."
+    assert [item["id"] for item in done["proposals"]] == ["S1-2"]  # code inconnu écarté, doublon retiré
+    proposal = done["proposals"][0]
+    assert proposal["kind"] == "swap" and proposal["swap_key"] and proposal["state"] is None
+    conversation_id, message_id = events[0][1]["id"], done["message_id"]
+    stored = setup.client.get(f"/api/coach-ai/conversations/{conversation_id}").json()["messages"][-1]
+    assert stored["content"] == "Je te propose une forme plus courte." and stored["proposals"][0]["id"] == "S1-2"
+
+    # L'athlète applique : la route habituelle accepte le choix calculé par OpenCoach.
+    applied = setup.client.post(
+        f"/api/training-sessions/{proposal['session_id']}/swap", json={"key": proposal["swap_key"]}
+    )
+    assert applied.status_code == 200
+    noted = setup.client.put(f"/api/coach-ai/messages/{message_id}/proposals/S1-2", json={"state": "applied"})
+    assert noted.status_code == 200 and noted.json()["state"] == "applied"
+    assert setup.client.put(f"/api/coach-ai/messages/{message_id}/proposals/Z1", json={"state": "applied"}).status_code == 404
+
+    # CoachIA se souvient de ce qui a été appliqué.
+    FakeProvider.reply = ["Noté."]
+    setup.client.post("/api/coach-ai/chat", json={"message": "Merci", "conversation_id": conversation_id})
+    assert "appliquée" in FakeProvider.calls[-1]["messages"][1].content
+
+    # Un autre athlète ne touche pas aux cartes.
+    setup.current["index"] = 1
+    assert setup.client.put(f"/api/coach-ai/messages/{message_id}/proposals/S1-2", json={"state": "declined"}).status_code == 404
+
+
+def test_actions_coupees_par_l_athlete(setup):
+    _connect(setup.client, actions_enabled=False)
+    FakeProvider.reply = ["Essai [[action:S1-1]]"]
+    events = _events(setup.client.post("/api/coach-ai/chat", json={"message": "Change ma séance"}))
+    system = FakeProvider.calls[0]["system"]
+    assert "[[action:" not in system and "Tu ne peux pas modifier le plan" in system
+    assert events[-1][1]["proposals"] == [] and events[-1][1]["content"] == "Essai"

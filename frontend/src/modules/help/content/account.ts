@@ -262,6 +262,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Bouton « CoachIA »', 'En bas à gauche de toutes les pages. Il ouvre la discussion dans un panneau.'],
       ['Page ouverte', 'Depuis une séance, une sortie ou une course, CoachIA sait de laquelle tu parles.'],
       ['Mes conversations', 'Reprends ou efface une ancienne conversation.'],
+      ['Cartes de proposition', 'Quand tu lui demandes de changer une séance, CoachIA peut proposer de la déplacer, l’inverser, l’annuler ou la remplacer. « Appliquer » fait le changement, « Non merci » ne change rien.'],
     ],
     guides: [
       {
@@ -291,6 +292,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     settings: [
       ['Mode', 'Abonnement Claude (dans tes limites d’usage) ou clé API (payée à l’usage).'],
       ['Modèle', 'Opus, le plus fin ; Sonnet, rapide ; Haiku, le plus léger.'],
+      ['Propositions d’actions', 'Permet à CoachIA de proposer des changements de séance en cartes. Coupé, il explique seulement comment faire.'],
       ['Débrancher', 'Efface ton jeton ou ta clé du serveur. Tes conversations restent.'],
       ['Effacer mes conversations', 'Efface toutes tes conversations pour de bon.'],
     ],
@@ -298,6 +300,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       'CoachIA n’existe que si le serveur a été installé avec l’option --ia. Sans compte branché, le bouton t’amène ici.',
       'Chaque athlète branche son propre compte, s’il le veut. Ton jeton est chiffré et jamais réaffiché.',
       'CoachIA ne change rien tout seul et ne touche jamais au code, aux réglages ni aux comptes.',
+      'Ses propositions viennent des choix que le coach d’OpenCoach autorise déjà pour tes séances des 7 prochains jours, avec les mêmes avertissements que le menu « Options ». Une séance déjà envoyée à COROS y est mise à jour, comme d’habitude.',
       'Tes conversations sont gardées sur le serveur et dans ses sauvegardes.',
     ],
     related: ['coach'],

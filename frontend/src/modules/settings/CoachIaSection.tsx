@@ -228,10 +228,15 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
         <p className="text-[15px] font-semibold text-[var(--oc-text)]">Ce que CoachIA peut faire</p>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] leading-5 text-[var(--oc-muted)]">
           <li>Lire ton profil, ta forme, ton ressenti, tes séances, tes sorties et tes courses pour te répondre.</li>
-          <li>Expliquer et conseiller. Ton plan reste celui du coach d’OpenCoach : CoachIA ne change rien tout seul.</li>
+          <li>Expliquer et conseiller. Ton plan reste celui du coach d’OpenCoach.</li>
+          <li>Proposer, si tu le permets ci-dessous, de déplacer, inverser, annuler ou changer une séance des 7 prochains jours, parmi les choix que le coach autorise. Rien ne change tant que tu n’as pas touché « Appliquer ».</li>
           <li>Jamais : toucher au code, aux réglages, aux comptes ou aux données des autres.</li>
         </ul>
       </div>
+
+      {status.configured && status.provider && status.model && (
+        <ActionsToggle status={status} provider={status.provider} model={status.model} />
+      )}
 
       <div className={CARD}>
         <p className="text-[15px] font-semibold text-[var(--oc-text)]">Tes conversations</p>
@@ -245,6 +250,45 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
       <ConfirmDialog open={confirm === 'erase'} title="Effacer toutes tes conversations ?" confirmLabel="Tout effacer" tone="danger" busy={busy === 'erase'} onConfirm={() => void erase()} onCancel={() => setConfirm(null)}>
         Toutes tes conversations avec CoachIA seront effacées pour de bon.
       </ConfirmDialog>
+    </div>
+  )
+}
+
+function ActionsToggle({ status, provider, model }: { status: CoachIaStatus, provider: CoachIaProvider, model: CoachIaModel }) {
+  const { toast } = useToast()
+  const [busy, setBusy] = useState(false)
+
+  async function toggle() {
+    setBusy(true)
+    try {
+      // Même compte, même modèle : seul ce réglage change (le secret est gardé).
+      await saveCoachIaSettings({ provider, model, actions_enabled: !status.actions_enabled })
+    } catch (reason) {
+      toast({ type: 'error', title: 'Réglage non enregistré', message: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className={`${CARD} flex items-start justify-between gap-4`}>
+      <div className="min-w-0">
+        <p id="coach-ia-actions" className="text-[15px] font-semibold text-[var(--oc-text)]">Propositions d’actions</p>
+        <p className="mt-1 text-[14px] leading-5 text-[var(--oc-muted)]">
+          CoachIA peut te proposer de changer une séance. Chaque proposition s’affiche en carte, et c’est toi qui l’appliques.
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={status.actions_enabled}
+        aria-labelledby="coach-ia-actions"
+        disabled={busy}
+        onClick={() => void toggle()}
+        className={`oc-tap relative mt-1 inline-flex h-[24px] w-[42px] shrink-0 items-center rounded-full border transition-all duration-200 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--oc-accent)]/20 ${status.actions_enabled ? 'border-[var(--oc-accent)]/30 bg-[var(--oc-accent)]' : 'border-[var(--oc-border)] bg-[var(--oc-surface-muted)]'}`}
+      >
+        <span className={`inline-block h-[16px] w-[16px] rounded-full bg-white shadow transition-transform duration-200 ${status.actions_enabled ? 'translate-x-[22px]' : 'translate-x-[3px]'}`} />
+      </button>
     </div>
   )
 }

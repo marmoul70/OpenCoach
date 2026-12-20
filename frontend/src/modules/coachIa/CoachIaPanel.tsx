@@ -18,10 +18,12 @@ import {
   type CoachIaStatus,
   type ConversationSummary,
   type Limits,
+  type Proposal,
 } from './coachIaApi'
-import { limitsLabel, suggestions } from './chatText'
+import { hideActionCodes, limitsLabel, suggestions } from './chatText'
 import { Markdown } from './markdown'
 import { pageContext, pageLabel } from './pageContext'
+import { ProposalCard } from './ProposalCard'
 import { useKeyboardInset } from './useKeyboardInset'
 
 
@@ -31,6 +33,9 @@ export interface UiMessage {
   content: string
   error?: boolean
   pending?: boolean
+  /** Identifiant du message enregistré, pour noter le choix sur une carte. */
+  messageId?: string | null
+  proposals?: Proposal[]
 }
 
 const MAX_CHARS = 4000
@@ -87,7 +92,13 @@ export function CoachIaPanel({ open, onClose, status }: { open: boolean, onClose
           onDelta: delta => patchLast(last => ({ ...last, content: last.content + delta })),
           onDone: info => {
             setLimits(info.limits)
-            patchLast(last => ({ ...last, pending: false }))
+            patchLast(last => ({
+              ...last,
+              pending: false,
+              content: info.content ?? last.content,
+              proposals: info.proposals,
+              messageId: info.messageId,
+            }))
           },
           onError: reason => patchLast(last => ({ ...last, pending: false, error: true, content: reason })),
         },
@@ -136,6 +147,7 @@ export function CoachIaPanel({ open, onClose, status }: { open: boolean, onClose
       setLimits(null)
       setMessages(conversation.messages.map(message => ({
         key: message.id, role: message.role, content: message.content, error: message.error,
+        messageId: message.id, proposals: message.proposals,
       })))
     } catch (reason) {
       setMessages([{ key: nextKey(), role: 'assistant', error: true, content: reason instanceof Error ? reason.message : 'Conversation introuvable.' }])
@@ -167,7 +179,17 @@ export function CoachIaPanel({ open, onClose, status }: { open: boolean, onClose
               <Welcome kind={context.kind} onPick={text => void send(text)} />
             ) : (
               <ol className="space-y-3 pb-2">
-                {messages.map(message => <MessageBubble key={message.key} message={message} />)}
+                {messages.map(message => (
+                  <MessageBubble
+                    key={message.key}
+                    message={message}
+                    onProposalState={(id, state) => setMessages(current => current.map(item => (
+                      item.key === message.key
+                        ? { ...item, proposals: item.proposals?.map(proposal => (proposal.id === id ? { ...proposal, state } : proposal)) }
+                        : item
+                    )))}
+                  />
+                ))}
               </ol>
             )}
             <div ref={endRef} />
@@ -232,7 +254,10 @@ function Welcome({ kind, onPick }: { kind: ReturnType<typeof pageContext>['kind'
   )
 }
 
-function MessageBubble({ message }: { message: UiMessage }) {
+function MessageBubble({ message, onProposalState }: {
+  message: UiMessage
+  onProposalState: (id: string, state: 'applied' | 'declined') => void
+}) {
   if (message.role === 'user') {
     return (
       <li className="flex justify-end">
@@ -254,7 +279,14 @@ function MessageBubble({ message }: { message: UiMessage }) {
   }
   return (
     <li className={`max-w-[95%] text-[15px] leading-6 ${message.error ? 'rounded-[12px] bg-[var(--oc-warning-soft)] px-3 py-2 text-[var(--oc-warning)]' : 'text-[var(--oc-text)]'}`}>
-      <Markdown text={message.content} />
+      <Markdown text={hideActionCodes(message.content)} />
+      {message.proposals && message.proposals.length > 0 && (
+        <div className="mt-2.5 space-y-2">
+          {message.proposals.map(proposal => (
+            <ProposalCard key={proposal.id} proposal={proposal} messageId={message.messageId ?? null} onState={state => onProposalState(proposal.id, state)} />
+          ))}
+        </div>
+      )}
     </li>
   )
 }

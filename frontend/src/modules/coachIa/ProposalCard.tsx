@@ -1,0 +1,99 @@
+/**
+ * Carte d'une action proposée par CoachIA. Rien ne change tant que
+ * l'athlète n'a pas touché « Appliquer » ; l'action passe alors par les
+ * routes habituelles des séances, qui revérifient les règles d'OpenCoach.
+ */
+
+import { CalendarClock, Check, X } from 'lucide-react'
+import { useState } from 'react'
+
+import { useToast } from '../../components/ui/ToastProvider'
+import { notifyTrainingSessionUpdated } from '../../core/events'
+import { applyProposal, setProposalState, type Proposal } from './coachIaApi'
+
+
+const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
+const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
+
+function shortDay(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number)
+  const date = new Date(year, month - 1, day)
+  return `${DAYS[date.getDay()]} ${day} ${MONTHS[month - 1]}`
+}
+
+export function ProposalCard({ proposal, messageId, onState }: {
+  proposal: Proposal
+  messageId: string | null
+  onState: (state: 'applied' | 'declined') => void
+}) {
+  const { toast } = useToast()
+  const [busy, setBusy] = useState<null | 'apply' | 'decline'>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  async function remember(state: 'applied' | 'declined') {
+    onState(state)
+    // Choix noté pour la suite de la conversation ; l'action, elle, est déjà faite ou non.
+    if (messageId) await setProposalState(messageId, proposal.id, state).catch(() => undefined)
+  }
+
+  async function apply() {
+    setBusy('apply')
+    setError(null)
+    try {
+      const reminder = await applyProposal(proposal)
+      notifyTrainingSessionUpdated()
+      await remember('applied')
+      toast({ type: 'success', title: 'Plan modifié', message: reminder ?? `« ${proposal.session_title} » : c’est fait.` })
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Ce changement n’est plus possible.')
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function decline() {
+    setBusy('decline')
+    await remember('declined')
+    setBusy(null)
+  }
+
+  return (
+    <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3">
+      <div className="flex items-start gap-2.5">
+        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+          <CalendarClock className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] text-[var(--oc-muted)]">
+            {proposal.session_title} · {shortDay(proposal.session_date)}
+          </p>
+          <p className="text-[15px] font-semibold leading-5 text-[var(--oc-text)]">{proposal.label}</p>
+          {proposal.warnings.map(warning => (
+            <p key={warning} className="mt-1 text-[13px] leading-5 text-[var(--oc-warning)]">{warning}</p>
+          ))}
+        </div>
+      </div>
+      {proposal.state === 'applied' && (
+        <p className="mt-2 flex items-center gap-1.5 text-[14px] font-semibold text-[var(--oc-accent)]">
+          <Check className="h-4 w-4" aria-hidden="true" /> Appliquée
+        </p>
+      )}
+      {proposal.state === 'declined' && (
+        <p className="mt-2 flex items-center gap-1.5 text-[14px] text-[var(--oc-muted)]">
+          <X className="h-4 w-4" aria-hidden="true" /> Pas retenue
+        </p>
+      )}
+      {proposal.state === null && (
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <button type="button" disabled={busy !== null} onClick={() => void apply()} className="min-h-11 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50">
+            {busy === 'apply' ? 'En cours…' : 'Appliquer'}
+          </button>
+          <button type="button" disabled={busy !== null} onClick={() => void decline()} className="min-h-11 rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50">
+            Non merci
+          </button>
+        </div>
+      )}
+      {error && <p role="alert" className="mt-2 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+    </div>
+  )
+}

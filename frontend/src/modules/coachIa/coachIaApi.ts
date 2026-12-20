@@ -24,12 +24,27 @@ export interface ConversationSummary {
   updated_at: string
 }
 
+/** Action proposée par CoachIA, calculée par les règles d'OpenCoach, à confirmer. */
+export interface Proposal {
+  id: string
+  kind: 'move' | 'exchange' | 'cancel' | 'swap'
+  session_id: string
+  session_title: string
+  session_date: string
+  label: string
+  target_date: string | null
+  swap_key: string | null
+  warnings: string[]
+  state: 'applied' | 'declined' | null
+}
+
 export interface StoredMessage {
   id: string
   role: 'user' | 'assistant'
   content: string
   created_at: string
   error: boolean
+  proposals: Proposal[]
 }
 
 export interface Conversation extends ConversationSummary {
@@ -123,7 +138,7 @@ export async function deleteAllConversations(): Promise<number> {
 export interface ChatHandlers {
   onConversation: (id: string) => void
   onDelta: (text: string) => void
-  onDone: (info: { limits: Limits | null }) => void
+  onDone: (info: { limits: Limits | null, content: string | null, proposals: Proposal[], messageId: string | null }) => void
   onError: (message: string) => void
 }
 
@@ -142,7 +157,12 @@ export async function sendChatMessage(
     else if (event === 'delta' && typeof body.text === 'string') handlers.onDelta(body.text)
     else if (event === 'done') {
       finished = true
-      handlers.onDone({ limits: (body.limits as Limits | null) ?? null })
+      handlers.onDone({
+        limits: (body.limits as Limits | null) ?? null,
+        content: typeof body.content === 'string' ? body.content : null,
+        proposals: Array.isArray(body.proposals) ? body.proposals as Proposal[] : [],
+        messageId: typeof body.message_id === 'string' ? body.message_id : null,
+      })
     } else if (event === 'error') {
       finished = true
       handlers.onError(typeof body.message === 'string' ? body.message : 'CoachIA n’a pas pu répondre.')
@@ -173,4 +193,32 @@ export async function finishSubscriptionLogin(code: string, model: CoachIaModel)
 
 export async function cancelSubscriptionLogin(): Promise<void> {
   await fetch(`${BASE}/subscription/login`, { method: 'DELETE' }).catch(() => undefined)
+}
+
+/** Garde sur la carte le choix de l'athlète. */
+export async function setProposalState(messageId: string, proposalId: string, state: 'applied' | 'declined'): Promise<void> {
+  await request(
+    `${BASE}/messages/${encodeURIComponent(messageId)}/proposals/${encodeURIComponent(proposalId)}`,
+    'Choix non enregistré.',
+    { ...json({ state }), method: 'PUT' },
+  )
+}
+
+/**
+ * Applique une proposition par les routes habituelles des séances, qui
+ * recalculent les choix permis avant d'écrire. Rend un rappel éventuel
+ * (séance à retirer à la main de la montre).
+ */
+export async function applyProposal(proposal: Proposal): Promise<string | null> {
+  const session = `/api/training-sessions/${encodeURIComponent(proposal.session_id)}`
+  if (proposal.kind === 'swap') {
+    await request(`${session}/swap`, 'Ce changement n’est plus possible.', json({ key: proposal.swap_key }))
+    return null
+  }
+  const body = proposal.kind === 'cancel'
+    ? { action: 'cancel', mode: 'plan' }
+    : { action: 'move', mode: 'plan', target_date: proposal.target_date, kind: proposal.kind }
+  const result = await (await request(`${session}/change`, 'Ce changement n’est plus possible.', json(body))).json() as { watch_manual?: string[] }
+  const manual = result.watch_manual ?? []
+  return manual.length ? `Pense à retirer « ${manual.join(' », « ')} » de ta montre COROS.` : null
 }

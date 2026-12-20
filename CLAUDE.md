@@ -826,6 +826,13 @@ bash ./scripts/maintenance/shellcheck.sh
    l'état actuel. Tests : `tests/test-install-user-tools.sh` (appels, redémarrage, échec non bloquant, `.env` sans doublon). VM : bibliothèque installée
    le 2026-12-20 (mode clé API disponible), Claude Code déjà présent.
 
+110. ✅ CoachIA, nouvelles actions (version 1.41.0, demande de l'athlète) : en plus des séances, CoachIA peut proposer d'**associer un parcours** déjà
+   enregistré dans Navigation à une séance de course dehors des 7 prochains jours (`P<séance>-<parcours>`, 8 parcours les plus récents, `OUTDOOR_RUNS` comme
+   la page d'une séance) ou de **le retirer** (`X<séance>`), et de **noter le ressenti du jour** (`R<énergie><bien-être>`, notes 1 à 5, `M` malade, `I` pas dispo),
+   seulement d'après ce que l'athlète a dit. Codes validés par `ActionCatalog.resolve` (parcours inconnu, séance en salle, parcours déjà associé, note hors
+   bornes : écartés). « Appliquer » passe par `PUT/DELETE /api/training-sessions/{id}/route` et `POST /api/coach/check-in` ; le ressenti garde les zones de
+   douleur et la note écrite déjà enregistrées (`applyCheckIn` dans `coachIaApi.ts`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -442,7 +442,7 @@ def test_connexion_abonnement_annulee(setup, fake_setup_token):
 def test_catalogue_et_codes_inconnus_ecartes():
     from opencoach.services.coach_ai.actions import build_catalog, extract_proposals
 
-    session = SimpleNamespace(id=uuid4(), title="Seuil", date=date(2026, 12, 22), duration_minutes=60, status="planned")
+    session = SimpleNamespace(id=uuid4(), title="Seuil", date=date(2026, 12, 22), duration_minutes=60, status="planned", sport_type="Run")
     other = SimpleNamespace(title="Footing", date=date(2026, 12, 23))
     move = SimpleNamespace(kind="move", date=date(2026, 12, 24), other=None, warnings=(), recommended=True, score=82, planned=())
     swap = SimpleNamespace(kind="exchange", date=date(2026, 12, 23), other=other, warnings=("Deux grosses séances de suite",), recommended=False, score=40, planned=())
@@ -458,6 +458,43 @@ def test_catalogue_et_codes_inconnus_ecartes():
     assert found[0].target_date == "2026-12-24" and found[0].session_id == str(session.id)
     # Sans catalogue (actions coupées), aucun code ne donne de carte.
     assert extract_proposals("[[action:D1-1]] ok", None) == ("ok", [])
+
+
+def test_catalogue_parcours_et_ressenti():
+    from opencoach.services.coach_ai.actions import RouteChoice, build_catalog, extract_proposals
+
+    run = SimpleNamespace(id=uuid4(), title="Footing", date=date(2026, 12, 22), duration_minutes=50, status="planned", sport_type="Run")
+    renfo = SimpleNamespace(id=uuid4(), title="Renfo", date=date(2026, 12, 23), duration_minutes=30, status="planned", sport_type="Strength")
+    trail = SimpleNamespace(id=uuid4(), title="Sortie longue", date=date(2026, 12, 24), duration_minutes=120, status="planned", sport_type="TrailRun")
+    bois = RouteChoice("r-bois", "Boucle des bois", 10.24, 152.0)
+    quai = RouteChoice("r-quai", "Les quais", 8.0)
+    checkin = SimpleNamespace(energy_rating=3, pain_wellness_rating=4, illness=False, unavailable=False)
+    catalog = build_catalog(
+        [run, renfo, trail], change_options=lambda _s: [], swap_options=lambda _s: [],
+        routes=[bois, quai], current_routes={str(trail.id): "r-quai"}, checkin=checkin, checkin_allowed=True,
+    )
+    text = "\n".join(catalog.lines)
+    assert "Parcours 1 : « Boucle des bois » — 10,2 km, 152 m D+" in text
+    assert "Parcours associé : « Les quais » ([[action:X3]] pour le retirer)" in text
+    assert "Renfo" not in text  # pas de parcours pour une séance en salle
+    assert "déjà noté aujourd'hui : énergie 3/5, bien-être 4/5" in text
+
+    cleaned, found = extract_proposals(
+        "Ok.\n[[action:P1-1]]\n[[action:P2-1]]\n[[action:P3-2]]\n[[action:P1-9]]\n[[action:X1]]\n[[action:R25M]]\n[[action:X3]]", catalog
+    )
+    assert cleaned == "Ok."
+    # Renfo (2), parcours déjà associé (P3-2), parcours inexistant (9), rien à retirer (X1) : écartés ; 3 cartes au plus.
+    assert [item.id for item in found] == ["P1-1", "R25M", "X3"]
+    route, mood, unroute = found
+    assert route.kind == "route" and route.route_id == "r-bois" and route.session_id == str(run.id)
+    assert route.label == "Lui associer le parcours « Boucle des bois » (10,2 km, 152 m D+)"
+    assert mood.kind == "checkin" and (mood.energy, mood.wellness, mood.illness, mood.unavailable) == (2, 5, True, None)
+    assert mood.label == "Noter ton ressenti du jour : énergie 2/5, bien-être 5/5, malade"
+    assert unroute.kind == "unroute" and unroute.session_id == str(trail.id)
+    # Notes hors de 1 à 5 : pas de carte. Ressenti non permis : pas de carte non plus.
+    assert extract_proposals("[[action:R60]] [[action:R06]]", catalog)[1] == []
+    closed = build_catalog([run], change_options=lambda _s: [], swap_options=lambda _s: [])
+    assert extract_proposals("[[action:R33]] [[action:P1-1]]", closed)[1] == []
 
 
 def test_action_proposee_verifiee_puis_appliquee(setup):

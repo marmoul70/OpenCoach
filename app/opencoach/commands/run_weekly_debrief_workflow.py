@@ -211,6 +211,21 @@ def _notify_plan_without_debrief(
     return True
 
 
+def _review_message(database, athlete_profile_id, week_start):
+    """Verdict et suite du bilan de la semaine, pour la notification."""
+
+    from opencoach.services.weekly_review import load_weekly_review
+
+    review = load_weekly_review(
+        database,
+        athlete_profile_id,
+        today=week_start + timedelta(days=6),
+    )
+    if review is None or review.week_start != week_start:
+        return None
+    return f"{review.headline} {review.summary}"
+
+
 def _resolve_user_id(
     database,
     athlete_profile_id: UUID,
@@ -255,6 +270,9 @@ def _run_notifications(
                 SqlTrainingSessionRepository(database)
             ),
             push_service=push_service,
+            review_resolver=lambda athlete_profile_id, start: (
+                _review_message(database, athlete_profile_id, start)
+            ),
             first_session_resolver=lambda athlete_profile_id, start: (
                 _send_monday_to_coros(
                     database,

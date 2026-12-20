@@ -342,3 +342,40 @@ def test_volume_resolver_failure_does_not_block_notification() -> None:
     )
 
     assert result.status is WeeklyDebriefNotificationStatus.SENT
+
+
+def test_bilan_de_la_semaine_dans_la_notification() -> None:
+    push = FakePush()
+    service = WeeklyDebriefNotificationService(
+        debrief_repository=FakeRepository(_ready_stored()),
+        training_session_reader=FakeSessionReader(statuses=("synced",)),
+        push_service=push,
+        user_id_resolver=lambda _: uuid4(),
+        review_resolver=lambda profile_id, week_start: "Semaine réussie. On allège ensuite.",
+    )
+
+    service.execute(athlete_profile_id=uuid4(), week_start=WEEK_START)
+
+    assert push.calls[0]["title"] == "Bilan de la semaine"
+    assert push.calls[0]["body"] == "Semaine réussie. On allège ensuite."
+    assert push.calls[0]["url"] == "/coach"
+
+
+def test_bilan_en_erreur_garde_le_message_habituel() -> None:
+    push = FakePush()
+
+    def resolver(profile_id, week_start):
+        raise RuntimeError("boom")
+
+    service = WeeklyDebriefNotificationService(
+        debrief_repository=FakeRepository(_ready_stored()),
+        training_session_reader=FakeSessionReader(statuses=("synced",)),
+        push_service=push,
+        user_id_resolver=lambda _: uuid4(),
+        review_resolver=resolver,
+    )
+
+    service.execute(athlete_profile_id=uuid4(), week_start=WEEK_START)
+
+    assert push.calls[0]["title"] == "Programme hebdomadaire prêt"
+    assert push.calls[0]["url"] == "/training"

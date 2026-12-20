@@ -1,0 +1,119 @@
+"""Le mot du coach après la séance : verdict, à retenir, pour la suite."""
+
+from datetime import date, datetime
+
+from opencoach.coaching.repetition_paces import RepetitionPace, RepetitionReview
+from opencoach.coaching.session_coach_note import NoteFacts, build_coach_note
+from opencoach.models import Activity, TrainingSession
+from opencoach.training.session_execution.goal_analysis.models import (
+    GoalComplianceStatus,
+    GoalMetricAssessment,
+    GoalType,
+    MetricImportance,
+    SessionGoalAnalysis,
+)
+
+OK = GoalComplianceStatus.OK
+
+
+def _session(type_, minutes, day=20, title="Séance", intensity="easy"):
+    return TrainingSession(
+        id=None, date=date(2026, 12, day), type=type_, sport_type="Run", title=title,
+        description="", duration_minutes=minutes, intensity=intensity,
+    )
+
+
+def _activity(minutes):
+    return Activity(
+        id=None, provider="coros", provider_activity_id="x", name="Course", sport_type="Run",
+        start_at=datetime(2026, 12, 20, 9), moving_time_seconds=minutes * 60,
+    )
+
+
+def _goal(goal_type, status=OK, ceiling=OK):
+    metrics = (
+        (GoalMetricAssessment(key="time_under_heart_rate_ceiling", label="", importance=MetricImportance.PRIMARY, status=ceiling),)
+        if goal_type is GoalType.ENDURANCE
+        else ()
+    )
+    return SessionGoalAnalysis(
+        goal_type=goal_type, objective="", overall_status=status, metrics=metrics,
+        strengths=(), attention_points=(), debriefing="",
+    )
+
+
+def test_sortie_longue_vallonnee_reussie():
+    note = build_coach_note(
+        session=_session("long_endurance", 140),
+        activity=_activity(132),
+        goal=_goal(GoalType.ENDURANCE),
+        facts=NoteFacts(
+            climb_per_km=21, temperature_c=3, drift_percent=3.0, split_percent=-7,
+            aerobic_effect=4.1,
+            next_session=_session("aerobic_easy", 80, day=21, title="Endurance facile"),
+        ),
+    )
+    assert note["status"] == "success"
+    assert note["headline"] == "Le travail d'endurance est fait."
+    assert note["summary"] == "Tu as tenu la durée en restant en aisance sur un parcours exigeant."
+    assert note["points"][0].startswith("Le ralentissement de fin vient surtout du relief, pas d'un manque de fond")
+    assert len(note["points"]) == 2
+    assert note["next_step"] == (
+        "Mange des glucides et des protéines dans l'heure, et dors bien. Demain, l'endurance "
+        "facile reste vraiment facile : marche les montées si la FC grimpe."
+    )
+    assert note["next_session"]["title"] == "Endurance facile"
+    assert note["tags"] == ["long_fade_terrain"]
+    # Aucun chiffre de la page recopié.
+    shown = " ".join(note["points"])
+    assert "%" not in shown and "bpm" not in shown
+
+
+def test_sortie_facile_trop_rapide():
+    note = build_coach_note(
+        session=_session("aerobic_easy", 45),
+        activity=_activity(45),
+        goal=_goal(GoalType.ENDURANCE, GoalComplianceStatus.NON_COMPLIANT, GoalComplianceStatus.NON_COMPLIANT),
+        facts=NoteFacts(),
+    )
+    assert note["headline"] == "Trop rapide pour une sortie facile."
+    assert note["summary"].startswith("Tu as passé trop de temps au-dessus de ta zone")
+    assert "easy_too_fast" in note["tags"]
+
+
+def test_fractionne_avec_reserve():
+    rows = tuple(
+        RepetitionPace(number=i + 1, seconds=300, distance_m=1050, pace=pace, flat_pace=None,
+                       heart_rate=hr, status="in", gap=0)
+        for i, (pace, hr) in enumerate([(288, 152), (286, 157), (285, 160), (282, 161)])
+    )
+    review = RepetitionReview(fastest=282, slowest=288, rows=rows, summary="", advice="Cherche la régularité.")
+    note = build_coach_note(
+        session=_session("threshold", 55, day=17, intensity="hard"),
+        activity=_activity(55),
+        goal=_goal(GoalType.INTERVALS),
+        facts=NoteFacts(repetitions=review, next_session=_session("aerobic_easy", 45, day=18, title="Endurance facile")),
+    )
+    assert note["headline"] == "Séance de seuil réussie, avec de la réserve."
+    assert note["points"][0].startswith("Tu as fini plus vite que tu n'as commencé")
+    assert note["next_step"].startswith("Le prochain seuil sera un peu plus long")
+    assert {"reps_reserve", "intervals_done"} <= set(note["tags"])
+
+
+def test_gene_signalee_passe_avant_tout():
+    note = build_coach_note(
+        session=_session("aerobic_easy", 45),
+        activity=_activity(45),
+        goal=_goal(GoalType.ENDURANCE),
+        facts=NoteFacts(pain_rating=2, next_session=_session("threshold", 55, day=22, title="Seuil")),
+    )
+    assert note["points"][0].startswith("Tu as signalé une gêne")
+    assert note["next_step"] == "Repose-toi tant que la gêne est là."
+
+
+def test_pas_de_mot_hors_course():
+    goal = SessionGoalAnalysis(
+        goal_type=GoalType.GENERIC, objective="", overall_status=OK, metrics=(),
+        strengths=(), attention_points=(), debriefing="",
+    )
+    assert build_coach_note(session=_session("strength_core", 20), activity=_activity(20), goal=goal, facts=NoteFacts()) is None

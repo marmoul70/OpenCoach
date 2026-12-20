@@ -100,7 +100,12 @@ class WeeklyDebriefNotificationService:
         first_session_resolver: (
             Callable[[UUID, date], str | None] | None
         ) = None,
+        review_resolver: (
+            Callable[[UUID, date], str | None] | None
+        ) = None,
     ) -> None:
+        # Phrase du bilan de la semaine du coach (verdict et suite).
+        self._review_resolver = review_resolver
         # Envoi de la séance du lundi vers la montre, avec son message.
         self._first_session_resolver = first_session_resolver
         # Message de dépassement du volume déclaré pour la semaine N+1.
@@ -127,6 +132,19 @@ class WeeklyDebriefNotificationService:
             )
         except Exception:
             # Le contrôle de volume ne doit jamais bloquer la notification.
+            return None
+
+    def _review_message(
+        self,
+        athlete_profile_id: UUID,
+        week_start: date,
+    ) -> str | None:
+        if self._review_resolver is None:
+            return None
+        try:
+            return self._review_resolver(athlete_profile_id, week_start)
+        except Exception:
+            # Le bilan ne bloque jamais la notification.
             return None
 
     def _first_session_message(
@@ -235,6 +253,15 @@ class WeeklyDebriefNotificationService:
                 )
             )
 
+        review = self._review_message(athlete_profile_id, week_start)
+        url = "/training"
+        if review:
+            title = "Bilan de la semaine"
+            body = review if not sync_incomplete else (
+                f"{review} Certaines séances n'ont pas pu être synchronisées avec Intervals.icu."
+            )
+            url = "/coach"
+
         volume_message = self._volume_message(
             athlete_profile_id,
             next_week_start,
@@ -256,7 +283,7 @@ class WeeklyDebriefNotificationService:
                     user_id=user_id,
                     title=title,
                     body=body,
-                    url="/training",
+                    url=url,
                 )
             )
         except Exception as exc:

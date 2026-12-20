@@ -16,6 +16,7 @@ from statistics import median
 from opencoach.coaching.training_effect import EffectReview
 from opencoach.coaching.endurance import EnduranceOuting, compare_outing
 from opencoach.coaching.repetition_paces import RepetitionReview
+from opencoach.coaching.session_coach_note import NoteFacts, build_coach_note
 from opencoach.models import Activity, TrainingSession
 from opencoach.training.session_execution.goal_analysis.models import (
     GoalComplianceStatus,
@@ -115,6 +116,7 @@ class DebriefContext:
     repetitions: RepetitionReview | None = None
     # Effet mesuré par la montre, comparé au travail prévu.
     effect_review: EffectReview | None = None
+    aerobic_effect: float | None = None
 
 
 def build_session_debrief(
@@ -184,6 +186,35 @@ def build_session_debrief(
             next_step=_next_step(session, activity, goal, context),
             repetitions=(
                 context.repetitions.to_dict() if context.repetitions else None
+            ),
+            coach=build_coach_note(
+                session=session,
+                activity=activity,
+                goal=goal,
+                facts=NoteFacts(
+                    climb_per_km=climb,
+                    temperature_c=(context.weather or {}).get("temperature_c"),
+                    drift_percent=context.drift_percent,
+                    split_percent=context.split_percent,
+                    feel_level=context.feel_level,
+                    energy_rating=context.energy_rating,
+                    pain_rating=context.pain_rating,
+                    illness=context.illness,
+                    efficiency_change=(
+                        efficiency_change(session, activity, context.recent_activities)
+                        if goal.goal_type is GoalType.ENDURANCE
+                        else None
+                    ),
+                    repetition_change=(
+                        repetition_change(session, metrics, context.previous_repetitions)
+                        if goal.goal_type is GoalType.INTERVALS
+                        else None
+                    ),
+                    repetitions=context.repetitions,
+                    effect=context.effect_review,
+                    aerobic_effect=context.aerobic_effect,
+                    next_session=context.next_session,
+                ),
             ),
         ),
     )
@@ -493,11 +524,9 @@ def _compare_outings(
 ) -> str | None:
     """Allure à FC proche, face aux sorties comparables récentes."""
 
-    if session.type not in CEILING_SESSION_TYPES or not _comparable_data(activity):
+    if efficiency_change(session, activity, recent) is None:
         return None
     similar = [other for other in recent if _is_similar(activity, other)]
-    if len(similar) < COMPARISON_MINIMUM:
-        return None
 
     speed, heart_rate = _speed(activity), activity.average_heart_rate
     usual_speed = median(_speed(other) for other in similar)
@@ -522,6 +551,42 @@ def _compare_outings(
         f"à {round(usual_heart_rate)} bpm sur tes {len(similar)} sorties "
         f"comparables des 3 derniers mois. {verdict}"
     )
+
+
+def efficiency_change(
+    session: TrainingSession,
+    activity: Activity,
+    recent: tuple[Activity, ...],
+) -> float | None:
+    """Vitesse / FC face aux sorties comparables récentes, en % (None : pas assez)."""
+
+    if session.type not in CEILING_SESSION_TYPES or not _comparable_data(activity):
+        return None
+    similar = [other for other in recent if _is_similar(activity, other)]
+    if len(similar) < COMPARISON_MINIMUM:
+        return None
+    usual = median(_speed(other) / other.average_heart_rate for other in similar)
+    return (_speed(activity) / activity.average_heart_rate / usual - 1) * 100
+
+
+def repetition_change(
+    session: TrainingSession,
+    metrics: dict[str, GoalMetricAssessment],
+    previous: tuple[RepetitionSummary, ...],
+) -> float | None:
+    """Vitesse des répétitions face à la dernière séance du même format, en %."""
+
+    if session.type in _HILL_TYPES:
+        return None
+    current = repetition_summary(session.date, metrics)
+    speed = _repetition_speed(current)
+    if speed is None:
+        return None
+    for other in previous:
+        other_speed = _repetition_speed(other)
+        if other_speed is not None and _same_format(current, other):
+            return (speed / other_speed - 1) * 100
+    return None
 
 
 def _speed(activity: Activity) -> float:

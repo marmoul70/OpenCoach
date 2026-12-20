@@ -215,6 +215,7 @@ class SessionDebriefBuilder:
             next_session=self._next_session(session),
             earlier_outings=self.earlier_outings,
             effect_review=effect_review,
+            aerobic_effect=effect.aerobic if effect is not None else None,
             repetitions=review_repetitions(
                 session,
                 detail,

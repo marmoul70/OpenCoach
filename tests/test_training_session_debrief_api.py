@@ -413,6 +413,7 @@ def test_get_debrief_after_validation() -> None:
 
         # Contexte, comparaison et suite enregistrés avec le débrief.
         assert set(payload["insights"]) == {
+            "coach",
             "context",
             "comparison",
             "next_step",

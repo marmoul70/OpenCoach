@@ -900,6 +900,15 @@ bash ./scripts/maintenance/shellcheck.sh
    `health/RecoveryHeartRate/`, `GET /api/training-stats/recovery-heart-rate`, conseil « Après l'effort » dans « Pour toi » si le cœur
    redescend moins vite. Pas de rattrapage : les relevés commencent avec les nouvelles sorties.
 
+118. ✅ Débriefs refaits (version 1.47.0, maquette « OpenCoach — débriefs du coach » validée par l'athlète : « pas de la lecture de data ») :
+   **après la séance**, `coaching/session_coach_note.py` (règles pures) : verdict en une phrase, « À retenir » (2 points au plus, des explications,
+   **jamais un chiffre déjà sur la page**), « Pour la suite » (une action + la prochaine séance touchable) ; jamais « adaptée » ni « allégée ».
+   Gardé dans `insights.coach` (avec des `tags` repris par le bilan), nouvelles validations seulement ; `TrainingDetails/CoachNoteCard.tsx`, l'ancien
+   affichage reste pour les anciens débriefs. **Fin de semaine** : `coaching/weekly_review.py` (règles pures), `services/weekly_review.py` (dernière
+   semaine close, calculé à la lecture : étiquettes des séances, ou déduites du texte d'un ancien débrief), `GET /api/coach/weekly-review` ; carte
+   `coach/WeeklyReview/` sur la page du coach (remplace `LastWeekCard`, gardé en secours), version courte sur Aujourd'hui du dimanche soir au mercredi ;
+   la notification du dimanche reprend sa phrase et ouvre `/coach` (`review_resolver`, l'ancien message en secours).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

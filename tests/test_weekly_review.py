@@ -1,0 +1,86 @@
+"""Bilan de la semaine du coach : règles pures, données neutres."""
+
+from datetime import date
+
+from opencoach.coaching.weekly_review import (
+    NextRace,
+    WeekInputs,
+    WeekPlan,
+    WeekSession,
+    build_weekly_review,
+)
+
+MONDAY = date(2030, 3, 4)
+
+
+def _session(day, type_, title, minutes, status="completed", tags=()):
+    return WeekSession(date(2030, 3, day), type_, title, minutes, status, tuple(tags))
+
+
+def _inputs(**changes):
+    values = dict(
+        week_start=MONDAY,
+        today=date(2030, 3, 10),
+        planned=4,
+        completed=4,
+        skipped=0,
+        supplementary=0,
+        key_planned=1,
+        key_completed=1,
+        sessions=(
+            _session(5, "threshold", "Seuil", 55, tags=("intervals_done", "reps_reserve")),
+            _session(6, "aerobic_easy", "Endurance facile", 45, tags=("endurance_progress",)),
+            _session(10, "long_endurance", "Sortie longue", 120, tags=("long_fade_terrain",)),
+        ),
+        plan=WeekPlan("build", 2, "loading", 300),
+        next_plan=WeekPlan("build", 3, "recovery", 240),
+        next_sessions=(
+            _session(11, "aerobic_easy", "Endurance facile", 60, "planned"),
+            _session(13, "strength_lower_body", "Renforcement", 20, "planned"),
+            _session(17, "long_endurance", "Sortie longue", 100, "planned"),
+        ),
+        race=NextRace("Trail test", date(2030, 4, 20), 40.0, 1500.0),
+        energy_ratings=(4, 5, 4),
+        wellness_ratings=(5, 4, 4),
+    )
+    values.update(changes)
+    return WeekInputs(**values)
+
+
+def test_semaine_reussie_avant_semaine_allegee():
+    review = build_weekly_review(_inputs())
+    assert review.show_on_today
+    assert review.headline == "Semaine réussie : tout le programme est fait."
+    assert review.summary == (
+        "Développement, semaine 2 validée. On allège la semaine prochaine pour que ton corps encaisse ce travail."
+    )
+    assert review.chips == ("4 séances sur 4", "Développement · semaine 2", "J-41 Trail test")
+    assert [point.title for point in review.progress] == ["Ton endurance de base.", "Ton seuil."]
+    assert review.work[0].title == "La fin des sorties longues en relief."
+    assert "Trail test (40 km, 1\u202f500 m D+)" in review.work[0].text
+    assert review.body == "Ressenti au top toute la semaine. La semaine allégée tombe bien."
+    assert review.next_title == "Semaine allégée"
+    assert review.next_text == (
+        "3 séances, environ 3 h 00. Pas de séance dure : de l'endurance, du renforcement et une sortie longue."
+    )
+    assert [s.weekday for s in review.next_sessions] == ["Lun.", "Mer.", "Dim."]
+    assert review.next_sessions[0].text.endswith("c'est le lendemain de la sortie longue.")
+
+
+def test_seance_cle_manquee():
+    review = build_weekly_review(_inputs(
+        completed=3, skipped=1, key_completed=0, sessions=(), next_plan=WeekPlan("build", 3, "loading", 300),
+    ))
+    assert review.headline == "Semaine incomplète : une séance clé est passée à la trappe."
+    assert "repart au même niveau" in review.summary
+    assert review.work[0].title == "Les séances manquées."
+
+
+def test_carte_masquee_apres_mercredi():
+    assert not build_weekly_review(_inputs(today=date(2030, 3, 14))).show_on_today
+
+
+def test_fatigue_et_coeur_qui_redescend_moins_vite():
+    review = build_weekly_review(_inputs(energy_ratings=(2, 2, 3), recovery_trend="slower"))
+    assert review.body.startswith("Énergie basse cette semaine")
+    assert "redescend moins vite" in review.body

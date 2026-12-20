@@ -3,7 +3,9 @@
 La sortie est enregistrée sous le fournisseur « fit » avec son détail
 (flux, tours). Une sortie déjà présente à la même heure (COROS,
 Intervals.icu ou un import précédent) n'est pas dupliquée : son
-identifiant est renvoyé pour que l'athlète puisse l'utiliser.
+identifiant est renvoyé pour que l'athlète puisse l'utiliser, et le détail du
+fichier la complète si elle n'en avait pas (COROS ne fournit plus le fichier
+des sorties de plus de trois mois environ).
 """
 
 from __future__ import annotations
@@ -47,6 +49,56 @@ class FitImportResult:
 def _identifier(athlete_profile_id: UUID, content: bytes) -> str:
     digest = hashlib.sha256(athlete_profile_id.bytes + content).hexdigest()
     return f"fit-{digest[:24]}"
+
+
+class DetailMismatchError(ValueError):
+    """Le fichier ne correspond pas à la sortie (heure ou distance trop différente)."""
+
+
+def _parse(content: bytes, file_name: str | None, identifier: str):
+    content = _decompress(content)
+    return _reader(content, file_name)(content, identifier)
+
+
+def _matches(activity: ActivityModel, parsed) -> bool:
+    if abs(parsed.start_at - activity.start_at) > _DUPLICATE_WINDOW:
+        return False
+    if activity.distance_m and parsed.distance_m:
+        return abs(parsed.distance_m - activity.distance_m) <= 0.15 * activity.distance_m
+    return True
+
+
+def _save_detail(db: Session, athlete_profile_id: UUID, activity: ActivityModel, parsed) -> None:
+    SqlActivityDetailRepository(db).save_activity_detail(athlete_profile_id, parsed.detail)
+    if parsed.device_name and parsed.device_name != "Strava" and not activity.device_name:
+        activity.device_name = parsed.device_name[:120]
+
+
+def attach_detail_from_file(
+    db: Session,
+    athlete_profile_id: UUID,
+    activity: ActivityModel,
+    content: bytes,
+    *,
+    file_name: str | None = None,
+) -> str:
+    """Complète une sortie existante avec le détail d'un fichier de la montre.
+
+    Retourne ``imported`` ou ``already`` (détail déjà présent) ; lève
+    ``DetailMismatchError`` si le fichier est celui d'une autre sortie.
+    """
+
+    repository = SqlActivityDetailRepository(db)
+    if repository.get_activity_detail(athlete_profile_id, activity.id) is not None:
+        return "already"
+    parsed = _parse(content, file_name, activity.provider_activity_id)
+    if not _matches(activity, parsed):
+        raise DetailMismatchError(
+            "Ce fichier n'est pas celui de cette sortie : l'heure de départ ou la distance ne correspond pas."
+        )
+    _save_detail(db, athlete_profile_id, activity, parsed)
+    db.commit()
+    return "imported"
 
 
 def import_fit_activity(
@@ -124,6 +176,12 @@ def import_activity_file(
         )
     ).first()
     if existing is not None:
+        # Sortie déjà là sans son détail (COROS trop ancien, par exemple) : le fichier la complète.
+        repository = SqlActivityDetailRepository(db)
+        if repository.get_activity_detail(athlete_profile_id, existing.id) is None and _matches(existing, parsed):
+            detail = _parse(content, file_name, existing.provider_activity_id)
+            _save_detail(db, athlete_profile_id, existing, detail)
+            db.commit()
         return FitImportResult(activity=existing, created=False)
 
     local = parsed.start_at.replace(tzinfo=ZoneInfo("UTC")).astimezone(ATHLETE_TIMEZONE)

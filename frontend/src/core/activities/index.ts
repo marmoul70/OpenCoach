@@ -5,6 +5,7 @@ export {
   fetchActivityDetail,
   fetchActivityDetailById,
   requestActivityDetailImport,
+  uploadActivityDetailFile,
   fetchActivityWeather,
   updateActivityShoe,
   type ActivitySummary,

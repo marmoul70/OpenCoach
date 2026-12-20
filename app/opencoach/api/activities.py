@@ -719,6 +719,11 @@ def save_activity_as_route(
 _FETCH_MESSAGES = {
     "unsupported": (422, "Le détail de ce type de sortie n'est pas disponible."),
     "quota": (429, "COROS refuse pour l'instant : limite de fichiers du jour atteinte. Réessaie demain."),
+    "unavailable": (
+        404,
+        "COROS ne fournit plus le fichier de cette sortie (seulement celles des trois derniers mois environ). "
+        "Exporte-le depuis l'application COROS, puis importe-le ici.",
+    ),
     "failed": (502, "Le fichier de la montre est illisible pour cette sortie."),
 }
 
@@ -760,6 +765,46 @@ def fetch_activity_detail(
     if status in _FETCH_MESSAGES:
         code, message = _FETCH_MESSAGES[status]
         raise HTTPException(status_code=code, detail=message)
+    return {"status": status}
+
+
+@router.post("/{activity_id}/detail/upload")
+async def upload_activity_detail(
+    activity_id: UUID,
+    request: Request,
+    file_name: str = Query(default="sortie.fit", max_length=255),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Complète une sortie avec le fichier FIT, GPX ou TCX exporté de la montre (envoyé brut)."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Activity as ActivityModel
+    from opencoach.integrations.fit_file import FitFileError
+    from opencoach.services.fit_import import MAX_FIT_BYTES, DetailMismatchError, attach_detail_from_file
+
+    activity = db.scalar(
+        select(ActivityModel).where(
+            ActivityModel.id == activity_id,
+            ActivityModel.athlete_profile_id == athlete_profile_id,
+        )
+    )
+    if activity is None:
+        raise HTTPException(status_code=404, detail="Activité introuvable.")
+    data = bytearray()
+    async for chunk in request.stream():
+        data.extend(chunk)
+        if len(data) > MAX_FIT_BYTES:
+            raise HTTPException(status_code=413, detail="Le fichier dépasse 25 Mo.")
+    if not data:
+        raise HTTPException(status_code=422, detail="Le fichier est vide.")
+    try:
+        status = attach_detail_from_file(db, athlete_profile_id, activity, bytes(data), file_name=file_name)
+    except DetailMismatchError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (FitFileError, ValueError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=422, detail="Ce fichier est illisible : il faut le fichier FIT, GPX ou TCX de la sortie.") from exc
     return {"status": status}
 
 

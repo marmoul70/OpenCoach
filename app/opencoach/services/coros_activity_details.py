@@ -45,6 +45,8 @@ FAILURES_KEY = "coros_fit_failures"
 MAX_ATTEMPTS = 3
 MAX_FIT_BYTES = 20 * 1024 * 1024
 FIT_URL_TOOL = "queryActivityFitFileDownloadUrls"
+# Réponse de COROS quand il n'a plus le fichier d'une sortie (trop ancienne).
+NO_FIT_FILE = "did not return a FIT file URL"
 RECENT_DAYS = 3
 
 _FIT_URL = re.compile(r"https://[^\s\"'<>]+\.fit\b")
@@ -145,8 +147,9 @@ def import_single_activity_detail(
     """Importe à la demande le détail d'une sortie COROS, quelle que soit sa date.
 
     Retourne ``imported``, ``already`` (détail déjà présent),
-    ``unsupported`` (sport inconnu), ``quota`` (COROS refuse, souvent le
-    quota journalier) ou ``failed`` (fichier illisible).
+    ``unsupported`` (sport inconnu), ``unavailable`` (COROS n'a plus le
+    fichier : sortie de plus de trois mois environ), ``quota`` (COROS refuse,
+    souvent le quota journalier) ou ``failed`` (fichier illisible).
     """
 
     if activity.provider != "coros" or activity.athlete_profile_id != athlete_profile_id:
@@ -167,7 +170,10 @@ def import_single_activity_detail(
         if device and not activity.device_name:
             activity.device_name = device[:120]
         repository.save_activity_detail(athlete_profile_id, detail)
-    except CorosMcpToolError:
+    except CorosMcpToolError as exc:
+        if NO_FIT_FILE in str(exc):
+            # COROS ne garde le fichier que pour les sorties des trois derniers mois environ.
+            return "unavailable"
         logger.warning("COROS refuse le fichier FIT de %s.", label_id)
         return "quota"
     except (CorosFitError, ActivityRepositoryError, httpx.HTTPError, ValueError) as exc:

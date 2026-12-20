@@ -9,7 +9,7 @@ import os
 import stat
 import sys
 from contextlib import contextmanager
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -24,6 +24,7 @@ from opencoach.api.app import create_app
 from opencoach.authentication.dependencies import get_current_athlete_profile_id, get_current_user_id
 from opencoach.database.base import Base
 from opencoach.database.models import (
+    Activity,
     AthleteProfile,
     CoachAIMessage,
     CoachAISettings,
@@ -37,7 +38,7 @@ from opencoach.integrations.coach_ai.base import ChatMessage, CoachAIError, Fini
 from opencoach.integrations.coach_ai.claude_code import ClaudeCodeProvider, transcript
 from opencoach.services.coach_ai import chat
 from opencoach.services.coach_ai import settings as coach_settings
-from opencoach.services.coach_ai.context import athlete_situation
+from opencoach.services.coach_ai.context import athlete_situation, page_details
 
 TOKEN = "sk-ant-oat01-" + "a" * 40
 
@@ -209,6 +210,23 @@ def test_situation_sans_donnees_de_forme(setup):
     assert "VMA 15 km/h" in text
     assert "Travail au seuil" in text and "Trail des essais" in text
     assert "pas noté" in text
+
+
+def test_sortie_retrouvee_par_son_adresse(setup):
+    # L'adresse d'une sortie porte le fournisseur et son identifiant, pas celui d'OpenCoach.
+    owner, other = setup.people[0][1].id, setup.people[1][1].id
+    setup.db.add(Activity(
+        id=uuid4(), athlete_profile_id=owner, provider="coros", provider_activity_id="4242",
+        name="Sortie du matin", sport_type="Run", start_at=datetime.now(timezone.utc),
+        distance_m=10500, moving_time_seconds=3600,
+    ))
+    setup.db.commit()
+    page = {"kind": "activity", "provider": "coros", "id": "4242"}
+    text = page_details(setup.db, owner, page)
+    assert text and "Sortie du matin" in text and "10.5 km" in text
+    # Jamais la sortie d'un autre athlète.
+    assert page_details(setup.db, other, page) is None
+    assert page_details(setup.db, owner, {**page, "id": "inconnue"}) is None
 
 
 def test_memoire_limitee_aux_derniers_echanges():

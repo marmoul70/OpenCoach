@@ -785,6 +785,16 @@ bash ./scripts/maintenance/shellcheck.sh
    d'appel au vrai Claude en test**. Prochaines étapes : bouton flottant et panneau de discussion, Réglages → CoachIA (2) ; propositions d'actions
    confirmées par l'athlète, limitées à ses données d'entraînement (3) ; `--ia` dans les scripts d'installation (4).
 
+106. ✅ CoachIA, étape 2 : l'interface (version 1.37.0). Bouton flottant en bas à gauche de toutes les pages (`modules/coachIa/CoachIaLauncher.tsx`,
+   monté une fois dans `App.tsx`, au-dessus de la barre d'onglets sur téléphone, décalé du menu sur PC), **caché si le serveur n'a pas `--ia`** ; état partagé
+   `useCoachIaStatus.ts` (relu à l'événement `COACH_IA_CHANGED`). Discussion dans un `SidePanel` (`CoachIaPanel.tsx`) : réponse au fil de l'eau lue par `fetch`
+   (`sse.ts`, `coachIaApi.ts`, EventSource ne sait pas envoyer de POST), bouton d'arrêt, suggestions selon la page, page ouverte envoyée (`pageContext.ts` :
+   séance, course, sortie par fournisseur + identifiant), ligne du quota de l'abonnement, « Mes conversations » dans un second panneau, clavier de l'iPhone
+   suivi par `visualViewport` (`useKeyboardInset.ts`). Mise en forme des réponses en éléments React, **jamais de HTML brut** (`markdown.tsx`, `markdownBlocks.ts`).
+   Sans compte branché, le panneau invite à Réglages → CoachIA (`settings/CoachIaSection.tsx`, rubrique visible seulement avec `--ia`) : mode abonnement ou clé API,
+   jeton en champ mot de passe jamais réaffiché, modèle, Tester, Débrancher, « Effacer mes conversations ». Ne jamais nommer un composant `CoachAIChat`
+   (garde-fou de `tests/test_architecture_ai_independence.py`). Activé sur la VM le 2026-12-20 (`OPENCOACH_IA_ENABLED=1` dans `.env`, à remplacer par `--ia` à l'étape 4).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

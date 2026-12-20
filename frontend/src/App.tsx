@@ -2,6 +2,7 @@ import { OfflineBanner } from './modules/pwa/OfflineBanner'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
 import { BudgetPanel } from './modules/budget/BudgetPanel'
+import { CoachIaLauncher } from './modules/coachIa/CoachIaLauncher'
 import {
   useToast,
 } from './components/ui/ToastProvider'
@@ -517,6 +518,7 @@ function App() {
           </Suspense>
 
           <BudgetPanel />
+          <CoachIaLauncher />
 
         </div>
       </TrainingProvider>

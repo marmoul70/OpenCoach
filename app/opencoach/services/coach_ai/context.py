@@ -16,6 +16,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.database.models import Activity as ActivityModel
 from opencoach.database.models import AthleteProfile, Race, TrainingSession, WeeklyTrainingPlan
 from opencoach.database.models.daily_checkin import DailyCheckIn
 from opencoach.database.repositories import SqlDailyContextRepository, SqlWellnessRepository
@@ -279,6 +280,17 @@ def page_details(db: Session, athlete_profile_id: UUID, page: dict | None) -> st
     if not page or not page.get("id"):
         return None
     kind = page.get("kind")
+    if kind == "activity" and page.get("provider"):
+        # Adresse d'une sortie : /activities/<fournisseur>/<identifiant du fournisseur>.
+        found = db.scalar(
+            select(ActivityModel.id)
+            .where(ActivityModel.athlete_profile_id == athlete_profile_id)
+            .where(ActivityModel.provider == str(page["provider"]))
+            .where(ActivityModel.provider_activity_id == str(page["id"]))
+        )
+        if found is None:
+            return None
+        page = {**page, "id": str(found)}
     try:
         item_id = UUID(str(page["id"]))
     except ValueError:

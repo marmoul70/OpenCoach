@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from dataclasses import replace as _replace
 
+from opencoach.training.load_monitoring import week_cap_minutes
 from opencoach.planning.readiness.weekly_vertical import (
     easy_run_elevation,
     weekly_elevation_target,
@@ -633,6 +634,13 @@ def build_current_week_coaching(
     )
 
     coaching = _ensure_useful_sessions(coaching)
+
+    coaching = _apply_load_ramp_guard(
+        coaching=coaching,
+        chronic_weekly_minutes=(
+            input_data.trajectory_history_metrics.last_28_days.duration_minutes
+        ),
+    )
 
     coaching = _apply_weekly_duration_cap(
         coaching=coaching,
@@ -1308,6 +1316,36 @@ def _keep_most_useful_slots(slots, cap_minutes: float):
             used += minutes
     return tuple(
         slot for position, slot in enumerate(slots) if position in kept
+    )
+
+
+def _apply_load_ramp_guard(*, coaching, chronic_weekly_minutes):
+    """Pas plus de 1,3 fois la moyenne des 4 dernières semaines (ACWR)."""
+
+    cap = week_cap_minutes(chronic_weekly_minutes)
+    envelope = coaching.envelope
+    target = envelope.target_duration_minutes
+    if cap is None or target is None or target <= cap:
+        return coaching
+    long_reference = envelope.long_endurance_reference_minutes
+    elevation = envelope.long_run_elevation_gain_m
+    long_cap = float(int(cap * _CAPPED_WEEK_LONG_RUN_SHARE / 5) * 5)
+    if long_reference is not None and long_reference > long_cap:
+        if elevation is not None:
+            elevation = float(round(elevation * long_cap / long_reference / 50.0) * 50)
+        long_reference = long_cap
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            target_duration_minutes=cap,
+            long_endurance_reference_minutes=long_reference,
+            long_run_elevation_gain_m=elevation,
+            notes=envelope.notes + (
+                "Reprise progressive : la semaine reste sous 1,3 fois ta "
+                f"moyenne des 4 dernières semaines ({int(cap)} min au plus).",
+            ),
+        ),
     )
 
 

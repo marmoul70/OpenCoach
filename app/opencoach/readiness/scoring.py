@@ -1,7 +1,7 @@
 from opencoach.config import ReadinessThresholds
 from opencoach.models import WellnessDay
 
-from .comparison import ReadinessComparison
+from .comparison import MetricComparison, ReadinessComparison
 from .models import (
     DailyReadiness,
     ReadinessLevel,
@@ -192,31 +192,43 @@ def _evaluate_hrv(
             reference_value=metric.baseline,
         )
 
-    if (
-        metric.percent_delta
-        <= thresholds.hrv.critical_percent
-    ):
-        level = "critical"
+    night_level = _hrv_level(metric.percent_delta, thresholds)
+    week = comparison.hrv_week
+    if week is None or not week.reliable or week.percent_delta is None:
+        return ReadinessSignal(
+            metric="hrv",
+            level=night_level,
+            reason=(
+                f"VFC {_signed(metric.percent_delta)} % "
+                "par rapport à ta norme."
+            ),
+            current_value=metric.current,
+            reference_value=metric.baseline,
+        )
 
-    elif (
-        metric.percent_delta
-        <= thresholds.hrv.warning_percent
-    ):
+    # La moyenne des 7 jours décide ; une nuit très basse alors que la
+    # semaine est normale reste un point à surveiller.
+    level = _hrv_level(week.percent_delta, thresholds)
+    if level == "normal" and night_level == "critical":
         level = "warning"
-
-    else:
-        level = "normal"
-
     return ReadinessSignal(
         metric="hrv",
         level=level,
         reason=(
-            f"VFC {_signed(metric.percent_delta)} % "
-            "par rapport à ta norme."
+            f"VFC des 7 derniers jours {_signed(week.percent_delta)} % "
+            f"par rapport à ta norme (cette nuit {_signed(metric.percent_delta)} %)."
         ),
         current_value=metric.current,
         reference_value=metric.baseline,
     )
+
+
+def _hrv_level(percent_delta: float, thresholds: ReadinessThresholds) -> str:
+    if percent_delta <= thresholds.hrv.critical_percent:
+        return "critical"
+    if percent_delta <= thresholds.hrv.warning_percent:
+        return "warning"
+    return "normal"
 
 
 def _evaluate_resting_hr(
@@ -571,6 +583,19 @@ def _physiology_scores(
     scores: dict[str, float] = {}
 
     hrv = comparison.hrv
+    week = comparison.hrv_week
+    if (
+        hrv.reliable and hrv.percent_delta is not None
+        and week is not None and week.reliable and week.percent_delta is not None
+    ):
+        # Tendance de la semaine aux trois quarts, nuit pour le reste.
+        hrv = MetricComparison(
+            current=hrv.current,
+            baseline=hrv.baseline,
+            absolute_delta=None,
+            percent_delta=round(week.percent_delta * 0.75 + hrv.percent_delta * 0.25, 1),
+            reliable=True,
+        )
     if hrv.reliable and hrv.percent_delta is not None:
         warning = thresholds.hrv.warning_percent
         critical = thresholds.hrv.critical_percent

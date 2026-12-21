@@ -23,6 +23,7 @@ from opencoach.database.repositories import (
 from opencoach.database.session import get_db
 from opencoach.schemas.training_stats import (
     BestEffortsResponse,
+    LoadMonitoringResponse,
     RegularityDayResponse,
     RegularityResponse,
     TotalsResponse,
@@ -282,6 +283,36 @@ def get_regularity(
         streak_weeks=result.streak_weeks,
         active_days=result.active_days,
     )
+
+
+@router.get(
+    "/load-monitoring",
+    response_model=LoadMonitoringResponse,
+)
+def get_load_monitoring(
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    db: Session = Depends(get_db),
+) -> LoadMonitoringResponse:
+    """ACWR (ATL / CTL) et monotonie de la charge des 7 derniers jours."""
+
+    from opencoach.coaching.personal_advice_context import latest_form
+    from opencoach.training.load_monitoring import assess_load
+
+    today = date.today()
+    ctl, atl = latest_form(db, athlete_profile_id, today)
+    loads = DailyTrainingLoadService(
+        activity_repository=SqlActivityRepository(db),
+        training_session_repository=SqlTrainingSessionRepository(db),
+    )
+    daily = loads.calculate_range(athlete_profile_id, today - timedelta(days=6), today)
+    result = assess_load(
+        atl=atl,
+        ctl=ctl,
+        last_7_daily_loads=[float(item.total_load or 0.0) for item in daily],
+    )
+    return LoadMonitoringResponse(**asdict(result), ctl=ctl, atl=atl)
 
 
 @router.get(

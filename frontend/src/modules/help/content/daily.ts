@@ -15,7 +15,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
     path: '/',
     intro: 'La première page d’OpenCoach : ta forme, ta séance et ce qui demande ton attention aujourd’hui.',
     see: [
-      ['Forme du jour', 'Une note sur 100, calculée avec ta récupération COROS, ta VFC, ta FC de repos et ton sommeil, comparés à tes valeurs habituelles. Sous chaque mesure, la bande claire montre ta plage habituelle et le trait la valeur du jour. Touche la carte pour ouvrir la page Forme.'],
+      ['Forme du jour', 'Une note sur 100, calculée avec ta récupération COROS, ta VFC, ta FC de repos et ton sommeil, comparés à tes valeurs habituelles. La VFC est jugée sur la moyenne de tes 7 dernières nuits : une seule nuit basse dans une bonne semaine reste un simple point à surveiller. Sous chaque mesure, la bande claire montre ta plage habituelle et le trait la valeur du jour. Touche la carte pour ouvrir la page Forme.'],
       ['Séance du jour', 'Ce qui est prévu, avec sa durée et sa zone. « Voir la séance » donne tout le détail.'],
       ['Meilleur créneau', 'Quand une séance de course reste à faire, le moment le plus agréable de la journée d’après la météo heure par heure (pluie, vent, froid ou chaleur ressentis), avant la nuit.'],
       ['Cette semaine', 'L’anneau extérieur montre le temps déjà fait, l’anneau intérieur les séances validées ; dessous, la durée de chaque jour. Touche la carte pour ouvrir le Plan.'],

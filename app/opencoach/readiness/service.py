@@ -177,7 +177,7 @@ class ReadinessService:
             window_days=baseline_thresholds.window_days,
             minimum_samples=baseline_thresholds.minimum_samples,
         )
-        comparison = compare_with_baseline(current, baseline)
+        comparison = compare_with_baseline(current, baseline, history)
         reading = (
             self.coros_recovery_provider(athlete_profile_id, target_date)
             if self.coros_recovery_provider is not None

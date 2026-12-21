@@ -38,6 +38,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
       },
     ],
     tips: [
+      'Une séance facile (endurance, récupération) reste conseillée quand une mesure de la nuit est un peu basse : elle aide à récupérer. Le coach n’alerte que si tu signales une gêne, de la fatigue ou une maladie, ou si ta forme est vraiment basse.',
       'La note apparaît quand les mesures de la nuit sont arrivées : synchronise ta montre avec l’application COROS au réveil.',
       'Pas de mesure depuis plusieurs jours ? Un message te l’indique et la note perd de sa valeur.',
     ],

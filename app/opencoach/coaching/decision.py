@@ -58,6 +58,17 @@ def decide_training_session(
                     "attentif à tes sensations."
                 ),
             )
+        if _gentle_still_fine(session, readiness):
+            # Séance facile : il n'y a pas plus facile, et elle aide à
+            # récupérer. On la garde, en le disant.
+            return CoachDecision(
+                action="keep",
+                reason=(
+                    f"{_caution_cause(readiness)}, mais c'est une séance facile : "
+                    "elle aide à récupérer. Garde-la très à l'aise, sans regarder "
+                    "l'allure."
+                ),
+            )
         return CoachDecision(
             action="caution",
             reason=_caution_reason(readiness),
@@ -82,6 +93,29 @@ _CAUSES = {
     "sleep_score": "ton sommeil a été moins bon",
     "training_load": "ta fatigue récente dépasse ta forme de fond",
 }
+
+
+# Séances faciles : une forme moyenne ne les remet pas en cause.
+GENTLE_SESSION_TYPES = frozenset({"aerobic_easy", "recovery", "return_to_running"})
+# Signalements de l'athlète qui pèsent même sur une séance facile.
+_REPORTED = {"illness", "pain", "subjective_fatigue"}
+
+
+def _gentle_still_fine(session: TrainingSession, readiness: DailyReadiness) -> bool:
+    if session.type not in GENTLE_SESSION_TYPES:
+        return False
+    if readiness.score < _LONE_MEASURE_MIN_SCORE:
+        return False
+    return not any(
+        signal.metric in _REPORTED and signal.level in {"warning", "critical"}
+        for signal in readiness.signals
+    )
+
+
+def _caution_cause(readiness: DailyReadiness) -> str:
+    causes = _flagged_causes(readiness)
+    text = " et ".join(causes) if causes else "ta forme du jour est un peu en dessous"
+    return text[0].upper() + text[1:]
 
 
 # Repère des séances gardées grâce au ressenti (repris par le briefing).
@@ -126,6 +160,16 @@ def _caution_reason(readiness: DailyReadiness) -> str:
     qu'il est épuisé.
     """
 
+    causes = _flagged_causes(readiness)
+    if not causes:
+        return "Ta forme du jour est en retrait."
+    text = " et ".join(causes)
+    return f"À surveiller : {text}."
+
+
+def _flagged_causes(readiness: DailyReadiness) -> list[str]:
+    """Deux mesures en cause au plus, les plus graves d'abord."""
+
     flagged = sorted(
         (
             signal
@@ -134,11 +178,7 @@ def _caution_reason(readiness: DailyReadiness) -> str:
         ),
         key=lambda signal: signal.level != "critical",
     )
-    causes = list(dict.fromkeys(_CAUSES[signal.metric] for signal in flagged))[:2]
-    if not causes:
-        return "Ta forme du jour est en retrait."
-    text = " et ".join(causes)
-    return f"À surveiller : {text}."
+    return list(dict.fromkeys(_CAUSES[signal.metric] for signal in flagged))[:2]
 
 
 def _brought_forward(session: TrainingSession) -> bool:

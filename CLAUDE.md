@@ -935,6 +935,13 @@ bash ./scripts/maintenance/shellcheck.sh
    par la séance du même type (`_plan_adoptions`), garde son jour sauf si une autre séance de course y tombe (`_day_needed_elsewhere`), sinon elle
    est retirée ; déjà sur la montre, elle est annulée (à supprimer de la montre) au lieu de dépasser le temps donné.
 
+122. ✅ Coach relu sur les vraies données (version 1.48.3) : **une séance facile n'est jamais à « inverser avec une plus facile »** (il n'y en a pas).
+   Conseil du jour (`coaching/decision.py` `_gentle_still_fine`, `GENTLE_SESSION_TYPES`) : endurance, récupération ou reprise gardées quand la forme est
+   moyenne (score ≥ 50) sans signalement de l'athlète (maladie, gêne, fatigue), avec la mesure en cause nommée ; « Pour toi » (`_form_advice`) : une
+   fatigue de charge seule = « justement ce qu'il faut », peu d'énergie ou douleur = garder très facile ou annuler. Norme VFC : l'« HRV Baseline » de
+   l'en-tête du résumé COROS (autre calcul, 32 ms) écrasait la norme du rapport VFC (43 ms) ; plus lue (`wellness_mapper.py`). Textes : « finit pile
+   sur la cible » au lieu de « à 0 % près », temps et charge du bilan hebdo écrits comme on les dit (« 5 h 34 », charge entière).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

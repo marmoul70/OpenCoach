@@ -208,7 +208,8 @@ Sleep Summary:
     assert days[0].hrv_baseline is None
 
     assert days[1].stress_avg == 33
-    assert days[1].hrv_baseline == 42
+    # La norme VFC du jour vient du rapport VFC, pas de l'en-tête.
+    assert days[1].hrv_baseline is None
     assert days[1].sleep_deep_seconds == 3_060
     assert days[1].sleep_light_seconds == 16_200
     assert days[1].sleep_rem_seconds == 6_360

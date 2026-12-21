@@ -256,3 +256,28 @@ def test_day_weather_summary_keeps_daytime_hours() -> None:
     assert summary.min_temperature_c == -4
     assert summary.max_temperature_c == 11
     assert summary.total_precipitation_mm == 0.5
+
+
+def test_easy_session_is_never_swapped_for_an_easier_one() -> None:
+    overloaded = by_category(
+        build_personal_advice(
+            session("aerobic_easy"),
+            AthleteAdviceContext(fitness_ctl=40.0, fatigue_atl=58.0),
+            today=TODAY,
+        )
+    )
+    assert overloaded["form"].alert is False
+    assert "justement ce qu'il faut" in overloaded["form"].message
+
+    tired = by_category(
+        build_personal_advice(
+            session("aerobic_easy"),
+            AthleteAdviceContext(
+                latest_checkin=CheckinSummary(date=TODAY, energy_rating=2, pain_wellness_rating=5),
+            ),
+            today=TODAY,
+        )
+    )
+    assert tired["form"].alert is True
+    assert "plus facile" not in tired["form"].message
+    assert "annule-la" in tired["form"].message

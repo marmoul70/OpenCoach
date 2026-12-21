@@ -230,6 +230,8 @@ class CurrentWeekCoachingInput:
     # semaine allégée.
     preparation_anchor_date: date | None = None
     loading_weeks_since_recovery: int = 0
+    # Courses de préparation : pas de semaine allégée planifiée juste avant.
+    training_race_dates: tuple[date, ...] = ()
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -358,6 +360,7 @@ def build_training_trajectory(
     target_elevation_gain_m: float | None = None,
     preparation_anchor_date: date | None = None,
     loading_weeks_since_recovery: int = 0,
+    race_dates: tuple[date, ...] = (),
 ) -> TrainingTrajectoryResult:
     """Construit une trajectoire depuis l'historique réel."""
 
@@ -396,6 +399,7 @@ def build_training_trajectory(
                     baseline_duration_minutes
                 ),
                 loading_weeks_since_recovery=loading_weeks_since_recovery,
+                race_dates=race_dates,
             )
         )
 
@@ -412,6 +416,7 @@ def build_training_trajectory(
             ),
             phase_anchor_date=preparation_anchor_date,
             loading_weeks_since_recovery=loading_weeks_since_recovery,
+            race_dates=race_dates,
         )
 
     return TrainingTrajectoryResult(
@@ -442,6 +447,7 @@ def build_current_week_coaching(
         loading_weeks_since_recovery=(
             input_data.loading_weeks_since_recovery
         ),
+        race_dates=input_data.training_race_dates,
     )
 
     original_trajectory = (

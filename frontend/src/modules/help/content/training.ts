@@ -16,7 +16,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     intro: 'Ta semaine d’un coup d’œil, la séance du jour en grand et le chemin jusqu’à ta prochaine course. Le coach crée la semaine suivante le dimanche soir.',
     see: [
       ['Flèches', 'Passer à la semaine d’avant ou d’après. « Revenir à cette semaine » te ramène à aujourd’hui.'],
-      ['Semaine, Jusqu’à la course', 'Sur téléphone, deux vues : les séances de la semaine, ou toutes les semaines jusqu’à ta prochaine course avec leur phase, leur charge et la sortie longue visée. Sur PC, ces semaines sont dans la carte de la course, en haut à droite. Touche une semaine pour l’ouvrir.'],
+      ['Semaine, Jusqu’à la course', 'Sur téléphone, deux vues : les séances de la semaine, ou toutes les semaines jusqu’à ta prochaine course avec leur phase, leur charge et la sortie longue visée. Sur PC, ces semaines sont dans la carte de la course, en haut à droite. Touche une semaine pour l’ouvrir. La semaine en cours est celle de ton programme ; les suivantes tiennent compte de tes courses (pas de semaine allégée juste avant, récupération juste après).'],
       ['Aujourd’hui', 'La séance du jour et son profil : un bloc par étape, plus haut quand l’intensité monte. Les trois points ouvrent les options (réalisée, déplacer, changer, montre…).'],
       ['Temps et séances', 'Ce que tu as fait par rapport à ce qui était prévu, et si ta charge est dans la cible. Tes séances en plus sont comptées à part (« + 1 en plus ») et leur durée s’ajoute au temps réalisé.'],
       ['Les 7 jours', 'Sur téléphone, chaque bloc a la couleur de l’intensité du jour : coché quand c’est fait, croix si c’est manqué. Touche un jour pour voir ses séances ou en ajouter une. Sur PC, les 7 jours sont côte à côte.'],

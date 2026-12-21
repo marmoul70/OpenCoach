@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import date
 
+from opencoach.planning.trajectory.load_recovery_cycle import race_ahead
 from opencoach.planning.history.metrics import (
     TrainingHistoryMetrics,
     WeeklyTrainingAverages,
@@ -74,25 +75,18 @@ def count_loading_weeks(weeks: tuple[PastWeek, ...]) -> int:
     return count
 
 
-# Une course dans les trois semaines (semaine en cours, suivante ou celle
-# d'après) : la semaine d'avant-course et la course servent de décharge,
-# comme chez un coach. Pas de semaine allégée en plus juste avant.
-RACE_UNLOADS_WITHIN_DAYS = 20
-
-
 def loading_weeks_before_race(
     count: int,
     week_start: date,
     race_dates: tuple[date, ...],
 ) -> int:
-    """Remet le cycle à zéro quand une course arrive dans les trois semaines."""
+    """Remet le cycle à zéro quand une course arrive dans les trois semaines.
 
-    if any(
-        0 <= (race_date - week_start).days <= RACE_UNLOADS_WITHIN_DAYS
-        for race_date in race_dates
-    ):
-        return 0
-    return count
+    La semaine d'avant-course et la course servent de décharge, comme chez
+    un coach : pas de semaine allégée en plus juste avant.
+    """
+
+    return 0 if race_ahead(week_start, race_dates) else count
 
 
 def reference_without_light_weeks(

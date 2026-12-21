@@ -91,12 +91,14 @@ def test_training_race_aims_for_controlled_finish_and_eats_for_it() -> None:
     assert "finir en contrôle" in plan.summary
 
 
-def test_primary_race_keeps_target_and_higher_climb_cap() -> None:
+def test_primary_race_keeps_target_and_stays_under_threshold_on_long_climbs() -> None:
     plan = build_race_plan(race(priority="primary"), today=TODAY)
     content = sections(plan)
 
     assert plan.recommended_time_minutes == 360
-    assert any("168 bpm" in item for item in content["Intensité"])
+    # 6 h de course : pas de montées au seuil, même pour l'objectif.
+    assert any("157 bpm" in item for item in content["Intensité"])
+    assert not any("168 bpm" in item for item in content["Intensité"])
     assert "Sur environ 6 h" in content["Alimentation"][0]
     assert "progression" in plan.summary
 
@@ -166,3 +168,11 @@ def test_tiles_get_first_hour_cap_and_fuel_in_short() -> None:
     # Moins de 1 h 15 : rien à emporter.
     short = build_race_plan(race(distance_km=8, elevation_gain_m=0, target_time_minutes=45), today=TODAY)
     assert short.fuel is None
+
+
+def test_short_primary_race_allows_climbs_up_to_threshold() -> None:
+    plan = build_race_plan(
+        race(priority="primary", target_time_minutes=150), today=TODAY
+    )
+
+    assert any("168 bpm" in item for item in sections(plan)["Intensité"])

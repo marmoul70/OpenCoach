@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from opencoach.database.models import (
     TrainingSession,
     Race as RaceModel,
+    WeeklyTrainingPlan as WeeklyTrainingPlanModel,
 )
 
 from opencoach.database.session import get_db
@@ -183,22 +184,37 @@ def get_coach_trajectory(
         .trajectory_history_metrics
     )
 
+    # Semaine en cours déjà programmée : elle est affichée telle quelle et
+    # le cycle charge / récupération repart d'elle, comme le fera la
+    # clôture du dimanche.
+    stored_week = db.scalar(
+        select(WeeklyTrainingPlanModel).where(
+            WeeklyTrainingPlanModel.athlete_profile_id == athlete_profile_id,
+            WeeklyTrainingPlanModel.week_start == current_week_start,
+        )
+    )
+    first_week_start = current_week_start
+    loading_weeks = planning_input.loading_weeks_since_recovery
+    if stored_week is not None and stored_week.week_type:
+        first_week_start = current_week_start + timedelta(days=7)
+        loading_weeks = (
+            loading_weeks + 1 if stored_week.week_type == "loading" else 0
+        )
+    race_dates = planning_input.training_race_dates
+
     # --------------------------------------------------------
     # 1. Maintenance / développement général
     # --------------------------------------------------------
 
     maintenance_result = (
         build_training_trajectory(
-            planning_date=(
-                current_week_start
-            ),
+            planning_date=first_week_start,
             target_race_date=None,
             history_metrics=(
                 history_metrics
             ),
-            loading_weeks_since_recovery=(
-                planning_input.loading_weeks_since_recovery
-            ),
+            loading_weeks_since_recovery=loading_weeks,
+            race_dates=race_dates,
         )
     )
 
@@ -220,7 +236,7 @@ def get_coach_trajectory(
             # cours, à sa vraie place dans les phases.
             planning_date=max(
                 preparation_start,
-                current_week_start,
+                first_week_start,
             ),
             preparation_anchor_date=(
                 planning_input.preparation_anchor_date
@@ -228,8 +244,9 @@ def get_coach_trajectory(
             loading_weeks_since_recovery=(
                 _loading_tail(maintenance_weeks)
                 if maintenance_weeks
-                else planning_input.loading_weeks_since_recovery
+                else loading_weeks
             ),
+            race_dates=race_dates,
             target_race_date=(
                 race.date
             ),
@@ -252,6 +269,26 @@ def get_coach_trajectory(
     response_weeks: list[
         CoachTrajectoryWeekResponse
     ] = []
+
+    if first_week_start != current_week_start:
+        assert stored_week is not None
+        response_weeks.append(
+            CoachTrajectoryWeekResponse(
+                week_start=stored_week.week_start,
+                week_end=stored_week.week_end,
+                mode=(
+                    "race_preparation"
+                    if current_week_start >= preparation_start
+                    else "maintenance"
+                ),
+                phase=stored_week.phase,
+                week_type=stored_week.week_type,
+                phase_week_index=stored_week.phase_week_index,
+                target_load=stored_week.target_load or 0.0,
+                load_min=stored_week.load_min or 0.0,
+                load_max=stored_week.load_max or 0.0,
+            )
+        )
 
     for week in maintenance_weeks:
         response_weeks.append(

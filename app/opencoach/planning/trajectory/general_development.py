@@ -29,6 +29,10 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
 
+from opencoach.planning.trajectory.load_recovery_cycle import (
+    race_ahead,
+    race_just_done,
+)
 from opencoach.planning.trajectory.adjustment import (
     LoadAdjustment,
 )
@@ -229,6 +233,7 @@ def build_general_development_trajectory(
         GeneralDevelopmentPolicy()
     ),
     loading_weeks_since_recovery: int = 0,
+    race_dates: tuple[date, ...] = (),
 ) -> MultiWeekTrajectory:
     """Construit une trajectoire d'entretien autour de la baseline.
 
@@ -260,6 +265,7 @@ def build_general_development_trajectory(
         TrajectoryWeek
     ] = []
 
+    position = cycle_offset
     previous_load = baseline_load
 
     previous_duration_minutes = (
@@ -270,17 +276,30 @@ def build_general_development_trajectory(
         1,
         policy.maintenance_weeks + 1,
     ):
-        cycle_step = policy.cycle[
-            (cycle_offset + week_index - 1)
-            % len(policy.cycle)
-        ]
-
         week_start = (
             planning_date
             + timedelta(
                 weeks=week_index - 1,
             )
         )
+
+        # Course de préparation : avant-course et course servent de
+        # décharge, semaine de récupération juste après, puis le cycle
+        # repart de zéro.
+        if race_just_done(week_start, race_dates):
+            cycle_step = next(
+                (step for step in policy.cycle if step.recovery),
+                policy.cycle[-1],
+            )
+            position = 0
+        elif race_ahead(week_start, race_dates):
+            cycle_step = policy.cycle[position % len(policy.cycle)]
+            if cycle_step.recovery:
+                cycle_step = policy.cycle[0]
+            position = 0
+        else:
+            cycle_step = policy.cycle[position % len(policy.cycle)]
+            position += 1
 
         week_end = (
             week_start

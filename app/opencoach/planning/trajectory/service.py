@@ -625,6 +625,8 @@ def build_current_week_coaching(
         input_data=input_data,
     )
 
+    coaching = _alternate_specific_weeks(coaching, input_data=input_data)
+
     coaching = _apply_sv1_rotation(coaching)
 
     coaching = _add_strides(coaching)
@@ -1066,6 +1068,78 @@ def _limit_return_week(coaching):
 
 # Part maximale de la sortie longue dans une semaine plafonnée.
 _CAPPED_WEEK_LONG_RUN_SHARE = 0.45
+
+
+# Dernier bloc avant l'objectif : semaines « intensité » (deux séances dures,
+# sortie longue un peu plus courte) et « volume » (une seule séance dure, la
+# séance en courant au seuil 1, sortie longue complète). Le cycle de trois
+# semaines de la séance en courant donne l'alternance ; la semaine du pic
+# garde toujours sa sortie longue.
+_ALTERNATION_MAX_WEEKS = 8
+_INTENSITY_WEEK_LONG_RUN_FACTOR = 0.90
+
+
+def _alternate_specific_weeks(coaching, *, input_data):
+    envelope = coaching.envelope
+    if (
+        envelope.phase is not _TrainingPhase.SPECIFIC
+        or envelope.week_type is not _TrajectoryWeekType.LOADING
+        or envelope.long_run_rehearsal
+    ):
+        return coaching
+    upcoming = sorted(
+        (goal for goal in input_data.race_readiness_goals if goal.race_date >= envelope.week_start),
+        key=lambda goal: goal.race_date,
+    )
+    if not upcoming or not upcoming[0].primary:
+        # Une course de préparation passe d'abord : son bloc à elle.
+        return coaching
+    weeks_left = (upcoming[0].race_date - envelope.week_start).days // 7
+    if not 2 <= weeks_left <= _ALTERNATION_MAX_WEEKS:
+        return coaching
+    slots = envelope.session_slots
+    hard = sum(
+        1 for slot in slots
+        if _stimulus_load_category(slot.intent.primary_stimulus) is _StimulusLoadCategory.QUALITY
+    )
+    long_slot = next(
+        (slot for slot in slots if slot.intent.primary_stimulus is _TrainingStimulus.LONG_ENDURANCE),
+        None,
+    )
+    if long_slot is None:
+        return coaching
+    if hard < 2:
+        return _replace(
+            coaching,
+            envelope=_replace(
+                envelope,
+                notes=envelope.notes + (
+                    "Semaine « volume » : une seule séance dure, sortie longue complète.",
+                ),
+            ),
+        )
+    reference = (
+        envelope.long_endurance_reference_minutes
+        or long_slot.intent.duration_min_minutes
+    )
+    if not reference:
+        return coaching
+    shorter = int(reference * _INTENSITY_WEEK_LONG_RUN_FACTOR / 5) * 5
+    elevation = envelope.long_run_elevation_gain_m
+    if elevation is not None:
+        elevation = float(round(elevation * shorter / reference / 50.0) * 50)
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            session_slots=cap_long_run_slot(slots=slots, maximum_minutes=shorter),
+            long_endurance_reference_minutes=float(shorter),
+            long_run_elevation_gain_m=elevation,
+            notes=envelope.notes + (
+                "Semaine « intensité » : deux séances dures, sortie longue un peu plus courte.",
+            ),
+        ),
+    )
 
 
 def _add_strides(coaching):

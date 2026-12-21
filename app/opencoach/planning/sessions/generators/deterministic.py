@@ -911,8 +911,10 @@ def _fueling_guidance(
 
     if duration_minutes >= 150:
         return (
-            "Ravitaillement : 500–750 ml/h avec du sel, 60–75 g de "
-            "glucides/h dès la 1re heure ; teste ton ravitaillement de course.",
+            "Ravitaillement : 500–750 ml/h avec du sel (plus s'il fait chaud), "
+            "des glucides dès la 1re heure, un peu plus à chaque sortie longue "
+            "(ton repère du jour est dans « Avant de partir ») ; teste ton "
+            "ravitaillement de course.",
         )
     return (
         "Ravitaillement : 400–600 ml/h, 30–60 g de glucides/h après 1 h.",

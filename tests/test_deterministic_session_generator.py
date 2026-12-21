@@ -761,7 +761,7 @@ def test_long_run_fueling_guidance_depends_on_duration() -> None:
     long = _long_run_proposal(phase=TrainingPhase.BASE, week=1, minutes=160)
     medium = _long_run_proposal(phase=TrainingPhase.BASE, week=1, minutes=120)
 
-    assert any("60–75 g" in note for note in long.coach_notes)
+    assert any("un peu plus à chaque sortie longue" in note for note in long.coach_notes)
     assert any("30–60 g" in note for note in medium.coach_notes)
 
 

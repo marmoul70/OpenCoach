@@ -91,6 +91,29 @@ def load_personal_advice_context(
         endurance=load_endurance_summary(db, athlete_profile_id, today=today),
         recovery_heart_rate=load_recovery_summary(db, athlete_profile_id, today=today),
         stocked_products=_stocked_products(db, athlete_profile_id),
+        fueled_long_runs=_fueled_long_runs(db, athlete_profile_id, session_date),
+    )
+
+
+# Une sortie d'au moins 1 h 50 compte pour l'entraînement de l'estomac.
+_FUELED_RUN_SECONDS = 110 * 60
+_FUELED_RUN_WINDOW_DAYS = 70
+
+
+def _fueled_long_runs(db: Session, athlete_profile_id: UUID, session_date: date) -> int:
+    """Longues sorties à pied des 10 dernières semaines (sans doublon)."""
+
+    from opencoach.database.repositories import SqlActivityRepository
+
+    activities = SqlActivityRepository(db).list_activities_between(
+        athlete_profile_id,
+        session_date - timedelta(days=_FUELED_RUN_WINDOW_DAYS),
+        session_date - timedelta(days=1),
+    )
+    return sum(
+        1 for activity in activities
+        if (activity.moving_time_seconds or 0) >= _FUELED_RUN_SECONDS
+        and any(hint in (activity.sport_type or "").lower() for hint in ("run", "course", "trail"))
     )
 
 

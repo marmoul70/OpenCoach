@@ -972,6 +972,16 @@ bash ./scripts/maintenance/shellcheck.sh
    par phase** (`_STRENGTH_MINUTES` de `phase_prescription.py`) : 35–45 min en base et développement, 20–30 min en spécifique ; aucun la
    semaine de la course. Pas de débrief de renforcement (choix de l'athlète).
 
+126. ✅ Façon de courir une course de préparation (version 1.50.0, demande de l'athlète) : `races.race_role` (migration `a7c9e1b3d5f8`,
+   `training` / `preparation` / `rehearsal`, vide = préparation, ignoré pour l'objectif principal), « Comment tu la cours ? » dans `RaceForm`
+   (`<select>` natif, seulement pour une course de préparation), étiquette de `RaceHero`. **Course d'entraînement** (`is_training_run`, dans
+   `race_readiness.py` et `race_impact.py`) : elle remplace la sortie longue de sa semaine (`WeeklyReadinessTarget.training_run`, sortie longue
+   retirée dans `_apply_race_readiness`), ne fixe ni affûtage, ni progression de sortie longue, ni phase (`resolve_race_phase`), ni semaine de
+   récupération (`_unloading_race_dates` dans `generation/context.py`, pas d'événement EVENT) ; deux jours faciles avant et deux après
+   (`TRAINING_RUN_EASY_DAYS`). **Répétition générale** : même plan qu'une préparation, textes du plan de course propres (`_strategy_section`,
+   `_countdown_section`). Changer le rôle d'une course proche refait la semaine (`_start_changed`). Sortie rythme bornée à 55–75 min comme tout
+   seuil 1 (`SV1_MIN_MINUTES`, `SV1_MAX_MINUTES`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

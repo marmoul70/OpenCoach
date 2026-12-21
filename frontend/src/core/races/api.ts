@@ -3,6 +3,7 @@ import type {
   RaceActivityCandidate,
   RaceActualResult,
   RacePriority,
+  RaceRole,
   RaceStatus,
   RaceType,
 } from '../../modules/races/types'
@@ -38,6 +39,7 @@ interface RaceApiResponse {
   elevation_gain_m: number | null
   target_time_minutes: number | null
   start_time?: string | null
+  race_role?: RaceRole | null
 
   status: RaceStatus
 
@@ -92,6 +94,7 @@ export interface RaceWritePayload {
   targetTimeMinutes?: number
   /** Heure de départ « HH:MM ». */
   startTime?: string
+  raceRole?: RaceRole
 
   status: RaceStatus
 
@@ -164,6 +167,9 @@ function mapRace(
 
     startTime:
       data.start_time ? data.start_time.slice(0, 5) : undefined,
+
+    raceRole:
+      data.race_role ?? undefined,
 
     status:
       data.status,
@@ -267,6 +273,9 @@ function toApiPayload(
 
     start_time:
       payload.startTime || null,
+
+    race_role:
+      payload.priority === 'training' ? payload.raceRole ?? null : null,
 
     status:
       payload.status,

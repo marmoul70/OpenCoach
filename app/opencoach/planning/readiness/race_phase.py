@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from opencoach.planning.readiness.race_readiness import (
+    is_training_run,
     RaceReadinessGoal,
     estimate_race_duration_minutes,
     peak_long_run_minutes,
@@ -65,7 +66,12 @@ def resolve_race_phase(
     if planned_phase not in _RANK or planned_phase is TrainingPhase.TAPER:
         return None
     week_start = week_start_of(week_start)
-    upcoming = [goal for goal in goals if goal.race_date >= week_start]
+    # Une course d'entraînement ne change pas la phase : on la court dans
+    # le programme.
+    upcoming = [
+        goal for goal in goals
+        if goal.race_date >= week_start and not is_training_run(goal)
+    ]
     if not upcoming:
         return None
     race = min(upcoming, key=lambda goal: goal.race_date)

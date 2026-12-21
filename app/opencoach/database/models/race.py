@@ -96,6 +96,14 @@ class Race(Base):
         nullable=True,
     )
 
+    # Comment l'athlète la court (course de préparation) : « training »
+    # (course d'entraînement), « preparation » ou « rehearsal »
+    # (répétition générale). Vide = préparation.
+    race_role: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
     status: Mapped[str] = mapped_column(
         String(30),
         default="planned",

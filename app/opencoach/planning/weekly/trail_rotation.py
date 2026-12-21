@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from datetime import date
 
+from opencoach.planning.weekly.variety_rotation import SV1_MAX_MINUTES, SV1_MIN_MINUTES
 from opencoach.planning.weekly.training_envelope import TrainingPhase
 from opencoach.planning.stimulus.training import (
     StimulusLoadCategory,
@@ -218,4 +219,11 @@ def _with_stimulus(
         substitution=SubstitutionPolicy.CONDITIONAL,
         source_requirements=(),
     )
+    if stimulus is TrainingStimulus.AEROBIC_ENDURANCE:
+        # Sortie rythme : bornée comme toute séance au seuil 1.
+        intent = replace(
+            intent,
+            duration_min_minutes=SV1_MIN_MINUTES,
+            duration_max_minutes=SV1_MAX_MINUTES,
+        )
     return replace(slot, intent=intent)

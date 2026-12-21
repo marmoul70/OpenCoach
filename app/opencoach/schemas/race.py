@@ -60,6 +60,12 @@ class RaceCreate(BaseModel):
     # Heure de départ locale (« 08:30 »), optionnelle.
     start_time: time | None = None
 
+    # Course de préparation : « training », « preparation » ou « rehearsal ».
+    race_role: str | None = Field(
+        default=None,
+        pattern="^(training|preparation|rehearsal)$",
+    )
+
     status: str = Field(
         default="planned",
         pattern=RACE_STATUS_PATTERN,
@@ -178,6 +184,7 @@ class RaceResponse(BaseModel):
     elevation_gain_m: float | None
     target_time_minutes: int | None
     start_time: time | None = None
+    race_role: str | None = None
 
     status: str
 

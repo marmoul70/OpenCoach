@@ -72,6 +72,8 @@ export interface Race {
   targetTimeMinutes?: number
   /** Heure de départ « HH:MM ». */
   startTime?: string
+  /** Course de préparation : comment l'athlète la court. */
+  raceRole?: RaceRole
 
   // Résultat
   status: RaceStatus
@@ -88,3 +90,7 @@ export interface Race {
 
   planningWarning?: string
 }
+
+
+/** Course de préparation : entraînement, préparation ou répétition générale. */
+export type RaceRole = 'training' | 'preparation' | 'rehearsal'

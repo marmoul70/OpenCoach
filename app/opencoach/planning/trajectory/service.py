@@ -775,6 +775,12 @@ def _apply_race_readiness(
     slots = envelope.session_slots
     notes = readiness.notes
     focus = readiness.focus
+    if readiness.training_run:
+        # La course d'entraînement est la sortie longue de la semaine.
+        slots = tuple(
+            slot for slot in slots
+            if slot.intent.primary_stimulus is not _TrainingStimulus.LONG_ENDURANCE
+        )
     if is_trail_race(
         distance_km=focus.distance_km,
         elevation_gain_m=focus.elevation_gain_m,

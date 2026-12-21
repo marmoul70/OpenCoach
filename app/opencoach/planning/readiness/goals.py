@@ -45,6 +45,7 @@ def build_race_readiness_goals(
                 else None
             ),
             primary=race.priority == "primary",
+            role=getattr(race, "race_role", None),
             expected_minutes=(
                 expected_minutes(race) if expected_minutes is not None else None
             ),

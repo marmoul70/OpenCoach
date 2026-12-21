@@ -194,3 +194,30 @@ def test_short_of_time_keeps_the_long_run_and_one_quality_session() -> None:
     assert kept(120) == [Weekday.WEDNESDAY, Weekday.SUNDAY]
     assert kept(240) == [Weekday.MONDAY, Weekday.WEDNESDAY, Weekday.SUNDAY]
     assert len(kept(400)) == 4
+
+
+def test_sv1_running_session_keeps_sv1_durations() -> None:
+    """Une sortie rythme ne prend pas la place d'une sortie longue."""
+
+    from datetime import timedelta
+
+    from opencoach.planning.weekly.trail_rotation import running_stimulus
+    from opencoach.planning.weekly.variety_rotation import SV1_MAX_MINUTES
+
+    week = next(
+        HILL_WEEK + timedelta(weeks=i) for i in range(3)
+        if running_stimulus(TrainingPhase.BUILD, HILL_WEEK + timedelta(weeks=i))
+        is TrainingStimulus.AEROBIC_ENDURANCE
+    )
+    slots = (
+        _slot(Weekday.WEDNESDAY, TrainingStimulus.THRESHOLD, maximum=120),
+        _slot(Weekday.FRIDAY, TrainingStimulus.UPHILL_THRESHOLD),
+        _slot(Weekday.SUNDAY, TrainingStimulus.LONG_ENDURANCE),
+    )
+    result = apply_trail_rotation(
+        week_start=week, phase=TrainingPhase.BUILD, slots=slots,
+        race_name="Trail", light_week=False,
+    )
+    sv1 = result.slots[0].intent
+    assert sv1.primary_stimulus is TrainingStimulus.AEROBIC_ENDURANCE
+    assert sv1.duration_max_minutes == SV1_MAX_MINUTES

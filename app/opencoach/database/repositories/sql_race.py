@@ -82,6 +82,7 @@ class SqlRaceRepository(
                 race.target_time_minutes
             )
             database_race.start_time = race.start_time
+            database_race.race_role = race.race_role
 
             database_race.status = race.status
 
@@ -570,6 +571,7 @@ class SqlRaceRepository(
             ranking=race.ranking,
             notes=race.notes,
             activity_id=race.activity_id,
+            race_role=race.race_role,
         )
 
     @staticmethod

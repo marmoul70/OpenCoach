@@ -9,6 +9,7 @@ Il ne génère aucune séance et ne choisit aucune modalité sportive.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 from enum import StrEnum
 
 from opencoach.planning.weekly.training_envelope import (
@@ -24,6 +25,27 @@ class RecoveryTrigger(StrEnum):
     FATIGUE = "fatigue"
     EVENT = "event"
     PHASE_TRANSITION = "phase_transition"
+
+
+# Une course dans les trois semaines (semaine en cours, suivante ou celle
+# d'après) : la semaine d'avant-course et la course servent de décharge,
+# comme chez un coach. Pas de semaine allégée planifiée en plus.
+RACE_UNLOAD_DAYS = 20
+
+
+def race_ahead(week_start: date, race_dates: tuple[date, ...]) -> bool:
+    """Vrai si une course tombe dans cette semaine ou les deux suivantes."""
+
+    return any(
+        0 <= (race_date - week_start).days <= RACE_UNLOAD_DAYS
+        for race_date in race_dates
+    )
+
+
+def race_just_done(week_start: date, race_dates: tuple[date, ...]) -> bool:
+    """Vrai si une course a eu lieu la semaine précédente."""
+
+    return any(-7 <= (race_date - week_start).days <= -1 for race_date in race_dates)
 
 
 @dataclass(frozen=True, slots=True)

@@ -419,6 +419,9 @@ class WeeklyPlanningContextBuilder:
                             tuple(race.date for race in context.training_races),
                         )
                     ),
+                    training_race_dates=tuple(
+                        race.date for race in context.training_races
+                    ),
                     target_race_date=(
                         target_race_date
                     ),

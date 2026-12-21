@@ -111,6 +111,7 @@ export const RACE_TOPICS: HelpTopic[] = [
     ],
     tips: [
       'Tu sais déjà que tu ne prendras pas le départ ? « ⋯ » puis « Résultat » : le coach ne prévoit plus cette course et refait ta semaine.',
+      'Dans le plan de course, la FC à ne pas dépasser en montée reste sous ton seuil (haut de la zone 3) dès que la course dure plus de 3 h, objectif compris : des montées au seuil répétées pendant des heures vident les réserves.',
       'Les temps de passage se calent sur ta vraie allure en montée et en descente dès 3 sorties en relief avec le détail de la montre.',
       'Sur une course d’au moins 2 h 30, ils tiennent aussi compte de ton ralentissement habituel en deuxième moitié, mesuré dès 3 sorties d’au moins 2 h 30.',
       'Pour le matériel obligatoire, seul le règlement de la course fait foi.',

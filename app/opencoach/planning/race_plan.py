@@ -150,7 +150,7 @@ def build_race_plan(
         section
         for section in (
             _strategy_section(race, recommended, primary),
-            _intensity_section(race, primary),
+            _intensity_section(race, primary, planned_minutes),
             _nutrition_section(race, planned_minutes, products_plan),
             _equipment_section(race, planned_minutes),
             _countdown_section(race, today),
@@ -296,9 +296,15 @@ def _strategy_section(
     return RacePlanSection(title="Stratégie", items=tuple(items))
 
 
+# Au-delà, même l'objectif se court sous le seuil : des montées au seuil
+# répétées pendant des heures vident les réserves bien avant l'arrivée.
+_THRESHOLD_CLIMBS_MAX_MINUTES = 180
+
+
 def _intensity_section(
     race: RacePlanInput,
     primary: bool,
+    planned_minutes: float | None = None,
 ) -> RacePlanSection | None:
     if race.zone_two_max_bpm is None:
         return None
@@ -306,9 +312,13 @@ def _intensity_section(
         f"Première heure sous {race.zone_two_max_bpm} bpm, même si "
         "tu te sens très bien.",
     ]
+    short_race = (
+        planned_minutes is not None
+        and planned_minutes <= _THRESHOLD_CLIMBS_MAX_MINUTES
+    )
     climb_cap = (
         race.zone_four_max_bpm
-        if primary and race.zone_four_max_bpm
+        if primary and short_race and race.zone_four_max_bpm
         else race.zone_three_max_bpm
     )
     if climb_cap:

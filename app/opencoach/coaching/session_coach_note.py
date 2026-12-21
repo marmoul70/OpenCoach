@@ -136,6 +136,9 @@ def build_coach_note(
     if summary is None and points:
         # Séance ratée ou en partie : la raison principale tient lieu de résumé.
         summary = points.pop(0).text
+    if reserve and status == "success" and goal.goal_type is GoalType.INTERVALS:
+        # Le résumé dit déjà la réserve : pas deux fois la même idée.
+        points = [point for point in points if point.tag != "reps_reserve"]
     shown = points[:MAX_POINTS]
     tags = sorted({point.tag for point in candidates if point.tag})
     if goal.goal_type is GoalType.INTERVALS and status == "success":

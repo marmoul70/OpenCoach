@@ -95,7 +95,9 @@ def test_fractionne_avec_reserve():
         facts=NoteFacts(repetitions=review, next_session=_session("aerobic_easy", 45, day=18, title="Endurance facile")),
     )
     assert note["headline"] == "Séance de seuil réussie, avec de la réserve."
-    assert note["points"][0].startswith("Tu as fini plus vite que tu n'as commencé")
+    assert note["summary"].startswith("La dernière répétition est la plus rapide")
+    # Le résumé dit déjà la réserve : le point ne la répète pas.
+    assert not any(point.startswith("Tu as fini plus vite") for point in note["points"])
     assert note["next_step"].startswith("Le prochain seuil sera un peu plus long")
     assert {"reps_reserve", "intervals_done"} <= set(note["tags"])
 

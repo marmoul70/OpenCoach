@@ -27,6 +27,10 @@ from opencoach.planning.trajectory.adjustment import (
 from opencoach.planning.weekly.load_progression import (
     calculate_weekly_load_target,
 )
+from opencoach.planning.trajectory.load_recovery_cycle import (
+    race_ahead,
+    race_just_done,
+)
 from opencoach.planning.weekly.volume_progression import (
     calculate_weekly_volume_target,
 )
@@ -44,6 +48,7 @@ def build_multi_week_trajectory(
     goal_duration_demand_minutes: float | None = None,
     phase_anchor_date: date | None = None,
     loading_weeks_since_recovery: int = 0,
+    race_dates: tuple[date, ...] = (),
 ) -> MultiWeekTrajectory:
     """Construit la courbe de progression jusqu'à une course cible.
 
@@ -76,6 +81,7 @@ def build_multi_week_trajectory(
             goal_duration_demand_minutes
         ),
         loading_weeks_since_recovery=loading_weeks_since_recovery,
+        race_dates=race_dates,
     )
 
 
@@ -88,8 +94,13 @@ def build_trajectory_from_phases(
     baseline_duration_minutes: float | None = None,
     goal_duration_demand_minutes: float | None = None,
     loading_weeks_since_recovery: int = 0,
+    race_dates: tuple[date, ...] = (),
 ) -> MultiWeekTrajectory:
     """Construit une trajectoire à partir d'une allocation de phases.
+
+    ``race_dates`` : courses de préparation. Pas de semaine allégée planifiée
+    dans les trois semaines avant (avant-course et course en tiennent lieu),
+    une semaine de récupération juste après.
 
     Les semaines de l'allocation antérieures à ``planning_date`` sont déjà
     passées : elles situent la semaine dans sa phase, sans être recalculées.
@@ -192,15 +203,20 @@ def build_trajectory_from_phases(
                 and specific_loading_weeks_remaining <= 2
             )
 
+            ahead = race_ahead(week_start, race_dates)
             recovery = decide_load_recovery(
                 phase=phase,
                 loading_weeks_since_recovery=(
                     loading_weeks_since_recovery
                 ),
+                event_requires_recovery=race_just_done(
+                    week_start, race_dates
+                ),
                 planned_recovery_allowed=(
                     phase_week_index > 1
                     and not next_week_starts_taper
                     and not preserve_short_specific_phase
+                    and not ahead
                 ),
             )
 
@@ -274,7 +290,9 @@ def build_trajectory_from_phases(
                         TrajectoryWeekType.LOADING
                     )
 
-                loading_weeks_since_recovery += 1
+                loading_weeks_since_recovery = (
+                    0 if ahead else loading_weeks_since_recovery + 1
+                )
 
             (
                 duration_reference_before,

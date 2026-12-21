@@ -951,6 +951,14 @@ bash ./scripts/maintenance/shellcheck.sh
    raccourcie comprise. Volume de pic stable d'un bloc à l'autre (≈ 6 h, plafond de la demande de l'objectif) : voulu, « le travail avant, ensuite on
    garde le niveau » ; la progression passe par les séances de qualité et les courses.
 
+124. ✅ Coaching relu en entier (version 1.48.5). **Trajectoire = programme** : la semaine en cours affichée est celle enregistrée
+   (`WeeklyTrainingPlan`) et le cycle repart d'elle (`api/coach.py`, `first_week_start`) ; les courses de préparation sont connues des deux
+   trajectoires (`race_dates`, `CurrentWeekCoachingInput.training_race_dates`) : pas de semaine allégée planifiée dans les trois semaines avant
+   (`race_ahead`), récupération la semaine d'après (`race_just_done`, déclencheur EVENT), cycle remis à zéro ; règles dans
+   `planning/trajectory/load_recovery_cycle.py`, reprises par `training_cycle.loading_weeks_before_race`. **Plan de course** : FC de montée sous le
+   seuil (haut de Z3) dès que la course dure plus de 3 h, objectif compris (`_THRESHOLD_CLIMBS_MAX_MINUTES`). **Débrief** : la réserve n'est plus
+   dite deux fois (résumé + point). Le renforcement n'a toujours pas de mot du coach (voulu : course à pied seulement).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -992,6 +992,16 @@ bash ./scripts/maintenance/shellcheck.sh
    (`week_cap_minutes`, `_apply_load_ramp_guard` dans `trajectory/service.py`, avant le plafond « Pas le temps ») ; sortie longue ≤ 45 %
    du plafond ; sans effet sur une progression normale (vérifié par saison simulée).
 
+128. ✅ Estomac, chaleur et alternance (version 1.52.0, relecture « grand coach ») : **entraînement de l'estomac** (`gut_training_carbs`,
+   `race_carbs_per_hour` dans `personal_advice.py`) : sortie de 2 h ou plus avant une course longue (≥ 2 h 30 : 70 g/h, ≥ 4 h : 80 g/h),
+   50 g/h puis +8 g/h par sortie à pied d'au moins 1 h 50 des 10 dernières semaines (`fueled_long_runs`, lu sans doublon par
+   `personal_advice_context._fueled_long_runs`) ; une valeur notée par l'athlète dans Nutrition est gardée telle quelle. **Eau et sel selon
+   la température prévue** (`heat_extra` : < 8 °C moins d'eau, 18/24/28 °C +100–150/+200–300/+300–400 ml/h et +100/200/300 mg de sodium).
+   **Alternance du dernier bloc avant l'objectif** (`_alternate_specific_weeks` dans `trajectory/service.py`, spécifique, 2 à 8 semaines
+   avant, pas de course de préparation avant) : deux séances dures = semaine « intensité », sortie longue × 0,9 (`cap_long_run_slot`) ;
+   une seule (séance en courant au seuil 1, cycle de `trail_rotation`) = semaine « volume » ; la semaine du pic (`long_run_rehearsal`) n'est
+   jamais touchée. Week-end choc : seulement avec samedi et dimanche disponibles (expliqué dans l'aide du Plan).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

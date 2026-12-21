@@ -99,6 +99,9 @@ class FuelNeeds:
     carbs_g: tuple[int, int]
     fluids_l: tuple[float, float]
     sodium_mg: tuple[int, int]
+    # Entraînement de l'estomac : glucides par heure visés aujourd'hui et le
+    # jour de la course (None hors préparation d'une course longue).
+    gut_training: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,6 +123,9 @@ class AthleteAdviceContext:
     # FC de récupération après l'effort (COROS), comparée à l'habitude.
     recovery_heart_rate: RecoverySummary | None = None
     stocked_products: tuple[StockedProduct, ...] = ()
+    # Sorties d'au moins 1 h 50 des 10 dernières semaines : chacune habitue
+    # un peu plus l'estomac à manger en courant.
+    fueled_long_runs: int = 0
 
 
 UPHILL_TYPES = frozenset(
@@ -417,17 +423,72 @@ def fuel_needs(
         context.carbohydrates_per_hour,
         _DEFAULT_CARBS_LONG if minutes >= 120 else _DEFAULT_CARBS_MEDIUM,
     )
+    gut = gut_training_carbs(context) if minutes >= 120 else None
+    if gut is not None:
+        carbs = (gut[0] - 5, gut[0] + 5)
     fluids = _range_or_default(context.fluids_per_hour, _DEFAULT_FLUIDS_ML)
-    if context.weather and context.weather.max_temperature_c >= 22:
-        fluids = (fluids[0] + 150, fluids[1] + 250)
     sodium = _range_or_default(context.sodium_per_hour, _DEFAULT_SODIUM_MG)
+    if context.weather is not None:
+        water, salt = heat_extra(context.weather.max_temperature_c)
+        fluids = (max(300, fluids[0] + water[0]), fluids[1] + water[1])
+        sodium = (sodium[0] + salt, sodium[1] + salt)
 
     return FuelNeeds(
         minutes=minutes,
         carbs_g=(_round_to(carbs[0] * fed_hours, 5), _round_to(carbs[1] * fed_hours, 5)),
         fluids_l=(fluids[0] * hours / 1000, fluids[1] * hours / 1000),
         sodium_mg=(_round_to(sodium[0] * hours, 50), _round_to(sodium[1] * hours, 50)),
+        gut_training=gut,
     )
+
+
+# Entraînement de l'estomac (Jeukendrup 2017, Costa 2017) : on part de
+# 50 g/h et chaque longue sortie ajoute 8 g/h, jusqu'à la valeur de course.
+# Une valeur notée par l'athlète est sa tolérance connue : gardée telle quelle.
+GUT_START_CARBS = 50
+GUT_STEP_CARBS = 8
+
+
+def race_carbs_per_hour(context: AthleteAdviceContext) -> int | None:
+    """Glucides par heure visés le jour de la prochaine course longue."""
+
+    race = context.next_race
+    if race is None or not race.distance_km:
+        return None
+    minutes = race.target_time_minutes or (
+        (race.distance_km + (race.elevation_gain_m or 0) / 100) / 8 * 60
+    )
+    if minutes >= 240:
+        return 80
+    if minutes >= 150:
+        return 70
+    return None
+
+
+def gut_training_carbs(context: AthleteAdviceContext) -> tuple[int, int] | None:
+    """(aujourd'hui, jour de la course) en g/h, ou None."""
+
+    if context.carbohydrates_per_hour:
+        return None
+    race = race_carbs_per_hour(context)
+    if race is None:
+        return None
+    today = min(race, GUT_START_CARBS + GUT_STEP_CARBS * context.fueled_long_runs)
+    return (int(round(today / 5) * 5), race)
+
+
+def heat_extra(max_temperature_c: float) -> tuple[tuple[int, int], int]:
+    """Eau (ml/h, bornes) et sodium (mg/h) à ajouter selon la chaleur prévue."""
+
+    if max_temperature_c >= 28:
+        return (300, 400), 300
+    if max_temperature_c >= 24:
+        return (200, 300), 200
+    if max_temperature_c >= 18:
+        return (100, 150), 100
+    if max_temperature_c < 8:
+        return (-100, -150), 0
+    return (0, 0), 0
 
 
 def _between(low: str, high: str) -> str:
@@ -459,6 +520,16 @@ def _nutrition_advice(
         "Commence à manger dès 30-45 min, "
         "puis par petites prises toutes les 20-30 min."
     )
+    if needs.gut_training is not None:
+        today_g, race_g = needs.gut_training
+        message += (
+            f" Entraîne ton estomac : vise {today_g} g de glucides par heure "
+            + (
+                "aujourd'hui, comme le jour de la course."
+                if today_g >= race_g
+                else f"aujourd'hui, un peu plus à chaque sortie longue, jusqu'à {race_g} g/h le jour de la course."
+            )
+        )
     race = context.next_race
     if (
         minutes >= 120

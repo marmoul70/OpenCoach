@@ -88,7 +88,9 @@ def test_long_run_gives_nutrition_totals_and_race_rehearsal() -> None:
 
     nutrition = advice["nutrition"].message
     assert "Sur 2 h 30" in nutrition
-    assert "120 à 150 g de glucides" in nutrition
+    # Premier palier de l'entraînement de l'estomac : 50 g/h sur 2 h.
+    assert "90 à 110 g de glucides" in nutrition
+    assert "vise 50 g de glucides par heure" in nutrition
     assert "Trail des Crêtes" in nutrition
     assert "Repères par défaut" in nutrition
     assert "finir en gardant de la marge" in advice["race"].message
@@ -281,3 +283,27 @@ def test_easy_session_is_never_swapped_for_an_easier_one() -> None:
     assert tired["form"].alert is True
     assert "plus facile" not in tired["form"].message
     assert "annule-la" in tired["form"].message
+
+
+def test_gut_training_climbs_with_each_long_run_up_to_race_value() -> None:
+    def advice(runs: int) -> str:
+        return by_category(
+            build_personal_advice(
+                session("long_endurance", minutes=150, day=date(2026, 12, 13)),
+                AthleteAdviceContext(next_race=RACE, fueled_long_runs=runs),
+                today=TODAY,
+            )
+        )["nutrition"].message
+
+    assert "vise 50 g" in advice(0)
+    assert "vise 65 g" in advice(2)
+    assert "comme le jour de la course" in advice(8)
+
+
+def test_heat_adds_water_and_salt() -> None:
+    from opencoach.coaching.personal_advice import heat_extra
+
+    assert heat_extra(30) == ((300, 400), 300)
+    assert heat_extra(20) == ((100, 150), 100)
+    assert heat_extra(12) == ((0, 0), 0)
+    assert heat_extra(4)[0][0] < 0

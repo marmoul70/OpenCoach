@@ -149,6 +149,8 @@ _NUTRITION_MINIMUM_MINUTES = 75
 # Une sortie facile brûle surtout des graisses : on ne mange qu'au-delà de 1 h 40.
 _EASY_NUTRITION_MINIMUM_MINUTES = 100
 _NO_FUEL_EASY_TYPES = frozenset({"aerobic_easy", "recovery", "return_to_running"})
+# Séances faciles : jamais d'inversion « avec une plus facile ».
+_GENTLE_TYPES = _NO_FUEL_EASY_TYPES
 
 # Vitesse au sol en côte à 6-10 %, effort soutenu, en fraction de la VMA.
 _UPHILL_SPEED_RATIO = (0.50, 0.65)
@@ -656,6 +658,31 @@ def _form_advice(
             message=(
                 "Tu as signalé être malade : annule la séance ou "
                 "inverse-la avec une plus facile. On reprend quand ça va mieux."
+            ),
+            alert=True,
+        )
+
+    # Séance facile : il n'existe pas plus facile. Une fatigue de charge seule
+    # ne la remet pas en cause, elle aide à récupérer ; sinon, annuler reste
+    # possible, jamais « inverser avec une plus facile ».
+    if session.type in _GENTLE_TYPES and (tired or sore or overloaded):
+        if not tired and not sore:
+            return PersonalAdvice(
+                category="form",
+                title="Ta forme",
+                message=(
+                    "Ta fatigue récente dépasse ta forme de fond : cette "
+                    "séance facile est justement ce qu'il faut. Reste "
+                    "vraiment à l'aise, sans regarder l'allure."
+                ),
+            )
+        reason = "Tu as signalé une douleur" if sore else "Tu as signalé peu d'énergie"
+        return PersonalAdvice(
+            category="form",
+            title="Ta forme",
+            message=(
+                f"{reason} : garde-la très facile, ou annule-la si ça "
+                "ne passe pas dès les premières minutes."
             ),
             alert=True,
         )

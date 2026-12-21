@@ -285,8 +285,12 @@ def _build_analysis(
         return (
             "En tenant compte de la charge déjà réalisée "
             "et des séances encore prévues, ta semaine "
-            f"finit à {abs(gap_percent):.0f} % près de la cible. "
-            "La trajectoire actuelle est cohérente. "
+            + (
+                "finit pile sur la cible. "
+                if abs(gap_percent) < 0.5
+                else f"finit à {abs(gap_percent):.0f} % près de la cible. "
+            )
+            + "La trajectoire actuelle est cohérente. "
             + history_note
         )
 

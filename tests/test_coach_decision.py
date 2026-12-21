@@ -122,3 +122,40 @@ def test_le_ressenti_ne_suffit_pas_si_la_recuperation_est_basse_ou_le_ressenti_m
     assert _decide_with(_readiness_lone_resting_hr(recovery=60.0), good).action == "caution"
     assert _decide_with(_readiness_lone_resting_hr(), middling).action == "caution"
     assert _decide_with(_readiness_lone_resting_hr(), None).action == "caution"
+
+
+def _easy(score, *signals):
+    from opencoach.readiness import ReadinessSignal  # noqa: F401
+
+    return decide_training_session(
+        session=TrainingSession(
+            id=None, date=date(2026, 12, 22), type="aerobic_easy", sport_type="Run",
+            title="Endurance facile", description="", duration_minutes=50, intensity="easy",
+        ),
+        readiness=DailyReadiness(
+            score=score, level="moderate", signals=signals, warning_count=len(signals),
+            critical_count=0, training_constraints=(), fitness_ctl=40.0, fatigue_atl=55.0,
+            training_balance=-15.0,
+        ),
+        thresholds=load_threshold_settings().coach_decision,
+    )
+
+
+def test_seance_facile_gardee_quand_la_forme_est_moyenne():
+    from opencoach.readiness import ReadinessSignal
+
+    decision = _easy(
+        60.0,
+        ReadinessSignal(metric="hrv", level="warning", reason=""),
+        ReadinessSignal(metric="training_load", level="warning", reason=""),
+    )
+    assert decision.action == "keep"
+    assert "séance facile" in decision.reason
+    assert decision.reason.startswith("Ta VFC est sous ta norme")
+
+
+def test_seance_facile_surveillee_si_l_athlete_signale_quelque_chose_ou_forme_basse():
+    from opencoach.readiness import ReadinessSignal
+
+    assert _easy(60.0, ReadinessSignal(metric="pain", level="warning", reason="")).action == "caution"
+    assert _easy(40.0, ReadinessSignal(metric="hrv", level="critical", reason="")).action == "caution"

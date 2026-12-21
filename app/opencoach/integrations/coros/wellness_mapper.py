@@ -451,7 +451,8 @@ def map_coros_wellness_report(
     result: list[WellnessDay] = []
     # « Resting HR: 52 bpm », devenu « Resting HR (current): 52 bpm » le 2026-12-17.
     header_resting_hr = re.search(r"Resting HR(?:\s*\(current\))?:\s*(\d+)\s*bpm", text, re.IGNORECASE)
-    header_hrv_baseline = re.search(r"HRV Baseline:\s*(\d+(?:\.\d+)?)\s*ms", text, re.IGNORECASE)
+    # « HRV Baseline » de l'en-tête n'est pas la norme du jour : elle vient du
+    # rapport VFC (« Baseline », avec la plage normale), qu'elle écrasait.
 
     for day, block in entries:
         values: dict[str, Any] = {}
@@ -504,8 +505,6 @@ def map_coros_wellness_report(
             if day == fallback_date:
                 if header_resting_hr:
                     values["restingHeartRate"] = int(header_resting_hr.group(1))
-                if header_hrv_baseline:
-                    values["hrvBaseline"] = float(header_hrv_baseline.group(1))
 
         elif category == "sleep":
             score = re.search(r"Sleep Score:\s*(\d+(?:\.\d+)?)", block, re.IGNORECASE)

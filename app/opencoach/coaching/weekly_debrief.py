@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from datetime import date
 from enum import StrEnum
 
+from opencoach.training.session_execution.readable import readable_minutes
+
 
 class WeeklyDebriefVerdict(StrEnum):
     """Verdict synthétique d'une semaine d'entraînement terminée."""
@@ -490,11 +492,11 @@ def build_weekly_debrief(
         f"{facts.planned_sessions}"
         + (f", plus {extra_sessions} en plus" if extra_sessions else "")
         + ". "
-        f"Temps réalisé : {facts.actual_duration_minutes} min sur "
-        f"{facts.planned_duration_minutes} min prévues "
+        f"Temps réalisé : {readable_minutes(facts.actual_duration_minutes)} sur "
+        f"{readable_minutes(facts.planned_duration_minutes)} prévues "
         f"({_format_ratio(duration_ratio)}). "
-        f"Charge réalisée : {facts.actual_load:.1f} sur "
-        f"{facts.planned_load:.1f} prévue "
+        f"Charge réalisée : {facts.actual_load:.0f} sur "
+        f"{facts.planned_load:.0f} prévue "
         f"({_format_ratio(load_ratio)})."
     )
 

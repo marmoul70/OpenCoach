@@ -281,6 +281,6 @@ def test_analysis_exposes_objective_week_numbers() -> None:
     )
 
     assert "4/5" in result.analysis
-    assert "274 min" in result.analysis
-    assert "300 min" in result.analysis
-    assert "280.0" in result.analysis
+    assert "4 h 34" in result.analysis
+    assert "5 h prévues" in result.analysis
+    assert "280 sur 300" in result.analysis

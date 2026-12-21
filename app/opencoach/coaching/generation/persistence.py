@@ -159,9 +159,20 @@ class WeeklyTrainingPersistenceService:
             and getattr(current_plan, "volume_decision", None) == "reduced"
         )
 
+        # Semaine refaite à la demande de l'athlète (volume) : le plan du coach
+        # passe d'abord ; une séance déplacée est reprise par la séance du même
+        # type (son jour gardé si possible), sinon retirée.
+        redo = reduced or VOLUME_CHANGE.get()
+        adoptions = (
+            _plan_adoptions(week, existing_sessions, generated_planning_keys)
+            if redo
+            else {}
+        )
+
         _remove_obsolete_generated_sessions(
             repository=self.repository,
-            reduced_week=reduced,
+            reduced_week=redo,
+            keep_ids={session.id for session in adoptions.values()},
             athlete_profile_id=(
                 athlete_profile_id
             ),
@@ -214,6 +225,9 @@ class WeeklyTrainingPersistenceService:
                 planning_key=planning_key,
             )
 
+            if existing is None:
+                existing = adoptions.get(planning_key)
+
             if (
                 existing is not None
                 and reconcile_from_date is not None
@@ -251,15 +265,22 @@ class WeeklyTrainingPersistenceService:
             # Séance échangée ou déplacée par l'athlète : son choix est conservé.
             # Semaine réduite ou remise en entier : une séance déplacée garde sa
             # date, mais prend la durée recalculée pour le temps choisi.
-            keep_date_only = (
-                (reduced or VOLUME_CHANGE.get())
+            # Si le coach a besoin de ce jour pour une autre séance, elle
+            # reprend la place prévue par le coach : jamais deux séances
+            # de course le même jour.
+            redo_move = (
+                redo
                 and existing is not None
                 and is_athlete_move(existing)
                 and not is_athlete_swap(existing)
             )
+            release_move = redo_move and _day_needed_elsewhere(
+                week.sessions, generated, existing.date
+            )
+            keep_date_only = redo_move and not release_move
             if (
                 existing is not None
-                and not keep_date_only
+                and not redo_move
                 and (is_athlete_swap(existing) or is_athlete_move(existing))
             ):
                 persisted.append(existing)
@@ -280,7 +301,7 @@ class WeeklyTrainingPersistenceService:
             if keep_date_only:
                 mapped = _at_athlete_date(mapped, existing)
 
-            if existing is None and _duplicates_athlete_move(
+            if existing is None and not redo and _duplicates_athlete_move(
                 mapped,
                 existing_sessions=existing_sessions,
                 generated_planning_keys=generated_planning_keys,
@@ -380,6 +401,53 @@ def _find_existing_session(
 
     return matching[0]
 
+def _plan_adoptions(week, existing_sessions, generated_planning_keys) -> dict:
+    """Créneau du nouveau plan → séance déplacée du même type à reprendre."""
+
+    by_key = {session.planning_key for session in existing_sessions}
+    orphans = sorted(
+        (
+            session
+            for session in existing_sessions
+            if session.status == "planned"
+            and is_athlete_move(session)
+            and not is_athlete_swap(session)
+            and session.planning_key not in generated_planning_keys
+        ),
+        key=lambda session: session.date,
+    )
+    adoptions: dict = {}
+    for generated in week.sessions:
+        key = build_planning_key(week_start=week.week_start, slot_id=generated.slot_id)
+        if key in by_key:
+            continue
+        session_type = generated_session_to_training_session(
+            generated, planning_key=key, existing_id=None
+        ).type
+        match = next((s for s in orphans if s.type == session_type), None)
+        if match is not None:
+            orphans.remove(match)
+            adoptions[key] = match
+    return adoptions
+
+
+def _is_strength(slot_id: str) -> bool:
+    return "strength" in slot_id
+
+
+def _day_needed_elsewhere(sessions, generated, day: date) -> bool:
+    """Une autre séance de course du plan tombe le jour choisi par l'athlète."""
+
+    if _is_strength(generated.slot_id):
+        return False
+    return any(
+        other.date == day
+        and other.slot_id != generated.slot_id
+        and not _is_strength(other.slot_id)
+        for other in sessions
+    )
+
+
 # Posé par « Pas le temps de tout faire ? » pendant que la semaine est refaite.
 VOLUME_CHANGE: ContextVar[bool] = ContextVar("volume_change", default=False)
 
@@ -413,6 +481,7 @@ def _remove_obsolete_generated_sessions(
     generated_planning_keys: set[str],
     reconcile_from_date: date | None = None,
     reduced_week: bool = False,
+    keep_ids: set | None = None,
 ) -> None:
     """Supprime les anciennes séances générées devenues obsolètes.
 
@@ -425,14 +494,19 @@ def _remove_obsolete_generated_sessions(
     """
 
     for session in existing_sessions:
+        if keep_ids and session.id in keep_ids:
+            continue
         # Conserver les séances référencées dans le calendrier COROS :
         # l'API actuelle ne propose pas de suppression distante confirmée.
         # Leur retirer l'identifiant local créerait une copie orpheline.
-        if session.coros_workout_id is not None or session.coros_sync_status in {
+        # Semaine réduite par l'athlète : elle est annulée (à retirer de la
+        # montre, comme toute annulation) pour tenir dans son temps.
+        on_watch = session.coros_workout_id is not None or session.coros_sync_status in {
             "pending",
             "synced",
             "unknown",
-        }:
+        }
+        if on_watch and not reduced_week:
             continue
 
         if (
@@ -464,6 +538,13 @@ def _remove_obsolete_generated_sessions(
                 "Une séance existante sans identifiant "
                 "ne peut pas être réconciliée."
             )
+
+        if on_watch:
+            repository.save_session(
+                athlete_profile_id,
+                replace(session, status="skipped"),
+            )
+            continue
 
         repository.delete_session(
             athlete_profile_id,

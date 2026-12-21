@@ -19,13 +19,15 @@ from opencoach.planning.readiness.race_readiness import (
 )
 from opencoach.planning.weekly.training_envelope import TrainingPhase
 
-# Course longue : trois semaines de développement, trois semaines
-# spécifiques, puis l'affûtage (dernière semaine et semaine de course).
+# Course longue : trois semaines de développement, quatre semaines
+# spécifiques, puis l'affûtage de la semaine de course seulement : une course
+# de préparation ne coûte pas deux semaines légères, le travail continue
+# jusqu'à elle et le niveau est gardé entre les courses.
 # Course courte : moitié moins, sans affûtage.
 _LONG_RACE_MINUTES = 150.0
 _LONG_RACE_WEEKS = (4, 7)
 _SHORT_RACE_WEEKS = (2, 4)
-_TAPER_WEEKS = 1
+_TAPER_WEEKS = 0
 # Sortie longue récente minimale, rapportée à celle visée pour la course.
 _MIN_CAPACITY_SHARE = 0.45
 

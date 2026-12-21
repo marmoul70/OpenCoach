@@ -1,0 +1,80 @@
+/**
+ * « Rythme de la charge » : charge des 7 derniers jours face à ton habitude
+ * (ACWR = ATL / CTL, zone sûre de 0,8 à 1,3) et monotonie de la semaine.
+ */
+
+import { MessageCircle } from 'lucide-react'
+import { useEffect, useState } from 'react'
+
+import { NormBar, type NormTone } from '../../../components/charts/NormBar'
+import { fetchLoadMonitoring, type LoadMonitoring } from './loadMonitoringApi'
+
+const SCALE = { min: 0.4, max: 2, low: 0.8, high: 1.3 }
+
+const TONE: Record<LoadMonitoring['acwr_level'], NormTone> = {
+  low: 'normal',
+  ok: 'normal',
+  high: 'warning',
+  danger: 'critical',
+  unknown: 'normal',
+}
+
+const LABEL: Record<LoadMonitoring['acwr_level'], string> = {
+  low: 'Plus bas que d’habitude',
+  ok: 'Au bon rythme',
+  high: 'Hausse rapide',
+  danger: 'Trop vite',
+  unknown: '',
+}
+
+function decimal(value: number): string {
+  return value.toFixed(2).replace('.', ',')
+}
+
+export function LoadMonitoringCard() {
+  const [data, setData] = useState<LoadMonitoring | null>(null)
+
+  useEffect(() => {
+    let active = true
+    fetchLoadMonitoring()
+      .then(value => { if (active) setData(value) })
+      .catch(() => { if (active) setData(null) })
+    return () => { active = false }
+  }, [])
+
+  if (!data) return null
+
+  return (
+    <section aria-label="Rythme de la charge" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+      <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Rythme de la charge</h2>
+      <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
+        Ta charge des 7 derniers jours face à ton habitude des 6 dernières semaines. Entre 0,8 et 1,3, tu progresses sans trop de risque.
+      </p>
+
+      {data.acwr !== null && (
+        <div className="mt-4">
+          <p className="flex items-baseline justify-between gap-3">
+            <span className="text-[28px] font-bold tabular-nums text-[var(--oc-text)]">{decimal(data.acwr)}</span>
+            <span className="text-[14px] font-semibold text-[var(--oc-text-secondary)]">{LABEL[data.acwr_level]}</span>
+          </p>
+          <div className="mt-2"><NormBar scale={SCALE} value={data.acwr} tone={TONE[data.acwr_level]} /></div>
+          <p className="mt-1 flex justify-between text-[13px] tabular-nums text-[var(--oc-muted)]">
+            <span>0,8</span><span>1,3</span>
+          </p>
+        </div>
+      )}
+
+      <p className="mt-3 flex items-start gap-2 rounded-[14px] bg-[var(--oc-accent-soft)] px-3 py-2.5 text-[14px] text-[var(--oc-text)]">
+        <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+        {data.message}
+      </p>
+
+      {data.monotony !== null && (
+        <p className="mt-3 text-[14px] text-[var(--oc-text-secondary)]">
+          Monotonie de la semaine : <strong className="tabular-nums text-[var(--oc-text)]">{decimal(data.monotony)}</strong>
+          {data.monotony_high ? ' — au-dessus de 2, tes jours se ressemblent trop.' : ' — tes jours durs et faciles alternent bien.'}
+        </p>
+      )}
+    </section>
+  )
+}

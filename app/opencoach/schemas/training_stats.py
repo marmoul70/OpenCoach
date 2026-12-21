@@ -127,3 +127,16 @@ class EnduranceResponse(BaseModel):
     recent_percent: float | None = None
     previous_percent: float | None = None
     message: str | None = None
+
+
+class LoadMonitoringResponse(BaseModel):
+    """Charge aiguë / chronique (ACWR) et monotonie des 7 derniers jours."""
+
+    acwr: float | None
+    acwr_level: str
+    monotony: float | None
+    monotony_high: bool
+    strain: float | None
+    message: str
+    ctl: float | None
+    atl: float | None

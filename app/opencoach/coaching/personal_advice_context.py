@@ -391,3 +391,9 @@ def _default_forecast(latitude: float, longitude: float) -> WeatherForecast:
         longitude=longitude,
         forecast_days=_WEATHER_HORIZON_DAYS + 1,
     )
+
+
+def latest_form(db: Session, athlete_profile_id, today: date) -> tuple[float | None, float | None]:
+    """CTL/ATL les plus récentes (COROS d'abord)."""
+
+    return _latest_form(db, athlete_profile_id, today)

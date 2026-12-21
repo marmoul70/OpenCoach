@@ -982,6 +982,16 @@ bash ./scripts/maintenance/shellcheck.sh
    `_countdown_section`). Changer le rôle d'une course proche refait la semaine (`_start_changed`). Sortie rythme bornée à 55–75 min comme tout
    seuil 1 (`SV1_MIN_MINUTES`, `SV1_MAX_MINUTES`).
 
+127. ✅ Suivi de la charge et VFC (version 1.51.0, relecture « grand coach ») : **VFC jugée sur 7 jours** (Plews, Altini) :
+   `ReadinessComparison.hrv_week` (moyenne des 7 dernières nuits, 4 au moins, `compare_with_baseline(…, recent_days)` lu dans l'historique
+   déjà chargé par `readiness/service.py`) décide du niveau ; une nuit critique dans une semaine normale = `warning` ; note de la mesure =
+   ¾ semaine + ¼ nuit. **ACWR et monotonie** (`training/load_monitoring.py`, règles pures) : ATL / CTL (0,8–1,3 sûr, > 1,5 trop vite,
+   Gabbett), monotonie de Foster sur 7 jours (> 2 = jours trop semblables), `GET /api/training-stats/load-monitoring` (CTL/ATL de
+   `personal_advice_context.latest_form`, charges du jour de `DailyTrainingLoadService`), carte « Rythme de la charge » dans Forme
+   (`health/LoadMonitoring/`). **Garde-fou** : une semaine prévue ne dépasse jamais 1,3 × la moyenne des 4 dernières semaines
+   (`week_cap_minutes`, `_apply_load_ramp_guard` dans `trajectory/service.py`, avant le plafond « Pas le temps ») ; sortie longue ≤ 45 %
+   du plafond ; sans effet sur une progression normale (vérifié par saison simulée).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

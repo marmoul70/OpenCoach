@@ -436,9 +436,14 @@ def test_readiness_service_detects_degraded_recovery() -> None:
     current.sleep_seconds = 4 * 3600
     current.sleep_score = 40.0
 
+    # VFC basse depuis plusieurs nuits : la moyenne des 7 jours l'est aussi.
+    history = create_history()
+    for day in history[:4]:
+        day.hrv = 33.0
+
     repository = FakeWellnessRepository(
         current=current,
-        history=create_history(),
+        history=history,
     )
 
     service = create_service(
@@ -867,3 +872,31 @@ def test_readiness_uses_previous_night_when_today_only_has_load():
     assert all(
         signal.level != "unavailable" for signal in result.readiness.signals
     )
+
+
+def test_one_low_night_in_a_normal_week_is_only_a_warning() -> None:
+    """VFC jugée sur 7 jours (Plews, Altini) : une nuit basse ne suffit pas."""
+
+    current = create_current_day()
+    current.hrv = 35.0
+
+    repository = FakeWellnessRepository(current=current, history=create_history())
+    result = create_service(repository).calculate(uuid4(), TARGET_DATE)
+
+    hrv = next(signal for signal in result.readiness.signals if signal.metric == "hrv")
+    assert hrv.level == "warning"
+    assert "7 derniers jours" in hrv.reason
+
+
+def test_low_week_is_seen_even_after_a_good_night() -> None:
+    current = create_current_day()
+    current.hrv = 50.0
+    history = create_history()
+    for day in history[:6]:
+        day.hrv = 34.0
+
+    repository = FakeWellnessRepository(current=current, history=history)
+    result = create_service(repository).calculate(uuid4(), TARGET_DATE)
+
+    hrv = next(signal for signal in result.readiness.signals if signal.metric == "hrv")
+    assert hrv.level in {"warning", "critical"}

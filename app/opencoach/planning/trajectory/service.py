@@ -20,6 +20,10 @@ from __future__ import annotations
 
 from dataclasses import replace as _replace
 
+from opencoach.planning.readiness.weekly_vertical import (
+    easy_run_elevation,
+    weekly_elevation_target,
+)
 from opencoach.planning.readiness.race_phase import resolve_race_phase
 from opencoach.planning.readiness.race_readiness import (
     RaceReadinessGoal,
@@ -31,6 +35,7 @@ from opencoach.planning.weekly.trail_rotation import (
 )
 from opencoach.planning.weekly.variety_rotation import (
     apply_sv1_rotation,
+    add_strides,
     apply_weekend_shock,
     is_long_trail,
 )
@@ -621,6 +626,8 @@ def build_current_week_coaching(
 
     coaching = _apply_sv1_rotation(coaching)
 
+    coaching = _add_strides(coaching)
+
     coaching = _protect_long_run_eve(
         coaching, available_days=input_data.available_days
     )
@@ -830,6 +837,19 @@ def _apply_race_readiness(
             available_days=input_data.available_days,
         )
 
+    weekly_vertical, easy_vertical = _weekly_vertical(
+        focus=focus,
+        slots=slots,
+        phase=envelope.phase,
+        target_duration=target_duration,
+        long_run_elevation=readiness.long_run_elevation_gain_m,
+        light_week=(
+            readiness.race_week
+            or envelope.week_type is not _TrajectoryWeekType.LOADING
+        ),
+        race_week=readiness.race_week,
+    )
+
     return _replace(
         coaching,
         envelope=_replace(
@@ -837,6 +857,8 @@ def _apply_race_readiness(
             session_slots=slots,
             long_endurance_reference_minutes=long_reference,
             target_duration_minutes=target_duration,
+            weekly_elevation_target_m=weekly_vertical,
+            easy_run_elevation_gain_m=easy_vertical,
             long_run_elevation_gain_m=(
                 readiness.long_run_elevation_gain_m
             ),
@@ -847,6 +869,61 @@ def _apply_race_readiness(
             notes=envelope.notes + notes,
         ),
     )
+
+
+# Footing sans durée connue à ce stade : durée habituelle.
+_EASY_RUN_DEFAULT_MINUTES = 45
+
+
+def _weekly_vertical(
+    *,
+    focus,
+    slots,
+    phase,
+    target_duration,
+    long_run_elevation,
+    light_week: bool,
+    race_week: bool,
+):
+    """D+ de la semaine en préparation trail, et sa part pour chaque footing."""
+
+    if race_week or not target_duration or not is_trail_race(
+        distance_km=focus.distance_km,
+        elevation_gain_m=focus.elevation_gain_m,
+    ):
+        return None, None
+    weekly = weekly_elevation_target(
+        focus,
+        running_minutes=target_duration,
+        phase=phase,
+        light_week=light_week,
+    )
+    easy = tuple(
+        float(
+            slot.intent.duration_max_minutes
+            or slot.duration_available_minutes
+            or _EASY_RUN_DEFAULT_MINUTES
+        )
+        for slot in slots
+        if slot.intent.primary_stimulus is _TrainingStimulus.AEROBIC_EASY
+    )
+    hills = sum(
+        1 for slot in slots
+        if slot.intent.primary_stimulus in _HILL_STIMULI
+    )
+    return weekly, easy_run_elevation(
+        weekly_target_m=weekly,
+        long_run_elevation_m=long_run_elevation,
+        hill_sessions=hills,
+        easy_runs_minutes=easy,
+    )
+
+
+_HILL_STIMULI = frozenset({
+    _TrainingStimulus.UPHILL_STRENGTH,
+    _TrainingStimulus.UPHILL_STRENGTH_ENDURANCE,
+    _TrainingStimulus.UPHILL_THRESHOLD,
+})
 
 
 # Affûtage : durées maximales d'un footing et de la séance de rappel.
@@ -975,6 +1052,20 @@ def _limit_return_week(coaching):
 
 # Part maximale de la sortie longue dans une semaine plafonnée.
 _CAPPED_WEEK_LONG_RUN_SHARE = 0.45
+
+
+def _add_strides(coaching):
+    """Un footing par semaine de travail finit par des lignes droites."""
+
+    envelope = coaching.envelope
+    slots = add_strides(
+        envelope.session_slots,
+        phase=envelope.phase,
+        light_week=envelope.week_type is not _TrajectoryWeekType.LOADING,
+    )
+    if slots == envelope.session_slots:
+        return coaching
+    return _replace(coaching, envelope=_replace(envelope, session_slots=slots))
 
 
 def _apply_sv1_rotation(coaching):

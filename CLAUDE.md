@@ -959,6 +959,19 @@ bash ./scripts/maintenance/shellcheck.sh
    seuil (haut de Z3) dès que la course dure plus de 3 h, objectif compris (`_THRESHOLD_CLIMBS_MAX_MINUTES`). **Débrief** : la réserve n'est plus
    dite deux fois (résumé + point). Le renforcement n'a toujours pas de mot du coach (voulu : course à pied seulement).
 
+125. ✅ Plan relu comme un grand coach, 1er lot (version 1.49.0, demande de l'athlète) : **deux séances dures par semaine au plus**
+   (seuil 2, VMA, côtes, descentes ; le seuil 1 ne compte **pas** comme dur, sortie longue à blocs SV1 comprise : demande de l'athlète,
+   déjà garanti par `maximum_quality_exposures`). **Trail : toute la gamme** (demande de l'athlète : « pour apprendre à courir longtemps »),
+   la séance en courant tourne sur trois semaines (`trail_rotation.running_stimulus`, `_RUNNING_CYCLE` : développement VMA → seuil 2 →
+   sortie rythme SV1, spécifique seuil 2 → SV1 → VMA), à côté de la séance de relief ; « Sortie rythme 30/40 min » (un bloc) ajoutées à
+   `_SV1_VARIANTS`. **Lignes droites** : un footing par semaine de travail (base, développement, spécifique, ≥ 30 min) finit par 6 × 20 s
+   (`variety_rotation.add_strides`, `WeeklySessionIntentSlot.strides`, `STRIDES_TEXT`). **D+ de la semaine** en préparation trail
+   (`planning/readiness/weekly_vertical.py`, règles pures : ratio m/min de la course × 50/70/90 % en base/développement/spécifique, moitié
+   en semaine légère, rien en affûtage) ; la sortie longue et la côte (250 m) d'abord, le reste aux footings, ≤ 3,5 m/min de leur vraie
+   durée (`easy_run_elevation_gain_m` de l'enveloppe) ; « D+ prévus » dans le Plan (`plannedElevation` de `weekLoad.ts`). **Renforcement
+   par phase** (`_STRENGTH_MINUTES` de `phase_prescription.py`) : 35–45 min en base et développement, 20–30 min en spécifique ; aucun la
+   semaine de la course. Pas de débrief de renforcement (choix de l'athlète).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

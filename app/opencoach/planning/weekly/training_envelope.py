@@ -100,6 +100,9 @@ class WeeklyTrainingEnvelope:
     long_endurance_reference_minutes: float | None = None
     # Dénivelé conseillé pour la sortie longue (préparation des courses).
     long_run_elevation_gain_m: float | None = None
+    # Préparation trail : D+ visé sur la semaine et D+ de chaque footing.
+    weekly_elevation_target_m: float | None = None
+    easy_run_elevation_gain_m: float | None = None
     # Semaine de la sortie longue « pic » : répétition générale du jour J.
     long_run_rehearsal: bool = False
 

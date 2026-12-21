@@ -75,6 +75,33 @@ def sv1_week(week_start: date) -> bool:
     return week_start.isocalendar().week % 2 == 1
 
 
+# Lignes droites : sur un footing assez long, en semaine de travail.
+STRIDES_MIN_MINUTES = 30
+STRIDES_PHASES = frozenset({TrainingPhase.BASE, TrainingPhase.BUILD, TrainingPhase.SPECIFIC})
+
+
+def add_strides(
+    slots: tuple[WeeklySessionIntentSlot, ...],
+    *,
+    phase: TrainingPhase,
+    light_week: bool,
+) -> tuple[WeeklySessionIntentSlot, ...]:
+    """Un footing par semaine de travail finit par des lignes droites."""
+
+    if light_week or phase not in STRIDES_PHASES:
+        return slots
+    for index, slot in enumerate(slots):
+        if slot.intent.primary_stimulus is not TrainingStimulus.AEROBIC_EASY:
+            continue
+        longest = slot.intent.duration_max_minutes or slot.duration_available_minutes
+        if longest is not None and longest < STRIDES_MIN_MINUTES:
+            continue
+        updated = list(slots)
+        updated[index] = replace(slot, strides=True)
+        return tuple(updated)
+    return slots
+
+
 def apply_sv1_rotation(
     *,
     week_start: date,

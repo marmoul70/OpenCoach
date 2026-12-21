@@ -94,7 +94,19 @@ def _long_endurance_requirement(
     )
 
 
-def _strength_lower_body_requirement() -> TrainingStimulusRequirement:
+# Renforcement des jambes : séance solide en hiver (base et développement,
+# force et excentrique pour les descentes), entretien en phase spécifique.
+_STRENGTH_MINUTES = {
+    TrainingPhase.BASE: (35, 45),
+    TrainingPhase.BUILD: (35, 45),
+    TrainingPhase.SPECIFIC: (20, 30),
+}
+
+
+def _strength_lower_body_requirement(
+    phase: TrainingPhase | None = None,
+) -> TrainingStimulusRequirement:
+    minimum, maximum = _STRENGTH_MINUTES.get(phase, (15, 60))
     return TrainingStimulusRequirement(
         stimulus=TrainingStimulus.STRENGTH_LOWER_BODY,
         priority=StimulusPriority.SUPPORT,
@@ -103,8 +115,8 @@ def _strength_lower_body_requirement() -> TrainingStimulusRequirement:
         preferred_modalities=(
             TrainingModality.STRENGTH,
         ),
-        duration_min_minutes=15,
-        duration_max_minutes=60,
+        duration_min_minutes=minimum,
+        duration_max_minutes=maximum,
     )
 
 
@@ -198,7 +210,7 @@ def build_phase_stimulus_prescription(
             _long_endurance_requirement(
                 specificity=SpecificityLevel.LOW,
             ),
-            _strength_lower_body_requirement(),
+            _strength_lower_body_requirement(TrainingPhase.BASE),
             _strength_core_requirement(),
         )
 
@@ -209,7 +221,7 @@ def build_phase_stimulus_prescription(
             _long_endurance_requirement(
                 specificity=SpecificityLevel.MODERATE,
             ),
-            _strength_lower_body_requirement(),
+            _strength_lower_body_requirement(TrainingPhase.BUILD),
             _strength_core_requirement(),
         )
 
@@ -220,7 +232,7 @@ def build_phase_stimulus_prescription(
             _long_endurance_requirement(
                 specificity=SpecificityLevel.HIGH,
             ),
-            _strength_lower_body_requirement(),
+            _strength_lower_body_requirement(TrainingPhase.SPECIFIC),
             _strength_core_requirement(),
         )
 

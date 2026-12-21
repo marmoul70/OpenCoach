@@ -2,10 +2,12 @@
 
 - base : vitesse ou VMA, remplacée une semaine sur deux par de la force en
   côte (montées courtes et puissantes) ;
-- développement et spécifique : toujours une séance de seuil en courant, sur
-  terrain roulant, et une séance de relief (force-endurance en côte, seuil en
-  montée ou descentes techniques). Avec une seule séance de qualité, les deux
-  alternent une semaine sur deux.
+- développement et spécifique : une séance « en courant », sur terrain
+  roulant, qui tourne sur trois semaines entre seuil 2, VMA et sortie rythme
+  au seuil 1 (demande de l'athlète : toute la gamme d'intensités, aussi en
+  trail, pour apprendre à courir longtemps), et une séance de relief
+  (force-endurance en côte, seuil en montée ou descentes techniques). Avec
+  une seule séance de qualité, la séance en courant et le relief alternent.
 
 Les semaines allégées (récupération, affûtage) ne sont pas modifiées.
 Règles déterministes, aucun appel à un modèle de langage.
@@ -37,8 +39,43 @@ _LABELS = {
     TrainingStimulus.UPHILL_STRENGTH_ENDURANCE: "force-endurance en côte",
     TrainingStimulus.UPHILL_THRESHOLD: "seuil en montée",
     TrainingStimulus.DOWNHILL_SPECIFICITY: "descentes techniques",
-    TrainingStimulus.THRESHOLD: "seuil en courant, sur terrain roulant",
+    TrainingStimulus.THRESHOLD: "seuil 2 en courant, sur terrain roulant",
+    TrainingStimulus.VO2MAX: "VMA en courant",
+    TrainingStimulus.AEROBIC_ENDURANCE: "sortie rythme au seuil 1",
 }
+
+# Séance « en courant » de la semaine, sur un cycle de trois semaines.
+# Développement : la VMA d'abord, tant que la course est loin ; spécifique :
+# le seuil et l'allure longue d'abord, la VMA en entretien.
+_RUNNING_CYCLE = {
+    TrainingPhase.BUILD: (
+        TrainingStimulus.VO2MAX,
+        TrainingStimulus.THRESHOLD,
+        TrainingStimulus.AEROBIC_ENDURANCE,
+    ),
+    TrainingPhase.SPECIFIC: (
+        TrainingStimulus.THRESHOLD,
+        TrainingStimulus.AEROBIC_ENDURANCE,
+        TrainingStimulus.VO2MAX,
+    ),
+}
+
+
+def running_stimulus(phase: TrainingPhase, week_start: date) -> TrainingStimulus:
+    """Séance en courant de la semaine : seuil 2, VMA ou sortie rythme."""
+
+    cycle = _RUNNING_CYCLE.get(phase)
+    if cycle is None:
+        return TrainingStimulus.THRESHOLD
+    return cycle[week_start.isocalendar().week % len(cycle)]
+
+
+# Séances en courant, sur terrain roulant.
+_ROLLING_STIMULI = frozenset({
+    TrainingStimulus.THRESHOLD,
+    TrainingStimulus.VO2MAX,
+    TrainingStimulus.AEROBIC_ENDURANCE,
+})
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,12 +107,14 @@ def _quality_stimuli(
     phase: TrainingPhase,
     current: tuple[TrainingStimulus, ...],
     hill_week: bool,
+    running: TrainingStimulus = TrainingStimulus.THRESHOLD,
 ) -> tuple[TrainingStimulus, ...]:
     """Stimulus de chaque séance de qualité de la semaine.
 
     Un trail se court aussi sur les parties roulantes : en développement et
-    en spécifique, deux séances de qualité donnent toujours un seuil en
-    courant et une séance de relief. Avec une seule, on alterne.
+    en spécifique, deux séances de qualité donnent toujours une séance en
+    courant (seuil 2, VMA ou sortie rythme) et une séance de relief. Avec
+    une seule, on alterne.
     """
 
     if phase in {TrainingPhase.FOUNDATION, TrainingPhase.BASE}:
@@ -99,8 +138,8 @@ def _quality_stimuli(
         return current
 
     if len(current) == 1:
-        return (hill if hill_week else TrainingStimulus.THRESHOLD,)
-    return (TrainingStimulus.THRESHOLD, hill, *current[2:])
+        return (hill if hill_week else running,)
+    return (running, hill, *current[2:])
 
 
 def apply_trail_rotation(
@@ -133,6 +172,7 @@ def apply_trail_rotation(
         phase=phase,
         current=current,
         hill_week=hill_week,
+        running=running_stimulus(phase, week_start),
     )
     updated = list(slots)
     changes: list[TrainingStimulus] = []
@@ -169,7 +209,7 @@ def _with_stimulus(
         ),
         preferred_modalities=(
             (TrainingModality.RUNNING, TrainingModality.TRAIL_RUNNING)
-            if stimulus is TrainingStimulus.THRESHOLD
+            if stimulus in _ROLLING_STIMULI
             else (TrainingModality.TRAIL_RUNNING, TrainingModality.RUNNING)
         ),
         required_modalities=(),

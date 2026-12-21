@@ -672,12 +672,34 @@ def test_long_run_carries_elevation_target() -> None:
     assert "420 m de D+" in main[0].description
 
 
-def test_elevation_target_is_ignored_outside_long_run() -> None:
+def test_easy_run_takes_its_share_of_the_weekly_elevation() -> None:
+    """Préparation trail : le footing se fait sur sentier vallonné."""
+
     from dataclasses import replace
 
     request = replace(
         create_request(
             primary_stimulus=TrainingStimulus.AEROBIC_EASY,
+            minimum=40,
+            maximum=60,
+            available=60,
+            required_modalities=(),
+        ),
+        target_elevation_gain_m=150.0,
+    )
+
+    proposal = DeterministicSessionGenerator().generate_session(request=request)
+
+    main = [block for block in proposal.blocks if block.phase == "main"]
+    assert main[0].target_elevation_gain_meters == 150
+
+
+def test_elevation_target_is_ignored_for_quality_sessions() -> None:
+    from dataclasses import replace
+
+    request = replace(
+        create_request(
+            primary_stimulus=TrainingStimulus.THRESHOLD,
             minimum=40,
             maximum=60,
             available=60,
@@ -775,3 +797,24 @@ def test_easy_run_is_one_block_whatever_its_duration() -> None:
         assert [(b.phase, b.duration_minutes) for b in proposal.blocks] == [
             ("main", minutes)
         ]
+
+
+def test_easy_run_with_strides_says_so() -> None:
+    from dataclasses import replace
+
+    from opencoach.planning.sessions.generators.deterministic import STRIDES_TEXT
+
+    request = create_request(
+        primary_stimulus=TrainingStimulus.AEROBIC_EASY,
+        minimum=40,
+        maximum=60,
+        available=60,
+        required_modalities=(),
+    )
+    plain = DeterministicSessionGenerator().generate_session(request=request)
+    with_strides = DeterministicSessionGenerator().generate_session(
+        request=replace(request, slot=replace(request.slot, strides=True)),
+    )
+
+    assert all(STRIDES_TEXT not in block.description for block in plain.blocks)
+    assert any(STRIDES_TEXT in block.description for block in with_strides.blocks)

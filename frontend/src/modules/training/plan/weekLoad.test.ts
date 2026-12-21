@@ -82,7 +82,18 @@ describe('charge de la semaine', () => {
       extraSessions: 1,
       plannedMinutes: 100,
       doneMinutes: 90,
+      plannedElevationM: 0,
     })
+  })
+
+  it('additionne le D+ prévu, sans les séances manquées', () => {
+    const totals = weekTotals([
+      session({ id: 'a', elevationGainM: 400 }),
+      session({ id: 'b', elevationGainM: 150, status: 'completed' }),
+      session({ id: 'c', elevationGainM: 200, status: 'skipped' }),
+    ])
+
+    expect(totals.plannedElevationM).toBe(550)
   })
 
   it('écrit les durées en heures et minutes', () => {

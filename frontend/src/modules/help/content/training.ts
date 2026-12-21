@@ -19,6 +19,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Semaine, Jusqu’à la course', 'Sur téléphone, deux vues : les séances de la semaine, ou toutes les semaines jusqu’à ta prochaine course avec leur phase, leur charge et la sortie longue visée. Sur PC, ces semaines sont dans la carte de la course, en haut à droite. Touche une semaine pour l’ouvrir. La semaine en cours est celle de ton programme ; les suivantes tiennent compte de tes courses (pas de semaine allégée juste avant, récupération juste après).'],
       ['Aujourd’hui', 'La séance du jour et son profil : un bloc par étape, plus haut quand l’intensité monte. Les trois points ouvrent les options (réalisée, déplacer, changer, montre…).'],
       ['Temps et séances', 'Ce que tu as fait par rapport à ce qui était prévu, et si ta charge est dans la cible. Tes séances en plus sont comptées à part (« + 1 en plus ») et leur durée s’ajoute au temps réalisé.'],
+      ['D+ prévus', 'En préparation trail, le dénivelé total des séances de la semaine. Il monte de phase en phase vers celui de ta course : sortie longue, séance de côte, et footing sur sentier vallonné (jamais plus de 200 m par heure, il reste facile).'],
       ['Les 7 jours', 'Sur téléphone, chaque bloc a la couleur de l’intensité du jour : coché quand c’est fait, croix si c’est manqué. Touche un jour pour voir ses séances ou en ajouter une. Sur PC, les 7 jours sont côte à côte.'],
       ['Faite, À faire, Manquée, Annulée', 'L’état de chaque séance. « En plus » : une sortie hors du programme.'],
       ['Souplesse', 'Sous le jour conseillé, facultative : elle ne compte ni dans la charge ni dans les séances.'],
@@ -57,6 +58,9 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     ],
     tips: [
       'Le coach enchaîne deux ou trois semaines de charge, puis une semaine plus légère. La semaine d’après une course est toujours plus légère.',
+      'Deux séances dures par semaine au plus (seuil 2, VMA, côtes, descentes). En trail aussi, la séance « en courant » change chaque semaine sur trois : VMA, seuil 2, puis sortie rythme au seuil 1, à côté de la séance de relief.',
+      'En semaine de travail, un footing finit par 6 lignes droites de 20 s : de la vitesse sans fatigue, pour la foulée.',
+      'Renforcement plus long en hiver (35 à 45 min, plus lourd), puis 20 à 30 min d’entretien à l’approche des courses, et rien la semaine de la course.',
       'Des séances manquées ne font pas baisser le programme : tu restes au même niveau, sans rien rattraper. Après une semaine vide, il reprend un peu plus léger.',
       'Aucune séance n’est placée pendant un arrêt ou une indisponibilité que tu as déclarés.',
       'S’il reste une séance à régler le dimanche, le coach attend, au plus tard jusqu’à 22 h.',

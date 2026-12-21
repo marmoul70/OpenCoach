@@ -39,6 +39,8 @@ export interface WeekTotals {
   extraSessions: number
   plannedMinutes: number
   doneMinutes: number
+  /** D+ prévu des séances de la semaine (trail), 0 sinon. */
+  plannedElevationM?: number
 }
 
 
@@ -115,7 +117,21 @@ export function weekTotals(
     extraSessions: extra.length,
     plannedMinutes: training.reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
     doneMinutes: [...done, ...extra].reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
+    plannedElevationM: plannedElevation(sessions),
   }
+}
+
+
+/** D+ prévu de la semaine : somme des séances du programme qui en ont un. */
+export function plannedElevation(
+  sessions: TrainingSession[],
+): number {
+  return Math.round(
+    sessions
+      .filter(isTrainingSession)
+      .filter(session => session.status !== 'skipped')
+      .reduce((sum, session) => sum + (session.elevationGainM || 0), 0),
+  )
 }
 
 

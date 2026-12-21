@@ -165,6 +165,8 @@ class DeterministicSessionGenerator:
             duration_minutes=duration,
         )
 
+        blocks = _with_strides(blocks=blocks, request=request)
+
         blocks = tuple(
             replace(
                 block,
@@ -678,9 +680,21 @@ def _elevation_target_meters(
         value is None
         or value <= 0
         or request.slot.intent.primary_stimulus
-        is not TrainingStimulus.LONG_ENDURANCE
+        not in (TrainingStimulus.LONG_ENDURANCE, TrainingStimulus.AEROBIC_EASY)
     ):
         return None
+    if request.slot.intent.primary_stimulus is TrainingStimulus.AEROBIC_EASY:
+        # Un footing reste facile : D+ borné par sa vraie durée.
+        from opencoach.planning.readiness.weekly_vertical import (
+            EASY_RUN_MAX_M_PER_MINUTE,
+            MIN_EASY_RUN_ELEVATION_M,
+        )
+
+        if request.planned_duration_minutes:
+            cap = request.planned_duration_minutes * EASY_RUN_MAX_M_PER_MINUTE
+            value = min(value, int(cap // 50) * 50)
+        if value < MIN_EASY_RUN_ELEVATION_M:
+            return None
     return int(round(value))
 
 
@@ -814,6 +828,34 @@ def _active_endurance_target(
             )
             parts.append(f"{fast}–{slow} /km")
     return f" Cible de ces minutes : {', '.join(parts)}." if parts else ""
+
+
+STRIDES_TEXT = (
+    "Pour finir : 6 lignes droites de 20 s en accélérant progressivement "
+    "jusqu'à une allure rapide mais relâchée, retour en marchant."
+)
+
+
+def _with_strides(
+    *,
+    blocks: tuple[SessionBlock, ...],
+    request: SessionGenerationRequest,
+) -> tuple[SessionBlock, ...]:
+    """Lignes droites en fin de footing : foulée et économie de course."""
+
+    if (
+        request.slot.intent.primary_stimulus is not TrainingStimulus.AEROBIC_EASY
+        or not getattr(request.slot, "strides", False)
+    ):
+        return blocks
+    updated: list[SessionBlock] = []
+    assigned = False
+    for block in blocks:
+        if not assigned and block.phase == "main":
+            block = replace(block, description=f"{block.description} {STRIDES_TEXT}")
+            assigned = True
+        updated.append(block)
+    return tuple(updated)
 
 
 def _with_long_run_variant(

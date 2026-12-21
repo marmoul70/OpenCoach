@@ -45,6 +45,10 @@ class WeeklySessionIntentSlot:
     # Week-end choc : 1 = première sortie longue, 2 = seconde (jambes fatiguées).
     weekend_shock_day: int | None = None
 
+    # Footing de la semaine qui finit par des lignes droites (foulée et
+    # économie de course, presque sans fatigue).
+    strides: bool = False
+
     def __post_init__(self) -> None:
         if not self.slot_id.strip():
             raise ValueError(

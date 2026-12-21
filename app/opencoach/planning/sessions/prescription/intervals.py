@@ -1221,6 +1221,9 @@ _SV1_VARIANTS = (
     ("Seuil 1 court", _repeat_variant(work_seconds=480, recovery_seconds=90, minimum=2, maximum=4)),
     ("Seuil 1 très long", _repeat_variant(work_seconds=1200, recovery_seconds=180, minimum=2, maximum=2)),
     ("Seuil 1 fractionné", _repeat_variant(work_seconds=360, recovery_seconds=60, minimum=3, maximum=5)),
+    # Sortie rythme : un seul bloc continu, pour apprendre à tenir longtemps.
+    ("Sortie rythme 30 min", _repeat_variant(work_seconds=1800, recovery_seconds=60, minimum=1, maximum=1)),
+    ("Sortie rythme 40 min", _repeat_variant(work_seconds=2400, recovery_seconds=60, minimum=1, maximum=1)),
 )
 
 # Côtes et descentes : une forme différente chaque semaine de la phase.

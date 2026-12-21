@@ -147,6 +147,9 @@ class WeeklyTrainingGenerationService:
                     envelope.long_run_elevation_gain_m
                     if slot.intent.primary_stimulus
                     is TrainingStimulus.LONG_ENDURANCE
+                    else getattr(envelope, "easy_run_elevation_gain_m", None)
+                    if slot.intent.primary_stimulus
+                    is TrainingStimulus.AEROBIC_EASY
                     else None
                 ),
                 course_terrain=(

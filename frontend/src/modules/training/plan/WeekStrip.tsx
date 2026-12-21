@@ -98,6 +98,11 @@ export function WeekTotalsLine({ totals, status, spread = false }: { totals: Wee
         <strong className="font-bold text-[var(--oc-text)]">{totals.doneSessions} {totals.doneSessions > 1 ? 'séances' : 'séance'}</strong> sur {totals.sessions}
       </span>
       {totals.extraSessions > 0 && <span className="font-semibold text-[var(--oc-accent)]">+ {totals.extraSessions} en plus</span>}
+      {(totals.plannedElevationM ?? 0) >= 100 && (
+        <span>
+          <strong className="font-bold text-[var(--oc-text)]">D+ {totals.plannedElevationM}&nbsp;m</strong> prévus
+        </span>
+      )}
       {status && <span className="font-semibold text-[var(--oc-text-secondary)]">{status}</span>}
     </p>
   )

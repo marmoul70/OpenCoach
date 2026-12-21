@@ -110,10 +110,11 @@ def _rotate(phase, week, *stimuli):
     return [slot.intent.primary_stimulus for slot in result.slots[:-1]]
 
 
-def test_two_quality_sessions_always_include_a_running_threshold() -> None:
-    """Même en préparation trail : du seuil en courant et du relief."""
+def test_two_quality_sessions_always_include_a_running_session_and_relief() -> None:
+    """Même en préparation trail : une séance en courant et du relief."""
 
-    threshold = TrainingStimulus.THRESHOLD
+    from opencoach.planning.weekly.trail_rotation import running_stimulus
+
     strength = TrainingStimulus.UPHILL_STRENGTH_ENDURANCE
     climb = TrainingStimulus.UPHILL_THRESHOLD
     downhill = TrainingStimulus.DOWNHILL_SPECIFICITY
@@ -121,14 +122,32 @@ def test_two_quality_sessions_always_include_a_running_threshold() -> None:
         (TrainingPhase.BUILD, climb),
         (TrainingPhase.SPECIFIC, downhill),
     ):
-        assert _rotate(phase, HILL_WEEK, strength, climb) == [threshold, strength]
-        assert _rotate(phase, FLAT_WEEK, strength, climb) == [threshold, flat_relief]
+        assert _rotate(phase, HILL_WEEK, strength, climb) == [running_stimulus(phase, HILL_WEEK), strength]
+        assert _rotate(phase, FLAT_WEEK, strength, climb) == [running_stimulus(phase, FLAT_WEEK), flat_relief]
 
 
-def test_single_quality_session_alternates_threshold_and_relief() -> None:
+def test_running_session_cycles_through_threshold_vma_and_sv1() -> None:
+    """Toute la gamme en courant sur trois semaines (demande de l'athlète)."""
+
+    from datetime import timedelta
+
+    from opencoach.planning.weekly.trail_rotation import running_stimulus
+
+    for phase in (TrainingPhase.BUILD, TrainingPhase.SPECIFIC):
+        seen = {running_stimulus(phase, HILL_WEEK + timedelta(weeks=i)) for i in range(3)}
+        assert seen == {
+            TrainingStimulus.THRESHOLD,
+            TrainingStimulus.VO2MAX,
+            TrainingStimulus.AEROBIC_ENDURANCE,
+        }
+
+
+def test_single_quality_session_alternates_running_and_relief() -> None:
+    from opencoach.planning.weekly.trail_rotation import running_stimulus
+
     climb = TrainingStimulus.UPHILL_THRESHOLD
     assert _rotate(TrainingPhase.SPECIFIC, FLAT_WEEK, climb) == [
-        TrainingStimulus.THRESHOLD
+        running_stimulus(TrainingPhase.SPECIFIC, FLAT_WEEK)
     ]
     assert _rotate(TrainingPhase.SPECIFIC, HILL_WEEK, climb) == [
         TrainingStimulus.UPHILL_STRENGTH_ENDURANCE

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react'
 
 import type { TrainingSession } from '../types'
 
-import { weekTotals, type WeekTotals } from './weekLoad'
+import { plannedElevation, weekTotals, type WeekTotals } from './weekLoad'
 
 interface WeekProgressDto {
   week_start: string
@@ -42,5 +42,6 @@ export function useWeekProgress(weekStart: string, sessions: TrainingSession[]):
     extraSessions: progress.extra_sessions,
     plannedMinutes: progress.planned_minutes,
     doneMinutes: progress.done_minutes,
+    plannedElevationM: plannedElevation(sessions),
   }
 }

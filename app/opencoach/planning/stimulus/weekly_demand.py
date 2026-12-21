@@ -624,11 +624,14 @@ def _taper_demand(
             duration_max_minutes=90,
         )
 
+        # On garde la fréquence (Mujika) : des séances plus courtes, pas
+        # moins de séances. Trois séances faciles (dont la sortie longue
+        # raccourcie) en plus du rappel de seuil.
         return StimulusDemand(
             requirement=requirement,
-            minimum_occurrences=0,
-            target_occurrences=1,
-            maximum_occurrences=2,
+            minimum_occurrences=1,
+            target_occurrences=3,
+            maximum_occurrences=3,
         )
 
     return StimulusDemand(

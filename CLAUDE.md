@@ -942,6 +942,15 @@ bash ./scripts/maintenance/shellcheck.sh
    l'en-tête du résumé COROS (autre calcul, 32 ms) écrasait la norme du rapport VFC (43 ms) ; plus lue (`wellness_mapper.py`). Textes : « finit pile
    sur la cible » au lieu de « à 0 % près », temps et charge du bilan hebdo écrits comme on les dit (« 5 h 34 », charge entière).
 
+123. ✅ Courbe de charge comparée à celle d'un coach (version 1.48.4), saison simulée sur copie avec CTL/ATL suivies chaque semaine. **Pas de semaine
+   allégée dans les trois semaines avant une course** (`training_cycle.loading_weeks_before_race`, `RACE_UNLOADS_WITHIN_DAYS = 20`, appelé par
+   `generation/context.py`) : avant-course + course servent de décharge (avant : trois semaines légères sur quatre). **Affûtage de l'objectif** sur
+   deux semaines : 0,70 puis 0,40 du pic (`_taper_volume_factor`, Mujika et Bosquet 2007 : −40 à −60 %, intensité gardée) ; la réduction
+   « semaine d'avant-course » des courses de préparation (`volume_factor`) ne s'ajoute plus à un affûtage déjà calculé par la trajectoire
+   (`trajectory_taper` dans `_apply_race_readiness`) ; **fréquence gardée** : trois séances faciles en affûtage (`_taper_demand`), sortie longue
+   raccourcie comprise. Volume de pic stable d'un bloc à l'autre (≈ 6 h, plafond de la demande de l'objectif) : voulu, « le travail avant, ensuite on
+   garde le niveau » ; la progression passe par les séances de qualité et les courses.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

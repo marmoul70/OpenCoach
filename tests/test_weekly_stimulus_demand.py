@@ -269,6 +269,22 @@ def test_taper_preserves_one_key_exposure() -> None:
     assert result.maximum_key_exposures == 1
 
 
+def test_taper_keeps_session_frequency() -> None:
+    """Affûtage : des séances plus courtes, pas moins de séances."""
+
+    result = build_weekly_stimulus_demand(
+        prescription=create_prescription(phase=TrainingPhase.TAPER),
+        week_type=TrajectoryWeekType.TAPER,
+        target_load=300.0,
+        reference_load=450.0,
+    )
+
+    easy = result.demand_for(TrainingStimulus.AEROBIC_EASY)
+
+    assert easy is not None
+    assert easy.target_occurrences == 3
+
+
 def test_return_to_training_disables_key_stimuli() -> None:
     result = build_weekly_stimulus_demand(
         prescription=create_prescription(

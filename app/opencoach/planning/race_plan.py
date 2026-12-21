@@ -50,6 +50,8 @@ class RacePlanInput:
     past_efforts: tuple[PastEffort, ...] = ()
     nutrition_products: tuple[NutritionProductInput, ...] = ()
     aid_station_count: int | None = None
+    # Course de préparation : « training », « preparation », « rehearsal ».
+    race_role: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -275,6 +277,26 @@ def _strategy_section(
             "détruire les cuisses pour la suite.",
             "Si tout va bien au dernier tiers, accélère progressivement.",
         ]
+    elif race.race_role == "training":
+        items += [
+            "Course d'entraînement : cours-la comme une grosse sortie "
+            "longue, à l'effort d'endurance, sans regarder le classement.",
+            "Reste en zone 2 sur le plat et en marche active dans les "
+            "montées ; tu dois finir en te disant que tu aurais pu continuer.",
+            "Ton programme continue autour : deux jours faciles avant, "
+            "deux après, puis la semaine de travail reprend.",
+        ]
+    elif race.race_role == "rehearsal":
+        items += [
+            "Répétition générale : cours-la à l'allure prévue pour "
+            "l'objectif, pas plus vite, même si tu te sens bien.",
+            "Tout comme le jour J : réveil, dernier repas, tenue, sac, "
+            "bâtons, produits et horaires de prise.",
+            "Note ce qui a coincé (estomac, frottements, matériel) : "
+            "c'est le dernier moment pour changer.",
+            "Pas de sprint final : finir frais, c'est récupérer en "
+            "quelques jours.",
+        ]
     else:
         items += [
             "Pars franchement lentement : la première heure doit sembler "
@@ -445,6 +467,17 @@ def _countdown_section(
     race: RacePlanInput,
     today: date,
 ) -> RacePlanSection:
+    if race.race_role == "training" and race.priority != "primary":
+        return RacePlanSection(
+            title="Derniers jours",
+            items=(
+                "Pas d'affûtage : la semaine reste une semaine de travail.",
+                "J-2 et J-1 : footing facile et court ; repas simples, "
+                "riches en féculents.",
+                "Le jour J : dernier repas 3 à 4 h avant le départ, déjà "
+                "testé à l'entraînement.",
+            ),
+        )
     return RacePlanSection(
         title="Derniers jours",
         items=(

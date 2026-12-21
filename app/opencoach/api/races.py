@@ -119,6 +119,9 @@ def _start_changed(race: Race, previous: Race | None) -> bool:
 
     if previous is None:
         return False
+    if race.race_role != previous.race_role:
+        # Changer la façon de la courir change l'approche et la récupération.
+        return (date.today() - race.date).days <= _NEAR_RACE_DAYS
     skipped = "not_participated"
     if (race.status == skipped) == (previous.status == skipped):
         return False
@@ -259,6 +262,7 @@ def to_response(
             race.target_time_minutes
         ),
         start_time=race.start_time,
+        race_role=race.race_role,
         status=race.status,
         actual_distance_km=(
             race.actual_distance_km
@@ -330,6 +334,11 @@ def create_domain_race(
             payload.target_time_minutes
         ),
         start_time=payload.start_time,
+        race_role=(
+            payload.race_role
+            if payload.priority == "training"
+            else None
+        ),
         status=payload.status,
         actual_distance_km=(
             payload.actual_distance_km
@@ -635,6 +644,7 @@ def race_plan_input(
         name=race.name,
         date=race.date,
         priority=str(race.priority),
+        race_role=getattr(race, "race_role", None),
         distance_km=distance_km,
         elevation_gain_m=elevation_gain_m,
         target_time_minutes=race.target_time_minutes,

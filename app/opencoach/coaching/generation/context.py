@@ -416,11 +416,11 @@ class WeeklyPlanningContextBuilder:
                         loading_weeks_before_race(
                             count_loading_weeks(past_weeks),
                             planning_date - timedelta(days=planning_date.weekday()),
-                            tuple(race.date for race in context.training_races),
+                            _unloading_race_dates(context.training_races),
                         )
                     ),
-                    training_race_dates=tuple(
-                        race.date for race in context.training_races
+                    training_race_dates=_unloading_race_dates(
+                        context.training_races
                     ),
                     target_race_date=(
                         target_race_date
@@ -836,3 +836,13 @@ class WeeklyPlanningContextBuilder:
             "very_low",
             "low",
         }
+
+
+def _unloading_race_dates(races) -> tuple:
+    """Courses qui allègent les semaines autour : pas les courses
+    d'entraînement, courues dans le programme."""
+
+    return tuple(
+        race.date for race in races
+        if getattr(race, "race_role", None) != "training"
+    )

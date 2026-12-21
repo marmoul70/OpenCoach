@@ -253,6 +253,14 @@ def build_training_race_event(
     )
 
 
+# Course d'entraînement : deux jours faciles avant, deux après.
+TRAINING_RUN_EASY_DAYS = 2
+
+
+def is_training_run(race: Race) -> bool:
+    return race.priority == "training" and getattr(race, "race_role", None) == "training"
+
+
 def build_training_race_events(
     *,
     races: tuple[Race, ...],
@@ -270,6 +278,7 @@ def build_training_race_events(
         for race in races
         if (
             race.priority == "training"
+            and not is_training_run(race)
             and race.status in {
                 "planned",
                 "completed",
@@ -301,11 +310,14 @@ def build_training_race_protection_dates(
         )
     )
 
+    days = assessment.preparation_days
+    if is_training_run(race):
+        days = min(days, TRAINING_RUN_EASY_DAYS)
     return tuple(
         race.date
         - timedelta(days=offset)
         for offset in range(
-            assessment.preparation_days,
+            days,
             0,
             -1,
         )
@@ -368,12 +380,15 @@ def build_training_race_recovery_dates(
         )
     )
 
+    days = assessment.recovery_days
+    if is_training_run(race):
+        days = min(days, TRAINING_RUN_EASY_DAYS)
     return tuple(
         race.date
         + timedelta(days=offset)
         for offset in range(
             1,
-            assessment.recovery_days + 1,
+            days + 1,
         )
     )
 

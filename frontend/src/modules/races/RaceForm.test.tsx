@@ -66,4 +66,22 @@ describe('RaceForm', () => {
     }))
     expect(addRace).not.toHaveBeenCalled()
   })
+
+  it('demande comment courir une course de préparation, pas l’objectif', async () => {
+    updateRace.mockResolvedValue({})
+    const race: Race = {
+      id: 'race-2', name: 'Trail test', location: 'Valombre', date: '2027-02-06', type: 'trail', priority: 'training',
+      distanceKm: 30, status: 'planned', notes: '', actualResult: { source: 'none' },
+    }
+    render(<RaceForm open race={race} onClose={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText('Comment tu la cours ?'), { target: { value: 'training' } })
+    expect(screen.getByText(/deux jours faciles avant et après/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await waitFor(() => expect(updateRace).toHaveBeenCalled())
+    expect(updateRace.mock.calls[0][1]).toMatchObject({ priority: 'training', raceRole: 'training' })
+
+    fireEvent.click(screen.getByRole('button', { name: /Objectif principal/ }))
+    expect(screen.queryByLabelText('Comment tu la cours ?')).toBeNull()
+  })
 })

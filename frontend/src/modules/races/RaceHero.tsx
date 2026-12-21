@@ -66,7 +66,7 @@ export function RaceHero({ race, heading: Heading = 'h1', onOpen, onAddStartTime
             {value}
           </p>
           <span className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold">
-            {race.priority === 'primary' ? 'Objectif principal' : 'Préparation'}
+            {race.priority === 'primary' ? 'Objectif principal' : race.raceRole === 'training' ? 'Entraînement' : race.raceRole === 'rehearsal' ? 'Répétition générale' : 'Préparation'}
           </span>
         </div>
 

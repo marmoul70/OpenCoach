@@ -47,6 +47,9 @@ export function toRaceWritePayload(
     startTime:
       race.startTime,
 
+    raceRole:
+      race.raceRole,
+
     status:
       race.status,
 

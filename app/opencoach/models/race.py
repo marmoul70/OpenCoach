@@ -35,3 +35,7 @@ class Race:
     notes: str = ""
 
     activity_id: UUID | None = None
+
+    # Course de préparation : « training » (course d'entraînement),
+    # « preparation » ou « rehearsal » (répétition générale). None = préparation.
+    race_role: str | None = None

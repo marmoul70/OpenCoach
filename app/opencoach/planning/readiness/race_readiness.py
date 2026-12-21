@@ -85,6 +85,8 @@ class RaceReadinessGoal:
     primary: bool = False
     # Durée attendue d'après l'historique de l'athlète, sans temps cible.
     expected_minutes: float | None = None
+    # Course de préparation : « training », « preparation », « rehearsal ».
+    role: str | None = None
 
     def __post_init__(self) -> None:
         if self.distance_km <= 0:
@@ -105,6 +107,8 @@ class WeeklyReadinessTarget:
     peak_long_run_minutes: float | None = None
     peak_week_start: date | None = None
     race_week: bool = False
+    # Semaine d'une course d'entraînement : pas d'autre sortie longue.
+    training_run: bool = False
     # Part du volume habituel à garder cette semaine (course proche).
     volume_factor: float = 1.0
     notes: tuple[str, ...] = ()
@@ -171,6 +175,16 @@ def peak_week_start(goal: RaceReadinessGoal) -> date:
     return week_start_of(goal.race_date - timedelta(days=lead_days))
 
 
+TRAINING_ROLE = "training"
+
+
+def is_training_run(goal: RaceReadinessGoal) -> bool:
+    """Course d'entraînement : courue comme une grosse sortie longue, sans
+    affûtage ni semaine de récupération (deux jours faciles avant et après)."""
+
+    return not goal.primary and goal.role == TRAINING_ROLE
+
+
 def long_run_elevation_gain_m(
     goal: RaceReadinessGoal,
     long_run_minutes: float,
@@ -207,6 +221,29 @@ def build_weekly_readiness_target(
     week_start = week_start_of(week_start)
     ramp_start_week = week_start_of(ramp_start_week)
     week_end = week_start + timedelta(days=6)
+    # Course d'entraînement dans la semaine : elle remplace la sortie longue,
+    # la semaine reste une semaine de travail.
+    training_run = next(
+        (
+            goal for goal in goals
+            if is_training_run(goal) and week_start <= goal.race_date <= week_end
+        ),
+        None,
+    )
+    goals = tuple(goal for goal in goals if not is_training_run(goal))
+    if training_run is not None and not any(
+        week_start <= goal.race_date <= week_end for goal in goals
+    ):
+        return WeeklyReadinessTarget(
+            week_start=week_start,
+            focus=training_run,
+            training_run=True,
+            notes=(
+                f"{training_run.name} ({_format_date(training_run.race_date)}) "
+                "en course d'entraînement : elle remplace la sortie longue, "
+                "la semaine reste une semaine de travail.",
+            ),
+        )
     upcoming = tuple(
         sorted(
             (goal for goal in goals if goal.race_date >= week_start),

@@ -17,13 +17,20 @@ import { toRaceWritePayload } from './RaceDetails/utils'
 import { daysUntil } from './RacePage/utils'
 import { formatPlanDuration } from './racePlanApi'
 import { useRaces } from './raceStore'
-import type { Race, RacePriority, RaceType } from './types'
+import type { Race, RacePriority, RaceRole, RaceType } from './types'
 
 
 const TYPES: [RaceType, string][] = [['trail', 'Trail'], ['road', 'Route'], ['ultra', 'Ultra'], ['other', 'Autre']]
 const ROLES: { value: RacePriority, label: string, hint: string }[] = [
   { value: 'primary', label: 'Objectif principal', hint: 'Tout le plan monte jusqu’à cette course.' },
   { value: 'training', label: 'Préparation', hint: 'Elle a ses propres séances, mais le but reste de la finir en contrôle.' },
+]
+
+// Course de préparation : comment tu la cours (le coach adapte les jours autour).
+const RUN_ROLES: { value: RaceRole, label: string, hint: string }[] = [
+  { value: 'preparation', label: 'Course de préparation', hint: 'Allégée la semaine de la course, puis une semaine de récupération.' },
+  { value: 'training', label: 'Course d’entraînement', hint: 'Comme une grosse sortie longue : deux jours faciles avant et après, sans affûtage.' },
+  { value: 'rehearsal', label: 'Répétition générale', hint: 'À l’allure et avec tout le matériel de l’objectif.' },
 ]
 
 interface Draft {
@@ -33,6 +40,7 @@ interface Draft {
   location: string
   type: RaceType
   priority: RacePriority
+  raceRole: RaceRole
   distance: string
   elevation: string
   hours: string
@@ -48,6 +56,7 @@ function initialDraft(race?: Race): Draft {
     location: race?.location ?? '',
     type: race?.type ?? 'trail',
     priority: race?.priority ?? 'training',
+    raceRole: race?.raceRole ?? 'preparation',
     distance: race?.distanceKm?.toString().replace('.', ',') ?? '',
     elevation: race?.elevationGainM?.toString() ?? '',
     hours,
@@ -113,6 +122,7 @@ export function RaceForm({ race, open, onClose }: {
       date: draft.date,
       raceType: draft.type,
       priority: draft.priority,
+      raceRole: draft.priority === 'training' ? draft.raceRole : undefined,
       distanceKm: distance,
       elevationGainM: parseNumber(draft.elevation),
       targetTimeMinutes: minutesFrom(draft.hours, draft.minutes),
@@ -221,6 +231,24 @@ export function RaceForm({ race, open, onClose }: {
             })}
           </div>
         </div>
+
+        {draft.priority === 'training' && (
+          <div>
+            <Field label="Comment tu la cours ?">
+              <select
+                aria-label="Comment tu la cours ?"
+                className={INPUT}
+                value={draft.raceRole}
+                onChange={event => change({ raceRole: event.target.value as RaceRole })}
+              >
+                {RUN_ROLES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            </Field>
+            <p className="mt-1.5 text-[13px] leading-[1.4] text-[var(--oc-muted)]">
+              {RUN_ROLES.find(item => item.value === draft.raceRole)?.hint}
+            </p>
+          </div>
+        )}
 
         {!race && (
           <div>

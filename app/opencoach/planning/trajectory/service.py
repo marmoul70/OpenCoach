@@ -736,6 +736,9 @@ def _apply_race_readiness(
     if readiness.focus is None:
         return coaching
 
+    # Affûtage de l'objectif déjà calculé par la trajectoire : le volume y est
+    # déjà réduit, on ne le réduit pas une seconde fois.
+    trajectory_taper = envelope.week_type is _TrajectoryWeekType.TAPER
     if (
         envelope.phase is _TrainingPhase.TAPER
         and envelope.week_type is _TrajectoryWeekType.LOADING
@@ -746,7 +749,7 @@ def _apply_race_readiness(
 
     long_reference = envelope.long_endurance_reference_minutes
     target_duration = envelope.target_duration_minutes
-    if target_duration is not None:
+    if target_duration is not None and not trajectory_taper:
         target_duration *= readiness.volume_factor
     if readiness.long_run_minutes is not None:
         long_reference = readiness.long_run_minutes

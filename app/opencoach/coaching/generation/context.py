@@ -27,6 +27,7 @@ from opencoach.coaching.return_to_training_plan import (
 
 from opencoach.coaching.training_cycle import (
     count_loading_weeks,
+    loading_weeks_before_race,
     reference_without_light_weeks,
     with_starting_reference,
 )
@@ -412,7 +413,11 @@ class WeeklyPlanningContextBuilder:
                     planning_date=planning_date,
                     preparation_anchor_date=preparation_anchor_date,
                     loading_weeks_since_recovery=(
-                        count_loading_weeks(past_weeks)
+                        loading_weeks_before_race(
+                            count_loading_weeks(past_weeks),
+                            planning_date - timedelta(days=planning_date.weekday()),
+                            tuple(race.date for race in context.training_races),
+                        )
                     ),
                     target_race_date=(
                         target_race_date

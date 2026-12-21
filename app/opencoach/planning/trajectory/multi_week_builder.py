@@ -511,10 +511,12 @@ def _taper_volume_factor(
         return 0.50
 
     if phase_week_count == 2:
+        # Affûtage progressif (Mujika, Bosquet 2007) : environ −30 % deux
+        # semaines avant, −60 % la semaine de course, intensité gardée.
         return (
-            0.55
+            0.70
             if phase_week_index == 1
-            else 0.35
+            else 0.40
         )
 
     step = (

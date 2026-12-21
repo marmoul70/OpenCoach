@@ -143,11 +143,11 @@ def test_two_week_taper_is_relative_to_volume_peak() -> None:
     )
 
     assert taper_weeks[0].target_duration_minutes == pytest.approx(
-        peak_reference * 0.55
+        peak_reference * 0.70
     )
 
     assert taper_weeks[1].target_duration_minutes == pytest.approx(
-        peak_reference * 0.35
+        peak_reference * 0.40
     )
 
     assert (

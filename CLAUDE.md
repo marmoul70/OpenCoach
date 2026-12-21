@@ -925,6 +925,16 @@ bash ./scripts/maintenance/shellcheck.sh
    clôture du dimanche) : avant, « Tout remettre » rendait 195 min au lieu des 280 prévues. « Déplacer, inverser » : sortie longue à 4 jours ou moins
    d'une autre signalée (`LONG_RUN_SPACING_DAYS` dans `coaching/session_change.py`). Nom d'une vraie course retiré des tests publics.
 
+121. ✅ Planning des courses relu (version 1.48.2, demande de l'athlète : « pas trop facile, le travail se fait avant, ensuite on garde le niveau »),
+   vérifié par une saison simulée sur copie (chaque dimanche la semaine suivante est générée puis faite). **Une forme (CTL − ATL) très négative le
+   dimanche soir ne met plus toute la semaine en récupération** si la nuit et la montre vont bien (`coaching/weekly_fatigue.py` `load_absorbed`,
+   appelé par `_fatigue_requires_recovery` : seule alerte = charge, au-dessus de 2 × le seuil critique, récupération COROS ≥ 70 %, VFC ou FC de
+   repos normales) : avant, toutes les semaines finissaient allégées, sans séance de qualité. **Course de préparation : affûtage la semaine de la
+   course seulement** (`_TAPER_WEEKS = 0` dans `planning/readiness/race_phase.py`), la semaine d'avant garde ses deux séances de qualité avec une
+   sortie longue raccourcie. Semaine refaite (« Pas le temps », « Tout remettre ») : le plan du coach passe d'abord ; une séance déplacée est reprise
+   par la séance du même type (`_plan_adoptions`), garde son jour sauf si une autre séance de course y tombe (`_day_needed_elsewhere`), sinon elle
+   est retirée ; déjà sur la montre, elle est annulée (à supprimer de la montre) au lieu de dépasser le temps donné.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

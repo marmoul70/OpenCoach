@@ -34,7 +34,7 @@ def _phase(weeks_left: int, *, race=TRAIL, planned=TrainingPhase.BASE, capacity=
 
 @pytest.mark.parametrize(("weeks_left", "expected"), [
     (8, None), (7, ("build", 1)), (5, ("build", 3)), (4, ("specific", 1)),
-    (2, ("specific", 3)), (1, ("taper", 1)), (0, ("taper", 2)),
+    (2, ("specific", 3)), (1, ("specific", 4)), (0, ("taper", 1)),
 ])
 def test_training_race_gets_its_own_preparation(weeks_left, expected):
     assert _phase(weeks_left) == expected
@@ -63,7 +63,8 @@ def test_primary_race_keeps_the_season_phases():
 def test_no_specific_work_when_long_runs_are_still_too_short():
     # Retour de blessure : on reconstruit, seul l'affûtage reste.
     assert _phase(3, capacity=60.0) is None
-    assert _phase(1, capacity=60.0) == ("taper", 1)
+    assert _phase(1, capacity=60.0) is None
+    assert _phase(0, capacity=60.0) == ("taper", 1)
 
 
 def test_long_run_grows_by_ten_percent_and_announces_a_reachable_goal():

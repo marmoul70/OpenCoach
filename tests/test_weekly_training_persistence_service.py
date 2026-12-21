@@ -794,3 +794,31 @@ def test_reduced_week_can_drop_a_moved_session() -> None:
             reduced_week=reduced,
         )
         assert len(repository.sessions) == expected
+
+
+def test_volume_change_adopts_a_moved_session_whose_slot_changed() -> None:
+    from dataclasses import replace
+
+    from opencoach.coaching.generation.mapper import generated_session_to_training_session
+    from opencoach.coaching.generation.persistence import VOLUME_CHANGE
+
+    generated = create_week().sessions[0]
+    generated_type = generated_session_to_training_session(
+        generated, planning_key="k", existing_id=None
+    ).type
+    existing = replace(
+        create_existing_session(status="planned"),
+        type=generated_type,
+        planning_key="2027-07-05:ancien-creneau",
+        prescription={"athlete_move": "2027-07-06"},
+    )
+
+    token = VOLUME_CHANGE.set(True)
+    try:
+        repository = _persist(existing)
+    finally:
+        VOLUME_CHANGE.reset(token)
+
+    [saved] = repository.sessions
+    assert saved.id == existing.id
+    assert saved.planning_key != "2027-07-05:ancien-creneau"

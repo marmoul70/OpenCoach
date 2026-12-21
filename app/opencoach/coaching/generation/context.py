@@ -8,6 +8,8 @@ Il ne contient aucune règle de génération de séance.
 
 from __future__ import annotations
 
+from opencoach.coaching.weekly_fatigue import load_absorbed
+from opencoach.config.thresholds import get_threshold_settings
 from opencoach.planning.readiness.goals import (
     build_race_readiness_goals,
 )
@@ -802,6 +804,16 @@ class WeeklyPlanningContextBuilder:
             return False
 
         readiness = assessment.readiness
+
+        # Forme très négative après la sortie longue, corps qui récupère
+        # bien : la semaine de charge est gardée.
+        if load_absorbed(
+            readiness,
+            critical_balance=(
+                get_threshold_settings().readiness.training_load.critical_balance
+            ),
+        ):
+            return False
 
         if (
             "prefer_recovery_or_rest"

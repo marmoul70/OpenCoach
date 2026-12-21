@@ -46,7 +46,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Dire que tu n’as pas le temps cette semaine',
         steps: [
           'Une grosse semaine est normale : le coach n’attend aucune validation.',
-          'Si le temps manque, touche « Moins de temps ? » et choisis ta durée : la sortie longue et une séance de qualité sont gardées en premier. Une séance que tu as déplacée garde son jour mais peut être raccourcie, ou retirée s’il faut ; celle déjà sur ta montre y est mise à jour. « Tout remettre » rend la semaine prévue le dimanche.',
+          'Si le temps manque, touche « Moins de temps ? » et choisis ta durée : la sortie longue et une séance de qualité sont gardées en premier. Une séance que tu as déplacée garde son jour si le coach n’en a pas besoin pour une autre séance ; elle peut être raccourcie ou retirée. Une séance déjà sur ta montre est mise à jour, ou annulée si elle est retirée : supprime-la alors de ta montre. « Tout remettre » rend la semaine complète.',
           'Tu changes d’avis ? Touche « Remettre le programme complet ».',
         ],
       },

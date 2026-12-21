@@ -27,7 +27,7 @@ export const RACE_TOPICS: HelpTopic[] = [
     ],
     see: [
       ['Objectif principal', 'La course pour laquelle tu veux être au mieux : le plan monte jusqu’à elle.'],
-      ['Course de préparation', 'Elle a sa propre préparation : développement, séances spécifiques, semaine allégée avant, récupération après. Le but reste de la finir sans trop de fatigue.'],
+      ['Course de préparation', 'Elle a sa propre préparation : développement puis séances spécifiques. Le travail continue jusqu’à la semaine d’avant (sortie longue raccourcie), seule la semaine de la course est allégée, puis une semaine de récupération. Le niveau est gardé d’une course à l’autre.'],
       ['La carte du haut', 'Ta prochaine course : jours restants, distance, dénivelé, objectif et vrai profil si tu as importé son GPX. Touche-la pour ouvrir sa page.'],
       ['Ta saison', 'Tes courses sur une ligne qui monte jusqu’à ton objectif principal.'],
       ['Ensuite', 'Les courses suivantes, dans l’ordre. L’objectif principal est entouré en bleu.'],

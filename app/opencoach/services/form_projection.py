@@ -128,7 +128,10 @@ def build_form_projection(
     # (sortie faite, sinon séance prévue).
     before_today = [row for row in recent if row.date < today]
     start = before_today[-1] if before_today else recent[-1]
-    ctl_now, atl_now = float(start.fitness_ctl), float(start.fatigue_atl)
+    # Valeurs affichées « aujourd'hui » : le dernier relevé, comme la montre et
+    # la page du coach ; le calcul, lui, repart de la veille.
+    latest = recent[-1]
+    ctl_now, atl_now = float(latest.fitness_ctl), float(latest.fatigue_atl)
 
     activity_repository = SqlActivityRepository(db)
     session_repository = SqlTrainingSessionRepository(db)
@@ -248,8 +251,10 @@ def build_form_projection(
         if day in loads:
             loads[day] = min(loads[day], minutes_left * per_minute)
 
-    projected = project(start=start.date, ctl=ctl_now, atl=atl_now, loads=loads, until=end)
-    morning = projected[-1] if projected else FormPoint(start.date, ctl_now, atl_now, False)
+    projected = project(
+        start=start.date, ctl=float(start.fitness_ctl), atl=float(start.fatigue_atl), loads=loads, until=end
+    )
+    morning = projected[-1] if projected else FormPoint(latest.date, ctl_now, atl_now, False)
     history = tuple(
         FormPoint(day=row.date, ctl=float(row.fitness_ctl), atl=float(row.fatigue_atl), projected=False)
         for row in rows

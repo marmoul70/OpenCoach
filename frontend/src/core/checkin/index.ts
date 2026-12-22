@@ -2,6 +2,7 @@ export {
   declineDailyAdaptation,
   fetchCheckInHistory,
   fetchTodayCheckIn,
+  fetchTodaySessions,
   saveDailyCheckIn,
   type AdaptationProposal,
   type BodySide,
@@ -12,6 +13,7 @@ export {
   type PainLocation,
   type PlannedSession,
   type SaveDailyCheckInPayload,
+  type TodaySession,
 } from './api'
 
 export { moodOf, weekComparison, type Mood } from './mood'

@@ -167,3 +167,18 @@ def test_la_seance_du_jour_compte_et_un_peu_de_temps_plafonne(db):
     short = _build(db, profile, race, weeks)
     assert short.ctl_race < full.ctl_race
     assert short.absences == ()
+
+
+def test_valeurs_du_jour_affichees_calcul_depuis_la_veille(db):
+    from sqlalchemy import select
+
+    profile, race = _setup(db)
+    row = db.scalar(select(WellnessDaily).where(WellnessDaily.date == TODAY, WellnessDaily.provider == "coros"))
+    row.fitness_ctl, row.fatigue_atl = 58, 66
+    db.commit()
+    result = _build(db, profile, race)
+    # Comme la montre et la page du coach : le relevé du jour.
+    assert (result.ctl_now, result.atl_now) == (58, 66)
+    # Le calcul repart de la veille (60 / 75), sans charge prévue ce jour-là.
+    first = next(point for point in result.points if point.projected)
+    assert first.day == TODAY and round(first.atl, 1) == round(75 - 75 / 7, 1)

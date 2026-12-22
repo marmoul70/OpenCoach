@@ -59,6 +59,11 @@ export interface PlannedSession {
   duration_minutes: number
 }
 
+/** Séance du jour, ressenti noté ou non. */
+export interface TodaySession extends PlannedSession {
+  done: boolean
+}
+
 export interface DailyCheckInState {
   checkin: DailyCheckIn
   /** Séances encore à faire aujourd'hui. */
@@ -97,6 +102,12 @@ async function apiError(
   return new Error(
     detail,
   )
+}
+
+export async function fetchTodaySessions(): Promise<TodaySession[]> {
+  const response = await fetch('/api/coach/check-in/today/sessions')
+  if (!response.ok) throw await apiError(response)
+  return await response.json() as TodaySession[]
 }
 
 export async function fetchTodayCheckIn(): Promise<

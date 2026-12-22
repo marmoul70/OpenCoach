@@ -67,7 +67,8 @@ def build_morning_briefing(
             "forme estimée sur les jours précédents."
         )
     parts.extend(briefing_lines[:MAX_BRIEFING_LINES])
-    if rest_day:
+    # Le briefing du jour le dit souvent déjà : jamais deux fois.
+    if rest_day and not any("Pas de séance prévue" in line for line in parts):
         parts.append("Pas de séance prévue aujourd'hui : profite du repos.")
     weather = weather_line(weather_hours, current_hour=current_hour)
     if weather:

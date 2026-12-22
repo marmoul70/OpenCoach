@@ -9,11 +9,13 @@ import { ArrowUp, History, MessageCirclePlus, Square, Trash2 } from 'lucide-reac
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { useToast } from '../../components/ui/ToastProvider'
 import { SidePanel } from '../../components/ui/SidePanel'
 import {
   deleteConversation,
   fetchConversation,
   listConversations,
+  saveCoachIaTone,
   sendChatMessage,
   type CoachIaStatus,
   type ConversationSummary,
@@ -24,6 +26,7 @@ import { hideActionCodes, limitsLabel, suggestions } from './chatText'
 import { Markdown } from './markdown'
 import { pageContext, pageLabel } from './pageContext'
 import { ProposalCard } from './ProposalCard'
+import { COACH_IA_TONES, type CoachIaTone } from './tones'
 import { useKeyboardArea } from './useKeyboardInset'
 
 
@@ -196,9 +199,10 @@ export function CoachIaPanel({ open, onClose, status }: { open: boolean, onClose
           </div>
 
           <form onSubmit={submit} className="shrink-0 border-t border-[var(--oc-border)] pt-2">
-            {(label || quota) && (
-              <p className="pb-1.5 text-[13px] leading-5 text-[var(--oc-muted)]">{[label, quota].filter(Boolean).join(' ')}</p>
-            )}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-1.5">
+              <p className="min-w-0 text-[13px] leading-5 text-[var(--oc-muted)]">{[label, quota].filter(Boolean).join(' ')}</p>
+              <ToneSelect tone={status.tone ?? 'equilibre'} />
+            </div>
             <div className="flex items-end gap-2">
               <label className="sr-only" htmlFor="coach-ia-message">Ton message à CoachIA</label>
               <textarea
@@ -366,5 +370,29 @@ function ConversationsPanel({ open, activeId, onClose, onOpen, onDeleted }: {
         « {toDelete?.title} » sera effacée pour de bon, sauvegardes futures comprises.
       </ConfirmDialog>
     </SidePanel>
+  )
+}
+
+/** Ton des réponses, changeable sans quitter la discussion (vaut pour la prochaine réponse). */
+function ToneSelect({ tone }: { tone: CoachIaTone }) {
+  const { toast } = useToast()
+  const [busy, setBusy] = useState(false)
+  return (
+    <label className="flex shrink-0 items-center gap-1.5 text-[13px] text-[var(--oc-muted)]">
+      Ton
+      <select
+        value={tone}
+        disabled={busy}
+        onChange={event => {
+          setBusy(true)
+          saveCoachIaTone(event.target.value as CoachIaTone)
+            .catch(reason => toast({ type: 'error', title: 'Ton non enregistré', message: reason instanceof Error ? reason.message : undefined }))
+            .finally(() => setBusy(false))
+        }}
+        className="rounded-[8px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2 py-1 text-[13px] font-semibold text-[var(--oc-text)]"
+      >
+        {COACH_IA_TONES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
+      </select>
+    </label>
   )
 }

@@ -22,6 +22,7 @@ from opencoach.integrations.coach_ai.base import ChatMessage, CoachAIError, Fini
 from opencoach.services.coach_ai import settings as coach_settings
 from opencoach.services.coach_ai.actions import PROMPT_RULES, ActionCatalog, extract_proposals, history_note
 from opencoach.services.coach_ai.context import athlete_situation, page_details
+from opencoach.services.coach_ai.tones import tone_rule
 
 logger = logging.getLogger(__name__)
 
@@ -57,10 +58,14 @@ def _now() -> datetime:
 
 
 def system_prompt(
-    db: Session, athlete_profile_id: UUID, page: dict | None, catalog: ActionCatalog | None = None
+    db: Session,
+    athlete_profile_id: UUID,
+    page: dict | None,
+    catalog: ActionCatalog | None = None,
+    tone: str | None = None,
 ) -> str:
     with_actions = bool(catalog and catalog.has_actions)
-    parts = [RULES, PROMPT_RULES if with_actions else NO_ACTIONS]
+    parts = [RULES, tone_rule(tone), PROMPT_RULES if with_actions else NO_ACTIONS]
     parts.extend(["", "# Situation de l'athlète", athlete_situation(db, athlete_profile_id)])
     details = page_details(db, athlete_profile_id, page)
     if details:
@@ -180,7 +185,7 @@ def prepare_turn(
         except Exception:  # sans propositions, la discussion continue
             logger.exception("CoachIA : actions possibles non calculées")
             db.rollback()
-    system = system_prompt(db, athlete_profile_id, page, catalog)
+    system = system_prompt(db, athlete_profile_id, page, catalog, account.tone)
     return PreparedTurn(
         conversation_id=conversation.id,
         system=system,

@@ -292,6 +292,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     settings: [
       ['Mode', 'Abonnement Claude (dans tes limites d’usage) ou clé API (payée à l’usage).'],
       ['Modèle', 'Opus, le plus fin ; Sonnet, rapide ; Haiku, le plus léger.'],
+      ['Ton du coach', 'Équilibré, Bienveillant, Exigeant (coach sévère), Motivant, Direct ou Pédagogue. Seule la façon de dire change : les conseils et la prudence restent les mêmes. Aussi changeable dans la discussion, sous le champ de message.'],
       ['Propositions d’actions', 'Permet à CoachIA de proposer en cartes des changements de séance, un parcours, ton ressenti du jour et tes rappels. Coupé, il explique seulement comment faire.'],
       ['Débrancher', 'Efface ton jeton ou ta clé du serveur. Tes conversations restent.'],
       ['Effacer mes conversations', 'Efface toutes tes conversations pour de bon.'],

@@ -57,6 +57,7 @@ class StatusResponse(BaseModel):
     provider: str | None = None
     model: str | None = None
     actions_enabled: bool = False
+    tone: str = "equilibre"
     # Ce que le serveur sait faire : Claude Code présent, bibliothèque Anthropic présente.
     subscription_available: bool = False
     api_key_available: bool = False
@@ -122,6 +123,7 @@ def get_status(
         provider=stored.provider if stored else None,
         model=stored.model if stored else None,
         actions_enabled=bool(stored and stored.actions_enabled),
+        tone=(stored.tone if stored and stored.tone else "equilibre"),
         subscription_available=coach_settings.provider_available("subscription"),
         api_key_available=coach_settings.provider_available("api_key"),
     )
@@ -142,6 +144,25 @@ def put_settings(
             actions_enabled=payload.actions_enabled,
             secret=payload.secret,
         )
+    except coach_settings.CoachAISettingsError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    return get_status(user_id, db)
+
+
+class TonePayload(BaseModel):
+    tone: Literal["equilibre", "bienveillant", "exigeant", "motivant", "direct", "pedagogue"]
+
+
+@router.put("/tone", response_model=StatusResponse, dependencies=[Depends(require_installed)])
+def put_tone(
+    payload: TonePayload,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> StatusResponse:
+    """Ton des réponses, changeable à tout moment sans toucher au compte."""
+
+    try:
+        coach_settings.save_tone(db, user_id, payload.tone)
     except coach_settings.CoachAISettingsError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
     return get_status(user_id, db)

@@ -1091,6 +1091,13 @@ bash ./scripts/maintenance/shellcheck.sh
    `theme-color` suivant le thème choisi dans l'appli (`syncThemeColor`). Panneau du profil : « Installer l'application » (Android,
    `beforeinstallprompt` gardé par `pwa/installPrompt.ts`) ou le geste Safari (iPhone), `pwa/InstallCard.tsx`, rien une fois installé.
 
+138. ✅ Ton de CoachIA (version 1.57.0, demande de l'athlète) : `coach_ai_settings.tone` (migration `c0e2a4b6d8f1`, « equilibre » par défaut),
+   six tons dans `services/coach_ai/tones.py` (équilibré, bienveillant, exigeant, motivant, direct, pédagogue), consigne ajoutée aux règles
+   par `system_prompt`. **Le ton ne change que la façon de dire** : faits, règles d'OpenCoach et prudence (douleur, malaise : consulter) restent ;
+   « exigeant » = discipline, jamais d'insulte ni de pousser à courir malade ou blessé. `PUT /api/coach-ai/tone` (compte branché, secret
+   intact), choix en tuiles dans Réglages → CoachIA (`ToneChooser`) et `<select>` natif sous le champ de la discussion (`ToneSelect`).
+   Les textes du coach déterministe ne changent pas.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

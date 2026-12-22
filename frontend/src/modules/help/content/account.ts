@@ -346,6 +346,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Alertes météo', 'Neige, orage, vent… un seul message par jour.'],
     ],
     tips: [
+      'Messages du jour (briefing du matin, rappels du ressenti, séance de demain, alertes météo ou de synchro) : le nouveau remplace l’ancien sur ton écran au lieu de s’empiler. Les rappels datés restent chacun à part.',
       'Ces choix valent pour tous tes appareils.',
       'Un message coupé n’apparaît pas non plus dans le centre de notifications.',
       'Ancien téléphone ? Supprime-le dans « Appareils connectés ».',

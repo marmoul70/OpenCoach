@@ -79,6 +79,7 @@ export const START_TOPICS: HelpTopic[] = [
       ['Pastilles du menu', 'À côté de Plan, « Auj. » quand une séance est encore à faire aujourd’hui. À côté d’Activités, le nombre de sorties arrivées depuis ta dernière visite de la page. À côté de Courses, les jours avant ta prochaine course (J-24). En orange : « À noter » à côté de Ressenti tant que ton ressenti du jour n’est pas rempli, à côté de Météo, une vigilance en cours aujourd’hui (orage, vent fort, chaleur…, pas la simple pluie), et à côté de Nutrition, le nombre de produits périmés ou qui périment bientôt. Sur téléphone, un point orange sur « Plus » signale une alerte rangée dans le volet.'],
       ['Ta photo', 'En haut à droite sur mobile, en bas du menu sur ordinateur : notifications, profil, réglages, thème et déconnexion. La pastille compte les notifications non lues.'],
       ['Titre OpenCoach', 'Sur ordinateur, touche-le pour réduire le menu en icônes, ou le rouvrir.'],
+      ['Raccourcis de l’icône', 'Sur Android, un appui long sur l’icône d’OpenCoach ouvre directement Ressenti, Plan, Activités ou Courses.'],
     ],
     settings: [
       ['Thème', 'Clair, Sombre ou Auto (comme ton appareil), dans le panneau ouvert par ta photo.'],

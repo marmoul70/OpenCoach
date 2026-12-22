@@ -5,6 +5,7 @@ import {
   Smartphone,
 } from 'lucide-react'
 
+import { needsIosInstall } from '../../pwa/installHint'
 import {
   SummaryMetric,
   NotificationStatus,
@@ -283,9 +284,9 @@ export function DeviceChannelCard({
           }
           tone="neutral"
         >
-          Les notifications Push ne
-          sont pas disponibles sur
-          cet appareil.
+          {needsIosInstall()
+            ? 'Sur iPhone, installe d’abord OpenCoach : bouton Partager, puis « Sur l’écran d’accueil ». Ouvre-le ensuite depuis son icône pour activer les notifications.'
+            : 'Les notifications Push ne sont pas disponibles sur cet appareil.'}
         </StateMessage>
       )}
     </section>

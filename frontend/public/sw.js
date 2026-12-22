@@ -2,10 +2,10 @@ const CACHE_PREFIX =
   'opencoach'
 
 const SHELL_CACHE =
-  `${CACHE_PREFIX}-shell-v3`
+  `${CACHE_PREFIX}-shell-v4`
 
 const RUNTIME_CACHE =
-  `${CACHE_PREFIX}-runtime-v3`
+  `${CACHE_PREFIX}-runtime-v4`
 
 /*
  * Mode hors ligne : dernière réponse connue des lectures utiles
@@ -52,7 +52,17 @@ const SHELL_FILES = [
   '/icons/apple-touch-icon.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/icon-maskable-192.png',
+  '/icons/icon-maskable-512.png',
+  '/icons/badge-96.png',
 ]
+
+/*
+ * Fichiers des anciennes versions : le cache garde au plus ce nombre
+ * d'entrées, les plus anciennes sont retirées (une version par mise à jour,
+ * sinon le cache grossit sans fin sur le téléphone).
+ */
+const RUNTIME_CACHE_MAX_ENTRIES = 160
 
 
 self.addEventListener(
@@ -438,6 +448,10 @@ async function staleWhileRevalidate(
               request,
               response.clone(),
             )
+            await trimCache(
+              cache,
+              RUNTIME_CACHE_MAX_ENTRIES,
+            )
           }
 
           return response
@@ -475,6 +489,22 @@ async function staleWhileRevalidate(
         'Service unavailable',
     },
   )
+}
+
+
+async function trimCache(
+  cache,
+  maxEntries,
+) {
+  // Les clés sont rendues dans l'ordre d'ajout : les premières sont les plus anciennes.
+  const keys =
+    await cache.keys()
+  for (
+    const request
+    of keys.slice(0, Math.max(0, keys.length - maxEntries))
+  ) {
+    await cache.delete(request)
+  }
 }
 
 
@@ -591,6 +621,14 @@ async function handleOpenCoachPush(
           payload.body,
         icon:
           '/icons/icon-192.png',
+        // Petite icône de la barre d'état Android (silhouette blanche).
+        badge:
+          '/icons/badge-96.png',
+        lang: 'fr',
+        // Même type de message du jour : le nouveau remplace l'ancien.
+        ...(payload.tag
+          ? { tag: payload.tag, renotify: true }
+          : {}),
         data: {
           url:
             payload.url
@@ -655,3 +693,85 @@ self.addEventListener(
     )
   },
 )
+
+
+/*
+ * Le navigateur renouvelle parfois l'abonnement Web Push (clés expirées,
+ * changement de service). Sans ce réabonnement, les notifications
+ * s'arrêteraient sans prévenir jusqu'à la prochaine activation à la main.
+ */
+self.addEventListener(
+  'pushsubscriptionchange',
+  (event) => {
+    event.waitUntil(
+      renewPushSubscription(
+        event.oldSubscription,
+        event.newSubscription,
+      ),
+    )
+  },
+)
+
+
+function base64UrlToBytes(value) {
+  const padded =
+    (value + '='.repeat((4 - (value.length % 4)) % 4))
+      .replace(/-/g, '+')
+      .replace(/_/g, '/')
+  return Uint8Array.from(
+    atob(padded),
+    (char) => char.charCodeAt(0),
+  )
+}
+
+
+async function renewPushSubscription(
+  oldSubscription,
+  newSubscription,
+) {
+  try {
+    let subscription =
+      newSubscription
+    if (!subscription) {
+      const keyResponse =
+        await fetch('/api/push/public-key', { credentials: 'include' })
+      if (!keyResponse.ok) {
+        return
+      }
+      const { public_key: publicKey } =
+        await keyResponse.json()
+      if (!publicKey) {
+        return
+      }
+      subscription =
+        await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: base64UrlToBytes(publicKey),
+        })
+    }
+    const json =
+      subscription.toJSON()
+    await fetch('/api/push/subscriptions', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        endpoint: json.endpoint,
+        keys: json.keys,
+      }),
+    })
+    if (
+      oldSubscription
+      && oldSubscription.endpoint !== json.endpoint
+    ) {
+      await fetch('/api/push/subscriptions', {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endpoint: oldSubscription.endpoint }),
+      })
+    }
+  } catch {
+    // Hors ligne ou session expirée : l'activation à la main reste possible.
+  }
+}

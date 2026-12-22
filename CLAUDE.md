@@ -1012,6 +1012,20 @@ bash ./scripts/maintenance/shellcheck.sh
    Anthropic (1,4 s au premier appel) ; « Tes passages » préparés au démarrage ; message de copie NAS de la sauvegarde
    (« copiée : None »).
 
+130. ✅ Audit système et PWA (version 1.53.0, 2026-12-22). **Dépendances** : failles connues corrigées (pip-audit sur
+   `requirements/constraints.txt` : cryptography 51, urllib3 2.8.1, aiohttp 3.14.5, certifi, multidict, setuptools ; pytest 9 en dev ;
+   jsdom 31 côté tests, `npm audit` à 0). Mise à jour ciblée : `piptools compile -P <paquet>` (sans `--upgrade` global). **nginx** :
+   fichiers `/assets/` gardés un an (`expires 1y`, ancien fichier = 404), page d'accueil, `sw.js`, `version.json` et manifeste
+   toujours revérifiés (`expires -1`, map `$opencoach_expires`), manifeste servi en `application/manifest+json` ; `expires` ne
+   remplace pas les `add_header` de sécurité (à installer avec `sudo upgrade.sh`). **PWA** : icônes adaptables Android
+   (`icon-maskable-*.png`, fond plein, sommet dans la zone sûre) et icône monochrome des notifications (`badge-96.png`), générées
+   depuis le tracé du logo ; manifeste avec `lang`, raccourcis (Ressenti, Plan, Activités, Courses), `launch_handler`
+   `navigate-existing`, description au « tu ». Service worker (caches v4) : cache des fichiers limité à 160 entrées (`trimCache`),
+   notifications avec `badge` et `tag` (`REPLACEABLE_KINDS` dans `services/push_notification.py` : messages du jour seulement, jamais
+   les rappels datés ni les associations), réabonnement automatique sur `pushsubscriptionchange`. iPhone dans Safari : la rubrique
+   Notifications explique l'installation (`pwa/installHint.ts`). Pastilles de sport d'Activités : nom accessible « Course 1 ».
+   VM (sudo, à faire par l'athlète) : 45 mises à jour Debian dont sécurité, pas d'`unattended-upgrades`, pas de pare-feu.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

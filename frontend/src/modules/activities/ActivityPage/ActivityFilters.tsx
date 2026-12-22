@@ -54,7 +54,7 @@ export function SportChips({ page }: { page: ActivityPageState }) {
                 : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)] hover:border-[var(--oc-border-strong)]',
             ].join(' ')}
           >
-            {label}
+            {label}{' '}
             <span className="font-medium tabular-nums text-[var(--oc-muted)]">{count}</span>
           </button>
         )

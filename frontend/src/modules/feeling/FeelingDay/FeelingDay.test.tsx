@@ -32,10 +32,25 @@ describe('page Ressenti, le visage du jour', () => {
       planned_sessions: [{ id: 's1', title: 'Travail au seuil', duration_minutes: 60 }],
       adaptation: { id: 'a1', checkin_id: 'c1', reason: '', recommendation: '', decision: 'pending' as const, awaiting_athlete_decision: true, adaptation_authorized: false },
     }
-    render(<SessionToday state={state} onKeep={onKeep} onChange={vi.fn()} />)
+    render(<SessionToday state={state} today={[]} onKeep={onKeep} onChange={vi.fn()} />)
     expect(screen.getByText('Travail au seuil · 60 min')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'La garder' }))
     expect(onKeep).toHaveBeenCalled()
+  })
+
+  it('avant le ressenti, montre la séance du jour sans proposer de la changer', () => {
+    const today = [{ id: 's1', title: 'Endurance facile', duration_minutes: 50, done: false }]
+    render(<SessionToday state={null} today={today} onKeep={vi.fn()} onChange={vi.fn()} />)
+    expect(screen.getByText('Endurance facile · 50 min')).toBeTruthy()
+    expect(screen.getByText(/Note ton ressenti/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Inverser ou annuler' })).toBeNull()
+  })
+
+  it('une séance déjà faite n’est pas « pas de séance prévue »', () => {
+    const today = [{ id: 's1', title: 'Endurance facile', duration_minutes: 50, done: true }]
+    render(<SessionToday state={null} today={today} onKeep={vi.fn()} onChange={vi.fn()} />)
+    expect(screen.getByText('Faite : Endurance facile · 50 min')).toBeTruthy()
+    expect(screen.queryByText('Pas de séance prévue')).toBeNull()
   })
 
   it('montre la semaine en visages, aujourd’hui en dernier', () => {

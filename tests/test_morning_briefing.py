@@ -142,3 +142,16 @@ def test_stop_in_progress_is_not_repeated(db, monkeypatch):
     )
 
     assert sent == ["Arrêt pour maladie depuis 2 jours. Nuit correcte."]
+
+
+def test_jour_de_repos_dit_une_seule_fois():
+    from opencoach.coaching.morning_briefing import build_morning_briefing
+
+    briefing = build_morning_briefing(
+        score=70,
+        briefing_lines=("Pas de séance prévue aujourd'hui : profite du repos, une marche ou de la mobilité suffisent.",),
+        rest_day=True,
+    )
+    assert briefing.body.count("Pas de séance prévue") == 1
+    alone = build_morning_briefing(score=70, briefing_lines=(), rest_day=True)
+    assert "Pas de séance prévue" in alone.body

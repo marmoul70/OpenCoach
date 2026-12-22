@@ -421,6 +421,43 @@ def save_daily_checkin(
     )
 
 
+class TodaySessionResponse(BaseModel):
+    id: UUID
+    title: str
+    duration_minutes: int
+    done: bool
+
+
+@router.get(
+    "/today/sessions",
+    response_model=list[TodaySessionResponse],
+)
+def get_today_sessions(
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id
+    ),
+    training_session_repository: SqlTrainingSessionRepository = Depends(
+        get_training_session_repository
+    ),
+) -> list[TodaySessionResponse]:
+    """Séances du jour, ressenti noté ou non (à faire et déjà faites)."""
+
+    return [
+        TodaySessionResponse(
+            id=session.id,
+            title=session.title,
+            duration_minutes=session.duration_minutes,
+            done=session.status == "completed" or session.activity_id is not None,
+        )
+        for session in training_session_repository.list_sessions_between(
+            athlete_profile_id, date.today(), date.today()
+        )
+        if session.id is not None
+        and session.type != "rest"
+        and (session.status in {"planned", "completed"})
+    ]
+
+
 @router.get(
     "/today",
     response_model=DailyCheckInStateResponse | None,

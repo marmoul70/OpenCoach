@@ -91,7 +91,7 @@ export function TrendChart({
   }
 
   let lastLabel = -Infinity
-  const months = weeks
+  const candidates = weeks
     .map((week, index) => ({ week, index }))
     .filter(({ week, index }) => index === 0 || week.slice(5, 7) !== weeks[index - 1].slice(5, 7))
     // Sur 12 mois, un mois sur deux ; sur 2 ans, janvier et juillet ; au-delà, l'année en janvier.
@@ -105,6 +105,18 @@ export function TrendChart({
       if (count <= 60) return position % 2 === 0
       return (count <= 110 ? ['01', '07'] : ['01']).includes(week.slice(5, 7))
     })
+  // Deux repères trop proches se chevauchent (« juin » puis « juil. » une
+  // semaine plus tard) : le mois entier l'emporte sur le début de période.
+  const minGap = Math.max(2, count * 0.1)
+  const months: typeof candidates = []
+  for (const tick of candidates) {
+    const previous = months[months.length - 1]
+    if (previous && tick.index - previous.index < minGap) {
+      if (previous.index === 0) months[months.length - 1] = tick
+      continue
+    }
+    months.push(tick)
+  }
 
   function pointer(event: React.PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect()

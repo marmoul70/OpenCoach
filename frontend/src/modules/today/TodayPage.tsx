@@ -65,6 +65,7 @@ import {
 import { BestSlotCard } from '../widgets/BestSlotCard'
 import { ShoeWearCard } from '../widgets/ShoeWearCard'
 import { useWeeklyReview } from '../coach/WeeklyReview/useWeeklyReview'
+import { coachWordLines } from './coachWordLines'
 import { WeeklyReviewTeaser } from '../coach/WeeklyReview/WeeklyReviewCard'
 
 import {
@@ -226,7 +227,7 @@ export function TodayPage({
 
           <div className="order-3">
             <CoachWord
-              lines={coach?.briefing ?? []}
+              lines={coachWordLines(coach?.briefing ?? [])}
               loading={coachLoading}
               onOpenCoach={onOpenCoach}
             />

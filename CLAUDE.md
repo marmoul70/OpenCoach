@@ -1061,6 +1061,13 @@ bash ./scripts/maintenance/shellcheck.sh
    jour arrive le matin, avant la séance, qui n'était jamais comptée), jours « Un peu de temps » plafonnés au temps donné ; la réponse porte
    `today` pour le repère « Auj. » de la carte (trait plein jusqu'au dernier relevé).
 
+135. ✅ Audit de l'interface (version 1.54.2, pages en 360 px et 1280 px sur copie de base). Ressenti : avant d'avoir noté le jour,
+   `/api/coach/check-in/today` ne renvoie rien et la carte disait « Pas de séance prévue » chaque matin : `GET /api/coach/check-in/today/sessions`
+   (à faire et faites, `done`), `sessionsToDo` ; une séance faite s'affiche « Faite : … ». Aujourd'hui : « Le mot du coach » ne répète plus les
+   mesures de la nuit déjà dans « Forme du jour » (`today/coachWordLines.ts`). Briefing du matin : « Pas de séance prévue » plus jamais dit deux
+   fois. Courbes de Progression : deux mois trop proches ne se chevauchent plus (`minGap` dans `TrendChart`). Forme au jour J : valeurs
+   « aujourd'hui » = dernier relevé (comme la montre et la page du coach), calcul toujours depuis la veille.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

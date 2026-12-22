@@ -12,15 +12,18 @@ import {
   declineDailyAdaptation,
   fetchCheckInHistory,
   fetchTodayCheckIn,
+  fetchTodaySessions,
   saveDailyCheckIn,
   weekComparison,
   type CheckInHistoryDay,
   type DailyCheckInState,
   type SaveDailyCheckInPayload,
+  type TodaySession,
 } from '../../core/checkin'
 
 import { FeelingHero } from './FeelingDay/FeelingHero'
 import { SessionToday } from './FeelingDay/SessionToday'
+import { sessionsToDo } from './FeelingDay/sessionsToDo'
 import { SignalCard } from './FeelingDay/SignalCard'
 import { WeekFaces } from './FeelingDay/WeekFaces'
 import { FeelingPanel } from './FeelingPanel'
@@ -30,6 +33,7 @@ export function FeelingWidgets() {
   const { toast } = useToast()
   const [state, setState] = useState<DailyCheckInState | null>(null)
   const [days, setDays] = useState<CheckInHistoryDay[] | null>(null)
+  const [today, setToday] = useState<TodaySession[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
@@ -43,9 +47,12 @@ export function FeelingWidgets() {
     return () => { active = false }
   }, [toast])
 
-  // Relu après chaque réponse : le jour et la comparaison suivent.
+  // Relu après chaque réponse : le jour, la comparaison et les séances suivent.
   useEffect(() => {
     let active = true
+    fetchTodaySessions()
+      .then(value => { if (active) setToday(value) })
+      .catch(() => { if (active) setToday([]) })
     fetchCheckInHistory(7)
       .then(value => { if (active) setDays(value) })
       .catch(() => { if (active) setDays(null) })
@@ -101,7 +108,7 @@ export function FeelingWidgets() {
   }
 
   const checkin = state?.checkin ?? null
-  const hasSession = (state?.planned_sessions ?? []).length > 0
+  const hasSession = sessionsToDo(state, today).length > 0
   const openPanel = () => setPanelOpen(true)
 
   const hero = (
@@ -126,7 +133,7 @@ export function FeelingWidgets() {
         <div className="order-4"><WeekFaces days={days} /></div>
       </div>
       <div className="contents lg:flex lg:flex-col lg:gap-4">
-        <div className="order-2"><SessionToday state={state} onKeep={() => void keepSession()} onChange={openPanel} /></div>
+        <div className="order-2"><SessionToday state={state} today={today} onKeep={() => void keepSession()} onChange={openPanel} /></div>
         <div className="order-3">
           <SignalCard
             checkin={checkin}

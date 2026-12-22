@@ -30,6 +30,7 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   let data: unknown = {}
   if (url.startsWith('/api/coach/check-in/history')) data = []
   else if (url === '/api/coach/check-in/today') data = state()
+  else if (url === '/api/coach/check-in/today/sessions') data = planned.map(item => ({ ...item, done: false }))
   else if (url === '/api/coach/check-in') { checkin = body; data = state() }
   else if (url.startsWith('/api/coach/return-to-training')) data = { plan: null }
   else if (url.includes('/change-options')) {

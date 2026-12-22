@@ -97,15 +97,12 @@ def load_personal_advice_context(
 
 
 def _coros_recovery(db: Session, athlete_profile_id: UUID) -> float | None:
-    from opencoach.services.coros_fitness_status import coros_recovery_status
+    from opencoach.services.device_status import recovery_percent
 
     try:
-        status = coros_recovery_status(db, athlete_profile_id)
+        return recovery_percent(db, athlete_profile_id)
     except Exception:  # noqa: BLE001 - conseil sans la montre
         return None
-    if not status or status.get("stale") or status.get("recovery_percent") is None:
-        return None
-    return float(status["recovery_percent"])
 
 
 # Une sortie d'au moins 1 h 50 compte pour l'entraînement de l'estomac.

@@ -1,3 +1,4 @@
+from typing import Any
 from datetime import date, datetime
 
 from opencoach.integrations.intervals.errors import (
@@ -34,6 +35,9 @@ def map_intervals_wellness(
         avg_sleeping_hr=data.get("avgSleepingHR"),
         spo2=data.get("spO2"),
         steps=data.get("steps"),
+        # Garmin, Whoop, Oura… : récupération du jour et VO2max, si l'appareil les donne.
+        readiness_percent=_optional_float(data.get("readiness"), maximum=100),
+        vo2max=_optional_float(data.get("vo2max"), maximum=100),
         provider_updated_at=provider_updated_at,
     )
 
@@ -76,3 +80,12 @@ def _optional_datetime(
         raise IntervalsDataError(
             "Date de mise à jour Wellness invalide."
         ) from exc
+
+
+def _optional_float(value: Any, *, maximum: float) -> float | None:
+    """Nombre plausible ou rien : un appareil peut envoyer 0 ou du texte."""
+
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    return number if 0 < number <= maximum else None

@@ -132,6 +132,8 @@ def test_get_latest_wellness() -> None:
         "max_sleeping_hr": None,
         "spo2": 99.0,
         "steps": 34711,
+        "readiness_percent": None,
+        "vo2max": None,
         "provider_updated_at": None,
         "stored_at": None,
     }

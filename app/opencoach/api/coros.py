@@ -213,7 +213,7 @@ def get_coros_fitness_status(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """Récupération du moment et forme COROS (VO2max, seuil, prédictions)."""
-    from opencoach.services.coros_fitness_status import coros_fitness_status
+    from opencoach.services.device_status import fitness_status as coros_fitness_status
 
     return coros_fitness_status(db, athlete_profile_id)
 

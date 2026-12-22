@@ -275,7 +275,26 @@ def _fitness_points(
                 ),
             )
         )
-    return tuple(points)
+    if points:
+        return tuple(points)
+    # Pas de bilan COROS : VO2max des autres montres, relevée par Intervals.icu.
+    from opencoach.database.models import WellnessDaily
+
+    others = db.scalars(
+        select(WellnessDaily)
+        .where(
+            WellnessDaily.athlete_profile_id == athlete_profile_id,
+            WellnessDaily.provider != "coros",
+            WellnessDaily.vo2max.is_not(None),
+            WellnessDaily.date >= start,
+            WellnessDaily.date <= end,
+        )
+        .order_by(WellnessDaily.date)
+    ).all()
+    return tuple(
+        FitnessPoint(date=row.date, vo2max=float(row.vo2max), threshold_pace_seconds_per_km=None)
+        for row in others
+    )
 
 
 def _format_pace(seconds: float) -> str:

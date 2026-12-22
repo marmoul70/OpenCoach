@@ -49,10 +49,12 @@ _IGNORED_TYPES = frozenset({"rest", "supplementary"})
 
 @dataclass(frozen=True, slots=True)
 class BriefingCorosRecovery:
-    """Récupération du moment estimée par la montre COROS."""
+    """Récupération du moment estimée par la montre (COROS ou autre)."""
 
     percent: int
     full_recovery_hours: float | None = None
+    # « COROS », ou « de ta montre » pour un appareil lu par Intervals.
+    source: str = "COROS"
 
 
 def build_daily_briefing(
@@ -168,7 +170,7 @@ def _recovery_line(
 def _coros_recovery_line(recovery: BriefingCorosRecovery | None) -> str | None:
     if recovery is None:
         return None
-    line = f"Récupération COROS : {recovery.percent} %"
+    line = f"Récupération {recovery.source} : {recovery.percent} %"
     hours = recovery.full_recovery_hours
     if hours:
         line += f", pleine récupération dans {_format_recovery_hours(hours)}"

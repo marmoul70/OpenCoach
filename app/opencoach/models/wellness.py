@@ -34,6 +34,9 @@ class WellnessDay:
 
     spo2: float | None = None
     steps: int | None = None
+    # Récupération donnée par la montre (COROS, ou Garmin, Whoop… via Intervals), en %.
+    readiness_percent: float | None = None
+    vo2max: float | None = None
 
     provider_updated_at: datetime | None = None
     stored_at: datetime | None = None

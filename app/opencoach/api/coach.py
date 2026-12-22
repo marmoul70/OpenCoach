@@ -724,21 +724,22 @@ def get_today_coach_decision(
 def _coros_recovery(db, athlete_profile_id):
     """Récupération COROS récente, ou ``None`` (absente, ancienne, erreur)."""
     from opencoach.coaching.daily_briefing import BriefingCorosRecovery
-    from opencoach.services.coros_fitness_status import coros_recovery_status
+    from opencoach.services.device_status import recovery_status
 
     try:
-        recovery = coros_recovery_status(db, athlete_profile_id)
+        recovery = recovery_status(db, athlete_profile_id)
     except Exception:  # noqa: BLE001
         return None
     if (
         not recovery
         or recovery["stale"]
-        or not isinstance(recovery["recovery_percent"], int)
+        or not isinstance(recovery["recovery_percent"], (int, float))
     ):
         return None
     return BriefingCorosRecovery(
-        percent=recovery["recovery_percent"],
+        percent=round(recovery["recovery_percent"]),
         full_recovery_hours=recovery["full_recovery_hours"],
+        source=recovery.get("source") or "COROS",
     )
 
 

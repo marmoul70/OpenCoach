@@ -9,6 +9,7 @@
 import {
   Database,
   Globe,
+  HeartPulse,
   ListChecks,
   Mail,
   ScrollText,
@@ -25,21 +26,23 @@ import { AccountsSection } from '../settings/AccountsSection'
 import { BackupSection } from '../settings/BackupSection'
 import { TasksSection } from '../settings/TasksSection'
 import { JournalSection } from './JournalSection'
+import { HealthSection } from './HealthSection'
 import { MailSection } from './MailSection'
 import { TunnelSection } from './TunnelSection'
 
 
-type AdminSection = 'accounts' | 'mail' | 'tasks' | 'journal' | 'backup' | 'tunnel'
+type AdminSection = 'accounts' | 'mail' | 'health' | 'tasks' | 'journal' | 'backup' | 'tunnel'
 
 const HEADING = {
   eyebrow: 'Instance OpenCoach',
   title: 'Administration',
-  description: 'Comptes, e-mails, tâches automatiques, journal, sauvegardes et accès internet : réservé aux administrateurs.',
+  description: 'Comptes, e-mails, santé du serveur, tâches automatiques, journal, sauvegardes et accès internet : réservé aux administrateurs.',
 }
 
 const SECTIONS: HubSection<AdminSection>[] = [
   { id: 'accounts', label: 'Comptes', description: 'Créer, désactiver les comptes, redéfinir un PIN et choisir les administrateurs.', group: 'Utilisateurs', icon: Users },
   { id: 'mail', label: 'E-mail', description: 'Serveur d’envoi des e-mails et test.', group: 'Utilisateurs', icon: Mail },
+  { id: 'health', label: 'Santé du serveur', description: 'Disque, mémoire, sauvegardes, synchros et services en un coup d’œil.', group: 'Suivi', icon: HeartPulse },
   { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', group: 'Suivi', icon: ListChecks },
   { id: 'journal', label: 'Journal', description: 'Problèmes rencontrés par le serveur, les tâches et l’interface.', group: 'Suivi', icon: ScrollText },
   { id: 'backup', label: 'Sauvegardes', description: 'Sauvegardes, export et restauration des données.', group: 'Données', icon: Database },
@@ -66,6 +69,7 @@ export function AdminPage() {
         renderSection={id => {
           switch (id) {
             case 'mail': return <MailSection />
+            case 'health': return <HealthSection />
             case 'tasks': return <TasksSection />
             case 'journal': return <JournalSection />
             case 'backup': return <BackupSection />

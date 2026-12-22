@@ -599,3 +599,19 @@ def test_actions_coupees_par_l_athlete(setup):
     system = FakeProvider.calls[0]["system"]
     assert "[[action:" not in system and "Tu ne peux pas modifier le plan" in system
     assert events[-1][1]["proposals"] == [] and events[-1][1]["content"] == "Essai"
+
+
+def test_ton_choisi_par_l_athlete(setup):
+    assert setup.client.put("/api/coach-ai/tone", json={"tone": "exigeant"}).status_code == 400  # pas encore branché
+    _connect(setup.client)
+    assert setup.client.get("/api/coach-ai/status").json()["tone"] == "equilibre"
+    status = setup.client.put("/api/coach-ai/tone", json={"tone": "exigeant"}).json()
+    assert status["tone"] == "exigeant"
+    assert setup.client.put("/api/coach-ai/tone", json={"tone": "insultant"}).status_code == 422
+    setup.client.post("/api/coach-ai/chat", json={"message": "Bilan ?"})
+    system = FakeProvider.calls[-1]["system"]
+    assert "coach sévère" in system and "jamais d'insulte" in system
+    assert "conseille de consulter" in system  # la sécurité ne dépend pas du ton
+    # Rebrancher le compte garde le ton.
+    _connect(setup.client)
+    assert setup.client.get("/api/coach-ai/status").json()["tone"] == "exigeant"

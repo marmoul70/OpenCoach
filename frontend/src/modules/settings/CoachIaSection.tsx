@@ -13,10 +13,12 @@ import {
   deleteAllConversations,
   deleteCoachIaSettings,
   saveCoachIaSettings,
+  saveCoachIaTone,
   type CoachIaModel,
   type CoachIaProvider,
   type CoachIaStatus,
 } from '../coachIa/coachIaApi'
+import { COACH_IA_TONES, type CoachIaTone } from '../coachIa/tones'
 import { useCoachIaStatus } from '../coachIa/useCoachIaStatus'
 import { CoachIaLogin } from './CoachIaLogin'
 import { looksAutofilled, useNoAutofill } from './noAutofill'
@@ -241,7 +243,10 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
       </div>
 
       {status.configured && status.provider && status.model && (
-        <ActionsToggle status={status} provider={status.provider} model={status.model} />
+        <>
+          <ToneChooser status={status} />
+          <ActionsToggle status={status} provider={status.provider} model={status.model} />
+        </>
       )}
 
       <div className={CARD}>
@@ -295,6 +300,52 @@ function ActionsToggle({ status, provider, model }: { status: CoachIaStatus, pro
       >
         <span className={`inline-block h-[16px] w-[16px] rounded-full bg-white shadow transition-transform duration-200 ${status.actions_enabled ? 'translate-x-[22px]' : 'translate-x-[3px]'}`} />
       </button>
+    </div>
+  )
+}
+
+function ToneChooser({ status }: { status: CoachIaStatus }) {
+  const { toast } = useToast()
+  const [busy, setBusy] = useState<CoachIaTone | null>(null)
+  const current = status.tone ?? 'equilibre'
+
+  async function choose(tone: CoachIaTone) {
+    if (tone === current) return
+    setBusy(tone)
+    try {
+      await saveCoachIaTone(tone)
+    } catch (reason) {
+      toast({ type: 'error', title: 'Ton non enregistré', message: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className={CARD}>
+      <p id="coach-ia-tone" className="text-[15px] font-semibold text-[var(--oc-text)]">Ton du coach</p>
+      <p className="mt-1 text-[14px] leading-5 text-[var(--oc-muted)]">
+        La façon dont CoachIA te parle. Les conseils et la prudence restent les mêmes : seul le ton change. Tu peux aussi le changer dans la discussion.
+      </p>
+      <div role="radiogroup" aria-labelledby="coach-ia-tone" className="mt-3 grid gap-2 sm:grid-cols-2">
+        {COACH_IA_TONES.map(tone => {
+          const active = tone.id === current
+          return (
+            <button
+              key={tone.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              disabled={busy !== null}
+              onClick={() => void choose(tone.id)}
+              className={`rounded-[12px] border px-3 py-2.5 text-left transition disabled:opacity-60 ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)]' : 'border-[var(--oc-border)] bg-[var(--oc-surface)] hover:border-[var(--oc-border-strong)]'}`}
+            >
+              <span className={`block text-[14px] font-semibold ${active ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-text)]'}`}>{tone.label}</span>
+              <span className="mt-0.5 block text-[13px] leading-5 text-[var(--oc-text-secondary)]">{tone.hint}</span>
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }

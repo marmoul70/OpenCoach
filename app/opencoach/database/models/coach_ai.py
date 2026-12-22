@@ -34,6 +34,8 @@ class CoachAISettings(Base):
     model: Mapped[str] = mapped_column(String(20), nullable=False, default="opus")
     # L'athlète peut discuter sans jamais recevoir de proposition d'action.
     actions_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Ton des réponses (voir services/coach_ai/tones.py) ; seule la façon de dire change.
+    tone: Mapped[str] = mapped_column(String(20), nullable=False, default="equilibre", server_default="equilibre")
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now, onupdate=_now)
 

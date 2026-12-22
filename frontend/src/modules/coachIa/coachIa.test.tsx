@@ -168,6 +168,20 @@ describe('bouton et réglages', () => {
     expect(JSON.parse(String(put[1]!.body))).toEqual({ provider: 'subscription', model: 'opus', actions_enabled: true, secret: 'sk-ant-oat-test' })
   })
 
+  it('choisit le ton du coach sans toucher au compte', async () => {
+    let tone = 'equilibre'
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith('/tone')) tone = JSON.parse(String(init!.body)).tone
+      return Promise.resolve({ ok: true, json: () => Promise.resolve({ ...installed, tone }) })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<ToastProvider><CoachIaSection /></ToastProvider>)
+    expect((await screen.findByRole('radio', { name: /Équilibré/ })).getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(screen.getByRole('radio', { name: /Exigeant/ }))
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Exigeant/ }).getAttribute('aria-checked')).toBe('true'))
+    expect(fetchMock.mock.calls.some(call => call[0].endsWith('/settings') && call[1]?.method === 'PUT')).toBe(false)
+  })
+
   it('ne laisse pas le navigateur remplir le jeton ni le code', async () => {
     const fetchMock = vi.fn((url: string, init?: RequestInit) => {
       if (url.endsWith('/subscription/login') && init?.method === 'POST') return Promise.resolve({ ok: true, json: () => Promise.resolve({ url: 'https://claude.ai/oauth/authorize?abc' }) })

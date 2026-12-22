@@ -4,6 +4,7 @@ import { fetchTodayCheckIn, saveDailyCheckIn } from '../../core/checkin/api'
 import { deleteReminder, fetchReminders, notifyRemindersChanged, saveReminder } from '../reminders/remindersApi'
 
 import { createSseParser } from './sse'
+import type { CoachIaTone } from './tones'
 
 
 export type CoachIaProvider = 'subscription' | 'api_key'
@@ -17,6 +18,8 @@ export interface CoachIaStatus {
   provider: CoachIaProvider | null
   model: CoachIaModel | null
   actions_enabled: boolean
+  /** Ton des réponses ; absent d'un ancien serveur = équilibré. */
+  tone?: CoachIaTone
   subscription_available: boolean
   api_key_available: boolean
 }
@@ -122,6 +125,12 @@ export async function saveCoachIaSettings(settings: {
   secret?: string
 }): Promise<CoachIaStatus> {
   const status = await (await request(`${BASE}/settings`, 'Réglage non enregistré.', { ...json(settings), method: 'PUT' })).json()
+  window.dispatchEvent(new Event(COACH_IA_CHANGED))
+  return status
+}
+
+export async function saveCoachIaTone(tone: CoachIaTone): Promise<CoachIaStatus> {
+  const status = await (await request(`${BASE}/tone`, 'Ton non enregistré.', { ...json({ tone }), method: 'PUT' })).json()
   window.dispatchEvent(new Event(COACH_IA_CHANGED))
   return status
 }

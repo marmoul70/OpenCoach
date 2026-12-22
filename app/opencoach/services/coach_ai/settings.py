@@ -43,6 +43,7 @@ class CoachAIAccount:
     model: str
     actions_enabled: bool
     secret: str
+    tone: str = "equilibre"
 
 
 def stored_settings(db: Session, user_id: UUID) -> CoachAISettings | None:
@@ -60,6 +61,7 @@ def load_account(db: Session, user_id: UUID) -> CoachAIAccount | None:
         model=stored.model,
         actions_enabled=stored.actions_enabled,
         secret=SecretCipher.from_env().decrypt(stored.encrypted_secret),
+        tone=stored.tone or "equilibre",
     )
 
 
@@ -105,6 +107,21 @@ def save_settings(
     stored.encrypted_secret = encrypted
     stored.model = model
     stored.actions_enabled = actions_enabled
+    db.commit()
+    return stored
+
+
+def save_tone(db: Session, user_id: UUID, tone: str) -> CoachAISettings:
+    """Change seulement le ton (le compte doit être branché)."""
+
+    from opencoach.services.coach_ai.tones import TONES
+
+    if tone not in TONES:
+        raise CoachAISettingsError("Ton inconnu.")
+    stored = stored_settings(db, user_id)
+    if stored is None:
+        raise CoachAISettingsError("Branche d'abord ton compte IA.")
+    stored.tone = tone
     db.commit()
     return stored
 

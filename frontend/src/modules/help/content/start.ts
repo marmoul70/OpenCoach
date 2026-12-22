@@ -69,7 +69,7 @@ export const START_TOPICS: HelpTopic[] = [
         title: 'Installer sur Android',
         steps: [
           'Ouvre OpenCoach dans Chrome.',
-          'Ouvre le menu (trois points), puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+          'Touche ta photo, puis « Installer l’application ». Sinon : menu (trois points), puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
         ],
       },
     ],
@@ -79,6 +79,7 @@ export const START_TOPICS: HelpTopic[] = [
       ['Pastilles du menu', 'À côté de Plan, « Auj. » quand une séance est encore à faire aujourd’hui. À côté d’Activités, le nombre de sorties arrivées depuis ta dernière visite de la page. À côté de Courses, les jours avant ta prochaine course (J-24). En orange : « À noter » à côté de Ressenti tant que ton ressenti du jour n’est pas rempli, à côté de Météo, une vigilance en cours aujourd’hui (orage, vent fort, chaleur…, pas la simple pluie), et à côté de Nutrition, le nombre de produits périmés ou qui périment bientôt. Sur téléphone, un point orange sur « Plus » signale une alerte rangée dans le volet.'],
       ['Ta photo', 'En haut à droite sur mobile, en bas du menu sur ordinateur : notifications, profil, réglages, thème et déconnexion. La pastille compte les notifications non lues.'],
       ['Titre OpenCoach', 'Sur ordinateur, touche-le pour réduire le menu en icônes, ou le rouvrir.'],
+      ['Gestes de l’application installée', 'Tout en haut d’une page, tire-la vers le bas pour la rafraîchir. Glisse depuis le bord gauche de l’écran pour revenir à l’écran précédent. Retouche l’onglet de la page ouverte pour remonter en haut.'],
       ['Raccourcis de l’icône', 'Sur Android, un appui long sur l’icône d’OpenCoach ouvre directement Ressenti, Plan, Activités ou Courses.'],
     ],
     settings: [

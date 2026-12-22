@@ -74,6 +74,9 @@ import {
   type Page,
 } from '../../app/routes'
 
+import { CoachIaHeaderButton } from '../../modules/coachIa/CoachIaLauncher'
+import { InstallCard } from '../../modules/pwa/InstallCard'
+
 
 export type NavigationPage = Page
 
@@ -185,12 +188,14 @@ export function AppNavigation({
   ) {
     setAccountOpen(false)
     setShortcutsOpen(false)
+    // Retoucher l'onglet de la page ouverte : retour en haut, en douceur.
+    const again = page === activePage
     onNavigate(page)
 
     window.scrollTo({
       top: 0,
       left: 0,
-      behavior: 'auto',
+      behavior: again ? 'smooth' : 'auto',
     })
   }
 
@@ -317,6 +322,8 @@ export function AppNavigation({
             onClick={() => navigate('dashboard')}
           />
 
+          <div className="flex items-center gap-2">
+          <CoachIaHeaderButton />
           <button
             type="button"
             aria-label={
@@ -329,6 +336,7 @@ export function AppNavigation({
           >
             <Avatar avatar={avatar} initials={initials} size="small" unread={notifications.unreadCount} />
           </button>
+          </div>
         </div>
       </header>
 
@@ -437,6 +445,8 @@ export function AppNavigation({
               />
             ))}
           </PanelGroup>
+
+          <InstallCard />
 
           <div>
             <p className="mb-2 text-[13px] font-medium text-[var(--oc-muted)]">

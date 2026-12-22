@@ -1,4 +1,5 @@
 import { OfflineBanner } from './modules/pwa/OfflineBanner'
+import { APP_REFRESH_EVENT, syncThemeColor } from './modules/pwa/appGestures'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
 import { BudgetPanel } from './modules/budget/BudgetPanel'
@@ -402,7 +403,16 @@ function App() {
     }
 
     localStorage.setItem('opencoach-theme', theme)
+    syncThemeColor()
   }, [theme])
+
+  // Tirer pour rafraîchir (application installée) : la page est remontée et relit ses données.
+  const [refreshKey, setRefreshKey] = useState(0)
+  useEffect(() => {
+    function refresh() { setRefreshKey(key => key + 1) }
+    window.addEventListener(APP_REFRESH_EVENT, refresh)
+    return () => window.removeEventListener(APP_REFRESH_EVENT, refresh)
+  }, [])
 
   if (loading) {
     return (
@@ -486,6 +496,7 @@ function App() {
           <OfflineBanner />
 
           <Suspense fallback={<PageLoadingIndicator />}>
+            <div key={`${page}-${refreshKey}`} className="oc-page-enter">
             {page === 'dashboard' && (
               <TodayPage
                 onOpenSession={(session) => openSessionPage(session.id)}
@@ -517,6 +528,7 @@ function App() {
             {page === 'settings' && <Settings theme={theme} onThemeChange={setTheme} />}
             {page === 'admin' && <AdminPage />}
             {page === 'help' && <HelpPage isAdmin={isAdmin} />}
+            </div>
           </Suspense>
 
           <BudgetPanel />

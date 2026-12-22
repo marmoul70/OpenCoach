@@ -9,3 +9,9 @@ export {
 export {
   registerViewportGuard,
 } from './viewportGuard'
+
+export {
+  APP_REFRESH_EVENT,
+  installAppGestures,
+  syncThemeColor,
+} from './appGestures'

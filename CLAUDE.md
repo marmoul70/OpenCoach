@@ -1068,6 +1068,18 @@ bash ./scripts/maintenance/shellcheck.sh
    fois. Courbes de Progression : deux mois trop proches ne se chevauchent plus (`minGap` dans `TrendChart`). Forme au jour J : valeurs
    « aujourd'hui » = dernier relevé (comme la montre et la page du coach), calcul toujours depuis la veille.
 
+136. ✅ Données centralisées et santé du serveur (version 1.55.0, demande de l'athlète : « OC est un centralisateur », demain Garmin ou Suunto via
+   Intervals.icu). Récupération et VO2max ajoutées au relevé quotidien (`wellness_daily.readiness_percent`, `vo2max`, migration `b8d0f2a4c6e9`,
+   lus dans `readiness` et `vo2max` d'Intervals) ; **le coach lit `services/device_status.py`**, jamais une table d'un fournisseur : COROS
+   s'il a un relevé récent, sinon la montre reliée à Intervals (score du jour, briefing « Récupération de ta montre », « Pour toi », CoachIA,
+   carte « Forme de ta montre », courbe VO2max de Progression). Forme et fatigue d'un seul fournisseur (`_keep_form_pair` dans
+   `wellness_aggregation.py` : les échelles diffèrent), forme presque nulle d'un fournisseur qui ne voit pas les sorties écartée. Restent propres
+   à COROS, sans équivalent dans Intervals : prédictions, niveau de course, FC de récupération, effet de la séance, envoi des séances et parcours.
+   Administration → Santé du serveur (`services/server_health.py`, `GET /api/admin/health`, `admin/HealthSection.tsx`) : disque, mémoire,
+   processeur, base, sauvegarde, copie NAS, tâches, synchros, Journal, tunnel, BRouter ; lecture seule, une mesure en échec n'en cache pas
+   d'autre, une ligne à régler ouvre sa rubrique. **Les tâches planifiées tournent sur le dépôt** : une colonne ajoutée au modèle casse les
+   synchros tant que la migration n'est pas appliquée (arrivé le 2026-12-22 à 20 h 16, migration appliquée tout de suite).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

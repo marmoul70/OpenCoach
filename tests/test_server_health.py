@@ -1,0 +1,111 @@
+"""Santé du serveur : contrôles lus sans rien modifier, réservés à l'admin."""
+
+from collections import namedtuple
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from opencoach.api.app import create_app
+from opencoach.authentication.dependencies import get_current_user_id
+from opencoach.database.base import Base
+from opencoach.database.models import User
+from opencoach.database.models.problem_report import ProblemReport
+from opencoach.database.session import get_db
+from opencoach.services import server_health as health
+
+NOW = datetime(2026, 6, 10, 12, 0, tzinfo=timezone.utc)
+Usage = namedtuple("Usage", "total used free")
+GB = 1024**3
+
+
+def _readers(**overrides):
+    values = dict(
+        now=lambda: NOW,
+        disk_usage=lambda _path: Usage(100 * GB, 40 * GB, 60 * GB),
+        meminfo=lambda: {"MemTotal": 8 * GB, "MemAvailable": 5 * GB},
+        loadavg=lambda: (0.4, 0.5, 0.3),
+        cpu_count=lambda: 4,
+        machine_uptime=lambda: 3 * 86400 + 4 * 3600,
+        tasks=lambda: [{"label": "Synchro COROS", "status": "ok"}],
+        backups=lambda: [SimpleNamespace(created_at=NOW - timedelta(hours=9), size_bytes=80 * 1024**2)],
+        export_status=lambda: None,
+        tunnel=lambda: {"installed": True, "connected": True, "has_token": True},
+        brouter=lambda: True,
+    )
+    values.update(overrides)
+    return health.HealthReaders(**values)
+
+
+@pytest.fixture
+def db():
+    engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        yield session
+    engine.dispose()
+
+
+def _by_id(report):
+    return {check["id"]: check for check in report["checks"]}
+
+
+def test_tout_va_bien(db):
+    report = health.server_health(db, _readers())
+    assert report["status"] == "ok" and report["headline"] == "Tout fonctionne."
+    assert report["machine_uptime"] == "3 jours 4 h"
+    assert [gauge["id"] for gauge in report["gauges"]] == ["disk", "memory", "load"]
+    assert _by_id(report)["disk"]["detail"] == "60 Go libres."
+
+
+def test_problemes_nommes_par_gravite(db):
+    db.add(ProblemReport(fingerprint="x", source="server", level="error", title="Boum", last_seen_at=NOW.replace(tzinfo=None)))
+    db.commit()
+    report = health.server_health(db, _readers(
+        disk_usage=lambda _path: Usage(100 * GB, 97 * GB, 3 * GB),
+        backups=lambda: [SimpleNamespace(created_at=NOW - timedelta(days=4), size_bytes=1)],
+        tasks=lambda: [{"label": "Sauvegarde", "status": "error"}],
+        brouter=lambda: False,
+    ))
+    checks = _by_id(report)
+    assert report["status"] == "error"
+    assert report["headline"].startswith("À régler : disque, sauvegarde, tâches automatiques")
+    assert checks["journal"]["status"] == "warning" and checks["brouter"]["status"] == "warning"
+    assert "Sauvegarde" in checks["tasks"]["detail"]
+
+
+def test_une_mesure_en_echec_ne_cache_pas_les_autres(db):
+    def broken():
+        raise RuntimeError("systemd absent")
+
+    report = health.server_health(db, _readers(tasks=broken, tunnel=broken, loadavg=broken))
+    checks = _by_id(report)
+    assert checks["tasks"]["status"] == "muted" and checks["tunnel"]["status"] == "muted"
+    assert checks["load"]["status"] == "muted" and checks["disk"]["status"] == "ok"
+
+
+def test_textes_lisibles():
+    assert health.readable_size(1.25 * GB) == "1,2 Go"
+    assert health.readable_age(timedelta(minutes=12)) == "il y a 12 min"
+    assert health.readable_duration(5 * 3600 + 7 * 60) == "5 h 07"
+
+
+def test_reserve_a_l_admin(db, monkeypatch):
+    readers = _readers()
+    monkeypatch.setattr(health, "HealthReaders", lambda: readers)
+    user = User(id=uuid4(), email="admin@example.test", username="admin", active=True, is_admin=True)
+    db.add(user)
+    db.commit()
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_user_id] = lambda: user.id
+    client = TestClient(app)
+    assert client.get("/api/admin/health").json()["status"] == "ok"
+    user.is_admin = False
+    db.commit()
+    assert client.get("/api/admin/health").status_code == 403

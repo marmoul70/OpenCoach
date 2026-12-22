@@ -50,6 +50,9 @@ export function CorosFitnessCard() {
   const fitness = status.fitness
   const threshold = formatThresholdPace(fitness?.threshold_pace_seconds_per_km ?? null)
   const predictions = PREDICTION_LABELS.filter(([key]) => fitness?.predictions[key] != null)
+  // Montre COROS, ou autre appareil dont les mesures arrivent par Intervals.icu.
+  const fromCoros = (recovery?.source ?? 'COROS') === 'COROS' && (fitness?.source ?? 'COROS') === 'COROS'
+  const title = fromCoros ? 'Forme COROS' : 'Forme de ta montre'
 
   return (
     <>
@@ -57,10 +60,10 @@ export function CorosFitnessCard() {
       <RunningLevelCard level={fitness.running_level} zones={fitness.pace_zones ?? []} />
     )}
     <section
-      aria-label="Forme COROS"
+      aria-label={title}
       className="mt-3 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5"
     >
-      <p className="text-[13px] font-bold text-[var(--oc-success)]">Forme COROS</p>
+      <p className="text-[13px] font-bold text-[var(--oc-success)]">{title}</p>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
         {percent != null && tone && (

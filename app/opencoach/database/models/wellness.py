@@ -127,6 +127,8 @@ class WellnessDaily(Base):
         Integer,
         nullable=True,
     )
+    readiness_percent: Mapped[float | None] = mapped_column(Float, nullable=True)
+    vo2max: Mapped[float | None] = mapped_column(Float, nullable=True)
 
     provider_updated_at: Mapped[datetime | None] = mapped_column(
         DateTime,

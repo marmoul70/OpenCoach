@@ -48,6 +48,7 @@ from opencoach.api.coaching.return_to_training import router as return_to_traini
 from opencoach.api.admin_accounts import router as admin_accounts_router
 from opencoach.api.admin_mail import router as admin_mail_router
 from opencoach.api.admin_tunnel import router as admin_tunnel_router
+from opencoach.api.admin_health import router as admin_health_router
 from opencoach.api.problem_middleware import (
     ProblemLogMiddleware,
     http_exception_with_cause,
@@ -124,6 +125,7 @@ def create_app() -> FastAPI:
     app.include_router(nutrition_products_router)
     app.include_router(admin_mail_router)
     app.include_router(admin_tunnel_router)
+    app.include_router(admin_health_router)
     app.include_router(problems_router)
     app.include_router(route_shares_router)
     app.include_router(planned_routes_router)

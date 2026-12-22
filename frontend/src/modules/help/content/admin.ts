@@ -1,4 +1,4 @@
-import { Database, Globe, ListChecks, Mail, ScrollText, Users } from 'lucide-react'
+import { Database, Globe, HeartPulse, ListChecks, Mail, ScrollText, Users } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -60,6 +60,27 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       'Le mot de passe est chiffré et jamais réaffiché. Laisse le champ vide pour le garder.',
     ],
     related: ['admin-accounts'],
+  },
+  {
+    ...shared,
+    id: 'admin-health',
+    label: 'Santé du serveur',
+    description: 'Tout ce qui fait tourner OpenCoach, d’un coup d’œil.',
+    icon: HeartPulse,
+    path: '/admin?section=health',
+    intro: 'Une seule page pour savoir si tout va bien : la machine, tes données et les services. Elle ne change rien, elle regarde.',
+    see: [
+      ['L’état général', 'En tête : « Tout fonctionne », ou ce qui est à surveiller (orange) et à régler (rouge).'],
+      ['Disque, mémoire, processeur', 'Leur remplissage. Orange dès 85 %, rouge dès 95 %.'],
+      ['Tes données', 'Taille de la base, dernière sauvegarde (attendue chaque nuit) et copie vers le NAS.'],
+      ['Les services', 'Tâches automatiques, synchros des montres, erreurs du Journal, accès internet et calcul des parcours.'],
+    ],
+    tips: [
+      'Une ligne en orange ou en rouge mène à la rubrique où la régler : touche-la.',
+      'La page se revérifie seule chaque minute tant qu’elle est ouverte.',
+      'Une synchro en retard alors que la montre a bien enregistré ? Regarde le Journal : il donne la raison.',
+    ],
+    related: ['admin-tasks', 'admin-journal', 'admin-backup'],
   },
   {
     ...shared,

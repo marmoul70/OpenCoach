@@ -23,7 +23,7 @@ from opencoach.database.repositories import SqlDailyContextRepository, SqlWellne
 from opencoach.database.repositories.sql_activity import SqlActivityRepository
 from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
 from opencoach.readiness import ReadinessService
-from opencoach.services.coros_fitness_status import coros_fitness_status, fresh_recovery_percent
+from opencoach.services.device_status import fitness_status, recovery_reading
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +102,7 @@ def _profile(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
 
 
 def _coros(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
-    status = coros_fitness_status(db, athlete_profile_id)
+    status = fitness_status(db, athlete_profile_id)
     parts = []
     fitness = status.get("fitness") or {}
     recovery = status.get("recovery") or {}
@@ -121,7 +121,7 @@ def _readiness(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
         SqlWellnessRepository(db),
         daily_context_repository=SqlDailyContextRepository(db),
         daily_checkin_repository=SqlDailyCheckInRepository(db),
-        coros_recovery_provider=lambda profile_id, day: fresh_recovery_percent(db, profile_id, day),
+        coros_recovery_provider=lambda profile_id, day: recovery_reading(db, profile_id, day),
     )
     readiness = service.calculate(athlete_profile_id, today).readiness
     lines = ["## Forme du jour", f"Score {_number(readiness.score, 0)} sur 100 ({readiness.level})."]

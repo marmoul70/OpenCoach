@@ -5,7 +5,7 @@
  * « Forme du jour », juste au-dessus : les répéter noyait le conseil. Une
  * nuit ancienne (« Récupération (nuit précédente) ») reste dite.
  */
-const SHOWN_ABOVE = ['Récupération : ', 'Récupération COROS : ']
+const SHOWN_ABOVE = ['Récupération : ', 'Récupération COROS : ', 'Récupération de ta montre : ']
 
 export function coachWordLines(lines: readonly string[]): string[] {
   return lines.filter(line => !SHOWN_ABOVE.some(prefix => line.startsWith(prefix)))

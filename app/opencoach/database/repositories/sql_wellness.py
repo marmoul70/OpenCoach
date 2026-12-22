@@ -94,6 +94,8 @@ class SqlWellnessRepository(WellnessRepository):
             database_wellness.steps = (
                 wellness.steps
             )
+            database_wellness.readiness_percent = wellness.readiness_percent
+            database_wellness.vo2max = wellness.vo2max
 
             database_wellness.provider_updated_at = (
                 wellness.provider_updated_at
@@ -385,6 +387,8 @@ class SqlWellnessRepository(WellnessRepository):
             max_sleeping_hr=wellness.max_sleeping_hr,
             spo2=wellness.spo2,
             steps=wellness.steps,
+            readiness_percent=wellness.readiness_percent,
+            vo2max=wellness.vo2max,
             provider_updated_at=(
                 wellness.provider_updated_at
             ),

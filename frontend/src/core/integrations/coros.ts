@@ -147,6 +147,8 @@ export interface CorosRecoveryStatus {
   full_recovery_hours: number | null
   fetched_at: string | null
   stale: boolean
+  /** « COROS », ou « de ta montre » (autre appareil, via Intervals.icu). */
+  source?: string
 }
 
 export interface CorosFitnessAssessment {
@@ -157,6 +159,7 @@ export interface CorosFitnessAssessment {
   fetched_at: string | null
   vo2max_change_90_days: number | null
   pace_zones?: CorosPaceZone[]
+  source?: string
 }
 
 export interface CorosFitnessStatus {

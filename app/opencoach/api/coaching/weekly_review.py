@@ -37,6 +37,7 @@ class WeeklyReviewResponse(BaseModel):
     work: list[ReviewPointResponse]
     body: str | None = None
     next_title: str
+    next_label: str
     next_text: str
     next_sessions: list[NextWeekSessionResponse]
 
@@ -62,6 +63,7 @@ def get_weekly_review(
         work=[ReviewPointResponse(title=p.title, text=p.text) for p in review.work],
         body=review.body,
         next_title=review.next_title,
+        next_label=review.next_label,
         next_text=review.next_text,
         next_sessions=[
             NextWeekSessionResponse(day=s.day, weekday=s.weekday, text=s.text)

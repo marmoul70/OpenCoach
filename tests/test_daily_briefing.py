@@ -160,7 +160,7 @@ def test_charge_elevee_bien_encaissee_n_est_pas_de_la_fatigue():
         checkin=BriefingCheckIn(energy_rating=5, pain_rating=5, illness=False),
     )
     assert lines[0].endswith(
-        "nuit dans ta norme. La charge des derniers jours est élevée, c'est voulu, "
+        "récupération dans ta norme. La charge des derniers jours est élevée, c'est voulu, "
         "et ton corps l'encaisse bien."
     )
     assert "fatigue accumulée" not in " ".join(lines)
@@ -175,3 +175,14 @@ def test_charge_elevee_et_ressenti_moyen_reste_a_surveiller():
         checkin=BriefingCheckIn(energy_rating=3, pain_rating=5, illness=False),
     )
     assert lines[0].endswith("à surveiller : fatigue accumulée.")
+
+
+def test_nuit_basse_dans_une_semaine_normale_est_dite_clairement():
+    signals = (BriefingSignal("hrv", "normal", 35.0, 43.0), *NORMAL[1:])
+    [line, _] = build_daily_briefing(
+        signals=signals, data_age_days=0, sessions=(_session(),), checkin=None
+    )
+    assert line.startswith(
+        "Récupération : VFC 35 ms cette nuit (ta norme 43, moyenne de la semaine dans la norme)"
+    )
+    assert line.endswith("tout est dans ta norme.")

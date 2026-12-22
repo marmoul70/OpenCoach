@@ -352,4 +352,47 @@ def ensure_long_run_slot(
     )
     updated = list(slots)
     updated[index] = replace(slot, intent=intent)
-    return tuple(updated)
+    return _strength_off_long_run_day(tuple(updated), long_day=slot.day)
+
+
+def _strength_off_long_run_day(
+    slots: tuple[WeeklySessionIntentSlot, ...],
+    *,
+    long_day: Weekday,
+) -> tuple[WeeklySessionIntentSlot, ...]:
+    """Jamais de renforcement le jour d'une sortie longue.
+
+    Il passe au dernier jour d'avant sans séance dure ni sortie longue ;
+    sans jour possible, il est retiré de la semaine.
+    """
+
+    strength = [
+        index for index, slot in enumerate(slots)
+        if slot.day is long_day
+        and stimulus_load_category(slot.intent.primary_stimulus) is StimulusLoadCategory.STRENGTH
+    ]
+    if not strength:
+        return slots
+    busy = {
+        slot.day for slot in slots
+        if slot.intent.primary_stimulus is TrainingStimulus.LONG_ENDURANCE
+        or stimulus_load_category(slot.intent.primary_stimulus) in {
+            StimulusLoadCategory.QUALITY,
+            StimulusLoadCategory.STRENGTH,
+        }
+    }
+    candidates = sorted(
+        {
+            slot.day for slot in slots
+            if slot.day not in busy
+            and _WEEKDAY_INDEX[slot.day] < _WEEKDAY_INDEX[long_day]
+        },
+        key=lambda day: _WEEKDAY_INDEX[day],
+    )
+    updated = list(slots)
+    for index in reversed(strength):
+        if candidates:
+            updated[index] = replace(updated[index], day=candidates[-1])
+        else:
+            del updated[index]
+    return tuple(sorted(updated, key=lambda slot: _WEEKDAY_INDEX[slot.day]))

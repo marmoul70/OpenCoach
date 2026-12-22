@@ -147,3 +147,33 @@ def test_ensure_long_run_converts_latest_easy_slot() -> None:
         slots=result,
         minimum_minutes=90,
     ) == result
+
+
+def test_long_run_moved_by_race_never_shares_day_with_strength() -> None:
+    # Dimanche protégé avant une course : la sortie longue passe au vendredi,
+    # où un renforcement était déjà prévu. Il change de jour.
+    slots = (
+        _slot(Weekday.TUESDAY, TrainingStimulus.AEROBIC_ENDURANCE),
+        _slot(Weekday.THURSDAY, TrainingStimulus.UPHILL_STRENGTH_ENDURANCE),
+        _slot(Weekday.FRIDAY, TrainingStimulus.AEROBIC_EASY),
+        _slot(Weekday.FRIDAY, TrainingStimulus.STRENGTH_LOWER_BODY),
+        _slot(Weekday.SUNDAY, TrainingStimulus.AEROBIC_EASY, 60),
+    )
+    result = ensure_long_run_slot(week_start=WEEK, slots=slots, minimum_minutes=90)
+    friday = [s.intent.primary_stimulus for s in result if s.day is Weekday.FRIDAY]
+    assert friday == [TrainingStimulus.LONG_ENDURANCE]
+    strength = [s for s in result if s.intent.primary_stimulus is TrainingStimulus.STRENGTH_LOWER_BODY]
+    assert [s.day for s in strength] == [Weekday.TUESDAY]
+
+
+def test_strength_dropped_when_no_day_is_free_before_long_run() -> None:
+    slots = (
+        _slot(Weekday.MONDAY, TrainingStimulus.THRESHOLD),
+        _slot(Weekday.MONDAY, TrainingStimulus.STRENGTH_LOWER_BODY),
+        _slot(Weekday.TUESDAY, TrainingStimulus.AEROBIC_EASY),
+        _slot(Weekday.TUESDAY, TrainingStimulus.STRENGTH_CORE),
+    )
+    result = ensure_long_run_slot(week_start=WEEK, slots=slots, minimum_minutes=90)
+    tuesday = [s.intent.primary_stimulus for s in result if s.day is Weekday.TUESDAY]
+    assert tuesday == [TrainingStimulus.LONG_ENDURANCE]
+    assert len(result) == 3

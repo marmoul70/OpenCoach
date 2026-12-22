@@ -46,7 +46,9 @@ export function FormProjectionView({ data, showRace }: { data: FormProjection, s
   const [low, high] = useMemo(() => valueRange(points), [points])
   const x = (index: number) => (index / (count - 1)) * WIDTH
   const y = (value: number) => PAD + (1 - (value - low) / (high - low)) * (HEIGHT - PAD * 2)
-  const todayIndex = Math.max(0, dayIndex(points, data.start_day))
+  // Trait plein jusqu'au dernier relevé, pointillés ensuite ; repère « Auj. » au jour même.
+  const lastIndex = Math.max(0, dayIndex(points, data.start_day))
+  const todayIndex = Math.max(lastIndex, dayIndex(points, data.today ?? data.start_day))
 
   const curves = useMemo(() => ({
     ctl: smoothed(points.map(point => point.ctl)),
@@ -124,8 +126,8 @@ export function FormProjectionView({ data, showRace }: { data: FormProjection, s
           })}
           {(['atl', 'ctl'] as const).map(key => (
             <g key={key} stroke={key === 'ctl' ? FITNESS : FATIGUE} fill="none" strokeLinecap="round">
-              <path d={line(key, 0, todayIndex)} strokeWidth={2.25} vectorEffect="non-scaling-stroke" />
-              <path d={line(key, todayIndex, count - 1)} strokeWidth={2.25} strokeDasharray="6 5" vectorEffect="non-scaling-stroke" />
+              <path d={line(key, 0, lastIndex)} strokeWidth={2.25} vectorEffect="non-scaling-stroke" />
+              <path d={line(key, lastIndex, count - 1)} strokeWidth={2.25} strokeDasharray="6 5" vectorEffect="non-scaling-stroke" />
             </g>
           ))}
           {hover !== null && (

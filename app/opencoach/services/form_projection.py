@@ -123,7 +123,11 @@ def build_form_projection(
     recent = [row for row in rows if row.date >= today - timedelta(days=3)]
     if not recent:
         return None
-    start = recent[-1]
+    # Le relevé du jour arrive le matin, souvent avant la séance : on part de
+    # celui de la veille et la journée en cours est comptée comme les autres
+    # (sortie faite, sinon séance prévue).
+    before_today = [row for row in recent if row.date < today]
+    start = before_today[-1] if before_today else recent[-1]
     ctl_now, atl_now = float(start.fitness_ctl), float(start.fatigue_atl)
 
     activity_repository = SqlActivityRepository(db)
@@ -183,9 +187,15 @@ def build_form_projection(
     )
     blocked: set[date] = set()
     absences: list[tuple[date, date]] = []
+    limited: dict[date, float] = {}
     for item in constraints:
         if item.availability == "unavailable" or item.running_allowed is False:
             absences.append((max(item.start_date, today), min(item.end_date, end)))
+        elif item.availability == "limited" and item.max_duration_minutes:
+            day = max(item.start_date, today + timedelta(days=1))
+            while day <= min(item.end_date, end):
+                limited[day] = min(limited.get(day, 1e9), float(item.max_duration_minutes))
+                day += timedelta(days=1)
 
     week = today - timedelta(days=today.weekday())
     fallback = next(iter(trajectory_minutes.values()), None)
@@ -233,11 +243,17 @@ def build_form_projection(
         if today < eve <= end and eve not in blocked and eve not in loads:
             loads[eve] = ACTIVATION_MINUTES * per_minute * 0.8
 
+    # « Un peu de temps » : jamais plus que le temps donné ces jours-là.
+    for day, minutes_left in limited.items():
+        if day in loads:
+            loads[day] = min(loads[day], minutes_left * per_minute)
+
     projected = project(start=start.date, ctl=ctl_now, atl=atl_now, loads=loads, until=end)
     morning = projected[-1] if projected else FormPoint(start.date, ctl_now, atl_now, False)
     history = tuple(
         FormPoint(day=row.date, ctl=float(row.fitness_ctl), atl=float(row.fatigue_atl), projected=False)
         for row in rows
+        if row.date <= start.date
     )
     primary = race.priority == "primary"
     return FormProjectionResult(

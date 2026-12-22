@@ -1055,6 +1055,12 @@ bash ./scripts/maintenance/shellcheck.sh
    (`AthleteConstraintPlanningService._refresh`, rien le dimanche) : la séance du jour, peut-être déjà sur la montre, ne bouge plus. Le serveur
    de développement suit `OPENCOACH_API_TARGET` (`vite.config.ts`, 8000 par défaut) : **les essais sur copie de base doivent viser 8011**.
 
+134. ✅ Absences et forme au jour J relues (version 1.54.1) : une absence supprimée ou raccourcie **remet les séances qu'elle avait annulées**
+   (repère `cancelled_by_absence` dans la prescription, `_restore_sessions` de `api/absences.py` appelé avant le recalcul ; sans lui, le recalcul
+   les gardait annulées comme un choix de l'athlète), sauf celles déjà sur la montre. Forme prévue : départ du relevé de **la veille** (celui du
+   jour arrive le matin, avant la séance, qui n'était jamais comptée), jours « Un peu de temps » plafonnés au temps donné ; la réponse porte
+   `today` pour le repère « Auj. » de la carte (trait plein jusqu'au dernier relevé).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -117,7 +117,10 @@ def test_projection_part_du_releve_coros_et_va_jusqu_a_la_veille(db):
     result = _build(db, profile, race, weeks)
     assert result.ctl_now == 60 and result.atl_now == 75
     future = [point for point in result.points if point.projected]
-    assert future[0].day == TODAY + timedelta(days=1)
+    # Le relevé du jour (matin, avant la séance) n'est pas le départ : la
+    # journée en cours est prévue comme les suivantes.
+    assert future[0].day == TODAY
+    assert all(point.day < TODAY for point in result.points if not point.projected)
     assert future[-1].day == race.date - timedelta(days=1)
     assert result.verdict.level in {"good", "fresh", "tired", "too_fresh"}
 
@@ -136,3 +139,31 @@ def test_une_absence_retire_sa_charge(db):
     away = _build(db, profile, race, weeks)
     assert away.ctl_race < with_training.ctl_race
     assert away.absences == ((TODAY + timedelta(days=7), TODAY + timedelta(days=20)),)
+
+
+def test_la_seance_du_jour_compte_et_un_peu_de_temps_plafonne(db):
+    from opencoach.database.models import TrainingSession
+
+    profile, race = _setup(db)
+    without = _build(db, profile, race)
+    db.add(TrainingSession(
+        id=uuid4(), athlete_profile_id=profile.id, date=TODAY, type="threshold", title="Seuil",
+        description="", duration_minutes=75, intensity="hard", status="planned",
+    ))
+    db.commit()
+    with_session = _build(db, profile, race)
+    today_point = next(point for point in with_session.points if point.day == TODAY)
+    assert today_point.atl > next(point for point in without.points if point.day == TODAY).atl
+
+    monday = TODAY - timedelta(days=TODAY.weekday())
+    weeks = {monday + timedelta(days=7 * i): 400.0 for i in range(7)}
+    full = _build(db, profile, race, weeks)
+    db.add(AthleteConstraintModel(
+        id=uuid4(), athlete_profile_id=profile.id, start_date=TODAY + timedelta(days=7),
+        end_date=TODAY + timedelta(days=20), constraint_type="work", availability="limited",
+        max_duration_minutes=20, running_allowed=True, cross_training_allowed=True,
+    ))
+    db.commit()
+    short = _build(db, profile, race, weeks)
+    assert short.ctl_race < full.ctl_race
+    assert short.absences == ()

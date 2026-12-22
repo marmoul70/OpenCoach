@@ -10,6 +10,7 @@ Les arrêts pour blessure ou maladie restent gérés par la reprise.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from typing import Literal
 from uuid import UUID, uuid4
@@ -34,6 +35,10 @@ router = APIRouter(prefix="/api/absences", tags=["absences"])
 AbsenceKind = Literal["travel", "work", "family", "other"]
 ABSENCE_KINDS = ("travel", "work", "family", "personal", "other")
 MAX_DAYS = 92
+# Repère posé sur une séance annulée par une absence, pour la remettre si
+# l'absence est supprimée ou raccourcie (une annulation de l'athlète, elle,
+# est gardée par le recalcul de la semaine).
+ABSENCE_MARK = "cancelled_by_absence"
 LIMITED_MINUTES = (15, 240)
 
 
@@ -126,11 +131,30 @@ def _cancel_sessions(db: Session, athlete_profile_id: UUID, absence: AthleteCons
     for session in repository.list_sessions_between(athlete_profile_id, start, absence.end_date):
         if session.status != "planned" or session.activity_id is not None or session.type == "rest":
             continue
-        repository.update_status(athlete_profile_id, session.id, "skipped")
+        prescription = {**(session.prescription or {}), ABSENCE_MARK: str(absence.id)}
+        repository.save_session(athlete_profile_id, replace(session, status="skipped", prescription=prescription))
         cancelled += 1
         if session.coros_workout_id:
             on_watch.append(WatchSession(date=session.date, title=session.title))
     return cancelled, on_watch
+
+
+def _restore_sessions(db: Session, athlete_profile_id: UUID, absence: AthleteConstraint, today: date) -> None:
+    """Remet au programme les séances qu'une absence avait annulées.
+
+    Appelé avant de supprimer ou de modifier l'absence : le recalcul de la
+    semaine retrouve alors ces séances comme prévues. Une séance déjà sur la
+    montre reste annulée : l'athlète a été invité à la supprimer de COROS.
+    """
+
+    repository = SqlTrainingSessionRepository(db)
+    for session in repository.list_sessions_between(athlete_profile_id, max(absence.start_date, today), absence.end_date):
+        prescription = session.prescription or {}
+        if session.status != "skipped" or prescription.get(ABSENCE_MARK) != str(absence.id):
+            continue
+        rest = {key: value for key, value in prescription.items() if key != ABSENCE_MARK}
+        status_after = "skipped" if session.coros_workout_id else "planned"
+        repository.save_session(athlete_profile_id, replace(session, status=status_after, prescription=rest or None))
 
 
 def _save(
@@ -186,7 +210,8 @@ def update_absence(
     service: AthleteConstraintPlanningService = Depends(get_athlete_constraint_planning_service),
     today: date = Depends(get_today),
 ) -> AbsenceResponse:
-    _existing(db, athlete_profile_id, absence_id)
+    existing = _existing(db, athlete_profile_id, absence_id)
+    _restore_sessions(db, athlete_profile_id, existing, today)
     saved = _save(service, athlete_profile_id, _domain(absence_id, payload, today), today)
     cancelled, on_watch = _cancel_sessions(db, athlete_profile_id, saved, today)
     return _response(saved, cancelled=cancelled, remove_from_watch=on_watch)
@@ -200,7 +225,8 @@ def delete_absence(
     service: AthleteConstraintPlanningService = Depends(get_athlete_constraint_planning_service),
     today: date = Depends(get_today),
 ) -> Response:
-    _existing(db, athlete_profile_id, absence_id)
+    existing = _existing(db, athlete_profile_id, absence_id)
+    _restore_sessions(db, athlete_profile_id, existing, today)
     try:
         service.delete(athlete_profile_id=athlete_profile_id, constraint_id=absence_id, reference_date=today)
     except AthleteConstraintRepositoryError as exc:

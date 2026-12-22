@@ -1012,7 +1012,7 @@ bash ./scripts/maintenance/shellcheck.sh
    Anthropic (1,4 s au premier appel) ; « Tes passages » préparés au démarrage ; message de copie NAS de la sauvegarde
    (« copiée : None »).
 
-130. ✅ Audit système et PWA (version 1.53.0, 2026-12-22). **Dépendances** : failles connues corrigées (pip-audit sur
+130. ✅ Audit système et PWA (versions 1.53.0 et 1.53.1 pour nginx, 2026-12-22). **Dépendances** : failles connues corrigées (pip-audit sur
    `requirements/constraints.txt` : cryptography 51, urllib3 2.8.1, aiohttp 3.14.5, certifi, multidict, setuptools ; pytest 9 en dev ;
    jsdom 31 côté tests, `npm audit` à 0). Mise à jour ciblée : `piptools compile -P <paquet>` (sans `--upgrade` global). **nginx** :
    fichiers `/assets/` gardés un an (`expires 1y`, ancien fichier = 404), page d'accueil, `sw.js`, `version.json` et manifeste

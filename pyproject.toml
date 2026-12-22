@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "opencoach"
-version = "1.52.1"
+version = "1.53.0"
 description = "OpenCoach - Personal trail running coach"
 requires-python = ">=3.11"
 dependencies = [
@@ -14,7 +14,7 @@ dependencies = [
     "alembic>=1.16,<2",
     "httpx>=0.28,<1",
     "pydantic>=2,<3",
-    "cryptography>=45,<47",
+    "cryptography>=48.0.1,<52",
     "pywebpush>=2.0,<3",
     "fitdecode>=0.10,<1",
     "smbprotocol>=1.15,<2",
@@ -22,7 +22,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8,<9",
+    "pytest>=9.0.3,<10",
     "httpx>=0.28,<1",
     "pip-tools>=7.6,<8",
     "ruff==0.17.6",

@@ -46,6 +46,21 @@ def effective_vapid_subject(subject: str) -> str:
     return value
 
 
+# Messages du jour : le nouveau remplace l'ancien sur l'écran (pas les
+# rappels datés ni les associations de sorties, qui sont chacun distincts).
+REPLACEABLE_KINDS = frozenset({
+    "morning_briefing",
+    "tomorrow_session",
+    "checkin",
+    "checkin_noon",
+    "nutrition_expiry",
+    "sync_errors",
+    "backup_errors",
+    "journal_errors",
+    "weather_alerts",
+})
+
+
 @dataclass(frozen=True)
 class PushDeliveryReport:
     sent: int
@@ -280,6 +295,7 @@ class PushNotificationService:
             body=body,
             url=url,
             persisted=True,
+            tag=kind if kind in REPLACEABLE_KINDS else None,
         )
 
     def _send_to_subscriptions(
@@ -290,6 +306,7 @@ class PushNotificationService:
         body: str,
         url: str,
         persisted: bool = False,
+        tag: str | None = None,
     ) -> PushDeliveryReport:
         private_key = os.getenv(
             "OPENCOACH_VAPID_PRIVATE_KEY",
@@ -323,13 +340,18 @@ class PushNotificationService:
         for subscription in subscriptions:
             try:
                 badge_count = self._badge_for(subscription)
+                message = {
+                    "title": title,
+                    "body": body,
+                    "url": url,
+                    "badge": badge_count,
+                }
+                if tag:
+                    # Un nouveau message du même type remplace l'ancien
+                    # au lieu de s'empiler sur l'écran de verrouillage.
+                    message["tag"] = tag
                 payload = json.dumps(
-                    {
-                        "title": title,
-                        "body": body,
-                        "url": url,
-                        "badge": badge_count,
-                    },
+                    message,
                     ensure_ascii=False,
                 )
                 self._send_one(

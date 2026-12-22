@@ -123,6 +123,8 @@ class AthleteAdviceContext:
     # FC de récupération après l'effort (COROS), comparée à l'habitude.
     recovery_heart_rate: RecoverySummary | None = None
     stocked_products: tuple[StockedProduct, ...] = ()
+    # Dernière récupération COROS (None si absente ou trop ancienne).
+    coros_recovery_percent: float | None = None
     # Sorties d'au moins 1 h 50 des 10 dernières semaines : chacune habitue
     # un peu plus l'estomac à manger en courant.
     fueled_long_runs: int = 0
@@ -758,6 +760,18 @@ def _form_advice(
             alert=True,
         )
 
+    # Charge seule en alerte, mais la montre et le ressenti disent que le corps
+    # l'encaisse : même lecture que le briefing du jour, pas d'alerte.
+    if overloaded and not tired and not sore and _absorbs_load(context, checkin):
+        return PersonalAdvice(
+            category="form",
+            title="Ta forme",
+            message=(
+                "Ta charge récente est élevée, c'est voulu, et ton corps "
+                "l'encaisse bien : garde la séance prévue."
+            ),
+        )
+
     if tired or sore or overloaded:
         reason = (
             "Tu as signalé une douleur"
@@ -793,6 +807,14 @@ def _form_advice(
             ),
         )
     return None
+
+
+def _absorbs_load(context: AthleteAdviceContext, checkin) -> bool:
+    if context.coros_recovery_percent is not None and context.coros_recovery_percent < 70:
+        return False
+    if checkin is not None and (checkin.energy_rating < 4 or checkin.pain_wellness_rating < 4):
+        return False
+    return context.coros_recovery_percent is not None or checkin is not None
 
 
 # --- Allures de référence -----------------------------------------------------

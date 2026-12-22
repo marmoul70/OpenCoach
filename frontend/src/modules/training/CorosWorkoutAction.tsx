@@ -7,6 +7,7 @@ import {
   X,
 } from 'lucide-react'
 
+import { readableMinutes } from './plan/weekLoad'
 import {
   useEffect,
   useImperativeHandle,
@@ -349,7 +350,7 @@ export function CorosWorkoutAction({
                   </p>
                   <div className="flex items-center justify-between rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-3 py-2.5">
                     <span className="text-[13px] text-[var(--oc-text-secondary)]">Durée prévue</span>
-                    <span className="text-sm font-semibold tabular-nums text-[var(--oc-text)]">{session.durationMinutes} min</span>
+                    <span className="text-sm font-semibold tabular-nums text-[var(--oc-text)]">{readableMinutes(session.durationMinutes)}</span>
                   </div>
                 </>
               )}

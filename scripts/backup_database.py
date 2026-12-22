@@ -173,7 +173,8 @@ def export_copy(path: Path) -> None:
         return
     if result is not None:
         notification_state.mark_success("backup_export")
-        print(f"Sauvegarde copiée : {result.path} ({result.deleted} ancienne(s) supprimée(s))")
+        where = result.path or f"{result.destination}\\{result.filename}"
+        print(f"Sauvegarde copiée : {where} ({result.deleted} ancienne(s) supprimée(s))")
 
 
 if __name__ == "__main__":

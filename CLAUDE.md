@@ -1002,6 +1002,16 @@ bash ./scripts/maintenance/shellcheck.sh
    une seule (séance en courant au seuil 1, cycle de `trail_rotation`) = semaine « volume » ; la semaine du pic (`long_run_rehearsal`) n'est
    jamais touchée. Week-end choc : seulement avec samedi et dimanche disponibles (expliqué dans l'aide du Plan).
 
+129. ✅ Tour général du 2026-12-22 (version 1.52.1) : 116 routes de lecture et 27 pages (360 px clair, 390 px sombre, 1280 px) contrôlées
+   sur copie de base, sans erreur ni débordement. Corrigés : « Pour toi » lit la récupération COROS (`coros_recovery_percent`) et le
+   ressenti comme le briefing (`_absorbs_load`) : une charge seule en alerte avec un corps qui l'encaisse ne dit plus « inverse ou
+   annule » ; anciens bilans hebdo réécrits à la lecture (« 334.48 min », « 615.0 sur 749.5 » : `rewrite_stored_text` dans
+   `/api/coach/today`) ; carte « Cette semaine » du Coach : « Semaine allégée », « Affûtage » ou « Reprise » au lieu de la phase ;
+   durées de séance « 2 h 20 » (`readableMinutes` de `weekLoad.ts`) ; repères 0,8 / 1,3 posés au bord de la zone sûre (« Rythme
+   de la charge ») ; chaussure au-delà de 100 % = « durée de vie dépassée » ; statut CoachIA sans charger la bibliothèque
+   Anthropic (1,4 s au premier appel) ; « Tes passages » préparés au démarrage ; message de copie NAS de la sauvegarde
+   (« copiée : None »).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

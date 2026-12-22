@@ -307,3 +307,31 @@ def test_heat_adds_water_and_salt() -> None:
     assert heat_extra(20) == ((100, 150), 100)
     assert heat_extra(12) == ((0, 0), 0)
     assert heat_extra(4)[0][0] < 0
+
+
+def test_load_alone_with_good_watch_and_feeling_is_not_an_alert() -> None:
+    from opencoach.coaching.personal_advice import CheckinSummary
+
+    checkin = CheckinSummary(date=TODAY, energy_rating=4, pain_wellness_rating=4, illness=False)
+    advice = by_category(
+        build_personal_advice(
+            session("strength_lower_body", day=TODAY),
+            AthleteAdviceContext(
+                fitness_ctl=40, fatigue_atl=60, latest_checkin=checkin, coros_recovery_percent=95,
+            ),
+            today=TODAY,
+        )
+    )
+    assert "encaisse bien" in advice["form"].message
+    assert not advice["form"].alert
+
+    low = by_category(
+        build_personal_advice(
+            session("strength_lower_body", day=TODAY),
+            AthleteAdviceContext(
+                fitness_ctl=40, fatigue_atl=60, latest_checkin=checkin, coros_recovery_percent=50,
+            ),
+            today=TODAY,
+        )
+    )
+    assert low["form"].alert

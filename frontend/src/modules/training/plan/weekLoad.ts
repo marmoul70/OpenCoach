@@ -149,3 +149,9 @@ export function formatMinutes(
   return `${hours} h ${String(rest).padStart(2, '0')}`
 }
 
+
+
+/** « 45 min », « 2 h », « 2 h 20 » : la durée d'une séance comme on la dit. */
+export function readableMinutes(minutes: number): string {
+  return formatMinutes(minutes).replace(/ h 00$/, ' h')
+}

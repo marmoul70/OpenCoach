@@ -67,3 +67,15 @@ def test_new_interval_debrief():
     )
     # Déjà lisible : la réécriture des anciens textes n'y touche pas.
     assert rewrite_stored_text(text) == text
+
+
+def test_old_weekly_debrief_text_is_rewritten() -> None:
+    from opencoach.training.session_execution.readable import rewrite_stored_text
+
+    assert rewrite_stored_text(
+        "Temps réalisé : 334.48 min sur 315 min prévues (106 %). "
+        "Charge réalisée : 615.0 sur 749.5 prévue (82 %)."
+    ) == (
+        "Temps réalisé : 5 h 34 sur 5 h 15 prévues (106 %). "
+        "Charge réalisée : 615 sur 750 prévue (82 %)."
+    )

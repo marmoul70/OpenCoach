@@ -17,11 +17,13 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 
 def api_library_available() -> bool:
+    # Présence seulement : charger la bibliothèque prend plus d'une seconde.
+    from importlib.util import find_spec
+
     try:
-        import anthropic  # noqa: F401
-    except ImportError:
+        return find_spec("anthropic") is not None
+    except (ImportError, ValueError):
         return False
-    return True
 
 
 def _default_client(api_key: str) -> Any:

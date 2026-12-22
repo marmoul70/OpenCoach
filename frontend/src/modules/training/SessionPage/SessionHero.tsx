@@ -7,6 +7,7 @@ import { CardWatermark } from '../../../components/ui/CardWatermark'
 import type { ActivityDetailResponse } from '../../../core/activities'
 import { ZoneBar } from '../../today/parts'
 import { formatTrainingIntensity } from '../intensity'
+import { readableMinutes } from '../plan/weekLoad'
 import { IntervalsSyncStatus } from '../IntervalsSyncStatus'
 import type { SessionGuidance } from '../sessionGuidanceApi'
 import { StatusBadge } from '../TrainingDetails/parts'
@@ -40,7 +41,7 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
   const isRest = session.type === 'rest'
   const estimated = estimateSessionDistance(session.durationMinutes, guidance)
   const metrics = isRest ? [] : [
-    { label: 'Durée', value: `${session.durationMinutes} min` },
+    { label: 'Durée', value: readableMinutes(session.durationMinutes) },
     { label: 'Distance', value: session.distanceKm !== undefined ? `${formatNumber(session.distanceKm)} km` : estimated ? `≈ ${estimated}` : null },
     { label: 'Dénivelé', value: session.elevationGainM !== undefined ? `+${Math.round(session.elevationGainM)} m` : null },
     { label: 'Intensité', value: session.intensity ? formatTrainingIntensity(session.intensity) : formatSessionType(session.type) },

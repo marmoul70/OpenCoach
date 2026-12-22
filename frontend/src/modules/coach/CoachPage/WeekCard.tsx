@@ -45,7 +45,7 @@ export function WeekCard({ coach, sessions }: { coach: CoachToday, sessions: Tra
     <section aria-label="Cette semaine" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Cette semaine</h2>
-        {plan && <span className="text-[13px] text-[var(--oc-muted)]">{humanizeTrainingPhaseV2(plan.phase)} · sem. {plan.phaseWeekIndex}</span>}
+        {plan && <span className="text-[13px] text-[var(--oc-muted)]">{weekLabel(plan)}</span>}
       </div>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
         <span className="text-[28px] font-extrabold tabular-nums tracking-[-0.04em] text-[var(--oc-text)]">{totals.doneSessions} sur {totals.sessions}</span>
@@ -66,4 +66,17 @@ export function WeekCard({ coach, sessions }: { coach: CoachToday, sessions: Tra
       </button>
     </section>
   )
+}
+
+
+// Semaine allégée, d'affûtage ou de reprise : dite telle quelle, comme dans le bilan.
+const WEEK_TYPE_LABEL: Partial<Record<string, string>> = {
+  recovery: 'Semaine allégée',
+  taper: 'Affûtage',
+  return_to_training: 'Reprise',
+}
+
+function weekLabel(plan: { phase: Parameters<typeof humanizeTrainingPhaseV2>[0], phaseWeekIndex: number, weekType?: string }) {
+  const special = plan.weekType ? WEEK_TYPE_LABEL[plan.weekType] : undefined
+  return special ?? `${humanizeTrainingPhaseV2(plan.phase)} · sem. ${plan.phaseWeekIndex}`
 }

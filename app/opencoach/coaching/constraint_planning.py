@@ -193,7 +193,18 @@ class AthleteConstraintPlanningService:
         reference_date: date,
         reason: str,
     ) -> None:
-        """Demande une reconstruction de la semaine actuelle."""
+        """Demande une reconstruction de la semaine actuelle.
+
+        La semaine est refaite à partir de demain : la séance du jour (peut-
+        être déjà sur la montre, ou déjà faite) ne bouge pas. Le dimanche, il
+        ne reste rien à refaire ; une séance du jour pendant une absence est
+        annulée par l'appelant.
+        """
+
+        tomorrow = reference_date + timedelta(days=1)
+        if tomorrow.weekday() == 0:
+            return
+        reference_date = tomorrow
 
         self.current_week_planning_service.refresh(
             athlete_profile_id=(

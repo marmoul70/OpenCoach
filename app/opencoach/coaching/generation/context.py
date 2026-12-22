@@ -476,8 +476,10 @@ class WeeklyPlanningContextBuilder:
                         )
                     ),
                     fatigue_requires_recovery=(
-                        self._fatigue_requires_recovery(
-                            context
+                        self._week_recovery(
+                            athlete_profile_id=athlete_profile_id,
+                            planning_date=planning_date,
+                            context=context,
                         )
                     ),
                     athlete_schedule_constrained=(
@@ -544,6 +546,29 @@ class WeeklyPlanningContextBuilder:
             max(preparation_week_start, added_week),
             planning_date - timedelta(days=planning_date.weekday()),
         )
+
+    def _week_recovery(
+        self,
+        *,
+        athlete_profile_id: UUID,
+        planning_date: date,
+        context,
+    ) -> bool:
+        """Semaine allégée ou non.
+
+        Une semaine commencée garde le type décidé à sa création (le
+        dimanche) : une absence, une course ou « Pas le temps de tout faire ? »
+        refont ses séances, pas sa nature. Sans cela, une semaine allégée
+        décidée sur la fatigue du dimanche redevenait une semaine de charge dès
+        que la forme était revenue, en milieu de semaine.
+        """
+
+        week_start = planning_date - timedelta(days=planning_date.weekday())
+        if self.weekly_plan_repository is not None and date.today() >= week_start:
+            plan = self.weekly_plan_repository.get_plan_for_week(athlete_profile_id, week_start)
+            if plan is not None and plan.week_type:
+                return plan.week_type == "recovery"
+        return self._fatigue_requires_recovery(context)
 
     def _weekly_duration_cap(
         self,

@@ -1039,6 +1039,22 @@ bash ./scripts/maintenance/shellcheck.sh
    la norme ») au lieu de « nuit dans ta norme ». Bilan de la semaine lu après son dimanche : « cette semaine » au lieu de « la semaine prochaine »
    (`_following_week`, `next_label` affiché par `WeeklyReviewCard`).
 
+133. ✅ Forme au jour J et absences prévues (version 1.54.0, demande de l'athlète). **Forme prévue** : `training/form_projection.py` (règles pures :
+   CTL/ATL au jour le jour comme la montre, répartition d'une semaine future, verdict de fraîcheur : objectif +5 à +25, +35 si la course dure 3 h
+   ou plus ; préparation : un peu de fatigue est normal), `services/form_projection.py` (départ = dernier relevé COROS, séances prévues à l'échelle
+   de la montre via `athlete_load_scale`, puis `target_duration_minutes` de la trajectoire (exposé par `/api/coach/trajectory`) × charge par minute
+   des 6 dernières semaines ; semaine d'une course de préparation à 50 %, rien les deux veilles et lendemains d'une course sauf l'activation de la
+   veille ; absences sans charge), `GET /api/training-stats/form-projection?race_id=` (`api/form_projection.py`), carte
+   `health/FormProjection/` dans Forme (prochaine course) et sur la page d'une course à venir (courbes lissées sur 5 jours à l'écran, infobulle
+   aux vraies valeurs). **Absences** : indisponibilités datées de `athlete_constraints` (types voyage, travail, famille, autre ; « Pas
+   d'entraînement » = `unavailable`, « Un peu de temps » = `limited` + minutes), `api/absences.py` (`GET/POST /api/absences`, `PUT/DELETE
+   /api/absences/{id}`, 3 mois au plus) ; séances prévues pendant une absence complète annulées, celles déjà sur la montre signalées
+   (`remove_from_watch`) ; carte `training/Absences/` dans le Plan. Deux défauts du recalcul de la semaine en cours corrigés au passage (absence,
+   course, arrêt, « Pas le temps ») : **une semaine commencée garde son type** (`_week_recovery` dans `generation/context.py` : une semaine allégée
+   décidée dimanche redevenait une semaine de charge dès que la forme revenait), et **la semaine est refaite à partir de demain**
+   (`AthleteConstraintPlanningService._refresh`, rien le dimanche) : la séance du jour, peut-être déjà sur la montre, ne bouge plus. Le serveur
+   de développement suit `OPENCOACH_API_TARGET` (`vite.config.ts`, 8000 par défaut) : **les essais sur copie de base doivent viser 8011**.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

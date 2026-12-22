@@ -17,6 +17,7 @@ import { PreviousEditionSection } from './RaceDetails/PreviousEditionSection'
 import { RaceCourseSection } from './RaceDetails/RaceCourseSection'
 import { RaceOutcomeCard, RaceOutcomePanel } from './RaceDetails/RaceOutcomePanel'
 import { RacePreparationSection } from './RaceDetails/RacePreparationSection'
+import { FormProjectionCard } from '../health/FormProjection/FormProjectionCard'
 import { RaceSheet } from './RaceDetails/RaceSheet'
 import { RaceTiles } from './RaceDetails/RaceTiles'
 import { RaceTimeCard } from './RaceDetails/RaceTimeCard'
@@ -135,6 +136,7 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
           <div className="min-w-0 space-y-4 lg:order-2">
             {ahead && day.plan && <RaceTimeCard plan={day.plan} primary={race.priority === 'primary'} targetMinutes={race.targetTimeMinutes} />}
             {ahead && <RacePreparationSection race={race} />}
+            {ahead && <FormProjectionCard raceId={race.id} />}
             {!planned && <CompletedRace race={race} onEdit={() => setOutcome({})} />}
             {planned && <PreviousEditionSection raceId={race.id} />}
           </div>

@@ -9,7 +9,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        // Serveur d'essai sur une copie de base : OPENCOACH_API_TARGET=http://127.0.0.1:8011
+        target: process.env.OPENCOACH_API_TARGET ?? 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
     },

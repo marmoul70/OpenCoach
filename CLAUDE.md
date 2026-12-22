@@ -1098,6 +1098,15 @@ bash ./scripts/maintenance/shellcheck.sh
    intact), choix en tuiles dans Réglages → CoachIA (`ToneChooser`) et `<select>` natif sous le champ de la discussion (`ToneSelect`).
    Les textes du coach déterministe ne changent pas.
 
+139. ✅ CoachIA plus utile (version 1.58.0, demande de l'athlète). **« Demander à CoachIA »** (`coachIa/AskCoachIa.tsx`, `openCoachIa(question)`) :
+   sous le débrief d'une séance, l'analyse d'une sortie, « Comprendre la séance », le bilan de la semaine et sur la page d'une course (à venir
+   ou courue) ; nouvelle conversation, question envoyée tout de suite, page ouverte jointe. **Mémoire validée** : table `coach_ai_memories`
+   (migration `d2f4b6c8e0a3`, 30 notes de 160 caractères au plus, doublon sans accents ignoré), `services/coach_ai/memory.py` ; CoachIA
+   propose `[[retenir:…]]`, carte « Retenir » (`kind="memory"`, en plus des actions, même coupées), rien n'est gardé sans l'athlète ; notes
+   rappelées dans chaque prompt comme données, `GET/POST/DELETE /api/coach-ai/memories`, carte dans Réglages → CoachIA. **Titres** :
+   `[[titre:…]]` dans la première réponse seulement (sans appel en plus) ; **recherche** sans accents dans titres et messages
+   (`GET /api/coach-ai/conversations?q=`), champ en haut de « Mes conversations ».
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

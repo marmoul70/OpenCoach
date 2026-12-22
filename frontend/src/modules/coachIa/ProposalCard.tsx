@@ -4,7 +4,7 @@
  * routes habituelles (séances, parcours, ressenti, rappels), qui revérifient les règles d'OpenCoach.
  */
 
-import { BellRing, CalendarClock, Check, Route, Smile, X } from 'lucide-react'
+import { BellRing, Bookmark, CalendarClock, Check, Route, Smile, X } from 'lucide-react'
 import { useState } from 'react'
 
 import { useToast } from '../../components/ui/ToastProvider'
@@ -28,10 +28,12 @@ const DONE: Partial<Record<Proposal['kind'], string>> = {
   reminder_new: 'Rappel créé',
   reminder_edit: 'Rappel modifié',
   reminder_delete: 'Rappel supprimé',
+  memory: 'C’est retenu',
 }
 
 function KindIcon({ kind }: { kind: Proposal['kind'] }) {
-  const Icon = kind === 'checkin' ? Smile
+  const Icon = kind === 'memory' ? Bookmark
+    : kind === 'checkin' ? Smile
     : kind === 'route' || kind === 'unroute' ? Route
       : kind.startsWith('reminder_') ? BellRing : CalendarClock
   return <Icon className="h-4 w-4" aria-hidden="true" />
@@ -58,9 +60,10 @@ export function ProposalCard({ proposal, messageId, onState }: {
     try {
       const watchNote = await applyProposal(proposal)
       const reminder = isReminderProposal(proposal)
-      if (proposal.kind !== 'checkin' && !reminder) notifyTrainingSessionUpdated()
+      if (proposal.kind !== 'checkin' && proposal.kind !== 'memory' && !reminder) notifyTrainingSessionUpdated()
       await remember('applied')
-      const done = proposal.kind === 'checkin' ? 'Il compte pour le conseil du jour.'
+      const done = proposal.kind === 'memory' ? 'CoachIA s’en souviendra. Tes notes sont dans Réglages → CoachIA.'
+        : proposal.kind === 'checkin' ? 'Il compte pour le conseil du jour.'
         : proposal.kind === 'reminder_delete' ? 'Il ne partira pas.'
           : reminder ? 'Retrouve-le dans Mes rappels.'
           : `« ${proposal.session_title} » : c’est fait.`
@@ -87,7 +90,8 @@ export function ProposalCard({ proposal, messageId, onState }: {
         <div className="min-w-0 flex-1">
           <p className="text-[13px] text-[var(--oc-muted)]">
             {proposal.session_date ? `${proposal.session_title} · ${shortDay(proposal.session_date)}`
-              : isReminderProposal(proposal) ? 'Mes rappels' : 'Ressenti du jour'}
+              : proposal.kind === 'memory' ? 'Mémoire de CoachIA'
+                : isReminderProposal(proposal) ? 'Mes rappels' : 'Ressenti du jour'}
           </p>
           <p className="text-[15px] font-semibold leading-5 text-[var(--oc-text)]">{proposal.label}</p>
           {proposal.warnings.map(warning => (
@@ -97,7 +101,7 @@ export function ProposalCard({ proposal, messageId, onState }: {
       </div>
       {proposal.state === 'applied' && (
         <p className="mt-2 flex items-center gap-1.5 text-[14px] font-semibold text-[var(--oc-accent)]">
-          <Check className="h-4 w-4" aria-hidden="true" /> Appliquée
+          <Check className="h-4 w-4" aria-hidden="true" /> {proposal.kind === 'memory' ? 'Retenue' : 'Appliquée'}
         </p>
       )}
       {proposal.state === 'declined' && (
@@ -108,7 +112,7 @@ export function ProposalCard({ proposal, messageId, onState }: {
       {proposal.state === null && (
         <div className="mt-2.5 flex flex-wrap gap-2">
           <button type="button" disabled={busy !== null} onClick={() => void apply()} className="min-h-11 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50">
-            {busy === 'apply' ? 'En cours…' : 'Appliquer'}
+            {busy === 'apply' ? 'En cours…' : proposal.kind === 'memory' ? 'Retenir' : 'Appliquer'}
           </button>
           <button type="button" disabled={busy !== null} onClick={() => void decline()} className="min-h-11 rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50">
             Non merci

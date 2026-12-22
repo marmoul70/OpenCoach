@@ -31,7 +31,7 @@ export function limitsLabel(limits: Limits | null): string | null {
  */
 export function hideActionCodes(text: string): string {
   return text
-    .replace(/\[\[\s*(?:action|rappel)\s*:[^\]]*\]\]/g, '')
+    .replace(/\[\[\s*(?:action|rappel|retenir|titre)\s*:[^\]]*\]\]/g, '')
     .replace(/\[\[[^\]]*$|\[$/, '')
     .replace(/\n{3,}/g, '\n\n')
 }

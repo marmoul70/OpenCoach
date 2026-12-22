@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -28,7 +28,7 @@ from opencoach.database.repositories.sql_training_session import SqlTrainingSess
 from opencoach.database.session import get_db
 from opencoach.integrations.coach_ai import subscription_login
 from opencoach.integrations.coach_ai.base import CoachAIError
-from opencoach.services.coach_ai import chat
+from opencoach.services.coach_ai import chat, memory
 from opencoach.services import reminders as reminder_service
 from opencoach.services.coach_ai import settings as coach_settings
 from opencoach.services.coach_ai.actions import (
@@ -250,13 +250,60 @@ def cancel_subscription_login(user_id: UUID = Depends(get_current_user_id)) -> R
 
 @router.get("/conversations", response_model=list[ConversationSummary], dependencies=[Depends(require_installed)])
 def get_conversations(
+    q: str | None = Query(default=None, max_length=100),
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
 ) -> list[ConversationSummary]:
     return [
         ConversationSummary(id=item.id, title=item.title, updated_at=item.updated_at)
-        for item in chat.list_conversations(db, athlete_profile_id)
+        for item in chat.list_conversations(db, athlete_profile_id, q)
     ]
+
+
+class MemoryPayload(BaseModel):
+    text: str = Field(min_length=1, max_length=300)
+
+
+class MemoryResponse(BaseModel):
+    id: UUID
+    text: str
+    created_at: datetime
+
+
+@router.get("/memories", response_model=list[MemoryResponse], dependencies=[Depends(require_installed)])
+def get_memories(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> list[MemoryResponse]:
+    return [MemoryResponse(id=item.id, text=item.text, created_at=item.created_at) for item in memory.list_memories(db, athlete_profile_id)]
+
+
+@router.post("/memories", response_model=MemoryResponse, dependencies=[Depends(require_installed)])
+def post_memory(
+    payload: MemoryPayload,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> MemoryResponse:
+    """Enregistre une note validée par l'athlète (carte « Retenir » ou Réglages)."""
+
+    try:
+        item = memory.add_memory(db, athlete_profile_id, payload.text)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    return MemoryResponse(id=item.id, text=item.text, created_at=item.created_at)
+
+
+@router.delete("/memories/{memory_id}", status_code=204, dependencies=[Depends(require_installed)])
+def remove_memory(
+    memory_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> Response:
+    try:
+        memory.delete_memory(db, athlete_profile_id, memory_id)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    return Response(status_code=204)
 
 
 @router.get(

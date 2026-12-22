@@ -71,3 +71,16 @@ class CoachAIMessage(Base):
     # Modèle, jetons, quota, erreur éventuelle.
     meta: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)
+
+
+class CoachAIMemory(Base):
+    """Ce que l'athlète a demandé à CoachIA de retenir (validé par lui, effaçable)."""
+
+    __tablename__ = "coach_ai_memories"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    athlete_profile_id: Mapped[UUID] = mapped_column(
+        ForeignKey("athlete_profiles.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    text: Mapped[str] = mapped_column(String(200), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)

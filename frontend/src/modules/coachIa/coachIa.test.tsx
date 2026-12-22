@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ToastProvider } from '../../components/ui/ToastProvider'
 import { CoachIaSection } from '../settings/CoachIaSection'
+import { AskCoachIa } from './AskCoachIa'
 import { CoachIaLauncher } from './CoachIaLauncher'
 import { sendChatMessage, type CoachIaStatus, type Proposal } from './coachIaApi'
 import { ProposalCard } from './ProposalCard'
@@ -180,6 +181,27 @@ describe('bouton et réglages', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Exigeant/ }))
     await waitFor(() => expect(screen.getByRole('radio', { name: /Exigeant/ }).getAttribute('aria-checked')).toBe('true'))
     expect(fetchMock.mock.calls.some(call => call[0].endsWith('/settings') && call[1]?.method === 'PUT')).toBe(false)
+  })
+
+  it('« Demander à CoachIA » envoie la question dans une nouvelle conversation', async () => {
+    const fetchMock = vi.fn((url: string, _init?: RequestInit) => {
+      if (url.endsWith('/chat')) return Promise.resolve(streamResponse([
+        'event: conversation\ndata: {"id":"c1"}\n\n',
+        'event: delta\ndata: {"text":"Voici."}\n\n',
+        'event: done\ndata: {"message_id":"m1","content":"Voici.","proposals":[{"id":"Mab","kind":"memory","label":"Retenir : « Genou sensible »","memory_text":"Genou sensible","session_id":"","session_title":"","session_date":"","target_date":null,"swap_key":null,"warnings":[],"state":null}]}\n\n',
+      ]))
+      if (url.endsWith('/memories')) return Promise.resolve({ ok: true, json: () => Promise.resolve({ id: 'n1', text: 'Genou sensible', created_at: '' }) })
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(installed) })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<ToastProvider><CoachIaLauncher /><AskCoachIa question="Pourquoi ce verdict ?" /></ToastProvider>)
+    fireEvent.click(await screen.findByRole('button', { name: 'Demander à CoachIA' }))
+    expect(await screen.findByText('Pourquoi ce verdict ?')).toBeTruthy()
+    const chat = fetchMock.mock.calls.find(call => String(call[0]).endsWith('/chat'))!
+    expect(JSON.parse(String(chat[1]?.body))).toMatchObject({ message: 'Pourquoi ce verdict ?', conversation_id: null })
+    fireEvent.click(await screen.findByRole('button', { name: 'Retenir' }))
+    await waitFor(() => expect(fetchMock.mock.calls.some(call => String(call[0]).endsWith('/memories'))).toBe(true))
+    expect(await screen.findByText('Retenue')).toBeTruthy()
   })
 
   it('ne laisse pas le navigateur remplir le jeton ni le code', async () => {

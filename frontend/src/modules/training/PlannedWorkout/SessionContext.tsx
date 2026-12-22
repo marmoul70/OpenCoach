@@ -4,6 +4,7 @@ import { PersonalAdviceSection } from '../PersonalAdviceSection'
 import type { SessionGuidance } from '../sessionGuidanceApi'
 
 import { Bullets } from './StepPanel'
+import { AskCoachIa } from '../../coachIa/AskCoachIa'
 
 const TITLE = 'mb-1 text-[16px] font-bold text-[var(--oc-text)]'
 const TEXT = 'text-[15px] leading-[1.55] text-[var(--oc-text-secondary)]'
@@ -56,6 +57,7 @@ export function SessionContext({ guidance }: { guidance: SessionGuidance }) {
           </p>
         </section>
       )}
+      <AskCoachIa question="Pourquoi cette séance maintenant, et comment bien la réussir ?" />
     </div>
   )
 }

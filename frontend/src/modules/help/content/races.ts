@@ -62,6 +62,7 @@ export const RACE_TOPICS: HelpTopic[] = [
       ['Météo', 'La météo habituelle à cette période, puis les vraies prévisions à partir de 16 jours avant.'],
       ['Dernier repas', 'Son heure, calée sur ton départ. Touche la tuile pour le menu simple des 48 heures avant, avec les quantités selon ton poids.'],
       ['Ton temps', 'Le temps estimé par le coach et ton objectif, en orange, sur la même règle. L’estimation repose sur tes meilleurs efforts comparables des 12 derniers mois, et sur ta VMA tant qu’il y en a moins de trois. Si tes sorties longues récentes sont courtes, la fourchette est plus large. Touche la carte pour voir les sorties retenues.'],
+      ['Ta forme le jour J', 'Ta forme de fond, ta fatigue et ta fraîcheur prévues au matin de la course, avec l’avis du coach. Pour une course de préparation, arriver avec un peu de fatigue est normal.'],
       ['Ta préparation', 'Ta sortie longue semaine par semaine jusqu’à la course, colorée selon la phase. Touche la carte pour le détail de chaque semaine.'],
       ['Parcours', 'La carte et le profil du GPX : montées en orange, descentes en bleu. Touche un tronçon du profil pour le repérer sur la carte.'],
       ['Édition précédente', 'Ton résultat de l’année d’avant, si tu as déjà couru cette course.'],

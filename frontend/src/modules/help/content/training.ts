@@ -25,6 +25,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Souplesse', 'Sous le jour conseillé, facultative : elle ne compte ni dans la charge ni dans les séances.'],
       ['Petite montre', 'La séance est dans ton calendrier COROS.'],
       ['Le mot du coach', 'Touche la ligne pour tout lire : la séance clé de la semaine, la sortie longue et la place des autres sports.'],
+      ['Absences prévues', 'Tes vacances, déplacements ou jours de travail chargés à venir. Touche une absence pour la modifier ou la supprimer.'],
     ],
     guides: [
       {
@@ -44,6 +45,16 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Prévenir le coach d’une absence',
+        steps: [
+          'Dans la carte « Absences prévues », touche « Ajouter ».',
+          'Choisis les dates, le motif, puis « Pas d’entraînement » ou « Un peu de temps » (le temps maximum par jour).',
+          'Enregistre : aucune séance ces jours-là, ou des séances courtes. La sortie longue et les séances clés passent avant ton départ ou après ton retour.',
+          'Si la semaine en cours est touchée, elle est refaite à partir de demain : la séance du jour ne bouge pas. Une séance annulée qui était déjà sur ta montre est signalée : supprime-la dans l’application COROS.',
+          'Une semaine allégée le reste quand elle est refaite.',
+        ],
+      },
+      {
         title: 'Dire que tu n’as pas le temps cette semaine',
         steps: [
           'Une grosse semaine est normale : le coach n’attend aucune validation.',
@@ -54,6 +65,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     ],
     settings: [
       ['Jours, séances et volume', 'Dans Profil sportif → Ta semaine type. Le changement compte pour la prochaine semaine créée.'],
+      ['Absences', 'Dans la carte « Absences prévues » du Plan : sans entraînement, ou avec un peu de temps chaque jour.'],
       ['Courses', 'Les dates et le type de tes courses fixent les phases du plan.'],
     ],
     tips: [

@@ -24,6 +24,7 @@ import { WeekProgressBar, WeekStrip, WeekTotalsLine } from './plan/WeekStrip'
 import { openSessionPage } from './sessionRoute'
 import { formatShortWeekRange, formatTrainingPhase, formatWeekType } from './trainingWeekPresentation'
 import { WeeklyVolumeBanner } from './WeeklyVolumeBanner'
+import { AbsencesCard } from './Absences/AbsencesCard'
 import { WeekOutlookCard } from './WeekOutlookCard'
 
 
@@ -110,6 +111,7 @@ export function TrainingWeek() {
     </p>
   )
   const outlook = <WeekOutlookCard weekStart={weekStart} />
+  const absences = !isPastWeek && <AbsencesCard onChanged={plan.changed} />
 
   return (
     <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">
@@ -136,6 +138,7 @@ export function TrainingWeek() {
             {!road && pendingWeek}
             <PlanDayColumns days={plan.days} {...shared} emptyLabel={notCreated ? 'À venir' : 'Repos'} />
           </section>
+          {absences && <div className="mt-6">{absences}</div>}
         </>
       ) : (
         <div className="mx-auto max-w-[680px] space-y-3">
@@ -156,6 +159,7 @@ export function TrainingWeek() {
                 </section>
               )}
               {outlook}
+              {absences}
               {split.earlier.length > 0 && (
                 <section aria-label="Plus tôt cette semaine" className="pt-2">
                   {split.upcoming.length === 0

@@ -198,6 +198,7 @@ class CoachTrajectoryWeekResponse(BaseModel):
     target_load: float
     load_min: float
     load_max: float
+    target_duration_minutes: float | None = None
 
     # Préparation des courses (objectif et préparatoires).
     focus_race_name: str | None = None

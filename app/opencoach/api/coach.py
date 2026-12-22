@@ -288,6 +288,7 @@ def get_coach_trajectory(
                 target_load=stored_week.target_load or 0.0,
                 load_min=stored_week.load_min or 0.0,
                 load_max=stored_week.load_max or 0.0,
+                target_duration_minutes=stored_week.target_duration_minutes,
             )
         )
 
@@ -319,6 +320,7 @@ def get_coach_trajectory(
                 load_max=(
                     week.load_max
                 ),
+                target_duration_minutes=week.target_duration_minutes,
             )
         )
 
@@ -350,6 +352,7 @@ def get_coach_trajectory(
                 load_max=(
                     week.load_max
                 ),
+                target_duration_minutes=week.target_duration_minutes,
             )
         )
 

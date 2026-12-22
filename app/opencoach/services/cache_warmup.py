@@ -1,7 +1,7 @@
 """Préparation des caches au démarrage du serveur.
 
 Après une mise à jour, le premier affichage des activités (vignettes) et
-du bilan de l'année (meilleurs temps) relisait tous les flux : plusieurs
+du bilan de l'année (meilleurs temps) et de « Tes passages » relisait tous les flux : plusieurs
 secondes. Un fil à part les prépare dès le démarrage, compte par compte ;
 une erreur est ignorée (le calcul se refera à la demande).
 """
@@ -24,6 +24,7 @@ def warm_caches() -> None:
     from opencoach.services.activity_previews import activity_previews
     from opencoach.services.best_efforts import year_best_efforts
     from opencoach.services.climb_profile import load_climb_profile
+    from opencoach.services.route_passages import _boxes as passage_boxes
 
     today = date.today()
     with SessionLocal() as db:
@@ -32,6 +33,7 @@ def warm_caches() -> None:
                 lambda: activity_previews(db, profile_id),
                 lambda: year_best_efforts(db, profile_id, year=today.year, today=today),
                 lambda: load_climb_profile(db, athlete_profile_id=profile_id),
+                lambda: passage_boxes(db, profile_id),
             ):
                 try:
                     step()

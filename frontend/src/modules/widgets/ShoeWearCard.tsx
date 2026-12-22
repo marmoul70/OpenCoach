@@ -38,7 +38,7 @@ export function ShoeWearCard() {
                   </span>
                   <span className="block text-[13px] tabular-nums text-[var(--oc-muted)]">
                     {Math.round(shoe.distanceKm).toLocaleString('fr-FR')} / {life.toLocaleString('fr-FR')} km
-                    {worn && ' · à remplacer bientôt'}
+                    {worn && (share >= 1 ? ' · durée de vie dépassée' : ' · à remplacer bientôt')}
                   </span>
                 </span>
                 <span className="text-[14px] font-semibold tabular-nums" style={{ color }}>

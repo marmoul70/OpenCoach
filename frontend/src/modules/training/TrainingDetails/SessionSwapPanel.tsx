@@ -3,6 +3,7 @@
  * séance, puis des séances voisines de même exigence ou plus douces.
  */
 
+import { readableMinutes } from '../plan/weekLoad'
 import { useEffect, useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
@@ -88,7 +89,7 @@ export function SessionSwapPanel({
                 </span>
               </span>
               <span className="mt-1 block whitespace-pre-line text-[13px] leading-[1.45] text-[var(--oc-muted)]">
-                {option.durationMinutes} min · {option.summary}
+                {readableMinutes(option.durationMinutes)} · {option.summary}
               </span>
               {saving === option.key && <span className="mt-1 block text-[13px] text-[var(--oc-accent)]">Changement…</span>}
             </button>

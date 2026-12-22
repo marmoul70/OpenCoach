@@ -10,6 +10,7 @@ import { NormBar, type NormTone } from '../../../components/charts/NormBar'
 import { fetchLoadMonitoring, type LoadMonitoring } from './loadMonitoringApi'
 
 const SCALE = { min: 0.4, max: 2, low: 0.8, high: 1.3 }
+const bandAt = (v: number) => ((v - SCALE.min) / (SCALE.max - SCALE.min)) * 100
 
 const TONE: Record<LoadMonitoring['acwr_level'], NormTone> = {
   low: 'normal',
@@ -58,8 +59,10 @@ export function LoadMonitoringCard() {
             <span className="text-[14px] font-semibold text-[var(--oc-text-secondary)]">{LABEL[data.acwr_level]}</span>
           </p>
           <div className="mt-2"><NormBar scale={SCALE} value={data.acwr} tone={TONE[data.acwr_level]} /></div>
-          <p className="mt-1 flex justify-between text-[13px] tabular-nums text-[var(--oc-muted)]">
-            <span>0,8</span><span>1,3</span>
+          {/* Repères posés au bord de la zone sûre, pas aux bouts de la barre. */}
+          <p className="relative mt-1 h-5 text-[13px] tabular-nums text-[var(--oc-muted)]">
+            <span className="absolute -translate-x-1/2" style={{ left: `${bandAt(SCALE.low)}%` }}>0,8</span>
+            <span className="absolute -translate-x-1/2" style={{ left: `${bandAt(SCALE.high)}%` }}>1,3</span>
           </p>
         </div>
       )}

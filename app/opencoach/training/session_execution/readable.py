@@ -35,8 +35,9 @@ def readable_decimal(value: float, digits: int = 1) -> str:
 
 
 _SECONDS = re.compile(r"\b(\d+(?:\.\d+)?) s\b(?!/)")
-_MINUTES = re.compile(r"\b(\d{2,}) min\b(?! \d)")
-_DECIMAL = re.compile(r"\b(\d+\.\d+)(?= (?:%|km/h))")
+_MINUTES = re.compile(r"(?<![\d.,])(\d{2,}(?:\.\d+)?) min\b(?! \d)")
+_DECIMAL = re.compile(r"\b(\d+\.\d+)(?= (?:%|km/h|km\b))")
+_LOAD = re.compile(r"(Charge [^:.]*: )(\d+(?:\.\d+)?) sur (\d+(?:\.\d+)?)")
 _SAME_RECOVERY = re.compile(r"récupérations de ([^,.]+?) pour \1 prévues")
 _SAME_WORK = re.compile(
     r"L'intensité est correctement respectée : ([^,.]+?) de moyenne pour une cible de \1\."
@@ -46,7 +47,10 @@ _SAME_WORK = re.compile(
 def rewrite_stored_text(text: str) -> str:
     """Débriefs enregistrés avant la 1.11.1 (« 300.0 s ») : seule l'écriture change."""
 
-    text = _MINUTES.sub(lambda match: readable_minutes(int(match[1])), text)
+    text = _LOAD.sub(
+        lambda match: f"{match[1]}{round(float(match[2]))} sur {round(float(match[3]))}", text
+    )
+    text = _MINUTES.sub(lambda match: readable_minutes(float(match[1])), text)
     text = _SECONDS.sub(lambda match: readable_seconds(float(match[1])), text)
     text = _DECIMAL.sub(lambda match: readable_decimal(float(match[1])), text)
     text = _SAME_RECOVERY.sub(r"récupérations de \1, comme prévu", text)

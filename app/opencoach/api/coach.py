@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+from opencoach.training.session_execution.readable import rewrite_stored_text
 from opencoach.planning.weekly.variety_rotation import WEEKEND_SHOCK_DAYS_BEFORE_PEAK, is_long_trail
 from uuid import UUID
 
@@ -1009,7 +1010,7 @@ def _to_response(
                 headline=(
                     weekly_assessment.headline
                 ),
-                analysis=(
+                analysis=rewrite_stored_text(
                     weekly_assessment.analysis
                 ),
                 instruction=(
@@ -1078,7 +1079,7 @@ def _to_response(
                     weekly_debrief
                     .debrief.headline
                 ),
-                analysis=(
+                analysis=rewrite_stored_text(
                     weekly_debrief
                     .debrief.analysis
                 ),

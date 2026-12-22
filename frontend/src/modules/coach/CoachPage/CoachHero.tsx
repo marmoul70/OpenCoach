@@ -1,5 +1,6 @@
 /** Carte nuit : la décision du jour, la séance (ou le repos) et la forme du jour en anneau. */
 
+import { readableMinutes } from '../../training/plan/weekLoad'
 import { ChevronRight, Footprints, Moon } from 'lucide-react'
 
 import { RingGauge } from '../../../components/charts/RingGauge'
@@ -72,7 +73,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
             {session ? (
               <SessionTile
                 kicker={sessionKicker}
-                title={`${session.title} · ${session.durationMinutes} min`}
+                title={`${session.title} · ${readableMinutes(session.durationMinutes)}`}
                 detail={[humanizeSessionType(session.type), session.heartRateZone].filter(Boolean).join(' · ')}
                 done={session.status === 'skipped'}
                 onOpen={session.id ? () => openSessionPage(session.id ?? null) : undefined}
@@ -84,7 +85,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
               <SessionTile
                 key={item.id}
                 kicker="Aussi aujourd’hui"
-                title={`${item.title} · ${item.durationMinutes} min`}
+                title={`${item.title} · ${readableMinutes(item.durationMinutes)}`}
                 detail={humanizeSessionType(item.type)}
                 done={item.status === 'skipped'}
                 onOpen={() => openSessionPage(item.id)}

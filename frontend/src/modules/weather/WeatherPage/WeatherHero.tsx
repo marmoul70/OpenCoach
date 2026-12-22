@@ -1,5 +1,6 @@
 /** Carte nuit : le temps qu'il fait, l'avis pour courir dehors et le meilleur créneau de la séance du jour. */
 
+import { readableMinutes } from '../../training/plan/weekLoad'
 import { useTrainingSessions } from '../../training/trainingStore'
 import { bestSlot, todayOutdoorSession } from '../../widgets/bestSlot'
 import { WeatherIcon } from '../components/WeatherIcon'
@@ -50,7 +51,7 @@ export function WeatherHero({ weather, today, todayHours }: { weather: WeatherDa
         <p className="mt-1 text-[14px] leading-[1.5] text-[#c3cce4]">{verdict.message}</p>
         <div className="mt-3 rounded-[14px] border border-white/[0.12] bg-white/[0.08] px-3.5 py-3">
           <p className="text-[13px] text-[#a9b6d6]">
-            Meilleur créneau{session ? ` · ${session.title}, ${session.durationMinutes} min` : ' pour une heure de course'}
+            Meilleur créneau{session ? ` · ${session.title}, ${readableMinutes(session.durationMinutes)}` : ' pour une heure de course'}
           </p>
           {slot ? (
             <>

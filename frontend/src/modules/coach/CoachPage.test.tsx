@@ -41,7 +41,7 @@ describe('CoachPage', () => {
   it('met la décision, la séance et la forme du jour en tête', () => {
     render(<CoachPage />)
     const hero = screen.getByRole('region', { name: 'Décision du jour' })
-    expect(hero.textContent).toContain('Travail au seuil · 60 min')
+    expect(hero.textContent).toContain('Travail au seuil · 1 h')
     expect(hero.textContent).toContain('Séance du jour · gardée')
     expect(within(hero).getAllByRole('img', { name: 'Forme du jour : 80 sur 100' }).length).toBeGreaterThan(0)
     expect(hero.textContent).toContain('le coach s’appuie sur celles du 17 déc.')

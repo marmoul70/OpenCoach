@@ -4,6 +4,7 @@ export {
   fetchTodayCheckIn,
   fetchTodaySessions,
   saveDailyCheckIn,
+  sendPendingCheckIn,
   type AdaptationProposal,
   type BodySide,
   type CheckInHistoryDay,
@@ -19,3 +20,4 @@ export {
 export { moodOf, weekComparison, type Mood } from './mood'
 export { checkInCoachNote, checkInStatus, type CheckInTone } from './status'
 export { CHECKIN_SAVED_EVENT, CHECKIN_TINTS } from './colors'
+export { CHECKIN_SYNCED_EVENT, pendingCheckIn } from './offlineQueue'

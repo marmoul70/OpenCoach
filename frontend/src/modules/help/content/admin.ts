@@ -78,6 +78,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
     tips: [
       'Une ligne en orange ou en rouge mène à la rubrique où la régler : touche-la.',
       'La page se revérifie seule chaque minute tant qu’elle est ouverte.',
+      'Disque à surveiller ou presque plein, mémoire ou processeur saturés, accès internet coupé : les administrateurs reçoivent une notification « Santé du serveur », une fois par jour au plus (tout de suite si ça s’aggrave).',
       'Une synchro en retard alors que la montre a bien enregistré ? Regarde le Journal : il donne la raison.',
     ],
     related: ['admin-tasks', 'admin-journal', 'admin-backup'],

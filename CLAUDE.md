@@ -1107,6 +1107,16 @@ bash ./scripts/maintenance/shellcheck.sh
    `[[titre:…]]` dans la première réponse seulement (sans appel en plus) ; **recherche** sans accents dans titres et messages
    (`GET /api/coach-ai/conversations?q=`), champ en haut de « Mes conversations ».
 
+140. ✅ Ressenti sans réseau et alerte de santé du serveur (version 1.59.0, demande de l'athlète). **Ressenti hors ligne**
+   (`core/checkin/offlineQueue.ts`) : un envoi qui échoue faute de réseau garde la note dans `localStorage` (`opencoach.pendingCheckin`, la
+   dernière seulement) et rend un état `pending` affiché tout de suite ; envoyée au démarrage et à l'événement `online`
+   (`sendPendingCheckIn` dans `main.tsx`), puis `CHECKIN_SYNCED_EVENT`. Le serveur date le ressenti du jour même : une note d'un autre jour
+   est **abandonnée**, jamais datée d'aujourd'hui ; un refus du serveur n'est pas gardé. **Alerte serveur** (`services/server_health_alerts.py`,
+   type `server_health`, `admin_only`) : disque (à surveiller ou presque plein), mémoire et processeur saturés, tunnel coupé ; les synchros,
+   la sauvegarde, les tâches et le Journal ont déjà la leur. Une fois par 24 h et par contrôle, tout de suite si « à surveiller » devient
+   « en erreur », oubliée au retour à la normale (état dans `data/notifications/server-health-alerts.json`, isolé par `conftest.py`) ;
+   portée par la tâche COROS des 15 min, sans appel réseau (BRouter et systemctl des tâches ne sont pas relus).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

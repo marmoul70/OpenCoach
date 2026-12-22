@@ -1,3 +1,5 @@
+import { clearPendingCheckIn, flushPendingCheckIn, isNetworkFailure, localDay, queueCheckIn } from './offlineQueue'
+
 import { CHECKIN_SAVED_EVENT } from './colors'
 
 export type PainArea =
@@ -69,6 +71,8 @@ export interface DailyCheckInState {
   /** Séances encore à faire aujourd'hui. */
   planned_sessions: PlannedSession[]
   adaptation: AdaptationProposal | null
+  /** Noté sans réseau : gardé sur le téléphone, pas encore reçu par le coach. */
+  pending?: boolean
 }
 
 export interface SaveDailyCheckInPayload {
@@ -135,19 +139,33 @@ export async function fetchTodayCheckIn(): Promise<
 export async function saveDailyCheckIn(
   payload: SaveDailyCheckInPayload,
 ): Promise<DailyCheckInState> {
-  const response = await fetch(
-    '/api/coach/check-in',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type':
-          'application/json',
+  let response: Response
+  try {
+    response = await fetch(
+      '/api/coach/check-in',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type':
+            'application/json',
+        },
+        body: JSON.stringify(
+          payload,
+        ),
       },
-      body: JSON.stringify(
-        payload,
-      ),
-    },
-  )
+    )
+  } catch (error) {
+    // Pas de réseau : la note attend sur le téléphone et part dès son retour.
+    if (!isNetworkFailure(error)) throw error
+    queueCheckIn(payload)
+    window.dispatchEvent(new Event(CHECKIN_SAVED_EVENT))
+    return {
+      checkin: { id: 'pending', date: localDay(), ...payload },
+      planned_sessions: [],
+      adaptation: null,
+      pending: true,
+    }
+  }
 
   if (!response.ok) {
     throw await apiError(
@@ -156,8 +174,18 @@ export async function saveDailyCheckIn(
   }
 
   const state = await response.json() as DailyCheckInState
+  // Envoyée en ligne : une ancienne note en attente n'a plus lieu d'être.
+  clearPendingCheckIn()
   window.dispatchEvent(new Event(CHECKIN_SAVED_EVENT))
   return state
+}
+
+/** À lancer au démarrage et au retour du réseau. */
+export function sendPendingCheckIn(): Promise<boolean> {
+  return flushPendingCheckIn(payload => saveDailyCheckIn(payload).then(state => {
+    if (state.pending) throw new Error('toujours hors ligne')
+    return state
+  }))
 }
 
 export async function declineDailyAdaptation(

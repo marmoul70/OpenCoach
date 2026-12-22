@@ -81,6 +81,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
       },
     ],
     tips: [
+      'Pas de réseau ? Note quand même : ton ressenti est gardé sur le téléphone et part tout seul dès que le réseau revient (le jour même seulement).',
       'Tes réponses sont enregistrées automatiquement, tu peux les corriger toute la journée.',
       'Le coach ne modifie jamais ta séance à ta place.',
       'Une séance annulée déjà envoyée à la montre est à retirer à la main dans l’application COROS.',

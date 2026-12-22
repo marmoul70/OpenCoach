@@ -28,6 +28,7 @@ import { RaceHero } from './RaceHero'
 import { daysUntil } from './RacePage/utils'
 import { useRaces } from './raceStore'
 import type { Race } from './types'
+import { AskCoachIa } from '../coachIa/AskCoachIa'
 
 
 const COURSE_ANCHOR = 'parcours-course'
@@ -126,6 +127,8 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
         <RaceHero race={race} onAddStartTime={ahead ? () => setEditOpen(true) : undefined} />
 
         {ahead && <RaceTiles race={race} day={day} onOpenPassages={openPassages} />}
+        {ahead && <AskCoachIa question="Comment aborder cette course ? Donne-moi les points clés de ma stratégie, de mon ravitaillement et des derniers jours." />}
+        {finished && <AskCoachIa question="Que retenir de cette course pour la suite de ma saison ?" />}
         {/* Le matin de la course, les conseils restent devant le résultat à noter. */}
         {planned && days <= 0 && <RaceOutcomeCard onChoose={status => setOutcome({ status })} />}
 

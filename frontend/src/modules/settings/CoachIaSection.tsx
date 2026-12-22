@@ -6,6 +6,8 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 
+import { Trash2 } from 'lucide-react'
+
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { useToast } from '../../components/ui/ToastProvider'
 import {
@@ -14,6 +16,10 @@ import {
   deleteCoachIaSettings,
   saveCoachIaSettings,
   saveCoachIaTone,
+  addMemory,
+  deleteMemory,
+  listMemories,
+  type CoachIaMemory,
   type CoachIaModel,
   type CoachIaProvider,
   type CoachIaStatus,
@@ -245,6 +251,7 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
       {status.configured && status.provider && status.model && (
         <>
           <ToneChooser status={status} />
+          <MemoriesCard />
           <ActionsToggle status={status} provider={status.provider} model={status.model} />
         </>
       )}
@@ -346,6 +353,80 @@ function ToneChooser({ status }: { status: CoachIaStatus }) {
           )
         })}
       </div>
+    </div>
+  )
+}
+
+function MemoriesCard() {
+  const { toast } = useToast()
+  const [items, setItems] = useState<CoachIaMemory[] | null>(null)
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    listMemories().then(list => { if (alive) setItems(list) }).catch(() => { if (alive) setItems([]) })
+    return () => { alive = false }
+  }, [])
+
+  async function add(event: FormEvent) {
+    event.preventDefault()
+    if (!text.trim()) return
+    setBusy(true)
+    try {
+      const saved = await addMemory(text)
+      setItems(current => (current?.some(item => item.id === saved.id) ? current : [...(current ?? []), saved]))
+      setText('')
+    } catch (reason) {
+      toast({ type: 'error', title: 'Note non enregistrée', message: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function remove(item: CoachIaMemory) {
+    try {
+      await deleteMemory(item.id)
+      setItems(current => current?.filter(other => other.id !== item.id) ?? null)
+    } catch (reason) {
+      toast({ type: 'error', title: 'Note non effacée', message: reason instanceof Error ? reason.message : undefined })
+    }
+  }
+
+  return (
+    <div className={CARD}>
+      <p className="text-[15px] font-semibold text-[var(--oc-text)]">Ce que CoachIA retient</p>
+      <p className="mt-1 text-[14px] leading-5 text-[var(--oc-muted)]">
+        CoachIA les relit à chaque conversation. Il te propose une carte « Retenir » quand tu lui demandes de se souvenir de quelque chose ; rien n’est gardé sans ton accord.
+      </p>
+      {items === null && <p className="mt-3 text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
+      {items?.length === 0 && <p className="mt-3 text-[14px] text-[var(--oc-muted)]">Aucune note pour l’instant.</p>}
+      {items && items.length > 0 && (
+        <ul className="mt-3 divide-y divide-[var(--oc-border)] rounded-[12px] border border-[var(--oc-border)]">
+          {items.map(item => (
+            <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pl-3">
+              <span className="py-2.5 text-[14px] leading-5 text-[var(--oc-text)]">{item.text}</span>
+              <button type="button" onClick={() => void remove(item)} aria-label={`Effacer « ${item.text} »`} className="flex h-11 w-11 items-center justify-center text-[var(--oc-muted)] hover:text-[var(--oc-danger)]">
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form onSubmit={add} className="mt-3 flex gap-2">
+        <label className="sr-only" htmlFor="coach-ia-memory">Nouvelle note pour CoachIA</label>
+        <input
+          id="coach-ia-memory"
+          value={text}
+          maxLength={160}
+          onChange={event => setText(event.target.value)}
+          placeholder="Ex. : genou gauche sensible en descente"
+          className="min-h-11 min-w-0 flex-1 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[15px] text-[var(--oc-text)] outline-none placeholder:text-[var(--oc-muted)] focus:border-[var(--oc-accent)]"
+        />
+        <button type="submit" disabled={busy || !text.trim()} className="min-h-11 shrink-0 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white disabled:opacity-50">
+          Ajouter
+        </button>
+      </form>
     </div>
   )
 }

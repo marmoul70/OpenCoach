@@ -4,6 +4,7 @@ import { ArrowRight, ChevronRight, TrendingUp, Wrench } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import type { ReviewPoint, WeeklyReview } from './weeklyReviewApi'
+import { AskCoachIa } from '../../coachIa/AskCoachIa'
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
 
@@ -110,6 +111,7 @@ export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
             ))}
           </ul>
         )}
+        <AskCoachIa className="mt-4" question="Explique-moi le bilan de ma dernière semaine et ce qui m’attend cette semaine." />
       </div>
     </section>
   )

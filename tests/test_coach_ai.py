@@ -615,3 +615,49 @@ def test_ton_choisi_par_l_athlete(setup):
     # Rebrancher le compte garde le ton.
     _connect(setup.client)
     assert setup.client.get("/api/coach-ai/status").json()["tone"] == "exigeant"
+
+
+def test_memoire_proposee_validee_puis_rappelee(setup):
+    _connect(setup.client)
+    FakeProvider.reply = ["Noté, je ", "te propose de le garder. [[retenir:genou gauche sensible en descente]]",
+                          " [[retenir:Genou gauche sensible en descente]] [[titre:Genou et descentes]]"]
+    events = _events(setup.client.post("/api/coach-ai/chat", json={"message": "Retiens que mon genou coince en descente"}))
+    done = events[-1][1]
+    assert "[[" not in done["content"] and done["title"] == "Genou et descentes"
+    assert [(item["kind"], item["memory_text"]) for item in done["proposals"]] == [("memory", "Genou gauche sensible en descente")]
+    assert setup.client.get("/api/coach-ai/conversations").json()[0]["title"] == "Genou et descentes"
+    assert "première réponse" in FakeProvider.calls[-1]["system"]
+
+    # Rien n'est retenu tant que l'athlète n'a pas validé la carte.
+    assert setup.client.get("/api/coach-ai/memories").json() == []
+    saved = setup.client.post("/api/coach-ai/memories", json={"text": done["proposals"][0]["memory_text"]}).json()
+    assert setup.client.post("/api/coach-ai/memories", json={"text": "genou GAUCHE sensible en descente"}).json()["id"] == saved["id"]
+
+    FakeProvider.reply = ["D'accord. [[retenir:Genou gauche sensible en descente]] [[titre:Autre titre]]"]
+    conversation_id = events[0][1]["id"]
+    done = _events(setup.client.post("/api/coach-ai/chat", json={"message": "Et alors ?", "conversation_id": conversation_id}))[-1][1]
+    system = FakeProvider.calls[-1]["system"]
+    assert "- Genou gauche sensible en descente" in system and "première réponse" not in system
+    assert done["proposals"] == [] and done["title"] is None  # déjà retenue, titre gardé
+    assert setup.client.get("/api/coach-ai/conversations").json()[0]["title"] == "Genou et descentes"
+
+    # Notes personnelles : invisibles pour un autre compte, effaçables.
+    setup.current["index"] = 1
+    assert setup.client.get("/api/coach-ai/memories").json() == []
+    assert setup.client.delete(f"/api/coach-ai/memories/{saved['id']}").status_code == 404
+    setup.current["index"] = 0
+    assert setup.client.delete(f"/api/coach-ai/memories/{saved['id']}").status_code == 204
+    assert setup.client.get("/api/coach-ai/memories").json() == []
+
+
+def test_recherche_dans_les_conversations(setup):
+    _connect(setup.client)
+    FakeProvider.reply = ["Pense à boire en côte. [[titre:Hydratation]]"]
+    setup.client.post("/api/coach-ai/chat", json={"message": "Combien boire pendant le trail ?"})
+    FakeProvider.reply = ["Dors bien. [[titre:Sommeil]]"]
+    setup.client.post("/api/coach-ai/chat", json={"message": "Je dors mal"})
+    titles = lambda q: [item["title"] for item in setup.client.get("/api/coach-ai/conversations", params={"q": q}).json()]  # noqa: E731
+    assert titles("COTE") == ["Hydratation"]  # sans accents ni majuscules, dans les réponses aussi
+    assert titles("dors") == ["Sommeil"]
+    assert titles("") == ["Sommeil", "Hydratation"]
+    assert titles("rien du tout") == []

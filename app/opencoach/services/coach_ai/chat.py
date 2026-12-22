@@ -20,8 +20,24 @@ from sqlalchemy.orm import Session
 from opencoach.database.models import CoachAIConversation, CoachAIMessage
 from opencoach.integrations.coach_ai.base import ChatMessage, CoachAIError, Finished, TextDelta
 from opencoach.services.coach_ai import settings as coach_settings
-from opencoach.services.coach_ai.actions import PROMPT_RULES, ActionCatalog, extract_proposals, history_note
+from opencoach.services.coach_ai.actions import (
+    MAX_PROPOSALS_PER_ANSWER,
+    PROMPT_RULES,
+    ActionCatalog,
+    Proposal,
+    extract_proposals,
+    history_note,
+)
 from opencoach.services.coach_ai.context import athlete_situation, page_details
+from opencoach.services.coach_ai.memory import (
+    MEMORY_RULES,
+    TITLE_RULE,
+    extract_memories_and_title,
+    list_memories,
+    memory_proposal_id,
+    memory_section,
+    normalize,
+)
 from opencoach.services.coach_ai.tones import tone_rule
 
 logger = logging.getLogger(__name__)
@@ -63,10 +79,14 @@ def system_prompt(
     page: dict | None,
     catalog: ActionCatalog | None = None,
     tone: str | None = None,
+    first_reply: bool = False,
 ) -> str:
     with_actions = bool(catalog and catalog.has_actions)
-    parts = [RULES, tone_rule(tone), PROMPT_RULES if with_actions else NO_ACTIONS]
+    parts = [RULES, tone_rule(tone), PROMPT_RULES if with_actions else NO_ACTIONS, MEMORY_RULES]
+    if first_reply:
+        parts.append(TITLE_RULE)
     parts.extend(["", "# Situation de l'athlète", athlete_situation(db, athlete_profile_id)])
+    parts.extend(memory_section(list_memories(db, athlete_profile_id)))
     details = page_details(db, athlete_profile_id, page)
     if details:
         parts.extend(["", "# Page ouverte", details])
@@ -75,14 +95,29 @@ def system_prompt(
     return "\n".join(parts)
 
 
-def list_conversations(db: Session, athlete_profile_id: UUID) -> list[CoachAIConversation]:
-    return list(
+def list_conversations(db: Session, athlete_profile_id: UUID, query: str | None = None) -> list[CoachAIConversation]:
+    conversations = list(
         db.scalars(
             select(CoachAIConversation)
             .where(CoachAIConversation.athlete_profile_id == athlete_profile_id)
             .order_by(CoachAIConversation.updated_at.desc())
         )
     )
+    words = normalize(query or "").split()
+    if not words:
+        return conversations
+    # Recherche sans accents dans le titre et tous les messages (peu de conversations : en mémoire).
+    texts: dict[UUID, list[str]] = {item.id: [item.title] for item in conversations}
+    for conversation_id, content in db.execute(
+        select(CoachAIMessage.conversation_id, CoachAIMessage.content).where(
+            CoachAIMessage.conversation_id.in_(list(texts))
+        )
+    ):
+        texts[conversation_id].append(content)
+    return [
+        item for item in conversations
+        if all(word in normalize(" ".join(texts[item.id])) for word in words)
+    ]
 
 
 def get_conversation(db: Session, athlete_profile_id: UUID, conversation_id: UUID) -> CoachAIConversation:
@@ -144,6 +179,9 @@ class PreparedTurn:
     messages: list[ChatMessage]
     account: coach_settings.CoachAIAccount
     catalog: ActionCatalog | None = None
+    # Notes déjà retenues (pour ne pas reproposer les mêmes) ; titre à poser à la première réponse.
+    memories: tuple[str, ...] = ()
+    first_reply: bool = False
 
 
 def prepare_turn(
@@ -185,13 +223,16 @@ def prepare_turn(
         except Exception:  # sans propositions, la discussion continue
             logger.exception("CoachIA : actions possibles non calculées")
             db.rollback()
-    system = system_prompt(db, athlete_profile_id, page, catalog, account.tone)
+    first_reply = conversation_id is None
+    system = system_prompt(db, athlete_profile_id, page, catalog, account.tone, first_reply=first_reply)
     return PreparedTurn(
         conversation_id=conversation.id,
         system=system,
         messages=history(conversation_messages(db, conversation.id)),
         account=account,
         catalog=catalog,
+        memories=tuple(item.text for item in list_memories(db, athlete_profile_id)),
+        first_reply=first_reply,
     )
 
 
@@ -236,6 +277,11 @@ def stream_turn(
     if error is not None:
         meta.update(error=error.kind, error_message=str(error))
     content, proposals = extract_proposals("".join(text_parts), turn.catalog)
+    content, notes, title = extract_memories_and_title(content, list(turn.memories))
+    for note in notes:
+        if len(proposals) >= MAX_PROPOSALS_PER_ANSWER:
+            break
+        proposals.append(Proposal(id=memory_proposal_id(note), kind="memory", label=f"Retenir : « {note} »", memory_text=note))
     if proposals:
         meta["proposals"] = [{**proposal.to_dict(), "state": None} for proposal in proposals]
     message_id = None
@@ -251,6 +297,8 @@ def stream_turn(
             conversation = db.get(CoachAIConversation, turn.conversation_id)
             if conversation is not None:
                 conversation.updated_at = _now()
+                if title and turn.first_reply and error is None:
+                    conversation.title = title
             db.commit()
             message_id = str(message.id)
     if error is not None:
@@ -263,6 +311,7 @@ def stream_turn(
         # Texte sans les codes d'action, et cartes vérifiées par le serveur.
         "content": content,
         "proposals": meta.get("proposals", []),
+        "title": title if turn.first_reply else None,
     }
 
 

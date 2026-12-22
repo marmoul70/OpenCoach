@@ -34,7 +34,7 @@ export interface ConversationSummary {
 export interface Proposal {
   id: string
   kind: 'move' | 'exchange' | 'cancel' | 'swap' | 'route' | 'unroute' | 'checkin'
-    | 'reminder_new' | 'reminder_edit' | 'reminder_delete'
+    | 'reminder_new' | 'reminder_edit' | 'reminder_delete' | 'memory'
   /** Vides pour le ressenti du jour et les rappels. */
   session_id: string
   session_title: string
@@ -55,6 +55,8 @@ export interface Proposal {
   reminder_title?: string | null
   remind_on?: string | null
   remind_at?: string | null
+  /** Mémoire : la note proposée, enregistrée seulement si l'athlète la valide. */
+  memory_text?: string | null
   state: 'applied' | 'declined' | null
 }
 
@@ -144,8 +146,27 @@ export async function checkCoachIaAccount(): Promise<AccountCheck> {
   return (await request(`${BASE}/settings/test`, 'Test impossible.', { method: 'POST' })).json()
 }
 
-export async function listConversations(): Promise<ConversationSummary[]> {
-  return (await request(`${BASE}/conversations`, 'Impossible de charger tes conversations.', { cache: 'no-store' })).json()
+export async function listConversations(query = ''): Promise<ConversationSummary[]> {
+  const search = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''
+  return (await request(`${BASE}/conversations${search}`, 'Impossible de charger tes conversations.', { cache: 'no-store' })).json()
+}
+
+export interface CoachIaMemory {
+  id: string
+  text: string
+  created_at: string
+}
+
+export async function listMemories(): Promise<CoachIaMemory[]> {
+  return (await request(`${BASE}/memories`, 'Impossible de charger les notes.', { cache: 'no-store' })).json()
+}
+
+export async function addMemory(text: string): Promise<CoachIaMemory> {
+  return (await request(`${BASE}/memories`, 'Note non enregistrée.', json({ text }))).json()
+}
+
+export async function deleteMemory(id: string): Promise<void> {
+  await request(`${BASE}/memories/${encodeURIComponent(id)}`, 'Note non effacée.', { method: 'DELETE' })
 }
 
 export async function fetchConversation(id: string): Promise<Conversation> {
@@ -236,6 +257,10 @@ export async function setProposalState(messageId: string, proposalId: string, st
  * (séance à retirer à la main de la montre).
  */
 export async function applyProposal(proposal: Proposal): Promise<string | null> {
+  if (proposal.kind === 'memory') {
+    await addMemory(proposal.memory_text ?? '')
+    return null
+  }
   if (proposal.kind === 'checkin') {
     await applyCheckIn(proposal)
     return null

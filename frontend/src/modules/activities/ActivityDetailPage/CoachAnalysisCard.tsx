@@ -3,6 +3,7 @@ import { Lightbulb, MessageSquareText } from 'lucide-react'
 import type { ActivityCoachAnalysis } from '../../../core/activities'
 
 import { CARD, CARD_TITLE } from './styles'
+import { AskCoachIa } from '../../coachIa/AskCoachIa'
 
 
 export function CoachAnalysisCard({ analysis }: { analysis: ActivityCoachAnalysis | null | undefined }) {
@@ -32,6 +33,7 @@ export function CoachAnalysisCard({ analysis }: { analysis: ActivityCoachAnalysi
           {analysis.advice.map(text => <li key={text}>{text}</li>)}
         </ul>
       </div>
+      <AskCoachIa className="mt-3" question="Analyse cette sortie avec moi : qu’est-ce qui s’est bien passé, et que dois-je en retenir pour la suite ?" />
     </section>
   )
 }

@@ -5,7 +5,7 @@
  * serveur (et dans les sauvegardes) : « Mes conversations » la retrouve.
  */
 
-import { ArrowUp, History, MessageCirclePlus, Square, Trash2 } from 'lucide-react'
+import { ArrowUp, History, MessageCirclePlus, Search, Square, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -51,7 +51,13 @@ function openSettings() {
 let counter = 0
 const nextKey = () => `m${++counter}`
 
-export function CoachIaPanel({ open, onClose, status }: { open: boolean, onClose: () => void, status: CoachIaStatus }) {
+export function CoachIaPanel({ open, onClose, status, ask = null }: {
+  open: boolean
+  onClose: () => void
+  status: CoachIaStatus
+  /** Question venue d'une page : envoyée dans une nouvelle conversation. */
+  ask?: { id: number, question: string } | null
+}) {
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [messages, setMessages] = useState<UiMessage[]>([])
   const [input, setInput] = useState('')
@@ -71,25 +77,39 @@ export function CoachIaPanel({ open, onClose, status }: { open: boolean, onClose
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
+  // « Demander à CoachIA » depuis une page : une seule fois par question.
+  const askedRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (!ask || !status.configured || askedRef.current === ask.id || sending) return
+    askedRef.current = ask.id
+    void send(ask.question, true)
+    // send lit l'état courant : seule une nouvelle question doit relancer l'envoi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ask, status.configured, sending])
+
   function patchLast(change: (message: UiMessage) => UiMessage) {
     setMessages(current => current.map((message, index) => (index === current.length - 1 ? change(message) : message)))
   }
 
-  async function send(text: string) {
+  async function send(text: string, fresh = false) {
     const message = text.trim()
     if (!message || sending) return
     setInput('')
     setSending(true)
-    setMessages(current => [
-      ...current,
+    const turn: UiMessage[] = [
       { key: nextKey(), role: 'user', content: message },
       { key: nextKey(), role: 'assistant', content: '', pending: true },
-    ])
+    ]
+    if (fresh) {
+      setConversationId(null)
+      setLimits(null)
+    }
+    setMessages(current => (fresh ? turn : [...current, ...turn]))
     const controller = new AbortController()
     abortRef.current = controller
     try {
       await sendChatMessage(
-        { message, conversation_id: conversationId, page: pageContext(window.location) },
+        { message, conversation_id: fresh ? null : conversationId, page: pageContext(window.location) },
         {
           onConversation: setConversationId,
           onDelta: delta => patchLast(last => ({ ...last, content: last.content + delta })),
@@ -322,16 +342,20 @@ function ConversationsPanel({ open, activeId, onClose, onOpen, onDeleted }: {
   const [error, setError] = useState<string | null>(null)
   const [toDelete, setToDelete] = useState<ConversationSummary | null>(null)
   const [busy, setBusy] = useState(false)
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     if (!open) return
     let alive = true
     setError(null)
-    listConversations()
-      .then(list => { if (alive) setItems(list) })
-      .catch(reason => { if (alive) setError(reason instanceof Error ? reason.message : 'Impossible de charger tes conversations.') })
-    return () => { alive = false }
-  }, [open])
+    // Petite attente pendant la frappe : une recherche par mot, pas par lettre.
+    const timer = window.setTimeout(() => {
+      listConversations(query)
+        .then(list => { if (alive) setItems(list) })
+        .catch(reason => { if (alive) setError(reason instanceof Error ? reason.message : 'Impossible de charger tes conversations.') })
+    }, query ? 250 : 0)
+    return () => { alive = false; window.clearTimeout(timer) }
+  }, [open, query])
 
   async function confirmDelete() {
     if (!toDelete) return
@@ -350,9 +374,23 @@ function ConversationsPanel({ open, activeId, onClose, onOpen, onDeleted }: {
 
   return (
     <SidePanel open={open} onClose={onClose} title="Mes conversations" eyebrow="CoachIA">
+      <label className="relative mb-3 block">
+        <span className="sr-only">Chercher dans tes conversations</span>
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--oc-muted)]" aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          placeholder="Chercher un mot…"
+          enterKeyHint="search"
+          className="min-h-11 w-full rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] py-2 pl-9 pr-3 text-[15px] text-[var(--oc-text)] outline-none placeholder:text-[var(--oc-muted)] focus:border-[var(--oc-accent)]"
+        />
+      </label>
       {error && <p className="pb-2 text-[14px] text-[var(--oc-warning)]">{error}</p>}
       {items === null && !error && <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
-      {items?.length === 0 && <p className="text-[14px] text-[var(--oc-muted)]">Aucune conversation pour l’instant.</p>}
+      {items?.length === 0 && (
+        <p className="text-[14px] text-[var(--oc-muted)]">{query.trim() ? `Aucune conversation avec « ${query.trim()} ».` : 'Aucune conversation pour l’instant.'}</p>
+      )}
       <ul className="space-y-1.5">
         {items?.map(item => (
           <li key={item.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-[12px] border ${item.id === activeId ? 'border-[var(--oc-accent)]' : 'border-[var(--oc-border)]'}`}>

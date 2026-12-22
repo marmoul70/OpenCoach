@@ -33,7 +33,7 @@ from .return_to_training import ReturnToTrainingProgress
 from .athlete_constraint import AthleteConstraint
 from .physiological_measurement import PhysiologicalMeasurement
 from .notification import Notification
-from .coach_ai import CoachAIConversation, CoachAIMessage, CoachAISettings
+from .coach_ai import CoachAIConversation, CoachAIMemory, CoachAIMessage, CoachAISettings
 from .reminder import Reminder
 
 __all__ = [
@@ -42,6 +42,7 @@ __all__ = [
     "RouteShare",
     "CoachAISettings",
     "CoachAIConversation",
+    "CoachAIMemory",
     "CoachAIMessage",
     "SessionPreference",
     "MobilityLog",

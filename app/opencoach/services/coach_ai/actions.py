@@ -73,7 +73,7 @@ class Proposal:
 
     id: str
     # "move", "exchange", "cancel", "swap", "route", "unroute", "checkin",
-    # "reminder_new", "reminder_edit" ou "reminder_delete"
+    # "reminder_new", "reminder_edit", "reminder_delete" ou "memory"
     kind: str
     label: str
     session_id: str = ""  # vide pour le ressenti du jour
@@ -94,6 +94,8 @@ class Proposal:
     reminder_title: str | None = None
     remind_on: str | None = None
     remind_at: str | None = None
+    # Mémoire : la note proposée, à enregistrer si l'athlète la valide.
+    memory_text: str | None = None
 
     def to_dict(self) -> dict:
         data = asdict(self)

@@ -261,6 +261,9 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     see: [
       ['Bouton « CoachIA »', 'En bas à droite de toutes les pages sur ordinateur ; sur téléphone, la bulle en haut, à côté de ta photo. Il ouvre la discussion dans un panneau.'],
       ['Page ouverte', 'Depuis une séance, une sortie ou une course, CoachIA sait de laquelle tu parles.'],
+      ['« Demander à CoachIA »', 'Sous le débrief d’une séance, l’analyse d’une sortie, les conseils d’une séance à venir, le bilan de la semaine et sur la page d’une course : la question est déjà posée, dans une nouvelle conversation.'],
+      ['Mémoire', 'Demande-lui de retenir quelque chose (« retiens que mon genou coince en descente ») : une carte « Retenir » s’affiche. Les notes validées lui sont rappelées à chaque conversation. Tu les relis, ajoutes ou effaces dans Réglages → CoachIA.'],
+      ['Mes conversations', 'Chaque conversation prend un titre qui résume son sujet. Le champ en haut cherche un mot dans les titres et tous les messages.'],
       ['Mes conversations', 'Reprends ou efface une ancienne conversation.'],
       ['Cartes de proposition', 'CoachIA peut proposer de déplacer, inverser, annuler ou remplacer une séance, d’associer un de tes parcours à une séance de course dehors (ou de le retirer), de noter ton ressenti du jour d’après ce que tu lui dis, et de créer, modifier ou supprimer un rappel à la date que tu lui donnes. « Appliquer » fait le changement, « Non merci » ne change rien.'],
     ],
@@ -294,6 +297,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Modèle', 'Opus, le plus fin ; Sonnet, rapide ; Haiku, le plus léger.'],
       ['Ton du coach', 'Équilibré, Bienveillant, Exigeant (coach sévère), Motivant, Direct ou Pédagogue. Seule la façon de dire change : les conseils et la prudence restent les mêmes. Aussi changeable dans la discussion, sous le champ de message.'],
       ['Propositions d’actions', 'Permet à CoachIA de proposer en cartes des changements de séance, un parcours, ton ressenti du jour et tes rappels. Coupé, il explique seulement comment faire.'],
+      ['Ce que CoachIA retient', 'Tes notes : effaçables une par une, 30 au plus. Rien n’est retenu sans ton accord.'],
       ['Débrancher', 'Efface ton jeton ou ta clé du serveur. Tes conversations restent.'],
       ['Effacer mes conversations', 'Efface toutes tes conversations pour de bon.'],
     ],

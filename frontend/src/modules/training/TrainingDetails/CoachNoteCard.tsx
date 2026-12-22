@@ -2,6 +2,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react'
 
 import type { CoachNote } from '../../../core/training/api'
 import { openSessionPage } from '../sessionRoute'
+import { AskCoachIa } from '../../coachIa/AskCoachIa'
 
 const STATUS: Record<string, string> = {
   success: 'Réussie',
@@ -81,6 +82,7 @@ export function CoachNoteCard({ note }: { note: CoachNote }) {
           )}
         </div>
       )}
+      <AskCoachIa question="Explique-moi le débrief de cette séance : qu’est-ce que j’ai bien fait et que dois-je améliorer ?" />
     </div>
   )
 }

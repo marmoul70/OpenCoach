@@ -296,6 +296,14 @@ install_nginx_configuration() {
     log_info \
         "Installation de la configuration Nginx OpenCoach"
 
+    # L'ancienne configuration est gardée : si la nouvelle est refusée par
+    # « nginx -t », elle revient en place et le site reste servi.
+    local previous_config=""
+    if [[ -f "$NGINX_TARGET_FILE" ]]; then
+        previous_config="$(mktemp)"
+        cp "$NGINX_TARGET_FILE" "$previous_config"
+    fi
+
     cp \
         "$NGINX_SOURCE_FILE" \
         "$NGINX_TARGET_FILE"
@@ -311,8 +319,17 @@ install_nginx_configuration() {
         log_error \
             "La configuration Nginx OpenCoach est invalide."
 
+        if [[ -n "$previous_config" ]]; then
+            cp "$previous_config" "$NGINX_TARGET_FILE"
+            rm -f "$previous_config"
+            log_warning \
+                "Ancienne configuration Nginx remise en place."
+        fi
+
         return 1
     fi
+
+    rm -f "$previous_config"
 
     systemctl enable nginx
 

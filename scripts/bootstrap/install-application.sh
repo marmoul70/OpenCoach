@@ -518,17 +518,28 @@ install_frontend_application() {
     log_info \
         "Installation des dépendances frontend"
 
+    # Node 22 du compte (install-node.sh) s'il est installé : certains outils
+    # de test l'exigent ; sinon le Node du système suffit pour construire.
+    local owner_home
+    local node_path="$PATH"
+    owner_home="$(getent passwd "$OPENCOACH_USER" | cut -d: -f6)"
+    if [[ -n "$owner_home" && -x "$owner_home/.local/bin/node" ]]; then
+        node_path="$owner_home/.local/bin:$PATH"
+        log_info \
+            "Node du compte utilisé : $("$owner_home/.local/bin/node" --version)"
+    fi
+
     (
         cd "$FRONTEND_DIR"
 
         run_as_project_owner \
-            npm ci
+            env "PATH=$node_path" npm ci
 
         log_info \
             "Construction du frontend OpenCoach"
 
         run_as_project_owner \
-            npm run build
+            env "PATH=$node_path" npm run build
     )
 
     if [[ ! -f "$FRONTEND_DIR/dist/index.html" ]]; then

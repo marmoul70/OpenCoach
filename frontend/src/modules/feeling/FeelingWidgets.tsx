@@ -9,10 +9,12 @@ import { useEffect, useState } from 'react'
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { useToast } from '../../components/ui/ToastProvider'
 import {
+  CHECKIN_SYNCED_EVENT,
   declineDailyAdaptation,
   fetchCheckInHistory,
   fetchTodayCheckIn,
   fetchTodaySessions,
+  pendingCheckIn,
   saveDailyCheckIn,
   weekComparison,
   type CheckInHistoryDay,
@@ -29,6 +31,18 @@ import { WeekFaces } from './FeelingDay/WeekFaces'
 import { FeelingPanel } from './FeelingPanel'
 import { getErrorMessage } from './FeelingWidgets/utils'
 
+/** Ressenti noté sans réseau, plus récent que ce que le serveur connaît. */
+function withPending(state: DailyCheckInState | null): DailyCheckInState | null {
+  const pending = pendingCheckIn()
+  if (!pending) return state
+  return {
+    checkin: { id: state?.checkin.id ?? 'pending', date: state?.checkin.date ?? new Date().toISOString().slice(0, 10), ...pending },
+    planned_sessions: state?.planned_sessions ?? [],
+    adaptation: null,
+    pending: true,
+  }
+}
+
 export function FeelingWidgets() {
   const { toast } = useToast()
   const [state, setState] = useState<DailyCheckInState | null>(null)
@@ -40,11 +54,24 @@ export function FeelingWidgets() {
 
   useEffect(() => {
     let active = true
-    fetchTodayCheckIn()
-      .then(result => { if (active) setState(result) })
-      .catch(reason => toast({ type: 'error', title: 'Ressenti indisponible', message: getErrorMessage(reason) }))
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
+    function load() {
+      fetchTodayCheckIn()
+        .then(result => { if (active) setState(withPending(result)) })
+        .catch(reason => {
+          const pending = withPending(null)
+          if (pending) { if (active) setState(pending); return }
+          toast({ type: 'error', title: 'Ressenti indisponible', message: getErrorMessage(reason) })
+        })
+        .finally(() => { if (active) setLoading(false) })
+    }
+    load()
+    // Note gardée sans réseau, arrivée chez le coach : on relit le jour.
+    function synced() {
+      toast({ type: 'success', title: 'Ressenti envoyé', message: 'Le réseau est revenu : le coach en tient compte.' })
+      load()
+    }
+    window.addEventListener(CHECKIN_SYNCED_EVENT, synced)
+    return () => { active = false; window.removeEventListener(CHECKIN_SYNCED_EVENT, synced) }
   }, [toast])
 
   // Relu après chaque réponse : le jour, la comparaison et les séances suivent.
@@ -71,6 +98,9 @@ export function FeelingWidgets() {
       ...changes,
     })
     setState(result)
+    if (result.pending) {
+      toast({ type: 'info', title: 'Gardé sur ton téléphone', message: 'Pas de réseau : ton ressenti partira dès qu’il reviendra.' })
+    }
     return result
   }
 

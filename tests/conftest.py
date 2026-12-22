@@ -115,6 +115,10 @@ def isolate_system_alert_state(
 ):
     """Les tests n'écrivent jamais l'état réel des alertes système."""
 
+    from opencoach.services import server_health_alerts
+
+    monkeypatch.setattr(server_health_alerts, "STATE_PATH", tmp_path / "server-health-alerts.json")
+
     from opencoach.services import system_notification_state
 
     original_init = system_notification_state.SystemNotificationState.__init__

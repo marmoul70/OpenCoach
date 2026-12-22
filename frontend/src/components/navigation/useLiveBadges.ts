@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import type { Page } from '../../app/routes'
 import { fetchActivities } from '../../core/activities'
-import { CHECKIN_SAVED_EVENT, fetchTodayCheckIn } from '../../core/checkin'
+import { CHECKIN_SAVED_EVENT, fetchTodayCheckIn, pendingCheckIn } from '../../core/checkin'
 import { useAthleteProfile } from '../../core/profile'
 import { fetchTrainingSessions } from '../../core/training/api'
 import { getWeatherAlerts, type WeatherAlert } from '../../modules/weather/alerts'
@@ -88,7 +88,7 @@ export function useLiveBadges(activePage: Page): MenuBadges {
   useEffect(() => {
     const check = () => {
       fetchTodayCheckIn()
-        .then(state => setBadges(current => ({ ...current, feeling: checkinBadge(state != null) })), () => undefined)
+        .then(state => setBadges(current => ({ ...current, feeling: checkinBadge(state != null || pendingCheckIn() != null) })), () => undefined)
     }
     check()
     window.addEventListener(CHECKIN_SAVED_EVENT, check)

@@ -15,10 +15,14 @@ import {
   registerViewportGuard,
 } from './modules/pwa'
 import { AuthGate } from './modules/auth'
+import { sendPendingCheckIn } from './core/checkin'
 registerProblemReporter()
 registerServiceWorker()
 registerViewportGuard()
 installAppGestures()
+// Ressenti noté sans réseau : envoyé au démarrage et dès le retour du réseau.
+void sendPendingCheckIn()
+window.addEventListener('online', () => { void sendPendingCheckIn() })
 
 
 type InitialTheme =

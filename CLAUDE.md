@@ -1033,6 +1033,12 @@ bash ./scripts/maintenance/shellcheck.sh
    `unattended-upgrades` dans les paquets requis, activé par `check-environment.sh --install` si `/etc/apt/apt.conf.d/20auto-upgrades`
    n'existe pas (un réglage présent est respecté). Tests dans `tests/test-nginx-bootstrap.sh` et `tests/test-upgrade-bootstrap.sh`.
 
+132. ✅ Coach relu (version 1.53.3, saison simulée sur copie et textes sur les vraies données) : une sortie longue déplacée par une course proche
+   (`ensure_long_run_slot`, dimanche protégé) ne partage plus son jour avec le renforcement (`_strength_off_long_run_day` : dernier jour d'avant sans
+   séance dure, sinon retiré). Briefing : une nuit de VFC basse dans une semaine normale est dite telle quelle (« cette nuit… moyenne de la semaine dans
+   la norme ») au lieu de « nuit dans ta norme ». Bilan de la semaine lu après son dimanche : « cette semaine » au lieu de « la semaine prochaine »
+   (`_following_week`, `next_label` affiché par `WeeklyReviewCard`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

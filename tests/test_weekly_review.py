@@ -67,6 +67,13 @@ def test_semaine_reussie_avant_semaine_allegee():
     assert review.next_sessions[0].text.endswith("c'est le lendemain de la sortie longue.")
 
 
+def test_lu_pendant_la_semaine_suivante_dit_cette_semaine():
+    review = build_weekly_review(_inputs(today=date(2030, 3, 12)))
+    assert review.summary.endswith("On allège cette semaine pour que ton corps encaisse ce travail.")
+    assert review.next_label == "Cette semaine"
+    assert build_weekly_review(_inputs()).next_label == "La semaine prochaine"
+
+
 def test_seance_cle_manquee():
     review = build_weekly_review(_inputs(
         completed=3, skipped=1, key_completed=0, sessions=(), next_plan=WeekPlan("build", 3, "loading", 300),

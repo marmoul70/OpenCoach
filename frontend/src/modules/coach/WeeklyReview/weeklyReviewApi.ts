@@ -16,6 +16,7 @@ export interface WeeklyReview {
   work: ReviewPoint[]
   body: string | null
   nextTitle: string
+  nextLabel: string
   nextText: string
   nextSessions: Array<{ day: string, weekday: string, text: string }>
 }
@@ -31,6 +32,7 @@ interface WeeklyReviewApi {
   work: ReviewPoint[]
   body: string | null
   next_title: string
+  next_label?: string
   next_text: string
   next_sessions: Array<{ day: string, weekday: string, text: string }>
 }
@@ -47,6 +49,7 @@ export function toWeeklyReview(data: WeeklyReviewApi): WeeklyReview {
     work: data.work,
     body: data.body,
     nextTitle: data.next_title,
+    nextLabel: data.next_label ?? 'La semaine prochaine',
     nextText: data.next_text,
     nextSessions: data.next_sessions,
   }

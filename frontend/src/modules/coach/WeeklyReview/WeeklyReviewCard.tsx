@@ -96,7 +96,7 @@ export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
       </div>
 
       <div className="rounded-[14px] border border-[var(--oc-border)] border-l-4 bg-[var(--oc-surface)] border-l-[var(--oc-accent)] p-4 sm:p-5">
-        <p className="text-[13px] font-semibold text-[var(--oc-muted)]">La semaine prochaine</p>
+        <p className="text-[13px] font-semibold text-[var(--oc-muted)]">{review.nextLabel}</p>
         <p className="mt-0.5 text-[16px] font-bold text-[var(--oc-text)]">{review.nextTitle}</p>
         <p className="mt-1 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{review.nextText}</p>
         {review.nextSessions.length > 0 && (

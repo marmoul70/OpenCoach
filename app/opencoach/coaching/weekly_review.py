@@ -108,6 +108,7 @@ class WeeklyReview:
     body: str | None
     next_title: str
     next_text: str
+    next_label: str = "La semaine prochaine"
     next_sessions: tuple[NextWeekSession, ...] = field(default_factory=tuple)
 
 
@@ -121,6 +122,7 @@ def build_weekly_review(data: WeekInputs) -> WeeklyReview:
         show_on_today=week_end <= data.today <= week_end + timedelta(days=3),
         headline=_headline(data),
         summary=_summary(data),
+        next_label=_following_week(data).capitalize(),
         chips=_chips(data),
         progress=tuple(_progress(data, tags))[:2],
         work=tuple(_work(data, tags, trail))[:2],
@@ -152,6 +154,7 @@ def _headline(data: WeekInputs) -> str:
 
 def _summary(data: WeekInputs) -> str:
     parts: list[str] = []
+    when = _following_week(data)
     plan = data.plan
     if plan is not None and plan.phase in PHASE_LABELS and data.completed:
         label = PHASE_LABELS[plan.phase]
@@ -161,14 +164,21 @@ def _summary(data: WeekInputs) -> str:
     following = data.next_plan
     if following is not None:
         if following.week_type == "recovery":
-            parts.append("On allège la semaine prochaine pour que ton corps encaisse ce travail.")
+            parts.append(f"On allège {when} pour que ton corps encaisse ce travail.")
         elif following.phase == "taper":
             parts.append("Place à l'affûtage : moins de volume, de la fraîcheur pour la course.")
         elif data.skipped and data.completed < data.planned:
-            parts.append("La semaine prochaine repart au même niveau, sans rien rattraper.")
+            parts.append(f"{when.capitalize()} repart au même niveau, sans rien rattraper.")
         else:
-            parts.append("On continue de construire la semaine prochaine.")
-    return " ".join(parts) or "Le programme de la semaine prochaine suit."
+            parts.append(f"On continue de construire {when}.")
+    return " ".join(parts) or f"Le programme de {when} suit."
+
+
+def _following_week(data: WeekInputs) -> str:
+    """« la semaine prochaine » jusqu'au dimanche du bilan, « cette semaine » ensuite."""
+
+    week_end = data.week_start + timedelta(days=6)
+    return "cette semaine" if data.today > week_end else "la semaine prochaine"
 
 
 def _chips(data: WeekInputs) -> tuple[str, ...]:

@@ -118,10 +118,23 @@ def _recovery_line(
     parts = []
     hrv = by_metric.get("hrv")
     if hrv and hrv.current is not None:
-        parts.append(
-            f"VFC {round(hrv.current)} ms"
-            + (f" (ta norme {round(hrv.reference)})" if hrv.reference else "")
+        # La VFC est jugée sur 7 jours : une nuit basse dans une semaine
+        # normale ne doit pas sembler contredire le verdict.
+        lone_low_night = (
+            hrv.reference
+            and hrv.level not in {"warning", "critical"}
+            and hrv.current < 0.9 * hrv.reference
         )
+        if lone_low_night:
+            parts.append(
+                f"VFC {round(hrv.current)} ms cette nuit (ta norme "
+                f"{round(hrv.reference)}, moyenne de la semaine dans la norme)"
+            )
+        else:
+            parts.append(
+                f"VFC {round(hrv.current)} ms"
+                + (f" (ta norme {round(hrv.reference)})" if hrv.reference else "")
+            )
     resting = by_metric.get("resting_hr")
     if resting and resting.current is not None:
         parts.append(
@@ -141,7 +154,7 @@ def _recovery_line(
     ]
     if absorbed:
         verdict = (
-            "nuit dans ta norme. La charge des derniers jours est élevée, c'est voulu, "
+            "récupération dans ta norme. La charge des derniers jours est élevée, c'est voulu, "
             "et ton corps l'encaisse bien"
         )
     elif alerts:

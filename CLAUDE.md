@@ -1080,6 +1080,17 @@ bash ./scripts/maintenance/shellcheck.sh
    d'autre, une ligne à régler ouvre sa rubrique. **Les tâches planifiées tournent sur le dépôt** : une colonne ajoutée au modèle casse les
    synchros tant que la migration n'est pas appliquée (arrivé le 2026-12-22 à 20 h 16, migration appliquée tout de suite).
 
+137. ✅ CoachIA à sa place et allure d'application (version 1.56.0, demande de l'athlète). CoachIA : bouton flottant **en bas à droite sur PC
+   seulement** ; sur téléphone, une bulle dans l'en-tête à côté de l'avatar (`CoachIaHeaderButton`), qui ouvre le même panneau par
+   `OPEN_COACH_IA_EVENT` (`coachIa/openCoachIa.ts`). Application installée sur téléphone (`pwa/appGestures.ts`, classe `oc-installed` sur
+   `<html>`, rien dans un navigateur) : tirer la page vers le bas tout en haut = rafraîchir (`APP_REFRESH_EVENT`, la page est remontée par la
+   clé `refreshKey` d'`App.tsx`), glisser depuis le bord gauche = retour (l'iPhone n'a pas ce geste en PWA), jamais avec un panneau ouvert ni
+   sur une carte ou un champ (`data-no-gesture` pour exclure une zone) ; page sans rebond, boutons et menus non sélectionnables au toucher
+   long. Partout : pas de flash au toucher, fondu de 160 ms entre deux écrans (**opacité seule** : une transformation décalerait les éléments
+   fixés), retoucher l'onglet ouvert remonte en haut en douceur. Barre d'état : `apple-mobile-web-app-status-bar-style` = `default` et
+   `theme-color` suivant le thème choisi dans l'appli (`syncThemeColor`). Panneau du profil : « Installer l'application » (Android,
+   `beforeinstallprompt` gardé par `pwa/installPrompt.ts`) ou le geste Safari (iPhone), `pwa/InstallCard.tsx`, rien une fois installé.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

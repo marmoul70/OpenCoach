@@ -11,12 +11,14 @@ import { registerProblemReporter } from './core/problems/reporter'
 import {
   VersionWatcher,
   registerServiceWorker,
+  installAppGestures,
   registerViewportGuard,
 } from './modules/pwa'
 import { AuthGate } from './modules/auth'
 registerProblemReporter()
 registerServiceWorker()
 registerViewportGuard()
+installAppGestures()
 
 
 type InitialTheme =

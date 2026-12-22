@@ -18,6 +18,8 @@ readonly OPENCOACH_REQUIRED_PACKAGES=(
     # Services de l'utilisateur (calcul d'itinéraires).
     libpam-systemd
     dbus-user-session
+    # Correctifs de sécurité Debian appliqués chaque nuit.
+    unattended-upgrades
 )
 
 readonly OPENCOACH_DEV_PACKAGES=(

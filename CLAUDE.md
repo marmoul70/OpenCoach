@@ -1026,6 +1026,13 @@ bash ./scripts/maintenance/shellcheck.sh
    Notifications explique l'installation (`pwa/installHint.ts`). Pastilles de sport d'Activités : nom accessible « Course 1 ».
    VM (sudo, à faire par l'athlète) : 45 mises à jour Debian dont sécurité, pas d'`unattended-upgrades`, pas de pare-feu.
 
+131. ✅ Scripts d'installation et de mise à niveau relus (version 1.53.2) : `install-services.sh` remet l'ancienne configuration nginx
+   si `nginx -t` refuse la nouvelle (le site restait sinon avec un fichier cassé) ; `upgrade.sh` ne garde que les 3 dernières copies de
+   base `opencoach-AAAAMMJJ-HHMMSS.db` (90 Mo chacune, jamais purgées) et vérifie les six timers, plus seulement Intervals ;
+   `install-application.sh` construit le frontend avec le Node 22 du compte s'il existe (jsdom 31 l'exige, Node 20 ne fait qu'avertir) ;
+   `unattended-upgrades` dans les paquets requis, activé par `check-environment.sh --install` si `/etc/apt/apt.conf.d/20auto-upgrades`
+   n'existe pas (un réglage présent est respecté). Tests dans `tests/test-nginx-bootstrap.sh` et `tests/test-upgrade-bootstrap.sh`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -93,6 +93,28 @@ check_nginx_installation() {
 }
 
 
+check_nginx_restores_previous_config() {
+    # Texte cherché tel quel dans le script (pas d'expansion voulue).
+    # shellcheck disable=SC2016
+    grep -Fq 'previous_config="$(mktemp)"' "$INSTALL_SERVICES" \
+        && grep -Fq 'cp "$previous_config" "$NGINX_TARGET_FILE"' "$INSTALL_SERVICES"
+}
+
+
+check_nginx_cache_rules() {
+    grep -A 3 -F 'location /assets/ {' "$NGINX_CONFIG" | grep -Fq 'expires 1y;' \
+        && grep -A 2 -F 'location = /sw.js {' "$NGINX_CONFIG" | grep -Fq 'expires -1;' \
+        && grep -Fq 'application/manifest+json webmanifest' "$NGINX_CONFIG" \
+        && ! grep -A 4 -F 'location /assets/ {' "$NGINX_CONFIG" | grep -Fq 'add_header'
+}
+
+
+check_security_updates() {
+    grep -Eq '^[[:space:]]+unattended-upgrades$' "$PACKAGES" \
+        && grep -Fq '20auto-upgrades' "$PROJECT_ROOT/scripts/bootstrap/check-environment.sh"
+}
+
+
 check \
     "nginx est une dépendance système" \
     check_nginx_package
@@ -128,6 +150,18 @@ check \
 check \
     "le bootstrap conserve les releases et délègue le déploiement" \
     check_bootstrap_preserves_releases
+
+check \
+    "une configuration Nginx refusée laisse l'ancienne en place" \
+    check_nginx_restores_previous_config
+
+check \
+    "Nginx garde les fichiers versionnés et revérifie l'accueil, sans perdre les en-têtes de sécurité" \
+    check_nginx_cache_rules
+
+check \
+    "les mises à jour de sécurité Debian sont installées et activées" \
+    check_security_updates
 
 
 printf '\n'

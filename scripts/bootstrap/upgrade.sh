@@ -461,6 +461,21 @@ os.chmod(
     0o600,
 )
 
+# Une copie complète par mise à niveau : seules les 3 dernières restent
+# (les sauvegardes quotidiennes ZIP ont leur propre rétention).
+import re
+
+pattern = re.compile(
+    rf"^{re.escape(database_path.stem)}-\d{{8}}-\d{{6}}\.db$"
+)
+upgrade_copies = sorted(
+    item
+    for item in backup_dir.iterdir()
+    if item.is_file() and pattern.match(item.name)
+)
+for old_copy in upgrade_copies[:-3]:
+    old_copy.unlink(missing_ok=True)
+
 print(
     f"BACKUP:{backup_path}"
 )
@@ -620,7 +635,12 @@ verify_services() {
     for service in \
         opencoach-backend.service \
         nginx.service \
-        opencoach-intervals-sync.timer
+        opencoach-intervals-sync.timer \
+        opencoach-coros-sync.timer \
+        opencoach-health-refresh.timer \
+        opencoach-training-reminder.timer \
+        opencoach-weekly-debrief.timer \
+        opencoach-backup.timer
     do
         if systemctl is-active \
             --quiet \

@@ -349,6 +349,18 @@ else
     fi
 fi
 
+# Mises à jour de sécurité automatiques : activées si rien n'est réglé
+# (un réglage déjà présent, même désactivé, est respecté).
+AUTO_UPGRADES_FILE="/etc/apt/apt.conf.d/20auto-upgrades"
+if (( INSTALL_REQUESTED == 1 )) && [[ ! -e "$AUTO_UPGRADES_FILE" ]] \
+    && dpkg -s unattended-upgrades >/dev/null 2>&1; then
+    printf '%s\n' \
+        'APT::Periodic::Update-Package-Lists "1";' \
+        'APT::Periodic::Unattended-Upgrade "1";' \
+        > "$AUTO_UPGRADES_FILE"
+    log_success "Mises à jour de sécurité automatiques activées."
+fi
+
 printf '\n'
 log_info "Validation finale de l'environnement"
 

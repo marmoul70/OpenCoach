@@ -228,6 +228,19 @@ test_upgrade_displays_server_address() {
 }
 
 
+test_upgrade_keeps_three_database_copies() {
+    grep -Fq 'for old_copy in upgrade_copies[:-3]:' "$UPGRADE_SCRIPT"
+}
+
+
+test_upgrade_verifies_every_timer() {
+    local timer
+    for timer in coros-sync health-refresh training-reminder weekly-debrief backup intervals-sync; do
+        grep -Fq "opencoach-$timer.timer" "$UPGRADE_SCRIPT" || return 1
+    done
+}
+
+
 check \
     "upgrade.sh est exécutable" \
     test_script_exists
@@ -299,6 +312,14 @@ check \
 check \
     "l'adresse d'accès est affichée" \
     test_upgrade_displays_server_address
+
+check \
+    "seules les 3 dernières copies de base d'upgrade sont gardées" \
+    test_upgrade_keeps_three_database_copies
+
+check \
+    "tous les timers OpenCoach sont vérifiés" \
+    test_upgrade_verifies_every_timer
 
 
 printf '\n'

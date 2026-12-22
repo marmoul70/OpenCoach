@@ -14,6 +14,8 @@ export interface FormProjection {
   race_date: string
   primary: boolean
   start_day: string
+  /** Absent d'une réponse ancienne : le dernier relevé fait foi. */
+  today?: string
   ctl_now: number
   atl_now: number
   tsb_now: number

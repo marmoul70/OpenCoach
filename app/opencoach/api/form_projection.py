@@ -47,6 +47,7 @@ class FormProjectionResponse(BaseModel):
     race_date: date
     primary: bool
     start_day: date
+    today: date
     ctl_now: float
     atl_now: float
     tsb_now: float
@@ -114,6 +115,7 @@ def get_form_projection(
         race_date=result.race_date,
         primary=result.primary,
         start_day=result.start_day,
+        today=today,
         ctl_now=round(result.ctl_now, 1),
         atl_now=round(result.atl_now, 1),
         tsb_now=round(result.ctl_now - result.atl_now, 1),

@@ -52,6 +52,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
           'Enregistre : aucune séance ces jours-là, ou des séances courtes. La sortie longue et les séances clés passent avant ton départ ou après ton retour.',
           'Si la semaine en cours est touchée, elle est refaite à partir de demain : la séance du jour ne bouge pas. Une séance annulée qui était déjà sur ta montre est signalée : supprime-la dans l’application COROS.',
           'Une semaine allégée le reste quand elle est refaite.',
+          'Tu supprimes ou raccourcis l’absence ? Les séances qu’elle avait annulées reviennent, sauf celles déjà sur ta montre (tu as dû les retirer de COROS).',
         ],
       },
       {

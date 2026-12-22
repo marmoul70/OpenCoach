@@ -134,6 +134,44 @@ def test_validation_modification_et_suppression():
     app.dependency_overrides.clear()
 
 
+
+def test_absence_supprimee_ou_raccourcie_remet_les_seances():
+    client, db, profile, service, app = _client()
+    db.add_all([
+        _session(profile.id, TODAY + timedelta(days=3), title="Seuil", coros="w1", type_="threshold"),
+        _session(profile.id, TODAY + timedelta(days=4), title="Endurance facile"),
+        _session(profile.id, TODAY + timedelta(days=5), title="Sortie longue", type_="long_run"),
+        _session(profile.id, TODAY + timedelta(days=6), title="Annulée par moi", status="skipped"),
+    ])
+    db.commit()
+    created = client.post("/api/absences", json={
+        "start_date": (TODAY + timedelta(days=3)).isoformat(),
+        "end_date": (TODAY + timedelta(days=6)).isoformat(),
+    }).json()
+
+    def statuses():
+        db.expire_all()
+        return {s.title: s.status for s in db.scalars(select(TrainingSession))}
+
+    # Raccourcie au seul jeudi : la sortie longue revient, pas l'endurance.
+    client.put(f"/api/absences/{created['id']}", json={
+        "start_date": (TODAY + timedelta(days=4)).isoformat(),
+        "end_date": (TODAY + timedelta(days=4)).isoformat(),
+    })
+    assert statuses() == {
+        "Seuil": "skipped",  # déjà sur la montre : l'athlète a dû la retirer
+        "Endurance facile": "skipped",
+        "Sortie longue": "planned",
+        "Annulée par moi": "skipped",
+    }
+    # Supprimée : tout revient, sauf l'annulation de l'athlète.
+    assert client.delete(f"/api/absences/{created['id']}").status_code == 204
+    assert statuses()["Endurance facile"] == "planned"
+    assert statuses()["Annulée par moi"] == "skipped"
+    restored = db.scalar(select(TrainingSession).where(TrainingSession.title == "Endurance facile"))
+    assert "cancelled_by_absence" not in (restored.prescription or {})
+    app.dependency_overrides.clear()
+
 # --- Semaine en cours refaite : elle garde sa nature, et part de demain -------
 
 from types import SimpleNamespace  # noqa: E402

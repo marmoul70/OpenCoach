@@ -6,6 +6,7 @@
 import type { StrengthExercise } from '../sessionGuidanceApi'
 
 import { doneSetsByExercise, seriesCount, type GuidedState, type GuidedStep } from './guidedSteps'
+import { BODY_BACK, BODY_FRONT, mainMuscles, MUSCLE_LABELS, workedMuscles, type Muscle, type Region } from './muscleMap'
 
 const WIDTH = 1080
 const HEIGHT = 1350
@@ -30,6 +31,9 @@ export interface SessionSummary {
   seriesTotal: number
   exercisesDone: number
   lines: SummaryLine[]
+  /** Intensité de 0 à 1 des muscles travaillés (séries faites seulement). */
+  muscles: Partial<Record<Muscle, number>>
+  mainMuscles: Muscle[]
 }
 
 export function buildSummary(title: string, exercises: StrengthExercise[], steps: GuidedStep[], state: GuidedState): SessionSummary {
@@ -46,6 +50,7 @@ export function buildSummary(title: string, exercises: StrengthExercise[], steps
       skipped: done === 0,
     }
   })
+  const muscles = workedMuscles(exercises.map((exercise, index) => ({ name: exercise.name, sets: sets[index] })))
   const end = state.finishedAt ?? Date.now()
   const minutes = state.startedAt !== undefined ? Math.max(1, Math.round((end - state.startedAt) / 60000)) : null
   return {
@@ -56,6 +61,8 @@ export function buildSummary(title: string, exercises: StrengthExercise[], steps
     seriesTotal: seriesCount(steps),
     exercisesDone: lines.filter(line => !line.skipped).length,
     lines,
+    muscles,
+    mainMuscles: mainMuscles(muscles),
   }
 }
 
@@ -110,7 +117,7 @@ export async function drawSummaryImage(summary: SessionSummary): Promise<Blob> {
 
   const hero = summary.minutes !== null ? durationText(summary.minutes) : `${summary.seriesDone}`
   const heroLabel = summary.minutes !== null ? '' : summary.seriesDone > 1 ? 'séries' : 'série'
-  const width = text(hero, MARGIN - 6, 430, 200, 800, '#ffffff', -10)
+  const width = text(hero, MARGIN - 6, 430, 170, 800, '#ffffff', -8)
   if (heroLabel) text(heroLabel, MARGIN + width + 10, 430, 64, 800, '#a9bcff', -2)
 
   const figures: [string, string][] = [
@@ -122,6 +129,30 @@ export async function drawSummaryImage(summary: SessionSummary): Promise<Blob> {
     text(value, x, 560, 60, 800, '#ffffff', -2)
     text(label, x, 610, 34, 500, '#c3cce4')
   })
+
+  // Carte des muscles : de face et de dos, à droite des chiffres.
+  const scale = 1.75
+  const drawBody = (regions: Region[], x: number, y: number) => {
+    context.save()
+    context.translate(x, y)
+    context.scale(scale, scale)
+    for (const region of regions) {
+      const value = region.muscle ? summary.muscles[region.muscle] ?? 0 : 0
+      context.fillStyle = value > 0 ? `rgba(240,101,43,${(0.35 + 0.65 * value).toFixed(2)})` : 'rgba(169,188,255,0.16)'
+      context.fill(new Path2D(region.d))
+    }
+    context.restore()
+  }
+  drawBody(BODY_FRONT, 640, 250)
+  drawBody(BODY_BACK, 820, 250)
+  context.textAlign = 'center'
+  text('Devant', 640 + 50 * scale, 618, 26, 500, '#9aa8c9')
+  text('Dos', 820 + 50 * scale, 618, 26, 500, '#9aa8c9')
+  context.textAlign = 'left'
+  if (summary.mainMuscles.length) {
+    const names = summary.mainMuscles.map(muscle => MUSCLE_LABELS[muscle]).join(' · ')
+    text(fit(names, 32, 700, WIDTH - 2 * MARGIN), MARGIN, 676, 32, 700, '#ff9a6b')
+  }
 
   const rows = summary.lines.slice(0, 6)
   const top = 730

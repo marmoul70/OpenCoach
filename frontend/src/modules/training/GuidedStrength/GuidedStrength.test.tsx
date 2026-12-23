@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TrainingSession } from '../types'
 import { GuidedStrengthButton } from './GuidedStrengthButton'
 import { buildSteps, completeStep, doneSetsByExercise, REST_SECONDS, seriesCount, START, type GuidedState } from './guidedSteps'
+import { mainMuscles, musclesFor, workedMuscles } from './muscleMap'
 import { buildSummary } from './summaryImage'
 
 
@@ -110,5 +111,15 @@ describe('Renforcement guidé', () => {
     expect(summary.minutes).toBe(12)
     expect(summary.seriesDone).toBe(2)
     expect(summary.lines.map(line => line.detail)).toEqual(['1 série sur 2 · 10 par jambe', '1 × 20 s par côté'])
+  })
+
+  it('carte des muscles : séries faites pondérées, muscles principaux', () => {
+    expect(Object.keys(musclesFor('Gainage dynamique (planche-pompe)'))).toContain('abdos')
+    expect(musclesFor('Pompes serrées').triceps).toBe(1)
+    expect(musclesFor('Exercice inconnu')).toEqual({})
+    const worked = workedMuscles([{ name: 'Pompes', sets: 3 }, { name: 'Curl biceps haltères', sets: 3 }, { name: 'Squat gobelet', sets: 0 }])
+    expect(worked.pecs).toBe(1)
+    expect(worked.quadriceps).toBeUndefined()
+    expect(mainMuscles(worked).slice(0, 3)).toEqual(['pecs', 'biceps', 'triceps'])
   })
 })

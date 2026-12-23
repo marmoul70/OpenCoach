@@ -16,6 +16,7 @@ import {
   afterRest, buildSteps, completeStep, finish, goTo, loadProgress, nextExercise, saveProgress, seriesCount, seriesNumber,
   START, STRENGTH_PACE, tick, type GuidedPace, type GuidedState,
 } from './guidedSteps'
+import { BODY_BACK, BODY_FRONT, BODY_HEIGHT, BODY_WIDTH, MUSCLE_LABELS, type Region } from './muscleMap'
 import { buildSummary, drawSummaryImage, summaryFileName, type SessionSummary } from './summaryImage'
 import { useCues, useScreenAwake } from './useCues'
 
@@ -311,6 +312,7 @@ function SummaryCard({ summary }: { summary: SessionSummary }) {
           </div>
         ))}
       </div>
+      {summary.mainMuscles.length > 0 && <MuscleMap summary={summary} />}
       <ul className="mt-3 space-y-2 border-t border-[var(--oc-border)] pt-3">
         {summary.lines.map(line => (
           <li key={line.name} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
@@ -354,5 +356,38 @@ function ShareSummaryButton({ summary }: { summary: SessionSummary }) {
         <Share2 className="h-4 w-4" aria-hidden="true" />{busy ? 'Préparation…' : 'Partager l’image'}
       </button>
     </>
+  )
+}
+
+
+/** Muscles travaillés, de face et de dos : plus l'orange est vif, plus il a fait de séries. */
+function MuscleMap({ summary }: { summary: SessionSummary }) {
+  const body = (regions: Region[], x: number) => regions.map((region, index) => {
+    const value = region.muscle ? summary.muscles[region.muscle] ?? 0 : 0
+    return (
+      <path
+        key={`${x}-${index}`}
+        d={region.d}
+        transform={`translate(${x} 0)`}
+        fill={value > 0 ? 'var(--oc-figure-hot)' : 'var(--oc-border)'}
+        opacity={value > 0 ? 0.35 + 0.65 * value : 1}
+      />
+    )
+  })
+  return (
+    <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 border-t border-[var(--oc-border)] pt-3">
+      <svg viewBox={`0 0 ${2 * BODY_WIDTH + 10} ${BODY_HEIGHT}`} className="h-[132px] w-auto" role="img" aria-label="Muscles travaillés, de face et de dos">
+        {body(BODY_FRONT, 0)}
+        {body(BODY_BACK, BODY_WIDTH + 10)}
+      </svg>
+      <div className="min-w-0">
+        <p className="text-[13px] text-[var(--oc-muted)]">Muscles travaillés</p>
+        <ul className="mt-1 space-y-0.5">
+          {summary.mainMuscles.map(muscle => (
+            <li key={muscle} className="text-[15px] font-semibold">{MUSCLE_LABELS[muscle]}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
   )
 }

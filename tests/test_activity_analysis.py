@@ -145,3 +145,18 @@ def test_course_jugee_comme_une_course():
     assert "Cadence" not in text
     assert "Séance" not in text
     assert analysis.summary == "Course analysée."
+
+
+def test_yoga_et_renfo_sans_analyse_cardiaque():
+    # Une séance de yoga n'est pas « une sortie d'endurance qui développe le moteur aérobie ».
+    for sport in ("Yoga", "Renforcement musculaire"):
+        assert analyze_activity(ActivityAnalysisInput(
+            sport_type=sport,
+            moving_time_seconds=1500,
+            distance_m=None,
+            elevation_gain_m=None,
+            average_cadence=None,
+            detail=None,
+            heart_rate_zones=_zones(100, 0, 0, 0, 0),
+            session_type=None,
+        )) is None

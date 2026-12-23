@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from opencoach.coaching.breathing import BREATHING_EXERCISES, RUNNING_TIPS
 from opencoach.coaching.drills import DRILL_ROUTINES
+from opencoach.coaching.gym_sessions import GYM_SESSIONS
 from opencoach.coaching.mobility import ROUTINES
 from opencoach.coaching.proprioception import PROPRIOCEPTION_ROUTINES
 from opencoach.planning.sessions.generators import deterministic
@@ -238,6 +239,32 @@ def build_session_library() -> tuple[LibraryFamily, ...]:
                 _strength_sessions(st._CORE, "Tronc")
                 + _strength_sessions(st._UPPER_BODY, "Haut du corps")
                 + _strength_sessions(st._FULL_BODY, "Corps entier")
+            ),
+        ),
+        LibraryFamily(
+            key="gym",
+            title="Musculation",
+            description=(
+                "Séances à la carte : bras, pectoraux, haut du corps, corps entier. Lance-les en séance guidée, "
+                "série par série. Facultatives : elles ne comptent ni dans ta charge ni dans ton programme. "
+                "Évite-les la veille d'une grosse séance de course."
+            ),
+            sessions=tuple(
+                LibrarySession(
+                    name=session.name,
+                    phases=(f"{session.minutes} min", session.equipment),
+                    example=session.focus,
+                    exercises=tuple(
+                        LibraryExercise(
+                            name=exercise.name,
+                            label=exercise.describe(),
+                            how=guide.how if (guide := guide_for(exercise.name)) else "",
+                            avoid=guide.avoid if guide else "",
+                        )
+                        for exercise in session.exercises
+                    ),
+                )
+                for session in GYM_SESSIONS
             ),
         ),
         LibraryFamily(

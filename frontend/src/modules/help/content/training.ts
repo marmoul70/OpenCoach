@@ -304,6 +304,38 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     related: ['drills', 'mobility', 'library'],
   },
   {
+    id: 'gym',
+    label: 'Musculation',
+    description: 'Bras, pectoraux, haut du corps, corps entier, à la carte.',
+    group,
+    icon: Dumbbell,
+    path: '/library',
+    intro: 'Cinq séances de musculation d’une demi-heure environ, à lancer quand tu veux, avec le même écran guidé que le renforcement du programme.',
+    see: [
+      ['Bras', 'Curl, curl marteau, extension triceps, dips et pompes serrées. Deux haltères et une chaise.'],
+      ['Pectoraux', 'Pompes (classiques, inclinées, déclinées), développé et écarté au sol. Deux haltères et un banc ou une chaise.'],
+      ['Haut du corps', 'Pousser, tirer, épaules et dos : pompes, rowing, développé, élévations latérales, Y-T-W.'],
+      ['Corps entier', 'Squat + développé, soulevé de terre roumain, rowing renegade, fentes, swing.'],
+      ['Corps entier sans matériel', 'Ton poids du corps seulement, à la maison ou en voyage.'],
+    ],
+    guides: [
+      {
+        title: 'Faire une séance',
+        steps: [
+          'Ouvre la Bibliothèque, famille MU (Muscu), puis la séance de ton choix.',
+          'Touche « Lancer la séance guidée » : série après série, avec la récupération chronométrée.',
+          'À la fin, le résumé de la séance et « Partager l’image » (Strava, messages…).',
+        ],
+      },
+    ],
+    tips: [
+      'Facultatives : elles ne comptent ni dans ta charge ni dans ton programme, et le coach ne les propose pas.',
+      'Évite-les la veille d’une grosse séance de course ou d’une sortie longue.',
+      'Prends une charge qui te laisse deux ou trois répétitions en réserve : le geste avant le poids.',
+    ],
+    related: ['strength', 'library', 'proprioception'],
+  },
+  {
     id: 'breathing',
     label: 'Respiration',
     description: 'Exercices guidés et repères de souffle.',
@@ -346,7 +378,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     see: [
       ['Carte du haut', 'Le nombre de séances, de familles, de favorites et de séances « à éviter ».'],
       ['Recherche', 'Cherche dans toutes les familles : nom de la séance, exemple ou exercice (« gainage », « côtes », « 30/30 »…).'],
-      ['Tuiles des familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, souplesse, gammes, proprioception, respiration : touche-en une pour voir ses séances.'],
+      ['Tuiles des familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, musculation, souplesse, gammes, proprioception, respiration : touche-en une pour voir ses séances.'],
       ['Petit dessin', 'La forme de la séance : échauffement, répétitions (en bleu), récupérations et retour au calme.'],
       ['Séance touchée', 'S’ouvre dans un panneau : phases où elle peut être proposée, exemple complet ou liste des exercices.'],
       ['Exercice touché', 'Sa fiche : dessin, à faire, à éviter.'],
@@ -359,7 +391,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Tes choix comptent pour les prochaines semaines créées, pas pour celle en cours.',
       'Un exercice te fait mal ou demande du matériel que tu n’as pas ? Mets-le « à éviter ».',
     ],
-    related: ['session', 'plan', 'strength', 'mobility', 'drills', 'proprioception', 'breathing'],
+    related: ['session', 'plan', 'strength', 'gym', 'mobility', 'drills', 'proprioception', 'breathing'],
   },
   {
     id: 'navigation',

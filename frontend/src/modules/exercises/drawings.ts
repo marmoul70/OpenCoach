@@ -329,6 +329,52 @@ const DRAWINGS: Record<string, Drawing> = {
     rel: true, tall: true, load: 'dumbbells', hot: BICEPS, arrows: [[138, 62, 138, 36]],
     poses: [{ ...STAND, a: [6, 41], b: [8, 41] }, { ...STAND, a: [17, 8], b: [19, 8] }, { ...STAND, ...OVERHEAD }],
   },
+  "Curl biceps haltères": {
+    rel: true, load: 'dumbbells', hot: BICEPS, arrows: [[138, 62, 138, 36]],
+    poses: [{ ...STAND, a: [6, 41], b: [8, 41] }, { ...STAND, a: [17, 8], b: [19, 8] }],
+  },
+  "Curl marteau": {
+    rel: true, load: 'dumbbells', hot: [...BICEPS, ['fore', 0.1, 0.5, 0, 0, 6]], arrows: [[138, 62, 138, 36]],
+    poses: [{ ...STAND, a: [6, 41], b: [8, 41] }, { ...STAND, a: [17, 8], b: [19, 8] }],
+  },
+  "Extension triceps au-dessus de la tête": {
+    rel: true, tall: true, load: 'dumbbell', hot: [['upper', 0.2, 0.85, 0, 0, 6]], elbows: [-1, -1], arrows: [[140, 2, 140, -24]],
+    poses: [{ ...STAND, a: [-14, -16], b: [-14, -16] }, { ...STAND, a: [-10, -33], b: [-10, -33] }, { ...STAND, a: [3, -41], b: [3, -41] }],
+  },
+  "Pompes serrées": { ...pushUp, hot: [['upper', 0.2, 0.9, 0, 0, 6]] },
+  "Pompes inclinées": {
+    hot: CHEST, boxes: [[124, 101, 46, 40]], arrows: [[186, 66, 186, 88]],
+    poses: [
+      { ...aligned([140, 60], [40, 128]), hd: 50, n: [40, 128, 60], f: [40, 128, 60], a: [140, 101], b: [144, 101] },
+      { ...aligned([144, 88], [40, 128]), hd: 62, n: [40, 128, 60], f: [40, 128, 60], a: [140, 101], b: [144, 101] },
+    ],
+  },
+  "Pompes déclinées": {
+    hot: [['torso', 0.75, 0.95, 1, 5, 8], ...SHOULDERS], boxes: [[14, 104, 44, 37]], arrows: [[188, 92, 188, 114]],
+    poses: [
+      { ...aligned([140, 92.5], [38, 100]), hd: 80, n: [38, 100, 80], f: [38, 100, 80], a: [142, 134], b: [146, 134] },
+      { ...aligned([146, 117], [38, 100]), hd: 92, n: [38, 100, 80], f: [38, 100, 80], a: [142, 134], b: [146, 134] },
+    ],
+  },
+  "Développé couché au sol": {
+    load: 'dumbbells', hot: [['torso', 0.65, 0.95, 0, -7, 8]], elbows: [1, 1], arrows: [[92, 104, 92, 80]],
+    poses: [
+      { ...SUPINE, n: [116, 133, 0], f: [120, 133, 0], a: [62, 112], b: [64, 112] },
+      { ...SUPINE, n: [116, 133, 0], f: [120, 133, 0], a: [56, 90], b: [58, 90] },
+    ],
+  },
+  "Écarté au sol": {
+    view: 'front', above: true, tall: true, load: 'dumbbells', hot: [['torso', 0.75, 0.95, -7], ['torso', 0.75, 0.95, 7]], elbows: [1, -1],
+    arrows: [[84, 58, 62, 58], [126, 58, 148, 58]],
+    poses: [
+      { ...FRONT, h: [105, 56], n: [98, 124, 90], f: [112, 124, 90], a: [98, 34], b: [112, 34] },
+      { ...FRONT, h: [105, 56], n: [98, 124, 90], f: [112, 124, 90], a: [54, 26], b: [156, 26] },
+    ],
+  },
+  "Élévations latérales": {
+    view: 'front', rel: true, load: 'dumbbells', hot: SHOULDERS, arrows: [[54, 70, 44, 50], [156, 70, 166, 50]],
+    poses: [{ ...FRONT, a: [-4, 41], b: [4, 41] }, { ...FRONT, a: [-40, 7], b: [40, 7] }],
+  },
   "Rowing haltère unilatéral": {
     load: 'dumbbell', hot: BACK, boxes: [[54, 105, 124, 7], [62, 112, 5, 29], [164, 112, 5, 29]], arrows: [[40, 96, 40, 74]],
     poses: [

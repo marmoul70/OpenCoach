@@ -239,6 +239,43 @@ EXERCISE_GUIDES: dict[str, ExerciseGuide] = {
         "Coudes collés au corps pour le curl, puis bras au-dessus de la tête pour l'extension.",
         "balancer le buste pour monter la charge.",
     ),
+    # Bras et pectoraux (séances à la carte de la bibliothèque)
+    "Curl biceps haltères": _g(
+        "Debout, haltères le long du corps paumes vers l'avant, plie les coudes pour monter les haltères aux épaules, coudes collés au corps.",
+        "balancer le buste ou avancer les coudes pour monter la charge.",
+    ),
+    "Curl marteau": _g(
+        "Comme un curl, mais pouces vers le haut, haltères tenus comme un marteau ; monte et descends lentement.",
+        "laisser les coudes partir vers l'avant.",
+    ),
+    "Extension triceps au-dessus de la tête": _g(
+        "Un haltère tenu à deux mains au-dessus de la tête, descends-le derrière la nuque en pliant les coudes, puis tends les bras.",
+        "écarter les coudes ou cambrer le bas du dos.",
+    ),
+    "Pompes serrées": _g(
+        "Mains sous les épaules, presque jointes, coudes qui frôlent les côtes en descendant : les triceps poussent.",
+        "écarter les coudes, qui ferait travailler les pectoraux à la place.",
+    ),
+    "Pompes inclinées": _g(
+        "Mains sur un banc ou une chaise stable, corps droit des talons à la tête, poitrine vers le bord.",
+        "les fesses en l'air ou le bassin qui s'affaisse.",
+    ),
+    "Pompes déclinées": _g(
+        "Pieds posés sur une chaise, mains au sol, corps gainé : la poussée part du haut des pectoraux et des épaules.",
+        "laisser le bas du dos se creuser.",
+    ),
+    "Développé couché au sol": _g(
+        "Allongé sur le dos, genoux pliés, haltères au-dessus de la poitrine ; descends jusqu'à poser les coudes au sol, puis pousse.",
+        "rebondir avec les coudes sur le sol.",
+    ),
+    "Écarté au sol": _g(
+        "Allongé sur le dos, bras au-dessus de la poitrine, coudes un peu pliés : ouvre les bras en arc jusqu'au sol, puis referme.",
+        "tendre complètement les bras ou prendre trop lourd : l'épaule souffre.",
+    ),
+    "Élévations latérales": _g(
+        "Debout, haltères légers le long du corps, monte les bras sur les côtés jusqu'à l'horizontale, coudes un peu pliés.",
+        "hausser les épaules ou monter au-dessus des épaules.",
+    ),
     # Corps entier
     "Squat + développé (thruster léger)": _g(
         "Squat avec haltères aux épaules, et en remontant pousse-les au-dessus de la tête d'un seul mouvement.",

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { breathAt, totalCycles } from './breathingSteps'
-import { BreathingButton, DrillsButton, ProprioceptionButton } from './RoutineButtons'
+import { BreathingButton, DrillsButton, GymButton, ProprioceptionButton } from './RoutineButtons'
 import type { BreathingExercise } from './routinesApi'
 
 const square: BreathingExercise = {
@@ -60,5 +60,21 @@ describe('respiration', () => {
     expect(await screen.findByText('Équilibre de base')).toBeTruthy()
     expect(fetchMock.mock.calls[0]).toEqual(['/api/coach/proprioception'])
     expect(screen.getByText(/près d’un mur ou d’une chaise/)).toBeTruthy()
+  })
+
+  it('lance une séance de musculation en renforcement guidé, sans validation', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ sessions: [{
+      key: 'arms', name: 'Bras', focus: 'Biceps et triceps.', equipment: 'Deux haltères.', minutes: 31,
+      exercises: [{ name: 'Curl biceps haltères', sets: 3, reps: '12', how: 'Coudes collés.', avoid: 'Balancer.', breath: 'Souffle.' }],
+    }] })))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<GymButton session="Bras" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer la séance guidée' }))
+    expect(await screen.findByRole('dialog', { name: 'Séance guidée : Bras' })).toBeTruthy()
+    expect(fetchMock.mock.calls[0]).toEqual(['/api/coach/gym'])
+    expect(screen.getByText('Série 1 sur 3 · exercice 1 sur 1')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Terminer' }))
+    expect(screen.queryByRole('button', { name: 'Marquer comme faite' })).toBeNull()
+    expect(screen.getByText(/ne compte pas dans ton programme/)).toBeTruthy()
   })
 })

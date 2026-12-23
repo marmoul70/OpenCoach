@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ToastProvider } from '../../../components/ui/ToastProvider'
@@ -21,7 +21,7 @@ function stub(body: Pps | null) {
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => body })))
 }
 
-afterEach(() => { vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('PpsCard', () => {
   it('sans PPS : explique et propose de l’ajouter', async () => {
@@ -37,11 +37,14 @@ describe('PpsCard', () => {
     expect(await screen.findByText('Valable jusqu’au 14 janvier 2027')).toBeTruthy()
     expect(screen.getByText('Encore 22 jours')).toBeTruthy()
     expect(screen.getByText('Course du Soir')).toBeTruthy()
-    expect(screen.getByRole('button', { name: /J’ai mon nouveau PPS/ })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Renouveler sur pps.athle.fr/ })).toBeTruthy()
     expect(screen.getByText('ABC123')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copier le numéro du PPS' })).toBeTruthy()
     expect(screen.getByText('pps.pdf')).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Télécharger/ }).getAttribute('href')).toBe('/api/profile/pps/certificate?download=true')
+    // Toutes les actions dans un seul menu.
+    screen.getByRole('button', { name: 'Options : Ton PPS' }).click()
+    expect(await screen.findByRole('menuitem', { name: /J’ai mon nouveau PPS/ })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: /Télécharger le certificat/ })).toBeTruthy()
   })
 
   it('copie le numéro', async () => {
@@ -57,7 +60,8 @@ describe('PpsCard', () => {
   it('sans certificat : bouton pour l’ajouter', async () => {
     stub({ ...soon, certificate: null })
     render(<ToastProvider><PpsCard /></ToastProvider>)
-    expect(await screen.findByRole('button', { name: /Ajouter le certificat/ })).toBeTruthy()
+    ;(await screen.findByRole('button', { name: 'Options : Ton PPS' })).click()
+    expect(await screen.findByRole('menuitem', { name: /Ajouter le certificat/ })).toBeTruthy()
   })
 
   it('textes purs', () => {

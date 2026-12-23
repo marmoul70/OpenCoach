@@ -1221,6 +1221,18 @@ bash ./scripts/maintenance/shellcheck.sh
    seuil du coach change**. Navigation sur téléphone : « Nouveau parcours » ouvre un `ActionMenu` (Dessiner, Proposer une boucle, Ouvrir un GPX ;
    nouvelles props `primary` et `icon`), trois boutons sur PC. Bibliothèque sur téléphone : familles dans un `<select>` natif, tuiles sur PC.
 
+153. ✅ Mes documents (version 1.69.0, demande de l'athlète : « toutes les informations pour remplir les inscriptions ») : page `/profile/documents`
+   (`modules/documents/`, sous Profil sportif dans le panneau du profil, `ACCOUNT_LINKS`) avec le PPS (déplacé du profil sportif, notification qui
+   ouvre cette page), la pièce d'identité (type, numéro, nom, prénoms, date de fin, photos recto et verso), la licence (fédération, club, numéro,
+   date de fin, photo) et la personne à prévenir (nom, lien, téléphone avec « Appeler », deuxième personne, groupe sanguin, allergies, traitement).
+   Tables `athlete_documents` (une ligne par type, `fields_encrypted`) et `athlete_document_files` (`data_encrypted`), migration `b1c3e5a7d9f2` :
+   **informations et fichiers chiffrés** par `SecretCipher.encrypt_bytes` (clé `OPENCOACH_SECRET_KEY`, seule la date de fin reste lisible pour les
+   rappels). Règles pures `planning/documents.py`, `services/documents.py`, `api/documents.py` (`GET /api/documents`, `PUT/DELETE /api/documents/{kind}`,
+   `PUT/GET/DELETE /api/documents/{kind}/files/{side}`). Notification `documents` (un mois, une semaine, expirée), tâche des 15 min. Chaque carte
+   réunit ses actions dans un seul menu « Options » (`DocCard`), PPS compris (seul « Renouveler » reste visible quand il est temps).
+   **Fermer d'un geste** (`components/ui/panelSwipe.ts`, posé par `SidePanel`) : panneau latéral vers la droite, volet du bas (menu « Plus »)
+   vers le bas, le panneau suit le doigt ; jamais depuis une carte, un champ, une zone qui défile de côté ou `data-no-gesture`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

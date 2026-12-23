@@ -19,7 +19,7 @@ from opencoach.planning.pps import PpsState, UpcomingRace, pps_alert, pps_state
 
 ATHLETE_TIMEZONE = ZoneInfo("Europe/Paris")
 PPS_KIND = "pps"
-PPS_URL_IN_APP = "/profile/sport"
+PPS_URL_IN_APP = "/profile/documents"
 _WINDOW_START = time(9, 0)
 _WINDOW_END = time(20, 0)
 

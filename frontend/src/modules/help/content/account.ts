@@ -1,4 +1,4 @@
-import { Activity, Bell, CalendarDays, FileArchive, HeartPulse, Link2, Map, MapPin, MessageCircle, SunMoon, UserRound } from 'lucide-react'
+import { Activity, Bell, CalendarDays, FileArchive, FolderLock, HeartPulse, Link2, Map, MapPin, MessageCircle, SunMoon, UserRound } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -49,6 +49,49 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     related: ['sport', 'app'],
   },
   {
+    id: 'documents',
+    label: 'Mes documents',
+    description: 'PPS, pièce d’identité, licence, personne à prévenir.',
+    group: profile,
+    icon: FolderLock,
+    path: '/profile/documents',
+    intro: 'Tout ce qu’une inscription demande, au même endroit et prêt à copier. Informations et fichiers sont chiffrés dans OpenCoach, visibles par toi seul, jamais envoyés ailleurs, et gardés dans les sauvegardes.',
+    guides: [
+      {
+        title: 'Remplir une inscription',
+        steps: [
+          'Ouvre Mes documents (panneau du profil, sous Profil sportif).',
+          'Touche « Copier » à côté d’un numéro (PPS, pièce d’identité, licence, téléphone) puis colle-le dans le formulaire de la course.',
+          'Un justificatif demandé ? « Options » → « Télécharger » donne le fichier.',
+        ],
+      },
+      {
+        title: 'Ajouter un document',
+        steps: [
+          'Touche « Ajouter » sur la carte, remplis ce que tu veux (tout est facultatif sauf le nom et le téléphone de la personne à prévenir), puis « Enregistrer ».',
+          'Pour une photo ou un PDF : « Options » → « Ajouter la photo » (recto et verso pour une pièce d’identité).',
+        ],
+      },
+    ],
+    see: [
+      ['PPS', 'Ton Pass Prévention Santé : jusqu’à quand il est valable, combien de jours il reste, son numéro en grand avec « Copier » (pour remplir une inscription), ton certificat à ouvrir ou télécharger, et les courses inscrites qui tombent après la fin.'],
+      ['Pièce d’identité', 'Type (carte d’identité, passeport, titre de séjour, permis), numéro à copier, nom, prénoms, date de fin, photos du recto et du verso.'],
+      ['Licence', 'Fédération, club, numéro à copier, date de fin et une photo. Une licence remplace souvent le PPS.'],
+      ['Personne à prévenir', 'Nom, lien et téléphone (« Appeler » d’un toucher), une deuxième personne, et des informations de santé facultatives (groupe sanguin, allergies, traitement) utiles aux secours.'],
+      ['Options', 'Sur chaque carte, un seul menu réunit les actions : modifier, ajouter ou remplacer une photo, télécharger, retirer.'],
+    ],
+    settings: [
+      ['Ajouter le PPS', 'Date de délivrance et numéro (facultatif). Il vaut un an à compter de sa délivrance (règle de la FFA depuis le 15 janvier 2026) et doit être valable le jour de la course. Ajouter un PPS ou « J’ai mon nouveau PPS » ajoute 5 € à Budget, dans Courses ; corriger la date déplace la dépense sans en créer une autre. Notification « PPS » un mois puis une semaine avant la fin, à l’expiration, et quand une course approche après la fin.'],
+      ['Certificat PPS', 'Un PDF ou une photo (PNG, JPEG, WebP, 8 Mo au plus), gardé dans OpenCoach et dans ses sauvegardes. Touche-le pour l’ouvrir ; « Options » pour le télécharger ou le remplacer. Déjà ouvert une fois, il reste lisible sans réseau. Retirer le PPS retire aussi son certificat.'],
+      ['Notification « Mes documents »', 'Un mois puis une semaine avant la fin de ta pièce d’identité ou de ta licence, puis à l’expiration. Dans Réglages → Notifications.'],
+    ],
+    tips: [
+      'Les délais pour refaire une pièce d’identité peuvent être de plusieurs semaines : le rappel d’un mois sert à anticiper.',
+      'Tout reste dans OpenCoach : rien n’est envoyé à un site extérieur.',
+    ],
+    related: ['sport', 'races', 'budget'],
+  },
+  {
     id: 'sport',
     label: 'Profil sportif',
     description: 'VMA, zones cardiaques, jours et volume.',
@@ -61,15 +104,12 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Tes zones cardiaques', 'Une barre de Z1 à Z5 avec tes seuils SV1 et SV2 posés dessus, puis les bpm de chaque zone.'],
       ['Ta semaine type', 'Séances, temps et distance moyens, tes jours disponibles, route ou trail et la fatigue maximale.'],
       ['Ton corps', 'Taille et poids.'],
-      ['Ton PPS', 'Ton Pass Prévention Santé : jusqu’à quand il est valable, combien de jours il reste, son numéro en grand avec « Copier » (pour remplir une inscription), ton certificat à ouvrir ou télécharger, et les courses inscrites qui tombent après la fin.'],
     ],
     settings: [
       ['Taille et poids', 'Le poids sert aux portions des repas d’avant-course.'],
       ['VMA', 'En km/h, virgule acceptée. Elle fixe tes allures. Elle sert aussi à estimer tes temps de course tant que tu as peu d’efforts comparables.'],
       ['FC max et FC repos', 'Tes vraies valeurs, si possible mesurées, plutôt qu’une formule.'],
       ['SV1 et SV2', 'Tes deux seuils. Si SV1 est vide, OpenCoach l’estime.'],
-      ['PPS', 'Date de délivrance et numéro (facultatif). Il vaut un an à compter de sa délivrance (règle de la FFA depuis le 15 janvier 2026) et doit être valable le jour de la course. Ajouter un PPS ou « J’ai mon nouveau PPS » ajoute 5 € à Budget, dans Courses ; corriger la date déplace la dépense sans en créer une autre. Notification « PPS » un mois puis une semaine avant la fin, à l’expiration, et quand une course approche après la fin.'],
-      ['Certificat PPS', 'Un PDF ou une photo (PNG, JPEG, WebP, 8 Mo au plus), gardé dans OpenCoach et dans ses sauvegardes. Touche-le pour l’ouvrir, « Télécharger » pour le récupérer, « Remplacer » quand tu as le nouveau. Déjà ouvert une fois, il reste lisible sans réseau. Retirer le PPS retire aussi son certificat.'],
       ['Zones cardiaques', 'La limite haute de chaque zone, de Z1 à Z5.'],
       ['Séances, temps et distance', 'Ta semaine habituelle, le temps en heures (5,5 pour 5 h 30). Le volume est une moyenne, pas un maximum : pour progresser, certaines semaines le dépassent.'],
       ['Jours disponibles', 'Le coach ne place des séances que ces jours-là.'],

@@ -37,6 +37,8 @@ import { LongTermTrends } from './LongTermTrends/LongTermTrends'
 import { ReadinessHero } from '../today/parts'
 import { CheckInCard } from './CheckInCard'
 import { MetricTrendTile } from './FormeParts'
+import { GuideRows } from './guide/HowToRead'
+import { freshnessReading, personalReading, type GuideKey } from './guide/guides'
 import { BestEffortsCard } from '../widgets/BestEffortsCard'
 import { RegularityCard } from '../widgets/RegularityCard'
 
@@ -209,8 +211,8 @@ export function HealthPage({
       "
     >
       <div className="space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div>
+        <header className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
             <p className="text-[15px] font-medium text-[var(--oc-muted)]">
               Récupération et condition
             </p>
@@ -218,25 +220,26 @@ export function HealthPage({
               Ta forme
             </h1>
           </div>
-          <div className="flex items-center gap-3">
-            <p className="text-right text-[13px] text-[var(--oc-muted)]" aria-live="polite">
-              {syncing
-                ? 'Synchro en cours…'
-                : lastCorosSyncAt
-                  ? formatRelativeRefresh(lastCorosSyncAt, relativeTimeNow)
-                  : 'Jamais synchronisé'}
-            </p>
-            <button
-              type="button"
-              onClick={() => void handleSync()}
-              disabled={syncing}
-              aria-busy={syncing}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-60"
-            >
-              <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
-              Synchro COROS
-            </button>
-          </div>
+          {/* La date de la dernière synchro est dans le bouton : moins de place prise. */}
+          <button
+            type="button"
+            onClick={() => void handleSync()}
+            disabled={syncing}
+            aria-busy={syncing}
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] py-2 pl-3 pr-4 text-left transition hover:border-[var(--oc-border-strong)] disabled:opacity-60"
+          >
+            <RefreshCw className={`h-4 w-4 shrink-0 text-[var(--oc-accent)] ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span className="flex flex-col leading-tight">
+              <span className="text-[14px] font-semibold text-[var(--oc-text)]">Synchro COROS</span>
+              <span className="text-[13px] text-[var(--oc-muted)]" aria-live="polite">
+                {syncing
+                  ? 'En cours…'
+                  : lastCorosSyncAt
+                    ? formatRelativeRefresh(lastCorosSyncAt, relativeTimeNow)
+                    : 'Jamais synchronisé'}
+              </span>
+            </span>
+          </button>
         </header>
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch">
@@ -352,6 +355,11 @@ export function HealthPage({
                     </div>
 
                     <section>
+                      <h3 className="mb-2 text-sm font-semibold text-[var(--oc-text)]">Comment lire tes chiffres</h3>
+                      <GuideRows items={sectionGuides(selectedSection, selectedWindow.metrics)} />
+                    </section>
+
+                    <section>
                       <h3 className="mb-2 text-sm font-semibold text-[var(--oc-text)]">Indicateurs détaillés</h3>
                       <div className="grid gap-2 sm:grid-cols-2">
                         {sectionMetrics.map((key) => {
@@ -450,6 +458,24 @@ export function HealthPage({
   )
 }
 
+
+type WindowMetrics = Record<string, { current?: number | null, average?: number | null } | undefined>
+
+/** Fiches de lecture d'une rubrique, avec une phrase sur les chiffres de l'athlète. */
+function sectionGuides(section: HealthSectionKey, metrics: WindowMetrics): Array<{ guide: GuideKey, personal?: string | null }> {
+  const reading = (guide: GuideKey, key: string) => personalReading(guide, metrics[key]?.current, metrics[key]?.average)
+  if (section === 'cardio') return [{ guide: 'resting_hr', personal: reading('resting_hr', 'resting_hr') }]
+  if (section === 'sleep') return [{ guide: 'sleep', personal: reading('sleep', 'sleep_seconds') }]
+  const freshness = freshnessReading(metrics.fitness_ctl?.current, metrics.fatigue_atl?.current)
+  return [
+    { guide: 'readiness' },
+    { guide: 'hrv', personal: reading('hrv', 'hrv') },
+    { guide: 'form', personal: freshness ? `${freshness.value > 0 ? '+' : ''}${freshness.value} : ${freshness.text}` : null },
+    { guide: 'ctl' },
+    { guide: 'atl' },
+    { guide: 'stress', personal: reading('stress', 'stress_avg') },
+  ]
+}
 
 function TrendChart({
   title,

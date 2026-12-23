@@ -1,3 +1,4 @@
+import { HowToRead } from '../health/guide/HowToRead'
 import { useEffect, useState } from 'react'
 
 import { RingGauge } from '../../components/charts/RingGauge'
@@ -63,7 +64,10 @@ export function CorosFitnessCard() {
       aria-label={title}
       className="mt-3 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5"
     >
-      <p className="text-[13px] font-bold text-[var(--oc-success)]">{title}</p>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[13px] font-bold text-[var(--oc-success)]">{title}</p>
+        <HowToRead guide="device_fitness" />
+      </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-4">
         {percent != null && tone && (

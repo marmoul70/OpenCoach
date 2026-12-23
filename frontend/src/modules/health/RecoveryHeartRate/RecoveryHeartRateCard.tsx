@@ -3,6 +3,8 @@
  * minutes qui suivent l'arrêt, sortie après sortie. Plus c'est haut, mieux on récupère.
  */
 
+import { HowToRead } from '../guide/HowToRead'
+
 import { MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -35,7 +37,10 @@ export function RecoveryHeartRateCard() {
 
   return (
     <section aria-label="Récupération après l’effort" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
-      <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Récupération après l’effort</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Récupération après l’effort</h2>
+        <HowToRead guide="recovery_hr" />
+      </div>
       <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
         De combien ton cœur redescend dans les deux minutes après l’arrêt, relevé par ta montre. Plus c’est haut, mieux tu récupères.
       </p>

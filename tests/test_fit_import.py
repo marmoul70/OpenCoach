@@ -192,3 +192,32 @@ def test_coros_sans_fichier_pour_une_vieille_sortie():
     old = Client(f"L'outil COROS a refusé la requête : COROS did not return a FIT file URL for labelId: {activity.provider_activity_id}")
     assert import_single_activity_detail(db, profile.id, activity, old) == "unavailable"
     assert import_single_activity_detail(db, profile.id, activity, Client("Too many requests")) == "quota"
+
+
+def test_renommer_une_sortie_garde_le_nom_a_la_synchro():
+    from opencoach.api.app import create_app
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id
+    from opencoach.database.repositories.sql_activity import SqlActivityRepository
+    from opencoach.database.session import get_db
+    from opencoach.models import Activity as DomainActivity
+
+    db, profile = _db()
+    activity = _coros_activity(db, profile)
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile.id
+    client = TestClient(app)
+
+    assert client.put(f"/api/activities/{activity.id}/name", json={"name": "   "}).status_code == 422
+    assert client.put(f"/api/activities/{activity.id}/name", json={"name": "x" * 121}).status_code == 422
+    assert client.put(f"/api/activities/{uuid4()}/name", json={"name": "Boucle"}).status_code == 404
+    response = client.put(f"/api/activities/{activity.id}/name", json={"name": "  Boucle   du lac "})
+    assert response.status_code == 200 and response.json() == {"name": "Boucle du lac"}
+
+    # La montre renvoie la sortie : le nom choisi reste.
+    SqlActivityRepository(db).save_activity(profile.id, DomainActivity(
+        provider="coros", provider_activity_id="480642937015795717", name="Trail du matin",
+        sport_type="Trail", start_at=START.replace(tzinfo=None), distance_m=3600.0,
+    ))
+    db.refresh(activity)
+    assert activity.name == "Boucle du lac" and activity.name_locked

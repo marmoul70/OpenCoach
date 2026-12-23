@@ -17,7 +17,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     see: [
       ['Volume de la période', 'Tes kilomètres en grand, l’écart avec la période d’avant et une barre par jour, semaine, mois ou année. La page montre les 7 derniers jours au départ. Touche une barre pour voir son détail.'],
       ['Sports', 'Touche un sport pour ne voir que lui : les chiffres et les barres suivent. Sans distance (renforcement), c’est le temps qui s’affiche.'],
-      ['Recherche et ordre', 'Sur téléphone, la loupe ouvre un champ à la place du titre ; « Chercher partout » étend la recherche à toutes tes sorties. Les deux flèches changent l’ordre. Sur PC, tout est à côté des sports.'],
+      ['Recherche et ordre', 'Sur téléphone, la loupe ouvre un champ à la place du titre ; « Chercher partout » étend la recherche à toutes tes sorties. Cherche par nom, sport ou date, sans te soucier des accents : « 23/12 », « 23 décembre », « décembre 2025 », « mardi », « hier ». Plusieurs mots : chacun doit se retrouver. Les deux flèches changent l’ordre. Sur PC, tout est à côté des sports.'],
       ['En-tête d’une sortie', 'Date, nom, sport et montre, puis distance, durée, allure et FC en grand, les autres chiffres sur une ligne et le relief de la sortie en fond. Sur téléphone, le verdict du coach y est rappelé : touche-le pour l’analyse complète.'],
       ['Carte et courbes', 'Glisse sur les courbes : le point correspondant se déplace sur la carte. Le tracé se colore selon ta zone ou ton allure. Les pastilles au-dessus des courbes choisissent celles qui s’affichent ; ton choix est gardé pour les autres sorties.'],
       ['Temps par zone', 'La part de ta sortie passée dans chaque zone cardiaque ; les zones où tu n’es pas allé sont grisées.'],
@@ -39,6 +39,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
         title: 'Corriger une sortie',
         steps: [
           'Ouvre la sortie.',
+          'Touche le crayon à côté du nom pour la renommer : ton nom est gardé, même quand la montre renvoie la sortie.',
           'Change le sport dans la liste sous le titre, par exemple Trail au lieu de Course extérieure.',
           'Change la paire dans « Matériel utilisé » : son kilométrage suit.',
           'Si c’était une compétition, touche « C’était une course » : elle est ajoutée à tes courses avec son bilan.',
@@ -97,11 +98,12 @@ export const TRACKING_TOPICS: HelpTopic[] = [
         title: 'Mettre à jour les données',
         steps: [
           'Synchronise d’abord ta montre avec l’application COROS.',
-          'Touche « Synchro COROS » en haut de la page.',
+          'Touche « Synchro COROS » en haut de la page : l’heure de la dernière synchro est écrite dans le bouton.',
         ],
       },
     ],
     tips: [
+      'Chaque carte a un « Comment lire ? » : ce que mesure le chiffre, les bons signes, ce qui doit alerter et quoi faire. Dans le panneau d’une mesure (VFC, FC au repos, sommeil), « Comment lire tes chiffres » ajoute une phrase sur TES valeurs du moment.',
       'Regarde la tendance plutôt qu’une seule journée : une mauvaise nuit ne veut rien dire toute seule.',
       'La carte Endurance demande au moins 3 sorties d’1 h 15 ou plus. Les sorties par forte chaleur sont mises à part.',
       'Une valeur absente s’affiche « — », jamais zéro.',

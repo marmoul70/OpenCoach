@@ -5,7 +5,7 @@
  * Une séance touchée s'ouvre dans un panneau.
  */
 
-import { ChevronRight, Search } from 'lucide-react'
+import { ChevronRight, Search, ChevronDown } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
@@ -85,7 +85,23 @@ export function LibraryPage() {
   )
 
   const tiles = (
-    <div role="group" aria-label="Familles de séances" className="grid grid-cols-3 gap-2 lg:grid-cols-2">
+    <>
+    {/* Téléphone : une liste déroulante native ; PC : les tuiles. */}
+    <label className="relative block lg:hidden">
+      <span className="sr-only">Famille de séances</span>
+      <select
+        value={results ? '' : current?.key ?? ''}
+        onChange={event => { setSelected(event.target.value); setQuery('') }}
+        className="h-12 w-full appearance-none rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] pl-3 pr-10 text-[16px] font-semibold text-[var(--oc-text)] focus:border-[var(--oc-accent)] focus:outline-none"
+      >
+        {results && <option value="" disabled>Résultats de la recherche</option>}
+        {list.map(family => (
+          <option key={family.key} value={family.key}>{familyShort(family)} · {familyTitle(family)} ({family.sessions.length})</option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--oc-muted)]" aria-hidden="true" />
+    </label>
+    <div role="group" aria-label="Familles de séances" className="hidden grid-cols-2 gap-2 lg:grid">
       {list.map(family => {
         const active = !results && family.key === current?.key
         return (
@@ -103,6 +119,7 @@ export function LibraryPage() {
         )
       })}
     </div>
+    </>
   )
 
   const search = (

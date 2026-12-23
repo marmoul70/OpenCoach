@@ -32,8 +32,9 @@ import type {
 import {
   formatIsoDate,
   compareActivities,
-  formatSportType,
 } from './utils'
+
+import { matchesSearch } from './search'
 
 import {
   activityDate,
@@ -312,13 +313,8 @@ export function useActivityPage() {
   }, [loadedActivities, period])
 
   const matches = useCallback((activity: ActivitySummary) => {
-    const wanted = search.trim().toLocaleLowerCase('fr')
     return (sport === 'all' || sportFamily(activity.sport_type) === sport)
-      && (
-        !wanted
-        || activity.name.toLocaleLowerCase('fr').includes(wanted)
-        || formatSportType(activity.sport_type).toLocaleLowerCase('fr').includes(wanted)
-      )
+      && matchesSearch(activity, search)
   }, [search, sport])
 
   const sportCounts = useMemo(() => familyCounts(activities, sport), [activities, sport])

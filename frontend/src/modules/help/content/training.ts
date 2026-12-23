@@ -381,7 +381,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     see: [
       ['Carte du haut', 'Le nombre de séances, de familles, de favorites et de séances « à éviter ».'],
       ['Recherche', 'Cherche dans toutes les familles : nom de la séance, exemple ou exercice (« gainage », « côtes », « 30/30 »…).'],
-      ['Tuiles des familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, musculation, HIIT, souplesse, gammes, proprioception, respiration : touche-en une pour voir ses séances.'],
+      ['Familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, musculation, HIIT, souplesse, gammes, proprioception, respiration : sur PC, touche une tuile ; sur téléphone, choisis-la dans la liste en haut.'],
       ['HIIT', 'Circuits au poids du corps : 40/20, Tabata (20/10), EMOM, pliométrie trail, sans saut. La séance guidée enchaîne les tours, relance le chrono seule et laisse une minute entre deux tours. Facultatif, hors charge et hors programme : pas la veille d’une grosse séance.'],
       ['Petit dessin', 'La forme de la séance : échauffement, répétitions (en bleu), récupérations et retour au calme.'],
       ['Séance touchée', 'S’ouvre dans un panneau : phases où elle peut être proposée, puis l’échauffement détaillé étape par étape, la séance (exemple ou exercices, et comment la courir) et le retour au calme. Endurance facile et récupération : pas d’échauffement à part, tu pars doucement.'],
@@ -409,7 +409,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Dessiner un parcours',
         steps: [
-          'Touche « Dessiner », puis cherche un lieu ou utilise ta position.',
+          'Touche « Dessiner » (sur téléphone : « Nouveau parcours », puis « Dessiner » ; « Proposer une boucle » et « Ouvrir un GPX » sont dans le même menu), puis cherche un lieu ou utilise ta position.',
           'Touche la carte pour poser le départ, puis les points suivants. Le tracé suit les chemins.',
           'Pour corriger : glisse un point pour le déplacer, touche le tracé pour en ajouter un, touche un point pour le supprimer.',
           'Donne un nom et touche « Enregistrer ».',

@@ -74,7 +74,7 @@ export function SearchField({ page, className = '' }: { page: ActivityPageState,
         type="search"
         value={page.search}
         onChange={event => page.setSearch(event.target.value)}
-        placeholder="Rechercher une sortie…"
+        placeholder="Nom, sport ou date (23/12, mars…)"
         className={`${CONTROL} h-10 w-full rounded-full pl-10 pr-3 text-[14px]`}
       />
     </label>
@@ -147,7 +147,7 @@ export function SearchBar({ page, inputRef, onClose }: {
           value={page.search}
           onChange={event => page.setSearch(event.target.value)}
           onKeyDown={event => event.key === 'Escape' && onClose()}
-          placeholder="Nom ou sport…"
+          placeholder="Nom, sport ou date…"
           className="h-11 w-full rounded-full border border-[var(--oc-accent)] bg-[var(--oc-surface)] pl-11 pr-4 text-[16px] text-[var(--oc-text)] outline-none"
         />
       </label>

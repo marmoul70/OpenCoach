@@ -58,6 +58,18 @@ export function parseZoneLabel(
 }
 
 
+/** Renforcement : ni allure ni zone cardiaque, dessiné en gris partout (Plan, Aujourd'hui, page de la séance). */
+export function isStrengthSession(session: { type?: string, sportType?: string }): boolean {
+  return (session.type ?? '').startsWith('strength') || /strength|renfo/i.test(session.sportType ?? '')
+}
+
+export const STRENGTH_COLOR = 'var(--oc-neutral-mark)'
+
+/** Couleur d'une séance : celle de sa zone, gris pour le renforcement. */
+export function sessionColor(session: Pick<TrainingSession, 'heartRateZone' | 'intensity' | 'type' | 'sportType'>): string {
+  return isStrengthSession(session) ? STRENGTH_COLOR : zoneColor(sessionZone(session))
+}
+
 export function sessionZone(
   session: Pick<TrainingSession, 'heartRateZone' | 'intensity'>,
 ): Zone {

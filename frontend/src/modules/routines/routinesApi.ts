@@ -49,6 +49,24 @@ export interface GymSession {
   exercises: StrengthExercise[]
 }
 
+export interface HiitSession {
+  key: string
+  name: string
+  format: string
+  focus: string
+  minutes: number
+  rounds: number
+  work_seconds: number
+  rest_seconds: number
+  round_rest_seconds: number
+  warmup?: StrengthExercise[]
+  exercises: StrengthExercise[]
+}
+
+export function fetchHiitSessions(): Promise<{ sessions: HiitSession[] }> {
+  return load('/api/coach/hiit', 'Impossible de charger les séances HIIT.')
+}
+
 export function fetchGymSessions(): Promise<{ sessions: GymSession[] }> {
   return load('/api/coach/gym', 'Impossible de charger les séances de musculation.')
 }

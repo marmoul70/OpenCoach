@@ -10,7 +10,7 @@ from opencoach.planning.sessions.prescription.exercise_guide import guide_for
 
 
 def test_cinq_seances_completes_et_tenables():
-    assert [session.key for session in GYM_SESSIONS] == ["arms", "chest", "upper", "full", "bodyweight"]
+    assert [session.key for session in GYM_SESSIONS] == ["arms", "chest", "upper", "full", "legs", "bodyweight"]
     for session in GYM_SESSIONS:
         assert 5 <= len(session.exercises) <= 6
         # Durée réelle (séries + 75 s de récupération) d'une demi-heure environ.

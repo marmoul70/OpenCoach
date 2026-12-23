@@ -13,7 +13,7 @@ import { ExerciseDrawing } from '../../exercises/ExerciseDrawing'
 import type { StrengthExercise } from '../sessionGuidanceApi'
 
 import {
-  afterRest, buildSteps, completeStep, finish, goTo, loadProgress, nextExercise, saveProgress, seriesCount, seriesNumber,
+  afterRest, buildSteps, completeStep, endsRound, finish, goTo, loadProgress, nextExercise, saveProgress, seriesCount, seriesNumber,
   START, STRENGTH_PACE, tick, WARMUP_PACE, type GuidedPace, type GuidedState,
 } from './guidedSteps'
 import { BODY_BACK, BODY_FRONT, BODY_HEIGHT, BODY_WIDTH, MUSCLE_LABELS, type Region } from './muscleMap'
@@ -70,7 +70,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
   onFinished?: () => void
 }) {
   const persist = onFinished === undefined
-  const steps = useMemo(() => buildSteps(exercises), [exercises])
+  const steps = useMemo(() => buildSteps(exercises, pace.circuit), [exercises, pace.circuit])
   const [state, setState] = useState<GuidedState>(() => (persist ? loadProgress(sessionId, exercises) : null) ?? START)
   const [now, setNow] = useState(() => Date.now())
   const [saving, setSaving] = useState(false)
@@ -131,9 +131,10 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
   const { flowing } = pace
   const totalSeries = seriesCount(steps)
   const currentSeries = seriesNumber(state.index, steps)
-  const summary = done && !flowing ? buildSummary(title, exercises, steps, state) : null
+  const summary = done && (!flowing || pace.summary) ? buildSummary(title, exercises, steps, state) : null
+  const rounds = pace.circuit ? Math.max(...exercises.map(item => item.sets)) : 0
   const setLabel = [
-    !flowing || exercise.sets > 1 ? `Série ${step.set} sur ${exercise.sets}` : null,
+    pace.circuit ? `Tour ${step.set} sur ${rounds}` : !flowing || exercise.sets > 1 ? `Série ${step.set} sur ${exercise.sets}` : null,
     step.side ? `${step.side === 1 ? 'premier' : 'deuxième'} côté` : null,
   ].filter(Boolean).join(' · ')
 
@@ -155,6 +156,8 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
               ? 'Terminée'
               : stage
               ? `${stage} · exercice ${step.exercise + 1} sur ${exercises.length}`
+              : pace.circuit
+              ? `Tour ${step.set} sur ${rounds} · exercice ${step.exercise + 1} sur ${exercises.length}`
               : flowing
               ? `Exercice ${step.exercise + 1} sur ${exercises.length}`
               : `Série ${currentSeries} sur ${totalSeries} · exercice ${step.exercise + 1} sur ${exercises.length}`}
@@ -168,7 +171,16 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
         </button>
       </header>
 
-      {flowing ? (
+      {pace.circuit ? (
+        <div className="mx-auto mt-3 flex w-full max-w-[560px] gap-0.5 px-4" aria-hidden="true">
+          {steps.map((item, index) => (
+            <span
+              key={index}
+              className={`h-1.5 flex-1 rounded-full ${done || index < state.index ? 'bg-[var(--oc-accent)]' : index === state.index ? 'bg-[var(--oc-accent)] opacity-50' : 'bg-[var(--oc-border-strong)]'} ${index > 0 && item.set > steps[index - 1].set ? 'ml-1.5' : ''}`}
+            />
+          ))}
+        </div>
+      ) : flowing ? (
         <div className="mx-auto mt-3 flex w-full max-w-[560px] gap-1 px-4" aria-hidden="true">
           {exercises.map((item, index) => (
             <span
@@ -200,7 +212,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
           {state.phase === 'rest' && (
             <>
               <p className="text-[17px] font-semibold text-[var(--oc-muted)]">
-                {!flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : pace.restLabel ?? 'Mets-toi en place'}
+                {pace.circuit && endsRound(state.index, steps) ? `Fin du tour ${step.set} : souffle` : !flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : pace.restLabel ?? 'Mets-toi en place'}
               </p>
               <p role="timer" className="mt-1 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? 0)}</p>
               <button type="button" className={`${SECONDARY} mt-3`} onClick={() => change({ ...state, endsAt: (state.endsAt ?? now) + 15000 })}>+ 15 s</button>
@@ -209,7 +221,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                   <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Ensuite</p>
                   <p className="mt-0.5 text-[17px] font-bold">{exercises[upcoming.exercise].name}</p>
                   <p className="text-[15px] text-[var(--oc-text-secondary)]">
-                    {!flowing && `Série ${upcoming.set} sur ${exercises[upcoming.exercise].sets} · `}{exercises[upcoming.exercise].reps}
+                    {pace.circuit ? `Tour ${upcoming.set} · ` : !flowing && `Série ${upcoming.set} sur ${exercises[upcoming.exercise].sets} · `}{exercises[upcoming.exercise].reps}
                   </p>
                   <ExerciseDrawing name={exercises[upcoming.exercise].name} className="mx-auto mt-2 w-full max-w-[180px] sm:max-w-[220px]" />
                   {flowing && exercises[upcoming.exercise].how && (

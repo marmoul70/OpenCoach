@@ -14,9 +14,10 @@ from dataclasses import dataclass, replace
 from opencoach.coaching.breathing import BREATHING_EXERCISES, RUNNING_TIPS
 from opencoach.coaching.drills import DRILL_ROUTINES
 from opencoach.coaching.gym_sessions import GYM_SESSIONS
+from opencoach.coaching.hiit_sessions import HIIT_SESSIONS
 from opencoach.coaching.mobility import ROUTINES
 from opencoach.coaching.proprioception import PROPRIOCEPTION_ROUTINES
-from opencoach.coaching.warmups import EASY_START, running_cooldown, running_warmup, strength_warmup
+from opencoach.coaching.warmups import STRENGTH_WARMUPS, EASY_START, running_cooldown, running_warmup, strength_warmup
 from opencoach.planning.sessions.generators import deterministic
 from opencoach.planning.sessions.prescription import intervals as iv
 from opencoach.planning.sessions.prescription import strength as st
@@ -276,6 +277,32 @@ def _catalogue() -> tuple[LibraryFamily, ...]:
             ),
         ),
         LibraryFamily(
+            key="hiit",
+            title="HIIT",
+            description=(
+                "Circuits courts et intenses au poids du corps : 40/20, Tabata, EMOM, pliométrie trail, sans saut. "
+                "L'écran guidé enchaîne les tours et lance le chrono tout seul. Facultatifs : ni dans ta charge ni dans "
+                "ton programme. Pas la veille d'une grosse séance de course, ni pendant une semaine allégée."
+            ),
+            sessions=tuple(
+                LibrarySession(
+                    name=session.name,
+                    phases=(f"{session.minutes} min", session.format),
+                    example=session.focus,
+                    exercises=tuple(
+                        LibraryExercise(
+                            name=move.name,
+                            label=f"{move.name} · {session.rounds} × {session.reps}",
+                            how=" ".join(filter(None, [move.note, guide.how if (guide := guide_for(move.name)) else None])),
+                            avoid=guide.avoid if guide else "",
+                        )
+                        for move in session.moves
+                    ),
+                )
+                for session in HIIT_SESSIONS
+            ),
+        ),
+        LibraryFamily(
             key="mobility",
             title="Souplesse",
             description=(
@@ -400,6 +427,8 @@ def _with_warmup(family: LibraryFamily, session: LibrarySession) -> LibrarySessi
         return replace(
             session, warmup=running_warmup(kind), cooldown=running_cooldown(kind), effort=_EFFORT[family.key],
         )
+    if family.key == "hiit":
+        return replace(session, warmup=tuple(item.label for item in STRENGTH_WARMUPS["hiit"]))
     if family.key in _STRENGTH_FAMILIES and session.exercises:
         names = [exercise.name for exercise in session.exercises]
         return replace(session, warmup=tuple(item.label for item in strength_warmup(names)))

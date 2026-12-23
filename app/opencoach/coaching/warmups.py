@@ -142,11 +142,16 @@ _BIRD = WarmupExercise("Bird dog", "6 par côté")
 _DEAD_BUG = WarmupExercise("Dead bug", "6 par côté")
 _PLANK = WarmupExercise("Gainage ventral", "20 s")
 
+_JACKS = WarmupExercise("Jumping jacks", "30 s", "Doucement pour commencer : petits sauts, bras à mi-hauteur, puis de plus en plus amples.", "atterrir talons d'abord.")
+_FORWARD = WarmupExercise("Fente avant", "5 par jambe")
+
 STRENGTH_WARMUPS: dict[str, tuple[WarmupExercise, ...]] = {
     "legs": (_KNEES, _HEELS, _SQUAT, _LUNGE, _BRIDGE),
     "upper": (_KNEES, _CLIMBERS, _PUSH, _YTW, _PLANK),
     "core": (_KNEES, _BIRD, _DEAD_BUG, _BRIDGE, _PLANK),
     "full": (_KNEES, _SQUAT, _PUSH, _LUNGE, _CLIMBERS),
+    # HIIT : le cœur monte peu à peu avant les intervalles.
+    "hiit": (_KNEES, _HEELS, _JACKS, _SQUAT, _FORWARD),
 }
 
 _UPPER = re.compile(r"pompe|développé|curl|rowing|tirage|dips|extension|écarté|élévation|y-t-w", re.IGNORECASE)
@@ -176,11 +181,19 @@ def strength_warmup(exercise_names: list[str] | tuple[str, ...]) -> tuple[Warmup
 def strength_warmup_payload(exercise_names: list[str] | tuple[str, ...]) -> list[dict]:
     """Échauffement au format des exercices du renforcement guidé (une série chacun)."""
 
+    return warmup_payload(strength_warmup(exercise_names))
+
+
+def hiit_warmup_payload() -> list[dict]:
+    return warmup_payload(STRENGTH_WARMUPS["hiit"])
+
+
+def warmup_payload(exercises: tuple[WarmupExercise, ...]) -> list[dict]:
     from opencoach.coaching.breathing import strength_breath
     from opencoach.planning.sessions.prescription.exercise_guide import guide_for
 
     payload = []
-    for item in strength_warmup(exercise_names):
+    for item in exercises:
         guide = guide_for(item.name)
         payload.append({
             "name": item.name,

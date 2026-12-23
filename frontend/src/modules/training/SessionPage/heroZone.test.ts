@@ -16,3 +16,11 @@ describe('chiffres du haut de page', () => {
     expect(splitWords('1 h 05')).toEqual([{ text: '1', word: false }, { text: 'h', word: true }, { text: '05', word: false }])
   })
 })
+
+describe('renforcement dessiné pareil partout', () => {
+  it('gris, sans zone', async () => {
+    const { sessionColor, STRENGTH_COLOR } = await import('../../today/zones')
+    expect(sessionColor({ type: 'strength_lower_body', sportType: 'Strength', intensity: 'hard', heartRateZone: undefined } as never)).toBe(STRENGTH_COLOR)
+    expect(sessionColor({ type: 'threshold', sportType: 'Run', intensity: 'hard', heartRateZone: 'Z4: 163–170 bpm' } as never)).not.toBe(STRENGTH_COLOR)
+  })
+})

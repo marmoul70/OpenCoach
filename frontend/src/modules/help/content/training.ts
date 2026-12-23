@@ -381,7 +381,8 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     see: [
       ['Carte du haut', 'Le nombre de séances, de familles, de favorites et de séances « à éviter ».'],
       ['Recherche', 'Cherche dans toutes les familles : nom de la séance, exemple ou exercice (« gainage », « côtes », « 30/30 »…).'],
-      ['Tuiles des familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, musculation, souplesse, gammes, proprioception, respiration : touche-en une pour voir ses séances.'],
+      ['Tuiles des familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, musculation, HIIT, souplesse, gammes, proprioception, respiration : touche-en une pour voir ses séances.'],
+      ['HIIT', 'Circuits au poids du corps : 40/20, Tabata (20/10), EMOM, pliométrie trail, sans saut. La séance guidée enchaîne les tours, relance le chrono seule et laisse une minute entre deux tours. Facultatif, hors charge et hors programme : pas la veille d’une grosse séance.'],
       ['Petit dessin', 'La forme de la séance : échauffement, répétitions (en bleu), récupérations et retour au calme.'],
       ['Séance touchée', 'S’ouvre dans un panneau : phases où elle peut être proposée, puis l’échauffement détaillé étape par étape, la séance (exemple ou exercices, et comment la courir) et le retour au calme. Endurance facile et récupération : pas d’échauffement à part, tu pars doucement.'],
       ['Exercice touché', 'Sa fiche : dessin, à faire, à éviter.'],

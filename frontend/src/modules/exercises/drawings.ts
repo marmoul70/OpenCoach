@@ -175,6 +175,35 @@ const DRAWINGS: Record<string, Drawing> = {
     rel: true, tall: true, hot: QUADS, arrows: [[44, 60, 44, 30]],
     poses: [{ ...SQUAT, a: [-14, 36], b: [-11, 37] }, { ...STAND, h: [95, 46], n: [95, 114, 40], f: [101, 114, 40], a: [8, -38], b: [12, -38] }],
   },
+  "Squat jacks": {
+    view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[30, 100, 30, 76]],
+    poses: [
+      { ...FRONT, h: [105, 66], n: [99, 132, 120], f: [111, 132, 60], a: [-6, 40], b: [6, 40] },
+      { ...FRONT, h: [105, 94], t: 0, hd: 0, n: [74, 132, 150], f: [136, 132, 30], a: [12, 20], b: [-12, 20] },
+    ],
+  },
+  "Jumping jacks": {
+    view: 'front', rel: true, tall: true, hot: [...CALF, ...SHOULDERS], arrows: [[30, 40, 30, 6]],
+    poses: [
+      { ...FRONT, h: [105, 64.5], n: [99, 132, 120], f: [111, 132, 60], a: [-6, 40], b: [6, 40] },
+      { ...FRONT, h: [105, 70], n: [80, 132, 150], f: [130, 132, 30], a: [-18, -37], b: [18, -37] },
+    ],
+  },
+  "Patineur": {
+    view: 'front', rel: true, tall: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[66, -30, 144, -30]],
+    poses: [
+      { ...FRONT, h: [82, 78], t: -8, hd: -4, n: [84, 132, 100], f: [60, 118, 80], a: [-30, 26], b: [26, 24] },
+      { ...FRONT, h: [105, 56], n: [99, 120, 100], f: [111, 120, 80], a: [-30, 20], b: [30, 20] },
+      { ...FRONT, h: [128, 78], t: 8, hd: 4, n: [150, 118, 100], f: [126, 132, 80], a: [-26, 24], b: [30, 26] },
+    ],
+  },
+  "Pogo jumps": {
+    rel: true, tall: true, hot: CALF, arrows: [[146, 110, 146, 88]],
+    poses: [
+      { ...STAND, h: [95, 62], n: [95, 130, -20], f: [101, 130, -20], a: [10, 38], b: [13, 37] },
+      { ...STAND, h: [95, 52], n: [95, 120, -25], f: [101, 120, -25], a: [10, 38], b: [13, 37] },
+    ],
+  },
   "Squat bulgare chargé": {
     rel: true, load: 'dumbbells', hot: QUADS, boxes: [[26, 104, 36, 37]], arrows: [[146, 60, 146, 86]],
     poses: [
@@ -187,6 +216,13 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [{ ...STAND, h: [66, 99], t: 0, hd: 2, n: [100, 132, 0], f: [105, 132, 0], a: [8, 40], b: [11, 40] }],
   },
   "Fentes arrière": lunge,
+  "Fente avant": {
+    rel: true, hot: QUADS, arrows: [[118, 84, 146, 84]],
+    poses: [
+      { ...STAND, h: [50, 64.6], n: [54, 132, 0], f: [48, 132, 0], ...DOWN_SIDES },
+      { ...LUNGE, ...DOWN_SIDES },
+    ],
+  },
   "Fentes marchées chargées": { ...walkingLunge, load: 'dumbbells' },
   "Fentes marchées lentes (excentrique)": walkingLunge,
   "Fentes latérales": {

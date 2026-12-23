@@ -49,6 +49,7 @@ _LOWER_BODY: dict[str, tuple[StrengthExercise, ...]] = {
         _exercise("Montées sur banc (step-up)", 3, "10 par jambe"),
         _exercise("Fentes latérales", 3, "8 par côté"),
         _exercise("Hip thrust", 3, "12"),
+        _exercise("Fente avant", 3, "10 par jambe"),
     ),
     "strength": (
         _exercise("Squat bulgare chargé", 4, "8 par jambe"),
@@ -67,6 +68,8 @@ _LOWER_BODY: dict[str, tuple[StrengthExercise, ...]] = {
         _exercise("Squats sautés", 3, "8"),
         _exercise("Fentes marchées lentes (excentrique)", 3, "10 par jambe"),
         _exercise("Sauts sur un pied", 3, "10 par jambe"),
+        _exercise("Pogo jumps", 3, "20"),
+        _exercise("Patineur", 3, "10 par côté"),
     ),
     "maintenance": (
         _exercise("Squat au poids du corps", 2, "10"),
@@ -154,6 +157,7 @@ _FULL_BODY: dict[str, tuple[StrengthExercise, ...]] = {
         _exercise("Mountain climbers", 3, "30 s"),
         _exercise("Thruster", 3, "10"),
         _exercise("Gainage dynamique (planche-pompe)", 3, "10"),
+        _exercise("Squat jacks", 3, "12"),
     ),
     "maintenance": (
         _exercise("Squat au poids du corps", 2, "12"),

@@ -11,7 +11,8 @@ from opencoach.coaching.breathing import (
 from opencoach.planning.sessions.prescription.exercise_guide import guide_for
 from opencoach.coaching.drills import DRILL_ROUTINES
 from opencoach.coaching.gym_sessions import GYM_SESSIONS
-from opencoach.coaching.warmups import strength_warmup_payload
+from opencoach.coaching.hiit_sessions import HIIT_SESSIONS
+from opencoach.coaching.warmups import hiit_warmup_payload, strength_warmup_payload
 from opencoach.coaching.mobility import MobilityRoutine
 from opencoach.coaching.proprioception import PROPRIOCEPTION_BREATH, PROPRIOCEPTION_ROUTINES
 
@@ -96,5 +97,38 @@ def get_gym_sessions() -> dict:
                 ],
             }
             for session in GYM_SESSIONS
+        ]
+    }
+
+
+@router.get("/hiit")
+def get_hiit_sessions() -> dict:
+    """Séances HIIT à la carte : tours enchaînés, effort et récupération chronométrés."""
+    return {
+        "sessions": [
+            {
+                "key": session.key,
+                "name": session.name,
+                "format": session.format,
+                "focus": session.focus,
+                "minutes": session.minutes,
+                "rounds": session.rounds,
+                "work_seconds": session.work_seconds,
+                "rest_seconds": session.rest_seconds,
+                "round_rest_seconds": session.round_rest_seconds,
+                "warmup": hiit_warmup_payload(),
+                "exercises": [
+                    {
+                        "name": move.name,
+                        "sets": session.rounds,
+                        "reps": session.reps,
+                        "how": " ".join(filter(None, [move.note, guide.how if (guide := guide_for(move.name)) else None])),
+                        "avoid": guide.avoid if guide else None,
+                        "breath": strength_breath(move.name),
+                    }
+                    for move in session.moves
+                ],
+            }
+            for session in HIIT_SESSIONS
         ]
     }

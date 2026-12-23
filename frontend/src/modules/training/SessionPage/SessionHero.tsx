@@ -59,7 +59,7 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={session.status} />
           <span className={CHIP}>{formatSportType(session.sportType)}</span>
-          {session.type === 'supplementary' && <span className={CHIP}>Supplémentaire</span>}
+          {session.type === 'supplementary' && <span className={CHIP}>En plus</span>}
           {session.corosSyncStatus === 'synced' && (
             <span className={CHIP} title="Séance synchronisée avec COROS">
               <Watch className="h-3 w-3" aria-hidden="true" /> COROS

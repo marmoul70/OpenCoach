@@ -1,3 +1,4 @@
+import { sessionTypeName } from '../../../core/training/sessionTypeLabel'
 import type {
   SessionGuidance,
 } from '../sessionGuidanceApi'
@@ -110,35 +111,9 @@ export function formatHeartRateZone(
 }
 
 
-export function formatSessionType(
-  type: string,
-): string {
-  switch (type) {
-    case 'aerobic_easy':
-      return 'Endurance facile'
-
-    case 'threshold':
-      return 'Seuil'
-
-    case 'long_run':
-      return 'Sortie longue'
-
-    case 'intervals':
-      return 'Intervalles'
-
-    case 'recovery':
-      return 'Récupération'
-
-    case 'rest':
-      return 'Repos'
-
-    case 'supplementary':
-      return 'Supplémentaire'
-
-    default:
-      return type
-        .replaceAll('_', ' ')
-  }
+/** Même nom que sur les autres pages. */
+export function formatSessionType(type: string): string {
+  return sessionTypeName(type)
 }
 
 

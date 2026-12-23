@@ -56,6 +56,7 @@ import {
   isStrengthSession,
   sessionColor,
   STRENGTH_COLOR,
+  readableZone,
 } from './zones'
 
 
@@ -384,7 +385,7 @@ function sessionMeta(
   const effort = isStrengthSession(session)
     ? null
     // « Z4: 163–170 bpm » enregistré → « Z4 · 163–170 bpm », comme ailleurs.
-    : session.heartRateZone?.replace(/:\s*/, ' · ') ?? formatTrainingIntensity(session.intensity)
+    : readableZone(session.heartRateZone) ?? formatTrainingIntensity(session.intensity)
   if (effort && effort !== '—') parts.push(effort)
 
   return parts.join(' · ')

@@ -24,3 +24,18 @@ describe('renforcement dessiné pareil partout', () => {
     expect(sessionColor({ type: 'threshold', sportType: 'Run', intensity: 'hard', heartRateZone: 'Z4: 163–170 bpm' } as never)).not.toBe(STRENGTH_COLOR)
   })
 })
+
+describe('mêmes mots partout', () => {
+  it('zone et type de séance', async () => {
+    const { readableZone } = await import('../../today/zones')
+    const { sessionTypeName } = await import('../../../core/training/sessionTypeLabel')
+    expect(readableZone('Z1-Z2: 60-153 bpm')).toBe('< 153 bpm')
+    expect(readableZone('Z4: 163-170 bpm')).toBe('Z4 · 163–170 bpm')
+    expect(readableZone(undefined)).toBeNull()
+    expect(sessionTypeName('aerobic_easy')).toBe('Endurance facile')
+    expect(sessionTypeName('uphill_strength')).toBe('Force en côte')
+    expect(sessionTypeName('strength_lower_body')).toBe('Renforcement jambes')
+    expect(sessionTypeName('supplementary')).toBe('En plus')
+    expect(sessionTypeName('inconnu')).toBe('Séance')
+  })
+})

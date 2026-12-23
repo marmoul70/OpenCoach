@@ -1158,6 +1158,11 @@ bash ./scripts/maintenance/shellcheck.sh
    « respire » sur une position tenue ; flèche pleine pendant le geste qu'elle montre ; ombre au sol sous les appuis ; zones des bras dessinées
    par-dessus le bras (elles étaient cachées : biceps du curl).
 
+146. ✅ Carte des muscles travaillés (version 1.63.0, demande de l'athlète) : `GuidedStrength/muscleMap.ts` (règles pures : muscles sollicités par
+   exercice, d'après le nom, principal 1 et secondaires moins ; intensité = poids × séries faites, rapportée au plus sollicité ; muscles principaux ≥ 50 %,
+   quatre au plus ; silhouettes de face et de dos en chemins SVG partagés par l'écran et le canvas). Dans le résumé de fin (`MuscleMap`) et sur l'image
+   à partager (corps à droite des chiffres, muscles principaux en orange). Tout exercice ajouté au moteur doit être reconnu par une règle de `RULES`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

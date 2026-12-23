@@ -1177,6 +1177,14 @@ bash ./scripts/maintenance/shellcheck.sh
    migration `f6d8a0c2e4b7`, une ligne par athlète, 8 Mo au plus, type lu dans les premiers octets), `PUT/GET/DELETE /api/profile/pps/certificate`
    (envoi brut, `?download=true` = pièce jointe), retiré avec le PPS ; gardé hors ligne par le service worker (préfixe `/api/profile`).
 
+148. ✅ Audit du 2026-12-23 (version 1.65.1) : 125 routes de lecture chronométrées et 27 pages contrôlées (360 px clair, 390 px sombre, 1280 px)
+   sur copie de base, Journal vide. Plus rapide : écrans de connexion et panneau Budget chargés à la demande (`auth/AuthGate.tsx` en `lazy`,
+   `budget/BudgetPanelHost.tsx` monté à la première ouverture), meilleurs efforts de l'an dernier préparés au démarrage (bilan de l'année
+   précédente 1,4 s → instantané). Corrigé : durée d'une sortie sur deux lignes (`splitWords`, unités en petit), prénom coupé au milieu du
+   mot (bouton « Modifier » en icône sur téléphone), « Intensité : Supplémentaire » et texte technique d'une séance en plus, zone facile
+   « 60–153 bpm » dite « < 153 bpm » (`heroZone`), créneau « Au sec » tronqué, renfo dessiné en bloc orange « Z4 » dans le Plan
+   (`StrengthProfile` : séries neutres, pas de zone). La 404 de `/version.json` n'existe qu'en développement (StrictMode, double appel).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

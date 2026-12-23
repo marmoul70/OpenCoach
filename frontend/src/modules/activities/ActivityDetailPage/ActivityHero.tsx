@@ -12,7 +12,7 @@ import { areaPath, smoothPath, type Point } from '../../../components/charts/pat
 import type { ActivityDetailResponse } from '../../../core/activities'
 
 import type { ActivityMetric } from './activityMetrics'
-import { heroFigures } from './heroFigures'
+import { heroFigures, splitWords } from './heroFigures'
 import { MarkRaceButton } from './MarkRaceButton'
 import { SportPicker } from './SportPicker'
 
@@ -83,7 +83,9 @@ export function ActivityHero({ detail, metrics, altitudeProfile, altitudeRange, 
             <div key={figure.label} className="min-w-0">
               <dt className="text-[13px] text-[#a9b6d6]">{figure.label}</dt>
               <dd className="text-[27px] font-extrabold leading-tight tracking-[-0.04em] tabular-nums lg:text-[34px]">
-                {figure.value}
+                {splitWords(figure.value).map((part, index) => (part.word
+                  ? <span key={index} className="mx-0.5 text-[14px] font-semibold tracking-normal text-[#c3cce4] lg:text-[16px]">{part.text}</span>
+                  : <span key={index}>{part.text}</span>))}
                 {figure.unit && <span className="ml-1 text-[14px] font-semibold tracking-normal text-[#c3cce4] lg:text-[16px]">{figure.unit}</span>}
               </dd>
             </div>

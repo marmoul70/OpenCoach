@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest'
+
+import { splitWords } from '../../activities/ActivityDetailPage/heroFigures'
+import { heroZone } from './SessionHero'
+
+describe('chiffres du haut de page', () => {
+  it('zone facile : seulement le plafond', () => {
+    expect(heroZone('Z1-Z2 · 60–153 bpm')).toBe('< 153 bpm')
+    expect(heroZone('Z4 · 163–170 bpm')).toBe('Z4 · 163–170 bpm')
+  })
+
+  it('durée : mots séparés des chiffres', () => {
+    expect(splitWords('25 min 36 s')).toEqual([
+      { text: '25', word: false }, { text: 'min', word: true }, { text: '36', word: false }, { text: 's', word: true },
+    ])
+    expect(splitWords('1 h 05')).toEqual([{ text: '1', word: false }, { text: 'h', word: true }, { text: '05', word: false }])
+  })
+})

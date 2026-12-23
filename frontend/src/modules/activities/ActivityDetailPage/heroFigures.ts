@@ -26,3 +26,9 @@ export function heroFigures(metrics: ActivityMetric[]): { main: HeroFigure[], ot
   const taken = new Set(MAIN.map(([label]) => label))
   return { main, others: metrics.filter(metric => !taken.has(metric.label) && metric.value !== '—') }
 }
+
+/** « 25 min 36 s » → chiffres et mots séparés : les mots s'écrivent en petit. */
+export function splitWords(value: string): { text: string, word: boolean }[] {
+  return value.split(/(\d[\d\s,.:]*\d|\d)/).map(text => text.trim()).filter(Boolean)
+    .map(text => ({ text, word: !/\d/.test(text) }))
+}

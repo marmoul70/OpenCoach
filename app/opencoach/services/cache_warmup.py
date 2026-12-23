@@ -32,6 +32,8 @@ def warm_caches() -> None:
             for step in (
                 lambda: activity_previews(db, profile_id),
                 lambda: year_best_efforts(db, profile_id, year=today.year, today=today),
+                # Bilan de l'an dernier : 1,4 s au premier affichage sinon.
+                lambda: year_best_efforts(db, profile_id, year=today.year - 1, today=today),
                 lambda: load_climb_profile(db, athlete_profile_id=profile_id),
                 lambda: passage_boxes(db, profile_id),
             ):

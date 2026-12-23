@@ -44,8 +44,8 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
     { label: 'Durée', value: readableMinutes(session.durationMinutes) },
     { label: 'Distance', value: session.distanceKm !== undefined ? `${formatNumber(session.distanceKm)} km` : estimated ? `≈ ${estimated}` : null },
     { label: 'Dénivelé', value: session.elevationGainM !== undefined ? `+${Math.round(session.elevationGainM)} m` : null },
-    { label: 'Intensité', value: session.intensity ? formatTrainingIntensity(session.intensity) : formatSessionType(session.type) },
-    { label: 'Zone FC', value: session.heartRateZone ? formatHeartRateZone(session.heartRateZone).replace(/^FC /, '').replace(/\s*:\s*/, ' · ') : null },
+    { label: 'Intensité', value: session.type === 'supplementary' ? null : session.intensity ? formatTrainingIntensity(session.intensity) : formatSessionType(session.type) },
+    { label: 'Zone FC', value: session.heartRateZone ? heroZone(formatHeartRateZone(session.heartRateZone).replace(/^FC /, '').replace(/\s*:\s*/, ' · ')) : null },
   ].filter(metric => metric.value)
 
   return (
@@ -86,4 +86,11 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
       </div>
     </section>
   )
+}
+
+
+/** « Z1-Z2 · 60–153 bpm » : le bas de la zone 1 (la FC de repos) n'aide pas, on dit « < 153 bpm ». */
+export function heroZone(zone: string): string {
+  const match = /^Z1\s*[-–]\s*(Z\d)\s*·\s*\d+\s*[-–]\s*(\d+)\s*bpm$/.exec(zone.trim())
+  return match ? `< ${match[2]} bpm` : zone
 }

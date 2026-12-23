@@ -119,3 +119,29 @@ def test_pas_de_mot_hors_course():
         strengths=(), attention_points=(), debriefing="",
     )
     assert build_coach_note(session=_session("strength_core", 20), activity=_activity(20), goal=goal, facts=NoteFacts()) is None
+
+
+def test_sortie_facile_ecourtee():
+    # 43 min pour 80 prévues : le coach le dit, sans recopier les chiffres.
+    note = build_coach_note(
+        session=_session("aerobic_easy", 80),
+        activity=_activity(43),
+        goal=_goal(GoalType.ENDURANCE),
+        facts=NoteFacts(),
+    )
+    assert "cut_short" in note["tags"]
+    assert note["points"][0].startswith("Sortie plus courte que prévu")
+    short = build_coach_note(
+        session=_session("aerobic_easy", 80),
+        activity=_activity(35),
+        goal=_goal(GoalType.ENDURANCE),
+        facts=NoteFacts(),
+    )
+    assert short["points"][0].startswith("Tu as couru moins de la moitié")
+    full = build_coach_note(
+        session=_session("aerobic_easy", 80),
+        activity=_activity(70),
+        goal=_goal(GoalType.ENDURANCE),
+        facts=NoteFacts(),
+    )
+    assert "cut_short" not in full["tags"]

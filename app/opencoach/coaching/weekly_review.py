@@ -265,6 +265,12 @@ def _work(data: WeekInputs, tags: Counter, trail: bool) -> list[ReviewPoint]:
             "L'engagement sur les répétitions.",
             "La montre juge tes fractionnés trop légers : engage-toi davantage, quitte à en faire une de moins.",
         ))
+    if tags["cut_short"] >= 2:
+        points.append(ReviewPoint(
+            "La durée des sorties.",
+            "Plusieurs sorties écourtées : si le temps manque, dis-le dans « Pas le temps de tout faire ? »."
+            " Le coach retire une séance plutôt que de toutes les raccourcir.",
+        ))
     missed = data.skipped or max(data.planned - data.completed, 0)
     if missed and data.completed:
         many = missed > 1

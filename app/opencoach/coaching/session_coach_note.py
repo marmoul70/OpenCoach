@@ -36,6 +36,9 @@ LOW_DRIFT_PERCENT = 5
 MARKED_DRIFT_PERCENT = 10
 FADE_PERCENT = 5
 PROGRESS_PERCENT = 3
+# Sortie facile ou longue courue sous cette part de la durée prévue : écourtée.
+CUT_SHORT_SHARE = 0.75
+HALF_SHARE = 0.5
 MAX_POINTS = 2
 
 DEMANDING_TYPES = frozenset({
@@ -251,6 +254,21 @@ def _endurance_points(
                 "courue trop vite fatigue sans faire progresser davantage.",
                 "easy_too_fast",
             ))
+
+    planned = session.duration_minutes or 0
+    if planned >= 20 and minutes > 0 and minutes < planned * CUT_SHORT_SHARE:
+        if minutes < planned * HALF_SHARE:
+            text = (
+                "Tu as couru moins de la moitié du temps prévu : c'est la durée qui construit "
+                "l'endurance. Si le temps manque, dis-le dans « Pas le temps de tout faire ? »"
+                " ; si c'était la fatigue, note-le dans ton ressenti."
+            )
+        else:
+            text = (
+                "Sortie plus courte que prévu : sur une fois, rien de grave. Si le temps te "
+                "manque souvent, dis-le dans « Pas le temps de tout faire ? »."
+            )
+        points.append(_Point(8, text, "cut_short"))
 
     change = facts.efficiency_change
     if change is not None and easy:

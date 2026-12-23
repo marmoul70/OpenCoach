@@ -1136,6 +1136,11 @@ bash ./scripts/maintenance/shellcheck.sh
    1.60.3 : yoga et renforcement sans analyse du coach (`NO_HEART_RATE_ANALYSIS_SPORTS` dans `activity_analysis.py` : une séance de yoga
    était « une sortie d'endurance qui développe le moteur aérobie ») ; D+ du plan de course écrit « 1 442 m ».
 
+143. ✅ Sortie écourtée (version 1.60.4) : le mot du coach d'une séance d'endurance courue sous 75 % de sa durée prévue le dit (étiquette
+   `cut_short`, `CUT_SHORT_SHARE` dans `coaching/session_coach_note.py`, moins de la moitié : la durée construit l'endurance) et renvoie vers
+   « Pas le temps de tout faire ? » ; deux sorties écourtées dans la semaine = point « La durée des sorties » du bilan (`weekly_review.py`).
+   Nouvelles validations seulement. Activation d'avant-course absente quand J-2 et J-1 sont indisponibles : voulu, pas corrigé.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

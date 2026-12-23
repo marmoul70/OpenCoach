@@ -1141,6 +1141,13 @@ bash ./scripts/maintenance/shellcheck.sh
    « Pas le temps de tout faire ? » ; deux sorties écourtées dans la semaine = point « La durée des sorties » du bilan (`weekly_review.py`).
    Nouvelles validations seulement. Activation d'avant-course absente quand J-2 et J-1 sont indisponibles : voulu, pas corrigé.
 
+144. ✅ Renforcement guidé plus clair (version 1.61.0, demande de l'athlète : « Exercice suivant » touché à chaque série ne faisait faire qu'une
+   série par exercice). En-tête « Série 4 sur 16 · exercice 2 sur 5 » (toutes les séries de la séance, une série côté par côté compte une fois :
+   `seriesCount`, `seriesNumber` dans `guidedSteps.ts`), barre avec une case par série (`SeriesBar`), grand bouton « Série 1 sur 3 faite », bouton
+   du bas « Passer l'exercice » (souplesse et gammes gardent « Exercice suivant »). Étapes faites et heures réelles gardées dans `GuidedState`
+   (`done`, `startedAt`, `finishedAt`, reprise comprise). Fin : résumé (durée, séries faites, exercices, « Passé ») et image 1080 × 1350 à
+   partager (`summaryImage.ts`, dessinée sur l'appareil, `shareFile` : menu de partage du téléphone vers Strava, sinon téléchargement).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

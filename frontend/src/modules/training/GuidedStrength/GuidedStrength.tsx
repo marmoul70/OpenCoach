@@ -4,17 +4,19 @@
  * de souplesse, avec un rythme qui s'enchaîne (`pace`).
  */
 
-import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX, Wind, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Play, Share2, Volume2, VolumeX, Wind, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { shareFile } from '../../../core/files/shareFile'
 import { ExerciseDrawing } from '../../exercises/ExerciseDrawing'
 import type { StrengthExercise } from '../sessionGuidanceApi'
 
 import {
-  afterRest, buildSteps, completeStep, goTo, loadProgress, nextExercise, saveProgress, START, STRENGTH_PACE, tick,
-  type GuidedPace, type GuidedState,
+  afterRest, buildSteps, completeStep, finish, goTo, loadProgress, nextExercise, saveProgress, seriesCount, seriesNumber,
+  START, STRENGTH_PACE, tick, type GuidedPace, type GuidedState,
 } from './guidedSteps'
+import { buildSummary, drawSummaryImage, summaryFileName, type SessionSummary } from './summaryImage'
 import { useCues, useScreenAwake } from './useCues'
 
 
@@ -74,8 +76,10 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
 
   function change(next: GuidedState) {
     unlock()
-    setNow(Date.now())
-    setState(next)
+    const time = Date.now()
+    setNow(time)
+    // La séance commence au premier geste, pas à l'ouverture de l'écran.
+    setState(next.startedAt === undefined ? { ...next, startedAt: time } : next)
   }
 
   async function complete() {
@@ -93,6 +97,9 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
   const skipTo = nextExercise(state.index, steps)
   const done = state.phase === 'done'
   const { flowing } = pace
+  const totalSeries = seriesCount(steps)
+  const currentSeries = seriesNumber(state.index, steps)
+  const summary = done && !flowing ? buildSummary(title, exercises, steps, state) : null
   const setLabel = [
     !flowing || exercise.sets > 1 ? `Série ${step.set} sur ${exercise.sets}` : null,
     step.side ? `${step.side === 1 ? 'premier' : 'deuxième'} côté` : null,
@@ -112,7 +119,11 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-bold">{title}</p>
           <p className="text-[13px] text-[var(--oc-muted)]">
-            {done ? 'Terminée' : `Exercice ${step.exercise + 1} sur ${exercises.length}`}
+            {done
+              ? 'Terminée'
+              : flowing
+              ? `Exercice ${step.exercise + 1} sur ${exercises.length}`
+              : `Série ${currentSeries} sur ${totalSeries} · exercice ${step.exercise + 1} sur ${exercises.length}`}
           </p>
         </div>
         <button type="button" className={ICON_BUTTON} aria-label="Sons" aria-pressed={sound} onClick={toggleSound}>
@@ -123,20 +134,25 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
         </button>
       </header>
 
-      <div className="mx-auto mt-3 flex w-full max-w-[560px] gap-1 px-4" aria-hidden="true">
-        {exercises.map((item, index) => (
-          <span
-            key={`${item.name}-${index}`}
-            className={`h-1.5 flex-1 rounded-full ${done || index < step.exercise ? 'bg-[var(--oc-accent)]' : index === step.exercise ? 'bg-[var(--oc-accent)] opacity-50' : 'bg-[var(--oc-border-strong)]'}`}
-          />
-        ))}
-      </div>
+      {flowing ? (
+        <div className="mx-auto mt-3 flex w-full max-w-[560px] gap-1 px-4" aria-hidden="true">
+          {exercises.map((item, index) => (
+            <span
+              key={`${item.name}-${index}`}
+              className={`h-1.5 flex-1 rounded-full ${done || index < step.exercise ? 'bg-[var(--oc-accent)]' : index === step.exercise ? 'bg-[var(--oc-accent)] opacity-50' : 'bg-[var(--oc-border-strong)]'}`}
+            />
+          ))}
+        </div>
+      ) : (
+        <SeriesBar exercises={exercises} current={done ? totalSeries + 1 : currentSeries} />
+      )}
 
       <div className="mx-auto flex min-h-0 w-full max-w-[560px] flex-1 flex-col overflow-y-auto overscroll-contain px-4 py-4">
         <div className="my-auto text-center">
           {done && (
             <>
               <h2 className="text-[28px] font-extrabold tracking-[-0.025em]">Bien joué, c’est fini</h2>
+              {summary && <SummaryCard summary={summary} />}
               <p className="mt-3 text-[15px] leading-[1.6] text-[var(--oc-text-secondary)]">
                 {pace.doneText ?? (flowing
                   ? 'Note-la en un geste. Elle ne compte pas dans ta charge d’entraînement.'
@@ -201,6 +217,7 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
         {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
         {done ? (
           <>
+            {summary && <ShareSummaryButton summary={summary} />}
             {canComplete && <button type="button" className={PRIMARY} disabled={saving} onClick={() => void complete()}>{saving ? 'Enregistrement…' : 'Marquer comme faite'}</button>}
             <button type="button" className={`${SECONDARY} w-full`} disabled={saving} onClick={onClose}>Fermer</button>
           </>
@@ -214,24 +231,26 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
               </button>
             ) : (
               <button type="button" className={PRIMARY} onClick={() => change(completeStep(state, steps, Date.now(), pace))}>
-                {step.seconds !== null ? 'Arrêter là' : 'Série terminée'}
+                {step.seconds !== null
+                  ? 'Arrêter là'
+                  : <><Check className="h-5 w-5" aria-hidden="true" />{exercise.sets > 1 ? `Série ${step.set} sur ${exercise.sets} faite` : 'Série faite'}</>}
               </button>
             )}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2 [&>button]:gap-1 [&>button]:whitespace-nowrap [&>button]:px-3">
               <button
                 type="button"
                 className={SECONDARY}
                 disabled={state.index === 0 && state.phase === 'work'}
-                onClick={() => change(goTo(state.phase === 'rest' ? state.index : state.index - 1))}
+                onClick={() => change(goTo(state, state.phase === 'rest' ? state.index : state.index - 1))}
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />Revenir
               </button>
               <button
                 type="button"
                 className={SECONDARY}
-                onClick={() => change(skipTo === null ? { index: state.index, phase: 'done', endsAt: null } : goTo(skipTo))}
+                onClick={() => change(skipTo === null ? finish(state, Date.now()) : goTo(state, skipTo))}
               >
-                {skipTo === null ? 'Terminer' : 'Exercice suivant'}<ChevronRight className="h-4 w-4" aria-hidden="true" />
+                {skipTo === null ? 'Terminer' : flowing ? 'Exercice suivant' : 'Passer l’exercice'}<ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </>
@@ -253,5 +272,87 @@ function Reps({ text }: { text: string }) {
         {count.endsWith('m') ? detail : `répétitions ${detail}`.trim()}
       </span>
     </p>
+  )
+}
+
+
+/** Une case par série, un petit écart entre deux exercices. */
+function SeriesBar({ exercises, current }: { exercises: StrengthExercise[]; current: number }) {
+  let rank = 0
+  return (
+    <div className="mx-auto mt-3 flex w-full max-w-[560px] gap-2 px-4" aria-hidden="true">
+      {exercises.map((item, index) => (
+        <span key={`${item.name}-${index}`} className="flex flex-1 gap-0.5" style={{ flexGrow: item.sets }}>
+          {Array.from({ length: item.sets }, (_, set) => {
+            rank += 1
+            const tone = rank < current ? 'bg-[var(--oc-accent)]' : rank === current ? 'bg-[var(--oc-accent)] opacity-50' : 'bg-[var(--oc-border-strong)]'
+            return <span key={set} className={`h-1.5 flex-1 rounded-full ${tone}`} />
+          })}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+
+function SummaryCard({ summary }: { summary: SessionSummary }) {
+  const figures = [
+    summary.minutes !== null ? [`${summary.minutes} min`, 'de séance'] : null,
+    [`${summary.seriesDone}/${summary.seriesTotal}`, 'séries'],
+    [`${summary.exercisesDone}`, summary.exercisesDone > 1 ? 'exercices' : 'exercice'],
+  ].filter((item): item is string[] => item !== null)
+  return (
+    <div className="mt-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left">
+      <div className="grid grid-cols-3 gap-2 text-center">
+        {figures.map(([value, label]) => (
+          <div key={label}>
+            <p className="text-[22px] font-extrabold tabular-nums">{value}</p>
+            <p className="text-[13px] text-[var(--oc-muted)]">{label}</p>
+          </div>
+        ))}
+      </div>
+      <ul className="mt-3 space-y-2 border-t border-[var(--oc-border)] pt-3">
+        {summary.lines.map(line => (
+          <li key={line.name} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
+            <span className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded-full ${line.complete ? 'bg-[var(--oc-accent)] text-white' : 'border border-[var(--oc-border-strong)]'}`}>
+              {line.complete && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+            </span>
+            <span className="min-w-0">
+              <span className={`block text-[15px] font-semibold ${line.skipped ? 'text-[var(--oc-muted)]' : ''}`}>{line.name}</span>
+              <span className="block text-[13px] text-[var(--oc-text-secondary)]">{line.skipped ? 'Passé' : line.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+
+/** Image du résumé : menu de partage du téléphone (Strava, messages…) ou téléchargement. */
+function ShareSummaryButton({ summary }: { summary: SessionSummary }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function share() {
+    setBusy(true)
+    setError(null)
+    try {
+      const blob = await drawSummaryImage(summary)
+      await shareFile(blob, summaryFileName(summary), summary.title)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'L’image n’a pas pu être créée.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      <button type="button" className={`${SECONDARY} w-full`} disabled={busy} onClick={() => void share()}>
+        <Share2 className="h-4 w-4" aria-hidden="true" />{busy ? 'Préparation…' : 'Partager l’image'}
+      </button>
+    </>
   )
 }

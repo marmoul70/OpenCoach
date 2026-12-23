@@ -122,4 +122,12 @@ describe('Renforcement guidé', () => {
     expect(worked.quadriceps).toBeUndefined()
     expect(mainMuscles(worked).slice(0, 3)).toEqual(['pecs', 'biceps', 'triceps'])
   })
+
+  it('séance faite : muscles travaillés et image à partager sur sa page', () => {
+    render(<GuidedStrengthButton session={{ ...session, status: 'completed' }} exercises={exercises} onComplete={vi.fn()} />)
+    expect(screen.queryByRole('button', { name: /séance guidée/ })).toBeNull()
+    expect(screen.getByRole('img', { name: 'Muscles travaillés, de face et de dos' })).toBeTruthy()
+    expect(screen.getByText('D’après toutes les séries prévues.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Partager l’image' })).toBeTruthy()
+  })
 })

@@ -206,6 +206,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'L’écran reste allumé pendant la séance.',
       'Tu fermes par erreur ? Tu peux reprendre où tu en étais pendant 6 heures.',
       'Une séance prévue plus tard ne peut pas être marquée comme faite à l’avance.',
+      'Séance faite : sa page garde la carte des muscles travaillés et « Partager l’image ». Faite avec la séance guidée sur cet appareil, elle reprend tes séries réelles ; sinon toutes les séries prévues.',
     ],
     related: ['session', 'mobility', 'library'],
   },

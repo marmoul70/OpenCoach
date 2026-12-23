@@ -1162,6 +1162,8 @@ bash ./scripts/maintenance/shellcheck.sh
    exercice, d'après le nom, principal 1 et secondaires moins ; intensité = poids × séries faites, rapportée au plus sollicité ; muscles principaux ≥ 50 %,
    quatre au plus ; silhouettes de face et de dos en chemins SVG partagés par l'écran et le canvas). Dans le résumé de fin (`MuscleMap`) et sur l'image
    à partager (corps à droite des chiffres, muscles principaux en orange). Tout exercice ajouté au moteur doit être reconnu par une règle de `RULES`.
+   1.63.1 : aussi sur la page d'une séance de renfo déjà faite (`FinishedSummary` dans `GuidedStrengthButton.tsx`) : séries réelles gardées sur
+   l'appareil à la fin de la séance guidée (`saveFinished`, 12 séances au plus), sinon toutes les séries prévues (`allDone`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

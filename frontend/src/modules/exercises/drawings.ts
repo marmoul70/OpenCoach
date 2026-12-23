@@ -96,6 +96,13 @@ const sidePlank: Pose = {
   ...aligned([136, 94], [37, 130]), hd: 70, n: [29, 124, 75], f: [31, 134, 75], a: [131, 43], b: [156, 134],
 }
 
+// Proprioception : debout sur la jambe proche, l'autre pied levé derrière, genou fléchi.
+const ONE_LEG: Pose = { ...STAND, h: [95, 64.4], t: 3, hd: 3, n: [95, 132, 0], f: [84, 98, 120], a: [14, 34], b: [-8, 36] }
+const ANKLE: Zone[] = [['shin', 0.7, 0.98, 0, 0, 7]]
+const CUSHION: [number, number, number, number] = [74, 130, 44, 8]
+const ON_CUSHION: Pose = { ...ONE_LEG, h: [95, 58.4], n: [95, 126, 0], f: [84, 92, 120] }
+const ARMS_OUT_FRONT: Pick<Pose, 'a' | 'b'> = { a: [-30, 26], b: [32, 26] }
+
 // --- Catalogue --------------------------------------------------------
 
 const DRAWINGS: Record<string, Drawing> = {
@@ -406,6 +413,85 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [
       { ...STAND, h: [96, 66], t: 10, hd: 8, n: [124, 130, 10], f: [64, 116, 70], a: [-16, 30], b: [22, 26] },
       { ...STAND, h: [96, 66], t: 10, hd: 8, n: [64, 116, 70], f: [124, 130, 10], a: [22, 26], b: [-16, 30] },
+    ],
+  },
+  // --- Proprioception (de profil sauf mention : appui sur la jambe proche) ---
+  "Équilibre sur une jambe": { rel: true, hot: ANKLE, poses: [ONE_LEG] },
+  "Équilibre yeux fermés": { rel: true, hot: ANKLE, poses: [{ ...ONE_LEG, hd: 10, a: [4, 40], b: [6, 40] }] },
+  "Pendule de jambe": {
+    rel: true, hot: ANKLE, arrows: [[60, 112, 140, 112]],
+    poses: [
+      { ...ONE_LEG, f: [66, 124, 110] },
+      { ...ONE_LEG, f: [128, 122, 10] },
+    ],
+  },
+  "Montée sur pointe, une jambe": {
+    rel: true, tall: true, hot: CALF, boxes: [[124, 20, 5, 117]], arrows: [[62, 112, 62, 88]],
+    poses: [
+      { ...ONE_LEG, h: [92, 64.4], n: [92, 132, 0], f: [80, 104, 120], a: [1, 41], b: [30, 24] },
+      { ...ONE_LEG, h: [96, 52], n: [96, 120, 50], f: [84, 92, 120], a: [1, 41], b: [26, 28] },
+    ],
+  },
+  "Marche funambule": {
+    rel: true, hot: ANKLE, arrows: [[70, -9, 150, -9]],
+    poses: [
+      { ...STAND, h: [95, 64.6], n: [104, 132, 0], f: [86, 132, 0], a: [-28, 22], b: [30, 22] },
+      { ...STAND, h: [104, 64.6], n: [104, 132, 0], f: [122, 132, 0], a: [-28, 22], b: [30, 22] },
+    ],
+  },
+  "Équilibre sur coussin": { rel: true, hot: ANKLE, cushion: CUSHION, poses: [ON_CUSHION] },
+  "Équilibre yeux fermés sur coussin": { rel: true, hot: ANKLE, cushion: CUSHION, poses: [{ ...ON_CUSHION, hd: 10, ...ARMS_OUT_FRONT }] },
+  "Étoile sur une jambe": {
+    rel: true, hot: [...QUADS, ...ANKLE], arrows: [[150, 128, 172, 128], [44, 128, 22, 128]],
+    poses: [
+      { ...ONE_LEG, h: [92, 76], t: 22, hd: 14, kn: [112, 102], f: [150, 134, 10], a: [-14, 34], b: [16, 34] },
+      { ...ONE_LEG, h: [96, 76], t: 8, hd: 6, kn: [114, 102], f: [100, 112, 90], a: [-14, 34], b: [16, 34] },
+      { ...ONE_LEG, h: [100, 76], t: 30, hd: 20, kn: [118, 102], f: [44, 132, 170], a: [-14, 34], b: [16, 34] },
+    ],
+  },
+  "Arabesque sans charge": {
+    rel: true, hot: [...HAMSTRINGS, ...ANKLE], arrows: [[30, 30, 30, 48]],
+    poses: [
+      { ...STAND, h: [95, 64.4], f: [90, 130, 10], a: [1, 41], b: [4, 41] },
+      { ...STAND, h: [90, 65], t: 80, hd: 70, f: [24, 60, 80], a: [-26, 32], b: [24, 32] },
+    ],
+  },
+  "Sauts latéraux sur une jambe": {
+    view: 'front', rel: true, tall: true, hot: [['shin', 0.6, 0.98, 0, 0, 7]], arrows: [[66, -34, 144, -34]],
+    poses: [
+      { ...FRONT, h: [86, 66], n: [84, 132, 100], f: [104, 104, 80], a: [-30, 28], b: [30, 28] },
+      { ...FRONT, h: [105, 50], n: [103, 117, 100], f: [123, 88, 80], a: [-30, 24], b: [30, 24] },
+      { ...FRONT, h: [124, 66], n: [122, 132, 100], f: [142, 104, 80], a: [-30, 28], b: [30, 28] },
+    ],
+  },
+  "Réception sur une jambe": {
+    rel: true, tall: true, hot: [...QUADS, ...ANKLE], arrows: [[60, 40, 130, 40]],
+    poses: [
+      { ...SQUAT, h: [56, 98], n: [62, 132, 0], f: [66, 132, 0], a: [-30, 26], b: [-28, 26] },
+      { ...STAND, h: [96, 52], t: 10, hd: 6, n: [110, 112, 30], f: [84, 102, 80], a: [24, -30], b: [28, -30] },
+      { ...ONE_LEG, h: [124, 84], t: 26, hd: 16, n: [136, 132, 0], f: [110, 112, 120], a: [14, 30], b: [-10, 32] },
+    ],
+  },
+  "Mini-squat sur une jambe": {
+    rel: true, hot: [...QUADS, ...ANKLE], arrows: [[44, 74, 44, 98]],
+    poses: [
+      { ...ONE_LEG, a: [30, 22], b: [32, 22] },
+      { ...ONE_LEG, h: [82, 82], t: 24, hd: 14, f: [70, 112, 120], a: [34, 14], b: [36, 14] },
+    ],
+  },
+  "Sauts multidirectionnels sur une jambe": {
+    rel: true, tall: true, hot: [['shin', 0.6, 0.98, 0, 0, 7]], arrows: [[60, -36, 140, -36], [140, -26, 60, -26]],
+    poses: [
+      { ...ONE_LEG, h: [84, 68], t: 8, n: [86, 132, 0], f: [74, 104, 120] },
+      { ...ONE_LEG, h: [100, 52], t: 6, n: [104, 118, 40], f: [90, 92, 120] },
+      { ...ONE_LEG, h: [118, 68], t: 8, n: [120, 132, 0], f: [108, 104, 120] },
+    ],
+  },
+  "Rotation du buste sur une jambe": {
+    view: 'front', rel: true, hot: [['torso', 0.2, 0.7], ['shin', 0.7, 0.98, 0, 0, 7]], arrows: [[70, -9, 140, -9]],
+    poses: [
+      { ...FRONT, n: [99, 132, 100], f: [118, 104, 80], a: [-34, 12], b: [-26, 14] },
+      { ...FRONT, n: [99, 132, 100], f: [118, 104, 80], a: [26, 14], b: [34, 12] },
     ],
   },
 }

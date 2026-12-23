@@ -1,13 +1,13 @@
-/** Boutons qui ouvrent les gammes ou la respiration (bibliothèque, page d'une séance). */
+/** Boutons qui ouvrent les gammes, la proprioception ou la respiration (bibliothèque, page d'une séance). */
 
 import { Play, Wind } from 'lucide-react'
 import { useState } from 'react'
 
 import { MobilityPanel } from '../mobility/MobilityPanel'
-import { DRILLS_KIND } from '../mobility/routineKind'
+import { DRILLS_KIND, PROPRIOCEPTION_KIND, type RoutineKind } from '../mobility/routineKind'
 
 import { BreathingPanel } from './BreathingPanel'
-import { fetchBreathing, fetchDrills, type BreathingContent, type DrillRoutine } from './routinesApi'
+import { fetchBreathing, fetchDrills, fetchProprioception, type BreathingContent, type DrillRoutine } from './routinesApi'
 
 const OUTLINE = 'inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-surface-hover)]'
 
@@ -21,6 +21,24 @@ export function DrillsButton({ routine, label = 'Faire ces gammes', className = 
   label?: string
   className?: string
 }) {
+  return <GuidedRoutineButton routine={routine} label={label} className={className} load={fetchDrills} kind={DRILLS_KIND} />
+}
+
+export function ProprioceptionButton({ routine, label = 'Faire cette séance', className = 'mt-3' }: {
+  routine: string
+  label?: string
+  className?: string
+}) {
+  return <GuidedRoutineButton routine={routine} label={label} className={className} load={fetchProprioception} kind={PROPRIOCEPTION_KIND} />
+}
+
+function GuidedRoutineButton({ routine, label, className, load, kind }: {
+  routine: string
+  label: string
+  className: string
+  load: () => Promise<{ routines: DrillRoutine[] }>
+  kind: RoutineKind
+}) {
   const [routines, setRoutines] = useState<DrillRoutine[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const found = routines?.find(item => item.key === routine || item.name === routine)
@@ -31,7 +49,7 @@ export function DrillsButton({ routine, label = 'Faire ces gammes', className = 
         type="button"
         aria-haspopup="dialog"
         className={`${OUTLINE} ${className}`}
-        onClick={() => { setError(null); fetchDrills().then(data => setRoutines(data.routines)).catch(reason => setError(failure(reason))) }}
+        onClick={() => { setError(null); load().then(data => setRoutines(data.routines)).catch(reason => setError(failure(reason))) }}
       >
         <Play className="h-4 w-4" aria-hidden="true" />{label}
       </button>
@@ -41,7 +59,7 @@ export function DrillsButton({ routine, label = 'Faire ces gammes', className = 
           routines={routines}
           initial={found.key}
           changeSeconds={found.change_seconds}
-          kind={DRILLS_KIND}
+          kind={kind}
           onClose={() => setRoutines(null)}
         />
       )}

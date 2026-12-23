@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { breathAt, totalCycles } from './breathingSteps'
-import { BreathingButton, DrillsButton } from './RoutineButtons'
+import { BreathingButton, DrillsButton, ProprioceptionButton } from './RoutineButtons'
 import type { BreathingExercise } from './routinesApi'
 
 const square: BreathingExercise = {
@@ -47,5 +47,18 @@ describe('respiration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Gammes de fin d’échauffement' }))
     expect(await screen.findByText('Gammes classiques')).toBeTruthy()
     expect(screen.getByText(/ligne droite plate de 20 à 30 m/)).toBeTruthy()
+  })
+
+  it('ouvre une séance de proprioception de la bibliothèque', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ routines: [{
+      key: 'basics', name: 'Équilibre de base', focus: 'Pour commencer.', minutes: 9, change_seconds: 15,
+      exercises: [{ name: 'Équilibre sur une jambe', sets: 2, reps: '30 s par jambe', how: 'Pieds nus.', avoid: 'Genou verrouillé.', breath: 'Respire.' }],
+    }] })))
+    vi.stubGlobal('fetch', fetchMock)
+    render(<ProprioceptionButton routine="Équilibre de base" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Faire cette séance' }))
+    expect(await screen.findByText('Équilibre de base')).toBeTruthy()
+    expect(fetchMock.mock.calls[0]).toEqual(['/api/coach/proprioception'])
+    expect(screen.getByText(/près d’un mur ou d’une chaise/)).toBeTruthy()
   })
 })

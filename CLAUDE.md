@@ -1117,6 +1117,13 @@ bash ./scripts/maintenance/shellcheck.sh
    « en erreur », oubliée au retour à la normale (état dans `data/notifications/server-health-alerts.json`, isolé par `conftest.py`) ;
    portée par la tâche COROS des 15 min, sans appel réseau (BRouter et systemctl des tâches ne sont pas relus).
 
+141. ✅ Proprioception (version 1.60.0, demande de l'athlète) : trois séances guidées de 9 à 11 min, sans matériel (`coaching/proprioception.py` :
+   « Équilibre de base », « Chevilles de trail » avec coussin ou serviette, « Proprioception avancée » ; 5 exercices chacune, tenus par jambe, 15 s pour
+   changer), `GET /api/coach/proprioception` (`api/coaching/guided_routines.py`, consigne de souffle `PROPRIOCEPTION_BREATH`), famille « Proprioception »
+   (sigle PR) de la bibliothèque, bouton `ProprioceptionButton` (`routines/RoutineButtons.tsx`, même écran que les gammes, `PROPRIOCEPTION_KIND`).
+   **Facultatives, hors charge, hors programme, rien d'enregistré**, jamais proposées par le coach. 14 dessins ajoutés à `drawings.ts` (cheville en
+   orange, coussin `cushion`), vérifiés à l'œil ; `tests/test_exercise_drawings.py` couvre aussi ces exercices.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

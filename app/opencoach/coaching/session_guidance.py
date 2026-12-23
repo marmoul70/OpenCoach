@@ -1273,9 +1273,8 @@ def _build_long_endurance(
             "musculaire, énergétique et mentale."
         ),
         terrain_recommendation=(
-            "Terrain représentatif de la pratique de l'athlète. "
-            "Pour un trailer, privilégier progressivement le relief "
-            "et la technicité utiles à ses objectifs."
+            "Un terrain proche de celui de ta prochaine course : en trail, "
+            "du relief et des sentiers techniques, petit à petit."
         ),
         preparation=(
             (

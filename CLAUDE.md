@@ -1124,6 +1124,14 @@ bash ./scripts/maintenance/shellcheck.sh
    **Facultatives, hors charge, hors programme, rien d'enregistré**, jamais proposées par le coach. 14 dessins ajoutés à `drawings.ts` (cheville en
    orange, coussin `cushion`), vérifiés à l'œil ; `tests/test_exercise_drawings.py` couvre aussi ces exercices.
 
+142. ✅ Audit du coach (version 1.60.1, 2026-12-23, saison simulée sur copie). **Renforcement dosé au temps réel** (`strength_minutes` dans
+   `prescription/strength.py` : 4 min de mise en route, chaque série = effort + 75 s de récupération comme la séance guidée) : une séance de 20 min
+   avait 5 exercices à 3–4 séries (40 min en vrai) ; on retire des exercices, puis des séries (2 exercices × 2 séries au moins), la série en plus
+   de la 3e semaine seulement si elle tient. **Semaine raccourcie** (semaine manquée −10 %, garde-fou de progression) : `make_room_for_long_run`
+   (`sessions/duration/allocator.py`, appelé par `generation/service.py`) retire une séance (2e qualité, puis footing…, ordre du point 48) quand les
+   minimums des autres laissent moins de 70 % de sa durée à la sortie longue (avant : 60 min au lieu de 108). Eau d'une sortie longue par temps
+   froid : fourchette jamais à l'envers (« 1,1 à 1,0 L ») ; terrain de la sortie longue au « tu ».
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

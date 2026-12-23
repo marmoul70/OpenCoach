@@ -21,6 +21,7 @@ from opencoach.planning.stimulus.training import (
 from opencoach.planning.sessions.duration.warmup import with_room_for_warmup
 from opencoach.planning.sessions.duration import (
     allocate_session_durations,
+    make_room_for_long_run,
 )
 from opencoach.planning.weekly.schedule_types import (
     Weekday,
@@ -78,6 +79,20 @@ class WeeklyTrainingGenerationService:
             envelope,
             session_slots=tuple(
                 with_room_for_warmup(slot) for slot in envelope.session_slots
+            ),
+        )
+
+        # Semaine raccourcie : une séance en moins plutôt qu'une sortie longue
+        # écrasée par les durées minimales des autres.
+        envelope = replace(
+            envelope,
+            session_slots=make_room_for_long_run(
+                slots=envelope.session_slots,
+                target_load=envelope.target_load or 0.0,
+                reference_weekly_duration_minutes=envelope.target_duration_minutes,
+                long_endurance_reference_minutes=(
+                    envelope.long_endurance_reference_minutes
+                ),
             ),
         )
 

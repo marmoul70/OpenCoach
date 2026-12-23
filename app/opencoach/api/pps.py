@@ -1,15 +1,17 @@
 """Profil sportif → PPS : numéro, date de délivrance, validité."""
 
-from datetime import date
+from datetime import date, datetime, timezone
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
-from opencoach.database.models import AthleteProfile, BudgetEntry
+from opencoach.database.models import AthleteProfile, BudgetEntry, PpsCertificate
 from opencoach.database.session import get_db
 from opencoach.planning.pps import PPS_PRICE_CENTS, PPS_URL
 from opencoach.services.pps import paris_today, state_for
@@ -23,6 +25,12 @@ class PpsRace(BaseModel):
     date: date
 
 
+class CertificateInfo(BaseModel):
+    file_name: str
+    content_type: str
+    size_bytes: int
+
+
 class PpsResponse(BaseModel):
     number: str | None
     issued_on: date
@@ -31,6 +39,7 @@ class PpsResponse(BaseModel):
     status: str
     uncovered_races: list[PpsRace]
     renew_url: str = PPS_URL
+    certificate: CertificateInfo | None = None
 
 
 class PpsInput(BaseModel):
@@ -82,6 +91,32 @@ def _profile(db: Session, athlete_profile_id: UUID) -> AthleteProfile:
     return profile
 
 
+MAX_CERTIFICATE_BYTES = 8 * 1024 * 1024
+# Le type se lit dans les premiers octets, jamais dans le nom ni l'en-tête envoyés.
+_SIGNATURES = (
+    (b"%PDF-", "application/pdf"),
+    (b"\x89PNG\r\n\x1a\n", "image/png"),
+    (b"\xff\xd8\xff", "image/jpeg"),
+)
+
+
+def certificate_type(data: bytes) -> str | None:
+    for signature, content_type in _SIGNATURES:
+        if data.startswith(signature):
+            return content_type
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _certificate_info(db: Session, athlete_profile_id: UUID) -> CertificateInfo | None:
+    row = db.execute(
+        select(PpsCertificate.file_name, PpsCertificate.content_type, PpsCertificate.size_bytes)
+        .where(PpsCertificate.athlete_profile_id == athlete_profile_id)
+    ).first()
+    return CertificateInfo(file_name=row.file_name, content_type=row.content_type, size_bytes=row.size_bytes) if row else None
+
+
 def _response(db: Session, profile: AthleteProfile) -> PpsResponse | None:
     state = state_for(db, profile, paris_today())
     if state is None:
@@ -93,6 +128,7 @@ def _response(db: Session, profile: AthleteProfile) -> PpsResponse | None:
         days_left=state.days_left,
         status=state.status,
         uncovered_races=[PpsRace(id=race.id, name=race.name, date=race.date) for race in state.uncovered],
+        certificate=_certificate_info(db, profile.id),
     )
 
 
@@ -134,4 +170,71 @@ def delete_pps(
     profile.pps_number = None
     profile.pps_issued_on = None
     profile.pps_alerts_sent = None
+    certificate = db.get(PpsCertificate, profile.id)
+    if certificate is not None:
+        db.delete(certificate)
     db.commit()
+
+
+@router.put("/certificate", response_model=CertificateInfo)
+async def put_certificate(
+    request: Request,
+    file_name: str = Query(default="certificat-pps.pdf", max_length=255),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> CertificateInfo:
+    """Certificat envoyé brut (PDF, PNG, JPEG ou WebP, 8 Mo au plus)."""
+
+    profile = _profile(db, athlete_profile_id)
+    if profile.pps_issued_on is None:
+        raise HTTPException(status_code=409, detail="Ajoute d'abord ton PPS.")
+    data = await request.body()
+    if len(data) > MAX_CERTIFICATE_BYTES:
+        raise HTTPException(status_code=413, detail="Fichier trop lourd (8 Mo au plus).")
+    content_type = certificate_type(data)
+    if content_type is None:
+        raise HTTPException(status_code=415, detail="Envoie un PDF ou une image (PNG, JPEG, WebP).")
+    name = file_name.replace("/", "_").replace("\\", "_").strip() or "certificat-pps"
+    certificate = db.get(PpsCertificate, profile.id)
+    if certificate is None:
+        certificate = PpsCertificate(athlete_profile_id=profile.id)
+        db.add(certificate)
+    certificate.file_name = name
+    certificate.content_type = content_type
+    certificate.size_bytes = len(data)
+    certificate.data = data
+    certificate.uploaded_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    db.commit()
+    return CertificateInfo(file_name=name, content_type=content_type, size_bytes=len(data))
+
+
+@router.get("/certificate")
+def get_certificate(
+    download: bool = Query(default=False),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> Response:
+    certificate = db.get(PpsCertificate, athlete_profile_id)
+    if certificate is None:
+        raise HTTPException(status_code=404, detail="Aucun certificat.")
+    disposition = "attachment" if download else "inline"
+    return Response(
+        content=certificate.data,
+        media_type=certificate.content_type,
+        headers={
+            "Content-Disposition": f"{disposition}; filename*=UTF-8''{quote(certificate.file_name)}",
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.delete("/certificate", status_code=204)
+def delete_certificate(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> None:
+    certificate = db.get(PpsCertificate, athlete_profile_id)
+    if certificate is not None:
+        db.delete(certificate)
+        db.commit()

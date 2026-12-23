@@ -8,6 +8,7 @@ export interface Pps {
   status: 'valid' | 'soon' | 'expired'
   uncovered_races: { id: string; name: string; date: string }[]
   renew_url: string
+  certificate: { file_name: string; content_type: string; size_bytes: number } | null
 }
 
 export function longDate(iso: string): string {
@@ -34,4 +35,9 @@ export function ppsCountdown(pps: Pps): string {
 export function ppsRemaining(pps: Pps): number {
   const total = (new Date(`${pps.expires_on}T12:00:00`).getTime() - new Date(`${pps.issued_on}T12:00:00`).getTime()) / 86_400_000 + 1
   return Math.max(0, Math.min(1, (pps.days_left + 1) / total))
+}
+
+export function fileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} Ko`
+  return `${(bytes / 1024 / 1024).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`
 }

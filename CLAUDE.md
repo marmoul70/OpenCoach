@@ -1173,6 +1173,9 @@ bash ./scripts/maintenance/shellcheck.sh
    seule fois) : un mois et une semaine avant la fin, à l'expiration (si récente), course à 60 jours ou moins après la fin. Un PPS ajouté ou
    « J'ai mon nouveau PPS » (`renewal`) = dépense libre de 5 € dans Budget (catégorie Courses) ; corriger la date déplace la dépense.
    Carte `profile/pps/PpsCard.tsx`, formulaire en `PanelForm`.
+   1.65.0 (demande de l'athlète) : numéro en grand, sélectionnable, bouton « Copier » ; certificat PDF ou photo en base (table `pps_certificates`,
+   migration `f6d8a0c2e4b7`, une ligne par athlète, 8 Mo au plus, type lu dans les premiers octets), `PUT/GET/DELETE /api/profile/pps/certificate`
+   (envoi brut, `?download=true` = pièce jointe), retiré avec le PPS ; gardé hors ligne par le service worker (préfixe `/api/profile`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

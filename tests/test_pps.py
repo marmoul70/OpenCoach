@@ -148,3 +148,49 @@ def test_route_et_depense_de_5_euros():
         # Les dépenses restent dans Budget.
         assert len(expenses()) == 2
     engine.dispose()
+
+
+def test_certificat_televerse_puis_telecharge():
+    from opencoach.api.app import create_app
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id
+    from opencoach.database.models import PpsCertificate
+    from opencoach.database.session import get_db
+
+    engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        _, profile = _athlete(session, None)
+        app = create_app()
+        app.dependency_overrides[get_db] = lambda: session
+        app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile.id
+        client = TestClient(app)
+        pdf = b"%PDF-1.7\n" + b"x" * 100
+
+        # Pas de PPS : pas de certificat.
+        assert client.put("/api/profile/pps/certificate", content=pdf).status_code == 409
+        client.put("/api/profile/pps", json={"issued_on": "2026-03-10"})
+        assert client.put("/api/profile/pps/certificate", content=b"<html>").status_code == 415
+
+        saved = client.put("/api/profile/pps/certificate?file_name=mon pps.pdf", content=pdf)
+        assert saved.json() == {"file_name": "mon pps.pdf", "content_type": "application/pdf", "size_bytes": len(pdf)}
+        assert client.get("/api/profile/pps").json()["certificate"]["file_name"] == "mon pps.pdf"
+
+        file = client.get("/api/profile/pps/certificate?download=true")
+        assert file.content == pdf
+        assert file.headers["content-type"] == "application/pdf"
+        assert file.headers["content-disposition"] == "attachment; filename*=UTF-8''mon%20pps.pdf"
+        assert client.get("/api/profile/pps/certificate").headers["content-disposition"].startswith("inline")
+
+        # Une photo remplace le PDF.
+        jpeg = b"\xff\xd8\xff\xe0" + b"y" * 50
+        assert client.put("/api/profile/pps/certificate?file_name=photo.jpg", content=jpeg).json()["content_type"] == "image/jpeg"
+        assert len(session.scalars(select(PpsCertificate)).all()) == 1
+
+        assert client.delete("/api/profile/pps/certificate").status_code == 204
+        assert client.get("/api/profile/pps/certificate").status_code == 404
+
+        # Retirer le PPS retire aussi son certificat.
+        client.put("/api/profile/pps/certificate", content=pdf)
+        client.delete("/api/profile/pps")
+        assert session.scalars(select(PpsCertificate)).all() == []
+    engine.dispose()

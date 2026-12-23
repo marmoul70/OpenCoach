@@ -63,6 +63,7 @@ from opencoach.database.repositories.sql_training_session_validation import (
 from opencoach.database.session import get_db
 from opencoach.planning.sessions.prescription.exercise_guide import guide_for
 from opencoach.planning.sessions.prescription.strength import parse_strength_exercises
+from opencoach.coaching.warmups import strength_warmup_payload
 from opencoach.coaching.breathing import strength_breath
 from opencoach.coaching.drills import drills_for
 from opencoach.schemas.training_session import (
@@ -801,7 +802,8 @@ def get_training_session_guidance(
             for item in advice
         ],
         brief=brief,
-        exercises=_strength_exercises(session),
+        exercises=(exercises := _strength_exercises(session)),
+        warmup_exercises=strength_warmup_payload([item.name for item in exercises]) if exercises else [],
         drills=drills_for(
             session.type, trail="trail" in (session.sport_type or "").lower()
         ),

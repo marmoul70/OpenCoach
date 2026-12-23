@@ -199,9 +199,14 @@ function SessionDetail({ family, session, preferences, onChange }: {
           <span key={phase} className="rounded-full bg-[var(--oc-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--oc-accent)]">{phase}</span>
         ))}
       </div>
+      {session.start_note && <p className="rounded-[14px] bg-[var(--oc-surface-muted)] p-3 text-[14px] leading-snug text-[var(--oc-text-secondary)]">{session.start_note}</p>}
+      {session.warmup && session.warmup.length > 0 && <StepBlock title="Échauffement" lines={session.warmup} />}
+      {(session.warmup?.length || session.cooldown?.length) ? <h3 className="text-[15px] font-bold text-[var(--oc-text)]">La séance</h3> : null}
       {session.exercises && session.exercises.length > 0
         ? <ExerciseList exercises={session.exercises} preferences={preferences} onChange={onChange} />
         : session.example && <p className="text-[15px] leading-[1.6] text-[var(--oc-text)]">{session.example}</p>}
+      {session.effort && <p className="text-[15px] leading-[1.55] text-[var(--oc-accent)]">{session.effort}</p>}
+      {session.cooldown && session.cooldown.length > 0 && <StepBlock title="Retour au calme" lines={session.cooldown} />}
       {family.key === 'mobility' && <MobilityButton name={session.name} />}
       {family.key === 'drills' && <DrillsButton routine={session.name} />}
       {family.key === 'proprioception' && <ProprioceptionButton routine={session.name} />}
@@ -215,6 +220,24 @@ function SessionDetail({ family, session, preferences, onChange }: {
       )}
       <p className="text-[14px] leading-snug text-[var(--oc-muted)]">{family.description}</p>
     </div>
+  )
+}
+
+
+/** Échauffement ou retour au calme : une ligne par étape, dans l'ordre. */
+function StepBlock({ title, lines }: { title: string, lines: string[] }) {
+  return (
+    <section>
+      <h3 className="text-[15px] font-bold text-[var(--oc-text)]">{title}</h3>
+      <ol className="mt-1.5 space-y-1.5">
+        {lines.map((line, index) => (
+          <li key={line} className="flex gap-2.5 text-[15px] leading-[1.5] text-[var(--oc-text-secondary)]">
+            <span aria-hidden="true" className="mt-[3px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[13px] font-bold text-[var(--oc-accent)]">{index + 1}</span>
+            <span className="min-w-0">{line}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 

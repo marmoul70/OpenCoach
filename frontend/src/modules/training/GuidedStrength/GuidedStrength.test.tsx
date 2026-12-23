@@ -130,4 +130,30 @@ describe('Renforcement guidé', () => {
     expect(screen.getByText('D’après toutes les séries prévues.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Partager l’image' })).toBeTruthy()
   })
+
+  it('l’échauffement s’enchaîne avant la première série, et peut se passer', () => {
+    const warmup = [
+      { name: 'Montées de genoux', sets: 1, reps: '30 s', how: 'Sur place.', avoid: null },
+      { name: 'Squat au poids du corps', sets: 1, reps: '10', how: null, avoid: null },
+    ]
+    render(<GuidedStrengthButton session={session} exercises={exercises} warmup={warmup} onComplete={vi.fn()} />)
+    click('Lancer la séance guidée')
+    expect(screen.getByText('Échauffement · exercice 1 sur 2')).toBeTruthy()
+    click('Démarrer le chrono')
+    wait(30)
+    // 10 s pour passer à l'exercice suivant.
+    expect(screen.getByText('Enchaîne')).toBeTruthy()
+    wait(10)
+    expect(screen.getByText('Échauffement · exercice 2 sur 2')).toBeTruthy()
+    click('C’est fait')
+    expect(screen.getByText('Série 1 sur 3 · exercice 1 sur 2')).toBeTruthy()
+    cleanup()
+
+    // Une séance reprise ne refait pas l'échauffement ; sinon on peut le passer.
+    window.localStorage.clear()
+    render(<GuidedStrengthButton session={session} exercises={exercises} warmup={warmup} onComplete={vi.fn()} />)
+    click('Lancer la séance guidée')
+    click('Passer l’échauffement')
+    expect(screen.getByText('Série 1 sur 3 · exercice 1 sur 2')).toBeTruthy()
+  })
 })

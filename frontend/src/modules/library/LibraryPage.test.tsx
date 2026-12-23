@@ -9,7 +9,10 @@ vi.mock('./libraryApi', () => ({
   fetchSessionLibrary: vi.fn(async () => [
     {
       key: 'sv1', title: 'Seuil 1 (SV1) — endurance active', description: 'Une semaine sur deux.',
-      sessions: [{ name: 'Seuil 1 long', preferable: true, phases: ['Base'], example: 'Exemple en 50 min : 2 × 15 min / récupération 3 min.' }],
+      sessions: [{
+        name: 'Seuil 1 long', preferable: true, phases: ['Base'], example: 'Exemple en 50 min : 2 × 15 min / récupération 3 min.',
+        warmup: ['14 min de footing très facile', '2 accélérations de 15 s'], cooldown: ['8 min de footing très facile'], effort: 'Vers 75 % de ta VMA.',
+      }],
     },
     {
       key: 'strength_body', title: 'Renforcement tronc, haut du corps, corps entier', description: 'Alternance.',
@@ -45,6 +48,18 @@ describe('LibraryPage', () => {
     const guide = await screen.findByRole('dialog', { name: 'Rowing élastique' })
     expect(guide.textContent).toContain('Serre les omoplates.')
     expect(guide.textContent).toContain('Arrondir le dos.')
+  })
+
+  it('une séance de course montre échauffement, travail et retour au calme', async () => {
+    render(<LibraryPage />)
+    await screen.findByText('Seuil 1 long')
+    fireEvent.click(screen.getAllByRole('button', { name: /Seuil 1 long/ })[0])
+    const panel = await screen.findByRole('dialog', { name: 'Seuil 1 long' })
+    expect(within(panel).getByRole('heading', { name: 'Échauffement' })).toBeTruthy()
+    expect(within(panel).getByText('2 accélérations de 15 s')).toBeTruthy()
+    expect(within(panel).getByRole('heading', { name: 'La séance' })).toBeTruthy()
+    expect(within(panel).getByText('Vers 75 % de ta VMA.')).toBeTruthy()
+    expect(within(panel).getByRole('heading', { name: 'Retour au calme' })).toBeTruthy()
   })
 
   it('cherche dans toutes les familles', async () => {

@@ -106,6 +106,7 @@ export function GymButton({ session, label = 'Lancer la séance guidée', classN
           sessionId={`gym:${found.key}`}
           title={found.name}
           exercises={found.exercises}
+          warmup={found.warmup ?? []}
           canComplete={false}
           pace={GYM_PACE}
           onComplete={async () => undefined}

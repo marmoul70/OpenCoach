@@ -117,6 +117,8 @@ export interface SessionGuidance {
 
   /** Renforcement détaillé : ouvre le mode guidé. */
   exercises?: StrengthExercise[]
+  /** Échauffement guidé, enchaîné avant les exercices. */
+  warmup_exercises?: StrengthExercise[]
 
   /** Gammes de la fin d'échauffement (clé de `/api/coach/drills`). */
   drills?: string | null

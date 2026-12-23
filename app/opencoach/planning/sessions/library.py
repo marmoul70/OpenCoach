@@ -9,13 +9,14 @@ disponible).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from opencoach.coaching.breathing import BREATHING_EXERCISES, RUNNING_TIPS
 from opencoach.coaching.drills import DRILL_ROUTINES
 from opencoach.coaching.gym_sessions import GYM_SESSIONS
 from opencoach.coaching.mobility import ROUTINES
 from opencoach.coaching.proprioception import PROPRIOCEPTION_ROUTINES
+from opencoach.coaching.warmups import EASY_START, running_cooldown, running_warmup, strength_warmup
 from opencoach.planning.sessions.generators import deterministic
 from opencoach.planning.sessions.prescription import intervals as iv
 from opencoach.planning.sessions.prescription import strength as st
@@ -55,6 +56,13 @@ class LibrarySession:
     # Le moteur fait tourner cette séance : on peut la mettre en favori
     # ou l'éviter (préférence enregistrée sous ``name``).
     preferable: bool = False
+    # Échauffement et retour au calme détaillés, une ligne par étape.
+    warmup: tuple[str, ...] = ()
+    cooldown: tuple[str, ...] = ()
+    # Séance d'une traite : un conseil de départ au lieu d'un échauffement.
+    start_note: str | None = None
+    # Comment courir le travail : allure et sensation.
+    effort: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -129,7 +137,7 @@ def _strength_sessions(library: dict, title: str) -> tuple[LibrarySession, ...]:
     )
 
 
-def build_session_library() -> tuple[LibraryFamily, ...]:
+def _catalogue() -> tuple[LibraryFamily, ...]:
     base, dev = ("Base",), ("Développement", "Spécifique")
     long_runs = [
         LibrarySession(name=text.rstrip("."), phases=(PHASE_LABELS[phase],), example="", preferable=True)
@@ -354,3 +362,54 @@ def build_session_library() -> tuple[LibraryFamily, ...]:
         ),
     )
 
+
+
+# Type de séance du moteur dont chaque famille de course reprend l'échauffement.
+_RUNNING_TYPES = {
+    "sv1": "aerobic_endurance",
+    "sv2": "threshold",
+    "vo2max": "vo2max",
+    "uphill": "uphill_strength",
+    "downhill": "downhill_specificity",
+    "long": "long_endurance",
+}
+_STRENGTH_FAMILIES = frozenset({"strength_legs", "strength_body", "gym"})
+
+# Mêmes repères que le moteur (allures du point 57).
+_EFFORT = {
+    "sv1": "Vers 75 % de ta VMA : tu peux encore parler par phrases courtes. Régulier du début à la fin.",
+    "sv2": "Vers 84,5 % de ta VMA, l'allure tenue une heure en course : soutenu mais contrôlé, jamais à fond.",
+    "vo2max": "À ta VMA : la dernière répétition doit être aussi rapide que la première. Récupère en trottinant.",
+    "uphill": "À l'effort plutôt qu'à l'allure : petits pas, buste droit, bras actifs. Redescends en trottinant ou en marchant.",
+    "downhill": "Petits pas rapides, regard loin devant, buste légèrement penché vers l'avant : laisse rouler sans freiner.",
+    "long": "Facile et régulier : tu dois finir avec l'envie de continuer. Bois et mange avant d'avoir soif ou faim.",
+}
+
+
+def _with_warmup(family: LibraryFamily, session: LibrarySession) -> LibrarySession:
+    if family.key == "easy":
+        if session.name == "Activation avant course":
+            return replace(
+                session,
+                warmup=running_warmup("pre_race_activation"),
+                cooldown=running_cooldown("pre_race_activation"),
+            )
+        return replace(session, start_note=EASY_START)
+    if family.key in _RUNNING_TYPES:
+        kind = _RUNNING_TYPES[family.key]
+        return replace(
+            session, warmup=running_warmup(kind), cooldown=running_cooldown(kind), effort=_EFFORT[family.key],
+        )
+    if family.key in _STRENGTH_FAMILIES and session.exercises:
+        names = [exercise.name for exercise in session.exercises]
+        return replace(session, warmup=tuple(item.label for item in strength_warmup(names)))
+    return session
+
+
+def build_session_library() -> tuple[LibraryFamily, ...]:
+    """Catalogue, chaque séance avec son échauffement détaillé."""
+
+    return tuple(
+        replace(family, sessions=tuple(_with_warmup(family, session) for session in family.sessions))
+        for family in _catalogue()
+    )

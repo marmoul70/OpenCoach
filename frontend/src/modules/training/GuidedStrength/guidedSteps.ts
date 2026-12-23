@@ -14,9 +14,20 @@ export interface GuidedPace {
   restLabel?: string
   readyLabel?: string
   doneText?: string
+  /** Bouton d'une étape à répétitions quand il n'y a qu'une série. */
+  stepDoneLabel?: string
 }
 
 export const STRENGTH_PACE: GuidedPace = { restSeconds: REST_SECONDS, flowing: false }
+
+/** Échauffement enchaîné : 10 s pour passer à l'exercice suivant. */
+export const WARMUP_PACE: GuidedPace = {
+  restSeconds: 10,
+  flowing: true,
+  restLabel: 'Enchaîne',
+  readyLabel: 'C’est parti',
+  stepDoneLabel: 'C’est fait',
+}
 
 const MAX_AGE_MS = 6 * 3600 * 1000
 

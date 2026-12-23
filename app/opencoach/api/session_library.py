@@ -30,6 +30,10 @@ def get_session_library() -> dict:
                         "phases": list(session.phases),
                         "example": session.example,
                         "preferable": session.preferable,
+                        "warmup": list(session.warmup),
+                        "cooldown": list(session.cooldown),
+                        "start_note": session.start_note,
+                        "effort": session.effort,
                         "exercises": [
                             {"name": item.name, "label": item.label, "how": item.how, "avoid": item.avoid}
                             for item in session.exercises

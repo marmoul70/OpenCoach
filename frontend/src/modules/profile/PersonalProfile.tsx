@@ -34,7 +34,7 @@ function goTo(path: string) {
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
-function EditButton({ onClick, label, text = 'Modifier', night = false }: { onClick: () => void, label: string, text?: string, night?: boolean }) {
+function EditButton({ onClick, label, text = 'Modifier', night = false, compact = false }: { onClick: () => void, label: string, text?: string, night?: boolean, compact?: boolean }) {
   return (
     <button
       type="button"
@@ -42,7 +42,7 @@ function EditButton({ onClick, label, text = 'Modifier', night = false }: { onCl
       aria-label={label}
       className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition ${night ? 'bg-white/10 text-[#dfe5f3] hover:bg-white/15' : 'border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-accent)] hover:border-[var(--oc-accent)]'}`}
     >
-      <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> {text}
+      <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> <span className={compact ? 'max-sm:sr-only' : ''}>{text}</span>
     </button>
   )
 }
@@ -163,10 +163,10 @@ export function PersonalProfile() {
         <div className="flex items-center gap-4">
           <Avatar firstName={identity.firstName} lastName={identity.lastName} avatar={identity.avatar} size={68} />
           <div className="min-w-0 flex-1">
-            <p className="break-words text-[24px] font-extrabold leading-[1.1] tracking-[-0.035em] lg:text-[30px]">{fullName(identity.firstName, identity.lastName)}</p>
+            <p className="text-[24px] font-extrabold [overflow-wrap:break-word] leading-[1.1] tracking-[-0.035em] lg:text-[30px]">{fullName(identity.firstName, identity.lastName)}</p>
             {subtitle && <p className="mt-1 text-[14px] text-[#c3cce4]">{subtitle}</p>}
           </div>
-          <span className="self-start"><EditButton onClick={() => setPanel('identity')} label="Modifier ton identité et ta photo" night /></span>
+          <span className="self-start"><EditButton onClick={() => setPanel('identity')} label="Modifier ton identité et ta photo" night compact /></span>
         </div>
         <BirthdayLine birthDate={identity.birthDate} firstName={identity.firstName} notified={notified} />
         {figures.length > 0 && (

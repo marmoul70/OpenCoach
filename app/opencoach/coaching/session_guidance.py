@@ -1726,12 +1726,11 @@ def _build_supplementary(
     return SessionGuidance(
         session_type=session.type,
         objective=(
-            "Documenter une activité supplémentaire réalisée "
-            "en dehors de la planification principale."
+            "Séance faite en plus du programme."
         ),
         coach_rationale=(
-            "OpenCoach prend cette activité en compte pour comprendre "
-            "la charge totale réellement réalisée."
+            "Elle compte dans ta charge de la semaine, sans changer "
+            "ce que le coach a prévu."
         ),
         terrain_recommendation="Selon l'activité réalisée.",
         preparation=(),

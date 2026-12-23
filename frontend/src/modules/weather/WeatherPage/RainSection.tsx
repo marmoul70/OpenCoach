@@ -44,7 +44,7 @@ export function RainSection({ hours, now = new Date().getHours(), sun }: { hours
         </div>
         <div className="rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2">
           <dt className="text-[13px] text-[var(--oc-muted)]">Au sec ensuite</dt>
-          <dd className="truncate text-[15px] font-bold text-[var(--oc-text)]" title={dryWindow}>{shortWindow(dryWindow)}</dd>
+          <dd className="text-[15px] font-bold leading-tight text-[var(--oc-text)]" title={dryWindow}>{shortWindow(dryWindow)}</dd>
         </div>
       </dl>
 

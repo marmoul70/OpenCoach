@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useState,
@@ -23,13 +25,9 @@ import {
   restoreInitialBackup,
 } from './api'
 
-import {
-  CreateAccountPage,
-} from './CreateAccountPage'
-
-import {
-  LoginPage,
-} from './LoginPage'
+// Écrans de connexion chargés seulement quand il faut se connecter.
+const CreateAccountPage = lazy(() => import('./CreateAccountPage').then(module => ({ default: module.CreateAccountPage })))
+const LoginPage = lazy(() => import('./LoginPage').then(module => ({ default: module.LoginPage })))
 
 
 type AuthState =
@@ -176,32 +174,36 @@ export function AuthGate({
       === 'create-account'
     ) {
       return (
-        <CreateAccountPage
-          onBackToLogin={() => {
-            setNeedsSetup(false)
-            setAuthView('login')
-          }}
-        />
+        <Suspense fallback={<OpenCoachLoadingScreen />}>
+          <CreateAccountPage
+            onBackToLogin={() => {
+              setNeedsSetup(false)
+              setAuthView('login')
+            }}
+          />
+        </Suspense>
       )
     }
 
     return (
-      <LoginPage
-        onAuthenticated={() => {
-          setState(
-            'authenticated',
-          )
-        }}
-        onCreateAccount={
-          needsSetup
-            ? () => {
-                setAuthView(
-                  'create-account',
-                )
-              }
-            : undefined
-        }
-      />
+      <Suspense fallback={<OpenCoachLoadingScreen />}>
+        <LoginPage
+          onAuthenticated={() => {
+            setState(
+              'authenticated',
+            )
+          }}
+          onCreateAccount={
+            needsSetup
+              ? () => {
+                  setAuthView(
+                    'create-account',
+                  )
+                }
+              : undefined
+          }
+        />
+      </Suspense>
     )
   }
 

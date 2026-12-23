@@ -2,7 +2,7 @@ import { OfflineBanner } from './modules/pwa/OfflineBanner'
 import { APP_REFRESH_EVENT, syncThemeColor } from './modules/pwa/appGestures'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
-import { BudgetPanel } from './modules/budget/BudgetPanel'
+import { BudgetPanelHost } from './modules/budget/BudgetPanelHost'
 import { CoachIaLauncher } from './modules/coachIa/CoachIaLauncher'
 import {
   useToast,
@@ -531,7 +531,7 @@ function App() {
             </div>
           </Suspense>
 
-          <BudgetPanel />
+          <BudgetPanelHost />
           <CoachIaLauncher />
 
         </div>

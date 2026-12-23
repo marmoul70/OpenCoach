@@ -84,7 +84,7 @@ def test_notification_envoyee_une_fois_et_coupable(db):
     assert send_pps_alerts(db, now=MORNING.replace(hour=13)) == 0
     [notification] = db.scalars(select(Notification)).all()
     assert notification.user_id == user.id
-    assert notification.url == "/profile/sport"
+    assert notification.url == "/profile/documents"
     assert send_pps_alerts(db, now=MORNING.replace(hour=5)) == 0
 
     other, _ = _athlete(db, date(2026, 1, 25))

@@ -43,6 +43,7 @@ export const START_TOPICS: HelpTopic[] = [
       },
     ],
     tips: [
+      'Un panneau se ferme par la croix, en touchant à côté, ou d’un geste : vers la droite pour un panneau latéral, vers le bas pour le menu « Plus ».',
       'Après une semaine sans rien, le programme suivant arrive quand même, un peu plus léger. Après quatre semaines sans aucune activité, il s’arrête : touche « Créer mon programme » quand tu reprends.',
       'Plus ton profil est juste, plus les allures et les durées te correspondent.',
       'Le coach applique des règles fixes : ce n’est pas un avis médical. En cas de douleur ou de doute, consulte.',

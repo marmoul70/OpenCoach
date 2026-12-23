@@ -20,6 +20,7 @@ export type Page =
   | 'feeling'
   | 'profile-personal'
   | 'profile-sport'
+  | 'documents'
   | 'settings'
   | 'races'
   | 'activities'
@@ -52,6 +53,7 @@ const PAGE_PATHS: Record<Page, string> = {
   feeling: '/feeling',
   'profile-personal': '/profile',
   'profile-sport': '/profile/sport',
+  documents: '/profile/documents',
   settings: '/settings',
   races: '/races',
   activities: '/activities',

@@ -74,3 +74,13 @@ class SecretCipher:
             ) from exc
 
         return decrypted.decode()
+
+    def encrypt_bytes(self, value: bytes) -> bytes:
+        """Chiffre un contenu binaire (fichier) ; vide autorisé."""
+        return self._fernet.encrypt(value)
+
+    def decrypt_bytes(self, value: bytes) -> bytes:
+        try:
+            return self._fernet.decrypt(value)
+        except InvalidToken as exc:
+            raise SecretCipherError("Impossible de déchiffrer le document.") from exc

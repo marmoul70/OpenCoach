@@ -14,6 +14,7 @@ const TOPIC_OF_PAGE: Record<Exclude<Page, 'help'>, string> = {
   feeling: 'feeling',
   'profile-personal': 'profile',
   'profile-sport': 'sport',
+  documents: 'documents',
   settings: 'coros',
   races: 'races',
   activities: 'activities',

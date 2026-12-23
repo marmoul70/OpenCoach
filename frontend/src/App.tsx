@@ -54,6 +54,7 @@ const NavigationPage = lazy(() => import('./modules/navigation/NavigationPage').
 const EquipmentPage = lazy(() => import('./modules/equipment/EquipmentPage').then(module => ({ default: module.EquipmentPage })))
 const NutritionPage = lazy(() => import('./modules/nutrition/NutritionPage').then(module => ({ default: module.NutritionPage })))
 const BudgetPage = lazy(() => import('./modules/budget/BudgetPage').then(module => ({ default: module.BudgetPage })))
+const DocumentsPage = lazy(() => import('./modules/documents/DocumentsPage').then(module => ({ default: module.DocumentsPage })))
 const RemindersPage = lazy(() => import('./modules/reminders/RemindersPage').then(module => ({ default: module.RemindersPage })))
 const LibraryPage = lazy(() => import('./modules/library/LibraryPage').then(module => ({ default: module.LibraryPage })))
 const AdminPage = lazy(() => import('./modules/admin/AdminPage').then(module => ({ default: module.AdminPage })))
@@ -525,6 +526,7 @@ function App() {
             {page === 'season' && <SeasonReviewPage />}
             {page === 'profile-personal' && <PersonalProfile />}
             {page === 'profile-sport' && <Profile />}
+            {page === 'documents' && <DocumentsPage />}
             {page === 'settings' && <Settings theme={theme} onThemeChange={setTheme} />}
             {page === 'admin' && <AdminPage />}
             {page === 'help' && <HelpPage isAdmin={isAdmin} />}

@@ -12,6 +12,8 @@ import {
   X,
 } from 'lucide-react'
 
+import { attachPanelSwipe } from './panelSwipe'
+
 
 interface SidePanelProps {
   open: boolean
@@ -68,13 +70,11 @@ export function SidePanel({
       null,
     )
 
-  const dragStartRef =
-    useRef<number | null>(
-      null,
-    )
-
   const stackToken =
     useRef<object>({})
+
+  const panelRef = useRef<HTMLElement | null>(null)
+  const closeRef = useRef<() => void>(() => undefined)
 
   useEffect(() => {
     if (!mounted) {
@@ -251,6 +251,13 @@ export function SidePanel({
   }, [])
 
 
+  // Geste de fermeture : vers la droite (panneau latéral) ou vers le bas (volet du bas).
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!mounted || !panel) return
+    return attachPanelSwipe(panel, placement === 'bottom' ? 'y' : 'x', () => closeRef.current())
+  }, [mounted, placement])
+
   function requestClose() {
     if (!visible) {
       return
@@ -291,6 +298,7 @@ export function SidePanel({
   }
 
   const fromBottom = placement === 'bottom'
+  closeRef.current = requestClose
 
 
   return (
@@ -326,6 +334,7 @@ export function SidePanel({
 
 
       <aside
+        ref={panelRef}
         className={[
           (
             fromBottom
@@ -365,13 +374,6 @@ export function SidePanel({
         {fromBottom ? (
           <header
             className="shrink-0 px-4 pb-3 pt-2.5 [touch-action:none]"
-            onTouchStart={event => { dragStartRef.current = event.touches[0].clientY }}
-            onTouchMove={event => {
-              if (dragStartRef.current !== null && event.touches[0].clientY - dragStartRef.current > 40) {
-                dragStartRef.current = null
-                requestClose()
-              }
-            }}
           >
             <span aria-hidden="true" className="mx-auto block h-[5px] w-10 rounded-full bg-[var(--oc-border-strong)]" />
             <div className="mt-2 flex items-center justify-between gap-3">

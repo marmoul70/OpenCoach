@@ -21,6 +21,7 @@ import {
   UserRound,
   Utensils,
   Wallet,
+  FolderLock,
 } from 'lucide-react'
 
 import type { Page, Tab } from '../../app/routes'
@@ -85,6 +86,7 @@ export const GROUPS: MenuGroup[] = [
 export const ACCOUNT_LINKS: MenuItem[] = [
   { page: 'profile-personal', label: 'Profil', shape: { icon: UserRound, fill: 'M12 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10z' } },
   { page: 'profile-sport', label: 'Profil sportif', shape: { icon: HeartPulse, fill: HEART } },
+  { page: 'documents', label: 'Mes documents', shape: { icon: FolderLock, fill: 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' } },
   { page: 'settings', label: 'Réglages', shape: { icon: Settings, fill: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z' } },
 ]
 

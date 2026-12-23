@@ -1165,6 +1165,15 @@ bash ./scripts/maintenance/shellcheck.sh
    1.63.1 : aussi sur la page d'une séance de renfo déjà faite (`FinishedSummary` dans `GuidedStrengthButton.tsx`) : séries réelles gardées sur
    l'appareil à la fin de la séance guidée (`saveFinished`, 12 séances au plus), sinon toutes les séries prévues (`allDone`).
 
+147. ✅ PPS dans le profil sportif (version 1.64.0, demande de l'athlète). Pass Prévention Santé de la FFA : depuis le 15 janvier 2026, **valable
+   12 mois à compter de sa délivrance** (CG de pps.athle.fr ; les « 3 mois » de certains textes officiels sont l'ancienne règle), 5 €, courses
+   illimitées, valable le jour de la course. Colonnes `athlete_profiles.pps_number`, `pps_issued_on`, `pps_alerts_sent` (migration `e4b6d8f0a2c5`),
+   règles pures `planning/pps.py` (fin = veille du même jour un an plus tard, statut, courses prévues après la fin, une alerte à la fois),
+   `services/pps.py`, `GET/PUT/DELETE /api/profile/pps` (`api/pps.py`). Notification type `pps` (9 h–20 h, tâche des 15 min, chaque message une
+   seule fois) : un mois et une semaine avant la fin, à l'expiration (si récente), course à 60 jours ou moins après la fin. Un PPS ajouté ou
+   « J'ai mon nouveau PPS » (`renewal`) = dépense libre de 5 € dans Budget (catégorie Courses) ; corriger la date déplace la dépense.
+   Carte `profile/pps/PpsCard.tsx`, formulaire en `PanelForm`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

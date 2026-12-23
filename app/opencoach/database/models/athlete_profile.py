@@ -188,6 +188,23 @@ class AthleteProfile(Base):
         nullable=True,
     )
 
+    # Pass Prévention Santé (FFA) : numéro, date de délivrance, alertes déjà
+    # envoyées (clés de ``planning/pps.py``, remises à zéro à chaque nouveau PPS).
+    pps_number: Mapped[str | None] = mapped_column(
+        String(40),
+        nullable=True,
+    )
+
+    pps_issued_on: Mapped[date | None] = mapped_column(
+        Date,
+        nullable=True,
+    )
+
+    pps_alerts_sent: Mapped[list[str] | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
     # Nutrition
     carbohydrates_per_hour: Mapped[float | None] = mapped_column(
         Float,

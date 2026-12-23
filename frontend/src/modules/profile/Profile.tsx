@@ -10,6 +10,7 @@ import { useState, type ReactNode } from 'react'
 import { updateAthleteProfile, useAthleteProfile, type AthleteProfile } from '../../core/profile'
 
 import { PaceSuggestionCard } from './PaceSuggestionCard'
+import { PpsCard } from './pps/PpsCard'
 import { ThresholdSuggestionCard, type ThresholdSuggestion } from './Profile/ThresholdSuggestionCard'
 import { workPaces, zoneRange, zoneRows } from './sport/paces'
 import { DAYS, EXPERIENCE } from './sport/labels'
@@ -238,6 +239,7 @@ export function Profile() {
         <div className="space-y-4 lg:space-y-5">
           <WeekCard profile={profile} onEdit={() => setPanel('training')} />
           <BodyCard profile={profile} onEdit={() => setPanel('body')} />
+          <PpsCard />
         </div>
       </div>
 

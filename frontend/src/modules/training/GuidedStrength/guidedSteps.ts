@@ -16,6 +16,12 @@ export interface GuidedPace {
   doneText?: string
   /** Bouton d'une étape à répétitions quand il n'y a qu'une série. */
   stepDoneLabel?: string
+  /** Circuit (HIIT) : un tour = chaque exercice une fois, puis le tour suivant. */
+  circuit?: boolean
+  /** Pause entre deux tours d'un circuit (sinon `restSeconds`). */
+  roundRestSeconds?: number
+  /** Résumé et image à partager en fin de séance, même si elle s'enchaîne. */
+  summary?: boolean
 }
 
 export const STRENGTH_PACE: GuidedPace = { restSeconds: REST_SECONDS, flowing: false }
@@ -66,17 +72,37 @@ function move(state: GuidedState, next: Pick<GuidedState, 'index' | 'phase' | 'e
 }
 
 
-export function buildSteps(exercises: StrengthExercise[]): GuidedStep[] {
-  const steps: GuidedStep[] = []
-  exercises.forEach((exercise, position) => {
+export function buildSteps(exercises: StrengthExercise[], circuit = false): GuidedStep[] {
+  const setsOf = (exercise: StrengthExercise, position: number, set: number): GuidedStep[] => {
     const timed = /^(\d+)\s*s\b/.exec(exercise.reps)
     const seconds = timed ? Number(timed[1]) : null
     const sides: (1 | 2 | null)[] = seconds !== null && / par /.test(exercise.reps) ? [1, 2] : [null]
-    for (let set = 1; set <= exercise.sets; set += 1) {
-      for (const side of sides) steps.push({ exercise: position, set, seconds, side, restAfter: side !== 1 })
+    return sides.map(side => ({ exercise: position, set, seconds, side, restAfter: side !== 1 }))
+  }
+  if (circuit) {
+    const rounds = Math.max(0, ...exercises.map(exercise => exercise.sets))
+    const steps: GuidedStep[] = []
+    for (let set = 1; set <= rounds; set += 1) {
+      exercises.forEach((exercise, position) => { if (set <= exercise.sets) steps.push(...setsOf(exercise, position, set)) })
     }
-  })
-  return steps
+    return steps
+  }
+  return exercises.flatMap((exercise, position) =>
+    Array.from({ length: exercise.sets }, (_, index) => setsOf(exercise, position, index + 1)).flat())
+}
+
+/** Pause après l'étape : plus longue à la fin d'un tour de circuit. */
+function restAfter(index: number, steps: GuidedStep[], pace: GuidedPace): number {
+  const next = steps[index + 1]
+  return pace.circuit && pace.roundRestSeconds !== undefined && next && next.set > steps[index].set
+    ? pace.roundRestSeconds
+    : pace.restSeconds
+}
+
+/** Fin d'un tour de circuit (la pause qui suit est celle entre deux tours). */
+export function endsRound(index: number, steps: GuidedStep[]): boolean {
+  const next = steps[index + 1]
+  return next !== undefined && next.set > steps[index].set && next.exercise <= steps[index].exercise
 }
 
 /** Étape terminée : récupération, autre côté, ou fin de la séance. */
@@ -84,7 +110,10 @@ export function completeStep(state: GuidedState, steps: GuidedStep[], now: numbe
   const done = { ...state, done: [...new Set([...(state.done ?? []), state.index])] }
   if (state.index >= steps.length - 1) return move(done, { index: state.index, phase: 'done', endsAt: null }, now)
   if (steps[state.index].restAfter || pace.flowing) {
-    return move(done, { index: state.index, phase: 'rest', endsAt: now + pace.restSeconds * 1000 })
+    const rest = restAfter(state.index, steps, pace)
+    // Sans pause (EMOM) : l'étape suivante démarre tout de suite.
+    if (rest <= 0) return afterRest(done, steps, now, pace)
+    return move(done, { index: state.index, phase: 'rest', endsAt: now + rest * 1000 })
   }
   return goTo(done, state.index + 1)
 }

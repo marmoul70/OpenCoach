@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react'
 
-import { zoneColor, type Zone } from '../../today/zones'
+import { isStrengthSession, STRENGTH_COLOR, zoneColor, type Zone } from '../../today/zones'
 import type { TrainingSession } from '../types'
 
 import { profileSegments } from './sessionShape'
@@ -15,7 +15,7 @@ export function SessionProfile({ session, height, className = '' }: {
   className?: string
 }) {
   const segments = useMemo(() => profileSegments(session), [session])
-  if (isStrength(session)) return <StrengthProfile skipped={session.status === 'skipped'} height={height} className={className} />
+  if (isStrengthSession(session)) return <StrengthProfile skipped={session.status === 'skipped'} height={height} className={className} />
   const gap = segments.length > 24 ? 0.5 : segments.length > 10 ? 1.5 : 3
 
   return (
@@ -42,11 +42,6 @@ export function SessionProfile({ session, height, className = '' }: {
 }
 
 
-/** Renforcement : pas d'allure ni de zone à montrer, des séries (blocs neutres). */
-function isStrength(session: TrainingSession): boolean {
-  return session.type.startsWith('strength') || /strength|renfo/i.test(session.sportType ?? '')
-}
-
 function StrengthProfile({ skipped, height, className }: { skipped: boolean, height: number, className: string }) {
   return (
     <span
@@ -59,7 +54,7 @@ function StrengthProfile({ skipped, height, className }: { skipped: boolean, hei
         <span
           key={index}
           className="min-w-[1px]"
-          style={{ flex: '1 1 0', height: `${size}%`, borderRadius: Math.min(5, height / 9), background: 'var(--oc-neutral-mark)' }}
+          style={{ flex: '1 1 0', height: `${size}%`, borderRadius: Math.min(5, height / 9), background: STRENGTH_COLOR }}
         />
       ))}
     </span>

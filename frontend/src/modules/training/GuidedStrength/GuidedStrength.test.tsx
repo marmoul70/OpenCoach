@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { TrainingSession } from '../types'
+import { GuidedStrength } from './GuidedStrength'
 import { GuidedStrengthButton } from './GuidedStrengthButton'
 import { buildSteps, completeStep, doneSetsByExercise, REST_SECONDS, seriesCount, START, type GuidedState } from './guidedSteps'
 import { mainMuscles, musclesFor, workedMuscles } from './muscleMap'
@@ -155,5 +156,32 @@ describe('Renforcement guidé', () => {
     click('Lancer la séance guidée')
     click('Passer l’échauffement')
     expect(screen.getByText('Série 1 sur 3 · exercice 1 sur 2')).toBeTruthy()
+  })
+
+  it('circuit HIIT : tour par tour, chrono qui repart seul, pause plus longue entre deux tours', () => {
+    const moves = [
+      { name: 'Squats sautés', sets: 2, reps: '40 s', how: null, avoid: null },
+      { name: 'Mountain climbers', sets: 2, reps: '40 s', how: null, avoid: null },
+    ]
+    const pace = { restSeconds: 20, roundRestSeconds: 60, flowing: true, circuit: true, summary: true, restLabel: 'Récupère' }
+    expect(buildSteps(moves, true).map(step => [step.exercise, step.set])).toEqual([[0, 1], [1, 1], [0, 2], [1, 2]])
+    render(<GuidedStrength sessionId="hiit:t" title="HIIT" exercises={moves} canComplete={false} pace={pace} onComplete={vi.fn()} onClose={vi.fn()} />)
+    expect(screen.getByText('Tour 1 sur 2 · exercice 1 sur 2')).toBeTruthy()
+    click('Démarrer le chrono')
+    wait(40)
+    expect(screen.getByText('Récupère')).toBeTruthy()
+    wait(20)
+    // Le chrono du deuxième exercice est déjà lancé.
+    expect(screen.getByText('Tour 1 sur 2 · exercice 2 sur 2')).toBeTruthy()
+    wait(40)
+    expect(screen.getByText('Fin du tour 1 : souffle')).toBeTruthy()
+    expect(screen.getByRole('timer').textContent).toBe('1:00')
+    wait(60)
+    expect(screen.getByText('Tour 2 sur 2 · exercice 1 sur 2')).toBeTruthy()
+    wait(40)
+    wait(20)
+    wait(40)
+    expect(screen.getByText('Bien joué, c’est fini')).toBeTruthy()
+    expect(screen.getByText('4/4')).toBeTruthy()
   })
 })

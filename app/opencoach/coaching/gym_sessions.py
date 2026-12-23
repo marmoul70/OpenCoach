@@ -84,6 +84,18 @@ GYM_SESSIONS: tuple[GymSession, ...] = (
         ),
     ),
     GymSession(
+        "legs", "Jambes et fessiers",
+        "Cuisses, fessiers, ischios et mollets : la force qui pousse en côte et retient en descente.",
+        "Deux haltères (ou une kettlebell) et une marche.",
+        (
+            _x("Squat gobelet", 3, "12"),
+            _x("Fente avant", 3, "10 par jambe"),
+            _x("Soulevé de terre roumain", 3, "10"),
+            _x("Hip thrust", 3, "12"),
+            _x("Mollets lestés", 3, "15"),
+        ),
+    ),
+    GymSession(
         "bodyweight", "Corps entier sans matériel",
         "À la maison ou en voyage, juste ton poids du corps.",
         "Aucun.",

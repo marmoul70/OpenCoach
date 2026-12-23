@@ -51,9 +51,11 @@ import {
 } from '../../components/ui/CardWatermark'
 
 import {
-  sessionZone,
   sessionZoneSegments,
   zoneColor,
+  isStrengthSession,
+  sessionColor,
+  STRENGTH_COLOR,
 } from './zones'
 
 
@@ -378,11 +380,12 @@ function sessionMeta(
     parts.push(`D+ ${session.elevationGainM} m`)
   }
 
-  parts.push(
+  // Renforcement : ni zone ni intensité, comme dans le Plan.
+  const effort = isStrengthSession(session)
+    ? null
     // « Z4: 163–170 bpm » enregistré → « Z4 · 163–170 bpm », comme ailleurs.
-    session.heartRateZone?.replace(/:\s*/, ' · ')
-    ?? formatTrainingIntensity(session.intensity),
-  )
+    : session.heartRateZone?.replace(/:\s*/, ' · ') ?? formatTrainingIntensity(session.intensity)
+  if (effort && effort !== '—') parts.push(effort)
 
   return parts.join(' · ')
 }
@@ -393,8 +396,20 @@ export function ZoneBar({
 }: {
   session: TrainingSession
 }) {
-  const segments =
-    sessionZoneSegments(session)
+  // Renforcement : des séries, en gris, sans zone.
+  const segments = isStrengthSession(session)
+    ? null
+    : sessionZoneSegments(session)
+
+  if (!segments) {
+    return (
+      <div role="img" aria-label="Séance de renforcement : des séries" className="flex h-2.5 gap-[3px]">
+        {[0, 1, 2, 3, 4].map(index => (
+          <span key={index} className="h-full flex-1 rounded-full" style={{ background: STRENGTH_COLOR }} />
+        ))}
+      </div>
+    )
+  }
 
   return (
     <div
@@ -518,7 +533,7 @@ export function TodaySessionCard({
           <span
             aria-hidden="true"
             className="h-8 w-1.5 shrink-0 rounded-full"
-            style={{ background: zoneColor(sessionZone(session)) }}
+            style={{ background: sessionColor(session) }}
           />
           <span className="min-w-0 flex-1">
             <span className={`block truncate text-[15px] font-semibold text-[var(--oc-text)] ${session.status === 'skipped' ? `${STRUCK} opacity-70` : ''}`}>
@@ -700,7 +715,7 @@ export function WeekRibbon({
 
             const color =
               main
-                ? zoneColor(sessionZone(main))
+                ? sessionColor(main)
                 : undefined
 
             const minutes = daySessions.reduce(

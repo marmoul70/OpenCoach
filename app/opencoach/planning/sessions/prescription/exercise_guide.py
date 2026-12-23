@@ -297,6 +297,30 @@ EXERCISE_GUIDES: dict[str, ExerciseGuide] = {
         "Recule les hanches, puis projette-les vers l'avant pour lancer la charge à hauteur de poitrine.",
         "soulever avec les bras ou faire un squat : c'est un mouvement de hanches.",
     ),
+    "Montées de genoux": _g(
+        "Sur place, genoux à hauteur de hanche, appuis rapides sur l'avant du pied, bras qui accompagnent comme en courant.",
+        "te pencher en arrière ou poser les talons.",
+    ),
+    "Jumping jacks": _g(
+        "Petit saut pieds écartés en levant les bras au-dessus de la tête, puis retour pieds joints, bras le long du corps. Sur l'avant du pied.",
+        "atterrir talons d'abord ou plier le dos.",
+    ),
+    "Squat jacks": _g(
+        "Petit saut pour écarter les pieds et descendre en squat, mains devant la poitrine, puis saut pour revenir pieds joints.",
+        "laisser les genoux rentrer vers l'intérieur à la réception.",
+    ),
+    "Patineur": _g(
+        "Bond sur le côté, réception sur une jambe genou fléchi, l'autre jambe croise derrière ; repars aussitôt de l'autre côté.",
+        "te réceptionner jambe tendue ou genou vers l'intérieur.",
+    ),
+    "Pogo jumps": _g(
+        "Petits sauts rapides sur l'avant du pied, jambes presque tendues, chevilles toniques : rebondis comme un ressort.",
+        "poser les talons ou plier beaucoup les genoux.",
+    ),
+    "Fente avant": _g(
+        "Grand pas en avant, les deux genoux à 90°, buste droit, puis pousse sur le pied avant pour revenir.",
+        "le genou avant qui dépasse loin devant les orteils ou rentre vers l'intérieur.",
+    ),
     "Burpees": _g(
         "Accroupi, mains au sol, pieds en arrière en planche, retour accroupi puis saut.",
         "laisser le dos se creuser en position de planche.",

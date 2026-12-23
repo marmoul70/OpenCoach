@@ -1196,6 +1196,15 @@ bash ./scripts/maintenance/shellcheck.sh
    Bibliothèque : chaque séance a échauffement, séance, « comment la courir » (`effort`) et retour au calme (`LibrarySession.warmup`, `cooldown`,
    `start_note`, `effort`, ajoutés par `_with_warmup` sur tout le catalogue).
 
+150. ✅ HIIT et nouveaux exercices (version 1.67.0, demande de l'athlète : « d'autres exercices, et des séances HIIT ») : six séances à la carte
+   (`coaching/hiit_sessions.py` : 40/20 coureur, Tabata jambes et cardio 20/10, pliométrie trail 30/30, sans saut, EMOM 12 min), `GET /api/coach/hiit`,
+   famille « HIIT » (sigle HI) de la bibliothèque, `HiitButton` + `routines/hiitPace.ts`. **Facultatives, hors charge, hors programme, jamais proposées par
+   le coach, rien d'enregistré**. Écran guidé en circuit (`GuidedPace.circuit` : tour par tour, `roundRestSeconds` entre deux tours, pause 0 = EMOM qui
+   enchaîne, `summary` pour le résumé), échauffement cardio (`STRENGTH_WARMUPS["hiit"]`). Cinq exercices dessinés et vérifiés à l'œil (Jumping jacks,
+   Squat jacks, Patineur, Pogo jumps, Fente avant), ajoutés aussi à la rotation du renfo (jambes base et spécifique, corps entier spécifique) et à une
+   séance de musculation « Jambes et fessiers ». **Renforcement dessiné pareil partout** (`isStrengthSession`, `sessionColor`, `STRENGTH_COLOR` dans
+   `today/zones.ts`) : gris, sans zone ni intensité, sur Aujourd'hui (barre, détail), la page de la séance et le Plan (jour de renfo seul gris dans la frise).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -45,8 +45,8 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
     { label: 'Durée', value: readableMinutes(session.durationMinutes) },
     { label: 'Distance', value: session.distanceKm !== undefined ? `${formatNumber(session.distanceKm)} km` : estimated ? `≈ ${estimated}` : null },
     { label: 'Dénivelé', value: session.elevationGainM !== undefined ? `+${Math.round(session.elevationGainM)} m` : null },
-    { label: 'Intensité', value: session.type === 'supplementary' ? null : session.intensity ? formatTrainingIntensity(session.intensity) : formatSessionType(session.type) },
-    { label: 'Zone FC', value: session.heartRateZone ? heroZone(formatHeartRateZone(session.heartRateZone).replace(/^FC /, '').replace(/\s*:\s*/, ' · ')) : null },
+    { label: 'Intensité', value: session.type === 'supplementary' || session.type.startsWith('strength') ? null : session.intensity ? formatTrainingIntensity(session.intensity) : formatSessionType(session.type) },
+    { label: 'Zone FC', value: session.heartRateZone && !session.type.startsWith('strength') ? heroZone(formatHeartRateZone(session.heartRateZone).replace(/^FC /, '').replace(/\s*:\s*/, ' · ')) : null },
   ].filter(metric => metric.value)
 
   return (

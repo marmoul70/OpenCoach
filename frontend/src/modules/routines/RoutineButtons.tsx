@@ -10,7 +10,8 @@ import { GuidedStrength } from '../training/GuidedStrength/GuidedStrength'
 import { STRENGTH_PACE } from '../training/GuidedStrength/guidedSteps'
 
 import { BreathingPanel } from './BreathingPanel'
-import { fetchBreathing, fetchDrills, fetchGymSessions, fetchProprioception, type BreathingContent, type DrillRoutine, type GymSession } from './routinesApi'
+import { hiitPace } from './hiitPace'
+import { fetchBreathing, fetchDrills, fetchGymSessions, fetchHiitSessions, fetchProprioception, type BreathingContent, type DrillRoutine, type GymSession, type HiitSession } from './routinesApi'
 
 const OUTLINE = 'inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-surface-hover)]'
 
@@ -109,6 +110,47 @@ export function GymButton({ session, label = 'Lancer la séance guidée', classN
           warmup={found.warmup ?? []}
           canComplete={false}
           pace={GYM_PACE}
+          onComplete={async () => undefined}
+          onClose={() => setFound(null)}
+        />
+      )}
+    </>
+  )
+}
+
+export function HiitButton({ session, label = 'Lancer la séance guidée', className = 'mt-3' }: {
+  session: string
+  label?: string
+  className?: string
+}) {
+  const [found, setFound] = useState<HiitSession | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  function open() {
+    setError(null)
+    fetchHiitSessions()
+      .then(data => {
+        const match = data.sessions.find(item => item.key === session || item.name === session)
+        if (match) setFound(match)
+        else setError('Séance introuvable.')
+      })
+      .catch(reason => setError(failure(reason)))
+  }
+
+  return (
+    <>
+      <button type="button" aria-haspopup="dialog" className={`${OUTLINE} ${className}`} onClick={open}>
+        <Play className="h-4 w-4" aria-hidden="true" />{label}
+      </button>
+      {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {found && (
+        <GuidedStrength
+          sessionId={`hiit:${found.key}`}
+          title={found.name}
+          exercises={found.exercises}
+          warmup={found.warmup ?? []}
+          canComplete={false}
+          pace={hiitPace(found)}
           onComplete={async () => undefined}
           onClose={() => setFound(null)}
         />

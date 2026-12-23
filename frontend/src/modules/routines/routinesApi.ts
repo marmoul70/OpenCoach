@@ -1,6 +1,7 @@
 /** Gammes d'échauffement, proprioception et respiration : contenu fixe, rien n'est enregistré. */
 
 import type { MobilityRoutine } from '../mobility/mobilityApi'
+import type { StrengthExercise } from '../training/sessionGuidanceApi'
 
 export interface DrillRoutine extends MobilityRoutine {
   change_seconds: number
@@ -35,6 +36,20 @@ export function fetchDrills(): Promise<{ routines: DrillRoutine[] }> {
 
 export function fetchProprioception(): Promise<{ routines: DrillRoutine[] }> {
   return load('/api/coach/proprioception', 'Impossible de charger les séances de proprioception.')
+}
+
+/** Séance de musculation à la carte, au format du renforcement guidé. */
+export interface GymSession {
+  key: string
+  name: string
+  focus: string
+  equipment: string
+  minutes: number
+  exercises: StrengthExercise[]
+}
+
+export function fetchGymSessions(): Promise<{ sessions: GymSession[] }> {
+  return load('/api/coach/gym', 'Impossible de charger les séances de musculation.')
 }
 
 export function fetchBreathing(): Promise<BreathingContent> {

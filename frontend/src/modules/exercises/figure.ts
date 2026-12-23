@@ -60,6 +60,20 @@ export interface Shape {
   color: string
   width?: number
   opacity?: number
+  /** Forme pleine sans contour (ombre au sol). */
+  fill?: boolean
+  /** Zone qui travaille : son intensité suit le mouvement. */
+  hot?: boolean
+}
+
+/** Où en est le mouvement : 0 à la première pose, 1 à la dernière. */
+export interface Motion {
+  pose: Pose
+  progress: number
+  /** Vrai pendant l'aller (de la première pose vers la dernière). */
+  forward: boolean
+  /** Le corps est en train de bouger (pas à l'arrêt sur une pose). */
+  moving: boolean
 }
 
 export const GROUND = 137
@@ -112,15 +126,33 @@ export function blend(from: Pose, to: Pose, t: number): Pose {
 const MOVE = 1.2
 const HOLD = 0.45
 
+/** Accélération et freinage doux, comme un geste réel (pas d'à-coup aux extrémités). */
+const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
+
 /** Pose à l'instant `seconds` : aller-retour, avec un arrêt à chaque position. */
 export function poseAt(poses: Pose[], seconds: number): Pose {
+  return motionAt(poses, seconds).pose
+}
+
+export function motionAt(poses: Pose[], seconds: number): Motion {
+  if (poses.length < 2) return { pose: poses[0], progress: 1, forward: true, moving: false }
   const path = [...poses, ...poses.slice(1, -1).reverse()]
   const step = MOVE + HOLD
   const time = seconds % (path.length * step)
   const index = Math.floor(time / step)
   const t = Math.min(1, Math.max(0, (time - index * step - HOLD) / MOVE))
-  const eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2
-  return blend(path[index], path[(index + 1) % path.length], eased)
+  const eased = ease(t)
+  const last = poses.length - 1
+  const forward = index < last
+  // Rang dans la liste des poses : 0 … last à l'aller, last … 0 au retour.
+  const from = forward ? index : path.length - index
+  const to = forward ? from + 1 : from - 1
+  return {
+    pose: blend(path[index], path[(index + 1) % path.length], eased),
+    progress: (from + (to - from) * eased) / last,
+    forward,
+    moving: t > 0 && t < 1,
+  }
 }
 
 export function figureShapes(drawing: Drawing, pose: Pose): Shape[] {
@@ -197,10 +229,15 @@ export function figureShapes(drawing: Drawing, pose: Pose): Shape[] {
     upper: [shoulders[0], elbows[0]], fore: [elbows[0], hands[0]],
     farThigh: [hips[1], knees[1]], farShin: [knees[1], ankles[1]],
   }
-  const zones = (drawing.hot ?? []).map(([segment, from, to, dx = 0, dy = 0, width = 7]): Shape => {
+  const hot = drawing.hot ?? []
+  // Zones du bras proche : dessinées par-dessus le bras, sinon il les cache.
+  const onArm = (zone: Zone) => zone[0] === 'upper' || zone[0] === 'fore'
+  const zoneShape = ([segment, from, to, dx = 0, dy = 0, width = 7]: Zone): Shape => {
     const move = (p: Point): Point => [p[0] + dx, p[1] + dy]
-    return line('hot', width, move(between(...ends[segment], from)), move(between(...ends[segment], to)))
-  })
+    return { ...line('hot', width, move(between(...ends[segment], from)), move(between(...ends[segment], to))), hot: true }
+  }
+  const zones = hot.filter(zone => !onArm(zone)).map(zoneShape)
+  const armZones = hot.filter(onArm).map(zoneShape)
 
   const loads: Shape[] = []
   const dumbbell = ([x, y]: Point) => loads.push(
@@ -228,13 +265,24 @@ export function figureShapes(drawing: Drawing, pose: Pose): Shape[] {
     if (Math.hypot(hands[0][0] - hands[1][0], hands[0][1] - hands[1][1]) > 4) bands.push(line('band', 2.5, hands[1], anchor))
   }
 
+  // Ombre au sol sous ce qui touche le sol (pieds, mains, genoux, bassin allongé).
+  const grounded = [...ankles, ...hands, ...knees, hip].filter(point => point[1] > GROUND - 14).map(point => point[0])
+  const shadows: Shape[] = []
+  if (!drawing.above && grounded.length) {
+    const left = Math.max(6, Math.min(...grounded) - 10)
+    const right = Math.min(204, Math.max(...grounded) + 10)
+    const rx = Math.max(14, (right - left) / 2)
+    const cx = (left + right) / 2
+    shadows.push({ d: `M${(cx - rx).toFixed(1)} ${GROUND + 1}a${rx.toFixed(1)} 3.5 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx.toFixed(1)} 3.5 0 1 0 ${(-2 * rx).toFixed(1)} 0z`, color: 'prop', fill: true, opacity: 0.55 })
+  }
+
   const trunk = front
     ? [line('shirt', 20, between(shoulders[0], shoulders[1], 0.25), between(shoulders[0], shoulders[1], 0.75)), line('shirt', 25, between(hip, shoulder, 0.2), between(hip, shoulder, 0.78))]
     : [line('shirt', 17, between(hip, shoulder, 0.12), between(hip, shoulder, 0.9))]
   const neck = line('skin', 7, shoulder, between(shoulder, head, 0.6))
   return front
-    ? [neck, ...leg(1), ...leg(0), ...trunk, ...headShapes, ...zones, ...bands, ...arm(1), ...arm(0), ...loads]
-    : [...arm(1), ...leg(1), neck, ...trunk, ...leg(0), ...headShapes, ...zones, ...bands, ...arm(0), ...loads]
+    ? [...shadows, neck, ...leg(1), ...leg(0), ...trunk, ...headShapes, ...zones, ...bands, ...arm(1), ...arm(0), ...armZones, ...loads]
+    : [...shadows, ...arm(1), ...leg(1), neck, ...trunk, ...leg(0), ...headShapes, ...zones, ...bands, ...arm(0), ...armZones, ...loads]
 }
 
 export function arrowPath([x1, y1, x2, y2]: [number, number, number, number]): string {

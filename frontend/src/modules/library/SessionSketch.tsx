@@ -8,6 +8,7 @@ import { sketchFromExample } from './sessionSketch'
 const FAMILY_ICONS: Record<string, LucideIcon> = {
   strength_legs: Dumbbell,
   strength_body: Dumbbell,
+  gym: Dumbbell,
   mobility: StretchHorizontal,
   drills: Footprints,
   proprioception: PersonStanding,

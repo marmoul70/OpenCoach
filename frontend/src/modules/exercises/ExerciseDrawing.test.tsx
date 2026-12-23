@@ -14,7 +14,8 @@ describe('Dessins des exercices', () => {
       const top = drawing.tall ? -44 : -14
       for (let time = 0; time < 7; time += 0.25) {
         const shapes = figureShapes(drawing, drawing.poses.length > 1 ? poseAt(drawing.poses, time) : drawing.poses[0])
-        const points = shapes.flatMap(shape => (shape.d ?? '').split(/[ML]/).filter(Boolean).map(pair => pair.split(' ').map(Number)))
+        // L'ombre (ellipse) est bornée au cadre par le dessin lui-même.
+        const points = shapes.filter(shape => !shape.fill).flatMap(shape => (shape.d ?? '').split(/[ML]/).filter(Boolean).map(pair => pair.split(' ').map(Number)))
         for (const [x, y] of points) {
           expect(x > 2 && x < 208 && y > top && y < 146, `${name} à ${time} s : ${x}, ${y}`).toBe(true)
         }

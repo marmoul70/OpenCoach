@@ -1148,6 +1148,16 @@ bash ./scripts/maintenance/shellcheck.sh
    (`done`, `startedAt`, `finishedAt`, reprise comprise). Fin : résumé (durée, séries faites, exercices, « Passé ») et image 1080 × 1350 à
    partager (`summaryImage.ts`, dessinée sur l'appareil, `shareFile` : menu de partage du téléphone vers Strava, sinon téléchargement).
 
+145. ✅ Musculation à la carte et dessins animés revus (version 1.62.0, demande de l'athlète). Cinq séances (`coaching/gym_sessions.py` : Bras,
+   Pectoraux, Haut du corps, Corps entier, Corps entier sans matériel ; durée = `strength_minutes`), `GET /api/coach/gym` (format des exercices du
+   renforcement guidé), famille `gym` « Musculation » (sigle MU) de la bibliothèque, bouton `GymButton` (`routines/RoutineButtons.tsx`) qui ouvre
+   `GuidedStrength` avec `canComplete={false}` et un texte de fin propre : **facultatives, hors charge, hors programme, jamais proposées par le
+   coach, rien d'enregistré** ; résumé et image à partager comme le renforcement. Neuf exercices ajoutés (fiches dans `exercise_guide.py`,
+   souffle « extension », « élévation », « écarté » dans `breathing.py`, dessins vérifiés à l'œil). Animation (`figure.ts`, `ExerciseDrawing.tsx`) :
+   60 images/s, accélération en cosinus, `motionAt` (avancement, aller ou retour) ; zone orange plus vive vers la position d'effort et qui
+   « respire » sur une position tenue ; flèche pleine pendant le geste qu'elle montre ; ombre au sol sous les appuis ; zones des bras dessinées
+   par-dessus le bras (elles étaient cachées : biceps du curl).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

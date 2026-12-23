@@ -1,4 +1,4 @@
-"""Gammes d'échauffement, proprioception et exercices de respiration (contenu fixe)."""
+"""Gammes d'échauffement, proprioception, musculation à la carte et respiration (contenu fixe)."""
 
 from fastapi import APIRouter
 
@@ -6,8 +6,11 @@ from opencoach.coaching.breathing import (
     BREATHING_EXERCISES,
     DRILL_BREATH,
     RUNNING_TIPS,
+    strength_breath,
 )
+from opencoach.planning.sessions.prescription.exercise_guide import guide_for
 from opencoach.coaching.drills import DRILL_ROUTINES
+from opencoach.coaching.gym_sessions import GYM_SESSIONS
 from opencoach.coaching.mobility import MobilityRoutine
 from opencoach.coaching.proprioception import PROPRIOCEPTION_BREATH, PROPRIOCEPTION_ROUTINES
 
@@ -65,3 +68,31 @@ def get_breathing() -> dict:
         "running_tips": [{"title": tip.title, "text": tip.text} for tip in RUNNING_TIPS],
     }
 
+
+
+@router.get("/gym")
+def get_gym_sessions() -> dict:
+    """Séances de musculation à la carte, au format du renforcement guidé."""
+    return {
+        "sessions": [
+            {
+                "key": session.key,
+                "name": session.name,
+                "focus": session.focus,
+                "equipment": session.equipment,
+                "minutes": session.minutes,
+                "exercises": [
+                    {
+                        "name": exercise.name,
+                        "sets": exercise.sets,
+                        "reps": exercise.reps,
+                        "how": guide.how if (guide := guide_for(exercise.name)) else None,
+                        "avoid": guide.avoid if guide else None,
+                        "breath": strength_breath(exercise.name),
+                    }
+                    for exercise in session.exercises
+                ],
+            }
+            for session in GYM_SESSIONS
+        ]
+    }

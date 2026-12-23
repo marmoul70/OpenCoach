@@ -21,6 +21,8 @@ _BY_MOVE: tuple[tuple[tuple[str, ...], str], ...] = (
     (("développé",), "Souffle en poussant vers le haut, inspire en redescendant."),
     (("rowing", "tirage"), "Souffle en tirant, inspire en relâchant."),
     (("curl",), "Souffle en montant la charge, inspire en redescendant."),
+    (("extension",), "Souffle en tendant les bras, inspire en redescendant la charge."),
+    (("élévation", "écarté"), "Souffle en ouvrant les bras, inspire en revenant."),
     (("nordic",), "Souffle longuement pendant toute la descente."),
     (("mollet",), "Souffle en montant sur la pointe, inspire en redescendant."),
     (("soulevé",), "Inspire en descendant, souffle en remontant."),

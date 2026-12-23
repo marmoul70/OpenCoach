@@ -1131,6 +1131,8 @@ bash ./scripts/maintenance/shellcheck.sh
    (`sessions/duration/allocator.py`, appelé par `generation/service.py`) retire une séance (2e qualité, puis footing…, ordre du point 48) quand les
    minimums des autres laissent moins de 70 % de sa durée à la sortie longue (avant : 60 min au lieu de 108). Eau d'une sortie longue par temps
    froid : fourchette jamais à l'envers (« 1,1 à 1,0 L ») ; terrain de la sortie longue au « tu ».
+   1.60.2 : `install-services.sh` laisse `/var/www/opencoach` au compte du projet (il le rendait à root à chaque `sudo upgrade.sh`,
+   et `deploy-frontend.sh` redemandait sudo).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

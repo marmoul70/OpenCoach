@@ -14,6 +14,7 @@ const soon: Pps = {
   status: 'soon',
   uncovered_races: [{ id: 'r', name: 'Course du Soir', date: '2027-02-06' }],
   renew_url: 'https://pps.athle.fr/',
+  certificate: { file_name: 'pps.pdf', content_type: 'application/pdf', size_bytes: 240_000 },
 }
 
 function stub(body: Pps | null) {
@@ -37,7 +38,26 @@ describe('PpsCard', () => {
     expect(screen.getByText('Encore 22 jours')).toBeTruthy()
     expect(screen.getByText('Course du Soir')).toBeTruthy()
     expect(screen.getByRole('button', { name: /J’ai mon nouveau PPS/ })).toBeTruthy()
-    expect(screen.getByText(/n° ABC123/)).toBeTruthy()
+    expect(screen.getByText('ABC123')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Copier le numéro du PPS' })).toBeTruthy()
+    expect(screen.getByText('pps.pdf')).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Télécharger/ }).getAttribute('href')).toBe('/api/profile/pps/certificate?download=true')
+  })
+
+  it('copie le numéro', async () => {
+    stub(soon)
+    const writeText = vi.fn(async () => undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    render(<ToastProvider><PpsCard /></ToastProvider>)
+    ;(await screen.findByRole('button', { name: 'Copier le numéro du PPS' })).click()
+    expect(writeText).toHaveBeenCalledWith('ABC123')
+    expect(await screen.findByText('Copié')).toBeTruthy()
+  })
+
+  it('sans certificat : bouton pour l’ajouter', async () => {
+    stub({ ...soon, certificate: null })
+    render(<ToastProvider><PpsCard /></ToastProvider>)
+    expect(await screen.findByRole('button', { name: /Ajouter le certificat/ })).toBeTruthy()
   })
 
   it('textes purs', () => {

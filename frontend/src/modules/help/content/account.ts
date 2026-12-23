@@ -61,7 +61,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Tes zones cardiaques', 'Une barre de Z1 à Z5 avec tes seuils SV1 et SV2 posés dessus, puis les bpm de chaque zone.'],
       ['Ta semaine type', 'Séances, temps et distance moyens, tes jours disponibles, route ou trail et la fatigue maximale.'],
       ['Ton corps', 'Taille et poids.'],
-      ['Ton PPS', 'Ton Pass Prévention Santé : jusqu’à quand il est valable, combien de jours il reste, et les courses inscrites qui tombent après la fin.'],
+      ['Ton PPS', 'Ton Pass Prévention Santé : jusqu’à quand il est valable, combien de jours il reste, son numéro en grand avec « Copier » (pour remplir une inscription), ton certificat à ouvrir ou télécharger, et les courses inscrites qui tombent après la fin.'],
     ],
     settings: [
       ['Taille et poids', 'Le poids sert aux portions des repas d’avant-course.'],
@@ -69,6 +69,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['FC max et FC repos', 'Tes vraies valeurs, si possible mesurées, plutôt qu’une formule.'],
       ['SV1 et SV2', 'Tes deux seuils. Si SV1 est vide, OpenCoach l’estime.'],
       ['PPS', 'Date de délivrance et numéro (facultatif). Il vaut un an à compter de sa délivrance (règle de la FFA depuis le 15 janvier 2026) et doit être valable le jour de la course. Ajouter un PPS ou « J’ai mon nouveau PPS » ajoute 5 € à Budget, dans Courses ; corriger la date déplace la dépense sans en créer une autre. Notification « PPS » un mois puis une semaine avant la fin, à l’expiration, et quand une course approche après la fin.'],
+      ['Certificat PPS', 'Un PDF ou une photo (PNG, JPEG, WebP, 8 Mo au plus), gardé dans OpenCoach et dans ses sauvegardes. Touche-le pour l’ouvrir, « Télécharger » pour le récupérer, « Remplacer » quand tu as le nouveau. Déjà ouvert une fois, il reste lisible sans réseau. Retirer le PPS retire aussi son certificat.'],
       ['Zones cardiaques', 'La limite haute de chaque zone, de Z1 à Z5.'],
       ['Séances, temps et distance', 'Ta semaine habituelle, le temps en heures (5,5 pour 5 h 30). Le volume est une moyenne, pas un maximum : pour progresser, certaines semaines le dépassent.'],
       ['Jours disponibles', 'Le coach ne place des séances que ces jours-là.'],

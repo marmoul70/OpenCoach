@@ -188,10 +188,49 @@ _LEVEL_BY_PHASE = {
     TrainingPhase.SPECIFIC: "specific",
 }
 
-# Durée moyenne d'un exercice (séries + récupération).
-_MINUTES_PER_EXERCISE = 4
+# Temps réel d'une séance : mise en route, puis chaque série = effort + récupération.
+_WARMUP_MINUTES = 4
+_REST_SECONDS = 75
+_SECONDS_PER_REP = 3
 # Au-delà, la séance devient trop longue pour un coureur.
 _MAX_EXERCISES = 5
+_MIN_EXERCISES = 2
+_MIN_SETS = 2
+_TWO_SIDED = re.compile(r"par (?:jambe|côté|bras)|de chaque")
+
+
+def _set_seconds(exercise: StrengthExercise) -> int:
+    """Effort d'une série (les deux côtés si l'exercice se fait de chaque côté)."""
+
+    match = re.match(r"(\d+)\s*(s|m)?\b", exercise.reps)
+    number = int(match.group(1)) if match else 10
+    # Tenue en secondes, ou quelques mètres : environ une seconde par unité.
+    work = number if match and match.group(2) else number * _SECONDS_PER_REP
+    return work * (2 if _TWO_SIDED.search(exercise.reps) else 1)
+
+
+def strength_minutes(exercises: tuple[StrengthExercise, ...]) -> float:
+    """Durée réaliste : mise en route + séries + récupérations (75 s, comme la séance guidée)."""
+
+    seconds = sum(exercise.sets * (_set_seconds(exercise) + _REST_SECONDS) for exercise in exercises)
+    return _WARMUP_MINUTES + seconds / 60
+
+
+def _fit(exercises: list[StrengthExercise], available_minutes: int) -> tuple[StrengthExercise, ...]:
+    """Tient dans le temps donné : moins d'exercices d'abord, puis moins de séries, jamais une séance impossible."""
+
+    selected = list(exercises)
+    while len(selected) > 3 and strength_minutes(tuple(selected)) > available_minutes:
+        selected.pop()
+    while strength_minutes(tuple(selected)) > available_minutes:
+        heaviest = max(range(len(selected)), key=lambda index: selected[index].sets)
+        if selected[heaviest].sets > _MIN_SETS:
+            selected[heaviest] = replace(selected[heaviest], sets=selected[heaviest].sets - 1)
+        elif len(selected) > _MIN_EXERCISES:
+            selected.pop()
+        else:
+            break
+    return tuple(selected)
 
 
 def build_strength_exercises(
@@ -201,7 +240,7 @@ def build_strength_exercises(
     available_minutes: int,
     phase_week_index: int = 1,
 ) -> tuple[StrengthExercise, ...]:
-    """Exercices adaptés à la phase et au temps disponible."""
+    """Exercices adaptés à la phase, dosés pour tenir dans le temps disponible."""
 
     library = (
         _CORE_LIBRARIES[core_session_focus(phase, phase_week_index)]
@@ -212,14 +251,6 @@ def build_strength_exercises(
     # Exercices à éviter retirés (s'il en reste au moins 3).
     exercises = without_avoided(library[level], lambda exercise: exercise.name, minimum=3)
 
-    count = max(
-        min(3, len(exercises)),
-        min(
-            len(exercises),
-            _MAX_EXERCISES,
-            available_minutes // _MINUTES_PER_EXERCISE,
-        ),
-    )
     # Rotation : on ne commence pas toujours par le même exercice.
     # Les exercices favoris sont toujours au programme, en premier ;
     # les autres tournent d'une semaine à l'autre.
@@ -227,19 +258,14 @@ def build_strength_exercises(
     others = [exercise for exercise in exercises if not is_favorite(exercise.name)]
     start = (phase_week_index - 1) % len(others) if others else 0
     rotated = [others[(start + offset) % len(others)] for offset in range(len(others))]
-    selected = tuple((liked + rotated)[:count])
+    selected = _fit((liked + rotated)[:_MAX_EXERCISES], available_minutes)
 
     # Progression : une série de plus à partir de la 3e semaine, si le
     # temps disponible le permet.
-    if (
-        level != "maintenance"
-        and phase_week_index >= 3
-        and available_minutes >= count * (_MINUTES_PER_EXERCISE + 1)
-    ):
-        selected = tuple(
-            replace(exercise, sets=min(exercise.sets + 1, 4))
-            for exercise in selected
-        )
+    if level != "maintenance" and phase_week_index >= 3:
+        progressed = tuple(replace(exercise, sets=min(exercise.sets + 1, 4)) for exercise in selected)
+        if strength_minutes(progressed) <= available_minutes:
+            selected = progressed
     return selected
 
 

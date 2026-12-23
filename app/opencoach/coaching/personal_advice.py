@@ -432,7 +432,9 @@ def fuel_needs(
     sodium = _range_or_default(context.sodium_per_hour, _DEFAULT_SODIUM_MG)
     if context.weather is not None:
         water, salt = heat_extra(context.weather.max_temperature_c)
-        fluids = (max(300, fluids[0] + water[0]), fluids[1] + water[1])
+        low = max(300, fluids[0] + water[0])
+        # Jamais une fourchette à l'envers (« 1,1 à 1,0 L ») par temps froid.
+        fluids = (low, max(low, fluids[1] + water[1]))
         sodium = (sodium[0] + salt, sodium[1] + salt)
 
     return FuelNeeds(
@@ -489,7 +491,7 @@ def heat_extra(max_temperature_c: float) -> tuple[tuple[int, int], int]:
     if max_temperature_c >= 18:
         return (100, 150), 100
     if max_temperature_c < 8:
-        return (-100, -150), 0
+        return (-150, -100), 0
     return (0, 0), 0
 
 

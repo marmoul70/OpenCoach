@@ -2,6 +2,7 @@
 
 from .allocator import (
     allocate_session_durations,
+    make_room_for_long_run,
 )
 from .models import (
     AllocatedSessionDuration,
@@ -10,4 +11,5 @@ from .models import (
 __all__ = [
     "AllocatedSessionDuration",
     "allocate_session_durations",
+    "make_room_for_long_run",
 ]

@@ -426,6 +426,87 @@ def useful_week_minutes(
     return total
 
 
+# Sortie longue écrasée au-delà : on retire une séance plutôt que de la sacrifier.
+_LONG_RUN_KEPT_SHARE = 0.70
+
+
+def _drop_rank(slot: WeeklySessionIntentSlot, quality_seen: bool) -> int:
+    """Ordre de retrait quand le temps manque (point 48) : plus grand = retiré d'abord.
+
+    On garde la sortie longue, une séance de qualité, le renforcement des jambes,
+    puis les footings ; la deuxième séance de qualité part en premier.
+    """
+
+    stimulus = slot.intent.primary_stimulus
+    if stimulus is TrainingStimulus.LONG_ENDURANCE:
+        return -1
+    if stimulus_load_category(stimulus) is StimulusLoadCategory.QUALITY:
+        return 5 if quality_seen else 1
+    if stimulus is TrainingStimulus.STRENGTH_LOWER_BODY:
+        return 2
+    if stimulus is TrainingStimulus.STRENGTH_CORE:
+        return 4
+    return 3
+
+
+def make_room_for_long_run(
+    *,
+    slots: tuple[WeeklySessionIntentSlot, ...],
+    target_load: float,
+    reference_weekly_duration_minutes: float | None,
+    long_endurance_reference_minutes: float | None,
+) -> tuple[WeeklySessionIntentSlot, ...]:
+    """Semaine raccourcie : moins de séances, plutôt qu'une sortie longue écrasée.
+
+    Quand les durées minimales des autres séances ne laissent pas à la sortie
+    longue au moins 70 % de sa durée prévue, on retire les séances les moins
+    utiles, une à une, jusqu'à ce qu'elle tienne.
+    """
+
+    if (
+        not long_endurance_reference_minutes
+        or target_load <= 0
+        or sum(
+            slot.intent.primary_stimulus is TrainingStimulus.LONG_ENDURANCE
+            for slot in slots
+        ) != 1
+    ):
+        return slots
+
+    wanted = long_endurance_reference_minutes * _LONG_RUN_KEPT_SHARE
+
+    def long_minutes(current: tuple[WeeklySessionIntentSlot, ...]) -> int:
+        allocations = allocate_session_durations(
+            slots=current,
+            target_load=target_load,
+            reference_weekly_duration_minutes=reference_weekly_duration_minutes,
+            long_endurance_reference_minutes=long_endurance_reference_minutes,
+        )
+        long_slot = next(
+            slot for slot in current
+            if slot.intent.primary_stimulus is TrainingStimulus.LONG_ENDURANCE
+        )
+        return next(
+            item.duration_minutes for item in allocations
+            if item.slot_id == long_slot.slot_id
+        )
+
+    current = slots
+    while len(current) > 2 and long_minutes(current) < wanted:
+        ranked = []
+        quality_seen = False
+        for position, slot in enumerate(current):
+            rank = _drop_rank(slot, quality_seen)
+            if rank in (1, 5):
+                quality_seen = True
+            ranked.append((rank, position))
+        rank, position = max(ranked)
+        if rank < 0:
+            break
+        current = current[:position] + current[position + 1:]
+    return current
+
+
 def _functional_minimum_duration(
     slot: WeeklySessionIntentSlot,
 ) -> int:

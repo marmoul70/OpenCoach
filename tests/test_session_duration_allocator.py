@@ -729,3 +729,43 @@ def test_long_endurance_progresses_with_weekly_volume() -> None:
     assert long_duration(300.0) == 150
     assert long_duration(360.0) == 180
     assert long_duration(420.0) == 210
+
+
+def test_short_week_drops_a_session_rather_than_the_long_run():
+    """Semaine raccourcie : le footing part, la sortie longue reste (60 → 100 min)."""
+
+    from opencoach.planning.sessions.duration.allocator import make_room_for_long_run
+
+    def slot(index, day, stimulus, minimum, importance=SessionIntentImportance.SUPPORT):
+        return create_slot(
+            slot_id=f"s{index}",
+            day=day,
+            intent=create_intent(stimulus=stimulus, minimum=minimum, maximum=240, importance=importance),
+        )
+
+    slots = (
+        slot(1, Weekday.MONDAY, TrainingStimulus.AEROBIC_ENDURANCE, 55),
+        slot(2, Weekday.THURSDAY, TrainingStimulus.UPHILL_THRESHOLD, 55, SessionIntentImportance.KEY),
+        slot(3, Weekday.FRIDAY, TrainingStimulus.AEROBIC_EASY, 45),
+        slot(4, Weekday.FRIDAY, TrainingStimulus.STRENGTH_LOWER_BODY, 35),
+        slot(5, Weekday.SUNDAY, TrainingStimulus.LONG_ENDURANCE, 60, SessionIntentImportance.KEY),
+    )
+    kept = make_room_for_long_run(
+        slots=slots, target_load=430.0,
+        reference_weekly_duration_minutes=248.0, long_endurance_reference_minutes=108.0,
+    )
+    assert [item.slot_id for item in kept] == ["s1", "s2", "s4", "s5"]
+    long_run = next(
+        item for item in allocate_session_durations(
+            slots=kept, target_load=430.0,
+            reference_weekly_duration_minutes=248.0, long_endurance_reference_minutes=108.0,
+        )
+        if item.slot_id == "s5"
+    )
+    assert long_run.duration_minutes >= 100
+
+    # Semaine où tout tient : rien n'est retiré.
+    assert make_room_for_long_run(
+        slots=slots, target_load=430.0,
+        reference_weekly_duration_minutes=330.0, long_endurance_reference_minutes=108.0,
+    ) == slots

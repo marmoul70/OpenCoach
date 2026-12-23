@@ -91,3 +91,12 @@ def test_fatigue_et_coeur_qui_redescend_moins_vite():
     review = build_weekly_review(_inputs(energy_ratings=(2, 2, 3), recovery_trend="slower"))
     assert review.body.startswith("Énergie basse cette semaine")
     assert "redescend moins vite" in review.body
+
+
+def test_sorties_ecourtees_signalees():
+    sessions = (
+        _session(5, "aerobic_easy", "Endurance facile", 60, tags=("cut_short",)),
+        _session(7, "aerobic_easy", "Endurance facile", 60, tags=("cut_short",)),
+    )
+    review = build_weekly_review(_inputs(sessions=sessions))
+    assert any(point.title == "La durée des sorties." for point in review.work)

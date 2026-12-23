@@ -179,9 +179,17 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Faire la séance',
         steps: [
           'Ouvre la séance dans le Plan et touche « Lancer la séance guidée ».',
-          'Suis les séries. Pour les exercices tenus, touche « Démarrer le chrono », un côté après l’autre.',
+          'Fais ta série puis touche le grand bouton « Série 1 sur 3 faite » : la récupération se lance, puis la série suivante du même exercice.',
+          'Pour les exercices tenus, touche « Démarrer le chrono », un côté après l’autre.',
           'La récupération se lance entre les séries ; tu peux l’allonger de 15 secondes ou reprendre tout de suite.',
-          'À la fin : « Marquer comme faite », ou ferme l’écran et associe la sortie enregistrée avec ta montre.',
+          'À la fin : le résumé (durée, séries faites, exercices), puis « Marquer comme faite », ou ferme l’écran et associe la sortie enregistrée avec ta montre.',
+        ],
+      },
+      {
+        title: 'Partager ta séance',
+        steps: [
+          'À la fin de la séance, touche « Partager l’image ».',
+          'Sur téléphone, le menu de partage s’ouvre : Strava, messages, photos… Sur ordinateur, l’image est téléchargée.',
         ],
       },
     ],
@@ -189,6 +197,8 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Dessin', 'La position à prendre ou le mouvement en boucle. En orange : la zone qui travaille ou qui tire ; les flèches montrent le geste. Le texte fait foi si un détail n’est pas clair.'],
       ['À éviter', 'L’erreur la plus fréquente de l’exercice en cours.'],
       ['Souffle', 'Quand inspirer et quand souffler pendant l’exercice.'],
+      ['En haut', 'La série en cours sur toutes celles de la séance (« Série 4 sur 15 »), et une case par série dans la barre.'],
+      ['Passer l’exercice', 'Saute les séries restantes de l’exercice en cours : à ne toucher que si tu ne veux pas le faire. Il apparaît « Passé » dans le résumé.'],
       ['Haut-parleur', 'Coupe ou remet les bips.'],
     ],
     tips: [

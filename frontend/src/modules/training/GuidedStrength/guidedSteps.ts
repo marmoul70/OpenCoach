@@ -36,9 +36,23 @@ export interface GuidedState {
   index: number
   phase: 'work' | 'rest' | 'done'
   endsAt: number | null
+  /** Étapes faites (une étape passée n'y est pas). */
+  done?: number[]
+  /** Début et fin réels de la séance, pour le résumé. */
+  startedAt?: number
+  finishedAt?: number
 }
 
 export const START: GuidedState = { index: 0, phase: 'work', endsAt: null }
+
+/** Même séance, autre étape : garde les étapes faites et l'heure de début. */
+function move(state: GuidedState, next: Pick<GuidedState, 'index' | 'phase' | 'endsAt'>, now?: number): GuidedState {
+  return {
+    ...state,
+    ...next,
+    finishedAt: next.phase === 'done' ? state.finishedAt ?? now ?? Date.now() : undefined,
+  }
+}
 
 
 export function buildSteps(exercises: StrengthExercise[]): GuidedStep[] {
@@ -56,22 +70,28 @@ export function buildSteps(exercises: StrengthExercise[]): GuidedStep[] {
 
 /** Étape terminée : récupération, autre côté, ou fin de la séance. */
 export function completeStep(state: GuidedState, steps: GuidedStep[], now: number, pace = STRENGTH_PACE): GuidedState {
-  if (state.index >= steps.length - 1) return { index: state.index, phase: 'done', endsAt: null }
+  const done = { ...state, done: [...new Set([...(state.done ?? []), state.index])] }
+  if (state.index >= steps.length - 1) return move(done, { index: state.index, phase: 'done', endsAt: null }, now)
   if (steps[state.index].restAfter || pace.flowing) {
-    return { index: state.index, phase: 'rest', endsAt: now + pace.restSeconds * 1000 }
+    return move(done, { index: state.index, phase: 'rest', endsAt: now + pace.restSeconds * 1000 })
   }
-  return goTo(state.index + 1)
+  return goTo(done, state.index + 1)
 }
 
 /** Après la pause : l'étape suivante, chrono lancé si la séance s'enchaîne. */
 export function afterRest(state: GuidedState, steps: GuidedStep[], now: number, pace = STRENGTH_PACE): GuidedState {
-  const next = goTo(state.index + 1)
+  const next = goTo(state, state.index + 1)
   const seconds = steps[next.index].seconds
   return pace.flowing && seconds !== null ? { ...next, endsAt: now + seconds * 1000 } : next
 }
 
-export function goTo(index: number): GuidedState {
-  return { index, phase: 'work', endsAt: null }
+export function goTo(state: GuidedState, index: number): GuidedState {
+  return move(state, { index, phase: 'work', endsAt: null })
+}
+
+/** Fin de la séance demandée par l'athlète (dernier exercice passé). */
+export function finish(state: GuidedState, now: number): GuidedState {
+  return move(state, { index: state.index, phase: 'done', endsAt: null }, now)
 }
 
 /** Fait avancer un chrono arrivé à zéro ; même objet si rien ne change. */
@@ -84,6 +104,26 @@ export function tick(state: GuidedState, steps: GuidedStep[], now: number, pace 
 }
 
 /** Première étape de l'exercice suivant, ou null au dernier. */
+/** Séries de la séance : chaque série compte une fois, même faite côté par côté. */
+export function seriesCount(steps: GuidedStep[]): number {
+  return steps.filter(step => step.side !== 2).length
+}
+
+/** Rang (à partir de 1) de la série de l'étape dans toute la séance. */
+export function seriesNumber(index: number, steps: GuidedStep[]): number {
+  return steps.slice(0, index + 1).filter(step => step.side !== 2).length
+}
+
+/** Séries faites de chaque exercice (une série côté par côté compte quand le deuxième côté est fait). */
+export function doneSetsByExercise(state: GuidedState, steps: GuidedStep[], exerciseCount: number): number[] {
+  const counts = Array.from({ length: exerciseCount }, () => 0)
+  for (const index of state.done ?? []) {
+    const step = steps[index]
+    if (step && step.side !== 1) counts[step.exercise] += 1
+  }
+  return counts
+}
+
 export function nextExercise(index: number, steps: GuidedStep[]): number | null {
   const found = steps.findIndex(step => step.exercise > steps[index].exercise)
   return found < 0 ? null : found
@@ -115,7 +155,7 @@ export function loadProgress(sessionId: string, exercises: StrengthExercise[]): 
       saved?.sessionId !== sessionId
       || saved.plan !== fingerprint(exercises)
       || Date.now() - saved.savedAt > MAX_AGE_MS
-      || (saved.state.index === 0 && saved.state.phase === 'work')
+      || (saved.state.index === 0 && saved.state.phase === 'work' && !saved.state.done?.length)
     ) return null
     return saved.state as GuidedState
   } catch {

@@ -141,7 +141,10 @@ function fingerprint(exercises: StrengthExercise[]): string {
 
 export function saveProgress(sessionId: string, exercises: StrengthExercise[], state: GuidedState): void {
   try {
-    if (state.phase === 'done') window.localStorage.removeItem(KEY)
+    if (state.phase === 'done') {
+      window.localStorage.removeItem(KEY)
+      saveFinished(sessionId, exercises, state)
+    }
     else window.localStorage.setItem(KEY, JSON.stringify({ sessionId, plan: fingerprint(exercises), state, savedAt: Date.now() }))
   } catch {
     // Stockage indisponible : la séance continue, sans reprise possible.
@@ -161,4 +164,42 @@ export function loadProgress(sessionId: string, exercises: StrengthExercise[]): 
   } catch {
     return null
   }
+}
+
+
+// --- Séances terminées : le résumé reste lisible sur la page de la séance ---
+
+const FINISHED_KEY = 'opencoach.guided-finished'
+const MAX_FINISHED = 12
+
+type Finished = Record<string, { plan: string; state: GuidedState; savedAt: number }>
+
+function readFinished(): Finished {
+  try {
+    return JSON.parse(window.localStorage.getItem(FINISHED_KEY) ?? '{}') as Finished
+  } catch {
+    return {}
+  }
+}
+
+/** Garde les séries faites d'une séance terminée (les plus récentes seulement). */
+export function saveFinished(sessionId: string, exercises: StrengthExercise[], state: GuidedState): void {
+  try {
+    const all = { ...readFinished(), [sessionId]: { plan: fingerprint(exercises), state, savedAt: Date.now() } }
+    const kept = Object.entries(all).sort((a, b) => b[1].savedAt - a[1].savedAt).slice(0, MAX_FINISHED)
+    window.localStorage.setItem(FINISHED_KEY, JSON.stringify(Object.fromEntries(kept)))
+  } catch {
+    // Stockage indisponible : le résumé reprendra la séance prévue.
+  }
+}
+
+/** Séance terminée avec la séance guidée sur cet appareil, sinon null. */
+export function loadFinished(sessionId: string, exercises: StrengthExercise[]): GuidedState | null {
+  const saved = readFinished()[sessionId]
+  return saved && saved.plan === fingerprint(exercises) ? saved.state : null
+}
+
+/** Séance faite sans la séance guidée : toutes les séries prévues comptées. */
+export function allDone(steps: GuidedStep[]): GuidedState {
+  return { index: Math.max(0, steps.length - 1), phase: 'done', endsAt: null, done: steps.map((_, index) => index) }
 }

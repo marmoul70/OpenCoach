@@ -332,7 +332,7 @@ function SummaryCard({ summary }: { summary: SessionSummary }) {
 
 
 /** Image du résumé : menu de partage du téléphone (Strava, messages…) ou téléchargement. */
-function ShareSummaryButton({ summary }: { summary: SessionSummary }) {
+export function ShareSummaryButton({ summary }: { summary: SessionSummary }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -361,7 +361,7 @@ function ShareSummaryButton({ summary }: { summary: SessionSummary }) {
 
 
 /** Muscles travaillés, de face et de dos : plus l'orange est vif, plus il a fait de séries. */
-function MuscleMap({ summary }: { summary: SessionSummary }) {
+export function MuscleMap({ summary, bare = false }: { summary: SessionSummary; bare?: boolean }) {
   const body = (regions: Region[], x: number) => regions.map((region, index) => {
     const value = region.muscle ? summary.muscles[region.muscle] ?? 0 : 0
     return (
@@ -375,7 +375,7 @@ function MuscleMap({ summary }: { summary: SessionSummary }) {
     )
   })
   return (
-    <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 border-t border-[var(--oc-border)] pt-3">
+    <div className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 ${bare ? '' : 'mt-3 border-t border-[var(--oc-border)] pt-3'}`}>
       <svg viewBox={`0 0 ${2 * BODY_WIDTH + 10} ${BODY_HEIGHT}`} className="h-[132px] w-auto" role="img" aria-label="Muscles travaillés, de face et de dos">
         {body(BODY_FRONT, 0)}
         {body(BODY_BACK, BODY_WIDTH + 10)}

@@ -286,10 +286,12 @@ install_nginx_configuration() {
     # Le répertoire contient les releases immuables et le lien current.
     # Ne jamais vider ce répertoire : cela détruirait la release active et
     # empêcherait le rollback du déploiement frontend.
+    # Il appartient au compte du projet : deploy-frontend.sh tourne alors sans
+    # sudo (une mise à niveau ne doit pas le rendre à root).
     install \
         -d \
-        -o root \
-        -g root \
+        -o "$OPENCOACH_USER" \
+        -g "$OPENCOACH_GROUP" \
         -m 755 \
         "$NGINX_FRONTEND_DIR"
 

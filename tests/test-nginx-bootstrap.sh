@@ -83,6 +83,12 @@ check_bootstrap_preserves_releases() {
         && grep -Fq 'deploy-frontend.sh' "$INSTALL_SERVICES"
 }
 
+check_web_root_owned_by_project_user() {
+    # shellcheck disable=SC2016 # le texte cherché contient « $OPENCOACH_USER » tel quel
+    grep -B 4 -Fx '        "$NGINX_FRONTEND_DIR"' "$INSTALL_SERVICES" | grep -Fq -- '-o "$OPENCOACH_USER"' \
+        && ! grep -Fq -- '-o root' "$INSTALL_SERVICES"
+}
+
 check_nginx_installation() {
     grep -Fq \
         'install_nginx_configuration()' \
@@ -150,6 +156,10 @@ check \
 check \
     "le bootstrap conserve les releases et délègue le déploiement" \
     check_bootstrap_preserves_releases
+
+check \
+    "la racine web reste au compte du projet (déploiement sans sudo)" \
+    check_web_root_owned_by_project_user
 
 check \
     "une configuration Nginx refusée laisse l'ancienne en place" \

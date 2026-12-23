@@ -43,7 +43,7 @@ export function SessionProfile({ session, height, className = '' }: {
 
 
 /** Renforcement : pas d'allure ni de zone à montrer, des séries (blocs neutres). */
-export function isStrength(session: TrainingSession): boolean {
+function isStrength(session: TrainingSession): boolean {
   return session.type.startsWith('strength') || /strength|renfo/i.test(session.sportType ?? '')
 }
 

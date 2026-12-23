@@ -14,7 +14,7 @@ import type { StrengthExercise } from '../sessionGuidanceApi'
 
 import {
   afterRest, buildSteps, completeStep, finish, goTo, loadProgress, nextExercise, saveProgress, seriesCount, seriesNumber,
-  START, STRENGTH_PACE, tick, type GuidedPace, type GuidedState,
+  START, STRENGTH_PACE, tick, WARMUP_PACE, type GuidedPace, type GuidedState,
 } from './guidedSteps'
 import { BODY_BACK, BODY_FRONT, BODY_HEIGHT, BODY_WIDTH, MUSCLE_LABELS, type Region } from './muscleMap'
 import { buildSummary, drawSummaryImage, summaryFileName, type SessionSummary } from './summaryImage'
@@ -30,7 +30,7 @@ function clock(seconds: number): string {
 }
 
 
-export function GuidedStrength({ sessionId, title, exercises, canComplete, pace = STRENGTH_PACE, onComplete, onClose }: {
+interface GuidedProps {
   sessionId: string
   title: string
   exercises: StrengthExercise[]
@@ -39,9 +39,39 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
   pace?: GuidedPace
   onComplete: () => Promise<void>
   onClose: () => void
+}
+
+/**
+ * Séance guidée, précédée de son échauffement (`warmup`) s'il y en a un.
+ * Une séance déjà commencée reprend directement là où elle en était.
+ */
+export function GuidedStrength({ warmup = [], ...props }: GuidedProps & { warmup?: StrengthExercise[] }) {
+  const [warming, setWarming] = useState(() => warmup.length > 0 && !loadProgress(props.sessionId, props.exercises))
+  if (warming) {
+    return (
+      <GuidedSession
+        key="warmup"
+        {...props}
+        sessionId={`${props.sessionId}:warmup`}
+        exercises={warmup}
+        pace={WARMUP_PACE}
+        canComplete={false}
+        stage="Échauffement"
+        onFinished={() => setWarming(false)}
+      />
+    )
+  }
+  return <GuidedSession key="main" {...props} />
+}
+
+function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENGTH_PACE, onComplete, onClose, stage, onFinished }: GuidedProps & {
+  /** Échauffement : rien n'est gardé, la séance enchaîne à la fin. */
+  stage?: string
+  onFinished?: () => void
 }) {
+  const persist = onFinished === undefined
   const steps = useMemo(() => buildSteps(exercises), [exercises])
-  const [state, setState] = useState<GuidedState>(() => loadProgress(sessionId, exercises) ?? START)
+  const [state, setState] = useState<GuidedState>(() => (persist ? loadProgress(sessionId, exercises) : null) ?? START)
   const [now, setNow] = useState(() => Date.now())
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -53,7 +83,8 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
   const exercise = exercises[step.exercise]
   const remaining = state.endsAt === null ? null : Math.max(0, Math.ceil((state.endsAt - now) / 1000))
 
-  useEffect(() => { saveProgress(sessionId, exercises, state) }, [sessionId, exercises, state])
+  useEffect(() => { if (persist) saveProgress(sessionId, exercises, state) }, [persist, sessionId, exercises, state])
+  useEffect(() => { if (state.phase === 'done') onFinished?.() }, [state.phase, onFinished])
   useEffect(() => { dialog.current?.focus() }, [])
 
   useEffect(() => {
@@ -122,6 +153,8 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
           <p className="text-[13px] text-[var(--oc-muted)]">
             {done
               ? 'Terminée'
+              : stage
+              ? `${stage} · exercice ${step.exercise + 1} sur ${exercises.length}`
               : flowing
               ? `Exercice ${step.exercise + 1} sur ${exercises.length}`
               : `Série ${currentSeries} sur ${totalSeries} · exercice ${step.exercise + 1} sur ${exercises.length}`}
@@ -234,7 +267,7 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
               <button type="button" className={PRIMARY} onClick={() => change(completeStep(state, steps, Date.now(), pace))}>
                 {step.seconds !== null
                   ? 'Arrêter là'
-                  : <><Check className="h-5 w-5" aria-hidden="true" />{exercise.sets > 1 ? `Série ${step.set} sur ${exercise.sets} faite` : 'Série faite'}</>}
+                  : <><Check className="h-5 w-5" aria-hidden="true" />{exercise.sets > 1 ? `Série ${step.set} sur ${exercise.sets} faite` : pace.stepDoneLabel ?? 'Série faite'}</>}
               </button>
             )}
             <div className="grid grid-cols-2 gap-2 [&>button]:gap-1 [&>button]:whitespace-nowrap [&>button]:px-3">
@@ -254,6 +287,11 @@ export function GuidedStrength({ sessionId, title, exercises, canComplete, pace 
                 {skipTo === null ? 'Terminer' : flowing ? 'Exercice suivant' : 'Passer l’exercice'}<ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
+            {stage && (
+              <button type="button" className="oc-tap mx-auto block min-h-11 text-[14px] font-semibold text-[var(--oc-accent)]" onClick={() => change(finish(state, Date.now()))}>
+                Passer l’échauffement
+              </button>
+            )}
           </>
         )}
       </footer>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { splitWords } from '../../activities/ActivityDetailPage/heroFigures'
-import { heroZone } from './SessionHero'
+import { heroZone } from './heroZone'
 
 describe('chiffres du haut de page', () => {
   it('zone facile : seulement le plafond', () => {

@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
 
+from opencoach.coaching.warmups import running_cooldown, running_warmup
 from opencoach.coaching.breathing import running_breath_advice
 from opencoach.models import (
     TrainingSession,
@@ -199,16 +200,44 @@ def build_session_guidance(
 
     if prescribed_steps is not None:
         warmup, main_set, cooldown = prescribed_steps
-        return replace(
-            guidance,
-            warmup=warmup,
-            main_set=main_set,
-            cooldown=cooldown,
+        return _with_warmup_detail(
+            session,
+            replace(
+                guidance,
+                warmup=warmup,
+                main_set=main_set,
+                cooldown=cooldown,
+            ),
         )
 
-    return _normalize_guidance_duration(
+    return _with_warmup_detail(
         session,
+        _normalize_guidance_duration(
+            session,
+            guidance,
+        ),
+    )
+
+
+def _with_warmup_detail(session, guidance: SessionGuidance) -> SessionGuidance:
+    """Échauffement et retour au calme détaillés ligne par ligne, comme le travail.
+
+    Seulement pour une course avec une seule étape de chaque : la montre reçoit
+    toujours une étape, le détail ne sert qu'à l'écran.
+    """
+
+    def detailed(steps, lines_for):
+        if len(steps) != 1 or steps[0].intervals:
+            return steps
+        lines = lines_for(session.type, steps[0].duration_minutes)
+        if not lines:
+            return steps
+        return (replace(steps[0], intervals=tuple(SessionGuidanceInterval(work=line) for line in lines)),)
+
+    return replace(
         guidance,
+        warmup=detailed(guidance.warmup, running_warmup),
+        cooldown=detailed(guidance.cooldown, running_cooldown),
     )
 
 

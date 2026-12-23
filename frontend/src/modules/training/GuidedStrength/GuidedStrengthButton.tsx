@@ -12,9 +12,11 @@ import { allDone, buildSteps, loadFinished, loadProgress } from './guidedSteps'
 import { buildSummary } from './summaryImage'
 
 
-export function GuidedStrengthButton({ session, exercises, onComplete }: {
+export function GuidedStrengthButton({ session, exercises, warmup = [], onComplete }: {
   session: TrainingSession
   exercises: StrengthExercise[]
+  /** Échauffement guidé, enchaîné avant la première série. */
+  warmup?: StrengthExercise[]
   onComplete: () => Promise<void>
 }) {
   const [open, setOpen] = useState(false)
@@ -36,6 +38,7 @@ export function GuidedStrengthButton({ session, exercises, onComplete }: {
           sessionId={session.id}
           title={session.title}
           exercises={exercises}
+          warmup={warmup}
           canComplete={!isFutureTrainingSession(session.date)}
           onComplete={onComplete}
           onClose={() => setOpen(false)}

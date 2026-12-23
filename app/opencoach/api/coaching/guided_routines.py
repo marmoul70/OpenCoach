@@ -11,6 +11,7 @@ from opencoach.coaching.breathing import (
 from opencoach.planning.sessions.prescription.exercise_guide import guide_for
 from opencoach.coaching.drills import DRILL_ROUTINES
 from opencoach.coaching.gym_sessions import GYM_SESSIONS
+from opencoach.coaching.warmups import strength_warmup_payload
 from opencoach.coaching.mobility import MobilityRoutine
 from opencoach.coaching.proprioception import PROPRIOCEPTION_BREATH, PROPRIOCEPTION_ROUTINES
 
@@ -81,6 +82,7 @@ def get_gym_sessions() -> dict:
                 "focus": session.focus,
                 "equipment": session.equipment,
                 "minutes": session.minutes,
+                "warmup": strength_warmup_payload([exercise.name for exercise in session.exercises]),
                 "exercises": [
                     {
                         "name": exercise.name,

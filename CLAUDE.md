@@ -1185,6 +1185,17 @@ bash ./scripts/maintenance/shellcheck.sh
    « 60–153 bpm » dite « < 153 bpm » (`heroZone`), créneau « Au sec » tronqué, renfo dessiné en bloc orange « Z4 » dans le Plan
    (`StrengthProfile` : séries neutres, pas de zone). La 404 de `/version.json` n'existe qu'en développement (StrictMode, double appel).
 
+149. ✅ Échauffements détaillés (version 1.66.0, demande de l'athlète : « un échauffement avant chaque séance, détaillé comme les séances ») :
+   `coaching/warmups.py` (règles pures). Course : l'étape d'échauffement garde sa durée (20 min au moins) mais reçoit son déroulé ligne par ligne
+   (`running_warmup` : footing très facile, montée d'allure, gammes classiques ou trail, accélérations, montées ou descentes d'essai selon le type ;
+   `running_cooldown`), posé par `_with_warmup_detail` dans `build_session_guidance` sur `SessionGuidanceStep.intervals` ; **la montre reçoit toujours une
+   seule étape**. Endurance facile, récupération, reprise : toujours d'une traite (point 49), « pars plus doucement » à la place. Renforcement et
+   musculation : cinq exercices sans matériel, tous déjà dessinés, choisis selon les muscles de la séance (`strength_warmup_kind` : jambes, haut, tronc,
+   complet), dans les 4 min de mise en route déjà comptées (`warmup_exercises` de `/guidance`, `warmup` de `/api/coach/gym`) ; la séance guidée les
+   enchaîne d'abord (`WARMUP_PACE` : 10 s entre deux, « Passer l'échauffement », rien de gardé, pas refait à la reprise d'une séance commencée).
+   Bibliothèque : chaque séance a échauffement, séance, « comment la courir » (`effort`) et retour au calme (`LibrarySession.warmup`, `cooldown`,
+   `start_note`, `effort`, ajoutés par `_with_warmup` sur tout le catalogue).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

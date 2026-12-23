@@ -174,6 +174,7 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                                 <GuidedStrengthButton
                                   session={session}
                                   exercises={guidance.exercises ?? []}
+                                  warmup={guidance.warmup_exercises ?? []}
                                   onComplete={async () => {
                                     await page.complete()
                                     toast({ type: 'success', title: 'Séance faite', message: 'Elle compte dans ta semaine.' })

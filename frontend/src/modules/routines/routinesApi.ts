@@ -45,6 +45,7 @@ export interface GymSession {
   focus: string
   equipment: string
   minutes: number
+  warmup?: StrengthExercise[]
   exercises: StrengthExercise[]
 }
 

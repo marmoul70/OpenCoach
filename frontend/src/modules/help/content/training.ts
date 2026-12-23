@@ -92,7 +92,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     path: '/training',
     intro: 'Touche une séance dans le Plan pour l’ouvrir. Avant : quoi faire et comment. Après : ce que tu as réussi.',
     see: [
-      ['Entraînement prévu', 'Le dessin de la séance avec ses temps de passage, puis une ligne par étape avec le seul repère à suivre. Touche une étape pour voir les autres repères (FC, vitesse, part de ta VMA, effort) et comment faire. L’échauffement dure au moins 20 min et le retour au calme au moins 10 min. Une endurance facile se court d’une traite, sans l’un ni l’autre. Pour les blocs de travail, l’allure visée est précise (une dizaine de secondes au km) ; les allures faciles restent larges. Dans une même semaine, deux séances n’ont jamais la même durée de répétition.'],
+      ['Entraînement prévu', 'Le dessin de la séance avec ses temps de passage, puis une ligne par étape avec le seul repère à suivre. Touche une étape pour voir les autres repères (FC, vitesse, part de ta VMA, effort) et comment faire. L’échauffement dure au moins 20 min et le retour au calme au moins 10 min ; leur déroulé est détaillé ligne par ligne (footing, montée d’allure, gammes, accélérations). Une séance de renforcement montre aussi son échauffement guidé. Une endurance facile se court d’une traite, sans l’un ni l’autre. Pour les blocs de travail, l’allure visée est précise (une dizaine de secondes au km) ; les allures faciles restent larges. Dans une même semaine, deux séances n’ont jamais la même durée de répétition.'],
       ['Cible sur la montre', 'Seuil 1, seuil, VMA et vitesse : chaque répétition est guidée à l’allure, la FC est rappelée dans les consignes. Échauffement, récupérations, retour au calme et sorties faciles restent guidés à la FC.'],
       ['Déroulé du fractionné', 'Nombre de répétitions, durée de chaque effort, repos entre deux et temps d’effort total. Les mêmes étapes partent sur ta montre. La chaise y apparaît comme une récupération sans cible : les consignes le rappellent.'],
       ['Progression', 'Le nombre de répétitions augmente avec les séances du même type que tu as vraiment faites. Une séance manquée ne fait pas monter d’un cran, et une longue coupure fait redescendre. La veille d’une grosse sortie longue reste facile.'],
@@ -179,6 +179,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Faire la séance',
         steps: [
           'Ouvre la séance dans le Plan et touche « Lancer la séance guidée ».',
+          'L’échauffement vient d’abord : cinq exercices sans matériel, enchaînés avec 10 secondes pour passer au suivant (environ 4 minutes). « Passer l’échauffement » si tu es déjà chaud.',
           'Fais ta série puis touche le grand bouton « Série 1 sur 3 faite » : la récupération se lance, puis la série suivante du même exercice.',
           'Pour les exercices tenus, touche « Démarrer le chrono », un côté après l’autre.',
           'La récupération se lance entre les séries ; tu peux l’allonger de 15 secondes ou reprendre tout de suite.',
@@ -382,7 +383,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Recherche', 'Cherche dans toutes les familles : nom de la séance, exemple ou exercice (« gainage », « côtes », « 30/30 »…).'],
       ['Tuiles des familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, musculation, souplesse, gammes, proprioception, respiration : touche-en une pour voir ses séances.'],
       ['Petit dessin', 'La forme de la séance : échauffement, répétitions (en bleu), récupérations et retour au calme.'],
-      ['Séance touchée', 'S’ouvre dans un panneau : phases où elle peut être proposée, exemple complet ou liste des exercices.'],
+      ['Séance touchée', 'S’ouvre dans un panneau : phases où elle peut être proposée, puis l’échauffement détaillé étape par étape, la séance (exemple ou exercices, et comment la courir) et le retour au calme. Endurance facile et récupération : pas d’échauffement à part, tu pars doucement.'],
       ['Exercice touché', 'Sa fiche : dessin, à faire, à éviter.'],
     ],
     settings: [

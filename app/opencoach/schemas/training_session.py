@@ -404,6 +404,8 @@ class SessionGuidanceResponse(
 
     # Séance de renforcement détaillée : sert au mode guidé.
     exercises: list[StrengthExerciseResponse] = Field(default_factory=list)
+    # Échauffement guidé du renforcement, enchaîné avant les exercices.
+    warmup_exercises: list[StrengthExerciseResponse] = Field(default_factory=list)
 
     # Gammes à faire à la fin de l'échauffement (clé de ``/api/coach/drills``).
     drills: str | None = None

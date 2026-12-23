@@ -13,6 +13,13 @@ export interface LibrarySession {
   example: string
   exercises?: LibraryExercise[]
   preferable?: boolean
+  /** Échauffement et retour au calme, une ligne par étape. */
+  warmup?: string[]
+  cooldown?: string[]
+  /** Séance d'une traite : conseil de départ au lieu d'un échauffement. */
+  start_note?: string | null
+  /** Comment courir le travail. */
+  effort?: string | null
 }
 
 export type SessionPreference = 'favorite' | 'avoid'

@@ -13,7 +13,7 @@ import { useIsDesktop } from '../../core/layout/useIsDesktop'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { ExerciseDrawing } from '../exercises/ExerciseDrawing'
 import { MobilityButton } from '../mobility/MobilityButton'
-import { BreathingButton, DrillsButton } from '../routines/RoutineButtons'
+import { BreathingButton, DrillsButton, ProprioceptionButton } from '../routines/RoutineButtons'
 import {
   fetchSessionLibrary,
   fetchSessionPreferences,
@@ -204,6 +204,7 @@ function SessionDetail({ family, session, preferences, onChange }: {
         : session.example && <p className="text-[15px] leading-[1.6] text-[var(--oc-text)]">{session.example}</p>}
       {family.key === 'mobility' && <MobilityButton name={session.name} />}
       {family.key === 'drills' && <DrillsButton routine={session.name} />}
+      {family.key === 'proprioception' && <ProprioceptionButton routine={session.name} />}
       {family.key === 'breathing' && <BreathingButton label={session.phases[0] === 'Repères' ? 'Voir les repères' : 'Faire cet exercice'} />}
       {session.preferable && (
         <div className="flex items-center justify-between gap-3 rounded-[14px] bg-[var(--oc-surface-muted)] p-3">

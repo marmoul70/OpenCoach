@@ -262,6 +262,38 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     related: ['session', 'breathing', 'library'],
   },
   {
+    id: 'proprioception',
+    label: 'Proprioception',
+    description: 'Équilibre et appuis, pour des chevilles solides.',
+    group,
+    icon: PersonStanding,
+    path: '/library',
+    intro: 'Trois séances guidées de 9 à 11 minutes, sans matériel, pour des chevilles qui encaissent les terrains variés et moins d’entorses : équilibre sur une jambe, coussin, yeux fermés, petits sauts et réceptions.',
+    see: [
+      ['Équilibre de base', 'Pour commencer, ou en reprise après une entorse quand la marche ne fait plus mal.'],
+      ['Chevilles de trail', 'Coussin, étoile, arabesque, sauts latéraux et réceptions : pierres et racines.'],
+      ['Proprioception avancée', 'Yeux fermés sur coussin, mini-squat et sauts dans toutes les directions, quand la base est facile.'],
+      ['Dessin', 'Chaque exercice dessiné, avec la cheville qui travaille en orange.'],
+    ],
+    guides: [
+      {
+        title: 'Faire une séance',
+        steps: [
+          'Ouvre la Bibliothèque, famille PR (Proprio), puis la séance de ton choix.',
+          'Touche « Faire cette séance » puis « Commencer ». Pieds nus, près d’un mur ou d’une chaise.',
+          'Chaque exercice se fait d’un côté puis de l’autre ; le chrono laisse 15 secondes pour changer de jambe.',
+          'Un coussin de canapé ou une serviette pliée en quatre suffit pour les exercices sur coussin.',
+        ],
+      },
+    ],
+    tips: [
+      'Deux à trois fois par semaine suffisent, un jour calme ou après un footing.',
+      'Facultatif : rien n’est enregistré, ni charge ni programme.',
+      'Une douleur à la cheville, pas seulement une fatigue ? Arrête et reprends avec l’équilibre de base.',
+    ],
+    related: ['drills', 'mobility', 'library'],
+  },
+  {
     id: 'breathing',
     label: 'Respiration',
     description: 'Exercices guidés et repères de souffle.',
@@ -304,7 +336,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     see: [
       ['Carte du haut', 'Le nombre de séances, de familles, de favorites et de séances « à éviter ».'],
       ['Recherche', 'Cherche dans toutes les familles : nom de la séance, exemple ou exercice (« gainage », « côtes », « 30/30 »…).'],
-      ['Tuiles des familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, souplesse, gammes, respiration : touche-en une pour voir ses séances.'],
+      ['Tuiles des familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, souplesse, gammes, proprioception, respiration : touche-en une pour voir ses séances.'],
       ['Petit dessin', 'La forme de la séance : échauffement, répétitions (en bleu), récupérations et retour au calme.'],
       ['Séance touchée', 'S’ouvre dans un panneau : phases où elle peut être proposée, exemple complet ou liste des exercices.'],
       ['Exercice touché', 'Sa fiche : dessin, à faire, à éviter.'],
@@ -317,7 +349,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Tes choix comptent pour les prochaines semaines créées, pas pour celle en cours.',
       'Un exercice te fait mal ou demande du matériel que tu n’as pas ? Mets-le « à éviter ».',
     ],
-    related: ['session', 'plan', 'strength', 'mobility', 'drills', 'breathing'],
+    related: ['session', 'plan', 'strength', 'mobility', 'drills', 'proprioception', 'breathing'],
   },
   {
     id: 'navigation',

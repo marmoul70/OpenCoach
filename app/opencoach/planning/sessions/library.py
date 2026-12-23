@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from opencoach.coaching.breathing import BREATHING_EXERCISES, RUNNING_TIPS
 from opencoach.coaching.drills import DRILL_ROUTINES
 from opencoach.coaching.mobility import ROUTINES
+from opencoach.coaching.proprioception import PROPRIOCEPTION_ROUTINES
 from opencoach.planning.sessions.generators import deterministic
 from opencoach.planning.sessions.prescription import intervals as iv
 from opencoach.planning.sessions.prescription import strength as st
@@ -278,6 +279,27 @@ def build_session_library() -> tuple[LibraryFamily, ...]:
                     ),
                 )
                 for routine in DRILL_ROUTINES
+            ),
+        ),
+        LibraryFamily(
+            key="proprioception",
+            title="Proprioception",
+            description=(
+                "Équilibre et appuis sur une jambe, coussin et petits sauts, pour des chevilles qui encaissent "
+                "les terrains variés et moins d'entorses. Dix minutes, deux à trois fois par semaine, "
+                "facultatif : ni dans ta charge ni dans ton programme."
+            ),
+            sessions=tuple(
+                LibrarySession(
+                    name=routine.name,
+                    phases=(f"{routine.minutes} min",),
+                    example=routine.focus,
+                    exercises=tuple(
+                        LibraryExercise(name="", label=item.label, how=item.how, avoid=item.avoid)
+                        for item in routine.stretches
+                    ),
+                )
+                for routine in PROPRIOCEPTION_ROUTINES
             ),
         ),
         LibraryFamily(

@@ -15,6 +15,7 @@ const FAMILY_SHORT: Record<string, string> = {
   strength_body: 'RT',
   mobility: 'SO',
   drills: 'GA',
+  proprioception: 'PR',
   breathing: 'RE',
 }
 
@@ -30,6 +31,7 @@ const FAMILY_TITLE: Record<string, string> = {
   strength_body: 'Renfo tronc',
   mobility: 'Souplesse',
   drills: 'Gammes',
+  proprioception: 'Proprio',
   breathing: 'Respiration',
 }
 

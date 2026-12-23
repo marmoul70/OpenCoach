@@ -1,4 +1,4 @@
-/** Souplesse ou gammes : mêmes écrans, textes et enregistrement différents. */
+/** Souplesse, gammes ou proprioception : mêmes écrans, textes et enregistrement différents. */
 
 import type { GuidedPace } from '../training/GuidedStrength/guidedSteps'
 
@@ -28,3 +28,10 @@ export const DRILLS_KIND: RoutineKind = {
   pace: { restLabel: 'Reviens en marchant', readyLabel: 'C’est reparti', doneText: 'Tu peux enchaîner sur le cœur de ta séance.' },
 }
 
+
+export const PROPRIOCEPTION_KIND: RoutineKind = {
+  label: 'Proprioception',
+  advice: 'Pieds nus sur un sol stable, près d’un mur ou d’une chaise pour te rattraper. Le pied d’appui travaille : laisse-le corriger, sans te crisper.',
+  others: 'Autres séances de proprioception',
+  pace: { restLabel: 'Change de jambe ou souffle', readyLabel: 'C’est reparti', doneText: 'Bravo : deux à trois fois par semaine, tes chevilles s’en souviendront sur les sentiers.' },
+}

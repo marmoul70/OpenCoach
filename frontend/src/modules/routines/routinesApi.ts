@@ -1,4 +1,4 @@
-/** Gammes d'échauffement et respiration : contenu fixe, rien n'est enregistré. */
+/** Gammes d'échauffement, proprioception et respiration : contenu fixe, rien n'est enregistré. */
 
 import type { MobilityRoutine } from '../mobility/mobilityApi'
 
@@ -31,6 +31,10 @@ async function load<T>(url: string, error: string): Promise<T> {
 
 export function fetchDrills(): Promise<{ routines: DrillRoutine[] }> {
   return load('/api/coach/drills', 'Impossible de charger les gammes.')
+}
+
+export function fetchProprioception(): Promise<{ routines: DrillRoutine[] }> {
+  return load('/api/coach/proprioception', 'Impossible de charger les séances de proprioception.')
 }
 
 export function fetchBreathing(): Promise<BreathingContent> {

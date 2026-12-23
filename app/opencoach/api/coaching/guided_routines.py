@@ -1,4 +1,4 @@
-"""Gammes d'échauffement et exercices de respiration (contenu fixe)."""
+"""Gammes d'échauffement, proprioception et exercices de respiration (contenu fixe)."""
 
 from fastapi import APIRouter
 
@@ -9,6 +9,7 @@ from opencoach.coaching.breathing import (
 )
 from opencoach.coaching.drills import DRILL_ROUTINES
 from opencoach.coaching.mobility import MobilityRoutine
+from opencoach.coaching.proprioception import PROPRIOCEPTION_BREATH, PROPRIOCEPTION_ROUTINES
 
 router = APIRouter(prefix="/api/coach", tags=["coach"])
 
@@ -37,6 +38,11 @@ def routine_payload(routine: MobilityRoutine, breath: str) -> dict:
 @router.get("/drills")
 def get_drills() -> dict:
     return {"routines": [routine_payload(routine, DRILL_BREATH) for routine in DRILL_ROUTINES]}
+
+
+@router.get("/proprioception")
+def get_proprioception() -> dict:
+    return {"routines": [routine_payload(routine, PROPRIOCEPTION_BREATH) for routine in PROPRIOCEPTION_ROUTINES]}
 
 
 @router.get("/breathing")

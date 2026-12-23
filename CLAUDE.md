@@ -1133,6 +1133,8 @@ bash ./scripts/maintenance/shellcheck.sh
    froid : fourchette jamais à l'envers (« 1,1 à 1,0 L ») ; terrain de la sortie longue au « tu ».
    1.60.2 : `install-services.sh` laisse `/var/www/opencoach` au compte du projet (il le rendait à root à chaque `sudo upgrade.sh`,
    et `deploy-frontend.sh` redemandait sudo).
+   1.60.3 : yoga et renforcement sans analyse du coach (`NO_HEART_RATE_ANALYSIS_SPORTS` dans `activity_analysis.py` : une séance de yoga
+   était « une sortie d'endurance qui développe le moteur aérobie ») ; D+ du plan de course écrit « 1 442 m ».
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

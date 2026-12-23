@@ -311,7 +311,7 @@ def _strategy_section(
         per_km = race.elevation_gain_m / race.distance_km
         if per_km >= 25 or race.elevation_gain_m >= 1000:
             items.append(
-                f"Avec {int(race.elevation_gain_m)} m de D+, découpe la "
+                f"Avec {round(race.elevation_gain_m):,} m de D+".replace(",", "\u202f") + ", découpe la "
                 "course en montées : regarde le profil et note les "
                 "principales côtes et les ravitaillements."
             )

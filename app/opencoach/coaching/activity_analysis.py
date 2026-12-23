@@ -21,6 +21,18 @@ RUNNING_SPORTS = frozenset({
     "Course sur tapis",
     "Piste",
 })
+# Yoga, renforcement : la fréquence cardiaque ne dit rien du travail fait.
+# Pas d'analyse plutôt qu'une « sortie d'endurance qui développe le moteur
+# aérobie » pour une séance de yoga.
+NO_HEART_RATE_ANALYSIS_SPORTS = frozenset({
+    "Yoga",
+    "Renforcement musculaire",
+    "WeightTraining",
+    "Musculation",
+    "Pilates",
+    "Stretching",
+    "Étirements",
+})
 EASY_SESSION_TYPES = frozenset({
     "recovery",
     "aerobic_easy",
@@ -71,6 +83,8 @@ class ActivityAnalysis:
 def analyze_activity(data: ActivityAnalysisInput) -> ActivityAnalysis | None:
     """Analyse détaillée ; ``None`` sans donnée exploitable."""
 
+    if data.sport_type in NO_HEART_RATE_ANALYSIS_SPORTS:
+        return None
     running = data.sport_type in RUNNING_SPORTS
     zones = _zone_shares(data.heart_rate_zones)
     climbing = _meters_per_km(data.elevation_gain_m, data.distance_m)

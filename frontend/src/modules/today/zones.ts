@@ -146,3 +146,19 @@ export function sessionZoneSegments(
     ? segments
     : fallback
 }
+
+
+/**
+ * Zone cardiaque écrite pareil partout : « Z4 · 163–170 bpm » ; une zone
+ * facile qui part de la zone 1 (dont le bas est la FC de repos) : « < 153 bpm ».
+ */
+export function readableZone(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  const text = raw
+    .replace(/^FC\s*/, '')
+    .replace(/\s*:\s*/, ' · ')
+    .replace(/(\d)\s*-\s*(\d)/g, '$1–$2')
+    .trim()
+  const easy = /^Z1\s*[-–]\s*Z\d\s*·\s*\d+\s*–\s*(\d+)\s*bpm$/.exec(text)
+  return easy ? `< ${easy[1]} bpm` : text
+}

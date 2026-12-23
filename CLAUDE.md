@@ -1205,6 +1205,12 @@ bash ./scripts/maintenance/shellcheck.sh
    séance de musculation « Jambes et fessiers ». **Renforcement dessiné pareil partout** (`isStrengthSession`, `sessionColor`, `STRENGTH_COLOR` dans
    `today/zones.ts`) : gris, sans zone ni intensité, sur Aujourd'hui (barre, détail), la page de la séance et le Plan (jour de renfo seul gris dans la frise).
 
+151. ✅ Mêmes mots partout (version 1.67.1, demande de l'athlète : « vérifie s'il n'y a pas d'autres incohérences ») : un seul nom par type de séance
+   (`sessionTypeName` dans `core/training/sessionTypeLabel.ts`, repris par `humanizeSessionType` du Coach et `formatSessionType` ; avant, trois listes
+   et des types restés en anglais technique), une seule écriture de la zone cardiaque (`readableZone` dans `today/zones.ts` : « Z4 · 163–170 bpm »,
+   zone facile « < 153 bpm », sur Aujourd'hui, le Coach et la page de la séance), badge « En plus » d'une séance hors programme partout (plus de
+   « Supplémentaire »). Un nouvel écran qui affiche un type, une zone ou une couleur de séance passe par ces fonctions.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

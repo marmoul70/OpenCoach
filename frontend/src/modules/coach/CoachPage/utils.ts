@@ -1,3 +1,5 @@
+import { sessionTypeName } from '../../../core/training/sessionTypeLabel'
+
 export function formatDebriefPeriod(
   weekStart: string,
   weekEnd: string,
@@ -108,37 +110,10 @@ export function humanizeReadinessMetric(
 }
 
 
-export function humanizeSessionType(
-  type: string,
-): string {
-  const labels: Record<
-    string,
-    string
-  > = {
-    aerobic_easy: 'Endurance fondamentale',
-    threshold: 'Seuil',
-    speed_development: 'Développement de la vitesse',
-    strength_lower_body: 'Renforcement jambes',
-    long_endurance: 'Sortie longue',
-    aerobic_endurance: 'Endurance active (seuil 1)',
-    vo2max: 'VMA',
-    strength_core: 'Renforcement',
-    uphill_threshold: 'Seuil en montée',
-    uphill_strength: 'Force en côte',
-    uphill_strength_endurance: 'Force-endurance en côte',
-    downhill_specificity: 'Descentes',
-    recovery: 'Récupération',
-    pre_race_activation: 'Activation avant course',
-    race_specific: 'Spécifique course',
-  }
-
-  return (
-    labels[type]
-    ?? type.replaceAll('_', ' ')
-  )
+/** Même nom que sur les autres pages. */
+export function humanizeSessionType(type: string): string {
+  return sessionTypeName(type)
 }
-
-
 
 
 export function formatNumber(

@@ -389,3 +389,13 @@ export async function updateActivitySport(activityId: string, sportType: string)
   if (!response.ok) throw new Error(await readError(response))
   return response.json() as Promise<{ sport_type: string }>
 }
+
+export async function updateActivityName(activityId: string, name: string): Promise<{ name: string }> {
+  const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/name`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  })
+  if (!response.ok) throw new Error(await readError(response))
+  return response.json() as Promise<{ name: string }>
+}

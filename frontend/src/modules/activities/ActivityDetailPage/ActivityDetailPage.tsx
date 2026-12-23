@@ -132,6 +132,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
             altitudeProfile={altitudeProfile}
             altitudeRange={altitudeRange}
             onSportChange={sportType => setDetail(current => current && { ...current, sport_type: sportType })}
+            onRename={name => setDetail(current => current && { ...current, name })}
             onRaceSaved={() => setReloadKey(key => key + 1)}
             onOpenCoach={isDesktop ? undefined : () => setCoachOpen(true)}
           />

@@ -4,6 +4,8 @@
  * Deux graphiques empilés plutôt qu'un double axe : les échelles diffèrent.
  */
 
+import { HowToRead } from '../guide/HowToRead'
+
 import { Heart, MessageCircle, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -30,7 +32,10 @@ export function FeelingLoadCard() {
 
   return (
     <section aria-label="Ressenti et charge" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
-      <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Ressenti et charge</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Ressenti et charge</h2>
+        <HowToRead guide="feeling_load" />
+      </div>
       <p className="text-[13px] text-[var(--oc-muted)]">Les 8 dernières semaines, jour par jour.</p>
 
       {data.insight ? (

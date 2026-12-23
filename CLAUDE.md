@@ -1211,6 +1211,16 @@ bash ./scripts/maintenance/shellcheck.sh
    zone facile « < 153 bpm », sur Aujourd'hui, le Coach et la page de la séance), badge « En plus » d'une séance hors programme partout (plus de
    « Supplémentaire »). Un nouvel écran qui affiche un type, une zone ou une couleur de séance passe par ces fonctions.
 
+152. ✅ Lisibilité (version 1.68.0, demandes de l'athlète) : **sortie renommable** (crayon à côté du nom, `ActivityDetailPage/RenameActivity.tsx`,
+   `PUT /api/activities/{id}/name`, colonne `activities.name_locked`, migration `a9b1c3d5e7f0` : la synchro ne remplace plus un nom choisi) ;
+   **recherche des sorties** (`ActivityPage/search.ts`) sans accents, chaque mot doit se retrouver, nom, sport, famille et **date** sous toutes ses
+   formes (« 23/12 », « 2025-12-23 », « 23 décembre », « décembre 2025 », « mardi », « hier » ; un nombre seul = mot entier). **Forme** : heure de la
+   dernière synchro dans le bouton « Synchro COROS », à droite du titre sur téléphone ; fiches « Comment lire ? » sur chaque carte et « Comment lire
+   tes chiffres » dans le panneau d'une mesure (`health/guide/guides.ts` : quoi, comment lire, bon signe, à surveiller, quoi faire, exemple ;
+   seuils repris de `thresholds.toml`, phrase sur les valeurs de l'athlète par `personalReading` et `freshnessReading`) : **à garder cohérent si un
+   seuil du coach change**. Navigation sur téléphone : « Nouveau parcours » ouvre un `ActionMenu` (Dessiner, Proposer une boucle, Ouvrir un GPX ;
+   nouvelles props `primary` et `icon`), trois boutons sur PC. Bibliothèque sur téléphone : familles dans un `<select>` natif, tuiles sur PC.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

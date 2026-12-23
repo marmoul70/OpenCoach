@@ -4,6 +4,7 @@ import { ChevronRight, Plus, Sparkles, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
+import { ActionMenu } from '../../components/ui/ActionMenu'
 import { CardWatermark } from '../../components/ui/CardWatermark'
 import { useToast } from '../../components/ui/ToastProvider'
 import { PageHeader } from '../../design-system/components/PageHeader'
@@ -174,16 +175,31 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
         <CardWatermark variant="strata" />
         <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Nouveau parcours</h2>
         <p className="mt-1 max-w-[46ch] text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">Pose des points sur la carte, ou laisse le coach proposer une boucle selon ta séance.</p>
+        {/* Téléphone : un seul bouton qui ouvre les trois façons de commencer ; PC : les trois boutons. */}
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => onOpen(NEW_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white">
-            <Plus className="h-4 w-4" aria-hidden="true" />Dessiner
-          </button>
-          <button type="button" onClick={() => onOpen(SUGGEST_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)]">
-            <Sparkles className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />Proposer une boucle
-          </button>
-          <button type="button" disabled={importing} onClick={() => input.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-50">
-            <Upload className="h-4 w-4" aria-hidden="true" />{importing ? 'Lecture…' : 'Ouvrir un GPX'}
-          </button>
+          <div className="lg:hidden">
+            <ActionMenu
+              primary
+              label={importing ? 'Lecture…' : 'Nouveau parcours'}
+              icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+              groups={[{ items: [
+                { key: 'draw', label: 'Dessiner', description: 'Pose des points sur la carte', icon: <Plus className="h-4 w-4" aria-hidden="true" />, onSelect: () => onOpen(NEW_ROUTE) },
+                { key: 'suggest', label: 'Proposer une boucle', description: 'Le coach cherche une boucle selon ta séance', icon: <Sparkles className="h-4 w-4" aria-hidden="true" />, onSelect: () => onOpen(SUGGEST_ROUTE) },
+                { key: 'gpx', label: 'Ouvrir un GPX', description: 'Un fichier de ton téléphone', icon: <Upload className="h-4 w-4" aria-hidden="true" />, onSelect: () => input.current?.click(), disabled: importing },
+              ] }]}
+            />
+          </div>
+          <div className="hidden flex-wrap gap-2 lg:flex">
+            <button type="button" onClick={() => onOpen(NEW_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white">
+              <Plus className="h-4 w-4" aria-hidden="true" />Dessiner
+            </button>
+            <button type="button" onClick={() => onOpen(SUGGEST_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)]">
+              <Sparkles className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />Proposer une boucle
+            </button>
+            <button type="button" disabled={importing} onClick={() => input.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-50">
+              <Upload className="h-4 w-4" aria-hidden="true" />{importing ? 'Lecture…' : 'Ouvrir un GPX'}
+            </button>
+          </div>
           <input
             ref={input}
             type="file"

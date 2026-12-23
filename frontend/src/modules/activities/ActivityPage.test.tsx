@@ -204,7 +204,7 @@ describe('ActivityPage', () => {
     )
 
     fireEvent.change(
-      screen.getByPlaceholderText('Rechercher une sortie…'),
+      screen.getByPlaceholderText('Nom, sport ou date (23/12, mars…)'),
       { target: { value: 'footing' } },
     )
 

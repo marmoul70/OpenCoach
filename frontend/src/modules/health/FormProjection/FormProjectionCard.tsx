@@ -4,6 +4,8 @@
  * séances du programme. L'écart des deux courbes est la fraîcheur.
  */
 
+import { HowToRead } from '../guide/HowToRead'
+
 import { Flag, MessageCircle } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -72,9 +74,12 @@ export function FormProjectionView({ data, showRace }: { data: FormProjection, s
 
   return (
     <section aria-label="Ta forme jusqu'au jour J" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
-      <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
         {showRace ? 'Ta forme jusqu’au jour J' : 'Ta forme le jour J'}
       </h2>
+        <HowToRead guide="form_projection" />
+      </div>
       <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
         {showRace ? `${data.race_name} · ${days > 0 ? `J-${days}` : 'aujourd’hui'} · ` : ''}
         Prévue d’après les séances du programme : une absence ou une séance manquée la change.

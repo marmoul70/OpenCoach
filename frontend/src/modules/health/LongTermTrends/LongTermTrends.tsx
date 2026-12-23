@@ -3,6 +3,8 @@
  * efficacité (allure à FC égale), FC de repos, VFC, VO2max COROS.
  */
 
+import { HowToRead } from '../guide/HowToRead'
+
 import { useEffect, useState } from 'react'
 
 import { DetailRow } from '../../../components/ui/DetailPanel'
@@ -66,7 +68,10 @@ export function LongTermTrends() {
     <section aria-label="Progression sur plusieurs mois" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div>
-          <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Progression</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Progression</h2>
+            <HowToRead guide="trends" />
+          </div>
           <p className="text-[13px] text-[var(--oc-muted)]">Semaine par semaine</p>
         </div>
         <div role="group" aria-label="Période de progression" className="flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">

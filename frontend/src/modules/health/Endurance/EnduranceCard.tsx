@@ -3,6 +3,8 @@
  * deuxième moitié, sortie après sortie. Plus c'est bas, mieux on tient.
  */
 
+import { HowToRead } from '../guide/HowToRead'
+
 import { MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -41,7 +43,10 @@ export function EnduranceCard() {
 
   return (
     <section aria-label="Endurance en sortie longue" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
-      <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Endurance en sortie longue</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Endurance en sortie longue</h2>
+        <HowToRead guide="endurance" />
+      </div>
       <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
         Les battements en plus qu’il te faut en deuxième moitié pour avancer pareil, pentes corrigées. Plus c’est bas, mieux tu tiens.
       </p>

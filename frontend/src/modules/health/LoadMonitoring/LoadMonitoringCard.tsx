@@ -3,6 +3,8 @@
  * (ACWR = ATL / CTL, zone sûre de 0,8 à 1,3) et monotonie de la semaine.
  */
 
+import { HowToRead } from '../guide/HowToRead'
+
 import { MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -47,7 +49,10 @@ export function LoadMonitoringCard() {
 
   return (
     <section aria-label="Rythme de la charge" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
-      <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Rythme de la charge</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Rythme de la charge</h2>
+        <HowToRead guide="load_ratio" />
+      </div>
       <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
         Ta charge des 7 derniers jours face à ton habitude des 6 dernières semaines. Entre 0,8 et 1,3, tu progresses sans trop de risque.
       </p>

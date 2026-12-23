@@ -14,6 +14,7 @@ import type { ActivityDetailResponse } from '../../../core/activities'
 import type { ActivityMetric } from './activityMetrics'
 import { heroFigures, splitWords } from './heroFigures'
 import { MarkRaceButton } from './MarkRaceButton'
+import { RenameActivity } from './RenameActivity'
 import { SportPicker } from './SportPicker'
 
 const W = 400
@@ -46,12 +47,13 @@ function Relief({ profile }: { profile: number[] }) {
   )
 }
 
-export function ActivityHero({ detail, metrics, altitudeProfile, altitudeRange, onSportChange, onRaceSaved, onOpenCoach }: {
+export function ActivityHero({ detail, metrics, altitudeProfile, altitudeRange, onSportChange, onRename, onRaceSaved, onOpenCoach }: {
   detail: ActivityDetailResponse
   metrics: ActivityMetric[]
   altitudeProfile: number[]
   altitudeRange: string | null
   onSportChange: (sportType: string) => void
+  onRename: (name: string) => void
   onRaceSaved: () => void
   /** Donné sur téléphone seulement : le verdict du coach ouvre l'analyse. */
   onOpenCoach?: () => void
@@ -71,7 +73,10 @@ export function ActivityHero({ detail, metrics, altitudeProfile, altitudeRange, 
       {hasRelief && <Relief profile={altitudeProfile} />}
       <div className="relative">
         <p className="text-[13px] text-[#c3cce4] first-letter:uppercase">{date} · {time}</p>
-        <h1 className="mt-1 break-words text-[28px] font-extrabold leading-[1.08] tracking-[-0.04em] lg:text-[38px]">{detail.name}</h1>
+        <h1 className="mt-1 break-words text-[28px] font-extrabold leading-[1.08] tracking-[-0.04em] lg:text-[38px]">
+          {detail.name}
+          <RenameActivity key={detail.id} activityId={detail.id} name={detail.name} onRenamed={onRename} />
+        </h1>
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[13px] font-semibold">
           <SportPicker activityId={detail.id} sportType={detail.sport_type} onChange={onSportChange} tone="night" />
           {watch && <span className="rounded-full bg-white/10 px-3 py-1 text-[#dfe5f3] ring-1 ring-white/10">{watch}</span>}

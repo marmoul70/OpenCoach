@@ -343,6 +343,39 @@ def update_activity_sport(
     return {"sport_type": activity.sport_type}
 
 
+class ActivityNameUpdate(BaseModel):
+    name: str
+
+
+@router.put("/{activity_id}/name")
+def update_activity_name(
+    activity_id: UUID,
+    payload: ActivityNameUpdate,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Renomme une sortie ; la synchro ne remplacera plus ce nom."""
+    from sqlalchemy import select
+
+    from opencoach.database.models import Activity as ActivityModel
+
+    name = " ".join(payload.name.split())
+    if not name:
+        raise HTTPException(status_code=422, detail="Donne un nom à la sortie.")
+    if len(name) > 120:
+        raise HTTPException(status_code=422, detail="Nom trop long (120 caractères au plus).")
+    activity = db.scalar(select(ActivityModel).where(
+        ActivityModel.id == activity_id,
+        ActivityModel.athlete_profile_id == athlete_profile_id,
+    ))
+    if activity is None:
+        raise HTTPException(status_code=404, detail="Activité introuvable.")
+    activity.name = name
+    activity.name_locked = True
+    db.commit()
+    return {"name": activity.name}
+
+
 @router.put("/{activity_id}/shoe")
 def update_activity_shoe(
     activity_id: UUID,

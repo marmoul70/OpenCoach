@@ -1279,6 +1279,11 @@ bash ./scripts/maintenance/shellcheck.sh
    `PUT /api/activities/{id}/sport`, lu aussi par `SqlActivityRepository`). Le nom et le sport suivent la **séance en plus** de la sortie
    (`_follow_on_extra_session`, Plan, Aujourd'hui, Coach) ; une séance du programme garde son titre. Migration de données `e7a9c1b3d5f8` pour les sorties déjà renommées.
 
+161. ✅ Relecture du code (version 1.70.10, 2026-12-24) : accès aux données vérifiés (chaque lecture par identifiant contrôle l'athlète). Les deux synchros COROS
+   prenaient « aujourd'hui » en UTC (`coros_activities_sync`, `CorosImportService.import_history`) : entre minuit et 1 h (2 h l'été), la journée de Paris était
+   ignorée ; calées sur `ATHLETE_TIMEZONE`. Ressenti en attente d'envoi daté du jour local (`localDay`), plus de `toISOString()`. **Une date se lit à l'heure de
+   Paris** : jamais `datetime.now(timezone.utc).date()` ni `toISOString().slice(0, 10)` sur l'heure actuelle.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

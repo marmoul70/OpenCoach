@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from opencoach.database.models import CorosDailyData
 from opencoach.database.repositories import SqlWellnessRepository
-from opencoach.integrations.coros.activity_mapper import upsert_coros_activity
+from opencoach.integrations.coros.activity_mapper import ATHLETE_TIMEZONE, upsert_coros_activity
 from opencoach.integrations.coros.client import CorosMcpClient
 from opencoach.integrations.coros.recovery_heart_rate import (
     RECOVERY_DETAIL_TOOL,
@@ -468,7 +468,8 @@ class CorosImportService:
         start_date: date | None = None,
         checkpoint: dict[str, str] | None = None,
     ) -> dict[str, Any]:
-        end = today or datetime.now(timezone.utc).date()
+        # Jour de Paris : entre minuit et 1 h, la date UTC est encore celle de la veille.
+        end = today or datetime.now(ATHLETE_TIMEZONE).date()
         start = start_date or months_ago(end, months)
         if start > end:
             raise ValueError("La date de début de l'import COROS dépasse la date de fin.")

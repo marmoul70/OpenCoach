@@ -19,6 +19,8 @@ from uuid import UUID
 
 from sqlalchemy import select
 
+from opencoach.integrations.coros.activity_mapper import ATHLETE_TIMEZONE
+
 ACTIVITIES_SYNC_KEY = "coros_activities_sync"
 LOOKBACK_DAYS = 1
 
@@ -83,7 +85,8 @@ def run_coros_activities_sync(athlete_profile_id: UUID) -> str:
                 (config.get("categories") or {}).get("activity_details", True)
             ),
         }
-        today = started_at.date()
+        # Jour de Paris : entre minuit et 1 h, la date UTC est encore celle de la veille.
+        today = started_at.astimezone(ATHLETE_TIMEZONE).date()
         result = CorosImportService(
             CorosMcpClient(refreshed["access_token"]),
             db,

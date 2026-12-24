@@ -165,7 +165,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     group,
     icon: CloudSun,
     path: '/weather',
-    intro: 'La météo de ta ville, lue pour la course à pied : meilleur moment pour sortir, pluie, vent et vigilances.',
+    intro: 'La météo de chez toi (ou de ta ville), lue pour la course à pied : meilleur moment pour sortir, pluie, vent et vigilances.',
     see: [
       ['La carte du haut', 'Le temps qu’il fait, le ressenti, le minimum et le maximum du jour ; à droite (dessous sur téléphone), l’avis pour courir dehors et le meilleur créneau pour ta séance du jour, d’après sa durée (une heure s’il n’y a pas de séance).'],
       ['Prochaines heures', 'Les 12 prochaines heures : température, risque de pluie et vent. Fais glisser sur téléphone.'],

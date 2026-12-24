@@ -1390,6 +1390,12 @@ bash ./scripts/maintenance/shellcheck.sh
    `last_activities_sync_at` (`config["coros_activities_sync"]`), comme le garde-fou des synchros. Forme : prédictions retirées de la carte
    « Forme COROS » (doublon de « Tes temps prédits »). Code mort retiré : `export_backup` (seuls les tests l'appelaient), `PREDICTION_LABELS`.
 
+180. ✅ Seconde relecture (version 1.83.2) : code mort retiré (`build_day_schedule_capacities`, `has_physiological_test_protocol_details`,
+   `constraints_have_prolonged_physiological_disruption`, `constraints_require_return_to_training` : seuls les tests les appelaient, gardés en aide de
+   test). Documentation relue en entier ; chaque libellé entre « » vérifié dans le code de l'écran. Corrigé : envoi de la veille (COROS **et**
+   Intervals.icu, le lundi part avec le débrief du dimanche : l'aide disait « à la main »), « Remettre le programme complet », météo du domicile,
+   rubrique CoachIA en double.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

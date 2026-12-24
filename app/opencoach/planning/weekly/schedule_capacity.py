@@ -15,9 +15,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from opencoach.planning.athlete.weekly_availability import (
-    WeeklyAvailability,
-)
 from opencoach.planning.stimulus.training import (
     StimulusLoadCategory,
 )
@@ -87,43 +84,3 @@ class DayScheduleCapacity:
             minimum_duration_minutes
             <= self.max_duration_minutes
         )
-
-
-def build_day_schedule_capacities(
-    *,
-    weekly_availability: WeeklyAvailability,
-) -> tuple[
-    DayScheduleCapacity,
-    ...
-]:
-    """Traduit une WeeklyAvailability en capacités de scheduling.
-
-    Les journées totalement indisponibles sont volontairement exclues.
-    """
-
-    result: list[
-        DayScheduleCapacity
-    ] = []
-
-    for availability in (
-        weekly_availability.days
-    ):
-        if not availability.training_allowed:
-            continue
-
-        day = _PYTHON_WEEKDAY_TO_OPENCOACH[
-            availability.date.weekday()
-        ]
-
-        result.append(
-            DayScheduleCapacity(
-                day=day,
-                max_duration_minutes=(
-                    availability.max_duration_minutes
-                ),
-            )
-        )
-
-    return tuple(
-        result
-    )

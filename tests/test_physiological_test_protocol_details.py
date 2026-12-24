@@ -4,7 +4,6 @@ from opencoach.physiology.testing.models import (
 )
 from opencoach.physiology.testing.protocol_details import (
     get_physiological_test_protocol_details,
-    has_physiological_test_protocol_details,
 )
 
 
@@ -112,13 +111,4 @@ def test_half_cooper_defines_invalidation_rules() -> None:
             details.invalidation_reasons
         )
         >= 4
-    )
-
-
-def test_half_cooper_details_are_registered() -> None:
-    assert (
-        has_physiological_test_protocol_details(
-            PhysiologicalTestType.HALF_COOPER
-        )
-        is True
     )

@@ -59,7 +59,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Dire que tu n’as pas le temps cette semaine',
         steps: [
           'Une grosse semaine est normale : le coach n’attend aucune validation.',
-          'Si le temps manque, touche « Moins de temps ? » et choisis ta durée : la sortie longue et une séance de qualité sont gardées en premier. Une séance que tu as déplacée garde son jour si le coach n’en a pas besoin pour une autre séance ; elle peut être raccourcie ou retirée. Une séance déjà sur ta montre est mise à jour, ou annulée si elle est retirée : supprime-la alors de ta montre. « Tout remettre » rend la semaine complète.',
+          'Si le temps manque, touche « Moins de temps ? » et choisis ta durée : la sortie longue et une séance de qualité sont gardées en premier. Une séance que tu as déplacée garde son jour si le coach n’en a pas besoin pour une autre séance ; elle peut être raccourcie ou retirée. Une séance déjà sur ta montre est mise à jour, ou annulée si elle est retirée : supprime-la alors de ta montre. « Remettre le programme complet » rend la semaine entière.',
           'Tu changes d’avis ? Touche « Remettre le programme complet ».',
         ],
       },
@@ -158,7 +158,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       },
     ],
     tips: [
-      'Avec COROS connecté, la séance du lendemain est envoyée toute seule à 20 h, du lundi au samedi. Le dimanche, envoie celle du lundi à la main si tu la veux sur la montre.',
+      'La séance du lendemain part toute seule la veille à 20 h, vers ta montre COROS et ton calendrier Intervals.icu s’ils sont connectés. Le dimanche, celle du lundi part avec le bilan de la semaine.',
       'COROS n’accepte pas les séances de renforcement : lance-les dans OpenCoach.',
       'Un parcours déjà envoyé à COROS n’est pas renvoyé tant que tu ne le modifies pas : COROS refuse les doublons.',
       'Une séance ajoutée à la main n’a pas d’étapes : « Envoyer vers COROS » est grisé dans « Options ».',

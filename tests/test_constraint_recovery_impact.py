@@ -2,9 +2,9 @@ from datetime import date
 from uuid import uuid4
 
 from opencoach.coaching.constraint_impact import (
-    constraints_have_prolonged_physiological_disruption,
     constraints_require_weekly_recovery,
     evaluate_constraint_recovery_impact,
+    evaluate_constraint_return_to_training,
 )
 from opencoach.models import AthleteConstraint
 
@@ -37,6 +37,20 @@ def _constraint(
             max_duration_minutes
         ),
     )
+
+def constraints_have_prolonged_physiological_disruption(*, constraints, reference_date):
+    return any(
+        evaluate_constraint_recovery_impact(constraint=c, reference_date=reference_date).prolonged_disruption
+        for c in constraints
+    )
+
+
+def constraints_require_return_to_training(*, constraints, reference_date):
+    return any(
+        evaluate_constraint_return_to_training(constraint=c, reference_date=reference_date).requires_return_to_training
+        for c in constraints
+    )
+
 
 
 def test_one_day_illness_stays_local() -> None:
@@ -273,9 +287,6 @@ def test_prolonged_signal_only_applies_to_health_constraints() -> None:
 
 
 def test_active_long_illness_does_not_start_return_to_training() -> None:
-    from opencoach.coaching.constraint_impact import (
-        constraints_require_return_to_training,
-    )
 
     constraint = _constraint(
         constraint_type="illness",
@@ -300,9 +311,6 @@ def test_active_long_illness_does_not_start_return_to_training() -> None:
 
 
 def test_ended_long_illness_starts_return_to_training() -> None:
-    from opencoach.coaching.constraint_impact import (
-        constraints_require_return_to_training,
-    )
 
     constraint = _constraint(
         constraint_type="illness",
@@ -327,9 +335,6 @@ def test_ended_long_illness_starts_return_to_training() -> None:
 
 
 def test_ended_long_injury_starts_return_to_training() -> None:
-    from opencoach.coaching.constraint_impact import (
-        constraints_require_return_to_training,
-    )
 
     constraint = _constraint(
         constraint_type="injury",
@@ -354,9 +359,6 @@ def test_ended_long_injury_starts_return_to_training() -> None:
 
 
 def test_short_illness_does_not_start_return_to_training() -> None:
-    from opencoach.coaching.constraint_impact import (
-        constraints_require_return_to_training,
-    )
 
     constraint = _constraint(
         constraint_type="illness",
@@ -381,9 +383,6 @@ def test_short_illness_does_not_start_return_to_training() -> None:
 
 
 def test_old_illness_no_longer_requests_return_to_training() -> None:
-    from opencoach.coaching.constraint_impact import (
-        constraints_require_return_to_training,
-    )
 
     constraint = _constraint(
         constraint_type="illness",
@@ -408,9 +407,6 @@ def test_old_illness_no_longer_requests_return_to_training() -> None:
 
 
 def test_ended_work_absence_never_starts_return_to_training() -> None:
-    from opencoach.coaching.constraint_impact import (
-        constraints_require_return_to_training,
-    )
 
     constraint = _constraint(
         constraint_type="work",
@@ -435,9 +431,6 @@ def test_ended_work_absence_never_starts_return_to_training() -> None:
 
 
 def test_ended_travel_never_starts_return_to_training() -> None:
-    from opencoach.coaching.constraint_impact import (
-        constraints_require_return_to_training,
-    )
 
     constraint = _constraint(
         constraint_type="travel",

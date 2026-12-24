@@ -270,14 +270,3 @@ def get_physiological_test_protocol_details(
             "Aucune fiche détaillée disponible "
             f"pour le protocole {protocol.value}."
         ) from exc
-
-
-def has_physiological_test_protocol_details(
-    protocol: PhysiologicalTestType,
-) -> bool:
-    """Indique si une fiche détaillée est disponible."""
-
-    return (
-        protocol
-        in _PROTOCOL_DETAILS
-    )

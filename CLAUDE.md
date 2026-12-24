@@ -1308,6 +1308,12 @@ bash ./scripts/maintenance/shellcheck.sh
    VMA ou SV2 du profil changés au toucher, mesure historisée `source="field_test"`, une seule fois par test (`field_test_applied`). L'ancien module
    `physiology/testing/` (propositions qui remplacent une séance de qualité, sans écran) reste en place, inutilisé par l'interface.
 
+165. ✅ Veille de course (version 1.74.0, demande de l'athlète) : notification type `race_eve` (`services/race_eve.py`, tâche des 15 min, 18 h–21 h, course du
+   lendemain encore prévue, une fois : `races.eve_notified_on`, migration `a0c2e4f6b8d1`) avec l'heure de départ et du dîner (repas du soir de
+   `build_race_meals`), qui ouvre `/races/<id>?panel=eve`. Check-list `RaceDetails/RaceEvePanel.tsx` (règles pures `raceEve.ts` : dossard, papiers,
+   montre, réveil calé sur le premier repas, tenue ; matériel conseillé d'après `/gear` sans les accessoires ; ravitos d'après `packing` du plan ; repas du
+   soir et du jour J ; cases gardées sur l'appareil), ouverte aussi par la carte « Demain, ta course » de J-2 au jour J.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

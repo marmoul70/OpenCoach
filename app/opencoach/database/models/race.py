@@ -104,6 +104,12 @@ class Race(Base):
         nullable=True,
     )
 
+    # Veille de course annoncée (notification de 18 h), une seule fois.
+    eve_notified_on: Mapped[date | None] = mapped_column(
+        Date,
+        nullable=True,
+    )
+
     status: Mapped[str] = mapped_column(
         String(30),
         default="planned",

@@ -1,23 +1,23 @@
 /**
- * Dessin d'une séance sans cardio, le même partout : une case grise par série,
- * regroupées par exercice. Sans exercices détaillés (yoga…), une barre grise.
+ * Dessin d'une séance sans cardio, le même partout : une case grise par tour
+ * (« 3 × 5 exercices » = 3 cases, l'exercice qui a le plus de séries fixe le
+ * nombre de tours). Sans exercices détaillés (yoga…), une barre grise.
  */
 
-import { NON_CARDIO_COLOR, seriesOf } from './zones'
+import { NON_CARDIO_COLOR, roundsOf } from './zones'
 import type { TrainingSession } from '../training/types'
 
 export function SeriesBlocks({ session, size, className = '' }: {
   session: Pick<TrainingSession, 'description' | 'prescription' | 'status'>
-  /** Côté d'une case, en pixels (elles rétrécissent si la place manque). */
+  /** Côté d'une case, en pixels. */
   size: number
   className?: string
 }) {
-  const series = seriesOf(session)
-  const total = series.reduce((sum, count) => sum + count, 0)
+  const rounds = roundsOf(session)
   const faded = session.status === 'skipped' ? 'opacity-35' : ''
   const radius = Math.max(2, Math.min(4, size / 4))
 
-  if (!total) {
+  if (!rounds) {
     return (
       <span role="img" aria-label="Séance sans cardio" className={`flex items-center ${faded} ${className}`} style={{ height: size }}>
         <span className="h-full w-full" style={{ borderRadius: radius, background: NON_CARDIO_COLOR }} />
@@ -25,26 +25,20 @@ export function SeriesBlocks({ session, size, className = '' }: {
     )
   }
 
-  // Espaces serrés : dans une case du Plan, 16 séries doivent rester des carrés.
-  const gap = size >= 10 && total <= 12 ? 3 : 2
   return (
     <span
       role="img"
-      aria-label={`${total} séries, ${series.length} exercice${series.length > 1 ? 's' : ''}`}
+      aria-label={`${rounds} tour${rounds > 1 ? 's' : ''}`}
       className={`flex items-center ${faded} ${className}`}
-      style={{ height: size, gap: gap + 3 }}
+      style={{ height: size, gap: Math.max(3, Math.round(size / 3)) }}
     >
-      {series.map((count, exercise) => (
-        <span key={exercise} className="flex min-w-0 items-center" style={{ gap }}>
-          {Array.from({ length: count }, (_, index) => (
-            <span
-              key={index}
-              data-series=""
-              className="min-w-[3px] shrink"
-              style={{ width: size, aspectRatio: '1', borderRadius: radius, background: NON_CARDIO_COLOR }}
-            />
-          ))}
-        </span>
+      {Array.from({ length: rounds }, (_, index) => (
+        <span
+          key={index}
+          data-series=""
+          className="shrink-0"
+          style={{ width: size, height: size, borderRadius: radius, background: NON_CARDIO_COLOR }}
+        />
       ))}
     </span>
   )

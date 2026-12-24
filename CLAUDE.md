@@ -1269,8 +1269,9 @@ bash ./scripts/maintenance/shellcheck.sh
    calque pour qu'en retirer un ne rende pas les couleurs quand l'autre reste affiché).
 
 159. ✅ Séances sans cardio dessinées pareil partout (version 1.70.6, demande de l'athlète) : `isNonCardioSession` (`today/zones.ts`, ex-`isStrengthSession`) =
-   renfo, muscu, proprio, souplesse, yoga, entraînement hybride (type ou sport), en gris, sans zone ni « Z2 ». **Une case grise par série**, regroupées par exercice,
-   lues dans la consigne (`seriesOf`), ou une barre grise sans exercices détaillés : `today/SeriesBlocks.tsx`, seul dessin utilisé par le Plan (`SessionProfile`),
+   renfo, muscu, proprio, souplesse, yoga, entraînement hybride (type ou sport), en gris, sans zone ni « Z2 ». **Une case grise par tour** (1.70.8, choix de
+   l'athlète : « 3 × 5 exercices » = 3 cases ; `roundsOf` = séries de l'exercice qui en a le plus, lues dans la consigne par `seriesOf`), ou une barre grise sans
+   exercices détaillés : `today/SeriesBlocks.tsx`, seul dessin utilisé par le Plan (`SessionProfile`),
    Aujourd'hui et la page d'une séance (`ZoneBar`) ; étapes grises dans « Entraînement prévu » (`StepList neutral`) ; renfo gris dans le fil des activités.
 
 160. ✅ Nom et sport d'une sortie gardés (version 1.70.7) : la synchro COROS (`upsert_coros_activity`) réécrivait le nom à chaque passage sans lire

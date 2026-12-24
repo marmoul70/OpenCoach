@@ -21,10 +21,10 @@ describe('séances sans cardio', () => {
     expect(seriesOf({ description: 'Yoga 26 min' })).toEqual([])
   })
 
-  it('dessine une case par série, une barre sans exercices', () => {
+  it('dessine une case par tour, une barre sans exercices', () => {
     const { container, rerender } = render(<SeriesBlocks session={{ description: STRENGTH, status: 'planned' }} size={10} />)
-    expect(container.querySelectorAll('[data-series]')).toHaveLength(16)
-    expect(container.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('16 séries, 5 exercices')
+    expect(container.querySelectorAll('[data-series]')).toHaveLength(4)
+    expect(container.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('4 tours')
     rerender(<SeriesBlocks session={{ description: 'Yoga', status: 'completed' }} size={10} />)
     expect(container.querySelectorAll('[data-series]')).toHaveLength(0)
     expect(container.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Séance sans cardio')

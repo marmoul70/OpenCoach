@@ -13,7 +13,7 @@ export function ItemRow({ row, actions }: { row: InventoryRow, actions: RowActio
   const detail = [row.category, row.notes].filter(Boolean).join(' · ')
   return (
     <li className="flex min-w-0 items-center gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] pr-1">
-      <button type="button" onClick={() => actions.edit(row)} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-2.5 text-left">
+      <button type="button" onClick={() => (actions.open ?? actions.edit)(row)} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-2.5 text-left">
         <ItemIcon row={row} size="sm" />
         <span className="min-w-0 flex-1">
           <span className={`flex items-center gap-1 text-[14px] font-semibold leading-tight ${row.active ? 'text-[var(--oc-text)]' : 'text-[var(--oc-muted)]'}`}>

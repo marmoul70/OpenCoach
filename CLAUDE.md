@@ -1347,6 +1347,13 @@ bash ./scripts/maintenance/shellcheck.sh
 171. ✅ Badge de synchro réduit au logo (version 1.78.1, demande de l'athlète) : nuage seul (1.78.2 : `CloudCheck` bleu dès qu'au moins un service
    a la séance, `Cloud` gris clair `--oc-neutral-mark` sinon, choix de l'athlète ; 1.78.3 : dans le panneau, icône de chaque service en bleu si synchronisée, grise sinon), même règle pour `SyncMark` ; le détail (états, heures, erreurs) reste dans le panneau.
 
+172. ✅ Fiche d'une montre dans Matériel (version 1.79.0, demande de l'athlète) : toucher une montre ouvre `equipment/WatchPanel.tsx` (les autres objets
+   gardent le formulaire, `RowActions.open`) : sorties, km, heures, première et dernière sortie (`services/watch_details.py`, nom d'appareil des
+   sorties comparé au modèle par `same_watch`, sans doublon ; sorties COROS sans appareil attribuées à la **seule** montre COROS), puis « Chez COROS »
+   (`queryDevices`, `integrations/coros/devices.py` : modèle, numéro de série, fin de garantie, en orange 60 jours avant ; Bluetooth non gardé ;
+   lecture gardée 6 h en mémoire, `clear_watch_cache` dans `conftest.py`), `GET /api/equipment/watches/{id}`. **COROS ne donne ni batterie, ni
+   logiciel, ni stockage.** Relevé des outils COROS du 2026-12-24 : `queryPersonalRecords`, `querySleepStages`, `queryActivityLapData` à suivre.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

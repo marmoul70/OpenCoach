@@ -214,3 +214,18 @@ def get_race_gear(
             for item in items
         ],
     }
+
+
+@router.get("/api/equipment/watches/{watch_id}")
+def get_watch_details(
+    watch_id: str,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Fiche d'une montre : ses sorties dans OpenCoach, et ce que COROS en dit."""
+    from opencoach.services.watch_details import watch_details
+
+    details = watch_details(db, athlete_profile_id, watch_id)
+    if details is None:
+        raise HTTPException(status_code=404, detail="Montre introuvable.")
+    return details

@@ -32,6 +32,8 @@ REQUIRED_TOOLS = {
     "updateScheduledWorkout": "mise à jour d'une séance envoyée",
     "queryScheduledWorkoutDetails": "vérification d'une séance envoyée",
     "queryTrainingSchedule": "calendrier COROS",
+    # Matériel
+    "queryDevices": "montres et capteurs (numéro de série, garantie)",
     # Parcours
     "uploadRouteFile": "envoi d'un parcours",
 }

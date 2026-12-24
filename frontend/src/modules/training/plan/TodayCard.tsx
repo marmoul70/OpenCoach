@@ -1,6 +1,6 @@
 /** La séance du jour en grand dans le Plan : profil, repères, « Voir la séance » et options. */
 
-import { Check, Moon, Watch } from 'lucide-react'
+import { Check, Moon } from 'lucide-react'
 
 import { CardWatermark } from '../../../components/ui/CardWatermark'
 import { updateTrainingSessionStatus } from '../../../core/training/api'
@@ -15,6 +15,7 @@ import { dayParts, daySessions, mainSession, proposalFor, sessionState, STATE_LA
 import { profileLabels, sessionMeta, workSummary } from './sessionShape'
 import { SessionProfile } from './SessionProfile'
 import { formatMinutes } from './weekLoad'
+import { SyncBadge } from '../sync/SyncBadge'
 
 const OUTDOOR_RUNS = new Set(['Run', 'TrailRun', 'Trail', 'Course extérieure'])
 const FRAME = 'oc-watermarked rounded-[14px] border border-[var(--oc-accent)] bg-[var(--oc-surface)] p-[18px] shadow-[0_0_0_1px_var(--oc-accent)]'
@@ -72,12 +73,7 @@ export function TodayCard({ day, upcoming, mobility, proposals, onOpenSession, o
             {STATE_LABELS[state]}
           </span>
         )}
-        {state === 'planned' && main.corosSyncStatus === 'synced' && (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--oc-muted)]">
-            <Watch className="h-4 w-4" aria-hidden="true" />
-            Sur ta montre
-          </span>
-        )}
+        {state === 'planned' && <SyncBadge session={main} />}
       </div>
 
       <h2 className={`mt-1 text-[24px] font-extrabold leading-tight tracking-[-0.03em] ${state === 'cancelled' ? 'text-[var(--oc-muted)] line-through' : 'text-[var(--oc-text)]'}`}>{main.title}</h2>

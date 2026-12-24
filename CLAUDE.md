@@ -1337,6 +1337,13 @@ bash ./scripts/maintenance/shellcheck.sh
    (`z-[500]` pour passer au-dessus de Leaflet) débordait sur la barre d'onglets : conteneur en `isolate`. **Toute carte Leaflet avec des boutons posés
    dessus doit avoir un conteneur `isolate`** (Navigation l'avait déjà).
 
+170. ✅ Badge de synchro d'une séance (version 1.78.0, demande de l'athlète : « redondant sync COROS et Intervals.icu ») : un seul badge
+   (`training/sync/SyncBadge.tsx`, règles pures `sync/syncState.ts` : « Synchronisée », « En partie », « En cours », « À vérifier », « Pas synchronisée »)
+   qui ouvre un `PagePanel` avec chaque destination (montre COROS, calendrier Intervals.icu), son état et l'heure du dernier envoi (« hier à 20 h 00 »).
+   Séance à faire seulement. Remplace la pastille « COROS », la ligne « Intervals.icu synchronisé », « Sur ta montre » (carte « Ta séance », séance du
+   jour du Plan) et la petite montre des lignes du Plan (`SyncMark`, icône seule). `IntervalsSyncStatus.tsx` supprimé. **Tout nouvel écran qui montre
+   l'envoi d'une séance passe par `SyncBadge` / `SyncMark`.** Le bouton « Synchro COROS » de Forme (une action) reste.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -1,6 +1,5 @@
 /** Carte principale d'une séance : titre, état, chiffres et intensité. */
 
-import { Watch } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 
 import { CardWatermark } from '../../../components/ui/CardWatermark'
@@ -9,7 +8,7 @@ import { ZoneBar } from '../../today/parts'
 import { isNonCardioSession } from '../../today/zones'
 import { formatTrainingIntensity } from '../intensity'
 import { readableMinutes } from '../plan/weekLoad'
-import { IntervalsSyncStatus } from '../IntervalsSyncStatus'
+import { SyncBadge } from '../sync/SyncBadge'
 import type { SessionGuidance } from '../sessionGuidanceApi'
 import { StatusBadge } from '../TrainingDetails/parts'
 import {
@@ -61,11 +60,7 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
           <StatusBadge status={session.status} />
           <span className={CHIP}>{formatSportType(session.sportType)}</span>
           {session.type === 'supplementary' && <span className={CHIP}>En plus</span>}
-          {session.corosSyncStatus === 'synced' && (
-            <span className={CHIP} title="Séance synchronisée avec COROS">
-              <Watch className="h-3 w-3" aria-hidden="true" /> COROS
-            </span>
-          )}
+          <SyncBadge session={session} />
         </div>
         <p className="mt-4 text-[15px] font-medium text-[var(--oc-muted)] first-letter:uppercase">{formatDate(session.date)}</p>
         <h1 className="mt-0.5 text-[28px] font-extrabold leading-[1.1] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[36px]">{session.title}</h1>
@@ -84,7 +79,6 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
         )}
         {/* À faire : le profil complet est dans « Entraînement prévu », juste en dessous. */}
         {!isRest && session.status !== 'planned' && <div className="mt-5"><ZoneBar session={session} /></div>}
-        <div className="mt-3"><IntervalsSyncStatus session={session} header /></div>
       </div>
     </section>
   )

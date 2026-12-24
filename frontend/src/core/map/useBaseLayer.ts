@@ -63,7 +63,7 @@ export function useBaseLayer(map: RefObject<L.Map | null>, layer: MapLayerKey, m
   }, [map, home, rebuilt])
 }
 
-/** Cartes de chaleur de la page Navigation : « Mes passages » (orange, fond grisé) et traces OSM. */
+/** Cartes de chaleur de la page Navigation : « Mes passages » (orange) et traces OSM, sur un fond grisé. */
 export function useHeatLayers(map: RefObject<L.Map | null>, heatmap: boolean, osmTraces: boolean, rebuilt?: unknown) {
   useEffect(() => {
     const instance = map.current
@@ -75,7 +75,12 @@ export function useHeatLayers(map: RefObject<L.Map | null>, heatmap: boolean, os
       zIndex: 3,
       opacity: 0.85,
     }).addTo(instance)
-    return () => { tiles.remove() }
+    // Fond en gris sous les traces OSM, comme sous « Mes passages ».
+    instance.getContainer().classList.add('oc-traces-on')
+    return () => {
+      tiles.remove()
+      instance.getContainer().classList.remove('oc-traces-on')
+    }
   }, [map, osmTraces, rebuilt])
 
   useEffect(() => {

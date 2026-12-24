@@ -1,11 +1,4 @@
-export const PREDICTION_LABELS: ReadonlyArray<[key: '5k' | '10k' | 'half_marathon' | 'marathon', label: string]> = [
-  ['5k', '5 km'],
-  ['10k', '10 km'],
-  ['half_marathon', 'Semi'],
-  ['marathon', 'Marathon'],
-]
-
-export function formatRaceTime(seconds: number): string {
+function formatRaceTime(seconds: number): string {
   const total = Math.round(seconds)
   const hours = Math.floor(total / 3600)
   const minutes = Math.floor((total % 3600) / 60)

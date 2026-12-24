@@ -270,13 +270,22 @@ def _tasks_check(tasks: list[dict] | None) -> Check:
 
 
 def _sync_checks(db: Session, now: datetime) -> list[Check]:
-    rows = db.execute(
-        select(IntegrationConnection.provider, func.max(IntegrationConnection.last_synced_at))
+    from opencoach.services.coros_activities_sync import last_activities_sync_at
+
+    # Synchro la plus récente par fournisseur : la complète (``last_synced_at``) ou,
+    # pour COROS, celle des sorties toutes les 15 minutes (gardée dans ``config``),
+    # comme le garde-fou des synchros.
+    latest: dict[str, datetime | None] = {}
+    for provider, synced_at, config in db.execute(
+        select(IntegrationConnection.provider, IntegrationConnection.last_synced_at, IntegrationConnection.config)
         .where(IntegrationConnection.enabled.is_(True))
-        .group_by(IntegrationConnection.provider)
-    ).all()
+    ).all():
+        moments = [moment for moment in (synced_at, last_activities_sync_at(config) if provider == "coros" else None) if moment]
+        if latest.get(provider) is not None:
+            moments.append(latest[provider])
+        latest[provider] = max(moments) if moments else None
     checks: list[Check] = []
-    for provider, last in sorted(rows):
+    for provider, last in sorted(latest.items()):
         label = f"Synchro {_PROVIDER_LABELS.get(provider, provider)}"
         warn, fail = _SYNC_LIMITS.get(provider, (timedelta(hours=6), timedelta(hours=48)))
         last = _aware(last)

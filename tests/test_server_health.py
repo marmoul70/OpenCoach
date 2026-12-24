@@ -109,3 +109,22 @@ def test_reserve_a_l_admin(db, monkeypatch):
     user.is_admin = False
     db.commit()
     assert client.get("/api/admin/health").status_code == 403
+
+
+def test_synchro_coros_des_sorties_compte(db):
+    """La synchro des sorties (toutes les 15 min) compte, pas seulement la synchro complète du jour."""
+    from opencoach.database.models import AthleteProfile, IntegrationConnection
+
+    user = User(id=uuid4(), email=f"{uuid4()}@example.test")
+    db.add(user)
+    db.flush()
+    profile = AthleteProfile(id=uuid4(), user_id=user.id, first_name="Camille")
+    db.add(profile)
+    now = datetime.now(timezone.utc)
+    db.add(IntegrationConnection(
+        id=uuid4(), athlete_profile_id=profile.id, provider="coros", enabled=True,
+        last_synced_at=(now - timedelta(hours=8)).replace(tzinfo=None),
+        config={"coros_activities_sync": {"finished_at": (now - timedelta(minutes=10)).isoformat()}},
+    ))
+    db.commit()
+    assert _by_id(health.server_health(db, _readers()))["sync-coros"]["status"] == "ok"

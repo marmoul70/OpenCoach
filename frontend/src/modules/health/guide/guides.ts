@@ -185,7 +185,7 @@ export const GUIDES: Record<GuideKey, Guide> = {
   },
   device_fitness: {
     title: 'Forme de ta montre',
-    what: 'Les chiffres calculés par ta montre : récupération, VO2max estimée, seuil, prédictions de temps.',
+    what: 'Les chiffres calculés par ta montre : récupération, VO2max estimée, seuil. Les temps prédits ont leur propre carte.',
     read: [
       'La récupération en % dit si la montre te juge prêt à un effort dur (100 % = complètement récupéré).',
       'La VO2max estimée bouge peu : regarde-la sur des semaines.',

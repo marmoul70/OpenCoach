@@ -126,6 +126,13 @@ export function ItemForm({
           </>
         )}
 
+        {(draft.type === 'shoe' || draft.type === 'gear') && (
+          <label className={LABEL}>
+            {draft.type === 'shoe' ? 'Pointure (facultatif)' : 'Taille (facultatif)'}
+            <input className={`${FIELD} mt-1`} value={draft.size} maxLength={draft.type === 'shoe' ? 12 : 20} placeholder={draft.type === 'shoe' ? 'Ex. 44 ⅔' : 'Ex. M, 38, 10 L'} onChange={event => setDraft({ ...draft, size: event.target.value })} />
+          </label>
+        )}
+
         {tracked && (
           <label className={LABEL}>
             Kilomètres actuels

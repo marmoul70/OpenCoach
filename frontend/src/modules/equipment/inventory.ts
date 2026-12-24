@@ -58,6 +58,8 @@ export interface InventoryRow {
   active: boolean
   preferred: boolean
   notes: string
+  /** Pointure ou taille, vide si inconnue. */
+  size: string
   /** Kilométrage et seuils (chaussures, vélos). */
   distanceKm: number | null
   limitKm: number | null
@@ -81,7 +83,7 @@ export function buildInventory(equipment: AthleteEquipment, gear: GearItem[]): I
     const warning = shoe.warningDistanceKm && shoe.warningDistanceKm > 0 ? shoe.warningDistanceKm : life * 0.85
     rows.push({
       key: `shoe-${shoe.id}`, type: 'shoe', id: shoe.id, brand: shoe.brand ?? '', name: shoe.model,
-      category: SHOE_CATEGORIES[shoe.category ?? ''] ?? 'Chaussures', categoryKey: shoe.category ?? '', usage: 'shoe', active: shoe.active, preferred: shoe.preferred, notes: '',
+      category: SHOE_CATEGORIES[shoe.category ?? ''] ?? 'Chaussures', categoryKey: shoe.category ?? '', usage: 'shoe', active: shoe.active, preferred: shoe.preferred, notes: '', size: shoe.size ?? '',
       distanceKm: shoe.distanceKm, limitKm: life, limitLabel: 'durée de vie', wear: shoe.distanceKm / life,
       status: shoe.distanceKm >= life ? 'critical' : shoe.distanceKm >= Math.min(warning, life * 0.85) ? 'warning' : 'ok',
       budgetKind: 'shoe',
@@ -91,7 +93,7 @@ export function buildInventory(equipment: AthleteEquipment, gear: GearItem[]): I
     const service = bike.maintenanceDistanceKm && bike.maintenanceDistanceKm > 0 ? bike.maintenanceDistanceKm : null
     rows.push({
       key: `bike-${bike.id}`, type: 'bike', id: bike.id, brand: bike.brand ?? '', name: bike.model,
-      category: BIKE_CATEGORIES[bike.category ?? ''] ?? 'Vélo', categoryKey: bike.category ?? '', usage: 'bike', active: bike.active, preferred: bike.preferred, notes: '',
+      category: BIKE_CATEGORIES[bike.category ?? ''] ?? 'Vélo', categoryKey: bike.category ?? '', usage: 'bike', active: bike.active, preferred: bike.preferred, notes: '', size: '',
       distanceKm: bike.distanceKm, limitKm: service, limitLabel: service ? 'entretien' : null,
       wear: service ? bike.distanceKm / service : null,
       status: service && bike.distanceKm >= service ? 'warning' : 'ok',
@@ -101,14 +103,14 @@ export function buildInventory(equipment: AthleteEquipment, gear: GearItem[]): I
   for (const watch of equipment.watches) {
     rows.push({
       key: `watch-${watch.id}`, type: 'watch', id: watch.id, brand: watch.brand ?? '', name: watch.model,
-      category: 'Montre', categoryKey: '', usage: 'watch', active: watch.active, preferred: false, notes: '',
+      category: 'Montre', categoryKey: '', usage: 'watch', active: watch.active, preferred: false, notes: '', size: '',
       distanceKm: null, limitKm: null, limitLabel: null, wear: null, status: 'ok', budgetKind: 'watch',
     })
   }
   for (const item of gear) {
     rows.push({
       key: `gear-${item.id}`, type: 'gear', id: item.id, brand: item.brand ?? '', name: item.name,
-      category: item.category_label, categoryKey: item.category, usage: gearUsage(item.category), active: item.active, preferred: false, notes: item.notes ?? '',
+      category: item.category_label, categoryKey: item.category, usage: gearUsage(item.category), active: item.active, preferred: false, notes: item.notes ?? '', size: item.size ?? '',
       distanceKm: null, limitKm: null, limitLabel: null, wear: null, status: 'ok', budgetKind: 'gear',
     })
   }

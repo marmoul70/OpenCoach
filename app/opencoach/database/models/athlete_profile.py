@@ -188,6 +188,9 @@ class AthleteProfile(Base):
         nullable=True,
     )
 
+    # Tailles habituelles (pointure, haut, bas…), pour commander ou s'inscrire.
+    sizes: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
     # Domicile (facultatif) : petite maison sur les cartes, départ possible d'un parcours.
     home_address: Mapped[str | None] = mapped_column(
         String(255),

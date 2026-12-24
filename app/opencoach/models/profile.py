@@ -96,6 +96,7 @@ class Shoe(EquipmentItem):
     baseline_distance_km: float = 0
     warning_distance_km: float | None = None
     max_distance_km: float | None = None
+    size: str | None = None
 
 
 @dataclass

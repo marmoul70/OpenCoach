@@ -12,6 +12,7 @@ export interface GearItem {
   name: string
   brand: string | null
   notes: string | null
+  size?: string | null
   active: boolean
 }
 
@@ -20,6 +21,7 @@ export interface GearInput {
   name: string
   brand?: string | null
   notes?: string | null
+  size?: string | null
   active?: boolean
 }
 

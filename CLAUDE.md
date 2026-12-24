@@ -1379,6 +1379,11 @@ bash ./scripts/maintenance/shellcheck.sh
    suffixée pour ne pas garder l'ancienne photo) ; une photo peut venir **avant** les informations (`PUT /api/documents/{kind}/files/{side}` crée le
    document vide au lieu de répondre 409, pièce d'identité = carte d'identité par défaut). Les entrées du menu « Options » restent.
 
+178. ✅ Tailles dans Matériel (version 1.83.0, demande de l'athlète) : `athlete_shoes.size`, `athlete_gear.size` et `athlete_profiles.sizes` (JSON,
+   migration `c1e3a5b7d9f2`). Pointure d'une paire (profil : `Shoe.size`) et taille d'un objet (`/api/equipment/gear`) dans le formulaire et sur la ligne ;
+   carte « Tes tailles » (`equipment/SizesCard.tsx`, règles pures `sizes.ts`, `GET/PUT /api/equipment/sizes`) : tailles habituelles + tailles par marque
+   tirées du matériel en service (`sizesByBrand`, chaussures d'abord).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

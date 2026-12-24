@@ -79,6 +79,7 @@ interface ApiShoe extends ApiEquipmentItem {
   distance_km: number
   warning_distance_km?: number | null
   max_distance_km?: number | null
+  size?: string | null
 }
 
 interface ApiBike extends ApiEquipmentItem {
@@ -207,6 +208,7 @@ function fromApi(profile: ApiProfile): AthleteProfile {
           optionalNumber(shoe.warning_distance_km),
         maxDistanceKm:
           optionalNumber(shoe.max_distance_km),
+        size: shoe.size ?? undefined,
       })),
 
       bikes: profile.equipment.bikes.map((bike) => ({
@@ -345,6 +347,7 @@ function toApi(profile: AthleteProfile): ApiProfile {
           shoe.warningDistanceKm ?? null,
         max_distance_km:
           shoe.maxDistanceKm ?? null,
+        size: shoe.size?.trim() || null,
       })),
 
       bikes: profile.equipment.bikes.map((bike) => ({

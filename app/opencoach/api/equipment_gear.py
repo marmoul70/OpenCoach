@@ -29,6 +29,7 @@ class GearInput(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     brand: str | None = Field(default=None, max_length=80)
     notes: str | None = Field(default=None, max_length=300)
+    size: str | None = Field(default=None, max_length=20)
     active: bool = True
 
     @field_validator("category")
@@ -38,7 +39,7 @@ class GearInput(BaseModel):
             raise ValueError("Catégorie de matériel inconnue.")
         return value
 
-    @field_validator("name", "brand", "notes")
+    @field_validator("name", "brand", "notes", "size")
     @classmethod
     def _strip(cls, value: str | None) -> str | None:
         if value is None:
@@ -54,6 +55,7 @@ class GearResponse(BaseModel):
     name: str
     brand: str | None
     notes: str | None
+    size: str | None = None
     active: bool
 
 
@@ -65,6 +67,7 @@ def _response(item: AthleteGear) -> GearResponse:
         name=item.name,
         brand=item.brand,
         notes=item.notes,
+        size=item.size,
         active=item.active,
     )
 
@@ -229,3 +232,50 @@ def get_watch_details(
     if details is None:
         raise HTTPException(status_code=404, detail="Montre introuvable.")
     return details
+
+
+# Tailles habituelles de l'athlète, rangées sur son profil (pour commander ou s'inscrire).
+SIZE_KEYS = ("shoe", "top", "bottom", "jacket", "gloves", "socks", "cap", "vest", "notes")
+
+
+class SizesPayload(BaseModel):
+    shoe: str | None = Field(default=None, max_length=20)
+    top: str | None = Field(default=None, max_length=20)
+    bottom: str | None = Field(default=None, max_length=20)
+    jacket: str | None = Field(default=None, max_length=20)
+    gloves: str | None = Field(default=None, max_length=20)
+    socks: str | None = Field(default=None, max_length=20)
+    cap: str | None = Field(default=None, max_length=20)
+    vest: str | None = Field(default=None, max_length=20)
+    notes: str | None = Field(default=None, max_length=300)
+
+
+def _profile(db: Session, athlete_profile_id: UUID):
+    from opencoach.database.models import AthleteProfile
+
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Profil introuvable.")
+    return profile
+
+
+@router.get("/api/equipment/sizes", response_model=SizesPayload)
+def get_sizes(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> SizesPayload:
+    stored = _profile(db, athlete_profile_id).sizes or {}
+    return SizesPayload(**{key: stored.get(key) for key in SIZE_KEYS})
+
+
+@router.put("/api/equipment/sizes", response_model=SizesPayload)
+def put_sizes(
+    payload: SizesPayload,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> SizesPayload:
+    profile = _profile(db, athlete_profile_id)
+    cleaned = {key: value.strip() for key, value in payload.model_dump().items() if value and value.strip()}
+    profile.sizes = cleaned or None
+    db.commit()
+    return SizesPayload(**cleaned)

@@ -31,6 +31,8 @@ class AthleteGear(Base):
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     brand: Mapped[str | None] = mapped_column(String(80), nullable=True)
     notes: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    # Taille de l'objet (vêtement, gilet, gants…), texte libre.
+    size: Mapped[str | None] = mapped_column(String(20), nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)

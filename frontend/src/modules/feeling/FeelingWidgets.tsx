@@ -22,6 +22,7 @@ import {
   type SaveDailyCheckInPayload,
   type TodaySession,
 } from '../../core/checkin'
+import { localDay } from '../../core/checkin/offlineQueue'
 
 import { FeelingHero } from './FeelingDay/FeelingHero'
 import { SessionToday } from './FeelingDay/SessionToday'
@@ -36,7 +37,7 @@ function withPending(state: DailyCheckInState | null): DailyCheckInState | null 
   const pending = pendingCheckIn()
   if (!pending) return state
   return {
-    checkin: { id: state?.checkin.id ?? 'pending', date: state?.checkin.date ?? new Date().toISOString().slice(0, 10), ...pending },
+    checkin: { id: state?.checkin.id ?? 'pending', date: state?.checkin.date ?? localDay(), ...pending },
     planned_sessions: state?.planned_sessions ?? [],
     adaptation: null,
     pending: true,

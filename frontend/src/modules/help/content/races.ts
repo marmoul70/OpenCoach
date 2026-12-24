@@ -54,6 +54,7 @@ export const RACE_TOPICS: HelpTopic[] = [
     path: '/races',
     intro: 'Touche une course pour ouvrir sa page : tout ce qu’il faut pour la préparer, puis pour en tirer les leçons.',
     see: [
+      ['La veille', 'Deux jours avant, la carte « Demain, ta course » ouvre la check-list : dossard, papiers, montre, réveil, ton matériel conseillé et tes ravitos à cocher, puis tes repas du soir et du matin. Les cases restent cochées sur l’appareil. La veille entre 18 h et 21 h, une notification te la rappelle avec l’heure de départ et du dîner (Réglages → Notifications, « Veille de course »).'],
       ['Le jour J', 'Six tuiles à lire d’un coup d’œil. Touche une tuile pour voir tout le détail.'],
       ['Passages', 'Le découpage en montées et descentes, le temps de passage de chaque tronçon, les ravitaillements et leurs consignes.'],
       ['Stratégie', 'Comment gérer ta course, les fréquences cardiaques à ne pas dépasser, les derniers jours et ce qu’il faut tester avant.'],

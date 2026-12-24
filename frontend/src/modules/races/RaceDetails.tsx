@@ -4,7 +4,7 @@
  * résultat (terminée, DNF, DNS) ; courue : bilan et résultat.
  */
 
-import { ArrowLeft, BellRing, FileText, Flag, Pencil, Trash2, Wallet } from 'lucide-react'
+import { ArrowLeft, BellRing, ClipboardCheck, FileText, Flag, Pencil, Trash2, Wallet } from 'lucide-react'
 import { useState } from 'react'
 
 import { ActionMenu } from '../../components/ui/ActionMenu'
@@ -25,6 +25,7 @@ import { useRaceDay } from './RaceDetails/useRaceDay'
 import type { ResultStatus } from './RaceDetails/utils'
 import { RaceForm } from './RaceForm'
 import { RaceHero } from './RaceHero'
+import { RaceEvePanel } from './RaceDetails/RaceEvePanel'
 import { daysUntil } from './RacePage/utils'
 import { useRaces } from './raceStore'
 import type { Race } from './types'
@@ -68,6 +69,17 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
     // Course ajoutée depuis la dernière lecture du budget : le relire d'abord.
     if (!budgetItem) await refreshBudget()
     openBudgetPanel({ mode: 'item', kind: 'race', refId: race.id })
+  }
+
+  // La notification de la veille ouvre la check-list (`?panel=eve`).
+  const [eveOpen, setEveOpen] = useState(() => new URLSearchParams(window.location.search).get('panel') === 'eve')
+  function closeEve() {
+    setEveOpen(false)
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('panel')) {
+      url.searchParams.delete('panel')
+      window.history.replaceState(window.history.state, '', url.toString())
+    }
   }
 
   function openPassages() {
@@ -126,7 +138,22 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
       <div className="space-y-4 lg:space-y-5">
         <RaceHero race={race} onAddStartTime={ahead ? () => setEditOpen(true) : undefined} />
 
+        {planned && days >= 0 && days <= 2 && (
+          <button
+            type="button"
+            onClick={() => setEveOpen(true)}
+            aria-haspopup="dialog"
+            className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left transition hover:border-[var(--oc-accent)]"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><ClipboardCheck className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="min-w-0">
+              <span className="block text-[16px] font-bold text-[var(--oc-text)]">{days === 0 ? 'Aujourd’hui, ta course' : days === 1 ? 'Demain, ta course' : 'Après-demain, ta course'}</span>
+              <span className="block text-[14px] text-[var(--oc-text-secondary)]">La check-list de la veille : dossard, papiers, matériel, ravitos, repas.</span>
+            </span>
+          </button>
+        )}
         {ahead && <RaceTiles race={race} day={day} onOpenPassages={openPassages} />}
+        {planned && days >= 0 && <RaceEvePanel race={race} day={day} open={eveOpen} onClose={closeEve} />}
         {ahead && <AskCoachIa question="Comment aborder cette course ? Donne-moi les points clés de ma stratégie, de mon ravitaillement et des derniers jours." />}
         {finished && <AskCoachIa question="Que retenir de cette course pour la suite de ma saison ?" />}
         {/* Le matin de la course, les conseils restent devant le résultat à noter. */}

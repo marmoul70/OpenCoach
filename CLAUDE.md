@@ -1332,6 +1332,11 @@ bash ./scripts/maintenance/shellcheck.sh
    différentes —, axe inversé et échelle d'au moins 4 fois le seuil : `chartDomain`), fiche « Comment lire ? » `predictions`. Le coach n'utilise pas ces
    chiffres pour estimer les courses (point 84).
 
+169. ✅ Deux défauts d'affichage (version 1.77.1, captures de l'athlète) : sur la page d'une sortie, le texte du débrief sur fond nuit (`CoachNoteCard`) était
+   recoloré en sombre par une ancienne règle de `TrainingDetailsV3.css` (classe `oc-coach-note-night` exclue) ; le sélecteur « Zones FC / Allure » de la carte
+   (`z-[500]` pour passer au-dessus de Leaflet) débordait sur la barre d'onglets : conteneur en `isolate`. **Toute carte Leaflet avec des boutons posés
+   dessus doit avoir un conteneur `isolate`** (Navigation l'avait déjà).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

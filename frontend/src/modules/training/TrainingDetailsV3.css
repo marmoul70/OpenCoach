@@ -486,7 +486,7 @@ svg {
   border-color: var(--oc-border) !important;
 }
 
-.workout-debrief-card > div:first-child > div > p {
+.workout-debrief-card > div:first-child > div:not(.oc-coach-note-night) > p {
   font-size: 14px !important;
   line-height: 1.45 !important;
   color: var(--oc-text) !important;

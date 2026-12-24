@@ -112,7 +112,8 @@ export function ActivityMap({ chart, zones, hoverPoint = null, highlight = null,
 
   return (
     <section className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]" aria-label="Carte de la sortie">
-      <div className="relative">
+      {/* isolate : le sélecteur (z-500, au-dessus de Leaflet) reste sous la barre d'onglets et les panneaux. */}
+      <div className="relative isolate">
         <div ref={container} className="relative z-0 h-56 w-full sm:h-[360px]" data-testid="activity-map" />
         <div className="absolute right-3 top-3 z-[500] flex rounded-full bg-[var(--oc-surface)]/95 p-1 text-[13px] font-semibold shadow-md ring-1 ring-[var(--oc-border)] backdrop-blur" role="group" aria-label="Couleur de la trace">
           {zones.length > 0 && (

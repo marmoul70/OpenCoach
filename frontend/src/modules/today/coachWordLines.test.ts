@@ -20,3 +20,10 @@ describe('jour de repos', () => {
     ])).toEqual(['Ressenti du jour : bonne énergie, aucune gêne.'])
   })
 })
+
+describe('durée d’un jour', () => {
+  it('s’écrit court dans la colonne', async () => {
+    const { shortDayMinutes } = await import('./dayMinutes')
+    expect([45, 60, 80, 125].map(shortDayMinutes)).toEqual(['45′', '1h', '1h20', '2h05'])
+  })
+})

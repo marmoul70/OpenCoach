@@ -77,9 +77,13 @@ def sleep_stages(
         return None
     night = next((item for item in nights if item.day == day), None)
     main = next((episode for episode in night.episodes if episode.main), None) if night else None
+    from opencoach.coaching.sleep_quality import night_remark
+
+    main_night = None if main is None else _episode(main)
     result = None if main is None else {
         "day": day.isoformat(),
-        "main": _episode(main),
+        "main": main_night,
+        "remark": night_remark(main_night),
         "naps": [_episode(episode) for episode in night.episodes if not episode.main],
     }
     _cache[key] = (time.monotonic(), result)

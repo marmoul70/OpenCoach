@@ -5,6 +5,7 @@
  * d'intensité, le mot du coach, la semaine en un coup d'œil.
  */
 
+import { shortDayMinutes } from './dayMinutes'
 import { openRacePage } from '../races/raceRoute'
 import { useEffect, useState, type ReactNode } from 'react'
 
@@ -754,7 +755,7 @@ export function WeekRibbon({
                 </div>
 
                 <p className={`mt-1.5 text-[13px] text-[var(--oc-muted)] ${isSkipped ? STRUCK : ''}`}>
-                  {loading ? '' : minutes > 0 ? `${minutes}′` : '—'}
+                  {loading ? '' : minutes > 0 ? shortDayMinutes(minutes) : '—'}
                 </p>
               </div>
             )
@@ -906,3 +907,4 @@ export function NextRace({
     </section>
   )
 }
+

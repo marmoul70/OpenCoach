@@ -1401,6 +1401,16 @@ bash ./scripts/maintenance/shellcheck.sh
    répète plus « Pas de séance prévue » (`coachWordLines`), déjà dit par la carte de la séance. Les 404 du débrief et du parcours d'une course sont
    voulus (« rien encore »), gérés par l'écran.
 
+182. ✅ Améliorations groupées (version 1.84.0, demande de l'athlète) : **sauvegarde vérifiée chaque nuit** (`backup/verify.py` : ZIP intact,
+   manifeste, `PRAGMA integrity_check`, tables principales ; appelée par `scripts/backup_database.py`, une archive qui ne se relit pas est effacée
+   et la sauvegarde comptée en échec, statut `verified` dans `backup-status.json`, Santé du serveur « Vérifiée » ou rouge). **Remarque sur la nuit**
+   (`coaching/sleep_quality.py`, règles pures : ≥ 45 min d'éveil au milieu de la nuit, ou sommeil profond < 10 % dès 5 h de sommeil ; jamais de
+   séance changée ni de note de forme) dans `remark` de `/api/training-stats/sleep-stages`, la carte « Ta nuit » et le briefing du matin.
+   **Page Forme** : raccourcis sous le titre (`health/HealthJumpBar.tsx`, défilement vers `forme-jour`, `forme-tendances`, `forme-temps`,
+   `forme-charge`, `forme-progression`) et « Tes temps » (`health/TimesGroup.tsx` : meilleurs temps, records COROS, prédictions, une carte à la
+   fois, choix gardé dans `opencoach.health.timesView`). Aujourd'hui : durées du jour « 45′ », « 1h20 » (`today/dayMinutes.ts`). Tes tailles
+   par marque : chaussures et vêtements seulement.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

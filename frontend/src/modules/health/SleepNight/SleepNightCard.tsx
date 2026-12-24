@@ -98,6 +98,11 @@ export function SleepNightCard() {
               </div>
             ))}
           </dl>
+          {night.remark && (
+            <p className="mt-3 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2 text-[14px] leading-snug text-[var(--oc-text)]">
+              {night.remark}
+            </p>
+          )}
           {night.naps.length > 0 && (
             <p className="mt-3 text-[14px] text-[var(--oc-text-secondary)]">
               Sieste{night.naps.length > 1 ? 's' : ''} : {night.naps.map(nap => `${nap.bedtime} – ${nap.wake} (${minutesText(nap.minutes)})`).join(', ')}

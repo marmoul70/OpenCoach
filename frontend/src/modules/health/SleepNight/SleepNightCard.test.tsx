@@ -39,4 +39,10 @@ describe('SleepNightCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nuit précédente' }))
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
+
+  it('montre la remarque du coach sur la nuit', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ ...NIGHT, remark: 'Nuit hachée : 50 min éveillé au milieu de la nuit.' }) }))
+    render(<SleepNightCard />)
+    expect(await screen.findByText(/Nuit hachée : 50 min/)).toBeTruthy()
+  })
 })

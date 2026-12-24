@@ -51,6 +51,7 @@ def build_morning_briefing(
     night_missing: bool = False,
     return_headline: str | None = None,
     rest_day: bool = False,
+    night_remark: str | None = None,
 ) -> MorningBriefing:
     title = (
         f"{MORNING_TITLE_PREFIX} · forme {round(score)}/100"
@@ -67,6 +68,8 @@ def build_morning_briefing(
             "forme estimée sur les jours précédents."
         )
     parts.extend(briefing_lines[:MAX_BRIEFING_LINES])
+    if night_remark:
+        parts.append(night_remark)
     # Le briefing du jour le dit souvent déjà : jamais deux fois.
     if rest_day and not any("Pas de séance prévue" in line for line in parts):
         parts.append("Pas de séance prévue aujourd'hui : profite du repos.")

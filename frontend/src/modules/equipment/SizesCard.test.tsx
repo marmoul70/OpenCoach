@@ -22,14 +22,15 @@ function row(part: Partial<InventoryRow>): InventoryRow {
 describe('tailles', () => {
   it('range les tailles par marque, chaussures d’abord, sans doublon', () => {
     const rows = [
-      row({ id: 'g', type: 'gear', brand: 'Marque B', category: 'Gilet d’hydratation', size: 'M' }),
+      row({ id: 'g', type: 'gear', brand: 'Marque B', category: 'Veste', usage: 'wear', size: 'M' }),
+      row({ id: 'h', type: 'gear', brand: 'Marque D', category: 'Bâtons', usage: 'carry', size: '125cm' }),
       row({ id: 'a', brand: 'Marque A', size: '44' }),
       row({ id: 'b', brand: 'Marque A', size: '44' }),
       row({ id: 'c', brand: 'Marque C', size: '45', active: false }),
     ]
     expect(sizesByBrand(rows)).toEqual([
       { brand: 'Marque A', kind: 'Chaussures', size: '44' },
-      { brand: 'Marque B', kind: 'Gilet d’hydratation', size: 'M' },
+      { brand: 'Marque B', kind: 'Veste', size: 'M' },
     ])
     expect(filledSizes({ ...EMPTY_SIZES, shoe: '44', gloves: '8' })).toEqual([['Pointure', '44'], ['Gants', '8']])
   })

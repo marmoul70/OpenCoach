@@ -1,7 +1,7 @@
 import { EnduranceCard } from './Endurance/EnduranceCard'
 import { RecoveryHeartRateCard } from './RecoveryHeartRate/RecoveryHeartRateCard'
-import { PredictionsCard } from './Predictions/PredictionsCard'
-import { CorosRecordsCard } from './CorosRecords/CorosRecordsCard'
+import { TimesGroup } from './TimesGroup'
+import { HealthJumpBar } from './HealthJumpBar'
 import { SleepNightCard } from './SleepNight/SleepNightCard'
 import { LoadMonitoringCard } from './LoadMonitoring/LoadMonitoringCard'
 import { FormProjectionCard } from './FormProjection/FormProjectionCard'
@@ -42,7 +42,6 @@ import { CheckInCard } from './CheckInCard'
 import { MetricTrendTile } from './FormeParts'
 import { GuideRows } from './guide/HowToRead'
 import { freshnessReading, personalReading, type GuideKey } from './guide/guides'
-import { BestEffortsCard } from '../widgets/BestEffortsCard'
 import { RegularityCard } from '../widgets/RegularityCard'
 
 type WindowSize = 7 | 14 | 30
@@ -245,7 +244,9 @@ export function HealthPage({
           </button>
         </header>
 
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch">
+        <HealthJumpBar />
+
+        <div id="forme-jour" className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch">
           <ReadinessHero
             rhythm="lively"
             readiness={coach?.readiness ?? null}
@@ -273,7 +274,7 @@ export function HealthPage({
 
         {!error && assessment && trends && (
           <>
-            <section aria-label="Tendances">
+            <section id="forme-tendances" aria-label="Tendances" className="scroll-mt-24">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
                 <div>
                   <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tendances</h2>
@@ -322,10 +323,14 @@ export function HealthPage({
 
             <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
               <RegularityCard key={`regularite-${refreshKey}`} />
-              <BestEffortsCard key={`records-${refreshKey}`} />
+              <div id="forme-temps" className="scroll-mt-24">
+                <TimesGroup refreshKey={refreshKey} />
+              </div>
             </div>
 
-            <FeelingLoadCard key={`charge-${refreshKey}`} />
+            <div id="forme-charge" className="scroll-mt-24">
+              <FeelingLoadCard key={`charge-${refreshKey}`} />
+            </div>
 
             <FormProjectionCard key={`jour-j-${refreshKey}`} />
 
@@ -335,11 +340,9 @@ export function HealthPage({
 
             <RecoveryHeartRateCard key={`recuperation-${refreshKey}`} />
 
-            <PredictionsCard key={`predictions-${refreshKey}`} />
-
-            <CorosRecordsCard key={`records-${refreshKey}`} />
-
-            <LongTermTrends key={`tendances-${refreshKey}`} />
+            <div id="forme-progression" className="scroll-mt-24">
+              <LongTermTrends key={`tendances-${refreshKey}`} />
+            </div>
 
             <SidePanel
               open={selectedSection !== null}

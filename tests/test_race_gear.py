@@ -120,6 +120,16 @@ def test_gear_crud_and_race_checklist(client):
     assert len(http.get("/api/equipment/gear/categories").json()) >= 10
 
 
+def test_tailles_du_materiel(client):
+    http = client[0] if isinstance(client, tuple) else client
+    item = http.post("/api/equipment/gear", json={"category": "hydration_vest", "name": "Gilet 12 L", "size": " M "}).json()
+    assert item["size"] == "M"
+    assert http.get("/api/equipment/sizes").json()["shoe"] is None
+    saved = http.put("/api/equipment/sizes", json={"shoe": " 44 ", "top": "M", "notes": ""}).json()
+    assert saved["shoe"] == "44" and saved["top"] == "M" and saved["notes"] is None
+    assert http.get("/api/equipment/sizes").json()["top"] == "M"
+
+
 def test_race_meals_endpoint(client):
     http, (_, race_id) = client
     menu = http.get(f"/api/races/{race_id}/meals").json()

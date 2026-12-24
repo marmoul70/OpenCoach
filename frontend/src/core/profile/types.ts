@@ -79,6 +79,8 @@ export interface Shoe extends EquipmentItem {
   distanceKm: number
   warningDistanceKm?: number
   maxDistanceKm?: number
+  /** Pointure de la paire (« 44 », « 44 ⅔ »). */
+  size?: string
 }
 
 export interface Bike extends EquipmentItem {

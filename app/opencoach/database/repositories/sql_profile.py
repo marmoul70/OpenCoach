@@ -269,6 +269,7 @@ class SqlProfileRepository(ProfileRepository):
                         distance_km=shoe.distance_km,
                         warning_distance_km=shoe.warning_distance_km,
                         max_distance_km=shoe.max_distance_km,
+                        size=shoe.size,
                     )
                     for shoe in profile.shoes
                 ],
@@ -395,6 +396,7 @@ class SqlProfileRepository(ProfileRepository):
             database_shoe.max_distance_km = (
                 shoe.max_distance_km
             )
+            database_shoe.size = (shoe.size or "").strip()[:12] or None
 
 
     def _sync_bikes(

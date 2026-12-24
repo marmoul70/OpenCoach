@@ -231,6 +231,7 @@ class ShoeSchema(EquipmentItemSchema):
     baseline_distance_km: float = Field(default=0, ge=0)
     warning_distance_km: float | None = Field(default=None, ge=0)
     max_distance_km: float | None = Field(default=None, ge=0)
+    size: str | None = Field(default=None, max_length=12)
 
     @model_validator(mode="after")
     def validate_max_distance(self) -> "ShoeSchema":

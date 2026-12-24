@@ -77,6 +77,9 @@ class Shoe(Base):
         nullable=True,
     )
 
+    # Pointure de la paire (texte libre : « 44 », « 44 ⅔ », « US 10 »).
+    size: Mapped[str | None] = mapped_column(String(12), nullable=True)
+
     # Date de la dernière saisie des km : seules les sorties
     # postérieures sont ajoutées automatiquement à la paire.
     mileage_reference_at: Mapped[datetime | None] = mapped_column(

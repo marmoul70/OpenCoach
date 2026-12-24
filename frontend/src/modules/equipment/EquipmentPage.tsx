@@ -27,6 +27,7 @@ import { InventoryFooter } from './InventoryFooter'
 import { ItemForm } from './ItemForm'
 import { WatchPanel } from './WatchPanel'
 import { RaceReadyCard } from './RaceReadyCard'
+import { SizesCard } from './SizesCard'
 import { ShoeHero } from './ShoeHero'
 import { UsageGroup } from './UsageGroup'
 import { useInventory, type ItemDraft } from './useInventory'
@@ -34,7 +35,7 @@ import { useInventory, type ItemDraft } from './useInventory'
 const NEW_TYPE: Record<Usage, ItemDraft['type']> = { shoe: 'shoe', bike: 'bike', watch: 'watch', wear: 'gear', carry: 'gear', other: 'gear' }
 
 function draftOf(row: InventoryRow, inventory: ReturnType<typeof useInventory>): ItemDraft {
-  const base = { type: row.type, brand: row.brand, name: row.name, notes: row.notes, category: '' }
+  const base = { type: row.type, brand: row.brand, name: row.name, notes: row.notes, size: row.size, category: '' }
   if (row.type === 'shoe') {
     const shoe = inventory.equipment.shoes.find(item => item.id === row.id)
     return { ...base, category: shoe?.category ?? 'road', distanceKm: shoe?.distanceKm, warningKm: shoe?.warningDistanceKm, limitKm: shoe?.maxDistanceKm }
@@ -87,7 +88,7 @@ export function EquipmentPage() {
 
   const newType = usage === 'all' ? 'shoe' : NEW_TYPE[usage]
   const newDraft: ItemDraft = {
-    type: newType, brand: '', name: '', notes: '',
+    type: newType, brand: '', name: '', notes: '', size: '',
     category: newType === 'gear' ? inventory.categories[0]?.key ?? '' : newType === 'watch' ? '' : 'road',
   }
   const filters = (['all', ...USAGE_ORDER] as const).filter(key => key === 'all' || counts[key] > 0)
@@ -163,12 +164,14 @@ export function EquipmentPage() {
         <section aria-label="Ton matériel" className="space-y-3.5 lg:hidden">
           {groups.map(group => <UsageGroup key={group.usage} usage={group.usage} rows={group.rows} actions={actions} />)}
           <InventoryFooter rows={inventory.rows} actions={actions} />
+          <SizesCard rows={inventory.rows} />
         </section>
         <section aria-label="Ton matériel" className="hidden items-start gap-[18px] lg:grid lg:grid-cols-2">
           {[left, right].map((column, index) => (
             <div key={index} className="space-y-[18px]">
               {column.map(group => <UsageGroup key={group.usage} usage={group.usage} rows={group.rows} actions={actions} />)}
               {index === (left.length <= right.length ? 0 : 1) && <InventoryFooter rows={inventory.rows} actions={actions} />}
+              {index === (left.length <= right.length ? 1 : 0) && <SizesCard rows={inventory.rows} />}
             </div>
           ))}
         </section>

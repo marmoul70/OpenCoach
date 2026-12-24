@@ -212,6 +212,7 @@ def test_sql_repository_persists_equipment() -> None:
                 active=True,
                 distance_km=250,
                 max_distance_km=800,
+                size=" 44 ⅔ ",
             )
         )
 
@@ -244,6 +245,7 @@ def test_sql_repository_persists_equipment() -> None:
         assert loaded.equipment.shoes[0].model == "Trabuco 13"
         assert loaded.equipment.shoes[0].distance_km == 250
         assert loaded.equipment.shoes[0].max_distance_km == 800
+        assert loaded.equipment.shoes[0].size == "44 ⅔"
 
         assert len(loaded.equipment.bikes) == 1
         assert loaded.equipment.bikes[0].id == "bike-1"

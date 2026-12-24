@@ -10,7 +10,8 @@ import { km } from './wear'
 import { WearBar } from './WearBar'
 
 export function ItemRow({ row, actions }: { row: InventoryRow, actions: RowActions }) {
-  const detail = [row.category, row.notes].filter(Boolean).join(' · ')
+  const size = row.size.trim() ? (row.type === 'shoe' ? `Pointure ${row.size.trim()}` : `Taille ${row.size.trim()}`) : ''
+  const detail = [row.category, size, row.notes].filter(Boolean).join(' · ')
   return (
     <li className="flex min-w-0 items-center gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] pr-1">
       <button type="button" onClick={() => (actions.open ?? actions.edit)(row)} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-2.5 text-left">
@@ -23,7 +24,7 @@ export function ItemRow({ row, actions }: { row: InventoryRow, actions: RowActio
           {row.distanceKm !== null ? (
             <>
               <span className="mt-0.5 block truncate text-[13px] text-[var(--oc-muted)]">
-                {row.category} · {km(row.distanceKm)}{row.limitKm !== null ? ` / ${km(row.limitKm)}` : ''} km
+                {row.category}{size ? ` · ${size}` : ''} · {km(row.distanceKm)}{row.limitKm !== null ? ` / ${km(row.limitKm)}` : ''} km
                 {row.status === 'critical' && <b className="font-semibold text-[var(--oc-zone-4)]"> · à remplacer</b>}
               </span>
               <WearBar row={row} className="mt-1.5" />

@@ -45,6 +45,7 @@ export const GEAR_TOPICS: HelpTopic[] = [
       ['Tes chaussures', 'En haut, tes deux paires préférées : kilomètres, usure et ce qu’il leur reste. Tes autres paires sont dans « Chaussures », plus bas.'],
       ['Prochaine course', 'Le matériel conseillé pour ta prochaine course que tu as déjà, et ce qui manque, souvent obligatoire d’abord. Touche « Voir le matériel de la course » pour le détail.'],
       ['Groupes par usage', 'Porter (vêtements), Emporter (sac, flasques, lampe…), Montres, Vélos, Autre : rangés d’après la catégorie de chaque objet, avec son icône.'],
+      ['Tailles', 'Pointure d’une paire et taille d’un vêtement, d’un gilet ou de gants dans sa fiche (« Modifier »), affichée sur sa ligne. La carte « Tes tailles » garde tes tailles habituelles (pointure, haut, bas, veste, gants, chaussettes, casquette, gilet) et reprend celles de ton matériel en service, par marque : pratique pour commander ou t’inscrire.'],
       ['Fiche d’une montre', 'Touche une montre : ses sorties, kilomètres et heures dans OpenCoach, puis ce que COROS en dit (modèle, numéro de série, fin de garantie, en orange deux mois avant). Les sorties COROS sans nom d’appareil reviennent à ta seule montre COROS. COROS ne transmet pas la batterie. « Modifier » ouvre le formulaire.'],
       ['Barre d’usure', 'Kilomètres faits face à la durée de vie (chaussures) ou à l’entretien (vélos). Bleue, puis orange quand il faut surveiller ou remplacer.'],
       ['Préférée', 'L’étoile : proposée en premier pour les nouvelles sorties de sa catégorie. Un seul par catégorie.'],

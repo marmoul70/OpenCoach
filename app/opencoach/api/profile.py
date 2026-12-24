@@ -190,6 +190,7 @@ def schema_to_domain(
                     distance_km=shoe.distance_km,
                     warning_distance_km=shoe.warning_distance_km,
                     max_distance_km=shoe.max_distance_km,
+                    size=shoe.size,
                 )
                 for shoe in profile.equipment.shoes
             ],

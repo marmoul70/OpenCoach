@@ -27,6 +27,8 @@ export interface ItemDraft {
   name: string
   category: string
   notes: string
+  /** Pointure ou taille (chaussures et autre matériel). */
+  size: string
   distanceKm?: number
   warningKm?: number
   limitKm?: number
@@ -49,6 +51,7 @@ function profileFields(draft: ItemDraft) {
       distanceKm: draft.distanceKm ?? 0,
       warningDistanceKm: draft.warningKm,
       maxDistanceKm: draft.limitKm,
+      size: draft.size.trim() || undefined,
     }
   }
   if (draft.type === 'bike') {
@@ -85,7 +88,7 @@ export function useInventory() {
   async function save(draft: ItemDraft, row: InventoryRow | null, purchase: EntryFields | null): Promise<string> {
     let id = row?.id ?? ''
     if (draft.type === 'gear') {
-      const input = { category: draft.category, name: draft.name.trim(), brand: draft.brand.trim() || null, notes: draft.notes.trim() || null, active: row?.active ?? true }
+      const input = { category: draft.category, name: draft.name.trim(), brand: draft.brand.trim() || null, notes: draft.notes.trim() || null, size: draft.size.trim() || null, active: row?.active ?? true }
       const saved = row ? await updateGear(row.id, input) : await createGear(input)
       id = saved.id
       setGear(current => row ? (current ?? []).map(item => (item.id === saved.id ? saved : item)) : [...(current ?? []), saved])
@@ -111,7 +114,7 @@ export function useInventory() {
     if (row.type === 'gear') {
       const item = gear?.find(other => other.id === row.id)
       if (!item) return
-      const saved = await updateGear(row.id, { category: item.category, name: item.name, brand: item.brand, notes: item.notes, active: !stored })
+      const saved = await updateGear(row.id, { category: item.category, name: item.name, brand: item.brand, notes: item.notes, size: item.size ?? null, active: !stored })
       setGear(current => (current ?? []).map(other => (other.id === saved.id ? saved : other)))
       return
     }

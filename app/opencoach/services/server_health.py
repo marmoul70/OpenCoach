@@ -59,6 +59,7 @@ class HealthReaders:
     tasks: Callable[[], list[dict]] = field(default=lambda: _read_tasks())
     backups: Callable[[], list[Any]] = field(default=lambda: _read_backups())
     export_status: Callable[[], dict | None] = field(default=lambda: _read_export_status())
+    backup_status: Callable[[], dict | None] = field(default=lambda: _read_backup_status())
     tunnel: Callable[[], dict | None] = field(default=lambda: _read_tunnel())
     brouter: Callable[[], bool] = field(default=lambda: _brouter_answers())
 
@@ -93,6 +94,18 @@ def _read_backups() -> list[Any]:
     from opencoach.backup.service import BackupService
 
     return BackupService().list_backups()
+
+
+def _read_backup_status() -> dict | None:
+    import json
+
+    from opencoach.database.session import PROJECT_ROOT
+
+    path = PROJECT_ROOT / "data" / "backups" / "backup-status.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
 
 
 def _read_export_status() -> dict | None:
@@ -222,7 +235,15 @@ def _load_check(load: tuple[float, float, float] | None, cpus: int) -> Check:
     return Check("load", "Processeur", "ok", detail, "machine")
 
 
-def _backup_check(backups: list[Any] | None, now: datetime) -> Check:
+def _backup_check(backups: list[Any] | None, now: datetime, status: dict | None = None) -> Check:
+    if status and status.get("status") == "failed":
+        executed = _parse_moment(status.get("executed_at"))
+        latest_at = _aware(backups[0].created_at) if backups else None
+        if executed is not None and (latest_at is None or executed > latest_at):
+            return Check(
+                "backup", "Sauvegarde", "error",
+                "La dernière sauvegarde a échoué : " + str(status.get("error") or "regarde le Journal.")[:200], "data",
+            )
     if backups is None:
         return Check("backup", "Sauvegarde", "muted", "Dossier des sauvegardes illisible.", "data")
     if not backups:
@@ -234,7 +255,16 @@ def _backup_check(backups: list[Any] | None, now: datetime) -> Check:
         return Check("backup", "Sauvegarde", "error", "La sauvegarde de la nuit ne passe plus. " + detail, "data")
     if age > timedelta(hours=36):
         return Check("backup", "Sauvegarde", "warning", "La dernière sauvegarde date un peu. " + detail, "data")
+    if status and status.get("verified") and status.get("filename") == getattr(latest, "filename", None):
+        detail += " Vérifiée : elle se relit."
     return Check("backup", "Sauvegarde", "ok", detail, "data")
+
+
+def _parse_moment(raw: Any) -> datetime | None:
+    try:
+        return _aware(datetime.fromisoformat(str(raw))) if raw else None
+    except ValueError:
+        return None
 
 
 def _export_check(status: dict | None) -> Check:
@@ -351,7 +381,7 @@ def server_health(db: Session, readers: HealthReaders | None = None) -> dict[str
         _memory_check(meminfo),
         _load_check(load, cpus),
         _database_check(_safely(_database_path)),
-        _backup_check(_safely(readers.backups), now),
+        _backup_check(_safely(readers.backups), now, _safely(readers.backup_status)),
         _export_check(_safely(readers.export_status)),
         _tasks_check(_safely(readers.tasks)),
         *_safely(lambda: _sync_checks(db, now), []),

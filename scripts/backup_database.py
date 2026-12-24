@@ -13,6 +13,10 @@ from pathlib import Path
 from opencoach.backup import (
     BackupService,
 )
+from opencoach.backup.verify import (
+    BackupVerificationError,
+    verify_backup,
+)
 from opencoach.backup.export import (
     BackupExportError,
     run_export,
@@ -42,6 +46,7 @@ def write_status(
     status: str,
     filename: str | None,
     error: str | None,
+    verified: bool = False,
 ) -> None:
     STATUS_PATH.parent.mkdir(
         parents=True,
@@ -57,6 +62,7 @@ def write_status(
         ),
         "filename": filename,
         "error": error,
+        "verified": verified,
     }
 
     temporary = STATUS_PATH.with_suffix(
@@ -85,6 +91,14 @@ def main() -> None:
         backup = (
             service.create_backup()
         )
+        try:
+            verify_backup(backup.path)
+        except BackupVerificationError as exc:
+            # Une archive qui ne se relit pas ne doit pas servir à une restauration.
+            backup.path.unlink(missing_ok=True)
+            raise RuntimeError(
+                f"La sauvegarde {backup.filename} ne se relit pas : {exc}."
+            ) from exc
 
     except Exception as exc:
         write_status(
@@ -136,6 +150,7 @@ def main() -> None:
         status="success",
         filename=backup.filename,
         error=None,
+        verified=True,
     )
 
     SystemNotificationState().mark_success(
@@ -143,7 +158,7 @@ def main() -> None:
     )
 
     print(
-        "Sauvegarde créée : "
+        "Sauvegarde créée et vérifiée : "
         f"{backup.path}"
     )
 

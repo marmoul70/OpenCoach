@@ -607,3 +607,18 @@ html.oc-installed [role="button"] {
   background: #141a2b;
   box-shadow: 0 1px 4px rgb(15 23 42 / 45%);
 }
+
+/* Forme → « Tes temps » : message seulement si la carte choisie n'a rien à montrer,
+   et pas pendant son chargement (une seconde et demie de délai). */
+.oc-times:has(section) .oc-times-empty {
+  display: none;
+}
+
+.oc-times-empty {
+  animation: oc-times-late 0.2s 1.5s both;
+}
+
+@keyframes oc-times-late {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

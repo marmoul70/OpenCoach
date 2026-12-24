@@ -15,6 +15,8 @@ export interface SleepNight {
   day: string
   main: SleepEpisode
   naps: SleepEpisode[]
+  /** Nuit hachée ou peu de sommeil profond (règles du coach), sinon absent. */
+  remark?: string | null
 }
 
 /** Phases de la nuit qui finit ce jour-là (jour du réveil), ou null. */

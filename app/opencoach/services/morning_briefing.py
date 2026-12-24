@@ -145,6 +145,19 @@ def _return_status(
     return plan.headline, plan.status
 
 
+def _night_remark(db: Session, athlete_profile_id: UUID, today: date) -> str | None:
+    """Remarque sur les phases de la nuit (COROS) ; jamais bloquant."""
+
+    from opencoach.services.sleep_stages import sleep_stages
+
+    try:
+        night = sleep_stages(db, athlete_profile_id, today, today=today)
+    except Exception as error:  # noqa: BLE001 - le briefing part quand même
+        print(f"[INFO] Phases du sommeil indisponibles : {error}")
+        return None
+    return (night or {}).get("remark")
+
+
 def send_morning_briefing(
     db: Session,
     *,
@@ -201,6 +214,7 @@ def send_morning_briefing(
         rest_day=return_status != "stopped" and response is not None and not any(
             item.session is not None for item in response.session_decisions
         ),
+        night_remark=_night_remark(db, athlete_profile_id, today),
     )
     report = PushNotificationService(db).send_training_reminder(
         user_id=user_id,

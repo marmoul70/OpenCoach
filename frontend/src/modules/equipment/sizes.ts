@@ -33,11 +33,15 @@ export function filledSizes(sizes: Sizes): [string, string][] {
   return SIZE_LABELS.flatMap(([key, label]) => (sizes[key] ? [[label, sizes[key] as string] as [string, string]] : []))
 }
 
-/** « Hoka · 44 », une ligne par marque et par taille, chaussures d'abord (objets en service). */
+/**
+ * « Hoka · 44 », une ligne par marque et par taille, chaussures d'abord (objets en service).
+ * Seulement ce qui se chausse ou se porte : un sac de 5 L ou des bâtons de 125 cm
+ * gardent leur taille sur leur ligne, pas ici.
+ */
 export function sizesByBrand(rows: InventoryRow[]): { brand: string, kind: string, size: string }[] {
   const seen = new Set<string>()
   const lines: { brand: string, kind: string, size: string }[] = []
-  const ordered = [...rows].filter(row => row.active && row.size.trim()).sort((a, b) => Number(b.type === 'shoe') - Number(a.type === 'shoe'))
+  const ordered = [...rows].filter(row => row.active && row.size.trim() && (row.type === 'shoe' || row.usage === 'wear')).sort((a, b) => Number(b.type === 'shoe') - Number(a.type === 'shoe'))
   for (const row of ordered) {
     const brand = row.brand.trim() || row.name.trim()
     const kind = row.type === 'shoe' ? 'Chaussures' : row.category

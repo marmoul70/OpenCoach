@@ -35,6 +35,7 @@ def _readers(**overrides):
         tasks=lambda: [{"label": "Synchro COROS", "status": "ok"}],
         backups=lambda: [SimpleNamespace(created_at=NOW - timedelta(hours=9), size_bytes=80 * 1024**2)],
         export_status=lambda: None,
+        backup_status=lambda: None,
         tunnel=lambda: {"installed": True, "connected": True, "has_token": True},
         brouter=lambda: True,
     )
@@ -128,3 +129,12 @@ def test_synchro_coros_des_sorties_compte(db):
     ))
     db.commit()
     assert _by_id(health.server_health(db, _readers()))["sync-coros"]["status"] == "ok"
+
+
+def test_sauvegarde_verifiee_ou_en_echec(db):
+    latest = SimpleNamespace(filename="opencoach-a.zip", created_at=NOW - timedelta(hours=9), size_bytes=80 * 1024**2)
+    ok = health.server_health(db, _readers(backups=lambda: [latest], backup_status=lambda: {"status": "success", "filename": "opencoach-a.zip", "verified": True}))
+    assert "Vérifiée" in _by_id(ok)["backup"]["detail"]
+    failed = {"status": "failed", "executed_at": (NOW - timedelta(hours=1)).isoformat(), "error": "La sauvegarde ne se relit pas : base SQLite corrompue."}
+    check = _by_id(health.server_health(db, _readers(backups=lambda: [latest], backup_status=lambda: failed)))["backup"]
+    assert check["status"] == "error" and "corrompue" in check["detail"]

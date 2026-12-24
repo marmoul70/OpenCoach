@@ -72,7 +72,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
     see: [
       ['L’état général', 'En tête : « Tout fonctionne », ou ce qui est à surveiller (orange) et à régler (rouge).'],
       ['Disque, mémoire, processeur', 'Leur remplissage. Orange dès 85 %, rouge dès 95 %.'],
-      ['Tes données', 'Taille de la base, dernière sauvegarde (attendue chaque nuit) et copie vers le NAS.'],
+      ['Tes données', 'Taille de la base, dernière sauvegarde (attendue chaque nuit, « Vérifiée » quand elle a été relue sans erreur) et copie vers le NAS.'],
       ['Les services', 'Tâches automatiques, synchros des montres, erreurs du Journal, accès internet et calcul des parcours.'],
     ],
     tips: [
@@ -168,6 +168,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       ['Copier chaque sauvegarde de nuit', 'Décoche pour couper la copie sans perdre le réglage.'],
     ],
     tips: [
+      'Chaque sauvegarde de nuit est relue juste après sa création, comme pour une restauration (archive, base, tables). Une sauvegarde qui ne se relit pas est effacée et signalée : notification et Santé du serveur en rouge.',
       'Le fichier contient les données de tous les comptes : garde-le en lieu sûr.',
       'Une copie qui échoue (NAS éteint, partage SMB coupé, mot de passe changé) ne bloque pas la sauvegarde : tu reçois une notification et la VM garde ses 7 jours.',
     ],

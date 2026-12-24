@@ -15,7 +15,8 @@ import { Field, INPUT } from '../races/formStyles'
 import { deleteDocument, deleteDocumentFile, fileUrl, saveDocument, uploadDocumentFile, type AthleteDocument, type DocumentKind, type FileSide } from './documentsApi'
 import { SIDE_LABELS, SPECS, telHref, validityText } from './documentText'
 import { PRIMARY, openUrl } from './fileTools'
-import { CopyValue, DocCard, FileLink, InfoLine } from './parts'
+import { FileSlots } from './FileSlots'
+import { CopyValue, DocCard, InfoLine } from './parts'
 import { useFilePicker } from './useFilePicker'
 
 const ICONS: Record<DocumentKind, LucideIcon> = { identity: IdCard, licence: BadgeCheck, emergency: Siren }
@@ -67,7 +68,8 @@ export function DocumentCard({ kind, document, identityTypes, onChange }: {
       {document === null ? (
         <>
           <p className="mt-2 text-[14px] leading-[1.5] text-[var(--oc-muted)]">{spec.intro}</p>
-          <button type="button" className={`${PRIMARY} mt-3`} onClick={() => setEditing(true)}>Ajouter</button>
+          <FileSlots kind={kind} sides={spec.sides} files={[]} busy={picker.busy} onPick={pick} />
+          <button type="button" className={`${PRIMARY} mt-3`} onClick={() => setEditing(true)}>{spec.sides.length ? 'Remplir les informations' : 'Ajouter'}</button>
         </>
       ) : (
         <>
@@ -90,9 +92,7 @@ export function DocumentCard({ kind, document, identityTypes, onChange }: {
                 </InfoLine>
               ))}
           </div>
-          {files.map(file => (
-            <FileLink key={file.side} href={fileUrl(kind, file.side)} name={file.file_name} size={file.size_bytes} caption={spec.sides.length > 1 ? SIDE_LABELS[file.side] : 'Fichier'} />
-          ))}
+          <FileSlots kind={kind} sides={spec.sides} files={files} busy={picker.busy} onPick={pick} />
         </>
       )}
 

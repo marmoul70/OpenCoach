@@ -23,10 +23,11 @@ describe('Mes documents', () => {
     expect(screen.getByText('Valable jusqu’au 1er mai 2030')).toBeTruthy()
     expect(screen.getByRole('link', { name: /Appeler Alex Martin/ }).getAttribute('href')).toBe('tel:0600000000')
     expect(screen.getByText('O+')).toBeTruthy()
-    expect(screen.getByText('recto.jpg')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Voir le recto' })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: 'Ajouter le verso' }).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'Options : Passeport' })).toBeTruthy()
     // Licence absente : bouton d'ajout.
-    expect(screen.getAllByRole('button', { name: 'Ajouter' }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('button', { name: /^(Ajouter|Remplir les informations)$/ }).length).toBeGreaterThan(0)
   })
 
   it('textes purs', () => {

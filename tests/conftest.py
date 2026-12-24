@@ -100,6 +100,7 @@ def clear_activity_preview_cache():
     from opencoach.services.watch_details import clear_watch_cache
     from opencoach.services.coros_records import clear_coros_records_cache
     from opencoach.services.sleep_stages import clear_sleep_stages_cache
+    from opencoach.services.watch_laps import clear_watch_laps_cache
 
     clear_preview_cache()
     clear_best_efforts_cache()
@@ -108,6 +109,7 @@ def clear_activity_preview_cache():
     clear_watch_cache()
     clear_coros_records_cache()
     clear_sleep_stages_cache()
+    clear_watch_laps_cache()
     yield
     clear_preview_cache()
     clear_best_efforts_cache()

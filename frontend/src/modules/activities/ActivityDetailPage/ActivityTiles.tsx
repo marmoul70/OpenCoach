@@ -13,6 +13,7 @@ import type { ActivityPassages } from '../../../core/activities/passagesApi'
 import type { ActivityRef } from '../activityRoute'
 import type { DistanceRange } from '../ActivityCharts/lanes'
 import { LapRows } from '../ActivityStreams/ActivityStreamsSection'
+import { useWatchLaps } from './useWatchLaps'
 
 import type { ActivityEffort } from './activityMetrics'
 import { BestEffortsCard } from './BestEffortsCard'
@@ -49,7 +50,9 @@ export function ActivityTiles({ detail, passages, effort, watchEffort, highlight
 }) {
   const [open, setOpen] = useState<TileKey | null>(null)
   const close = () => setOpen(null)
-  const laps = detail.detail?.available ? detail.detail.laps : []
+  const watchLaps = useWatchLaps(detail)
+  const fromWatch = !detail.detail?.available
+  const laps = detail.detail?.available ? detail.detail.laps : watchLaps
   const climbs = detail.climbs ?? []
   const watch = watchLines(effort, watchEffort)
   const watchFirst = watch[0]
@@ -98,7 +101,12 @@ export function ActivityTiles({ detail, passages, effort, watchEffort, highlight
 
       {open && (
         <PagePanel eyebrow="Ta sortie" title={titles[open]} onClose={close}>
-          {open === 'laps' && <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4"><LapRows laps={laps} /></div>}
+          {open === 'laps' && (
+            <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+              <LapRows laps={laps} />
+              {fromWatch && <p className="mt-3 text-[13px] leading-5 text-[var(--oc-muted)]">Tours gardés par ta montre COROS : le détail seconde par seconde de cette sortie n’est plus disponible.</p>}
+            </div>
+          )}
           {open === 'efforts' && (
             <>
               <BestEffortsCard efforts={detail.best_efforts} selected={highlight} onSelect={onHighlight} onPicked={close} bare />

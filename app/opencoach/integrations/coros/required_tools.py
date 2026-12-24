@@ -25,6 +25,7 @@ REQUIRED_TOOLS = {
     "querySleepOverview": "sommeil",
     "querySleepHrv": "VFC",
     "querySleepStages": "phases du sommeil",
+    "queryActivityLapData": "tours des vieilles sorties",
     "queryStressTimeSeries": "courbe de stress",
     "queryHealthCheckTimeSeries": "relevés de bien-être",
     "queryPersonalRecords": "records de course",

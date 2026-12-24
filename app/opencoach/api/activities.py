@@ -744,6 +744,18 @@ def _own_activity(db: Session, athlete_profile_id: UUID, activity_id: UUID):
     return activity
 
 
+@router.get("/{activity_id}/watch-laps")
+def get_watch_laps(
+    activity_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Tours enregistrés par la montre COROS, pour une sortie dont le détail manque."""
+    from opencoach.services.watch_laps import watch_laps
+
+    return {"laps": watch_laps(db, _own_activity(db, athlete_profile_id, activity_id))}
+
+
 @router.get("/{activity_id}/gpx")
 def export_activity_gpx(
     activity_id: UUID,

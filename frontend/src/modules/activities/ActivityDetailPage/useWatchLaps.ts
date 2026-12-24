@@ -1,0 +1,25 @@
+/**
+ * Tours gardés par la montre COROS, pour une sortie dont le détail (fichier FIT) manque :
+ * COROS ne donne plus le fichier au-delà de trois mois environ, mais garde les tours.
+ */
+
+import { useEffect, useState } from 'react'
+
+import type { ActivityDetailResponse, ActivityLap } from '../../../core/activities'
+
+export function useWatchLaps(detail: ActivityDetailResponse): ActivityLap[] {
+  const needed = !detail.detail?.available && detail.provider === 'coros'
+  const [laps, setLaps] = useState<ActivityLap[]>([])
+
+  useEffect(() => {
+    if (!needed) return
+    let active = true
+    fetch(`/api/activities/${encodeURIComponent(detail.id)}/watch-laps`)
+      .then(response => (response.ok ? response.json() as Promise<{ laps: ActivityLap[] }> : { laps: [] }))
+      .then(data => { if (active) setLaps(data.laps ?? []) })
+      .catch(() => { if (active) setLaps([]) })
+    return () => { active = false }
+  }, [detail.id, needed])
+
+  return needed ? laps : []
+}

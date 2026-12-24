@@ -1369,6 +1369,11 @@ bash ./scripts/maintenance/shellcheck.sh
    bloquant) ; la clôture du dimanche n'envoie plus que le lundi (`_sync_next_week_best_effort`). `sync_period(…, only_sent=True)` met à jour ou retire
    seulement les séances déjà envoyées : utilisé pour le reste de la semaine le dimanche et après « Déplacer, inverser ou annuler » (`api/session_change.py`).
 
+176. ✅ Tours de la montre (version 1.82.0) : `queryActivityLapData` (`labelId` + `sportType` obligatoire, JSON `lapGroups` : type 2 = tours,
+   -1 = total, distance en cm) lu par `integrations/coros/laps.py`, `services/watch_laps.py` (code sport comme le FIT, gardé en mémoire,
+   `clear_watch_laps_cache` dans `conftest.py`), `GET /api/activities/{id}/watch-laps`. Sur une sortie COROS sans détail (FIT plus donné au-delà de
+   trois mois), la tuile « Tours » les reprend (`ActivityDetailPage/useWatchLaps.ts`) ; pas de surlignage sur la carte (pas de flux).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

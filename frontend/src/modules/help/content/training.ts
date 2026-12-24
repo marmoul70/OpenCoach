@@ -452,7 +452,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     ],
     settings: [
       ['Fond de carte', 'Sentiers, Relief, Plan IGN, Photo ou OpenStreetMap. Le choix par défaut se fait dans Réglages → Cartes.'],
-      ['Calques', 'Le bouton « Calques » de la carte affiche ou cache trois calques : « Mes passages » (toutes tes sorties en orange sur un fond passé en gris, plus tu passes souvent, plus le trait brille), « Traces OSM » (traces GPS publiques des contributeurs d’OpenStreetMap, en bleu-violet, pour repérer les chemins fréquentés) et « Balisage » (GR et circuits balisés). Une légende rappelle les couleurs. Le choix par défaut se fait dans Réglages → Cartes.'],
+      ['Calques', 'Le bouton « Calques » de la carte affiche ou cache trois calques : « Mes passages » (toutes tes sorties en orange, plus tu passes souvent, plus le trait brille), « Traces OSM » (traces GPS publiques des contributeurs d’OpenStreetMap, en bleu-violet, pour repérer les chemins fréquentés) et « Balisage » (GR et circuits balisés). Avec « Mes passages » ou les traces OSM, le fond passe en gris pour qu’elles ressortent. Une légende rappelle les couleurs. Le choix par défaut se fait dans Réglages → Cartes.'],
       ['Domicile', 'Si ton adresse est dans le Profil perso, une petite maison apparaît sur tes cartes. Dans l’éditeur, le bouton maison place un point à ton domicile (le départ, ou un retour) ; dans « Proposer une boucle », le départ est ton domicile d’office (bouton « Domicile » pour y revenir).'],
       ['Terrain', '« Route et chemins » ou « Route uniquement ».'],
       ['Écart accepté', '10, 15 ou 20 %. Plus il est large, plus tu as de chances d’obtenir trois boucles.'],

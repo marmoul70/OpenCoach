@@ -1265,7 +1265,8 @@ bash ./scripts/maintenance/shellcheck.sh
 
 158. ✅ Carte de chaleur lisible (version 1.70.4, rendu 2 choisi par l'athlète parmi cinq) : quand « Mes passages » est affiché, le fond passe en gris
    (classe `oc-heat-on` sur la carte, fond `oc-base-tiles`, filtre dans `index.css`) : l'orange ne se confond plus avec les routes d'OSM. Calque retiré =
-   couleurs normales ; balisage et traces OSM ne sont pas grisés.
+   couleurs normales ; le balisage n'est pas grisé. 1.70.5 (demande de l'athlète) : même fond gris sous les traces OSM (classe `oc-traces-on`, une classe par
+   calque pour qu'en retirer un ne rende pas les couleurs quand l'autre reste affiché).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

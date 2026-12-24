@@ -1384,6 +1384,12 @@ bash ./scripts/maintenance/shellcheck.sh
    carte « Tes tailles » (`equipment/SizesCard.tsx`, règles pures `sizes.ts`, `GET/PUT /api/equipment/sizes`) : tailles habituelles + tailles par marque
    tirées du matériel en service (`sizesByBrand`, chaussures d'abord).
 
+179. ✅ Audit du 2026-12-24 (version 1.83.1) : 85 routes de lecture (toutes < 0,15 s une fois le premier appel passé) et 28 pages contrôlées
+   (360 px clair, 390 px sombre, 1280 px) sur copie de base, sans débordement ni texte trop petit, Journal vide. Santé du serveur : la synchro
+   COROS était dite en retard (« Dernière il y a 8 h ») alors que les sorties arrivent toutes les 15 min ; le contrôle lit aussi
+   `last_activities_sync_at` (`config["coros_activities_sync"]`), comme le garde-fou des synchros. Forme : prédictions retirées de la carte
+   « Forme COROS » (doublon de « Tes temps prédits »). Code mort retiré : `export_backup` (seuls les tests l'appelaient), `PREDICTION_LABELS`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

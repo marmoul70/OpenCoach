@@ -85,7 +85,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
       ['Ressenti du jour', 'Un visage qui suit tes notes du matin, ton énergie et ton bien-être sur 5, et tes 7 derniers jours. Un visage orange signale un jour à surveiller : note de 1 ou 2, ou maladie. Un rond en pointillés : jour non noté.'],
       ['Tendances', 'VFC, FC de repos, sommeil, forme et fatigue sur 7, 14 ou 30 jours. La bande grise montre la plage où se trouvent la moitié de tes mesures, la pastille l’écart du jour à ta moyenne. Touche une mesure pour son détail.'],
       ['Niveau de course à pied', 'Tes allures d’endurance, de seuil, de vitesse et de sprint, et le temps passé dans chacune.'],
-      ['Forme COROS (ou « Forme de ta montre »)', 'Récupération, VO2max, allure seuil et temps estimés sur 5 km, 10 km, semi et marathon. Avec une autre montre reliée à Intervals.icu (Garmin, Suunto…), récupération et VO2max s’affichent si elle les transmet.'],
+      ['Forme COROS (ou « Forme de ta montre »)', 'Récupération, VO2max et allure seuil (les temps estimés sont dans « Tes temps prédits »). Avec une autre montre reliée à Intervals.icu (Garmin, Suunto…), récupération et VO2max s’affichent si elle les transmet.'],
       ['Régularité', 'Une case par jour sur 16 semaines, plus foncée quand la journée a été chargée (par rapport à tes journées habituelles). Une semaine compte comme régulière à partir de 3 jours actifs ; la pastille donne la série en cours.'],
       ['Tes meilleurs temps', 'Ton meilleur passage de l’année sur 1 km, 5 km, 10 km, semi et marathon, pris dans tes sorties de course à pied, avec sa progression mois par mois. Touche une ligne pour ouvrir la sortie.'],
       ['Ressenti et charge', 'Ta charge et tes notes du matin, jour par jour, sur 8 semaines.'],

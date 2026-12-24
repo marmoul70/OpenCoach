@@ -8,11 +8,9 @@ import {
   type CorosFitnessStatus,
 } from '../../core/integrations'
 import {
-  formatRaceTime,
   formatRecoveryDelay,
   formatThresholdPace,
   formatVo2maxChange,
-  PREDICTION_LABELS,
   recoveryTone,
 } from './corosFitness'
 
@@ -50,7 +48,6 @@ export function CorosFitnessCard() {
   const tone = percent != null ? TONE_COLORS[recoveryTone(percent)] : null
   const fitness = status.fitness
   const threshold = formatThresholdPace(fitness?.threshold_pace_seconds_per_km ?? null)
-  const predictions = PREDICTION_LABELS.filter(([key]) => fitness?.predictions[key] != null)
   // Montre COROS, ou autre appareil dont les mesures arrivent par Intervals.icu.
   const fromCoros = (recovery?.source ?? 'COROS') === 'COROS' && (fitness?.source ?? 'COROS') === 'COROS'
   const title = fromCoros ? 'Forme COROS' : 'Forme de ta montre'
@@ -96,19 +93,6 @@ export function CorosFitnessCard() {
         )}
       </div>
 
-      {predictions.length > 0 && (
-        <div className="mt-4 border-t border-[var(--oc-border)] pt-3">
-          <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Prédictions de course</p>
-          <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {predictions.map(([key, label]) => (
-              <div key={key} className="rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2">
-                <dt className="text-[13px] text-[var(--oc-muted)]">{label}</dt>
-                <dd className="text-[17px] font-bold tabular-nums tracking-[-0.01em] text-[var(--oc-text)]">{formatRaceTime(fitness!.predictions[key]!)}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
     </section>
     </>
   )

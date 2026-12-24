@@ -8,7 +8,7 @@ vi.mock('../../core/integrations', async importOriginal => ({
 
 import * as integrations from '../../core/integrations'
 import { CorosFitnessCard } from './CorosFitnessCard'
-import { formatRaceTime, formatRecoveryDelay, formatVo2maxChange, recoveryTone } from './corosFitness'
+import { formatRecoveryDelay, formatVo2maxChange, recoveryTone } from './corosFitness'
 
 afterEach(() => {
   cleanup()
@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 describe('CorosFitnessCard', () => {
-  it('affiche récupération, VO2max, seuil et prédictions', async () => {
+  it('affiche récupération, VO2max et seuil, sans les prédictions (carte à part)', async () => {
     vi.mocked(integrations.fetchCorosFitnessStatus).mockResolvedValue({
       recovery: { recovery_percent: 77, level: 'Normal', full_recovery_hours: 24, fetched_at: null, stale: false },
       fitness: {
@@ -36,8 +36,7 @@ describe('CorosFitnessCard', () => {
     expect(screen.getByText('49')).toBeTruthy()
     expect(screen.getByText('+2 sur 90 jours')).toBeTruthy()
     expect(screen.getByText('4:45 /km')).toBeTruthy()
-    expect(screen.getByText('47:20')).toBeTruthy()
-    expect(screen.getByText('1:46:15')).toBeTruthy()
+    expect(screen.queryByText('47:20')).toBeNull()
   })
 
   it('signale un relevé ancien', async () => {
@@ -62,8 +61,6 @@ describe('CorosFitnessCard', () => {
 
 describe('corosFitness', () => {
   it('formate les valeurs', () => {
-    expect(formatRaceTime(1366)).toBe('22:46')
-    expect(formatRaceTime(13461)).toBe('3:44:21')
     expect(recoveryTone(77)).toBe('good')
     expect(recoveryTone(45)).toBe('medium')
     expect(recoveryTone(20)).toBe('low')

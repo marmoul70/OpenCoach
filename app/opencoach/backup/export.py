@@ -258,18 +258,6 @@ def export_to(
     return BackupExportResult(destination=target.label, filename=archive.name, deleted=deleted, path=path)
 
 
-def export_backup(
-    archive: Path,
-    directory: Path,
-    *,
-    retention_days: int = DEFAULT_RETENTION_DAYS,
-    now: datetime | None = None,
-) -> BackupExportResult:
-    """Copie vers un dossier de la VM."""
-
-    return export_to(FolderTarget(directory), archive, retention_days=retention_days, now=now)
-
-
 def export_directory() -> Path | None:
     raw = os.environ.get("OPENCOACH_BACKUP_EXPORT_DIR", "").strip()
     return Path(raw).expanduser() if raw else None

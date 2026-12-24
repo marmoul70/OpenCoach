@@ -6,7 +6,11 @@ from datetime import datetime, timezone
 import pytest
 
 from opencoach.backup import export as module
-from opencoach.backup.export import BackupExportError, export_backup, run_export
+from opencoach.backup.export import BackupExportError, FolderTarget, export_to, run_export
+
+
+def export_backup(archive, directory, **options):
+    return export_to(FolderTarget(directory), archive, **options)
 
 NOW = datetime(2026, 12, 9, 3, 30, tzinfo=timezone.utc)
 

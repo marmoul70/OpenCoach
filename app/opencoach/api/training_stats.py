@@ -434,3 +434,14 @@ def get_race_predictions(
         "points": [{**point, "day": point["day"].isoformat()} for point in data["points"]],
         "message": data["message"],
     }
+
+
+@router.get("/coros-records")
+def get_coros_records(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Records de course gardés par la montre COROS."""
+    from opencoach.services.coros_records import coros_records
+
+    return coros_records(db, athlete_profile_id)

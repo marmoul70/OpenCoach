@@ -1,6 +1,7 @@
 import { EnduranceCard } from './Endurance/EnduranceCard'
 import { RecoveryHeartRateCard } from './RecoveryHeartRate/RecoveryHeartRateCard'
 import { PredictionsCard } from './Predictions/PredictionsCard'
+import { CorosRecordsCard } from './CorosRecords/CorosRecordsCard'
 import { LoadMonitoringCard } from './LoadMonitoring/LoadMonitoringCard'
 import { FormProjectionCard } from './FormProjection/FormProjectionCard'
 import { FeelingLoadCard } from './FeelingLoad/FeelingLoadCard'
@@ -334,6 +335,8 @@ export function HealthPage({
             <RecoveryHeartRateCard key={`recuperation-${refreshKey}`} />
 
             <PredictionsCard key={`predictions-${refreshKey}`} />
+
+            <CorosRecordsCard key={`records-${refreshKey}`} />
 
             <LongTermTrends key={`tendances-${refreshKey}`} />
 

@@ -1354,6 +1354,11 @@ bash ./scripts/maintenance/shellcheck.sh
    lecture gardée 6 h en mémoire, `clear_watch_cache` dans `conftest.py`), `GET /api/equipment/watches/{id}`. **COROS ne donne ni batterie, ni
    logiciel, ni stockage.** Relevé des outils COROS du 2026-12-24 : `queryPersonalRecords`, `querySleepStages`, `queryActivityLapData` à suivre.
 
+173. ✅ Records COROS dans Forme (version 1.80.0, demande de l'athlète) : `queryPersonalRecords` (`sport=run`), lu par
+   `integrations/coros/personal_records.py` (miles écartés, plus longue sortie et plus gros dénivelé gardés), `services/coros_records.py` (lecture gardée
+   3 h en mémoire, `clear_coros_records_cache` dans `conftest.py` ; la sortie n'est liée que si elle est dans OpenCoach), `GET /api/training-stats/coros-records`,
+   carte « Tes records » (`health/CorosRecords/`), sous « Tes temps prédits ». Les records d'OpenCoach (point 163) restent la seule source des notifications.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

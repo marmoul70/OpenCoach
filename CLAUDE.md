@@ -1286,7 +1286,7 @@ bash ./scripts/maintenance/shellcheck.sh
 
 162. ✅ Écran de bienvenue (version 1.71.0, demande de l'athlète) : à la première connexion sur un appareil, `modules/pwa/WelcomeGuide.tsx` (plein écran,
    monté dans `App.tsx`) guide en trois étapes : installer l'application (bouton d'Android, gestes de Safari sur iPhone, menu du navigateur sinon),
-   activer les notifications (sur iPhone dans Safari : expliqué, possible seulement une fois installée), « C'est prêt » vers « Bien démarrer ». Règles
+   activer les notifications (sur iPhone dans Safari : expliqué, possible seulement une fois installée), dernière étape « Une documentation complète » (bouton « Ouvrir la documentation » vers « Bien démarrer », 1.71.1). Règles
    pures `pwa/welcome.ts` (étapes déjà faites sautées, rien si tout est en place, `opencoach.welcome.done` posé par « Plus tard » ou à la fin ; l'appli
    installée sur iPhone a son propre stockage, donc l'écran y revient pour les notifications). Abonnement partagé avec Réglages → Notifications
    (`pwa/pushSubscribe.ts`). Le message « Activer les notifications ? » attend que l'écran soit passé. Documentation → Installer et se repérer : « Revoir

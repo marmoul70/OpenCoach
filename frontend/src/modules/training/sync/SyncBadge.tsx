@@ -52,7 +52,7 @@ export function SyncBadge({ session }: { session: TrainingSession }) {
             const ok = destination.state === 'synced'
             return (
               <li key={destination.key} className="flex items-start gap-3 rounded-[14px] border border-[var(--oc-border)] p-3.5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+                <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${ok ? 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-neutral-mark)]'}`}>
                   <DestIcon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">

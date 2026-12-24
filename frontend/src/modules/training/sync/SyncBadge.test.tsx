@@ -43,6 +43,9 @@ describe('badge de synchro', () => {
     expect(screen.getByText('Intervals.icu')).toBeTruthy()
     expect(screen.getByText('À mettre à jour')).toBeTruthy()
     expect(screen.getByText(/^Envoyée /)).toBeTruthy()
+    const icons = screen.getAllByRole('listitem').map(item => item.querySelector('span')?.className ?? '')
+    expect(icons[0]).toContain('oc-accent')
+    expect(icons[1]).toContain('oc-neutral-mark')
   })
 })
 

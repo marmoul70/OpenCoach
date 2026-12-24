@@ -93,6 +93,7 @@ from opencoach.planning.readiness.race_readiness import (
 
 from opencoach.coaching.generation.context import (
     WeeklyPlanningContextBuilder,
+    WeeklyPlanningContextError,
 )
 from opencoach.coaching.replanning.preparation_horizon import (
     resolve_preparation_horizon,
@@ -166,15 +167,20 @@ def get_coach_trajectory(
 
     # Le contexte courant fournit l'historique réel
     # et la baseline utilisés par le moteur.
-    prepared = context_builder.build(
-        athlete_profile_id=(
-            athlete_profile_id
-        ),
-        planning_date=today,
-        trajectory_start_date=(
-            current_week_start
-        ),
-    )
+    try:
+        prepared = context_builder.build(
+            athlete_profile_id=(
+                athlete_profile_id
+            ),
+            planning_date=today,
+            trajectory_start_date=(
+                current_week_start
+            ),
+        )
+    except WeeklyPlanningContextError:
+        # Profil incomplet (aucun jour d'entraînement…) : pas de trajectoire,
+        # le Plan invite déjà à compléter le profil. Jamais une erreur 500.
+        return None
 
     planning_input = (
         prepared.planning_input

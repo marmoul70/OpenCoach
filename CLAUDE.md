@@ -1429,6 +1429,12 @@ bash ./scripts/maintenance/shellcheck.sh
    (générée après elles par `install-services.sh`). Notice d'installation remise à jour (tunnel et NAS réglés dans l'application, `--ia`).
    1.85.1 : la notice (`docs/INSTALLATION_help.md`) et le README, restés hors du commit de la 1.85.0, livrés à part.
 
+185. ✅ Audit complet du 2026-12-24 au soir (version 1.85.2) : code mort (aucun réel : aides de test, imports différés), 85 routes de lecture
+   (< 300 ms), routes d'écriture avec données invalides (aucune 500), 28 pages en 360/390/1280 px, console React, accessibilité, journal des
+   problèmes, santé du serveur, journaux système, `npm audit` et `pip-audit` : rien à signaler, sauf **`/api/coach/trajectory` en erreur 500
+   quand le profil n'a aucun jour d'entraînement** et qu'un objectif est prévu (Aujourd'hui et Plan) : `WeeklyPlanningContextError` rend
+   maintenant « pas de trajectoire », comme sans objectif (`tests/test_trajectory_incomplete_profile.py`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

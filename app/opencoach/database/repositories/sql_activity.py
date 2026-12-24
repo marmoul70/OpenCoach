@@ -61,7 +61,8 @@ class SqlActivityRepository(ActivityRepository):
 
             if not database_activity.name_locked:
                 database_activity.name = activity.name
-            database_activity.sport_type = activity.sport_type
+            if not database_activity.sport_locked:
+                database_activity.sport_type = activity.sport_type
 
             database_activity.start_at = activity.start_at
             database_activity.start_at_local = (

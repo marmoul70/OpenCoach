@@ -1273,6 +1273,11 @@ bash ./scripts/maintenance/shellcheck.sh
    lues dans la consigne (`seriesOf`), ou une barre grise sans exercices détaillés : `today/SeriesBlocks.tsx`, seul dessin utilisé par le Plan (`SessionProfile`),
    Aujourd'hui et la page d'une séance (`ZoneBar`) ; étapes grises dans « Entraînement prévu » (`StepList neutral`) ; renfo gris dans le fil des activités.
 
+160. ✅ Nom et sport d'une sortie gardés (version 1.70.7) : la synchro COROS (`upsert_coros_activity`) réécrivait le nom à chaque passage sans lire
+   `name_locked` (seul le dépôt le lisait) ; elle respecte maintenant `name_locked` et le nouveau `sport_locked` (migration `d5f7a9c1e3b6`, posé par
+   `PUT /api/activities/{id}/sport`, lu aussi par `SqlActivityRepository`). Le nom et le sport suivent la **séance en plus** de la sortie
+   (`_follow_on_extra_session`, Plan, Aujourd'hui, Coach) ; une séance du programme garde son titre. Migration de données `e7a9c1b3d5f8` pour les sorties déjà renommées.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

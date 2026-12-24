@@ -318,6 +318,24 @@ class ActivitySportUpdate(BaseModel):
     sport_type: str
 
 
+
+def _follow_on_extra_session(db, activity, **values) -> None:
+    """Une séance en plus porte le nom et le sport de sa sortie : ils la suivent partout (Plan, Aujourd'hui, Coach)."""
+    from sqlalchemy import update
+
+    from opencoach.database.models import TrainingSession
+
+    db.execute(
+        update(TrainingSession)
+        .where(
+            TrainingSession.activity_id == activity.id,
+            TrainingSession.athlete_profile_id == activity.athlete_profile_id,
+            TrainingSession.type == "supplementary",
+        )
+        .values(**values)
+    )
+
+
 @router.put("/{activity_id}/sport")
 def update_activity_sport(
     activity_id: UUID,
@@ -339,6 +357,8 @@ def update_activity_sport(
     if activity is None:
         raise HTTPException(status_code=404, detail="Activité introuvable.")
     activity.sport_type = payload.sport_type
+    activity.sport_locked = True
+    _follow_on_extra_session(db, activity, sport_type=payload.sport_type)
     db.commit()
     return {"sport_type": activity.sport_type}
 
@@ -372,6 +392,7 @@ def update_activity_name(
         raise HTTPException(status_code=404, detail="Activité introuvable.")
     activity.name = name
     activity.name_locked = True
+    _follow_on_extra_session(db, activity, title=name)
     db.commit()
     return {"name": activity.name}
 

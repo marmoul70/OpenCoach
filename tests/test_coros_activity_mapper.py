@@ -84,6 +84,8 @@ def test_sparse_coros_update_preserves_existing_metrics():
 
     profile_id = uuid4()
     existing = SimpleNamespace(
+        name_locked=False,
+        sport_locked=False,
         athlete_profile_id=profile_id,
         name="Trail",
         sport_type="Trail",
@@ -121,6 +123,8 @@ def test_coros_activity_from_another_profile_is_not_modified():
     existing_profile_id = uuid4()
     importing_profile_id = uuid4()
     existing = SimpleNamespace(
+        name_locked=False,
+        sport_locked=False,
         athlete_profile_id=existing_profile_id,
         name="Existing profile run",
         sport_type="Trail",
@@ -176,6 +180,8 @@ def test_coros_activity_updates_local_timestamp_on_existing_record():
 
     profile_id = uuid4()
     existing = SimpleNamespace(
+        name_locked=False,
+        sport_locked=False,
         athlete_profile_id=profile_id,
         name="Course",
         sport_type="Course extérieure",
@@ -274,3 +280,32 @@ def test_coros_text_activity_report_does_not_invent_missing_metrics():
     assert activity.training_load is None
     assert activity.average_cadence is None
     assert activity.average_power_w is None
+
+
+class ExistingDb(FakeDb):
+    def __init__(self, activity):
+        super().__init__()
+        self.activity = activity
+
+    def scalar(self, statement):
+        return self.activity
+
+
+def test_la_synchro_garde_le_nom_et_le_sport_changes_par_l_athlete():
+    from opencoach.database.models import Activity
+
+    profile_id = uuid4()
+    activity = Activity(
+        athlete_profile_id=profile_id, provider="coros", provider_activity_id="activity-42",
+        name="Boucle du lac", name_locked=True, sport_type="Ski de fond", sport_locked=True,
+        start_at=datetime(2026, 12, 20, tzinfo=timezone.utc),
+    )
+    record = {"labelId": "activity-42", "sportType": 102, "startTimestamp": 1790000000, "workoutTime": 5400, "name": "Trail Run"}
+    assert upsert_coros_activity(ExistingDb(activity), profile_id, record) is True
+    assert (activity.name, activity.sport_type) == ("Boucle du lac", "Ski de fond")
+    assert activity.elapsed_time_seconds == 5400
+
+    # Sans verrou, la montre reste la référence.
+    activity.name_locked = activity.sport_locked = False
+    upsert_coros_activity(ExistingDb(activity), profile_id, record)
+    assert activity.sport_type == "Trail"

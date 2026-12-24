@@ -226,8 +226,11 @@ def upsert_coros_activity(db: Session, profile_id: UUID, record: dict[str, Any])
             start_at_local=start_at_local,
         )
         db.add(activity)
-    activity.name = french_activity_name(record.get("name"), sport_type)
-    activity.sport_type = sport_type
+    # Nom ou sport changé par l'athlète : la synchro ne les remplace pas.
+    if not activity.name_locked:
+        activity.name = french_activity_name(record.get("name"), sport_type)
+    if not activity.sport_locked:
+        activity.sport_type = sport_type
     activity.start_at = start_at
     activity.start_at_local = start_at_local
     duration = next((

@@ -14,6 +14,7 @@ import type { ActivityDetailResponse } from '../../../core/activities'
 import type { ActivityMetric } from './activityMetrics'
 import { heroFigures, splitWords } from './heroFigures'
 import { MarkRaceButton } from './MarkRaceButton'
+import { RecordLines } from './RecordLines'
 import { RenameActivity } from './RenameActivity'
 import { SportPicker } from './SportPicker'
 
@@ -82,6 +83,7 @@ export function ActivityHero({ detail, metrics, altitudeProfile, altitudeRange, 
           {watch && <span className="rounded-full bg-white/10 px-3 py-1 text-[#dfe5f3] ring-1 ring-white/10">{watch}</span>}
           <MarkRaceButton key={detail.id} detail={detail} onSaved={onRaceSaved} tone="night" />
         </div>
+        <RecordLines activityId={detail.id} />
 
         <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-4">
           {main.map(figure => (

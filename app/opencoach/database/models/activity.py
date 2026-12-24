@@ -89,6 +89,12 @@ class Activity(Base):
         server_default="0",
     )
 
+    # Records de la sortie déjà regardés : la notification ne part qu'une fois.
+    records_checked_at: Mapped[datetime | None] = mapped_column(
+        DateTime,
+        nullable=True,
+    )
+
     sport_type: Mapped[str] = mapped_column(
         String(100),
         nullable=False,

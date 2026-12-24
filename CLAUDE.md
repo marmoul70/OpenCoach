@@ -1292,6 +1292,13 @@ bash ./scripts/maintenance/shellcheck.sh
    (`pwa/pushSubscribe.ts`). Le message « Activer les notifications ? » attend que l'écran soit passé. Documentation → Installer et se repérer : « Revoir
    l'écran de bienvenue » (`OPEN_WELCOME_EVENT`).
 
+163. ✅ Records personnels (version 1.72.0, demande de l'athlète) : `training/personal_records.py` (règles pures : un record **bat** un temps existant,
+   jamais la première fois ; record de toujours, sinon meilleur de l'année, sur 1 km, 5 km, 10 km, semi, marathon ; plus longue sortie de l'année dès
+   10 km et après 5 sorties à pied dans l'année ; la plus longue distance d'abord), `services/personal_records.py` (sorties à pied d'avant, sans
+   doublon, temps de chaque sortie gardés en mémoire par `best_efforts.activity_efforts`), `GET /api/activities/{id}/records`, lignes sous le nom dans la
+   carte nuit d'une sortie (`ActivityDetailPage/RecordLines.tsx`). Notification type `records`, tâche des 15 min, 7 h–22 h, sorties des 3 derniers jours,
+   une fois par sortie (`activities.records_checked_at`, migration `f8b0c2d4e6a9`), attend le détail de la montre.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

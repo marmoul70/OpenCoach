@@ -30,6 +30,7 @@ NOTIFICATION_KINDS: tuple[NotificationKind, ...] = (
     NotificationKind("reminders", "Mes rappels", "Les rappels que tu as programmés, au jour et à l'heure choisis."),
     NotificationKind("pps", "PPS", "Un mois et une semaine avant la fin de ton Pass Prévention Santé, et si une course tombe après."),
     NotificationKind("documents", "Mes documents", "Un mois et une semaine avant la fin de ta pièce d’identité ou de ta licence."),
+    NotificationKind("records", "Records", "Un nouveau record (1 km, 5 km, 10 km, semi, marathon) ou ta plus longue sortie de l'année."),
     NotificationKind("birthday", "Anniversaire", "Un petit mot le jour de ton anniversaire, si ta date de naissance est renseignée."),
     NotificationKind("year_souvenir", "Souvenir de l'année", "Ton année en e-mail, le 31 décembre au soir."),
     NotificationKind("nutrition_expiry", "Produits bientôt périmés", "Gels, barres, poudres : 30 jours avant la date, puis une fois périmés."),

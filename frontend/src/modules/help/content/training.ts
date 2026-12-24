@@ -23,7 +23,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Les 7 jours', 'Sur téléphone, chaque bloc a la couleur de l’intensité du jour : coché quand c’est fait, croix si c’est manqué. Touche un jour pour voir ses séances ou en ajouter une. Sur PC, les 7 jours sont côte à côte.'],
       ['Faite, À faire, Manquée, Annulée', 'L’état de chaque séance. « En plus » : une sortie hors du programme.'],
       ['Souplesse', 'Sous le jour conseillé, facultative : elle ne compte ni dans la charge ni dans les séances.'],
-      ['Petit nuage', 'L’état de la synchro de la séance : nuage coché = envoyée partout (montre COROS, calendrier Intervals.icu), nuage barré = pas encore envoyée, nuage avec un point d’exclamation = envoi à vérifier.'],
+      ['Logo de synchro', 'Bleu : la séance est déjà sur ta montre COROS ou dans ton calendrier Intervals.icu. Gris clair : pas encore envoyée.'],
       ['Le mot du coach', 'Touche la ligne pour tout lire : la séance clé de la semaine, la sortie longue et la place des autres sports.'],
       ['Absences prévues', 'Tes vacances, déplacements ou jours de travail chargés à venir. Touche une absence pour la modifier ou la supprimer.'],
     ],
@@ -92,7 +92,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     path: '/training',
     intro: 'Touche une séance dans le Plan pour l’ouvrir. Avant : quoi faire et comment. Après : ce que tu as réussi.',
     see: [
-      ['Badge de synchro', 'En haut de la séance à faire : « Synchronisée », « En partie », « En cours », « À vérifier » ou « Pas synchronisée ». Touche-le pour voir où la séance est envoyée (ta montre COROS, ton calendrier Intervals.icu) et à quelle heure. La séance part sur ta montre la veille au soir ; pour l’envoyer tout de suite, menu « Options ».'],
+      ['Logo de synchro', 'En haut de la séance à faire : bleu si la séance est déjà sur ta montre ou dans ton calendrier Intervals.icu, gris clair sinon. Touche-le pour voir où la séance est envoyée (ta montre COROS, ton calendrier Intervals.icu) et à quelle heure. La séance part sur ta montre la veille au soir ; pour l’envoyer tout de suite, menu « Options ».'],
       ['Entraînement prévu', 'Le dessin de la séance avec ses temps de passage, puis une ligne par étape avec le seul repère à suivre. Touche une étape pour voir les autres repères (FC, vitesse, part de ta VMA, effort) et comment faire. L’échauffement dure au moins 20 min et le retour au calme au moins 10 min ; leur déroulé est détaillé ligne par ligne (footing, montée d’allure, gammes, accélérations). Une séance de renforcement montre aussi son échauffement guidé. Une endurance facile se court d’une traite, sans l’un ni l’autre. Pour les blocs de travail, l’allure visée est précise (une dizaine de secondes au km) ; les allures faciles restent larges. Dans une même semaine, deux séances n’ont jamais la même durée de répétition.'],
       ['Cible sur la montre', 'Seuil 1, seuil, VMA et vitesse : chaque répétition est guidée à l’allure, la FC est rappelée dans les consignes. Échauffement, récupérations, retour au calme et sorties faciles restent guidés à la FC.'],
       ['Déroulé du fractionné', 'Nombre de répétitions, durée de chaque effort, repos entre deux et temps d’effort total. Les mêmes étapes partent sur ta montre. La chaise y apparaît comme une récupération sans cible : les consignes le rappellent.'],

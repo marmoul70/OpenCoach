@@ -1,6 +1,6 @@
 /** Une séance du Plan, en ligne (téléphone) ou en carte (colonnes du PC), et ses étiquettes. */
 
-import { Check, FlaskConical, Watch } from 'lucide-react'
+import { Check, FlaskConical } from 'lucide-react'
 
 import { formatPhysiologicalTestProtocol, type PhysiologicalTestProposal } from '../../physiological-tests'
 import type { TrainingSession } from '../types'
@@ -8,6 +8,7 @@ import type { TrainingSession } from '../types'
 import { STATE_LABELS, sessionState } from './weekDays'
 import { sessionMeta } from './sessionShape'
 import { SessionProfile } from './SessionProfile'
+import { SyncMark } from '../sync/SyncBadge'
 
 const TAG = 'inline-flex max-w-full items-center gap-1 self-start rounded-full bg-[var(--oc-accent-soft)] px-2 py-px text-[13px] font-semibold text-[var(--oc-accent)]'
 
@@ -29,11 +30,6 @@ export function SessionTags({ session, proposal, short = false }: {
   )
 }
 
-function WatchMark({ session }: { session: TrainingSession }) {
-  if (session.corosSyncStatus !== 'synced' || session.status !== 'planned') return null
-  return <Watch className="h-3.5 w-3.5 shrink-0" role="img" aria-label="Sur ta montre" />
-}
-
 export function SessionLine({ session, proposal, isPast, onOpen }: {
   session: TrainingSession
   proposal: PhysiologicalTestProposal | null
@@ -52,7 +48,7 @@ export function SessionLine({ session, proposal, isPast, onOpen }: {
         </span>
         <span className="flex items-center gap-1.5 text-[14px] tabular-nums text-[var(--oc-muted)]">
           {sessionMeta(session)}
-          <WatchMark session={session} />
+          <SyncMark session={session} />
         </span>
       </span>
       {state === 'done'
@@ -95,7 +91,7 @@ export function SessionTile({ session, proposal, isToday, isPast, onOpen }: {
       {session.durationMinutes > 0 && <SessionProfile session={session} height={30} className="w-full" />}
       <span className={`mt-2.5 inline-flex items-center gap-1.5 text-[13px] font-semibold ${state === 'done' || (isToday && !off) ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'}`}>
         {state === 'done' && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}
-        <WatchMark session={session} />
+        <SyncMark session={session} />
         {state === 'planned' && isToday ? 'Aujourd’hui' : STATE_LABELS[state]}
       </span>
     </button>

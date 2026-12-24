@@ -195,7 +195,6 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
           </button>
           <ActionMenu groups={groups} ariaLabel="Options de la séance" />
         </div>
-        {watch && !watch.unavailable && <WatchStatus text={watch.status} />}
         {panels}
       </div>
     )
@@ -206,8 +205,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Ta séance</h2>
-          {watch && !watch.unavailable && <WatchStatus text={watch.status} />}
-        </div>
+          </div>
         <ActionMenu groups={groups} ariaLabel="Options de la séance" />
       </div>
       {panels}
@@ -215,12 +213,3 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
   )
 }
 
-
-function WatchStatus({ text }: { text: string }) {
-  return (
-    <p className="mt-0.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--oc-muted)]">
-      <CloudUpload className="h-3.5 w-3.5" aria-hidden="true" />
-      {text}
-    </p>
-  )
-}

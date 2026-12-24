@@ -11,3 +11,12 @@ describe('coachWordLines', () => {
     ])).toEqual(['Récupération (nuit précédente) : VFC 40 ms', 'Feu vert pour Endurance facile.'])
   })
 })
+
+describe('jour de repos', () => {
+  it('ne répète pas le repos déjà annoncé par la carte de la séance', () => {
+    expect(coachWordLines([
+      'Ressenti du jour : bonne énergie, aucune gêne.',
+      "Pas de séance prévue aujourd'hui : profite du repos, une marche ou de la mobilité suffisent.",
+    ])).toEqual(['Ressenti du jour : bonne énergie, aucune gêne.'])
+  })
+})

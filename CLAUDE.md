@@ -1396,6 +1396,11 @@ bash ./scripts/maintenance/shellcheck.sh
    Intervals.icu, le lundi part avec le débrief du dimanche : l'aide disait « à la main »), « Remettre le programme complet », météo du domicile,
    rubrique CoachIA en double.
 
+181. ✅ Troisième passe (version 1.83.3) : dates et fuseau, avertissements React, 158 panneaux ouverts, 16 rubriques Réglages/Administration,
+   routes d'écriture avec données invalides (aucune 500), journaux système, accessibilité : rien de cassé. Aujourd'hui : « Le mot du coach » ne
+   répète plus « Pas de séance prévue » (`coachWordLines`), déjà dit par la carte de la séance. Les 404 du débrief et du parcours d'une course sont
+   voulus (« rien encore »), gérés par l'écran.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

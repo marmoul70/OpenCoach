@@ -185,3 +185,10 @@ export function readableZone(raw: string | null | undefined): string | null {
   const easy = /^Z1\s*[-–]\s*Z\d\s*·\s*\d+\s*–\s*(\d+)\s*bpm$/.exec(text)
   return easy ? `< ${easy[1]} bpm` : text
 }
+
+/** Nombre de tours d'une séance sans cardio : l'exercice qui a le plus de séries. */
+export function roundsOf(session: { description?: string, prescription?: Record<string, unknown> }): number {
+  const series = seriesOf(session)
+  return series.length ? Math.max(...series) : 0
+}
+

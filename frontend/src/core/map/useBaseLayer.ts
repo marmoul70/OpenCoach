@@ -31,6 +31,7 @@ export function useBaseLayer(map: RefObject<L.Map | null>, layer: MapLayerKey, m
       maxZoom: 19,
       maxNativeZoom: source.maxNativeZoom,
       attribution: source.attribution,
+      className: 'oc-base-tiles',
     }).addTo(instance)
     return () => { tiles.remove() }
   }, [map, layer, rebuilt])
@@ -54,15 +55,15 @@ export function useBaseLayer(map: RefObject<L.Map | null>, layer: MapLayerKey, m
       icon: homeIcon(),
       interactive: false,
       keyboard: false,
-      title: 'Maison',
-      alt: 'Maison',
+      title: 'Domicile',
+      alt: 'Domicile',
       zIndexOffset: -500,
     }).addTo(instance)
     return () => { marker.remove() }
   }, [map, home, rebuilt])
 }
 
-/** Cartes de chaleur de la page Navigation : « Mes passages » (orange) et traces OSM. */
+/** Cartes de chaleur de la page Navigation : « Mes passages » (orange, fond grisé) et traces OSM. */
 export function useHeatLayers(map: RefObject<L.Map | null>, heatmap: boolean, osmTraces: boolean, rebuilt?: unknown) {
   useEffect(() => {
     const instance = map.current
@@ -86,10 +87,13 @@ export function useHeatLayers(map: RefObject<L.Map | null>, heatmap: boolean, os
       if (cancelled || !lines.length) return
       layer = new HeatLayer(lines, { zIndex: 4, maxZoom: 19 })
       layer.addTo(instance)
+      // Fond en gris sous « Mes passages » : l'orange ne se confond plus avec les routes.
+      instance.getContainer().classList.add('oc-heat-on')
     })
     return () => {
       cancelled = true
       layer?.remove()
+      instance.getContainer().classList.remove('oc-heat-on')
     }
   }, [map, heatmap, rebuilt])
 }

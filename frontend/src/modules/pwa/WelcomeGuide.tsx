@@ -4,7 +4,7 @@
  * sautées ; « Plus tard » ferme pour de bon (Documentation permet de le rouvrir).
  */
 
-import { BellRing, CalendarClock, Check, Download, Share, Smartphone, SquarePlus, Sun, X } from 'lucide-react'
+import { BellRing, BookOpenText, CalendarClock, Download, Share, Smartphone, SquarePlus, Sun, X } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
 import { Logo } from '../../components/brand/Logo'
@@ -218,12 +218,17 @@ function NotificationsStep({ device, onNext }: { device: DeviceState, onNext: ()
 function ReadyStep({ onClose }: { onClose: () => void }) {
   return (
     <section>
-      <Title icon={<Check className="h-7 w-7" aria-hidden="true" />}>C’est prêt</Title>
+      <Title icon={<BookOpenText className="h-7 w-7" aria-hidden="true" />}>Une documentation complète</Title>
       <p className="mt-2 text-[15px] leading-relaxed text-[var(--oc-text-secondary)]">
-        Pour bien commencer : ton profil sportif, ta montre, puis ta course objectif. « Bien démarrer », dans la Documentation, te guide pas à pas.
+        Chaque page d’OpenCoach y est expliquée : à quoi elle sert, ce que tu vois, comment faire. « Bien démarrer » te guide pour tes premiers réglages.
       </p>
-      <button type="button" onClick={onClose} className={`${PRIMARY} mt-6`}>Commencer</button>
-      <button type="button" onClick={() => { onClose(); openPath('/help?section=start') }} className={`${SECONDARY} mt-2`}>Voir « Bien démarrer »</button>
+      <p className="mt-3 text-[15px] leading-relaxed text-[var(--oc-text-secondary)]">
+        Tu la retrouves à tout moment dans le menu et le panneau de ton profil.
+      </p>
+      <button type="button" onClick={() => { onClose(); openPath('/help?section=start') }} className={`${PRIMARY} mt-6`}>
+        <BookOpenText className="h-5 w-5" aria-hidden="true" /> Ouvrir la documentation
+      </button>
+      <button type="button" onClick={onClose} className={`${SECONDARY} mt-2`}>Commencer</button>
     </section>
   )
 }

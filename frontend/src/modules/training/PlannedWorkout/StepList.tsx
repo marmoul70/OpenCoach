@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
-import { zoneColor, type Zone } from '../../today/zones'
+import { NON_CARDIO_COLOR, zoneColor, type Zone } from '../../today/zones'
 import { formatMinutes } from '../plan/weekLoad'
 import type { SessionGuidance, SessionGuidanceStep } from '../sessionGuidanceApi'
 
@@ -33,9 +33,11 @@ function stepItems(guidance: SessionGuidance, sessionZone: Zone): Item[] {
   ]
 }
 
-export function StepList({ guidance, zone, onWatch, title, afterWarmup }: {
+export function StepList({ guidance, zone, neutral = false, onWatch, title, afterWarmup }: {
   guidance: SessionGuidance
   zone: Zone
+  /** Séance sans cardio : repères gris, sans couleur de zone. */
+  neutral?: boolean
   onWatch: boolean
   /** Titre de la séance, rappelé en haut des panneaux. */
   title: string
@@ -50,7 +52,7 @@ export function StepList({ guidance, zone, onWatch, title, afterWarmup }: {
       <ol className="space-y-1">
         {items.map((item, index) => (
           <li key={`${item.name}-${index}`}>
-            <StepRow item={item} onOpen={() => setOpen(item)} />
+            <StepRow item={item} neutral={neutral} onOpen={() => setOpen(item)} />
             {afterWarmup && index === guidance.warmup.length - 1 && <div className="pb-2 pl-[29px] pt-1 empty:hidden">{afterWarmup}</div>}
           </li>
         ))}
@@ -64,7 +66,7 @@ export function StepList({ guidance, zone, onWatch, title, afterWarmup }: {
   )
 }
 
-function StepRow({ item, onOpen }: { item: Item, onOpen: () => void }) {
+function StepRow({ item, neutral, onOpen }: { item: Item, neutral: boolean, onOpen: () => void }) {
   const { step, main } = item
   const reading = mainReading(step)
   // En relief, l'allure n'est pas un repère.
@@ -88,7 +90,7 @@ function StepRow({ item, onOpen }: { item: Item, onOpen: () => void }) {
       onClick={onOpen}
       className={`flex w-full items-stretch gap-3 rounded-[14px] px-3 text-left transition ${main ? 'bg-[var(--oc-accent-soft)] py-3.5' : 'py-2.5 hover:bg-[var(--oc-surface-hover)]'}`}
     >
-      <span aria-hidden="true" className="w-[5px] shrink-0 rounded-full" style={{ background: zoneColor(item.zone) }} />
+      <span aria-hidden="true" className="w-[5px] shrink-0 rounded-full" style={{ background: neutral ? NON_CARDIO_COLOR : zoneColor(item.zone) }} />
       <span className="min-w-0 flex-1 sm:grid sm:grid-cols-[8.5rem_minmax(0,1fr)_minmax(0,0.8fr)] sm:items-center sm:gap-x-4">
         <span className="flex justify-between gap-3 text-[14px] sm:block">
           <span className="font-semibold text-[var(--oc-text)] sm:block sm:text-[15px]">{item.name === single?.work ? 'Répétitions' : item.name}</span>

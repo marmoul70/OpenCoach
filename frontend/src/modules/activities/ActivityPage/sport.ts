@@ -62,7 +62,7 @@ export const SPORT_COLORS: Record<SportFamily, string> = {
   trail: 'var(--oc-zone-3)',
   bike: 'var(--oc-zone-2)',
   swim: 'var(--oc-neutral-mark)',
-  strength: 'var(--oc-zone-5)',
+  strength: 'var(--oc-neutral-mark)',
   walk: 'var(--oc-muted)',
   other: 'var(--oc-muted)',
 }

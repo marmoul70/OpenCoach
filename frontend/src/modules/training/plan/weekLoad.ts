@@ -5,7 +5,7 @@
  */
 
 import {
-  isStrengthSession, sessionZone,
+  isNonCardioSession, sessionZone,
   type Zone,
 } from '../../today/zones'
 
@@ -83,7 +83,7 @@ export function dayLoad(
   const skipped = training.filter((session) => session.status === 'skipped')
   const doneMinutes = done.reduce((sum, session) => sum + (session.durationMinutes || 0), 0)
   // Le renforcement n'a pas de zone : un jour de renfo seul reste gris.
-  const zoned = training.filter((session) => !isStrengthSession(session))
+  const zoned = training.filter((session) => !isNonCardioSession(session))
   const zone = zoned.length > 0 ? Math.max(...zoned.map((session) => sessionZone(session))) as Zone : null
 
   let state: DayState = 'planned'

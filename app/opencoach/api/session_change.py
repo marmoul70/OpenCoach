@@ -58,7 +58,7 @@ def _service(
     def sync_intervals(start: date, end: date) -> None:
         build_intervals_workout_sync_service(
             db=db, training_session_repository=SqlTrainingSessionRepository(db)
-        ).sync_period(athlete_profile_id=athlete_profile_id, start_date=start, end_date=end)
+        ).sync_period(athlete_profile_id=athlete_profile_id, start_date=start, end_date=end, only_sent=True)
 
     return SessionChangeService(
         db=db,

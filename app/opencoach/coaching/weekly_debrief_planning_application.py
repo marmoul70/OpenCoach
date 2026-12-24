@@ -73,6 +73,7 @@ class WeeklyWorkoutSyncService(Protocol):
         athlete_profile_id: UUID,
         start_date: date,
         end_date: date,
+        only_sent: bool = False,
     ) -> object:
         ...
 
@@ -497,10 +498,19 @@ class WeeklyDebriefPlanningApplicationService:
                 athlete_profile_id
             ):
                 return
+            # Comme sur la montre : le lundi part maintenant (le rappel de
+            # 20 h du dimanche n'a pas encore de programme), les autres
+            # jours la veille. Une séance déjà envoyée est mise à jour.
             service.sync_period(
                 athlete_profile_id=athlete_profile_id,
                 start_date=next_week_start,
+                end_date=next_week_start,
+            )
+            service.sync_period(
+                athlete_profile_id=athlete_profile_id,
+                start_date=next_week_start + timedelta(days=1),
                 end_date=next_week_end,
+                only_sent=True,
             )
         except Exception:
             # La synchronisation Intervals est un effet externe.

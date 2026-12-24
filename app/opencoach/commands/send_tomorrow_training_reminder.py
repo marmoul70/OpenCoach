@@ -130,6 +130,27 @@ def _sync_session_to_coros(
     return f"{text} {route_message}" if route_message else text
 
 
+def _sync_day_to_intervals(database, *, athlete_profile_id: UUID, day: date) -> None:
+    """Envoie à Intervals.icu les séances d'un jour, la veille, comme pour COROS.
+
+    Sans Intervals.icu activé, rien n'est tenté. Une panne d'Intervals
+    n'empêche jamais le rappel de partir.
+    """
+
+    from opencoach.api.coaching.dependencies import build_intervals_workout_sync_service
+
+    try:
+        service = build_intervals_workout_sync_service(
+            db=database,
+            training_session_repository=SqlTrainingSessionRepository(database),
+        )
+        if not service.is_connected(athlete_profile_id):
+            return
+        service.sync_period(athlete_profile_id=athlete_profile_id, start_date=day, end_date=day)
+    except Exception as exc:  # noqa: BLE001 - le rappel part quand même
+        print(f"[AVERTISSEMENT] Envoi à Intervals.icu impossible pour le {day.isoformat()} : {exc}")
+
+
 def _push_session(database, *, athlete_profile_id: UUID, session_id: UUID) -> str:
     try:
         result = push_training_session_to_coros(
@@ -245,6 +266,14 @@ def main() -> int:
                         tomorrow,
                         tomorrow,
                     )
+                )
+
+                # Même moment que la montre : la séance de demain part dans
+                # Intervals.icu, une séance annulée en est retirée.
+                _sync_day_to_intervals(
+                    database,
+                    athlete_profile_id=profile.id,
+                    day=tomorrow,
                 )
 
                 planned_sessions = [

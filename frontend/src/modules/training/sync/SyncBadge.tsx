@@ -73,8 +73,7 @@ export function SyncBadge({ session }: { session: TrainingSession }) {
           })}
         </ul>
         <p className="mt-4 text-[13px] leading-5 text-[var(--oc-muted)]">
-          La séance est envoyée à ta montre la veille au soir, avec le rappel. Pour l’envoyer ou la mettre à jour tout de suite : menu « Options » de la séance.
-          {destinations.some(destination => destination.key === 'intervals') && ' Intervals.icu est mis à jour tout seul quand la séance change.'}
+          La séance part la veille au soir, avec le rappel de 20 h : sur ta montre et dans ton calendrier Intervals.icu. Une séance déjà envoyée est mise à jour toute seule quand elle change. Pour l’envoyer tout de suite sur ta montre : menu « Options » de la séance.
         </p>
       </PagePanel>
     </>

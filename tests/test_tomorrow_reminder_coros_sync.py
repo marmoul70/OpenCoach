@@ -99,3 +99,51 @@ def test_day_before_sync_reports_coros_errors_without_raising(monkeypatch):
         "Synchronisation COROS non effectuée : "
         "Séance déjà en cours de synchronisation."
     )
+
+
+class FakeIntervalsSync:
+    def __init__(self, *, connected=True, error=None):
+        self.connected = connected
+        self.error = error
+        self.calls = []
+
+    def is_connected(self, _athlete_profile_id):
+        return self.connected
+
+    def sync_period(self, **kwargs):
+        self.calls.append(kwargs)
+        if self.error is not None:
+            raise self.error
+
+
+def _use_intervals(monkeypatch, fake):
+    monkeypatch.setattr(
+        "opencoach.api.coaching.dependencies.build_intervals_workout_sync_service",
+        lambda **_kwargs: fake,
+    )
+
+
+def test_day_before_sends_the_day_to_intervals(monkeypatch):
+    from datetime import date
+
+    fake = FakeIntervalsSync()
+    _use_intervals(monkeypatch, fake)
+    profile_id = uuid4()
+
+    reminder_command._sync_day_to_intervals(object(), athlete_profile_id=profile_id, day=date(2027, 3, 10))
+
+    assert fake.calls == [{"athlete_profile_id": profile_id, "start_date": date(2027, 3, 10), "end_date": date(2027, 3, 10)}]
+
+
+def test_day_before_intervals_skipped_or_failing_never_raises(monkeypatch):
+    from datetime import date
+
+    disconnected = FakeIntervalsSync(connected=False)
+    _use_intervals(monkeypatch, disconnected)
+    reminder_command._sync_day_to_intervals(object(), athlete_profile_id=uuid4(), day=date(2027, 3, 10))
+    assert disconnected.calls == []
+
+    failing = FakeIntervalsSync(error=RuntimeError("Intervals indisponible"))
+    _use_intervals(monkeypatch, failing)
+    reminder_command._sync_day_to_intervals(object(), athlete_profile_id=uuid4(), day=date(2027, 3, 10))
+    assert len(failing.calls) == 1

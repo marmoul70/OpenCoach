@@ -558,12 +558,14 @@ class RecordingWorkoutSyncService:
         athlete_profile_id,
         start_date,
         end_date,
+        only_sent=False,
     ):
         self.calls.append(
             (
                 athlete_profile_id,
                 start_date,
                 end_date,
+                only_sent,
             )
         )
 
@@ -601,12 +603,11 @@ def test_syncs_next_week_after_successful_planning() -> None:
 
     assert result.already_applied is False
 
+    # Le lundi part tout de suite, les autres jours la veille : seules
+    # les séances déjà envoyées sont mises à jour.
     assert sync.calls == [
-        (
-            athlete_profile_id,
-            date(2026, 9, 7),
-            date(2026, 9, 13),
-        )
+        (athlete_profile_id, date(2026, 9, 7), date(2026, 9, 7), False),
+        (athlete_profile_id, date(2026, 9, 8), date(2026, 9, 13), True),
     ]
 
 
@@ -643,12 +644,9 @@ def test_sync_failure_does_not_invalidate_planning() -> None:
 
     assert result.already_applied is False
 
+    # La panne arrête l'envoi, jamais le planning.
     assert sync.calls == [
-        (
-            athlete_profile_id,
-            date(2026, 9, 7),
-            date(2026, 9, 13),
-        )
+        (athlete_profile_id, date(2026, 9, 7), date(2026, 9, 7), False),
     ]
 
 

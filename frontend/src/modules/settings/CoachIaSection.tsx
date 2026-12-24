@@ -6,7 +6,9 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
 
-import { Trash2 } from 'lucide-react'
+import { PlugZap, Trash2, Unplug } from 'lucide-react'
+
+import { ActionMenu } from '../../components/ui/ActionMenu'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { useToast } from '../../components/ui/ToastProvider'
@@ -32,7 +34,6 @@ import { looksAutofilled, useNoAutofill } from './noAutofill'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
 const PRIMARY = 'inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50'
-const SECONDARY = 'inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
 const DANGER = 'inline-flex min-h-11 items-center justify-center rounded-full px-4 text-[14px] font-semibold text-[var(--oc-danger)] transition hover:bg-[var(--oc-danger-soft)] disabled:opacity-50'
 
 const PROVIDERS: { id: CoachIaProvider, label: string, description: string, prefix: string }[] = [
@@ -223,17 +224,18 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
 
         {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2">
           <button type="submit" className={PRIMARY} disabled={busy !== null || !available || (!keepsSecret && !secret.trim())}>
             {busy === 'save' ? 'Enregistrement…' : 'Enregistrer'}
           </button>
           {status.configured && (
-            <button type="button" className={SECONDARY} disabled={busy !== null} onClick={() => void test()}>
-              {busy === 'test' ? 'Test en cours…' : 'Tester'}
-            </button>
-          )}
-          {status.configured && (
-            <button type="button" className={DANGER} disabled={busy !== null} onClick={() => setConfirm('unplug')}>Débrancher</button>
+            <ActionMenu
+              ariaLabel="Options du compte IA"
+              groups={[
+                { items: [{ key: 'test', label: busy === 'test' ? 'Test en cours…' : 'Tester la connexion', description: 'Une petite question à ton compte IA', icon: <PlugZap className="h-4 w-4" aria-hidden="true" />, onSelect: () => void test(), disabled: busy !== null }] },
+                { items: [{ key: 'unplug', label: 'Débrancher', description: 'Tes conversations restent', icon: <Unplug className="h-4 w-4 text-[var(--oc-danger)]" aria-hidden="true" />, onSelect: () => setConfirm('unplug'), disabled: busy !== null }] },
+              ]}
+            />
           )}
         </div>
       </form>

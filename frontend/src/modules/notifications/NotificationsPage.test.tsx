@@ -55,7 +55,8 @@ describe('NotificationsPage', () => {
 
   it('marque tout comme lu', async () => {
     renderPage()
-    fireEvent.click(await screen.findByRole('button', { name: 'Tout marquer comme lu' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Options des notifications' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Tout marquer comme lu' }))
     expect(markAllNotificationsRead).toHaveBeenCalled()
     expect(await screen.findByText('Tout est lu')).toBeTruthy()
   })

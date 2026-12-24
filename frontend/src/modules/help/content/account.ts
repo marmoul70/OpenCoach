@@ -320,7 +320,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
           'Dans Réglages → CoachIA, choisis « Abonnement Claude », puis touche « Me connecter à Claude ».',
           'Touche « Ouvrir la connexion Claude » et connecte-toi à ton compte Claude.',
           'Copie le code que Claude affiche, colle-le dans OpenCoach et touche « Valider ». Le lien reste valable 10 minutes. Le navigateur ne peut pas remplir ce champ tout seul : touche-le, puis colle le code.',
-          'Touche « Tester » pour vérifier.',
+          'Touche « Options » → « Tester la connexion » pour vérifier.',
         ],
       },
       {
@@ -334,7 +334,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
         title: 'Brancher une clé API',
         steps: [
           'Crée une clé dans la console Anthropic, rubrique « API keys ».',
-          'Dans Réglages → CoachIA, choisis « Clé API Anthropic », colle la clé, puis « Enregistrer » et « Tester ».',
+          'Dans Réglages → CoachIA, choisis « Clé API Anthropic », colle la clé, puis « Enregistrer » et « Options » → « Tester la connexion ».',
         ],
       },
     ],
@@ -344,7 +344,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Ton du coach', 'Équilibré, Bienveillant, Exigeant (coach sévère), Motivant, Direct ou Pédagogue. Seule la façon de dire change : les conseils et la prudence restent les mêmes. Aussi changeable dans la discussion, sous le champ de message.'],
       ['Propositions d’actions', 'Permet à CoachIA de proposer en cartes des changements de séance, un parcours, ton ressenti du jour et tes rappels. Coupé, il explique seulement comment faire.'],
       ['Ce que CoachIA retient', 'Tes notes : effaçables une par une, 30 au plus. Rien n’est retenu sans ton accord.'],
-      ['Débrancher', 'Efface ton jeton ou ta clé du serveur. Tes conversations restent.'],
+      ['Options', '« Tester la connexion » pose une petite question à ton compte IA ; « Débrancher » efface ton jeton ou ta clé du serveur, tes conversations restent.'],
       ['Effacer mes conversations', 'Efface toutes tes conversations pour de bon.'],
     ],
     tips: [
@@ -420,8 +420,8 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       {
         title: 'Sur Android',
         steps: [
-          'Touche « Créer mon lien d’agenda », puis « Google Agenda » depuis un navigateur.',
-          'Autre méthode, sur ordinateur : copie le lien et colle-le dans Google Agenda → Autres agendas → À partir de l’URL.',
+          'Touche « Créer mon lien d’agenda », puis « ⋯ » → « Google Agenda » depuis un navigateur.',
+          'Autre méthode, sur ordinateur : « ⋯ » → « Copier le lien », puis colle-le dans Google Agenda → Autres agendas → À partir de l’URL.',
         ],
       },
     ],

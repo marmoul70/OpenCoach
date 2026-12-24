@@ -4,9 +4,10 @@
  * sur téléphone, colonne de droite sur PC) avec le bouton qui mène où il faut.
  */
 
-import { Activity, Bell, CheckCheck, CircleAlert, Info, MessageSquareText, Trash2, type LucideIcon } from 'lucide-react'
+import { Activity, Bell, CheckCheck, CircleAlert, Info, MessageSquareText, Settings, Trash2, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { ActionMenu } from '../../components/ui/ActionMenu'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
@@ -156,26 +157,45 @@ export function NotificationsPage() {
                   <span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4] tabular-nums">{total} {total > 1 ? 'messages' : 'message'}</span>
                 </p>
               )}
-              <div role="group" aria-label="Filtrer" className="mt-3 flex flex-wrap gap-1.5">
-                {FILTERS.map(option => (
-                  <button
-                    key={option.key}
-                    type="button"
-                    aria-pressed={filter === option.key}
-                    onClick={() => setFilter(option.key)}
-                    className={`min-h-9 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition ${filter === option.key ? 'bg-white text-[#141a2b]' : 'bg-white/[0.08] text-white ring-1 ring-white/15 hover:bg-white/[0.14]'}`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                {unread > 0 && <button type="button" disabled={busy} onClick={() => void readAll()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-bold text-[#141a2b] transition hover:bg-white/90 disabled:opacity-40">
-                  <CheckCheck className="h-4 w-4" aria-hidden="true" />Tout marquer comme lu
-                </button>}
-                <button type="button" disabled={busy || total === 0} onClick={() => setAsking(true)} className="oc-tap inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#ffb38a] disabled:opacity-40">
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />Tout effacer
-                </button>
+              <div className="mt-3 flex items-center gap-2">
+                {desktop ? (
+                  <div role="group" aria-label="Filtrer" className="flex flex-1 flex-wrap gap-1.5">
+                    {FILTERS.map(option => (
+                      <button
+                        key={option.key}
+                        type="button"
+                        aria-pressed={filter === option.key}
+                        onClick={() => setFilter(option.key)}
+                        className={`min-h-9 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition ${filter === option.key ? 'bg-white text-[#141a2b]' : 'bg-white/[0.08] text-white ring-1 ring-white/15 hover:bg-white/[0.14]'}`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <label className="min-w-0 flex-1">
+                    <span className="sr-only">Filtrer</span>
+                    <select
+                      value={filter}
+                      onChange={event => setFilter(event.target.value as NotificationFilter)}
+                      className="min-h-11 w-full rounded-[12px] border border-white/15 bg-white/[0.08] px-3 text-[16px] font-semibold text-white [&>option]:text-[#141a2b]"
+                    >
+                      {FILTERS.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
+                    </select>
+                  </label>
+                )}
+                <ActionMenu
+                  ariaLabel="Options des notifications"
+                  groups={[
+                    { items: [
+                      { key: 'read', label: 'Tout marquer comme lu', icon: <CheckCheck className="h-4 w-4" aria-hidden="true" />, onSelect: () => void readAll(), disabled: busy || unread === 0 },
+                      { key: 'settings', label: 'Choisir mes notifications', description: 'Réglages → Notifications', icon: <Settings className="h-4 w-4" aria-hidden="true" />, onSelect: () => openPath('/settings?section=notifications') },
+                    ] },
+                    { items: [
+                      { key: 'clear', label: 'Tout effacer', icon: <Trash2 className="h-4 w-4 text-[var(--oc-danger)]" aria-hidden="true" />, onSelect: () => setAsking(true), disabled: busy || total === 0 },
+                    ] },
+                  ]}
+                />
               </div>
             </section>
 

@@ -6,6 +6,8 @@
  */
 
 import { Check, CircleAlert, CircleCheck, Copy, RefreshCw, RotateCcw } from 'lucide-react'
+
+import { ActionMenu } from '../../components/ui/ActionMenu'
 import { useCallback, useEffect, useState } from 'react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
@@ -96,22 +98,18 @@ export function JournalSection() {
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => void load()} disabled={busy} className={SECONDARY}>
-          <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} aria-hidden="true" />
-          Actualiser
-        </button>
-        {status === 'open' && problems.length > 0 && (
-          <>
-            <button type="button" onClick={() => void copy(problems)} className={SECONDARY}>
-              <Copy className="h-4 w-4" aria-hidden="true" />
-              Tout copier
-            </button>
-            <button type="button" onClick={() => void update(resolveAllProblems)} disabled={busy} className={SECONDARY}>
-              <Check className="h-4 w-4" aria-hidden="true" />
-              Tout marquer traité
-            </button>
-          </>
-        )}
+        <ActionMenu
+          ariaLabel="Options du journal"
+          groups={[
+            { items: [
+              { key: 'reload', label: 'Actualiser', icon: <RefreshCw className="h-4 w-4" aria-hidden="true" />, onSelect: () => void load(), disabled: busy },
+              ...(status === 'open' && problems.length > 0 ? [
+                { key: 'copy', label: 'Tout copier', description: 'Pour le coller dans une conversation', icon: <Copy className="h-4 w-4" aria-hidden="true" />, onSelect: () => void copy(problems) },
+                { key: 'resolve', label: 'Tout marquer traité', icon: <Check className="h-4 w-4" aria-hidden="true" />, onSelect: () => void update(resolveAllProblems), disabled: busy },
+              ] : []),
+            ] },
+          ]}
+        />
       </div>
 
       {error && (

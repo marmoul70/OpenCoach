@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react'
 
 import { CalendarPlus, Copy, RefreshCw, Trash2 } from 'lucide-react'
 
+import { ActionMenu } from '../../components/ui/ActionMenu'
+
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 
 import {
@@ -91,16 +93,17 @@ export function CalendarSection() {
                 className="mt-1 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-3 py-2 font-mono text-[13px] text-[var(--oc-text)]"
               />
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex items-center gap-2">
               <a className={PRIMARY} href={webcalUrl(url)}>
                 <CalendarPlus className="h-4 w-4" /> Ajouter à l’agenda
               </a>
-              <a className={SECONDARY} href={googleCalendarUrl(url)} target="_blank" rel="noreferrer">
-                Google Agenda
-              </a>
-              <button type="button" className={SECONDARY} onClick={() => void copy(url)}>
-                <Copy className="h-3.5 w-3.5" /> Copier
-              </button>
+              <ActionMenu
+                ariaLabel="Autres façons d’ajouter l’agenda"
+                groups={[{ items: [
+                  { key: 'google', label: 'Google Agenda', description: 'Depuis un navigateur, sur Android', icon: <CalendarPlus className="h-4 w-4" aria-hidden="true" />, onSelect: () => { window.open(googleCalendarUrl(url), '_blank', 'noreferrer') } },
+                  { key: 'copy', label: 'Copier le lien', icon: <Copy className="h-4 w-4" aria-hidden="true" />, onSelect: () => void copy(url) },
+                ] }]}
+              />
             </div>
             <ul className="list-disc space-y-1 pl-5 text-[13px] text-[var(--oc-muted)]">
               <li>iPhone : « Ajouter à l’agenda », puis « S’abonner ».</li>

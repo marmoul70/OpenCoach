@@ -51,7 +51,8 @@ describe('SessionRouteCard', () => {
     expect(screen.getByText(/10,2 km · 240 m D\+/)).toBeTruthy()
     expect(screen.getByText(/Partira dans « Parcours » de l’application COROS la veille/)).toBeTruthy()
 
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Retirer' })) })
+    fireEvent.click(screen.getByRole('button', { name: 'Options du parcours' }))
+    await act(async () => { fireEvent.click(screen.getByRole('menuitem', { name: /^Retirer de la séance/ })) })
     expect(api.detach).toHaveBeenCalledWith('s1')
     expect(await screen.findByRole('button', { name: 'Choisir un parcours' })).toBeTruthy()
   })
@@ -64,7 +65,9 @@ describe('SessionRouteCard', () => {
     api.current = { ...route, sent_to_coros: true }
     renderCard(false)
     expect(await screen.findByText('carte')).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Retirer' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Options du parcours' }))
+    expect(screen.getByRole('menuitem', { name: /^Ouvrir dans Navigation/ })).toBeTruthy()
+    expect(screen.queryByRole('menuitem', { name: /^Retirer/ })).toBeNull()
     expect(screen.queryByText(/COROS/)).toBeNull()
   })
 })

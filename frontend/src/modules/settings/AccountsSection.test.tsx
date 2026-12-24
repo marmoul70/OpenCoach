@@ -35,9 +35,11 @@ describe('AccountsSection', () => {
 
     expect(await screen.findByText('Mona Membre')).toBeTruthy()
     expect(screen.getByText('Toi')).toBeTruthy()
-    expect(screen.getAllByRole('button', { name: 'Désactiver' })).toHaveLength(1)
+    // Un seul menu : pas d'actions sur son propre compte.
+    expect(screen.getAllByRole('button', { name: /^Options : compte/ })).toHaveLength(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Désactiver' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Options : compte/ }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Désactiver/ }))
     // Fenêtre de confirmation, puis validation.
     const dialog = await screen.findByRole('alertdialog')
     expect(dialog.textContent).toContain('Désactiver le compte de Mona Membre ?')
@@ -82,9 +84,10 @@ describe('AccountsSection', () => {
     render(<AccountsSection />)
     await screen.findByText('Mona Membre')
     // Pas de suppression pour l'administrateur (lui-même).
-    expect(screen.getAllByRole('button', { name: 'Supprimer' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /^Options : compte/ })).toHaveLength(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Supprimer' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Options : compte/ }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Supprimer/ }))
     const dialog = await screen.findByRole('alertdialog')
     const confirm = within(dialog).getByRole('button', { name: 'Supprimer définitivement' }) as HTMLButtonElement
     expect(confirm.disabled).toBe(true)
@@ -105,13 +108,16 @@ describe('AccountsSection', () => {
 
     render(<AccountsSection />)
     await screen.findByText('Mona Membre')
-    fireEvent.click(screen.getByRole('button', { name: 'Nommer admin' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Options : compte/ }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Nommer admin/ }))
     fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Nommer' }))
 
     expect(await screen.findByText('Mona Membre est maintenant administrateur.')).toBeTruthy()
     expect(fetchMock.mock.calls[1][0]).toBe('/api/admin/accounts/m1/admin')
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ is_admin: true })
-    expect(await screen.findByRole('button', { name: 'Retirer admin' })).toBeTruthy()
+    await screen.findByText('Mona Membre')
+    fireEvent.click(screen.getByRole('button', { name: /^Options : compte/ }))
+    expect(await screen.findByRole('menuitem', { name: /^Retirer admin/ })).toBeTruthy()
   })
 
   it('modifie l’identité d’un membre', async () => {
@@ -123,7 +129,8 @@ describe('AccountsSection', () => {
 
     render(<AccountsSection />)
     await screen.findByText('Mona Membre')
-    fireEvent.click(screen.getByRole('button', { name: 'Modifier' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Options : compte/ }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Modifier/ }))
     const form = screen.getByRole('form', { name: 'Modifier le compte de Mona Membre' })
     fireEvent.change(within(form).getByLabelText('Prénom'), { target: { value: 'Monique' } })
     fireEvent.click(within(form).getByRole('button', { name: 'Enregistrer' }))

@@ -1,10 +1,11 @@
 /** Éditeur d'un parcours : carte, outils, profil, enregistrement et GPX. */
 
-import { ArrowLeft, Download, House, Redo2, Share2, Trash2, Undo2 } from 'lucide-react'
+import { ArrowLeft, Download, House, Redo2, Share2, Trash2, Undo2, Watch } from 'lucide-react'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
-import { SendToCorosButton } from '../../components/ui/SendToCorosButton'
+import { ActionMenu } from '../../components/ui/ActionMenu'
+import { useSendRouteToCoros } from '../../components/ui/useSendRouteToCoros'
 import { useToast } from '../../components/ui/ToastProvider'
 import { shareFile } from '../../core/files/shareFile'
 import { sendPlannedRouteToCoros } from '../../core/integrations/corosRoutes'
@@ -56,6 +57,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
   const count = editor.anchors.length
   const dirty = saved ? saved.state !== editor.present || saved.name !== name : count > 0
   const homePlace = useHomePlace()
+  const coros = useSendRouteToCoros(async () => sendPlannedRouteToCoros(await persist()))
   const house: Position | null = homePlace ? [homePlace.latitude, homePlace.longitude] : null
   const home: Position | null = house ?? (location.latitude != null && location.longitude != null ? [location.latitude, location.longitude] : null)
   // Nouveau parcours sans point : la carte s'ouvre sur la maison dès qu'elle est connue.
@@ -248,17 +250,21 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
 
           <section className={CARD} aria-label="Utiliser le parcours">
             <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Utiliser</h2>
-            <button type="button" className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--oc-accent)] px-3 text-[14px] font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40" disabled={saving || !editor.ready} onClick={() => void share()}>
-              <Share2 className="h-4 w-4" aria-hidden="true" />Partager le parcours
-            </button>
-            <button type="button" className={`${TOOL} mt-2 w-full`} disabled={saving || !editor.ready} onClick={() => void download()}>
-              <Download className="h-4 w-4" aria-hidden="true" />Exporter le GPX
-            </button>
-            <SendToCorosButton
-              className={`${TOOL} mt-2 w-full`}
-              disabled={saving || !editor.ready}
-              send={async () => sendPlannedRouteToCoros(await persist())}
-            />
+            <div className="mt-3 flex gap-2">
+              <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[var(--oc-accent)] px-3 text-[14px] font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40" disabled={saving || !editor.ready} onClick={() => void share()}>
+                <Share2 className="h-4 w-4" aria-hidden="true" />Partager le parcours
+              </button>
+              <ActionMenu
+                ariaLabel="Autres actions du parcours"
+                groups={[
+                  { items: [
+                    { key: 'gpx', label: 'Exporter le GPX', description: 'Le fichier, pour une autre appli ou une montre', icon: <Download className="h-4 w-4" aria-hidden="true" />, onSelect: () => void download(), disabled: saving || !editor.ready },
+                    ...(coros.connected ? [{ key: 'coros', label: coros.sending ? 'Envoi à COROS…' : 'Envoyer vers COROS', description: 'Dans « Parcours » de l’application COROS', icon: <Watch className="h-4 w-4" aria-hidden="true" />, onSelect: () => void coros.run(), disabled: saving || !editor.ready || coros.sending }] : []),
+                  ] },
+                  ...(routeId ? [{ items: [{ key: 'delete', label: 'Supprimer le parcours', icon: <Trash2 className="h-4 w-4 text-[var(--oc-danger)]" aria-hidden="true" />, onSelect: () => setAsking('delete'), disabled: saving }] }] : []),
+                ]}
+              />
+            </div>
             {upcoming.length > 0 && (
               <div className="mt-3">
                 <label className="block text-[13px] font-semibold text-[var(--oc-muted)]">
@@ -272,11 +278,6 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
                   <button type="button" className={`${TOOL} mt-2 w-full`} disabled={saving || !editor.ready} onClick={() => void assignToRace()}>Remplacer le GPX de cette course</button>
                 )}
               </div>
-            )}
-            {routeId && (
-              <button type="button" className={`${TOOL} mt-3 w-full text-[var(--oc-danger)]`} disabled={saving} onClick={() => setAsking('delete')}>
-                <Trash2 className="h-4 w-4" aria-hidden="true" />Supprimer le parcours
-              </button>
             )}
           </section>
         </div>

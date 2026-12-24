@@ -416,3 +416,21 @@ def _weeks_since_first_activity(db: Session, athlete_profile_id: UUID, today: da
     if first is None:
         return 26
     return max(8, min(520, (today - first.date()).days // 7 + 1))
+
+
+@router.get("/predictions")
+def get_race_predictions(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Temps prédits par la montre jour par jour (5 km, 10 km, semi, marathon)."""
+    from datetime import datetime
+
+    from opencoach.integrations.coros.activity_mapper import ATHLETE_TIMEZONE
+    from opencoach.services.race_predictions import race_predictions
+
+    data = race_predictions(db, athlete_profile_id, today=datetime.now(ATHLETE_TIMEZONE).date())
+    return {
+        "points": [{**point, "day": point["day"].isoformat()} for point in data["points"]],
+        "message": data["message"],
+    }

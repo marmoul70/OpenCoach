@@ -1325,6 +1325,13 @@ bash ./scripts/maintenance/shellcheck.sh
    (`navigation/share/drawShareCard.ts`, nouveaux champs `subtitle`, `stats` — quatre au plus — et `extra`, encadré du bas sans météo) ; règles pures
    `activityShare.ts` (trace et profil allégés à 1 500 points, durée courte « 2 h 06 », dénivelés `reliefLine`). Fond de carte = réglage du compte.
 
+168. ✅ Courbe des prédictions COROS (version 1.77.0, demande de l'athlète ; relevées depuis le 2026-12-08, COROS n'en garde pas l'historique) :
+   `services/race_predictions.py` (prédictions 5 km, 10 km, semi, marathon des bilans `fitness_assessment`, une par jour ; phrase sur le 10 km, sinon le 5 km :
+   progrès, stable ou en baisse, seuils de bruit `NOTEWORTHY_SECONDS` 10/20/45/90 s), `GET /api/training-stats/predictions`, carte « Tes temps prédits » dans
+   Forme (`health/Predictions/` : quatre tuiles touchables, écart en cobalt seulement au-delà du seuil, une distance à la fois sur la courbe — échelles trop
+   différentes —, axe inversé et échelle d'au moins 4 fois le seuil : `chartDomain`), fiche « Comment lire ? » `predictions`. Le coach n'utilise pas ces
+   chiffres pour estimer les courses (point 84).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

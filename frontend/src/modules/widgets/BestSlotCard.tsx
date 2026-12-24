@@ -6,15 +6,15 @@
 
 import { useEffect, useState } from 'react'
 
-import { useAthleteProfile } from '../../core/profile'
 import type { TrainingSession } from '../training/types'
 import { getWeather } from '../weather/api'
+import { useWeatherPlace } from '../weather/weatherPlace'
 import type { WeatherData } from '../weather/types'
 import { Kicker, Panel } from '../today/parts'
 import { bestSlot, todayOutdoorSession } from './bestSlot'
 
 export function BestSlotCard({ sessions, date }: { sessions: TrainingSession[], date: string }) {
-  const { location } = useAthleteProfile()
+  const location = useWeatherPlace()
   const [weather, setWeather] = useState<WeatherData | null>(null)
   const session = todayOutdoorSession(sessions)
 

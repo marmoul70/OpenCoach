@@ -1257,6 +1257,12 @@ bash ./scripts/maintenance/shellcheck.sh
    données neutres seulement**). Mes documents : le sélecteur de photo s'ouvre sans délai (Safari refuse un sélecteur ouvert en différé) ; panneau
    fermé d'un geste : il part d'où le doigt l'a laissé.
 
+157. ✅ Corrections du 2026-12-24 (version 1.70.3, demandes de l'athlète) : « Entraînement hybride » (renfo COROS) affiché en vélo, « hybride » contenant « ride » :
+   le renforcement passe avant le vélo dans `FAMILY_PATTERNS` (`ActivityPage/sport.ts`). Navigation : « Domicile » au lieu de « Maison » (`HOME_LABEL`).
+   **Météo au domicile** s'il est renseigné, sinon la ville des Réglages : `modules/weather/weatherPlace.ts` (`useWeatherPlace`, attend la lecture du domicile :
+   une seule requête) pour la page Météo, le widget, le meilleur créneau, la météo d'une séance et le badge ; `services/weather_position.py` pour le briefing du
+   matin, le rappel de la veille et « Pour toi ». Météo des courses et des sorties inchangée (leur propre lieu).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

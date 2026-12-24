@@ -19,7 +19,7 @@ export const START_TOPICS: HelpTopic[] = [
         steps: [
           'Profil sportif : renseigne ta VMA, tes fréquences cardiaques, tes zones, tes jours disponibles et ton volume habituel.',
           'Réglages → COROS : connecte ta montre. Tes sorties et tes données de récupération arrivent ensuite toutes seules.',
-          'Réglages → Localisation : choisis ta ville, pour la météo.',
+          'Profil perso → Ton domicile, ou Réglages → Localisation : ta ville, pour la météo.',
           'Courses : ajoute la course qui compte le plus pour toi, en « Objectif principal ».',
           'Réglages → Notifications : active-les sur ton téléphone.',
         ],

@@ -185,8 +185,8 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
                 <button
                   type="button"
                   className={`${TOOL} shadow-md`}
-                  aria-label={editor.anchors.length ? 'Ajouter un point à la maison' : 'Partir de la maison'}
-                  title={editor.anchors.length ? 'Ajouter un point à la maison' : 'Partir de la maison'}
+                  aria-label={editor.anchors.length ? 'Ajouter un point au domicile' : 'Partir du domicile'}
+                  title={editor.anchors.length ? 'Ajouter un point au domicile' : 'Partir du domicile'}
                   onClick={() => {
                     setSelected(null)
                     if (!editor.anchors.length) setFocus({ center: house, zoom: 15 })

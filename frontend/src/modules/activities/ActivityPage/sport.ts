@@ -24,13 +24,14 @@ export type SportFamily =
   | 'other'
 
 
+// Le renforcement passe avant le vélo : « hybride » contient « ride ».
 const FAMILY_PATTERNS: Array<[SportFamily, RegExp]> = [
   ['trail', /trail/i],
   ['run', /run|course/i],
-  ['bike', /ride|vélo|velo|cycl|vtt|gravel/i],
+  ['strength', /weight|renforcement|strength|hybrid|hybride|workout|cardio|yoga|musculation|hiit/i],
+  ['bike', /ride|bike|vélo|velo|cycl|vtt|gravel/i],
   ['swim', /swim|natation|nage|eau calme|paddle|kayak/i],
   ['walk', /walk|marche|hike|rando/i],
-  ['strength', /weight|renforcement|strength|hybrid|hybride|workout|cardio|yoga/i],
 ]
 
 

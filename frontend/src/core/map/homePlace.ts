@@ -30,8 +30,10 @@ async function refresh() {
   try {
     const response = await fetch(URL, { cache: 'no-store' })
     if (response.ok) publish(asHome(await response.json()))
+    else publish(home)
   } catch {
-    // Hors ligne : pas de maison sur la carte, rien de grave.
+    // Hors ligne : pas de maison sur la carte, rien de grave (la météo part sur la ville).
+    publish(home)
   }
 }
 
@@ -52,4 +54,10 @@ export async function deleteHome(): Promise<void> {
 export function useHomePlace(): HomePlace | null {
   useEffect(() => { if (!loaded) void refresh() }, [])
   return useSyncExternalStore(cb => { listeners.add(cb); return () => { listeners.delete(cb) } }, () => home)
+}
+
+/** Vrai une fois le domicile lu (présent ou non) : évite de partir sur la ville le temps du chargement. */
+export function useHomeLoaded(): boolean {
+  useEffect(() => { if (!loaded) void refresh() }, [])
+  return useSyncExternalStore(cb => { listeners.add(cb); return () => { listeners.delete(cb) } }, () => loaded)
 }

@@ -16,6 +16,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.services.weather_position import weather_position
 from opencoach.coaching.personal_advice import (
     AthleteAdviceContext,
     CheckinSummary,
@@ -349,16 +350,16 @@ def _weather(
     today: date,
     forecast_provider: ForecastProvider | None,
 ) -> WeatherSummary | None:
+    position = weather_position(profile)
     if (
-        profile.latitude is None
-        or profile.longitude is None
+        position is None
         or not 0 <= (session_date - today).days <= _WEATHER_HORIZON_DAYS
     ):
         return None
 
     forecast = _cached_forecast(
-        latitude=round(profile.latitude, 2),
-        longitude=round(profile.longitude, 2),
+        latitude=round(position[0], 2),
+        longitude=round(position[1], 2),
         today=today,
         forecast_provider=forecast_provider or _default_forecast,
     )

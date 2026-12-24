@@ -211,7 +211,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
             <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {homePlace && (
                 <button type="button" onClick={() => setForm(current => ({ ...current, start: { label: HOME_LABEL, position: [homePlace.latitude, homePlace.longitude] } }))} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]">
-                  <House className="h-4 w-4" aria-hidden="true" />Maison
+                  <House className="h-4 w-4" aria-hidden="true" />Domicile
                 </button>
               )}
               <button type="button" onClick={() => setPicking(true)} className={`${homePlace ? '' : 'col-span-2 justify-self-start '}inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]`}>

@@ -9,9 +9,7 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 
-import {
-  useAthleteProfile,
-} from '../../core/profile'
+import { useWeatherPlace } from './weatherPlace'
 
 import {
   getWeather,
@@ -36,8 +34,7 @@ import {
 
 
 export function WeatherPage() {
-  const profile =
-    useAthleteProfile()
+  const place = useWeatherPlace()
 
   const [
     weather,
@@ -59,7 +56,7 @@ export function WeatherPage() {
   )
 
   const profileName =
-    profile.location.name
+    place.name
     || 'Ma position'
 
 
@@ -67,22 +64,23 @@ export function WeatherPage() {
     let cancelled = false
 
     async function loadWeather() {
+      if (!place.ready) return
       try {
         setLoading(true)
         setError(null)
 
         const latitude =
-          profile.location.latitude
+          place.latitude
 
         const longitude =
-          profile.location.longitude
+          place.longitude
 
         if (
           latitude == null
           || longitude == null
         ) {
           throw new Error(
-            'Choisis ta ville dans Réglages → Localisation.',
+            'Renseigne ton domicile dans le Profil perso, ou choisis ta ville dans Réglages → Localisation.',
           )
         }
 
@@ -126,8 +124,9 @@ export function WeatherPage() {
       cancelled = true
     }
   }, [
-    profile.location.latitude,
-    profile.location.longitude,
+    place.ready,
+    place.latitude,
+    place.longitude,
     profileName,
   ])
 
@@ -244,6 +243,7 @@ export function WeatherPage() {
   return (
     <WeatherPageShell>
       <WeatherContent
+        fromHome={place.home}
         weather={weather}
         alerts={alerts}
       />

@@ -3,9 +3,9 @@
 import { CloudSun } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { useAthleteProfile } from '../../../core/profile'
 import { CARD, CARD_TITLE } from '../../activities/ActivityDetailPage/styles'
 import { getWeather } from '../../weather/api'
+import { useWeatherPlace } from '../../weather/weatherPlace'
 import { WeatherIcon } from '../../weather/components/WeatherIcon'
 import type { HourlyWeather } from '../../weather/types'
 
@@ -16,7 +16,7 @@ const SLOTS = [
 ]
 
 export function SessionWeatherCard({ date }: { date: string }) {
-  const { latitude, longitude, name } = useAthleteProfile().location
+  const { latitude, longitude, name } = useWeatherPlace()
   const [hours, setHours] = useState<HourlyWeather[]>([])
 
   useEffect(() => {

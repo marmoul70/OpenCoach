@@ -65,7 +65,7 @@ export function StartPicker({ start, home, onChoose }: {
           onClick={() => onChoose({ label: HOME_LABEL, position: [house.latitude, house.longitude] })}
           className="min-h-11 shrink-0 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-6 text-[14px] font-semibold text-[var(--oc-text)]"
         >
-          Partir de la maison
+          Partir du domicile
         </button>
       )}
       <button

@@ -39,7 +39,7 @@ import {
 } from './ConditionsSection'
 
 
-export function WeatherContent({ weather, alerts }: { weather: WeatherData, alerts: WeatherAlert[] }) {
+export function WeatherContent({ weather, alerts, fromHome = false }: { weather: WeatherData, alerts: WeatherAlert[], fromHome?: boolean }) {
   const todayDate = weather.current.time.slice(0, 10)
   const today = weather.daily.find(day => day.date === todayDate) ?? weather.daily[0]
   const upcomingHours = weather.hourly.filter(hour => hour.time >= weather.current.time).slice(0, 12)
@@ -51,7 +51,7 @@ export function WeatherContent({ weather, alerts }: { weather: WeatherData, aler
         <p className="flex flex-wrap items-center gap-x-2 text-[14px] text-[var(--oc-muted)]">
           <MapPin className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
           {weather.location.name ?? 'Ma position'}
-          <a href="/settings" className="oc-tap text-[13px] font-semibold text-[var(--oc-accent)] hover:underline">Changer</a>
+          <a href={fromHome ? '/profile' : '/settings?section=location'} className="oc-tap text-[13px] font-semibold text-[var(--oc-accent)] hover:underline">Changer</a>
           <span aria-hidden="true">·</span>
           <span>mis à jour à {formatHour(weather.current.time)}</span>
         </p>

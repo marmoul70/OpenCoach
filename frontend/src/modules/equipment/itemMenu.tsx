@@ -7,6 +7,8 @@ import type { InventoryRow } from './inventory'
 
 export interface RowActions {
   edit: (row: InventoryRow) => void
+  /** Toucher la ligne : la fiche d'une montre, le formulaire sinon. */
+  open?: (row: InventoryRow) => void
   setStored: (row: InventoryRow, stored: boolean) => void
   togglePreferred: (row: InventoryRow) => void
   remove: (row: InventoryRow) => void

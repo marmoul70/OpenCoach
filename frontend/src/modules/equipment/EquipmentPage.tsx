@@ -25,6 +25,7 @@ import {
 } from './inventory'
 import { InventoryFooter } from './InventoryFooter'
 import { ItemForm } from './ItemForm'
+import { WatchPanel } from './WatchPanel'
 import { RaceReadyCard } from './RaceReadyCard'
 import { ShoeHero } from './ShoeHero'
 import { UsageGroup } from './UsageGroup'
@@ -54,6 +55,7 @@ export function EquipmentPage() {
   const [query, setQuery] = useState('')
   const [usage, setUsage] = useState<Usage | 'all'>('all')
   const [editing, setEditing] = useState<InventoryRow | 'new' | null>(null)
+  const [watch, setWatch] = useState<InventoryRow | null>(null)
   const [toDelete, setToDelete] = useState<InventoryRow | null>(null)
   const [changes, setChanges] = useState(0)
 
@@ -77,6 +79,7 @@ export function EquipmentPage() {
 
   const actions = {
     edit: (row: InventoryRow) => setEditing(row),
+    open: (row: InventoryRow) => (row.type === 'watch' ? setWatch(row) : setEditing(row)),
     setStored: (row: InventoryRow, value: boolean) => void run(() => inventory.setStored(row, value), 'Modification impossible'),
     togglePreferred: (row: InventoryRow) => void run(() => inventory.togglePreferred(row), 'Modification impossible'),
     remove: (row: InventoryRow) => setToDelete(row),
@@ -170,6 +173,16 @@ export function EquipmentPage() {
           ))}
         </section>
       </div>
+
+      {watch && (
+        <WatchPanel
+          id={watch.id}
+          title={fullName(watch)}
+          priceTag={<PriceTag kind={watch.budgetKind} refId={watch.id} name={fullName(watch)} />}
+          onEdit={() => { setEditing(watch); setWatch(null) }}
+          onClose={() => setWatch(null)}
+        />
+      )}
 
       {editing && (
         <PagePanel

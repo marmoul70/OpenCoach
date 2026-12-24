@@ -81,6 +81,14 @@ class Activity(Base):
         server_default="0",
     )
 
+    # Sport corrigé par l'athlète : la synchro ne le remplace plus non plus.
+    sport_locked: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="0",
+    )
+
     sport_type: Mapped[str] = mapped_column(
         String(100),
         nullable=False,

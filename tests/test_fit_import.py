@@ -221,3 +221,34 @@ def test_renommer_une_sortie_garde_le_nom_a_la_synchro():
     ))
     db.refresh(activity)
     assert activity.name == "Boucle du lac" and activity.name_locked
+
+
+def test_nom_et_sport_d_une_sortie_suivent_sa_seance_en_plus():
+    from opencoach.api.app import create_app
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id
+    from opencoach.database.models import TrainingSession
+    from opencoach.database.session import get_db
+
+    db, profile = _db()
+    activity = _coros_activity(db, profile)
+    extra = TrainingSession(
+        id=uuid4(), athlete_profile_id=profile.id, date=START.date(), type="supplementary", title="Yoga",
+        sport_type="Yoga", description="", duration_minutes=26, intensity="easy", status="completed", activity_id=activity.id,
+    )
+    planned = TrainingSession(
+        id=uuid4(), athlete_profile_id=profile.id, date=START.date(), type="strength_lower_body", title="Renforcement",
+        description="", duration_minutes=20, intensity="easy", status="completed", activity_id=activity.id,
+    )
+    db.add_all([extra, planned])
+    db.commit()
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile.id
+    client = TestClient(app)
+
+    assert client.put(f"/api/activities/{activity.id}/name", json={"name": "Proprioception et étirement"}).status_code == 200
+    db.refresh(extra)
+    db.refresh(planned)
+    assert extra.title == "Proprioception et étirement"
+    # Une séance du programme garde son titre.
+    assert planned.title == "Renforcement"

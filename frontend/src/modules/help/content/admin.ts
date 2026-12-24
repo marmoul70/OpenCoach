@@ -26,11 +26,11 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       },
       {
         title: 'Dépanner une personne qui a oublié son PIN',
-        steps: ['Touche « Nouveau PIN » sur son compte, saisis 6 chiffres et transmets-les de vive voix.'],
+        steps: ['Touche « ⋯ » sur son compte, puis « Nouveau PIN », saisis 6 chiffres et transmets-les de vive voix.'],
       },
     ],
     see: [
-      ['Désactiver', 'Bloque l’accès et garde les données. Réversible.'],
+      ['Menu « ⋯ » d’un compte', 'Modifier, Nouveau PIN, Désactiver (bloque l’accès et garde les données, réversible), Nommer ou retirer admin, Supprimer.'],
       ['Supprimer', 'Efface le compte et toutes ses données. Irréversible.'],
       ['Nommer admin', 'Donne accès à toute l’administration, y compris aux sauvegardes qui contiennent les données de tout le monde.'],
     ],

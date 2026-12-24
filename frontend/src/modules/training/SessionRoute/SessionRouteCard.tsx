@@ -3,13 +3,14 @@
  * profil et ce qui partira dans COROS la veille ; sinon, de quoi en choisir un.
  */
 
-import { Map as MapIcon, Route } from 'lucide-react'
+import { ExternalLink, Map as MapIcon, Route, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
+import { ActionMenu } from '../../../components/ui/ActionMenu'
 import { useToast } from '../../../components/ui/ToastProvider'
 import { CARD, CARD_TITLE } from '../../activities/ActivityDetailPage/styles'
 import { ElevationProfile } from '../../navigation/ElevationProfile'
-import { openSavedRoute, openRouteSuggestion } from '../../navigation/navigationRoute'
+import { openSavedRoute } from '../../navigation/navigationRoute'
 import type { Position } from '../../navigation/routeApi'
 import { measureTrack } from '../../navigation/routeGeometry'
 import { RouteChooser } from './RouteChooser'
@@ -17,7 +18,6 @@ import { detachSessionRoute, fetchSessionRoute, SESSION_ROUTE_CHANGED, type Sess
 import { TrackMap } from './TrackMap'
 
 
-const LINK = 'oc-tap text-[14px] font-semibold text-[var(--oc-accent)] hover:underline disabled:opacity-50'
 
 export function SessionRouteCard({ sessionId, title, editable }: {
   sessionId: string
@@ -67,7 +67,22 @@ export function SessionRouteCard({ sessionId, title, editable }: {
 
   return (
     <section className={CARD} aria-label="Parcours de la séance">
-      <h2 className={CARD_TITLE}>Parcours</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className={CARD_TITLE}>Parcours</h2>
+        {route && (
+          <ActionMenu
+            compact
+            ariaLabel="Options du parcours"
+            groups={[{ items: [
+              { key: 'open', label: 'Ouvrir dans Navigation', description: 'Pour le modifier ou le partager', icon: <ExternalLink className="h-4 w-4" aria-hidden="true" />, onSelect: () => openSavedRoute(route.route_id) },
+              ...(editable ? [
+                { key: 'change', label: 'Changer de parcours', icon: <MapIcon className="h-4 w-4" aria-hidden="true" />, onSelect: () => setChoosing(true), disabled: busy },
+                { key: 'remove', label: 'Retirer de la séance', description: 'Il reste dans Mes parcours', icon: <X className="h-4 w-4" aria-hidden="true" />, onSelect: () => void remove(), disabled: busy },
+              ] : []),
+            ] }]}
+          />
+        )}
+      </div>
       {route ? (
         <>
           <div className="mt-3 overflow-hidden rounded-[12px] border border-[var(--oc-border)]">
@@ -92,23 +107,15 @@ export function SessionRouteCard({ sessionId, title, editable }: {
                 : 'Partira dans « Parcours » de l’application COROS la veille au soir, avec la séance.'}
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
-            <button type="button" onClick={() => openSavedRoute(route.route_id)} className={LINK}>Ouvrir dans Navigation</button>
-            {editable && <button type="button" disabled={busy} onClick={() => setChoosing(true)} className={LINK}>Changer</button>}
-            {editable && <button type="button" disabled={busy} onClick={() => void remove()} className={LINK}>Retirer</button>}
-          </div>
         </>
       ) : (
         <>
           <p className="mt-2 text-[14px] leading-[1.55] text-[var(--oc-text-secondary)]">
             Associe un GPX pour voir le tracé ici : il partira sur ta montre la veille au soir, avec la séance.
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3">
             <button type="button" onClick={() => setChoosing(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white">
               <MapIcon className="h-4 w-4" aria-hidden="true" />Choisir un parcours
-            </button>
-            <button type="button" onClick={() => openRouteSuggestion(sessionId)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)]">
-              Proposer une boucle
             </button>
           </div>
         </>

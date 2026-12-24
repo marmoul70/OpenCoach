@@ -7,9 +7,10 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-import { CircleAlert, KeyRound, Pencil, ShieldCheck, Trash2, UserPlus } from 'lucide-react'
+import { CircleAlert, KeyRound, Pencil, Power, ShieldCheck, Trash2, UserPlus } from 'lucide-react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
+import { ActionMenu } from '../../components/ui/ActionMenu'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { PagePanel } from '../../components/ui/DetailPanel'
 
@@ -27,7 +28,6 @@ import {
 
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
-const SECONDARY = 'inline-flex items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
 const FIELD = 'mt-1 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2 text-[14px] text-[var(--oc-text)]'
 const CARD = 'rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4'
 
@@ -143,8 +143,8 @@ function AccountRow({
 
   return (
     <li className="px-3.5 py-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-1.5 text-[14px] font-semibold text-[var(--oc-text)]">
             <span className={account.active ? '' : 'text-[var(--oc-muted)] line-through'}>{displayName(account)}</span>
             {account.is_admin && <Badge>Admin</Badge>}
@@ -159,65 +159,36 @@ function AccountRow({
           </p>
         </div>
         {!account.is_self && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className={SECONDARY}
-              disabled={busy}
-              onClick={() => setEditOpen(true)}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              Modifier
-            </button>
-            <button
-              type="button"
-              className={SECONDARY}
-              disabled={busy}
-              onClick={() => setPinOpen(true)}
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              Nouveau PIN
-            </button>
-            <button
-              type="button"
-              className={SECONDARY}
-              disabled={busy}
-              onClick={() => {
-                if (account.active) {
-                  setConfirm('deactivate')
-                } else {
-                  run(async () => {
-                    await setAccountActive(account.id, true)
-                    return `Compte de ${name} réactivé.`
-                  })
-                }
-              }}
-            >
-              {account.active ? 'Désactiver' : 'Réactiver'}
-            </button>
-            {(account.is_admin || account.active) && (
-              <button
-                type="button"
-                className={SECONDARY}
-                disabled={busy}
-                onClick={() => setConfirm('admin')}
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                {account.is_admin ? 'Retirer admin' : 'Nommer admin'}
-              </button>
-            )}
-            {!account.is_admin && (
-              <button
-                type="button"
-                className={`${SECONDARY} text-[var(--oc-danger)]`}
-                disabled={busy}
-                onClick={() => setConfirm('delete')}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                Supprimer
-              </button>
-            )}
-          </div>
+          <ActionMenu
+            ariaLabel={`Options : compte de ${name}`}
+            groups={[
+              { items: [
+                { key: 'edit', label: 'Modifier', description: 'Nom, identifiant, e-mail', icon: <Pencil className="h-4 w-4" aria-hidden="true" />, onSelect: () => setEditOpen(true), disabled: busy },
+                { key: 'pin', label: 'Nouveau PIN', icon: <KeyRound className="h-4 w-4" aria-hidden="true" />, onSelect: () => setPinOpen(true), disabled: busy },
+              ] },
+              { items: [
+                {
+                  key: 'active',
+                  label: account.active ? 'Désactiver' : 'Réactiver',
+                  description: account.active ? 'Plus de connexion possible, rien n’est effacé' : undefined,
+                  icon: <Power className="h-4 w-4" aria-hidden="true" />,
+                  disabled: busy,
+                  onSelect: () => {
+                    if (account.active) {
+                      setConfirm('deactivate')
+                    } else {
+                      run(async () => {
+                        await setAccountActive(account.id, true)
+                        return `Compte de ${name} réactivé.`
+                      })
+                    }
+                  },
+                },
+                ...((account.is_admin || account.active) ? [{ key: 'admin', label: account.is_admin ? 'Retirer admin' : 'Nommer admin', icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />, onSelect: () => setConfirm('admin'), disabled: busy }] : []),
+              ] },
+              ...(!account.is_admin ? [{ items: [{ key: 'delete', label: 'Supprimer', description: 'Le compte et toutes ses données', icon: <Trash2 className="h-4 w-4 text-[var(--oc-danger)]" aria-hidden="true" />, onSelect: () => setConfirm('delete'), disabled: busy }] }] : []),
+            ]}
+          />
         )}
       </div>
       {editOpen && (

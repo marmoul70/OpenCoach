@@ -1245,6 +1245,13 @@ bash ./scripts/maintenance/shellcheck.sh
    `PlaceSearch`) ; petite maison sur **toutes** les cartes (`useBaseLayer`, `core/map/homePlace.ts`), bouton maison de l'éditeur (départ ou
    point à la maison), départ de « Proposer une boucle » rempli d'office. `ActionMenu` passe au-dessus des panneaux (`z-[90]`).
 
+155. ✅ Boutons regroupés (version 1.70.1, demande de l'athlète : « regroupe les endroits où il y a plusieurs boutons ») : un `ActionMenu` à la place
+   des rangées d'actions, sur téléphone comme sur PC. Comptes (Modifier, Nouveau PIN, Désactiver, Admin, Supprimer), Notifications (« Options » :
+   Tout marquer comme lu, Choisir mes notifications, Tout effacer ; filtres en `<select>` natif sur téléphone), éditeur de Navigation
+   (« Partager » + « ⋯ » : GPX, COROS via `useSendRouteToCoros`, Supprimer), carte « Parcours » d'une séance (« ⋯ » : Ouvrir, Changer, Retirer ;
+   un seul « Choisir un parcours », le choix propose déjà une boucle), CoachIA (Tester, Débrancher), Journal (Actualiser, Tout copier, Tout
+   marquer traité), Agenda (Google Agenda, Copier). Les rangées de filtres, périodes et sports restent des pastilles.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

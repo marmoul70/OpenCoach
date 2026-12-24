@@ -151,7 +151,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         steps: [
           'Sur une séance de course dehors, touche « Choisir un parcours » dans la carte « Parcours », ou « Options » puis « Associer un parcours ».',
           'Prends un de tes parcours, importe un GPX (il est rangé dans Navigation au passage), dessine-le ou laisse le coach proposer une boucle : un parcours créé depuis la séance s’y associe dès son enregistrement.',
-          'La carte, la distance, le dénivelé et le profil s’affichent sur la page de la séance.',
+          'La carte, la distance, le dénivelé et le profil s’affichent sur la page de la séance ; le « ⋯ » de la carte l’ouvre dans Navigation, en change ou le retire.',
           'Avec COROS connecté, le parcours part dans « Parcours » de l’application COROS la veille au soir, avec la séance. Synchronise ta montre pour l’avoir.',
         ],
       },
@@ -436,10 +436,10 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Mettre le parcours sur ta montre COROS',
         steps: [
-          'Ouvre le parcours et touche « Envoyer vers COROS » (COROS doit être connecté dans les Réglages).',
+          'Ouvre le parcours, touche « ⋯ » à côté de « Partager le parcours », puis « Envoyer vers COROS » (COROS doit être connecté dans les Réglages).',
           'Le parcours arrive dans « Parcours » de l’application COROS d’ici quelques minutes.',
           'Synchronise la montre. Les indications de direction sont ajoutées par COROS.',
-          'Sans COROS, touche « Exporter le GPX » et importe le fichier dans l’application de ta montre.',
+          'Sans COROS, touche « ⋯ » à côté de « Partager le parcours », puis « Exporter le GPX » et importe le fichier dans l’application de ta montre.',
         ],
       },
     ],

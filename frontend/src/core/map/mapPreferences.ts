@@ -13,6 +13,10 @@ import { DEFAULT_LAYER, MAP_LAYERS, type MapLayerKey } from './mapLayers'
 export interface MapPreferences {
   layer: MapLayerKey
   marked_trails: boolean
+  /** « Mes passages » : carte de chaleur de l'athlète. */
+  heatmap: boolean
+  /** Traces GPS publiques d'OpenStreetMap. */
+  osm_traces: boolean
 }
 
 interface State {
@@ -25,7 +29,7 @@ interface State {
 const URL = '/api/map-preferences'
 // Copie locale : la carte s'ouvre tout de suite sur le bon fond.
 const COPY_KEY = 'opencoach.map.preferences'
-const ORIGIN: MapPreferences = { layer: DEFAULT_LAYER, marked_trails: false }
+const ORIGIN: MapPreferences = { layer: DEFAULT_LAYER, marked_trails: false, heatmap: false, osm_traces: false }
 
 function localCopy(): MapPreferences {
   try {
@@ -33,6 +37,8 @@ function localCopy(): MapPreferences {
     return {
       layer: MAP_LAYERS.find(item => item.key === copy.layer)?.key ?? ORIGIN.layer,
       marked_trails: copy.marked_trails === true,
+      heatmap: copy.heatmap === true,
+      osm_traces: copy.osm_traces === true,
     }
   } catch {
     return ORIGIN
@@ -54,7 +60,8 @@ function subscribe(listener: () => void) {
 }
 
 function adopt(saved: MapPreferences) {
-  if (saved.layer === state.saved.layer && saved.marked_trails === state.saved.marked_trails) return
+  const was = state.saved
+  if (saved.layer === was.layer && saved.marked_trails === was.marked_trails && saved.heatmap === was.heatmap && saved.osm_traces === was.osm_traces) return
   publish({ saved, shown: saved })
   try {
     window.localStorage.setItem(COPY_KEY, JSON.stringify(saved))

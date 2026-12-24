@@ -4,7 +4,7 @@ import L from 'leaflet'
 import { useEffect, useRef } from 'react'
 
 import { useMapPreferences } from '../../core/map/mapPreferences'
-import { useBaseLayer } from '../../core/map/useBaseLayer'
+import { useBaseLayer, useHeatLayers } from '../../core/map/useBaseLayer'
 import type { Position, RouteWaypoint, TrackPoint } from './routeApi'
 
 
@@ -65,6 +65,7 @@ export function RouteMap(props: Props) {
   }, [])
 
   useBaseLayer(map, shown.layer, shown.marked_trails)
+  useHeatLayers(map, shown.heatmap, shown.osm_traces)
 
   useEffect(() => {
     const group = track.current

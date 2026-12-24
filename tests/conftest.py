@@ -96,14 +96,17 @@ def clear_activity_preview_cache():
     from opencoach.services.activity_previews import clear_preview_cache
     from opencoach.services.best_efforts import clear_best_efforts_cache
     from opencoach.services.climb_profile import clear_climb_profile_cache
+    from opencoach.services.personal_heatmap import clear_personal_heatmap_cache
 
     clear_preview_cache()
     clear_best_efforts_cache()
     clear_climb_profile_cache()
+    clear_personal_heatmap_cache()
     yield
     clear_preview_cache()
     clear_best_efforts_cache()
     clear_climb_profile_cache()
+    clear_personal_heatmap_cache()
 
 
 @pytest.fixture(

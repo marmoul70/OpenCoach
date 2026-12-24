@@ -188,6 +188,22 @@ class AthleteProfile(Base):
         nullable=True,
     )
 
+    # Domicile (facultatif) : petite maison sur les cartes, départ possible d'un parcours.
+    home_address: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
+    home_latitude: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    home_longitude: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
     # Pass Prévention Santé (FFA) : numéro, date de délivrance, alertes déjà
     # envoyées (clés de ``planning/pps.py``, remises à zéro à chaque nouveau PPS).
     pps_number: Mapped[str | None] = mapped_column(

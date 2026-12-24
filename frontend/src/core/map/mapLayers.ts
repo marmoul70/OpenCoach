@@ -67,6 +67,16 @@ export const MARKED_TRAILS = {
   attribution: `${link('https://hiking.waymarkedtrails.org', '© Waymarked Trails')} (${link('https://creativecommons.org/licenses/by-sa/3.0/de/deed.fr', 'CC-BY-SA 3.0')}), ${link('https://www.openstreetmap.org/copyright', '© OpenStreetMap')}`,
 } as const
 
+/**
+ * Traces GPS publiques envoyées à OpenStreetMap par ses contributeurs (bleu-violet).
+ * Libres, mais clairsemées hors des chemins fréquentés ; usage modéré.
+ */
+export const OSM_TRACES = {
+  url: 'https://gps.tile.openstreetmap.org/lines/{z}/{x}/{y}.png',
+  maxNativeZoom: 18,
+  attribution: `Traces GPS publiques ${link('https://www.openstreetmap.org/copyright', '© contributeurs OpenStreetMap')}`,
+} as const
+
 export type MapLayerKey = typeof MAP_LAYERS[number]['key']
 
 /** Fond affiché tant que l'athlète n'en a pas choisi un autre dans ses réglages. */

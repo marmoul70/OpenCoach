@@ -452,13 +452,15 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     ],
     settings: [
       ['Fond de carte', 'Sentiers, Relief, Plan IGN, Photo ou OpenStreetMap. Le choix par défaut se fait dans Réglages → Cartes.'],
-      ['Balisage', 'Affiche les GR et les circuits balisés.'],
+      ['Calques', 'Le bouton « Calques » de la carte affiche ou cache trois calques : « Mes passages » (toutes tes sorties en orange, plus tu passes souvent, plus le trait brille), « Traces OSM » (traces GPS publiques des contributeurs d’OpenStreetMap, en bleu-violet, pour repérer les chemins fréquentés) et « Balisage » (GR et circuits balisés). Une légende rappelle les couleurs. Le choix par défaut se fait dans Réglages → Cartes.'],
+      ['Maison', 'Si ton adresse est dans le Profil perso, une petite maison apparaît sur tes cartes. Dans l’éditeur, le bouton maison place un point chez toi (le départ, ou un retour à la maison) ; dans « Proposer une boucle », le départ est la maison d’office.'],
       ['Terrain', '« Route et chemins » ou « Route uniquement ».'],
       ['Écart accepté', '10, 15 ou 20 %. Plus il est large, plus tu as de chances d’obtenir trois boucles.'],
     ],
     tips: [
       'Tu peux quitter la page pendant la recherche, elle continue.',
       'Le calcul ne connaît pas les fermetures, la chasse ou la boue : vérifie sur place.',
+      '« Mes passages » est calculé sur OpenCoach à partir de tes sorties à pied (doublons écartés) : rien n’est envoyé ailleurs. Les traces OSM sont clairsemées hors des chemins fréquentés.',
       '« Ouvrir un GPX » permet de modifier un parcours reçu ou téléchargé.',
       'Pour refaire une sortie, ouvre-la dans Activités et touche « GPX » : elle arrive dans « Mes parcours ». Son D+ est recalculé sur le tracé, il peut être plus bas que celui de la montre.',
       'Le lien d’un parcours partagé reste actif tant que tu ne le retires pas (« Retirer le lien », dans le panneau de partage). Il est mis à jour si tu modifies le parcours puis le partages de nouveau.',

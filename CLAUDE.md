@@ -1233,6 +1233,18 @@ bash ./scripts/maintenance/shellcheck.sh
    **Fermer d'un geste** (`components/ui/panelSwipe.ts`, posé par `SidePanel`) : panneau latéral vers la droite, volet du bas (menu « Plus »)
    vers le bas, le panneau suit le doigt ; jamais depuis une carte, un champ, une zone qui défile de côté ou `data-no-gesture`.
 
+154. ✅ Cartes de chaleur et domicile (version 1.70.0, demande de l'athlète : « qui passe où, comme Suunto ou Garmin », couleurs différentes, désactivables).
+   **Mes passages** : `planning/personal_heatmap.py` (règles pures : coupé aux trous > 250 m, Douglas-Peucker à 8 m, format polyline),
+   `services/personal_heatmap.py` (sorties à pied, sans doublon, empreinte = nombre et taille des flux de latitude, préparé au démarrage ;
+   ~100 Ko pour 340 sorties), `GET /api/maps/heatmap` ; couche canvas `core/map/heatmap.ts` (`HeatLayer`, traits additionnés : orange puis jaune).
+   **Traces OSM** : tuiles publiques `gps.tile.openstreetmap.org/lines` (bleu-violet, CSP `img-src`), usage modéré. Strava refusé : connexion
+   exigée et conditions qui ne prévoient pas l'affichage ailleurs. Les deux dans `useHeatLayers` (Navigation et aperçu des Réglages seulement),
+   menu « Calques » de la carte (`LayerSelect` : `ActionMenu`, balisage compris, légende des couleurs), défauts dans Réglages → Cartes
+   (`heatmap`, `osm_traces` de `users.map_preferences`). **Domicile** : `athlete_profiles.home_address`, `home_latitude`, `home_longitude`
+   (migration `c3e5a7b9d1f4`), `GET/PUT/DELETE /api/maps/home`, carte « Ton domicile » du Profil perso (`personal/HomePanel.tsx`, recherche
+   `PlaceSearch`) ; petite maison sur **toutes** les cartes (`useBaseLayer`, `core/map/homePlace.ts`), bouton maison de l'éditeur (départ ou
+   point à la maison), départ de « Proposer une boucle » rempli d'office. `ActionMenu` passe au-dessus des panneaux (`z-[90]`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

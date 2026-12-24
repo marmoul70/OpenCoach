@@ -90,6 +90,8 @@ describe('fil des activités', () => {
     expect(sportFamily('TrailRun')).toBe('trail')
     expect(sportFamily('Course extérieure')).toBe('run')
     expect(sportFamily('VirtualRide')).toBe('bike')
+    expect(sportFamily('Entraînement hybride')).toBe('strength')
+    expect(sportFamily('EBikeRide')).toBe('bike')
     expect(sportFamily('Natation piscine')).toBe('swim')
     expect(sportFamily('Renforcement musculaire')).toBe('strength')
     expect(sportFamily('Marche')).toBe('walk')

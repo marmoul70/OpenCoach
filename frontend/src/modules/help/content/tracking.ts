@@ -169,7 +169,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
       ['7 prochains jours', 'Le temps, la pluie et l’écart de température de chaque jour.'],
     ],
     settings: [
-      ['Ville', 'Touche « Changer » en haut de la page, ou passe par Réglages → Localisation.'],
+      ['Lieu', 'La météo est celle de ton domicile s’il est renseigné dans le Profil perso, sinon celle de ta ville (Réglages → Localisation). « Changer » en haut de la page mène au bon endroit.'],
       ['Alertes', 'Réglages → Notifications → Alertes météo.'],
     ],
     tips: ['La météo d’une course est sur la page de la course, calculée à l’endroit du départ.'],

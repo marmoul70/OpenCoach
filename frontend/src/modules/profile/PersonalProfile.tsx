@@ -210,7 +210,7 @@ export function PersonalProfile() {
                 action={<EditButton onClick={() => setPanel('home')} label="Modifier ton adresse" text={home ? 'Modifier' : 'Ajouter'} />}
               />
             </div>
-            <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Une petite maison sur tes cartes, et « Partir de la maison » pour tracer ou proposer un parcours.</p>
+            <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Une petite maison sur tes cartes, et « Partir du domicile » pour tracer ou proposer un parcours.</p>
           </section>
 
           <section className={CARD} aria-label="Ton compte">

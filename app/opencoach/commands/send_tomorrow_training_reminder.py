@@ -8,6 +8,7 @@ from uuid import UUID
 from fastapi import HTTPException
 from sqlalchemy import select
 
+from opencoach.services.weather_position import weather_position
 from opencoach.api.coros import (
     CorosWorkoutPushRequest,
     push_training_session_to_coros,
@@ -67,10 +68,8 @@ def _weather_advice(
     *,
     target_date: date,
 ) -> TrainingWeatherAdvice | None:
-    if (
-        profile.latitude is None
-        or profile.longitude is None
-    ):
+    position = weather_position(profile)
+    if position is None:
         print(
             "[INFO] Localisation absente : "
             "rappel envoyé sans météo."
@@ -82,12 +81,8 @@ def _weather_advice(
         forecast = (
             OpenMeteoClient()
             .fetch_forecast(
-                latitude=(
-                    profile.latitude
-                ),
-                longitude=(
-                    profile.longitude
-                ),
+                latitude=position[0],
+                longitude=position[1],
             )
         )
 

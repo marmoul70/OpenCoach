@@ -8,6 +8,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.services.weather_position import weather_position
 from opencoach.coaching.morning_briefing import (
     MORNING_TITLE_PREFIX,
     build_morning_briefing,
@@ -72,12 +73,13 @@ def _weather_hours(profile, today: date):
         OpenMeteoError,
     )
 
-    if profile is None or profile.latitude is None or profile.longitude is None:
+    position = weather_position(profile)
+    if position is None:
         return ()
     try:
         forecast = OpenMeteoClient().fetch_forecast(
-            latitude=profile.latitude,
-            longitude=profile.longitude,
+            latitude=position[0],
+            longitude=position[1],
         )
     except OpenMeteoError as exc:
         print(f"[AVERTISSEMENT] Météo indisponible : {exc}")

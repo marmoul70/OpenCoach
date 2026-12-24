@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Page } from '../../app/routes'
 import { fetchActivities } from '../../core/activities'
 import { CHECKIN_SAVED_EVENT, fetchTodayCheckIn, pendingCheckIn } from '../../core/checkin'
-import { useAthleteProfile } from '../../core/profile'
+import { useWeatherPlace } from '../../modules/weather/weatherPlace'
 import { fetchTrainingSessions } from '../../core/training/api'
 import { getWeatherAlerts, type WeatherAlert } from '../../modules/weather/alerts'
 import { getWeather } from '../../modules/weather/api'
@@ -51,7 +51,7 @@ async function weatherAlerts(latitude: number, longitude: number): Promise<Weath
 }
 
 export function useLiveBadges(activePage: Page): MenuBadges {
-  const { location } = useAthleteProfile()
+  const location = useWeatherPlace()
   const [badges, setBadges] = useState<MenuBadges>({})
   const onActivities = activePage === 'activities'
 

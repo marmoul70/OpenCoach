@@ -14,9 +14,7 @@ import {
   useToast,
 } from '../../components/ui/ToastProvider'
 
-import {
-  useAthleteProfile,
-} from '../../core/profile'
+import { useWeatherPlace } from './weatherPlace'
 
 import {
   getWeather,
@@ -61,20 +59,7 @@ export function WeatherWidget({
     toast,
   } = useToast()
 
-  const profile =
-    useAthleteProfile()
-
-  const weatherLocation = {
-    name:
-      profile.location.name
-      ?? '',
-
-    latitude:
-      profile.location.latitude,
-
-    longitude:
-      profile.location.longitude,
-  }
+  const weatherLocation = useWeatherPlace()
 
   const [
     weather,
@@ -98,6 +83,7 @@ export function WeatherWidget({
     let cancelled = false
 
     async function loadWeather() {
+      if (!weatherLocation.ready) return
       try {
         setLoading(true)
         setError(false)
@@ -151,6 +137,7 @@ export function WeatherWidget({
     }
   }, [
     weatherLocation.name,
+    weatherLocation.ready,
     weatherLocation.latitude,
     weatherLocation.longitude,
   ])

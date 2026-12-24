@@ -18,7 +18,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     see: [
       ['Ta carte', 'Ta photo, ton nom, ton âge et depuis quand tes sorties sont suivies ; ton prochain anniversaire ; tes sorties, kilomètres et courses depuis le début.'],
       ['Toi', 'Prénom, nom, date de naissance et sexe.'],
-      ['Ton domicile', 'Facultatif : ton adresse, choisie dans la liste. Elle met une petite maison sur tes cartes et sert de départ dans Navigation (« Partir de la maison »). La recherche n’envoie que le texte tapé à la Géoplateforme de l’IGN ; « Retirer mon adresse » l’efface.'],
+      ['Ton domicile', 'Facultatif : ton adresse, choisie dans la liste. Elle met une petite maison sur tes cartes et sert de départ dans Navigation (« Partir du domicile »). La recherche n’envoie que le texte tapé à la Géoplateforme de l’IGN ; « Retirer mon adresse » l’efface.'],
       ['Ton compte', 'Ton identifiant de connexion, en lecture seule, et ton adresse e-mail.'],
       ['Sécurité', 'Ton code PIN et la déconnexion de tous les appareils.'],
       ['Aller plus loin', 'Profil sportif, Notifications, Réglages et Documentation.'],
@@ -155,7 +155,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     group: settings,
     icon: MapPin,
     path: '/settings?section=location',
-    intro: 'Ta ville sert à la météo, au briefing du matin et aux alertes.',
+    intro: 'Ta ville sert à la météo, au briefing du matin et aux alertes, sauf si ton domicile est renseigné dans le Profil perso : c’est alors lui qui compte.',
     guides: [
       {
         title: 'Choisir ta ville',

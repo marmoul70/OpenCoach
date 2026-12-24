@@ -1,2 +1,2 @@
-/** Nom du départ « maison » dans les parcours. */
-export const HOME_LABEL = 'Maison'
+/** Nom du départ « domicile » dans les parcours. */
+export const HOME_LABEL = 'Domicile'

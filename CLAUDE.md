@@ -1344,8 +1344,8 @@ bash ./scripts/maintenance/shellcheck.sh
    jour du Plan) et la petite montre des lignes du Plan (`SyncMark`, icône seule). `IntervalsSyncStatus.tsx` supprimé. **Tout nouvel écran qui montre
    l'envoi d'une séance passe par `SyncBadge` / `SyncMark`.** Le bouton « Synchro COROS » de Forme (une action) reste.
 
-171. ✅ Badge de synchro réduit au logo (version 1.78.1, demande de l'athlète) : icône de synchro seule (`RefreshCw`), **bleue dès qu'au moins un service
-   a la séance, gris clair (`--oc-neutral-mark`) sinon**, même règle pour `SyncMark` ; le détail (états, heures, erreurs) reste dans le panneau.
+171. ✅ Badge de synchro réduit au logo (version 1.78.1, demande de l'athlète) : nuage seul (1.78.2 : `CloudCheck` bleu dès qu'au moins un service
+   a la séance, `Cloud` gris clair `--oc-neutral-mark` sinon, choix de l'athlète), même règle pour `SyncMark` ; le détail (états, heures, erreurs) reste dans le panneau.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

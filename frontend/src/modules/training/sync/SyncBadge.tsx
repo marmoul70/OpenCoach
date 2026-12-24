@@ -3,7 +3,7 @@
  * par service ; il ouvre un panneau qui dit où la séance est envoyée, et à quelle heure.
  */
 
-import { CalendarDays, RefreshCw, Watch } from 'lucide-react'
+import { CalendarDays, Cloud, CloudCheck, Watch } from 'lucide-react'
 import { useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
@@ -11,10 +11,10 @@ import type { TrainingSession } from '../types'
 import { stateLabel, syncDestinations, syncSummary, syncTime } from './syncState'
 
 /** Bleu dès qu'au moins un service a la séance, gris clair sinon (le logo seul, demande de l'athlète). */
-function tone(destinations: ReturnType<typeof syncDestinations>): string {
+function look(destinations: ReturnType<typeof syncDestinations>) {
   return destinations.some(destination => destination.state === 'synced')
-    ? 'text-[var(--oc-accent)]'
-    : 'text-[var(--oc-neutral-mark)]'
+    ? { Icon: CloudCheck, tone: 'text-[var(--oc-accent)]' }
+    : { Icon: Cloud, tone: 'text-[var(--oc-neutral-mark)]' }
 }
 
 /** Petite icône seule, pour une ligne déjà touchable (Plan). */
@@ -22,7 +22,8 @@ export function SyncMark({ session }: { session: TrainingSession }) {
   const destinations = syncDestinations(session)
   if (!destinations.length) return null
   const summary = syncSummary(destinations)
-  return <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${tone(destinations)}`} role="img" aria-label={`Synchro : ${summary.label}`} />
+  const { Icon, tone } = look(destinations)
+  return <Icon className={`h-3.5 w-3.5 shrink-0 ${tone}`} role="img" aria-label={`Synchro : ${summary.label}`} />
 }
 
 export function SyncBadge({ session }: { session: TrainingSession }) {
@@ -30,6 +31,7 @@ export function SyncBadge({ session }: { session: TrainingSession }) {
   const destinations = syncDestinations(session)
   if (!destinations.length) return null
   const summary = syncSummary(destinations)
+  const { Icon, tone } = look(destinations)
 
   return (
     <>
@@ -40,7 +42,7 @@ export function SyncBadge({ session }: { session: TrainingSession }) {
         title={`Synchro : ${summary.label}`}
         className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] transition hover:border-[var(--oc-border-strong)]"
       >
-        <RefreshCw className={`h-4 w-4 ${tone(destinations)}`} aria-hidden="true" />
+        <Icon className={`h-4 w-4 ${tone}`} aria-hidden="true" />
       </button>
       <PagePanel open={open} eyebrow={session.title} title="Synchronisation" onClose={() => setOpen(false)}>
         <ul className="space-y-3">

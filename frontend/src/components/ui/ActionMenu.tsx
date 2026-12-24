@@ -128,14 +128,14 @@ export function ActionMenu({ groups, label = 'Options', ariaLabel, compact = fal
       {open && createPortal(
         <>
           {/* Toucher à côté ferme le menu ; voile léger sur téléphone. */}
-          <div className="fixed inset-0 z-40 bg-[rgba(14,17,19,0.18)] lg:bg-transparent" aria-hidden="true" onClick={() => setOpen(false)} />
+          <div className="fixed inset-0 z-[90] bg-[rgba(14,17,19,0.18)] lg:bg-transparent" aria-hidden="true" onClick={() => setOpen(false)} />
           <div
             ref={menu}
             id={menuId}
             role="menu"
             aria-label={ariaLabel ?? label}
             style={place}
-            className="fixed z-50 overflow-y-auto overscroll-contain rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface-raised,var(--oc-surface))] p-1.5 shadow-[0_18px_40px_rgba(14,17,19,0.18)]"
+            className="fixed z-[91] overflow-y-auto overscroll-contain rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface-raised,var(--oc-surface))] p-1.5 shadow-[0_18px_40px_rgba(14,17,19,0.18)]"
           >
             {shown.map((group, index) => (
               <div key={group.label ?? index} role="group" aria-label={group.label}>

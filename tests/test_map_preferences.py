@@ -25,10 +25,10 @@ def test_fond_par_defaut_du_compte():
         app.dependency_overrides[get_current_user_id] = lambda: current["id"]
         client = TestClient(app)
         url = "/api/map-preferences"
-        origin = {"layer": "trail", "marked_trails": False}
+        origin = {"layer": "trail", "marked_trails": False, "heatmap": False, "osm_traces": False}
 
         assert client.get(url).json() == origin
-        chosen = {"layer": "ign", "marked_trails": True}
+        chosen = {"layer": "ign", "marked_trails": True, "heatmap": True, "osm_traces": False}
         assert client.put(url, json=chosen).json() == chosen
         assert client.get(url).json() == chosen
         assert client.put(url, json={"layer": "inconnu"}).status_code == 422

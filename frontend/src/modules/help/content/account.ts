@@ -18,6 +18,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     see: [
       ['Ta carte', 'Ta photo, ton nom, ton âge et depuis quand tes sorties sont suivies ; ton prochain anniversaire ; tes sorties, kilomètres et courses depuis le début.'],
       ['Toi', 'Prénom, nom, date de naissance et sexe.'],
+      ['Ton domicile', 'Facultatif : ton adresse, choisie dans la liste. Elle met une petite maison sur tes cartes et sert de départ dans Navigation (« Partir de la maison »). La recherche n’envoie que le texte tapé à la Géoplateforme de l’IGN ; « Retirer mon adresse » l’efface.'],
       ['Ton compte', 'Ton identifiant de connexion, en lecture seule, et ton adresse e-mail.'],
       ['Sécurité', 'Ton code PIN et la déconnexion de tous les appareils.'],
       ['Aller plus loin', 'Profil sportif, Notifications, Réglages et Documentation.'],
@@ -198,6 +199,8 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Photo', 'La vue aérienne, en France.'],
       ['OpenStreetMap', 'Les rues et les lieux, pour courir en ville.'],
       ['Afficher les sentiers balisés', 'GR et circuits locaux, sur les cartes de la page Navigation.'],
+      ['Afficher mes passages', 'Ta carte de chaleur : toutes tes sorties en orange, sur les cartes de la page Navigation.'],
+      ['Afficher les traces OSM', 'Les traces GPS publiques d’OpenStreetMap, en bleu-violet, sur les cartes de la page Navigation.'],
     ],
     tips: ['Un autre fond choisi directement sur une carte de Navigation ne vaut que jusqu’à la fermeture de l’application.'],
     related: ['navigation'],

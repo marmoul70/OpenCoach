@@ -24,6 +24,7 @@ def warm_caches() -> None:
     from opencoach.services.activity_previews import activity_previews
     from opencoach.services.best_efforts import year_best_efforts
     from opencoach.services.climb_profile import load_climb_profile
+    from opencoach.services.personal_heatmap import personal_heatmap
     from opencoach.services.route_passages import _boxes as passage_boxes
 
     today = date.today()
@@ -36,6 +37,7 @@ def warm_caches() -> None:
                 lambda: year_best_efforts(db, profile_id, year=today.year - 1, today=today),
                 lambda: load_climb_profile(db, athlete_profile_id=profile_id),
                 lambda: passage_boxes(db, profile_id),
+                lambda: personal_heatmap(db, profile_id),
             ):
                 try:
                     step()

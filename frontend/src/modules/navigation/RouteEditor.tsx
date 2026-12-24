@@ -1,6 +1,6 @@
 /** Éditeur d'un parcours : carte, outils, profil, enregistrement et GPX. */
 
-import { ArrowLeft, Download, Redo2, Share2, Trash2, Undo2 } from 'lucide-react'
+import { ArrowLeft, Download, House, Redo2, Share2, Trash2, Undo2 } from 'lucide-react'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -8,6 +8,7 @@ import { SendToCorosButton } from '../../components/ui/SendToCorosButton'
 import { useToast } from '../../components/ui/ToastProvider'
 import { shareFile } from '../../core/files/shareFile'
 import { sendPlannedRouteToCoros } from '../../core/integrations/corosRoutes'
+import { useHomePlace } from '../../core/map/homePlace'
 import { useAthleteProfile } from '../../core/profile'
 import { uploadRaceCourse } from '../races/raceCourseApi'
 import { useRaces } from '../races/raceStore'
@@ -54,7 +55,14 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
   const waypoints = initial?.waypoints ?? []
   const count = editor.anchors.length
   const dirty = saved ? saved.state !== editor.present || saved.name !== name : count > 0
-  const home: Position | null = location.latitude != null && location.longitude != null ? [location.latitude, location.longitude] : null
+  const homePlace = useHomePlace()
+  const house: Position | null = homePlace ? [homePlace.latitude, homePlace.longitude] : null
+  const home: Position | null = house ?? (location.latitude != null && location.longitude != null ? [location.latitude, location.longitude] : null)
+  // Nouveau parcours sans point : la carte s'ouvre sur la maison dès qu'elle est connue.
+  const noAnchor = editor.anchors.length === 0
+  useEffect(() => {
+    if (homePlace && noAnchor) setFocus(current => current ?? { center: [homePlace.latitude, homePlace.longitude], zoom: 14 })
+  }, [homePlace, noAnchor])
   const upcoming = races.filter(race => race.status === 'planned').sort((a, b) => a.date.localeCompare(b.date))
 
   useEffect(() => {
@@ -171,6 +179,21 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
             <div className="absolute left-2 top-2 z-[500] flex gap-1.5">
               <button type="button" className={`${TOOL} shadow-md`} aria-label="Annuler" title="Annuler" disabled={!editor.canUndo} onClick={() => { setSelected(null); editor.undo() }}><Undo2 className="h-4 w-4" aria-hidden="true" /></button>
               <button type="button" className={`${TOOL} shadow-md`} aria-label="Rétablir" title="Rétablir" disabled={!editor.canRedo} onClick={() => { setSelected(null); editor.redo() }}><Redo2 className="h-4 w-4" aria-hidden="true" /></button>
+              {house && (
+                <button
+                  type="button"
+                  className={`${TOOL} shadow-md`}
+                  aria-label={editor.anchors.length ? 'Ajouter un point à la maison' : 'Partir de la maison'}
+                  title={editor.anchors.length ? 'Ajouter un point à la maison' : 'Partir de la maison'}
+                  onClick={() => {
+                    setSelected(null)
+                    if (!editor.anchors.length) setFocus({ center: house, zoom: 15 })
+                    editor.add(house)
+                  }}
+                >
+                  <House className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
             <LayerSelect />
             {selected !== null && selected < count && (

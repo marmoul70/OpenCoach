@@ -582,3 +582,22 @@ html.oc-installed [role="button"] {
   .oc-pull,
   .oc-edge-back { display: none; }
 }
+
+/* Domicile de l'athlète sur les cartes (petite maison cobalt). */
+.oc-home-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oc-home-marker span {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  background: #141a2b;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 45%);
+}

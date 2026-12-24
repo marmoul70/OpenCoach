@@ -19,6 +19,9 @@ class MapPreferences(BaseModel):
     layer: Literal["trail", "relief", "ign", "photo", "osm"] = "trail"
     # Sentiers balisés affichés par-dessus le fond, page Navigation.
     marked_trails: bool = False
+    # Cartes de chaleur de la page Navigation : traces de l'athlète, traces publiques OSM.
+    heatmap: bool = False
+    osm_traces: bool = False
 
 
 def _user(session: Session, user_id: UUID) -> User:

@@ -3,6 +3,8 @@
 import { useState } from 'react'
 
 import { useToast } from '../../components/ui/ToastProvider'
+import { HOME_LABEL } from '../../core/map/homeLabel'
+import { useHomePlace } from '../../core/map/homePlace'
 import { LayerSelect } from './LayerSelect'
 import { PlaceSearch } from './PlaceSearch'
 import type { Place, Position } from './routeApi'
@@ -29,6 +31,7 @@ export function StartPicker({ start, home, onChoose }: {
     return center ? { center, zoom: CLOSE_ZOOM } : null
   })
   const point = anchors[0]
+  const house = useHomePlace()
 
   return (
     <div className="flex h-full min-h-[420px] flex-col gap-3">
@@ -56,6 +59,15 @@ export function StartPicker({ start, home, onChoose }: {
       <p className="text-[14px] leading-5 text-[var(--oc-text-secondary)]" role="status">
         {point ? 'Touche ailleurs ou glisse le point pour le déplacer.' : 'Touche la carte à l’endroit du départ : un parking, une entrée de sentier…'}
       </p>
+      {house && (
+        <button
+          type="button"
+          onClick={() => onChoose({ label: HOME_LABEL, position: [house.latitude, house.longitude] })}
+          className="min-h-11 shrink-0 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-6 text-[14px] font-semibold text-[var(--oc-text)]"
+        >
+          Partir de la maison
+        </button>
+      )}
       <button
         type="button"
         disabled={!point}

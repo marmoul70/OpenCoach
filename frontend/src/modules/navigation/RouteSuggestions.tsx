@@ -3,12 +3,14 @@
  * ou choisis), recherche suivie en direct, puis ouverture dans l'éditeur.
  */
 
-import { ArrowLeft, ChevronRight, MapPin } from 'lucide-react'
+import { ArrowLeft, ChevronRight, House, MapPin } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 
 import { CardWatermark } from '../../components/ui/CardWatermark'
 import { SidePanel } from '../../components/ui/SidePanel'
 import { useToast } from '../../components/ui/ToastProvider'
+import { HOME_LABEL } from '../../core/map/homeLabel'
+import { useHomePlace } from '../../core/map/homePlace'
 import { useAthleteProfile } from '../../core/profile'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { PlaceSearch } from './PlaceSearch'
@@ -75,8 +77,13 @@ function day(value: string): string {
 export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onChoose: (draft: RouteDraft) => void }) {
   const { toast } = useToast()
   const { location } = useAthleteProfile()
+  const homePlace = useHomePlace()
   const [picking, setPicking] = useState(false)
   const [form, setForm] = useState<Form>(savedForm)
+  // Départ rempli d'office avec la maison, tant que l'athlète n'en a pas choisi un autre.
+  useEffect(() => {
+    if (homePlace) setForm(current => (current.start ? current : { ...current, start: { label: HOME_LABEL, position: [homePlace.latitude, homePlace.longitude] } }))
+  }, [homePlace])
   const [targets, setTargets] = useState<SessionTarget[]>([])
   const [job, setJob] = useState<SuggestionJob | null>(null)
   const [starting, setStarting] = useState(false)
@@ -201,9 +208,16 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
               onGo={start => setForm(current => ({ ...current, start }))}
               onError={message => toast({ type: 'error', title: 'Position introuvable', message })}
             />
-            <button type="button" onClick={() => setPicking(true)} className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]">
-              <MapPin className="h-4 w-4" aria-hidden="true" />Choisir sur la carte
-            </button>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              {homePlace && (
+                <button type="button" onClick={() => setForm(current => ({ ...current, start: { label: HOME_LABEL, position: [homePlace.latitude, homePlace.longitude] } }))} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]">
+                  <House className="h-4 w-4" aria-hidden="true" />Maison
+                </button>
+              )}
+              <button type="button" onClick={() => setPicking(true)} className={`${homePlace ? '' : 'col-span-2 justify-self-start '}inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]`}>
+                <MapPin className="h-4 w-4" aria-hidden="true" />Choisir sur la carte
+              </button>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className={LABEL}>
@@ -247,7 +261,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
       <SidePanel open={picking} eyebrow="Proposer une boucle" title="Choisir le départ" onClose={() => setPicking(false)}>
         <StartPicker
           start={form.start?.position ?? null}
-          home={location.latitude != null && location.longitude != null ? [location.latitude, location.longitude] : null}
+          home={homePlace ? [homePlace.latitude, homePlace.longitude] : location.latitude != null && location.longitude != null ? [location.latitude, location.longitude] : null}
           onChoose={start => {
             setForm(current => ({ ...current, start }))
             setError(null)

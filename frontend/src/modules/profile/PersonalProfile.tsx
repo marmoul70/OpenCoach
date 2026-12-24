@@ -5,20 +5,22 @@
  * Chaque « Modifier » ouvre son formulaire dans un panneau latéral.
  */
 
-import { AtSign, BellRing, BookOpen, Cake, ChevronRight, HeartPulse, KeyRound, MonitorSmartphone, Pencil, Settings, UserRound, type LucideIcon } from 'lucide-react'
+import { AtSign, BellRing, BookOpen, Cake, ChevronRight, HeartPulse, House, KeyRound, MonitorSmartphone, Pencil, Settings, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { useToast } from '../../components/ui/ToastProvider'
+import { useHomePlace } from '../../core/map/homePlace'
 import { useAthleteProfile } from '../../core/profile'
 import { fetchAccount, logoutAllDevices, type AccountInfo } from '../auth/api'
 import { fetchNotificationKinds } from '../notifications/notificationPreferencesApi'
 
 import { Avatar } from './personal/Avatar'
+import { HomePanel } from './personal/HomePanel'
 import { ageOn, formatDay, fullName, genderLabel, memberSince, nextBirthday } from './personal/identity'
 import { EmailPanel, IdentityPanel, PinPanel } from './personal/PersonalPanels'
 
-type PanelKey = 'identity' | 'email' | 'pin'
+type PanelKey = 'identity' | 'email' | 'pin' | 'home'
 
 interface Totals {
   activities: number
@@ -111,6 +113,7 @@ export function PersonalProfile() {
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [revoking, setRevoking] = useState(false)
   const close = () => setPanel(null)
+  const home = useHomePlace()
 
   useEffect(() => {
     let alive = true
@@ -196,6 +199,20 @@ export function PersonalProfile() {
             <p className="mt-3 text-[13px] text-[var(--oc-muted)]">Ta date de naissance sert à te souhaiter ton anniversaire, le jour même.</p>
           </section>
 
+          <section className={CARD} aria-label="Ton domicile">
+            <CardTitle>Ton domicile</CardTitle>
+            <div className="mt-1">
+              <Row
+                first
+                icon={House}
+                label="Adresse · facultatif"
+                value={home?.address ?? 'Pas renseignée'}
+                action={<EditButton onClick={() => setPanel('home')} label="Modifier ton adresse" text={home ? 'Modifier' : 'Ajouter'} />}
+              />
+            </div>
+            <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Une petite maison sur tes cartes, et « Partir de la maison » pour tracer ou proposer un parcours.</p>
+          </section>
+
           <section className={CARD} aria-label="Ton compte">
             <CardTitle>Ton compte</CardTitle>
             <div className="mt-1">
@@ -238,6 +255,7 @@ export function PersonalProfile() {
 
       {panel === 'identity' && <IdentityPanel profile={profile} onClose={close} />}
       {panel === 'email' && account && <EmailPanel email={account.email} onClose={close} onSaved={email => setAccount({ ...account, email })} />}
+      {panel === 'home' && <HomePanel home={home} onClose={close} />}
       {panel === 'pin' && <PinPanel username={account?.username ?? ''} onClose={close} />}
       <ConfirmDialog
         open={confirmLogout}

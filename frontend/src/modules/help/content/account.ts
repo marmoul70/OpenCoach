@@ -70,7 +70,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
         title: 'Ajouter un document',
         steps: [
           'Touche « Ajouter » sur la carte, remplis ce que tu veux (tout est facultatif sauf le nom et le téléphone de la personne à prévenir), puis « Enregistrer ».',
-          'Pour une photo ou un PDF : « Options » → « Ajouter la photo » (recto et verso pour une pièce d’identité).',
+          'Pour une photo ou un PDF : touche la case « Ajouter le recto » (ou le verso) dans la carte, même avant d’avoir rempli les informations. Une photo touchée s’ouvre en grand, avec « Remplacer » et « Télécharger ».',
         ],
       },
     ],

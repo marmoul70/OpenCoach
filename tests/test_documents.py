@@ -87,7 +87,6 @@ def test_route_chiffre_les_informations_et_les_fichiers():
     assert b"12AB34567" not in stored.fields_encrypted
 
     assert client.put("/api/documents/emergency/files/front", content=PNG).status_code == 404
-    assert client.put("/api/documents/licence/files/front", content=PNG).status_code == 409
     assert client.put("/api/documents/identity/files/front", content=b"texte").status_code == 415
     info = client.put("/api/documents/identity/files/front?file_name=recto.png", content=PNG).json()
     assert info == {"side": "front", "file_name": "recto.png", "content_type": "image/png", "size_bytes": len(PNG)}
@@ -113,3 +112,13 @@ def test_notification_envoyee_une_fois():
     assert notification.user_id == user.id and notification.url == "/profile/documents"
     assert notification.title == "Licence FFA : fin dans un mois"
     assert send_document_alerts(session, now=MORNING.replace(hour=5)) == 0
+
+
+def test_photo_avant_les_informations():
+    """La photo d'une carte d'identité peut venir avant son numéro : document créé, à compléter."""
+    client, _, _ = _client()
+    assert client.put("/api/documents/identity/files/back?file_name=verso.jpg", content=PNG).status_code == 200
+    identity = client.get("/api/documents").json()["identity"]
+    assert identity["label"] == "Carte d'identité" or identity["fields"]["doc_type"] == "id_card"
+    assert [file["side"] for file in identity["files"]] == ["back"]
+    assert client.put("/api/documents/licence/files/front", content=PNG).status_code == 200

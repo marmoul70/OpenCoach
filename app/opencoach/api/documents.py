@@ -151,8 +151,6 @@ async def put_document_file(
 ) -> DocumentFileInfo:
     _side(kind, side)
     document = athlete_document(db, athlete_profile_id, kind)
-    if document is None:
-        raise HTTPException(status_code=409, detail="Enregistre d'abord les informations du document.")
     data = await request.body()
     if len(data) > MAX_CERTIFICATE_BYTES:
         raise HTTPException(status_code=413, detail="Fichier trop lourd (8 Mo au plus).")
@@ -160,6 +158,12 @@ async def put_document_file(
     if content_type is None:
         raise HTTPException(status_code=415, detail="Envoie un PDF ou une image (PNG, JPEG, WebP).")
     name = file_name.replace("/", "_").replace("\\", "_").strip() or "document"
+    if document is None:
+        # La photo peut venir avant les informations : document créé vide, à compléter.
+        document = AthleteDocument(athlete_profile_id=athlete_profile_id, kind=kind)
+        db.add(document)
+        write_fields(document, {"doc_type": "id_card"} if kind == "identity" else {})
+        db.flush()
     file = db.scalar(select(AthleteDocumentFile).where(AthleteDocumentFile.document_id == document.id, AthleteDocumentFile.side == side))
     if file is None:
         file = AthleteDocumentFile(document_id=document.id, side=side)

@@ -1374,6 +1374,11 @@ bash ./scripts/maintenance/shellcheck.sh
    `clear_watch_laps_cache` dans `conftest.py`), `GET /api/activities/{id}/watch-laps`. Sur une sortie COROS sans détail (FIT plus donné au-delà de
    trois mois), la tuile « Tours » les reprend (`ActivityDetailPage/useWatchLaps.ts`) ; pas de surlignage sur la carte (pas de flux).
 
+177. ✅ Photos des documents visibles (version 1.82.1, demande de l'athlète : « importer et voir une CNI ») : cases recto / verso dans la carte
+   (`documents/FileSlots.tsx` : aperçu de l'image, case vide qui ouvre le sélecteur, grand format en `PagePanel` avec Remplacer et Télécharger, adresse
+   suffixée pour ne pas garder l'ancienne photo) ; une photo peut venir **avant** les informations (`PUT /api/documents/{kind}/files/{side}` crée le
+   document vide au lieu de répondre 409, pièce d'identité = carte d'identité par défaut). Les entrées du menu « Options » restent.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

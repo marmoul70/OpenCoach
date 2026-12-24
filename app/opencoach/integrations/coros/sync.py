@@ -60,10 +60,6 @@ def months_ago(day: date, months: int) -> date:
     return day.replace(year=year, month=month, day=min(day.day, monthrange(year, month)[1]))
 
 
-def six_months_ago(day: date) -> date:
-    return months_ago(day, 6)
-
-
 def _jsonable(value: Any) -> Any:
     if isinstance(value, (str, int, float, bool)) or value is None:
         return value

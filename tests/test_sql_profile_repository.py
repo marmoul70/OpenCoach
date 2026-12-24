@@ -130,7 +130,7 @@ def test_sql_repository_persists_complete_profile() -> None:
         profile = AthleteProfile()
 
         profile.identity.first_name = "Seby"
-        profile.identity.last_name = "Yvinec"
+        profile.identity.last_name = "Martin"
         profile.identity.birth_date = "1985-01-15"
         profile.identity.gender = "male"
         profile.identity.avatar = "avatar.png"
@@ -164,7 +164,7 @@ def test_sql_repository_persists_complete_profile() -> None:
         loaded = repository.get_profile()
 
         assert loaded.identity.first_name == "Seby"
-        assert loaded.identity.last_name == "Yvinec"
+        assert loaded.identity.last_name == "Martin"
         assert loaded.identity.birth_date == "1985-01-15"
         assert loaded.identity.avatar == "avatar.png"
 

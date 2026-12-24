@@ -9,7 +9,7 @@ function latin1(bytes: Uint8Array): string {
 describe('simplePdf', () => {
   it('produit un PDF valide (table xref juste) sur plusieurs pages', () => {
     const blocks = [
-      { kind: 'title' as const, text: 'Trail des Maquisards' },
+      { kind: 'title' as const, text: 'Trail des Sapins' },
       ...Array.from({ length: 80 }, (_, index) => ({
         kind: 'row' as const, left: `Ravito ${index}`, middle: 'km 4', right: '0 h 40 · 8 h 10',
         detail: 'Pars avec 0,7 L d’eau et 2 gels (parenthèses) — « ok ».',

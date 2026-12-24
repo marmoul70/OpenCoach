@@ -33,15 +33,6 @@ class CorosFitError(ValueError):
 _STEP_CADENCE_SPORTS = {"running", "walking", "hiking"}
 
 
-def parse_coros_fit(
-    content: bytes,
-    provider_activity_id: str,
-) -> ActivityDetail:
-    """Convertit un fichier FIT en ``ActivityDetail``."""
-
-    return read_coros_fit(content, provider_activity_id)[0]
-
-
 def read_coros_fit(
     content: bytes,
     provider_activity_id: str,

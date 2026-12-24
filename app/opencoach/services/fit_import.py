@@ -101,18 +101,6 @@ def attach_detail_from_file(
     return "imported"
 
 
-def import_fit_activity(
-    db: Session,
-    athlete_profile_id: UUID,
-    content: bytes,
-    *,
-    file_name: str | None = None,
-) -> FitImportResult:
-    """Crée la sortie du fichier (ou retrouve celle qui existe déjà)."""
-
-    return import_activity_file(db, athlete_profile_id, content, file_name=file_name)
-
-
 def _decompress(content: bytes) -> bytes:
     """Décompresse un .gz (archives Strava) sans dépasser la taille maximale."""
 

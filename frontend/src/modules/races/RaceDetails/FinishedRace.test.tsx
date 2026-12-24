@@ -22,7 +22,7 @@ import type { Race } from '../types'
 import { FinishedRace } from './FinishedRace'
 
 const race: Race = {
-  id: 'r1', name: 'Trail des Crêtes', location: 'Valombre', date: '2026-12-06', type: 'trail', priority: 'training',
+  id: 'r1', name: 'Trail du matin', location: 'Valombre', date: '2026-12-06', type: 'trail', priority: 'training',
   distanceKm: 21, elevationGainM: 700, targetTimeMinutes: 150, status: 'completed', activityId: 'a1', ranking: 1,
   actualResult: { source: 'activity', distanceKm: 21.4, elevationGainM: 712, durationMinutes: 144 },
 }

@@ -15,7 +15,7 @@ import type { Race } from './types'
 function fill(container: HTMLElement) {
   const inputs = container.ownerDocument.querySelectorAll('input')
   const byType = (type: string) => Array.from(inputs).filter(input => input.type === type)
-  fireEvent.change(screen.getByPlaceholderText('Trail des Vosges'), { target: { value: 'Trail des Monts' } })
+  fireEvent.change(screen.getByPlaceholderText('Trail des Cimes'), { target: { value: 'Trail des Monts' } })
   fireEvent.change(byType('date')[0], { target: { value: '2027-06-05' } })
   fireEvent.change(screen.getByLabelText('Heure de départ'), { target: { value: '07:30' } })
   return byType

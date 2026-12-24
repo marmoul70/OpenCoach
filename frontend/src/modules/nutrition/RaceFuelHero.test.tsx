@@ -6,7 +6,7 @@ vi.mock('../races/raceRoute', () => ({ openRacePage: vi.fn() }))
 import type { Race } from '../races/types'
 import { RaceFuelHero } from './RaceFuelHero'
 
-const race = { id: 'r1', name: 'Trail des Crêtes', date: '2099-06-01', status: 'planned', startTime: '19:30' } as Race
+const race = { id: 'r1', name: 'Trail du matin', date: '2099-06-01', status: 'planned', startTime: '19:30' } as Race
 
 describe('RaceFuelHero', () => {
   afterEach(cleanup)

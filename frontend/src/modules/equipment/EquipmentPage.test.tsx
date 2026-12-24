@@ -86,11 +86,11 @@ describe('EquipmentPage', () => {
   })
 
   it('montre ce qui manque pour la prochaine course', async () => {
-    races.list = [{ id: 'r1', name: 'Trail des Crêtes', date: '2099-06-01', status: 'planned' }]
+    races.list = [{ id: 'r1', name: 'Trail du matin', date: '2099-06-01', status: 'planned' }]
     mockApi()
     render(<ToastProvider><EquipmentPage /></ToastProvider>)
     const card = await screen.findByRole('region', { name: 'Matériel de ta prochaine course' })
-    expect(card.textContent).toContain('Trail des Crêtes')
+    expect(card.textContent).toContain('Trail du matin')
     expect(card.textContent).toContain('1 / 2')
     expect(card.textContent).toContain('Veste imperméablesouvent obligatoire')
     races.list = []

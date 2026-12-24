@@ -15,9 +15,6 @@ export interface HeatLine {
   east: number
 }
 
-/** Couleur de l'athlète (orange) ; les traces OSM restent dans leur bleu-violet. */
-export const HEAT_COLOR = 'rgb(255, 92, 20)'
-
 export function decodePolyline(text: string): [number, number][] {
   const points: [number, number][] = []
   let index = 0

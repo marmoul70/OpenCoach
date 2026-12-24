@@ -14,7 +14,7 @@ from opencoach.equipment.activity_classification import (
 
 WEEK = date(2026, 12, 7)
 RACE = OutlookRace(
-    name="Trail des Crêtes",
+    name="Trail du matin",
     date=date(2027, 2, 6),
     priority="training",
     distance_km=42,

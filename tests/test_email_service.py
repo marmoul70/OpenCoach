@@ -113,7 +113,7 @@ def test_welcome_email_contains_username_but_not_pin(
     send_welcome_email(
         environment_config(),
         recipient_email="athlete@example.test",
-        first_name="Sébastien",
+        first_name="Camille",
         username="mar123",
     )
 
@@ -143,7 +143,7 @@ def test_welcome_email_contains_username_but_not_pin(
     body = message.get_content()
 
     assert "mar123" in body
-    assert "Sébastien" in body
+    assert "Camille" in body
     assert "code PIN" in body
 
     # Un PIN ne doit jamais être injecté
@@ -174,7 +174,7 @@ def test_safe_welcome_email_does_not_propagate_smtp_failure(
 
     result = send_welcome_email_safely(
         recipient_email="athlete@example.test",
-        first_name="Sébastien",
+        first_name="Camille",
         username="mar123",
     )
 
@@ -199,7 +199,7 @@ def test_missing_smtp_configuration_is_absorbed(
 
     result = send_welcome_email_safely(
         recipient_email="athlete@example.test",
-        first_name="Sébastien",
+        first_name="Camille",
         username="mar123",
     )
 

@@ -24,7 +24,7 @@ def _planning(goal: RaceReadinessGoal):
 
 
 LONG_TRAIL = RaceReadinessGoal(
-    race_id="r1", name="VVX", race_date=date(2027, 5, 7), distance_km=46.0, elevation_gain_m=1560.0, primary=True,
+    race_id="r1", name="Grand Trail", race_date=date(2027, 5, 7), distance_km=46.0, elevation_gain_m=1560.0, primary=True,
 )
 
 

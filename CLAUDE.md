@@ -1252,6 +1252,11 @@ bash ./scripts/maintenance/shellcheck.sh
    un seul « Choisir un parcours », le choix propose déjà une boucle), CoachIA (Tester, Débrancher), Journal (Actualiser, Tout copier, Tout
    marquer traité), Agenda (Google Agenda, Copier). Les rangées de filtres, périodes et sports restent des pastilles.
 
+156. ✅ Audit du code (version 1.70.2, 2026-12-24) : 81 routes de lecture et 28 pages contrôlées sans erreur ; code mort retiré (`import_fit_activity`,
+   `six_months_ago`, `parse_coros_fit`, deux exports de l'écran) ; noms, courses et lieux réels retirés des tests et des exemples (**dépôt public :
+   données neutres seulement**). Mes documents : le sélecteur de photo s'ouvre sans délai (Safari refuse un sélecteur ouvert en différé) ; panneau
+   fermé d'un geste : il part d'où le doigt l'a laissé.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

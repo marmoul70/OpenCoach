@@ -205,7 +205,7 @@ def test_generic_terrain_from_distance_and_elevation():
     from opencoach.planning.course_terrain import estimate_course_terrain
 
     terrain = estimate_course_terrain(
-        race_name="VVX", race_date=RACE_DATE, distance_km=46, elevation_gain_m=1560,
+        race_name="Grand Trail", race_date=RACE_DATE, distance_km=46, elevation_gain_m=1560,
     )
     # 34 m/km, 4 montées d'environ 390 m : longues montées et descentes.
     assert terrain.estimate.climb_elevation_m == 390

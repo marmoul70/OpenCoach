@@ -1,5 +1,5 @@
 /**
- * Dessin d'une séance sans cardio, le même partout : une case grise par tour
+ * Dessin d'une séance sans cardio, le même partout : une case grise par tour, sur toute la largeur
  * (« 3 × 5 exercices » = 3 cases, l'exercice qui a le plus de séries fixe le
  * nombre de tours). Sans exercices détaillés (yoga…), une barre grise.
  */
@@ -9,7 +9,7 @@ import type { TrainingSession } from '../training/types'
 
 export function SeriesBlocks({ session, size, className = '' }: {
   session: Pick<TrainingSession, 'description' | 'prescription' | 'status'>
-  /** Côté d'une case, en pixels. */
+  /** Hauteur des cases, en pixels. */
   size: number
   className?: string
 }) {
@@ -29,15 +29,15 @@ export function SeriesBlocks({ session, size, className = '' }: {
     <span
       role="img"
       aria-label={`${rounds} tour${rounds > 1 ? 's' : ''}`}
-      className={`flex items-center ${faded} ${className}`}
-      style={{ height: size, gap: Math.max(3, Math.round(size / 3)) }}
+      className={`flex w-full items-center ${faded} ${className}`}
+      style={{ height: size, gap: 3 }}
     >
       {Array.from({ length: rounds }, (_, index) => (
         <span
           key={index}
           data-series=""
-          className="shrink-0"
-          style={{ width: size, height: size, borderRadius: radius, background: NON_CARDIO_COLOR }}
+          className="h-full min-w-0 flex-1"
+          style={{ borderRadius: radius, background: NON_CARDIO_COLOR }}
         />
       ))}
     </span>

@@ -16,7 +16,7 @@ export function SessionProfile({ session, height, className = '' }: {
   className?: string
 }) {
   const segments = useMemo(() => profileSegments(session), [session])
-  if (isNonCardioSession(session)) return <SeriesBlocks session={session} size={Math.min(16, Math.round(height * 0.7))} className={className} />
+  if (isNonCardioSession(session)) return <SeriesBlocks session={session} size={Math.min(14, Math.round(height * 0.6))} className={className} />
   const gap = segments.length > 24 ? 0.5 : segments.length > 10 ? 1.5 : 3
 
   return (

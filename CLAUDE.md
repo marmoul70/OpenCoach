@@ -1314,6 +1314,12 @@ bash ./scripts/maintenance/shellcheck.sh
    montre, réveil calé sur le premier repas, tenue ; matériel conseillé d'après `/gear` sans les accessoires ; ravitos d'après `packing` du plan ; repas du
    soir et du jour J ; cases gardées sur l'appareil), ouverte aussi par la carte « Demain, ta course » de J-2 au jour J.
 
+166. ✅ Sommeil avant l'objectif (version 1.75.0, demande de l'athlète) : `planning/race_sleep.py` (règles pures : durée habituelle = médiane des 30 dernières
+   nuits mesurées, 10 au moins, sinon 8 h ; +30 min les deux nuits d'avant ; réveil 30 min avant le premier repas du jour J de `build_race_meals`, sinon 3 h avant
+   le départ ; coucher de la veille = réveil − durée habituelle − 15 min), `GET /api/races/{id}/sleep` (dans `api/race_meals.py`, sommeil de `wellness_daily`,
+   la mesure la plus longue si deux fournisseurs), carte `RaceDetails/RaceSleepCard.tsx` sur la page de l'objectif principal de J-5 au jour J, avant les tuiles,
+   avec le sommeil mesuré de chaque nuit passée. Les montres ne donnent pas l'heure du coucher : rien n'est déduit de plus.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

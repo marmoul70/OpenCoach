@@ -175,28 +175,6 @@ def constraints_require_weekly_recovery(
     )
 
 
-def constraints_have_prolonged_physiological_disruption(
-    *,
-    constraints: tuple[
-        AthleteConstraint,
-        ...
-    ],
-    reference_date: date,
-) -> bool:
-    """Détecte une maladie/blessure suffisamment longue.
-
-    Ce signal servira ensuite au passage vers RETURN_TO_TRAINING.
-    """
-
-    return any(
-        evaluate_constraint_recovery_impact(
-            constraint=constraint,
-            reference_date=reference_date,
-        ).prolonged_disruption
-        for constraint in constraints
-    )
-
-
 RETURN_TO_TRAINING_LOOKBACK_DAYS = 7
 
 
@@ -292,26 +270,6 @@ def evaluate_constraint_return_to_training(
             else None
         ),
     )
-
-
-def constraints_require_return_to_training(
-    *,
-    constraints: tuple[
-        AthleteConstraint,
-        ...
-    ],
-    reference_date: date,
-) -> bool:
-    """Détecte une reprise après maladie/blessure prolongée."""
-
-    return any(
-        evaluate_constraint_return_to_training(
-            constraint=constraint,
-            reference_date=reference_date,
-        ).requires_return_to_training
-        for constraint in constraints
-    )
-
 
 
 def blocked_training_dates(

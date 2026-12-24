@@ -94,7 +94,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
     see: [
       ['Synchronisation COROS et Intervals.icu', 'Toutes les 15 minutes.'],
       ['Données santé et briefing du matin', 'Entre 8 h et 10 h.'],
-      ['Rappel de la séance du lendemain', 'À 20 h, du lundi au samedi. Envoie aussi la séance à COROS.'],
+      ['Rappel de la séance du lendemain', 'À 20 h, du lundi au samedi. Envoie aussi la séance à COROS et à Intervals.icu (le dimanche, c’est le débrief qui envoie celle du lundi).'],
       ['Débrief et programme du dimanche', 'Le dimanche, de 20 h à 22 h au plus tard.'],
       ['Sauvegarde de la nuit', 'Vers 3 h 30.'],
     ],

@@ -309,8 +309,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Page ouverte', 'Depuis une séance, une sortie ou une course, CoachIA sait de laquelle tu parles.'],
       ['« Demander à CoachIA »', 'Sous le débrief d’une séance, l’analyse d’une sortie, les conseils d’une séance à venir, le bilan de la semaine et sur la page d’une course : la question est déjà posée, dans une nouvelle conversation.'],
       ['Mémoire', 'Demande-lui de retenir quelque chose (« retiens que mon genou coince en descente ») : une carte « Retenir » s’affiche. Les notes validées lui sont rappelées à chaque conversation. Tu les relis, ajoutes ou effaces dans Réglages → CoachIA.'],
-      ['Mes conversations', 'Chaque conversation prend un titre qui résume son sujet. Le champ en haut cherche un mot dans les titres et tous les messages.'],
-      ['Mes conversations', 'Reprends ou efface une ancienne conversation.'],
+      ['Mes conversations', 'Reprends ou efface une ancienne conversation. Chacune prend un titre qui résume son sujet ; le champ en haut cherche un mot dans les titres et tous les messages.'],
       ['Cartes de proposition', 'CoachIA peut proposer de déplacer, inverser, annuler ou remplacer une séance, d’associer un de tes parcours à une séance de course dehors (ou de le retirer), de noter ton ressenti du jour d’après ce que tu lui dis, et de créer, modifier ou supprimer un rappel à la date que tu lui donnes. « Appliquer » fait le changement, « Non merci » ne change rien.'],
     ],
     guides: [

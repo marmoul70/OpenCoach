@@ -24,6 +24,7 @@ REQUIRED_TOOLS = {
     "queryDailyHealthData": "résumé santé du jour (pas, FC, stress)",
     "querySleepOverview": "sommeil",
     "querySleepHrv": "VFC",
+    "querySleepStages": "phases du sommeil",
     "queryStressTimeSeries": "courbe de stress",
     "queryHealthCheckTimeSeries": "relevés de bien-être",
     "queryPersonalRecords": "records de course",

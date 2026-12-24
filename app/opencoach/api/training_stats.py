@@ -445,3 +445,21 @@ def get_coros_records(
     from opencoach.services.coros_records import coros_records
 
     return coros_records(db, athlete_profile_id)
+
+
+@router.get("/sleep-stages")
+def get_sleep_stages(
+    day: date,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict | None:
+    """Phases de la nuit qui finit ce jour-là (jour du réveil), lues chez COROS."""
+    from datetime import datetime
+
+    from opencoach.integrations.coros.activity_mapper import ATHLETE_TIMEZONE
+    from opencoach.services.sleep_stages import sleep_stages
+
+    today = datetime.now(ATHLETE_TIMEZONE).date()
+    if day > today or (today - day).days > 31:
+        return None
+    return sleep_stages(db, athlete_profile_id, day, today=today)

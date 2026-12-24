@@ -1359,6 +1359,11 @@ bash ./scripts/maintenance/shellcheck.sh
    3 h en mémoire, `clear_coros_records_cache` dans `conftest.py` ; la sortie n'est liée que si elle est dans OpenCoach), `GET /api/training-stats/coros-records`,
    carte « Tes records » (`health/CorosRecords/`), sous « Tes temps prédits ». Les records d'OpenCoach (point 163) restent la seule source des notifications.
 
+174. ✅ Phases du sommeil (version 1.81.0) : `querySleepStages` (texte, une nuit par jour de réveil, « Main sleep » et « Nap »), lu par
+   `integrations/coros/sleep_stages.py`, `services/sleep_stages.py` (nuit passée gardée en mémoire, celle du jour 20 min, `clear_sleep_stages_cache`
+   dans `conftest.py`), `GET /api/training-stats/sleep-stages?day=` (31 jours au plus). Carte « Ta nuit » (`health/SleepNight/`) en tête du panneau
+   Sommeil de Forme : coucher, réveil, phases en marches (éveil orange, bleus du paradoxal au profond), totaux, siestes. COROS donne l'heure du coucher.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -53,7 +53,7 @@ Comme je ne l'ai pas trouvée, je l'ai imaginée, puis construite **avec l'aide 
 - **Interface** : React 19, TypeScript, Vite, Tailwind CSS 4, pour mobile et ordinateur
 - **Cartes et itinéraires** : Leaflet, OpenStreetMap, IGN et BRouter
 - **Météo** : Open-Meteo
-- **Qualité** : plus de 3 700 tests automatiques, lancés à chaque modification
+- **Qualité** : plus de 4 000 tests automatiques, lancés à chaque modification
 
 ## Installation
 
@@ -65,7 +65,7 @@ cd OpenCoach
 sudo ./scripts/bootstrap/install.sh
 ```
 
-Le script s'occupe de tout et affiche l'adresse de l'application à la fin. Le premier compte créé est l'administrateur.
+Le script s'occupe de tout et affiche l'adresse de l'application à la fin. Le premier compte créé est l'administrateur ; on peut aussi, sur ce premier écran, restaurer la sauvegarde d'une ancienne installation.
 
 👉 **[Guide d'installation complet](docs/INSTALLATION_help.md)** : pas à pas, accès depuis Internet, mise à jour et restauration.
 

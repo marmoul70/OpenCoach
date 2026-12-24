@@ -45,3 +45,14 @@ describe('badge de synchro', () => {
     expect(screen.getByText(/^Envoyée /)).toBeTruthy()
   })
 })
+
+describe('logo de synchro', () => {
+  it('bleu dès qu’un service a la séance, gris clair sinon', () => {
+    const { container, unmount } = render(<SyncBadge session={{ ...base, intervalsSyncStatus: 'synced' } as TrainingSession} />)
+    expect(container.querySelector('svg')?.getAttribute('class')).toContain('oc-accent')
+    expect(screen.queryByText('Synchronisée')).toBeNull()
+    unmount()
+    const other = render(<SyncBadge session={base} />)
+    expect(other.container.querySelector('svg')?.getAttribute('class')).toContain('oc-neutral-mark')
+  })
+})

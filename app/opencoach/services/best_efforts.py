@@ -72,9 +72,43 @@ def _efforts(db: Session, activity_id: str, sport_type: str | None) -> dict[str,
     return found
 
 
+def activity_efforts(db: Session, activities: list) -> dict[str, dict[str, int]]:
+    """Meilleurs temps (1 km… marathon) de chaque sortie ayant ses flux, gardés en mémoire."""
+    from opencoach.database.models import ActivityStream as StreamModel
+
+    if not activities:
+        return {}
+    fingerprints: dict[str, list[tuple[str, str, int]]] = {}
+    for activity_id, stream_id, kind, size in db.execute(
+        select(StreamModel.activity_id, StreamModel.id, StreamModel.stream_type, func.length(StreamModel.data))
+        .where(StreamModel.activity_id.in_([item.id for item in activities]), StreamModel.stream_type.in_(_STREAMS))
+    ):
+        fingerprints.setdefault(str(activity_id), []).append((kind, str(stream_id), int(size or 0)))
+
+    found: dict[str, dict[str, int]] = {}
+    for activity in activities:
+        key = str(activity.id)
+        parts = fingerprints.get(key)
+        if not parts:
+            continue
+        fingerprint = tuple(sorted(parts))
+        with _lock:
+            cached = _cache.get(key)
+        if cached is not None and cached[0] == fingerprint:
+            found[key] = cached[1]
+            continue
+        efforts = _efforts(db, key, activity.sport_type)
+        with _lock:
+            _cache[key] = (fingerprint, efforts)
+            _cache.move_to_end(key)
+            while len(_cache) > _MAX_ENTRIES:
+                _cache.popitem(last=False)
+        found[key] = efforts
+    return found
+
+
 def year_best_efforts(db: Session, athlete_profile_id: UUID, *, year: int, today: date) -> list[YearBest]:
     from opencoach.database.models import Activity as ActivityModel
-    from opencoach.database.models import ActivityStream as StreamModel
 
     activities = db.scalars(
         select(ActivityModel)
@@ -89,32 +123,13 @@ def year_best_efforts(db: Session, athlete_profile_id: UUID, *, year: int, today
     if not running:
         return []
 
-    fingerprints: dict[str, list[tuple[str, str, int]]] = {}
-    for activity_id, stream_id, kind, size in db.execute(
-        select(StreamModel.activity_id, StreamModel.id, StreamModel.stream_type, func.length(StreamModel.data))
-        .where(StreamModel.activity_id.in_([item.id for item in running]), StreamModel.stream_type.in_(_STREAMS))
-    ):
-        fingerprints.setdefault(str(activity_id), []).append((kind, str(stream_id), int(size or 0)))
-
+    efforts_by_id = activity_efforts(db, running)
     best: dict[str, tuple[int, ActivityModel]] = {}
     monthly_best: dict[str, dict[int, int]] = {}
     for activity in running:
-        key = str(activity.id)
-        parts = fingerprints.get(key)
-        if not parts:
+        efforts = efforts_by_id.get(str(activity.id))
+        if efforts is None:
             continue
-        fingerprint = tuple(sorted(parts))
-        with _lock:
-            cached = _cache.get(key)
-        if cached is not None and cached[0] == fingerprint:
-            efforts = cached[1]
-        else:
-            efforts = _efforts(db, key, activity.sport_type)
-            with _lock:
-                _cache[key] = (fingerprint, efforts)
-                _cache.move_to_end(key)
-                while len(_cache) > _MAX_ENTRIES:
-                    _cache.popitem(last=False)
         month = activity.start_at.month
         for label, seconds in efforts.items():
             if label not in best or seconds < best[label][0]:

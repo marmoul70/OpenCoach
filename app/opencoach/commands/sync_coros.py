@@ -337,6 +337,7 @@ def _notify_result(profile_id: UUID, status: str) -> None:
 
 def _run_watchdog() -> None:
     from opencoach.services.birthday import send_birthday_wishes_safely
+    from opencoach.services.personal_records import send_record_notifications_safely
     from opencoach.services.endurance import update_endurance_safely
     from opencoach.services.noon_checkin_reminder import (
         send_noon_checkin_reminders_safely,
@@ -359,6 +360,7 @@ def _run_watchdog() -> None:
         send_expiry_reminders_safely(session)
         send_year_souvenirs_safely(session)
         send_birthday_wishes_safely(session)
+        send_record_notifications_safely(session)
         send_pps_alerts_safely(session)
         send_document_alerts_safely(session)
         send_due_reminders_safely(session)

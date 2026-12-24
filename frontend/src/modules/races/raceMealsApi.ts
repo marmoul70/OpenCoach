@@ -40,3 +40,27 @@ export function lastMeals(menu: RaceMeals, startTime?: string | null): { time: s
     { time: startTime ?? '08:00', title: 'Départ', detail: '', start: true },
   ]
 }
+
+export interface RaceSleepNight {
+  morning: string
+  label: string
+  target_minutes: number
+  advice: string
+  bedtime: string | null
+  measured_minutes: number | null
+  score: number | null
+}
+
+export interface RaceSleep {
+  usual_minutes: number
+  usual_measured: boolean
+  wake_at: string
+  nights: RaceSleepNight[]
+}
+
+/** Les trois nuits avant la course : durée visée, coucher de la veille, sommeil mesuré. */
+export async function fetchRaceSleep(raceId: string): Promise<RaceSleep> {
+  const response = await fetch(`/api/races/${raceId}/sleep`)
+  if (!response.ok) throw new Error('Sommeil indisponible.')
+  return response.json()
+}

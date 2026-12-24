@@ -26,6 +26,7 @@ import type { ResultStatus } from './RaceDetails/utils'
 import { RaceForm } from './RaceForm'
 import { RaceHero } from './RaceHero'
 import { RaceEvePanel } from './RaceDetails/RaceEvePanel'
+import { RaceSleepCard } from './RaceDetails/RaceSleepCard'
 import { daysUntil } from './RacePage/utils'
 import { useRaces } from './raceStore'
 import type { Race } from './types'
@@ -152,6 +153,7 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
             </span>
           </button>
         )}
+        {planned && race.priority === 'primary' && days >= 0 && days <= 5 && <RaceSleepCard raceId={race.id} />}
         {ahead && <RaceTiles race={race} day={day} onOpenPassages={openPassages} />}
         {planned && days >= 0 && <RaceEvePanel race={race} day={day} open={eveOpen} onClose={closeEve} />}
         {ahead && <AskCoachIa question="Comment aborder cette course ? Donne-moi les points clés de ma stratégie, de mon ravitaillement et des derniers jours." />}

@@ -1,5 +1,6 @@
 import { EnduranceCard } from './Endurance/EnduranceCard'
 import { RecoveryHeartRateCard } from './RecoveryHeartRate/RecoveryHeartRateCard'
+import { PredictionsCard } from './Predictions/PredictionsCard'
 import { LoadMonitoringCard } from './LoadMonitoring/LoadMonitoringCard'
 import { FormProjectionCard } from './FormProjection/FormProjectionCard'
 import { FeelingLoadCard } from './FeelingLoad/FeelingLoadCard'
@@ -331,6 +332,8 @@ export function HealthPage({
             <EnduranceCard key={`endurance-${refreshKey}`} />
 
             <RecoveryHeartRateCard key={`recuperation-${refreshKey}`} />
+
+            <PredictionsCard key={`predictions-${refreshKey}`} />
 
             <LongTermTrends key={`tendances-${refreshKey}`} />
 

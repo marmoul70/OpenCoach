@@ -22,7 +22,7 @@ export type Guide = {
 export type GuideKey =
   | 'readiness' | 'hrv' | 'resting_hr' | 'sleep' | 'stress' | 'ctl' | 'atl' | 'form'
   | 'load_ratio' | 'form_projection' | 'endurance' | 'recovery_hr' | 'feeling_load'
-  | 'device_fitness' | 'trends'
+  | 'device_fitness' | 'trends' | 'predictions'
 
 export const GUIDES: Record<GuideKey, Guide> = {
   readiness: {
@@ -171,6 +171,17 @@ export const GUIDES: Record<GuideKey, Guide> = {
     good: ['Notes stables même pendant les semaines chargées.'],
     watch: ['Énergie ou bien-être en baisse sur 5 jours alors que la charge a monté de 20 % ou plus.'],
     todo: ['Note ton ressenti chaque jour : c’est la mesure la plus fiable, et le coach la prend en compte.'],
+  },
+  predictions: {
+    title: 'Tes temps prédits',
+    what: 'Le temps que ta montre pense que tu ferais aujourd’hui sur 5 km, 10 km, semi et marathon, relevé chaque jour.',
+    read: [
+      'Regarde la tendance sur plusieurs semaines, pas l’écart d’un jour.',
+      'La montre suppose un entraînement adapté à la distance et une course à plat dans de bonnes conditions : en trail, c’est un repère de forme, pas un objectif.',
+    ],
+    good: ['Des temps qui baissent doucement pendant une préparation.'],
+    watch: ['Des temps qui remontent plusieurs semaines de suite sans coupure ni période plus légère.'],
+    todo: ['Les séances rapides (seuil, VMA) font le plus bouger les prédictions. Le coach se sert de ton historique pour estimer tes courses, pas de ces chiffres.'],
   },
   device_fitness: {
     title: 'Forme de ta montre',

@@ -26,6 +26,7 @@ REQUIRED_TOOLS = {
     "querySleepHrv": "VFC",
     "queryStressTimeSeries": "courbe de stress",
     "queryHealthCheckTimeSeries": "relevés de bien-être",
+    "queryPersonalRecords": "records de course",
     "queryEvoLab": "récupération, VO2max, seuil, prédictions et charge",
     # Séances envoyées à la montre
     "createScheduledWorkout": "envoi d'une séance",

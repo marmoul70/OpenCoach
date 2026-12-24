@@ -16,6 +16,9 @@ import { buildActivityMetrics } from './activityMetrics'
 import { AroundCard } from './AroundCard'
 import { CoachAnalysisCard } from './CoachAnalysisCard'
 import { ExportGpxButton } from './ExportGpxButton'
+import { heroFigures } from './heroFigures'
+import { reliefLine } from './activityShare'
+import { ShareActivityButton } from './ShareActivityButton'
 import { LinkedRaceCard } from './LinkedRaceCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { MissingDetailNotice } from './MissingDetailNotice'
@@ -24,6 +27,14 @@ interface Props {
   activity: ActivityRef
   onBack: () => void
   onNavigate: (activity: ActivityRef) => void
+}
+
+/** « Samedi 14 mars 2027 · 9 h 30 » : la ligne sous le nom de l'image à partager. */
+function shareDate(value: string): string {
+  const moment = new Date(value)
+  const day = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(moment)
+  const time = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit' }).format(moment).replace(':', ' h ')
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${time}`
 }
 
 export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
@@ -97,6 +108,17 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
         <div className="flex items-center gap-2">
           {!loading && detail && chart.some(point => point.latitude != null && point.longitude != null) && (
             <ExportGpxButton key={detail.id} activityId={detail.id} title={detail.name} />
+          )}
+          {/* Sans trace GPS, l'image n'aurait pas de carte : pas de bouton. */}
+          {!loading && detail && built && chart.some(point => point.latitude != null && point.longitude != null) && (
+            <ShareActivityButton
+              key={`share-${detail.id}`}
+              name={detail.name}
+              subtitle={shareDate(detail.start_at_local ?? detail.start_at)}
+              figures={heroFigures(built.metrics).main}
+              chart={chart}
+              extra={reliefLine(built.metrics)}
+            />
           )}
           <button
             type="button"

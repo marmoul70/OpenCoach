@@ -20,6 +20,12 @@ export interface CardContent {
   figures: ShareFigures
   profile: ProfilePoint[]
   weather: { when: string, line: string } | null
+  /** Ligne sous le nom (sortie : date et sport). */
+  subtitle?: string
+  /** Chiffres à la place de distance et dénivelés (sortie : distance, durée, allure, FC), quatre au plus. */
+  stats?: { label: string, value: string, unit: string }[]
+  /** Encadré du bas quand il n'y a pas de météo (sortie : dénivelés). */
+  extra?: { label: string, line: string }
   layerUrl: string
   attribution: string
 }
@@ -161,19 +167,30 @@ export async function drawShareCard(content: CardContent): Promise<Blob> {
   context.font = `800 54px ${font}`
   context.fillText(fit(context, content.name || 'Parcours', CARD_WIDTH - 112), 56, y)
 
-  // Chiffres : distance, puis dénivelés s'il y en a.
+  if (content.subtitle) {
+    y += 46
+    context.font = `600 28px ${font}`
+    context.fillStyle = 'rgba(255,255,255,0.7)'
+    context.fillText(fit(context, content.subtitle, CARD_WIDTH - 112), 56, y)
+  }
+
+  // Chiffres : distance, puis dénivelés s'il y en a (ou ceux donnés par la sortie).
   const { distanceKm, gain, loss } = content.figures
-  const figures: [string, string, string][] = [['Distance', distanceKm.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), 'km']]
-  if (gain != null && Math.round(gain) > 0) figures.push(['Dénivelé +', String(Math.round(gain)), 'm'])
-  if (loss != null && Math.round(loss) > 0) figures.push(['Dénivelé −', String(Math.round(loss)), 'm'])
+  const figures: [string, string, string][] = content.stats?.length
+    ? content.stats.slice(0, 4).map(stat => [stat.label, stat.value, stat.unit])
+    : [['Distance', distanceKm.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), 'km']]
+  if (!content.stats?.length && gain != null && Math.round(gain) > 0) figures.push(['Dénivelé +', String(Math.round(gain)), 'm'])
+  if (!content.stats?.length && loss != null && Math.round(loss) > 0) figures.push(['Dénivelé −', String(Math.round(loss)), 'm'])
   y += 58
-  const column = (CARD_WIDTH - 112) / 3
+  const columns = Math.max(3, figures.length)
+  const column = (CARD_WIDTH - 112) / columns
+  const valueSize = columns > 3 ? 54 : 64
   figures.forEach(([label, value, unit], index) => {
     const x = 56 + index * column
     context.font = `600 26px ${font}`
     context.fillStyle = 'rgba(255,255,255,0.62)'
     context.fillText(label, x, y)
-    context.font = `800 64px ${font}`
+    context.font = `800 ${valueSize}px ${font}`
     context.fillStyle = '#ffffff'
     context.fillText(value, x, y + 70)
     const valueWidth = context.measureText(value).width
@@ -186,19 +203,20 @@ export async function drawShareCard(content: CardContent): Promise<Blob> {
   if (drawProfile(context, content.profile, y, 88)) y += 108
   else y += 12
 
-  if (content.weather) {
+  const box = content.weather ? { label: `Météo ${content.weather.when}`, line: content.weather.line } : content.extra
+  if (box) {
     context.fillStyle = 'rgba(255,255,255,0.08)'
     context.beginPath()
     context.roundRect(56, y, CARD_WIDTH - 112, 72, 18)
     context.fill()
     context.font = `700 28px ${font}`
     context.fillStyle = COBALT_LIGHT
-    const when = `Météo ${content.weather.when}`
+    const when = box.label
     context.fillText(when, 80, y + 46)
     const whenWidth = context.measureText(when).width
     context.font = `600 28px ${font}`
     context.fillStyle = '#ffffff'
-    context.fillText(fit(context, content.weather.line, CARD_WIDTH - 112 - whenWidth - 72), 80 + whenWidth + 24, y + 46)
+    context.fillText(fit(context, box.line, CARD_WIDTH - 112 - whenWidth - 72), 80 + whenWidth + 24, y + 46)
   }
 
   context.font = `800 28px ${font}`

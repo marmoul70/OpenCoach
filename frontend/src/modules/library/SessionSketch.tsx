@@ -1,6 +1,6 @@
 /** Dessin d'une séance de course (barres) ou icône de la famille pour le reste. */
 
-import { Dumbbell, Flame, Footprints, PersonStanding, StretchHorizontal, Wind, type LucideIcon } from 'lucide-react'
+import { Dumbbell, Flame, Footprints, Gauge, PersonStanding, StretchHorizontal, Wind, type LucideIcon } from 'lucide-react'
 
 import { sketchFromExample } from './sessionSketch'
 
@@ -14,6 +14,7 @@ const FAMILY_ICONS: Record<string, LucideIcon> = {
   drills: Footprints,
   proprioception: PersonStanding,
   breathing: Wind,
+  tests: Gauge,
 }
 
 const WIDTH = 64

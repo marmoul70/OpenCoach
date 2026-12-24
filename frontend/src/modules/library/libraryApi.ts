@@ -20,6 +20,8 @@ export interface LibrarySession {
   start_note?: string | null
   /** Comment courir le travail. */
   effort?: string | null
+  /** Test de terrain : programmable depuis la bibliothèque. */
+  field_test?: string | null
 }
 
 export type SessionPreference = 'favorite' | 'avoid'

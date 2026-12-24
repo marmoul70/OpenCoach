@@ -14,6 +14,8 @@ FEEL_GUIDED_SESSION_TYPES = frozenset(
         "uphill_strength_endurance",
         "downhill_specificity",
         "pre_race_activation",
+        # Test de terrain : effort maximal ou au seuil, sans allure imposée.
+        "physiological_test",
     }
 )
 

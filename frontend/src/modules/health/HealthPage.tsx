@@ -2,6 +2,7 @@ import { EnduranceCard } from './Endurance/EnduranceCard'
 import { RecoveryHeartRateCard } from './RecoveryHeartRate/RecoveryHeartRateCard'
 import { PredictionsCard } from './Predictions/PredictionsCard'
 import { CorosRecordsCard } from './CorosRecords/CorosRecordsCard'
+import { SleepNightCard } from './SleepNight/SleepNightCard'
 import { LoadMonitoringCard } from './LoadMonitoring/LoadMonitoringCard'
 import { FormProjectionCard } from './FormProjection/FormProjectionCard'
 import { FeelingLoadCard } from './FeelingLoad/FeelingLoadCard'
@@ -359,6 +360,8 @@ export function HealthPage({
                         <span className="rounded-lg bg-[var(--oc-surface-muted)] px-2.5 py-1">{selectedWindow.recorded_days}/{selectedWindow.days} jours couverts</span>
                       </div>
                     </div>
+
+                    {selectedSection === 'sleep' && <SleepNightCard />}
 
                     <section>
                       <h3 className="mb-2 text-sm font-semibold text-[var(--oc-text)]">Comment lire tes chiffres</h3>

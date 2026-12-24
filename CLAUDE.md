@@ -1411,6 +1411,11 @@ bash ./scripts/maintenance/shellcheck.sh
    fois, choix gardé dans `opencoach.health.timesView`). Aujourd'hui : durées du jour « 45′ », « 1h20 » (`today/dayMinutes.ts`). Tes tailles
    par marque : chaussures et vêtements seulement.
 
+183. ✅ Relecture de la 1.84.0 (version 1.84.1) : raccourcis de Forme, « Tes temps », durées « 1h20 » (36 px de colonne à 360 px : tient) et pages
+   Aujourd'hui, Forme, Matériel contrôlés en 360/390/1280 px sans débordement ; remarque sur la nuit essayée sur 14 vraies nuits (une seule
+   signalée : la règle ne se déclenche pas à tort). Vérification des sauvegardes : base copiée en flux (plus 100 Mo en mémoire), manifeste
+   qui n'est pas un objet refusé proprement.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

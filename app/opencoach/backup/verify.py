@@ -8,6 +8,7 @@ présentes. Rien n'est écrit ailleurs qu'un dossier temporaire effacé aussitô
 from __future__ import annotations
 
 import json
+import shutil
 import sqlite3
 import tempfile
 import zipfile
@@ -38,12 +39,16 @@ def verify_backup(path: Path) -> VerifiedBackup:
             if "manifest.json" not in names:
                 raise BackupVerificationError("manifeste absent")
             manifest = json.loads(archive.read("manifest.json"))
-            database_name = manifest.get("database") or "opencoach.db"
+            if not isinstance(manifest, dict):
+                raise BackupVerificationError("manifeste illisible")
+            database_name = str(manifest.get("database") or "opencoach.db")
             if database_name not in names:
                 raise BackupVerificationError("base absente de l'archive")
             with tempfile.TemporaryDirectory(prefix="opencoach-verify-") as raw:
                 database = Path(raw) / "opencoach.db"
-                database.write_bytes(archive.read(database_name))
+                # Copie en flux : la base fait près de 100 Mo, inutile de la garder en mémoire.
+                with archive.open(database_name) as source, database.open("wb") as target:
+                    shutil.copyfileobj(source, target, 1024 * 1024)
                 return _check_database(database)
     except zipfile.BadZipFile as exc:
         raise BackupVerificationError("archive ZIP illisible") from exc

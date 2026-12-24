@@ -58,3 +58,17 @@ def test_vraie_sauvegarde_du_service(tmp_path, monkeypatch):
     connection.close()
     service = BackupService(backup_directory=tmp_path / "backups", database_url=f"sqlite:///{source}")
     assert verify_backup(service.create_backup().path).activities == 0
+
+
+def test_manifeste_qui_n_est_pas_un_objet(tmp_path):
+    import zipfile
+
+    import pytest
+
+    from opencoach.backup.verify import BackupVerificationError, verify_backup
+
+    path = tmp_path / "opencoach-x.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("manifest.json", "[1, 2]")
+    with pytest.raises(BackupVerificationError, match="manifeste illisible"):
+        verify_backup(path)

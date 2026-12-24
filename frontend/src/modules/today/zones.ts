@@ -58,16 +58,39 @@ export function parseZoneLabel(
 }
 
 
-/** Renforcement : ni allure ni zone cardiaque, dessiné en gris partout (Plan, Aujourd'hui, page de la séance). */
-export function isStrengthSession(session: { type?: string, sportType?: string }): boolean {
-  return (session.type ?? '').startsWith('strength') || /strength|renfo/i.test(session.sportType ?? '')
+const NON_CARDIO_TYPES = /^(strength|mobility|proprio|gym)/
+const NON_CARDIO_SPORTS = /strength|renfo|muscu|weight|yoga|pilates|stretch|étirement|souplesse|mobilit|proprio|hybride|hybrid/i
+
+/**
+ * Séance qui ne travaille pas le cardio (renfo, muscu, proprio, souplesse, yoga…) : ni allure ni zone
+ * cardiaque, dessinée en gris partout (Plan, Aujourd'hui, Coach, page de la séance), une case par série.
+ */
+export function isNonCardioSession(session: { type?: string, sportType?: string }): boolean {
+  return NON_CARDIO_TYPES.test(session.type ?? '') || NON_CARDIO_SPORTS.test(session.sportType ?? '')
 }
 
-export const STRENGTH_COLOR = 'var(--oc-neutral-mark)'
+/**
+ * Séries prévues, exercice par exercice, lues dans la consigne (« 1) Squat 3 × 8; 2) … » → [3, …]).
+ * Vide si la séance n'a pas d'exercices détaillés (yoga, séance ajoutée à la main).
+ */
+export function seriesOf(session: { description?: string, prescription?: Record<string, unknown> }): number[] {
+  const structure = session.prescription?.work_structure as { description?: unknown } | null | undefined
+  const text = typeof structure?.description === 'string' ? structure.description : session.description ?? ''
+  const list = text.split(/Exercices\s*:/)[1]
+  if (!list) return []
+  const series: number[] = []
+  for (const item of list.split(/(?:^|[;\n])\s*\d+\)\s*/).slice(1)) {
+    const count = /(\d+)\s*×/.exec(item)
+    if (count) series.push(Math.min(10, Number(count[1])))
+  }
+  return series
+}
 
-/** Couleur d'une séance : celle de sa zone, gris pour le renforcement. */
+export const NON_CARDIO_COLOR = 'var(--oc-neutral-mark)'
+
+/** Couleur d'une séance : celle de sa zone, gris pour une séance sans cardio. */
 export function sessionColor(session: Pick<TrainingSession, 'heartRateZone' | 'intensity' | 'type' | 'sportType'>): string {
-  return isStrengthSession(session) ? STRENGTH_COLOR : zoneColor(sessionZone(session))
+  return isNonCardioSession(session) ? NON_CARDIO_COLOR : zoneColor(sessionZone(session))
 }
 
 export function sessionZone(

@@ -6,6 +6,7 @@ import { useMemo, type ReactNode } from 'react'
 import { CardWatermark } from '../../../components/ui/CardWatermark'
 import type { ActivityDetailResponse } from '../../../core/activities'
 import { ZoneBar } from '../../today/parts'
+import { isNonCardioSession } from '../../today/zones'
 import { formatTrainingIntensity } from '../intensity'
 import { readableMinutes } from '../plan/weekLoad'
 import { IntervalsSyncStatus } from '../IntervalsSyncStatus'
@@ -46,7 +47,7 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
     { label: 'Distance', value: session.distanceKm !== undefined ? `${formatNumber(session.distanceKm)} km` : estimated ? `≈ ${estimated}` : null },
     { label: 'Dénivelé', value: session.elevationGainM !== undefined ? `+${Math.round(session.elevationGainM)} m` : null },
     { label: 'Intensité', value: session.type === 'supplementary' || session.type.startsWith('strength') ? null : session.intensity ? formatTrainingIntensity(session.intensity) : formatSessionType(session.type) },
-    { label: 'Zone FC', value: session.heartRateZone && !session.type.startsWith('strength') ? heroZone(formatHeartRateZone(session.heartRateZone).replace(/^FC /, '').replace(/\s*:\s*/, ' · ')) : null },
+    { label: 'Zone FC', value: session.heartRateZone && !isNonCardioSession(session) ? heroZone(formatHeartRateZone(session.heartRateZone).replace(/^FC /, '').replace(/\s*:\s*/, ' · ')) : null },
   ].filter(metric => metric.value)
 
   return (

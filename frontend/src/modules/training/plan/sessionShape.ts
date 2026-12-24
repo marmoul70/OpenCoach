@@ -5,7 +5,7 @@
  */
 
 import { formatPace } from '../../activities/ActivityStreams/format'
-import { sessionZone, sessionZoneSegments, type ZoneSegment } from '../../today/zones'
+import { isNonCardioSession, sessionZone, sessionZoneSegments, type ZoneSegment } from '../../today/zones'
 import type { TrainingSession } from '../types'
 
 import { formatMinutes } from './weekLoad'
@@ -189,8 +189,8 @@ export function sessionMeta(session: TrainingSession): string {
   return [
     session.durationMinutes ? formatMinutes(session.durationMinutes) : null,
     session.distanceKm !== undefined ? `${session.distanceKm.toLocaleString('fr-FR', { maximumFractionDigits: 1 })}\u00a0km` : null,
-    // Renforcement : la zone cardiaque ne veut rien dire.
-    session.type.startsWith('strength') ? null : `Z${sessionZone(session)}`,
+    // Sans cardio : la zone cardiaque ne veut rien dire.
+    isNonCardioSession(session) ? null : `Z${sessionZone(session)}`,
     session.elevationGainM ? `D+\u00a0${Math.round(session.elevationGainM)}\u00a0m` : null,
   ].filter(Boolean).join('\u00a0· ')
 }

@@ -19,9 +19,9 @@ describe('chiffres du haut de page', () => {
 
 describe('renforcement dessiné pareil partout', () => {
   it('gris, sans zone', async () => {
-    const { sessionColor, STRENGTH_COLOR } = await import('../../today/zones')
-    expect(sessionColor({ type: 'strength_lower_body', sportType: 'Strength', intensity: 'hard', heartRateZone: undefined } as never)).toBe(STRENGTH_COLOR)
-    expect(sessionColor({ type: 'threshold', sportType: 'Run', intensity: 'hard', heartRateZone: 'Z4: 163–170 bpm' } as never)).not.toBe(STRENGTH_COLOR)
+    const { sessionColor, NON_CARDIO_COLOR } = await import('../../today/zones')
+    expect(sessionColor({ type: 'strength_lower_body', sportType: 'Strength', intensity: 'hard', heartRateZone: undefined } as never)).toBe(NON_CARDIO_COLOR)
+    expect(sessionColor({ type: 'threshold', sportType: 'Run', intensity: 'hard', heartRateZone: 'Z4: 163–170 bpm' } as never)).not.toBe(NON_CARDIO_COLOR)
   })
 })
 

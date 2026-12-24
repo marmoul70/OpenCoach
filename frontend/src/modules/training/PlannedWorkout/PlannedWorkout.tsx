@@ -7,7 +7,7 @@
 import { AlertTriangle, Droplet, Lightbulb, Watch } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-import { sessionZone } from '../../today/zones'
+import { isNonCardioSession, sessionZone } from '../../today/zones'
 import { SessionProfile } from '../plan/SessionProfile'
 import { profileSegments, profileTimes } from '../plan/sessionShape'
 import type { SessionBrief, SessionGuidance } from '../sessionGuidanceApi'
@@ -45,6 +45,7 @@ export function PlannedWorkout({ session, guidance, start, drills }: {
               <StepList
                 guidance={guidance}
                 zone={sessionZone(session)}
+                neutral={isNonCardioSession(session)}
                 onWatch={session.corosSyncStatus === 'synced'}
                 title={session.title}
                 afterWarmup={drills}

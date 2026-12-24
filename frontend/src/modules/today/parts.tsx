@@ -27,6 +27,7 @@ import type {
   Race,
 } from '../races/types'
 
+import { SeriesBlocks } from './SeriesBlocks'
 import {
   formatTrainingIntensity,
 } from '../training/intensity'
@@ -53,9 +54,8 @@ import {
 import {
   sessionZoneSegments,
   zoneColor,
-  isStrengthSession,
+  isNonCardioSession,
   sessionColor,
-  STRENGTH_COLOR,
   readableZone,
 } from './zones'
 
@@ -381,8 +381,8 @@ function sessionMeta(
     parts.push(`D+ ${session.elevationGainM} m`)
   }
 
-  // Renforcement : ni zone ni intensité, comme dans le Plan.
-  const effort = isStrengthSession(session)
+  // Sans cardio : ni zone ni intensité, comme dans le Plan.
+  const effort = isNonCardioSession(session)
     ? null
     // « Z4: 163–170 bpm » enregistré → « Z4 · 163–170 bpm », comme ailleurs.
     : readableZone(session.heartRateZone) ?? formatTrainingIntensity(session.intensity)
@@ -397,20 +397,12 @@ export function ZoneBar({
 }: {
   session: TrainingSession
 }) {
-  // Renforcement : des séries, en gris, sans zone.
-  const segments = isStrengthSession(session)
+  // Sans cardio : une case grise par série, comme dans le Plan.
+  const segments = isNonCardioSession(session)
     ? null
     : sessionZoneSegments(session)
 
-  if (!segments) {
-    return (
-      <div role="img" aria-label="Séance de renforcement : des séries" className="flex h-2.5 gap-[3px]">
-        {[0, 1, 2, 3, 4].map(index => (
-          <span key={index} className="h-full flex-1 rounded-full" style={{ background: STRENGTH_COLOR }} />
-        ))}
-      </div>
-    )
-  }
+  if (!segments) return <SeriesBlocks session={session} size={10} />
 
   return (
     <div

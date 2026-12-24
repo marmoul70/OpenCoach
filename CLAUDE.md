@@ -1268,6 +1268,11 @@ bash ./scripts/maintenance/shellcheck.sh
    couleurs normales ; le balisage n'est pas grisé. 1.70.5 (demande de l'athlète) : même fond gris sous les traces OSM (classe `oc-traces-on`, une classe par
    calque pour qu'en retirer un ne rende pas les couleurs quand l'autre reste affiché).
 
+159. ✅ Séances sans cardio dessinées pareil partout (version 1.70.6, demande de l'athlète) : `isNonCardioSession` (`today/zones.ts`, ex-`isStrengthSession`) =
+   renfo, muscu, proprio, souplesse, yoga, entraînement hybride (type ou sport), en gris, sans zone ni « Z2 ». **Une case grise par série**, regroupées par exercice,
+   lues dans la consigne (`seriesOf`), ou une barre grise sans exercices détaillés : `today/SeriesBlocks.tsx`, seul dessin utilisé par le Plan (`SessionProfile`),
+   Aujourd'hui et la page d'une séance (`ZoneBar`) ; étapes grises dans « Entraînement prévu » (`StepList neutral`) ; renfo gris dans le fil des activités.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

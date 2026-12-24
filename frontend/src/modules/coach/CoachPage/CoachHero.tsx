@@ -9,7 +9,7 @@ import { openSessionPage } from '../../training/sessionRoute'
 import type { TrainingSession } from '../../training/types'
 import type { CoachToday } from '../types'
 import { dayState, decisionHeadline, decisionSummary, levelLabel, levelTone } from './decisionText'
-import { isStrengthSession, readableZone } from '../../today/zones'
+import { isNonCardioSession, readableZone } from '../../today/zones'
 import { humanizeSessionType } from './utils'
 
 const RING: Record<string, string> = { good: '#a9bcff', warning: '#ffb27a', critical: '#ff9a8a' }
@@ -75,7 +75,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
               <SessionTile
                 kicker={sessionKicker}
                 title={`${session.title} · ${readableMinutes(session.durationMinutes)}`}
-                detail={[humanizeSessionType(session.type), isStrengthSession(session) ? null : readableZone(session.heartRateZone)].filter(Boolean).join(' · ')}
+                detail={[humanizeSessionType(session.type), isNonCardioSession(session) ? null : readableZone(session.heartRateZone)].filter(Boolean).join(' · ')}
                 done={session.status === 'skipped'}
                 onOpen={session.id ? () => openSessionPage(session.id ?? null) : undefined}
               />

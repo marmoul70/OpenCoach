@@ -12,12 +12,12 @@ import { MarkRaceButton } from './MarkRaceButton'
 import { raceTypeOf } from './raceType'
 
 const detail = {
-  id: 'a1', name: 'Trail des Crêtes', sport_type: 'Trail', start_at: '2026-05-17T06:00:00Z', start_at_local: '2026-05-17T08:00:00',
+  id: 'a1', name: 'Trail du matin', sport_type: 'Trail', start_at: '2026-05-17T06:00:00Z', start_at_local: '2026-05-17T08:00:00',
   distance_m: 34120, elevation_gain_m: 2140.4, race: null,
 } as unknown as ActivityDetailResponse
 
 describe('MarkRaceButton', () => {
-  beforeEach(() => { vi.clearAllMocks(); mocks.races = []; mocks.add.mockResolvedValue({ id: 'r1', name: 'Trail des Crêtes' }) })
+  beforeEach(() => { vi.clearAllMocks(); mocks.races = []; mocks.add.mockResolvedValue({ id: 'r1', name: 'Trail du matin' }) })
   afterEach(cleanup)
 
   it('crée la course terminée, associée à la sortie', async () => {
@@ -29,7 +29,7 @@ describe('MarkRaceButton', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter à mes courses' }))
     await waitFor(() => expect(onSaved).toHaveBeenCalled())
     expect(mocks.add).toHaveBeenCalledWith({
-      date: '2026-05-17', name: 'Trail des Crêtes', location: '', raceType: 'trail', priority: 'training', distanceKm: 34.1,
+      date: '2026-05-17', name: 'Trail du matin', location: '', raceType: 'trail', priority: 'training', distanceKm: 34.1,
       elevationGainM: 2140, targetTimeMinutes: 300, status: 'completed', ranking: 88, activityId: 'a1',
     })
   })

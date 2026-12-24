@@ -17,7 +17,7 @@ from opencoach.weather.models import HourlyWeather, WeatherForecast
 
 TODAY = date(2026, 12, 6)
 RACE = RaceSummary(
-    name="Trail des Crêtes",
+    name="Trail du matin",
     date=date(2027, 2, 6),
     priority="training",
     distance_km=42,
@@ -91,7 +91,7 @@ def test_long_run_gives_nutrition_totals_and_race_rehearsal() -> None:
     # Premier palier de l'entraînement de l'estomac : 50 g/h sur 2 h.
     assert "90 à 110 g de glucides" in nutrition
     assert "vise 50 g de glucides par heure" in nutrition
-    assert "Trail des Crêtes" in nutrition
+    assert "Trail du matin" in nutrition
     assert "Repères par défaut" in nutrition
     assert "finir en gardant de la marge" in advice["race"].message
     assert "Visé : 6 h" not in advice["race"].message

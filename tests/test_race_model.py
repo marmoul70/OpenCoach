@@ -40,7 +40,7 @@ def test_race_can_store_manual_abandon_result() -> None:
             15,
         ),
         name="Trail préparation",
-        location="Vosges",
+        location="Montagne",
         race_type="trail",
         priority="training",
         distance_km=50.0,

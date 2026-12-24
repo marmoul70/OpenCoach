@@ -481,7 +481,7 @@ def test_races_api_warns_for_short_horizon_without_planner_exception() -> None:
         json={
             "date": (date.today() + timedelta(days=30)).isoformat(),
             "name": "Trail trop proche",
-            "location": "Vosges",
+            "location": "Montagne",
             "race_type": "trail",
             "priority": "primary",
             "distance_km": 50.0,

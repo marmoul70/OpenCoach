@@ -125,13 +125,13 @@ describe('chemin jusqu’à la course', () => {
     ],
     races: [
       { name: 'Grande course', date: '2027-05-01', priority: 'primary' },
-      { name: 'Trail des Crêtes', date: '2027-01-24', priority: 'training' },
+      { name: 'Trail du matin', date: '2027-01-24', priority: 'training' },
     ],
   }
 
   it('s’arrête à la prochaine course et annonce les suivantes', () => {
     const road = raceRoad(trajectory, new Date(2027, 0, 7))
-    expect(road?.race.name).toBe('Trail des Crêtes')
+    expect(road?.race.name).toBe('Trail du matin')
     expect(road?.daysLeft).toBe(17)
     expect(road?.weeks.map(item => [item.label, item.load])).toEqual([['Travail', 1], ['Semaine allégée', 0.5], ['Semaine de course', 0.4]])
     expect(road?.weeks[0].detail).toBe('sortie longue 1\u00a0h\u00a050, D+\u00a0300\u00a0m')

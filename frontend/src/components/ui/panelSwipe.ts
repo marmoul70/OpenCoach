@@ -81,11 +81,17 @@ export function attachPanelSwipe(panel: HTMLElement, axis: SwipeAxis, onClose: (
     const speed = offset / Math.max(1, performance.now() - startTime)
     const close = offset > CLOSE_DISTANCE || speed > CLOSE_SPEED
     panel.style.transition = ''
-    panel.style.transform = ''
     dragging = false
     tracking = false
     offset = 0
-    if (close) onClose()
+    if (!close) {
+      panel.style.transform = ''
+      return
+    }
+    // Il part d'où le doigt l'a laissé ; s'il reste ouvert (fermeture refusée), il revient.
+    panel.style.transform = axis === 'x' ? 'translateX(100%)' : 'translateY(100%)'
+    onClose()
+    window.setTimeout(() => { panel.style.transform = '' }, 400)
   }
 
   panel.addEventListener('touchstart', start, { passive: true })

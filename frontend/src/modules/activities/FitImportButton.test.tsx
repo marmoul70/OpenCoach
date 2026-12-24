@@ -22,7 +22,7 @@ describe('FitImportButton', () => {
 
   it('importe le fichier choisi et prévient la page', async () => {
     const result = {
-      activity_id: 'a1', provider: 'fit', provider_activity_id: 'fit-abc', name: 'Trail des Crêtes',
+      activity_id: 'a1', provider: 'fit', provider_activity_id: 'fit-abc', name: 'Trail du matin',
       created: true, linked_race: true, message: 'Sortie importée.',
     }
     vi.mocked(api.importFitActivity).mockResolvedValue(result)

@@ -23,23 +23,23 @@ def _review(runs, previous=(), races=(), today=TODAY, year=2026, **options):
 
 
 def test_chiffres_regularite_et_temps_forts():
-    crete = _run(date(2026, 7, 11), km=61.5, dplus=2965, minutes=723, name="Trail des Crêtes")
+    crete = _run(date(2026, 7, 11), km=52.5, dplus=2410, minutes=640, name="Trail du matin")
     review = _review(
         _weekly(2026, 40) + [crete],
-        races=[SeasonRace(date(2026, 7, 11), "Trail des Crêtes", 61.5, 2965, 723)],
+        races=[SeasonRace(date(2026, 7, 11), "Trail du matin", 52.5, 2410, 640)],
         upcoming_races=1,
     )
-    assert (review.totals.count, review.totals.distance_km) == (41, 461.5)
+    assert (review.totals.count, review.totals.distance_km) == (41, 452.5)
     assert (review.active_weeks, review.longest_streak_weeks) == (40, 40)
     assert review.streak_start == date(2026, 1, 5) and review.streak_end == date(2026, 10, 5)
-    assert [item.value for item in review.records] == ["61,5 km", "2 965 m", "12 h 03"]
+    assert [item.value for item in review.records] == ["52,5 km", "2 410 m", "10 h 40"]
     assert "1 course." in review.headline
-    assert sum(month.distance_km for month in review.months) == 461.5
-    assert review.months[6].longest.name == "Trail des Crêtes"
+    assert sum(month.distance_km for month in review.months) == 452.5
+    assert review.months[6].longest.name == "Trail du matin"
     # Les semaines à venir sont présentes mais vides.
     assert len(review.weeks) == 53
     assert review.weeks[-1].distance_km is None
-    assert review.cumulative[-1] == 461.5
+    assert review.cumulative[-1] == 452.5
 
 
 def test_annee_en_cours_comparee_a_la_meme_date():

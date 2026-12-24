@@ -92,9 +92,9 @@ def test_register_keeps_account_when_welcome_email_fails(
     )
 
     payload = auth.RegisterRequest(
-        first_name="Sébastien",
+        first_name="Camille",
         last_name="Martin",
-        email="SEBASTIEN@example.com",
+        email="CAMILLE@example.com",
         pin="123456",
     )
 
@@ -108,7 +108,7 @@ def test_register_keeps_account_when_welcome_email_fails(
 
     assert (
         response.email
-        == "sebastien@example.com"
+        == "camille@example.com"
     )
 
     assert database.committed is True
@@ -116,8 +116,8 @@ def test_register_keeps_account_when_welcome_email_fails(
     assert database.closed is True
 
     assert mail_call == {
-        "recipient_email": "sebastien@example.com",
-        "first_name": "Sébastien",
+        "recipient_email": "camille@example.com",
+        "first_name": "Camille",
         "username": "mar123",
     }
 

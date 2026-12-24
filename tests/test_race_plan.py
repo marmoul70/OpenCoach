@@ -13,7 +13,7 @@ TODAY = date(2026, 12, 6)
 
 def race(**overrides) -> RacePlanInput:
     values = dict(
-        name="Trail des Crêtes",
+        name="Trail du matin",
         date=date(2027, 2, 6),
         priority="training",
         distance_km=42,

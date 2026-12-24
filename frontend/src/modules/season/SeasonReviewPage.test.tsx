@@ -5,7 +5,7 @@ import type { SeasonReview } from './seasonApi'
 import { evolution, heightAt, reliefFlags, reliefPoints, streakPeriod, weekLevels } from './seasonMath'
 
 const NAMES = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
-const record = { label: 'Plus longue sortie', value: '61,5 km', name: 'Trail des Crêtes', day: '2026-07-11', provider: 'coros', provider_activity_id: '42', profile: [300, 900, 500] }
+const record = { label: 'Plus longue sortie', value: '52,5 km', name: 'Trail du matin', day: '2026-07-11', provider: 'coros', provider_activity_id: '42', profile: [300, 900, 500] }
 const review: SeasonReview = {
   year: 2026,
   in_progress: true,
@@ -70,7 +70,7 @@ describe('SeasonReviewPage', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'mai : 140 km' }))
     const panel = screen.getByRole('dialog')
     expect(panel.textContent).toContain('40 km · +250 %')
-    fireEvent.click(within(panel).getByRole('button', { name: /Trail des Crêtes/ }))
+    fireEvent.click(within(panel).getByRole('button', { name: /Trail du matin/ }))
     expect(mocks.open).toHaveBeenCalledWith('/activities/coros/42')
   })
 

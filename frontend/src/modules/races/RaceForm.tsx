@@ -169,7 +169,7 @@ export function RaceForm({ race, open, onClose }: {
         <Preview draft={draft} />
 
         <Field label="Nom">
-          <input className={INPUT} value={draft.name} placeholder="Trail des Vosges" maxLength={160} required onChange={event => change({ name: event.target.value })} />
+          <input className={INPUT} value={draft.name} placeholder="Trail des Cimes" maxLength={160} required onChange={event => change({ name: event.target.value })} />
         </Field>
 
         <div role="group" aria-label="Type de course" className="grid grid-cols-4 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1">
@@ -196,7 +196,7 @@ export function RaceForm({ race, open, onClose }: {
         </div>
 
         <Field label="Lieu">
-          <input className={INPUT} value={draft.location} placeholder="Gérardmer" maxLength={120} required onChange={event => change({ location: event.target.value })} />
+          <input className={INPUT} value={draft.location} placeholder="Ville" maxLength={120} required onChange={event => change({ location: event.target.value })} />
         </Field>
 
         <div className="grid grid-cols-2 gap-3">

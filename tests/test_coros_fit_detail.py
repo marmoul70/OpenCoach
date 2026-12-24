@@ -19,7 +19,7 @@ from opencoach.database.models import (
 )
 from opencoach.database.repositories import SqlActivityDetailRepository
 from opencoach.integrations.coros.errors import CorosMcpToolError
-from opencoach.integrations.coros.fit_detail import CorosFitError, parse_coros_fit
+from opencoach.integrations.coros.fit_detail import CorosFitError, read_coros_fit
 from opencoach.services.coros_activity_details import (
     FAILURES_KEY,
     MAX_ATTEMPTS,
@@ -52,7 +52,7 @@ def _sample_fit() -> bytes:
 
 
 def test_le_fit_donne_flux_et_tours():
-    detail = parse_coros_fit(_sample_fit(), "482")
+    detail = read_coros_fit(_sample_fit(), "482")[0]
 
     streams = detail.streams
     assert streams.available_types == (
@@ -79,11 +79,11 @@ def test_le_fit_donne_flux_et_tours():
 
 def test_un_fichier_illisible_est_signale():
     with pytest.raises(CorosFitError):
-        parse_coros_fit(b"pas un fit", "482")
+        read_coros_fit(b"pas un fit", "482")
 
 
 def test_vue_detaillee_zones_et_courbe():
-    detail = parse_coros_fit(_sample_fit(), "482")
+    detail = read_coros_fit(_sample_fit(), "482")[0]
     zones = {"z1": {"max_bpm": 130}, "z2": {"max_bpm": 145}, "z3": {"max_bpm": 155}}
 
     view = build_activity_detail_view(detail, zones)
@@ -105,7 +105,7 @@ def test_vue_detaillee_zones_et_courbe():
 
 def test_vue_sans_detail_ni_zones():
     assert build_activity_detail_view(None, {})["available"] is False
-    detail = parse_coros_fit(_sample_fit(), "482")
+    detail = read_coros_fit(_sample_fit(), "482")[0]
     assert build_activity_detail_view(detail, {})["heart_rate_zones"] == []
 
 

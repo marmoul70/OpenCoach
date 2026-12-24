@@ -25,7 +25,7 @@ const debrief: RaceDebrief = {
   highlights: ['Le départ était sans doute trop rapide.'],
   recovery: { easy_days: 4, intensity_from: '2027-02-11', items: ['J+1 et J+2 : repos.'] },
   next_race: {
-    id: 'race-2', name: 'Trail des reculées', date: '2027-04-04',
+    id: 'race-2', name: 'Trail du lac', date: '2027-04-04',
     estimated_time_min_minutes: 300, estimated_time_max_minutes: 340, target_time_minutes: null, verdict: null,
   },
 }
@@ -52,7 +52,7 @@ describe('RaceDebriefSection', () => {
     expect(screen.getByText('+30 % (prévu +5 %)')).toBeTruthy()
     expect(screen.getByText('Récupération : 4 jours faciles')).toBeTruthy()
     expect(screen.getByText(/jeudi 11 février/)).toBeTruthy()
-    expect(screen.getByText('Trail des reculées')).toBeTruthy()
+    expect(screen.getByText('Trail du lac')).toBeTruthy()
     expect(screen.getByText(/5 h à 5 h 40/)).toBeTruthy()
     expect(String(vi.mocked(fetch).mock.calls[0][0])).toBe('/api/races/race-1/debrief')
   })

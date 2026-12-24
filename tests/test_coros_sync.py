@@ -4,8 +4,8 @@ from opencoach.integrations.coros.sync import (
     CorosImportService,
     _build_tool_arguments,
     _upsert_activity_snapshot,
+    months_ago,
     rebuild_coros_activities_from_snapshots,
-    six_months_ago,
 )
 
 
@@ -57,7 +57,7 @@ class FakeDb:
 
 
 def test_six_month_window_handles_month_end():
-    assert six_months_ago(date(2026, 8, 31)) == date(2026, 2, 28)
+    assert months_ago(date(2026, 8, 31), 6) == date(2026, 2, 28)
 
 
 def test_importer_stores_each_sleep_day_idempotently_by_upsert_key():

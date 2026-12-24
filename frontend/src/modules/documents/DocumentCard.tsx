@@ -4,7 +4,7 @@
  */
 
 import { CircleAlert, Download, IdCard, Pencil, Phone, Siren, Trash2, Upload, BadgeCheck, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import type { ActionMenuItem } from '../../components/ui/ActionMenu'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -31,13 +31,13 @@ export function DocumentCard({ kind, document, identityTypes, onChange }: {
   const { toast } = useToast()
   const [editing, setEditing] = useState(false)
   const [confirm, setConfirm] = useState(false)
-  const [side, setSide] = useState<FileSide>('front')
-  const picker = useFilePicker(file => uploadDocumentFile(kind, side, file), onChange)
+  // Côté choisi lu au moment de l'envoi : le sélecteur s'ouvre tout de suite (Safari refuse un sélecteur ouvert en différé).
+  const side = useRef<FileSide>('front')
+  const picker = useFilePicker(file => uploadDocumentFile(kind, side.current, file), onChange)
   const files = document?.files ?? []
   const pick = (target: FileSide) => {
-    setSide(target)
-    // Laisse React poser le côté choisi avant d'ouvrir le sélecteur.
-    window.setTimeout(picker.pick, 0)
+    side.current = target
+    picker.pick()
   }
   const fail = (reason: unknown) => toast({ type: 'error', title: 'Action impossible', message: reason instanceof Error ? reason.message : undefined })
 

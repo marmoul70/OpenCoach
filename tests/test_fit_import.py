@@ -11,7 +11,7 @@ from sqlalchemy.pool import StaticPool
 from coros_fit_builder import build_fit
 from opencoach.database.base import Base
 from opencoach.database.models import Activity, ActivityStream, AthleteProfile, Race, User
-from opencoach.services.fit_import import import_fit_activity
+from opencoach.services.fit_import import import_activity_file
 
 START = datetime(2026, 11, 29, 8, 30, tzinfo=timezone.utc)
 
@@ -35,11 +35,11 @@ def _db():
 def test_import_creates_activity_with_detail_and_reuses_duplicates():
     db, profile = _db()
 
-    result = import_fit_activity(db, profile.id, _fit(), file_name="Trail des Crêtes.fit")
+    result = import_activity_file(db, profile.id, _fit(), file_name="Trail du matin.fit")
     activity = result.activity
     assert result.created is True
     assert activity.provider == "fit"
-    assert activity.name == "Trail des Crêtes"
+    assert activity.name == "Trail du matin"
     assert activity.start_at == START.replace(tzinfo=None)
     assert activity.start_at_local == datetime(2026, 11, 29, 9, 30)
     assert activity.sport_type == "Trail"  # nom contenant « trail »
@@ -49,7 +49,7 @@ def test_import_creates_activity_with_detail_and_reuses_duplicates():
     streams = db.scalars(select(ActivityStream.stream_type).where(ActivityStream.activity_id == activity.id)).all()
     assert {"heartrate", "distance", "time"} <= set(streams)
 
-    again = import_fit_activity(db, profile.id, _fit(), file_name="copie.fit")
+    again = import_activity_file(db, profile.id, _fit(), file_name="copie.fit")
     assert again.created is False
     assert again.activity.id == activity.id
     assert len(db.scalars(select(Activity)).all()) == 1
@@ -62,7 +62,7 @@ def test_api_imports_and_links_race():
 
     db, profile = _db()
     race = Race(
-        athlete_profile_id=profile.id, date=date(2026, 11, 29), name="Trail des Crêtes", location="Vosges",
+        athlete_profile_id=profile.id, date=date(2026, 11, 29), name="Trail du matin", location="Montagne",
         race_type="trail", priority="A", distance_km=3.6, status="completed",
     )
     db.add(race)
@@ -89,7 +89,7 @@ def test_api_change_le_sport_et_limite_la_liste_a_la_periode():
     from opencoach.database.session import get_db
 
     db, profile = _db()
-    activity = import_fit_activity(db, profile.id, _fit(), file_name="ski.fit").activity
+    activity = import_activity_file(db, profile.id, _fit(), file_name="ski.fit").activity
     app = create_app()
     app.dependency_overrides[get_db] = lambda: db
     app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile.id
@@ -146,13 +146,13 @@ def test_fichier_complete_une_sortie_coros_sans_detail():
 def test_import_general_complete_la_sortie_existante():
     db, profile = _db()
     activity = _coros_activity(db, profile)
-    result = import_fit_activity(db, profile.id, _fit(), file_name="trail.fit")
+    result = import_activity_file(db, profile.id, _fit(), file_name="trail.fit")
     assert result.created is False and result.activity.id == activity.id
     assert {"heartrate", "distance"} <= _streams(db, activity)
     # Distance trop différente : même heure mais pas la même sortie, rien n'est ajouté.
     db2, profile2 = _db()
     far = _coros_activity(db2, profile2, distance_m=20000.0)
-    import_fit_activity(db2, profile2.id, _fit())
+    import_activity_file(db2, profile2.id, _fit())
     assert _streams(db2, far) == set()
 
 

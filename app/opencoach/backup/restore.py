@@ -3,6 +3,8 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import threading
 import zipfile
@@ -32,6 +34,56 @@ MAX_BACKUP_SIZE_BYTES = (
 
 
 _RESTORE_LOCK = threading.Lock()
+
+MIGRATIONS_DIRECTORY = Path(__file__).resolve().parents[1] / "database" / "migrations"
+
+# Une mise à niveau doit finir avant que nginx n'abandonne la requête (270 s).
+UPGRADE_TIMEOUT_SECONDS = 240
+
+
+def is_older_revision(imported_revision: str, target_revision: str) -> bool:
+    """Vrai si ``imported_revision`` précède ``target_revision`` dans les migrations connues."""
+
+    from alembic.script import ScriptDirectory
+
+    script = ScriptDirectory(str(MIGRATIONS_DIRECTORY))
+    try:
+        if script.get_revision(imported_revision) is None:
+            return False
+        # Échoue si la révision importée n'est pas un ancêtre de la cible.
+        list(script.iterate_revisions(target_revision, imported_revision))
+    except Exception:  # noqa: BLE001 - révision inconnue ou d'une autre branche
+        return False
+    return True
+
+
+def upgrade_imported_database(path: Path, *, imported_revision: str, target_revision: str) -> None:
+    """Applique les migrations manquantes à la copie temporaire d'une sauvegarde."""
+
+    if not is_older_revision(imported_revision, target_revision):
+        raise ValueError(
+            "Cette sauvegarde vient d'une version plus récente d'OpenCoach "
+            f"(base {imported_revision}). Mets d'abord OpenCoach à jour, puis recommence."
+        )
+    environment = {**os.environ, "OPENCOACH_DATABASE_URL": f"sqlite:///{path}"}
+    try:
+        completed = subprocess.run(
+            [sys.executable, "-m", "alembic", "-c", str(PROJECT_ROOT / "alembic.ini"), "upgrade", target_revision],
+            cwd=PROJECT_ROOT,
+            env=environment,
+            capture_output=True,
+            text=True,
+            timeout=UPGRADE_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("La mise à niveau de la sauvegarde prend trop de temps.") from exc
+    if completed.returncode != 0:
+        lines = [line for line in (completed.stderr or "").splitlines() if line.strip()]
+        raise ValueError(
+            "La mise à niveau de la sauvegarde a échoué"
+            + (f" : {lines[-1][:200]}" if lines else ".")
+        )
 
 
 @dataclass(
@@ -153,14 +205,13 @@ class BackupRestoreService:
                 )
             )
 
-            if (
-                imported_revision
-                != current_revision
-            ):
-                raise ValueError(
-                    "Version de base incompatible : "
-                    f"backup={imported_revision}, "
-                    f"OpenCoach={current_revision}."
+            if imported_revision != current_revision:
+                # Sauvegarde d'une version plus ancienne : sa copie temporaire est
+                # mise à niveau avant d'être mise en place (réinstallation facile).
+                upgrade_imported_database(
+                    imported_database,
+                    imported_revision=imported_revision,
+                    target_revision=current_revision,
                 )
 
             safety_backup = (

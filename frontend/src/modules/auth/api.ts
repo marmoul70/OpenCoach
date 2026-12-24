@@ -476,10 +476,29 @@ export async function restoreInitialBackup(file: File): Promise<void> {
     throw new Error(message)
   }
 
-  // Le backend redémarre si le ZIP contient un .env.
-  // On attend son retour avant de recharger l'interface.
-  await new Promise(resolve => window.setTimeout(resolve, 1800))
-  const deadline = Date.now() + 30000
+  let environmentRestored = true
+  try {
+    const data = await response.json() as { environment_restored?: boolean }
+    environmentRestored = data.environment_restored !== false
+  } catch {
+    // Réponse illisible : on attend le redémarrage par prudence.
+  }
+  if (!environmentRestored) return
+
+  // Le serveur redémarre pour relire les clés restaurées : on attend qu'il s'arrête
+  // (sinon l'ancien processus répondrait encore), puis qu'il revienne.
+  const sleep = (ms: number) => new Promise(resolve => window.setTimeout(resolve, ms))
+  const stopDeadline = Date.now() + 10000
+  while (Date.now() < stopDeadline) {
+    await sleep(700)
+    try {
+      const probe = await fetch('/api/health/ready', { credentials: 'same-origin', cache: 'no-store' })
+      if (!probe.ok) break
+    } catch {
+      break
+    }
+  }
+  const deadline = Date.now() + 45000
   while (Date.now() < deadline) {
     try {
       const ready = await fetch('/api/health/ready', {

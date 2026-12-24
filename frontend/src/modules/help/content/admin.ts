@@ -159,6 +159,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
           'Choisis une sauvegarde de la liste, ou « Importer » pour un fichier ZIP.',
           'Touche « Restaurer » et confirme. Les données actuelles sont remplacées, pour tous les comptes.',
           'Une sauvegarde de sécurité est créée juste avant.',
+          'Une sauvegarde faite avec une version plus ancienne d’OpenCoach est mise à niveau pendant la restauration. Une sauvegarde d’une version plus récente est refusée : mets d’abord OpenCoach à jour.',
         ],
       },
     ],

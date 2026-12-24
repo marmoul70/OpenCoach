@@ -1,3 +1,4 @@
+import { takeRestoredNotice } from './restoredNotice'
 import {
   KeyRound,
   LockKeyhole,
@@ -43,6 +44,8 @@ export function LoginPage({
   onAuthenticated,
   onCreateAccount,
 }: LoginPageProps) {
+  const [restored] = useState(takeRestoredNotice)
+
   const [
     username,
     setUsername,
@@ -216,6 +219,12 @@ export function LoginPage({
           </p>
         </div>
 
+        {restored && (
+          <p role="status" className="mb-3 rounded-[12px] bg-[var(--oc-accent-soft)] px-3 py-2 text-[14px] leading-snug text-[var(--oc-text)]">
+            Sauvegarde restaurée. Connecte-toi avec ton identifiant et ton PIN habituels.
+          </p>
+        )}
+
 
         <form
           onSubmit={
@@ -344,7 +353,7 @@ export function LoginPage({
                   )
                   setError(null)
                 }}
-                placeholder="ex. ys001"
+                placeholder="ex. mac126"
                 className="
                   min-w-0
                   flex-1

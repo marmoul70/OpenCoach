@@ -430,12 +430,15 @@ export function TodaySessionCard({
   sessions,
   decisions,
   loading,
+  emptyWeek = false,
   onOpenSession,
   onOpenPlan,
 }: {
   sessions: TrainingSession[]
   decisions: CoachSessionDecision[]
   loading: boolean
+  /** Aucune séance de la semaine : pas un jour de repos, un programme absent. */
+  emptyWeek?: boolean
   onOpenSession: (session: TrainingSession) => void
   onOpenPlan: () => void
 }) {
@@ -464,10 +467,10 @@ export function TodaySessionCard({
           </span>
           <div>
             <p className="text-[20px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
-              Jour de repos
+              {emptyWeek ? 'Rien de prévu cette semaine' : 'Jour de repos'}
             </p>
             <p className="text-[14px] text-[var(--oc-muted)]">
-              Récupère : c’est aussi là que tu progresses.
+              {emptyWeek ? 'Le programme se crée depuis le Plan.' : 'Récupère : c’est aussi là que tu progresses.'}
             </p>
           </div>
         </div>

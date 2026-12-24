@@ -20,8 +20,10 @@ import { SyncBadge } from '../sync/SyncBadge'
 const OUTDOOR_RUNS = new Set(['Run', 'TrailRun', 'Trail', 'Course extérieure'])
 const FRAME = 'oc-watermarked rounded-[14px] border border-[var(--oc-accent)] bg-[var(--oc-surface)] p-[18px] shadow-[0_0_0_1px_var(--oc-accent)]'
 
-export function TodayCard({ day, upcoming, mobility, proposals, onOpenSession, onAddSession, onChanged }: {
+export function TodayCard({ day, upcoming, mobility, proposals, emptyWeek = false, onOpenSession, onAddSession, onChanged }: {
   day: TrainingWeekDay
+  /** Aucune séance de la semaine : un programme absent, pas un jour de repos. */
+  emptyWeek?: boolean
   upcoming: TrainingWeekDay[]
   mobility: MobilityWeek | null
   proposals: PhysiologicalTestProposal[]
@@ -43,9 +45,9 @@ export function TodayCard({ day, upcoming, mobility, proposals, onOpenSession, o
             <Moon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--oc-text)]">Jour de repos</h2>
+            <h2 className="text-[22px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--oc-text)]">{emptyWeek ? 'Rien de prévu' : 'Jour de repos'}</h2>
             <p className="text-[14px] text-[var(--oc-muted)]">
-              {next && nextSession ? `Prochaine séance : ${nextSession.title}, ${dayParts(next.date).long.split(' ')[0].toLowerCase()}.` : 'Récupère : c’est aussi là que tu progresses.'}
+              {emptyWeek ? 'Aucune séance cette semaine pour l’instant.' : next && nextSession ? `Prochaine séance : ${nextSession.title}, ${dayParts(next.date).long.split(' ')[0].toLowerCase()}.` : 'Récupère : c’est aussi là que tu progresses.'}
             </p>
           </div>
         </div>

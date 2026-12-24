@@ -22,6 +22,7 @@ export const START_TOPICS: HelpTopic[] = [
           'Profil perso → Ton domicile, ou Réglages → Localisation : ta ville, pour la météo.',
           'Courses : ajoute la course qui compte le plus pour toi, en « Objectif principal ».',
           'Réglages → Notifications : active-les sur ton téléphone.',
+          'Sur Aujourd’hui, la carte « Pour bien démarrer » coche chaque réglage fait et mène au suivant ; elle disparaît quand tout est prêt (la croix la masque).',
         ],
       },
       {

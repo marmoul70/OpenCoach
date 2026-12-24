@@ -24,6 +24,7 @@ import {
   needsInitialSetup,
   restoreInitialBackup,
 } from './api'
+import { RESTORED_KEY } from './restoredNotice'
 
 // Écrans de connexion chargés seulement quand il faut se connecter.
 const CreateAccountPage = lazy(() => import('./CreateAccountPage').then(module => ({ default: module.CreateAccountPage })))
@@ -166,7 +167,15 @@ export function AuthGate({
     state === 'unauthenticated'
   ) {
     if (needsSetup && authView === 'first-install') {
-      return <FirstInstallChoice onCreate={() => setAuthView('create-account')} onRestored={() => window.location.reload()} />
+      return (
+        <FirstInstallChoice
+          onCreate={() => setAuthView('create-account')}
+          onRestored={() => {
+            try { sessionStorage.setItem(RESTORED_KEY, '1') } catch { /* message de confirmation perdu, sans gravité */ }
+            window.location.reload()
+          }}
+        />
+      )
     }
 
     if (
@@ -354,8 +363,16 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
         <p className="mt-2 text-center text-sm text-[var(--oc-muted)]">Comment veux-tu démarrer ?</p>
         <button type="button" onClick={onCreate} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-4 text-left"><Plus className="h-5 w-5 text-[var(--oc-accent)]" /><span><strong className="block text-sm text-[var(--oc-text)]">Nouvelle installation</strong><small className="text-[13px] text-[var(--oc-muted)]">Créer un compte et commencer à zéro</small></span></button>
         <div className="mt-3 rounded-xl border border-[var(--oc-border)] p-4"><div className="flex items-center gap-3"><Archive className="h-5 w-5 text-[var(--oc-muted)]" /><div><strong className="block text-sm text-[var(--oc-text)]">Restaurer une sauvegarde</strong><small className="text-[13px] text-[var(--oc-muted)]">Importer un fichier ZIP OpenCoach</small></div></div>
-          <input type="file" accept=".zip,application/zip" className="mt-4 block w-full text-[13px] text-[var(--oc-muted)] file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--oc-surface-muted)] file:px-3 file:py-2 file:text-[13px] file:font-semibold dark:file:bg-white/10 dark:file:text-white" onChange={event => { setFile(event.target.files?.[0] ?? null); setError(null) }} />
-          {error && <p className="mt-2 text-[13px] text-red-600">{error}</p>}
+          <p className="mt-3 text-[13px] leading-snug text-[var(--oc-text-secondary)]">
+            Le fichier <span className="font-semibold">opencoach-….zip</span> d'une autre installation : comptes, données et clés reviennent tels quels,
+            même s'il vient d'une version plus ancienne. Tu te connectes ensuite avec ton identifiant et ton PIN habituels.
+          </p>
+          <label className="mt-3 flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[var(--oc-border)] px-3 py-2 text-[14px] text-[var(--oc-text)] hover:border-[var(--oc-accent)]">
+            <Archive className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+            <span className="min-w-0 truncate">{file ? file.name : 'Choisir le fichier ZIP'}</span>
+            <input type="file" accept=".zip,application/zip" className="sr-only" onChange={event => { setFile(event.target.files?.[0] ?? null); setError(null) }} />
+          </label>
+          {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
           <button type="button" disabled={!file || loading} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--oc-accent)] hover:bg-[var(--oc-accent-hover)] text-[13px] font-semibold text-white disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer le ZIP'}</button>
         </div>
       </section>

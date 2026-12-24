@@ -79,6 +79,8 @@ export function WeatherWidget({
   ] = useState(false)
 
 
+  const [noPlace, setNoPlace] = useState(false)
+
   useEffect(() => {
     let cancelled = false
 
@@ -92,10 +94,14 @@ export function WeatherWidget({
           weatherLocation.latitude == null
           || weatherLocation.longitude == null
         ) {
-          throw new Error(
-            'La localisation du profil est incomplète.',
-          )
+          // Ni domicile ni ville : rien d'indisponible, un réglage à faire.
+          if (!cancelled) {
+            setNoPlace(true)
+            setWeather(null)
+          }
+          return
         }
+        if (!cancelled) setNoPlace(false)
 
         const data =
           await getWeather({
@@ -259,6 +265,35 @@ export function WeatherWidget({
     )
   }
 
+
+  if (noPlace) {
+    const chooseCity = () => {
+      window.history.pushState(null, '', '/settings?section=location')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    }
+    return (
+      <button
+        type="button"
+        onClick={chooseCity}
+        className={compact
+          ? 'inline-flex items-center gap-2 rounded-[9px] px-2.5 py-2 text-[13px] font-semibold text-[var(--oc-accent)] transition hover:bg-[var(--oc-accent-soft)]'
+          : 'w-full rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left transition hover:border-[var(--oc-accent)]'}
+      >
+        {compact ? (
+          <>
+            <CloudSun className="h-4 w-4" aria-hidden="true" />
+            Choisir ta ville
+          </>
+        ) : (
+          <>
+            <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Météo</p>
+            <p className="mt-1 text-[15px] font-semibold text-[var(--oc-text)]">Choisis ta ville ou ton domicile</p>
+            <p className="mt-0.5 text-[13px] text-[var(--oc-muted)]">Réglages → Localisation, ou ton domicile dans le profil perso.</p>
+          </>
+        )}
+      </button>
+    )
+  }
 
   if (
     error

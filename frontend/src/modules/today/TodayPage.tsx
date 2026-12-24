@@ -67,6 +67,7 @@ import { ShoeWearCard } from '../widgets/ShoeWearCard'
 import { useWeeklyReview } from '../coach/WeeklyReview/useWeeklyReview'
 import { coachWordLines } from './coachWordLines'
 import { WeeklyReviewTeaser } from '../coach/WeeklyReview/WeeklyReviewCard'
+import { StartChecklist } from './StartChecklist'
 
 import {
   CoachWord,
@@ -116,6 +117,8 @@ export function TodayPage({
 
   const {
     races,
+    loading: racesLoading,
+    error: racesError,
   } = useRaces()
 
   useEffect(() => {
@@ -171,6 +174,7 @@ export function TodayPage({
       </header>
 
       <div className="mb-4 space-y-3 empty:hidden">
+        <StartChecklist raceCount={racesLoading || racesError ? null : races.length} />
         <ReturnToTrainingBanner onOpen={onOpenFeeling} />
         <PhysiologicalTestProposalCard />
         <SyncHealthBanner />
@@ -198,6 +202,7 @@ export function TodayPage({
               sessions={todaySessions}
               decisions={coach?.sessionDecisions ?? []}
               loading={sessionsLoading && sessions.length === 0}
+              emptyWeek={!sessionsLoading && weekSessions.length === 0}
               onOpenSession={onOpenSession}
               onOpenPlan={onOpenPlan}
             />

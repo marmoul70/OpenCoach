@@ -101,7 +101,7 @@ export function TrainingWeek() {
     />
   )
   const todayCard = split.today && (
-    <TodayCard day={split.today} upcoming={split.upcoming} {...shared} onChanged={plan.changed} />
+    <TodayCard day={split.today} upcoming={split.upcoming} emptyWeek={!plan.loading && plan.days.every(day => daySessions(day).length === 0)} {...shared} onChanged={plan.changed} />
   )
   const programme = !isPastWeek && <CreateProgrammeCard onCreated={plan.programmeCreated} />
   const pendingWeek = notCreated && (

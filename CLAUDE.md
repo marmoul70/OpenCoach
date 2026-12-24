@@ -1416,6 +1416,18 @@ bash ./scripts/maintenance/shellcheck.sh
    signalée : la règle ne se déclenche pas à tort). Vérification des sauvegardes : base copiée en flux (plus 100 Mo en mémoire), manifeste
    qui n'est pas un objet refusé proprement.
 
+184. ✅ Installation et première utilisation (version 1.85.0, demande de l'athlète), vérifiées de bout en bout dans un bac à sable isolé (copie du code,
+   base vide, autre port, `PYTHONPATH` sur la copie) : **une sauvegarde d'une version plus ancienne se restaure** (`upgrade_imported_database` dans
+   `backup/restore.py` : la copie temporaire passe par `alembic upgrade` en sous-processus, `OPENCOACH_DATABASE_URL` sur elle, 240 s au plus ;
+   une version plus récente ou inconnue est refusée avec « mets d'abord OpenCoach à jour »), testée avec la sauvegarde du 23 décembre (11 s,
+   733 sorties). Écran de première installation : bouton « Choisir le fichier ZIP », ce que fait la restauration, attente que le serveur s'arrête
+   puis revienne (clés restaurées), « Sauvegarde restaurée » sur la connexion (`auth/restoredNotice.ts`). Marges des écrans plein page :
+   `.pwa-safe-screen` posait 0 et écrasait `px-4` (carte collée aux bords). Compte neuf : carte « Pour bien démarrer » sur Aujourd'hui
+   (`today/StartChecklist.tsx`, règles `startSteps.ts` : profil, montre, course, programme ; rien si un état est illisible, croix = masquée),
+   « Rien de prévu cette semaine » au lieu de « Jour de repos » sans aucune séance (Aujourd'hui et Plan), météo sans lieu = « Choisis ta ville ».
+   Toutes les pages parcourues avec un compte vide et avec la sauvegarde restaurée : aucune 500. Les migrations passent sans `OPENCOACH_SECRET_KEY`
+   (générée après elles par `install-services.sh`). Notice d'installation remise à jour (tunnel et NAS réglés dans l'application, `--ia`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

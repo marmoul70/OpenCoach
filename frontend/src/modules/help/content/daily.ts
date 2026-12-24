@@ -22,7 +22,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
       ['Le mot du coach', 'Le résumé du matin : récupération, consigne pour la séance, points à surveiller. Une charge élevée voulue par le programme n’est pas signalée comme de la fatigue tant que ta nuit, ta montre et ton ressenti vont bien.'],
       ['Bilan de la semaine', 'Du dimanche soir au mercredi, la semaine écoulée en une phrase. Touche la carte pour lire le bilan complet sur la page du coach.'],
       ['Objectif principal', 'Ta course la plus importante, les jours qu’il reste et la frise des phases de ta préparation jusqu’au jour J, avec la phase en cours et la sortie longue visée.'],
-      ['Météo', 'Le temps du moment. Touche la carte pour les prévisions complètes.'],
+      ['Météo', 'Le temps du moment. Touche la carte pour les prévisions complètes. Sans domicile ni ville choisis, la carte t’invite à en renseigner un.'],
       ['Tes chaussures', 'Un anneau par paire : kilomètres faits sur sa durée de vie (800 km si tu ne l’as pas indiquée). Il passe en orange quand la paire arrive en fin de vie. Touche la carte pour ouvrir Matériel.'],
       ['À régler', 'Cet encart apparaît quand une séance passée n’est ni validée ni marquée comme non réalisée.'],
       ['Tes allures peuvent monter', 'Cette carte apparaît quand ta montre mesure, depuis trois semaines, une allure au seuil différente de ton programme. Compare les allures, puis accepte ou garde les tiennes : rien ne change sans toi.'],

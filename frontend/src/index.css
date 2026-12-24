@@ -24,12 +24,15 @@ body {
   margin: 0;
 }
 
+/* Écrans plein page (connexion, première installation, chargement) : la règle passe
+   hors calque et l'emporte sur px-4 / py-8 ; la marge est donc posée ici, zone sûre
+   de l'iPhone comprise, sinon la carte touche les bords de l'écran. */
 .pwa-safe-screen {
   min-height: 100dvh;
-  padding-top: env(safe-area-inset-top);
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
+  padding-top: max(env(safe-area-inset-top), 2rem);
+  padding-right: max(env(safe-area-inset-right), 1rem);
+  padding-bottom: max(env(safe-area-inset-bottom), 2rem);
+  padding-left: max(env(safe-area-inset-left), 1rem);
 }
 
 .pwa-safe-top {

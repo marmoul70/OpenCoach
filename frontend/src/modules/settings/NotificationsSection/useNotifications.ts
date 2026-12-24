@@ -4,6 +4,7 @@ import {
   useState,
 } from 'react'
 
+import { subscribeThisDevice } from '../../pwa/pushSubscribe'
 import {
   useToast,
 } from '../../../components/ui/ToastProvider'
@@ -13,10 +14,7 @@ import {
   deletePushSubscription,
   fetchPushDevices,
   fetchPushPreferences,
-  fetchPushPublicKey,
-  savePushSubscription,
   updatePushPreferences,
-  urlBase64ToUint8Array,
 } from '../../pwa/pushApi'
 
 import type {
@@ -191,8 +189,7 @@ export function useNotifications() {
 
     try {
       const permission =
-        await Notification
-          .requestPermission()
+        await subscribeThisDevice()
 
       if (
         permission !== 'granted'
@@ -205,37 +202,6 @@ export function useNotifications() {
 
         return
       }
-
-      const publicKey =
-        await fetchPushPublicKey()
-
-      const registration =
-        await navigator
-          .serviceWorker
-          .ready
-
-      let subscription =
-        await registration
-          .pushManager
-          .getSubscription()
-
-      if (!subscription) {
-        subscription =
-          await registration
-            .pushManager
-            .subscribe({
-              userVisibleOnly: true,
-
-              applicationServerKey:
-                urlBase64ToUint8Array(
-                  publicKey,
-                ),
-            })
-      }
-
-      await savePushSubscription(
-        subscription,
-      )
 
       await refreshState()
 

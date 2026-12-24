@@ -81,6 +81,7 @@ export const START_TOPICS: HelpTopic[] = [
       ['Ta photo', 'En haut à droite sur mobile, en bas du menu sur ordinateur : notifications, profil, réglages, thème et déconnexion. La pastille compte les notifications non lues.'],
       ['Titre OpenCoach', 'Sur ordinateur, touche-le pour réduire le menu en icônes, ou le rouvrir.'],
       ['Gestes de l’application installée', 'Tout en haut d’une page, tire-la vers le bas pour la rafraîchir. Glisse depuis le bord gauche de l’écran pour revenir à l’écran précédent. Retouche l’onglet de la page ouverte pour remonter en haut.'],
+      ['Écran de bienvenue', 'À la première connexion sur un appareil, OpenCoach t’aide à l’installer comme une application puis à activer les notifications. Les étapes déjà faites sont sautées ; « Plus tard » le ferme. Le bouton en haut de cette rubrique le rouvre.'],
       ['Raccourcis de l’icône', 'Sur Android, un appui long sur l’icône d’OpenCoach ouvre directement Ressenti, Plan, Activités ou Courses.'],
     ],
     settings: [

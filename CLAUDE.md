@@ -1427,6 +1427,7 @@ bash ./scripts/maintenance/shellcheck.sh
    « Rien de prévu cette semaine » au lieu de « Jour de repos » sans aucune séance (Aujourd'hui et Plan), météo sans lieu = « Choisis ta ville ».
    Toutes les pages parcourues avec un compte vide et avec la sauvegarde restaurée : aucune 500. Les migrations passent sans `OPENCOACH_SECRET_KEY`
    (générée après elles par `install-services.sh`). Notice d'installation remise à jour (tunnel et NAS réglés dans l'application, `--ia`).
+   1.85.1 : la notice (`docs/INSTALLATION_help.md`) et le README, restés hors du commit de la 1.85.0, livrés à part.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

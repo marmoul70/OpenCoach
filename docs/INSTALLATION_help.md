@@ -24,6 +24,10 @@ Ensuite, dans le navigateur :
 3. relie ta montre dans **Réglages → COROS** ou **Réglages → Intervals.icu** ;
 4. ajoute tes courses, puis crée ton programme dans **Plan**.
 
+La carte **« Pour bien démarrer »** de la page Aujourd’hui suit ces étapes et mène à chacune.
+
+Tu reprends une ancienne installation ? Sur le premier écran, choisis **« Restaurer une sauvegarde »** au lieu de créer un compte (section 16).
+
 Le calcul d’itinéraires télécharge environ 1 Go de cartes. Pour t’en passer : `sudo ./scripts/bootstrap/install.sh --without-routing`.
 
 | Tu veux… | Va à |
@@ -117,6 +121,15 @@ sudo ./scripts/bootstrap/install.sh --dev
 ```
 
 Le mode `--dev` installe également les dépendances de développement.
+
+### Options facultatives
+
+```bash
+sudo ./scripts/bootstrap/install.sh --without-routing   # sans le calcul d’itinéraires (environ 1 Go de cartes)
+sudo ./scripts/bootstrap/install.sh --ia                # avec CoachIA, la discussion IA facultative
+```
+
+Les mêmes options existent pour `upgrade.sh`. Sans `--ia`, aucune IA n’est installée.
 
 ### Mise à niveau
 
@@ -255,7 +268,9 @@ Installation des services
 Outils du compte utilisateur
         |
         +--> Java, BRouter et cartes de France
+        +--> cloudflared (accès depuis Internet, réglé ensuite dans l’application)
         +--> Node.js 22 (--dev seulement)
+        +--> CoachIA (--ia seulement)
         |
         v
 OpenCoach opérationnel
@@ -345,10 +360,10 @@ Vérifier le service, sans sudo :
 systemctl --user status opencoach-brouter.service --no-pager
 ```
 
-### Ce qui reste à faire à la main
+### Ce qui se règle ensuite dans l’application
 
-- **Accès depuis Internet** : `cloudflared` s’installe depuis le dépôt de Cloudflare avec le jeton du tunnel, qui est un secret et n’a pas sa place dans le dépôt.
-- **Copie des sauvegardes hors de la VM** : voir la section 18.
+- **Accès depuis Internet** : `cloudflared` est déjà installé ; colle le jeton de ton tunnel Cloudflare dans **Administration → Accès internet**. L’encart « Chez Cloudflare » explique comment l’obtenir. Le jeton est essayé avant d’être gardé : un jeton faux ne coupe jamais l’accès.
+- **Copie des sauvegardes hors de la VM** : **Administration → Sauvegardes → Copie vers le NAS** (partage réseau SMB, sans montage ni sudo). Voir aussi la section 18.
 
 ---
 
@@ -712,19 +727,25 @@ sudo ./scripts/bootstrap/install.sh
 
 ### Étape 4 — Restaurer la sauvegarde
 
-Ouvre OpenCoach dans le navigateur. Sur l’écran de création du premier compte, choisis la restauration et envoie la dernière archive `opencoach-*.zip` : elle contient la base et le fichier `.env`, clés comprises.
+Ouvre OpenCoach dans le navigateur. Sur le premier écran, choisis **« Restaurer une sauvegarde »**, touche **« Choisir le fichier ZIP »** et envoie la dernière archive `opencoach-*.zip` : elle contient la base et le fichier `.env`, clés comprises.
 
-### Étape 5 — Redémarrer le backend
+- Une sauvegarde faite avec une version **plus ancienne** d’OpenCoach est mise à niveau automatiquement pendant la restauration.
+- Le serveur redémarre tout seul pour relire les clés restaurées ; l’écran attend son retour puis affiche la connexion avec « Sauvegarde restaurée ».
+- Connecte-toi ensuite avec ton identifiant et ton PIN habituels.
 
-Nécessaire pour relire les clés restaurées :
+### Étape 5 — Si l’écran ne revient pas
+
+Relance le serveur à la main :
 
 ```bash
 sudo systemctl restart opencoach-backend.service
 ```
 
-#### Si l’écran répond « Version de base incompatible »
+#### Si l’écran répond « vient d’une version plus récente »
 
-La sauvegarde vient d’une version plus ancienne. Remets alors les fichiers à la main ; la mise à niveau applique ensuite les migrations. Remplace `CHEMIN/opencoach-….zip` par ton archive :
+La sauvegarde a été faite avec un OpenCoach plus récent que celui installé : mets d’abord le code à jour (`sudo ./scripts/bootstrap/upgrade.sh --pull`), puis recommence.
+
+En dernier recours, les fichiers peuvent être remis à la main ; la mise à niveau applique ensuite les migrations. Remplace `CHEMIN/opencoach-….zip` par ton archive :
 
 ```bash
 sudo systemctl stop opencoach-backend.service 'opencoach-*.timer'
@@ -788,9 +809,14 @@ Pour pouvoir reconstruire une instance complète après une perte de la VM, cons
 Le dépôt Git ne doit pas contenir les secrets ni la base de production.
 
 Le timer `opencoach-backup.timer` crée chaque nuit vers 03:30 une archive
-`data/backups/opencoach-*.zip` (base SQLite + `.env`, droits 600) et supprime
-les archives de plus de 7 jours. Ces archives restent sur le disque de la VM :
-copier régulièrement la plus récente hors de la VM.
+`data/backups/opencoach-*.zip` (base SQLite + `.env`, droits 600), la relit
+aussitôt comme pour une restauration (une archive qui ne se relit pas est
+effacée et signalée) et supprime les archives de plus de 7 jours.
+
+Pour en garder une copie hors de la VM sans rien faire, règle la copie vers
+un NAS dans **Administration → Sauvegardes → Copie vers le NAS** : chaque
+sauvegarde de nuit y est copiée. Sinon, copie régulièrement la plus récente
+à la main.
 
 ---
 
@@ -1118,7 +1144,7 @@ Lorsque la semaine devient éligible, le workflow enchaîne :
 1. la clôture de la semaine ;
 2. le débrief hebdomadaire ;
 3. l'adaptation du planning N+1 ;
-4. la synchronisation des séances compatibles avec Intervals.icu ;
+4. l’envoi de la séance du lundi à la montre COROS et à Intervals.icu ;
 5. la notification Push indiquant que le programme est prêt.
 
 Le timer opencoach-weekly-debrief.timer fonctionne le dimanche de 20:00 à
@@ -1137,4 +1163,5 @@ réussie vers au moins un abonnement.
 
 Le timer opencoach-training-reminder.timer fonctionne uniquement du lundi au
 samedi à 20:00 afin de ne pas envoyer le dimanche un rappel basé sur un planning
-qui pourrait encore être modifié par le débrief hebdomadaire.
+qui pourrait encore être modifié par le débrief hebdomadaire. Il envoie aussi la
+séance du lendemain à la montre COROS et à Intervals.icu (et son parcours associé).

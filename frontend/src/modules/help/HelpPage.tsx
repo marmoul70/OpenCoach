@@ -9,6 +9,7 @@ import type { ReactNode } from 'react'
 
 import { SectionHub } from '../../design-system/components/SectionHub'
 
+import { OPEN_WELCOME_EVENT } from '../pwa/welcome'
 import { HELP_TOPICS } from './content'
 import type { HelpItem, HelpTopic } from './types'
 
@@ -59,6 +60,15 @@ function TopicContent({ topic, topics }: { topic: HelpTopic, topics: HelpTopic[]
           >
             Ouvrir la page
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        )}
+        {topic.id === 'app' && (
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(OPEN_WELCOME_EVENT))}
+            className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-[var(--oc-accent)] px-4 text-[15px] font-semibold text-white transition hover:opacity-90"
+          >
+            Revoir l’écran de bienvenue
           </button>
         )}
       </div>

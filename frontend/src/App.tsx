@@ -4,6 +4,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
 import { BudgetPanelHost } from './modules/budget/BudgetPanelHost'
 import { CoachIaLauncher } from './modules/coachIa/CoachIaLauncher'
+import { WelcomeGuide } from './modules/pwa/WelcomeGuide'
+import { welcomeDone } from './modules/pwa/welcome'
 import {
   useToast,
 } from './components/ui/ToastProvider'
@@ -267,6 +269,12 @@ function App() {
                   in navigator
                 )
               ) {
+                return
+              }
+
+
+              // L'écran de bienvenue s'en charge à la première connexion.
+              if (!welcomeDone()) {
                 return
               }
 
@@ -535,6 +543,7 @@ function App() {
 
           <BudgetPanelHost />
           <CoachIaLauncher />
+          <WelcomeGuide />
 
         </div>
       </TrainingProvider>

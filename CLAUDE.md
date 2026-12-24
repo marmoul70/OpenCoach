@@ -1284,6 +1284,14 @@ bash ./scripts/maintenance/shellcheck.sh
    ignorée ; calées sur `ATHLETE_TIMEZONE`. Ressenti en attente d'envoi daté du jour local (`localDay`), plus de `toISOString()`. **Une date se lit à l'heure de
    Paris** : jamais `datetime.now(timezone.utc).date()` ni `toISOString().slice(0, 10)` sur l'heure actuelle.
 
+162. ✅ Écran de bienvenue (version 1.71.0, demande de l'athlète) : à la première connexion sur un appareil, `modules/pwa/WelcomeGuide.tsx` (plein écran,
+   monté dans `App.tsx`) guide en trois étapes : installer l'application (bouton d'Android, gestes de Safari sur iPhone, menu du navigateur sinon),
+   activer les notifications (sur iPhone dans Safari : expliqué, possible seulement une fois installée), « C'est prêt » vers « Bien démarrer ». Règles
+   pures `pwa/welcome.ts` (étapes déjà faites sautées, rien si tout est en place, `opencoach.welcome.done` posé par « Plus tard » ou à la fin ; l'appli
+   installée sur iPhone a son propre stockage, donc l'écran y revient pour les notifications). Abonnement partagé avec Réglages → Notifications
+   (`pwa/pushSubscribe.ts`). Le message « Activer les notifications ? » attend que l'écran soit passé. Documentation → Installer et se repérer : « Revoir
+   l'écran de bienvenue » (`OPEN_WELCOME_EVENT`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

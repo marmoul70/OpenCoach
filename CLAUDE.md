@@ -1263,6 +1263,10 @@ bash ./scripts/maintenance/shellcheck.sh
    une seule requête) pour la page Météo, le widget, le meilleur créneau, la météo d'une séance et le badge ; `services/weather_position.py` pour le briefing du
    matin, le rappel de la veille et « Pour toi ». Météo des courses et des sorties inchangée (leur propre lieu).
 
+158. ✅ Carte de chaleur lisible (version 1.70.4, rendu 2 choisi par l'athlète parmi cinq) : quand « Mes passages » est affiché, le fond passe en gris
+   (classe `oc-heat-on` sur la carte, fond `oc-base-tiles`, filtre dans `index.css`) : l'orange ne se confond plus avec les routes d'OSM. Calque retiré =
+   couleurs normales ; balisage et traces OSM ne sont pas grisés.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

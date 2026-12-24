@@ -584,6 +584,11 @@ html.oc-installed [role="button"] {
 }
 
 /* Domicile de l'athlète sur les cartes (petite maison cobalt). */
+/* Carte de chaleur affichée : fond en gris pour que l'orange ressorte (les routes d'OSM sont déjà orange). */
+.oc-heat-on .oc-base-tiles {
+  filter: grayscale(1) contrast(0.9) brightness(1.04);
+}
+
 .oc-home-marker {
   display: flex;
   align-items: center;

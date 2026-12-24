@@ -1364,6 +1364,11 @@ bash ./scripts/maintenance/shellcheck.sh
    dans `conftest.py`), `GET /api/training-stats/sleep-stages?day=` (31 jours au plus). Carte « Ta nuit » (`health/SleepNight/`) en tête du panneau
    Sommeil de Forme : coucher, réveil, phases en marches (éveil orange, bleus du paradoxal au profond), totaux, siestes. COROS donne l'heure du coucher.
 
+175. ✅ Intervals.icu la veille, comme COROS (version 1.81.1, demande de l'athlète : « tout harmoniser la veille ») : le rappel de 20 h envoie les séances
+   du lendemain (`_sync_day_to_intervals` dans `commands/send_tomorrow_training_reminder.py`, une séance annulée déjà envoyée est retirée, jamais
+   bloquant) ; la clôture du dimanche n'envoie plus que le lundi (`_sync_next_week_best_effort`). `sync_period(…, only_sent=True)` met à jour ou retire
+   seulement les séances déjà envoyées : utilisé pour le reste de la semaine le dimanche et après « Déplacer, inverser ou annuler » (`api/session_change.py`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

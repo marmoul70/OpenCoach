@@ -773,3 +773,27 @@ def test_delete_failure_marks_session_failed():
         )
     ]
 
+
+
+
+def test_only_sent_keeps_new_sessions_for_their_eve() -> None:
+    """Une séance jamais envoyée attend sa veille ; une séance déjà envoyée est mise à jour."""
+
+    sent = make_session(duration_minutes=50)
+    sent.intervals_external_id = f"opencoach-{sent.id}"
+    sent.intervals_sync_status = "synced"
+    sent.intervals_payload_hash = "ancien"
+    fresh = make_session()
+    client = FakeClient()
+    service, *_ = create_service([sent, fresh], client=client)
+
+    service.sync_period(
+        athlete_profile_id=uuid4(),
+        start_date=date(2026, 9, 8),
+        end_date=date(2026, 9, 13),
+        only_sent=True,
+    )
+
+    assert len(client.calls) == 1
+    assert [workout["external_id"] for workout in client.calls[0]] == [sent.intervals_external_id]
+    assert fresh.intervals_sync_status is None

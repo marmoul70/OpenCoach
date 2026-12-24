@@ -24,6 +24,7 @@ import * as trainingApi from '../../../core/training/api'
 import * as guidanceApi from '../../training/sessionGuidanceApi'
 import { activityPath, isActivitiesPath, parseActivityPath } from '../activityRoute'
 import { ActivityDetailPage } from './ActivityDetailPage'
+import { ToastProvider } from '../../../components/ui/ToastProvider'
 import { buildActivityMetrics } from './activityMetrics'
 
 beforeEach(() => {
@@ -107,7 +108,7 @@ describe('ActivityDetailPage', () => {
     const onNavigate = vi.fn()
     const onBack = vi.fn()
 
-    render(<ActivityDetailPage activity={{ provider: 'coros', providerActivityId: '482' }} onBack={onBack} onNavigate={onNavigate} />)
+    render(<ToastProvider><ActivityDetailPage activity={{ provider: 'coros', providerActivityId: '482' }} onBack={onBack} onNavigate={onNavigate} /></ToastProvider>)
 
     await waitFor(() => expect(screen.getByText('Trail du matin')).toBeTruthy())
     expect(screen.getByText('COROS PACE 4 Pro')).toBeTruthy()
@@ -166,7 +167,7 @@ describe('ActivityDetailPage', () => {
     try {
       vi.mocked(activitiesApi.fetchActivityDetail).mockResolvedValue(detail)
       vi.mocked(trainingApi.fetchTrainingSessionDebrief).mockResolvedValue(null)
-      render(<ActivityDetailPage activity={{ provider: 'coros', providerActivityId: '482' }} onBack={vi.fn()} onNavigate={vi.fn()} />)
+      render(<ToastProvider><ActivityDetailPage activity={{ provider: 'coros', providerActivityId: '482' }} onBack={vi.fn()} onNavigate={vi.fn()} /></ToastProvider>)
       await waitFor(() => expect(screen.getByText('Trail du matin')).toBeTruthy())
       expect(screen.queryByText('Conseils pour la suite')).toBeNull()
       fireEvent.click(screen.getByText("Sortie d'endurance, bien maîtrisée."))
@@ -179,7 +180,7 @@ describe('ActivityDetailPage', () => {
 
   it('affiche une erreur de chargement', async () => {
     vi.mocked(activitiesApi.fetchActivityDetail).mockRejectedValue(new Error('Activité introuvable.'))
-    render(<ActivityDetailPage activity={{ provider: 'coros', providerActivityId: 'x' }} onBack={vi.fn()} onNavigate={vi.fn()} />)
+    render(<ToastProvider><ActivityDetailPage activity={{ provider: 'coros', providerActivityId: 'x' }} onBack={vi.fn()} onNavigate={vi.fn()} /></ToastProvider>)
     await waitFor(() => expect(screen.getByText('Activité introuvable.')).toBeTruthy())
   })
 })

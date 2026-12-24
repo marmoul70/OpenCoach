@@ -1320,6 +1320,11 @@ bash ./scripts/maintenance/shellcheck.sh
    la mesure la plus longue si deux fournisseurs), carte `RaceDetails/RaceSleepCard.tsx` sur la page de l'objectif principal de J-5 au jour J, avant les tuiles,
    avec le sommeil mesuré de chaque nuit passée. Les montres ne donnent pas l'heure du coucher : rien n'est déduit de plus.
 
+167. ✅ Image d'une sortie à partager (version 1.76.0, demande de l'athlète) : bouton de partage en haut de la page d'une sortie avec trace GPS
+   (`ActivityDetailPage/ShareActivityButton.tsx`, aperçu dans un `PagePanel`, puis `shareFile`). Même dessin que l'image d'un parcours
+   (`navigation/share/drawShareCard.ts`, nouveaux champs `subtitle`, `stats` — quatre au plus — et `extra`, encadré du bas sans météo) ; règles pures
+   `activityShare.ts` (trace et profil allégés à 1 500 points, durée courte « 2 h 06 », dénivelés `reliefLine`). Fond de carte = réglage du compte.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

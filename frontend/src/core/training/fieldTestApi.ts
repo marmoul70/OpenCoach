@@ -1,0 +1,44 @@
+/** Tests de terrain : programmer, lire le résultat, l'appliquer après validation. */
+
+export interface FieldTestResult {
+  vma_kmh: number | null
+  threshold_heart_rate: number | null
+  threshold_pace_seconds_per_km: number | null
+  distance_m: number | null
+}
+
+export interface FieldTestStatus {
+  test: 'half_cooper' | 'threshold_30_min'
+  title: string
+  metric: string
+  status: 'waiting_activity' | 'unreadable' | 'result'
+  applied: boolean
+  current_vma_kmh: number | null
+  current_threshold_heart_rate: number | null
+  result?: FieldTestResult
+}
+
+async function detail(response: Response, fallback: string): Promise<never> {
+  const body = await response.json().catch(() => null) as { detail?: string } | null
+  throw new Error(body?.detail ?? fallback)
+}
+
+export async function scheduleFieldTest(test: string, date: string): Promise<string> {
+  const response = await fetch('/api/coach/field-tests', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test, date }),
+  })
+  if (!response.ok) return detail(response, 'Impossible de programmer le test.')
+  return (await response.json() as { session_id: string }).session_id
+}
+
+export async function fetchFieldTest(sessionId: string): Promise<FieldTestStatus> {
+  const response = await fetch(`/api/training-sessions/${encodeURIComponent(sessionId)}/field-test`)
+  if (!response.ok) return detail(response, 'Résultat indisponible.')
+  return response.json() as Promise<FieldTestStatus>
+}
+
+export async function applyFieldTest(sessionId: string): Promise<FieldTestStatus> {
+  const response = await fetch(`/api/training-sessions/${encodeURIComponent(sessionId)}/field-test/apply`, { method: 'POST' })
+  if (!response.ok) return detail(response, 'Impossible d’appliquer le résultat.')
+  return response.json() as Promise<FieldTestStatus>
+}

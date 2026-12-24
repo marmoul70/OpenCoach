@@ -14,6 +14,7 @@ from dataclasses import dataclass, replace
 from opencoach.coaching.breathing import BREATHING_EXERCISES, RUNNING_TIPS
 from opencoach.coaching.drills import DRILL_ROUTINES
 from opencoach.coaching.gym_sessions import GYM_SESSIONS
+from opencoach.coaching.field_tests import COOLDOWN_MINUTES, FIELD_TESTS
 from opencoach.coaching.hiit_sessions import HIIT_SESSIONS
 from opencoach.coaching.mobility import ROUTINES
 from opencoach.coaching.proprioception import PROPRIOCEPTION_ROUTINES
@@ -64,6 +65,8 @@ class LibrarySession:
     start_note: str | None = None
     # Comment courir le travail : allure et sensation.
     effort: str | None = None
+    # Test de terrain : on peut le programmer depuis la bibliothèque.
+    field_test: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -300,6 +303,26 @@ def _catalogue() -> tuple[LibraryFamily, ...]:
                     ),
                 )
                 for session in HIIT_SESSIONS
+            ),
+        ),
+        LibraryFamily(
+            key="tests",
+            title="Tests de terrain",
+            description=(
+                "Pour mesurer ta VMA ou ton seuil, une fois tous les deux ou trois mois, reposé : programme-le, fais-le "
+                "avec la montre, associe la sortie, puis valide le résultat proposé. Rien n'est changé sans toi."
+            ),
+            sessions=tuple(
+                LibrarySession(
+                    name=test.title,
+                    phases=(f"{test.total_minutes} min", "VMA" if test.metric == "vma" else "Seuil"),
+                    example=test.summary,
+                    warmup=test.warmup,
+                    cooldown=(f"{COOLDOWN_MINUTES} min de footing très lent, puis marche.",),
+                    effort=" ".join((*test.effort, test.terrain)),
+                    field_test=test.key,
+                )
+                for test in FIELD_TESTS
             ),
         ),
         LibraryFamily(

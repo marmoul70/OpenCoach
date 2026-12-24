@@ -22,6 +22,7 @@ import { ActivityStreamsSection } from '../../activities/ActivityStreams/Activit
 import { GuidedStrengthButton } from '../GuidedStrength/GuidedStrengthButton'
 import { DrillsButton } from '../../routines/RoutineButtons'
 import { FuelCard } from '../../nutrition/stock/FuelCard'
+import { FieldTestCard } from '../FieldTestCard'
 import { openSessionPage } from '../sessionRoute'
 import { ActivitySection } from '../TrainingDetails/ActivitySection'
 import { DebriefSection } from '../TrainingDetails/DebriefSection'
@@ -143,6 +144,9 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                 </div>
               </section>
             </div>
+          )}
+          {session.type === 'physiological_test' && (
+            <div className="order-1 min-w-0"><FieldTestCard sessionId={session.id} activityId={session.activityId} /></div>
           )}
           {completed && !session.type.startsWith('strength') && (
             <div className="order-1 min-w-0 empty:hidden"><FuelCard target={{ sessionId: session.id }} className={CARD} /></div>

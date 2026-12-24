@@ -19,6 +19,7 @@ const FAMILY_SHORT: Record<string, string> = {
   drills: 'GA',
   proprioception: 'PR',
   breathing: 'RE',
+  tests: 'TE',
 }
 
 const FAMILY_TITLE: Record<string, string> = {
@@ -37,6 +38,7 @@ const FAMILY_TITLE: Record<string, string> = {
   drills: 'Gammes',
   proprioception: 'Proprio',
   breathing: 'Respiration',
+  tests: 'Tests',
 }
 
 export function familyShort(family: LibraryFamily): string {

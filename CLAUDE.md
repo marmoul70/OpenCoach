@@ -1299,6 +1299,15 @@ bash ./scripts/maintenance/shellcheck.sh
    carte nuit d'une sortie (`ActivityDetailPage/RecordLines.tsx`). Notification type `records`, tâche des 15 min, 7 h–22 h, sorties des 3 derniers jours,
    une fois par sortie (`activities.records_checked_at`, migration `f8b0c2d4e6a9`), attend le détail de la montre.
 
+164. ✅ Tests de terrain guidés (version 1.73.0, demande de l'athlète) : `coaching/field_tests.py` (règles pures : demi-Cooper 6 min → VMA = vitesse des
+   6 meilleures minutes ; seuil 30 min → FC et allure des 20 dernières des 30 meilleures minutes ; valeurs aberrantes écartées ; prescription au format du
+   moteur, `field_test` dans la prescription), `services/field_tests.py`, `api/field_tests.py` (`POST /api/coach/field-tests`,
+   `GET /api/training-sessions/{id}/field-test`, `POST .../field-test/apply`). Séance « en plus » de type `physiological_test` (sans `planning_key`),
+   envoyée à COROS **sans cible** (`FEEL_GUIDED_SESSION_TYPES`). Famille « Tests de terrain » (sigle TE) de la bibliothèque, bouton « Programmer ce test »
+   (`library/ScheduleTestButton.tsx`) ; carte « Résultat du test » sur la page de la séance (`training/FieldTestCard.tsx`). **Jamais appliqué tout seul** :
+   VMA ou SV2 du profil changés au toucher, mesure historisée `source="field_test"`, une seule fois par test (`field_test_applied`). L'ancien module
+   `physiology/testing/` (propositions qui remplacent une séance de qualité, sans écran) reste en place, inutilisé par l'interface.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

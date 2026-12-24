@@ -28,6 +28,7 @@ import { familyShort, familyTitle, searchLibrary } from './libraryText'
 import { PreferenceToggles } from './PreferenceToggles'
 import { SessionSketch } from './SessionSketch'
 import { shortExample } from './sessionSketch'
+import { ScheduleTestButton } from './ScheduleTestButton'
 
 
 type Opened = { family: LibraryFamily, session: LibrarySession }
@@ -229,6 +230,7 @@ function SessionDetail({ family, session, preferences, onChange }: {
       {family.key === 'proprioception' && <ProprioceptionButton routine={session.name} />}
       {family.key === 'gym' && <GymButton session={session.name} />}
       {family.key === 'hiit' && <HiitButton session={session.name} />}
+      {session.field_test && <ScheduleTestButton test={session.field_test} />}
       {family.key === 'breathing' && <BreathingButton label={session.phases[0] === 'Repères' ? 'Voir les repères' : 'Faire cet exercice'} />}
       {session.preferable && (
         <div className="flex items-center justify-between gap-3 rounded-[14px] bg-[var(--oc-surface-muted)] p-3">

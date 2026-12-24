@@ -381,7 +381,8 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     see: [
       ['Carte du haut', 'Le nombre de séances, de familles, de favorites et de séances « à éviter ».'],
       ['Recherche', 'Cherche dans toutes les familles : nom de la séance, exemple ou exercice (« gainage », « côtes », « 30/30 »…).'],
-      ['Familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, musculation, HIIT, souplesse, gammes, proprioception, respiration : sur PC, touche une tuile ; sur téléphone, choisis-la dans la liste en haut.'],
+      ['Familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, musculation, HIIT, souplesse, gammes, proprioception, respiration, tests : sur PC, touche une tuile ; sur téléphone, choisis-la dans la liste en haut.'],
+      ['Tests de terrain', 'Demi-Cooper (6 min à fond, pour ta VMA) et test de seuil (30 min, pour ta FC au seuil). Choisis le jour et touche « Programmer ce test » : la séance s’ajoute au Plan en plus du programme, envoyable à la montre sans cible. Après le test, associe la sortie : la carte « Résultat du test » de la séance montre la valeur lue et « Mettre à jour » l’enregistre dans ton profil. Rien n’est changé sans toi. Un test tous les deux ou trois mois, reposé, suffit.'],
       ['HIIT', 'Circuits au poids du corps : 40/20, Tabata (20/10), EMOM, pliométrie trail, sans saut. La séance guidée enchaîne les tours, relance le chrono seule et laisse une minute entre deux tours. Facultatif, hors charge et hors programme : pas la veille d’une grosse séance.'],
       ['Petit dessin', 'La forme de la séance : échauffement, répétitions (en bleu), récupérations et retour au calme.'],
       ['Séance touchée', 'S’ouvre dans un panneau : phases où elle peut être proposée, puis l’échauffement détaillé étape par étape, la séance (exemple ou exercices, et comment la courir) et le retour au calme. Endurance facile et récupération : pas d’échauffement à part, tu pars doucement.'],

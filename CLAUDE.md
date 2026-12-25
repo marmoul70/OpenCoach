@@ -1526,7 +1526,8 @@ bash ./scripts/maintenance/shellcheck.sh
    systemd : `@RUN_ROOT@` (`current` s'il existe, sinon le dépôt) pour ExecStart, WorkingDirectory et PYTHONPATH, `OPENCOACH_HOME=@PROJECT_ROOT@`.
    `install.sh` et `upgrade.sh` figent la version avant `install-services.sh`. Santé du serveur : ligne « Code en service » (orange tant que le
    serveur exécute le dépôt). **Livrer = `./scripts/deploy-backend.sh` puis `./scripts/deploy-frontend.sh`** (plus de simple redémarrage). Les
-   migrations doivent rester additives : un retour arrière ne touche que le code.
+   migrations doivent rester additives : un retour arrière ne touche que le code. Le dépôt a `core.fileMode=false` : un nouveau script
+   exécutable se déclare avec `git update-index --chmod=+x` (1.91.1 : sans lui, la livraison s'arrêtait sur « Permission non accordée »).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

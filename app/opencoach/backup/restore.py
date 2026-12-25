@@ -15,6 +15,7 @@ from pathlib import Path
 from sqlalchemy.engine import make_url
 
 from opencoach.database.session import (
+    CODE_ROOT,
     DATABASE_URL,
     PROJECT_ROOT,
 )
@@ -68,8 +69,8 @@ def upgrade_imported_database(path: Path, *, imported_revision: str, target_revi
     environment = {**os.environ, "OPENCOACH_DATABASE_URL": f"sqlite:///{path}"}
     try:
         completed = subprocess.run(
-            [sys.executable, "-m", "alembic", "-c", str(PROJECT_ROOT / "alembic.ini"), "upgrade", target_revision],
-            cwd=PROJECT_ROOT,
+            [sys.executable, "-m", "alembic", "-c", str(CODE_ROOT / "alembic.ini"), "upgrade", target_revision],
+            cwd=CODE_ROOT,
             env=environment,
             capture_output=True,
             text=True,

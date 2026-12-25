@@ -21,10 +21,14 @@ router = APIRouter(
 
 @router.get("")
 def health() -> dict[str, str]:
-    """Confirme que le processus FastAPI répond."""
+    """Confirme que le processus FastAPI répond, avec la version qui tourne
+    (contrôlée après chaque mise en production)."""
+
+    from opencoach.api.app import _application_version
 
     return {
         "status": "healthy",
+        "version": _application_version(),
     }
 
 

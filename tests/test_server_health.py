@@ -1,6 +1,7 @@
 """Santé du serveur : contrôles lus sans rien modifier, réservés à l'admin."""
 
 from collections import namedtuple
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from uuid import uuid4
@@ -38,6 +39,7 @@ def _readers(**overrides):
         backup_status=lambda: None,
         tunnel=lambda: {"installed": True, "connected": True, "has_token": True},
         brouter=lambda: True,
+        code_root=lambda: Path("/srv/oc/opencoach-prod/releases/1.91.0-abcdef1"),
     )
     values.update(overrides)
     return health.HealthReaders(**values)
@@ -138,3 +140,12 @@ def test_sauvegarde_verifiee_ou_en_echec(db):
     failed = {"status": "failed", "executed_at": (NOW - timedelta(hours=1)).isoformat(), "error": "La sauvegarde ne se relit pas : base SQLite corrompue."}
     check = _by_id(health.server_health(db, _readers(backups=lambda: [latest], backup_status=lambda: failed)))["backup"]
     assert check["status"] == "error" and "corrompue" in check["detail"]
+
+
+def test_code_en_service(db):
+    report = health.server_health(db, _readers())
+    assert _by_id(report)["release"]["status"] == "ok"
+    assert "1.91.0-abcdef1" in _by_id(report)["release"]["detail"]
+    dev = health.server_health(db, _readers(code_root=lambda: Path("/home/x/Projects/OpenCoach")))
+    assert _by_id(dev)["release"]["status"] == "warning"
+    assert "install-services.sh" in _by_id(dev)["release"]["detail"]

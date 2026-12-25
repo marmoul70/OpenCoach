@@ -163,6 +163,31 @@ log_access_information() {
 }
 
 
+# Version figée du serveur (~/opencoach-prod/current) : les services n'exécutent
+# pas le dépôt. Non bloquant : sans elle, les services tournent sur le dépôt.
+deploy_backend_release() {
+    local owner owner_home
+
+    owner="$(stat -c '%U' "$PROJECT_ROOT")"
+    owner_home="$(getent passwd "$owner" | cut -d: -f6)"
+
+    log_info \
+        "Version figée du serveur"
+
+    if runuser -u "$owner" -- git -C "$PROJECT_ROOT" rev-parse HEAD >/dev/null 2>&1 \
+        && runuser -u "$owner" -- env \
+            HOME="$owner_home" \
+            OPENCOACH_RELEASES_DIR="$owner_home/opencoach-prod" \
+            "$PROJECT_ROOT/scripts/deploy-backend.sh" HEAD --no-restart; then
+        log_success \
+            "Version figée du serveur prête."
+    else
+        log_warning \
+            "Version figée impossible : les services tourneront sur le dépôt."
+    fi
+}
+
+
 main() {
     parse_arguments "$@"
 
@@ -193,6 +218,8 @@ main() {
 
     log_success \
         "Application OpenCoach installée et migrée."
+
+    deploy_backend_release
 
     log_info \
         "Installation des services OpenCoach"

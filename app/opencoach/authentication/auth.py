@@ -9,16 +9,13 @@ import secrets
 import time
 
 from dataclasses import dataclass
-from pathlib import Path
+from opencoach.environment import home_root
 
 
 COOKIE_NAME = "opencoach_session"
 
-PROJECT_ROOT = (
-    Path(__file__)
-    .resolve()
-    .parents[3]
-)
+# Dossier des données (``OPENCOACH_HOME``), où se trouve le ``.env``.
+PROJECT_ROOT = home_root()
 
 ENV_PATH = (
     PROJECT_ROOT

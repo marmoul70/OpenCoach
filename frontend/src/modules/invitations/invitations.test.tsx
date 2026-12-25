@@ -115,7 +115,8 @@ describe('InvitationsSection', () => {
     expect(screen.getByText(/Pas de serveur d’e-mails réglé/)).toBeTruthy()
     await waitFor(() => {
       const post = fetchMock.mock.calls.find(call => (call[1] as RequestInit | undefined)?.method === 'POST')
-      expect(JSON.parse(String((post?.[1] as RequestInit).body))).toEqual({ request_id: 'r1' })
+      expect(post).toBeTruthy()
+      expect(JSON.parse(String((post![1] as RequestInit).body))).toEqual({ request_id: 'r1' })
     })
   })
 })

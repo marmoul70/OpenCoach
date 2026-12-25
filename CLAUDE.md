@@ -31,6 +31,8 @@ alembic upgrade head                        # migrations
 # Frontend
 cd frontend && npm ci && npm run lint && npm test && npm run build   # tests : Vitest + jsdom (*.test.tsx)
 ./scripts/deploy-frontend.sh                # déploiement atomique (frontend seul)
+./scripts/deploy-backend.sh                 # met origin/main en production (version figée, migration essayée sur copie, retour auto)
+./scripts/rollback-backend.sh               # revient à la version précédente du serveur (--list pour les voir)
 sudo ./scripts/bootstrap/upgrade.sh --pull  # mise à niveau complète de la VM (sauvegarde, migrations, services)
 sudo ./scripts/bootstrap/upgrade.sh --ia    # + CoachIA (Claude Code, bibliothèque Anthropic) ; sans --ia : aucune IA
 
@@ -1512,6 +1514,19 @@ bash ./scripts/maintenance/shellcheck.sh
    une nouvelle invitation retire l'ancienne. E-mail envoyé si un serveur est réglé, sinon lien à copier. `GET /api/invitations/{jeton}` (public) ouvre
    la création de compte avec l'adresse imposée (`InvitationLinkPage`, `CreateAccountPage` prop `invitation`) ; `POST /api/auth/register` accepte
    `invitation_token` (compte non admin, invitation marquée utilisée). La création directe par un admin (Comptes) reste.
+
+194. ✅ Production séparée du développement (version 1.91.0, phase 1 de l'ouverture). Le serveur et les tâches planifiées tournent sur une
+   **version figée** : `scripts/deploy-backend.sh [réf]` (compte du projet, sans sudo) extrait le commit (`git archive`) dans
+   `~/opencoach-prod/releases/<version>-<commit>` avec son propre `.venv` (installation éditable dans ce dossier), vérifie que serveur et tâches
+   se chargent, **essaie la migration sur une copie de la base**, copie la base si une migration attend (`data/backups/avant-version-*.db`, 3 au
+   plus), migre, bascule `~/opencoach-prod/current`, redémarre et contrôle `/api/health` (qui donne maintenant la version), `/ready` et
+   `/api/auth/setup-status` ; échec = **retour automatique** à la version d'avant. `scripts/rollback-backend.sh [--list|nom]` ; 5 versions gardées ;
+   fonctions communes `scripts/lib/release.sh`. Données séparées du code : `environment.home_root()` (`OPENCOACH_HOME`, sinon le dossier du code)
+   pour `.env` et `data/` (`database.session.PROJECT_ROOT`, `auth.ENV_PATH`), `CODE_ROOT` pour VERSION, config et migrations. Services
+   systemd : `@RUN_ROOT@` (`current` s'il existe, sinon le dépôt) pour ExecStart, WorkingDirectory et PYTHONPATH, `OPENCOACH_HOME=@PROJECT_ROOT@`.
+   `install.sh` et `upgrade.sh` figent la version avant `install-services.sh`. Santé du serveur : ligne « Code en service » (orange tant que le
+   serveur exécute le dépôt). **Livrer = `./scripts/deploy-backend.sh` puis `./scripts/deploy-frontend.sh`** (plus de simple redémarrage). Les
+   migrations doivent rester additives : un retour arrière ne touche que le code.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

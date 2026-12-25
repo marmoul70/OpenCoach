@@ -9,7 +9,11 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import Session, sessionmaker
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+from opencoach.environment import home_root
+
+# Code : le dépôt ou une version figée. Données (``data/``, ``.env``) : ``OPENCOACH_HOME``.
+CODE_ROOT = Path(__file__).resolve().parents[3]
+PROJECT_ROOT = home_root()
 
 DEFAULT_DATABASE_PATH = (
     PROJECT_ROOT

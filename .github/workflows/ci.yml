@@ -57,6 +57,7 @@ jobs:
           bash ./tests/test-deploy-frontend.sh
           bash ./tests/test-nginx-bootstrap.sh
           bash ./tests/test-install-user-tools.sh
+          bash ./tests/test-deploy-backend.sh
 
       - name: OpenCoach bootstrap tests on Debian 13
         run: |

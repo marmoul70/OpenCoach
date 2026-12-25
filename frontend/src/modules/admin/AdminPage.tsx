@@ -14,6 +14,7 @@ import {
   Mail,
   MailPlus,
   Radar,
+  Scale,
   ScrollText,
   ShieldCheck,
   Users,
@@ -30,23 +31,25 @@ import { TasksSection } from '../settings/TasksSection'
 import { JournalSection } from './JournalSection'
 import { HealthSection } from './HealthSection'
 import { MailSection } from './MailSection'
+import { LegalSection } from './LegalSection'
 import { MonitoringSection } from './MonitoringSection'
 import { TunnelSection } from './TunnelSection'
 import { InvitationsSection } from '../invitations/InvitationsSection'
 
 
-type AdminSection = 'accounts' | 'invitations' | 'mail' | 'health' | 'tasks' | 'journal' | 'monitoring' | 'backup' | 'tunnel'
+type AdminSection = 'accounts' | 'invitations' | 'mail' | 'legal' | 'health' | 'tasks' | 'journal' | 'monitoring' | 'backup' | 'tunnel'
 
 const HEADING = {
   eyebrow: 'Instance OpenCoach',
   title: 'Administration',
-  description: 'Comptes, invitations, e-mails, santé du serveur, tâches automatiques, journal, surveillance, sauvegardes et accès internet : réservé aux administrateurs.',
+  description: 'Comptes, invitations, e-mails, confidentialité, santé du serveur, tâches automatiques, journal, surveillance, sauvegardes et accès internet : réservé aux administrateurs.',
 }
 
 const SECTIONS: HubSection<AdminSection>[] = [
   { id: 'accounts', label: 'Comptes', description: 'Créer, désactiver les comptes, redéfinir un PIN et choisir les administrateurs.', group: 'Utilisateurs', icon: Users },
   { id: 'invitations', label: 'Invitations', description: 'Demandes reçues depuis la page de connexion et invitations à envoyer.', group: 'Utilisateurs', icon: MailPlus },
   { id: 'mail', label: 'E-mail', description: 'Serveur d’envoi des e-mails et test.', group: 'Utilisateurs', icon: Mail },
+  { id: 'legal', label: 'Confidentialité', description: 'Responsable des données, textes publics et registre des traitements.', group: 'Utilisateurs', icon: Scale },
   { id: 'health', label: 'Santé du serveur', description: 'Disque, mémoire, sauvegardes, synchros et services en un coup d’œil.', group: 'Suivi', icon: HeartPulse },
   { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', group: 'Suivi', icon: ListChecks },
   { id: 'journal', label: 'Journal', description: 'Problèmes rencontrés par le serveur, les tâches et l’interface.', group: 'Suivi', icon: ScrollText },
@@ -80,6 +83,7 @@ export function AdminPage() {
             case 'tasks': return <TasksSection />
             case 'journal': return <JournalSection />
             case 'monitoring': return <MonitoringSection />
+            case 'legal': return <LegalSection />
             case 'backup': return <BackupSection />
             case 'tunnel': return <TunnelSection />
             default: return <AccountsSection />

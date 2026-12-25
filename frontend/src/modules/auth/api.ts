@@ -238,6 +238,8 @@ export interface RegisterAccountInput {
   last_name: string
   email: string
   pin: string
+  /** Case « J'accepte… » cochée : consentement enregistré avec le compte. */
+  accept_terms?: boolean
   /** Lien d'invitation : crée le compte sans être administrateur. */
   invitation_token?: string
 }

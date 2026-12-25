@@ -89,6 +89,10 @@ class RegisterRequest(
         max_length=200,
     )
 
+    # Case « J'accepte… » cochée : consentement enregistré tout de suite.
+    # Sans elle, l'écran d'acceptation s'affiche à la première ouverture.
+    accept_terms: bool = False
+
 
 class RegisterResponse(
     BaseModel
@@ -334,6 +338,11 @@ def register(
             active=True,
             is_admin=not has_users,
         )
+        if payload.accept_terms:
+            from opencoach.services.legal import TERMS_VERSION
+
+            user.terms_version = TERMS_VERSION
+            user.terms_accepted_at = datetime.now(timezone.utc).replace(tzinfo=None)
 
         profile = AthleteProfile(
             user=user,

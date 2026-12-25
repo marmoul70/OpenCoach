@@ -136,3 +136,22 @@ def test_register_route_declares_http_201():
         register_route.status_code
         == 201
     )
+
+
+def test_register_records_consent_when_box_is_ticked(monkeypatch):
+    from opencoach.services.legal import TERMS_VERSION
+
+    for ticked in (True, False):
+        database = FakeDatabase()
+        monkeypatch.setattr(auth, "SessionLocal", lambda: database)
+        monkeypatch.setattr(auth, "generate_username", lambda *args, **kwargs: "cam123")
+        monkeypatch.setattr(auth, "hash_pin", lambda pin: ("hashed-pin", "pin-salt"))
+        monkeypatch.setattr(auth, "send_welcome_email_safely", lambda **kwargs: True)
+        payload = auth.RegisterRequest(
+            first_name="Camille", last_name="Martin", email="camille@example.test", pin="123456", accept_terms=ticked,
+        )
+        auth.register(payload, SimpleNamespace(state=SimpleNamespace()))
+        added = [getattr(value, 'user', value) for value in database.added]
+        user = next(value for value in added if isinstance(value, auth.User))
+        assert user.terms_version == (TERMS_VERSION if ticked else None)
+        assert (user.terms_accepted_at is not None) is ticked

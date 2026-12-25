@@ -3,6 +3,7 @@ import { RecoveryHeartRateCard } from './RecoveryHeartRate/RecoveryHeartRateCard
 import { TimesGroup } from './TimesGroup'
 import { HealthJumpBar } from './HealthJumpBar'
 import { SleepNightCard } from './SleepNight/SleepNightCard'
+import { SleepRegularityCard } from './SleepRegularity/SleepRegularityCard'
 import { LoadMonitoringCard } from './LoadMonitoring/LoadMonitoringCard'
 import { FormProjectionCard } from './FormProjection/FormProjectionCard'
 import { FeelingLoadCard } from './FeelingLoad/FeelingLoadCard'
@@ -365,6 +366,7 @@ export function HealthPage({
                     </div>
 
                     {selectedSection === 'sleep' && <SleepNightCard />}
+                    {selectedSection === 'sleep' && <SleepRegularityCard />}
 
                     <section>
                       <h3 className="mb-2 text-sm font-semibold text-[var(--oc-text)]">Comment lire tes chiffres</h3>

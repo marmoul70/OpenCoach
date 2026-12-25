@@ -117,3 +117,82 @@ def get_race_weather(
         "advice": list(advice.lines),
         "fluids_per_hour_ml": advice.fluids_per_hour_ml,
     }
+
+
+@router.get("/{race_id}/acclimatization")
+def get_race_acclimatization(
+    race_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    repository: SqlRaceRepository = Depends(get_race_repository),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Chaleur prévue (ou habituelle) et altitude du parcours : comment s'y préparer."""
+
+    from opencoach.planning.race_acclimatization import (
+        SHOW_FROM_DAYS,
+        altitude_acclimatization,
+        course_altitude,
+        heat_acclimatization,
+    )
+
+    race = load_race(repository, athlete_profile_id, race_id)
+    today = date.today()
+    days_until = (race.date - today).days
+    if days_until < 0 or str(race.status) != "planned":
+        return {"items": []}
+
+    items = []
+    course = get_race_course(db, athlete_profile_id=athlete_profile_id, race_id=race_id)
+    points = points_from_json(course.points) if course is not None else []
+    altitude = course_altitude([(point.distance_m, point.elevation_m) for point in points])
+    if altitude is not None:
+        found = altitude_acclimatization(max_altitude_m=altitude[0], share_above_mid=altitude[1])
+        if found is not None:
+            items.append(found)
+
+    # La chaleur ne se prépare que dans le dernier mois : pas d'appel météo avant.
+    if days_until <= SHOW_FROM_DAYS:
+        position, _ = _position(
+            db, athlete_profile_id=athlete_profile_id, race_id=race_id, location_name=race.location or "",
+        )
+        temperature, forecast = None, False
+        if position is not None:
+            try:
+                if days_until < FORECAST_HORIZON_DAYS:
+                    plan = build_race_plan(race_plan_input(race, db=db, athlete_profile_id=athlete_profile_id), today=today)
+                    weather = race_forecast(
+                        latitude=position[0],
+                        longitude=position[1],
+                        race_date=race.date,
+                        duration_minutes=plan.recommended_time_minutes or race.target_time_minutes,
+                        start_time=race.start_time,
+                    )
+                    if weather is not None:
+                        temperature, forecast = weather.get("temperature_max_c"), True
+                if temperature is None:
+                    climate = race_climate(latitude=position[0], longitude=position[1], race_date=race.date)
+                    if climate is not None:
+                        temperature = climate.get("temperature_max_c")
+            except RaceWeatherError:
+                temperature = None
+        heat = heat_acclimatization(
+            race_date=race.date, today=today, max_temperature_c=temperature, forecast=forecast,
+        )
+        if heat is not None:
+            items.insert(0, heat)
+
+    return {
+        "items": [
+            {
+                "kind": item.kind,
+                "level": item.level,
+                "title": item.title,
+                "summary": item.summary,
+                "status": item.status,
+                "start_on": item.start_on.isoformat() if item.start_on else None,
+                "stop_on": item.stop_on.isoformat() if item.stop_on else None,
+                "lines": list(item.lines),
+            }
+            for item in items
+        ]
+    }

@@ -64,3 +64,22 @@ export async function fetchRaceSleep(raceId: string): Promise<RaceSleep> {
   if (!response.ok) throw new Error('Sommeil indisponible.')
   return response.json()
 }
+
+export interface RaceAcclimatizationItem {
+  kind: 'heat' | 'altitude'
+  level: 'warm' | 'hot' | 'high' | 'very_high'
+  title: string
+  summary: string
+  status: 'upcoming' | 'active' | 'late' | null
+  start_on: string | null
+  stop_on: string | null
+  lines: string[]
+}
+
+/** Chaleur prévue (ou habituelle, dans le dernier mois) et altitude du parcours : comment s'y préparer. */
+export async function fetchRaceAcclimatization(raceId: string): Promise<RaceAcclimatizationItem[]> {
+  const response = await fetch(`/api/races/${raceId}/acclimatization`)
+  if (!response.ok) throw new Error('Conseils indisponibles.')
+  const body = await response.json() as { items: RaceAcclimatizationItem[] }
+  return body.items
+}

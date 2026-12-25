@@ -33,8 +33,10 @@ from opencoach.database.models import (
     NutritionProduct,
     Race,
     Shoe,
+    TrainingSession,
     WellnessDaily,
 )
+from opencoach.coaching.recurring_pain import WINDOW_DAYS, DoneSession, PainSignal, RecurringPain, find_recurring_pain
 from opencoach.services.endurance import load_endurance_summary
 from opencoach.services.recovery_heart_rate import load_recovery_summary
 from opencoach.services.nutrition_stock import stock_by_product
@@ -94,7 +96,40 @@ def load_personal_advice_context(
         stocked_products=_stocked_products(db, athlete_profile_id),
         fueled_long_runs=_fueled_long_runs(db, athlete_profile_id, session_date),
         coros_recovery_percent=_coros_recovery(db, athlete_profile_id),
+        recurring_pain=load_recurring_pain(db, athlete_profile_id, today),
     )
+
+
+def load_recurring_pain(db: Session, athlete_profile_id: UUID, today: date) -> tuple[RecurringPain, ...]:
+    """Gênes signalées plusieurs fois dans le Ressenti des trois dernières semaines."""
+
+    start = today - timedelta(days=WINDOW_DAYS)
+    signals = [
+        PainSignal(day=checkin.date, area=str(item.get("area", "")), side=str(item.get("side", "")))
+        for checkin in db.scalars(
+            select(DailyCheckIn).where(
+                DailyCheckIn.athlete_profile_id == athlete_profile_id,
+                DailyCheckIn.date >= start,
+                DailyCheckIn.date <= today,
+            )
+        )
+        for item in (checkin.pain_locations or [])
+        if isinstance(item, dict)
+    ]
+    if not signals:
+        return ()
+    sessions = [
+        DoneSession(day=row.date, type=row.type)
+        for row in db.scalars(
+            select(TrainingSession).where(
+                TrainingSession.athlete_profile_id == athlete_profile_id,
+                TrainingSession.date >= start - timedelta(days=1),
+                TrainingSession.date <= today,
+                TrainingSession.status == "completed",
+            )
+        )
+    ]
+    return tuple(find_recurring_pain(signals, sessions, today=today))
 
 
 def _coros_recovery(db: Session, athlete_profile_id: UUID) -> float | None:

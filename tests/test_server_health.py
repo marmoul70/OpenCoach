@@ -45,6 +45,15 @@ def _readers(**overrides):
     return health.HealthReaders(**values)
 
 
+@pytest.fixture(autouse=True)
+def surveillance_reglee(monkeypatch):
+    # La surveillance externe a ses propres tests (test_monitoring.py).
+    monkeypatch.setattr(
+        health, "_monitoring_check",
+        lambda db, now: health.Check("monitoring", "Surveillance externe", "ok", "Réglée.", "services"),
+    )
+
+
 @pytest.fixture
 def db():
     engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})

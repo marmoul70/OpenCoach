@@ -1,4 +1,4 @@
-import { Database, Globe, HeartPulse, ListChecks, Mail, MailPlus, ScrollText, Users } from 'lucide-react'
+import { Database, Globe, HeartPulse, ListChecks, Mail, MailPlus, Radar, ScrollText, Users } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -160,6 +160,35 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       'Mots de passe, clés et e-mails sont masqués. Tout est effacé après 60 jours sans nouvelle apparition.',
     ],
     related: ['admin-tasks'],
+  },
+  {
+    ...shared,
+    id: 'admin-monitoring',
+    label: 'Surveillance',
+    description: 'Être prévenu si OpenCoach s’arrête.',
+    icon: Radar,
+    path: '/admin?section=monitoring',
+    intro: 'Les alertes d’OpenCoach partent de la machine elle-même : si elle s’éteint, plus rien ne part. Un service externe attend des pulsations régulières d’OpenCoach et te prévient quand elles s’arrêtent.',
+    guides: [
+      {
+        title: 'Brancher la surveillance',
+        steps: [
+          'Crée un compte gratuit chez un service de surveillance par pulsation (healthchecks.io, ou Uptime Kuma hébergé ailleurs que sur cette machine).',
+          'Crée un contrôle « serveur » (période 15 min, marge 30 min) et un contrôle « sauvegarde » (période 1 jour, marge 2 h), et choisis comment être prévenu.',
+          'Colle leurs adresses de pulsation dans Administration → Surveillance, touche « Enregistrer », puis « Tester » dans le menu de chaque pulsation.',
+        ],
+      },
+    ],
+    see: [
+      ['Pulsation du serveur', 'Toutes les 15 minutes, seulement si le serveur répond et lit sa base : machine éteinte, disque plein, serveur planté ou tâches arrêtées l’interrompent.'],
+      ['Pulsation de la sauvegarde', 'Après chaque sauvegarde de la nuit réussie et relue sans erreur.'],
+    ],
+    tips: [
+      'Les adresses contiennent un identifiant secret : elles sont chiffrées et affichées seulement en partie.',
+      'Santé du serveur affiche « Surveillance externe » en orange tant qu’aucune pulsation n’est réglée.',
+      'Tu peux aussi faire surveiller l’adresse publique d’OpenCoach par le même service.',
+    ],
+    related: ['admin-health', 'admin-backup'],
   },
   {
     ...shared,

@@ -359,6 +359,25 @@ def _tunnel_check(state: dict | None) -> Check:
     return Check("tunnel", "Accès internet", "error", "Le tunnel ne se connecte pas : OpenCoach n’est plus joignable de l’extérieur.", "services")
 
 
+def _monitoring_check(db: Session, now: datetime) -> Check:
+    from opencoach.services.monitoring import stored
+
+    row = stored(db)
+    if row is None or not row.encrypted_heartbeat_url:
+        return Check(
+            "monitoring", "Surveillance externe", "warning",
+            "Personne n'est prévenu si la machine s'arrête : règle une pulsation dans Surveillance.", "services",
+        )
+    last = _aware(row.heartbeat_at)
+    if row.heartbeat_error and (last is None or now - last > timedelta(minutes=45)):
+        return Check("monitoring", "Surveillance externe", "warning", row.heartbeat_error, "services")
+    if last is None:
+        return Check("monitoring", "Surveillance externe", "muted", "Première pulsation attendue sous 15 min.", "services")
+    return Check(
+        "monitoring", "Surveillance externe", "ok", f"Dernière pulsation {readable_age(now - last)}.", "services",
+    )
+
+
 def _release_check(code_root: Path | None) -> Check:
     """Le serveur doit tourner sur une version figée (scripts/deploy-backend.sh), pas sur le dépôt."""
 
@@ -408,6 +427,10 @@ def server_health(db: Session, readers: HealthReaders | None = None) -> dict[str
         _tunnel_check(_safely(readers.tunnel)),
         _brouter_check(_safely(readers.brouter, False)),
         _release_check(_safely(readers.code_root)),
+        _safely(
+            lambda: _monitoring_check(db, now),
+            Check("monitoring", "Surveillance externe", "muted", "Réglage illisible.", "services"),
+        ),
     ]
     overall = max((check.status for check in checks), key=_RANK.__getitem__, default="ok")
     problems = [check for check in checks if check.status in {"warning", "error"}]

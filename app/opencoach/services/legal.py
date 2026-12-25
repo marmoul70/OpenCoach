@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from opencoach.database.models.legal_settings import LEGAL_SETTINGS_ID, LegalSettings
 from opencoach.database.models.user import User
 
-TERMS_VERSION = 1
+TERMS_VERSION = 2
 TERMS_UPDATED_ON = "2026-12-25"
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 

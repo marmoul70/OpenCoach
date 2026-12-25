@@ -97,6 +97,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
     tips: [
       'Héberger les données de santé d’autres personnes peut relever de l’hébergement de données de santé (HDS) : fais relire les textes par un juriste avant d’ouvrir au public.',
       'Les liens vers les deux pages sont aussi en bas de l’écran de connexion.',
+      'Les conditions disent que le serveur est personnel et sans garantie : chaque athlète y met ses données en connaissance de cause, et tu t’engages à ne pas les utiliser. Une clause ne couvre pas une faute lourde : garde le serveur à jour et sauvegardé.',
     ],
     related: ['admin-accounts', 'admin-invitations'],
   },

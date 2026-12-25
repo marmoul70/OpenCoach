@@ -191,3 +191,16 @@ def authenticate_api_tests(
             expires_at=4102444800,
         ),
     )
+
+
+@pytest.fixture(
+    autouse=True,
+)
+def reset_rate_limits():
+    """Toute la suite parle au nom du même compte : compteurs remis à zéro à chaque test."""
+
+    from opencoach.services.rate_limits import limiter
+
+    limiter.reset()
+    yield
+    limiter.reset()

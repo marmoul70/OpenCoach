@@ -119,6 +119,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     ],
     settings: [
       ['Taille et poids', 'Le poids sert aux portions des repas d’avant-course.'],
+      ['Valeurs estimées', 'Le premier réglage estime FC max (208 − 0,7 × âge, à 10 bpm près), seuil (90 % de la FC max, ou 85 % de la réserve si ta FC de repos est connue) et zones, et la VMA d’après un temps de course. Ta montre et les tests de terrain les affinent ensuite.'],
       ['VMA', 'En km/h, virgule acceptée. Elle fixe tes allures. Elle sert aussi à estimer tes temps de course tant que tu as peu d’efforts comparables.'],
       ['FC max et FC repos', 'Tes vraies valeurs, si possible mesurées, plutôt qu’une formule.'],
       ['SV1 et SV2', 'Tes deux seuils. Si SV1 est vide, OpenCoach l’estime.'],

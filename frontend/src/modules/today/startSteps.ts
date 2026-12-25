@@ -27,8 +27,8 @@ export function startSteps(facts: StartFacts): StartStep[] | null {
   const steps: StartStep[] = [
     {
       key: 'profile',
-      title: 'Complète ton profil sportif',
-      detail: 'Séances par semaine, jours disponibles, VMA et fréquences cardiaques.',
+      title: 'Fais ton premier réglage',
+      detail: 'Quatre étapes guidées : ce que tu ne connais pas (FC max, VMA) est estimé.',
       path: '/profile/sport',
       done: facts.programme !== 'incomplete_profile',
     },

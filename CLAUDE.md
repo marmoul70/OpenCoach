@@ -1601,6 +1601,14 @@ bash ./scripts/maintenance/shellcheck.sh
    `TermsGate` une fois (`GET/POST /api/account/terms`), jamais bloquant hors ligne. **Changer le fond des textes = augmenter `TERMS_VERSION`**
    (`services/legal.py`) : tout le monde les accepte de nouveau.
 
+203. ✅ Premier réglage guidé (version 1.98.0, phase 2 de l'ouverture : un nouvel athlète démarre seul). Carte « Pour bien démarrer »
+   → « Fais ton premier réglage » ouvre `modules/onboarding/FirstSetup.tsx` (PagePanel, 4 étapes : toi, ton cœur, ton allure, ta semaine ;
+   règles pures `setup.ts`), puis la suite (mesurer sa VMA si inconnue, montre, course, programme). Ce qui est inconnu est estimé par le
+   serveur, sans rien enregistrer : `physiology/profile_estimates.py` (FC max Tanaka 208 − 0,7 × âge ; seuil 90 % de la FC max ou 85 % de la
+   réserve ; zones Friel du coach, `_ZONE_UPPER_RATIOS` ; SV1 = haut de Z2 ; VMA d'après un temps de course sur route, part de VMA tenue
+   1 − 0,06 × ln(durée / 6 min)), `GET /api/profile/estimates`. « Je ne sais pas » pour la VMA = rien d'enregistré, test de terrain proposé.
+   E-mail d'invitation : les trois premiers pas, l'installation, la documentation et la confidentialité.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

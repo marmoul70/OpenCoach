@@ -194,6 +194,15 @@ def _send_invitation_email(db: Session, email: str, first_name: str, link: str) 
         f"{greeting}\n\n"
         "Tu es invité(e) à rejoindre OpenCoach, le coach d'entraînement course et trail.\n\n"
         f"Crée ton compte avec ce lien (valable {INVITATION_DAYS} jours, une seule fois) :\n{link}\n\n"
+        "Ensuite, compte dix minutes :\n"
+        "1. Sur l'écran Aujourd'hui, « Fais ton premier réglage » : quatre étapes, et ce que tu ne\n"
+        "   connais pas (FC max, VMA) est estimé.\n"
+        "2. Relie ta montre : COROS, ou une autre montre par Intervals.icu.\n"
+        "3. Ajoute ta prochaine course, puis crée ton programme dans le Plan.\n\n"
+        "Installe OpenCoach sur ton téléphone comme une application : l'écran d'accueil te montre comment.\n"
+        "Tout est expliqué dans Documentation → Bien démarrer.\n\n"
+        "Tes données restent sur ce serveur ; la page Confidentialité dit tout, et tu peux les télécharger\n"
+        "ou les effacer à tout moment depuis ton profil.\n\n"
         "À bientôt sur les sentiers !"
     )
     try:

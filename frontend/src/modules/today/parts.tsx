@@ -5,6 +5,7 @@
  * d'intensité, le mot du coach, la semaine en un coup d'œil.
  */
 
+import { EASY_RUN_OFFER, holidayName } from './holidays'
 import { shortDayMinutes } from './dayMinutes'
 import { openRacePage } from '../races/raceRoute'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -458,6 +459,7 @@ export function TodaySessionCard({
   )
 
   if (training.length === 0) {
+    const holiday = holidayName(new Date())
     return (
       <Panel ariaLabel="Séance du jour">
         <Kicker>Séance du jour</Kicker>
@@ -467,10 +469,10 @@ export function TodaySessionCard({
           </span>
           <div>
             <p className="text-[20px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
-              {emptyWeek ? 'Rien de prévu cette semaine' : 'Jour de repos'}
+              {holiday ? `Jour de fête : ${holiday}` : emptyWeek ? 'Rien de prévu cette semaine' : 'Jour de repos'}
             </p>
             <p className="text-[14px] text-[var(--oc-muted)]">
-              {emptyWeek ? 'Le programme se crée depuis le Plan.' : 'Récupère : c’est aussi là que tu progresses.'}
+              {holiday ? EASY_RUN_OFFER : emptyWeek ? 'Le programme se crée depuis le Plan.' : 'Récupère : c’est aussi là que tu progresses.'}
             </p>
           </div>
         </div>

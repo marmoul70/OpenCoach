@@ -7,6 +7,8 @@ compare seulement les allures et le cœur.
 
 from __future__ import annotations
 
+import math
+
 from bisect import bisect_left
 from dataclasses import dataclass
 
@@ -169,3 +171,65 @@ def compare_summary(
             verb = "gagne" if delta > 0 else "perd"
             parts.append(f"Le plus gros écart se fait {name} : cette sortie y {verb} {duration_text(delta)}.")
     return " ".join(parts)
+
+
+# --- Sorties comparables ----------------------------------------------------
+# Comparer n'a de sens que sur la même trace et une longueur proche (demande de
+# l'athlète : 5 km face à 2 h sur un autre parcours ne dit rien).
+COMPARABLE_DISTANCE_RATIO = 0.25
+COMPARABLE_OVERLAP = 0.7
+OVERLAP_TOLERANCE_M = 60.0
+_SAMPLE_STEP_M = 100.0
+_CELL_DEG = 0.001
+
+
+def comparable_length(distance_a_m: float | None, distance_b_m: float | None) -> bool:
+    if not distance_a_m or not distance_b_m:
+        return False
+    return abs(distance_b_m - distance_a_m) <= COMPARABLE_DISTANCE_RATIO * distance_a_m
+
+
+def _samples(latitudes, longitudes, distances) -> list[tuple[float, float]]:
+    points: list[tuple[float, float]] = []
+    next_at = None
+    for lat, lon, dist in zip(latitudes, longitudes, distances):
+        if lat is None or lon is None or dist is None or (lat == 0 and lon == 0):
+            continue
+        if next_at is None or dist >= next_at:
+            points.append((float(lat), float(lon)))
+            next_at = dist + _SAMPLE_STEP_M
+    return points
+
+
+def _share_near(points: list[tuple[float, float]], others: list[tuple[float, float]]) -> float:
+    if not points or not others:
+        return 0.0
+    grid: dict[tuple[int, int], list[tuple[float, float]]] = {}
+    for lat, lon in others:
+        grid.setdefault((int(lat // _CELL_DEG), int(lon // _CELL_DEG)), []).append((lat, lon))
+    near = 0
+    for lat, lon in points:
+        cell_lat, cell_lon = int(lat // _CELL_DEG), int(lon // _CELL_DEG)
+        scale = math.cos(math.radians(lat))
+        found = False
+        for d_lat in (-1, 0, 1):
+            for d_lon in (-1, 0, 1):
+                for o_lat, o_lon in grid.get((cell_lat + d_lat, cell_lon + d_lon), ()):
+                    dy = (o_lat - lat) * 111_320.0
+                    dx = (o_lon - lon) * 111_320.0 * scale
+                    if dx * dx + dy * dy <= OVERLAP_TOLERANCE_M ** 2:
+                        found = True
+                        break
+                if found:
+                    break
+            if found:
+                break
+        near += found
+    return near / len(points)
+
+
+def track_overlap(a: tuple[list, list, list], b: tuple[list, list, list]) -> float:
+    """Part commune des deux traces (0 à 1) : chaque trace doit passer près de l'autre."""
+
+    points_a, points_b = _samples(*a), _samples(*b)
+    return min(_share_near(points_a, points_b), _share_near(points_b, points_a))

@@ -155,3 +155,11 @@ def test_jour_de_repos_dit_une_seule_fois():
     assert briefing.body.count("Pas de séance prévue") == 1
     alone = build_morning_briefing(score=70, briefing_lines=(), rest_day=True)
     assert "Pas de séance prévue" in alone.body
+
+
+def test_jour_de_fete_propose_seulement_une_sortie_facile():
+    from opencoach.coaching.morning_briefing import build_morning_briefing
+
+    briefing = build_morning_briefing(score=70, briefing_lines=("Pas de séance prévue aujourd'hui.",), rest_day=True, holiday="Noël")
+    assert "Noël : pas de séance aujourd'hui ; si tu en as envie, 40 à 50 min en endurance facile" in briefing.body
+    assert "Pas de séance prévue" not in briefing.body

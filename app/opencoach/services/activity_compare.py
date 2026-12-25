@@ -13,7 +13,14 @@ from opencoach.database.models.activity import Activity
 from opencoach.database.models.activity_detail import ActivityStream
 from opencoach.database.repositories.activity_dedup import deduplicate_activities
 from opencoach.database.repositories.sql_activity_detail import SqlActivityDetailRepository
-from opencoach.training.activity_compare import clean_series, compare_series, compare_summary
+from opencoach.training.activity_compare import (
+    COMPARABLE_OVERLAP,
+    clean_series,
+    comparable_length,
+    compare_series,
+    compare_summary,
+    track_overlap,
+)
 from opencoach.training.activity_segments import detect_climbs
 from opencoach.training.route_passages import build_track, index_at_distance, same_route, segment_duration
 
@@ -64,41 +71,44 @@ def _card(activity: Activity) -> dict[str, Any]:
 
 
 def compare_candidates(db: Session, athlete_profile_id: UUID, activity_id: UUID) -> dict[str, list]:
-    """Sorties à comparer : d'abord au même endroit (même boucle, mêmes montées), puis les dernières du même sport."""
+    """Sorties comparables seulement : même trace (70 % en commun au moins) et longueur à ±25 %."""
 
-    from opencoach.services.route_passages import activity_passages
+    from opencoach.services.route_passages import _boxes, _key
 
     activity = _owned(db, athlete_profile_id, activity_id)
-    passages = activity_passages(db, athlete_profile_id, activity)
-    counts: dict[str, int] = {}
-    for effort in (passages.get("route") or {}).get("efforts", []):
-        if not effort["current"]:
-            counts[effort["activity_id"]] = counts.get(effort["activity_id"], 0) + 100
-    for segment in passages.get("segments", []):
-        for effort in segment["efforts"]:
-            if not effort["current"]:
-                counts[effort["activity_id"]] = counts.get(effort["activity_id"], 0) + 1
-    same_place = [
-        _owned(db, athlete_profile_id, UUID(key))
-        for key, _ in sorted(counts.items(), key=lambda item: -item[1])
-    ]
-    same_ids = {item.id for item in same_place}
-    recent = [
+    own = _streams(db, activity.id)
+    if not all(key in own for key in ("latitude", "longitude", "distance")) or not activity.distance_m:
+        return {"same_place": [], "recent": []}
+    reference = (own["latitude"], own["longitude"], own["distance"])
+    boxes = _boxes(db, athlete_profile_id)
+    own_box = boxes.get(_key(activity.id))
+    candidates = [
         item
         for item in deduplicate_activities(list(db.scalars(
-            select(Activity)
-            .where(Activity.athlete_profile_id == athlete_profile_id, Activity.id != activity.id)
-            .order_by(Activity.start_at.desc())
-            .limit(200)
+            select(Activity).where(Activity.athlete_profile_id == athlete_profile_id, Activity.id != activity.id)
         )))
-        if item.id not in same_ids
-        and _family(item.sport_type) == _family(activity.sport_type)
+        if _family(item.sport_type) == _family(activity.sport_type)
+        and comparable_length(activity.distance_m, item.distance_m)
         and abs(item.start_at.replace(tzinfo=None) - activity.start_at.replace(tzinfo=None)) > timedelta(minutes=10)
-    ][:RECENT_COUNT]
-    return {
-        "same_place": [_card(item) for item in same_place[:RECENT_COUNT]],
-        "recent": [_card(item) for item in recent],
-    }
+        and _key(item.id) in boxes
+        and (own_box is None or _boxes_meet(own_box, boxes[_key(item.id)]))
+    ]
+    scored: list[tuple[float, Activity]] = []
+    for item in candidates:
+        streams = _streams(db, item.id)
+        if not all(key in streams for key in ("latitude", "longitude", "distance")):
+            continue
+        overlap = track_overlap(reference, (streams["latitude"], streams["longitude"], streams["distance"]))
+        if overlap >= COMPARABLE_OVERLAP:
+            scored.append((overlap, item))
+    scored.sort(key=lambda pair: (-round(pair[0], 1), -pair[1].start_at.timestamp()))
+    return {"same_place": [_card(item) for _, item in scored[:RECENT_COUNT]], "recent": []}
+
+
+def _boxes_meet(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> bool:
+    """Emprises qui se recouvrent : sinon, inutile de lire la trace."""
+
+    return not (a[1] < b[0] or b[1] < a[0] or a[3] < b[2] or b[3] < a[2])
 
 
 def compare_activities(db: Session, athlete_profile_id: UUID, activity_id: UUID, other_id: UUID) -> dict[str, Any]:

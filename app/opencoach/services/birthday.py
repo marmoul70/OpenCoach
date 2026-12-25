@@ -103,6 +103,51 @@ def send_birthday_wishes(db: Session, *, now: datetime | None = None) -> int:
     return sent
 
 
+def send_holiday_wishes(db: Session, *, now: datetime | None = None) -> int:
+    """Vœux de Noël et du Nouvel An, une fois le jour même, avec le type ``birthday``."""
+
+    from opencoach.database.models import AthleteProfile, Notification
+    from opencoach.planning.holidays import holiday_wish
+    from opencoach.services.notification_preferences import notification_enabled
+    from opencoach.services.push_notification import PushNotificationService
+
+    current = now or datetime.now(timezone.utc)
+    local_now = current.astimezone(ATHLETE_TIMEZONE)
+    if not _WINDOW_START <= local_now.time() < _WINDOW_END:
+        return 0
+    today = local_now.date()
+    if holiday_wish(today) is None:
+        return 0
+    day_start = (
+        datetime.combine(today, time(0, 0), tzinfo=ATHLETE_TIMEZONE)
+        .astimezone(timezone.utc)
+        .replace(tzinfo=None)
+    )
+    sent = 0
+    rows = db.execute(
+        select(AthleteProfile.user_id, AthleteProfile.first_name).where(AthleteProfile.user_id.is_not(None))
+    ).all()
+    for user_id, first_name in rows:
+        title, body = holiday_wish(today, first_name or "")
+        if not notification_enabled(db, user_id, BIRTHDAY_KIND):
+            continue
+        already_sent = db.scalar(
+            select(Notification.id).where(
+                Notification.user_id == user_id,
+                Notification.title == title,
+                Notification.created_at >= day_start,
+            )
+        )
+        if already_sent is not None:
+            continue
+        PushNotificationService(db).send_training_reminder(
+            user_id=user_id, title=title, body=body, url="/", kind=BIRTHDAY_KIND,
+        )
+        db.commit()
+        sent += 1
+    return sent
+
+
 def send_birthday_wishes_safely(db: Session) -> None:
     """Variante pour la tâche planifiée : une erreur n'arrête pas la synchro."""
 
@@ -110,6 +155,9 @@ def send_birthday_wishes_safely(db: Session) -> None:
         sent = send_birthday_wishes(db)
         if sent:
             print(f"[INFO] Vœux d'anniversaire envoyés ({sent}).")
+        sent = send_holiday_wishes(db)
+        if sent:
+            print(f"[INFO] Vœux de fête envoyés ({sent}).")
     except Exception as exc:  # noqa: BLE001
         rollback = getattr(db, "rollback", None)
         if rollback is not None:

@@ -70,7 +70,7 @@ export function CompareButton({ activityId, onOpenActivity }: {
       .finally(() => setLoading(false))
   }
 
-  const empty = candidates && !candidates.same_place.length && !candidates.recent.length
+  const empty = candidates && !candidates.same_place.length
 
   return (
     <>
@@ -97,9 +97,11 @@ export function CompareButton({ activityId, onOpenActivity }: {
           )}
           {!loading && !comparison && candidates && (
             <div className="space-y-5">
-              <CandidateList title="Au même endroit" items={candidates.same_place} onPick={pick} />
-              <CandidateList title="Tes dernières sorties du même sport" items={candidates.recent} onPick={pick} />
-              {empty && <p className="text-[14px] text-[var(--oc-muted)]">Aucune autre sortie du même sport à comparer.</p>}
+              <p className="text-[13px] leading-[1.5] text-[var(--oc-muted)]">
+                Seulement des sorties comparables : même trace (au moins 70 % en commun) et longueur proche, à 25 % près.
+              </p>
+              <CandidateList title="Même parcours" items={candidates.same_place} onPick={pick} />
+              {empty && <p className="text-[14px] text-[var(--oc-muted)]">Aucune sortie comparable pour l’instant : il faut une autre sortie sur la même trace, de longueur proche.</p>}
             </div>
           )}
         </PagePanel>

@@ -8,6 +8,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.planning.holidays import holiday_name
 from opencoach.services.weather_position import weather_position
 from opencoach.coaching.morning_briefing import (
     MORNING_TITLE_PREFIX,
@@ -215,6 +216,7 @@ def send_morning_briefing(
             item.session is not None for item in response.session_decisions
         ),
         night_remark=_night_remark(db, athlete_profile_id, today),
+        holiday=holiday_name(today),
     )
     report = PushNotificationService(db).send_training_reminder(
         user_id=user_id,

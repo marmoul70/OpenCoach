@@ -16,7 +16,7 @@ describe('CompareButton', () => {
     const points = Array.from({ length: 30 }, (_, index) => ({ km: index / 10, pace_a: 300, pace_b: 310, hr_a: 150, hr_b: 152, gap_s: index }))
     const fetchMock = vi.fn(async (url: string) => new Response(JSON.stringify(
       url.endsWith('/compare-candidates')
-        ? { same_place: [card('b', 'Boucle du parc', '2027-02-01', 3100)], recent: [card('c', 'Footing', '2027-02-20', 3300)] }
+        ? { same_place: [card('b', 'Boucle du parc', '2027-02-01', 3100)], recent: [] }
         : {
             a: card('a', 'Boucle du parc', '2027-03-01', 3000), b: card('b', 'Boucle du parc', '2027-02-01', 3100), same_route: true,
             summary: 'Sur ce parcours, cette sortie est 1 min 40 plus rapide que l’autre.', points,
@@ -27,7 +27,7 @@ describe('CompareButton', () => {
     const onOpen = vi.fn()
     render(<CompareButton activityId="a" onOpenActivity={onOpen} />)
     fireEvent.click(screen.getByLabelText('Comparer avec une autre sortie'))
-    expect(await screen.findByRole('region', { name: 'Au même endroit' })).toBeTruthy()
+    expect(await screen.findByRole('region', { name: 'Même parcours' })).toBeTruthy()
     fireEvent.click(screen.getAllByText('Boucle du parc')[0])
     expect(await screen.findByText(/1 min 40 plus rapide/)).toBeTruthy()
     expect(screen.getByText('Avance ou retard au fil des km')).toBeTruthy()

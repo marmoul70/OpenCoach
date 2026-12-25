@@ -37,7 +37,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
         steps: [
           'Touche « Modifier » sur ta carte et renseigne ta date de naissance.',
           'Le jour venu, une notification part à partir de 9 h, une seule fois, et ta carte te le souhaite.',
-          'Pour la couper : Réglages → Notifications, « Anniversaire ».',
+          'Pour la couper : Réglages → Notifications, « Anniversaire et fêtes ».',
         ],
       },
     ],
@@ -390,7 +390,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Programme de la semaine', 'Le dimanche soir.'],
       ['Bilan du mois', 'En tout début de mois.'],
       ['Souvenir de l’année', 'Ton année par e-mail et en notification, le 31 décembre au soir.'],
-      ['Anniversaire', 'Un petit mot le jour de ton anniversaire, à partir de 9 h, si ta date de naissance est dans ton profil perso.'],
+      ['Anniversaire et fêtes', 'Un petit mot le jour de ton anniversaire, à partir de 9 h, si ta date de naissance est dans ton profil perso. Aussi à Noël et au Nouvel An : des vœux avec une phrase pour ne pas trop abuser de la table, qui change chaque année, et la sortie facile proposée en option.'],
       ['Produits bientôt périmés', '30 jours avant la date, puis une fois périmés.'],
       ['Problèmes de synchronisation', 'Quand COROS ou Intervals.icu ne répond plus.'],
       ['Alertes météo', 'Neige, orage, vent… un seul message par jour.'],

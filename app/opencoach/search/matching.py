@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
 from datetime import date, timedelta
 
 MONTHS = (
@@ -20,6 +21,7 @@ WEEKDAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanc
 _NUMBER = re.compile(r"^\d+$")
 
 
+@lru_cache(maxsize=16384)
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFD", text.lower())
     text = "".join(char for char in text if unicodedata.category(char) != "Mn")
@@ -56,6 +58,7 @@ def _words(text: str) -> list[str]:
     return _WORD.findall(text)
 
 
+@lru_cache(maxsize=65536)
 def _close(token: str, word: str) -> bool:
     """Une faute de frappe au plus (lettre en trop, en moins, changée ou inversée)."""
 

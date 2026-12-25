@@ -1496,6 +1496,11 @@ bash ./scripts/maintenance/shellcheck.sh
    (`compare_candidates`) : même famille de sport, longueur à ±25 % (`comparable_length`) et même trace, 70 % au moins en commun dans les deux sens
    (`track_overlap` : un point tous les 100 m, à 60 m près, emprises qui se touchent d'abord) ; la liste « dernières sorties du même sport » est retirée.
 
+192. ✅ Audit du 2026-12-25 (version 1.89.1) : code mort (écran : rien ; serveur : `_weather_pace_advice` retiré, restes = aides de test et
+   script de maintenance), règles de bugs de ruff (B023, B035 : faux positifs, fonctions appelées tout de suite), 87 routes de lecture (< 300 ms),
+   recherche et comparateur (< 0,15 s), 28 pages en 360/390/1280 px sans débordement ni erreur, Journal vide, `npm audit` et `pip-audit` à 0.
+   Recherche deux fois plus rapide (≈ 0,05 s) : `normalize` et `_close` gardés en mémoire (`lru_cache`, les mots se répètent beaucoup).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

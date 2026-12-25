@@ -33,5 +33,8 @@ class BackupExportSettings(Base):
     # Chiffré avec OPENCOACH_SECRET_KEY, jamais renvoyé par l'API.
     encrypted_password: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     folder_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Phrase secrète des copies chiffrées (.zip.enc), chiffrée avec OPENCOACH_SECRET_KEY,
+    # jamais renvoyée. Vide : copies en clair.
+    encrypted_passphrase: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     retention_days: Mapped[int] = mapped_column(Integer, nullable=False, default=30)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now, onupdate=_now)

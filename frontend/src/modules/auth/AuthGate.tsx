@@ -26,6 +26,7 @@ import {
 } from './api'
 import { RESTORED_KEY } from './restoredNotice'
 import { invitationTokenFromPath } from '../invitations/invitationApi'
+import { BACKUP_FILE_ACCEPT, isEncryptedBackup } from '../../core/backup/encryptedBackup'
 
 
 type AuthView = 'first-install' | 'login' | 'create-account' | 'request-invitation' | 'invitation'
@@ -381,12 +382,14 @@ function OfflineScreen({
 
 function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; onRestored: () => void }) {
   const [file, setFile] = useState<File | null>(null)
+  const [passphrase, setPassphrase] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const encrypted = isEncryptedBackup(file)
   async function handleRestore() {
-    if (!file) return
+    if (!file || (encrypted && !passphrase)) return
     setLoading(true); setError(null)
-    try { await restoreInitialBackup(file); onRestored() }
+    try { await restoreInitialBackup(file, encrypted ? passphrase : undefined); onRestored() }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Restauration impossible.') }
     finally { setLoading(false) }
   }
@@ -411,10 +414,17 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
           <label className="mt-3 flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[var(--oc-border)] px-3 py-2 text-[14px] text-[var(--oc-text)] hover:border-[var(--oc-accent)]">
             <Archive className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
             <span className="min-w-0 truncate">{file ? file.name : 'Choisir le fichier ZIP'}</span>
-            <input type="file" accept=".zip,application/zip" className="sr-only" onChange={event => { setFile(event.target.files?.[0] ?? null); setError(null) }} />
+            <input type="file" accept={BACKUP_FILE_ACCEPT} className="sr-only" onChange={event => { setFile(event.target.files?.[0] ?? null); setError(null) }} />
           </label>
+          {encrypted && (
+          <label className="mt-3 block text-[13px] font-semibold text-[var(--oc-text)]">
+            Phrase secrète de la copie
+            <input type="password" autoComplete="off" value={passphrase} onChange={event => setPassphrase(event.target.value)} className="mt-1 w-full rounded-lg border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2 text-[16px] font-normal text-[var(--oc-text)] sm:text-[14px]" />
+            <span className="mt-1 block font-normal text-[var(--oc-muted)]">Ce fichier .enc vient de la copie chiffrée du NAS : entre la phrase choisie dans Administration → Sauvegardes.</span>
+          </label>
+          )}
           {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
-          <button type="button" disabled={!file || loading} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--oc-accent)] hover:bg-[var(--oc-accent-hover)] text-[13px] font-semibold text-white disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer le ZIP'}</button>
+          <button type="button" disabled={!file || loading || (encrypted && !passphrase)} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--oc-accent)] hover:bg-[var(--oc-accent-hover)] text-[13px] font-semibold text-white disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer la sauvegarde'}</button>
         </div>
       </section>
     </main>

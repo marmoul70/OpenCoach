@@ -14,6 +14,8 @@ export interface ExportSettings {
   has_password: boolean
   folder_path: string | null
   retention_days: number
+  /** Copies chiffrées par une phrase secrète (.zip.enc), jamais renvoyée. */
+  encrypted?: boolean
 }
 
 export interface BackupExportState {
@@ -71,6 +73,20 @@ export async function runBackupExport(): Promise<{ filename: string; directory: 
 
 export async function saveExportSettings(draft: ExportDraft): Promise<BackupExportState> {
   const response = await fetch('/api/backups/export/settings', json('PUT', draft))
+  if (!response.ok) throw new Error(await detail(response, 'Réglage non enregistré.'))
+  return response.json() as Promise<BackupExportState>
+}
+
+/** Chiffre les prochaines copies avec cette phrase (12 caractères au moins). */
+export async function saveExportEncryption(passphrase: string): Promise<BackupExportState> {
+  const response = await fetch('/api/backups/export/encryption', json('PUT', { passphrase }))
+  if (!response.ok) throw new Error(await detail(response, 'Phrase secrète non enregistrée.'))
+  return response.json() as Promise<BackupExportState>
+}
+
+/** Les prochaines copies partent en clair. */
+export async function removeExportEncryption(): Promise<BackupExportState> {
+  const response = await fetch('/api/backups/export/encryption', { method: 'DELETE', credentials: 'include' })
   if (!response.ok) throw new Error(await detail(response, 'Réglage non enregistré.'))
   return response.json() as Promise<BackupExportState>
 }

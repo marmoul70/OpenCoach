@@ -27,4 +27,16 @@ describe('ExportCard', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Copier la dernière sauvegarde/ }))
     expect(await screen.findByText('opencoach-2026-12-09_033000.zip copiée dans /mnt/nas/opencoach.')).toBeTruthy()
   })
+
+  it('dit si les copies sont chiffrées', async () => {
+    const settings = { mode: 'folder', enabled: true, smb_host: null, smb_share: null, smb_path: null, smb_username: null, has_password: false, folder_path: '/mnt/nas', retention_days: 30 }
+    fetchBackupExport.mockResolvedValue({ configured: true, source: 'settings', directory: '/mnt/nas', retention_days: 30, settings: { ...settings, encrypted: false }, last: null })
+    render(<ExportCard />)
+    expect(await screen.findByText(/Copies en clair/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Chiffrer les copies' })).toBeTruthy()
+    cleanup()
+    fetchBackupExport.mockResolvedValue({ configured: true, source: 'settings', directory: '/mnt/nas', retention_days: 30, settings: { ...settings, encrypted: true }, last: null })
+    render(<ExportCard />)
+    expect(await screen.findByText(/Copies chiffrées par ta phrase secrète/)).toBeTruthy()
+  })
 })

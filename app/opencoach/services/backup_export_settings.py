@@ -183,3 +183,31 @@ def load_destination(db: Session | None) -> tuple[ExportTarget, int] | None:
     if directory is None:
         return None
     return FolderTarget(directory), export_retention_days()
+
+
+def save_passphrase(db: Session, passphrase: str | None) -> BackupExportSettings:
+    """Phrase secrète des copies ; ``None`` ou vide : copies en clair."""
+
+    from opencoach.backup.encryption import check_passphrase
+
+    stored = stored_settings(db)
+    if stored is None:
+        raise BackupExportSettingsError("Règle d'abord la copie vers le NAS.")
+    if passphrase:
+        try:
+            stored.encrypted_passphrase = SecretCipher.from_env().encrypt(check_passphrase(passphrase))
+        except ValueError as exc:
+            raise BackupExportSettingsError(str(exc)) from exc
+    else:
+        stored.encrypted_passphrase = None
+    db.commit()
+    return stored
+
+
+def load_passphrase(db: Session | None) -> str | None:
+    if db is None:
+        return None
+    stored = stored_settings(db)
+    if stored is None or not stored.encrypted_passphrase:
+        return None
+    return SecretCipher.from_env().decrypt(stored.encrypted_passphrase)

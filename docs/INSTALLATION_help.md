@@ -771,6 +771,7 @@ sudo ./scripts/bootstrap/install.sh
 Ouvre OpenCoach dans le navigateur. Sur le premier écran, choisis **« Restaurer une sauvegarde »**, touche **« Choisir le fichier ZIP »** et envoie la dernière archive `opencoach-*.zip` : elle contient la base et le fichier `.env`, clés comprises.
 
 - Une sauvegarde faite avec une version **plus ancienne** d’OpenCoach est mise à niveau automatiquement pendant la restauration.
+- Une copie **chiffrée** du NAS (`opencoach-*.zip.enc`) s’envoie de la même façon : l’écran demande sa phrase secrète.
 - Le serveur redémarre tout seul pour relire les clés restaurées ; l’écran attend son retour puis affiche la connexion avec « Sauvegarde restaurée ».
 - Connecte-toi ensuite avec ton identifiant et ton PIN habituels.
 
@@ -785,6 +786,12 @@ sudo systemctl restart opencoach-backend.service
 #### Si l’écran répond « vient d’une version plus récente »
 
 La sauvegarde a été faite avec un OpenCoach plus récent que celui installé : mets d’abord le code à jour (`sudo ./scripts/bootstrap/upgrade.sh --pull`), puis recommence.
+
+Une copie chiffrée (`.zip.enc`) se déchiffre d’abord en ZIP, sans OpenCoach en marche ; la phrase secrète est demandée :
+
+```bash
+.venv/bin/python -m opencoach.commands.decrypt_backup CHEMIN/opencoach-….zip.enc
+```
 
 En dernier recours, les fichiers peuvent être remis à la main ; la mise à niveau applique ensuite les migrations. Remplace `CHEMIN/opencoach-….zip` par ton archive :
 

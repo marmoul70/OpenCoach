@@ -1,3 +1,4 @@
+import { BACKUP_FILE_ACCEPT, isEncryptedBackup } from '../../../core/backup/encryptedBackup'
 import {
   CircleAlert,
   LoaderCircle,
@@ -13,6 +14,8 @@ interface RestorePanelProps {
   restoreFilename: string | null
   restoreFile: File | null
   setRestoreFile: (file: File | null) => void
+  restorePassphrase: string
+  setRestorePassphrase: (value: string) => void
   restoring: boolean
   closeRestore: () => void
   handleRestore: () => Promise<void>
@@ -25,6 +28,8 @@ export function RestorePanel({
   restoreFilename,
   restoreFile,
   setRestoreFile,
+  restorePassphrase,
+  setRestorePassphrase,
   restoring,
   closeRestore,
   handleRestore,
@@ -144,7 +149,7 @@ export function RestorePanel({
             <input
               id="backup-import-file"
               type="file"
-              accept=".zip,application/zip"
+              accept={BACKUP_FILE_ACCEPT}
               onChange={event => {
                 setRestoreFile(
                   event.target
@@ -186,9 +191,24 @@ export function RestorePanel({
                 text-[var(--oc-muted-soft)]
               "
             >
-              Archive ZIP créée par
-              OpenCoach.
+              Archive ZIP créée par OpenCoach, ou copie chiffrée du NAS (.zip.enc).
             </p>
+          </label>
+        )}
+
+        {!restoreFilename && isEncryptedBackup(restoreFile) && (
+          <label className="block text-[13px] font-semibold text-[var(--oc-text)]">
+            Phrase secrète de la copie
+            <input
+              type="password"
+              autoComplete="off"
+              value={restorePassphrase}
+              onChange={event => setRestorePassphrase(event.target.value)}
+              className="mt-1.5 w-full rounded-[9px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2 text-[16px] font-normal text-[var(--oc-text)] sm:text-[14px]"
+            />
+            <span className="mt-1.5 block font-normal text-[var(--oc-muted)]">
+              Celle choisie dans « Copie vers le NAS » pour chiffrer les copies.
+            </span>
           </label>
         )}
 
@@ -230,6 +250,11 @@ export function RestorePanel({
               || (
                 !restoreFilename
                 && !restoreFile
+              )
+              || (
+                !restoreFilename
+                && isEncryptedBackup(restoreFile)
+                && !restorePassphrase
               )
             }
             onClick={() =>

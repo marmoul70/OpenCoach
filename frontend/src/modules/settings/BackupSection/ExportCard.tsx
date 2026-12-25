@@ -5,8 +5,9 @@
 
 import { useEffect, useState } from 'react'
 
-import { HardDrive } from 'lucide-react'
+import { HardDrive, Lock, LockOpen } from 'lucide-react'
 
+import { EncryptionPanel } from './EncryptionPanel'
 import { ExportPanel } from './ExportPanel'
 import { fetchBackupExport, runBackupExport, type BackupExportState } from './exportApi'
 
@@ -20,6 +21,7 @@ export function ExportCard() {
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
+  const [sealing, setSealing] = useState(false)
 
   useEffect(() => {
     fetchBackupExport().then(setState).catch(() => setState(null))
@@ -57,6 +59,17 @@ export function ExportCard() {
             Chaque sauvegarde de nuit est copiée dans <span className="break-all font-semibold text-[var(--oc-text)]">{state.directory}</span>,
             conservée {state.retention_days} jours.
           </p>
+          {state.settings && (
+            <p className="text-[13px] leading-[1.55]">
+              {state.settings.encrypted
+                ? <><Lock className="mr-1 inline h-3.5 w-3.5 align-[-2px] text-[var(--oc-accent)]" aria-hidden="true" /><span className="text-[var(--oc-text)]">Copies chiffrées par ta phrase secrète (.zip.enc).</span></>
+                : <><LockOpen className="mr-1 inline h-3.5 w-3.5 align-[-2px] text-[var(--oc-warning)]" aria-hidden="true" /><span className="text-[var(--oc-text-secondary)]">Copies en clair : quiconque accède au NAS peut les lire.</span></>}
+              {' '}
+              <button type="button" onClick={() => setSealing(true)} className="oc-tap font-semibold text-[var(--oc-accent)] hover:underline">
+                {state.settings.encrypted ? 'Changer' : 'Chiffrer les copies'}
+              </button>
+            </p>
+          )}
           {state.source === 'env' && (
             <p className="text-[13px] text-[var(--oc-text-secondary)]">Réglée dans le fichier .env : touche « Régler » pour la reprendre ici.</p>
           )}
@@ -87,6 +100,13 @@ export function ExportCard() {
       </div>
       {message && <p className="break-all text-[13px] text-[var(--oc-accent)]">{message}</p>}
       {error && <p className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {sealing && state.settings && (
+        <EncryptionPanel
+          encrypted={Boolean(state.settings.encrypted)}
+          onClose={() => setSealing(false)}
+          onSaved={(next, text) => { setState(next); setMessage(text); setError(null) }}
+        />
+      )}
       {editing && (
         <ExportPanel
           state={state}

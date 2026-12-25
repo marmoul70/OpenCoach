@@ -1615,6 +1615,11 @@ bash ./scripts/maintenance/shellcheck.sh
    fuite ; effacer à la suppression), clause de divisibilité. `TERMS_VERSION = 2` : tout le monde accepte de nouveau. La faute lourde et l'obligation
    de sécurité du RGPD restent : relecture juridique faite par l'athlète.
 
+205. ✅ « La méthode du coach » dans la Documentation (version 1.98.2, phase 3 : coaching pro) : `help/content/method.ts`, sept rubriques
+   (En bref, La saison, L'intensité, La charge, Le conseil du jour, Les courses, Ce qu'il ne fait jamais), chiffres du moteur et références
+   (Seiler, Stöggl, Mujika, Bosquet, Gabbett, Foster, Plews, Friel). **À garder cohérent dans la même PR quand une règle du moteur change**
+   (phases, affûtage, garde-fou 1,3, séances dures, allures, décision du jour, rôles des courses).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

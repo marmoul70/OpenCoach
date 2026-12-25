@@ -254,6 +254,17 @@ else
 fi
 
 printf '\n'
+# Machine neuve : la liste des paquets n'a peut-être jamais été chargée (apt-cache
+# ne connaît alors rien, et apt-get install échoue). On la rafraîchit avant de vérifier.
+if (( INSTALL_REQUESTED == 1 )); then
+    log_info "Mise à jour de la liste des paquets (apt-get update)"
+    if ! apt-get update -qq; then
+        log_error "apt-get update a échoué : vérifie l'accès à internet et les dépôts APT."
+        exit "$OPENCOACH_EXIT_MISSING_DEPENDENCY"
+    fi
+fi
+
+printf '\n'
 log_info "Vérification des paquets OpenCoach"
 
 if ! verify_available_packages; then

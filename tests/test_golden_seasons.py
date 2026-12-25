@@ -1,0 +1,68 @@
+"""Saisons de référence : le programme d'un athlète fictif ne change pas sans qu'on le voie.
+
+Un changement voulu du moteur modifie ces saisons : relis le diff semaine par
+semaine (c'est le but), puis regénère les références :
+
+    OPENCOACH_UPDATE_GOLDEN=1 pytest -q tests/test_golden_seasons.py
+"""
+
+import datetime as _dt
+import difflib
+import os
+
+import pytest
+
+from golden_seasons import GOLDEN_DIR, RaceSpec, SeasonSpec, simulate
+
+ZONES = {
+    "z1": {"min_bpm": 100, "max_bpm": 135}, "z2": {"min_bpm": 136, "max_bpm": 150}, "z3": {"min_bpm": 151, "max_bpm": 162},
+    "z4": {"min_bpm": 163, "max_bpm": 172}, "z5": {"min_bpm": 173, "max_bpm": 188},
+}
+
+SEASONS = [
+    SeasonSpec(
+        name="trail-42km",
+        first_monday=_dt.date(2027, 1, 4),
+        last_monday=_dt.date(2027, 5, 3),
+        profile=dict(
+            gender="female", birth_date=_dt.date(1990, 5, 1), weight_kg=60, height_cm=168, max_heart_rate=188, resting_heart_rate=50,
+            vma=15.0, threshold_heart_rate_1=150, threshold_heart_rate_2=170, heart_rate_zones=ZONES, weekly_sessions=5,
+            weekly_duration_minutes=330, available_days=[1, 3, 4, 5, 6], experience="intermediate", sport_disciplines=["trail_running"],
+        ),
+        races=[
+            RaceSpec(_dt.date(2027, 4, 25), "primary", 42.0, 2000.0),
+            RaceSpec(_dt.date(2027, 3, 7), "training", 21.0, 800.0),
+        ],
+        history=[(1, 50, "Course extérieure", 30), (3, 60, "Course extérieure", 30), (6, 100, "Trail", 300)],
+    ),
+    SeasonSpec(
+        name="route-semi-3-jours",
+        first_monday=_dt.date(2027, 1, 4),
+        last_monday=_dt.date(2027, 4, 12),
+        profile=dict(
+            gender="male", birth_date=_dt.date(1982, 9, 1), weight_kg=72, height_cm=178, max_heart_rate=188, resting_heart_rate=52,
+            vma=16.5, threshold_heart_rate_1=150, threshold_heart_rate_2=170, heart_rate_zones=ZONES, weekly_sessions=3,
+            weekly_duration_minutes=210, available_days=[1, 3, 6], experience="intermediate", sport_disciplines=["road_running"],
+        ),
+        races=[RaceSpec(_dt.date(2027, 4, 11), "primary", 21.1, 80.0, race_type="road")],
+        history=[(1, 45, "Course extérieure", 20), (3, 50, "Course extérieure", 20), (6, 75, "Course extérieure", 40)],
+        long_run_growth=3,
+    ),
+]
+
+
+@pytest.mark.parametrize("spec", SEASONS, ids=lambda spec: spec.name)
+def test_saison_de_reference(spec, monkeypatch):
+    produced = simulate(spec, monkeypatch)
+    golden = GOLDEN_DIR / f"{spec.name}.txt"
+    if os.environ.get("OPENCOACH_UPDATE_GOLDEN") == "1":
+        golden.write_text(produced, encoding="utf-8")
+    expected = golden.read_text(encoding="utf-8") if golden.exists() else ""
+    if produced != expected:
+        diff = "".join(difflib.unified_diff(
+            expected.splitlines(keepends=True), produced.splitlines(keepends=True), "référence", "obtenu",
+        ))
+        pytest.fail(
+            f"La saison « {spec.name} » a changé. Si c'est voulu, relis ce diff puis regénère avec "
+            f"OPENCOACH_UPDATE_GOLDEN=1 :\n{diff}"
+        )

@@ -8,7 +8,7 @@ travail spécifique. La phase peut seulement être avancée, jamais reculée.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from opencoach.planning.readiness.race_readiness import (
@@ -50,6 +50,17 @@ class RacePhase:
     race: RaceReadinessGoal
 
 
+def is_long_race(goal: RaceReadinessGoal) -> bool:
+    """Course longue (≥ 2 h 30) : temps visé par l'athlète, sinon barème distance + D+.
+
+    Jamais l'estimation tirée de la forme du moment : elle baisse quand l'athlète
+    progresse, et une course proche du seuil passait de longue à courte d'une semaine
+    à l'autre, ce qui faisait reculer la phase (développement → base → développement).
+    """
+
+    return estimate_race_duration_minutes(replace(goal, expected_minutes=None)) >= _LONG_RACE_MINUTES
+
+
 def resolve_race_phase(
     *,
     week_start: date,
@@ -80,7 +91,7 @@ def resolve_race_phase(
         return None
 
     weeks_left = (week_start_of(race.race_date) - week_start).days // 7
-    long_race = estimate_race_duration_minutes(race) >= _LONG_RACE_MINUTES
+    long_race = is_long_race(race)
     specific, build = _LONG_RACE_WEEKS if long_race else _SHORT_RACE_WEEKS
     if long_race and weeks_left <= _TAPER_WEEKS:
         phase, first_week = TrainingPhase.TAPER, _TAPER_WEEKS

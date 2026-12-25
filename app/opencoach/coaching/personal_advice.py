@@ -21,8 +21,6 @@ from opencoach.coaching.endurance import (
     long_run_advice,
 )
 from opencoach.coaching.recurring_pain import RecurringPain
-from opencoach.coaching.weather_pace import weather_pace_message
-from opencoach.planning.sessions.watch_guidance import PACE_GUIDED_SESSION_TYPES
 from opencoach.models import TrainingSession
 
 
@@ -919,33 +917,6 @@ def prescription_pace_range(prescription: dict) -> tuple[float, float] | None:
         if fastest and slowest:
             return float(fastest), float(slowest)
     return None
-
-
-def _weather_pace_advice(
-    session: TrainingSession,
-    context: AthleteAdviceContext,
-    today: date,
-) -> PersonalAdvice | None:
-    weather = context.weather
-    if (
-        weather is None
-        or session.type not in PACE_GUIDED_SESSION_TYPES
-        or not 0 <= (session.date - today).days <= 2
-    ):
-        return None
-    paces = work_pace_range(session)
-    if paces is None:
-        return None
-    message = weather_pace_message(
-        fastest=paces[0],
-        slowest=paces[1],
-        min_temperature_c=weather.min_temperature_c,
-        max_temperature_c=weather.max_temperature_c,
-        max_wind_kmh=weather.max_wind_kmh,
-    )
-    if message is None:
-        return None
-    return PersonalAdvice(category="pace", title="Ton allure du jour", message=message)
 
 
 # --- Profil -------------------------------------------------------------------

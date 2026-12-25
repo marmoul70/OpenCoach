@@ -80,3 +80,31 @@ def test_29_fevrier_fete_le_28_hors_annee_bissextile():
 
 def test_texte_sans_prenom():
     assert birthday_body("", date(1990, 5, 1), date(2027, 5, 1)).startswith("Bon anniversaire ! 37 ans aujourd'hui.")
+
+
+def test_voeux_de_noel_et_du_nouvel_an(db):
+    from opencoach.planning.holidays import EASY_RUN_OFFER, holiday_wish
+    from opencoach.services.birthday import send_holiday_wishes
+
+    _athlete(db, None)
+    coupee = _athlete(db, None, first_name="Alex")
+    update_preferences(db, coupee.id, {"birthday": False})
+    christmas = datetime(2026, 12, 25, 8, 30, tzinfo=timezone.utc)
+    assert send_holiday_wishes(db, now=christmas) == 1
+    assert send_holiday_wishes(db, now=christmas.replace(hour=14)) == 0
+    [notification] = db.scalars(select(Notification)).all()
+    assert notification.title == "Joyeux Noël !" and "Camille" in notification.body
+    assert notification.body.endswith(EASY_RUN_OFFER)
+    assert send_holiday_wishes(db, now=datetime(2027, 1, 1, 8, 30, tzinfo=timezone.utc)) == 1
+    assert send_holiday_wishes(db, now=MORNING) == 0  # jour ordinaire
+    # La phrase change d'une année à l'autre.
+    assert holiday_wish(date(2026, 12, 25))[1] != holiday_wish(date(2027, 12, 25))[1]
+    assert holiday_wish(date(2027, 1, 2)) is None
+
+
+def test_aucune_seance_les_jours_de_fete():
+    from opencoach.coaching.constraint_impact import blocked_training_dates
+
+    assert blocked_training_dates((), date(2026, 12, 21)) == frozenset({date(2026, 12, 25)})
+    assert blocked_training_dates((), date(2026, 12, 28)) == frozenset({date(2027, 1, 1)})
+    assert blocked_training_dates((), date(2027, 1, 4)) == frozenset()

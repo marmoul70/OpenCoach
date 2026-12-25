@@ -91,7 +91,24 @@ def test_route_refuse_la_sortie_d_un_autre():
         assert body["a"]["name"] == "Sortie 0" and body["b"]["pace_s_per_km"] == 306.0 and body["points"] == []
         assert client.get(f"/api/activities/{ids[0]}/compare/{ids[2]}").status_code == 404
         candidates = client.get(f"/api/activities/{ids[0]}/compare-candidates").json()
-        assert [item["name"] for item in candidates["recent"]] == ["Sortie 1"]
+        # Sans trace GPS, aucune sortie n'est comparable (même trace obligatoire).
+        assert candidates == {"same_place": [], "recent": []}
     finally:
         app.dependency_overrides.clear()
     engine.dispose()
+
+
+def test_sorties_comparables_meme_trace_et_longueur_proche():
+    from opencoach.training.activity_compare import comparable_length, track_overlap
+
+    def line(lat0, lon0, km, step_m=20.0):
+        count = int(km * 1000 / step_m)
+        lats = [lat0 + index * step_m / 111_320 for index in range(count)]
+        return lats, [lon0] * count, [index * step_m for index in range(count)]
+
+    boucle = line(45.0, 5.0, 10)
+    assert track_overlap(boucle, line(45.0, 5.0003, 10)) > 0.95  # même trace, GPS un peu décalé
+    assert track_overlap(boucle, line(45.0, 5.01, 10)) == 0.0  # 800 m à côté
+    assert track_overlap(boucle, line(45.0, 5.0, 4)) < 0.7  # bout de la même trace seulement
+    assert comparable_length(10_000, 12_400) and comparable_length(10_000, 7_600)
+    assert not comparable_length(10_000, 13_000) and not comparable_length(5_000, 20_000)

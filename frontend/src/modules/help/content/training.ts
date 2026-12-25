@@ -78,6 +78,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Renforcement plus long en hiver (35 à 45 min, plus lourd), puis 20 à 30 min d’entretien à l’approche des courses, et rien la semaine de la course.',
       'Des séances manquées ne font pas baisser le programme : tu restes au même niveau, sans rien rattraper. Après une semaine vide, il reprend un peu plus léger.',
       'Aucune séance n’est placée pendant un arrêt ou une indisponibilité que tu as déclarés.',
+      'Jamais de séance à Noël (25 décembre) ni au Nouvel An (1er janvier) : le coach propose seulement, si tu en as envie, 40 à 50 min en endurance facile (Aujourd’hui et briefing du matin).',
       'S’il reste une séance à régler le dimanche, le coach attend, au plus tard jusqu’à 22 h.',
       'Les séances que tu déplaces, annules ou remplaces gardent ton choix si la semaine est refaite.',
     ],

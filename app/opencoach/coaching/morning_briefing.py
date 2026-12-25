@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from opencoach.planning.holidays import EASY_RUN_OFFER
 from opencoach.weather.models import HourlyWeather
 
 
@@ -52,6 +53,7 @@ def build_morning_briefing(
     return_headline: str | None = None,
     rest_day: bool = False,
     night_remark: str | None = None,
+    holiday: str | None = None,
 ) -> MorningBriefing:
     title = (
         f"{MORNING_TITLE_PREFIX} · forme {round(score)}/100"
@@ -71,7 +73,11 @@ def build_morning_briefing(
     if night_remark:
         parts.append(night_remark)
     # Le briefing du jour le dit souvent déjà : jamais deux fois.
-    if rest_day and not any("Pas de séance prévue" in line for line in parts):
+    if holiday:
+        # Jour de fête : jamais de séance, une sortie facile en option seulement.
+        parts = [line for line in parts if "Pas de séance prévue" not in line]
+        parts.append(f"{holiday} : {EASY_RUN_OFFER[0].lower()}{EASY_RUN_OFFER[1:]}")
+    elif rest_day and not any("Pas de séance prévue" in line for line in parts):
         parts.append("Pas de séance prévue aujourd'hui : profite du repos.")
     weather = weather_line(weather_hours, current_hour=current_hour)
     if weather:

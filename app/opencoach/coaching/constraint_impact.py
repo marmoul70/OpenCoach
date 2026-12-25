@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from opencoach.planning.holidays import is_rest_holiday
 from opencoach.models import AthleteConstraint
 
 
@@ -280,13 +281,14 @@ def blocked_training_dates(
 
     Arrêt pour blessure ou maladie, ou indisponibilité déclarée : sans cette
     règle, le programme du dimanche remettrait des séances pendant l'arrêt.
+    Noël et le Nouvel An aussi (demande de l'athlète) : jamais de séance.
     """
 
     days = (week_start + timedelta(days=offset) for offset in range(7))
     return frozenset(
         day
         for day in days
-        if any(
+        if is_rest_holiday(day) or any(
             item.start_date <= day <= item.end_date
             and (
                 item.availability == "unavailable"

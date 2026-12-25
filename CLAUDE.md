@@ -1487,6 +1487,15 @@ bash ./scripts/maintenance/shellcheck.sh
    « Meilleurs résultats » essayé puis retiré : il répétait les catégories. Loupe dans l'en-tête du téléphone à côté de CoachIA
    (`search/SearchHeaderButton.tsx`) ; le bouton d'Aujourd'hui reste sur PC seulement.
 
+191. ✅ Fêtes et comparateur strict (version 1.89.0, demandes de l'athlète). **Noël et Nouvel An** (`planning/holidays.py`, règles pures) : jamais de
+   séance le 25 décembre ni le 1er janvier (`blocked_training_dates` les ajoute, donc programme, semaine refaite, souplesse et forme prévue suivent) ;
+   seule proposition, facultative : « 40 à 50 min en endurance facile, rien de plus » (`EASY_RUN_OFFER`), dans le briefing du matin (`holiday`), la
+   carte de la séance du jour d'Aujourd'hui (`today/holidays.ts`) et les vœux. Vœux « Joyeux Noël ! » / « Bonne année ! » avec une phrase drôle sur la
+   table qui change chaque année (`holiday_wish`), envoyés une fois 9 h–21 h par `send_holiday_wishes` (`services/birthday.py`, même type `birthday`,
+   rebaptisé « Anniversaire et fêtes », date de naissance non requise). **Comparateur** : seules les sorties comparables sont proposées
+   (`compare_candidates`) : même famille de sport, longueur à ±25 % (`comparable_length`) et même trace, 70 % au moins en commun dans les deux sens
+   (`track_overlap` : un point tous les 100 m, à 60 m près, emprises qui se touchent d'abord) ; la liste « dernières sorties du même sport » est retirée.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

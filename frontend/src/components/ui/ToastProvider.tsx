@@ -19,6 +19,7 @@ import {
   type ReactNode,
 } from 'react'
 
+import { RATE_LIMITED_EVENT, type RateLimitedDetail } from '../../core/api/rateLimitNotice'
 import { Check, CircleAlert, Info, LoaderCircle, TriangleAlert, X, type LucideIcon } from 'lucide-react'
 
 type ToastType = 'success' | 'info' | 'warning' | 'error' | 'loading'
@@ -92,6 +93,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts(current => withToast(current, { ...input, id, type, duration }))
     return id
   }, [])
+
+  // Limite de débit du serveur : un seul message, quel que soit l'écran.
+  useEffect(() => {
+    const onLimited = (event: Event) => {
+      toast({ type: 'warning', title: 'Doucement', message: (event as CustomEvent<RateLimitedDetail>).detail.message, duration: 8000 })
+    }
+    window.addEventListener(RATE_LIMITED_EVENT, onLimited)
+    return () => window.removeEventListener(RATE_LIMITED_EVENT, onLimited)
+  }, [toast])
 
   const value = useMemo(() => ({ toast, dismissToast }), [toast, dismissToast])
 

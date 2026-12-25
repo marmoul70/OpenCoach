@@ -94,6 +94,7 @@ export const START_TOPICS: HelpTopic[] = [
       'Les messages de l’application s’affichent en haut de l’écran. Une confirmation part toute seule ; une erreur reste jusqu’à ce que tu la fermes, avec la croix ou en la poussant vers le haut. « Réessayer » relance l’action quand c’est possible.',
       'Quand une nouvelle version est prête, un message propose « Actualiser ».',
       'Après 5 codes PIN faux, la connexion est bloquée 5 minutes. Code oublié : un administrateur peut t’en donner un nouveau.',
+      'Les actions qui sollicitent le serveur ou un service extérieur (synchros, envois à COROS, recherches d’adresse, imports) ont une limite par compte, large pour un usage normal. Si tu la dépasses, un message « Doucement » te dit combien de temps attendre.',
     ],
     related: ['start', 'notification-settings', 'profile'],
   },

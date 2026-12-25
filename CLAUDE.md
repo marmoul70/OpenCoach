@@ -1574,6 +1574,14 @@ bash ./scripts/maintenance/shellcheck.sh
    impossible à remplir dans `TABLE_SKIPPED`, une suppression qui répond toujours « supprimé » dans `IDEMPOTENT` (aujourd'hui l'appareil de
    notifications, filtré par compte). Vérifié en retirant le filtre d'athlète de `get_race` : le test échoue. Aucune fuite trouvée.
 
+200. ✅ Limites de débit par compte (version 1.95.0, phase 2 de l'ouverture) : `services/rate_limits.py` (fenêtre glissante en mémoire, par compte et par
+   règle, un refus n'est pas compté) appliqué par `api/rate_limit_middleware.py` (ASGI simple, après l'authentification : lit `scope["state"]["user_id"]`,
+   routes publiques non concernées ; réponse 429 + `Retry-After`, message « Trop de synchros demandées : réessaie dans 8 min. »). Règles : synchros 12 / 10 min,
+   essais 20 / 10 min, e-mail du bilan 5 / jour, envois COROS 60 / h, détails COROS 60 / h, imports 5 000 / jour (archive Strava), adresses 120 / 10 min,
+   tronçons 600 / 10 min, boucles 30 / h, codes-barres 60 / 10 min, CoachIA 120 / h, filet général 1 500 requêtes / 5 min. Écran : `core/api/rateLimitNotice.ts`
+   écoute les 429 de l'API (fetch enveloppé dans `main.tsx`) et `ToastProvider` affiche « Doucement » avec le message du serveur. `conftest.py` remet les
+   compteurs à zéro à chaque test (toute la suite parle au nom du même compte). **Nouvelle route qui appelle un service extérieur : lui donner une règle.**
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

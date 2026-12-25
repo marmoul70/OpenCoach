@@ -16,6 +16,8 @@ import {
 } from './modules/pwa'
 import { AuthGate } from './modules/auth'
 import { sendPendingCheckIn } from './core/checkin'
+import { installRateLimitNotice } from './core/api/rateLimitNotice'
+installRateLimitNotice()
 registerProblemReporter()
 registerServiceWorker()
 registerViewportGuard()

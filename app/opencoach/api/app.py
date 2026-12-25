@@ -63,6 +63,7 @@ from opencoach.api.problem_middleware import (
     ProblemLogMiddleware,
     http_exception_with_cause,
 )
+from opencoach.api.rate_limit_middleware import RateLimitMiddleware
 from opencoach.api.problems import router as problems_router
 from opencoach.api.coaching.generation import router as coach_generation_router
 from opencoach.api.coaching.constraints import router as coach_constraints_router
@@ -105,6 +106,8 @@ def create_app() -> FastAPI:
         version=_application_version(),
         lifespan=_lifespan,
     )
+    # Ajouté avant l'authentification, donc exécuté après : il connaît le compte.
+    app.add_middleware(RateLimitMiddleware)
     app.add_middleware(AuthenticationMiddleware)
     # Ajouté en dernier, donc exécuté en premier : il voit tous les échecs.
     app.add_middleware(ProblemLogMiddleware)

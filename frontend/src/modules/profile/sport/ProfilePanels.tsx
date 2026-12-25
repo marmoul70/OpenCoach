@@ -78,7 +78,7 @@ export function ZonesPanel({ profile, onClose }: { profile: AthleteProfile, onCl
   )
 }
 
-function Choice({ pressed, onClick, children, label }: { pressed: boolean, onClick: () => void, children: ReactNode, label?: string }) {
+export function Choice({ pressed, onClick, children, label }: { pressed: boolean, onClick: () => void, children: ReactNode, label?: string }) {
   return (
     <button
       type="button"

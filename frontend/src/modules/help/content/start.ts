@@ -17,7 +17,7 @@ export const START_TOPICS: HelpTopic[] = [
       {
         title: 'Configurer OpenCoach',
         steps: [
-          'Profil sportif : renseigne ta VMA, tes fréquences cardiaques, tes zones, tes jours disponibles et ton volume habituel.',
+          'Sur Aujourd’hui, carte « Pour bien démarrer » → « Fais ton premier réglage » : quatre étapes guidées (toi, ton cœur, ton allure, ta semaine). Ce que tu ne connais pas est estimé : FC max selon ton âge, seuil et zones à partir d’elle, VMA à partir d’un temps de course récent. Tout se corrige ensuite dans Profil sportif.',
           'Réglages → COROS : connecte ta montre. Tes sorties et tes données de récupération arrivent ensuite toutes seules.',
           'Profil perso → Ton domicile, ou Réglages → Localisation : ta ville, pour la météo.',
           'Courses : ajoute la course qui compte le plus pour toi, en « Objectif principal ».',

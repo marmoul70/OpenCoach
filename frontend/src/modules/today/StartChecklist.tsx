@@ -3,6 +3,7 @@ import { ArrowRight, Check, X } from 'lucide-react'
 
 import { fetchCorosConnection } from '../../core/integrations/coros'
 import { fetchIntervalsConnection } from '../../core/integrations/api'
+import { FirstSetup } from '../onboarding/FirstSetup'
 import { fetchProgramme } from '../training/programmeApi'
 import { startSteps, type StartFacts } from './startSteps'
 
@@ -21,6 +22,8 @@ function open(path: string) {
 export function StartChecklist({ raceCount }: { raceCount: number | null }) {
   const [hidden, setHidden] = useState(isHidden)
   const [facts, setFacts] = useState<Omit<StartFacts, 'raceCount'> | null>(null)
+  const [setup, setSetup] = useState(false)
+  const [round, setRound] = useState(0)
 
   useEffect(() => {
     if (hidden) return
@@ -37,7 +40,7 @@ export function StartChecklist({ raceCount }: { raceCount: number | null }) {
       if (active) setFacts({ programme, watchLinked })
     })
     return () => { active = false }
-  }, [hidden])
+  }, [hidden, round])
 
   if (hidden || !facts) return null
   const steps = startSteps({ ...facts, raceCount })
@@ -65,7 +68,7 @@ export function StartChecklist({ raceCount }: { raceCount: number | null }) {
           <li key={step.key}>
             <button
               type="button"
-              onClick={() => open(step.path)}
+              onClick={() => (step.key === 'profile' && !step.done ? setSetup(true) : open(step.path))}
               className="flex w-full items-center gap-3 py-3 text-left"
             >
               <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${step.done ? 'bg-[var(--oc-accent)] text-white' : 'border border-[var(--oc-border)] text-[var(--oc-muted)]'}`}>
@@ -80,6 +83,7 @@ export function StartChecklist({ raceCount }: { raceCount: number | null }) {
           </li>
         ))}
       </ol>
+      {setup && <FirstSetup onClose={() => { setSetup(false); setRound(value => value + 1) }} />}
     </section>
   )
 }

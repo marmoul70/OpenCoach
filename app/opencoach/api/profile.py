@@ -331,3 +331,29 @@ def post_pace_suggestion(
             status_code=409,
             detail="Cette proposition n'est plus d'actualité. Recharge la page.",
         )
+
+
+@router.get("/estimates")
+def get_profile_estimates(
+    age: int | None = None,
+    max_heart_rate: int | None = None,
+    resting_heart_rate: int | None = None,
+    race_km: float | None = None,
+    race_seconds: int | None = None,
+) -> dict:
+    """Repères estimés du premier réglage (FC max, seuils, zones, VMA), rien d'enregistré."""
+
+    from opencoach.physiology.profile_estimates import heart_estimate, vma_from_race
+
+    heart = heart_estimate(age=age, max_heart_rate=max_heart_rate, resting_heart_rate=resting_heart_rate)
+    vma = vma_from_race(race_km, race_seconds) if race_km and race_seconds else None
+    return {
+        "heart": None if heart is None else {
+            "max_heart_rate": heart.max_heart_rate,
+            "max_estimated": heart.max_estimated,
+            "threshold_heart_rate_1": heart.threshold_heart_rate_1,
+            "threshold_heart_rate_2": heart.threshold_heart_rate_2,
+            "zones": heart.zones,
+        },
+        "vma": vma,
+    }

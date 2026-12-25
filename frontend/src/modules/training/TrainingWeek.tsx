@@ -18,6 +18,8 @@ import { PlanHeader } from './plan/PlanHeader'
 import { daySessions, splitDays } from './plan/weekDays'
 import { weekText } from './plan/raceRoadWeeks'
 import { RaceRoadCard, RaceRoadList } from './plan/RaceRoad'
+import { SeasonPlan } from './plan/SeasonPlan'
+import { PagePanel } from '../../components/ui/DetailPanel'
 import { TodayCard } from './plan/TodayCard'
 import { usePlanWeek } from './plan/usePlanWeek'
 import { WeekProgressBar, WeekStrip, WeekTotalsLine } from './plan/WeekStrip'
@@ -37,7 +39,8 @@ const HEADING = 'text-[16px] font-bold tracking-[-0.01em] text-[var(--oc-text)]'
 export function TrainingWeek() {
   const plan = usePlanWeek()
   const wide = useMinWidth(COLUMNS_FROM)
-  const [view, setView] = useState<'week' | 'road'>('week')
+  const [view, setView] = useState<PlanView>('week')
+  const [seasonOpen, setSeasonOpen] = useState(false)
   const [openDay, setOpenDay] = useState<string | null>(null)
   const [addDate, setAddDate] = useState<string | null>(null)
 
@@ -48,6 +51,7 @@ export function TrainingWeek() {
   const { weekStart, isCurrentWeek, isFutureWeek, isPastWeek, road, totals } = plan
   const split = splitDays(plan.days, plan.mobility)
   const showRoad = !wide && view === 'road' && road !== null
+  const showSeason = !wide && view === 'season' && plan.trajectory !== null
   const notCreated = isFutureWeek && !plan.loading && plan.days.every(day => daySessions(day).length === 0)
   const expected = road?.weeks.find(week => week.weekStart === weekStart)
   const panelDay = plan.days.find(day => day.date === openDay)
@@ -71,6 +75,7 @@ export function TrainingWeek() {
 
   function selectWeek(date: string) {
     plan.goToDate(date)
+    setSeasonOpen(false)
     if (wide) return
     setView('week')
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -123,6 +128,11 @@ export function TrainingWeek() {
             {todayCard}
             <div className="space-y-3 empty:hidden">
               {road && <RaceRoadCard road={road} selected={weekStart} onSelectWeek={selectWeek} />}
+              {plan.trajectory && (
+                <button type="button" onClick={() => setSeasonOpen(true)} className="oc-tap px-1 text-[14px] font-semibold text-[var(--oc-accent)]">
+                  Voir toute la saison
+                </button>
+              )}
               {(todayCard || !road) && outlook}
             </div>
             {!todayCard && road && <div className="space-y-3">{outlook}{pendingWeek}</div>}
@@ -142,11 +152,11 @@ export function TrainingWeek() {
         </>
       ) : (
         <div className="mx-auto max-w-[680px] space-y-3">
-          {showRoad
-            ? <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.035em] text-[var(--oc-text)]">Ta préparation</h1>
+          {showRoad || showSeason
+            ? <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.035em] text-[var(--oc-text)]">{showSeason ? 'Ta saison' : 'Ta préparation'}</h1>
             : header}
-          {road && <ViewSwitch view={view} onChange={setView} />}
-          {showRoad ? <RaceRoadList road={road} selected={weekStart} onSelectWeek={selectWeek} /> : (
+          {(road || plan.trajectory) && <ViewSwitch view={view} onChange={setView} road={road !== null} season={plan.trajectory !== null} />}
+          {showSeason ? <SeasonPlan trajectory={plan.trajectory} onSelectWeek={selectWeek} /> : showRoad ? <RaceRoadList road={road} selected={weekStart} onSelectWeek={selectWeek} /> : (
             <>
               {programme}
               <WeekStrip days={plan.loads} totals={totals} status={plan.status} onOpenDay={setOpenDay} />
@@ -184,6 +194,11 @@ export function TrainingWeek() {
           onClose={() => setOpenDay(null)}
         />
       )}
+      {seasonOpen && (
+        <PagePanel eyebrow="Plan" title="Ta saison" onClose={() => setSeasonOpen(false)}>
+          <SeasonPlan trajectory={plan.trajectory} onSelectWeek={selectWeek} />
+        </PagePanel>
+      )}
       {addDate && (
         <AddTrainingSessionModal
           open
@@ -196,10 +211,14 @@ export function TrainingWeek() {
 }
 
 
-function ViewSwitch({ view, onChange }: { view: 'week' | 'road', onChange: (view: 'week' | 'road') => void }) {
+type PlanView = 'week' | 'road' | 'season'
+
+function ViewSwitch({ view, onChange, road, season }: { view: PlanView, onChange: (view: PlanView) => void, road: boolean, season: boolean }) {
+  const options = ([['week', 'Semaine'], ['road', 'Jusqu’à la course'], ['season', 'Saison']] as const)
+    .filter(([key]) => key === 'week' || (key === 'road' ? road : season))
   return (
-    <div role="group" aria-label="Affichage du plan" className="grid grid-cols-2 gap-1 rounded-[14px] bg-[color-mix(in_srgb,var(--oc-neutral-mark)_22%,transparent)] p-1">
-      {([['week', 'Semaine'], ['road', 'Jusqu’à la course']] as const).map(([key, label]) => (
+    <div role="group" aria-label="Affichage du plan" className={`grid gap-1 rounded-[14px] bg-[color-mix(in_srgb,var(--oc-neutral-mark)_22%,transparent)] p-1 ${options.length === 3 ? 'grid-cols-[1fr_1.5fr_1fr]' : 'grid-cols-2'}`}>
+      {options.map(([key, label]) => (
         <button
           key={key}
           type="button"

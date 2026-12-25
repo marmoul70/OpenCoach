@@ -106,6 +106,7 @@ export function usePlanWeek() {
     mobility,
     proposals,
     road,
+    trajectory,
     weeklyPlan,
     trajectoryWeek: trajectory?.weeks.find(week => week.weekStart === weekStart),
     planVersion,

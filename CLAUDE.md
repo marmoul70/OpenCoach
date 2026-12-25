@@ -1620,6 +1620,12 @@ bash ./scripts/maintenance/shellcheck.sh
    (Seiler, Stöggl, Mujika, Bosquet, Gabbett, Foster, Plews, Friel). **À garder cohérent dans la même PR quand une règle du moteur change**
    (phases, affûtage, garde-fou 1,3, séances dures, allures, décision du jour, rôles des courses).
 
+206. ✅ Plan de saison (version 1.99.0, phase 3) : vue « Saison » du Plan (3e choix sur téléphone, « Voir toute la saison » en PagePanel sur PC),
+   `training/plan/SeasonPlan.tsx`, règles pures `seasonPlan.ts` : semaines de la préparation jusqu'à l'objectif principal (passées = temps couru
+   lu dans `/api/training-stats/trends`, 8 semaines au moins ; à venir = `target_duration_minutes` de la trajectoire, exposé en `targetMinutes`),
+   blocs par phase avec leurs courses et ce qu'on y travaille (`PHASE_FOCUS`, mêmes mots que « La méthode du coach »), courses de la saison,
+   totaux (déjà couru, encore prévu, plus longue sortie). Rien de nouveau côté serveur.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

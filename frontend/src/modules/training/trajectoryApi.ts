@@ -33,6 +33,8 @@ export interface CoachTrajectoryWeek {
   longRunElevationGainM?: number
   longRunRehearsal: boolean
   weekendShock: boolean
+  /** Temps prévu de la semaine, en minutes (null si le coach ne l'a pas fixé). */
+  targetMinutes?: number | null
 }
 
 
@@ -80,6 +82,7 @@ interface CoachTrajectoryWeekApiResponse {
   long_run_elevation_gain_m?: number | null
   long_run_rehearsal?: boolean
   weekend_shock?: boolean
+  target_duration_minutes?: number | null
 }
 
 
@@ -192,6 +195,7 @@ Promise<CoachTrajectory | null> {
 
           longRunRehearsal: week.long_run_rehearsal ?? false,
           weekendShock: week.weekend_shock ?? false,
+          targetMinutes: week.target_duration_minutes ?? null,
         }),
       ),
 

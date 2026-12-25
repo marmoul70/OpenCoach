@@ -1,0 +1,16 @@
+# Saison de référence « route-semi-3-jours » : regénérer avec OPENCOACH_UPDATE_GOLDEN=1
+2027-01-04 base      155′ | Ma Endurance facile 60′ · Je Renforcement membres inférieurs 20′ · Di Sortie longue 75′ D+50
+2027-01-11 base      235′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement VO2max 55′ · Di Sortie longue 100′ D+50
+2027-01-18 base      245′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 60′ · Di Sortie longue 105′ D+50
+2027-01-25 base      250′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 60′ · Di Sortie longue 110′ D+50
+2027-02-01 build     255′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Travail au seuil 60′ · Di Sortie longue 115′ D+50
+2027-02-08 build     185′ | Ma Endurance facile 80′ · Je Renforcement membres inférieurs 20′ · Di Sortie longue 85′ D+50
+2027-02-15 build     260′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Travail au seuil 60′ · Di Sortie longue 120′ D+50
+2027-02-22 build     260′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Travail au seuil 60′ · Di Sortie longue 120′ D+50
+2027-03-01 specific  255′ | Ma Endurance facile 50′ · Ma Renforcement membres inférieurs 20′ · Je Travail au seuil 65′ · Di Sortie longue 120′ D+50
+2027-03-08 specific  180′ | Ma Endurance facile 75′ · Je Renforcement membres inférieurs 20′ · Di Sortie longue 85′ D+50
+2027-03-15 specific  255′ | Ma Endurance facile 50′ · Ma Renforcement membres inférieurs 20′ · Je Travail au seuil 65′ · Di Sortie longue 120′ D+50
+2027-03-22 specific  255′ | Ma Endurance facile 50′ · Ma Renforcement membres inférieurs 20′ · Je Travail au seuil 65′ · Di Sortie longue 120′ D+50
+2027-03-29 taper     180′ | Ma Travail au seuil 55′ · Je Endurance facile 55′ · Di Sortie longue 70′ D+50
+2027-04-05 taper     100′ | Ma Travail au seuil 55′ · Je Endurance facile 45′ · Di Course A (primary)
+2027-04-12 base      135′ | Je Endurance facile 45′ · Je Renforcement membres inférieurs 20′ · Di Sortie longue 70′

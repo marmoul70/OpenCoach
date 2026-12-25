@@ -172,6 +172,17 @@ apply_project_permissions() {
             \( -name '*.service' -o -name '*.timer' \) \
             -exec chmod 644 {} +
     fi
+
+
+    # Données des athlètes (base, sauvegardes, notifications) : lisibles par le
+    # seul compte du projet. La base contient des données de santé.
+    if [[ -d "$PROJECT_ROOT/data" ]]; then
+        chmod 700 "$PROJECT_ROOT/data"
+        find "$PROJECT_ROOT/data" -maxdepth 1 -type f -name 'opencoach.db*' -exec chmod 600 {} +
+        if [[ -d "$PROJECT_ROOT/data/backups" ]]; then
+            chmod 700 "$PROJECT_ROOT/data/backups"
+        fi
+    fi
 }
 
 

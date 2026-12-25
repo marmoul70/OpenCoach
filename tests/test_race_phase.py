@@ -77,3 +77,15 @@ def test_long_run_grows_by_ten_percent_and_announces_a_reachable_goal():
     assert target.long_run_minutes == 140.0
     assert "objectif 3 h 20" not in " ".join(target.notes[:1])
     assert "progression est plafonnée" in " ".join(target.notes)
+
+
+def test_course_longue_meme_quand_la_forme_progresse():
+    # 21 km et 800 m D+ sans temps visé : barème 3 h 52. L'estimation personnelle
+    # passe sous 2 h 30 quand l'athlète progresse : la phase ne doit pas reculer.
+    from dataclasses import replace
+
+    race = RaceReadinessGoal(race_id="r3", name="Trail court", race_date=date(2027, 2, 6), distance_km=21.0, elevation_gain_m=800.0)
+    slow, fast = replace(race, expected_minutes=160.0), replace(race, expected_minutes=140.0)
+    assert _phase(5, race=slow) == _phase(5, race=fast) == ("build", 3)
+    # Un temps visé par l'athlète reste prioritaire.
+    assert _phase(5, race=replace(race, target_time_minutes=120.0)) is None

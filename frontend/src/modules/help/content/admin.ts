@@ -108,6 +108,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       ['Disque, mémoire, processeur', 'Leur remplissage. Orange dès 85 %, rouge dès 95 %.'],
       ['Tes données', 'Taille de la base, dernière sauvegarde (attendue chaque nuit, « Vérifiée » quand elle a été relue sans erreur) et copie vers le NAS.'],
       ['Les services', 'Tâches automatiques, synchros des montres, erreurs du Journal, accès internet et calcul des parcours.'],
+      ['Exercice de restauration', 'Chaque semaine, après la sauvegarde de la nuit, OpenCoach la restaure pour de vrai dans un dossier temporaire, la met à niveau comme une vraie restauration et relit toutes ses tables. En rouge, la sauvegarde ne se serait pas restaurée : une notification part aussi aux administrateurs.'],
       ['Code en service', 'La version figée qui tourne (dossier opencoach-prod) : chaque mise à jour en crée une nouvelle et garde les précédentes pour revenir en arrière. En orange, le serveur exécute encore le dossier de développement.'],
     ],
     tips: [
@@ -233,6 +234,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       ['Copier chaque sauvegarde de nuit', 'Décoche pour couper la copie sans perdre le réglage.'],
     ],
     tips: [
+      'Une fois par semaine, la sauvegarde est restaurée pour de vrai dans un dossier temporaire (« Exercice de restauration » dans Santé du serveur) : la base en service n’est jamais touchée.',
       'Chaque sauvegarde de nuit est relue juste après sa création, comme pour une restauration (archive, base, tables). Une sauvegarde qui ne se relit pas est effacée et signalée : notification et Santé du serveur en rouge.',
       'Le fichier contient les données de tous les comptes : garde-le en lieu sûr.',
       'Une copie qui échoue (NAS éteint, partage SMB coupé, mot de passe changé) ne bloque pas la sauvegarde : tu reçois une notification et la VM garde ses 7 jours.',

@@ -59,6 +59,7 @@ class HealthReaders:
     tasks: Callable[[], list[dict]] = field(default=lambda: _read_tasks())
     backups: Callable[[], list[Any]] = field(default=lambda: _read_backups())
     export_status: Callable[[], dict | None] = field(default=lambda: _read_export_status())
+    drill_status: Callable[[], dict | None] = field(default=lambda: _read_drill_status())
     backup_status: Callable[[], dict | None] = field(default=lambda: _read_backup_status())
     tunnel: Callable[[], dict | None] = field(default=lambda: _read_tunnel())
     brouter: Callable[[], bool] = field(default=lambda: _brouter_answers())
@@ -107,6 +108,12 @@ def _read_backup_status() -> dict | None:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+def _read_drill_status() -> dict | None:
+    from opencoach.backup.drill import read_drill_status
+
+    return read_drill_status()
 
 
 def _read_export_status() -> dict | None:
@@ -359,6 +366,26 @@ def _tunnel_check(state: dict | None) -> Check:
     return Check("tunnel", "Accès internet", "error", "Le tunnel ne se connecte pas : OpenCoach n’est plus joignable de l’extérieur.", "services")
 
 
+def _drill_check(status: dict | None, now: datetime) -> Check:
+    label = "Exercice de restauration"
+    if not status:
+        return Check("drill", label, "muted", "Premier exercice après la prochaine sauvegarde de la nuit.", "backup")
+    try:
+        last = _aware(datetime.fromisoformat(str(status.get("executed_at"))))
+    except ValueError:
+        last = None
+    age = f" {readable_age(now - last)}" if last else ""
+    if status.get("status") != "success":
+        return Check("drill", label, "error", f"Échec{age} : {status.get('error') or 'cause inconnue'}.", "backup")
+    if last is None or now - last > timedelta(days=9):
+        return Check("drill", label, "warning", f"Dernier exercice réussi{age} : il devrait avoir lieu chaque semaine.", "backup")
+    counts = status.get("counts") or {}
+    detail = f"Sauvegarde restaurée{age}"
+    if counts.get("activities") is not None:
+        detail += f" ({counts['activities']} sorties relues)"
+    return Check("drill", label, "ok", detail + ".", "backup")
+
+
 def _monitoring_check(db: Session, now: datetime) -> Check:
     from opencoach.services.monitoring import stored
 
@@ -421,6 +448,7 @@ def server_health(db: Session, readers: HealthReaders | None = None) -> dict[str
         _database_check(_safely(_database_path)),
         _backup_check(_safely(readers.backups), now, _safely(readers.backup_status)),
         _export_check(_safely(readers.export_status)),
+        _drill_check(_safely(readers.drill_status), now),
         _tasks_check(_safely(readers.tasks)),
         *_safely(lambda: _sync_checks(db, now), []),
         _safely(lambda: _journal_check(db, now), Check("journal", "Journal", "muted", "Journal illisible.", "services")),

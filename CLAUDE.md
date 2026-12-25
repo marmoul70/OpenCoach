@@ -1537,6 +1537,13 @@ bash ./scripts/maintenance/shellcheck.sh
    (`scripts/backup_database.py`). Pas de pulsation = le service externe prévient (VM éteinte, disque plein, serveur ou tâches arrêtés, nuit
    sans sauvegarde). Santé du serveur : « Surveillance externe » (orange sans réglage, ou si la dernière pulsation a échoué depuis 45 min).
 
+196. ✅ Exercice de restauration (version 1.93.0, phase 1 de l'ouverture) : une fois par semaine (refait la nuit suivante après un échec), après la
+   sauvegarde vérifiée, `scripts/backup_database.py` appelle `backup/drill.py` (`run_drill_if_due`) : l'archive est restaurée dans un dossier temporaire,
+   mise à niveau par `upgrade_imported_database` si elle est plus ancienne, **chaque table du modèle relue par SQLAlchemy**, comptes / sorties / séances
+   comparés à la base en service (2 % de marge). La base en service n'est jamais écrite. État dans `data/backups/restore-drill.json`, ligne « Exercice de
+   restauration » de Santé du serveur (rouge si échec, orange au-delà de 9 jours), notification `backup_errors` aux admins en cas d'échec.
+   Essai sur l'archive réelle du 2026-12-25 : 1,3 s, migration appliquée, 735 sorties.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

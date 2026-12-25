@@ -79,6 +79,10 @@ def test_categories_et_athlete():
         assert {"sessions", "reminders"} <= dated
         assert global_search(db, mine, "marque a", today=TODAY)[0].key == "equipment"
         assert global_search(db, mine, "x", today=TODAY) == []
+        # « pps » mène d'abord au document, même pas encore rempli.
+        pps = global_search(db, mine, "pps", today=TODAY)[0]
+        assert pps.key == "documents" and pps.items[0].title.startswith("PPS") and pps.items[0].subtitle == "À ajouter"
+        assert global_search(db, mine, "carte identite", today=TODAY)[0].items[0].path == "/profile/documents"
         other_hits = {category.key: category for category in global_search(db, other, "trail", today=TODAY)}
         assert other_hits["activities"].items[0].title == "Trail secret" and "races" not in other_hits
     engine.dispose()

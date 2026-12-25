@@ -179,7 +179,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     ],
     settings: [
       ['Lieu', 'La météo est celle de ton domicile s’il est renseigné dans le Profil perso, sinon celle de ta ville (Réglages → Localisation). « Changer » en haut de la page mène au bon endroit.'],
-      ['Alertes', 'Réglages → Notifications → Alertes météo.'],
+      ['Alertes', 'Seules les heures à venir comptent : une pluie annoncée à 1 h du matin n’est plus signalée une fois l’heure passée. Pour les couper : Réglages → Notifications → Alertes météo.'],
     ],
     tips: ['La météo d’une course est sur la page de la course, calculée à l’endroit du départ.'],
     related: ['location', 'race'],

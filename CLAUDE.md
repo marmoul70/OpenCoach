@@ -1474,6 +1474,11 @@ bash ./scripts/maintenance/shellcheck.sh
    Bouton aux deux flèches en haut de la page d'une sortie (`activities/ActivityCompare/`), panneau : chiffres côte à côte, `CompareChart` (cobalt / orange
    `--oc-chart-1/2`, curseur commun, `data-no-gesture`).
 
+189. ✅ Recherche et alertes météo (version 1.88.1, demandes de l'athlète) : catégorie « Mes documents » en tête de la recherche (PPS, pièce
+   d'identité, licence, personne à prévenir, **toujours proposés, remplis ou non** : « pps » y mène ; informations déchiffrées cherchées sans être
+   affichées), messages des notifications retirés de la recherche (inutiles). Alertes météo : seules les heures à venir comptent (`upcomingHours`
+   dans `weather/alerts.ts`), une pluie de 1 h du matin n'est plus annoncée dans la journée.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

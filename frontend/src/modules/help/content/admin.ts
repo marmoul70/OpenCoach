@@ -219,9 +219,18 @@ export const ADMIN_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Chiffrer les copies du NAS',
+        steps: [
+          'Dans « Copie vers le NAS », touche « Chiffrer les copies ».',
+          'Choisis une phrase secrète de 12 caractères au moins, tape-la deux fois et note-la ailleurs que sur cette machine (gestionnaire de mots de passe, papier rangé).',
+          'Les copies suivantes arrivent sur le NAS en « .zip.enc » : illisibles sans la phrase. Les sauvegardes de la VM restent en ZIP.',
+          'Pour restaurer une copie chiffrée, envoie le fichier .zip.enc dans « Importer » ou sur le premier écran d’une nouvelle installation : la phrase secrète est demandée.',
+        ],
+      },
+      {
         title: 'Restaurer',
         steps: [
-          'Choisis une sauvegarde de la liste, ou « Importer » pour un fichier ZIP.',
+          'Choisis une sauvegarde de la liste, ou « Importer » pour un fichier ZIP ou une copie chiffrée du NAS (.zip.enc, avec sa phrase secrète).',
           'Touche « Restaurer » et confirme. Les données actuelles sont remplacées, pour tous les comptes.',
           'Une sauvegarde de sécurité est créée juste avant.',
           'Une sauvegarde faite avec une version plus ancienne d’OpenCoach est mise à niveau pendant la restauration. Une sauvegarde d’une version plus récente est refusée : mets d’abord OpenCoach à jour.',
@@ -230,6 +239,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
     ],
     settings: [
       ['Copie vers le NAS', 'Partage réseau du NAS (OpenCoach y écrit lui-même, rien à installer sur la VM) ou dossier déjà monté sur la VM. Le mot de passe est chiffré et n’est jamais réaffiché : laisse-le vide pour le garder.'],
+      ['Chiffrer les copies', 'Une sauvegarde contient les données de tous les comptes et la clé secrète d’OpenCoach. Chiffrée par ta phrase (AES-256), la copie du NAS ne se lit qu’avec elle. Sans la phrase, une copie chiffrée est perdue : personne ne peut l’ouvrir, pas même OpenCoach.'],
       ['Durée de conservation', 'Les archives OpenCoach plus anciennes sont effacées du NAS ; tes autres fichiers n’y sont jamais touchés.'],
       ['Copier chaque sauvegarde de nuit', 'Décoche pour couper la copie sans perdre le réglage.'],
     ],

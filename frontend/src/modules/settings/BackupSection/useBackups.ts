@@ -25,6 +25,7 @@ import type {
 import {
   getErrorMessage,
 } from './utils'
+import { isEncryptedBackup } from '../../../core/backup/encryptedBackup'
 
 
 /**
@@ -87,6 +88,11 @@ export function useBackups() {
   ] = useState<
     File | null
   >(null)
+
+  const [
+    restorePassphrase,
+    setRestorePassphrase,
+  ] = useState('')
 
   const [
     restoring,
@@ -251,6 +257,7 @@ export function useBackups() {
     )
 
     setRestoreFile(null)
+    setRestorePassphrase('')
     setRestoreOpen(true)
   }
 
@@ -258,6 +265,7 @@ export function useBackups() {
   function openUploadRestore() {
     setRestoreFilename(null)
     setRestoreFile(null)
+    setRestorePassphrase('')
     setRestoreOpen(true)
   }
 
@@ -270,6 +278,7 @@ export function useBackups() {
     setRestoreOpen(false)
     setRestoreFilename(null)
     setRestoreFile(null)
+    setRestorePassphrase('')
   }
 
 
@@ -294,12 +303,14 @@ export function useBackups() {
           : (
               await restoreBackupFile(
                 restoreFile!,
+                isEncryptedBackup(restoreFile) ? restorePassphrase : undefined,
               )
             )
 
       setRestoreOpen(false)
       setRestoreFilename(null)
       setRestoreFile(null)
+    setRestorePassphrase('')
 
       await loadData()
 
@@ -361,6 +372,8 @@ export function useBackups() {
     restoreFilename,
     restoreFile,
     setRestoreFile,
+    restorePassphrase,
+    setRestorePassphrase,
     restoring,
     error,
     latest: backups[0],

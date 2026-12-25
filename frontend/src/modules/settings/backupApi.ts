@@ -1,3 +1,5 @@
+import { passphraseHeaders } from '../../core/backup/encryptedBackup'
+
 export interface BackupInfo {
   filename: string
   createdAt: string
@@ -250,6 +252,7 @@ export async function restoreExistingBackup(
 
 export async function restoreBackupFile(
   file: File,
+  passphrase?: string,
 ): Promise<BackupRestoreResult> {
   const response = await fetch(
     '/api/backups/restore',
@@ -257,6 +260,7 @@ export async function restoreBackupFile(
       method: 'POST',
       headers: {
         'Content-Type': 'application/zip',
+        ...passphraseHeaders(passphrase),
       },
       body: file,
     },

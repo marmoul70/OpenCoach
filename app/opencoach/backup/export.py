@@ -12,7 +12,7 @@ Deux destinations possibles, réglées dans Administration → Sauvegardes
 Sans réglage enregistré, l'ancienne variable ``OPENCOACH_BACKUP_EXPORT_DIR``
 sert encore. Copie atomique (fichier temporaire, taille vérifiée, puis
 renommage), puis rétention propre à la destination : seules les archives
-``opencoach-*.zip`` y sont supprimées.
+``opencoach-*.zip`` (ou ``.zip.enc``, chiffrées par une phrase secrète) y sont supprimées.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from opencoach.database.session import PROJECT_ROOT
 EXPORT_STATUS_PATH = PROJECT_ROOT / "data" / "backups" / "export-status.json"
 DEFAULT_RETENTION_DAYS = 30
 TEST_FILE = ".opencoach-test"
-_ARCHIVE = re.compile(r"^opencoach-(\d{4}-\d{2}-\d{2}_\d{6})\.zip$")
+_ARCHIVE = re.compile(r"^opencoach-(\d{4}-\d{2}-\d{2}_\d{6})\.zip(\.enc)?$")
 _CHUNK = 1024 * 1024
 
 
@@ -298,17 +298,32 @@ def run_export(archive: Path, db=None) -> BackupExportResult | None:
     sans réglage), seule la variable ``OPENCOACH_BACKUP_EXPORT_DIR`` compte.
     """
 
-    from opencoach.services.backup_export_settings import load_destination
+    from opencoach.services.backup_export_settings import load_destination, load_passphrase
 
     destination = load_destination(db)
     if destination is None:
         return None
     target, retention_days = destination
     label = target.label
+    sealed: Path | None = None
     try:
-        result = export_to(target, archive, retention_days=retention_days)
+        passphrase = load_passphrase(db)
+        if passphrase:
+            from opencoach.backup.encryption import SUFFIX, encrypt_file
+
+            # Chiffrée à côté de l'archive, envoyée puis effacée : la VM garde l'archive en clair.
+            sealed = encrypt_file(archive, archive.with_name(archive.name + SUFFIX), passphrase)
+        result = export_to(target, sealed or archive, retention_days=retention_days)
     except BackupExportError as exc:
-        write_export_status(status="failed", directory=label, filename=archive.name, error=str(exc))
+        write_export_status(status="failed", directory=label, filename=(sealed or archive).name, error=str(exc))
         raise
-    write_export_status(status="success", directory=label, filename=archive.name, error=None)
+    except Exception as exc:  # noqa: BLE001 - clé changée, disque plein…
+        target.close()
+        message = f"Chiffrement de la copie impossible : {exc}."
+        write_export_status(status="failed", directory=label, filename=archive.name, error=message)
+        raise BackupExportError(message) from exc
+    finally:
+        if sealed is not None:
+            sealed.unlink(missing_ok=True)
+    write_export_status(status="success", directory=label, filename=result.filename, error=None)
     return result

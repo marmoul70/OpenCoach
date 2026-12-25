@@ -77,6 +77,8 @@ export function BackupSection() {
         restoreFilename={backup.restoreFilename}
         restoreFile={backup.restoreFile}
         setRestoreFile={backup.setRestoreFile}
+        restorePassphrase={backup.restorePassphrase}
+        setRestorePassphrase={backup.setRestorePassphrase}
         restoring={backup.restoring}
         closeRestore={backup.closeRestore}
         handleRestore={backup.handleRestore}

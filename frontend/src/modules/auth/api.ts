@@ -1,3 +1,6 @@
+import { passphraseHeaders } from '../../core/backup/encryptedBackup'
+
+
 interface FastApiValidationError {
   msg?: string
   loc?: Array<
@@ -460,11 +463,11 @@ export async function needsInitialSetup(): Promise<boolean> {
 }
 
 
-export async function restoreInitialBackup(file: File): Promise<void> {
+export async function restoreInitialBackup(file: File, passphrase?: string): Promise<void> {
   const response = await fetch('/api/backups/restore', {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/zip' },
+    headers: { 'Content-Type': 'application/zip', ...passphraseHeaders(passphrase) },
     body: file,
   })
   if (!response.ok) {

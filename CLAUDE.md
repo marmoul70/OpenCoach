@@ -1544,6 +1544,16 @@ bash ./scripts/maintenance/shellcheck.sh
    restauration » de Santé du serveur (rouge si échec, orange au-delà de 9 jours), notification `backup_errors` aux admins en cas d'échec.
    Essai sur l'archive réelle du 2026-12-25 : 1,3 s, migration appliquée, 735 sorties.
 
+197. ✅ Copies du NAS chiffrées (version 1.94.0, phase 1 de l'ouverture) : une archive contient la base de tous les comptes **et le `.env`**.
+   « Copie vers le NAS » → « Chiffrer les copies » (`BackupSection/EncryptionPanel.tsx` : 12 caractères au moins, confirmée, case « notée ailleurs ») ;
+   phrase gardée chiffrée par `OPENCOACH_SECRET_KEY` dans `backup_export_settings.encrypted_passphrase` (migration `e9b1d3f5a7c2`), jamais renvoyée,
+   `PUT/DELETE /api/backups/export/encryption`. `backup/encryption.py` : format `.zip.enc` (en-tête `OCENC1`, scrypt N=2^15, AES-256-GCM par morceaux
+   de 1 Mio en construction STREAM : morceau retiré, déplacé ou fin coupée = refus). `run_export` chiffre à côté de l'archive, envoie, efface ; la VM
+   garde ses ZIP en clair ; rétention du NAS sur `.zip` et `.zip.enc`. Restauration d'un `.zip.enc` (admin et premier écran) : phrase en base64 dans
+   l'en-tête `X-OpenCoach-Passphrase` (`core/backup/encryptedBackup.ts`, `_decrypted_upload`). Secours sans serveur :
+   `python -m opencoach.commands.decrypt_backup fichier.zip.enc`. **Sans la phrase, une copie chiffrée est perdue.**
+   Essai sur copie avec `OPENCOACH_HOME` dans le bloc-notes : **sans lui, restauration et copie d'essai écrivent dans le vrai `data/backups`**.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

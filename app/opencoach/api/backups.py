@@ -365,6 +365,7 @@ def _export_state(db: Session) -> dict:
             "has_password": stored.encrypted_password is not None,
             "folder_path": stored.folder_path,
             "retention_days": stored.retention_days,
+            "encrypted": stored.encrypted_passphrase is not None,
         }
     return {
         "configured": destination is not None,
@@ -396,6 +397,38 @@ def put_backup_export_settings(payload: BackupExportPayload, db: Session = Depen
 
     try:
         save_settings(db, payload.draft())
+    except BackupExportSettingsError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return _export_state(db)
+
+
+class BackupEncryptionPayload(BaseModel):
+    passphrase: str = Field(min_length=1, max_length=500)
+
+
+@router.put(
+    "/export/encryption",
+)
+def put_backup_export_encryption(payload: BackupEncryptionPayload, db: Session = Depends(get_db)) -> dict:
+    """Copies du NAS chiffrées par une phrase secrète (gardée ailleurs par l'administrateur)."""
+
+    from opencoach.services.backup_export_settings import BackupExportSettingsError, save_passphrase
+
+    try:
+        save_passphrase(db, payload.passphrase)
+    except BackupExportSettingsError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return _export_state(db)
+
+
+@router.delete(
+    "/export/encryption",
+)
+def delete_backup_export_encryption(db: Session = Depends(get_db)) -> dict:
+    from opencoach.services.backup_export_settings import BackupExportSettingsError, save_passphrase
+
+    try:
+        save_passphrase(db, None)
     except BackupExportSettingsError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return _export_state(db)
@@ -496,6 +529,31 @@ def get_backup_status() -> BackupStatusResponse:
         )
 
 
+# Phrase secrète d'une copie chiffrée du NAS, en base64 (UTF-8) : un en-tête n'accepte que l'ASCII.
+PASSPHRASE_HEADER = "x-opencoach-passphrase"
+PASSPHRASE_REQUIRED = "Cette sauvegarde est chiffrée : entre sa phrase secrète."
+
+
+def _decrypted_upload(archive: bytes, encoded_passphrase: str | None) -> bytes:
+    import base64
+    import binascii
+
+    from opencoach.backup.encryption import BackupDecryptionError, decrypt_bytes, is_encrypted
+
+    if not is_encrypted(archive[:16]):
+        return archive
+    if not encoded_passphrase:
+        raise HTTPException(status_code=422, detail=PASSPHRASE_REQUIRED)
+    try:
+        passphrase = base64.b64decode(encoded_passphrase, validate=True).decode("utf-8")
+    except (binascii.Error, UnicodeDecodeError) as exc:
+        raise HTTPException(status_code=422, detail="Phrase secrète illisible.") from exc
+    try:
+        return decrypt_bytes(archive, passphrase)
+    except BackupDecryptionError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @router.post(
     "/restore",
     response_model=BackupRestoreResponse,
@@ -543,7 +601,7 @@ async def restore_uploaded_backup(
         finally:
             db.close()
 
-    archive = await request.body()
+    archive = _decrypted_upload(await request.body(), request.headers.get(PASSPHRASE_HEADER))
     service = (
         _restore_service()
     )

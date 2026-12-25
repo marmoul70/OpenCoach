@@ -280,3 +280,31 @@ def test_connexion_invitee_expliquee():
     target = SmbTarget(host="192.168.1.20", share="Backups", client=object())
     error = Exception("SMB encryption or signing was required but session was authenticated as a guest")
     assert "utilisateur du NAS" in _smb_message(error, target)
+
+
+def test_copie_de_la_nuit_chiffree(tmp_path, monkeypatch):
+    from opencoach.backup.encryption import decrypt_bytes
+
+    PHRASE = "cheval agrafe batterie correcte"
+    client, db, archive = _api(tmp_path, monkeypatch, FakeSmb(tmp_path))
+    nas = tmp_path / "monte"
+    nas.mkdir()
+    assert client.put("/api/backups/export/encryption", json={"passphrase": PHRASE}).status_code == 422  # pas de NAS réglé
+    client.put("/api/backups/export/settings", json={"mode": "folder", "folder_path": str(nas)})
+    assert client.put("/api/backups/export/encryption", json={"passphrase": "court"}).status_code == 422
+    state = client.put("/api/backups/export/encryption", json={"passphrase": PHRASE}).json()
+    assert state["settings"]["encrypted"] is True
+    assert PHRASE not in client.get("/api/backups/export").text
+
+    copied = client.post("/api/backups/export")
+    assert copied.status_code == 200
+    names = sorted(path.name for path in nas.iterdir())
+    assert names == [archive.name + ".enc"]
+    assert decrypt_bytes((nas / names[0]).read_bytes(), PHRASE) == archive.read_bytes()
+    # La VM garde l'archive en clair, sans copie chiffrée qui traîne.
+    assert archive.exists() and not list(archive.parent.glob("*.enc"))
+
+    off = client.delete("/api/backups/export/encryption").json()
+    assert off["settings"]["encrypted"] is False
+    client.post("/api/backups/export")
+    assert (nas / archive.name).exists()

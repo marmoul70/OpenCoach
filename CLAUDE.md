@@ -1554,6 +1554,18 @@ bash ./scripts/maintenance/shellcheck.sh
    `python -m opencoach.commands.decrypt_backup fichier.zip.enc`. **Sans la phrase, une copie chiffrée est perdue.**
    Essai sur copie avec `OPENCOACH_HOME` dans le bloc-notes : **sans lui, restauration et copie d'essai écrivent dans le vrai `data/backups`**.
 
+198. ✅ Installation testée de zéro et saisons de référence (version 1.94.1, fin de la phase 1 de l'ouverture). **Test d'installation**
+   (`tests/fresh-install/run.sh`, job CI « Installation complète (Debian 13) », PR et `main` seulement, ≈ 15 min) : Debian 13 avec systemd dans Docker,
+   `install.sh --without-routing`, puis contrôles (santé et version derrière nginx, base, page, `version.json`, 6 tâches, version figée, `.env` et base
+   en 600), premier compte, sauvegarde + exercice de restauration, `upgrade.sh`, journal du serveur sans erreur. Il a trouvé deux défauts, corrigés :
+   `check-environment.sh --install` lance `apt-get update` avant de vérifier les paquets (machine neuve), `install-services.sh` met `data/` en 700 et la
+   base en 600. **Saisons de référence** (`tests/test_golden_seasons.py`, outils `tests/golden_seasons.py`, références `tests/golden/*.txt`) : athlète
+   fictif en base mémoire, semaine générée chaque dimanche (heure figée : `date` et `datetime` des modules `opencoach.*`) puis réalisée ; trail 42 km avec
+   course de préparation, route semi à 3 jours. **Un changement voulu du moteur modifie ces fichiers : relire le diff, puis
+   `OPENCOACH_UPDATE_GOLDEN=1 pytest -q tests/test_golden_seasons.py`.** Elles ont trouvé une phase qui reculait avant une course de préparation :
+   « course longue » jugée sur l'estimation de forme (qui baisse en progressant) ; désormais temps visé, sinon barème (`race_phase.is_long_race`).
+   Priorités de course valides : `primary` et `training` (pas `secondary`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

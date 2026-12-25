@@ -62,6 +62,7 @@ class HealthReaders:
     backup_status: Callable[[], dict | None] = field(default=lambda: _read_backup_status())
     tunnel: Callable[[], dict | None] = field(default=lambda: _read_tunnel())
     brouter: Callable[[], bool] = field(default=lambda: _brouter_answers())
+    code_root: Callable[[], Path] = lambda: Path(__file__).resolve().parents[3]
 
 
 def _read_meminfo() -> dict[str, int]:
@@ -358,6 +359,24 @@ def _tunnel_check(state: dict | None) -> Check:
     return Check("tunnel", "Accès internet", "error", "Le tunnel ne se connecte pas : OpenCoach n’est plus joignable de l’extérieur.", "services")
 
 
+def _release_check(code_root: Path | None) -> Check:
+    """Le serveur doit tourner sur une version figée (scripts/deploy-backend.sh), pas sur le dépôt."""
+
+    if code_root is None:
+        return Check("release", "Code en service", "muted", "Emplacement du code illisible.", "services")
+    if code_root.parent.name == "releases":
+        return Check(
+            "release", "Code en service", "ok",
+            f"Version figée {code_root.name} : retour arrière possible (scripts/rollback-backend.sh).", "services",
+        )
+    return Check(
+        "release", "Code en service", "warning",
+        "Le serveur exécute le dossier de développement. Lance une fois "
+        "« sudo ./scripts/bootstrap/install-services.sh » après une mise en production.",
+        "services",
+    )
+
+
 def _brouter_check(answers: bool | None) -> Check:
     if answers:
         return Check("brouter", "Calcul des parcours", "ok", "BRouter répond sur le serveur.", "services")
@@ -388,6 +407,7 @@ def server_health(db: Session, readers: HealthReaders | None = None) -> dict[str
         _safely(lambda: _journal_check(db, now), Check("journal", "Journal", "muted", "Journal illisible.", "services")),
         _tunnel_check(_safely(readers.tunnel)),
         _brouter_check(_safely(readers.brouter, False)),
+        _release_check(_safely(readers.code_root)),
     ]
     overall = max((check.status for check in checks), key=_RANK.__getitem__, default="ok")
     problems = [check for check in checks if check.status in {"warning", "error"}]

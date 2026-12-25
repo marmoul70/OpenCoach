@@ -8,8 +8,18 @@ from pathlib import Path
 
 
 def project_root() -> Path:
-    """Retourne la racine du projet OpenCoach."""
+    """Dossier du code (VERSION, config, migrations) : le dépôt ou une version figée."""
     return Path(__file__).resolve().parents[2]
+
+
+def home_root() -> Path:
+    """Dossier des données de l'instance (``.env``, ``data/``).
+
+    ``OPENCOACH_HOME`` le désigne quand le code tourne depuis une version figée
+    (``~/opencoach-prod/current``) ; sinon, c'est le dossier du code.
+    """
+    home = os.environ.get("OPENCOACH_HOME", "").strip()
+    return Path(home).expanduser().resolve() if home else project_root()
 
 
 def _parse_env_line(
@@ -61,7 +71,7 @@ def load_environment(
     path = (
         env_path
         if env_path is not None
-        else project_root() / ".env"
+        else home_root() / ".env"
     )
 
     if not path.is_file():

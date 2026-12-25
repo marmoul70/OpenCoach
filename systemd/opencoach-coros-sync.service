@@ -7,9 +7,11 @@ Wants=network-online.target
 Type=oneshot
 User=@OPENCOACH_USER@
 Group=@OPENCOACH_GROUP@
-WorkingDirectory=@PROJECT_ROOT@
+WorkingDirectory=@RUN_ROOT@
 EnvironmentFile=@PROJECT_ROOT@/.env
-ExecStart=@PROJECT_ROOT@/.venv/bin/python -m opencoach.commands.sync_coros
+# Code : version figée (~/opencoach-prod/current) ; données : le dépôt.
+Environment=OPENCOACH_HOME=@PROJECT_ROOT@
+ExecStart=@RUN_ROOT@/.venv/bin/python -m opencoach.commands.sync_coros
 
 NoNewPrivileges=true
 PrivateTmp=true

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections.abc import Generator
 
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
@@ -20,9 +22,9 @@ def test_health_reports_fastapi_liveness() -> None:
 
     assert response.status_code == 200
 
-    assert response.json() == {
-        "status": "healthy",
-    }
+    assert response.json()["status"] == "healthy"
+    # La version sert au contrôle après chaque mise en production.
+    assert response.json()["version"] == (Path(__file__).resolve().parents[1] / "VERSION").read_text().strip()
 
 
 def test_readiness_reports_database_health() -> None:

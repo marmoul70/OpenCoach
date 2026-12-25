@@ -457,6 +457,9 @@ Réinstallation / mise à jour applicative
         +--> migrations Alembic
         |
         v
+Version figée du serveur (scripts/deploy-backend.sh --no-restart)
+        |
+        v
 Redéploiement des services
         |
         v
@@ -471,6 +474,44 @@ Vérification HTTP frontend + API
         v
 Affichage de l’adresse d’accès
 ```
+
+---
+
+## 8.3 Versions figées du serveur et retour arrière
+
+Le serveur et les tâches planifiées n’exécutent pas le dépôt Git : chaque mise en
+production extrait un commit dans `~/opencoach-prod/releases/<version>-<commit>`, avec
+son propre environnement Python, puis `~/opencoach-prod/current` pointe dessus. Les
+données (`.env`, `data/`) restent dans le dépôt : les services les trouvent par la
+variable `OPENCOACH_HOME`. Modifier le dépôt ne change donc rien à ce qui tourne.
+
+```bash
+./scripts/deploy-backend.sh               # met en production origin/main
+./scripts/deploy-backend.sh <commit>      # ou un commit précis
+./scripts/rollback-backend.sh --list      # versions disponibles
+./scripts/rollback-backend.sh             # revient à la version précédente
+```
+
+`deploy-backend.sh` (avec le compte du projet, sans sudo) s’arrête à la première étape
+qui échoue :
+
+1. construit la version (ou reprend celle déjà construite) ;
+2. vérifie que le serveur et les tâches planifiées se chargent ;
+3. essaie la migration sur une copie de la base (effacée ensuite) ;
+4. copie la base si une migration attend (`data/backups/avant-version-*.db`, trois
+   gardées), puis migre la vraie base ;
+5. bascule `current` et redémarre le serveur ;
+6. contrôle `/api/health` (bonne version), `/api/health/ready` et
+   `/api/auth/setup-status` pendant 60 s ; sinon, retour automatique à la version
+   précédente.
+
+Cinq versions sont gardées. Un retour arrière ne touche que le code : les migrations
+d’OpenCoach ajoutent sans retirer, une version précédente fonctionne sur la base migrée.
+
+Première activation sur une installation existante : après un premier
+`deploy-backend.sh`, lancer une fois `sudo ./scripts/bootstrap/install-services.sh`
+pour que les services pointent sur `~/opencoach-prod/current` (`upgrade.sh` le fait
+aussi). Administration → Santé du serveur affiche « Code en service ».
 
 ---
 

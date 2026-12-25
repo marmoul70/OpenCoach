@@ -7,10 +7,12 @@ Wants=network-online.target
 Type=simple
 User=@OPENCOACH_USER@
 Group=@OPENCOACH_GROUP@
-WorkingDirectory=@PROJECT_ROOT@
+WorkingDirectory=@RUN_ROOT@
 EnvironmentFile=@PROJECT_ROOT@/.env
+# Code : version figée (~/opencoach-prod/current) ; données : le dépôt.
+Environment=OPENCOACH_HOME=@PROJECT_ROOT@
 
-ExecStart=@PROJECT_ROOT@/.venv/bin/python -m uvicorn opencoach.api.app:app --host 127.0.0.1 --port 8000
+ExecStart=@RUN_ROOT@/.venv/bin/python -m uvicorn opencoach.api.app:app --host 127.0.0.1 --port 8000
 
 Restart=always
 RestartSec=5

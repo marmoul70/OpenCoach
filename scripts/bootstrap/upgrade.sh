@@ -533,6 +533,35 @@ upgrade_application() {
 }
 
 
+deploy_backend_release() {
+    local owner_home
+
+    owner_home="$(
+        getent passwd "$OPENCOACH_USER" | cut -d: -f6
+    )"
+
+    log_info \
+        "Version figée du serveur (le code de production ne suit plus le dépôt)"
+
+    # Bascule seulement : redeploy_services réinstalle les services puis redémarre.
+    if ! run_as_project_owner \
+        env \
+        HOME="$owner_home" \
+        OPENCOACH_RELEASES_DIR="$owner_home/opencoach-prod" \
+        "$PROJECT_ROOT/scripts/deploy-backend.sh" \
+        HEAD \
+        --no-restart; then
+        log_error \
+            "Version figée impossible : les services restent sur la version précédente."
+
+        return 1
+    fi
+
+    log_success \
+        "Version figée du serveur prête."
+}
+
+
 redeploy_services() {
     log_info \
         "Redéploiement des services OpenCoach"
@@ -831,6 +860,8 @@ main() {
     backup_sqlite_database
 
     upgrade_application
+
+    deploy_backend_release
 
     redeploy_services
 

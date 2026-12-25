@@ -57,6 +57,19 @@ OPENCOACH_GROUP="$(
     stat -c '%G' "$PROJECT_ROOT"
 )"
 
+# Code exécuté par les services : la version figée en service
+# (scripts/deploy-backend.sh), sinon le dépôt lui-même.
+OPENCOACH_HOME_DIR="$(
+    getent passwd "$OPENCOACH_USER" | cut -d: -f6
+)"
+RELEASES_ROOT="${OPENCOACH_RELEASES_DIR:-$OPENCOACH_HOME_DIR/opencoach-prod}"
+
+if [[ -x "$RELEASES_ROOT/current/.venv/bin/python" ]]; then
+    RUN_ROOT="$RELEASES_ROOT/current"
+else
+    RUN_ROOT="$PROJECT_ROOT"
+fi
+
 
 if [[ "$OPENCOACH_USER" == "root" ]]; then
     log_error \
@@ -189,6 +202,11 @@ render_unit() {
             "$PROJECT_ROOT"
     )"
 
+    escaped_run_root="$(
+        escape_sed_replacement \
+            "$RUN_ROOT"
+    )"
+
     escaped_user="$(
         escape_sed_replacement \
             "$OPENCOACH_USER"
@@ -200,6 +218,7 @@ render_unit() {
     )"
 
     sed \
+        -e "s|@RUN_ROOT@|$escaped_run_root|g" \
         -e "s|@PROJECT_ROOT@|$escaped_root|g" \
         -e "s|@OPENCOACH_USER@|$escaped_user|g" \
         -e "s|@OPENCOACH_GROUP@|$escaped_group|g" \

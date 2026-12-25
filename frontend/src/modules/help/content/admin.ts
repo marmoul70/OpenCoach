@@ -108,6 +108,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       ['Disque, mémoire, processeur', 'Leur remplissage. Orange dès 85 %, rouge dès 95 %.'],
       ['Tes données', 'Taille de la base, dernière sauvegarde (attendue chaque nuit, « Vérifiée » quand elle a été relue sans erreur) et copie vers le NAS.'],
       ['Les services', 'Tâches automatiques, synchros des montres, erreurs du Journal, accès internet et calcul des parcours.'],
+      ['Code en service', 'La version figée qui tourne (dossier opencoach-prod) : chaque mise à jour en crée une nouvelle et garde les précédentes pour revenir en arrière. En orange, le serveur exécute encore le dossier de développement.'],
     ],
     tips: [
       'Une ligne en orange ou en rouge mène à la rubrique où la régler : touche-la.',

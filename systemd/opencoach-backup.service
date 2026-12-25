@@ -5,9 +5,11 @@ Description=OpenCoach - sauvegarde automatique quotidienne
 Type=oneshot
 User=@OPENCOACH_USER@
 Group=@OPENCOACH_GROUP@
-WorkingDirectory=@PROJECT_ROOT@
+WorkingDirectory=@RUN_ROOT@
 EnvironmentFile=@PROJECT_ROOT@/.env
-ExecStart=@PROJECT_ROOT@/.venv/bin/python @PROJECT_ROOT@/scripts/backup_database.py
+# Code : version figée (~/opencoach-prod/current) ; données : le dépôt.
+Environment=OPENCOACH_HOME=@PROJECT_ROOT@
+ExecStart=@RUN_ROOT@/.venv/bin/python @RUN_ROOT@/scripts/backup_database.py
 
 # Les archives contiennent la base et le fichier .env : lecture réservée
 # au propriétaire du projet.

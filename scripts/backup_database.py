@@ -164,7 +164,34 @@ def main() -> None:
 
     ping_monitoring()
 
+    restore_drill(backup.path)
+
     export_copy(backup.path)
+
+
+def restore_drill(path: Path) -> None:
+    """Une fois par semaine, la sauvegarde est restaurée pour de vrai dans un dossier temporaire."""
+
+    from opencoach.backup.drill import run_drill_if_due
+
+    def notify(message: str) -> None:
+        try:
+            with SessionLocal() as session:
+                PushNotificationService(session).send_system_backup_error(
+                    title="Exercice de restauration",
+                    body=f"La sauvegarde ne s'est pas restaurée : {message}.",
+                    url="/admin?section=health",
+                )
+        except Exception as exc:  # noqa: BLE001
+            print(f"AVERTISSEMENT notification Push : {exc}")
+
+    try:
+        result = run_drill_if_due(path, notify=notify)
+    except Exception as exc:  # noqa: BLE001
+        print(f"AVERTISSEMENT exercice de restauration : {exc}")
+        return
+    if result is not None:
+        print(f"Exercice de restauration réussi en {result.seconds:.0f} s : {result.counts}")
 
 
 def ping_monitoring() -> None:

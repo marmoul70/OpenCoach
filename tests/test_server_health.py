@@ -37,6 +37,7 @@ def _readers(**overrides):
         backups=lambda: [SimpleNamespace(created_at=NOW - timedelta(hours=9), size_bytes=80 * 1024**2)],
         export_status=lambda: None,
         backup_status=lambda: None,
+        drill_status=lambda: {"status": "success", "executed_at": (NOW - timedelta(days=2)).isoformat(), "counts": {"activities": 12}},
         tunnel=lambda: {"installed": True, "connected": True, "has_token": True},
         brouter=lambda: True,
         code_root=lambda: Path("/srv/oc/opencoach-prod/releases/1.91.0-abcdef1"),
@@ -158,3 +159,13 @@ def test_code_en_service(db):
     dev = health.server_health(db, _readers(code_root=lambda: Path("/home/x/Projects/OpenCoach")))
     assert _by_id(dev)["release"]["status"] == "warning"
     assert "install-services.sh" in _by_id(dev)["release"]["detail"]
+
+
+def test_exercice_de_restauration():
+    assert health._drill_check(None, NOW).status == "muted"
+    ok = health._drill_check({"status": "success", "executed_at": (NOW - timedelta(days=2)).isoformat(), "counts": {"activities": 12}}, NOW)
+    assert ok.status == "ok" and "12 sorties" in ok.detail
+    old = health._drill_check({"status": "success", "executed_at": (NOW - timedelta(days=12)).isoformat()}, NOW)
+    assert old.status == "warning"
+    failed = health._drill_check({"status": "failed", "executed_at": NOW.isoformat(), "error": "archive illisible"}, NOW)
+    assert failed.status == "error" and "archive illisible" in failed.detail

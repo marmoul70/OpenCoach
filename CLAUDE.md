@@ -1479,6 +1479,14 @@ bash ./scripts/maintenance/shellcheck.sh
    affichées), messages des notifications retirés de la recherche (inutiles). Alertes météo : seules les heures à venir comptent (`upcomingHours`
    dans `weather/alerts.ts`), une pluie de 1 h du matin n'est plus annoncée dans la journée.
 
+190. ✅ Recherche plus pertinente (version 1.88.2, demande de l'athlète : « ça marche pas ouf ») : `search/matching.py` coupe les mots à la
+   ponctuation, compte double un mot du titre (`title=` de `score`), tolère une faute de frappe dès 4 lettres (`_close` : lettre en trop, en
+   moins, changée ou inversée ; moins de points) ; le score part avec chaque résultat (`score` de `/api/search`). Écran : catégories rangées par
+   leur meilleur résultat (`orderCategories` dans `search/searchRanking.ts`, pages et aide comprises), mot tapé surligné sans tenir compte des
+   accents (`highlightParts`), six dernières recherches sur l'appareil (`opencoach.search.recent`), champ vide à chaque ouverture. Un bloc
+   « Meilleurs résultats » essayé puis retiré : il répétait les catégories. Loupe dans l'en-tête du téléphone à côté de CoachIA
+   (`search/SearchHeaderButton.tsx`) ; le bouton d'Aujourd'hui reste sur PC seulement.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

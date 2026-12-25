@@ -181,10 +181,10 @@ export function TodayPage({
           onClick={openSearch}
           aria-label="Rechercher partout"
           title="Rechercher (Ctrl+K)"
-          className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 text-[14px] font-semibold text-[var(--oc-text)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[var(--oc-border-strong)]"
+          className="hidden h-11 shrink-0 items-center gap-2 rounded-full border lg:flex border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 text-[14px] font-semibold text-[var(--oc-text)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[var(--oc-border-strong)]"
         >
           <Search className="h-[18px] w-[18px] text-[var(--oc-accent)]" aria-hidden />
-          <span className="hidden sm:inline">Rechercher</span>
+          <span>Rechercher</span>
         </button>
       </header>
 

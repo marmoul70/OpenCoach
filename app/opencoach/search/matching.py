@@ -46,28 +46,78 @@ def date_words(day: date, today: date) -> str:
     return " ".join(word for word in words if word)
 
 
-def score(query_tokens: list[str], text: str, day: date | None, today: date) -> int:
-    """0 si l'élément ne correspond pas ; sinon plus c'est grand, mieux c'est."""
+_SPLIT = re.compile(r"[^a-z0-9/.\-]+")
+_WORD = re.compile(r"[a-z0-9]+")
+
+
+def _words(text: str) -> list[str]:
+    """Mots d'un texte normalisé : la ponctuation coupe (« (pass » → « pass »)."""
+
+    return _WORD.findall(text)
+
+
+def _close(token: str, word: str) -> bool:
+    """Une faute de frappe au plus (lettre en trop, en moins, changée ou inversée)."""
+
+    if abs(len(token) - len(word)) > 1:
+        return False
+    previous2: list[int] | None = None
+    previous = list(range(len(word) + 1))
+    for i, a in enumerate(token, 1):
+        current = [i] + [0] * len(word)
+        for j, b in enumerate(word, 1):
+            cost = 0 if a == b else 1
+            current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost)
+            if previous2 is not None and i > 1 and j > 1 and a == word[j - 2] and token[i - 2] == b:
+                current[j] = min(current[j], previous2[j - 2] + 1)
+        previous2, previous = previous, current
+    return previous[-1] <= 1
+
+
+def _fuzzy(token: str, words: list[str]) -> bool:
+    if len(token) < 4:
+        return False
+    return any(_close(token, word) or (len(word) > len(token) and _close(token, word[: len(token)])) for word in words)
+
+
+def score(query_tokens: list[str], text: str, day: date | None, today: date, *, title: str | None = None) -> int:
+    """0 si l'élément ne correspond pas ; sinon plus c'est grand, mieux c'est.
+
+    Un mot trouvé dans le titre compte double ; une faute de frappe est tolérée
+    (mots de 4 lettres ou plus), avec moins de points.
+    """
 
     if not query_tokens:
         return 0
     body = normalize(text)
+    body_words = _words(body)
+    head = normalize(title) if title else ""
+    head_words = _words(head)
     dates = date_words(day, today) if day else ""
-    words = set(f"{body} {dates}".split())
     date_list = dates.split()
+    exact = set(body_words) | set(date_list) | set(_SPLIT.split(body))
     total = 0
     for token in query_tokens:
+        in_title = any(word.startswith(token) for word in head_words)
         if _NUMBER.match(token):
-            if token not in words:
+            if token not in exact and token not in head_words:
                 return 0
-            total += 2
-        elif token in body:
-            # Début de mot ou mot entier : plus pertinent qu'un bout de mot.
-            total += 3 if any(word.startswith(token) for word in body.split()) else 1
+            total += 2 + (3 if token in head_words else 0)
+        elif any(word.startswith(token) for word in body_words) or in_title:
+            total += 3 + (3 if in_title else 0)
+        elif len(token) >= 3 and token in body:
+            total += 1
         elif any(word.startswith(token) for word in date_list):
             total += 2
+        elif _fuzzy(token, head_words):
+            total += 2
+        elif _fuzzy(token, body_words):
+            total += 1
         else:
             return 0
-    if normalize(text).startswith(" ".join(query_tokens)):
+    phrase = " ".join(query_tokens)
+    if head and " ".join(head_words).startswith(phrase):
+        total += 6 if " ".join(head_words) == phrase else 4
+    elif body.startswith(phrase):
         total += 2
     return total

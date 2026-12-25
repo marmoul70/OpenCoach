@@ -915,3 +915,36 @@ def get_activity_detail_by_provider_id(
         raise HTTPException(status_code=404, detail="Activité introuvable.")
 
     return activity_payload(db, athlete_profile_id, activity)
+
+
+@router.get("/{activity_id}/compare-candidates")
+def get_compare_candidates(
+    activity_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Sorties à comparer avec celle-ci : au même endroit d'abord, puis les dernières du même sport."""
+
+    from opencoach.services.activity_compare import compare_candidates
+
+    try:
+        return compare_candidates(db, athlete_profile_id, activity_id)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@router.get("/{activity_id}/compare/{other_id}")
+def get_activity_compare(
+    activity_id: UUID,
+    other_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Deux sorties côte à côte : chiffres, allure et cœur au fil de la distance, montées et descentes."""
+
+    from opencoach.services.activity_compare import compare_activities
+
+    try:
+        return compare_activities(db, athlete_profile_id, activity_id, other_id)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error

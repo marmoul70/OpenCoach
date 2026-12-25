@@ -1461,6 +1461,19 @@ bash ./scripts/maintenance/shellcheck.sh
    **Course rejouée** : bilan d'une course (`DEBRIEF_VERSION = 3`) avec écart par terrain (`terrain`) et temps arrêté à chaque ravito du GPX (`aid_stops` :
    < 0,3 m/s, de 300 m avant à 500 m après, trace à ±15 % du GPX) ; `RaceDetails/RaceReplay.tsx` (courbe de l'écart cumulé au plan, `raceReplay.ts`).
 
+188. ✅ Recherche globale et comparateur de sorties (version 1.88.0, demandes de l'athlète). **Recherche** : `search/matching.py` (règles pures,
+   mêmes règles que la recherche des sorties : sans accents, chaque mot doit se retrouver, dates sous toutes leurs formes, « demain » compris, nombre seul =
+   mot entier, début de mot mieux noté), `services/global_search.py` (sorties sans doublon, séances, courses, parcours, chaussures et matériel, produits,
+   rappels, dépenses, 500 dernières notifications, bibliothèque ; filtré par athlète, < 100 ms), `GET /api/search?q=&limit=`. Écran `modules/search/` :
+   `SearchPanel` (`SidePanel`, champ 16 px, clavier de l'iPhone suivi par `useKeyboardArea`, catégories, « Voir les N résultats » en `PagePanel`), pages et
+   documentation cherchées par l'écran (`localSearch.ts`), `SearchHost` monté une fois dans `App.tsx` (événement `OPEN_SEARCH_EVENT`, Ctrl+K / ⌘K), loupe
+   sur Aujourd'hui. Bibliothèque ouverte par lien (`/library?family=…&session=…`). **Comparateur** : `training/activity_compare.py` (règles pures : relevé
+   tous les 100 m, allure sur 200 m, **temps en mouvement** — arrêts < 0,5 m/s retirés —, écart cumulé seulement sur le même parcours, phrase de synthèse),
+   `services/activity_compare.py` (candidates : au même endroit via `activity_passages`, puis 20 dernières du même sport ; montées et descentes de la sortie
+   ouverte chronométrées sur l'autre par `segment_duration`), `GET /api/activities/{id}/compare-candidates`, `GET /api/activities/{id}/compare/{autre}`.
+   Bouton aux deux flèches en haut de la page d'une sortie (`activities/ActivityCompare/`), panneau : chiffres côte à côte, `CompareChart` (cobalt / orange
+   `--oc-chart-1/2`, curseur commun, `data-no-gesture`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

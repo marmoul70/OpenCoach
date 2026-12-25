@@ -5,6 +5,9 @@
  * coach, la semaine, le prochain objectif et la météo.
  */
 
+import { Search } from 'lucide-react'
+
+import { openSearch } from '../search/searchApi'
 import { PaceSuggestionCard } from '../profile/PaceSuggestionCard'
 import { MobilityRow } from '../mobility/MobilityRow'
 import { useMobility } from '../mobility/useMobility'
@@ -164,13 +167,25 @@ export function TodayPage({
         lg:px-10 lg:pb-16 lg:pt-10
       "
     >
-      <header className="mb-6 lg:mb-8">
-        <p className="text-[15px] font-medium text-[var(--oc-muted)]">
-          {formatLongDate(new Date())}
-        </p>
-        <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
-          {firstName ? `Bonjour ${firstName}` : 'Bonjour'}
-        </h1>
+      <header className="mb-6 flex items-end justify-between gap-3 lg:mb-8">
+        <div className="min-w-0">
+          <p className="text-[15px] font-medium text-[var(--oc-muted)]">
+            {formatLongDate(new Date())}
+          </p>
+          <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+            {firstName ? `Bonjour ${firstName}` : 'Bonjour'}
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={openSearch}
+          aria-label="Rechercher partout"
+          title="Rechercher (Ctrl+K)"
+          className="flex h-11 shrink-0 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 text-[14px] font-semibold text-[var(--oc-text)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[var(--oc-border-strong)]"
+        >
+          <Search className="h-[18px] w-[18px] text-[var(--oc-accent)]" aria-hidden />
+          <span className="hidden sm:inline">Rechercher</span>
+        </button>
       </header>
 
       <div className="mb-4 space-y-3 empty:hidden">

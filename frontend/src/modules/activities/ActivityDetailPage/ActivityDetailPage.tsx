@@ -19,6 +19,7 @@ import { ExportGpxButton } from './ExportGpxButton'
 import { heroFigures } from './heroFigures'
 import { reliefLine } from './activityShare'
 import { ShareActivityButton } from './ShareActivityButton'
+import { CompareButton } from '../ActivityCompare/CompareButton'
 import { LinkedRaceCard } from './LinkedRaceCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { MissingDetailNotice } from './MissingDetailNotice'
@@ -118,6 +119,13 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
               figures={heroFigures(built.metrics).main}
               chart={chart}
               extra={reliefLine(built.metrics)}
+            />
+          )}
+          {!loading && detail && chart.length > 10 && (
+            <CompareButton
+              key={`compare-${detail.id}`}
+              activityId={detail.id}
+              onOpenActivity={card => onNavigate({ provider: card.provider, providerActivityId: card.provider_activity_id })}
             />
           )}
           <button

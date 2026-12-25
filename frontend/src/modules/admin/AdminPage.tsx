@@ -12,6 +12,7 @@ import {
   HeartPulse,
   ListChecks,
   Mail,
+  MailPlus,
   ScrollText,
   ShieldCheck,
   Users,
@@ -29,18 +30,20 @@ import { JournalSection } from './JournalSection'
 import { HealthSection } from './HealthSection'
 import { MailSection } from './MailSection'
 import { TunnelSection } from './TunnelSection'
+import { InvitationsSection } from '../invitations/InvitationsSection'
 
 
-type AdminSection = 'accounts' | 'mail' | 'health' | 'tasks' | 'journal' | 'backup' | 'tunnel'
+type AdminSection = 'accounts' | 'invitations' | 'mail' | 'health' | 'tasks' | 'journal' | 'backup' | 'tunnel'
 
 const HEADING = {
   eyebrow: 'Instance OpenCoach',
   title: 'Administration',
-  description: 'Comptes, e-mails, santé du serveur, tâches automatiques, journal, sauvegardes et accès internet : réservé aux administrateurs.',
+  description: 'Comptes, invitations, e-mails, santé du serveur, tâches automatiques, journal, sauvegardes et accès internet : réservé aux administrateurs.',
 }
 
 const SECTIONS: HubSection<AdminSection>[] = [
   { id: 'accounts', label: 'Comptes', description: 'Créer, désactiver les comptes, redéfinir un PIN et choisir les administrateurs.', group: 'Utilisateurs', icon: Users },
+  { id: 'invitations', label: 'Invitations', description: 'Demandes reçues depuis la page de connexion et invitations à envoyer.', group: 'Utilisateurs', icon: MailPlus },
   { id: 'mail', label: 'E-mail', description: 'Serveur d’envoi des e-mails et test.', group: 'Utilisateurs', icon: Mail },
   { id: 'health', label: 'Santé du serveur', description: 'Disque, mémoire, sauvegardes, synchros et services en un coup d’œil.', group: 'Suivi', icon: HeartPulse },
   { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', group: 'Suivi', icon: ListChecks },
@@ -68,6 +71,7 @@ export function AdminPage() {
         sections={SECTIONS}
         renderSection={id => {
           switch (id) {
+            case 'invitations': return <InvitationsSection />
             case 'mail': return <MailSection />
             case 'health': return <HealthSection />
             case 'tasks': return <TasksSection />

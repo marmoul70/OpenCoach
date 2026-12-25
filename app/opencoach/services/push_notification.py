@@ -276,8 +276,10 @@ class PushNotificationService:
         body: str,
         url: str,
         kind: str | None = None,
+        category: str = "training",
     ) -> PushDeliveryReport:
-        """``kind`` : type de notification (préférences de l'athlète)."""
+        """``kind`` : type de notification (préférences de l'athlète) ;
+        ``category`` : rangement dans la page Notifications."""
 
         if not notification_enabled(self.session, user_id, kind):
             return PushDeliveryReport(sent=0, failed=0, removed=0)
@@ -286,7 +288,7 @@ class PushNotificationService:
             title=title,
             body=body,
             url=url,
-            category="training",
+            category=category,
         )
         subscriptions = self.repository.list_for_user(user_id)
         return self._send_to_subscriptions(

@@ -20,8 +20,17 @@ import {
 } from './api'
 
 
+export interface InvitationInfo {
+  token: string
+  email: string
+  firstName: string
+  lastName: string
+}
+
 interface CreateAccountPageProps {
   onBackToLogin: () => void
+  /** Compte créé depuis un lien d'invitation : adresse imposée. */
+  invitation?: InvitationInfo
 }
 
 
@@ -59,15 +68,16 @@ function sanitizePin(
 
 export function CreateAccountPage({
   onBackToLogin,
+  invitation,
 }: CreateAccountPageProps) {
   const [firstName, setFirstName] =
-    useState('')
+    useState(invitation?.firstName ?? '')
 
   const [lastName, setLastName] =
-    useState('')
+    useState(invitation?.lastName ?? '')
 
   const [email, setEmail] =
-    useState('')
+    useState(invitation?.email ?? '')
 
   const [pin, setPin] =
     useState('')
@@ -192,6 +202,7 @@ export function CreateAccountPage({
       email:
         email.trim(),
       pin,
+      ...(invitation ? { invitation_token: invitation.token } : {}),
     })
       .then((result) => {
         setCreatedUsername(
@@ -289,7 +300,7 @@ export function CreateAccountPage({
              
             "
           >
-            Créer un compte
+            {invitation ? 'Rejoindre OpenCoach' : 'Créer un compte'}
           </h1>
 
           <p
@@ -300,7 +311,9 @@ export function CreateAccountPage({
              
             "
           >
-            Configure ton espace OpenCoach.
+            {invitation
+              ? 'Tu as été invité(e) : choisis ton code PIN pour créer ton compte.'
+              : 'Configure ton espace OpenCoach.'}
           </p>
         </div>
 
@@ -431,6 +444,7 @@ export function CreateAccountPage({
                 }}
                 autoComplete="email"
                 placeholder="prenom.nom@email.fr"
+                readOnly={invitation !== undefined}
                 className="auth-create-input"
               />
             </Field>

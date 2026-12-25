@@ -1,4 +1,4 @@
-import { Database, Globe, HeartPulse, ListChecks, Mail, ScrollText, Users } from 'lucide-react'
+import { Database, Globe, HeartPulse, ListChecks, Mail, MailPlus, ScrollText, Users } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -13,7 +13,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
     description: 'Créer et gérer les comptes.',
     icon: Users,
     path: '/admin?section=accounts',
-    intro: 'Chaque personne a son compte, son profil, son plan et ses données. Seul un administrateur peut en créer.',
+    intro: 'Chaque personne a son compte, son profil, son plan et ses données. Un compte se crée sur invitation (rubrique Invitations), ou directement ici par un administrateur.',
     guides: [
       {
         title: 'Créer un compte',
@@ -35,7 +35,41 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       ['Nommer admin', 'Donne accès à toute l’administration, y compris aux sauvegardes qui contiennent les données de tout le monde.'],
     ],
     tips: ['Tu ne peux pas retirer ton propre droit d’administrateur : il en reste toujours un.'],
-    related: ['admin-mail', 'start'],
+    related: ['admin-invitations', 'admin-mail', 'start'],
+  },
+  {
+    ...shared,
+    id: 'admin-invitations',
+    label: 'Invitations',
+    description: 'Demandes d’invitation et liens à envoyer.',
+    icon: MailPlus,
+    path: '/admin?section=invitations',
+    intro: 'Les inscriptions se font sur invitation. Sur la page de connexion, « Demander une invitation » permet à quelqu’un de laisser son nom et son adresse : tu reçois une notification et la demande arrive ici.',
+    guides: [
+      {
+        title: 'Répondre à une demande',
+        steps: [
+          'Touche la demande dans « Demandes en attente » pour lire son message.',
+          'Touche « Envoyer l’invitation » : la personne reçoit un e-mail avec son lien. Ou « Refuser » : la demande est rangée, sans message.',
+        ],
+      },
+      {
+        title: 'Inviter quelqu’un toi-même',
+        steps: [
+          'Touche « Envoyer une invitation », saisis son adresse (prénom et nom facultatifs).',
+          'Le lien part par e-mail si un serveur d’e-mails est réglé. Sinon, copie-le et envoie-le toi-même : il n’est affiché qu’une fois.',
+        ],
+      },
+    ],
+    see: [
+      ['Lien d’invitation', 'Valable 7 jours, une seule fois, et seulement pour l’adresse invitée. La personne choisit son PIN et reçoit son identifiant.'],
+      ['Invitations envoyées', 'En attente, Compte créé, Expirée ou Retirée. Touche une invitation pour la retirer ou renvoyer un nouveau lien (l’ancien ne marche plus).'],
+    ],
+    tips: [
+      'Le type de notification « Demandes d’invitation » se coupe dans Réglages → Notifications.',
+      'Une demande faite avec une adresse qui a déjà un compte est ignorée, sans le dire à la personne.',
+    ],
+    related: ['admin-accounts', 'admin-mail'],
   },
   {
     ...shared,
@@ -44,7 +78,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
     description: 'Le serveur qui envoie les e-mails.',
     icon: Mail,
     path: '/admin?section=mail',
-    intro: 'Facultatif. Sert à envoyer l’e-mail de bienvenue d’un nouveau compte.',
+    intro: 'Facultatif. Sert à envoyer les invitations et l’e-mail de bienvenue d’un nouveau compte.',
     guides: [
       {
         title: 'Configurer l’envoi',

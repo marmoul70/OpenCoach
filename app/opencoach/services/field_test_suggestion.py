@@ -1,0 +1,128 @@
+"""Données de la proposition de test : semaines planifiées, derniers tests, courses."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from opencoach.coaching.constraint_impact import blocked_training_dates
+from opencoach.coaching.field_tests import HALF_COOPER, TEST_TYPE, THRESHOLD_30
+from opencoach.coaching.session_load import classify_session_load
+from opencoach.coaching.field_test_suggestion import PlannedDay, PlannedWeek, TestSuggestion, suggest_test
+
+_EASY_TYPES = {"aerobic_easy", "recovery"}
+# Métriques mesurées par chaque test (mesures historisées « field_test »).
+_TEST_METRICS = {HALF_COOPER: "vma", THRESHOLD_30: "threshold_heart_rate_2"}
+
+
+def _last_tests(db: Session, athlete_profile_id: UUID, today: date) -> tuple[dict[str, date], bool]:
+    """Date du dernier test de chaque genre, et un test déjà prévu ?"""
+
+    from opencoach.database.models import PhysiologicalMeasurement
+    from opencoach.database.models import TrainingSession as SessionModel
+
+    last: dict[str, date] = {}
+    planned = False
+    for row in db.scalars(
+        select(SessionModel).where(
+            SessionModel.athlete_profile_id == athlete_profile_id,
+            SessionModel.type == TEST_TYPE,
+        )
+    ):
+        key = (row.prescription or {}).get("field_test")
+        if row.status == "planned" and row.date >= today:
+            planned = True
+        elif row.status == "completed" and key in _TEST_METRICS:
+            last[key] = max(last.get(key, row.date), row.date)
+    for key, metric in _TEST_METRICS.items():
+        measured = db.scalar(
+            select(PhysiologicalMeasurement.measured_at)
+            .where(
+                PhysiologicalMeasurement.athlete_profile_id == athlete_profile_id,
+                PhysiologicalMeasurement.metric == metric,
+                PhysiologicalMeasurement.source.in_(("field_test", "lab", "test")),
+            )
+            .order_by(PhysiologicalMeasurement.measured_at.desc())
+            .limit(1)
+        )
+        if measured is not None:
+            last[key] = max(last.get(key, measured), measured)
+    return last, planned
+
+
+def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> TestSuggestion | None:
+    from opencoach.database.models import AthleteConstraint, WeeklyTrainingPlan
+    from opencoach.database.models.race import Race
+    from opencoach.database.repositories import SqlTrainingSessionRepository
+
+    from opencoach.database.models import PhysiologicalTestProposal
+
+    last, planned = _last_tests(db, athlete_profile_id, today)
+    if planned:
+        return None
+    # Une proposition de l'ancien système attend une réponse (carte d'Aujourd'hui) : pas de doublon.
+    waiting = db.scalar(
+        select(PhysiologicalTestProposal.id).where(
+            PhysiologicalTestProposal.athlete_profile_id == athlete_profile_id,
+            PhysiologicalTestProposal.decision == "pending",
+            PhysiologicalTestProposal.proposed_date >= today,
+        ).limit(1)
+    )
+    if waiting is not None:
+        return None
+    monday = today - timedelta(days=today.weekday())
+    end = monday + timedelta(days=14)
+    plans = db.scalars(
+        select(WeeklyTrainingPlan).where(
+            WeeklyTrainingPlan.athlete_profile_id == athlete_profile_id,
+            WeeklyTrainingPlan.week_start >= monday,
+            WeeklyTrainingPlan.week_start < end,
+        )
+    ).all()
+    if not plans:
+        return None
+    sessions = SqlTrainingSessionRepository(db).list_sessions_between(athlete_profile_id, monday, end - timedelta(days=1))
+    constraints = tuple(
+        db.scalars(
+            select(AthleteConstraint).where(
+                AthleteConstraint.athlete_profile_id == athlete_profile_id,
+                AthleteConstraint.start_date < end,
+                AthleteConstraint.end_date >= monday,
+            )
+        )
+    )
+    weeks = []
+    for plan in plans:
+        blocked = blocked_training_dates(constraints, plan.week_start)
+        days = []
+        for offset in range(7):
+            day = plan.week_start + timedelta(days=offset)
+            todays = [item for item in sessions if item.date == day and item.status not in {"skipped", "cancelled"}]
+            easy = next((item for item in todays if item.type in _EASY_TYPES and item.status == "planned" and item.activity_id is None), None)
+            days.append(PlannedDay(
+                day=day,
+                loads=tuple(classify_session_load(item) for item in todays),
+                easy_session_id=str(easy.id) if easy is not None else None,
+                blocked=day in blocked,
+                done=any(item.status == "completed" for item in todays),
+            ))
+        weeks.append(PlannedWeek(week_start=plan.week_start, week_type=plan.week_type, phase=plan.phase, days=tuple(days)))
+    races = tuple(
+        db.scalars(
+            select(Race.date).where(
+                Race.athlete_profile_id == athlete_profile_id,
+                Race.status == "planned",
+                Race.date >= monday - timedelta(days=7),
+            )
+        )
+    )
+    return suggest_test(
+        today=today,
+        weeks=tuple(weeks),
+        last_vma_test=last.get(HALF_COOPER),
+        last_threshold_test=last.get(THRESHOLD_30),
+        race_dates=races,
+    )

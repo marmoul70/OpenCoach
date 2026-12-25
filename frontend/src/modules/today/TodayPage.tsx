@@ -71,6 +71,7 @@ import { useWeeklyReview } from '../coach/WeeklyReview/useWeeklyReview'
 import { coachWordLines } from './coachWordLines'
 import { WeeklyReviewTeaser } from '../coach/WeeklyReview/WeeklyReviewCard'
 import { StartChecklist } from './StartChecklist'
+import { TestSuggestionCard } from '../training/TestSuggestion/TestSuggestionCard'
 
 import {
   CoachWord,
@@ -195,6 +196,7 @@ export function TodayPage({
         <SyncHealthBanner />
         <PendingSessionsCard />
         <PaceSuggestionCard />
+        <TestSuggestionCard />
       </div>
 
       <div

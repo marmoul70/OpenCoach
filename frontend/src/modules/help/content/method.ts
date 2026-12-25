@@ -152,7 +152,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
     intro: 'Certaines décisions restent toujours les tiennes.',
     see: [
       ['Pas d’avis médical', 'En cas de douleur, de malaise ou de doute, consulte. Le coach ne pose aucun diagnostic.'],
-      ['Rien sans toi', 'Une nouvelle VMA, un nouveau seuil, une séance allégée pour la chaleur, une sortie associée à une séance : tout est proposé, rien n’est appliqué sans ton accord.'],
+      ['Rien sans toi', 'Un test de VMA ou de seuil proposé la semaine allégée, une nouvelle VMA, un nouveau seuil, une séance allégée pour la chaleur, une sortie associée à une séance : tout est proposé, rien n’est appliqué sans ton accord.'],
       ['Pas d’intelligence artificielle', 'Le programme vient de règles fixes. CoachIA, s’il est installé, discute et explique avec ton propre compte, mais ne décide rien.'],
       ['Pas de saisie fastidieuse', 'Ta montre fournit les données ; seul le ressenti du jour se note.'],
     ],

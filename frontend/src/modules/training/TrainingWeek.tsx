@@ -12,6 +12,7 @@ import { useMinWidth } from '../../core/layout/useIsDesktop'
 
 import { AddTrainingSessionModal } from './AddTrainingSessionModal'
 import { CreateProgrammeCard } from './CreateProgrammeCard'
+import { TestSuggestionCard } from './TestSuggestion/TestSuggestionCard'
 import { DayPanel } from './plan/DayPanel'
 import { PlanDayColumns, PlanDayRows } from './plan/PlanDays'
 import { PlanHeader } from './plan/PlanHeader'
@@ -108,7 +109,12 @@ export function TrainingWeek() {
   const todayCard = split.today && (
     <TodayCard day={split.today} upcoming={split.upcoming} emptyWeek={!plan.loading && plan.days.every(day => daySessions(day).length === 0)} {...shared} onChanged={plan.changed} />
   )
-  const programme = !isPastWeek && <CreateProgrammeCard onCreated={plan.programmeCreated} />
+  const programme = !isPastWeek && (
+    <>
+      <CreateProgrammeCard onCreated={plan.programmeCreated} />
+      {plan.isCurrentWeek && <TestSuggestionCard />}
+    </>
+  )
   const pendingWeek = notCreated && (
     <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-4 py-3.5 text-[14px] leading-snug text-[var(--oc-text-secondary)]">
       {expected && <strong className="mb-0.5 block text-[15px] font-bold text-[var(--oc-text)]">Prévu : {weekText(expected)}</strong>}

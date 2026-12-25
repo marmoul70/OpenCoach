@@ -123,6 +123,9 @@ class TrainingSession(Base):
     # la veille avec la séance ; sa suppression retire l'association.
     planned_route_id: Mapped[UUID | None] = mapped_column(nullable=True)
 
+    # Paire choisie par l'athlète (sans clé étrangère) ; vide = la paire proposée par le coach.
+    shoe_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
     activity_id: Mapped[UUID | None] = mapped_column(
         ForeignKey(
             "activities.id",

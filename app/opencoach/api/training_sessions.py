@@ -99,6 +99,7 @@ from opencoach.equipment.mileage_service import (
     EquipmentMileageError,
     EquipmentMileageService,
 )
+from opencoach.database.models.training_session import TrainingSession as TrainingSessionModel
 from opencoach.database.models.shoe import (
     Shoe as ShoeModel,
 )
@@ -605,15 +606,18 @@ def get_training_session_equipment_proposal(
         for shoe in database_shoes
         if shoe.id in compatible_ids
     }
+    # La paire choisie pour la séance passe avant la proposition automatique.
+    session_row = db.get(TrainingSessionModel, session_id)
+    selected_shoe_id = proposal.selected_shoe_id
+    if session_row is not None and session_row.shoe_id in compatible_by_id:
+        selected_shoe_id = session_row.shoe_id
 
     return TrainingEquipmentProposalResponse(
         activity_id=activity_id,
         activity_category=(
             proposal.activity_category.value
         ),
-        selected_shoe_id=(
-            proposal.selected_shoe_id
-        ),
+        selected_shoe_id=selected_shoe_id,
         shoes=[
             TrainingEquipmentShoeResponse(
                 id=shoe_id,
@@ -846,11 +850,13 @@ def _advice_and_brief(
         return (), None
 
     today = date.today()
+    row = db.get(TrainingSessionModel, session.id) if session.id else None
     context = load_personal_advice_context(
         db,
         athlete_profile_id=athlete_profile_id,
         session_date=session.date,
         today=today,
+        chosen_shoe_id=row.shoe_id if row is not None else None,
     )
     advice = build_personal_advice(session, context, today=today)
     brief = build_session_brief(session, guidance, advice, context)

@@ -27,6 +27,7 @@ import {
 } from '../raceDebriefApi'
 
 import { formatPlanDuration } from '../racePlanApi'
+import { RaceReplay } from './RaceReplay'
 
 
 const VERDICTS = {
@@ -178,6 +179,8 @@ export function RaceDebriefSection({ raceId }: { raceId: string }) {
           </div>
         </div>
       )}
+
+      <RaceReplay debrief={debrief} />
 
       {debrief.sections.length > 0 && (
         <div>

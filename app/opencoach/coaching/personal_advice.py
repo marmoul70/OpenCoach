@@ -21,6 +21,8 @@ from opencoach.coaching.endurance import (
     long_run_advice,
 )
 from opencoach.coaching.recurring_pain import RecurringPain
+from opencoach.coaching.weather_pace import weather_pace_message
+from opencoach.planning.sessions.watch_guidance import PACE_GUIDED_SESSION_TYPES
 from opencoach.models import TrainingSession
 
 
@@ -52,6 +54,9 @@ class ShoeSummary:
     preferred: bool = False
     distance_km: float = 0.0
     warning_distance_km: float | None = None
+    id: str = ""
+    # Dernière sortie faite avec cette paire (pour les faire tourner).
+    last_used_on: date | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,6 +136,8 @@ class AthleteAdviceContext:
     fueled_long_runs: int = 0
     # Gênes qui reviennent dans le Ressenti (trois semaines).
     recurring_pain: tuple[RecurringPain, ...] = ()
+    # Paire choisie par l'athlète pour la séance (prime sur la proposition).
+    chosen_shoe_id: str | None = None
 
 
 UPHILL_TYPES = frozenset(
@@ -583,17 +590,50 @@ def suggested_shoe(
     session: TrainingSession,
     context: AthleteAdviceContext,
 ) -> ShoeSummary | None:
-    """Paire à prendre : route ou trail, la préférée puis la moins usée."""
+    """Paire à prendre : celle choisie par l'athlète, sinon celle proposée par le coach."""
+
+    if session.type in NON_RUNNING_TYPES:
+        return None
+    chosen = next((shoe for shoe in context.shoes if shoe.id and shoe.id == context.chosen_shoe_id), None)
+    if chosen is not None:
+        return chosen
+    return proposed_shoe(session, context.shoes)
+
+
+def proposed_shoe(session: TrainingSession, shoes: tuple[ShoeSummary, ...]) -> ShoeSummary | None:
+    """Route ou trail selon la séance, jamais une paire usée s'il en reste une autre.
+
+    Séance clé (qualité, spécifique) : la paire préférée. Sinon la moins portée
+    récemment, pour faire tourner les paires : chacune s'use moins vite.
+    """
 
     if session.type in NON_RUNNING_TYPES:
         return None
     category = "trail" if wants_trail(session) else "road"
-    candidates = [shoe for shoe in context.shoes if shoe.category == category]
+    candidates = [shoe for shoe in shoes if shoe.category == category]
+    fresh = [shoe for shoe in candidates if not shoe_is_worn(shoe)] or candidates
+    if not fresh:
+        return None
+    if session.type in _QUALITY_TYPES or session.type == "race_specific":
+        return min(fresh, key=lambda shoe: (not shoe.preferred, shoe.distance_km))
     return min(
-        candidates,
-        key=lambda shoe: (not shoe.preferred, shoe.distance_km),
-        default=None,
+        fresh,
+        key=lambda shoe: (shoe.last_used_on or date.min, not shoe.preferred, shoe.distance_km),
     )
+
+
+def shoe_reason(session: TrainingSession, shoe: ShoeSummary, context: AthleteAdviceContext) -> str:
+    """Pourquoi cette paire, en une phrase."""
+
+    if shoe.id and shoe.id == context.chosen_shoe_id:
+        return "Tu l'as choisie pour cette séance."
+    terrain = "accroche pour les sentiers" if shoe.category == "trail" else "amorti pour la route"
+    same = [item for item in context.shoes if item.category == shoe.category]
+    if len(same) < 2:
+        return f"{terrain[0].upper()}{terrain[1:]}."
+    if session.type in _QUALITY_TYPES or session.type == "race_specific":
+        return f"{terrain[0].upper()}{terrain[1:]}, ta paire préférée pour les séances clés."
+    return f"{terrain[0].upper()}{terrain[1:]}, la moins portée ces derniers jours : faire tourner tes paires les fait durer."
 
 
 def wants_trail(session: TrainingSession) -> bool:
@@ -620,12 +660,7 @@ def _shoe_advice(
     if shoe is None:
         return None
 
-    reason = (
-        "accroche et protection pour le D+ et les sentiers"
-        if shoe.category == "trail"
-        else "amorti pour le bitume et les sorties faciles"
-    )
-    message = f"{shoe.label} : {reason}."
+    message = f"{shoe.label} : {shoe_reason(session, shoe, context)}"
     if shoe_is_worn(shoe):
         message += (
             f" Elle a déjà {int(shoe.distance_km)} km : vérifie l'usure "
@@ -865,6 +900,52 @@ def _pace_advice(
         title="Ton allure",
         message=message,
     )
+
+
+def work_pace_range(session: TrainingSession) -> tuple[float, float] | None:
+    """Fourchette d'allure (s/km) du travail prescrit, lue dans la prescription."""
+
+    return prescription_pace_range(session.prescription or {})
+
+
+def prescription_pace_range(prescription: dict) -> tuple[float, float] | None:
+    intensity = prescription.get("intensity")
+    targets = intensity.get("targets") if isinstance(intensity, dict) else None
+    for target in targets or ():
+        if not isinstance(target, dict):
+            continue
+        fastest = target.get("pace_fastest_seconds_per_km")
+        slowest = target.get("pace_slowest_seconds_per_km")
+        if fastest and slowest:
+            return float(fastest), float(slowest)
+    return None
+
+
+def _weather_pace_advice(
+    session: TrainingSession,
+    context: AthleteAdviceContext,
+    today: date,
+) -> PersonalAdvice | None:
+    weather = context.weather
+    if (
+        weather is None
+        or session.type not in PACE_GUIDED_SESSION_TYPES
+        or not 0 <= (session.date - today).days <= 2
+    ):
+        return None
+    paces = work_pace_range(session)
+    if paces is None:
+        return None
+    message = weather_pace_message(
+        fastest=paces[0],
+        slowest=paces[1],
+        min_temperature_c=weather.min_temperature_c,
+        max_temperature_c=weather.max_temperature_c,
+        max_wind_kmh=weather.max_wind_kmh,
+    )
+    if message is None:
+        return None
+    return PersonalAdvice(category="pace", title="Ton allure du jour", message=message)
 
 
 # --- Profil -------------------------------------------------------------------

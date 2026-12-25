@@ -21,6 +21,7 @@ from opencoach.database.models.activity_equipment_assignment import (
     ActivityEquipmentAssignment,
 )
 from opencoach.database.models.shoe import Shoe as ShoeModel
+from opencoach.database.models.training_session import TrainingSession as TrainingSessionModel
 from opencoach.database.repositories.sql_activity import SqlActivityRepository
 from opencoach.database.repositories.sql_activity_equipment_assignment import (
     SqlActivityEquipmentAssignmentRepository,
@@ -87,6 +88,18 @@ def assign_new_activities_to_shoes(
         .order_by(ActivityModel.start_at)
     ).all()
 
+    chosen_rows = db.execute(
+        select(TrainingSessionModel.date, TrainingSessionModel.shoe_id).where(
+            TrainingSessionModel.athlete_profile_id == athlete_profile_id,
+            TrainingSessionModel.shoe_id.is_not(None),
+            TrainingSessionModel.date >= oldest_reference.date(),
+        )
+    ).all()
+    shoes_by_day: dict = {}
+    for day, chosen_id in chosen_rows:
+        shoes_by_day.setdefault(day, set()).add(chosen_id)
+    chosen_by_day = {day: next(iter(ids)) for day, ids in shoes_by_day.items() if len(ids) == 1}
+
     proposals = EquipmentProposalService()
     repository = SqlActivityEquipmentAssignmentRepository(db)
     touched: set[str] = set()
@@ -102,6 +115,11 @@ def assign_new_activities_to_shoes(
             shoes=domain_shoes,
         )
         shoe_id = proposal.selected_shoe_id
+        # Paire choisie par l'athlète pour la séance de ce jour-là (une seule) :
+        # elle passe avant la proposition, sans associer la sortie à la séance.
+        chosen = chosen_by_day.get(_paris_day(start))
+        if chosen is not None and chosen in proposal.compatible_shoe_ids:
+            shoe_id = chosen
         if shoe_id is None or start <= reference_by_id[shoe_id]:
             continue
         repository.assign_shoe(
@@ -122,6 +140,14 @@ def assign_new_activities_to_shoes(
             shoe_id=shoe_id,
         )
     return assigned
+
+
+def _paris_day(value: datetime):
+    from datetime import timezone
+
+    from opencoach.integrations.coros.activity_mapper import ATHLETE_TIMEZONE
+
+    return value.replace(tzinfo=timezone.utc).astimezone(ATHLETE_TIMEZONE).date()
 
 
 def _naive(value: datetime) -> datetime:

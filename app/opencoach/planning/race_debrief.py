@@ -27,6 +27,12 @@ _MIN_EASY_DAYS = 2
 _MAX_EASY_DAYS = 21
 # Arrêts (ravitaillements, pauses) affichés au-delà de 2 minutes.
 _MIN_STOP_MINUTES = 2.0
+# Arrêt à un ravito retenu à partir de 30 s ; total signalé à partir de 3 min.
+_MIN_AID_STOP_MINUTES = 0.5
+_AID_HIGHLIGHT_MINUTES = 3.0
+_STOPPED_SPEED_MS = 0.3
+# Un trou de plus de 2 min dans les relevés (montre en pause) n'est pas un arrêt mesuré.
+_MAX_GAP_SECONDS = 120
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +54,8 @@ class RaceDebriefInput:
     stream_time_s: tuple[float, ...] = ()
     # Jours déjà protégés par le plan après une course de préparation.
     planned_recovery_days: int | None = None
+    # Ravitos du GPX : (nom, km sur le parcours).
+    aid_stations: tuple[tuple[str, float], ...] = ()
     # Abandon (DNF) : pas d'objectif à juger, tronçons parcourus seulement.
     finished: bool = True
 
@@ -80,6 +88,21 @@ class RecoveryAdvice:
 
 
 @dataclass(frozen=True, slots=True)
+class TerrainDelta:
+    kind: str  # climb, descent, flat
+    planned_minutes: float
+    actual_minutes: float
+    delta_minutes: float
+
+
+@dataclass(frozen=True, slots=True)
+class AidStop:
+    name: str
+    km: float
+    minutes: float
+
+
+@dataclass(frozen=True, slots=True)
 class RaceDebrief:
     verdict: str | None  # ahead, on_target, behind
     headline: str
@@ -90,6 +113,8 @@ class RaceDebrief:
     pacing: PacingSummary | None
     highlights: tuple[str, ...]
     recovery: RecoveryAdvice | None
+    terrain: tuple[TerrainDelta, ...] = ()
+    aid_stops: tuple[AidStop, ...] = ()
 
 
 def build_race_debrief(race: RaceDebriefInput) -> RaceDebrief:
@@ -115,6 +140,8 @@ def build_race_debrief(race: RaceDebriefInput) -> RaceDebrief:
     clock = _clock(race)
     sections = _compare_sections(race, clock) if clock else ()
     pacing = _pacing(race, clock) if clock and race.finished else None
+    terrain = _terrain(sections)
+    aid_stops = _aid_stops(race, clock) if clock else ()
 
     return RaceDebrief(
         verdict=verdict,
@@ -124,8 +151,10 @@ def build_race_debrief(race: RaceDebriefInput) -> RaceDebrief:
         stop_minutes=stop_minutes,
         sections=sections,
         pacing=pacing,
-        highlights=_highlights(race, sections, pacing, stop_minutes),
+        highlights=_highlights(race, sections, pacing, stop_minutes, aid_stops),
         recovery=_recovery(race, race_minutes),
+        terrain=terrain,
+        aid_stops=aid_stops,
     )
 
 
@@ -272,6 +301,7 @@ def _highlights(
     sections: tuple[SectionComparison, ...],
     pacing: PacingSummary | None,
     stop_minutes: float | None,
+    aid_stops: tuple[AidStop, ...] = (),
 ) -> tuple[str, ...]:
     items: list[str] = []
 
@@ -327,12 +357,69 @@ def _highlights(
                 "descentes techniques et du renforcement excentrique."
             )
 
-    if stop_minutes is not None:
+    aid_total = sum(stop.minutes for stop in aid_stops)
+    if aid_total >= _AID_HIGHLIGHT_MINUTES:
+        longest = max(aid_stops, key=lambda stop: stop.minutes)
+        items.append(
+            f"Arrêts aux ravitos : {format_minutes(aid_total)} au total, dont "
+            f"{format_minutes(longest.minutes)} au plus long ({longest.name}). "
+            "Prépare ce que tu prends avant d'arriver : c'est du temps gagné sans courir plus vite."
+        )
+    elif stop_minutes is not None:
         items.append(
             f"Arrêts : {format_minutes(stop_minutes)} au total "
             "(ravitaillements, pauses)."
         )
     return tuple(items)
+
+
+def _terrain(sections: tuple[SectionComparison, ...]) -> tuple[TerrainDelta, ...]:
+    """Écart au plan additionné par type de terrain (montées, descentes, plat)."""
+
+    found: list[TerrainDelta] = []
+    for kind in ("climb", "descent", "flat"):
+        items = [item for item in sections if item.kind == kind]
+        if not items:
+            continue
+        planned = round(sum(item.planned_minutes for item in items), 1)
+        actual = round(sum(item.actual_minutes for item in items), 1)
+        found.append(TerrainDelta(kind, planned, actual, round(actual - planned, 1)))
+    return tuple(found)
+
+
+def _aid_stops(race: RaceDebriefInput, clock: list[tuple[float, float]]) -> tuple[AidStop, ...]:
+    """Temps à l'arrêt autour de chaque ravito, lu dans les données de la montre.
+
+    Arrêté = moins de 0,3 m/s entre deux relevés ; compté entre 300 m avant et
+    500 m après le ravito (la montre et le GPX ne tombent jamais pile au même endroit).
+    """
+
+    if not race.aid_stations or not race.course_distance_km:
+        return ()
+    scale = clock[-1][0] / race.course_distance_km if race.finished else 1.0
+    if not 0.85 <= scale <= 1.15:
+        return ()
+    stopped: list[tuple[float, float]] = []  # (km, minutes arrêtées)
+    samples = [
+        (distance / 1000, time / 60)
+        for distance, time in zip(race.stream_distance_m, race.stream_time_s)
+        if distance is not None and time is not None
+    ]
+    for (km_a, minutes_a), (km_b, minutes_b) in zip(samples, samples[1:]):
+        seconds = (minutes_b - minutes_a) * 60
+        if seconds <= 0 or seconds > _MAX_GAP_SECONDS:
+            continue
+        if (km_b - km_a) * 1000 / seconds < _STOPPED_SPEED_MS:
+            stopped.append((km_a, minutes_b - minutes_a))
+    found: list[AidStop] = []
+    for name, km in race.aid_stations:
+        center = km * scale
+        if not race.finished and center > clock[-1][0]:
+            continue
+        minutes = sum(value for at, value in stopped if center - 0.3 <= at <= center + 0.5)
+        if minutes >= _MIN_AID_STOP_MINUTES:
+            found.append(AidStop(name=name, km=round(km, 1), minutes=round(minutes, 1)))
+    return tuple(found)
 
 
 def _section_name(section: SectionComparison) -> str:

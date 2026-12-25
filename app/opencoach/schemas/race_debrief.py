@@ -14,6 +14,19 @@ class RaceDebriefSectionResponse(BaseModel):
     delta_minutes: float
 
 
+class RaceDebriefTerrainResponse(BaseModel):
+    kind: str
+    planned_minutes: float
+    actual_minutes: float
+    delta_minutes: float
+
+
+class RaceDebriefAidStopResponse(BaseModel):
+    name: str
+    km: float
+    minutes: float
+
+
 class RaceDebriefPacingResponse(BaseModel):
     first_half_minutes: float
     second_half_minutes: float
@@ -56,3 +69,6 @@ class RaceDebriefResponse(BaseModel):
     activity_notes: list[str] = []
     recovery: RaceDebriefRecoveryResponse | None
     next_race: RaceDebriefNextRaceResponse | None
+    # Écart par terrain et arrêts aux ravitos (absents des bilans d'avant la version 3).
+    terrain: list[RaceDebriefTerrainResponse] = []
+    aid_stops: list[RaceDebriefAidStopResponse] = []

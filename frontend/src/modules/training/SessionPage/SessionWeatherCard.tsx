@@ -8,6 +8,7 @@ import { getWeather } from '../../weather/api'
 import { useWeatherPlace } from '../../weather/weatherPlace'
 import { WeatherIcon } from '../../weather/components/WeatherIcon'
 import type { HourlyWeather } from '../../weather/types'
+import { WeatherPaceAlert } from '../WeatherPace/WeatherPaceAlert'
 
 const SLOTS = [
   { label: 'Matin', hour: '08' },
@@ -15,7 +16,8 @@ const SLOTS = [
   { label: 'Soir', hour: '18' },
 ]
 
-export function SessionWeatherCard({ date }: { date: string }) {
+/** sessionId : alerte « veux-tu que j'allège la séance ? » si la chaleur prévue le justifie. */
+export function SessionWeatherCard({ date, sessionId }: { date: string, sessionId?: string }) {
   const { latitude, longitude, name } = useWeatherPlace()
   const [hours, setHours] = useState<HourlyWeather[]>([])
 
@@ -53,6 +55,7 @@ export function SessionWeatherCard({ date }: { date: string }) {
           </li>
         ))}
       </ul>
+      {sessionId && <WeatherPaceAlert sessionId={sessionId} date={date} />}
     </section>
   )
 }

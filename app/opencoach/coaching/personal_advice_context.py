@@ -13,7 +13,7 @@ from datetime import date, datetime, timedelta
 from statistics import mean
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from opencoach.services.weather_position import weather_position
@@ -28,6 +28,7 @@ from opencoach.coaching.personal_advice import (
 )
 from opencoach.database.models import (
     Activity,
+    ActivityEquipmentAssignment,
     AthleteProfile,
     DailyCheckIn,
     NutritionProduct,
@@ -66,6 +67,7 @@ def load_personal_advice_context(
     session_date: date,
     today: date,
     forecast_provider: ForecastProvider | None = None,
+    chosen_shoe_id: str | None = None,
 ) -> AthleteAdviceContext:
     profile = db.get(AthleteProfile, athlete_profile_id)
     if profile is None:
@@ -97,6 +99,7 @@ def load_personal_advice_context(
         fueled_long_runs=_fueled_long_runs(db, athlete_profile_id, session_date),
         coros_recovery_percent=_coros_recovery(db, athlete_profile_id),
         recurring_pain=load_recurring_pain(db, athlete_profile_id, today),
+        chosen_shoe_id=chosen_shoe_id,
     )
 
 
@@ -233,6 +236,17 @@ def _shoes(db: Session, athlete_profile_id: UUID) -> tuple[ShoeSummary, ...]:
             Shoe.active.is_(True),
         )
     ).all()
+    last_used = dict(
+        db.execute(
+            select(ActivityEquipmentAssignment.shoe_id, func.max(Activity.start_at))
+            .join(Activity, Activity.id == ActivityEquipmentAssignment.activity_id)
+            .where(
+                ActivityEquipmentAssignment.athlete_profile_id == athlete_profile_id,
+                ActivityEquipmentAssignment.shoe_id.is_not(None),
+            )
+            .group_by(ActivityEquipmentAssignment.shoe_id)
+        ).all()
+    )
     return tuple(
         ShoeSummary(
             label=f"{shoe.brand} {shoe.model}".strip(),
@@ -240,6 +254,8 @@ def _shoes(db: Session, athlete_profile_id: UUID) -> tuple[ShoeSummary, ...]:
             preferred=bool(shoe.preferred),
             distance_km=float(shoe.distance_km or 0),
             warning_distance_km=shoe.warning_distance_km,
+            id=str(shoe.id),
+            last_used_on=last_used[shoe.id].date() if last_used.get(shoe.id) else None,
         )
         for shoe in shoes
     )

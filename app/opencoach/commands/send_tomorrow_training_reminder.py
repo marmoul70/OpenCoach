@@ -8,6 +8,9 @@ from uuid import UUID
 from fastapi import HTTPException
 from sqlalchemy import select
 
+from opencoach.coaching.personal_advice import work_pace_range
+from opencoach.coaching.weather_pace import heat_window, reminder_heat_note
+from opencoach.planning.sessions.watch_guidance import PACE_GUIDED_SESSION_TYPES
 from opencoach.services.weather_position import weather_position
 from opencoach.api.coros import (
     CorosWorkoutPushRequest,
@@ -33,7 +36,6 @@ from opencoach.services.push_notification import (
     PushNotificationService,
 )
 from opencoach.weather.training_advisory import (
-    TrainingWeatherAdvice,
     build_training_weather_advice,
 )
 
@@ -63,11 +65,12 @@ def _load_active_profiles(
     )
 
 
-def _weather_advice(
+def _weather(
     profile: AthleteProfile,
     *,
     target_date: date,
-) -> TrainingWeatherAdvice | None:
+):
+    """Conseil météo et prévisions (pour les heures chaudes) en un seul appel."""
     position = weather_position(profile)
     if position is None:
         print(
@@ -75,7 +78,7 @@ def _weather_advice(
             "rappel envoyé sans météo."
         )
 
-        return None
+        return None, None
 
     try:
         forecast = (
@@ -93,13 +96,32 @@ def _weather_advice(
             f"{exc}"
         )
 
-        return None
+        return None, None
 
     return (
         build_training_weather_advice(
             forecast,
             target_date=target_date,
-        )
+        ),
+        forecast,
+    )
+
+
+def _heat_note(training_session, forecast, target_date: date) -> str | None:
+    """« Demain chaud… pense à alléger la séance » pour une séance d'allure."""
+
+    if forecast is None:
+        return None
+    hours = [
+        (hour.time.hour, hour.temperature)
+        for hour in forecast.hourly
+        if hour.time.date() == target_date
+    ]
+    return reminder_heat_note(
+        session_type=training_session.type,
+        has_paces=work_pace_range(training_session) is not None,
+        window=heat_window(hours),
+        pace_guided_types=PACE_GUIDED_SESSION_TYPES,
     )
 
 
@@ -295,11 +317,9 @@ def main() -> int:
 
                     continue
 
-                advice = (
-                    _weather_advice(
-                        profile,
-                        target_date=tomorrow,
-                    )
+                advice, forecast = _weather(
+                    profile,
+                    target_date=tomorrow,
                 )
 
                 for training_session in (
@@ -317,6 +337,9 @@ def main() -> int:
                         )
                     )
                     reminder_body = reminder.body
+                    heat_note = _heat_note(training_session, forecast, tomorrow)
+                    if heat_note:
+                        reminder_body += " " + heat_note
                     if coros_message:
                         reminder_body += " " + coros_message
 

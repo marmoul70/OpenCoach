@@ -47,11 +47,13 @@ from opencoach.planning.race_debrief import (
 )
 from opencoach.planning.race_plan import build_race_plan
 from opencoach.schemas.race_debrief import (
+    RaceDebriefAidStopResponse,
     RaceDebriefNextRaceResponse,
     RaceDebriefPacingResponse,
     RaceDebriefRecoveryResponse,
     RaceDebriefResponse,
     RaceDebriefSectionResponse,
+    RaceDebriefTerrainResponse,
 )
 
 
@@ -61,7 +63,7 @@ router = APIRouter(
 )
 
 # À augmenter quand le calcul du bilan change : les bilans gardés sont refaits.
-DEBRIEF_VERSION = 2
+DEBRIEF_VERSION = 3
 _DEBRIEF_STATUSES = ("completed", "abandoned")
 
 
@@ -307,6 +309,11 @@ def _build_debrief(
             stream_distance_m=tuple(streams.get("distance") or ()),
             stream_time_s=tuple(streams.get("time") or ()),
             finished=finished,
+            aid_stations=tuple(
+                (point.name, point.distance_km)
+                for point in (waypoints_from_json(course.waypoints) if course is not None else ())
+                if point.kind == "aid"
+            ),
         )
     )
 
@@ -358,4 +365,15 @@ def _build_debrief(
             db, athlete_profile_id, activity, debrief.pacing is not None
         ),
         next_race=None,
+        terrain=[
+            RaceDebriefTerrainResponse(
+                kind=item.kind, planned_minutes=item.planned_minutes,
+                actual_minutes=item.actual_minutes, delta_minutes=item.delta_minutes,
+            )
+            for item in debrief.terrain
+        ],
+        aid_stops=[
+            RaceDebriefAidStopResponse(name=item.name, km=item.km, minutes=item.minutes)
+            for item in debrief.aid_stops
+        ],
     )

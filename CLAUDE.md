@@ -1566,6 +1566,14 @@ bash ./scripts/maintenance/shellcheck.sh
    « course longue » jugée sur l'estimation de forme (qui baisse en progressant) ; désormais temps visé, sinon barème (`race_phase.is_long_race`).
    Priorités de course valides : `primary` et `training` (pas `secondary`).
 
+199. ✅ Isolement des données vérifié sur toute l'API (version 1.94.2, phase 2 de l'ouverture) : `tests/test_data_isolation.py`. Deux comptes ;
+   chaque table liée à un athlète (colonne `athlete_profile_id` ou `user_id`, ou clé étrangère vers une table déjà remplie) reçoit une ligne de B
+   dont les textes portent `SECRETB`, puis A appelle **les 306 routes** (lues dans l'OpenAPI), celles à identifiant avec ceux de B : aucune réponse
+   acceptée ne contient le repère, aucune ne répond « OK » sur un objet de B, aucune 500, et les lignes de B sont identiques à la fin. Réseau coupé,
+   `SessionLocal` des modules remplacé. **Un nouveau paramètre d'adresse doit être rangé dans `PARAM_TABLES` ou `PARAM_SKIPPED`**, une table
+   impossible à remplir dans `TABLE_SKIPPED`, une suppression qui répond toujours « supprimé » dans `IDEMPOTENT` (aujourd'hui l'appareil de
+   notifications, filtré par compte). Vérifié en retirant le filtre d'athlète de `get_race` : le test échoue. Aucune fuite trouvée.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

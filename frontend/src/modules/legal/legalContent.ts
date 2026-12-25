@@ -53,7 +53,8 @@ export function privacySections(info: LegalInfo): LegalSection[] {
       title: 'Où elles sont gardées',
       paragraphs: [
         'Sur ce serveur. Les secrets (accès aux services reliés) et tes documents sont chiffrés. Une sauvegarde est faite chaque nuit ; elle peut être copiée, chiffrée, sur un stockage du responsable.',
-        'Le responsable du serveur peut techniquement accéder aux données, notamment par les sauvegardes. Il s’engage à ne le faire que pour faire fonctionner et réparer le service.',
+        'Le responsable du serveur peut techniquement accéder aux données, notamment par les sauvegardes. Il s’engage à ne pas les utiliser et à n’y accéder que pour faire fonctionner, sauvegarder ou réparer le service.',
+        'Ce serveur est personnel, sans garantie : tu y mets tes données en connaissance de cause (voir les conditions d’utilisation).',
       ],
     },
     {
@@ -117,9 +118,30 @@ export function termsSections(info: LegalInfo): LegalSection[] {
       ],
     },
     {
+      title: 'Tes données, en connaissance de cause',
+      paragraphs: [
+        `Ce serveur est un serveur personnel, administré bénévolement par ${who(info)}, sans hébergeur professionnel ni garantie. En y mettant tes données, tu acceptes qu’elles soient gardées dans ces conditions.`,
+      ],
+      items: [
+        'Le responsable prend des mesures de sécurité raisonnables (code PIN haché, documents et secrets chiffrés, sauvegardes chiffrées et vérifiées, comptes séparés), mais aucun système n’est sûr à 100 %.',
+        'Dans toute la mesure permise par la loi, il ne peut être tenu pour responsable d’une perte, d’une altération, d’un vol ou d’un accès non autorisé à tes données, ni d’une indisponibilité du service.',
+        'Garde toi-même une copie de ce qui compte pour toi : Profil → « Tes données » → « Télécharger ».',
+        'N’y mets pas ce que tu ne voudrais pas risquer : les documents (pièce d’identité, licence…) sont facultatifs.',
+      ],
+    },
+    {
+      title: 'L’engagement du responsable',
+      items: [
+        'Ne pas utiliser tes données, ni les consulter, ni les vendre, ni les transmettre à qui que ce soit.',
+        'N’y accéder que si c’est nécessaire pour faire fonctionner, sauvegarder ou réparer le service.',
+        'Te prévenir sans tarder s’il apprend une fuite qui te concerne, et la déclarer à la CNIL quand la loi l’exige.',
+        'Effacer tes données quand tu supprimes ton compte, et te prévenir au moins 30 jours avant un arrêt du service.',
+      ],
+    },
+    {
       title: 'Responsabilité',
       paragraphs: [
-        'Le responsable du serveur fait de son mieux pour garder le service et tes données en bon état (sauvegardes chaque nuit, vérifiées), mais ne peut être tenu pour responsable d’une perte de données, d’une indisponibilité ou des suites d’un entraînement. Ces conditions sont régies par le droit français.',
+        'Le responsable ne peut pas non plus être tenu pour responsable des suites d’un entraînement. Ces conditions sont régies par le droit français ; si une clause était jugée sans effet, les autres restent valables.',
       ],
     },
   ]

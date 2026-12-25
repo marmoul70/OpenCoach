@@ -1609,6 +1609,12 @@ bash ./scripts/maintenance/shellcheck.sh
    1 − 0,06 × ln(durée / 6 min)), `GET /api/profile/estimates`. « Je ne sais pas » pour la VMA = rien d'enregistré, test de terrain proposé.
    E-mail d'invitation : les trois premiers pas, l'installation, la documentation et la confidentialité.
 
+204. ✅ Conditions version 2 (version 1.98.1, demande de l'athlète : ne pas pouvoir être tenu responsable d'une perte ou d'un vol des données) :
+   serveur personnel sans garantie, données déposées en connaissance de cause, responsabilité exclue « dans toute la mesure permise par la loi »,
+   engagement du responsable (ne pas utiliser, consulter, vendre ni transmettre ; accès seulement pour faire fonctionner ou réparer ; prévenir d'une
+   fuite ; effacer à la suppression), clause de divisibilité. `TERMS_VERSION = 2` : tout le monde accepte de nouveau. La faute lourde et l'obligation
+   de sécurité du RGPD restent : relecture juridique faite par l'athlète.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

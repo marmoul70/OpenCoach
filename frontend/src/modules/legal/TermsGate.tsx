@@ -13,7 +13,7 @@ import { useToast } from '../../components/ui/ToastProvider'
 import { acceptTerms, fetchTerms, type TermsState } from './legalApi'
 import { LEGAL_PATHS } from './legalRoute'
 
-export const CONSENT_TEXT = 'J’accepte les conditions d’utilisation, et que mes données de santé (fréquence cardiaque, sommeil, ressenti, douleurs…) servent à mon entraînement comme le décrit la page Confidentialité.'
+export const CONSENT_TEXT = 'J’accepte les conditions d’utilisation et que mes données de santé (fréquence cardiaque, sommeil, ressenti, douleurs…) servent à mon entraînement. Je sais que ce serveur est personnel et sans garantie : j’y mets mes données en connaissance de cause, le responsable s’engage à ne pas les utiliser.'
 
 export function ConsentLinks() {
   return (
@@ -63,7 +63,8 @@ export function TermsGate({ children }: { children: ReactNode }) {
         </h1>
         <ul className="mt-3 space-y-2 text-[15px] leading-[1.5] text-[var(--oc-text)]">
           {[
-            'Tes données restent sur ce serveur : ni publicité, ni revente, ni pistage.',
+            'Tes données restent sur ce serveur : ni publicité, ni revente, ni pistage. Le responsable s’engage à ne pas les utiliser.',
+            'C’est un serveur personnel, sans garantie : garde une copie de ce qui compte (bouton « Télécharger » du profil).',
             'Le coach applique des règles fixes : ce n’est pas un avis médical.',
             'Tu peux tout télécharger ou tout effacer à tout moment, depuis ton profil.',
           ].map(line => (

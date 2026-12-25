@@ -71,3 +71,14 @@ def test_page_publique_sans_session():
     from opencoach.authentication.middleware import PUBLIC_PATHS
 
     assert "/api/legal" in PUBLIC_PATHS
+
+
+def test_nouvelle_version_a_accepter_de_nouveau(world):
+    from datetime import datetime
+
+    with world["factory"]() as db:
+        user = db.get(User, ME)
+        user.terms_version, user.terms_accepted_at = TERMS_VERSION - 1, datetime(2026, 12, 1)
+        db.commit()
+    state = world["client"].get("/api/account/terms").json()
+    assert state["accepted"] is False and state["accepted_version"] == TERMS_VERSION - 1

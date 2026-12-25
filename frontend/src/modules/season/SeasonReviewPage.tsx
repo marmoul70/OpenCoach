@@ -14,13 +14,14 @@ import { YearAdvice, YearHours, YearRaces, YearRecords, YearRegularity } from '.
 import { YearCompare } from './YearCompare'
 import { YearHero } from './YearHero'
 import { YearMonths } from './YearMonths'
+import { monthFromUrl } from './monthReport'
 
 const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
 const ROW = 'grid gap-3.5 lg:gap-[18px]'
 
 export function SeasonReviewPage() {
   const { toast } = useToast()
-  const [year, setYear] = useState<number | undefined>(undefined)
+  const [year, setYear] = useState<number | undefined>(() => monthFromUrl(window.location.search)?.year ?? undefined)
   const [review, setReview] = useState<SeasonReview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)

@@ -1626,6 +1626,12 @@ bash ./scripts/maintenance/shellcheck.sh
    blocs par phase avec leurs courses et ce qu'on y travaille (`PHASE_FOCUS`, mêmes mots que « La méthode du coach »), courses de la saison,
    totaux (déjà couru, encore prévu, plus longue sortie). Rien de nouveau côté serveur.
 
+207. ✅ Bilan mensuel (version 1.100.0, phase 3) : « Le bilan du coach » dans le panneau d'un mois de « Bilan de l'année » (`season/MonthReportSection.tsx`),
+   règles pures `coaching/monthly_report.py` (en bref, programme suivi : pas de jugement sous 4 séances prévues, séances en plus, charge de fond,
+   FC de repos et VFC face au mois d'avant, sommeil < 7 h, régularité, prochaine course), données `services/monthly_report.py` (sorties sans doublon,
+   séances du programme via `type`, charge de fond COROS d'abord : les échelles diffèrent), `GET /api/season-review/month?year=&month=`. PDF sans
+   dépendance (`season/monthReport.ts` `monthReportBlocks`, `simplePdf`), mêmes textes que l'écran. La notification du 1er ouvre `/season?year=&month=`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

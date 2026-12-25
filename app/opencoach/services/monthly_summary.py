@@ -7,6 +7,7 @@ envoyée ce mois-ci bloque tout nouvel envoi.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, datetime, time
 from uuid import UUID
 
@@ -106,7 +107,7 @@ def build_summary_for(db: Session, *, athlete_profile_id: UUID, today: date):
         .order_by(Race.date)
     ).all()
 
-    return build_monthly_summary(
+    summary = build_monthly_summary(
         month=month,
         current=_running(activities),
         previous=_running(earlier),
@@ -118,6 +119,8 @@ def build_summary_for(db: Session, *, athlete_profile_id: UUID, today: date):
             _minutes(item) for item in activities if item.sport_type not in RUNNING_SPORT_TYPES
         ),
     )
+    # La notification ouvre le bilan complet du mois dans « Bilan de l'année ».
+    return None if summary is None else replace(summary, url=f"/season?year={year}&month={month}")
 
 
 def send_monthly_summary(

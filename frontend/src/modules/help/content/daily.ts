@@ -108,7 +108,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
       'Tu ne valides pas une séance faite ? Elle manque dans le bilan. Pense à associer tes sorties.',
       'Une séance en plus compte dans ton temps et ta charge, et s’affiche à part : « 3/5 · 1 en plus ». Une sortie facile d’une durée proche remplace une séance facile manquée dans ton score.',
     ],
-    related: ['today', 'plan', 'glossary'],
+    related: ['today', 'plan', 'glossary', 'method'],
   },
   {
     id: 'notifications',

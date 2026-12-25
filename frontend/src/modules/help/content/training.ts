@@ -82,7 +82,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'S’il reste une séance à régler le dimanche, le coach attend, au plus tard jusqu’à 22 h.',
       'Les séances que tu déplaces, annules ou remplaces gardent ton choix si la semaine est refaite.',
     ],
-    related: ['session', 'sport', 'races', 'library'],
+    related: ['session', 'sport', 'races', 'library', 'method'],
   },
   {
     id: 'session',

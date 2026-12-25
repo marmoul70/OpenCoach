@@ -37,7 +37,8 @@ export function LibraryPage() {
   const desktop = useIsDesktop()
   const [families, setFamilies] = useState<LibraryFamily[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [selected, setSelected] = useState<string | null>(null)
+  // Lien de la recherche : /library?family=…&session=…
+  const [selected, setSelected] = useState<string | null>(() => new URLSearchParams(window.location.search).get('family'))
   const [query, setQuery] = useState('')
   const [preferences, setPreferences] = useState<SessionPreferences>({})
   const [opened, setOpened] = useState<Opened | null>(null)
@@ -45,7 +46,14 @@ export function LibraryPage() {
   useEffect(() => {
     let active = true
     fetchSessionLibrary()
-      .then(result => { if (active) setFamilies(result) })
+      .then(result => {
+        if (!active) return
+        setFamilies(result)
+        const params = new URLSearchParams(window.location.search)
+        const family = result.find(item => item.key === params.get('family'))
+        const session = family?.sessions.find(item => item.name === params.get('session'))
+        if (family && session) setOpened({ family, session })
+      })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Chargement impossible.') })
     fetchSessionPreferences()
       .then(result => { if (active) setPreferences(result) })

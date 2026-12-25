@@ -4,6 +4,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 
 import { BudgetPanelHost } from './modules/budget/BudgetPanelHost'
 import { CoachIaLauncher } from './modules/coachIa/CoachIaLauncher'
+import { SearchHost } from './modules/search/SearchHost'
 import { WelcomeGuide } from './modules/pwa/WelcomeGuide'
 import { welcomeDone } from './modules/pwa/welcome'
 import {
@@ -543,6 +544,7 @@ function App() {
 
           <BudgetPanelHost />
           <CoachIaLauncher />
+          <SearchHost isAdmin={isAdmin} />
           <WelcomeGuide />
 
         </div>

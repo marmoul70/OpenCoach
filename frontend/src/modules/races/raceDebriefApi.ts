@@ -14,6 +14,19 @@ export interface RaceDebriefSection {
   delta_minutes: number
 }
 
+export interface RaceDebriefTerrain {
+  kind: CourseSectionKind
+  planned_minutes: number
+  actual_minutes: number
+  delta_minutes: number
+}
+
+export interface RaceDebriefAidStop {
+  name: string
+  km: number
+  minutes: number
+}
+
 export interface RaceDebrief {
   race_id: string
   status: 'completed' | 'abandoned'
@@ -35,6 +48,9 @@ export interface RaceDebrief {
     planned_split_ratio: number | null
   } | null
   highlights: string[]
+  /** Écart au plan par terrain et arrêts aux ravitos (absents des anciens bilans). */
+  terrain?: RaceDebriefTerrain[]
+  aid_stops?: RaceDebriefAidStop[]
   /** Lecture de la sortie associée : intensité, dérive, cadence, ressenti. */
   activity_notes?: string[]
   recovery: {

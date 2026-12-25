@@ -40,6 +40,7 @@ import { plannedVsActual } from './plannedVsActual'
 import { SessionHero } from './SessionHero'
 import { SessionRouteCard } from '../SessionRoute/SessionRouteCard'
 import { SessionWeatherCard } from './SessionWeatherCard'
+import { SessionShoeCard } from '../SessionShoe/SessionShoeCard'
 import { useSessionPage } from './useSessionPage'
 
 
@@ -278,7 +279,8 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
             </div>
           )}
 
-          {session.status === 'planned' && <div className="order-5 min-w-0 empty:hidden"><SessionWeatherCard date={session.date} /></div>}
+          {session.status === 'planned' && <div className="order-5 min-w-0 empty:hidden"><SessionWeatherCard date={session.date} sessionId={session.id} /></div>}
+          {session.status === 'planned' && !isRest && <div className="order-5 min-w-0 empty:hidden"><SessionShoeCard sessionId={session.id} /></div>}
           {page.activityDetail && (
             <>
               <div className="order-6 min-w-0 empty:hidden"><AthleteFeelCard feel={page.activityDetail.athlete_feel} /></div>

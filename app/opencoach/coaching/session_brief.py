@@ -375,6 +375,8 @@ def _shoe_tile(session, context, advice) -> BriefTile | None:
         return None
     if shoe_is_worn(shoe):
         detail = f"{int(shoe.distance_km)} km : vérifie l'usure"
+    elif shoe.id and shoe.id == context.chosen_shoe_id:
+        detail = "Choisie par toi"
     else:
         detail = (
             "Accroche pour les sentiers" if shoe.category == "trail" else "Amorti pour la route"

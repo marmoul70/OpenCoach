@@ -1448,6 +1448,19 @@ bash ./scripts/maintenance/shellcheck.sh
    moyen à la médiane ≤ 30 min régulier, ≤ 1 h assez, sinon irrégulier ; décalage du week-end ≥ 1 h signalé ; dès 7 nuits. Carte
    `health/SleepRegularity/` sous « Ta nuit ». Aucune note de forme ni séance changée.
 
+187. ✅ Paire du jour, chaleur et course rejouée (version 1.87.0, demandes de l'athlète). **Paire du jour** : `training_sessions.shoe_id` (migration
+   `b3d5f7a9c1e4`, sans clé étrangère), `proposed_shoe` / `shoe_reason` dans `personal_advice.py` (préférée pour les séances clés, sinon la moins portée
+   ces derniers jours, usée seulement à défaut), `GET/PUT /api/training-sessions/{id}/shoe` (`api/session_shoe.py`), carte `training/SessionShoe/` :
+   **une proposition**, l'athlète change ou revient à la proposition ; la paire choisie est mise sur la sortie du jour par `auto_assignment` si elle
+   convient (jamais d'association sortie ↔ séance). **Chaleur** (exception voulue au point 31 : seules les allures changent, jamais sans l'athlète) :
+   `coaching/weather_pace.py` (règles pures : 0,3 % d'allure par degré au-dessus de 18 °C, dit dès 22 °C ; vent ≥ 25 km/h et grand froid = conseil seul ;
+   `with_weather_paces` ralentit le travail seulement et garde l'original dans `prescription.weather_pace`, `without_weather_paces` le remet),
+   `services/weather_pace.py`, `GET/POST /api/training-sessions/{id}/weather-pace` (séance d'allure, J à J+2 ; déjà sur la montre = renvoyée).
+   Alerte dans la tuile météo de la séance (`WeatherPace/WeatherPaceAlert.tsx` : « Demain 36 °C : veux-tu que j'allège la séance ? », Oui / Non,
+   revenir possible) ; rappel de 20 h : « Demain chaud… pense à alléger la séance » avec les heures chaudes (`heat_window`, `reminder_heat_note`).
+   **Course rejouée** : bilan d'une course (`DEBRIEF_VERSION = 3`) avec écart par terrain (`terrain`) et temps arrêté à chaque ravito du GPX (`aid_stops` :
+   < 0,3 m/s, de 300 m avant à 500 m après, trace à ±15 % du GPX) ; `RaceDetails/RaceReplay.tsx` (courbe de l'écart cumulé au plan, `raceReplay.ts`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

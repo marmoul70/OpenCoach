@@ -133,3 +133,30 @@ def test_affectation_manuelle_conservee(session, profile):
     session.flush()
 
     assert assign_new_activities_to_shoes(session, profile.id) == 0
+
+
+def test_paire_choisie_pour_la_seance_du_jour(session, profile):
+    from datetime import date
+
+    from opencoach.database.models.training_session import TrainingSession
+
+    session.add(
+        Shoe(
+            id="autre-route", athlete_profile_id=profile.id, model="autre", active=True, category="road",
+            preferred=False, distance_km=100.0, baseline_distance_km=100.0, mileage_reference_at=REFERENCE,
+        )
+    )
+    session.add(
+        TrainingSession(
+            id=uuid4(), athlete_profile_id=profile.id, date=date(2026, 12, 8), type="aerobic_easy", sport_type="Run",
+            title="Footing", description="", duration_minutes=45, intensity="easy", status="planned", shoe_id="autre-route",
+        )
+    )
+    session.flush()
+    _activity(session, profile, sport="Course extérieure", start=datetime(2026, 12, 8, 8), km=10)
+    # Le lendemain, sans paire choisie : la proposition habituelle.
+    _activity(session, profile, sport="Course extérieure", start=datetime(2026, 12, 9, 8), km=8)
+
+    assert assign_new_activities_to_shoes(session, profile.id) == 2
+    assert _km(session, "autre-route") == pytest.approx(110.0)
+    assert _km(session, "nimbus") == pytest.approx(508.0)

@@ -10,7 +10,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
   {
     id: 'profile',
     label: 'Profil',
-    description: 'Identité, photo, e-mail et code PIN.',
+    description: 'Identité, photo, e-mail, code PIN et tes données.',
     group: profile,
     icon: UserRound,
     path: '/profile',
@@ -21,6 +21,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Ton domicile', 'Facultatif : ton adresse, choisie dans la liste. Elle met une petite maison sur tes cartes et sert de départ dans Navigation (« Partir du domicile »). La recherche n’envoie que le texte tapé à la Géoplateforme de l’IGN ; « Retirer mon adresse » l’efface.'],
       ['Ton compte', 'Ton identifiant de connexion, en lecture seule, et ton adresse e-mail.'],
       ['Sécurité', 'Ton code PIN et la déconnexion de tous les appareils.'],
+      ['Tes données', '« Télécharger » : une archive ZIP de tout ce que tu as dans OpenCoach (un fichier par sorte de données, photos de tes documents), sans ton code PIN ni les jetons des services reliés. « Supprimer » : efface ton compte et toutes tes données.'],
       ['Aller plus loin', 'Profil sportif, Notifications, Réglages et Documentation.'],
     ],
     guides: [
@@ -30,6 +31,15 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
           'Dans « Sécurité », touche « Changer » : le panneau rappelle ton identifiant de connexion.',
           'Saisis ton code actuel, puis deux fois le nouveau, à 6 chiffres.',
           'Touche « Changer le PIN ».',
+        ],
+      },
+      {
+        title: 'Supprimer ton compte',
+        steps: [
+          'Télécharge d’abord tes données si tu veux les garder : « Tes données » → « Télécharger ».',
+          'Touche « Supprimer », saisis ton code PIN et coche la case.',
+          'Touche « Supprimer définitivement » : tout est effacé tout de suite et tu reviens à l’écran de connexion.',
+          'Les sauvegardes du serveur gardent une copie quelques jours, puis elle disparaît. Les séances déjà sur ta montre y restent : retire-les dans l’application COROS.',
         ],
       },
       {

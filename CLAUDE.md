@@ -1582,6 +1582,16 @@ bash ./scripts/maintenance/shellcheck.sh
    écoute les 429 de l'API (fetch enveloppé dans `main.tsx`) et `ToastProvider` affiche « Doucement » avec le message du serveur. `conftest.py` remet les
    compteurs à zéro à chaque test (toute la suite parle au nom du même compte). **Nouvelle route qui appelle un service extérieur : lui donner une règle.**
 
+201. ✅ Tes données : export et suppression par l'athlète lui-même (version 1.96.0, phase 2 de l'ouverture, droits d'accès, de portabilité et
+   d'effacement). `services/account_data.py` : `account_clauses` (parcours des clés étrangères depuis `users`, partagé par l'export et la suppression ;
+   `services/account_deletion.py` n'en est plus qu'un alias), `delete_account` (efface aussi l'invitation du compte et la demande à son adresse, sans clé
+   étrangère), `export_account` (ZIP : `LISEZMOI.txt`, un JSON par table, champs des documents déchiffrés, photos des documents et PPS dans `documents/`,
+   images des partages dans `images/` ; jamais PIN, sel, jetons ni colonnes `encrypted_*`). `api/account_self.py` : `GET /api/account/export`
+   (fichier temporaire effacé après l'envoi), `POST /api/account/delete` (code PIN + `confirm`, cookie retiré ; le seul administrateur est refusé avec
+   un renvoi vers Comptes). Limites : 5 exports par jour, 10 essais de PIN par heure. Profil perso : carte « Tes données » (Télécharger, Supprimer →
+   `personal/DeleteAccountPanel.tsx`). Sur la vraie base : 23 Mo, 9 s, aucun secret dans l'archive. **Nouvelle table liée à un compte sans clé étrangère :
+   l'ajouter à `delete_account`, sinon elle survit à la suppression.**
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

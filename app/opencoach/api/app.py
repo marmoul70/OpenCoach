@@ -57,6 +57,7 @@ from opencoach.api.season_review import router as season_review_router
 from opencoach.api.coaching.return_to_training import router as return_to_training_router
 from opencoach.api.admin_accounts import router as admin_accounts_router
 from opencoach.api.admin_mail import router as admin_mail_router
+from opencoach.api.account_self import router as account_self_router
 from opencoach.api.admin_tunnel import router as admin_tunnel_router
 from opencoach.api.admin_health import router as admin_health_router
 from opencoach.api.problem_middleware import (
@@ -116,6 +117,7 @@ def create_app() -> FastAPI:
 
     app.include_router(health_router)
     app.include_router(auth_router)
+    app.include_router(account_self_router)
     app.include_router(push_router)
     app.include_router(notifications_router)
     app.include_router(backups_router)

@@ -59,6 +59,9 @@ RULES: tuple[Rule, ...] = (
     _rule("tronçon", "GET", r"^/api/routes/leg$", 600, 10 * MINUTE, "Trop de tronçons calculés"),
     _rule("boucles", "POST", r"^/api/routes/suggestions$", 30, HOUR, "Trop de recherches de boucles"),
     _rule("code-barres", "GET", r"^/api/nutrition/barcode/[^/]+$", 60, 10 * MINUTE, "Trop de codes-barres cherchés"),
+    _rule("export", "GET", r"^/api/account/export$", 5, DAY, "Trop d'exports de tes données"),
+    # Code PIN demandé : pas d'essais en rafale.
+    _rule("suppression", "POST", r"^/api/account/delete$", 10, HOUR, "Trop d'essais de code PIN"),
     _rule("CoachIA", "POST", r"^/api/coach-ai/chat$", 120, HOUR, "Trop de messages à CoachIA"),
     # Filet général : une page ouvre une dizaine de requêtes, 1 500 en 5 min
     # n'arrivent qu'avec un appareil qui boucle.

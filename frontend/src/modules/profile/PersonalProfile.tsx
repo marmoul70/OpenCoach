@@ -5,7 +5,7 @@
  * Chaque « Modifier » ouvre son formulaire dans un panneau latéral.
  */
 
-import { AtSign, BellRing, BookOpen, Cake, ChevronRight, HeartPulse, House, KeyRound, MonitorSmartphone, Pencil, Settings, UserRound, type LucideIcon } from 'lucide-react'
+import { AtSign, BellRing, BookOpen, Cake, ChevronRight, Download, HeartPulse, House, KeyRound, MonitorSmartphone, Pencil, Settings, Trash2, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -15,12 +15,14 @@ import { useAthleteProfile } from '../../core/profile'
 import { fetchAccount, logoutAllDevices, type AccountInfo } from '../auth/api'
 import { fetchNotificationKinds } from '../notifications/notificationPreferencesApi'
 
+import { downloadMyData } from './personal/accountDataApi'
 import { Avatar } from './personal/Avatar'
+import { DeleteAccountPanel } from './personal/DeleteAccountPanel'
 import { HomePanel } from './personal/HomePanel'
 import { ageOn, formatDay, fullName, genderLabel, memberSince, nextBirthday } from './personal/identity'
 import { EmailPanel, IdentityPanel, PinPanel } from './personal/PersonalPanels'
 
-type PanelKey = 'identity' | 'email' | 'pin' | 'home'
+type PanelKey = 'identity' | 'email' | 'pin' | 'home' | 'delete'
 
 interface Totals {
   activities: number
@@ -112,6 +114,7 @@ export function PersonalProfile() {
   const [notified, setNotified] = useState<boolean | null>(null)
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [revoking, setRevoking] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const close = () => setPanel(null)
   const home = useHomePlace()
 
@@ -144,6 +147,18 @@ export function PersonalProfile() {
       setRevoking(false)
       setConfirmLogout(false)
       toast({ type: 'error', title: 'Déconnexion impossible', message: reason instanceof Error ? reason.message : undefined })
+    }
+  }
+
+  const exportData = async () => {
+    setExporting(true)
+    try {
+      await downloadMyData()
+      toast({ type: 'success', title: 'Archive téléchargée', message: 'Garde-la en lieu sûr : elle contient tes données de santé et tes papiers.' })
+    } catch (reason) {
+      toast({ type: 'error', title: 'Export impossible', message: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -236,6 +251,26 @@ export function PersonalProfile() {
             </div>
           </section>
 
+          <section className={CARD} aria-label="Tes données">
+            <CardTitle>Tes données</CardTitle>
+            <div className="mt-1">
+              <Row
+                first
+                icon={Download}
+                label="Tout ce que tu as dans OpenCoach"
+                value="Une archive ZIP"
+                action={<button type="button" disabled={exporting} onClick={() => { void exportData() }} className="oc-tap shrink-0 text-[13px] font-semibold text-[var(--oc-accent)] hover:underline disabled:opacity-60">{exporting ? 'Préparation…' : 'Télécharger'}</button>}
+              />
+              <Row
+                icon={Trash2}
+                label="Ton compte et toutes tes données"
+                value="Tout effacer"
+                action={<button type="button" onClick={() => setPanel('delete')} className="oc-tap shrink-0 text-[13px] font-semibold text-[#c2570c] hover:underline">Supprimer</button>}
+              />
+            </div>
+            <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Tes données t’appartiennent : tu peux les emporter ou tout effacer, sans rien demander à personne.</p>
+          </section>
+
           <nav className={CARD} aria-label="Aller plus loin">
             <CardTitle>Aller plus loin</CardTitle>
             <ul className="mt-1">
@@ -256,6 +291,7 @@ export function PersonalProfile() {
       {panel === 'identity' && <IdentityPanel profile={profile} onClose={close} />}
       {panel === 'email' && account && <EmailPanel email={account.email} onClose={close} onSaved={email => setAccount({ ...account, email })} />}
       {panel === 'home' && <HomePanel home={home} onClose={close} />}
+      {panel === 'delete' && <DeleteAccountPanel onClose={close} onDeleted={() => window.location.assign('/')} />}
       {panel === 'pin' && <PinPanel username={account?.username ?? ''} onClose={close} />}
       <ConfirmDialog
         open={confirmLogout}

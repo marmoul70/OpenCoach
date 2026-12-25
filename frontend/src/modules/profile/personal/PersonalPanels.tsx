@@ -96,7 +96,7 @@ export function EmailPanel({ email, onClose, onSaved }: { email: string, onClose
 
 const pinOnly = (value: string) => value.replace(/\D/g, '').slice(0, 6)
 
-function PinInput({ label, value, onChange, autoComplete }: { label: string, value: string, onChange: (value: string) => void, autoComplete: string }) {
+export function PinInput({ label, value, onChange, autoComplete }: { label: string, value: string, onChange: (value: string) => void, autoComplete: string }) {
   return (
     <Field label={label}>
       <input type="password" inputMode="numeric" pattern="[0-9]*" maxLength={6} className={`${INPUT} tracking-[0.3em]`} value={value} aria-label={label} autoComplete={autoComplete} onChange={event => onChange(pinOnly(event.target.value))} />

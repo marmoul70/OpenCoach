@@ -1,0 +1,97 @@
+"""Mon compte : télécharger toutes mes données, supprimer mon compte.
+
+Droits d'accès, de portabilité et d'effacement : chaque athlète les exerce
+seul, sans passer par l'administrateur.
+"""
+
+from __future__ import annotations
+
+import os
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from opencoach.authentication import COOKIE_NAME
+from opencoach.authentication.dependencies import get_current_user_id
+from opencoach.authentication.user_credentials import verify_user_pin
+from opencoach.database.models.user import User
+from opencoach.database.session import get_db
+from opencoach.services.account_data import delete_account, export_account
+
+router = APIRouter(prefix="/api/account", tags=["account"])
+
+
+def _cipher():
+    try:
+        from opencoach.security import SecretCipher
+
+        return SecretCipher.from_env()
+    except Exception:  # noqa: BLE001 - sans clé, documents exportés sans leurs fichiers chiffrés
+        return None
+
+
+@router.get("/export")
+def export_my_data(
+    background: BackgroundTasks,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> FileResponse:
+    """Archive ZIP de toutes les données du compte (sans les secrets)."""
+
+    handle, name = tempfile.mkstemp(prefix="opencoach-export-", suffix=".zip")
+    os.close(handle)
+    path = Path(name)
+    try:
+        export_account(db, user_id, path, cipher=_cipher())
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    background.add_task(path.unlink, missing_ok=True)
+    day = datetime.now().strftime("%Y-%m-%d")
+    return FileResponse(path, media_type="application/zip", filename=f"opencoach-mes-donnees-{day}.zip")
+
+
+class DeleteMyAccountRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    pin: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    confirm: bool
+
+
+@router.post("/delete", status_code=204)
+def delete_my_account(
+    payload: DeleteMyAccountRequest,
+    response: Response,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Supprime définitivement le compte connecté et toutes ses données."""
+
+    if not payload.confirm:
+        raise HTTPException(status_code=422, detail="Coche la case pour confirmer la suppression.")
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Compte introuvable.")
+    if user.pin_hash is None or user.pin_salt is None or not verify_user_pin(
+        payload.pin, pin_hash=user.pin_hash, pin_salt=user.pin_salt,
+    ):
+        raise HTTPException(status_code=401, detail="Code PIN incorrect.")
+    if user.is_admin:
+        others = db.scalar(select(func.count()).select_from(User).where(User.is_admin.is_(True), User.id != user_id))
+        if not others:
+            raise HTTPException(
+                status_code=409,
+                detail="Tu es le seul administrateur : nomme d'abord un autre administrateur dans Administration → Comptes.",
+            )
+    db.expunge_all()
+    delete_account(db, user_id)
+    response.status_code = 204
+    response.delete_cookie(COOKIE_NAME, path="/", httponly=True, samesite="lax")
+    return response

@@ -348,6 +348,7 @@ def _run_watchdog() -> None:
     )
     from opencoach.services.documents import send_document_alerts_safely
     from opencoach.services.pps import send_pps_alerts_safely
+    from opencoach.services.monitoring import send_heartbeat_safely
     from opencoach.services.reminders import send_due_reminders_safely
     from opencoach.services.server_health_alerts import notify_server_health_safely
     from opencoach.services.sync_watchdog import run_watchdog_safely
@@ -368,6 +369,7 @@ def _run_watchdog() -> None:
         send_due_reminders_safely(session)
         notify_server_health_safely(session)
         update_endurance_safely(session)
+        send_heartbeat_safely(session)
 
 
 if __name__ == "__main__":

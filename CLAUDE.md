@@ -1529,6 +1529,14 @@ bash ./scripts/maintenance/shellcheck.sh
    migrations doivent rester additives : un retour arrière ne touche que le code. Le dépôt a `core.fileMode=false` : un nouveau script
    exécutable se déclare avec `git update-index --chmod=+x` (1.91.1 : sans lui, la livraison s'arrêtait sur « Permission non accordée »).
 
+195. ✅ Surveillance depuis l'extérieur (version 1.92.0, phase 1 de l'ouverture). Administration → Surveillance (`admin/MonitoringSection.tsx`) :
+   deux adresses de pulsation d'un service externe (healthchecks.io, Uptime Kuma hébergé ailleurs…), table `monitoring_settings` (une ligne,
+   migration `d7f9b1c3e5a8`, adresses **chiffrées**, affichées masquées « https://hôte/…9f3a »), `services/monitoring.py`, `api/admin_monitoring.py`
+   (`GET/PUT /api/admin/monitoring`, `POST .../test/{heartbeat|backup}`). Pulsation du serveur toutes les 15 min par la tâche COROS
+   (`send_heartbeat_safely`), **seulement si `/api/health/ready` répond** ; pulsation de la sauvegarde après une sauvegarde réussie et vérifiée
+   (`scripts/backup_database.py`). Pas de pulsation = le service externe prévient (VM éteinte, disque plein, serveur ou tâches arrêtés, nuit
+   sans sauvegarde). Santé du serveur : « Surveillance externe » (orange sans réglage, ou si la dernière pulsation a échoué depuis 45 min).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

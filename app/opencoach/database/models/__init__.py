@@ -37,11 +37,13 @@ from .physiological_measurement import PhysiologicalMeasurement
 from .notification import Notification
 from .coach_ai import CoachAIConversation, CoachAIMemory, CoachAIMessage, CoachAISettings
 from .invitation import Invitation, InvitationRequest
+from .monitoring_settings import MonitoringSettings
 from .reminder import Reminder
 
 __all__ = [
     "Invitation",
     "InvitationRequest",
+    "MonitoringSettings",
     "Reminder",
     "CalendarFeed",
     "RouteShare",

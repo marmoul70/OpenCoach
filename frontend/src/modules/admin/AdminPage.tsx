@@ -13,6 +13,7 @@ import {
   ListChecks,
   Mail,
   MailPlus,
+  Radar,
   ScrollText,
   ShieldCheck,
   Users,
@@ -29,16 +30,17 @@ import { TasksSection } from '../settings/TasksSection'
 import { JournalSection } from './JournalSection'
 import { HealthSection } from './HealthSection'
 import { MailSection } from './MailSection'
+import { MonitoringSection } from './MonitoringSection'
 import { TunnelSection } from './TunnelSection'
 import { InvitationsSection } from '../invitations/InvitationsSection'
 
 
-type AdminSection = 'accounts' | 'invitations' | 'mail' | 'health' | 'tasks' | 'journal' | 'backup' | 'tunnel'
+type AdminSection = 'accounts' | 'invitations' | 'mail' | 'health' | 'tasks' | 'journal' | 'monitoring' | 'backup' | 'tunnel'
 
 const HEADING = {
   eyebrow: 'Instance OpenCoach',
   title: 'Administration',
-  description: 'Comptes, invitations, e-mails, santé du serveur, tâches automatiques, journal, sauvegardes et accès internet : réservé aux administrateurs.',
+  description: 'Comptes, invitations, e-mails, santé du serveur, tâches automatiques, journal, surveillance, sauvegardes et accès internet : réservé aux administrateurs.',
 }
 
 const SECTIONS: HubSection<AdminSection>[] = [
@@ -48,6 +50,7 @@ const SECTIONS: HubSection<AdminSection>[] = [
   { id: 'health', label: 'Santé du serveur', description: 'Disque, mémoire, sauvegardes, synchros et services en un coup d’œil.', group: 'Suivi', icon: HeartPulse },
   { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', group: 'Suivi', icon: ListChecks },
   { id: 'journal', label: 'Journal', description: 'Problèmes rencontrés par le serveur, les tâches et l’interface.', group: 'Suivi', icon: ScrollText },
+  { id: 'monitoring', label: 'Surveillance', description: 'Être prévenu par un service externe si OpenCoach s’arrête.', group: 'Suivi', icon: Radar },
   { id: 'backup', label: 'Sauvegardes', description: 'Sauvegardes, export et restauration des données.', group: 'Données', icon: Database },
   { id: 'tunnel', label: 'Accès internet', description: 'Tunnel Cloudflare : coller le jeton, relancer ou couper.', group: 'Serveur', icon: Globe },
 ]
@@ -76,6 +79,7 @@ export function AdminPage() {
             case 'health': return <HealthSection />
             case 'tasks': return <TasksSection />
             case 'journal': return <JournalSection />
+            case 'monitoring': return <MonitoringSection />
             case 'backup': return <BackupSection />
             case 'tunnel': return <TunnelSection />
             default: return <AccountsSection />

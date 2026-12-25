@@ -13,6 +13,7 @@ export const HEALTH_TARGETS: Record<string, { section: string; label: string }> 
   tasks: { section: 'tasks', label: 'Tâches' },
   journal: { section: 'journal', label: 'Journal' },
   tunnel: { section: 'tunnel', label: 'Accès internet' },
+  monitoring: { section: 'monitoring', label: 'Surveillance' },
 }
 
 export const STATUS_LABELS: Record<HealthStatus, string> = {

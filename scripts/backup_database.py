@@ -162,7 +162,21 @@ def main() -> None:
         f"{backup.path}"
     )
 
+    ping_monitoring()
+
     export_copy(backup.path)
+
+
+def ping_monitoring() -> None:
+    """Pulsation « sauvegarde » vers le service externe ; jamais bloquante."""
+
+    try:
+        from opencoach.services.monitoring import ping_backup
+
+        with SessionLocal() as session:
+            ping_backup(session)
+    except Exception as exc:  # noqa: BLE001
+        print(f"AVERTISSEMENT pulsation de surveillance : {exc}")
 
 
 def export_copy(path: Path) -> None:

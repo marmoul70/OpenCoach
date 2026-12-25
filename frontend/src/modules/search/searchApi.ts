@@ -5,6 +5,8 @@ export interface SearchHit {
   subtitle: string | null
   date: string | null
   path: string
+  /** Pertinence (plus grand = mieux), pour ranger les catégories entre elles. */
+  score?: number
 }
 
 export interface SearchCategory {

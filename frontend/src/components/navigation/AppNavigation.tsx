@@ -75,6 +75,7 @@ import {
 } from '../../app/routes'
 
 import { CoachIaHeaderButton } from '../../modules/coachIa/CoachIaLauncher'
+import { SearchHeaderButton } from '../../modules/search/SearchHeaderButton'
 import { InstallCard } from '../../modules/pwa/InstallCard'
 
 
@@ -323,6 +324,7 @@ export function AppNavigation({
           />
 
           <div className="flex items-center gap-2">
+          <SearchHeaderButton />
           <CoachIaHeaderButton />
           <button
             type="button"

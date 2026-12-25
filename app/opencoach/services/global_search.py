@@ -161,7 +161,7 @@ def global_search(
     found: dict[str, list[SearchHit]] = {key: [] for key in CATEGORY_LABELS}
 
     def add(key: str, text: str, day: date | None, title: str, subtitle: str | None, path: str) -> None:
-        value = score(words, text, day, today)
+        value = score(words, text, day, today, title=title)
         if value:
             found[key].append(SearchHit(title, subtitle, day, path, value))
 

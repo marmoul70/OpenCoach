@@ -22,7 +22,7 @@ function matches(query: string, text: string): number {
 function ranked(hits: { hit: SearchHit, score: number }[], key: string, label: string, limit: number): SearchCategory[] {
   if (!hits.length) return []
   hits.sort((left, right) => right.score - left.score)
-  return [{ key, label, total: hits.length, items: hits.slice(0, limit).map(item => item.hit) }]
+  return [{ key, label, total: hits.length, items: hits.slice(0, limit).map(item => ({ ...item.hit, score: item.score })) }]
 }
 
 export function searchPages(query: string, isAdmin: boolean, limit = 6): SearchCategory[] {
@@ -40,7 +40,7 @@ export function searchPages(query: string, isAdmin: boolean, limit = 6): SearchC
     const path = pathForPage(item.page)
     if (seen.has(path)) return []
     seen.add(path)
-    const score = matches(query, `${item.label} ${item.page}`)
+    const score = matches(query, item.label) * 2 || matches(query, `${item.label} ${item.page}`)
     return score ? [{ hit: { title: item.label, subtitle: null, date: null, path }, score }] : []
   })
   return ranked(hits, 'pages', 'Pages', limit)

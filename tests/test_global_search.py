@@ -26,7 +26,13 @@ TODAY = date(2027, 3, 10)
 
 def test_mots_et_dates():
     assert score(tokens("Sortie Trail"), "Sortie trail du matin", None, TODAY) > 0
-    assert score(tokens("trial"), "Sortie trail", None, TODAY) == 0
+    # Une faute de frappe est tolérée, avec moins de points qu'un mot juste.
+    assert 0 < score(tokens("trial"), "Sortie trail", None, TODAY) < score(tokens("trail"), "Sortie trail", None, TODAY)
+    assert score(tokens("fractionne"), "Fractionné court", None, TODAY) > 0
+    assert score(tokens("zzzz"), "Sortie trail", None, TODAY) == 0
+    # La ponctuation coupe les mots, le titre compte plus.
+    assert score(tokens("pass"), "PPS (Pass Prévention Santé)", None, TODAY) >= 3
+    assert score(tokens("pps"), "x", None, TODAY, title="PPS") > score(tokens("pps"), "Renouvellement du PPS", None, TODAY)
     assert score(tokens("23"), "Sortie", date(2023, 5, 4), TODAY) == 0  # « 23 » n'est pas « 2023 »
     for query in ("09/03", "9 mars", "mars 2027", "mardi", "hier", "2027-03-09"):
         assert score(tokens(query), "Sortie", date(2027, 3, 9), TODAY) > 0, query

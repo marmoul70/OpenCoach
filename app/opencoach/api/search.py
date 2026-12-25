@@ -22,6 +22,7 @@ class SearchHitResponse(BaseModel):
     subtitle: str | None
     date: date | None
     path: str
+    score: int
 
 
 class SearchCategoryResponse(BaseModel):
@@ -50,7 +51,7 @@ def search(
         categories=[
             SearchCategoryResponse(
                 key=category.key, label=category.label, total=category.total,
-                items=[SearchHitResponse(title=hit.title, subtitle=hit.subtitle, date=hit.day, path=hit.path) for hit in category.items],
+                items=[SearchHitResponse(title=hit.title, subtitle=hit.subtitle, date=hit.day, path=hit.path, score=hit.score) for hit in category.items],
             )
             for category in categories
         ],

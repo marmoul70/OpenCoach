@@ -1,0 +1,125 @@
+"""Tests de terrain proposés au bon moment (jamais posés sans l'athlète).
+
+Un test de VMA ou de seuil toutes les 8 semaines au moins, pendant une semaine
+allégée déjà planifiée : la fatigue y est basse, le résultat est fiable et la
+séance dure de la semaine n'est pas perdue. Règles déterministes, aucun appel à
+un modèle de langage.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+from opencoach.coaching.field_tests import HALF_COOPER, THRESHOLD_30, field_test
+
+# Au moins 8 semaines entre deux tests du même genre.
+TEST_EVERY_DAYS = 56
+# Pas de test dans les 10 jours avant une course, ni dans les 3 jours après.
+RACE_BEFORE_DAYS = 10
+RACE_AFTER_DAYS = 3
+LIGHT_WEEK_TYPES = {"recovery"}
+NO_TEST_PHASES = {"taper", "race", "return_to_training"}
+
+
+@dataclass(frozen=True, slots=True)
+class PlannedDay:
+    day: date
+    # Classes de `coaching/session_load.py` des séances prévues ce jour-là.
+    loads: tuple[str, ...] = ()
+    # Séance facile qu'un test pourrait remplacer (identifiant).
+    easy_session_id: str | None = None
+    blocked: bool = False
+    done: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class PlannedWeek:
+    week_start: date
+    week_type: str | None
+    phase: str
+    days: tuple[PlannedDay, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class TestSuggestion:
+    test: str
+    title: str
+    day: date
+    replaces_session_id: str | None
+    why: str
+    last_tested: date | None
+
+
+def _due(last: date | None, today: date) -> bool:
+    return last is None or (today - last).days >= TEST_EVERY_DAYS
+
+
+def _near_race(day: date, races: tuple[date, ...]) -> bool:
+    return any(-RACE_AFTER_DAYS <= (race - day).days <= RACE_BEFORE_DAYS for race in races)
+
+
+def _choose_day(week: PlannedWeek, today: date, races: tuple[date, ...]) -> PlannedDay | None:
+    by_day = {item.day: item for item in week.days}
+
+    def heavy(day: date) -> bool:
+        item = by_day.get(day)
+        return item is not None and any(load in {"quality", "long", "test"} for load in item.loads)
+
+    free, easy = [], []
+    for item in week.days:
+        if item.day <= today or item.blocked or item.done or _near_race(item.day, races):
+            continue
+        # Ni la veille ni le lendemain d'une séance dure ou d'une sortie longue.
+        if heavy(item.day - timedelta(days=1)) or heavy(item.day + timedelta(days=1)):
+            continue
+        if not item.loads or set(item.loads) <= {"rest"}:
+            free.append(item)
+        elif item.easy_session_id and set(item.loads) <= {"easy", "rest"}:
+            easy.append(item)
+    # Un footing remplacé d'abord : la semaine garde son volume sans séance en plus.
+    return (easy or free or [None])[0]
+
+
+def suggest_test(
+    *,
+    today: date,
+    weeks: tuple[PlannedWeek, ...],
+    last_vma_test: date | None,
+    last_threshold_test: date | None,
+    race_dates: tuple[date, ...] = (),
+) -> TestSuggestion | None:
+    """Le test à proposer cette semaine ou la suivante, ou None."""
+
+    vma_due = _due(last_vma_test, today)
+    threshold_due = _due(last_threshold_test, today)
+    if not (vma_due or threshold_due):
+        return None
+    # La VMA d'abord : c'est elle qui cale les allures du programme.
+    if vma_due and (not threshold_due or (last_vma_test or date.min) <= (last_threshold_test or date.min)):
+        key, last = HALF_COOPER, last_vma_test
+    else:
+        key, last = THRESHOLD_30, last_threshold_test
+
+    for week in sorted(weeks, key=lambda item: item.week_start):
+        if week.week_type not in LIGHT_WEEK_TYPES or week.phase in NO_TEST_PHASES:
+            continue
+        chosen = _choose_day(week, today, race_dates)
+        if chosen is None:
+            continue
+        test = field_test(key)
+        what = "ta VMA" if key == HALF_COOPER else "ton seuil"
+        since = (
+            f"Ton dernier test date de {((today - last).days) // 7} semaines."
+            if last is not None
+            else ("Tu n’as jamais mesuré " + what + " sur le terrain.")
+        )
+        return TestSuggestion(
+            test=key,
+            title=test.title,
+            day=chosen.day,
+            replaces_session_id=chosen.easy_session_id,
+            why=f"{since} Semaine allégée : tu es frais, la mesure sera fiable et tes allures suivront ta vraie forme.",
+            last_tested=last,
+        )
+    return None

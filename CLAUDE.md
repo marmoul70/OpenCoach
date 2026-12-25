@@ -1632,6 +1632,14 @@ bash ./scripts/maintenance/shellcheck.sh
    séances du programme via `type`, charge de fond COROS d'abord : les échelles diffèrent), `GET /api/season-review/month?year=&month=`. PDF sans
    dépendance (`season/monthReport.ts` `monthReportBlocks`, `simplePdf`), mêmes textes que l'écran. La notification du 1er ouvre `/season?year=&month=`.
 
+208. ✅ Tests proposés au bon moment (version 1.101.0, fin de la phase 3) : `coaching/field_test_suggestion.py` (règles pures : demi-Cooper ou seuil 30 min
+   au moins 8 semaines après le dernier du même genre, VMA d'abord ; semaine allégée déjà planifiée (`week_type="recovery"`, hors affûtage et reprise) ;
+   jour à venir, non bloqué, ni veille ni lendemain d'une séance dure ou longue, pas de course dans les 10 jours après ni les 3 avant ; footing facile
+   remplacé d'abord, sinon jour libre), `services/field_test_suggestion.py` (derniers tests = séances `physiological_test` faites + mesures `field_test`,
+   rien si un test est déjà prévu ou si une proposition de l'ancien système `physiological_test_proposals` attend), `GET /api/coach/test-suggestion`.
+   Carte `training/TestSuggestion/TestSuggestionCard.tsx` sur Aujourd'hui et le Plan (semaine en cours) : « Programmer le test » = route des tests
+   + annulation du footing (`changeSession` mode `plan`) ; « Pas maintenant » gardé sur l'appareil pour la semaine. **Jamais posé sans l'athlète.**
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

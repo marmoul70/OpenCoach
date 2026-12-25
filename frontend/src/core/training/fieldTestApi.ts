@@ -42,3 +42,19 @@ export async function applyFieldTest(sessionId: string): Promise<FieldTestStatus
   if (!response.ok) return detail(response, 'Impossible d’appliquer le résultat.')
   return response.json() as Promise<FieldTestStatus>
 }
+
+export interface TestSuggestion {
+  test: 'half_cooper' | 'threshold_30_min'
+  title: string
+  date: string
+  replaces_session_id: string | null
+  why: string
+  last_tested: string | null
+}
+
+/** Test conseillé par le coach (semaine allégée), ou null. Jamais posé sans l'athlète. */
+export async function fetchTestSuggestion(): Promise<TestSuggestion | null> {
+  const response = await fetch('/api/coach/test-suggestion')
+  if (!response.ok) return null
+  return (await response.json() as { suggestion: TestSuggestion | null }).suggestion
+}

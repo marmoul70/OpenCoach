@@ -63,3 +63,31 @@ def post_field_test_apply(
         return apply_field_test(db, athlete_profile_id, session_id)
     except FieldTestError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@router.get("/api/coach/test-suggestion")
+def get_test_suggestion(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Test de terrain conseillé (semaine allégée, 8 semaines après le dernier), ou rien.
+
+    Une proposition seulement : l'athlète le programme lui-même, ou non.
+    """
+
+    from opencoach.services.monthly_report import paris_today
+    from opencoach.services.field_test_suggestion import suggested_test_for
+
+    suggestion = suggested_test_for(db, athlete_profile_id, paris_today())
+    if suggestion is None:
+        return {"suggestion": None}
+    return {
+        "suggestion": {
+            "test": suggestion.test,
+            "title": suggestion.title,
+            "date": suggestion.day.isoformat(),
+            "replaces_session_id": suggestion.replaces_session_id,
+            "why": suggestion.why,
+            "last_tested": suggestion.last_tested.isoformat() if suggestion.last_tested else None,
+        }
+    }

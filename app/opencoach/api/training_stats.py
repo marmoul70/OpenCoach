@@ -447,6 +447,20 @@ def get_coros_records(
     return coros_records(db, athlete_profile_id)
 
 
+@router.get("/sleep-regularity")
+def get_sleep_regularity(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict | None:
+    """Horaires de coucher et de lever des 14 dernières nuits, et leur régularité."""
+    from datetime import datetime
+
+    from opencoach.integrations.coros.activity_mapper import ATHLETE_TIMEZONE
+    from opencoach.services.sleep_regularity import load_sleep_regularity
+
+    return load_sleep_regularity(db, athlete_profile_id, today=datetime.now(ATHLETE_TIMEZONE).date())
+
+
 @router.get("/sleep-stages")
 def get_sleep_stages(
     day: date,

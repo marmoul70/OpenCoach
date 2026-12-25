@@ -3,6 +3,7 @@ import type {
 } from 'react'
 
 import {
+  Bandage,
   CloudSun,
   Flag,
   Footprints,
@@ -29,6 +30,7 @@ const ICONS: Record<string, ReactNode> = {
   endurance: <HeartPulse size={15} />,
   pace: <Gauge size={15} />,
   profile: <UserRound size={15} />,
+  pain: <Bandage size={15} />,
 }
 
 

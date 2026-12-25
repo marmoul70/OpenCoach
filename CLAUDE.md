@@ -1435,6 +1435,19 @@ bash ./scripts/maintenance/shellcheck.sh
    quand le profil n'a aucun jour d'entraînement** et qu'un objectif est prévu (Aujourd'hui et Plan) : `WeeklyPlanningContextError` rend
    maintenant « pas de trajectoire », comme sans objectif (`tests/test_trajectory_incomplete_profile.py`).
 
+186. ✅ Chaleur, altitude, gênes qui reviennent, horaires de sommeil (version 1.86.0, demande de l'athlète). **Chaleur et altitude d'une course**
+   (`planning/race_acclimatization.py`, règles pures ; `GET /api/races/{id}/acclimatization` dans `api/race_weather.py`) : dans le dernier mois,
+   maximale prévue (dès J-16) ou habituelle ≥ 24 °C = s'y habituer de J-14 à J-3 (sorties faciles au chaud, qualité au frais, bain chaud, eau et sel),
+   puis conseils de prudence les derniers jours ; parcours GPX à 2 000 m ou plus, ou 30 % au-dessus de 1 500 m = quand arriver, allure au souffle et
+   au cœur, signes qui font redescendre. Pas d'appel météo avant J-28. Carte `RaceDetails/RaceAcclimatizationCard.tsx` (détail en `PagePanel`).
+   **Gêne qui revient** (`coaching/recurring_pain.py`, lu par `load_recurring_pain` de `personal_advice_context.py`) : même zone, même côté, 3 jours
+   sur 21 dans le Ressenti, encore dans les 7 derniers ; lien dit si les deux tiers (2 au moins) suivent un même genre de séance la veille ; conseil
+   « Une gêne qui revient » dans « Pour toi » (séance de course du jour ou du lendemain), renvoi kiné ou médecin, programme inchangé.
+   **Tes horaires** (`coaching/sleep_regularity.py`, `services/sleep_regularity.py`, `GET /api/training-stats/sleep-regularity`) : 14 nuits COROS,
+   **deux appels de 7 nuits** (`querySleepStages` n'en rend que 7 par appel), gardées 3 h (`clear_sleep_regularity_cache` dans `conftest.py`) ; écart
+   moyen à la médiane ≤ 30 min régulier, ≤ 1 h assez, sinon irrégulier ; décalage du week-end ≥ 1 h signalé ; dès 7 nuits. Carte
+   `health/SleepRegularity/` sous « Ta nuit ». Aucune note de forme ni séance changée.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

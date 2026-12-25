@@ -20,6 +20,7 @@ from opencoach.coaching.endurance import (
     EnduranceSummary,
     long_run_advice,
 )
+from opencoach.coaching.recurring_pain import RecurringPain
 from opencoach.models import TrainingSession
 
 
@@ -128,6 +129,8 @@ class AthleteAdviceContext:
     # Sorties d'au moins 1 h 50 des 10 dernières semaines : chacune habitue
     # un peu plus l'estomac à manger en courant.
     fueled_long_runs: int = 0
+    # Gênes qui reviennent dans le Ressenti (trois semaines).
+    recurring_pain: tuple[RecurringPain, ...] = ()
 
 
 UPHILL_TYPES = frozenset(
@@ -185,6 +188,7 @@ def build_personal_advice(
         _pace_advice,
         _endurance_advice,
         _recovery_heart_rate_advice,
+        _recurring_pain_advice,
         _profile_advice,
     )
     advice: list[PersonalAdvice] = []
@@ -900,6 +904,20 @@ def _recovery_heart_rate_advice(
         category="recovery",
         title="Après l'effort",
         message=summary.message,
+    )
+
+
+def _recurring_pain_advice(
+    session: TrainingSession,
+    context: AthleteAdviceContext,
+    today: date,
+) -> PersonalAdvice | None:
+    if not context.recurring_pain or session.type in NON_RUNNING_TYPES or not 0 <= (session.date - today).days <= 1:
+        return None
+    return PersonalAdvice(
+        category="pain",
+        title="Une gêne qui revient",
+        message=context.recurring_pain[0].message,
     )
 
 

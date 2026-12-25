@@ -17,6 +17,9 @@ import {
 import { AuthGate } from './modules/auth'
 import { sendPendingCheckIn } from './core/checkin'
 import { installRateLimitNotice } from './core/api/rateLimitNotice'
+import { LegalPage } from './modules/legal/LegalPage'
+import { legalPageFromPath } from './modules/legal/legalRoute'
+import { TermsGate } from './modules/legal/TermsGate'
 installRateLimitNotice()
 registerProblemReporter()
 registerServiceWorker()
@@ -73,15 +76,22 @@ function applyInitialTheme() {
  */
 applyInitialTheme()
 
+// Confidentialité et conditions : lisibles sans compte, hors de l'application.
+const legalPage = legalPageFromPath(window.location.pathname)
+
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ToastProvider>
       <VersionWatcher />
       <ErrorBoundary>
-        <AuthGate>
-          <App />
-        </AuthGate>
+        {legalPage ? <LegalPage kind={legalPage} /> : (
+          <AuthGate>
+            <TermsGate>
+              <App />
+            </TermsGate>
+          </AuthGate>
+        )}
       </ErrorBoundary>
     </ToastProvider>
   </StrictMode>,

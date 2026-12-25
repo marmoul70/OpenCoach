@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 
 import type { ReactNode } from 'react'
+import { CONSENT_TEXT, ConsentLinks } from '../legal/TermsGate'
 
 import {
   useMemo,
@@ -81,6 +82,8 @@ export function CreateAccountPage({
 
   const [pin, setPin] =
     useState('')
+
+  const [consent, setConsent] = useState(false)
 
   const [
     confirmPin,
@@ -190,6 +193,11 @@ export function CreateAccountPage({
       return
     }
 
+    if (!consent) {
+      setError('Coche la case pour accepter les conditions et la confidentialité.')
+      return
+    }
+
     setLoading(
       true,
     )
@@ -202,6 +210,7 @@ export function CreateAccountPage({
       email:
         email.trim(),
       pin,
+      accept_terms: true,
       ...(invitation ? { invitation_token: invitation.token } : {}),
     })
       .then((result) => {
@@ -627,6 +636,16 @@ export function CreateAccountPage({
             </div>
           )}
 
+
+          <label className="mt-4 flex items-start gap-3 text-[13px] leading-[1.45] text-[var(--oc-text)]">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--oc-accent)]"
+              checked={consent}
+              onChange={event => setConsent(event.target.checked)}
+            />
+            <span>{CONSENT_TEXT} <ConsentLinks /></span>
+          </label>
 
           {error && (
             <div

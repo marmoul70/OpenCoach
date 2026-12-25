@@ -38,12 +38,14 @@ from .notification import Notification
 from .coach_ai import CoachAIConversation, CoachAIMemory, CoachAIMessage, CoachAISettings
 from .invitation import Invitation, InvitationRequest
 from .monitoring_settings import MonitoringSettings
+from .legal_settings import LegalSettings
 from .reminder import Reminder
 
 __all__ = [
     "Invitation",
     "InvitationRequest",
     "MonitoringSettings",
+    "LegalSettings",
     "Reminder",
     "CalendarFeed",
     "RouteShare",

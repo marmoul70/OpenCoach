@@ -1,4 +1,4 @@
-import { Database, Globe, HeartPulse, ListChecks, Mail, MailPlus, Radar, ScrollText, Users } from 'lucide-react'
+import { Database, Globe, HeartPulse, ListChecks, Mail, MailPlus, Radar, Scale, ScrollText, Users } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -70,6 +70,35 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       'Une demande faite avec une adresse qui a déjà un compte est ignorée, sans le dire à la personne.',
     ],
     related: ['admin-accounts', 'admin-mail'],
+  },
+  {
+    ...shared,
+    id: 'admin-legal',
+    label: 'Confidentialité',
+    description: 'Responsable des données, textes publics et registre.',
+    icon: Scale,
+    path: '/admin?section=legal',
+    intro: 'OpenCoach a deux pages publiques, lisibles sans compte : Confidentialité et Conditions d’utilisation. Chaque athlète les accepte à la création de son compte, avec son accord explicite pour ses données de santé. Ici, tu indiques qui est responsable des données de ce serveur.',
+    guides: [
+      {
+        title: 'Avant d’accueillir d’autres athlètes',
+        steps: [
+          'Renseigne ton nom (ou celui de l’association) et une adresse de contact, puis touche « Enregistrer » : ils apparaissent dans les deux pages.',
+          'Relis les deux pages avec les boutons « Confidentialité » et « Conditions d’utilisation ».',
+          'Touche « Télécharger » sous « Registre des traitements », complète les passages entre crochets et garde-le.',
+        ],
+      },
+    ],
+    see: [
+      ['Responsable des données', 'Nom et e-mail affichés dans les pages publiques ; sans eux, elles disent « l’administrateur de ce serveur ».'],
+      ['Les textes', 'Leur version ; un compte qui ne les a pas encore acceptés (créé avant, ou depuis Comptes) les accepte à sa prochaine ouverture.'],
+      ['Registre des traitements', 'Le registre demandé par le RGPD, prérempli pour OpenCoach.'],
+    ],
+    tips: [
+      'Héberger les données de santé d’autres personnes peut relever de l’hébergement de données de santé (HDS) : fais relire les textes par un juriste avant d’ouvrir au public.',
+      'Les liens vers les deux pages sont aussi en bas de l’écran de connexion.',
+    ],
+    related: ['admin-accounts', 'admin-invitations'],
   },
   {
     ...shared,

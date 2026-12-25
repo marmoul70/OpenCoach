@@ -95,3 +95,35 @@ def delete_my_account(
     response.status_code = 204
     response.delete_cookie(COOKIE_NAME, path="/", httponly=True, samesite="lax")
     return response
+
+
+class AcceptTermsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int
+
+
+@router.get("/terms")
+def get_my_terms(user_id: UUID = Depends(get_current_user_id), db: Session = Depends(get_db)) -> dict:
+    """Version des conditions acceptée par le compte, face à la version en cours."""
+
+    from opencoach.services.legal import terms_state
+
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Compte introuvable.")
+    return terms_state(user)
+
+
+@router.post("/terms")
+def accept_my_terms(
+    payload: AcceptTermsRequest,
+    user_id: UUID = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    from opencoach.services.legal import LegalError, accept_terms
+
+    try:
+        return accept_terms(db, user_id, payload.version)
+    except LegalError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error

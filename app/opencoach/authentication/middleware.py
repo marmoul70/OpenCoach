@@ -30,6 +30,7 @@ PUBLIC_PATHS = {
     "/api/auth/logout",
     "/api/health",
     "/api/health/ready",
+    "/api/legal",
 }
 
 # Chemins publics par préfixe (jeton secret dans l'adresse).

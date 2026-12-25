@@ -1592,6 +1592,15 @@ bash ./scripts/maintenance/shellcheck.sh
    `personal/DeleteAccountPanel.tsx`). Sur la vraie base : 23 Mo, 9 s, aucun secret dans l'archive. **Nouvelle table liée à un compte sans clé étrangère :
    l'ajouter à `delete_account`, sinon elle survit à la suppression.**
 
+202. ✅ Confidentialité, conditions et consentement (version 1.97.0, phase 2 de l'ouverture). Pages publiques `/legal/privacy` et `/legal/terms`
+   (`modules/legal/LegalPage.tsx`, rendues par `main.tsx` hors de l'authentification ; textes dans `legalContent.ts`), liens en bas de la connexion.
+   Responsable de l'instance (nom, e-mail) dans Administration → Confidentialité (`admin/LegalSection.tsx`, table `legal_settings`, une ligne,
+   migration `f1c3e5a7b9d4`, `services/legal.py`, `GET /api/legal` public, `GET/PUT /api/admin/legal`), avec le **registre des traitements** prérempli
+   à télécharger (`admin/legalRegister.ts`) et le renvoi vers un juriste (HDS). Consentement explicite aux données de santé : case obligatoire à la
+   création du compte (`accept_terms` de `/api/auth/register`), `users.terms_version` + `terms_accepted_at` ; un compte sans la version en cours voit
+   `TermsGate` une fois (`GET/POST /api/account/terms`), jamais bloquant hors ligne. **Changer le fond des textes = augmenter `TERMS_VERSION`**
+   (`services/legal.py`) : tout le monde les accepte de nouveau.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

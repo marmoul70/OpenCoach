@@ -82,6 +82,17 @@ class User(Base):
         nullable=False,
     )
 
+    # Version des conditions et de la confidentialité acceptée (consentement
+    # explicite aux données de santé), et quand.
+    terms_version: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(
+        DateTime,
+        nullable=True,
+    )
+
     # Dernière année dont le souvenir est parti par e-mail (une fois par an).
     year_souvenir_sent: Mapped[int | None] = mapped_column(
         Integer,

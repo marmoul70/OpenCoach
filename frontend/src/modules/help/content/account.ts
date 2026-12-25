@@ -21,6 +21,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Ton domicile', 'Facultatif : ton adresse, choisie dans la liste. Elle met une petite maison sur tes cartes et sert de départ dans Navigation (« Partir du domicile »). La recherche n’envoie que le texte tapé à la Géoplateforme de l’IGN ; « Retirer mon adresse » l’efface.'],
       ['Ton compte', 'Ton identifiant de connexion, en lecture seule, et ton adresse e-mail.'],
       ['Sécurité', 'Ton code PIN et la déconnexion de tous les appareils.'],
+      ['Confidentialité', 'Les pages « Confidentialité » et « Conditions d’utilisation », lisibles sans compte (liens en bas de l’écran de connexion), disent ce qui est gardé, pourquoi, où ça part et comment tout reprendre. Tu les acceptes à la création du compte, et de nouveau si elles changent.'],
       ['Tes données', '« Télécharger » : une archive ZIP de tout ce que tu as dans OpenCoach (un fichier par sorte de données, photos de tes documents), sans ton code PIN ni les jetons des services reliés. « Supprimer » : efface ton compte et toutes tes données.'],
       ['Aller plus loin', 'Profil sportif, Notifications, Réglages et Documentation.'],
     ],

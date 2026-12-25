@@ -1,3 +1,4 @@
+import { ConsentLinks } from '../legal/TermsGate'
 import { takeRestoredNotice } from './restoredNotice'
 import {
   KeyRound,
@@ -594,6 +595,9 @@ export function LoginPage({
 
           Connexion sécurisée · OpenCoach
         </div>
+        <p className="mt-2 text-center text-[13px] text-[var(--oc-muted)]">
+          <ConsentLinks />
+        </p>
       </div>
     </main>
   )

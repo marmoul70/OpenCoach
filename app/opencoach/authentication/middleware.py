@@ -37,6 +37,8 @@ PUBLIC_PREFIXES = (
     "/api/calendar/feed/",
     # Parcours partagés : la page, sa carte et son GPX (jeton secret dans l'adresse).
     "/api/share/routes/",
+    # Demande d'invitation (page de connexion) et lien d'invitation (jeton secret).
+    "/api/invitations/",
 )
 
 PROTECTED_EXACT_PATHS = {

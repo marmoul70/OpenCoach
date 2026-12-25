@@ -25,10 +25,27 @@ import {
   restoreInitialBackup,
 } from './api'
 import { RESTORED_KEY } from './restoredNotice'
+import { invitationTokenFromPath } from '../invitations/invitationApi'
+
+
+type AuthView = 'first-install' | 'login' | 'create-account' | 'request-invitation' | 'invitation'
+
+/** Vue d'arrivée sans session : lien d'invitation, sinon connexion. */
+function startView(initialSetup: boolean): AuthView {
+  if (initialSetup) return 'first-install'
+  return invitationTokenFromPath(window.location.pathname) ? 'invitation' : 'login'
+}
+
+/** Quitte l'adresse du lien d'invitation (retour à la connexion). */
+function leaveInvitationPath() {
+  if (invitationTokenFromPath(window.location.pathname)) window.history.replaceState(null, '', '/')
+}
 
 // Écrans de connexion chargés seulement quand il faut se connecter.
 const CreateAccountPage = lazy(() => import('./CreateAccountPage').then(module => ({ default: module.CreateAccountPage })))
 const LoginPage = lazy(() => import('./LoginPage').then(module => ({ default: module.LoginPage })))
+const RequestInvitationPage = lazy(() => import('../invitations/RequestInvitationPage').then(module => ({ default: module.RequestInvitationPage })))
+const InvitationLinkPage = lazy(() => import('../invitations/InvitationLinkPage').then(module => ({ default: module.InvitationLinkPage })))
 
 
 type AuthState =
@@ -51,7 +68,7 @@ export function AuthGate({
   )
 
   const [needsSetup, setNeedsSetup] = useState(false)
-  const [authView, setAuthView] = useState<'first-install' | 'login' | 'create-account'>('login')
+  const [authView, setAuthView] = useState<AuthView>('login')
 
 
   const checkAuthentication =
@@ -66,7 +83,7 @@ export function AuthGate({
           if (!authenticated) {
             const initialSetup = await needsInitialSetup()
             setNeedsSetup(initialSetup)
-            setAuthView(initialSetup ? 'first-install' : 'login')
+            setAuthView(startView(initialSetup))
           }
           setState(authenticated ? 'authenticated' : 'unauthenticated')
         } catch {
@@ -88,7 +105,7 @@ export function AuthGate({
           const initialSetup = await needsInitialSetup()
           if (!cancelled) {
             setNeedsSetup(initialSetup)
-            setAuthView(initialSetup ? 'first-install' : 'login')
+            setAuthView(startView(initialSetup))
           }
         }
         if (!cancelled) {
@@ -194,6 +211,27 @@ export function AuthGate({
       )
     }
 
+    if (authView === 'request-invitation') {
+      return (
+        <Suspense fallback={<OpenCoachLoadingScreen />}>
+          <RequestInvitationPage onBack={() => { leaveInvitationPath(); setAuthView('login') }} />
+        </Suspense>
+      )
+    }
+
+    const invitationToken = invitationTokenFromPath(window.location.pathname)
+    if (authView === 'invitation' && invitationToken) {
+      return (
+        <Suspense fallback={<OpenCoachLoadingScreen />}>
+          <InvitationLinkPage
+            token={invitationToken}
+            onBackToLogin={() => { leaveInvitationPath(); setAuthView('login') }}
+            onRequestInvitation={() => { leaveInvitationPath(); setAuthView('request-invitation') }}
+          />
+        </Suspense>
+      )
+    }
+
     return (
       <Suspense fallback={<OpenCoachLoadingScreen />}>
         <LoginPage
@@ -202,6 +240,9 @@ export function AuthGate({
               'authenticated',
             )
           }}
+          onRequestInvitation={
+            needsSetup ? undefined : () => setAuthView('request-invitation')
+          }
           onCreateAccount={
             needsSetup
               ? () => {

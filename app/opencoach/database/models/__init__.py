@@ -36,9 +36,12 @@ from .athlete_constraint import AthleteConstraint
 from .physiological_measurement import PhysiologicalMeasurement
 from .notification import Notification
 from .coach_ai import CoachAIConversation, CoachAIMemory, CoachAIMessage, CoachAISettings
+from .invitation import Invitation, InvitationRequest
 from .reminder import Reminder
 
 __all__ = [
+    "Invitation",
+    "InvitationRequest",
     "Reminder",
     "CalendarFeed",
     "RouteShare",

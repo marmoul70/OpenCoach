@@ -235,6 +235,8 @@ export interface RegisterAccountInput {
   last_name: string
   email: string
   pin: string
+  /** Lien d'invitation : crée le compte sans être administrateur. */
+  invitation_token?: string
 }
 
 

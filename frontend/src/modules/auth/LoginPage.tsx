@@ -22,6 +22,8 @@ interface LoginPageProps {
   onAuthenticated: () => void
   /** Absent quand l'inscription est fermée (compte déjà créé). */
   onCreateAccount?: () => void
+  /** Inscription fermée : lien « Demander une invitation ». */
+  onRequestInvitation?: () => void
 }
 
 
@@ -43,6 +45,7 @@ function sanitizePin(
 export function LoginPage({
   onAuthenticated,
   onCreateAccount,
+  onRequestInvitation,
 }: LoginPageProps) {
   const [restored] = useState(takeRestoredNotice)
 
@@ -523,6 +526,19 @@ export function LoginPage({
           </button>
         </form>
 
+
+        {onRequestInvitation && !onCreateAccount && (
+          <div className="mt-3 text-center">
+            <span className="text-[13px] text-[var(--oc-muted)]">Pas encore de compte ?</span>
+            <button
+              type="button"
+              onClick={onRequestInvitation}
+              className="oc-tap ml-1.5 text-[13px] font-semibold text-[var(--oc-accent)]"
+            >
+              Demander une invitation
+            </button>
+          </div>
+        )}
 
         {onCreateAccount && (
         <div

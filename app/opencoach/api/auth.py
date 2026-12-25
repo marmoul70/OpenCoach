@@ -83,6 +83,12 @@ class RegisterRequest(
         pattern=r"^\d{6}$",
     )
 
+    # Lien d'invitation : permet de créer un compte sans être admin.
+    invitation_token: str | None = Field(
+        default=None,
+        max_length=200,
+    )
+
 
 class RegisterResponse(
     BaseModel
@@ -245,13 +251,28 @@ def register(
     try:
         has_users = db.scalar(select(User.id).limit(1)) is not None
 
-        if has_users and not _session_user_is_admin(request, db):
+        invitation = None
+        if has_users and payload.invitation_token:
+            from opencoach.services.invitations import valid_invitation
+
+            invitation = valid_invitation(db, payload.invitation_token)
+            if invitation is None:
+                raise HTTPException(
+                    status_code=403,
+                    detail="Cette invitation n'est plus valable : demande-en une nouvelle.",
+                )
+            if invitation.email != payload.email.strip().lower():
+                raise HTTPException(
+                    status_code=403,
+                    detail="L'invitation est liée à une autre adresse e-mail.",
+                )
+
+        if has_users and invitation is None and not _session_user_is_admin(request, db):
             raise HTTPException(
                 status_code=403,
                 detail=(
-                    "Les inscriptions sont fermées. "
-                    "Demandez un compte à "
-                    "l'administrateur OpenCoach."
+                    "Les inscriptions se font sur invitation : "
+                    "demande-en une depuis la page de connexion."
                 ),
             )
 
@@ -329,6 +350,11 @@ def register(
         db.add(
             profile,
         )
+
+        if invitation is not None:
+            db.flush()
+            invitation.used_at = datetime.now(timezone.utc).replace(tzinfo=None)
+            invitation.user_id = user.id
 
         db.commit()
 

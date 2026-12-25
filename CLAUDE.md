@@ -1501,6 +1501,18 @@ bash ./scripts/maintenance/shellcheck.sh
    recherche et comparateur (< 0,15 s), 28 pages en 360/390/1280 px sans débordement ni erreur, Journal vide, `npm audit` et `pip-audit` à 0.
    Recherche deux fois plus rapide (≈ 0,05 s) : `normalize` et `_close` gardés en mémoire (`lru_cache`, les mots se répètent beaucoup).
 
+193. ✅ Inscription sur invitation (version 1.90.0, demande de l'athlète du 2026-12-25 : ouvrir OpenCoach à d'autres athlètes, chacun en
+   autonomie). Page de connexion : « Demander une invitation » (`modules/invitations/RequestInvitationPage.tsx` : prénom, nom, e-mail, un mot
+   facultatif, champ piège à robots) → `POST /api/invitations/request` (public, `PUBLIC_PREFIXES`), table `invitation_requests` ; 3 demandes par heure
+   et par adresse IP, 40 par jour en tout ; une adresse déjà inscrite est ignorée **sans le dire** ; notification `invitation_requests` aux admins
+   (`admin_only`, rangée en « Système »). Administration → Invitations (`modules/invitations/InvitationsSection.tsx`) : demandes en attente (panneau :
+   message, « Envoyer l'invitation », « Refuser »), bouton « Envoyer une invitation », invitations envoyées (En attente, Compte créé, Expirée, Retirée ;
+   renvoyer un nouveau lien, retirer). Invitation (table `invitations`, migration `c5e7a9b1d3f6`, `services/invitations.py`, `/api/admin/invitations`) :
+   lien `/invitation/<jeton>` à usage unique, **7 jours**, lié à l'adresse ; seule l'empreinte SHA-256 du jeton est gardée (lien affiché une fois) ;
+   une nouvelle invitation retire l'ancienne. E-mail envoyé si un serveur est réglé, sinon lien à copier. `GET /api/invitations/{jeton}` (public) ouvre
+   la création de compte avec l'adresse imposée (`InvitationLinkPage`, `CreateAccountPage` prop `invitation`) ; `POST /api/auth/register` accepte
+   `invitation_token` (compte non admin, invitation marquée utilisée). La création directe par un admin (Comptes) reste.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -63,3 +63,23 @@ def email_season_review(
         # 422 plutôt que 502 : Cloudflare remplace le corps des réponses 502.
         raise HTTPException(status_code=422, detail=describe_mail_error(exc)) from exc
     return {"message": f"Envoyé à {recipient}."}
+
+
+@router.get("/month")
+def get_month_report(
+    year: int = Query(ge=2000, le=2100),
+    month: int = Query(ge=1, le=12),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Bilan complet d'un mois : chiffres, programme, nuits, forme et conseils du coach."""
+
+    from opencoach.services.monthly_report import build_report, paris_today
+
+    today = paris_today()
+    if (year, month) > (today.year, today.month):
+        raise HTTPException(status_code=404, detail="Ce mois n'est pas encore commencé.")
+    report = build_report(db, athlete_profile_id, year=year, month=month, today=today)
+    payload = asdict(report)
+    payload["in_progress"] = (year, month) == (today.year, today.month)
+    return payload

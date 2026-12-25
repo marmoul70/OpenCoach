@@ -131,7 +131,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     see: [
       ['Ton année en relief', 'Tes kilomètres semaine par semaine. Les drapeaux marquent tes courses, ou tes temps forts si tu n’en as pas noté. Les flèches changent d’année.'],
       ['Face à l’année d’avant', 'Les kilomètres cumulés des deux années. Une année en cours est comparée à la même date, pas à l’année entière.'],
-      ['Mois par mois', 'Touche un mois pour ses chiffres et sa plus longue sortie.'],
+      ['Mois par mois', 'Touche un mois pour ses chiffres, sa plus longue sortie et « Le bilan du coach » : l’essentiel du mois, le programme suivi (séances faites, manquées, en plus), ta récupération (FC de repos, VFC, sommeil, charge de fond) et des conseils pour la suite. Le 1er du mois, la notification du bilan ouvre directement le mois écoulé.'],
       ['Tes temps forts', 'Plus longue sortie, plus gros dénivelé et 10 km le plus rapide. Touche une carte pour ouvrir la sortie.'],
       ['Régularité', 'Une case par semaine, plus foncée quand tu as plus couru que d’habitude, et ta plus longue série.'],
       ['Tes heures', 'Ton temps de sport réparti par discipline.'],
@@ -144,6 +144,14 @@ export const TRACKING_TOPICS: HelpTopic[] = [
           'Dans Activités, ouvre la sortie de la course.',
           'Sous son nom, touche « C’était une course ».',
           'Vérifie le nom, ajoute ton objectif ou ton classement si tu veux, puis touche « Ajouter à mes courses ».',
+        ],
+      },
+      {
+        title: 'Garder ou partager le bilan d’un mois en PDF',
+        steps: [
+          'Dans « Mois par mois », touche le mois.',
+          'En bas du panneau, touche « Télécharger le bilan en PDF ».',
+          'Sur téléphone, le menu de partage s’ouvre : enregistre-le dans Fichiers, imprime-le ou envoie-le (à un coach, un médecin…).',
         ],
       },
       {

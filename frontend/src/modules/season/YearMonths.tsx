@@ -1,12 +1,14 @@
 /** « Mois par mois » : une barre par mois, son détail dans un panneau. */
 
 import { ChevronRight } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { activityPath } from '../activities/activityRoute'
 import { openPath } from '../widgets/openPath'
 import { formatDay, formatHours, formatNumber, type SeasonMonth, type SeasonReview } from './seasonApi'
+import { monthFromUrl } from './monthReport'
+import { MonthReportSection } from './MonthReportSection'
 import { evolution, MONTH_INITIALS, recordPath } from './seasonMath'
 import { ASIDE, CARD, TITLE } from './styles'
 
@@ -43,12 +45,20 @@ function MonthPanel({ month, year, unfinished, onClose }: { month: SeasonMonth, 
           <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />
         </button>
       )}
+      <MonthReportSection year={year} month={month.month} />
     </PagePanel>
   )
 }
 
 export function YearMonths({ review }: { review: SeasonReview }) {
   const [selected, setSelected] = useState<SeasonMonth | null>(null)
+  // Lien de la notification du 1er : « /season?year=2026&month=11 » ouvre ce mois.
+  useEffect(() => {
+    const wanted = monthFromUrl(window.location.search)
+    if (!wanted || (wanted.year != null && wanted.year !== review.year)) return
+    const found = review.months.find(item => item.month === wanted.month)
+    if (found) setSelected(found)
+  }, [review])
   const top = Math.max(...review.months.map(month => month.distance_km), 1)
   const currentMonth = review.in_progress ? new Date().getMonth() + 1 : null
   return (

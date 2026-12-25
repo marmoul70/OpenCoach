@@ -19,7 +19,7 @@ from opencoach.database.models import AthleteProfile
 from opencoach.database.models.activity import Activity
 from opencoach.database.models.athlete_gear import AthleteGear
 from opencoach.database.models.budget_entry import BudgetEntry
-from opencoach.database.models.notification import Notification
+from opencoach.database.models.athlete_document import AthleteDocument
 from opencoach.database.models.nutrition_product import NutritionProduct
 from opencoach.database.models.planned_route import PlannedRoute
 from opencoach.database.models.race import Race
@@ -27,8 +27,11 @@ from opencoach.database.models.reminder import Reminder
 from opencoach.database.models.shoe import Shoe
 from opencoach.database.models.training_session import TrainingSession
 from opencoach.database.repositories.activity_dedup import deduplicate_activities
+from opencoach.planning.pps import expires_on as pps_expires_on
+from opencoach.planning.pps import readable_date
 from opencoach.planning.sessions.library import build_session_library
 from opencoach.search.matching import score, tokens
+from opencoach.services.documents import read_fields
 
 PARIS = ZoneInfo("Europe/Paris")
 PER_CATEGORY = 6
@@ -45,6 +48,7 @@ _SPORT_WORDS = (
 )
 
 CATEGORY_LABELS = {
+    "documents": "Mes documents",
     "activities": "Sorties",
     "sessions": "Séances",
     "races": "Courses",
@@ -53,7 +57,6 @@ CATEGORY_LABELS = {
     "nutrition": "Nutrition",
     "reminders": "Rappels",
     "budget": "Dépenses",
-    "notifications": "Notifications",
     "library": "Bibliothèque",
 }
 
@@ -100,6 +103,46 @@ def _rank(category: SearchCategory, hits: list[SearchHit], limit: int) -> Search
     category.total = len(hits)
     category.items = hits[:limit]
     return category
+
+
+DOCUMENTS_PATH = "/profile/documents"
+
+# Chaque document est toujours proposé (rempli ou non) : taper « pps » doit y mener.
+_DOCUMENT_WORDS = {
+    "identity": ("Pièce d'identité", "piece identite carte nationale cni passeport titre sejour papiers"),
+    "licence": ("Licence", "licence ffa federation club numero"),
+    "emergency": ("Personne à prévenir", "personne prevenir urgence contact telephone groupe sanguin allergies traitement"),
+}
+
+
+def _add_documents(db: Session, athlete_profile_id: UUID, add) -> None:
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    if profile is not None:
+        if profile.pps_issued_on is not None:
+            subtitle = f"Valable jusqu'au {readable_date(pps_expires_on(profile.pps_issued_on))}"
+        else:
+            subtitle = "À ajouter"
+        add("documents", f"PPS pass prevention sante ffa certificat medical inscription {profile.pps_number or ''}",
+            None, "PPS (Pass Prévention Santé)", subtitle, DOCUMENTS_PATH)
+    stored = {
+        item.kind: item
+        for item in db.scalars(select(AthleteDocument).where(AthleteDocument.athlete_profile_id == athlete_profile_id))
+    }
+    for kind, (label, words) in _DOCUMENT_WORDS.items():
+        document = stored.get(kind)
+        values = ""
+        if document is not None:
+            try:
+                values = " ".join(str(value) for value in read_fields(document).values())
+            except Exception:  # noqa: BLE001 - un document illisible reste trouvable par son nom
+                values = ""
+        if document is None:
+            subtitle = "À remplir"
+        elif document.expires_on is not None:
+            subtitle = f"Valable jusqu'au {readable_date(document.expires_on)}"
+        else:
+            subtitle = "Renseigné"
+        add("documents", f"{label} {words} {values}", None, label, subtitle, DOCUMENTS_PATH)
 
 
 def global_search(
@@ -181,15 +224,7 @@ def global_search(
         add("budget", f"{item.label} {item.notes or ''} {item.category} achat dépense", item.purchased_on,
             item.label, amount, "/budget")
 
-    profile = db.get(AthleteProfile, athlete_profile_id)
-    if profile is not None:
-        notifications = db.scalars(
-            select(Notification).where(Notification.user_id == profile.user_id)
-            .order_by(Notification.created_at.desc()).limit(500)
-        )
-        for item in notifications:
-            add("notifications", f"{item.title} {item.body}", _day(item.created_at), item.title,
-                item.body[:90], item.url or "/notifications")
+    _add_documents(db, athlete_profile_id, add)
 
     for family in build_session_library():
         for session in family.sessions:

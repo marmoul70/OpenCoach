@@ -38,7 +38,7 @@ export function getWeatherAlerts(
 ): WeatherAlert[] {
   const alerts: WeatherAlert[] = []
 
-  analyseHourlyWeather(weather.hourly, alerts)
+  analyseHourlyWeather(upcomingHours(weather), alerts)
 
   const currentDate = weather.current.time.slice(0, 10)
   analyseDailyWeather(weather.daily, alerts, currentDate)
@@ -46,6 +46,12 @@ export function getWeatherAlerts(
   return mergeConsecutiveAlerts(
     deduplicateAlerts(alerts),
   )
+}
+
+/** Heures à venir seulement (l'heure en cours comprise) : une pluie à 1 h n'a plus de sens à 9 h. */
+export function upcomingHours(weather: WeatherData): HourlyWeather[] {
+  const currentHour = `${weather.current.time.slice(0, 13)}:00`
+  return weather.hourly.filter(hour => hour.time >= currentHour)
 }
 
 function analyseHourlyWeather(

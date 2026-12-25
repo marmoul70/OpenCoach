@@ -30,3 +30,20 @@ describe('alertes météo regroupées', () => {
     expect(weatherAlertDigest([alerts[0]])!.message).toBe('0 h–7 h : Adapte ton parcours.')
   })
 })
+
+describe('heures passées', () => {
+  it('ignore la pluie des heures déjà passées', async () => {
+    const { getWeatherAlerts } = await import('./alerts')
+    const hour = (time: string) => ({
+      time, temperature: 8, apparentTemperature: 6, precipitation: 0.5, precipitationProbability: 90,
+      weatherCode: 61, windSpeed: 5, windGusts: 10, windDirection: 0, humidity: 80, isDay: false,
+    })
+    const weather = {
+      current: { time: '2026-12-25T09:15' },
+      hourly: [hour('2026-12-25T01:00'), hour('2026-12-25T02:00'), hour('2026-12-25T10:00')],
+      daily: [],
+    } as unknown as Parameters<typeof getWeatherAlerts>[0]
+    const rain = getWeatherAlerts(weather).filter(alert => alert.type === 'rain')
+    expect(rain.map(alert => alert.time)).toEqual(['2026-12-25T10:00'])
+  })
+})

@@ -1,14 +1,11 @@
 /**
  * Recherche globale dans un panneau latéral : un mot ou une date, cherché partout (sorties, séances, courses,
- * parcours, matériel, nutrition, rappels, dépenses, notifications, bibliothèque, pages et documentation),
+ * documents, parcours, matériel, nutrition, rappels, dépenses, bibliothèque, pages et documentation),
  * rangé par catégorie. Un résultat touché ouvre sa page.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  Activity, Bell, BellRing, BookOpen, CalendarDays, ChevronRight, CircleHelp, Flag, LayoutGrid, Map as MapIcon,
-  Search, ShoppingBag, Utensils, Wallet, X,
-} from 'lucide-react'
+import { Activity, BellRing, BookOpen, CalendarDays, ChevronRight, CircleHelp, Flag, FolderLock, LayoutGrid, Map as MapIcon, Search, ShoppingBag, Utensils, Wallet, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
@@ -27,7 +24,7 @@ const ICONS: Record<string, LucideIcon> = {
   nutrition: Utensils,
   reminders: BellRing,
   budget: Wallet,
-  notifications: Bell,
+  documents: FolderLock,
   library: BookOpen,
   help: CircleHelp,
 }
@@ -156,7 +153,7 @@ export function SearchPanel({ open, onClose, isAdmin }: { open: boolean, onClose
         {trimmed.length < 2 && (
           <div>
             <p className="text-[13px] leading-[1.55] text-[var(--oc-muted)]">
-              Sorties, séances, courses, parcours, matériel, nutrition, rappels, dépenses, notifications, bibliothèque, pages et
+              Documents, sorties, séances, courses, parcours, matériel, nutrition, rappels, dépenses, bibliothèque, pages et
               documentation. Une date s’écrit comme tu veux : « 23/12 », « 23 décembre », « décembre 2026 », « hier ».
             </p>
             <div className="mt-3 flex flex-wrap gap-2">

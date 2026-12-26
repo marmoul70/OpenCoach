@@ -1,5 +1,6 @@
 /** Messages à l'administrateur : un problème ou une idée, et sa réponse. */
 
+import { thenRefreshBadges } from '../../core/events/badges'
 export type FeedbackKind = 'problem' | 'idea'
 
 export interface FeedbackMessage {
@@ -33,7 +34,8 @@ async function json<T>(response: Response, fallback: string): Promise<T> {
 }
 
 export async function fetchMyFeedback(): Promise<FeedbackMessage[]> {
-  return json(await fetch('/api/feedback', { credentials: 'include' }), 'Tes messages sont indisponibles.')
+  // Le serveur marque comme lues les notifications « Réponse à ton message » : la bulle de l'avatar suit.
+  return thenRefreshBadges(fetch('/api/feedback', { credentials: 'include' }).then(response => json<FeedbackMessage[]>(response, 'Tes messages sont indisponibles.')), { notifications: true })
 }
 
 export async function sendFeedback(kind: FeedbackKind, message: string, page: string): Promise<FeedbackMessage> {
@@ -47,7 +49,7 @@ export async function sendFeedback(kind: FeedbackKind, message: string, page: st
 }
 
 export async function fetchAdminFeedback(): Promise<{ unread: number, messages: AdminFeedbackMessage[] }> {
-  return json(await fetch('/api/admin/feedback', { credentials: 'include' }), 'Messages indisponibles.')
+  return thenRefreshBadges(fetch('/api/admin/feedback', { credentials: 'include' }).then(response => json<{ unread: number, messages: AdminFeedbackMessage[] }>(response, 'Messages indisponibles.')), { notifications: true })
 }
 
 export async function replyFeedback(id: string, reply: string): Promise<AdminFeedbackMessage> {
@@ -57,7 +59,7 @@ export async function replyFeedback(id: string, reply: string): Promise<AdminFee
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ reply }),
   })
-  return json(response, 'La réponse n’est pas partie. Réessaie.')
+  return thenRefreshBadges(json<AdminFeedbackMessage>(response, 'La réponse n’est pas partie. Réessaie.'))
 }
 
 export async function markFeedbackRead(id: string, read: boolean): Promise<AdminFeedbackMessage> {
@@ -67,11 +69,11 @@ export async function markFeedbackRead(id: string, read: boolean): Promise<Admin
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ read }),
   })
-  return json(response, 'Impossible de changer l’état du message.')
+  return thenRefreshBadges(json<AdminFeedbackMessage>(response, 'Impossible de changer l’état du message.'))
 }
 
 export async function deleteFeedback(id: string): Promise<void> {
-  const response = await fetch(`/api/admin/feedback/${id}`, { method: 'DELETE', credentials: 'include' })
+  const response = await thenRefreshBadges(fetch(`/api/admin/feedback/${id}`, { method: 'DELETE', credentials: 'include' }))
   if (!response.ok) throw new Error('Impossible de supprimer le message.')
 }
 

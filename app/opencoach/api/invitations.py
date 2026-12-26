@@ -18,6 +18,8 @@ from opencoach.api.auth import _client_key
 from opencoach.authentication.dependencies import require_admin
 from opencoach.database.models import Invitation, InvitationRequest
 from opencoach.database.session import get_db
+from opencoach.services.invitations import ADMIN_URL as INVITATIONS_URL
+from opencoach.services.notification_seen import mark_seen
 from opencoach.services.invitations import (
     InvitationError,
     TooManyRequestsError,
@@ -134,6 +136,7 @@ def _base_url(request: Request) -> str:
 
 @admin_router.get("", response_model=AdminInvitations)
 def list_invitations(_admin: UUID = Depends(require_admin), db: Session = Depends(get_db)) -> AdminInvitations:
+    mark_seen(db, _admin, INVITATIONS_URL)
     requests = db.scalars(select(InvitationRequest).order_by(InvitationRequest.created_at.desc()).limit(200)).all()
     invitations = db.scalars(select(Invitation).order_by(Invitation.created_at.desc()).limit(200)).all()
     return AdminInvitations(

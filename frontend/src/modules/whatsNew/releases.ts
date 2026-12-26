@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.121.0',
+    date: '2026-12-26',
+    title: 'Un menu sans défilement',
+    items: [
+      'Sur téléphone, « Plus » montre toutes les pages d’un coup d’œil, trois par ligne. Les bulles de notification s’effacent dès que tu as lu.',
+      'Les séances de renfo se créent et se retrouvent sur la page Renfo ; la Bibliothèque y renvoie.',
+    ],
+  },
+  {
     version: '1.120.0',
     date: '2026-12-26',
     title: 'Des exercices plus vivants',

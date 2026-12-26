@@ -19,6 +19,7 @@ from opencoach.authentication.dependencies import get_current_user_id, require_a
 from opencoach.database.models import FeedbackMessage
 from opencoach.database.session import get_db
 from opencoach.services import feedback as service
+from opencoach.services.notification_seen import mark_seen
 
 router = APIRouter(prefix="/api/feedback", tags=["feedback"])
 admin_router = APIRouter(prefix="/api/admin/feedback", tags=["admin"])
@@ -91,6 +92,8 @@ def list_my_feedback(
     user_id: UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> list[FeedbackResponse]:
+    # Ouvrir « Tes messages » = réponses vues : leur notification s'éteint.
+    mark_seen(db, user_id, service.USER_URL)
     return [_mine(row) for row in service.list_mine(db, user_id)]
 
 
@@ -115,6 +118,7 @@ def list_feedback(
     _admin_id: UUID = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> AdminFeedbackList:
+    mark_seen(db, _admin_id, service.ADMIN_URL)
     items = service.list_all(db)
     return AdminFeedbackList(
         unread=sum(1 for item in items if item.message.read_at is None),

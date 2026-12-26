@@ -147,9 +147,8 @@ def _send(db: Session, user_id: UUID, *, title: str, body: str, url: str, kind: 
 def _notify_admins(db: Session, row: FeedbackMessage, name: str) -> None:
     admins = db.scalars(select(User.id).where(User.is_admin.is_(True), User.active.is_(True))).all()
     label = "un problème" if row.kind == "problem" else "une idée"
+    # L'auteur est prévenu aussi s'il est admin : sinon un admin seul ne voit jamais la notification fonctionner.
     for admin_id in admins:
-        if admin_id == row.user_id:
-            continue
         _send(
             db, admin_id,
             title=f"{name} signale {label}",

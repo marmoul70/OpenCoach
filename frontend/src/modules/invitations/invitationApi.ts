@@ -1,5 +1,6 @@
 /** Invitations : demande publique, lien d'invitation, gestion par les administrateurs. */
 
+import { thenRefreshBadges } from '../../core/events/badges'
 export interface InvitationAsk {
   first_name: string
   last_name: string
@@ -95,19 +96,19 @@ export async function fetchInvitation(token: string): Promise<InvitationPreview 
 }
 
 export function fetchAdminInvitations(): Promise<AdminInvitations> {
-  return send('/api/admin/invitations', 'GET')
+  return thenRefreshBadges(send<AdminInvitations>('/api/admin/invitations', 'GET'), { notifications: true })
 }
 
 export function sendInvitation(input: InvitationInput): Promise<InvitationCreated> {
-  return send('/api/admin/invitations', 'POST', input)
+  return thenRefreshBadges(send<InvitationCreated>('/api/admin/invitations', 'POST', input))
 }
 
 export function declineRequest(id: string): Promise<void> {
-  return send(`/api/admin/invitations/requests/${id}/decline`, 'POST')
+  return thenRefreshBadges(send<void>(`/api/admin/invitations/requests/${id}/decline`, 'POST'))
 }
 
 export function revokeInvitation(id: string): Promise<void> {
-  return send(`/api/admin/invitations/${id}`, 'DELETE')
+  return thenRefreshBadges(send<void>(`/api/admin/invitations/${id}`, 'DELETE'))
 }
 
 /** Jeton du lien `/invitation/<jeton>`, ou null. */

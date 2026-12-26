@@ -10,7 +10,8 @@ import { useCallback, useEffect, useState } from 'react'
 
 import type { Page } from '../../app/routes'
 import { fetchActivities } from '../../core/activities'
-import { CHECKIN_SAVED_EVENT, fetchTodayCheckIn, pendingCheckIn } from '../../core/checkin'
+import { CHECKIN_SAVED_EVENT, CHECKIN_SYNCED_EVENT, fetchTodayCheckIn, pendingCheckIn } from '../../core/checkin'
+import { TRAINING_SESSION_UPDATED_EVENT } from '../../core/events'
 import { useWeatherPlace } from '../../modules/weather/weatherPlace'
 import { fetchTrainingSessions } from '../../core/training/api'
 import { getWeatherAlerts, type WeatherAlert } from '../../modules/weather/alerts'
@@ -92,19 +93,27 @@ export function useLiveBadges(activePage: Page): MenuBadges {
     }
     check()
     window.addEventListener(CHECKIN_SAVED_EVENT, check)
+    // Ressenti noté hors ligne puis envoyé au retour du réseau : la bulle s'éteint aussi.
+    window.addEventListener(CHECKIN_SYNCED_EVENT, check)
     const onVisible = () => { if (document.visibilityState === 'visible') check() }
     document.addEventListener('visibilitychange', onVisible)
     return () => {
       window.removeEventListener(CHECKIN_SAVED_EVENT, check)
+      window.removeEventListener(CHECKIN_SYNCED_EVENT, check)
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [activePage])
 
-  // Séance faite ou déplacée : le badge du Plan suit dès qu'on change de page.
+  // Séance faite, déplacée ou annulée : le badge du Plan suit tout de suite, et à chaque changement de page.
   useEffect(() => {
-    const today = localDay(new Date())
-    fetchTrainingSessions(today, today)
-      .then(sessions => setBadges(current => ({ ...current, training: todaySessionBadge(sessions, today) })), () => undefined)
+    const load = () => {
+      const today = localDay(new Date())
+      fetchTrainingSessions(today, today)
+        .then(sessions => setBadges(current => ({ ...current, training: todaySessionBadge(sessions, today) })), () => undefined)
+    }
+    load()
+    window.addEventListener(TRAINING_SESSION_UPDATED_EVENT, load)
+    return () => window.removeEventListener(TRAINING_SESSION_UPDATED_EVENT, load)
   }, [activePage])
 
   useEffect(() => {

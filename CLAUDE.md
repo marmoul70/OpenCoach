@@ -1862,6 +1862,14 @@ bash ./scripts/maintenance/shellcheck.sh
    Page Renfo : un objet touché s'ouvre pour changer nom, poids ou résistance, ou le ranger (`EditGearPanel`, envoie tous les champs pour
    ne rien effacer), « Poids ? » / « Résistance ? » si la valeur manque ; dessins plus grands en séance guidée ; Matériel ne répète plus
    la catégorie quand le nom la reprend.
+241. ✅ Bulles qui se mettent à jour et menu mobile (version 1.121.0, demandes de l'athlète). **Ouvrir une liste marque ses notifications lues**
+   (`services/notification_seen.py` `mark_seen`, par adresse de la notification) : « Tes messages » (`GET /api/feedback`), Administration → Messages
+   (`GET /api/admin/feedback`) et Invitations (`GET /api/admin/invitations`). Un admin qui écrit lui-même un message est aussi prévenu. Écran :
+   `core/events/badges.ts` (`thenRefreshBadges`, `ADMIN_COUNTS_EVENT`, `NOTIFICATIONS_EVENT`) relit les pastilles de l'Administration et la bulle de
+   l'avatar après chaque lecture ou action (messages, invitations, journal) ; badge « Auj. » du Plan relu sur `TRAINING_SESSION_UPDATED_EVENT`, « À noter »
+   du Ressenti sur `CHECKIN_SYNCED_EVENT`. **Toute action qui change un compteur passe par `thenRefreshBadges`.** Volet « Plus » : tuiles de trois par ligne,
+   icône au-dessus du nom (`MenuTile`), sans défilement sur un téléphone ; avatar de l'en-tête à 40 px centré comme la loupe et CoachIA. Bibliothèque :
+   création de séances de renfo et « Mes séances » retirées (doublon de la page Renfo), lien vers la page Renfo (`StrengthPageLink`).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

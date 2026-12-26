@@ -1,107 +1,14 @@
-/** « Mes séances » : les séances de renfo gardées, à relancer, modifier ou programmer. */
+/** Détail d'une séance de renfo gardée (page Renfo) : la relancer, la modifier, la programmer ou la supprimer. */
 
-import { CalendarPlus, ChevronRight, Pencil, Play, Trash2 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { CalendarPlus, Pencil, Play, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 
 import { ActionMenu } from '../../../components/ui/ActionMenu'
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { BuiltGuided, SchedulePanel, StrengthBuilderPanel } from './StrengthBuilder'
-import { MINE_CHANGED_EVENT, deleteMine, fetchMine, type SavedStrength, type StrengthHistoryItem } from './strengthBuilderApi'
+import { deleteMine, type SavedStrength } from './strengthBuilderApi'
 import { ExercisePeekButton } from '../exercises/ExercisePeek'
-
-function shortDay(day: string): string {
-  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' }).format(new Date(`${day}T12:00:00`))
-}
-
-export function MySessionsCard() {
-  const [sessions, setSessions] = useState<SavedStrength[] | null>(null)
-  const [history, setHistory] = useState<StrengthHistoryItem[]>([])
-  const [open, setOpen] = useState(false)
-
-  const load = useCallback(() => {
-    fetchMine()
-      .then(result => { setSessions(result.sessions); setHistory(result.history) })
-      .catch(() => setSessions([]))
-  }, [])
-
-  useEffect(() => {
-    load()
-    window.addEventListener(MINE_CHANGED_EVENT, load)
-    return () => window.removeEventListener(MINE_CHANGED_EVENT, load)
-  }, [load])
-
-  if (!sessions || (sessions.length === 0 && history.length === 0)) return null
-  return (
-    <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3 text-left transition hover:border-[var(--oc-border-strong)]"
-      >
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-bold text-[var(--oc-text)]">Mes séances</span>
-          <span className="block text-[13px] text-[var(--oc-muted)]">
-            {sessions.length} {sessions.length > 1 ? 'gardées' : 'gardée'}{history[0] ? ` · dernière faite le ${shortDay(history[0].done_on)}` : ''}
-          </span>
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
-      </button>
-      {open && <MySessionsPanel sessions={sessions} history={history} onChanged={load} onClose={() => setOpen(false)} />}
-    </>
-  )
-}
-
-function MySessionsPanel({ sessions, history, onChanged, onClose }: {
-  sessions: SavedStrength[]
-  history: StrengthHistoryItem[]
-  onChanged: () => void
-  onClose: () => void
-}) {
-  const [opened, setOpened] = useState<string | null>(null)
-  const current = sessions.find(item => item.id === opened)
-  return (
-    <PagePanel eyebrow="Renforcement" title="Mes séances" onClose={onClose}>
-      <div className="space-y-5">
-        {sessions.length === 0
-          ? <p className="text-[14px] text-[var(--oc-muted)]">Aucune séance gardée : crée-en une, puis touche « Garder ».</p>
-          : (
-            <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]">
-              {sessions.map(session => (
-                <li key={session.id} className="border-t border-[var(--oc-border)] first:border-t-0">
-                  <button type="button" onClick={() => setOpened(session.id)} className="flex w-full items-center gap-3 p-3 text-left transition hover:opacity-80">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-semibold text-[var(--oc-text)]">{session.name}</span>
-                      <span className="block text-[13px] text-[var(--oc-muted)]">
-                        ≈ {session.minutes} min · {session.exercises.length} exercices{session.last_done_on ? ` · faite le ${shortDay(session.last_done_on)}` : ''}
-                      </span>
-                    </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-            )}
-        {history.length > 0 && (
-          <section aria-label="Séances faites">
-            <h3 className="mb-1.5 text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Faites dernièrement</h3>
-            <ul className="space-y-1">
-              {history.slice(0, 8).map((item, index) => (
-                <li key={`${item.done_on}-${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 text-[14px]">
-                  <span className="truncate text-[var(--oc-text-secondary)]">{item.title}</span>
-                  <span className="tabular-nums text-[var(--oc-muted)]">{shortDay(item.done_on)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 text-[13px] leading-snug text-[var(--oc-muted)]">Le coach s’en sert pour varier tes prochaines séances. Hors charge et hors programme.</p>
-          </section>
-        )}
-      </div>
-      {current && <SavedDetail session={current} onChanged={onChanged} onClose={() => setOpened(null)} />}
-    </PagePanel>
-  )
-}
 
 export function SavedDetail({ session, onChanged, onClose }: { session: SavedStrength, onChanged: () => void, onClose: () => void }) {
   const [guided, setGuided] = useState(false)

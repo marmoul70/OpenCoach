@@ -40,6 +40,7 @@ import { LegalSection } from './LegalSection'
 import { MonitoringSection } from './MonitoringSection'
 import { TunnelSection } from './TunnelSection'
 import { InvitationsSection } from '../invitations/InvitationsSection'
+import { ADMIN_COUNTS_EVENT } from '../../core/events/badges'
 
 
 type AdminSection =
@@ -84,9 +85,11 @@ function useAdminBadges(enabled: boolean): HubSection<AdminSection>[] {
     }
     load()
     window.addEventListener('popstate', load)
+    window.addEventListener(ADMIN_COUNTS_EVENT, load)
     return () => {
       active = false
       window.removeEventListener('popstate', load)
+      window.removeEventListener(ADMIN_COUNTS_EVENT, load)
     }
   }, [enabled])
 

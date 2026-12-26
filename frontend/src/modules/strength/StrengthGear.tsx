@@ -3,15 +3,15 @@
  * dans Matériel (groupe Renfo) et, avec un tarif, dans le Budget.
  */
 
-import { Dumbbell, Plus } from 'lucide-react'
+import { ChevronRight, Dumbbell, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { createBudgetEntry, localToday } from '../../core/budget/budgetStore'
-import { createGear, fetchGear, fetchGearCategories, type GearCategory, type GearItem } from '../../core/equipment/gearApi'
+import { createGear, fetchGear, fetchGearCategories, updateGear, type GearCategory, type GearItem } from '../../core/equipment/gearApi'
 import { STRENGTH_GEAR } from '../equipment/inventory'
 import { LoadFields } from '../equipment/LoadFields'
-import { loadPayload, loadText } from '../equipment/strengthLoad'
+import { loadField, loadPayload, loadText } from '../equipment/strengthLoad'
 import { INPUT } from '../races/formStyles'
 import { parseEuros } from './euros'
 
@@ -21,6 +21,7 @@ export function StrengthGearCard({ cardClass, title }: { cardClass: string, titl
   const [items, setItems] = useState<GearItem[] | null>(null)
   const [categories, setCategories] = useState<GearCategory[]>([])
   const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState<GearItem | null>(null)
 
   const load = useCallback(() => {
     fetchGear().then(all => setItems(all.filter(item => item.active && STRENGTH_GEAR.has(item.category)))).catch(() => setItems([]))
@@ -39,10 +40,13 @@ export function StrengthGearCard({ cardClass, title }: { cardClass: string, titl
       {items && items.length > 0 && (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
           {items.map(item => (
-            <li key={item.id} className="flex min-w-0 items-center gap-2.5 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5">
-              <Dumbbell className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-[var(--oc-text)]">{item.name}</span>
-              <span className="shrink-0 text-[13px] text-[var(--oc-muted)]">{loadText(item.category, item.load_kg, item.band_level) || (item.name !== item.category_label ? item.category_label : '')}</span>
+            <li key={item.id}>
+              <button type="button" aria-haspopup="dialog" onClick={() => setEditing(item)} className="flex w-full min-w-0 items-center gap-2.5 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 text-left transition hover:opacity-80">
+                <Dumbbell className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+                <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-[var(--oc-text)]">{item.name}</span>
+                <GearDetail item={item} />
+                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
+              </button>
             </li>
           ))}
         </ul>
@@ -50,8 +54,66 @@ export function StrengthGearCard({ cardClass, title }: { cardClass: string, titl
       <button type="button" onClick={() => setAdding(true)} className="mt-3 inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--oc-accent)] oc-tap">
         <Plus className="h-4 w-4" aria-hidden="true" />Ajouter du matériel
       </button>
+      {editing && <EditGearPanel item={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load() }} />}
       {adding && <AddGearPanel categories={categories} onClose={() => setAdding(false)} onAdded={() => { setAdding(false); load() }} />}
     </section>
+  )
+}
+
+/** Poids ou résistance ; s'il manque, le dire (le coach ne peut pas choisir sans). */
+function GearDetail({ item }: { item: GearItem }) {
+  const text = loadText(item.category, item.load_kg, item.band_level)
+  if (text) return <span className="shrink-0 text-[13px] tabular-nums text-[var(--oc-muted)]">{text}</span>
+  const field = loadField(item.category)
+  if (field) return <span className="shrink-0 text-[13px] font-semibold text-[var(--oc-accent)]">{field === 'kg' ? 'Poids ?' : 'Résistance ?'}</span>
+  return item.name !== item.category_label ? <span className="shrink-0 truncate text-[13px] text-[var(--oc-muted)]">{item.category_label}</span> : null
+}
+
+function EditGearPanel({ item, onClose, onSaved }: { item: GearItem, onClose: () => void, onSaved: () => void }) {
+  const [name, setName] = useState(item.name)
+  const [kg, setKg] = useState(item.load_kg ? String(item.load_kg).replace('.', ',') : '')
+  const [band, setBand] = useState(item.band_level ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function save(active: boolean) {
+    const load = loadPayload(item.category, kg, band)
+    if (load === 'invalid') {
+      setError('Le poids n’est pas lisible (exemple : 8 ou 12,5).')
+      return
+    }
+    setSaving(true)
+    setError(null)
+    try {
+      await updateGear(item.id, {
+        category: item.category, name: name.trim() || item.category_label, brand: item.brand ?? null,
+        notes: item.notes ?? null, size: item.size ?? null, ...load, active,
+      })
+      onSaved()
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Modification impossible.')
+      setSaving(false)
+    }
+  }
+
+  return (
+    <PagePanel eyebrow={item.category_label} title={item.name} onClose={onClose}>
+      <form onSubmit={event => { event.preventDefault(); void save(true) }} className="space-y-4">
+        <label className={LABEL}>
+          Nom
+          <input value={name} onChange={event => setName(event.target.value)} maxLength={120} className={`${INPUT} mt-1.5`} />
+        </label>
+        <LoadFields category={item.category} kg={kg} band={band} onKg={setKg} onBand={setBand} labelClass={LABEL} fieldClass={INPUT} />
+        {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+        <button type="submit" disabled={saving} className="h-12 w-full rounded-[12px] bg-[var(--oc-accent)] text-[15px] font-bold text-white disabled:opacity-60">
+          {saving ? 'Enregistrement…' : 'Enregistrer'}
+        </button>
+        <button type="button" disabled={saving} onClick={() => void save(false)} className="h-12 w-full rounded-[12px] border border-[var(--oc-border)] text-[15px] font-semibold text-[var(--oc-text)] disabled:opacity-60">
+          Je ne l’ai plus (ranger)
+        </button>
+        <p className="text-[13px] leading-snug text-[var(--oc-muted)]">Rangé, il n’est plus proposé par le coach ; tu le retrouves dans ta page Matériel, avec ses dépenses.</p>
+      </form>
+    </PagePanel>
   )
 }
 

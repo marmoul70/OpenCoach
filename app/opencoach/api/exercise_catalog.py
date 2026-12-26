@@ -13,6 +13,7 @@ from opencoach.coaching.breathing import strength_breath
 from opencoach.database.models import AthleteProfile
 from opencoach.database.session import get_db
 from opencoach.planning.sessions.exercises.catalog import (
+    ALIASES,
     EQUIPMENT,
     EXERCISES,
     JOINTS,
@@ -58,6 +59,7 @@ def get_exercises() -> dict:
             "how": guide.how if guide else None,
             "avoid": guide.avoid if guide else None,
             "breath": strength_breath(exercise.name),
+            "aliases": list(ALIASES.get(exercise.name, ())),
         })
     return {
         "exercises": items,

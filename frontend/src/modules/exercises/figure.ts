@@ -123,11 +123,13 @@ export function blend(from: Pose, to: Pose, t: number): Pose {
   return pose
 }
 
-const MOVE = 1.2
-const HOLD = 0.45
+const MOVE = 1.15
+/** Arrêt sur la position de départ, et un peu plus long sur la position d'effort. */
+const HOLD = 0.4
+const HOLD_EFFORT = 0.7
 
-/** Accélération et freinage doux, comme un geste réel (pas d'à-coup aux extrémités). */
-const ease = (t: number) => (1 - Math.cos(Math.PI * t)) / 2
+/** Accélération et freinage doux, comme un geste réel (départ et arrivée sans à-coup, milieu plus franc). */
+const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
 
 /** Pose à l'instant `seconds` : aller-retour, avec un arrêt à chaque position. */
 export function poseAt(poses: Pose[], seconds: number): Pose {
@@ -137,12 +139,18 @@ export function poseAt(poses: Pose[], seconds: number): Pose {
 export function motionAt(poses: Pose[], seconds: number): Motion {
   if (poses.length < 2) return { pose: poses[0], progress: 1, forward: true, moving: false }
   const path = [...poses, ...poses.slice(1, -1).reverse()]
-  const step = MOVE + HOLD
-  const time = seconds % (path.length * step)
-  const index = Math.floor(time / step)
-  const t = Math.min(1, Math.max(0, (time - index * step - HOLD) / MOVE))
-  const eased = ease(t)
   const last = poses.length - 1
+  // Durée de chaque étape : arrêt sur la pose de départ de l'étape, puis le geste.
+  const holds = path.map((_, index) => (index === last ? HOLD_EFFORT : HOLD))
+  const total = holds.reduce((sum, hold) => sum + hold + MOVE, 0)
+  let time = seconds % total
+  let index = 0
+  while (index < path.length - 1 && time >= holds[index] + MOVE) {
+    time -= holds[index] + MOVE
+    index += 1
+  }
+  const t = Math.min(1, Math.max(0, (time - holds[index]) / MOVE))
+  const eased = ease(t)
   const forward = index < last
   // Rang dans la liste des poses : 0 … last à l'aller, last … 0 au retour.
   const from = forward ? index : path.length - index
@@ -155,10 +163,11 @@ export function motionAt(poses: Pose[], seconds: number): Motion {
   }
 }
 
-export function figureShapes(drawing: Drawing, pose: Pose): Shape[] {
+/** `breath` : quelques dixièmes de pixel de buste en plus ou en moins (respiration d'une position tenue). */
+export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0 }: { breath?: number } = {}): Shape[] {
   const front = drawing.view === 'front'
   const t = rad(pose.t)
-  const torso = pose.tl ?? TORSO
+  const torso = (pose.tl ?? TORSO) + breath
   const hip = pose.h
   const shoulder: Point = [hip[0] + torso * Math.sin(t), hip[1] - torso * Math.cos(t)]
   const head: Point = [shoulder[0] + 19 * Math.sin(rad(pose.hd)), shoulder[1] - 19 * Math.cos(rad(pose.hd))]
@@ -265,15 +274,20 @@ export function figureShapes(drawing: Drawing, pose: Pose): Shape[] {
     if (Math.hypot(hands[0][0] - hands[1][0], hands[0][1] - hands[1][1]) > 4) bands.push(line('band', 2.5, hands[1], anchor))
   }
 
-  // Ombre au sol sous ce qui touche le sol (pieds, mains, genoux, bassin allongé).
-  const grounded = [...ankles, ...hands, ...knees, hip].filter(point => point[1] > GROUND - 14).map(point => point[0])
+  // Ombre au sol sous ce qui touche le sol (pieds, mains, genoux, bassin allongé) ; en l'air (saut),
+  // elle reste sous les pieds, plus petite et plus claire à mesure qu'ils s'éloignent du sol.
+  const touching = [...ankles, ...hands, ...knees, hip].filter(point => point[1] > GROUND - 14)
+  const lift = touching.length ? 0 : Math.max(0, GROUND - 14 - Math.max(ankles[0][1], ankles[1][1]))
+  const grounded = (touching.length ? touching : ankles).map(point => point[0])
   const shadows: Shape[] = []
-  if (!drawing.above && grounded.length) {
+  if (!drawing.above && grounded.length && lift < 60) {
+    const shrink = 1 - lift / 90
     const left = Math.max(6, Math.min(...grounded) - 10)
     const right = Math.min(204, Math.max(...grounded) + 10)
-    const rx = Math.max(14, (right - left) / 2)
+    const rx = Math.max(10, ((right - left) / 2) * shrink)
+    const ry = 3.5 * shrink
     const cx = (left + right) / 2
-    shadows.push({ d: `M${(cx - rx).toFixed(1)} ${GROUND + 1}a${rx.toFixed(1)} 3.5 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx.toFixed(1)} 3.5 0 1 0 ${(-2 * rx).toFixed(1)} 0z`, color: 'prop', fill: true, opacity: 0.55 })
+    shadows.push({ d: `M${(cx - rx).toFixed(1)} ${GROUND + 1}a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(-2 * rx).toFixed(1)} 0z`, color: 'prop', fill: true, opacity: 0.55 * shrink })
   }
 
   const trunk = front

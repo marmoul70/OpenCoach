@@ -274,7 +274,7 @@ function RequestForm({ request, busy, onChange, onSubmit }: {
         </div>
       </Field>
       <button type="button" disabled={busy} onClick={onSubmit} className={PRIMARY}>{busy ? 'Le coach compose…' : 'Créer ma séance'}</button>
-      <p className="text-[13px] leading-snug text-[var(--oc-muted)]">Le coach utilise ton matériel (Bibliothèque → Exercices), tes favoris et évite ce que tu as mis « à éviter » ou une zone où tu as signalé une gêne ces trois derniers jours.</p>
+      <p className="text-[13px] leading-snug text-[var(--oc-muted)]">Le coach utilise ton matériel (page Renfo ou Matériel, avec le poids et la résistance pour te dire lequel prendre), tes favoris et évite ce que tu as mis « à éviter » ou une zone où tu as signalé une gêne ces trois derniers jours.</p>
     </div>
   )
 }

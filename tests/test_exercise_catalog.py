@@ -206,3 +206,11 @@ def test_le_coach_dit_quelle_charge_prendre():
     # Salle de sport ou objet sans poids indiqué : rien d'imposé.
     assert chosen_load(goblet, GenerationRequest(equipment=frozenset({"gym"}), loads=loads)) is None
     assert chosen_load(goblet, GenerationRequest(equipment=owned)) is None
+
+
+def test_autres_noms_des_exercices():
+    from opencoach.planning.sessions.exercises.catalog import ALIASES
+
+    assert all(name in CATALOG for name in ALIASES)
+    assert "fente bulgare" in ALIASES["Squat bulgare"]
+    assert "pull-up" in ALIASES["Tractions"]

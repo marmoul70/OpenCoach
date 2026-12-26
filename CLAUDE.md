@@ -1852,6 +1852,16 @@ bash ./scripts/maintenance/shellcheck.sh
    version plus dure est permise un niveau au-dessus ; un exercice change **soit** de version, **soit** de répétitions et de charge, jamais les deux ;
    « trop dur » favorise les exercices simples. Poids et résistance gardés seulement pour leur catégorie (`strength_load_fields` de
    `gear_catalog.py`, appelé à la création, à la modification et par Budget `new_item`).
+240. ✅ Dessins animés revus et écrans du renfo retouchés (version 1.120.0, demandes de l'athlète). `figure.ts` : accélération en
+   « smootherstep », arrêt plus long sur la position d'effort (`HOLD_EFFORT`), `figureShapes(…, { breath })` (le buste respire sur une
+   position tenue), ombre qui reste sous les pieds en l'air, plus petite et plus claire. `ExerciseDrawing.tsx` : halo doux derrière le
+   personnage (dégradé, `useId`), fantôme de la position d'effort qui s'efface en approchant, halo de la zone qui travaille, flèche qui se
+   trace pendant le geste (`pathLength`), animation suspendue hors de l'écran (`IntersectionObserver`). Tractions et tractions négatives
+   redessinées (suspendu, pieds décollés, menton au-dessus de la barre). Autres noms des exercices (`ALIASES` de `catalog.py`, champ
+   `aliases` de `/api/coach/exercises`, lus par `filterExercises`) : « fente bulgare » trouve le squat bulgare, « pull-up » les tractions.
+   Page Renfo : un objet touché s'ouvre pour changer nom, poids ou résistance, ou le ranger (`EditGearPanel`, envoie tous les champs pour
+   ne rien effacer), « Poids ? » / « Résistance ? » si la valeur manque ; dessins plus grands en séance guidée ; Matériel ne répète plus
+   la catégorie quand le nom la reprend.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -37,7 +37,7 @@ export function filterExercises(
     if (filter.equipment === 'none' && exercise.equipment.length > 0) return false
     if (filter.equipment === 'mine' && !availableWith(exercise, owned)) return false
     if (words.length === 0) return true
-    const haystack = fold([exercise.name, ...Object.keys(exercise.muscles).map(key => muscleLabels[key] ?? key)].join(' '))
+    const haystack = fold([exercise.name, ...(exercise.aliases ?? []), ...Object.keys(exercise.muscles).map(key => muscleLabels[key] ?? key)].join(' '))
     return words.every(word => haystack.includes(word))
   })
 }

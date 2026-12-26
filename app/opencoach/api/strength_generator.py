@@ -33,7 +33,7 @@ from opencoach.planning.sessions.prescription.strength import (
     describe_strength_exercises,
     strength_minutes,
 )
-from opencoach.services import strength_equipment, strength_sessions
+from opencoach.services import strength_equipment, strength_page, strength_sessions
 from opencoach.services.session_preferences import preference_map
 
 router = APIRouter(prefix="/api/coach/strength", tags=["renforcement"])
@@ -270,3 +270,18 @@ def post_done(
     except strength_sessions.StrengthSessionError as exc:
         raise _bad_request(exc) from exc
     return {"done_on": log.done_on.isoformat()}
+
+
+@router.get("/overview")
+def get_overview(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Page Renfo : séances faites (programme, en plus, à la carte), à venir et régularité."""
+
+    data = strength_page.overview(db, athlete_profile_id, _today())
+    for item in data["history"] + data["upcoming"]:
+        exercises = [StrengthExercise(name=e["name"], sets=e["sets"], reps=e["reps"]) for e in item["exercises"]]
+        item["exercises"] = [_exercise_payload(exercise) for exercise in exercises]
+        item["warmup"] = strength_warmup_payload([exercise.name for exercise in exercises]) if exercises else []
+    return data

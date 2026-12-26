@@ -387,6 +387,27 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     related: ['drills', 'mobility', 'library'],
   },
   {
+    id: 'strength-page',
+    label: 'Renfo',
+    description: 'Ton renfo et ta muscu : créer, refaire, historique.',
+    group,
+    icon: Dumbbell,
+    path: '/strength',
+    intro: 'La page du renfo et de la muscu du coureur : crée une séance, retrouve tes séances gardées, celles prévues au Plan et tout ce que tu as déjà fait. La Bibliothèque, elle, montre tout le catalogue.',
+    see: [
+      ['Carte du haut', 'Tes séances de renfo du mois, celles des 30 derniers jours, la dernière faite et une barre par semaine sur 8 semaines. « Créer une séance » ouvre « Demander au coach » ou « La composer moi-même ».'],
+      ['À venir', 'Le renfo prévu au Plan dans les 14 prochains jours (programme et séances en plus) : touche-le pour ouvrir sa page.'],
+      ['Historique', 'Sur un an, rangé par mois : le renfo du Plan fait (« Programme » ou « En plus ») et les séances à la carte terminées en séance guidée (« À la carte » : créées pour toi, gardées, musculation et HIIT de la Bibliothèque). Touche une séance pour revoir ses exercices et les muscles travaillés, la refaire en séance guidée, la garder dans « Mes séances » ou ouvrir sa page.'],
+      ['Tes muscles', 'Les muscles travaillés par tes séances des 30 derniers jours : plus l’orange est vif, plus ils ont travaillé.'],
+      ['Mes séances', 'Tes séances gardées : touche-en une pour la relancer, ou « Options » pour la modifier, l’ajouter au Plan ou la supprimer. « Séances toutes prêtes » mène à la musculation et au HIIT de la Bibliothèque.'],
+    ],
+    tips: [
+      'Une séance à la carte compte dans l’historique seulement une fois terminée en séance guidée. Elle reste hors charge et hors programme.',
+      'Le coach se sert de cet historique pour varier tes prochaines séances.',
+    ],
+    related: ['library', 'strength', 'gym', 'plan'],
+  },
+  {
     id: 'library',
     label: 'Bibliothèque de séances',
     description: 'Toutes les séances et exercices possibles.',

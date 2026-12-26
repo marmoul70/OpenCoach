@@ -60,6 +60,7 @@ const NutritionPage = lazy(() => import('./modules/nutrition/NutritionPage').the
 const BudgetPage = lazy(() => import('./modules/budget/BudgetPage').then(module => ({ default: module.BudgetPage })))
 const DocumentsPage = lazy(() => import('./modules/documents/DocumentsPage').then(module => ({ default: module.DocumentsPage })))
 const RemindersPage = lazy(() => import('./modules/reminders/RemindersPage').then(module => ({ default: module.RemindersPage })))
+const StrengthPage = lazy(() => import('./modules/strength/StrengthPage').then(module => ({ default: module.StrengthPage })))
 const LibraryPage = lazy(() => import('./modules/library/LibraryPage').then(module => ({ default: module.LibraryPage })))
 const AdminPage = lazy(() => import('./modules/admin/AdminPage').then(module => ({ default: module.AdminPage })))
 const HelpPage = lazy(() => import('./modules/help/HelpPage').then(module => ({ default: module.HelpPage })))
@@ -528,6 +529,7 @@ function App() {
             {page === 'health' && <HealthPage onOpenFeeling={() => navigate('feeling')} />}
             {page === 'notifications' && <NotificationsPage />}
             {page === 'library' && <LibraryPage />}
+            {page === 'strength' && <StrengthPage />}
             {page === 'equipment' && <EquipmentPage />}
             {page === 'navigation' && <NavigationPage />}
             {page === 'nutrition' && <NutritionPage />}

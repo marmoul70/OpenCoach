@@ -60,7 +60,7 @@ export function ComposeForm({ name, exercises, onChange, onNameChange }: {
                 <span className="sr-only">Répétitions ou durée : {exercise.name}</span>
                 <input
                   value={exercise.reps}
-                  maxLength={40}
+                  maxLength={100}
                   onChange={event => update(index, { reps: event.target.value })}
                   placeholder="10, 30 s, 8 par jambe"
                   className="h-11 w-full rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[16px] text-[var(--oc-text)] focus:border-[var(--oc-accent)] focus:outline-none"

@@ -400,11 +400,13 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['À venir', 'Le renfo prévu au Plan dans les 14 prochains jours (programme et séances en plus) : touche-le pour ouvrir sa page.'],
       ['Historique', 'Sur un an, rangé par mois : le renfo du Plan fait (« Programme » ou « En plus ») et les séances à la carte terminées en séance guidée (« À la carte » : créées pour toi, gardées, musculation et HIIT de la Bibliothèque). Touche une séance pour revoir ses exercices et les muscles travaillés, la refaire en séance guidée, la garder dans « Mes séances » ou ouvrir sa page.'],
       ['Tes muscles', 'Les muscles travaillés par tes séances des 30 derniers jours : plus l’orange est vif, plus ils ont travaillé.'],
+      ['Ton matériel', 'Ton matériel de renfo en service. « Ajouter du matériel » : type, nom, et si tu veux le prix et la date d’achat ; l’objet rejoint ta page Matériel (groupe Renfo) et sert au coach, le prix va dans ton Budget. Note le poids de tes haltères et kettlebells et la résistance de tes élastiques : le coach écrit lequel prendre dans chaque exercice (« 3 × 6 · avec les haltères de 12 kg »).'],
       ['Mes séances', 'Tes séances gardées : touche-en une pour la relancer, ou « Options » pour la modifier, l’ajouter au Plan ou la supprimer. « Séances toutes prêtes » mène à la musculation et au HIIT de la Bibliothèque.'],
     ],
     tips: [
       'Une séance à la carte compte dans l’historique seulement une fois terminée en séance guidée. Elle reste hors charge et hors programme.',
       'Le coach se sert de cet historique pour varier tes prochaines séances.',
+      'À la fin d’une séance de renfo guidée, « C’était comment ? » : « Trop facile » rend la suivante un peu plus dure (versions plus dures, deux répétitions de plus), « Trop dur » un peu plus facile, « Juste bien » garde le rythme. C’est la dernière séance notée (moins de quatre semaines) qui compte, pour le renfo du programme comme pour les séances créées.',
     ],
     related: ['library', 'strength', 'gym', 'plan'],
   },
@@ -435,7 +437,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     settings: [
       ['Cœur (favori)', 'Le coach proposera cette séance plus souvent.'],
       ['Interdit (à éviter)', 'Le coach ne la proposera plus. Touche à nouveau pour annuler.'],
-      ['Ton matériel', 'Dans l’onglet Exercices, « Modifier » : élastique, haltères, kettlebell, charge maison (pack d’eau, bidons, sac à dos chargé : elle remplace les haltères dans les exercices chargés), barre de traction, salle de sport (une chaise ou une serviette ou une marche ne comptent pas : tout le monde en a). Chaque exercice a sa version plus facile et sa version plus dure (« Du plus facile au plus dur » dans sa fiche), pour progresser sans changer de matériel. Rien de coché = tout au poids du corps. Sert au filtre « Avec mon matériel », aux séances créées pour toi et au renfo du programme. Ce que tu coches rejoint ta page Matériel (groupe « Renfo »), où tu peux noter son prix pour le Budget ; décocher le range. Un objet de renfo ajouté ou rangé depuis Matériel compte aussi.'],
+      ['Ton matériel', 'Dans l’onglet Exercices, « Modifier » : élastique, haltères, kettlebell, barre de traction, salle de sport (une chaise ou une serviette ou une marche ne comptent pas : tout le monde en a). Chaque exercice a sa version plus facile et sa version plus dure (« Du plus facile au plus dur » dans sa fiche), pour progresser sans changer de matériel. Sans haltères ni kettlebell, un exercice chargé se fait avec une charge maison écrite dans la dose (« 3 × 10 · avec un pack de 6 bouteilles d’eau ») ; le bouton tournant de l’exercice propose sa version sans charge en premier. Avec le poids de tes haltères ou la résistance de tes élastiques (page Matériel ou page Renfo), le coach dit lequel prendre : le plus lourd pour la force, le plus léger pour l’endurance musculaire, entre les deux pour le renfo du coureur ; un cran plus lourd pour les jambes, plus léger pour les bras et les épaules, et un cran selon ton dernier ressenti. Sert au filtre « Avec mon matériel », aux séances créées pour toi et au renfo du programme. Ce que tu coches rejoint ta page Matériel (groupe « Renfo »), où tu peux noter son prix pour le Budget ; décocher le range. Un objet de renfo ajouté ou rangé depuis Matériel compte aussi.'],
     ],
     tips: [
       'Tes choix comptent pour les prochaines semaines créées, pas pour celle en cours.',

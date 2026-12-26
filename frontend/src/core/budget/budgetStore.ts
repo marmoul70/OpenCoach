@@ -77,6 +77,8 @@ export interface NewBudgetItem {
   brand?: string | null
   category?: string | null
   carbohydrates_g?: number | null
+  load_kg?: number | null
+  band_level?: string | null
 }
 
 export interface EntryCreate extends EntryFields {

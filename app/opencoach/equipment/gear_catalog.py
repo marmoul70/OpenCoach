@@ -30,7 +30,6 @@ GEAR_CATEGORIES: dict[str, str] = {
     "kettlebell": "Kettlebell",
     "pullup_bar": "Barre de traction",
     "gym_membership": "Abonnement salle de sport",
-    "home_load": "Charge maison (pack d'eau, sac à dos chargé)",
     "exercise_mat": "Tapis de sol",
     "other": "Autre",
 }
@@ -44,7 +43,6 @@ STRENGTH_GEAR: dict[str, str] = {
     "kettlebell": "kettlebell",
     "pullup_bar": "bar",
     "gym_membership": "gym",
-    "home_load": "home",
 }
 
 # Catégories rangées sous « Renfo » dans la page Budget et dans Matériel.

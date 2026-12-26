@@ -34,7 +34,7 @@ def test_seance_generee_tient_le_temps_et_le_materiel():
                 exercises = _build(StrengthContext(level=2), stimulus, phase, 35, week)
                 assert 2 <= len(exercises) <= 5, (phase, stimulus, week)
                 assert strength_minutes(exercises) <= 35 + 1
-                assert all(not CATALOG[item.name].equipment for item in exercises)
+                assert all(not CATALOG[item.name].equipment or "avec " in item.reps for item in exercises)
 
 
 def test_jambes_restent_des_jambes_et_varient():

@@ -256,7 +256,10 @@ def create_item(
     elif kind == "gear":
         if category not in GEAR_CATEGORIES:
             raise BudgetError("Catégorie de matériel inconnue.")
-        record = AthleteGear(name=name, category=category, **common)
+        record = AthleteGear(
+            name=name, category=category,
+            load_kg=fields.get("load_kg"), band_level=fields.get("band_level"), **common,
+        )
     elif kind == "nutrition":
         if category not in PRODUCT_KINDS:
             raise BudgetError("Type de produit inconnu.")

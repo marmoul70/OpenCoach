@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from opencoach.database.base import Base
@@ -33,6 +33,10 @@ class AthleteGear(Base):
     notes: Mapped[str | None] = mapped_column(String(300), nullable=True)
     # Taille de l'objet (vêtement, gilet, gants…), texte libre.
     size: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    # Matériel de renfo : poids d'un haltère ou d'une kettlebell, résistance d'un élastique
+    # (light, medium, strong, extra) ; le coach dit lequel prendre selon l'exercice.
+    load_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
+    band_level: Mapped[str | None] = mapped_column(String(12), nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)

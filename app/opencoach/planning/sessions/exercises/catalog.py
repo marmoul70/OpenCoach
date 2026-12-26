@@ -59,9 +59,36 @@ EQUIPMENT: dict[str, str] = {
     "dumbbell": "Haltères",
     "kettlebell": "Kettlebell",
     "bar": "Barre de traction",
-    "home": "Charge maison (pack d'eau, sac à dos chargé)",
+    "home": "Charge maison (pack d'eau, sac à dos)",
     "gym": "Salle de sport",
 }
+
+# Résistance d'un élastique, de la plus douce à la plus dure.
+BAND_LEVELS: dict[str, str] = {"light": "léger", "medium": "moyen", "strong": "fort", "extra": "très fort"}
+
+
+@dataclass(frozen=True, slots=True)
+class LoadItem:
+    """Un objet de renfo avec sa charge : haltères de 8 kg, élastique fort…"""
+
+    kind: str  # dumbbell, kettlebell ou band (clés de EQUIPMENT)
+    rank: float  # kilos, ou rang de résistance pour un élastique
+    label: str  # « les haltères de 8 kg », « l'élastique fort »
+
+
+def load_item(kind: str, load_kg: float | None, band_level: str | None) -> LoadItem | None:
+    """Objet du Matériel → charge utilisable par le coach (None sans poids ni résistance)."""
+    if kind == "band" and band_level in BAND_LEVELS:
+        return LoadItem("band", float(list(BAND_LEVELS).index(band_level)), f"l'élastique {BAND_LEVELS[band_level]}")
+    if kind in ("dumbbell", "kettlebell") and load_kg and load_kg > 0:
+        kilos = f"{load_kg:g}".replace(".", ",")
+        return LoadItem(kind, float(load_kg), f"les haltères de {kilos} kg" if kind == "dumbbell" else f"la kettlebell de {kilos} kg")
+    return None
+
+
+# « Charge maison » ne se coche pas : sans haltères ni kettlebell, un exercice chargé se fait
+# d'office avec un pack d'eau ou un sac à dos, et sa version sans charge reste proposée.
+OWNABLE_EQUIPMENT: dict[str, str] = {key: label for key, label in EQUIPMENT.items() if key != "home"}
 
 JOINTS: dict[str, str] = {
     "knee": "Genou",
@@ -104,9 +131,17 @@ class Exercise:
 
     def available_with(self, owned: frozenset[str]) -> bool:
         """Faisable avec ce matériel (vide = rien à la maison)."""
-        if not self.equipment or "gym" in owned:
+        if not self.equipment or "gym" in owned or "home" in self.equipment:
             return True
         return any(item in owned for item in self.equipment)
+
+    def home_load(self, owned: frozenset[str]) -> str | None:
+        """Charge à prendre à la maison quand l'athlète n'a ni haltères ni kettlebell (sinon None)."""
+        if "home" not in self.equipment or "gym" in owned:
+            return None
+        if any(item in owned for item in self.equipment if item != "home"):
+            return None
+        return HOME_LOADS.get(self.name, "un pack de 6 bouteilles d'eau")
 
 
 def _e(name: str, pattern: str, muscles: dict[str, float], level: int, **extra) -> Exercise:
@@ -333,6 +368,38 @@ EXERCISES: tuple[Exercise, ...] = (
 
 CATALOG: dict[str, Exercise] = {exercise.name: exercise for exercise in EXERCISES}
 
+# Charge maison de chaque exercice chargé : ce qu'on a sous la main, tenu comme il faut.
+HOME_LOADS: dict[str, str] = {
+    "Squat gobelet": "un pack de 6 bouteilles d'eau contre la poitrine",
+    "Squat sumo chargé": "un pack de 6 bouteilles d'eau entre les jambes",
+    "Squat bulgare chargé": "un sac à dos chargé",
+    "Fentes marchées chargées": "un sac à dos chargé",
+    "Step-up chargé": "un sac à dos chargé",
+    "Soulevé de terre roumain": "un pack de 6 bouteilles d'eau",
+    "Soulevé de terre roumain unipodal": "une bouteille d'eau de 1,5 L dans chaque main",
+    "Mollets lestés": "un sac à dos chargé",
+    "Mollets assis lestés (soléaire)": "un pack de 6 bouteilles d'eau sur les genoux",
+    "Développé couché au sol": "une bouteille d'eau de 1,5 L dans chaque main",
+    "Rowing haltère unilatéral": "un pack de 6 bouteilles d'eau",
+    "Squat goblet + développé": "une bouteille d'eau de 1,5 L dans chaque main",
+}
+
+# Version sans aucun matériel d'un exercice chargé : premier choix de « Remplacer ».
+BODYWEIGHT_SWAPS: dict[str, str] = {
+    "Squat gobelet": "Squat au poids du corps",
+    "Squat sumo chargé": "Squat au poids du corps",
+    "Squat bulgare chargé": "Squat bulgare",
+    "Fentes marchées chargées": "Fentes arrière",
+    "Step-up chargé": "Montées sur banc (step-up)",
+    "Soulevé de terre roumain": "Good morning",
+    "Soulevé de terre roumain unipodal": "Soulevé de terre unipodal",
+    "Mollets lestés": "Mollets sur marche",
+    "Mollets assis lestés (soléaire)": "Mollets sur marche",
+    "Développé couché au sol": "Pompes (sur les genoux si besoin)",
+    "Rowing haltère unilatéral": "Rowing inversé sous une table",
+    "Squat goblet + développé": "Squat au poids du corps",
+}
+
 
 def exercise_for(name: str) -> Exercise | None:
     return CATALOG.get(name.strip())
@@ -340,4 +407,4 @@ def exercise_for(name: str) -> Exercise | None:
 
 def owned_equipment(values: list[str] | None) -> frozenset[str]:
     """Matériel du profil, débarrassé des valeurs inconnues."""
-    return frozenset(value for value in (values or []) if value in EQUIPMENT)
+    return frozenset(value for value in (values or []) if value in OWNABLE_EQUIPMENT)

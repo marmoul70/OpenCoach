@@ -7,6 +7,7 @@
 import type { AthleteEquipment } from '../../core/profile/types'
 import type { GearItem } from '../../core/equipment/gearApi'
 import type { BudgetKind } from '../../core/budget/budgetStore'
+import { loadText } from './strengthLoad'
 
 export type ItemType = 'shoe' | 'bike' | 'watch' | 'gear'
 export type WearStatus = 'ok' | 'warning' | 'critical'
@@ -37,7 +38,7 @@ const WORN = new Set(['tshirt', 'shorts', 'tights', 'socks', 'underwear', 'jacke
 const CARRIED = new Set(['poles', 'hydration_vest', 'flasks', 'headlamp', 'survival_blanket', 'whistle', 'cup', 'race_belt', 'microspikes', 'first_aid'])
 
 // Matériel de renfo : le coach s'en sert pour composer les séances (`STRENGTH_GEAR`).
-export const STRENGTH_GEAR = new Set(['strength_band', 'dumbbell', 'kettlebell', 'pullup_bar', 'gym_membership', 'home_load', 'exercise_mat'])
+export const STRENGTH_GEAR = new Set(['strength_band', 'dumbbell', 'kettlebell', 'pullup_bar', 'gym_membership', 'exercise_mat'])
 
 function gearUsage(category: string): Usage {
   if (STRENGTH_GEAR.has(category)) return 'strength'
@@ -65,6 +66,10 @@ export interface InventoryRow {
   notes: string
   /** Pointure ou taille, vide si inconnue. */
   size: string
+  /** Renfo : poids ou résistance (« 8 kg », « Résistance forte »), et les valeurs brutes. */
+  load?: string
+  loadKg?: number | null
+  bandLevel?: string
   /** Kilométrage et seuils (chaussures, vélos). */
   distanceKm: number | null
   limitKm: number | null
@@ -116,6 +121,7 @@ export function buildInventory(equipment: AthleteEquipment, gear: GearItem[]): I
     rows.push({
       key: `gear-${item.id}`, type: 'gear', id: item.id, brand: item.brand ?? '', name: item.name,
       category: item.category_label, categoryKey: item.category, usage: gearUsage(item.category), active: item.active, preferred: false, notes: item.notes ?? '', size: item.size ?? '',
+      load: loadText(item.category, item.load_kg, item.band_level), loadKg: item.load_kg ?? null, bandLevel: item.band_level ?? '',
       distanceKm: null, limitKm: null, limitLabel: null, wear: null, status: 'ok', budgetKind: 'gear',
     })
   }

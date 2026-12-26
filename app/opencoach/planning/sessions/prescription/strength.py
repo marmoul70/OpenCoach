@@ -288,6 +288,9 @@ def _generated_exercises(
         mastered=frozenset() if maintenance else context.mastered,
         no_impact=maintenance,
         prefer_tags=context.prefer_tags,
+        effort=min(context.effort, 0) if maintenance else context.effort,
+        eased=context.eased,
+        loads=context.loads,
         max_exercises=_MAX_EXERCISES,
         seed=phase_week_index,
     ))

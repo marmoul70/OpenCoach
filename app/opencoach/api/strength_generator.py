@@ -61,7 +61,8 @@ class AlternativesPayload(GeneratePayload):
 class PlannedExercise(BaseModel):
     name: str = Field(max_length=120)
     sets: int = Field(ge=1, le=10)
-    reps: str = Field(max_length=40)
+    # « 10 par jambe », « 30 s », « 10 · avec un pack de 6 bouteilles d'eau ».
+    reps: str = Field(max_length=100)
 
 
 class SchedulePayload(BaseModel):
@@ -80,12 +81,17 @@ def _request(db: Session, athlete_profile_id: UUID, payload: GeneratePayload) ->
         raise HTTPException(status_code=404, detail="Profil introuvable.")
     preferences = preference_map(db, athlete_profile_id)
     today = _today()
+    effort, harder, eased = strength_sessions.feeling_adjustment(strength_sessions.last_feeling(db, athlete_profile_id, today))
     return GenerationRequest(
+        effort=effort,
+        mastered=harder,
+        eased=eased,
         minutes=payload.minutes,
         zones=tuple(payload.zones),
         goal=payload.goal,
         level=payload.level,
         equipment=strength_equipment.owned(db, athlete_profile_id),
+        loads=strength_equipment.loads(db, athlete_profile_id),
         favorites=frozenset(name for name, value in preferences.items() if value == "favorite"),
         avoided=frozenset(name for name, value in preferences.items() if value == "avoid"),
         sore_joints=strength_sessions.sore_joints(db, athlete_profile_id, today),
@@ -270,6 +276,35 @@ def post_done(
     except strength_sessions.StrengthSessionError as exc:
         raise _bad_request(exc) from exc
     return {"done_on": log.done_on.isoformat()}
+
+
+class FeelingPayload(BaseModel):
+    title: str = Field(max_length=120)
+    feeling: str = Field(pattern="^(easy|good|hard)$")
+    exercises: list[str] = Field(default_factory=list, max_length=12)
+
+
+_FEELING_NOTES = {
+    "easy": "Noté : la prochaine séance sera un peu plus dure (versions plus dures, un peu plus de répétitions).",
+    "good": "Noté : on garde ce rythme, la progression continue normalement.",
+    "hard": "Noté : la prochaine séance sera un peu plus facile (versions plus faciles, un peu moins de répétitions).",
+}
+
+
+@router.post("/feeling", status_code=201)
+def post_feeling(
+    payload: FeelingPayload,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Ressenti de fin de séance guidée (renfo du Plan ou à la carte) : règle la prochaine séance créée."""
+
+    try:
+        row = strength_sessions.record_feeling(db, athlete_profile_id, _today(), payload.title, payload.feeling, payload.exercises)
+    except strength_sessions.StrengthSessionError as exc:
+        raise _bad_request(exc) from exc
+    db.commit()
+    return {"feeling": row.feeling, "note": _FEELING_NOTES[row.feeling]}
 
 
 @router.get("/overview")

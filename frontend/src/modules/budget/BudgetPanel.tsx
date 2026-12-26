@@ -69,7 +69,7 @@ const TYPES: TypeChoice[] = [
 
 // Mêmes clés que le backend (equipment/gear_catalog.py).
 const CLOTHING = ['tshirt', 'shorts', 'tights', 'socks', 'underwear', 'jacket', 'waterproof_jacket', 'waterproof_pants', 'warm_layer', 'gloves_hat', 'cap_sunglasses', 'gaiters']
-const STRENGTH_GEAR = new Set(['strength_band', 'dumbbell', 'kettlebell', 'pullup_bar', 'gym_membership', 'home_load', 'exercise_mat'])
+const STRENGTH_GEAR = new Set(['strength_band', 'dumbbell', 'kettlebell', 'pullup_bar', 'gym_membership', 'exercise_mat'])
 const SHOE_TYPES = [{ key: 'trail', label: 'Trail' }, { key: 'road', label: 'Route' }, { key: 'mixed', label: 'Mixte' }]
 const BIKE_TYPES = [{ key: 'road', label: 'Route' }, { key: 'gravel', label: 'Gravel' }, { key: 'mtb', label: 'VTT' }, { key: 'indoor', label: 'Home trainer' }]
 const PRODUCT_TYPES = [

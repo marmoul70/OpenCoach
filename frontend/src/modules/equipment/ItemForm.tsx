@@ -8,6 +8,8 @@ import { useState } from 'react'
 
 import type { EntryFields } from '../../core/budget/budgetStore'
 import type { GearCategory } from '../../core/equipment/gearApi'
+import { LoadFields } from './LoadFields'
+import { loadField } from './strengthLoad'
 import { emptyPurchase, purchaseToFields } from '../budget/purchase'
 import { PurchaseFields } from '../budget/PurchaseFields'
 import { FIELD, LABEL, PRIMARY, QUIET } from '../budget/styles'
@@ -126,7 +128,15 @@ export function ItemForm({
           </>
         )}
 
-        {(draft.type === 'shoe' || draft.type === 'gear') && (
+        {draft.type === 'gear' && (
+          <LoadFields
+            category={draft.category} kg={draft.loadKg ?? ''} band={draft.bandLevel ?? ''}
+            onKg={loadKg => setDraft({ ...draft, loadKg })} onBand={bandLevel => setDraft({ ...draft, bandLevel })}
+            labelClass={LABEL} fieldClass={FIELD}
+          />
+        )}
+
+        {(draft.type === 'shoe' || (draft.type === 'gear' && loadField(draft.category) === null)) && (
           <label className={LABEL}>
             {draft.type === 'shoe' ? 'Pointure (facultatif)' : 'Taille (facultatif)'}
             <input className={`${FIELD} mt-1`} value={draft.size} maxLength={draft.type === 'shoe' ? 12 : 20} placeholder={draft.type === 'shoe' ? 'Ex. 44 ⅔' : 'Ex. M, 38, 10 L'} onChange={event => setDraft({ ...draft, size: event.target.value })} />

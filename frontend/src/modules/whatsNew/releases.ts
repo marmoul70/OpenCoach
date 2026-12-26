@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.118.0',
+    date: '2026-12-26',
+    title: 'Ton renfo s’ajuste à toi',
+    items: [
+      'Sans haltères, le coach écrit la charge maison dans la séance (pack d’eau, sac à dos) et propose la version sans charge en remplacement ; à la fin, dis si c’était trop facile ou trop dur.',
+      'Note le poids de tes haltères et la résistance de tes élastiques : le coach te dit lequel prendre. Depuis la page Renfo, ton matériel et son prix rejoignent Matériel et Budget.',
+    ],
+  },
+  {
     version: '1.117.0',
     date: '2026-12-26',
     title: '25 nouveaux exercices de renfo',

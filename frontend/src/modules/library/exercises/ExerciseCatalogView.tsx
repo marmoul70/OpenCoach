@@ -55,7 +55,7 @@ export function ExerciseCatalogView({ preferences, onPreference }: {
   if (!catalog) return <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>
   const { labels } = catalog
   const openedExercise = opened ? byName.get(opened) : undefined
-  const ownedText = owned.length === 0 ? 'Rien : séances au poids du corps' : owned.map(key => labels.equipment[key] ?? key).join(', ')
+  const ownedText = owned.length === 0 ? 'Rien : poids du corps et charge maison (pack d’eau, sac à dos)' : owned.map(key => labels.equipment[key] ?? key).join(', ')
 
   async function saveOwned(next: string[]) {
     const saved = await saveStrengthEquipment(next)

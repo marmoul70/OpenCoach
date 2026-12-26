@@ -49,3 +49,21 @@ class StrengthLog(Base):
     title: Mapped[str] = mapped_column(String(120), nullable=False)
     exercises: Mapped[list] = mapped_column(JSON, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)
+
+
+class StrengthFeeling(Base):
+    """Ressenti de fin de séance de renfo (trop facile, juste bien, trop dur) : règle la suivante."""
+
+    __tablename__ = "strength_feelings"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    athlete_profile_id: Mapped[UUID] = mapped_column(
+        ForeignKey("athlete_profiles.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    done_on: Mapped[Date] = mapped_column(SqlDate, nullable=False)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    # easy, good ou hard.
+    feeling: Mapped[str] = mapped_column(String(10), nullable=False)
+    # Noms des exercices de la séance (catalogue).
+    exercises: Mapped[list] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)

@@ -208,4 +208,15 @@ def _starting_test(
                 test=key, title=field_test(key).title, day=chosen.day,
                 replaces_session_id=chosen.easy_session_id, why=why, last_tested=None,
             )
+    if key == HALF_COOPER:
+        # Sorties faites mais aucun jour possible (fin de semaine, semaine suivante
+        # pas encore prête) : la carte reste, au lieu de disparaître sans rien dire.
+        return TestSuggestion(
+            test=key, title=field_test(key).title, day=None, replaces_session_id=None,
+            why=(
+                "Plus de jour adapté cette semaine : je te le place dans ta semaine prochaine, "
+                "prête dimanche soir. En 6 minutes, il donne ta VMA et ta FC max."
+            ),
+            last_tested=None, runs_done=starting.runs_since_start, runs_needed=PREPARATION_RUNS,
+        )
     return None

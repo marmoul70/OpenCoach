@@ -53,6 +53,21 @@ def test_apres_deux_sorties_le_demi_cooper_sans_semaine_allegee():
     assert suggestion.replaces_session_id == "easy-1"
 
 
+def test_sorties_faites_sans_jour_libre_la_carte_reste():
+    # Compte créé un samedi : seule la sortie longue reste, semaine suivante pas prête.
+    saturday = MONDAY + timedelta(days=5)
+    suggestion = suggest_test(
+        today=saturday,
+        weeks=(_week(),),
+        last_vma_test=None,
+        last_threshold_test=None,
+        starting=StartingState(programme_start=MONDAY, runs_since_start=5),
+    )
+    assert suggestion.test == HALF_COOPER
+    assert suggestion.day is None
+    assert "semaine prochaine" in suggestion.why
+
+
 def test_le_seuil_dix_jours_apres_la_vma():
     suggestion = _suggest(MONDAY, runs=5, last_vma=MONDAY - timedelta(days=3))
     assert suggestion.test == THRESHOLD_30

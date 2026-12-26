@@ -33,7 +33,8 @@ export function isWaiting(suggestion: TestSuggestion): boolean {
 export function preparationLine(suggestion: TestSuggestion): string {
   const done = suggestion.runs_done ?? 0
   const needed = suggestion.runs_needed ?? 2
-  return `Sorties de préparation : ${Math.min(done, needed)} sur ${needed}.`
+  if (done >= needed) return 'Sorties de préparation faites.'
+  return `Sorties de préparation : ${done} sur ${needed}.`
 }
 
 export function placementLine(suggestion: TestSuggestion): string {

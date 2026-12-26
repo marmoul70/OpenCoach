@@ -25,6 +25,7 @@ describe('proposition de test', () => {
     const waiting = { ...SUGGESTION, date: null, replaces_session_id: null, runs_done: 1, runs_needed: 2 }
     expect(isWaiting(waiting)).toBe(true)
     expect(placementLine(waiting)).toBe('Sorties de préparation : 1 sur 2.')
+    expect(placementLine({ ...waiting, runs_done: 5 })).toBe('Sorties de préparation faites.')
     expect(isWaiting(SUGGESTION)).toBe(false)
   })
 })

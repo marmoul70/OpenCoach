@@ -40,6 +40,7 @@ from .invitation import Invitation, InvitationRequest
 from .monitoring_settings import MonitoringSettings
 from .legal_settings import LegalSettings
 from .reminder import Reminder
+from .feedback_message import FeedbackMessage
 
 __all__ = [
     "Invitation",
@@ -47,6 +48,7 @@ __all__ = [
     "MonitoringSettings",
     "LegalSettings",
     "Reminder",
+    "FeedbackMessage",
     "CalendarFeed",
     "RouteShare",
     "CoachAISettings",

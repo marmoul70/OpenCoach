@@ -13,6 +13,7 @@ import {
   ListChecks,
   Mail,
   MailPlus,
+  MessagesSquare,
   Radar,
   Scale,
   ScrollText,
@@ -31,23 +32,25 @@ import { TasksSection } from '../settings/TasksSection'
 import { JournalSection } from './JournalSection'
 import { HealthSection } from './HealthSection'
 import { MailSection } from './MailSection'
+import { FeedbackSection } from './FeedbackSection'
 import { LegalSection } from './LegalSection'
 import { MonitoringSection } from './MonitoringSection'
 import { TunnelSection } from './TunnelSection'
 import { InvitationsSection } from '../invitations/InvitationsSection'
 
 
-type AdminSection = 'accounts' | 'invitations' | 'mail' | 'legal' | 'health' | 'tasks' | 'journal' | 'monitoring' | 'backup' | 'tunnel'
+type AdminSection = 'accounts' | 'invitations' | 'messages' | 'mail' | 'legal' | 'health' | 'tasks' | 'journal' | 'monitoring' | 'backup' | 'tunnel'
 
 const HEADING = {
   eyebrow: 'Instance OpenCoach',
   title: 'Administration',
-  description: 'Comptes, invitations, e-mails, confidentialité, santé du serveur, tâches automatiques, journal, surveillance, sauvegardes et accès internet : réservé aux administrateurs.',
+  description: 'Comptes, invitations, messages des athlètes, e-mails, confidentialité, santé du serveur, tâches automatiques, journal, surveillance, sauvegardes et accès internet : réservé aux administrateurs.',
 }
 
 const SECTIONS: HubSection<AdminSection>[] = [
   { id: 'accounts', label: 'Comptes', description: 'Créer, désactiver les comptes, redéfinir un PIN et choisir les administrateurs.', group: 'Utilisateurs', icon: Users },
   { id: 'invitations', label: 'Invitations', description: 'Demandes reçues depuis la page de connexion et invitations à envoyer.', group: 'Utilisateurs', icon: MailPlus },
+  { id: 'messages', label: 'Messages', description: 'Problèmes et idées envoyés par les athlètes, et tes réponses.', group: 'Utilisateurs', icon: MessagesSquare },
   { id: 'mail', label: 'E-mail', description: 'Serveur d’envoi des e-mails et test.', group: 'Utilisateurs', icon: Mail },
   { id: 'legal', label: 'Confidentialité', description: 'Responsable des données, textes publics et registre des traitements.', group: 'Utilisateurs', icon: Scale },
   { id: 'health', label: 'Santé du serveur', description: 'Disque, mémoire, sauvegardes, synchros et services en un coup d’œil.', group: 'Suivi', icon: HeartPulse },
@@ -78,6 +81,7 @@ export function AdminPage() {
         renderSection={id => {
           switch (id) {
             case 'invitations': return <InvitationsSection />
+            case 'messages': return <FeedbackSection />
             case 'mail': return <MailSection />
             case 'health': return <HealthSection />
             case 'tasks': return <TasksSection />

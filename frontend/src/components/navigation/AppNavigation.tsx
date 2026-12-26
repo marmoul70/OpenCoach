@@ -26,6 +26,7 @@ import {
 import {
   ChevronRight,
   LogOut,
+  MessageSquareWarning,
   Monitor,
   Moon,
   Sun,
@@ -77,6 +78,7 @@ import {
 import { CoachIaHeaderButton } from '../../modules/coachIa/CoachIaLauncher'
 import { SearchHeaderButton } from '../../modules/search/SearchHeaderButton'
 import { InstallCard } from '../../modules/pwa/InstallCard'
+import { openFeedback } from '../../modules/feedback/feedbackApi'
 
 
 export type NavigationPage = Page
@@ -447,6 +449,21 @@ export function AppNavigation({
               />
             ))}
           </PanelGroup>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAccountOpen(false)
+              openFeedback()
+            }}
+            className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-left transition-colors hover:bg-[var(--oc-surface-hover)]"
+          >
+            <MessageSquareWarning className="h-5 w-5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold text-[var(--oc-text)]">Signaler un problème ou une idée</span>
+              <span className="block text-[13px] text-[var(--oc-muted)]">Écris à l’administrateur, il te répond ici.</span>
+            </span>
+          </button>
 
           <InstallCard />
 

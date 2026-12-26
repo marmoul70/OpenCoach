@@ -455,7 +455,7 @@ function App() {
             <p className="mt-1 text-sm">
               {error}
             </p>
-            <p className="mt-2 text-xs opacity-70">
+            <p className="mt-2 text-[13px] opacity-80">
               Réessaie dans quelques instants.
             </p>
           </div>

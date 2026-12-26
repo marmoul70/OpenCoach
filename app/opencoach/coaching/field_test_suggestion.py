@@ -59,12 +59,12 @@ def _near_race(day: date, races: tuple[date, ...]) -> bool:
     return any(-RACE_AFTER_DAYS <= (race - day).days <= RACE_BEFORE_DAYS for race in races)
 
 
-def _choose_day(week: PlannedWeek, today: date, races: tuple[date, ...]) -> PlannedDay | None:
-    by_day = {item.day: item for item in week.days}
+_HEAVY = {"quality", "long", "test"}
 
+
+def _choose_day(week: PlannedWeek, today: date, races: tuple[date, ...], heavy_days: frozenset[date]) -> PlannedDay | None:
     def heavy(day: date) -> bool:
-        item = by_day.get(day)
-        return item is not None and any(load in {"quality", "long", "test"} for load in item.loads)
+        return day in heavy_days
 
     free, easy = [], []
     for item in week.days:
@@ -88,6 +88,7 @@ def suggest_test(
     last_vma_test: date | None,
     last_threshold_test: date | None,
     race_dates: tuple[date, ...] = (),
+    heavy_days: frozenset[date] = frozenset(),
 ) -> TestSuggestion | None:
     """Le test à proposer cette semaine ou la suivante, ou None."""
 
@@ -101,10 +102,13 @@ def suggest_test(
     else:
         key, last = THRESHOLD_30, last_threshold_test
 
+    # Jours durs de toutes les semaines, plus ceux donnés hors de la période
+    # (la sortie longue du dimanche d'avant compte pour le lundi).
+    heavy_days = heavy_days | {item.day for week in weeks for item in week.days if _HEAVY & set(item.loads)}
     for week in sorted(weeks, key=lambda item: item.week_start):
         if week.week_type not in LIGHT_WEEK_TYPES or week.phase in NO_TEST_PHASES:
             continue
-        chosen = _choose_day(week, today, race_dates)
+        chosen = _choose_day(week, today, race_dates, heavy_days)
         if chosen is None:
             continue
         test = field_test(key)

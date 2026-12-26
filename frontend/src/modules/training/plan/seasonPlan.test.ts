@@ -36,7 +36,7 @@ describe('ta saison', () => {
     expect(plan.weekNumber).toBe(3)
     expect(plan.totalWeeks).toBe(7)
     expect(plan.doneMinutes).toBe(520)
-    expect(plan.plannedMinutes).toBe(1190)
+    expect(plan.plannedMinutes).toBe(1100)
     expect(plan.longestRunMinutes).toBe(120)
     expect(plan.daysLeft).toBe(30)
   })

@@ -43,6 +43,10 @@ def test_filet_general():
         assert limiter.check("a", "GET", "/api/activities") is None
     refusal = limiter.check("a", "GET", "/api/races")
     assert refusal is not None and refusal.rule.name == "général"
+    # La session et les conditions passent toujours : l'application reste ouverte.
+    for path in ("/api/auth/session", "/api/auth/setup-status", "/api/account/terms", "/api/health"):
+        assert limiter.check("a", "GET", path) is None, path
+    assert limiter.check("a", "GET", "/api/auth/sessions") is not None
 
 
 def test_les_regles_reconnaissent_leurs_routes():

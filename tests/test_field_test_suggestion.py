@@ -75,3 +75,13 @@ def test_jours_bloques_et_passes_ignores():
     suggestion = suggest_test(today=MONDAY, weeks=(week,), last_vma_test=None, last_threshold_test=None)
     # Lundi passé (aujourd'hui), mardi bloqué, mercredi veille de la qualité, vendredi veille de la longue.
     assert suggestion is None
+
+
+def test_pas_le_lendemain_de_la_sortie_longue_d_avant():
+    week = _week({3: ("quality",), 6: ("long",)})
+    suggestion = suggest_test(
+        today=MONDAY - timedelta(days=1), weeks=(week,), last_vma_test=None, last_threshold_test=None,
+        heavy_days=frozenset({MONDAY - timedelta(days=1)}),
+    )
+    # Lundi : lendemain de la longue ; mardi est libre et loin des séances dures.
+    assert suggestion.day == MONDAY + timedelta(days=1)

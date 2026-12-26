@@ -63,9 +63,16 @@ RULES: tuple[Rule, ...] = (
     # Code PIN demandé : pas d'essais en rafale.
     _rule("suppression", "POST", r"^/api/account/delete$", 10, HOUR, "Trop d'essais de code PIN"),
     _rule("CoachIA", "POST", r"^/api/coach-ai/chat$", 120, HOUR, "Trop de messages à CoachIA"),
-    # Filet général : une page ouvre une dizaine de requêtes, 1 500 en 5 min
-    # n'arrivent qu'avec un appareil qui boucle.
-    _rule("général", "GET POST PUT PATCH DELETE", r"^/api/", 1500, 5 * MINUTE, "Trop de requêtes"),
+    # Filet général : une page ouvre une trentaine de requêtes ; 1 500 en 5 min
+    # étaient atteintes en parcourant vite une cinquantaine de pages (audit du
+    # 2026-12-26). 6 000 n'arrivent qu'avec un appareil qui boucle. La session,
+    # l'installation et les conditions n'y sont pas comptées : bloquées,
+    # l'application entière afficherait « Impossible de charger OpenCoach » au
+    # lieu du simple message « Doucement ».
+    _rule(
+        "général", "GET POST PUT PATCH DELETE",
+        r"^/api/(?!auth/session$|auth/setup-status$|account/terms$|health)", 6000, 5 * MINUTE, "Trop de requêtes",
+    ),
 )
 
 

@@ -22,7 +22,8 @@ from opencoach.coaching.monthly_summary import FinishedRace
 from opencoach.services.monthly_summary import _activities, _minutes, _month_bounds, _previous, _running
 from opencoach.services.training_trends import RUNNING_SPORT_TYPES
 
-_NOT_PROGRAMME = {"supplementary", "rest"}
+# Ni repos, ni séance en plus, ni test de terrain (ajouté par l'athlète).
+_NOT_PROGRAMME = {"supplementary", "rest", "physiological_test"}
 _MISSED = {"skipped", "missed"}
 ATHLETE_TIMEZONE = ZoneInfo("Europe/Paris")
 

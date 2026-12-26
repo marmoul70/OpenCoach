@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.122.0',
+    date: '2026-12-26',
+    title: 'Ton renfo de la semaine',
+    items: [
+      'Sur la page Renfo, « Cette semaine » montre chaque séance : à faire, ou faite avec la sortie de ta montre.',
+      'Une séance faite se partage en image, avec les muscles travaillés.',
+    ],
+  },
+  {
     version: '1.121.0',
     date: '2026-12-26',
     title: 'Un menu sans défilement',

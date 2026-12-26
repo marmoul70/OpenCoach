@@ -312,10 +312,10 @@ def get_overview(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Page Renfo : séances faites (programme, en plus, à la carte), à venir et régularité."""
+    """Page Renfo : séances faites (programme, en plus, à la carte), renfo de la semaine et régularité."""
 
     data = strength_page.overview(db, athlete_profile_id, _today())
-    for item in data["history"] + data["upcoming"]:
+    for item in data["history"] + data["week"]:
         exercises = [StrengthExercise(name=e["name"], sets=e["sets"], reps=e["reps"]) for e in item["exercises"]]
         item["exercises"] = [_exercise_payload(exercise) for exercise in exercises]
         item["warmup"] = strength_warmup_payload([exercise.name for exercise in exercises]) if exercises else []

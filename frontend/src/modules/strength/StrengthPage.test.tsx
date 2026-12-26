@@ -8,9 +8,12 @@ const OVERVIEW = {
     key: 'log:1', date: '2026-12-20', title: 'Jambes à la carte', kind: 'carte', session_id: null, minutes: 24, warmup: [],
     exercises: [{ name: 'Squat gobelet', sets: 3, reps: '10', how: 'Descends.', avoid: null }],
   }],
-  upcoming: [{
-    key: 'session:2', date: '2026-12-28', title: 'Renfo du programme', kind: 'programme', session_id: 's2', minutes: 20, warmup: [], exercises: [],
-  }],
+  week: [
+    { key: 'session:2', date: '2026-12-21', title: 'Renfo du lundi', kind: 'programme', session_id: 's2', minutes: 20, warmup: [], status: 'completed',
+      exercises: [{ name: 'Squat gobelet', sets: 3, reps: '10', how: 'Descends.', avoid: null }],
+      activity: { provider: 'coros', provider_activity_id: 'a1', name: 'Entraînement hybride', minutes: 31, average_heart_rate: 112, calories: 210 } },
+    { key: 'session:3', date: '2099-12-27', title: 'Renfo du dimanche', kind: 'programme', session_id: 's3', minutes: 20, warmup: [], exercises: [], status: 'planned', activity: null },
+  ],
   stats: { month: 1, last_30_days: 1, last_done_on: '2026-12-20', weeks: Array.from({ length: 8 }, (_, index) => ({ week_start: `w${index}`, count: index === 7 ? 1 : 0 })) },
 }
 
@@ -35,7 +38,12 @@ describe('StrengthPage', () => {
     mockFetch()
     render(<StrengthPage />)
     expect(await screen.findByText('Jambes à la carte')).toBeTruthy()
-    expect(screen.getByText('Renfo du programme')).toBeTruthy()
+    expect(screen.getByText('Renfo du dimanche')).toBeTruthy()
+    expect(screen.getByText('À faire')).toBeTruthy()
+    expect(screen.getByText('Faite')).toBeTruthy()
+    expect(screen.getByText('Entraînement hybride')).toBeTruthy()
+    expect(screen.getByText('1 sur 2 faite')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Partager l’image/ })).toBeTruthy()
     expect(screen.getByText(/1 en 30 jours/)).toBeTruthy()
     expect(screen.getByText('Décembre 2026')).toBeTruthy()
     expect(screen.getByText(/Crée une séance puis touche « Garder »/)).toBeTruthy()

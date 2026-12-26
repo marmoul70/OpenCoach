@@ -1677,6 +1677,10 @@ bash ./scripts/maintenance/shellcheck.sh
    (% de VMA) que l'envoi ignorait (étapes sans cible) : `_format_target` la transmet en « 6:51-7:28/km Pace » ; la sortie longue partait sans aucune
    cible même avec un profil cardio : chaque étape a la sienne (`_step_target_text`), échauffement et retour au calme reçoivent la cible facile de
    `recovery_intensity` (`_recovery_target_text`), aussi pour les séances continues. Test : `tests/test_intervals_workout_targets.py`.
+214. ✅ Séances fractionnées vers Intervals.icu (version 1.102.4, test demi-Cooper du compte d'essai parti en texte brut) : le moteur écrit
+   `work_structure.type = "intervals"`, l'envoi n'acceptait que `"repeats"` : toute séance de qualité et tout test partaient en une seule étape. Les deux
+   sont lus ; échauffement et retour au calme trouvés par `phase` des blocs, avec la cible facile ; répétitions guidées comme pour COROS
+   (`_work_target`, `watch_guidance`) : allure pour seuil 1, tempo, seuil, VMA, vitesse ; rien pour les séances au ressenti (tests, côtes, descentes).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

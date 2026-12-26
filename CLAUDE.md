@@ -1710,6 +1710,9 @@ bash ./scripts/maintenance/shellcheck.sh
    plafonnée à 85 min, footing de 90 min) : `_keep_long_run_longest` dans `planning/sessions/duration/allocator.py` arrête les séances support et
    endurance 10 min sous la sortie longue de la semaine (`LONG_RUN_MARGIN_MINUTES`), la semaine est un peu plus courte. Saison de référence route :
    une semaine allégée passe de 185 à 180 min. Rappelé dans « La méthode du coach ».
+221. ✅ Athlète sans montre ni course (version 1.104.4, serveur vide) : tout répond sans erreur. Textes rendus exacts : le footing ne promet plus
+   « l'allure indiquée » quand la VMA est inconnue (`catalog.py` : « zone 1-2, ou l'allure facile si elle est donnée ») ; « Crée ton programme »
+   (Pour bien démarrer, premier réglage) dit « dès cette semaine s'il y reste deux jours d'entraînement » (`week_to_create`, sinon la suivante).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

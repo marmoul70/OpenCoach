@@ -1762,6 +1762,16 @@ bash ./scripts/maintenance/shellcheck.sh
    `exerciseFilters.ts`, fiche `ExerciseSheet` en `PagePanel` : dessin, muscles, « Du plus facile au plus dur », souffle ; `EquipmentPanel`).
    **Nouvel exercice = fiche du catalogue + fiche d'exécution + souffle + règle de `muscleMap.ts` + dessin vérifié à l'œil.**
    Suite prévue : générateur et « Demander au coach » (2), « La composer moi-même » et « Mes séances » (3), renfo du programme par le générateur (4).
+230. ✅ Créer une séance de renfo (version 1.110.0, lot 2 de la refonte du renfo) : générateur déterministe `planning/sessions/exercises/generator.py`
+   (zones `full` / `legs` / `upper` / `core` combinables, objectifs `runner` / `strength` / `endurance` / `power`, niveau 1–3, 20 à 75 min). Chaque zone a
+   sa suite de mouvements (`_ZONE_SLOTS`) ; chaque case reçoit le meilleur exercice du catalogue (`allowed` : niveau, matériel, « à éviter », articulations
+   gênées, pas de sauts au niveau 1 ; `_score` : niveau, favoris, récents, objectif, équilibre des muscles, graine). Doses par objectif (`dose_for`),
+   durée tenue par `strength_minutes` (repos de 75 s de la séance guidée), gainage choisi au fil de la séance puis rangé à la fin. Gênes du Ressenti des
+   3 derniers jours → articulations (`sore_joints_from_areas`). `api/strength_generator.py` : `POST /api/coach/strength/generate` (`previous` + `seed` =
+   « Autre version »), `/alternatives` (même mouvement), `/schedule` (séance en plus `type="strength"`, exercices dans
+   `prescription.work_structure.description`, relus par `/guidance` donc séance guidée depuis sa page ; hors charge). Écran `library/builder/`
+   (`StrengthBuilderButton` sous les onglets de la Bibliothèque, demande gardée sur l'appareil, `builderRules.ts`). Suite : « La composer moi-même »
+   et « Mes séances » (3), renfo du programme par le générateur (4).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.110.0',
+    date: '2026-12-26',
+    title: 'Crée ta séance de renfo',
+    items: [
+      'Bibliothèque → « Créer une séance de renfo » : durée, zones, objectif, et le coach la compose avec ton matériel.',
+      'Remplace un exercice, demande une autre version, lance-la tout de suite ou ajoute-la à ton Plan.',
+    ],
+  },
+  {
     version: '1.109.0',
     date: '2026-12-26',
     title: 'Le catalogue des exercices',

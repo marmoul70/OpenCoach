@@ -56,6 +56,7 @@ import {
   MORE_SHAPE,
   TABS,
   type MenuItem,
+  sheetSpans,
 } from './menu'
 
 import {
@@ -408,11 +409,12 @@ export function AppNavigation({
                 <h3 className="mb-1.5 text-[13px] font-semibold text-[var(--oc-muted)]">
                   {group.title}
                 </h3>
-                <div className="grid grid-cols-3 gap-2">
-                  {items.map(item => (
+                <div className="grid grid-cols-6 gap-2">
+                  {items.map((item, position) => (
                     <MenuTile
                       key={item.page}
                       item={item}
+                      span={sheetSpans(items.length, index === 0)[position]}
                       badge={badges[item.page]}
                       active={activePage === item.page}
                       onClick={() => navigate(item.page)}
@@ -742,13 +744,18 @@ function TabBadge({ badge }: { badge: MenuBadge }) {
 }
 
 
+const SPAN_CLASS = { 2: 'col-span-2', 3: 'col-span-3', 6: 'col-span-6' } as const
+
 function MenuTile({
   item,
+  span,
   badge,
   active,
   onClick,
 }: {
   item: MenuItem
+  /** Colonnes occupées sur la grille de 6 du volet. */
+  span: 2 | 3 | 6
   badge?: MenuBadge
   active: boolean
   onClick: () => void
@@ -759,8 +766,9 @@ function MenuTile({
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
-      aria-label={badge ? `${item.label}, ${badge.description}` : undefined}
+      aria-label={badge?.alert ? `${item.label}, ${badge.description}` : undefined}
       className={[
+        SPAN_CLASS[span],
         'relative flex min-h-[70px] min-w-0 flex-col items-center justify-center gap-1 rounded-[16px] px-1.5 py-2 text-center transition-colors',
         active
           ? 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
@@ -771,17 +779,12 @@ function MenuTile({
       <span className="line-clamp-2 w-full break-words text-[13px] font-semibold leading-[16px] tracking-[-0.01em]">
         {item.label}
       </span>
-      {badge && (
+      {/* Alerte seulement, en simple point orange : les infos (J-42…) ne s'affichent pas ici. */}
+      {badge?.alert && (
         <span
-          className={[
-            'absolute right-1.5 top-1.5 rounded-full px-1.5 text-[13px] font-bold leading-[18px] tracking-[-0.02em] tabular-nums',
-            badge.alert
-              ? 'bg-[var(--oc-nav-alert)] text-[var(--oc-nav-alert-text)]'
-              : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]',
-          ].join(' ')}
-        >
-          {badge.text}
-        </span>
+          aria-hidden="true"
+          className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-[var(--oc-nav-alert)] shadow-[0_0_0_2px_var(--oc-surface-muted),0_0_8px_2px_color-mix(in_srgb,var(--oc-nav-alert)_70%,transparent)]"
+        />
       )}
     </button>
   )

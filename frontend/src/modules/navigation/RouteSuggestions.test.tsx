@@ -76,6 +76,15 @@ describe('RouteSuggestions', () => {
     expect(onChoose.mock.calls[0][0]).toMatchObject({ name: 'Sortie longue du 11 janvier', anchors: suggestion.anchors })
   })
 
+  it('remet les chiffres de la séance, même déjà choisie la fois d’avant', async () => {
+    window.localStorage.setItem('opencoach.navigation.suggest', JSON.stringify({ start: null, sessionId: 's1', distance: '5', gain: '20', tolerance: 15, surface: 'trail', jobId: null }))
+    vi.stubGlobal('fetch', vi.fn((url: string) => (url === '/api/routes/session-targets' ? json([target]) : json({}))))
+    show()
+    const distance = await screen.findByLabelText('Distance (km)') as HTMLInputElement
+    await waitFor(() => expect(distance.value).toBe('18,5'))
+    expect((screen.getByLabelText('Dénivelé D+ (m)') as HTMLInputElement).value).toBe('350')
+  })
+
   it('part d’un point touché sur la carte', async () => {
     const fetchMock = vi.fn((url: string, init?: RequestInit) => {
       if (url.endsWith('/session-targets')) return json([target])

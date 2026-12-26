@@ -1875,6 +1875,11 @@ bash ./scripts/maintenance/shellcheck.sh
    avec la sortie associée (`_activity_item` : nom, durée en mouvement, FC moyenne, calories ; jamais d'association automatique). Écran
    `strength/StrengthWeek.tsx`, règles pures `weekItems.ts` (« À faire », « Aujourd'hui », « Faite », « Pas faite » ; résumé = séries de la séance
    guidée gardées sur l'appareil, sinon toutes les séries prévues, durée de la montre), « Partager l'image » (`ShareSummaryButton`).
+243. ✅ Retouches (version 1.122.1, demandes de l'athlète) : volet « Plus » sur une grille de 6, lignes toujours pleines (`sheetSpans` de `menu.ts` :
+   tuiles de 2 ou de 3 colonnes, larges en haut du premier groupe et en bas des autres ; Renfo après Courses), **seules les alertes** y gardent un
+   point orange sans chiffre (plus de « J-42 »), page floutée derrière un volet du bas, en-tête du volet avec trait et croix dans un rond.
+   Bibliothèque, onglet Séances : la recherche montre aussi les exercices du catalogue (noms et autres noms). « Proposer un parcours » : les
+   chiffres de la séance remplacent toujours ceux de la fois d'avant (une recherche déjà lancée pour cette séance est gardée).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

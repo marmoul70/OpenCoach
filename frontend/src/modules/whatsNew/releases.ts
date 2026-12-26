@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.122.1',
+    date: '2026-12-27',
+    title: 'Menu plus clair et recherche des exercices',
+    items: [
+      'Le menu « Plus » remplit ses lignes et ne garde qu’un point orange pour ce qui demande ton attention.',
+      'Dans la Bibliothèque, chercher « traction » ou « pull-up » montre les exercices ; « Proposer un parcours » reprend toujours les chiffres de la séance.',
+    ],
+  },
+  {
     version: '1.122.0',
     date: '2026-12-26',
     title: 'Ton renfo de la semaine',

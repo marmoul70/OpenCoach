@@ -105,7 +105,12 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
       const params = new URLSearchParams(window.location.search)
       const wanted = items.find(item => item.session_id === params.get('for'))
       if (wanted) {
-        setForm(current => (current.sessionId === wanted.session_id ? current : withTarget(current, wanted)))
+        // Arrivée depuis une séance : ses chiffres, à jour. Une recherche déjà lancée pour cette
+        // même séance est gardée (retour sur la page) ; celle d'une autre séance est oubliée.
+        setForm(current => {
+          if (current.sessionId === wanted.session_id && current.jobId) return current
+          return { ...withTarget(current, wanted), jobId: null }
+        })
       }
     }).catch(() => { /* Sans séances, la saisie libre suffit. */ })
     return () => { active = false }
@@ -114,7 +119,10 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
   // Suit la recherche jusqu'à la fin, y compris après un retour sur la page.
   const { jobId } = form
   useEffect(() => {
-    if (!jobId) return
+    if (!jobId) {
+      setJob(null)
+      return
+    }
     let active = true
     let timer = 0
     const follow = async () => {

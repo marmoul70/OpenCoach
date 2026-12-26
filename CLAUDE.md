@@ -1780,6 +1780,17 @@ bash ./scripts/maintenance/shellcheck.sh
    `strength_logs`, `POST /api/coach/strength/done`) ; ces exercices et ceux du renfo du Plan fait sur 21 jours sont moins proposés par le générateur
    (`services/strength_sessions.recent_exercise_names`). Migration `d8f0a2b4c6e9` ; routes `GET/POST /api/coach/strength/mine`,
    `PUT/DELETE /api/coach/strength/mine/{saved_id}`. **Hors charge, hors programme.** Suite : renfo du programme par le générateur (4).
+232. ✅ Renfo du programme par le générateur (version 1.112.0, lot 4 de la refonte du renfo) : `build_strength_exercises` appelle d'abord
+   `_generated_exercises` (`prescription/strength.py`) ; les séances fixes ne restent qu'en secours (pas de contexte : saisons de référence, tests).
+   Contexte `StrengthContext` (`VariantPreferences.strength`, posé par `load_variant_preferences` via `strength_sessions.strength_context`) : matériel du
+   profil, exercices récents (séances à la carte et renfo du Plan faits sur 21 jours, **renfo du Plan prévu sur 14 jours même pas fait** :
+   `planned_exercise_names`), exercices maîtrisés (faits 2 fois en 6 semaines → version `harder`, permise un niveau au-dessus), gênes du Ressenti
+   (3 jours), niveau (séances de renfo faites sur 10 semaines : < 4 = 1, < 12 = 2, sinon 3), course principale qui descend (≥ 20 m D+/km →
+   `prefer_tags` excentrique / trail). Objectif selon la phase (`_GOAL_BY_LEVEL` : général, force, explosivité des jambes en spécifique, entretien
+   sans sauts ni progression), zones selon le stimulus (`core_session_focus` pour le tronc), 5 exercices au plus, graine = semaine de la phase.
+   Générateur dès 15 min (`MIN_MINUTES`, plancher du renfo du programme). **Bogue corrigé** : `variant_preferences or VariantPreferences()`
+   (`generation/service.py`, `session_swap.py`) jetait les préférences d'un athlète sans favori ni « à éviter » (`__bool__` faux) : séances
+   réellement faites, vitesse des sorties longues et contexte du renfo n'étaient pas lus pour lui. Toujours `is not None`.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

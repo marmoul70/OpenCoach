@@ -24,6 +24,20 @@ def normalize_name(name: str) -> str:
 
 
 @dataclass(frozen=True, slots=True)
+class StrengthContext:
+    """Ce que le générateur de renfo doit savoir de l'athlète (génération réelle seulement)."""
+
+    equipment: frozenset[str] = frozenset()
+    # Exercices faits ces trois dernières semaines (moins proposés), et deux fois ou plus (version plus dure).
+    recent: frozenset[str] = frozenset()
+    mastered: frozenset[str] = frozenset()
+    sore_joints: frozenset[str] = frozenset()
+    # 1 à 3, d'après les séances de renfo faites sur 10 semaines.
+    level: int = 1
+    prefer_tags: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True, slots=True)
 class VariantPreferences:
     favorites: frozenset[str] = field(default_factory=frozenset)
     avoided: frozenset[str] = field(default_factory=frozenset)
@@ -33,6 +47,8 @@ class VariantPreferences:
     week_formats: frozenset[int] = field(default_factory=frozenset)
     # Vitesse habituelle de l'athlète en sortie longue (km-effort/h).
     long_run_speed_kmh: float | None = None
+    # Renfo créé par le générateur ; None : séances fixes (bibliothèque, essais).
+    strength: StrengthContext | None = field(default=None, hash=False)
 
     @classmethod
     def of(cls, favorites=(), avoided=(), recent_sessions=None) -> "VariantPreferences":

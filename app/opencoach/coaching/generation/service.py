@@ -181,7 +181,7 @@ class WeeklyTrainingGenerationService:
                     is TrainingStimulus.LONG_ENDURANCE
                 ),
                 variant_preferences=replace(
-                    variant_preferences or VariantPreferences(),
+                    variant_preferences if variant_preferences is not None else VariantPreferences(),
                     week_formats=week_formats,
                 ),
             )

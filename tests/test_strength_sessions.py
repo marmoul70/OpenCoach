@@ -101,3 +101,22 @@ def test_exercices_bornes():
     assert cleaned == [{"name": "Pompes", "sets": 10, "reps": "10"}]
     with pytest.raises(strength_sessions.StrengthSessionError):
         strength_sessions.clean_exercises([])
+
+
+def test_seances_du_plan_prevues_comptent_pour_la_rotation(setup):
+    from opencoach.database.models import TrainingSession
+
+    _, engine, profile_id = setup
+    today = datetime.now(ZoneInfo("Europe/Paris")).date()
+    with Session(engine) as db:
+        for offset, name, status in ((-3, "Squat gobelet", "planned"), (-20, "Pompes", "planned"), (2, "Gainage planche", "planned")):
+            description = f"Exercices : 1) {name} 3 × 10."
+            db.add(TrainingSession(
+                athlete_profile_id=profile_id, date=today + timedelta(days=offset), type="strength_lower_body",
+                sport_type="strength", title="Renfo", description=description, duration_minutes=30, status=status,
+                prescription={"work_structure": {"description": description}},
+            ))
+        db.commit()
+        # Pas faite mais prévue il y a 3 jours : comptée ; trop ancienne ou à venir : non.
+        assert strength_sessions.planned_exercise_names(db, profile_id, today) == {"Squat gobelet"}
+        assert "Squat gobelet" in strength_sessions.strength_context(db, profile_id, today).recent

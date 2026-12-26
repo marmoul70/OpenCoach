@@ -33,7 +33,7 @@ GOALS: dict[str, str] = {
     "power": "Explosivité",
 }
 
-MIN_MINUTES = 20
+MIN_MINUTES = 15
 MAX_MINUTES = 75
 MIN_EXERCISES = 3
 MAX_EXERCISES = 8
@@ -70,6 +70,11 @@ class GenerationRequest:
     # Pas de sauts (lendemain d'une grosse séance, reprise…).
     no_impact: bool = False
     seed: int = 0
+    # Étiquettes du catalogue à favoriser (excentrique avant une course qui descend…).
+    prefer_tags: frozenset[str] = frozenset()
+    # Exercices faits au moins deux fois récemment : remplacés par leur version plus dure.
+    mastered: frozenset[str] = frozenset()
+    max_exercises: int = MAX_EXERCISES
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,6 +113,7 @@ def clean_request(request: GenerationRequest) -> GenerationRequest:
         zones=zones,
         goal=request.goal if request.goal in GOALS else "runner",
         level=max(1, min(3, int(request.level))),
+        max_exercises=max(MIN_EXERCISES, min(MAX_EXERCISES, int(request.max_exercises))),
     )
 
 
@@ -164,6 +170,7 @@ def _score(exercise: Exercise, request: GenerationRequest, muscle_use: dict[str,
     elif goal == "power":
         score += 3.0 if "plyometric" in exercise.tags else 0
     # Équilibre : un muscle déjà très sollicité rend l'exercice moins prioritaire.
+    score += 1.5 * len(request.prefer_tags & set(exercise.tags))
     score -= 0.8 * sum(muscle_use.get(muscle, 0) * weight for muscle, weight in exercise.muscles.items())
     return score + rng.uniform(0, 2.5)
 
@@ -223,6 +230,18 @@ def session_title(request: GenerationRequest) -> str:
     return f"{zones} · {GOALS[request.goal].lower()}"
 
 
+def _progressed(exercise: Exercise, request: GenerationRequest, chosen: set[str]) -> Exercise:
+    """Exercice déjà maîtrisé (fait deux fois) : sa version plus dure, si l'athlète peut la faire."""
+
+    if exercise.name not in request.mastered or not exercise.harder:
+        return exercise
+    harder = CATALOG.get(exercise.harder)
+    # Un niveau au-dessus est permis : c'est la progression.
+    if harder is None or harder.name in chosen or not allowed(harder, replace(request, level=min(3, request.level + 1))):
+        return exercise
+    return harder
+
+
 def generate_session(request: GenerationRequest) -> GeneratedSession:
     """Une séance qui tient dans la durée demandée, avec ce que l'athlète a."""
 
@@ -232,12 +251,12 @@ def generate_session(request: GenerationRequest) -> GeneratedSession:
     names: set[str] = set()
     muscle_use: dict[str, float] = {}
     for pattern in _slots(request.zones) * 2:
-        if len(chosen) >= MAX_EXERCISES:
+        if len(chosen) >= request.max_exercises:
             break
         candidates = _candidates(pattern, request, names)
         if not candidates:
             continue
-        best = max(candidates, key=lambda exercise: _score(exercise, request, muscle_use, rng))
+        best = _progressed(max(candidates, key=lambda exercise: _score(exercise, request, muscle_use, rng)), request, names)
         trial = [*chosen, dose_for(best, request)]
         if len(chosen) >= MIN_EXERCISES and strength_minutes(tuple(trial)) > request.minutes:
             break

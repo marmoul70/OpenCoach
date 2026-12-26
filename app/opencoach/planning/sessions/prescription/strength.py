@@ -237,6 +237,55 @@ def _fit(exercises: list[StrengthExercise], available_minutes: int) -> tuple[Str
     return tuple(selected)
 
 
+# Objectif du générateur selon la phase : renfo général, force, puis explosivité
+# pour les jambes en spécifique ; en entretien (affûtage, récupération, reprise),
+# renfo du coureur léger et sans sauts.
+_GOAL_BY_LEVEL = {"general": "runner", "strength": "strength", "specific": "power", "maintenance": "runner"}
+
+
+def _generated_exercises(
+    stimulus: TrainingStimulus,
+    phase: TrainingPhase,
+    available_minutes: int,
+    phase_week_index: int,
+) -> tuple[StrengthExercise, ...]:
+    """Séance composée par le générateur ; vide hors d'une génération réelle (séances fixes)."""
+
+    from opencoach.planning.sessions.exercises.catalog import EXERCISES
+    from opencoach.planning.sessions.exercises.generator import MIN_MINUTES, GenerationRequest, generate_session
+    from opencoach.planning.sessions.variant_preferences import current_preferences
+
+    preferences = current_preferences()
+    context = preferences.strength if preferences is not None else None
+    if context is None or available_minutes < MIN_MINUTES:
+        return ()
+    level = _LEVEL_BY_PHASE.get(phase, "maintenance")
+    if stimulus is TrainingStimulus.STRENGTH_CORE:
+        zones = {"core": ("core",), "upper": ("upper",), "full": ("full",)}[core_session_focus(phase, phase_week_index)]
+        goal = "runner" if level == "specific" else _GOAL_BY_LEVEL[level]
+    else:
+        zones = ("legs",)
+        goal = _GOAL_BY_LEVEL[level]
+    maintenance = level == "maintenance"
+    session = generate_session(GenerationRequest(
+        minutes=available_minutes,
+        zones=zones,
+        goal=goal,
+        level=min(context.level, 2) if maintenance or phase is TrainingPhase.FOUNDATION else context.level,
+        equipment=context.equipment,
+        favorites=frozenset(item.name for item in EXERCISES if preferences.likes(item.name)),
+        avoided=frozenset(item.name for item in EXERCISES if preferences.avoids(item.name)),
+        sore_joints=context.sore_joints,
+        recent=context.recent,
+        mastered=frozenset() if maintenance else context.mastered,
+        no_impact=maintenance,
+        prefer_tags=context.prefer_tags,
+        max_exercises=_MAX_EXERCISES,
+        seed=phase_week_index,
+    ))
+    return session.exercises
+
+
 def build_strength_exercises(
     *,
     stimulus: TrainingStimulus,
@@ -246,6 +295,9 @@ def build_strength_exercises(
 ) -> tuple[StrengthExercise, ...]:
     """Exercices adaptés à la phase, dosés pour tenir dans le temps disponible."""
 
+    generated = _generated_exercises(stimulus, phase, available_minutes, phase_week_index)
+    if generated:
+        return generated
     library = (
         _CORE_LIBRARIES[core_session_focus(phase, phase_week_index)]
         if stimulus is TrainingStimulus.STRENGTH_CORE

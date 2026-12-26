@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.coaching.breathing import strength_breath
 from opencoach.coaching.warmups import strength_warmup_payload
-from opencoach.database.models import AthleteProfile, DailyCheckIn
+from opencoach.database.models import AthleteProfile
 from opencoach.database.repositories import SqlTrainingSessionRepository
 from opencoach.database.session import get_db
 from opencoach.models.training_session import TrainingSession
@@ -27,7 +26,6 @@ from opencoach.planning.sessions.exercises.generator import (
     GenerationRequest,
     alternatives,
     generate_session,
-    sore_joints_from_areas,
 )
 from opencoach.planning.sessions.prescription.exercise_guide import guide_for
 from opencoach.planning.sessions.prescription.strength import (
@@ -82,18 +80,6 @@ def _request(db: Session, athlete_profile_id: UUID, payload: GeneratePayload) ->
         raise HTTPException(status_code=404, detail="Profil introuvable.")
     preferences = preference_map(db, athlete_profile_id)
     today = _today()
-    areas = [
-        str(item.get("area", ""))
-        for checkin in db.scalars(
-            select(DailyCheckIn).where(
-                DailyCheckIn.athlete_profile_id == athlete_profile_id,
-                DailyCheckIn.date > today - timedelta(days=SORE_DAYS),
-                DailyCheckIn.date <= today,
-            )
-        )
-        for item in (checkin.pain_locations or [])
-        if isinstance(item, dict)
-    ]
     return GenerationRequest(
         minutes=payload.minutes,
         zones=tuple(payload.zones),
@@ -102,7 +88,7 @@ def _request(db: Session, athlete_profile_id: UUID, payload: GeneratePayload) ->
         equipment=owned_equipment(profile.strength_equipment),
         favorites=frozenset(name for name, value in preferences.items() if value == "favorite"),
         avoided=frozenset(name for name, value in preferences.items() if value == "avoid"),
-        sore_joints=sore_joints_from_areas(areas),
+        sore_joints=strength_sessions.sore_joints(db, athlete_profile_id, today),
         recent=frozenset(payload.previous) | strength_sessions.recent_exercise_names(db, athlete_profile_id, today),
         seed=payload.seed,
     )

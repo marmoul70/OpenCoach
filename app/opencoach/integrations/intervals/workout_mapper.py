@@ -115,6 +115,8 @@ def _build_long_endurance_description(
         session
     )
 
+    easy = _recovery_target_text(session)
+    work = _step_target_text(session)
     lines: list[str] = []
 
     for step in guidance.warmup:
@@ -124,7 +126,7 @@ def _build_long_endurance_description(
         lines.extend(
             (
                 "Échauffement",
-                f"- {step.duration_minutes}m",
+                f"- {step.duration_minutes}m{easy}",
                 "",
             )
         )
@@ -136,7 +138,7 @@ def _build_long_endurance_description(
         lines.extend(
             (
                 session.title,
-                f"- {step.duration_minutes}m",
+                f"- {step.duration_minutes}m{work}",
             )
         )
 
@@ -148,7 +150,7 @@ def _build_long_endurance_description(
             (
                 "",
                 "Retour au calme",
-                f"- {step.duration_minutes}m",
+                f"- {step.duration_minutes}m{easy}",
             )
         )
 
@@ -299,13 +301,14 @@ def _build_continuous_description(
             f" {target_text}"
         )
 
+    easy = _recovery_target_text(session)
     lines: list[str] = []
 
     if warmup_minutes > 0:
         lines.extend(
             (
                 "Échauffement",
-                f"- {warmup_minutes}m",
+                f"- {warmup_minutes}m{easy}",
                 "",
             )
         )
@@ -322,7 +325,7 @@ def _build_continuous_description(
             (
                 "",
                 "Retour au calme",
-                f"- {cooldown_minutes}m",
+                f"- {cooldown_minutes}m{easy}",
             )
         )
 
@@ -633,6 +636,27 @@ def _primary_target(
     return None
 
 
+def _recovery_target_text(
+    session: TrainingSession,
+) -> str:
+    """Cible des étapes faciles (échauffement, retour au calme), précédée d'un espace."""
+
+    prescription = session.prescription if isinstance(session.prescription, dict) else {}
+    recovery = prescription.get("recovery_intensity")
+    text = _format_target(_primary_target({"intensity": recovery})) if isinstance(recovery, dict) else None
+    return f" {text}" if text else ""
+
+
+def _step_target_text(
+    session: TrainingSession,
+) -> str:
+    """Cible de l'effort principal, précédée d'un espace."""
+
+    prescription = session.prescription if isinstance(session.prescription, dict) else {}
+    text = _format_target(_primary_target(prescription))
+    return f" {text}" if text else ""
+
+
 def _format_target(
     target: dict[str, Any] | None,
 ) -> str | None:
@@ -657,6 +681,17 @@ def _format_target(
             f"{_format_number(minimum)}-"
             f"{_format_number(maximum)}bpm HR"
         )
+
+    # Sans FC dans le profil, le coach donne une allure (% de VMA) :
+    # la montre la reçoit en allure, sinon l'étape partirait sans cible.
+    if reference in {"vma_percent", "pace"}:
+        fastest = target.get("pace_fastest_seconds_per_km")
+        slowest = target.get("pace_slowest_seconds_per_km")
+        if not fastest or not slowest:
+            return None
+        # Forme d'Intervals.icu : « 6:51-7:28/km Pace ».
+        fast = _format_pace(float(fastest)).removesuffix("/km")
+        return f"{fast}-{_format_pace(float(slowest))} Pace"
 
     # RPE reste une consigne utile pour l'athlète mais n'est
     # volontairement pas transformé en cible montre.

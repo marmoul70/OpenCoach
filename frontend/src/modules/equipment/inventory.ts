@@ -37,7 +37,7 @@ const WORN = new Set(['tshirt', 'shorts', 'tights', 'socks', 'underwear', 'jacke
 const CARRIED = new Set(['poles', 'hydration_vest', 'flasks', 'headlamp', 'survival_blanket', 'whistle', 'cup', 'race_belt', 'microspikes', 'first_aid'])
 
 // Matériel de renfo : le coach s'en sert pour composer les séances (`STRENGTH_GEAR`).
-export const STRENGTH_GEAR = new Set(['strength_band', 'dumbbell', 'kettlebell', 'pullup_bar', 'gym_membership', 'exercise_mat'])
+export const STRENGTH_GEAR = new Set(['strength_band', 'dumbbell', 'kettlebell', 'pullup_bar', 'gym_membership', 'home_load', 'exercise_mat'])
 
 function gearUsage(category: string): Usage {
   if (STRENGTH_GEAR.has(category)) return 'strength'

@@ -9,6 +9,7 @@ vi.mock('../../../core/training/api', async importOriginal => ({
   fetchTrainingSessionDebrief: vi.fn(),
   fetchTrainingEquipmentProposal: vi.fn(),
   validateTrainingSession: vi.fn(),
+  reopenTrainingSession: vi.fn(),
 }))
 vi.mock('../../../core/activities', async importOriginal => ({
   ...await importOriginal<typeof import('../../../core/activities')>(),
@@ -120,6 +121,24 @@ describe('SessionPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Footing du matin/ }))
     expect(window.location.pathname).toBe('/activities/coros/42')
+  })
+
+  it('change la sortie d’une séance validée après confirmation', async () => {
+    const done = { ...planned, date: '2026-12-10', status: 'completed' as const, activityId: 'a1' }
+    vi.mocked(trainingApi.fetchTrainingSession).mockResolvedValue(done)
+    vi.mocked(trainingApi.fetchTrainingSessionDebrief).mockRejectedValue(new Error('Pas de débrief.'))
+    vi.mocked(trainingApi.fetchTrainingSessionActivityCandidates).mockResolvedValue([{
+      id: 'a1', provider: 'intervals', providerActivityId: 'i1', name: 'Trail du matin', sportType: 'TrailRun',
+      matchScore: 50, bestMatch: false, sportMatches: true, sportScore: 80,
+    }])
+    vi.mocked(activitiesApi.fetchActivityDetail).mockResolvedValue({ id: 'a1' } as never)
+    vi.mocked(trainingApi.reopenTrainingSession).mockResolvedValue({ ...done, status: 'planned', activityId: undefined })
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'Changer de sortie' }))
+    expect(trainingApi.reopenTrainingSession).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Changer' }))
+    await waitFor(() => expect(trainingApi.reopenTrainingSession).toHaveBeenCalledWith('s1'))
+    expect(await screen.findByText('Sortie retirée')).toBeTruthy()
   })
 
   it('affiche la séance faite si la validation a abouti malgré une réponse perdue', async () => {

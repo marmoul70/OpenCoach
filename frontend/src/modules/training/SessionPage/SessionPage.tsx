@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
+import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { DetailRow } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
 import { useIsDesktop } from '../../../core/layout/useIsDesktop'
@@ -251,7 +252,12 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                 <h2 className={CARD_TITLE}>{completed ? 'Sortie associée' : 'Sortie réalisée'}</h2>
                 <div className="mt-3">
                   {page.linked
-                    ? <LinkedActivity activity={page.linked} name={page.linked.name} />
+                    ? (
+                        <>
+                          <LinkedActivity activity={page.linked} name={page.linked.name} />
+                          <ChangeActivity onConfirm={page.reopen} />
+                        </>
+                      )
                     : completed ? (
                         <p className="text-[14px] text-[var(--oc-muted)]">
                           {page.loadingActivities ? 'Chargement…' : 'Aucune sortie n’est associée à cette séance.'}
@@ -320,6 +326,45 @@ function NeighbourButton({ session, label, icon }: { session: TrainingSession | 
     >
       {icon}
     </button>
+  )
+}
+
+
+/** « Ce n'est pas la bonne sortie » : la séance redevient à régler, le débrief sera refait. */
+function ChangeActivity({ onConfirm }: { onConfirm: () => Promise<void> }) {
+  const { toast } = useToast()
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  async function confirm() {
+    setBusy(true)
+    try {
+      await onConfirm()
+      setAsking(false)
+      toast({ type: 'success', title: 'Sortie retirée', message: 'Choisis la bonne sortie juste en dessous.' })
+    } catch (reason) {
+      toast({ type: 'error', title: 'Rien n’a changé', message: reason instanceof Error ? reason.message : 'Réessaie.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <button type="button" onClick={() => setAsking(true)} className="oc-tap mt-2 text-[14px] font-semibold text-[var(--oc-accent)]">
+        Changer de sortie
+      </button>
+      <ConfirmDialog
+        open={asking}
+        title="Changer de sortie ?"
+        confirmLabel="Changer"
+        busy={busy}
+        onConfirm={() => void confirm()}
+        onCancel={() => setAsking(false)}
+      >
+        Cette sortie sera retirée de la séance et son débrief effacé. Tu choisis ensuite la bonne sortie : le débrief sera refait avec elle.
+      </ConfirmDialog>
+    </>
   )
 }
 

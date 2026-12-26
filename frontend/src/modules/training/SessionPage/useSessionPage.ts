@@ -10,6 +10,7 @@ import { TRAINING_SESSION_UPDATED_EVENT } from '../../../core/events'
 import {
   fetchTrainingEquipmentProposal,
   fetchTrainingSession,
+  reopenTrainingSession,
   fetchTrainingSessionActivityCandidates,
   fetchTrainingSessionDebrief,
   fetchTrainingSessions,
@@ -242,6 +243,14 @@ export function useSessionPage(sessionId: string) {
     notifyChange()
   }
 
+  /** Retire la sortie associée : la séance redevient à régler, on en choisit une autre. */
+  async function reopen() {
+    setSession(await reopenTrainingSession(sessionId))
+    setDebrief(null)
+    setSelectedActivityId(null)
+    notifyChange()
+  }
+
   async function swapped() {
     await load()
     notifyChange()
@@ -272,6 +281,7 @@ export function useSessionPage(sessionId: string) {
     validating,
     validationError,
     validate,
+    reopen,
     skip,
     complete,
     swapped,

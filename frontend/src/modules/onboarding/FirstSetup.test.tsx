@@ -44,7 +44,7 @@ describe('FirstSetup', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Je ne sais pas' }))
     await next()
     await next()
-    expect(await screen.findByText('Mesure ta VMA')).toBeTruthy()
+    expect(await screen.findByText('Ton premier test')).toBeTruthy()
     await act(async () => undefined)
     expect((saved.profile as typeof defaultAthleteProfile).physiology.thresholdHeartRate2).toBe(162)
   })

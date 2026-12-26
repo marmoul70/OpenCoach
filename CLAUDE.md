@@ -1700,6 +1700,12 @@ bash ./scripts/maintenance/shellcheck.sh
 218. ✅ Renforcement et Intervals.icu (version 1.104.1, Journal du compte d'essai : « Cette séance n'a pas d'étapes à envoyer ») : seuls la course
    (trail compris) et le vélo partent vers Intervals.icu (`_map_sport_type`) ; l'entrée « Envoyer sur ta montre » est grisée pour les autres sports
    avec la raison (`SENDABLE_SPORTS` dans `training/intervalsAction.ts`).
+219. ✅ Parcours d'un nouvel athlète rejoué de bout en bout (version 1.104.2, serveur vide : invitation, premier réglage, faux Intervals.icu,
+   course, programme, 27 pages en 360/390/1280 px). Corrigé : premier test toujours visible quand les 2 sorties de préparation sont faites mais
+   qu'aucun jour ne convient (compte créé en fin de semaine, semaine suivante pas encore prête) : carte d'attente « dans ta semaine prochaine »
+   au lieu de rien ; le premier réglage annonce ce premier test au lieu de « programme un test » ; « Tes temps » (Forme) sans onglets Records et
+   Prédits sans COROS, grille de Régularité fixée (débordait de 21 px en 360 px) ; Aujourd'hui ne demande plus l'état des sauvegardes (403) à
+   un compte non admin.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

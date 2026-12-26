@@ -100,17 +100,18 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
 
   if (done) {
     const next: { icon: ReactNode, title: string, detail: string, path: string }[] = [
-      ...(savedVma ? [] : [{ icon: <Gauge className="h-5 w-5" aria-hidden="true" />, title: 'Mesure ta VMA', detail: 'Un test de 6 minutes à programmer quand tu es reposé.', path: '/library?family=tests' }]),
       { icon: <Watch className="h-5 w-5" aria-hidden="true" />, title: 'Relie ta montre', detail: 'COROS, ou une autre montre par Intervals.icu.', path: '/settings?section=coros' },
       { icon: <Flag className="h-5 w-5" aria-hidden="true" />, title: 'Ajoute ta prochaine course', detail: 'Le programme se construit jusqu’à elle.', path: '/races' },
       { icon: <CalendarPlus className="h-5 w-5" aria-hidden="true" />, title: 'Crée ton programme', detail: 'La semaine en cours est préparée tout de suite.', path: '/training' },
+      // Démarrage : le coach propose le test lui-même après deux sorties de préparation.
+      ...(savedVma ? [] : [{ icon: <Gauge className="h-5 w-5" aria-hidden="true" />, title: 'Ton premier test', detail: 'Après tes 2 premières sorties, le coach te propose un test de 6 minutes : il mesure ta VMA et ta FC max.', path: '/library?family=tests' }]),
     ]
     return (
       <PagePanel eyebrow="Premier réglage" title="C’est réglé" onClose={onClose}>
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent)] text-white"><Check className="h-5 w-5" aria-hidden="true" /></span>
-            <p className="text-[15px] leading-[1.5] text-[var(--oc-text)]">Ton profil est enregistré. Quand ta montre mesurera mieux tes seuils ou ta VMA, le coach te proposera de les mettre à jour.</p>
+            <p className="text-[15px] leading-[1.5] text-[var(--oc-text)]">Ton profil est enregistré. Ton premier test et ta montre préciseront ensuite tes seuils et ta VMA : le coach te proposera de les mettre à jour.</p>
           </div>
           <ol className="divide-y divide-[var(--oc-border)] rounded-[14px] border border-[var(--oc-border)]">
             {next.map(item => (
@@ -191,7 +192,7 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
               <Note>
                 {heart.max_estimated ? <>FC max estimée selon ton âge : <strong>{heart.max_heart_rate} bpm</strong> (à 10 bpm près). </> : null}
                 Seuil estimé à <strong>{heart.threshold_heart_rate_2} bpm</strong>, endurance facile jusqu’à <strong>{heart.zones.z2} bpm</strong>.
-                Ta montre affinera ces valeurs.
+                Ton premier test et ta montre affineront ces valeurs.
               </Note>
             )}
           </>
@@ -223,7 +224,7 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
               </>
             )}
             {draft.paceMode === 'unknown' && (
-              <Note>Pas de souci. À la fin, tu pourras programmer un test de 6 minutes pour la mesurer. En attendant, tes séances se règlent à la fréquence cardiaque.</Note>
+              <Note>Pas de souci. Après tes 2 premières sorties, le coach te proposera un test de 6 minutes pour la mesurer. En attendant, tes séances se règlent à la fréquence cardiaque.</Note>
             )}
           </>
         )}

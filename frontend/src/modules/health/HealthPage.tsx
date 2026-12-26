@@ -316,7 +316,7 @@ export function HealthPage({
 
             <CorosFitnessCard key={`coros-${refreshKey}`} />
 
-            <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:items-start">
               <RegularityCard key={`regularite-${refreshKey}`} />
               <div id="forme-temps" className="scroll-mt-24">
                 <TimesGroup refreshKey={refreshKey} />

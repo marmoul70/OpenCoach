@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { useWatchLinks } from '../../core/integrations/watchLinks'
+
 import { BestEffortsCard } from '../widgets/BestEffortsCard'
 import { CorosRecordsCard } from './CorosRecords/CorosRecordsCard'
 import { PredictionsCard } from './Predictions/PredictionsCard'
@@ -28,7 +30,11 @@ function storedView(): TimesView {
 }
 
 export function TimesGroup({ refreshKey = 0 }: { refreshKey?: number }) {
-  const [view, setView] = useState<TimesView>(storedView)
+  const [stored, setView] = useState<TimesView>(storedView)
+  // Records et prédictions viennent de COROS : sans COROS, seuls les meilleurs temps restent.
+  const links = useWatchLinks()
+  const views = links && !links.coros ? TIMES_VIEWS.filter(item => item.key === 'best') : TIMES_VIEWS
+  const view: TimesView = views.some(item => item.key === stored) ? stored : 'best'
 
   const choose = (next: TimesView) => {
     setView(next)
@@ -39,8 +45,8 @@ export function TimesGroup({ refreshKey = 0 }: { refreshKey?: number }) {
     <section aria-label="Tes temps" className="oc-times">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
         <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes temps</h2>
-        <div role="group" aria-label="Quels temps" className="flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
-          {TIMES_VIEWS.map(item => (
+        {views.length > 1 && <div role="group" aria-label="Quels temps" className="flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
+          {views.map(item => (
             <button
               key={item.key}
               type="button"
@@ -51,7 +57,7 @@ export function TimesGroup({ refreshKey = 0 }: { refreshKey?: number }) {
               {item.label}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
       {view === 'best' && <BestEffortsCard key={`best-${refreshKey}`} />}
       {view === 'records' && <CorosRecordsCard key={`records-${refreshKey}`} />}

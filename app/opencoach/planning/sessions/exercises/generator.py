@@ -51,6 +51,7 @@ _SETS = {"runner": 3, "strength": 4, "endurance": 3, "power": 4}
 _REPS = {"runner": 10, "strength": 6, "endurance": 15, "power": 5}
 _HOLD_SECONDS = {1: 20, 2: 30, 3: 45}
 _DISTANCE_METERS = {1: 15, 2: 20, 3: 25}
+RECENT_PENALTY = 8.0
 _CORE = ("core_front", "core_side", "core_back")
 
 
@@ -158,8 +159,9 @@ def _score(exercise: Exercise, request: GenerationRequest, muscle_use: dict[str,
     score = 3.0 - 1.5 * (request.level - exercise.level)
     if exercise.name in request.favorites:
         score += 2.5
+    # Déjà fait ou déjà proposé : ne revient que s'il n'y a pas d'autre choix pour ce mouvement.
     if exercise.name in request.recent:
-        score -= 3.0
+        score -= RECENT_PENALTY
     goal = request.goal
     if goal == "runner":
         score += len({"trail", "stability", "eccentric"} & set(exercise.tags)) + (0.5 if exercise.unilateral else 0)
@@ -172,7 +174,7 @@ def _score(exercise: Exercise, request: GenerationRequest, muscle_use: dict[str,
     # Équilibre : un muscle déjà très sollicité rend l'exercice moins prioritaire.
     score += 1.5 * len(request.prefer_tags & set(exercise.tags))
     score -= 0.8 * sum(muscle_use.get(muscle, 0) * weight for muscle, weight in exercise.muscles.items())
-    return score + rng.uniform(0, 2.5)
+    return score + rng.uniform(0, 3.0)
 
 
 def _candidates(pattern: str, request: GenerationRequest, chosen: set[str]) -> list[Exercise]:

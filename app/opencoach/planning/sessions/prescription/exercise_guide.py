@@ -33,6 +33,10 @@ EXERCISE_GUIDES: dict[str, ExerciseGuide] = {
         "Pieds largeur d'épaules, bras devant, descends lentement en gardant le buste fier.",
         "les talons qui décollent.",
     ),
+    "Squat pulsé": _g(
+        "Descends en squat, puis remonte de 10 cm et redescends sans jamais te relever : petites pulsations, buste fier.",
+        "remonter jambes tendues entre deux pulsations.",
+    ),
     "Squat bulgare chargé": _g(
         "Pied arrière posé sur un banc, descends verticalement jusqu'à frôler le sol avec le genou arrière.",
         "le genou avant qui part vers l'intérieur.",
@@ -69,6 +73,14 @@ EXERCISE_GUIDES: dict[str, ExerciseGuide] = {
         "Dos au sol, pieds à plat près des fesses, monte le bassin en serrant les fessiers, 1 s en haut.",
         "cambrer le bas du dos au lieu de serrer les fessiers.",
     ),
+    "Pont fessier tenu": _g(
+        "Monte le bassin comme au pont fessier et tiens-le en haut, fessiers serrés, épaules et genoux alignés.",
+        "laisser le bassin s'affaisser ou cambrer le bas du dos.",
+    ),
+    "Ruade à quatre pattes": _g(
+        "À quatre pattes, genou plié à 90°, pousse le talon vers le plafond jusqu'à la cuisse à l'horizontale, puis reviens.",
+        "creuser le dos pour monter plus haut.",
+    ),
     "Pont fessier unipodal": _g(
         "Comme le pont fessier, une jambe tendue en l'air, bassin bien horizontal.",
         "le bassin qui penche du côté de la jambe levée.",
@@ -89,6 +101,10 @@ EXERCISE_GUIDES: dict[str, ExerciseGuide] = {
         "Monte sur deux pieds, redescends sur un seul en 3 secondes, talon sous la marche.",
         "descendre d'un coup : la lenteur protège le tendon d'Achille.",
     ),
+    "Mollets sur une jambe": _g(
+        "Sur une marche, un seul pied posé, l'autre replié derrière : monte sur la pointe puis redescends talon sous la marche.",
+        "rebondir en bas ou se pencher en avant.",
+    ),
     "Mollets lestés": _g(
         "Haltères en main ou sac lesté, montées sur pointe amples sur une marche.",
         "plier les genoux pour tricher.",
@@ -104,6 +120,10 @@ EXERCISE_GUIDES: dict[str, ExerciseGuide] = {
     "Descente de marche excentrique (step-down)": _g(
         "Sur une marche, descends lentement le talon libre vers le sol en fléchissant la jambe d'appui.",
         "le genou d'appui qui rentre vers l'intérieur.",
+    ),
+    "Good morning": _g(
+        "Debout, bras croisés sur la poitrine, genoux souples : recule les hanches et penche le buste dos plat, puis remonte.",
+        "arrondir le dos pour descendre plus bas.",
     ),
     "Soulevé de terre unipodal": _g(
         "Sur une jambe, penche le buste en tendant l'autre jambe derrière, dos plat, puis remonte.",

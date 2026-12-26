@@ -101,3 +101,33 @@ export function estimateMinutes(exercises: { sets: number, reps: string }[]): nu
   }, 0)
   return Math.round(4 + seconds / 60)
 }
+
+// Exercices de la dernière séance proposée sur cet appareil : le coach en choisit d’autres (une seule séance : au-delà, tout finit « déjà vu » et la rotation s’essouffle).
+const PROPOSED_KEY = 'opencoach.strength.proposed'
+const PROPOSED_SESSIONS = 1
+
+export function recentlyProposed(): string[] {
+  try {
+    const stored = JSON.parse(localStorage.getItem(PROPOSED_KEY) ?? '[]') as unknown
+    if (!Array.isArray(stored)) return []
+    const names = stored.flatMap(item => Array.isArray(item) ? item.filter((name): name is string => typeof name === 'string') : [])
+    return [...new Set(names)].slice(0, 40)
+  } catch {
+    return []
+  }
+}
+
+export function rememberProposed(names: string[]): void {
+  try {
+    const stored = JSON.parse(localStorage.getItem(PROPOSED_KEY) ?? '[]') as unknown
+    const before = Array.isArray(stored) ? stored.filter(Array.isArray) : []
+    localStorage.setItem(PROPOSED_KEY, JSON.stringify([names, ...before].slice(0, PROPOSED_SESSIONS)))
+  } catch {
+    // Stockage indisponible : la séance reste proposée, sans mémoire.
+  }
+}
+
+/** Graine d'une nouvelle demande : deux demandes identiques ne donnent pas la même séance. */
+export function freshSeed(): number {
+  return Math.floor(Math.random() * 1_000_000)
+}

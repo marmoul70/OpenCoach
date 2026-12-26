@@ -1798,6 +1798,14 @@ bash ./scripts/maintenance/shellcheck.sh
    `athlete_profiles.strength_equipment` n'est plus lu, recopié en objets par la migration de données `e0a2c4e6f8b1`. Groupe « Renfo » de Matériel
    (`Usage` `strength`), catégorie « Renfo » du Budget (`gear_budget_category`, `BudgetPanel`). Menu latéral PC : « Rechercher » (`SEARCH_ITEM`, ouvre la
    recherche) remplace « Documentation », toujours dans le panneau du profil ; bouton « Rechercher » d'Aujourd'hui retiré.
+234. ✅ Rotation des exercices de renfo (version 1.114.0, demande de l'athlète : « renfo jambes 30 min, toujours les mêmes exercices ») : « Créer ma
+   séance » envoyait toujours la graine 0, donc la même séance. Graine neuve à chaque demande (`freshSeed`) et exercices de **la dernière séance
+   proposée sur l'appareil** envoyés comme `previous` (`rememberProposed`, `recentlyProposed`, `opencoach.strength.proposed` ; une seule séance : avec
+   trois, tout devenait « déjà vu » et la rotation s'essoufflait, mesuré). Générateur : un exercice récent perd 8 points (`RECENT_PENALTY`, contre 3) et ne
+   revient que sans autre choix pour son mouvement ; tirage 0 à 3. Cinq exercices de jambes sans matériel (squat pulsé, good morning, pont fessier tenu,
+   ruade à quatre pattes, mollets sur une jambe) avec fiche, souffle, règle de muscles et dessin vérifié à l'œil. `tests/test_exercise_drawings.py` lit
+   aussi le catalogue : tout exercice du catalogue a son dessin. Mesure (jambes 30 min, coureur) : 0 % d'exercices communs d'une séance à la suivante au
+   niveau 2, 33 % au niveau 1 (une seule charnière de hanche et un seul exercice de mollets sans matériel à ce niveau).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

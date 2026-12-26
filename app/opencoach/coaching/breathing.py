@@ -12,7 +12,7 @@ from dataclasses import dataclass
 _HOLD = "Respire calmement et régulièrement : ne bloque jamais ton souffle."
 _JUMP = "Souffle court et régulier, au rythme des appuis : ne retiens pas ton air."
 _BY_MOVE: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("gainage", "chaise isométrique"), _HOLD),
+    (("gainage", "chaise isométrique", "tenu"), _HOLD),
     (("sauté", "saut", "burpee", "bond", "mountain", "jack", "patineur", "pogo"), _JUMP),
     (("swing",), "Souffle fort quand les hanches poussent, inspire quand la charge redescend."),
     (("thruster", "+ développé"), "Inspire en descendant, souffle pendant la poussée des jambes et des bras."),
@@ -25,7 +25,8 @@ _BY_MOVE: tuple[tuple[tuple[str, ...], str], ...] = (
     (("élévation", "écarté"), "Souffle en ouvrant les bras, inspire en revenant."),
     (("nordic",), "Souffle longuement pendant toute la descente."),
     (("mollet",), "Souffle en montant sur la pointe, inspire en redescendant."),
-    (("soulevé",), "Inspire en descendant, souffle en remontant."),
+    (("soulevé", "good morning"), "Inspire en descendant, souffle en remontant."),
+    (("ruade",), "Souffle en poussant le talon vers le plafond, inspire en revenant."),
     (("squat", "fente", "step", "montée", "marche"), "Inspire en descendant, souffle en remontant."),
     (("bird dog", "dead bug", "superman", "y-t-w", "rotation", "pallof"), "Souffle pendant le mouvement, inspire en revenant."),
 )

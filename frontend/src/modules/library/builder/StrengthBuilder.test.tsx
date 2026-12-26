@@ -4,17 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadRequest, saveRequest, sessionKey, toggleZone } from './builderRules'
 
 const exercise = (name: string) => ({ name, sets: 3, reps: '10', how: 'Comme ça.', avoid: 'pas comme ça.', breath: 'Souffle.' })
-const generateStrength = vi.fn(async (request: { seed?: number }) => ({
+const generateStrength = vi.fn(async (request: { previous?: string[] }) => ({
   title: 'Jambes + Abdos · renfo du coureur', minutes: 38, zones: ['legs', 'core'], goal: 'runner', level: 2,
   spared_joints: ['knee'], equipment: [], warmup: [],
-  exercises: request.seed ? [exercise('Pont fessier'), exercise('Superman'), exercise('Fente avant')] : [exercise('Chaise isométrique'), exercise('Dead bug'), exercise('Fentes arrière')],
+  exercises: request.previous?.length ? [exercise('Pont fessier'), exercise('Superman'), exercise('Fente avant')] : [exercise('Chaise isométrique'), exercise('Dead bug'), exercise('Fentes arrière')],
 }))
 const fetchAlternatives = vi.fn(async () => [exercise('Pont fessier unipodal')])
 const scheduleStrength = vi.fn(async () => ({ id: 's1', date: '2026-12-27', minutes: 38 }))
 const saveMine = vi.fn(async (name: string, exercises: unknown[]) => ({ id: 'm1', name, minutes: 20, last_done_on: null, warmup: [], exercises }))
 
 vi.mock('./strengthBuilderApi', () => ({
-  generateStrength: (request: { seed?: number }) => generateStrength(request),
+  generateStrength: (request: { previous?: string[] }) => generateStrength(request),
   fetchAlternatives: () => fetchAlternatives(),
   scheduleStrength: () => scheduleStrength(),
   saveMine: (name: string, exercises: unknown[]) => saveMine(name, exercises),
@@ -64,7 +64,7 @@ describe('StrengthBuilder', () => {
     fireEvent.click(within(panel).getByRole('button', { name: 'Jambes' }))
     fireEvent.click(within(panel).getByRole('button', { name: 'Abdos et gainage' }))
     fireEvent.click(within(panel).getByRole('button', { name: 'Créer ma séance' }))
-    await waitFor(() => expect(generateStrength).toHaveBeenCalledWith(expect.objectContaining({ minutes: 40, zones: ['legs', 'core'], seed: 0 })))
+    await waitFor(() => expect(generateStrength).toHaveBeenCalledWith(expect.objectContaining({ minutes: 40, zones: ['legs', 'core'], previous: [] })))
     expect(await screen.findByText('Chaise isométrique')).toBeTruthy()
     expect(screen.getByText(/rien qui sollicite le genou/)).toBeTruthy()
 
@@ -74,7 +74,7 @@ describe('StrengthBuilder', () => {
     expect(screen.queryByText('Chaise isométrique')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Autre version' }))
-    await waitFor(() => expect(generateStrength).toHaveBeenLastCalledWith(expect.objectContaining({ seed: 1, previous: ['Pont fessier unipodal', 'Dead bug', 'Fentes arrière'] })))
+    await waitFor(() => expect(generateStrength).toHaveBeenLastCalledWith(expect.objectContaining({ previous: expect.arrayContaining(['Pont fessier unipodal', 'Dead bug', 'Fentes arrière']) })))
     expect(await screen.findByText('Superman')).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter au Plan' }))
@@ -101,5 +101,18 @@ describe('StrengthBuilder', () => {
     expect(name).toBe('Ma séance')
     expect(exercises.map(item => [item.name, item.sets])).toEqual([['Pompes', 4], ['Fentes arrière', 3]])
     expect(await screen.findByText('Enregistrée dans « Mes séances ».')).toBeTruthy()
+  })
+})
+
+describe('mémoire des séances proposées', () => {
+  it('garde la dernière séance proposée seulement', async () => {
+    const { rememberProposed, recentlyProposed } = await import('./builderRules')
+    localStorage.clear()
+    expect(recentlyProposed()).toEqual([])
+    rememberProposed(['Squat pulsé', 'Pont fessier'])
+    rememberProposed(['Good morning'])
+    expect(recentlyProposed()).toEqual(['Good morning'])
+    localStorage.setItem('opencoach.strength.proposed', '"abîmé"')
+    expect(recentlyProposed()).toEqual([])
   })
 })

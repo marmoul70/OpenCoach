@@ -211,6 +211,10 @@ const DRAWINGS: Record<string, Drawing> = {
       { ...STAND, h: [84, 96], t: 14, n: [110, 132, 0], f: [50, 97, 140], ...DOWN_SIDES },
     ],
   },
+  "Squat pulsé": {
+    rel: true, hot: QUADS, arrows: [[44, 90, 44, 102]],
+    poses: [{ ...SQUAT, h: [69, 97], t: 32, hd: 18 }, SQUAT],
+  },
   "Chaise isométrique": {
     rel: true, hot: QUADS, boxes: [[46, -10, 9, 151]],
     poses: [{ ...STAND, h: [66, 99], t: 0, hd: 2, n: [100, 132, 0], f: [105, 132, 0], a: [8, 40], b: [11, 40] }],
@@ -247,11 +251,20 @@ const DRAWINGS: Record<string, Drawing> = {
   },
   "Mollets sur marche": calfRaise,
   "Mollets lestés": { ...calfRaise, load: 'dumbbell' },
+  "Mollets sur une jambe": { ...calfRaise, poses: [{ ...CALF_DOWN, f: [72, 108, 40] }, { ...CALF_UP, f: [76, 95, 40] }] },
   "Mollets excentriques sur marche": { ...calfRaise, arrows: [[62, 88, 62, 112]], poses: [CALF_UP, { ...CALF_DOWN, f: [72, 108, 40] }] },
   "Pont fessier": { elbows: [1, 1], hot: GLUTES, arrows: [[90, 90, 90, 70]], poses: [bridge(-90), bridge(-119, { hd: -84 })] },
   "Pont fessier unipodal": {
     elbows: [1, 1], hot: GLUTES, arrows: [[90, 90, 90, 70]],
     poses: [bridge(-90, { f: [150, 100, -50] }), bridge(-119, { hd: -84, f: [148, 82, -50] })],
+  },
+  "Pont fessier tenu": { elbows: [1, 1], hot: GLUTES, poses: [bridge(-119, { hd: -84 })] },
+  "Ruade à quatre pattes": {
+    hot: GLUTES, arrows: [[48, 92, 48, 70]],
+    poses: [
+      { h: [95, 98], t: 88, hd: 80, n: [61, 132, 180], f: [63, 132, 180], kn: [95, 131], kf: [97, 131], a: [132, 134], b: [135, 134] },
+      { h: [95, 98], t: 88, hd: 80, n: [61, 132, 180], f: [66, 64, 100], kn: [95, 131], kf: [62, 98], a: [132, 134], b: [135, 134] },
+    ],
   },
   "Hip thrust": { hot: GLUTES, load: 'hipBar', boxes: [[34, 106, 34, 35]], arrows: [[130, 76, 130, 56]], poses: [thrust(-58, -40), thrust(-91, -66)] },
   "Hip thrust unipodal": {
@@ -259,6 +272,10 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [thrust(-58, -40, { f: [156, 98, -50] }), thrust(-91, -66, { f: [164, 82, -50] })],
   },
   "Soulevé de terre roumain": { rel: true, hot: HAMSTRINGS, load: 'bar', arrows: [[56, 68, 38, 68]], poses: [{ ...STAND, a: [10, 40], b: [12, 40] }, HINGE] },
+  "Good morning": {
+    rel: true, hot: HAMSTRINGS, arrows: [[56, 68, 38, 68]],
+    poses: [{ ...STAND, ...HOLD_CHEST }, { ...HINGE, a: [9, 12], b: [11, 12] }],
+  },
   "Soulevé de terre unipodal": singleLegHinge,
   "Soulevé de terre roumain unipodal": singleLegHinge,
   "Nordic hamstring (ischios)": {

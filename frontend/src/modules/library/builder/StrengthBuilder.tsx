@@ -16,7 +16,7 @@ import type { StrengthExercise } from '../../training/sessionGuidanceApi'
 import { openSessionPage } from '../../training/sessionRoute'
 import { ComposeForm } from './ComposeForm'
 import { MINE_CHANGED_EVENT, fetchAlternatives, generateStrength, logDone, saveMine, scheduleStrength, type BuilderRequest, type GeneratedStrength, type SavedStrength } from './strengthBuilderApi'
-import { DURATIONS, GOALS, JOINT_NAMES, LEVELS, ZONES, loadRequest, saveRequest, sessionKey, toggleZone } from './builderRules'
+import { DURATIONS, GOALS, JOINT_NAMES, LEVELS, ZONES, freshSeed, loadRequest, rememberProposed, recentlyProposed, saveRequest, sessionKey, toggleZone } from './builderRules'
 
 const BUILT_PACE = {
   ...STRENGTH_PACE,
@@ -71,7 +71,9 @@ export function StrengthBuilderPanel({ onClose, initial }: { onClose: () => void
     try {
       saveRequest(next)
       setRequest(next)
-      setSession(await generateStrength(next))
+      const built = await generateStrength(next)
+      rememberProposed(built.exercises.map(item => item.name))
+      setSession(built)
       setMode('result')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Impossible de créer la séance.')
@@ -82,7 +84,7 @@ export function StrengthBuilderPanel({ onClose, initial }: { onClose: () => void
 
   function anotherVersion() {
     if (!session) return
-    void build({ ...request, seed: (request.seed ?? 0) + 1, previous: session.exercises.map(item => item.name) })
+    void build({ ...request, seed: freshSeed(), previous: [...new Set([...session.exercises.map(item => item.name), ...recentlyProposed()])].slice(0, 40) })
   }
 
   function replaceWith(choice: StrengthExercise) {
@@ -113,7 +115,7 @@ export function StrengthBuilderPanel({ onClose, initial }: { onClose: () => void
   return (
     <PagePanel eyebrow="Renforcement" title={title} onClose={onClose}>
       {mode === 'choose' && <ModeChoice onAsk={() => setMode('ask')} onCompose={() => setMode('compose')} />}
-      {mode === 'ask' && <RequestForm request={request} busy={busy} onChange={setRequest} onSubmit={() => { void build({ ...request, seed: 0, previous: [] }) }} />}
+      {mode === 'ask' && <RequestForm request={request} busy={busy} onChange={setRequest} onSubmit={() => { void build({ ...request, seed: freshSeed(), previous: recentlyProposed() }) }} />}
       {mode === 'result' && session && (
         <SessionResult
           session={session}

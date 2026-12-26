@@ -91,8 +91,14 @@ def get_notification_preferences(
         visible_kinds,
     )
 
+    from opencoach.services.notification_email import mail_ready
+    from opencoach.services.notification_preferences import EMAIL_KINDS, email_fallback_enabled
+
     enabled = preferences_for(session, user_id)
     return {
+        "email_fallback": email_fallback_enabled(session, user_id),
+        "email_kinds": sorted(EMAIL_KINDS),
+        "mail_ready": mail_ready(session),
         "kinds": [
             {
                 "key": kind.key,

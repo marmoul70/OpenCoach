@@ -45,6 +45,13 @@ NOTIFICATION_KINDS: tuple[NotificationKind, ...] = (
     NotificationKind("weather_alerts", "Alertes météo", "Vigilances du jour (neige, orage, vent…) dans l'application."),
 )
 _KEYS = {kind.key for kind in NOTIFICATION_KINDS}
+
+# E-mail en secours : seulement si aucun appareil ne reçoit les notifications,
+# et pour les messages importants (pas le briefing quotidien ni les alertes).
+EMAIL_FALLBACK_KEY = "email_fallback"
+EMAIL_KINDS = frozenset({
+    "tomorrow_session", "weekly_program", "feedback_replies", "reminders", "pps", "documents", "race_eve",
+})
 _ADMIN_KEYS = {kind.key for kind in NOTIFICATION_KINDS if kind.admin_only}
 
 
@@ -86,13 +93,21 @@ def notification_enabled(session: object, user_id: UUID, kind: str | None) -> bo
     return preferences_for(session, user_id).get(kind, True)
 
 
+def email_fallback_enabled(session: object, user_id: UUID) -> bool:
+    """Activé par défaut ; l'athlète peut le couper dans Réglages → Notifications."""
+
+    user = _user(session, user_id)
+    stored = (getattr(user, "notification_preferences", None) or {}) if user else {}
+    return stored.get(EMAIL_FALLBACK_KEY, True) is not False
+
+
 def update_preferences(session, user_id: UUID, changes: dict[str, bool]) -> dict[str, bool]:
     user = _user(session, user_id)
     if user is None:
         raise LookupError("Compte introuvable.")
     current = dict(user.notification_preferences or {})
     for key, enabled in changes.items():
-        if key in _KEYS:
+        if key in _KEYS or key == EMAIL_FALLBACK_KEY:
             current[key] = bool(enabled)
     user.notification_preferences = current
     session.commit()

@@ -17,6 +17,7 @@ import {
 import {
   NotificationKindsCard,
 } from './NotificationsSection/NotificationKindsCard'
+import { EmailFallbackCard } from './NotificationsSection/EmailFallbackCard'
 
 import {
   useNotifications,
@@ -88,6 +89,7 @@ export function NotificationsSection() {
           ================================================= */}
 
       <NotificationKindsCard />
+      <EmailFallbackCard />
 
 
       {/* =================================================

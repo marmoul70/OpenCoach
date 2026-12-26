@@ -35,6 +35,8 @@ vi.mock('../pwa/pushApi', async importOriginal => ({
 vi.mock('../notifications/notificationPreferencesApi', () => ({
   fetchNotificationKinds: vi.fn(),
   saveNotificationKind: vi.fn(),
+  fetchEmailFallback: vi.fn(() => Promise.resolve({ enabled: true, mailReady: true })),
+  saveEmailFallback: vi.fn(() => Promise.resolve({ enabled: false, mailReady: true })),
 }))
 
 import * as kindsApi from '../notifications/notificationPreferencesApi'
@@ -150,7 +152,7 @@ describe('NotificationsSection', () => {
     expect(api.fetchPushDevices).toHaveBeenCalledWith(ENDPOINT)
 
     await screen.findByRole('switch', { name: 'Briefing du matin' })
-    const switches = screen.getAllByRole('switch')
+    const switches = screen.getAllByRole('switch').filter(s => s.getAttribute('aria-label') !== 'E-mail en secours')
     expect(switches.map(s => s.getAttribute('aria-checked'))).toEqual(['true', 'false'])
   })
 
@@ -235,5 +237,15 @@ describe('NotificationsSection', () => {
     expect(api.deletePushSubscription).toHaveBeenCalledWith(ENDPOINT)
     expect(unsubscribe).toHaveBeenCalled()
     expect(screen.getByRole('button', { name: /Activer/ })).toBeTruthy()
+  })
+
+  it('coupe l’e-mail en secours', async () => {
+    vi.mocked(kindsApi.fetchNotificationKinds).mockResolvedValue([])
+    render(<NotificationsSection />)
+    const toggle = await screen.findByRole('switch', { name: 'E-mail en secours' })
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(toggle)
+    await waitFor(() => expect(kindsApi.saveEmailFallback).toHaveBeenCalledWith(false))
+    expect(toggle.getAttribute('aria-checked')).toBe('false')
   })
 })

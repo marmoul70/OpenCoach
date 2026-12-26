@@ -9,6 +9,9 @@ import { ChevronDown, ChevronRight, Dumbbell, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
+import { ExercisePeekButton } from './exercises/ExercisePeek'
+import { fetchExerciseCatalog, type CatalogExercise, type ExerciseCatalog } from './exercises/exerciseCatalogApi'
+import { filterExercises } from './exercises/exerciseFilters'
 import { useIsDesktop } from '../../core/layout/useIsDesktop'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { ExerciseDrawing } from '../exercises/ExerciseDrawing'
@@ -85,6 +88,7 @@ export function LibraryPage() {
   const avoided = Object.values(preferences).filter(value => value === 'avoid').length
   const current = list.find(family => family.key === selected) ?? list[0]
   const results = query.trim() ? searchLibrary(list, query) : null
+  const exerciseMatches = useExerciseMatches(query)
 
   const hero = (
     <section aria-label="La bibliothèque" className="relative overflow-hidden rounded-[20px] bg-[#141a2b] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
@@ -201,9 +205,12 @@ export function LibraryPage() {
               ) : (<>
               <div className="order-3">{search}</div>
               <div className="order-5 min-w-0 space-y-4 lg:mt-4">
+                {exerciseMatches.length > 0 && (
+                  <ExerciseMatches matches={exerciseMatches} onSeeAll={() => setView('exercises')} />
+                )}
                 {results ? (
                   results.length === 0
-                    ? <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">Rien ne correspond à « {query.trim()} ».</p>
+                    ? exerciseMatches.length > 0 ? null : <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">Rien ne correspond à « {query.trim()} ».</p>
                     : results.map(({ family, sessions }) => (
                       <section key={family.key} aria-label={familyTitle(family)}>
                         <h2 className="mb-1.5 px-1 text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--oc-muted)]">{familyTitle(family)} · {sessions.length}</h2>
@@ -374,5 +381,38 @@ function StrengthPageLink() {
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
     </a>
+  )
+}
+
+
+/** Exercices du catalogue qui répondent à la recherche (« traction », « pull-up »…), chargés au premier mot tapé. */
+function useExerciseMatches(query: string): CatalogExercise[] {
+  const [catalog, setCatalog] = useState<ExerciseCatalog | null>(null)
+  const wanted = query.trim().length >= 2
+  useEffect(() => {
+    if (!wanted || catalog) return
+    let active = true
+    fetchExerciseCatalog().then(value => { if (active) setCatalog(value) }).catch(() => {})
+    return () => { active = false }
+  }, [wanted, catalog])
+  return useMemo(() => {
+    if (!wanted || !catalog) return []
+    return filterExercises(catalog.exercises, { query, muscle: '', equipment: '', level: 0 }, [], catalog.labels.muscles).slice(0, 6)
+  }, [wanted, catalog, query])
+}
+
+function ExerciseMatches({ matches, onSeeAll }: { matches: CatalogExercise[], onSeeAll: () => void }) {
+  return (
+    <section aria-label="Exercices">
+      <h2 className="mb-1.5 px-1 text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--oc-muted)]">Exercices · {matches.length}</h2>
+      <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]">
+        {matches.map(exercise => (
+          <li key={exercise.name} className="flex min-h-[48px] items-center gap-2 border-t border-[var(--oc-border)] px-3 first:border-t-0">
+            <ExercisePeekButton name={exercise.name} inline />
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={onSeeAll} className="oc-tap mt-2 px-1 text-[14px] font-semibold text-[var(--oc-accent)]">Voir dans l’onglet Exercices</button>
+    </section>
   )
 }

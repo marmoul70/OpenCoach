@@ -321,7 +321,7 @@ export function SidePanel({
         className={[
           (
             'absolute inset-0 '
-            + 'bg-slate-950/15 '
+            + (fromBottom ? 'bg-slate-950/25 backdrop-blur-[6px] ' : 'bg-slate-950/15 ')
             + 'transition-opacity '
             + 'duration-[280ms] '
             + ''
@@ -373,18 +373,20 @@ export function SidePanel({
       >
         {fromBottom ? (
           <header
-            className="shrink-0 px-4 pb-3 pt-2.5 [touch-action:none]"
+            className="shrink-0 px-4 pb-1 pt-2.5 [touch-action:none]"
           >
             <span aria-hidden="true" className="mx-auto block h-[5px] w-10 rounded-full bg-[var(--oc-border-strong)]" />
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <h2 className="text-[22px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)]">{title}</h2>
+            <div className="mt-3 flex items-center justify-between gap-3 border-b border-[var(--oc-border)] pb-3">
+              <h2 className="pl-1 text-[20px] font-bold tracking-[-0.025em] text-[var(--oc-text)]">{title}</h2>
               <button
                 type="button"
                 onClick={requestClose}
                 aria-label="Fermer le détail"
-                className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--oc-muted)]"
+                className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full"
               >
-                <X className="h-5 w-5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] transition active:scale-95">
+                  <X className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden="true" />
+                </span>
               </button>
             </div>
           </header>

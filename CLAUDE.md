@@ -1681,6 +1681,15 @@ bash ./scripts/maintenance/shellcheck.sh
    `work_structure.type = "intervals"`, l'envoi n'acceptait que `"repeats"` : toute séance de qualité et tout test partaient en une seule étape. Les deux
    sont lus ; échauffement et retour au calme trouvés par `phase` des blocs, avec la cible facile ; répétitions guidées comme pour COROS
    (`_work_target`, `watch_guidance`) : allure pour seuil 1, tempo, seuil, VMA, vitesse ; rien pour les séances au ressenti (tests, côtes, descentes).
+215. ✅ Premiers tests d'un nouveau compte (version 1.103.0, demande de l'athlète : « un nouveau ne connaît pas son historique ») : programme commencé
+   depuis moins de 6 semaines (premier `WeeklyTrainingPlan`) et VMA jamais testée = démarrage (`StartingState`, `_starting_test` dans
+   `coaching/field_test_suggestion.py`) : carte « Bientôt, ton premier test » qui compte les **2 sorties à pied de préparation** depuis le début du
+   programme (sans doublon), puis demi-Cooper proposé **sans attendre une semaine allégée** (footing remplacé ou jour libre, mêmes garde-fous) ; test de
+   seuil au moins 10 jours après, tant que le programme a moins de 12 semaines ; ensuite la règle des 8 semaines. `date` null + `runs_done` / `runs_needed`
+   dans `/api/coach/test-suggestion`. Validation : `profile_update` (règles pures) — demi-Cooper = VMA, FC max (médiane glissante de 5 relevés, seulement
+   si elle dépasse celle du profil), seuils et zones estimés d'après la FC max **s'ils sont vides** (mesures `source="estimated"`) ; seuil 30 min = seuil 2
+   mesuré, zones recalées (Friel), seuil 1 en haut de la zone 2 s'il est vide ou posé par OpenCoach. La carte du résultat liste ce qui changera (`changes`).
+   Toujours un toucher de l'athlète.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

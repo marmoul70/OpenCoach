@@ -150,6 +150,8 @@ class FieldTestResult:
     threshold_heart_rate: int | None = None
     threshold_pace_seconds_per_km: int | None = None
     distance_m: float | None = None
+    # Plus haute FC tenue pendant le demi-Cooper (médiane de 5 relevés de suite).
+    max_heart_rate: int | None = None
 
 
 def _farthest(times: list[float], distances: list[float], window: float) -> tuple[int, int] | None:
@@ -167,6 +169,22 @@ def _farthest(times: list[float], distances: list[float], window: float) -> tupl
     return (best[1], best[2]) if best else None
 
 
+MAX_HR_RANGE = (140, 225)
+
+
+def _peak_heart_rate(heart_rates: list[float] | None, start: int, end: int, count: int) -> int | None:
+    """FC max du test : la plus haute médiane de 5 relevés de suite (un pic isolé du capteur ne compte pas)."""
+
+    if not heart_rates or len(heart_rates) != count:
+        return None
+    values = [value for value in heart_rates[start:end + 1] if value and value > 0]
+    if len(values) < max(5, (end - start + 1) * 0.8):
+        return None
+    peak = max(sorted(values[index:index + 5])[2] for index in range(len(values) - 4))
+    peak = round(peak)
+    return peak if MAX_HR_RANGE[0] <= peak <= MAX_HR_RANGE[1] else None
+
+
 def read_result(
     test_key: str, *, times: list[float], distances: list[float], heart_rates: list[float] | None,
 ) -> FieldTestResult | None:
@@ -182,7 +200,10 @@ def read_result(
         vma = round(distance / (times[end] - times[start]) * 3.6, 1)
         if not VMA_RANGE_KMH[0] <= vma <= VMA_RANGE_KMH[1]:
             return None
-        return FieldTestResult(test=test.key, vma_kmh=vma, distance_m=round(distance))
+        return FieldTestResult(
+            test=test.key, vma_kmh=vma, distance_m=round(distance),
+            max_heart_rate=_peak_heart_rate(heart_rates, start, end, len(times)),
+        )
     # Seuil : les 20 dernières minutes des 30.
     cut = next(index for index in range(start, end + 1) if times[index] >= times[end] - 20 * 60)
     seconds = times[end] - times[cut]
@@ -203,3 +224,92 @@ def read_result(
         test=test.key, threshold_heart_rate=heart, threshold_pace_seconds_per_km=pace,
         distance_m=round(distances[end] - distances[start]),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class ProfileValues:
+    """Ce que le profil contient avant d'appliquer un test."""
+
+    vma: float | None
+    max_heart_rate: int | None
+    resting_heart_rate: int | None
+    threshold_heart_rate_1: int | None
+    threshold_heart_rate_2: int | None
+    # Bornes hautes des zones (z1 à z5), vide si elles ne sont pas réglées.
+    zones: dict[str, int]
+    # Seuil 1 posé par OpenCoach (estimation ou test précédent) : il peut être remplacé.
+    threshold_1_estimated: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ProfileUpdate:
+    """Valeurs à écrire en validant le test (None = inchangé) et leur explication."""
+
+    vma: float | None = None
+    max_heart_rate: int | None = None
+    threshold_heart_rate_2: int | None = None
+    threshold_2_estimated: bool = False
+    threshold_heart_rate_1: int | None = None
+    threshold_1_estimated: bool = False
+    zones: dict[str, int] | None = None
+    lines: tuple[str, ...] = ()
+
+
+def _decimal(value: float) -> str:
+    return f"{value:.1f}".replace(".", ",")
+
+
+def profile_update(test_key: str, result: FieldTestResult, profile: ProfileValues) -> ProfileUpdate:
+    """Ce que le test remplit dans le profil, sans jamais écraser une valeur mesurée par une estimation.
+
+    Demi-Cooper : la VMA, la FC max si elle dépasse celle du profil, puis seuils et zones
+    estimés d'après la FC max s'ils sont vides. Seuil 30 min : le seuil 2 mesuré, les zones
+    recalées dessus (Friel), le seuil 1 en haut de la zone 2 s'il est vide ou estimé.
+    """
+
+    from opencoach.physiology.profile_estimates import heart_estimate
+    from opencoach.physiology.threshold_suggestion import _ZONE_UPPER_RATIOS
+
+    lines: list[str] = []
+    if test_key == HALF_COOPER:
+        if result.vma_kmh is None:
+            return ProfileUpdate()
+        lines.append(f"VMA : {_decimal(result.vma_kmh)} km/h")
+        new_max = None
+        if result.max_heart_rate and (profile.max_heart_rate is None or result.max_heart_rate > profile.max_heart_rate):
+            new_max = result.max_heart_rate
+            lines.append(f"FC max : {new_max} bpm, relevée pendant le test")
+        estimate = heart_estimate(
+            age=None, max_heart_rate=new_max or profile.max_heart_rate, resting_heart_rate=profile.resting_heart_rate,
+        )
+        zones = sv2 = sv1 = None
+        if estimate is not None:
+            if not profile.zones:
+                zones = estimate.zones
+                lines.append("Zones cardiaques calculées d’après ta FC max")
+            if profile.threshold_heart_rate_2 is None:
+                sv2 = estimate.threshold_heart_rate_2
+                lines.append(f"Seuil 2 estimé : {sv2} bpm (le test de seuil le mesurera)")
+            if profile.threshold_heart_rate_1 is None:
+                sv1 = estimate.threshold_heart_rate_1
+                lines.append(f"Seuil 1 estimé : {sv1} bpm")
+        return ProfileUpdate(
+            vma=result.vma_kmh, max_heart_rate=new_max, threshold_heart_rate_2=sv2, threshold_2_estimated=sv2 is not None,
+            threshold_heart_rate_1=sv1, threshold_1_estimated=sv1 is not None, zones=zones, lines=tuple(lines),
+        )
+    sv2 = result.threshold_heart_rate
+    if sv2 is None:
+        return ProfileUpdate()
+    lines.append(f"Seuil 2 : {sv2} bpm")
+    zones = {f"z{index}": round(sv2 * ratio) for index, ratio in enumerate(_ZONE_UPPER_RATIOS, start=1)}
+    zones["z5"] = profile.max_heart_rate or profile.zones.get("z5") or round(sv2 / 0.90)
+    new_zones = None
+    if zones != profile.zones:
+        new_zones = zones
+        lines.append("Zones cardiaques recalées sur ton seuil")
+    sv1 = None
+    if (profile.threshold_heart_rate_1 is None or profile.threshold_1_estimated) and zones["z2"] != profile.threshold_heart_rate_1:
+        sv1 = zones["z2"]
+        lines.append(f"Seuil 1 : {sv1} bpm (haut de ta zone 2)")
+    # Seuil 1 déduit d'un seuil 2 mesuré : gardé comme mesure du test.
+    return ProfileUpdate(threshold_heart_rate_2=sv2, threshold_heart_rate_1=sv1, zones=new_zones, lines=tuple(lines))

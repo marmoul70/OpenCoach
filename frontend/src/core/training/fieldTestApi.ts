@@ -5,6 +5,7 @@ export interface FieldTestResult {
   threshold_heart_rate: number | null
   threshold_pace_seconds_per_km: number | null
   distance_m: number | null
+  max_heart_rate?: number | null
 }
 
 export interface FieldTestStatus {
@@ -16,6 +17,8 @@ export interface FieldTestStatus {
   current_vma_kmh: number | null
   current_threshold_heart_rate: number | null
   result?: FieldTestResult
+  /** Ce que la validation changera dans le profil (VMA, FC max, seuils, zones). */
+  changes?: string[]
 }
 
 async function detail(response: Response, fallback: string): Promise<never> {
@@ -46,10 +49,13 @@ export async function applyFieldTest(sessionId: string): Promise<FieldTestStatus
 export interface TestSuggestion {
   test: 'half_cooper' | 'threshold_30_min'
   title: string
-  date: string
+  /** Null au démarrage tant que les sorties de préparation ne sont pas faites. */
+  date: string | null
   replaces_session_id: string | null
   why: string
   last_tested: string | null
+  runs_done?: number | null
+  runs_needed?: number | null
 }
 
 /** Test conseillé par le coach (semaine allégée), ou null. Jamais posé sans l'athlète. */

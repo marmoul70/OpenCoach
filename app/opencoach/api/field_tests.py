@@ -85,9 +85,12 @@ def get_test_suggestion(
         "suggestion": {
             "test": suggestion.test,
             "title": suggestion.title,
-            "date": suggestion.day.isoformat(),
+            "date": suggestion.day.isoformat() if suggestion.day else None,
             "replaces_session_id": suggestion.replaces_session_id,
             "why": suggestion.why,
             "last_tested": suggestion.last_tested.isoformat() if suggestion.last_tested else None,
+            # Démarrage : sorties de préparation faites / attendues (sinon null).
+            "runs_done": suggestion.runs_done,
+            "runs_needed": suggestion.runs_needed,
         }
     }

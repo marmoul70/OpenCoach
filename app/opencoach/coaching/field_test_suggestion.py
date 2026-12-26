@@ -2,8 +2,12 @@
 
 Un test de VMA ou de seuil toutes les 8 semaines au moins, pendant une semaine
 allégée déjà planifiée : la fatigue y est basse, le résultat est fiable et la
-séance dure de la semaine n'est pas perdue. Règles déterministes, aucun appel à
-un modèle de langage.
+séance dure de la semaine n'est pas perdue.
+
+Au démarrage (programme commencé depuis moins de 6 semaines, VMA jamais testée),
+le coach ne connaît pas l'athlète : après deux sorties de préparation, il propose
+le demi-Cooper sans attendre une semaine allégée, puis le test de seuil au moins
+10 jours plus tard. Règles déterministes, aucun appel à un modèle de langage.
 """
 
 from __future__ import annotations
@@ -19,6 +23,12 @@ TEST_EVERY_DAYS = 56
 RACE_BEFORE_DAYS = 10
 RACE_AFTER_DAYS = 3
 LIGHT_WEEK_TYPES = {"recovery"}
+# Démarrage : deux sorties de préparation, puis le demi-Cooper ; le seuil
+# 10 jours après au moins, tant que le programme est jeune.
+STARTING_VMA_DAYS = 42
+STARTING_THRESHOLD_DAYS = 84
+PREPARATION_RUNS = 2
+THRESHOLD_AFTER_VMA_DAYS = 10
 NO_TEST_PHASES = {"taper", "race", "return_to_training"}
 
 
@@ -42,13 +52,24 @@ class PlannedWeek:
 
 
 @dataclass(frozen=True, slots=True)
+class StartingState:
+    """Début du programme et sorties à pied faites depuis (doublons écartés)."""
+
+    programme_start: date
+    runs_since_start: int
+
+
+@dataclass(frozen=True, slots=True)
 class TestSuggestion:
     test: str
     title: str
-    day: date
+    # Aucun jour tant que les sorties de préparation ne sont pas faites.
+    day: date | None
     replaces_session_id: str | None
     why: str
     last_tested: date | None
+    runs_done: int | None = None
+    runs_needed: int | None = None
 
 
 def _due(last: date | None, today: date) -> bool:
@@ -62,13 +83,17 @@ def _near_race(day: date, races: tuple[date, ...]) -> bool:
 _HEAVY = {"quality", "long", "test"}
 
 
-def _choose_day(week: PlannedWeek, today: date, races: tuple[date, ...], heavy_days: frozenset[date]) -> PlannedDay | None:
+def _choose_day(
+    week: PlannedWeek, today: date, races: tuple[date, ...], heavy_days: frozenset[date], not_before: date | None = None,
+) -> PlannedDay | None:
     def heavy(day: date) -> bool:
         return day in heavy_days
 
     free, easy = [], []
     for item in week.days:
         if item.day <= today or item.blocked or item.done or _near_race(item.day, races):
+            continue
+        if not_before is not None and item.day < not_before:
             continue
         # Ni la veille ni le lendemain d'une séance dure ou d'une sortie longue.
         if heavy(item.day - timedelta(days=1)) or heavy(item.day + timedelta(days=1)):
@@ -89,8 +114,20 @@ def suggest_test(
     last_threshold_test: date | None,
     race_dates: tuple[date, ...] = (),
     heavy_days: frozenset[date] = frozenset(),
+    starting: StartingState | None = None,
 ) -> TestSuggestion | None:
     """Le test à proposer cette semaine ou la suivante, ou None."""
+
+    # Jours durs de toutes les semaines, plus ceux donnés hors de la période
+    # (la sortie longue du dimanche d'avant compte pour le lundi).
+    heavy_days = heavy_days | {item.day for week in weeks for item in week.days if _HEAVY & set(item.loads)}
+    if starting is not None:
+        first = _starting_test(
+            today=today, weeks=weeks, starting=starting, last_vma_test=last_vma_test,
+            last_threshold_test=last_threshold_test, race_dates=race_dates, heavy_days=heavy_days,
+        )
+        if first is not None:
+            return first
 
     vma_due = _due(last_vma_test, today)
     threshold_due = _due(last_threshold_test, today)
@@ -102,9 +139,6 @@ def suggest_test(
     else:
         key, last = THRESHOLD_30, last_threshold_test
 
-    # Jours durs de toutes les semaines, plus ceux donnés hors de la période
-    # (la sortie longue du dimanche d'avant compte pour le lundi).
-    heavy_days = heavy_days | {item.day for week in weeks for item in week.days if _HEAVY & set(item.loads)}
     for week in sorted(weeks, key=lambda item: item.week_start):
         if week.week_type not in LIGHT_WEEK_TYPES or week.phase in NO_TEST_PHASES:
             continue
@@ -126,4 +160,52 @@ def suggest_test(
             why=f"{since} Semaine allégée : tu es frais, la mesure sera fiable et tes allures suivront ta vraie forme.",
             last_tested=last,
         )
+    return None
+
+
+def _starting_test(
+    *,
+    today: date,
+    weeks: tuple[PlannedWeek, ...],
+    starting: StartingState,
+    last_vma_test: date | None,
+    last_threshold_test: date | None,
+    race_dates: tuple[date, ...],
+    heavy_days: frozenset[date],
+) -> TestSuggestion | None:
+    """Tests du démarrage : demi-Cooper après deux sorties, puis le seuil."""
+
+    age = (today - starting.programme_start).days
+    if last_vma_test is None and age < STARTING_VMA_DAYS:
+        key, not_before = HALF_COOPER, None
+        why = (
+            "Tu démarres : en 6 minutes, ce test donne ta VMA et ta FC max. "
+            "Le coach y cale toutes tes allures et tes zones."
+        )
+        if starting.runs_since_start < PREPARATION_RUNS:
+            return TestSuggestion(
+                test=key, title=field_test(key).title, day=None, replaces_session_id=None,
+                why=(
+                    f"Fais d’abord {PREPARATION_RUNS} sorties tranquilles pour te mettre en jambes : "
+                    "je te proposerai ensuite ce test de 6 minutes, qui donne ta VMA et ta FC max."
+                ),
+                last_tested=None, runs_done=starting.runs_since_start, runs_needed=PREPARATION_RUNS,
+            )
+    elif last_vma_test is not None and last_threshold_test is None and age < STARTING_THRESHOLD_DAYS:
+        key, not_before = THRESHOLD_30, last_vma_test + timedelta(days=THRESHOLD_AFTER_VMA_DAYS)
+        why = (
+            "Ta VMA est mesurée. Ce test de 30 minutes donne ton seuil, sa FC et son allure : "
+            "le coach en déduit ton seuil 1 et recale tes zones."
+        )
+    else:
+        return None
+    for week in sorted(weeks, key=lambda item: item.week_start):
+        if week.phase in NO_TEST_PHASES:
+            continue
+        chosen = _choose_day(week, today, race_dates, heavy_days, not_before)
+        if chosen is not None:
+            return TestSuggestion(
+                test=key, title=field_test(key).title, day=chosen.day,
+                replaces_session_id=chosen.easy_session_id, why=why, last_tested=None,
+            )
     return None

@@ -17,6 +17,7 @@ from typing import Literal
 from opencoach.coaching.session_load import MAJOR_CLASSES, SessionLoadClass, classify_session_load
 from opencoach.models import TrainingSession
 from opencoach.planning.athlete.availability import DayAvailability
+from opencoach.planning.holidays import is_rest_holiday
 
 # Jours proposés au plus loin, quand la semaine suivante est déjà planifiée.
 HORIZON_DAYS = 6
@@ -197,7 +198,8 @@ def _gap(first: date, second: date) -> int:
 
 
 def _day_possible(session: TrainingSession, day: DayAvailability, race_dates: frozenset[date]) -> bool:
-    if not _allowed(session, day) or day.date in race_dates:
+    # Noël et le Nouvel An : jamais de séance, ni posée ni déplacée (demande de l'athlète).
+    if not _allowed(session, day) or day.date in race_dates or is_rest_holiday(day.date):
         return False
     return not (is_major(session) and day.date + timedelta(days=1) in race_dates)
 

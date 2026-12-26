@@ -35,6 +35,7 @@ from .claude_code import claude_binary
 URL_TIMEOUT_SECONDS = 30
 TOKEN_TIMEOUT_SECONDS = 60
 ENTER_DELAY_SECONDS = 0.5
+ENTER_MAX_DELAY_SECONDS = 3.0
 # Un parcours abandonné est arrêté au bout de 10 minutes.
 FLOW_LIFETIME_SECONDS = 600
 MAX_CODE_CHARS = 500
@@ -199,10 +200,15 @@ def finish_login(key: str, code: str) -> str:
     try:
         # Le code puis Entrée, séparément : arrivés ensemble, Claude Code les prend pour un
         # collage et garde Entrée dans le texte, puis attend sans fin (vu le 2026-12-20).
+        before = len(flow.output)
         os.write(flow.master, code.encode())
-        pause = time.monotonic() + ENTER_DELAY_SECONDS
-        while time.monotonic() < pause:
+        # Entrée seulement une fois le code affiché par Claude Code (0,5 s au moins,
+        # 3 s au plus) : sur une machine chargée, 0,5 s ne suffisait pas toujours.
+        start = time.monotonic()
+        while time.monotonic() < start + ENTER_MAX_DELAY_SECONDS:
             flow.read(0.1)
+            if time.monotonic() >= start + ENTER_DELAY_SECONDS and len(flow.output) > before:
+                break
         mark = len(flow.output)
         os.write(flow.master, b"\r")
         deadline = time.monotonic() + TOKEN_TIMEOUT_SECONDS

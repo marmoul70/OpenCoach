@@ -82,8 +82,18 @@ STREAM_TYPES = ["time", "distance", "heartrate", "velocity_smooth", "cadence", "
 
 def _half_cooper(seed: int) -> dict[str, list]:
     """Demi-Cooper d'essai : 20 min d'échauffement, 6 min à fond (≈ 14,5 km/h), 10 min de retour au calme."""
+    return _track(seed, [(20 * 60, 9.5, 128, 145), (6 * 60, 14.5, 160, 189), (10 * 60, 8.5, 150, 120)])
+
+
+def _threshold_test(seed: int) -> dict[str, list]:
+    """Test de seuil d'essai : 20 min d'échauffement, 30 min régulières (≈ 12,4 km/h, FC 160 → 174,
+    ≈ 170 sur les 20 dernières minutes), 10 min de retour au calme."""
+    return _track(seed, [(20 * 60, 9.5, 125, 148), (30 * 60, 12.4, 160, 174), (10 * 60, 8.5, 160, 120)])
+
+
+def _track(seed: int, phases: list[tuple[int, float, int, int]]) -> dict[str, list]:
+    """Séance sur piste de 400 m : (durée en s, vitesse en km/h, FC de début, FC de fin) par phase."""
     rnd = random.Random(seed)
-    phases = [(20 * 60, 9.5, 128, 145), (6 * 60, 14.5, 160, 189), (10 * 60, 8.5, 150, 120)]
     lat0, lng0 = CENTER[0] + 0.01, CENTER[1] - 0.01
     radius_m = 400 / (2 * math.pi)  # piste de 400 m
     m_per_deg_lng = 111_320.0 * math.cos(math.radians(lat0))
@@ -163,6 +173,13 @@ def build_data(today: date) -> tuple[dict[str, dict], dict[str, dict], list[dict
         cooper_id, "Morning Run", "Run", datetime.combine(today, datetime.min.time()).replace(hour=10), cooper,
     )
     streams[cooper_id] = cooper
+    # Et un test de seuil à 15 h, pour essayer la lecture du test de 30 minutes.
+    threshold = _threshold_test(seed=98)
+    threshold_id = f"i7{today:%Y%m%d}"
+    activities[threshold_id] = _summary(
+        threshold_id, "Afternoon Run", "Run", datetime.combine(today, datetime.min.time()).replace(hour=15), threshold,
+    )
+    streams[threshold_id] = threshold
     wellness: list[dict] = []
     rnd = random.Random(7)
     ctl, atl = 42.0, 45.0

@@ -363,6 +363,8 @@ while True:
     if chunk == b"\r":
         break
     typed += chunk.replace(b"\r", b"")
+    # Comme le vrai : le code tapé s'affiche dans le champ.
+    out.write(chunk.decode().replace("\r", "")); out.flush()
 code = typed.decode().strip()
 if code == "bon#code":
     out.write("\r\n\x1b[32mToken created\x1b[0m\r\nYour OAuth token:\r\n\r\n" + TOKEN + "\x1b[1CStore\x1b[1Cit\r\n")

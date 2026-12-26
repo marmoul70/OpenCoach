@@ -49,7 +49,7 @@ export function startSteps(facts: StartFacts): StartStep[] | null {
     {
       key: 'programme',
       title: 'Crée ton programme',
-      detail: 'Sans attendre dimanche : la semaine en cours est préparée tout de suite.',
+      detail: 'Sans attendre dimanche : préparé tout de suite, dès cette semaine s’il y reste au moins deux jours d’entraînement.',
       path: '/training',
       done: facts.programme === 'ready' || facts.programme === 'paused',
     },

@@ -102,7 +102,7 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
     const next: { icon: ReactNode, title: string, detail: string, path: string }[] = [
       { icon: <Watch className="h-5 w-5" aria-hidden="true" />, title: 'Relie ta montre', detail: 'COROS, ou une autre montre par Intervals.icu.', path: '/settings?section=coros' },
       { icon: <Flag className="h-5 w-5" aria-hidden="true" />, title: 'Ajoute ta prochaine course', detail: 'Le programme se construit jusqu’à elle.', path: '/races' },
-      { icon: <CalendarPlus className="h-5 w-5" aria-hidden="true" />, title: 'Crée ton programme', detail: 'La semaine en cours est préparée tout de suite.', path: '/training' },
+      { icon: <CalendarPlus className="h-5 w-5" aria-hidden="true" />, title: 'Crée ton programme', detail: 'Préparé tout de suite, dès cette semaine s’il y reste deux jours d’entraînement.', path: '/training' },
       // Démarrage : le coach propose le test lui-même après deux sorties de préparation.
       ...(savedVma ? [] : [{ icon: <Gauge className="h-5 w-5" aria-hidden="true" />, title: 'Ton premier test', detail: 'Après tes 2 premières sorties, le coach te propose un test de 6 minutes : il mesure ta VMA et ta FC max.', path: '/library?family=tests' }]),
     ]

@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.112.0',
+    date: '2026-12-26',
+    title: 'Un renfo différent chaque semaine',
+    items: [
+      'Le coach compose le renfo de ton programme avec ton matériel, tes gênes et ce que tu as déjà fait : fini la même séance jambes.',
+      'Indique ton matériel dans Bibliothèque → Exercices ; un exercice maîtrisé passe à sa version plus dure.',
+    ],
+  },
+  {
     version: '1.111.0',
     date: '2026-12-26',
     title: 'Compose tes séances, garde-les',

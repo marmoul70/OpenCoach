@@ -57,6 +57,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
     tips: [
       'Le volume de ton profil est une moyenne, pas un plafond : le coach peut le dépasser et te prévient d’une grosse semaine. Pas le temps ? « Pas le temps de tout faire ? » retire des séances plutôt que de les raccourcir.',
       'Affûtage : Mujika et Padilla (2003), Bosquet et coll. (2007).',
+      'Renforcement : général en base, force en développement, explosivité des jambes en spécifique, entretien sans sauts en affûtage et en récupération. Les exercices tournent d’une semaine à l’autre, s’adaptent à ton matériel et à tes gênes, et progressent vers une version plus dure quand tu les maîtrises.',
     ],
     related: ['method', 'method-intensity', 'plan'],
   },

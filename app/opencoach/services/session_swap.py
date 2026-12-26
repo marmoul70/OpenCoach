@@ -229,7 +229,8 @@ class SessionSwapService:
             fatigue_budget=FatigueBudget.HIGH if importance is SessionIntentImportance.KEY else FatigueBudget.MODERATE,
         )
         try:
-            preferences = self.preferences_provider() or VariantPreferences()
+            loaded = self.preferences_provider()
+            preferences = loaded if loaded is not None else VariantPreferences()
             proposal = DeterministicSessionGenerator().generate_session(
                 request=SessionGenerationRequest(
                     phase=phase,

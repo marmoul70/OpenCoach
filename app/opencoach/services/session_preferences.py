@@ -13,6 +13,7 @@ from opencoach.database.models import TrainingSession
 from opencoach.database.models.session_preference import SessionPreference
 from opencoach.planning.sessions.athlete_swap import is_athlete_move, is_athlete_swap
 from opencoach.planning.sessions.variant_preferences import VariantPreferences
+from opencoach.services import strength_sessions
 from opencoach.services.effort_history import load_long_run_speed
 
 PREFERENCES = ("favorite", "avoid")
@@ -108,6 +109,7 @@ def load_variant_preferences(db: Session, athlete_profile_id: UUID) -> VariantPr
         long_run_speed_kmh=load_long_run_speed(
             db, athlete_profile_id=athlete_profile_id, today=date.today()
         ),
+        strength=strength_sessions.strength_context(db, athlete_profile_id, date.today()),
     )
 
 

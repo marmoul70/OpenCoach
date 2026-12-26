@@ -1772,6 +1772,14 @@ bash ./scripts/maintenance/shellcheck.sh
    `prescription.work_structure.description`, relus par `/guidance` donc séance guidée depuis sa page ; hors charge). Écran `library/builder/`
    (`StrengthBuilderButton` sous les onglets de la Bibliothèque, demande gardée sur l'appareil, `builderRules.ts`). Suite : « La composer moi-même »
    et « Mes séances » (3), renfo du programme par le générateur (4).
+231. ✅ Composer et garder ses séances de renfo (version 1.111.0, lot 3 de la refonte du renfo) : « Créer une séance de renfo » propose « Demander au coach »
+   (générateur du point 230) ou « La composer moi-même » (`library/builder/ComposeForm.tsx` : nom, `ExercisePicker` dans le catalogue, séries − / +,
+   répétitions libres « 12 », « 30 s », « 10 par jambe », ordre par flèches ; durée estimée comme `strength_minutes`). « Garder » range la séance dans
+   « Mes séances » (table `saved_strength_sessions`, 50 au plus, exercices du catalogue seulement, `MySessions.tsx` : relancer, modifier, ajouter au Plan,
+   supprimer). Une séance à la carte terminée en séance guidée (`onDone` de `GuidedStrength`, une fois, échauffement exclu) est notée (table
+   `strength_logs`, `POST /api/coach/strength/done`) ; ces exercices et ceux du renfo du Plan fait sur 21 jours sont moins proposés par le générateur
+   (`services/strength_sessions.recent_exercise_names`). Migration `d8f0a2b4c6e9` ; routes `GET/POST /api/coach/strength/mine`,
+   `PUT/DELETE /api/coach/strength/mine/{saved_id}`. **Hors charge, hors programme.** Suite : renfo du programme par le générateur (4).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

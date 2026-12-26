@@ -6,7 +6,7 @@
  * Séance à la carte : hors charge et hors programme.
  */
 
-import { CalendarPlus, Dumbbell, Play, RefreshCw, Shuffle, SlidersHorizontal } from 'lucide-react'
+import { Bookmark, CalendarPlus, Dumbbell, ListPlus, Pencil, Play, RefreshCw, Shuffle, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
@@ -14,7 +14,8 @@ import { GuidedStrength } from '../../training/GuidedStrength/GuidedStrength'
 import { STRENGTH_PACE } from '../../training/GuidedStrength/guidedSteps'
 import type { StrengthExercise } from '../../training/sessionGuidanceApi'
 import { openSessionPage } from '../../training/sessionRoute'
-import { fetchAlternatives, generateStrength, scheduleStrength, type BuilderRequest, type GeneratedStrength } from './strengthBuilderApi'
+import { ComposeForm } from './ComposeForm'
+import { MINE_CHANGED_EVENT, fetchAlternatives, generateStrength, logDone, saveMine, scheduleStrength, type BuilderRequest, type GeneratedStrength, type SavedStrength } from './strengthBuilderApi'
 import { DURATIONS, GOALS, JOINT_NAMES, LEVELS, ZONES, loadRequest, saveRequest, sessionKey, toggleZone } from './builderRules'
 
 const BUILT_PACE = {
@@ -38,7 +39,7 @@ export function StrengthBuilderButton() {
         <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--oc-accent)] text-white"><Dumbbell className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-bold text-[var(--oc-text)]">Créer une séance de renfo</span>
-          <span className="block text-[13px] leading-snug text-[var(--oc-text-secondary)]">Durée, zones, objectif : le coach la compose avec ton matériel.</span>
+          <span className="block text-[13px] leading-snug text-[var(--oc-text-secondary)]">Demande au coach, ou compose-la toi-même.</span>
         </span>
       </button>
       {open && <StrengthBuilderPanel onClose={() => setOpen(false)} />}
@@ -46,22 +47,32 @@ export function StrengthBuilderButton() {
   )
 }
 
-export function StrengthBuilderPanel({ onClose }: { onClose: () => void }) {
+type Mode = 'choose' | 'ask' | 'result' | 'compose'
+interface Draft { id?: string, name: string, exercises: StrengthExercise[], warmup: StrengthExercise[] }
+
+export function StrengthBuilderPanel({ onClose, initial }: { onClose: () => void, initial?: SavedStrength }) {
+  const [mode, setMode] = useState<Mode>(initial ? 'compose' : 'choose')
   const [request, setRequest] = useState<BuilderRequest>(loadRequest)
   const [session, setSession] = useState<GeneratedStrength | null>(null)
+  const [draft, setDraft] = useState<Draft>(() => initial
+    ? { id: initial.id, name: initial.name, exercises: initial.exercises, warmup: initial.warmup }
+    : { name: '', exercises: [], warmup: [] })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [replacing, setReplacing] = useState<StrengthExercise | null>(null)
-  const [scheduling, setScheduling] = useState(false)
-  const [guided, setGuided] = useState(false)
+  const [scheduling, setScheduling] = useState<{ title: string, exercises: StrengthExercise[] } | null>(null)
+  const [guided, setGuided] = useState<{ title: string, exercises: StrengthExercise[], warmup: StrengthExercise[], savedId?: string } | null>(null)
 
   async function build(next: BuilderRequest) {
     setBusy(true)
     setError(null)
+    setNotice(null)
     try {
       saveRequest(next)
       setRequest(next)
       setSession(await generateStrength(next))
+      setMode('result')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Impossible de créer la séance.')
     } finally {
@@ -80,40 +91,117 @@ export function StrengthBuilderPanel({ onClose }: { onClose: () => void }) {
     setReplacing(null)
   }
 
+  async function keep(name: string, exercises: StrengthExercise[], id?: string) {
+    setBusy(true)
+    setError(null)
+    try {
+      const saved = await saveMine(name, exercises, id)
+      setDraft({ id: saved.id, name: saved.name, exercises: saved.exercises, warmup: saved.warmup })
+      setNotice('Enregistrée dans « Mes séances ».')
+      window.dispatchEvent(new Event(MINE_CHANGED_EVENT))
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Séance non enregistrée.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const title = mode === 'result' && session ? session.title
+    : mode === 'compose' ? (draft.id ? draft.name : 'La composer moi-même')
+      : mode === 'ask' ? 'Demander au coach' : 'Créer une séance'
+
   return (
-    <PagePanel eyebrow="Renforcement" title={session ? session.title : 'Créer une séance'} onClose={onClose}>
-      {session
-        ? (
-          <SessionResult
-            session={session}
-            busy={busy}
-            onReplace={setReplacing}
-            onAnother={anotherVersion}
-            onEdit={() => setSession(null)}
-            onLaunch={() => setGuided(true)}
-            onSchedule={() => setScheduling(true)}
+    <PagePanel eyebrow="Renforcement" title={title} onClose={onClose}>
+      {mode === 'choose' && <ModeChoice onAsk={() => setMode('ask')} onCompose={() => setMode('compose')} />}
+      {mode === 'ask' && <RequestForm request={request} busy={busy} onChange={setRequest} onSubmit={() => { void build({ ...request, seed: 0, previous: [] }) }} />}
+      {mode === 'result' && session && (
+        <SessionResult
+          session={session}
+          busy={busy}
+          onReplace={setReplacing}
+          onAnother={anotherVersion}
+          onEdit={() => setMode('ask')}
+          onModify={() => { setDraft({ name: session.title, exercises: session.exercises, warmup: session.warmup }); setNotice(null); setMode('compose') }}
+          onKeep={() => { void keep(session.title, session.exercises) }}
+          onLaunch={() => setGuided({ title: session.title, exercises: session.exercises, warmup: session.warmup })}
+          onSchedule={() => setScheduling({ title: session.title, exercises: session.exercises })}
+        />
+      )}
+      {mode === 'compose' && (
+        <div className="space-y-4">
+          <ComposeForm
+            name={draft.name}
+            exercises={draft.exercises}
+            onNameChange={name => setDraft({ ...draft, name })}
+            onChange={exercises => { setDraft({ ...draft, exercises }); setNotice(null) }}
           />
-          )
-        : <RequestForm request={request} busy={busy} onChange={setRequest} onSubmit={() => { void build({ ...request, seed: 0, previous: [] }) }} />}
+          {draft.exercises.length > 0 && (
+            <>
+              <button type="button" onClick={() => setGuided({ title: draft.name.trim() || 'Ma séance de renfo', exercises: draft.exercises, warmup: draft.warmup, savedId: draft.id })} className={PRIMARY}>
+                <Play className="h-4 w-4" aria-hidden="true" />Lancer la séance guidée
+              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" disabled={busy} onClick={() => { void keep(draft.name, draft.exercises, draft.id) }} className={SECONDARY}><Bookmark className="h-4 w-4" aria-hidden="true" />{draft.id ? 'Enregistrer' : 'Garder'}</button>
+                <button type="button" onClick={() => setScheduling({ title: draft.name.trim() || 'Ma séance de renfo', exercises: draft.exercises })} className={SECONDARY}><CalendarPlus className="h-4 w-4" aria-hidden="true" />Ajouter au Plan</button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+      {notice && <p role="status" className="mt-3 text-[14px] font-semibold text-[var(--oc-accent)]">{notice}</p>}
       {error && <p role="alert" className="mt-3 text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
 
       {replacing && session && (
         <ReplacePanel request={request} exercise={replacing} session={session} onPick={replaceWith} onClose={() => setReplacing(null)} />
       )}
-      {scheduling && session && <SchedulePanel session={session} onClose={() => setScheduling(false)} />}
-      {guided && session && (
-        <GuidedStrength
-          sessionId={`built:${sessionKey(session.exercises)}`}
-          title={session.title}
-          exercises={session.exercises}
-          warmup={session.warmup}
-          canComplete={false}
-          pace={BUILT_PACE}
-          onComplete={async () => undefined}
-          onClose={() => setGuided(false)}
-        />
-      )}
+      {scheduling && <SchedulePanel title={scheduling.title} exercises={scheduling.exercises} onClose={() => setScheduling(null)} />}
+      {guided && <BuiltGuided {...guided} onClose={() => setGuided(null)} />}
     </PagePanel>
+  )
+}
+
+/** Séance guidée d'une séance à la carte ; terminée, elle est notée pour varier les suivantes. */
+export function BuiltGuided({ title, exercises, warmup, savedId, onClose }: {
+  title: string
+  exercises: StrengthExercise[]
+  warmup: StrengthExercise[]
+  savedId?: string
+  onClose: () => void
+}) {
+  return (
+    <GuidedStrength
+      sessionId={`built:${sessionKey(exercises)}`}
+      title={title}
+      exercises={exercises}
+      warmup={warmup}
+      canComplete={false}
+      pace={BUILT_PACE}
+      onComplete={async () => undefined}
+      onDone={() => { void logDone(title, exercises, savedId).then(() => window.dispatchEvent(new Event(MINE_CHANGED_EVENT))) }}
+      onClose={onClose}
+    />
+  )
+}
+
+function ModeChoice({ onAsk, onCompose }: { onAsk: () => void, onCompose: () => void }) {
+  const card = 'flex w-full items-start gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left transition hover:border-[var(--oc-accent)]'
+  return (
+    <div className="space-y-3">
+      <button type="button" onClick={onAsk} className={card}>
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Sparkles className="h-5 w-5" /></span>
+        <span className="min-w-0">
+          <span className="block text-[16px] font-bold text-[var(--oc-text)]">Demander au coach</span>
+          <span className="mt-0.5 block text-[14px] leading-snug text-[var(--oc-text-secondary)]">Dis la durée, les zones et l’objectif : il compose la séance avec ton matériel.</span>
+        </span>
+      </button>
+      <button type="button" onClick={onCompose} className={card}>
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><ListPlus className="h-5 w-5" /></span>
+        <span className="min-w-0">
+          <span className="block text-[16px] font-bold text-[var(--oc-text)]">La composer moi-même</span>
+          <span className="mt-0.5 block text-[14px] leading-snug text-[var(--oc-text-secondary)]">Choisis tes exercices dans le catalogue, tes séries et tes répétitions.</span>
+        </span>
+      </button>
+    </div>
   )
 }
 
@@ -188,12 +276,14 @@ function RequestForm({ request, busy, onChange, onSubmit }: {
   )
 }
 
-function SessionResult({ session, busy, onReplace, onAnother, onEdit, onLaunch, onSchedule }: {
+function SessionResult({ session, busy, onReplace, onAnother, onEdit, onModify, onKeep, onLaunch, onSchedule }: {
   session: GeneratedStrength
   busy: boolean
   onReplace: (exercise: StrengthExercise) => void
   onAnother: () => void
   onEdit: () => void
+  onModify: () => void
+  onKeep: () => void
   onLaunch: () => void
   onSchedule: () => void
 }) {
@@ -223,10 +313,12 @@ function SessionResult({ session, busy, onReplace, onAnother, onEdit, onLaunch, 
         ))}
       </ol>
       <button type="button" onClick={onLaunch} className={PRIMARY}><Play className="h-4 w-4" aria-hidden="true" />Lancer la séance guidée</button>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2">
         <button type="button" disabled={busy} onClick={onAnother} className={SECONDARY}><Shuffle className="h-4 w-4" aria-hidden="true" />{busy ? 'Un instant…' : 'Autre version'}</button>
         <button type="button" onClick={onSchedule} className={SECONDARY}><CalendarPlus className="h-4 w-4" aria-hidden="true" />Ajouter au Plan</button>
-        <button type="button" onClick={onEdit} className={SECONDARY}><SlidersHorizontal className="h-4 w-4" aria-hidden="true" />Changer la demande</button>
+        <button type="button" disabled={busy} onClick={onKeep} className={SECONDARY}><Bookmark className="h-4 w-4" aria-hidden="true" />Garder</button>
+        <button type="button" onClick={onModify} className={SECONDARY}><Pencil className="h-4 w-4" aria-hidden="true" />Modifier</button>
+        <button type="button" onClick={onEdit} className={`${SECONDARY} col-span-2`}><SlidersHorizontal className="h-4 w-4" aria-hidden="true" />Changer la demande</button>
       </div>
       <p className="text-[13px] leading-snug text-[var(--oc-muted)]">Séance à la carte : elle ne compte pas dans ta charge ni dans ton programme.</p>
     </div>
@@ -275,7 +367,7 @@ function ReplacePanel({ request, exercise, session, onPick, onClose }: {
   )
 }
 
-function SchedulePanel({ session, onClose }: { session: GeneratedStrength, onClose: () => void }) {
+export function SchedulePanel({ title, exercises, onClose }: { title: string, exercises: StrengthExercise[], onClose: () => void }) {
   const [day, setDay] = useState(() => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -285,7 +377,7 @@ function SchedulePanel({ session, onClose }: { session: GeneratedStrength, onClo
     setBusy(true)
     setError(null)
     try {
-      const result = await scheduleStrength(day, session.title, session.exercises)
+      const result = await scheduleStrength(day, title, exercises)
       setCreated(result.id)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Séance non ajoutée.')
@@ -295,7 +387,7 @@ function SchedulePanel({ session, onClose }: { session: GeneratedStrength, onClo
   }
 
   return (
-    <PagePanel eyebrow="Ajouter au Plan" title={session.title} onClose={onClose}>
+    <PagePanel eyebrow="Ajouter au Plan" title={title} onClose={onClose}>
       {created ? (
         <div className="space-y-3">
           <p className="text-[15px] font-semibold text-[var(--oc-text)]">C’est dans ton Plan, en plus du programme.</p>

@@ -72,3 +72,32 @@ export function sessionKey(exercises: { name: string, sets: number, reps: string
   }
   return (hash >>> 0).toString(36)
 }
+
+/** Dose de départ d'un exercice ajouté à la main (modifiable ensuite). */
+export function defaultReps(exercise: { dose: string, unilateral: boolean, pattern: string }): string {
+  if (exercise.dose === 'time') return exercise.pattern === 'core_side' ? '30 s par côté' : '30 s'
+  if (exercise.dose === 'distance') return '20 m'
+  if (!exercise.unilateral) return '10'
+  return ['squat', 'lunge', 'hinge', 'glute', 'plyo', 'calf'].includes(exercise.pattern) ? '10 par jambe' : '10 par côté'
+}
+
+/** Déplace l'élément `index` d'un cran (−1 vers le haut, +1 vers le bas). */
+export function moveItem<T>(items: T[], index: number, step: -1 | 1): T[] {
+  const target = index + step
+  if (target < 0 || target >= items.length) return items
+  const next = [...items]
+  ;[next[index], next[target]] = [next[target], next[index]]
+  return next
+}
+
+/** Durée estimée comme le serveur : 4 min de mise en route, chaque série = effort + 75 s de récupération. */
+export function estimateMinutes(exercises: { sets: number, reps: string }[]): number {
+  const seconds = exercises.reduce((total, item) => {
+    const match = item.reps.match(/(\d+)\s*(s|m)?\b/)
+    const number = match ? Number(match[1]) : 10
+    const work = match?.[2] ? number : number * 3
+    const sides = /par (?:jambe|côté|bras)|de chaque/.test(item.reps) ? 2 : 1
+    return total + item.sets * (work * sides + 75)
+  }, 0)
+  return Math.round(4 + seconds / 60)
+}

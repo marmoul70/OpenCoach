@@ -40,6 +40,7 @@ from .invitation import Invitation, InvitationRequest
 from .monitoring_settings import MonitoringSettings
 from .legal_settings import LegalSettings
 from .reminder import Reminder
+from .strength_session import SavedStrengthSession, StrengthLog
 from .feedback_message import FeedbackMessage
 
 __all__ = [
@@ -48,6 +49,8 @@ __all__ = [
     "MonitoringSettings",
     "LegalSettings",
     "Reminder",
+    "SavedStrengthSession",
+    "StrengthLog",
     "FeedbackMessage",
     "CalendarFeed",
     "RouteShare",

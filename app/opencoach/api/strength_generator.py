@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -35,6 +35,7 @@ from opencoach.planning.sessions.prescription.strength import (
     describe_strength_exercises,
     strength_minutes,
 )
+from opencoach.services import strength_sessions
 from opencoach.services.session_preferences import preference_map
 
 router = APIRouter(prefix="/api/coach/strength", tags=["renforcement"])
@@ -102,7 +103,7 @@ def _request(db: Session, athlete_profile_id: UUID, payload: GeneratePayload) ->
         favorites=frozenset(name for name, value in preferences.items() if value == "favorite"),
         avoided=frozenset(name for name, value in preferences.items() if value == "avoid"),
         sore_joints=sore_joints_from_areas(areas),
-        recent=frozenset(payload.previous),
+        recent=frozenset(payload.previous) | strength_sessions.recent_exercise_names(db, athlete_profile_id, today),
         seed=payload.seed,
     )
 
@@ -185,3 +186,101 @@ def post_schedule(
     )
     created = SqlTrainingSessionRepository(db).save_session(athlete_profile_id, session)
     return {"id": str(created.id), "date": created.date.isoformat(), "minutes": minutes}
+
+
+class SavedPayload(BaseModel):
+    name: str = Field(max_length=120)
+    exercises: list[PlannedExercise] = Field(min_length=1, max_length=12)
+
+
+class DonePayload(BaseModel):
+    title: str = Field(max_length=120)
+    exercises: list[PlannedExercise] = Field(min_length=1, max_length=12)
+    saved_id: UUID | None = None
+
+
+def _saved_payload(row) -> dict:
+    exercises = [StrengthExercise(name=item["name"], sets=item["sets"], reps=item["reps"]) for item in row.exercises]
+    return {
+        "id": str(row.id),
+        "name": row.name,
+        "minutes": round(strength_minutes(tuple(exercises))),
+        "last_done_on": row.last_done_on.isoformat() if row.last_done_on else None,
+        "warmup": strength_warmup_payload([item.name for item in exercises]),
+        "exercises": [_exercise_payload(item) for item in exercises],
+    }
+
+
+def _bad_request(exc: Exception) -> HTTPException:
+    return HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get("/mine")
+def get_mine(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    return {
+        "sessions": [_saved_payload(row) for row in strength_sessions.list_saved(db, athlete_profile_id)],
+        "history": [
+            {"done_on": log.done_on.isoformat(), "title": log.title, "count": len(log.exercises or [])}
+            for log in strength_sessions.history(db, athlete_profile_id)
+        ],
+    }
+
+
+@router.post("/mine", status_code=201)
+def post_mine(
+    payload: SavedPayload,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    try:
+        row = strength_sessions.save(db, athlete_profile_id, payload.name, [item.model_dump() for item in payload.exercises])
+    except strength_sessions.StrengthSessionError as exc:
+        raise _bad_request(exc) from exc
+    return _saved_payload(row)
+
+
+@router.put("/mine/{saved_id}")
+def put_mine(
+    saved_id: UUID,
+    payload: SavedPayload,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    try:
+        row = strength_sessions.save(db, athlete_profile_id, payload.name, [item.model_dump() for item in payload.exercises], saved_id)
+    except strength_sessions.StrengthSessionError as exc:
+        raise _bad_request(exc) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail="Séance introuvable.") from exc
+    return _saved_payload(row)
+
+
+@router.delete("/mine/{saved_id}", status_code=204)
+def delete_mine(
+    saved_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> Response:
+    if not strength_sessions.delete(db, athlete_profile_id, saved_id):
+        raise HTTPException(status_code=404, detail="Séance introuvable.")
+    return Response(status_code=204)
+
+
+@router.post("/done", status_code=201)
+def post_done(
+    payload: DonePayload,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Séance à la carte terminée : gardée pour varier les prochaines, hors charge."""
+
+    try:
+        log = strength_sessions.log_done(
+            db, athlete_profile_id, _today(), payload.title, [item.model_dump() for item in payload.exercises], payload.saved_id
+        )
+    except strength_sessions.StrengthSessionError as exc:
+        raise _bad_request(exc) from exc
+    return {"done_on": log.done_on.isoformat()}

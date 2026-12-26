@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.111.0',
+    date: '2026-12-26',
+    title: 'Compose tes séances, garde-les',
+    items: [
+      '« Créer une séance de renfo » → « La composer moi-même » : tes exercices, tes séries, ton ordre.',
+      '« Garder » range une séance dans « Mes séances » pour la refaire ; le coach varie les exercices d’après ce que tu as déjà fait.',
+    ],
+  },
+  {
     version: '1.110.0',
     date: '2026-12-26',
     title: 'Crée ta séance de renfo',

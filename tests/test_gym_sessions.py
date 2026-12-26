@@ -13,8 +13,8 @@ def test_cinq_seances_completes_et_tenables():
     assert [session.key for session in GYM_SESSIONS] == ["arms", "chest", "upper", "full", "legs", "bodyweight"]
     for session in GYM_SESSIONS:
         assert 5 <= len(session.exercises) <= 6
-        # Durée réelle (séries + 75 s de récupération) d'une demi-heure environ.
-        assert 25 <= session.minutes <= 45
+        # Durée réelle en circuit (transitions de 15 s, 90 s entre deux tours) : une vingtaine de minutes.
+        assert 15 <= session.minutes <= 35
         for exercise in session.exercises:
             assert guide_for(exercise.name), exercise.name
 

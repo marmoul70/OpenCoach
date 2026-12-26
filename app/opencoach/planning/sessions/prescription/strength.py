@@ -194,7 +194,9 @@ _LEVEL_BY_PHASE = {
 
 # Temps réel d'une séance : mise en route, puis chaque série = effort + récupération.
 _WARMUP_MINUTES = 4
-_REST_SECONDS = 75
+# Séance en circuit (comme la séance guidée) : tous les exercices une fois, puis le tour suivant.
+TRANSITION_SECONDS = 15
+ROUND_REST_SECONDS = 90
 _SECONDS_PER_REP = 3
 # Au-delà, la séance devient trop longue pour un coureur.
 _MAX_EXERCISES = 5
@@ -214,9 +216,15 @@ def _set_seconds(exercise: StrengthExercise) -> int:
 
 
 def strength_minutes(exercises: tuple[StrengthExercise, ...]) -> float:
-    """Durée réaliste : mise en route + séries + récupérations (75 s, comme la séance guidée)."""
+    """Durée réaliste d'une séance en circuit, comme la séance guidée : mise en route, efforts,
+    15 s de transition entre deux exercices d'un tour et 90 s de pause entre deux tours."""
 
-    seconds = sum(exercise.sets * (_set_seconds(exercise) + _REST_SECONDS) for exercise in exercises)
+    if not exercises:
+        return float(_WARMUP_MINUTES)
+    effort = sum(exercise.sets * _set_seconds(exercise) for exercise in exercises)
+    steps = sum(exercise.sets for exercise in exercises)
+    rounds = max(exercise.sets for exercise in exercises)
+    seconds = effort + (steps - rounds) * TRANSITION_SECONDS + (rounds - 1) * ROUND_REST_SECONDS
     return _WARMUP_MINUTES + seconds / 60
 
 

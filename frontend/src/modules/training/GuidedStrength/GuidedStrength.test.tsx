@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TrainingSession } from '../types'
 import { GuidedStrength } from './GuidedStrength'
 import { GuidedStrengthButton } from './GuidedStrengthButton'
-import { buildSteps, completeStep, doneSetsByExercise, REST_SECONDS, seriesCount, START, type GuidedState } from './guidedSteps'
+import { buildSteps, completeStep, doneSetsByExercise, ROUND_REST_SECONDS, seriesCount, TRANSITION_SECONDS, START, type GuidedState } from './guidedSteps'
 import { mainMuscles, musclesFor, workedMuscles } from './muscleMap'
 import { buildSummary } from './summaryImage'
 
@@ -41,34 +41,37 @@ describe('Renforcement guidé', () => {
     ])
   })
 
-  it('déroule les séries, la récupération et les chronos jusqu’à la validation', async () => {
+  it('se déroule en circuit : chaque exercice une fois, transition, puis pause entre deux tours', async () => {
     const onComplete = vi.fn(async () => undefined)
     render(<GuidedStrengthButton session={session} exercises={exercises} onComplete={onComplete} />)
     click('Lancer la séance guidée')
-    expect(screen.getByText('Série 1 sur 2')).toBeTruthy()
+    expect(screen.getByText('Tour 1 sur 2 · exercice 1 sur 2')).toBeTruthy()
     expect(screen.getByText('répétitions par jambe')).toBeTruthy()
-    // Toutes les séries de la séance sont comptées : 2 + 1.
-    expect(screen.getByText('Série 1 sur 3 · exercice 1 sur 2')).toBeTruthy()
 
-    click('Série 1 sur 2 faite')
-    expect(screen.getByRole('timer').textContent).toBe('1:15')
+    // Tour 1 : fentes, transition, gainage (un côté puis l'autre, sans pause entre les deux).
+    click('Fait, exercice suivant')
+    expect(screen.getByText('Transition')).toBeTruthy()
+    expect(screen.getByRole('timer').textContent).toBe('0:15')
     click('+ 15 s')
-    wait(REST_SECONDS)
+    wait(TRANSITION_SECONDS)
     expect(screen.getByRole('timer').textContent).toBe('0:15')
     wait(15)
-    expect(screen.getByText('Série 2 sur 2')).toBeTruthy()
-    expect(screen.getByText('Série 2 sur 3 · exercice 1 sur 2')).toBeTruthy()
+    expect(screen.getByText('Tour 1 sur 2 · premier côté')).toBeTruthy()
+    click('Démarrer le chrono')
+    wait(20)
+    expect(screen.getByText('Tour 1 sur 2 · deuxième côté')).toBeTruthy()
+    click('Démarrer le chrono')
+    wait(20)
 
-    click('Série 2 sur 2 faite')
-    click('Reprendre maintenant')
-    expect(screen.getByText('Série 3 sur 3 · exercice 2 sur 2')).toBeTruthy()
-    expect(screen.getByText('Série 1 sur 1 · premier côté')).toBeTruthy()
-    click('Démarrer le chrono')
-    wait(20)
-    expect(screen.getByText('Série 1 sur 1 · deuxième côté')).toBeTruthy()
-    click('Démarrer le chrono')
-    wait(20)
-    // Résumé de fin : toutes les séries faites, image à partager.
+    // Fin du tour : la pause entre les tours, plus longue.
+    expect(screen.getByText('Pause entre les tours')).toBeTruthy()
+    expect(screen.getByText('Pause · tour 1 sur 2 terminé')).toBeTruthy()
+    expect(screen.getByRole('timer').textContent).toBe('1:30')
+    wait(ROUND_REST_SECONDS)
+    expect(screen.getByText('Tour 2 sur 2 · exercice 1 sur 2')).toBeTruthy()
+
+    // Le gainage n'a qu'une série : le tour 2 n'a que les fentes.
+    click('Fait, séance terminée')
     expect(screen.getByText('3/3')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Partager l’image' })).toBeTruthy()
     await act(async () => { click('Marquer comme faite') })
@@ -91,7 +94,11 @@ describe('Renforcement guidé', () => {
   it('une séance à venir se déroule mais ne se valide pas', () => {
     render(<GuidedStrengthButton session={{ ...session, date: '2099-01-10' }} exercises={exercises} onComplete={vi.fn()} />)
     click('Lancer la séance guidée')
+    // Circuit : passer va à l'exercice suivant du tour, puis au tour suivant.
     click('Passer l’exercice')
+    expect(screen.getByText('Tour 1 sur 2 · premier côté')).toBeTruthy()
+    click('Passer l’exercice')
+    expect(screen.getByText('Tour 2 sur 2 · exercice 1 sur 2')).toBeTruthy()
     click('Terminer')
     expect(screen.queryByRole('button', { name: 'Marquer comme faite' })).toBeNull()
     // Exercice passé : compté comme tel dans le résumé.
@@ -147,7 +154,7 @@ describe('Renforcement guidé', () => {
     wait(10)
     expect(screen.getByText('Échauffement · exercice 2 sur 2')).toBeTruthy()
     click('C’est fait')
-    expect(screen.getByText('Série 1 sur 3 · exercice 1 sur 2')).toBeTruthy()
+    expect(screen.getByText('Tour 1 sur 2 · exercice 1 sur 2')).toBeTruthy()
     cleanup()
 
     // Une séance reprise ne refait pas l'échauffement ; sinon on peut le passer.
@@ -155,7 +162,7 @@ describe('Renforcement guidé', () => {
     render(<GuidedStrengthButton session={session} exercises={exercises} warmup={warmup} onComplete={vi.fn()} />)
     click('Lancer la séance guidée')
     click('Passer l’échauffement')
-    expect(screen.getByText('Série 1 sur 3 · exercice 1 sur 2')).toBeTruthy()
+    expect(screen.getByText('Tour 1 sur 2 · exercice 1 sur 2')).toBeTruthy()
   })
 
   it('circuit HIIT : tour par tour, chrono qui repart seul, pause plus longue entre deux tours', () => {

@@ -1814,6 +1814,15 @@ bash ./scripts/maintenance/shellcheck.sh
    « Mes séances » (`SavedDetail` de la Bibliothèque). Serveur : `services/strength_page.py` (lecture seule), `GET /api/coach/strength/overview`
    (exercices complétés par leur fiche et l'échauffement). La musculation et le HIIT de la Bibliothèque terminés en guidé sont maintenant notés
    (`logDone` dans `RoutineButtons.tsx`). Hors charge, hors programme, comme avant.
+236. ✅ Renfo en circuit (version 1.116.0, demande de l'athlète : « faire les 5 exercices, puis recommencer les 5, pas les 3 séries du même
+   d'un coup ; 10/15 s pour changer de mouvement, une pause à la fin des 5 ; transitions et pauses bien marquées, en gris clair ») : `STRENGTH_PACE`
+   (`guidedSteps.ts`) = circuit, `TRANSITION_SECONDS` 15 entre deux exercices, `ROUND_REST_SECONDS` 90 entre deux tours, comme les applications de
+   circuit (transition courte + vraie pause après chaque tour). Renfo du Plan, séances créées ou gardées, musculation : même déroulé ; HIIT inchangé.
+   Écran : « Tour 2 sur 3 · exercice 3 sur 5 », barre groupée par tour, écrans « Transition » et « Pause entre les tours » sur fond gris
+   (`--oc-surface-muted`), exercice suivant expliqué pendant la transition, « Passer l'exercice » va à l'exercice suivant du tour (`nextExercise(…,
+   circuit)` : il terminait la séance au dernier exercice d'un tour, HIIT compris). Reprise : clé `opencoach.guided-strength.v2`. Durée
+   (`strength_minutes`, `estimateMinutes`) calculée sur le circuit : mise en route + efforts + transitions + pauses, plus 75 s par série
+   (séances plus courtes à contenu égal ; musculation ≈ 20 min).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

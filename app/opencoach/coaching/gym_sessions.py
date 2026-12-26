@@ -30,7 +30,7 @@ class GymSession:
 
     @property
     def minutes(self) -> int:
-        """Durée réelle : séries, récupération de 75 s et mise en route."""
+        """Durée réelle : séance en circuit (transitions de 15 s, pause de 90 s entre deux tours) et mise en route."""
         return round(strength_minutes(self.exercises))
 
 

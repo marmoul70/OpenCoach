@@ -134,7 +134,8 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
   }
 
   const upcoming = steps[state.index + 1]
-  const skipTo = nextExercise(state.index, steps)
+  const skipTo = nextExercise(state.index, steps, pace.circuit)
+  const roundBreak = pace.circuit && state.phase === 'rest' && endsRound(state.index, steps)
   const done = state.phase === 'done'
   const { flowing } = pace
   const totalSeries = seriesCount(steps)
@@ -164,6 +165,10 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
               ? 'Terminée'
               : stage
               ? `${stage} · exercice ${step.exercise + 1} sur ${exercises.length}`
+              : roundBreak
+              ? `Pause · tour ${step.set} sur ${rounds} terminé`
+              : pace.circuit && state.phase === 'rest' && upcoming
+              ? `Transition · tour ${upcoming.set} sur ${rounds}, exercice ${upcoming.exercise + 1} sur ${exercises.length}`
               : pace.circuit
               ? `Tour ${step.set} sur ${rounds} · exercice ${step.exercise + 1} sur ${exercises.length}`
               : flowing
@@ -180,13 +185,24 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
       </header>
 
       {pace.circuit ? (
-        <div className="mx-auto mt-3 flex w-full max-w-[560px] gap-0.5 px-4" aria-hidden="true">
-          {steps.map((item, index) => (
-            <span
-              key={index}
-              className={`h-1.5 flex-1 rounded-full ${done || index < state.index ? 'bg-[var(--oc-accent)]' : index === state.index ? 'bg-[var(--oc-accent)] opacity-50' : 'bg-[var(--oc-border-strong)]'} ${index > 0 && item.set > steps[index - 1].set ? 'ml-1.5' : ''}`}
-            />
-          ))}
+        <div className="mx-auto mt-3 flex w-full max-w-[560px] gap-2 px-4" aria-hidden="true">
+          {Array.from({ length: rounds }, (_, round) => {
+            const inRound = steps.map((item, index) => ({ item, index })).filter(({ item }) => item.set === round + 1)
+            const current = !done && step.set === round + 1
+            return (
+              <div key={round} className="min-w-0 flex-1">
+                <div className="flex gap-0.5">
+                  {inRound.map(({ index }) => (
+                    <span
+                      key={index}
+                      className={`h-1.5 flex-1 rounded-full ${done || index < state.index || (index === state.index && state.phase === 'rest') ? 'bg-[var(--oc-accent)]' : index === state.index ? 'bg-[var(--oc-accent)] opacity-50' : 'bg-[var(--oc-border-strong)]'}`}
+                    />
+                  ))}
+                </div>
+                {!flowing && <p className={`mt-1 text-center text-[13px] ${current ? 'font-bold text-[var(--oc-text)]' : 'text-[var(--oc-muted)]'}`}>Tour {round + 1}</p>}
+              </div>
+            )
+          })}
         </div>
       ) : flowing ? (
         <div className="mx-auto mt-3 flex w-full max-w-[560px] gap-1 px-4" aria-hidden="true">
@@ -218,26 +234,37 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
           )}
 
           {state.phase === 'rest' && (
-            <>
-              <p className="text-[17px] font-semibold text-[var(--oc-muted)]">
-                {pace.circuit && endsRound(state.index, steps) ? `Fin du tour ${step.set} : souffle` : !flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : pace.restLabel ?? 'Mets-toi en place'}
+            <div className={pace.circuit && !flowing ? 'rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-4 py-5' : ''}>
+              {pace.circuit && !flowing && (
+                <span className="inline-block rounded-full border border-[var(--oc-border-strong)] px-3 py-1 text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">
+                  {roundBreak ? 'Pause entre les tours' : 'Transition'}
+                </span>
+              )}
+              <p className={`text-[17px] font-semibold text-[var(--oc-muted)] ${pace.circuit && !flowing ? 'mt-2' : ''}`}>
+                {roundBreak && flowing
+                  ? `Fin du tour ${step.set} : souffle`
+                  : roundBreak
+                  ? `Tour ${step.set} sur ${rounds} terminé : souffle, bois un peu`
+                  : pace.circuit && !flowing
+                  ? 'Mets-toi en place pour l’exercice suivant'
+                  : !flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : pace.restLabel ?? 'Mets-toi en place'}
               </p>
-              <p role="timer" className="mt-1 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? 0)}</p>
+              <p role="timer" className={`mt-1 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${pace.circuit && !flowing ? 'text-[var(--oc-text-secondary)]' : ''}`}>{clock(remaining ?? 0)}</p>
               <button type="button" className={`${SECONDARY} mt-3`} onClick={() => change({ ...state, endsAt: (state.endsAt ?? now) + 15000 })}>+ 15 s</button>
               {upcoming && (
                 <div className="mt-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left">
-                  <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Ensuite</p>
+                  <p className="text-[13px] font-semibold text-[var(--oc-muted)]">{roundBreak ? `Tour ${upcoming.set} : on recommence par` : 'Ensuite'}</p>
                   <p className="mt-0.5 text-[17px] font-bold">{exercises[upcoming.exercise].name}</p>
                   <p className="text-[15px] text-[var(--oc-text-secondary)]">
                     {pace.circuit ? `Tour ${upcoming.set} · ` : !flowing && `Série ${upcoming.set} sur ${exercises[upcoming.exercise].sets} · `}{exercises[upcoming.exercise].reps}
                   </p>
                   <ExerciseDrawing name={exercises[upcoming.exercise].name} className="mx-auto mt-2 w-full max-w-[180px] sm:max-w-[220px]" />
-                  {flowing && exercises[upcoming.exercise].how && (
+                  {(flowing || pace.circuit) && exercises[upcoming.exercise].how && (
                     <p className="mt-2 text-[15px] leading-[1.6]">{exercises[upcoming.exercise].how}</p>
                   )}
                 </div>
               )}
-            </>
+            </div>
           )}
 
           {state.phase === 'work' && (
@@ -278,7 +305,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
         ) : (
           <>
             {state.phase === 'rest' ? (
-              <button type="button" className={PRIMARY} onClick={() => change(afterRest(state, steps, Date.now(), pace))}>{flowing ? pace.readyLabel ?? 'Je suis en place' : 'Reprendre maintenant'}</button>
+              <button type="button" className={PRIMARY} onClick={() => change(afterRest(state, steps, Date.now(), pace))}>{flowing ? pace.readyLabel ?? 'Je suis en place' : roundBreak ? 'Lancer le tour suivant' : pace.circuit ? 'Je suis en place' : 'Reprendre maintenant'}</button>
             ) : step.seconds !== null && state.endsAt === null ? (
               <button type="button" className={PRIMARY} onClick={() => change({ ...state, endsAt: Date.now() + (step.seconds ?? 0) * 1000 })}>
                 <Play className="h-5 w-5" aria-hidden="true" />Démarrer le chrono
@@ -287,7 +314,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
               <button type="button" className={PRIMARY} onClick={() => change(completeStep(state, steps, Date.now(), pace))}>
                 {step.seconds !== null
                   ? 'Arrêter là'
-                  : <><Check className="h-5 w-5" aria-hidden="true" />{exercise.sets > 1 ? `Série ${step.set} sur ${exercise.sets} faite` : pace.stepDoneLabel ?? 'Série faite'}</>}
+                  : <><Check className="h-5 w-5" aria-hidden="true" />{pace.circuit && !flowing ? (upcoming ? (endsRound(state.index, steps) ? `Tour ${step.set} terminé` : 'Fait, exercice suivant') : 'Fait, séance terminée') : exercise.sets > 1 ? `Série ${step.set} sur ${exercise.sets} faite` : pace.stepDoneLabel ?? 'Série faite'}</>}
               </button>
             )}
             <div className="grid grid-cols-2 gap-2 [&>button]:gap-1 [&>button]:whitespace-nowrap [&>button]:px-3">

@@ -3,7 +3,9 @@
 import type { StrengthExercise } from '../sessionGuidanceApi'
 
 
-export const REST_SECONDS = 75
+/** Renfo en circuit : 15 s pour changer d'exercice, 90 s de pause après chaque tour. */
+export const TRANSITION_SECONDS = 15
+export const ROUND_REST_SECONDS = 90
 
 /** Rythme de la séance : récupération du renforcement ou simple changement de position. */
 export interface GuidedPace {
@@ -24,7 +26,17 @@ export interface GuidedPace {
   summary?: boolean
 }
 
-export const STRENGTH_PACE: GuidedPace = { restSeconds: REST_SECONDS, flowing: false }
+/**
+ * Renfo et musculation en circuit (demande de l'athlète, comme les applications de circuit) :
+ * chaque exercice une fois, une transition courte, puis le tour suivant après une vraie pause.
+ */
+export const STRENGTH_PACE: GuidedPace = {
+  restSeconds: TRANSITION_SECONDS,
+  roundRestSeconds: ROUND_REST_SECONDS,
+  flowing: false,
+  circuit: true,
+  restLabel: 'Transition',
+}
 
 /** Échauffement enchaîné : 10 s pour passer à l'exercice suivant. */
 export const WARMUP_PACE: GuidedPace = {
@@ -164,15 +176,20 @@ export function doneSetsByExercise(state: GuidedState, steps: GuidedStep[], exer
   return counts
 }
 
-export function nextExercise(index: number, steps: GuidedStep[]): number | null {
-  const found = steps.findIndex(step => step.exercise > steps[index].exercise)
+export function nextExercise(index: number, steps: GuidedStep[], circuit = false): number | null {
+  const current = steps[index]
+  const found = circuit
+    // Circuit : l'exercice suivant du tour (ou le premier du tour suivant), sans refaire l'autre côté.
+    ? steps.findIndex((step, position) => position > index && (step.exercise !== current.exercise || step.set !== current.set))
+    : steps.findIndex(step => step.exercise > current.exercise)
   return found < 0 ? null : found
 }
 
 
 // --- Reprise après une fermeture --------------------------------------
 
-const KEY = 'opencoach.guided-strength'
+// v2 : séance en circuit, une séance commencée avant ne se reprend pas au mauvais endroit.
+const KEY = 'opencoach.guided-strength.v2'
 
 /** L'empreinte évite de reprendre au mauvais endroit si la séance a changé. */
 function fingerprint(exercises: StrengthExercise[]): string {

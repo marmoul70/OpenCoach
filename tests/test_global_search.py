@@ -94,6 +94,18 @@ def test_categories_et_athlete():
     engine.dispose()
 
 
+def test_exercices_par_leur_nom_et_leurs_autres_noms():
+    engine, factory, mine, _other = _database()
+    with factory() as db:
+        for query in ("traction", "pull up", "fente bulgare"):
+            found = {category.key: category for category in global_search(db, mine, query, today=TODAY)}
+            assert "exercises" in found, query
+        hit = {c.key: c for c in global_search(db, mine, "pull up", today=TODAY)}["exercises"].items
+        assert hit[0].title == "Tractions" or any(item.title == "Tractions" for item in hit)
+        assert any(item.path.startswith("/library?view=exercises&exercise=") for item in hit)
+    engine.dispose()
+
+
 def test_route():
     engine, factory, mine, _other = _database()
 

@@ -1,11 +1,11 @@
 /**
  * Recherche globale dans un panneau latéral : un mot ou une date, cherché partout (sorties, séances, courses,
- * documents, parcours, matériel, nutrition, rappels, dépenses, bibliothèque, pages et documentation),
+ * documents, parcours, matériel, nutrition, rappels, dépenses, bibliothèque, exercices, pages et documentation),
  * rangé par catégorie. Un résultat touché ouvre sa page.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Activity, BellRing, BookOpen, CalendarDays, ChevronRight, CircleHelp, Flag, FolderLock, LayoutGrid, Map as MapIcon, History, Search, ShoppingBag, Utensils, Wallet, X } from 'lucide-react'
+import { Activity, BellRing, BookOpen, Dumbbell, CalendarDays, ChevronRight, CircleHelp, Flag, FolderLock, LayoutGrid, Map as MapIcon, History, Search, ShoppingBag, Utensils, Wallet, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
@@ -27,6 +27,7 @@ const ICONS: Record<string, LucideIcon> = {
   budget: Wallet,
   documents: FolderLock,
   library: BookOpen,
+  exercises: Dumbbell,
   help: CircleHelp,
 }
 

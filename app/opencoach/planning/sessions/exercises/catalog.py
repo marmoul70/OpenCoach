@@ -418,10 +418,6 @@ BODYWEIGHT_SWAPS: dict[str, str] = {
 }
 
 
-def exercise_for(name: str) -> Exercise | None:
-    return CATALOG.get(name.strip())
-
-
 def owned_equipment(values: list[str] | None) -> frozenset[str]:
     """Matériel du profil, débarrassé des valeurs inconnues."""
     return frozenset(value for value in (values or []) if value in OWNABLE_EQUIPMENT)

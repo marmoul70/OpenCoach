@@ -32,6 +32,7 @@ from opencoach.planning.pps import readable_date
 from opencoach.planning.sessions.library import build_session_library
 from opencoach.search.matching import score, tokens
 from opencoach.services.documents import read_fields
+from opencoach.planning.sessions.exercises.catalog import ALIASES, EXERCISES
 
 PARIS = ZoneInfo("Europe/Paris")
 PER_CATEGORY = 6
@@ -58,6 +59,7 @@ CATEGORY_LABELS = {
     "reminders": "Rappels",
     "budget": "Dépenses",
     "library": "Bibliothèque",
+    "exercises": "Exercices",
 }
 
 
@@ -232,6 +234,11 @@ def global_search(
                 exercise.name for exercise in session.exercises
             )
             add("library", text, None, session.name, family.title, f"/library?family={family.key}&session={quote(session.name)}")
+
+    for exercise in EXERCISES:
+        names = " ".join(ALIASES.get(exercise.name, ()))
+        add("exercises", f"{exercise.name} {names}", None, exercise.name, "Exercice",
+            f"/library?view=exercises&exercise={quote(exercise.name)}")
 
     return [
         _rank(SearchCategory(key, label), found[key], limit)

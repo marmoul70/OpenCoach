@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 
 import { fetchIntervalsConnection } from './api'
 import { fetchCorosConnection } from './coros'
+import { WATCH_LINKS_CHANGED_EVENT } from './linksChanged'
 
 export interface WatchLinks {
   coros: boolean
@@ -27,18 +28,18 @@ export function fetchWatchLinks(): Promise<WatchLinks> {
   return value
 }
 
-/** À appeler quand un compte est relié ou débranché. */
-export function forgetWatchLinks(): void {
-  cached = null
-}
+// Un compte relié, réglé ou débranché : la prochaine lecture repart du serveur.
+if (typeof window !== 'undefined') window.addEventListener(WATCH_LINKS_CHANGED_EVENT, () => { cached = null })
 
 /** null tant que la lecture n'est pas finie. */
 export function useWatchLinks(): WatchLinks | null {
   const [links, setLinks] = useState<WatchLinks | null>(null)
   useEffect(() => {
     let alive = true
-    void fetchWatchLinks().then(value => { if (alive) setLinks(value) })
-    return () => { alive = false }
+    const load = () => { void fetchWatchLinks().then(value => { if (alive) setLinks(value) }) }
+    load()
+    window.addEventListener(WATCH_LINKS_CHANGED_EVENT, load)
+    return () => { alive = false; window.removeEventListener(WATCH_LINKS_CHANGED_EVENT, load) }
   }, [])
   return links
 }

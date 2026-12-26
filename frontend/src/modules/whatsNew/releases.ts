@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.122.2',
+    date: '2026-12-27',
+    title: 'Les exercices dans la recherche',
+    items: [
+      'La loupe trouve aussi les exercices, même par un autre nom (« pull-up », « fente bulgare »), et ouvre leur fiche.',
+      'Après avoir relié ou débranché ta montre, les menus des séances le savent tout de suite.',
+    ],
+  },
+  {
     version: '1.122.1',
     date: '2026-12-27',
     title: 'Menu plus clair et recherche des exercices',

@@ -385,7 +385,3 @@ export function useBackups() {
     handleRestore,
   }
 }
-
-
-export type BackupsState =
-  ReturnType<typeof useBackups>

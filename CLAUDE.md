@@ -1713,6 +1713,9 @@ bash ./scripts/maintenance/shellcheck.sh
 221. ✅ Athlète sans montre ni course (version 1.104.4, serveur vide) : tout répond sans erreur. Textes rendus exacts : le footing ne promet plus
    « l'allure indiquée » quand la VMA est inconnue (`catalog.py` : « zone 1-2, ou l'allure facile si elle est donnée ») ; « Crée ton programme »
    (Pour bien démarrer, premier réglage) dit « dès cette semaine s'il y reste deux jours d'entraînement » (`week_to_create`, sinon la suivante).
+222. ✅ Deux tests à 10 jours d'écart au moins (version 1.104.5, compte d'essai : seuil proposé le 29/12, trois jours après le demi-Cooper). Le
+   démarrage ne trouvait pas de jour assez loin et la règle habituelle (semaine allégée) prenait le relais sans regarder l'autre test : elle
+   choisit maintenant un jour à partir du dernier test, quel qu'il soit, + `THRESHOLD_AFTER_VMA_DAYS` (`suggest_test`).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

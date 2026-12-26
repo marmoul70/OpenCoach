@@ -11,7 +11,14 @@ from sqlalchemy.orm import Session
 from opencoach.coaching.constraint_impact import blocked_training_dates
 from opencoach.coaching.field_tests import HALF_COOPER, TEST_TYPE, THRESHOLD_30
 from opencoach.coaching.session_load import classify_session_load
-from opencoach.coaching.field_test_suggestion import PlannedDay, PlannedWeek, TestSuggestion, suggest_test
+from opencoach.coaching.field_test_suggestion import (
+    STARTING_THRESHOLD_DAYS,
+    PlannedDay,
+    PlannedWeek,
+    StartingState,
+    TestSuggestion,
+    suggest_test,
+)
 
 _EASY_TYPES = {"aerobic_easy", "recovery"}
 # Métriques mesurées par chaque test (mesures historisées « field_test »).
@@ -53,6 +60,35 @@ def _last_tests(db: Session, athlete_profile_id: UUID, today: date) -> tuple[dic
     return last, planned
 
 
+def _starting_state(db: Session, athlete_profile_id: UUID, today: date) -> StartingState | None:
+    """Programme jeune : son premier lundi et les sorties à pied faites depuis."""
+
+    from datetime import datetime
+
+    from opencoach.database.models import Activity as ActivityModel
+    from opencoach.database.models import WeeklyTrainingPlan
+    from opencoach.database.repositories.activity_dedup import deduplicate_activities
+    from opencoach.training.activity_segments import is_running_sport
+
+    start = db.scalar(
+        select(WeeklyTrainingPlan.week_start)
+        .where(WeeklyTrainingPlan.athlete_profile_id == athlete_profile_id)
+        .order_by(WeeklyTrainingPlan.week_start)
+        .limit(1)
+    )
+    if start is None or (today - start).days >= STARTING_THRESHOLD_DAYS:
+        return None
+    activities = db.scalars(
+        select(ActivityModel).where(
+            ActivityModel.athlete_profile_id == athlete_profile_id,
+            ActivityModel.start_at >= datetime.combine(start, datetime.min.time()),
+            ActivityModel.start_at < datetime.combine(today + timedelta(days=1), datetime.min.time()),
+        )
+    ).all()
+    runs = [item for item in deduplicate_activities(activities) if is_running_sport(item.sport_type)]
+    return StartingState(programme_start=start, runs_since_start=len(runs))
+
+
 def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> TestSuggestion | None:
     from opencoach.database.models import AthleteConstraint, WeeklyTrainingPlan
     from opencoach.database.models.race import Race
@@ -82,7 +118,9 @@ def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> Te
             WeeklyTrainingPlan.week_start < end,
         )
     ).all()
-    if not plans:
+    starting = _starting_state(db, athlete_profile_id, today)
+    # Sans semaine planifiée, seule la carte d'attente du démarrage reste possible.
+    if not plans and starting is None:
         return None
     sessions = SqlTrainingSessionRepository(db).list_sessions_between(athlete_profile_id, monday - timedelta(days=1), end - timedelta(days=1))
     constraints = tuple(
@@ -125,6 +163,7 @@ def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> Te
         last_vma_test=last.get(HALF_COOPER),
         last_threshold_test=last.get(THRESHOLD_30),
         race_dates=races,
+        starting=starting,
         heavy_days=frozenset(
             item.date for item in sessions
             if item.date < monday and item.status not in {"skipped", "cancelled"}

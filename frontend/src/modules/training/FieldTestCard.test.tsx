@@ -26,6 +26,19 @@ describe('FieldTestCard', () => {
     expect(fetchMock.mock.calls[1][0]).toContain('/field-test/apply')
   })
 
+  it('liste ce que la validation remplit (FC max, seuils, zones)', async () => {
+    const full = {
+      ...RESULT,
+      result: { ...RESULT.result, max_heart_rate: 192 },
+      changes: ['VMA : 16,2 km/h', 'FC max : 192 bpm, relevée pendant le test', 'Zones cardiaques calculées d’après ta FC max'],
+    }
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(full))))
+    render(<ToastProvider><FieldTestCard sessionId="s1" activityId="a1" /></ToastProvider>)
+    expect(await screen.findByText('FC max relevée : 192 bpm')).toBeTruthy()
+    expect(screen.getByText('Zones cardiaques calculées d’après ta FC max')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Mettre à jour mon profil' })).toBeTruthy()
+  })
+
   it('demande d’associer la sortie', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...RESULT, status: 'waiting_activity', result: undefined }))))
     render(<ToastProvider><FieldTestCard sessionId="s1" /></ToastProvider>)

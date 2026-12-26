@@ -12,7 +12,7 @@ import { fetchTestSuggestion, scheduleFieldTest, type TestSuggestion } from '../
 import { changeSession } from '../../../core/training/sessionChange'
 import { openPath } from '../../widgets/openPath'
 import { openSessionPage } from '../sessionRoute'
-import { DISMISS_KEY, isDismissed, placementLine, suggestionKey } from './testSuggestion'
+import { DISMISS_KEY, isDismissed, isWaiting, placementLine, suggestionKey } from './testSuggestion'
 
 function storedDismissal(): string | null {
   try {
@@ -37,6 +37,7 @@ export function TestSuggestionCard() {
 
   if (!suggestion) return null
   const current = suggestion
+  const waiting = isWaiting(current)
 
   function dismiss() {
     try {
@@ -50,6 +51,7 @@ export function TestSuggestionCard() {
   async function schedule() {
     setBusy(true)
     try {
+      if (!current.date) return
       const sessionId = await scheduleFieldTest(current.test, current.date)
       if (current.replaces_session_id) {
         // Le footing remplacé est annulé comme avec « Déplacer, inverser ou annuler ».
@@ -75,26 +77,30 @@ export function TestSuggestionCard() {
           <FlaskConical className="h-[18px] w-[18px]" />
         </span>
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-[var(--oc-accent)]">Le bon moment pour un test</p>
+          <p className="text-[13px] font-semibold text-[var(--oc-accent)]">{waiting ? 'Bientôt, ton premier test' : 'Le bon moment pour un test'}</p>
           <h2 className="text-[16px] font-bold leading-snug text-[var(--oc-text)]">{current.title}</h2>
           <p className="mt-1 text-[14px] leading-snug text-[var(--oc-text-secondary)]">{placementLine(current)} {current.why}</p>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void schedule()}
-          className="min-h-10 rounded-[12px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white disabled:opacity-60"
-        >
-          {busy ? 'Programmation…' : 'Programmer le test'}
-        </button>
+        {!waiting && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void schedule()}
+            className="min-h-10 rounded-[12px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white disabled:opacity-60"
+          >
+            {busy ? 'Programmation…' : 'Programmer le test'}
+          </button>
+        )}
         <button type="button" onClick={() => openPath('/library?family=tests')} className="oc-tap text-[14px] font-semibold text-[var(--oc-accent)]">
           Voir le test
         </button>
-        <button type="button" onClick={dismiss} className="oc-tap text-[14px] font-medium text-[var(--oc-text-secondary)]">
-          Pas maintenant
-        </button>
+        {!waiting && (
+          <button type="button" onClick={dismiss} className="oc-tap text-[14px] font-medium text-[var(--oc-text-secondary)]">
+            Pas maintenant
+          </button>
+        )}
       </div>
     </section>
   )

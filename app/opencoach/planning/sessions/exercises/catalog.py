@@ -59,6 +59,7 @@ EQUIPMENT: dict[str, str] = {
     "dumbbell": "Haltères",
     "kettlebell": "Kettlebell",
     "bar": "Barre de traction",
+    "home": "Charge maison (pack d'eau, sac à dos chargé)",
     "gym": "Salle de sport",
 }
 
@@ -121,21 +122,38 @@ _PUSH = {"pecs": 1, "triceps": 0.6, "epaules": 0.5, "abdos": 0.3}
 _PULL = {"dos": 1, "biceps": 0.5, "trapezes": 0.5}
 _CORE = {"abdos": 1, "epaules": 0.3, "lombaires": 0.3}
 _SIDE = {"obliques": 1, "abdos": 0.5, "epaules": 0.3}
-_LOAD = ("dumbbell", "kettlebell")
+# Une charge tenue : haltères, kettlebell, ou à la maison un pack d'eau, des bidons, un sac à dos chargé.
+_LOAD = ("dumbbell", "kettlebell", "home")
 
 EXERCISES: tuple[Exercise, ...] = (
     # Squat
-    _e("Squat au poids du corps", "squat", _SQUAT, 1, joints=("knee",), harder="Squat gobelet"),
+    _e("Squat au poids du corps", "squat", _SQUAT, 1, joints=("knee",), easier="Assis-debout sur chaise",
+       harder="Squat gobelet"),
     _e("Squat gobelet", "squat", _SQUAT, 2, equipment=_LOAD, joints=("knee",),
        easier="Squat au poids du corps", harder="Squat bulgare chargé"),
     _e("Squat sumo chargé", "squat", {"quadriceps": 1, "fessiers": 1, "ischios": 0.3}, 2, equipment=_LOAD,
        joints=("knee", "hip"), easier="Squat au poids du corps"),
     _e("Squat bulgare chargé", "squat", _LUNGE, 3, equipment=_LOAD, unilateral=True,
-       joints=("knee",), easier="Fentes arrière", tags=("stability",)),
+       joints=("knee",), easier="Squat bulgare", tags=("stability",)),
     _e("Squat pulsé", "squat", _SQUAT, 1, joints=("knee",), easier="Squat au poids du corps", harder="Squat gobelet"),
     _e("Chaise isométrique", "squat", {"quadriceps": 1, "fessiers": 0.4}, 1, joints=("knee",), dose="time",
        harder="Descente de marche excentrique (step-down)", tags=("eccentric",)),
+    _e("Assis-debout sur chaise", "squat", _SQUAT, 1, joints=("knee",), harder="Squat au poids du corps"),
+    _e("Squat élastique", "squat", _SQUAT, 1, equipment=("band",), joints=("knee",),
+       easier="Squat au poids du corps", harder="Squat gobelet"),
+    _e("Squat bulgare", "squat", _LUNGE, 2, unilateral=True, joints=("knee",), easier="Fentes arrière",
+       harder="Squat bulgare chargé", tags=("stability",)),
+    _e("Pistol assisté sur chaise", "squat", {"quadriceps": 1, "fessiers": 0.9, "mollets": 0.3}, 3, unilateral=True,
+       joints=("knee",), easier="Squat bulgare", tags=("stability", "eccentric")),
+    _e("Reverse Nordic (quadriceps)", "squat", {"quadriceps": 1, "abdos": 0.3}, 3, joints=("knee",),
+       easier="Chaise isométrique", tags=("eccentric",)),
     # Fente
+    _e("Squat cosaque", "lunge", {"quadriceps": 1, "fessiers": 0.9, "ischios": 0.4}, 2, unilateral=True,
+       joints=("knee", "hip"), easier="Fentes latérales", tags=("stability", "trail")),
+    _e("Fente arrière avec montée de genou", "lunge", {"quadriceps": 1, "fessiers": 1, "mollets": 0.3}, 2,
+       unilateral=True, joints=("knee",), easier="Fentes arrière", harder="Fentes sautées", tags=("stability", "trail")),
+    _e("Fente isométrique", "lunge", {"quadriceps": 1, "fessiers": 0.6}, 1, unilateral=True, joints=("knee",),
+       dose="time", harder="Fentes arrière"),
     _e("Fentes arrière", "lunge", _LUNGE, 1, unilateral=True, joints=("knee",), harder="Fentes marchées chargées"),
     _e("Fente avant", "lunge", _LUNGE, 1, unilateral=True, joints=("knee",), easier="Fentes arrière",
        harder="Fentes sautées"),
@@ -147,7 +165,7 @@ EXERCISES: tuple[Exercise, ...] = (
        easier="Fentes arrière", harder="Squat bulgare chargé"),
     _e("Montées sur banc (step-up)", "lunge", _LUNGE, 1, unilateral=True, joints=("knee",),
        harder="Step-up chargé", tags=("trail",)),
-    _e("Step-up chargé", "lunge", _LUNGE, 2, unilateral=True, joints=("knee",),
+    _e("Step-up chargé", "lunge", _LUNGE, 2, equipment=_LOAD, unilateral=True, joints=("knee",),
        easier="Montées sur banc (step-up)", tags=("trail",)),
     _e("Descente de marche excentrique (step-down)", "lunge", {"quadriceps": 1, "fessiers": 0.4}, 2,
        unilateral=True, joints=("knee",), easier="Chaise isométrique",
@@ -164,7 +182,17 @@ EXERCISES: tuple[Exercise, ...] = (
        tags=("eccentric",)),
     _e("Kettlebell swing", "hinge", {"fessiers": 1, "ischios": 0.8, "lombaires": 0.5, "epaules": 0.3}, 2,
        equipment=("kettlebell", "dumbbell"), joints=("back",)),
+    _e("Leg curl glissé (serviette)", "hinge", {"ischios": 1, "fessiers": 0.5}, 2, joints=("knee",),
+       easier="Pont fessier", harder="Nordic hamstring (ischios)", tags=("eccentric",)),
     # Pont et fessiers
+    _e("Pont fessier élastique", "glute", {"fessiers": 1, "ischios": 0.5}, 1, equipment=("band",),
+       easier="Pont fessier", harder="Hip thrust"),
+    _e("Abduction couchée", "glute", {"fessiers": 1}, 1, unilateral=True, harder="Marche latérale à l'élastique",
+       tags=("stability",)),
+    _e("Coquillage (clamshell)", "glute", {"fessiers": 1}, 1, unilateral=True, harder="Marche latérale à l'élastique",
+       tags=("stability",)),
+    _e("Marche latérale à l'élastique", "glute", {"fessiers": 1, "quadriceps": 0.3}, 1, equipment=("band",),
+       easier="Abduction couchée", tags=("stability", "trail")),
     _e("Pont fessier", "glute", _GLUTE, 1, harder="Pont fessier unipodal"),
     _e("Pont fessier unipodal", "glute", _GLUTE, 2, unilateral=True, easier="Pont fessier", harder="Hip thrust unipodal"),
     _e("Pont fessier tenu", "glute", _GLUTE, 1, dose="time", harder="Pont fessier unipodal"),
@@ -182,6 +210,8 @@ EXERCISES: tuple[Exercise, ...] = (
        easier="Mollets sur marche", tags=("trail",)),
     _e("Mollets lestés", "calf", {"mollets": 1}, 2, equipment=_LOAD, joints=("ankle",),
        easier="Mollets sur marche"),
+    _e("Mollets assis lestés (soléaire)", "calf", {"mollets": 1}, 1, equipment=_LOAD, joints=("ankle",),
+       harder="Mollets lestés"),
     # Sauts
     _e("Squats sautés", "plyo", _PLYO, 2, impact=True, joints=("knee", "ankle"), easier="Squat au poids du corps",
        tags=("plyometric",)),
@@ -209,6 +239,8 @@ EXERCISES: tuple[Exercise, ...] = (
     _e("Développé couché au sol", "push", {"pecs": 1, "triceps": 0.6, "epaules": 0.4}, 2, equipment=_LOAD,
        joints=("shoulder",), easier="Pompes (sur les genoux si besoin)"),
     _e("Écarté au sol", "push", {"pecs": 1, "epaules": 0.4}, 2, equipment=("dumbbell",), joints=("shoulder",)),
+    _e("Développé élastique debout", "push", {"pecs": 1, "triceps": 0.5, "epaules": 0.4}, 1, equipment=("band",),
+       joints=("shoulder",), harder="Pompes"),
     _e("Dips sur chaise", "push", {"triceps": 1, "pecs": 0.5, "epaules": 0.4}, 1,
        joints=("shoulder", "wrist"), harder="Dips"),
     _e("Dips", "push", {"triceps": 1, "pecs": 0.5, "epaules": 0.4}, 3, equipment=("bar", "gym"),
@@ -224,6 +256,12 @@ EXERCISES: tuple[Exercise, ...] = (
     _e("Rowing renegade (planche + rowing)", "pull", {"dos": 1, "abdos": 0.8, "biceps": 0.4, "epaules": 0.4}, 3,
        equipment=("dumbbell",), joints=("wrist", "shoulder"), easier="Rowing haltère unilatéral"),
     _e("Y-T-W au sol (dos)", "pull", {"trapezes": 1, "dos": 0.6, "epaules": 0.5}, 1, tags=("stability",)),
+    _e("Écartés à l'élastique (pull-apart)", "pull", {"trapezes": 1, "epaules": 0.6, "dos": 0.5}, 1,
+       equipment=("band",), joints=("shoulder",)),
+    _e("Tractions négatives", "pull", {"dos": 1, "biceps": 0.6, "avantBras": 0.4}, 2, equipment=("bar", "gym"),
+       joints=("shoulder",), easier="Rowing inversé sous une table", harder="Tractions", tags=("eccentric",)),
+    _e("Tractions", "pull", {"dos": 1, "biceps": 0.7, "avantBras": 0.4}, 3, equipment=("bar", "gym"),
+       joints=("shoulder",), easier="Tractions négatives"),
     # Épaules
     _e("Développé épaules léger", "shoulder", {"epaules": 1, "triceps": 0.6, "trapezes": 0.3}, 1,
        equipment=("dumbbell", "band"), joints=("shoulder",), harder="Développé militaire haltères"),
@@ -231,6 +269,10 @@ EXERCISES: tuple[Exercise, ...] = (
        equipment=("dumbbell",), joints=("shoulder",), easier="Développé épaules léger"),
     _e("Élévations latérales", "shoulder", {"epaules": 1, "trapezes": 0.4}, 1, equipment=("dumbbell", "band"),
        joints=("shoulder",)),
+    _e("Face pull élastique", "shoulder", {"epaules": 1, "trapezes": 0.7, "dos": 0.4}, 1, equipment=("band",),
+       joints=("shoulder",)),
+    _e("Pompes piquées (épaules)", "shoulder", {"epaules": 1, "triceps": 0.6, "trapezes": 0.3}, 2,
+       joints=("shoulder", "wrist"), easier="Pompes inclinées", harder="Développé militaire haltères"),
     # Bras
     _e("Curl biceps haltères", "arms", {"biceps": 1, "avantBras": 0.5}, 1, equipment=("dumbbell", "band")),
     _e("Curl marteau", "arms", {"biceps": 1, "avantBras": 0.8}, 1, equipment=("dumbbell",)),
@@ -241,6 +283,8 @@ EXERCISES: tuple[Exercise, ...] = (
     # Gainage ventral
     _e("Gainage ventral", "core_front", _CORE, 1, dose="time", joints=("back",),
        harder="Gainage avec toucher d'épaule"),
+    _e("Position creuse (hollow)", "core_front", {"abdos": 1, "lombaires": 0.2}, 2, dose="time",
+       easier="Dead bug"),
     _e("Dead bug", "core_front", {"abdos": 1}, 1, harder="Gainage ventral"),
     _e("Gainage avec toucher d'épaule", "core_front", {"abdos": 1, "epaules": 0.6, "triceps": 0.3}, 2,
        joints=("wrist",), easier="Gainage ventral", harder="Gainage dynamique (planche-pompe)", tags=("stability",)),
@@ -255,10 +299,14 @@ EXERCISES: tuple[Exercise, ...] = (
        easier="Gainage latéral", tags=("stability",)),
     _e("Pallof press (élastique)", "core_side", {"obliques": 1, "abdos": 0.6}, 2, equipment=("band",),
        tags=("stability",)),
+    _e("Gainage latéral sur les genoux", "core_side", _SIDE, 1, dose="time", harder="Gainage latéral"),
+    _e("Crunch vélo", "core_side", {"obliques": 1, "abdos": 0.8}, 1),
     _e("Rotations russes", "core_side", {"obliques": 1, "abdos": 0.6}, 2, joints=("back",)),
     # Lombaires
     _e("Bird dog", "core_back", {"lombaires": 1, "fessiers": 0.6, "abdos": 0.4}, 1, harder="Superman",
        tags=("stability",)),
+    _e("Nage au sol (swimmers)", "core_back", {"lombaires": 1, "dos": 0.5, "fessiers": 0.4, "epaules": 0.3}, 1,
+       easier="Superman"),
     _e("Superman", "core_back", {"lombaires": 1, "fessiers": 0.5, "trapezes": 0.3}, 1, joints=("back",),
        easier="Bird dog"),
     # Cardio

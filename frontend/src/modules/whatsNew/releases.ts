@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.117.0',
+    date: '2026-12-26',
+    title: '25 nouveaux exercices de renfo',
+    items: [
+      'Jambes surtout (squat bulgare, squat cosaque, leg curl à la serviette, coquillage, assis-debout sur chaise…), mais aussi dos, épaules et abdos, chacun avec sa version plus facile et plus dure.',
+      'Nouveau matériel « Charge maison » : un pack d’eau ou un sac à dos chargé remplace les haltères.',
+    ],
+  },
+  {
     version: '1.116.0',
     date: '2026-12-26',
     title: 'Le renfo en circuit',

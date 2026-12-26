@@ -435,7 +435,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     settings: [
       ['Cœur (favori)', 'Le coach proposera cette séance plus souvent.'],
       ['Interdit (à éviter)', 'Le coach ne la proposera plus. Touche à nouveau pour annuler.'],
-      ['Ton matériel', 'Dans l’onglet Exercices, « Modifier » : élastique, haltères, kettlebell, barre de traction, salle de sport (une chaise ou une marche ne comptent pas : tout le monde en a). Rien de coché = tout au poids du corps. Sert au filtre « Avec mon matériel », aux séances créées pour toi et au renfo du programme. Ce que tu coches rejoint ta page Matériel (groupe « Renfo »), où tu peux noter son prix pour le Budget ; décocher le range. Un objet de renfo ajouté ou rangé depuis Matériel compte aussi.'],
+      ['Ton matériel', 'Dans l’onglet Exercices, « Modifier » : élastique, haltères, kettlebell, charge maison (pack d’eau, bidons, sac à dos chargé : elle remplace les haltères dans les exercices chargés), barre de traction, salle de sport (une chaise ou une serviette ou une marche ne comptent pas : tout le monde en a). Chaque exercice a sa version plus facile et sa version plus dure (« Du plus facile au plus dur » dans sa fiche), pour progresser sans changer de matériel. Rien de coché = tout au poids du corps. Sert au filtre « Avec mon matériel », aux séances créées pour toi et au renfo du programme. Ce que tu coches rejoint ta page Matériel (groupe « Renfo »), où tu peux noter son prix pour le Budget ; décocher le range. Un objet de renfo ajouté ou rangé depuis Matériel compte aussi.'],
     ],
     tips: [
       'Tes choix comptent pour les prochaines semaines créées, pas pour celle en cours.',

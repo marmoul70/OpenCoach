@@ -13,7 +13,7 @@ const GEAR_ICONS: Record<string, typeof Shirt> = {
   gloves_hat: Hand, cap_sunglasses: Glasses, gaiters: Footprints,
   poles: MountainSnow, hydration_vest: Backpack, flasks: Milk, headlamp: Flashlight, survival_blanket: ShieldPlus,
   whistle: Megaphone, cup: CupSoda, race_belt: Ticket, microspikes: Snowflake, first_aid: BriefcaseMedical,
-  strength_band: Dumbbell, dumbbell: Dumbbell, kettlebell: Dumbbell, pullup_bar: Dumbbell, gym_membership: Dumbbell, exercise_mat: Dumbbell,
+  strength_band: Dumbbell, dumbbell: Dumbbell, kettlebell: Dumbbell, pullup_bar: Dumbbell, gym_membership: Dumbbell, home_load: Dumbbell, exercise_mat: Dumbbell,
 }
 
 function iconOf(row: Pick<InventoryRow, 'type' | 'categoryKey'>): typeof Shirt {

@@ -33,6 +33,102 @@ EXERCISE_GUIDES: dict[str, ExerciseGuide] = {
         "Pieds largeur d'épaules, bras devant, descends lentement en gardant le buste fier.",
         "les talons qui décollent.",
     ),
+    "Assis-debout sur chaise": _g(
+        "Assis au bord d'une chaise, pieds à plat largeur de hanches : lève-toi sans t'aider des mains, puis rassieds-toi lentement en effleurant la chaise.",
+        'te laisser tomber sur la chaise ou pousser sur les genoux avec les mains.',
+    ),
+    "Squat élastique": _g(
+        "Debout sur l'élastique, poignées aux épaules : descends en squat, hanches en arrière, puis remonte en poussant dans les talons contre la résistance.",
+        "laisser l'élastique tirer le buste vers l'avant.",
+    ),
+    "Squat bulgare": _g(
+        "Dos à une chaise, pose le dessus du pied arrière sur l'assise, pied avant un grand pas devant : descends le genou arrière vers le sol, puis remonte en poussant dans le talon avant.",
+        "le genou avant qui rentre vers l'intérieur ou un pied avant trop près de la chaise.",
+    ),
+    "Pistol assisté sur chaise": _g(
+        "Debout devant une chaise, une jambe tendue devant toi : descends lentement sur une jambe jusqu'à t'asseoir, puis relève-toi sur la même jambe, bras devant pour l'équilibre.",
+        "le talon qui décolle ou le genou qui rentre : garde une chaise plus haute tant que c'est le cas.",
+    ),
+    "Reverse Nordic (quadriceps)": _g(
+        "À genoux, buste droit, cuisses à la verticale : penche-toi lentement en arrière d'un bloc, des genoux à la tête, puis reviens en serrant les fessiers.",
+        'casser au niveau des hanches ou descendre plus loin que tu ne peux remonter.',
+    ),
+    "Squat cosaque": _g(
+        "Pieds très écartés : descends sur une jambe en gardant l'autre tendue, pointe vers le haut, puis passe de l'autre côté en restant bas.",
+        'décoller le talon de la jambe pliée ou arrondir le dos.',
+    ),
+    "Fente arrière avec montée de genou": _g(
+        "Fente arrière, puis en remontant amène le genou arrière devant toi jusqu'à la hanche, comme une foulée, et tiens une seconde en équilibre.",
+        'te relever en penchant le buste en arrière.',
+    ),
+    "Fente isométrique": _g(
+        'En position de fente, genou arrière à quelques centimètres du sol : tiens la position, buste droit, poids sur la jambe avant.',
+        'poser le genou arrière ou laisser le genou avant dépasser loin devant le pied.',
+    ),
+    "Leg curl glissé (serviette)": _g(
+        'Sur le dos, talons sur une serviette (sol lisse), bassin levé en pont : tends lentement les jambes en faisant glisser les talons, puis ramène-les sans reposer le bassin.',
+        'laisser retomber le bassin pendant le mouvement.',
+    ),
+    "Pont fessier élastique": _g(
+        "Élastique au-dessus des genoux, sur le dos pieds à plat : monte le bassin en écartant légèrement les genoux contre l'élastique, puis redescends lentement.",
+        'laisser les genoux se rapprocher en montant.',
+    ),
+    "Abduction couchée": _g(
+        "Allongé sur le côté, jambes tendues dans l'axe du corps : monte la jambe du dessus d'un tiers, pointe du pied légèrement vers le bas, puis redescends lentement.",
+        'basculer le bassin en arrière ou monter la jambe devant toi.',
+    ),
+    "Coquillage (clamshell)": _g(
+        'Allongé sur le côté, genoux pliés, talons collés : ouvre le genou du dessus comme un coquillage sans bouger le bassin, puis referme lentement.',
+        'faire rouler le bassin en arrière pour ouvrir plus grand.',
+    ),
+    "Marche latérale à l'élastique": _g(
+        "Élastique autour des chevilles ou au-dessus des genoux, en demi-squat : fais de petits pas de côté en gardant l'élastique tendu, puis reviens dans l'autre sens.",
+        "rapprocher les pieds au point de détendre l'élastique ou te redresser.",
+    ),
+    "Mollets assis lestés (soléaire)": _g(
+        "Assis, pieds à plat, une charge sur les genoux (pack d'eau, sac, haltères) : monte les talons le plus haut possible, puis redescends lentement.",
+        "faire des mouvements rapides et courts : monte jusqu'en haut à chaque fois.",
+    ),
+    "Développé élastique debout": _g(
+        "Élastique accroché derrière toi à hauteur de poitrine, un pied devant : pousse les poignées devant toi jusqu'à tendre les bras, puis reviens lentement.",
+        'cambrer le dos ou monter les épaules vers les oreilles.',
+    ),
+    "Écartés à l'élastique (pull-apart)": _g(
+        "Debout, élastique tenu bras tendus devant toi à hauteur d'épaules : ouvre les bras sur les côtés en serrant les omoplates, puis reviens lentement.",
+        'plier les coudes ou hausser les épaules.',
+    ),
+    "Tractions négatives": _g(
+        "Monte au-dessus de la barre en sautant ou avec une chaise, menton au-dessus : descends le plus lentement possible jusqu'aux bras tendus.",
+        "lâcher d'un coup en bas : la descente lente fait tout le travail.",
+    ),
+    "Tractions": _g(
+        "Suspendu à la barre, mains un peu plus larges que les épaules : tire en ramenant les coudes vers les côtes jusqu'au menton au-dessus de la barre, puis redescends contrôlé.",
+        "te balancer ou ne monter qu'à moitié.",
+    ),
+    "Face pull élastique": _g(
+        "Élastique accroché à hauteur de visage : tire les mains vers ton front en ouvrant les coudes vers l'extérieur, puis reviens lentement.",
+        'tirer avec les coudes bas ou cambrer le dos.',
+    ),
+    "Pompes piquées (épaules)": _g(
+        'En V inversé, mains et pieds au sol, bassin haut : plie les coudes pour amener la tête vers le sol devant les mains, puis repousse.',
+        "écarter les coudes à l'horizontale ou laisser retomber le bassin.",
+    ),
+    "Position creuse (hollow)": _g(
+        'Sur le dos, bas du dos plaqué au sol : décolle épaules et jambes tendues, bras le long des oreilles, et tiens en forme de banane.',
+        'laisser le bas du dos se décoller : plie les genoux pour rendre plus facile.',
+    ),
+    "Gainage latéral sur les genoux": _g(
+        "Sur le côté, appui sur l'avant-bras et les genoux pliés : monte le bassin pour aligner genoux, hanches et épaules, et tiens.",
+        'laisser tomber le bassin ou avancer les hanches.',
+    ),
+    "Crunch vélo": _g(
+        "Sur le dos, mains derrière la tête : amène un coude vers le genou opposé en tendant l'autre jambe, puis change de côté lentement.",
+        'tirer sur la nuque avec les mains ou aller trop vite.',
+    ),
+    "Nage au sol (swimmers)": _g(
+        'À plat ventre, bras tendus devant : décolle légèrement bras et jambes, puis bats des jambes et des bras en petits mouvements alternés.',
+        'relever la tête : le regard reste vers le sol.',
+    ),
     "Squat pulsé": _g(
         "Descends en squat, puis remonte de 10 cm et redescends sans jamais te relever : petites pulsations, buste fier.",
         "remonter jambes tendues entre deux pulsations.",

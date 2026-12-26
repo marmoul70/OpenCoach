@@ -464,6 +464,145 @@ const DRAWINGS: Record<string, Drawing> = {
       { ...FRONT, h: [105, 56], n: [98, 124, 90], f: [112, 124, 90], a: [68, 6], b: [142, 6] },
     ],
   },
+  // --- Nouveaux exercices (1.117.0) ---
+  "Assis-debout sur chaise": {
+    rel: true, hot: QUADS, boxes: [[30, 104, 40, 37]], arrows: [[150, 100, 150, 74]],
+    poses: [
+      { ...STAND, h: [64, 101], t: 18, hd: 10, n: [100, 132, 0], f: [104, 132, 0], a: [38, 6], b: [40, 8] },
+      { ...STAND, a: [38, 6], b: [40, 8] },
+    ],
+  },
+  "Squat élastique": {
+    rel: true, hot: QUADS, band: 'foot', arrows: [[44, 74, 44, 100]],
+    poses: [{ ...STAND, a: [13, 2], b: [15, 2] }, { ...SQUAT, t: 26, hd: 10, a: [13, 2], b: [15, 2] }],
+  },
+  "Squat bulgare": {
+    rel: true, hot: QUADS, boxes: [[26, 104, 36, 37]], arrows: [[146, 60, 146, 86]],
+    poses: [
+      { ...STAND, h: [94, 72], t: 6, n: [110, 132, 0], f: [50, 97, 140], a: [20, 30], b: [22, 30] },
+      { ...STAND, h: [84, 96], t: 14, n: [110, 132, 0], f: [50, 97, 140], a: [20, 30], b: [22, 30] },
+    ],
+  },
+  "Pistol assisté sur chaise": {
+    rel: true, hot: QUADS, boxes: [[26, 104, 40, 37]], arrows: [[160, 70, 160, 96]],
+    poses: [
+      { ...STAND, h: [92, 64.4], t: 6, n: [92, 132, 0], f: [140, 108, 0], kf: [118, 88], a: [38, 4], b: [40, 6] },
+      { ...STAND, h: [64, 101], t: 30, hd: 16, n: [96, 132, 0], f: [150, 120, -10], kf: [96, 108], a: [38, 4], b: [40, 6] },
+    ],
+  },
+  "Reverse Nordic (quadriceps)": {
+    rel: true, hot: QUADS, arrows: [[120, 30, 100, 46]],
+    poses: [
+      { ...STAND, h: [80, 97], t: 0, n: [46, 132, 180], f: [46, 132, 180], kn: [80, 131], kf: [80, 131], a: [30, 14], b: [32, 14] },
+      { ...STAND, h: [62, 102], t: -32, hd: -26, n: [46, 132, 180], f: [46, 132, 180], kn: [80, 131], kf: [80, 131], a: [30, 14], b: [32, 14] },
+    ],
+  },
+  "Squat cosaque": {
+    view: 'front', hot: [['thigh', 0.3, 0.9]], arrows: [[64, 60, 44, 72]], elbows: [1, -1],
+    poses: [
+      { ...FRONT, h: [105, 70], n: [64, 132, 150], f: [146, 132, 30], a: [98, 50], b: [112, 50] },
+      { ...FRONT, h: [80, 106], t: 8, hd: 4, n: [64, 132, 150], f: [154, 128, -60], a: [92, 86], b: [106, 86] },
+    ],
+  },
+  "Fente arrière avec montée de genou": {
+    rel: true, hot: [...QUADS, ...GLUTES], arrows: [[150, 100, 150, 76]],
+    poses: [
+      { ...LUNGE, a: [20, 30], b: [-16, 32] },
+      { ...STAND, h: [95, 62], t: 2, n: [96, 132, 0], f: [127, 96, 30], kf: [128, 64], a: [-14, 32], b: [16, 30] },
+    ],
+  },
+  "Fente isométrique": { rel: true, hot: QUADS, poses: [{ ...LUNGE, h: [86, 101], f: [48, 128, 55], ...DOWN_SIDES }] },
+  "Leg curl glissé (serviette)": {
+    elbows: [1, 1], hot: HAMSTRINGS, boxes: [[118, 133, 24, 4]], arrows: [[156, 112, 132, 112]],
+    poses: [
+      bridge(-119, { hd: -84, n: [126, 133, 0], f: [130, 133, 0] }),
+      bridge(-100, { hd: -88, n: [156, 133, 0], f: [160, 133, 0] }),
+    ],
+  },
+  "Pont fessier élastique": { elbows: [1, 1], hot: GLUTES, arrows: [[90, 90, 90, 70]], poses: [bridge(-90), bridge(-119, { hd: -84 })] },
+  "Abduction couchée": {
+    view: 'front', hot: [['torso', 0, 0.12, 0, 6]], arrows: [[24, 110, 24, 88]], elbows: [1, 1],
+    poses: [
+      { ...aligned([150, 124], [40, 130]), hd: 86, n: [34, 132, 85], f: [36, 128, 85], a: [160, 134], b: [124, 126] },
+      { ...aligned([150, 124], [40, 130]), hd: 86, n: [34, 132, 85], f: [42, 100, 85], a: [160, 134], b: [124, 126] },
+    ],
+  },
+  "Coquillage (clamshell)": {
+    view: 'front', hot: [['torso', 0, 0.12, 0, 6]], arrows: [[66, 106, 66, 88]], elbows: [1, 1],
+    poses: [
+      { ...aligned([150, 124], [100, 128]), hd: 86, n: [74, 132, 85], f: [74, 128, 85], kn: [66, 128], kf: [66, 124], a: [160, 134], b: [124, 126] },
+      { ...aligned([150, 124], [100, 128]), hd: 86, n: [74, 132, 85], f: [74, 128, 85], kn: [66, 128], kf: [70, 100], a: [160, 134], b: [124, 126] },
+    ],
+  },
+  "Marche latérale à l'élastique": {
+    view: 'front', rel: true, hot: [['torso', 0, 0.15]], arrows: [[150, 96, 178, 96]],
+    poses: [
+      { ...FRONT, h: [105, 76], t: 0, n: [80, 132, 120], f: [130, 132, 60], a: [-14, 30], b: [14, 30] },
+      { ...FRONT, h: [105, 76], t: 0, n: [92, 132, 120], f: [118, 132, 60], a: [-14, 30], b: [14, 30] },
+    ],
+  },
+  "Mollets assis lestés (soléaire)": {
+    load: 'dumbbell', hot: CALF, boxes: [[40, 104, 44, 37]], arrows: [[150, 124, 150, 104]],
+    poses: [
+      { ...STAND, h: [76, 101], t: 2, hd: 2, n: [114, 132, 0], f: [118, 132, 0], a: [108, 98], b: [110, 98] },
+      { ...STAND, h: [76, 101], t: 2, hd: 2, n: [116, 122, 45], f: [120, 122, 45], a: [108, 90], b: [110, 90] },
+    ],
+  },
+  "Développé élastique debout": {
+    rel: true, hot: CHEST, band: [6, 40], arrows: [[150, 46, 172, 46]],
+    poses: [{ ...LUNGE_START, a: [14, 10], b: [16, 10] }, { ...LUNGE_START, t: 4, a: [41, 4], b: [41, 4] }],
+  },
+  "Écartés à l'élastique (pull-apart)": {
+    view: 'front', rel: true, hot: [['torso', 0.6, 0.85, -7], ['torso', 0.6, 0.85, 7]], arrows: [[54, 40, 34, 40], [156, 40, 176, 40]],
+    poses: [{ ...FRONT, a: [-8, 4], b: [8, 4] }, { ...FRONT, a: [-41, 2], b: [41, 2] }],
+  },
+  "Tractions négatives": {
+    tall: true, hot: BACK, boxes: [[60, -34, 90, 5]], arrows: [[150, 0, 150, 26]],
+    poses: [
+      { ...STAND, h: [100, 40], t: 4, hd: 0, n: [92, 106, 100], f: [96, 106, 100], a: [100, -30], b: [103, -30] },
+      { ...STAND, h: [100, 66], t: 2, hd: 0, n: [88, 126, 110], f: [92, 126, 110], a: [100, -30], b: [103, -30] },
+    ],
+  },
+  "Tractions": {
+    tall: true, hot: BACK, boxes: [[60, -34, 90, 5]], arrows: [[150, 26, 150, 0]],
+    poses: [
+      { ...STAND, h: [100, 66], t: 2, hd: 0, n: [88, 126, 110], f: [92, 126, 110], a: [100, -30], b: [103, -30] },
+      { ...STAND, h: [100, 40], t: 4, hd: 0, n: [88, 104, 110], f: [92, 104, 110], a: [100, -30], b: [103, -30] },
+    ],
+  },
+  "Face pull élastique": {
+    rel: true, hot: SHOULDERS, band: [204, 14], elbows: [-1, -1], arrows: [[70, 20, 50, 20]],
+    poses: [{ ...STAND, a: [40, -10], b: [40, -10] }, { ...STAND, a: [14, -20], b: [16, -20] }],
+  },
+  "Pompes piquées (épaules)": {
+    hot: SHOULDERS, arrows: [[176, 70, 176, 94]],
+    poses: [
+      { ...STAND, h: [96, 64], t: 132, hd: 150, n: [62, 132, 0], f: [66, 132, 0], a: [140, 134], b: [144, 134] },
+      { ...STAND, h: [100, 74], t: 118, hd: 140, n: [62, 132, 0], f: [66, 132, 0], a: [140, 134], b: [144, 134] },
+    ],
+  },
+  "Position creuse (hollow)": {
+    hot: BELLY,
+    poses: [{ ...SUPINE, h: [100, 129], t: -72, hd: -70, n: [162, 112, 10], f: [164, 112, 10], a: [24, 104], b: [26, 104] }],
+  },
+  "Gainage latéral sur les genoux": {
+    view: 'front', hot: [['torso', 0.05, 0.75, 2, 8]], elbows: [1, 1],
+    poses: [{ ...aligned([136, 100], [72, 130]), hd: 72, n: [42, 130, 180], f: [44, 132, 180], kn: [72, 132], kf: [74, 132], a: [104, 104], b: [156, 134] }],
+  },
+  "Crunch vélo": {
+    hot: [['torso', 0.25, 0.7, 0, -5]], elbows: [1, 1], arrows: [[150, 96, 128, 96]],
+    poses: [
+      { ...SUPINE, h: [100, 129], t: -66, hd: -60, n: [122, 104, 10], f: [160, 112, 10], kn: [112, 92], a: [70, 92], b: [72, 92] },
+      { ...SUPINE, h: [100, 129], t: -66, hd: -60, n: [160, 112, 10], f: [122, 104, 10], kf: [112, 92], a: [70, 92], b: [72, 92] },
+    ],
+  },
+  "Nage au sol (swimmers)": {
+    hot: [['torso', 0.05, 0.8, 0, -5]], arrows: [[172, 98, 172, 84]],
+    poses: [
+      { h: [92, FLOOR], t: 78, hd: 80, n: [27, 120, 190], f: [27, 128, 190], a: [169, 112], b: [172, 126] },
+      { h: [92, FLOOR], t: 78, hd: 80, n: [27, 128, 190], f: [27, 120, 190], a: [172, 126], b: [169, 112] },
+    ],
+  },
   // --- Gammes d'échauffement (de profil, le coureur avance vers la droite) ---
   "Montées de genoux": {
     rel: true, hot: [['thigh', 0, 0.35]], arrows: [[150, 82, 150, 60]],

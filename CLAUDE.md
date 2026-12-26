@@ -1823,6 +1823,13 @@ bash ./scripts/maintenance/shellcheck.sh
    circuit)` : il terminait la séance au dernier exercice d'un tour, HIIT compris). Reprise : clé `opencoach.guided-strength.v2`. Durée
    (`strength_minutes`, `estimateMinutes`) calculée sur le circuit : mise en route + efforts + transitions + pauses, plus 75 s par série
    (séances plus courtes à contenu égal ; musculation ≈ 20 min).
+237. ✅ Plus d'exercices de renfo (version 1.117.0, demande de l'athlète : « d'autres modèles et solutions pour progresser, élastique, chaise, pack d'eau ») :
+   25 exercices ajoutés au catalogue (14 pour les jambes : assis-debout sur chaise, squat élastique, squat bulgare, pistol assisté, reverse Nordic, squat cosaque,
+   fente avec montée de genou, fente isométrique, leg curl glissé, pont fessier élastique, abduction couchée, coquillage, marche latérale, mollets assis lestés ;
+   haut du corps et tronc : développé et écartés à l'élastique, tractions négatives et tractions, face pull, pompes piquées, position creuse, gainage latéral sur
+   les genoux, crunch vélo, nage au sol), chacun relié par `easier` / `harder` pour une échelle de progression. Matériel « Charge maison » (`home` dans
+   `EQUIPMENT`, compris dans `_LOAD` : pack d'eau, sac à dos) = `home_load` du catalogue du matériel (groupe Renfo). « Step-up chargé » demande une charge.
+   Fiches, souffle, règles de `muscleMap.ts` et dessins vérifiés à l'œil. Sources : Fleet Feet, Marathon Handbook, Runner's World.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

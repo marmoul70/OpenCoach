@@ -12,14 +12,21 @@ from dataclasses import dataclass
 _HOLD = "Respire calmement et régulièrement : ne bloque jamais ton souffle."
 _JUMP = "Souffle court et régulier, au rythme des appuis : ne retiens pas ton air."
 _BY_MOVE: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("gainage", "chaise isométrique", "tenu"), _HOLD),
+    (("gainage", "isométrique", "tenu", "creuse"), _HOLD),
     (("sauté", "saut", "burpee", "bond", "mountain", "jack", "patineur", "pogo"), _JUMP),
+    (("nage au sol",), "Respire calmement au rythme des bras et des jambes, sans bloquer."),
+    (("leg curl",), "Souffle en ramenant les talons, inspire en tendant les jambes lentement."),
+    (("tractions négatives",), "Souffle longuement pendant toute la descente."),
+    (("traction",), "Souffle en tirant vers la barre, inspire en redescendant."),
+    (("abduction", "coquillage"), "Souffle en ouvrant la jambe, inspire en revenant."),
+    (("marche latérale",), "Respire régulièrement à chaque pas, sans bloquer."),
+    (("crunch",), "Souffle en amenant le coude vers le genou, inspire en changeant de côté."),
     (("swing",), "Souffle fort quand les hanches poussent, inspire quand la charge redescend."),
     (("thruster", "+ développé"), "Inspire en descendant, souffle pendant la poussée des jambes et des bras."),
     (("pont", "hip thrust"), "Souffle en montant le bassin, inspire en redescendant."),
     (("pompe", "dips"), "Inspire en descendant, souffle en poussant."),
     (("développé",), "Souffle en poussant vers le haut, inspire en redescendant."),
-    (("rowing", "tirage"), "Souffle en tirant, inspire en relâchant."),
+    (("rowing", "tirage", "face pull"), "Souffle en tirant, inspire en relâchant."),
     (("curl",), "Souffle en montant la charge, inspire en redescendant."),
     (("extension",), "Souffle en tendant les bras, inspire en redescendant la charge."),
     (("élévation", "écarté"), "Souffle en ouvrant les bras, inspire en revenant."),
@@ -27,7 +34,7 @@ _BY_MOVE: tuple[tuple[tuple[str, ...], str], ...] = (
     (("mollet",), "Souffle en montant sur la pointe, inspire en redescendant."),
     (("soulevé", "good morning"), "Inspire en descendant, souffle en remontant."),
     (("ruade",), "Souffle en poussant le talon vers le plafond, inspire en revenant."),
-    (("squat", "fente", "step", "montée", "marche"), "Inspire en descendant, souffle en remontant."),
+    (("squat", "fente", "step", "montée", "marche", "assis-debout", "pistol"), "Inspire en descendant, souffle en remontant."),
     (("bird dog", "dead bug", "superman", "y-t-w", "rotation", "pallof"), "Souffle pendant le mouvement, inspire en revenant."),
 )
 _DEFAULT = "Souffle pendant l'effort, inspire en revenant. Ne bloque pas ta respiration."

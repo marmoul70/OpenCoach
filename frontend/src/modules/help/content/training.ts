@@ -196,9 +196,10 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         steps: [
           'Ouvre la séance dans le Plan et touche « Lancer la séance guidée ».',
           'L’échauffement vient d’abord : cinq exercices sans matériel, enchaînés avec 10 secondes pour passer au suivant (environ 4 minutes). « Passer l’échauffement » si tu es déjà chaud.',
-          'Fais ta série puis touche le grand bouton « Série 1 sur 3 faite » : la récupération se lance, puis la série suivante du même exercice.',
-          'Pour les exercices tenus, touche « Démarrer le chrono », un côté après l’autre.',
-          'La récupération se lance entre les séries ; tu peux l’allonger de 15 secondes ou reprendre tout de suite.',
+          'La séance se fait en circuit : chaque exercice une fois (tour 1), puis tous de nouveau (tour 2), et ainsi de suite. En haut, « Tour 1 sur 3 · exercice 2 sur 5 » et une barre par tour te disent où tu en es.',
+          'Fais l’exercice puis touche « Fait, exercice suivant » : une « Transition » de 15 secondes (écran gris) te laisse te mettre en place, avec l’exercice suivant expliqué. « Je suis en place » repart tout de suite.',
+          'À la fin d’un tour, « Pause entre les tours » : 1 min 30 pour souffler, puis le tour suivant. « + 15 s » allonge une transition ou une pause.',
+          'Pour les exercices tenus, touche « Démarrer le chrono », un côté après l’autre. « Passer l’exercice » va à l’exercice suivant du tour.',
           'À la fin : le résumé (durée, séries faites, exercices, carte des muscles travaillés), puis « Marquer comme faite », ou ferme l’écran et associe la sortie enregistrée avec ta montre.',
         ],
       },
@@ -342,7 +343,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Faire une séance',
         steps: [
           'Ouvre la Bibliothèque, famille MU (Muscu), puis la séance de ton choix.',
-          'Touche « Lancer la séance guidée » : série après série, avec la récupération chronométrée.',
+          'Touche « Lancer la séance guidée » : en circuit, tour après tour, avec les transitions et les pauses chronométrées.',
           'À la fin, le résumé de la séance et « Partager l’image » (Strava, messages…).',
         ],
       },
@@ -418,7 +419,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     see: [
       ['Carte du haut', 'Le nombre de séances, de familles, de favorites et de séances « à éviter ».'],
       ['Créer une séance de renfo', 'Le bouton sous les onglets : « Demander au coach » ou « La composer moi-même ». Avec le coach, choisis la durée (20 à 60 min), une ou plusieurs zones (corps entier, jambes, haut du corps, abdos et gainage), l’objectif (renfo du coureur, force, endurance musculaire, explosivité) et ton niveau, puis « Créer ma séance ». Le coach la compose avec ton matériel et tes favoris, sans tes exercices « à éviter » ni rien qui sollicite une zone où tu as signalé une gêne ces trois derniers jours ; le gainage arrive en fin de séance. Chaque nouvelle demande évite les exercices de la séance proposée juste avant : deux demandes identiques ne donnent pas la même séance (un mouvement qui n’a qu’un exercice possible avec ton niveau et ton matériel peut revenir). Le bouton tournant d’un exercice propose trois autres exercices du même mouvement, « Autre version » une autre séance du même genre. « Lancer la séance guidée » démarre tout de suite (échauffement compris) ; « Ajouter au Plan » la programme le jour choisi, en séance en plus. Séance à la carte : hors charge et hors programme.'],
-      ['La composer moi-même', 'Donne un nom, « Ajouter un exercice » (recherche, muscle, « Avec mon matériel »), puis règle les séries (− / +) et les répétitions : « 12 », « 30 s » (le chrono se lance) ou « 10 par jambe ». Les flèches changent l’ordre, la corbeille retire. La durée estimée compte 75 s de récupération entre les séries. Une séance créée par le coach se modifie de la même façon (« Modifier »).'],
+      ['La composer moi-même', 'Donne un nom, « Ajouter un exercice » (recherche, muscle, « Avec mon matériel »), puis règle les séries (− / +) et les répétitions : « 12 », « 30 s » (le chrono se lance) ou « 10 par jambe ». Les flèches changent l’ordre, la corbeille retire. La durée estimée suit le circuit : 15 s de transition entre deux exercices, 1 min 30 entre deux tours. Une séance créée par le coach se modifie de la même façon (« Modifier »).'],
       ['Mes séances', '« Garder » range la séance dans « Mes séances » (carte sous le bouton, dès la première) : touche-la pour la relancer, ou « Options » pour la modifier, l’ajouter au Plan ou la supprimer. « Faites dernièrement » liste les séances à la carte terminées en séance guidée : le coach évite d’y reprendre les mêmes exercices pendant trois semaines, comme pour le renfo du Plan déjà fait. Rien de tout cela ne compte dans ta charge.'],
       ['Séances / Exercices', 'Deux onglets en haut : les séances du coach, ou le catalogue de tous les exercices de renforcement, musculation et HIIT.'],
       ['Recherche', 'Cherche dans toutes les familles : nom de la séance, exemple ou exercice (« gainage », « côtes », « 30/30 »…).'],

@@ -90,16 +90,19 @@ export function moveItem<T>(items: T[], index: number, step: -1 | 1): T[] {
   return next
 }
 
-/** Durée estimée comme le serveur : 4 min de mise en route, chaque série = effort + 75 s de récupération. */
+/** Durée estimée comme le serveur : 4 min de mise en route, puis le circuit (15 s de transition, 90 s entre deux tours). */
 export function estimateMinutes(exercises: { sets: number, reps: string }[]): number {
-  const seconds = exercises.reduce((total, item) => {
+  if (exercises.length === 0) return 4
+  const effort = exercises.reduce((total, item) => {
     const match = item.reps.match(/(\d+)\s*(s|m)?\b/)
     const number = match ? Number(match[1]) : 10
     const work = match?.[2] ? number : number * 3
     const sides = /par (?:jambe|côté|bras)|de chaque/.test(item.reps) ? 2 : 1
-    return total + item.sets * (work * sides + 75)
+    return total + item.sets * work * sides
   }, 0)
-  return Math.round(4 + seconds / 60)
+  const steps = exercises.reduce((total, item) => total + item.sets, 0)
+  const rounds = Math.max(...exercises.map(item => item.sets))
+  return Math.round(4 + (effort + (steps - rounds) * 15 + (rounds - 1) * 90) / 60)
 }
 
 // Exercices de la dernière séance proposée sur cet appareil : le coach en choisit d’autres (une seule séance : au-delà, tout finit « déjà vu » et la rotation s’essouffle).

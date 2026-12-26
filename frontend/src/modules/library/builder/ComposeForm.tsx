@@ -36,7 +36,7 @@ export function ComposeForm({ name, exercises, onChange, onNameChange }: {
 
       {exercises.length > 0 && (
         <p className="text-[14px] text-[var(--oc-text-secondary)]">
-          <span className="font-bold tabular-nums text-[var(--oc-text)]">≈ {estimateMinutes(exercises)} min</span> · {exercises.length} {exercises.length > 1 ? 'exercices' : 'exercice'}, récupération de 75 s entre les séries
+          <span className="font-bold tabular-nums text-[var(--oc-text)]">≈ {estimateMinutes(exercises)} min</span> · {exercises.length} {exercises.length > 1 ? 'exercices' : 'exercice'}, en circuit : 15 s de transition, 90 s de pause entre deux tours
         </p>
       )}
 

@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.116.0',
+    date: '2026-12-26',
+    title: 'Le renfo en circuit',
+    items: [
+      'Chaque exercice une fois, puis on recommence le tour : 15 s de transition entre deux exercices, 1 min 30 de pause entre deux tours.',
+      'En haut de l’écran, le tour et l’exercice où tu en es ; transitions et pauses sur fond gris.',
+    ],
+  },
+  {
     version: '1.115.0',
     date: '2026-12-26',
     title: 'Une page Renfo rien qu’à toi',

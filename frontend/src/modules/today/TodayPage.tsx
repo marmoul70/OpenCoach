@@ -54,6 +54,10 @@ import {
 } from '../settings/backupApi'
 
 import {
+  fetchAccount,
+} from '../auth/api'
+
+import {
   useTrainingSessions,
 } from '../training/trainingStore'
 
@@ -293,6 +297,9 @@ function useBackupFailureToast() {
 
     async function checkBackupStatus() {
       try {
+        // Sauvegardes réservées à l'administrateur : un autre compte ne demande rien.
+        const account = await fetchAccount()
+        if (cancelled || !account.is_admin) return
         const status =
           await fetchBackupStatus()
 

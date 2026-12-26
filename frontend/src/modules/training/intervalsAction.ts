@@ -9,9 +9,16 @@ export interface IntervalsMenuAction {
   unavailable?: boolean
 }
 
+// Seuls la course (trail compris) et le vélo partent vers Intervals.icu
+// (`_map_sport_type` du serveur) : un renforcement y serait refusé.
+const SENDABLE_SPORTS = /^(run|running|trail ?run|trail_run|trail running|ride|cycling|bike)$/i
+
 /** Ce que le menu affiche (null : séance non concernée). */
 export function intervalsAction(session: TrainingSession): IntervalsMenuAction | null {
   if (session.status !== 'planned' || session.type === 'rest') return null
+  if (!SENDABLE_SPORTS.test((session.sportType ?? '').trim())) {
+    return { label: 'Envoyer sur ta montre', status: 'Intervals.icu ne reçoit que la course et le vélo : suis-la dans OpenCoach', unavailable: true }
+  }
   if (!session.prescription) {
     return { label: 'Envoyer sur ta montre', status: 'Séance ajoutée à la main : pas d’étapes à envoyer', unavailable: true }
   }

@@ -35,6 +35,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
         steps: [
           'Touche le bouton d’import en haut à droite (« Importer un FIT » sur PC) et choisis le fichier de la sortie (depuis Strava, par exemple).',
           'Si elle existe déjà, elle n’est pas ajoutée en double.',
+          'Elle prend le nom inscrit dans le fichier (traduit : « Morning Run » devient « Course du matin »), sinon un nom d’après le sport et l’heure. Le crayon à côté du nom le change.',
           'Pour tout un historique, passe plutôt par Réglages → Strava.',
         ],
       },

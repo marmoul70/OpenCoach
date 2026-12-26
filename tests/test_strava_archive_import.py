@@ -111,3 +111,15 @@ def test_libelles_de_sport_strava_en_francais_et_anglais():
     assert strava_sport_label("Run") == "Course extérieure"
     assert strava_sport_label("Randonnée") == "Randonnée"
     assert strava_sport_label("Inconnu") is None
+
+
+def test_nom_lu_dans_le_fichier_sinon_sport_et_heure():
+    db, profile = _db()
+    # Nom de la piste GPX, traduit ; le numéro du fichier n'est jamais un nom.
+    named = _gpx().replace(b"<name>Sortie</name>", b"<name>Morning Run</name>")
+    first = import_activity_file(db, profile.id, named, file_name="98765.gpx")
+    assert first.activity.name == "Course du matin"
+    # TCX sans nom, fichier numéroté : sport et heure (6 h UTC = 8 h à Paris en juin).
+    later = START + timedelta(hours=8)
+    second = import_activity_file(db, profile.id, _tcx(later), file_name="12345.tcx")
+    assert second.activity.name == "Course de l'après-midi"

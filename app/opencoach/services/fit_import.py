@@ -24,7 +24,8 @@ from sqlalchemy.orm import Session
 from opencoach.database.models import Activity as ActivityModel
 from opencoach.database.repositories.sql_activity_detail import SqlActivityDetailRepository
 from opencoach.integrations.fit_file import FitFileError, read_fit_activity
-from opencoach.integrations.track_file import read_gpx_activity, read_tcx_activity
+from opencoach.integrations.intervals.mapper import french_default_name
+from opencoach.integrations.track_file import read_gpx_activity, read_tcx_activity, read_track_title
 
 PROVIDER = "fit"
 MAX_FIT_BYTES = 25 * 1024 * 1024
@@ -128,6 +129,33 @@ def _reader(content: bytes, file_name: str | None):
     raise FitFileError("Format non reconnu : seuls les fichiers FIT, GPX et TCX sont importés.")
 
 
+# Nom de sortie d'après le sport et l'heure, comme les montres : « Course du soir ».
+_MOMENT_HOURS = ((11, "du matin"), (14, "du midi"), (18, "de l'après-midi"), (22, "du soir"))
+
+
+def default_title(sport_type: str, hour: int) -> str:
+    sport = sport_type.lower()
+    label = (
+        "Trail" if "trail" in sport else
+        "Course" if "course" in sport or "run" in sport else
+        "Marche" if "marche" in sport or "walk" in sport else
+        "Randonnée" if "rando" in sport or "hike" in sport else
+        "Vélo" if "vélo" in sport or "velo" in sport or "ride" in sport or "cycl" in sport else
+        sport_type
+    )
+    moment = next((text for limit, text in _MOMENT_HOURS if hour < limit), "de nuit")
+    return f"{label} {moment}"
+
+
+def _file_title(file_name: str | None) -> str | None:
+    """Nom du fichier, s'il dit quelque chose : un numéro (export Strava) ou « sortie » non."""
+
+    stem = (file_name or "").rsplit("/", 1)[-1].removesuffix(".gz").rsplit(".", 1)[0].replace("_", " ").strip()
+    if not stem or stem.replace("-", "").replace(" ", "").isdigit() or stem.lower() in {"sortie", "activity", "activité", "track"}:
+        return None
+    return french_default_name(stem)
+
+
 def import_activity_file(
     db: Session,
     athlete_profile_id: UUID,
@@ -150,8 +178,9 @@ def import_activity_file(
     sport_label = strava_sport_label(sport)
     if sport_label:
         parsed = replace(parsed, sport_type=sport_label)
+    title = (name or "").strip() or french_default_name(read_track_title(content) or "").strip()
     trail_label = refine_trail_sport(
-        parsed.sport_type, name or file_name, parsed.distance_m, parsed.elevation_gain_m
+        parsed.sport_type, title or file_name, parsed.distance_m, parsed.elevation_gain_m
     )
     if trail_label != parsed.sport_type:
         parsed = replace(parsed, sport_type=trail_label)
@@ -173,8 +202,7 @@ def import_activity_file(
         return FitImportResult(activity=existing, created=False)
 
     local = parsed.start_at.replace(tzinfo=ZoneInfo("UTC")).astimezone(ATHLETE_TIMEZONE)
-    base_name = (file_name or "").rsplit("/", 1)[-1].removesuffix(".gz").rsplit(".", 1)[0].strip()
-    name = (name or "").strip() or base_name or f"{parsed.sport_type} du {local:%d/%m}"
+    name = title or _file_title(file_name) or default_title(parsed.sport_type, local.hour)
     activity = ActivityModel(
         athlete_profile_id=athlete_profile_id,
         provider=PROVIDER,

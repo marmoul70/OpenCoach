@@ -1721,6 +1721,10 @@ bash ./scripts/maintenance/shellcheck.sh
    Connexion à l'abonnement Claude : Entrée envoyée une fois le code affiché par Claude Code (0,5 à 3 s, `ENTER_MAX_DELAY_SECONDS`) ; le test
    échouait sur une machine chargée (code et Entrée lus ensemble = collage). Faux Intervals.icu : test de seuil d'essai chaque jour à 15 h
    (`_threshold_test`, FC ≈ 169 et 4:50 /km lus par `read_result`).
+224. ✅ Nom d'une sortie importée (version 1.104.7, essai d'un athlète sans montre : deux GPX importés s'appelaient « sortie ») : nom de
+   l'archive Strava, sinon nom inscrit dans le GPX (`read_track_title`, traduit par `french_default_name`), sinon nom du fichier s'il est parlant
+   (`_file_title` : ni numéro d'export Strava, ni « sortie »), sinon sport et heure (`default_title` : « Course du soir »). Le reste du parcours
+   sans montre (import, doublon, carte, météo, GPX, records) fonctionne.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

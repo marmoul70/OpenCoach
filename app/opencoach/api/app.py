@@ -17,6 +17,7 @@ from opencoach.api.search import router as search_router
 from opencoach.api.coach_ai import router as coach_ai_router
 from opencoach.api.reminders import router as reminders_router
 from opencoach.api.admin_overview import router as admin_overview_router
+from opencoach.api.exercise_catalog import router as exercise_catalog_router
 from opencoach.api.feedback import admin_router as feedback_admin_router, router as feedback_router
 from opencoach.api.form_projection import router as form_projection_router
 from opencoach.api.absences import router as absences_router
@@ -189,6 +190,7 @@ def create_app() -> FastAPI:
     app.include_router(feedback_router)
     app.include_router(feedback_admin_router)
     app.include_router(admin_overview_router)
+    app.include_router(exercise_catalog_router)
     app.include_router(form_projection_router)
     app.include_router(absences_router)
     app.include_router(field_tests_router)

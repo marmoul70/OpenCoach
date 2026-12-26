@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.109.0',
+    date: '2026-12-26',
+    title: 'Le catalogue des exercices',
+    items: [
+      'Bibliothèque → Exercices : tous les exercices, filtrés par muscle, matériel et niveau, avec leurs versions plus faciles et plus dures.',
+      'Indique ton matériel de renfo : c’est la première étape des séances créées sur mesure.',
+    ],
+  },
+  {
     version: '1.108.0',
     date: '2026-12-26',
     title: 'Les messages importants par e-mail',

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { fetchExerciseCatalog, fetchStrengthEquipment, type CatalogExercise, type ExerciseCatalog } from '../exercises/exerciseCatalogApi'
 import { EMPTY_FILTER, equipmentLabel, filterExercises, primaryLabel } from '../exercises/exerciseFilters'
+import { ExercisePeekButton } from '../exercises/ExercisePeek'
 
 export function ExercisePicker({ taken, onPick, onClose }: {
   taken: string[]
@@ -58,14 +59,15 @@ export function ExercisePicker({ taken, onPick, onClose }: {
           </div>
           <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]">
             {shown.map(exercise => (
-              <li key={exercise.name} className="border-t border-[var(--oc-border)] first:border-t-0">
-                <button type="button" onClick={() => onPick(exercise)} className="flex w-full items-center gap-3 p-3 text-left transition hover:opacity-80">
+              <li key={exercise.name} className="flex items-center gap-2 border-t border-[var(--oc-border)] pr-3 first:border-t-0">
+                <button type="button" onClick={() => onPick(exercise)} className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left transition hover:opacity-80">
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-semibold text-[var(--oc-text)]">{exercise.name}</span>
                     <span className="block truncate text-[13px] text-[var(--oc-muted)]">{primaryLabel(exercise, catalog.labels.muscles)} · {equipmentLabel(exercise, catalog.labels.equipment)}</span>
                   </span>
                   <Plus className="h-5 w-5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
                 </button>
+                <ExercisePeekButton name={exercise.name} />
               </li>
             ))}
             {shown.length === 0 && <li className="p-4 text-center text-[14px] text-[var(--oc-muted)]">Aucun exercice ne correspond.</li>}

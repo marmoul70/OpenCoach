@@ -69,7 +69,7 @@ describe('StrengthBuilder', () => {
     expect(screen.getByText(/rien qui sollicite le genou/)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Remplacer : Chaise isométrique' }))
-    fireEvent.click(await screen.findByRole('button', { name: /Pont fessier unipodal/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Pont fessier unipodal/ }))
     expect(await screen.findByText('Pont fessier unipodal')).toBeTruthy()
     expect(screen.queryByText('Chaise isométrique')).toBeNull()
 
@@ -89,10 +89,10 @@ describe('StrengthBuilder', () => {
     fireEvent.click(await screen.findByRole('button', { name: /La composer moi-même/ }))
     fireEvent.change(screen.getByLabelText('Nom de la séance'), { target: { value: 'Ma séance' } })
     fireEvent.click(screen.getByRole('button', { name: /Ajouter un exercice/ }))
-    fireEvent.click(await screen.findByRole('button', { name: /Fentes arrière/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Fentes arrière/ }))
     expect(await screen.findByDisplayValue('10 par jambe')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Ajouter un exercice/ }))
-    fireEvent.click(await screen.findByRole('button', { name: /Pompes/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Pompes/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Monter : Pompes' }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Une série de plus' })[0])
     fireEvent.click(screen.getByRole('button', { name: 'Garder' }))

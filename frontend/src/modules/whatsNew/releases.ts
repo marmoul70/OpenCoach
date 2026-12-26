@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.119.0',
+    date: '2026-12-26',
+    title: 'Voir chaque exercice de ta séance',
+    items: [
+      'Touche l’œil d’un exercice dans une séance de renfo créée, composée, gardée ou déjà faite : sa fiche s’ouvre avec le dessin, les muscles et comment le faire.',
+      'Après « trop facile » ou « trop dur », le coach change vraiment d’exercice pour sa version plus dure ou plus facile.',
+    ],
+  },
+  {
     version: '1.118.0',
     date: '2026-12-26',
     title: 'Ton renfo s’ajuste à toi',

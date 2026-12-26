@@ -16,6 +16,7 @@ import { openSessionPage } from '../training/sessionRoute'
 import { fetchStrengthOverview, type StrengthDone, type StrengthOverview } from './strengthPageApi'
 import { KIND_LABELS, byMonth, dayLabel, lastDays, musclesOf, sessionsWord } from './strengthPage'
 import { StrengthGearCard } from './StrengthGear'
+import { ExercisePeekButton } from '../library/exercises/ExercisePeek'
 
 const CARD = 'rounded-[18px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5'
 const ROW = 'flex w-full items-center gap-3 p-3 text-left transition hover:bg-[var(--oc-surface-muted)]'
@@ -125,6 +126,7 @@ function DoneDetail({ item, onClose }: { item: StrengthDone, onClose: () => void
                     <span className="block text-[15px] font-semibold text-[var(--oc-text)]">{exercise.name}</span>
                     <span className="block text-[13px] tabular-nums text-[var(--oc-muted)]">{exercise.sets} × {exercise.reps}</span>
                   </span>
+                  <ExercisePeekButton name={exercise.name} />
                 </li>
               ))}
             </ol>

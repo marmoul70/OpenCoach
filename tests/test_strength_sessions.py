@@ -196,3 +196,12 @@ def test_poids_et_resistance_du_materiel(setup):
     assert labels == ["l'élastique fort", "les haltères de 6 kg"]
     generated = http.post("/api/coach/strength/generate", json={"zones": ["upper"], "minutes": 40, "level": 2, "goal": "strength"}).json()
     assert any("avec les haltères de 6 kg" in item["reps"] or "avec l'élastique fort" in item["reps"] for item in generated["exercises"])
+
+
+def test_poids_oublie_pour_un_autre_type(setup):
+    http, engine, profile_id = setup
+    bag = http.post("/api/equipment/gear", json={"category": "hydration_vest", "name": "Sac", "load_kg": 3, "band_level": "light"}).json()
+    assert bag["load_kg"] is None and bag["band_level"] is None
+    weights = http.post("/api/equipment/gear", json={"category": "dumbbell", "name": "Haltères", "load_kg": 8}).json()
+    moved = http.put(f"/api/equipment/gear/{weights['id']}", json={"category": "strength_band", "name": "Haltères"}).json()
+    assert moved["load_kg"] is None

@@ -338,9 +338,10 @@ export function AppNavigation({
                 : 'Profil, notifications et réglages'
             }
             onClick={() => setAccountOpen(true)}
-            className="rounded-full"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full"
           >
-            <Avatar avatar={avatar} initials={initials} size="small" unread={notifications.unreadCount} />
+            {/* Même taille (40 px) et même centrage que la loupe et CoachIA : sinon l'avatar remonte. */}
+            <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
           </button>
           </div>
         </div>
@@ -399,21 +400,20 @@ export function AppNavigation({
         title="Toutes les pages"
         onClose={() => setShortcutsOpen(false)}
       >
-        <div className="space-y-4 pb-[76px]">
+        <div className="space-y-3 pb-[76px]">
           {GROUPS.map((group, index) => {
             const items = index === GROUPS.length - 1 ? [...group.items, HELP_LINK] : group.items
             return (
               <section key={group.title} aria-label={group.title}>
-                <h3 className="mb-2 text-[14px] font-semibold text-[var(--oc-muted)]">
+                <h3 className="mb-1.5 text-[13px] font-semibold text-[var(--oc-muted)]">
                   {group.title}
                 </h3>
-                <div className="grid grid-cols-2 gap-2">
-                  {items.map((item, position) => (
+                <div className="grid grid-cols-3 gap-2">
+                  {items.map(item => (
                     <MenuTile
                       key={item.page}
                       item={item}
                       badge={badges[item.page]}
-                      wide={items.length % 2 === 1 && position === 0}
                       active={activePage === item.page}
                       onClick={() => navigate(item.page)}
                     />
@@ -745,17 +745,15 @@ function TabBadge({ badge }: { badge: MenuBadge }) {
 function MenuTile({
   item,
   badge,
-  wide,
   active,
   onClick,
 }: {
   item: MenuItem
   badge?: MenuBadge
-  /** Première tuile d'un groupe impair : toute la largeur. */
-  wide: boolean
   active: boolean
   onClick: () => void
 }) {
+  // Tuile compacte (icône au-dessus du nom), trois par ligne : toutes les pages tiennent sans défiler.
   return (
     <button
       type="button"
@@ -763,21 +761,20 @@ function MenuTile({
       aria-current={active ? 'page' : undefined}
       aria-label={badge ? `${item.label}, ${badge.description}` : undefined}
       className={[
-        'flex h-[54px] min-w-0 items-center gap-2 rounded-[16px] px-2.5 text-left min-[380px]:gap-2.5 min-[380px]:px-3 transition-colors',
-        wide ? 'col-span-2' : '',
+        'relative flex min-h-[70px] min-w-0 flex-col items-center justify-center gap-1 rounded-[16px] px-1.5 py-2 text-center transition-colors',
         active
           ? 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
           : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text)] active:bg-[var(--oc-surface-hover)]',
       ].join(' ')}
     >
       <DuoIcon shape={item.shape} className="h-6 w-6 text-[var(--oc-accent)]" strokeWidth={1.7} />
-      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.02em]">
+      <span className="line-clamp-2 w-full break-words text-[13px] font-semibold leading-[16px] tracking-[-0.01em]">
         {item.label}
       </span>
       {badge && (
         <span
           className={[
-            'rounded-full px-1.5 py-0.5 text-[13px] font-bold tracking-[-0.02em] leading-[18px] tabular-nums',
+            'absolute right-1.5 top-1.5 rounded-full px-1.5 text-[13px] font-bold leading-[18px] tracking-[-0.02em] tabular-nums',
             badge.alert
               ? 'bg-[var(--oc-nav-alert)] text-[var(--oc-nav-alert-text)]'
               : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]',

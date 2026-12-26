@@ -30,7 +30,7 @@ vi.mock('../exercises/exerciseCatalogApi', () => ({
   fetchStrengthEquipment: vi.fn(async () => []),
 }))
 
-import { StrengthBuilderButton } from './StrengthBuilder'
+import { StrengthBuilderPanel } from './StrengthBuilder'
 
 describe('règles de « Créer une séance »', () => {
   beforeEach(() => localStorage.clear())
@@ -56,8 +56,7 @@ describe('StrengthBuilder', () => {
   afterEach(cleanup)
 
   it('compose, remplace, propose une autre version et ajoute au Plan', async () => {
-    render(<StrengthBuilderButton />)
-    fireEvent.click(screen.getByRole('button', { name: /Créer une séance de renfo/ }))
+    render(<StrengthBuilderPanel onClose={() => {}} />)
     fireEvent.click(await screen.findByRole('button', { name: /Demander au coach/ }))
     const panel = await screen.findByRole('dialog', { name: 'Demander au coach' })
     fireEvent.click(within(panel).getByRole('button', { name: '40 minutes' }))
@@ -84,8 +83,7 @@ describe('StrengthBuilder', () => {
   })
 
   it('compose une séance à la main et la garde', async () => {
-    render(<StrengthBuilderButton />)
-    fireEvent.click(screen.getByRole('button', { name: /Créer une séance de renfo/ }))
+    render(<StrengthBuilderPanel onClose={() => {}} />)
     fireEvent.click(await screen.findByRole('button', { name: /La composer moi-même/ }))
     fireEvent.change(screen.getByLabelText('Nom de la séance'), { target: { value: 'Ma séance' } })
     fireEvent.click(screen.getByRole('button', { name: /Ajouter un exercice/ }))

@@ -6,7 +6,7 @@
  * Séance à la carte : hors charge et hors programme.
  */
 
-import { Bookmark, CalendarPlus, Dumbbell, ListPlus, Pencil, Play, RefreshCw, Shuffle, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { Bookmark, CalendarPlus, ListPlus, Pencil, Play, RefreshCw, Shuffle, SlidersHorizontal, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
@@ -26,27 +26,6 @@ const BUILT_PACE = {
 
 const PRIMARY = 'inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent)] px-4 text-[15px] font-bold text-white disabled:opacity-60'
 const SECONDARY = 'inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-60'
-
-export function StrengthBuilderButton() {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-accent)] bg-[var(--oc-accent-soft)] p-3 text-left transition hover:opacity-90"
-      >
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--oc-accent)] text-white"><Dumbbell className="h-5 w-5" /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-bold text-[var(--oc-text)]">Créer une séance de renfo</span>
-          <span className="block text-[13px] leading-snug text-[var(--oc-text-secondary)]">Demande au coach, ou compose-la toi-même.</span>
-        </span>
-      </button>
-      {open && <StrengthBuilderPanel onClose={() => setOpen(false)} />}
-    </>
-  )
-}
 
 type Mode = 'choose' | 'ask' | 'result' | 'compose'
 interface Draft { id?: string, name: string, exercises: StrengthExercise[], warmup: StrengthExercise[] }

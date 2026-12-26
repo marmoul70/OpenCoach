@@ -1,5 +1,7 @@
 /** Journal des problèmes de l'instance (réservé à l'administrateur). */
 
+import { thenRefreshBadges } from '../../core/events/badges'
+
 export type ProblemStatus = 'open' | 'resolved'
 
 export interface Problem {
@@ -31,17 +33,17 @@ export async function fetchProblems(status: ProblemStatus): Promise<ProblemList>
 
 
 export async function setProblemResolved(id: string, resolved: boolean): Promise<void> {
-  const response = await fetch(`/api/admin/problems/${id}`, {
+  const response = await thenRefreshBadges(fetch(`/api/admin/problems/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ resolved }),
-  })
+  }))
   if (!response.ok) throw new Error('Impossible de mettre à jour ce problème.')
 }
 
 
 export async function resolveAllProblems(): Promise<void> {
-  const response = await fetch('/api/admin/problems/resolve-all', { method: 'POST' })
+  const response = await thenRefreshBadges(fetch('/api/admin/problems/resolve-all', { method: 'POST' }))
   if (!response.ok) throw new Error('Impossible de mettre à jour le journal.')
 }
 

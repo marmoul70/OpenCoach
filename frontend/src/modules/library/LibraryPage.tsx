@@ -5,7 +5,7 @@
  * Une séance touchée s'ouvre dans un panneau.
  */
 
-import { ChevronRight, Search, ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronRight, Dumbbell, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
@@ -30,8 +30,6 @@ import { SessionSketch } from './SessionSketch'
 import { shortExample } from './sessionSketch'
 import { ScheduleTestButton } from './ScheduleTestButton'
 import { ExerciseCatalogView } from './exercises/ExerciseCatalogView'
-import { StrengthBuilderButton } from './builder/StrengthBuilder'
-import { MySessionsCard } from './builder/MySessions'
 
 
 type Opened = { family: LibraryFamily, session: LibrarySession }
@@ -197,7 +195,7 @@ export function LibraryPage() {
         {families && (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
             <div className="contents lg:block lg:min-w-0 lg:space-y-4">
-              <div className="order-2 space-y-3">{switcher}<StrengthBuilderButton /><MySessionsCard /></div>
+              <div className="order-2 space-y-3">{switcher}<StrengthPageLink /></div>
               {view === 'exercises' ? (
                 <div className="order-3 min-w-0"><ExerciseCatalogView preferences={preferences} onPreference={changePreference} /></div>
               ) : (<>
@@ -353,5 +351,28 @@ function ExerciseGuide({ exercise }: { exercise: LibraryExercise }) {
         </section>
       )}
     </div>
+  )
+}
+
+
+/** Créer et garder ses séances de renfo se fait sur la page Renfo : un seul endroit. */
+function StrengthPageLink() {
+  return (
+    <a
+      href="/strength"
+      onClick={event => {
+        event.preventDefault()
+        window.history.pushState({}, '', '/strength')
+        window.dispatchEvent(new PopStateEvent('popstate'))
+      }}
+      className="flex items-center gap-3 rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 transition-colors hover:bg-[var(--oc-surface-hover)]"
+    >
+      <Dumbbell className="h-5 w-5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold text-[var(--oc-text)]">Créer ou retrouver tes séances de renfo</span>
+        <span className="block text-[13px] text-[var(--oc-muted)]">Sur la page Renfo : création, « Mes séances » et historique.</span>
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
+    </a>
   )
 }

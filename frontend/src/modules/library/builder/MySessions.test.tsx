@@ -12,17 +12,13 @@ vi.mock('./strengthBuilderApi', () => ({
   MINE_CHANGED_EVENT: 'mine-changed',
 }))
 
-import { MySessionsCard } from './MySessions'
+import { SavedDetail } from './MySessions'
 
-describe('MySessionsCard', () => {
+describe('SavedDetail', () => {
   afterEach(cleanup)
 
-  it('liste les séances gardées, ouvre le détail et supprime après confirmation', async () => {
-    render(<MySessionsCard />)
-    fireEvent.click(await screen.findByRole('button', { name: /Mes séances/ }))
-    const panel = await screen.findByRole('dialog', { name: 'Mes séances' })
-    expect(within(panel).getByText('Faites dernièrement')).toBeTruthy()
-    fireEvent.click(within(panel).getByRole('button', { name: /Jambes du jeudi/ }))
+  it('montre une séance gardée et la supprime après confirmation', async () => {
+    render(<SavedDetail session={sessions[0]} onChanged={() => {}} onClose={() => {}} />)
     const detail = await screen.findByRole('dialog', { name: 'Jambes du jeudi' })
     expect(within(detail).getByText('Pont fessier')).toBeTruthy()
     expect(within(detail).getByRole('button', { name: /Lancer la séance guidée/ })).toBeTruthy()

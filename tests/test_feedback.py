@@ -116,3 +116,31 @@ def test_marquer_non_lu_et_supprimer(env):
     assert not client.put(f"/api/admin/feedback/{message_id}/read", json={"read": False}).json()["read"]
     assert client.delete(f"/api/admin/feedback/{message_id}").status_code == 204
     assert client.delete(f"/api/admin/feedback/{message_id}").status_code == 404
+
+
+def test_admin_auteur_prevenu_et_notification_vue(env):
+    client, sent, admin, _athlete = env
+    _login(client, admin)
+    assert client.post("/api/feedback", json={"kind": "idea", "message": "Essai de l'admin", "page": "/"}).status_code == 201
+    # Un admin seul qui écrit voit quand même la notification arriver.
+    assert any(item["kind"] == service.ADMIN_KIND for item in sent)
+
+
+def test_ouvrir_la_liste_marque_la_notification_lue(env):
+    from datetime import datetime
+
+    from opencoach.database.models import Notification, User
+
+    client, _sent, admin, _athlete = env
+    db = database_session.SessionLocal()
+    admin_id = db.query(User).filter(User.username == admin).one().id
+    db.add(Notification(user_id=admin_id, title="Alex signale une idée", body="…", category="system", severity="info", url=service.ADMIN_URL, created_at=datetime(2026, 12, 26)))
+    db.add(Notification(user_id=admin_id, title="Autre", body="…", category="system", severity="info", url="/plan", created_at=datetime(2026, 12, 26)))
+    db.commit()
+    db.close()
+    _login(client, admin)
+    assert client.get("/api/admin/feedback").status_code == 200
+    db = database_session.SessionLocal()
+    rows = {row.url: row.read_at for row in db.query(Notification).filter(Notification.user_id == admin_id)}
+    db.close()
+    assert rows[service.ADMIN_URL] is not None and rows["/plan"] is None

@@ -16,7 +16,7 @@ describe('SendToCorosButton', () => {
     connection.mockResolvedValue({ connected: true, enabled: true })
     const send = vi.fn(async () => undefined)
     render(<SendToCorosButton send={send} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Envoyer vers COROS' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Envoyer sur ta montre' }))
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' })))
     expect(send).toHaveBeenCalledTimes(1)
   })
@@ -24,7 +24,7 @@ describe('SendToCorosButton', () => {
   it('montre le refus de COROS', async () => {
     connection.mockResolvedValue({ connected: true, enabled: true })
     render(<SendToCorosButton send={async () => { throw new Error('Ce parcours est déjà dans COROS.') }} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Envoyer vers COROS' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Envoyer sur ta montre' }))
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ type: 'error', message: 'Ce parcours est déjà dans COROS.' })))
   })
 

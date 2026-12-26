@@ -1660,6 +1660,15 @@ bash ./scripts/maintenance/shellcheck.sh
    (`areaUnderPath`, trait en diagonale quand l'altitude avait des trous), courts trous de l'altitude enjambés (`BRIDGE_POINTS`). Restent propres à
    COROS : prédictions, niveau de course, records de la montre, FC de récupération, effet de la séance, envoi des parcours.
 
+211. ✅ Boutons sans nom de service (version 1.102.1, demande de l'athlète : « juste sync, le système synchronise le bon ») : « Synchro » dans Forme et
+   « Synchroniser » au résultat d'une course interrogent **tous** les comptes reliés (`core/integrations/watchSync.ts` : `syncWatch`, `fetchWatchSyncState`,
+   dernière synchro tous comptes confondus) ; « Envoyer sur ta montre », « Mettre à jour sur ta montre », « Réessayer l’envoi » pour COROS comme pour
+   Intervals.icu (séances et parcours). Les explications (calendrier COROS à vérifier…) gardent le nom du service. **Faux Intervals.icu**
+   (`scripts/dev/fake_intervals.py`, bibliothèque standard, données inventées : 6 semaines de sorties avec GPS, nuits, calendrier en mémoire lisible sur
+   `/_fake/events`) : un compte relié avec l'identifiant fictif `i000000` lui parle si `OPENCOACH_FAKE_INTERVALS_URL` vise la machine
+   (`intervals_base_url` du client) ; **les vrais comptes vont toujours chez intervals.icu**. Sur la VM : service utilisateur `opencoach-fake-intervals`
+   (port 18555), relié au compte d'essai de l'athlète.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

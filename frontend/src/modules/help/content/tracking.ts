@@ -107,7 +107,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
         title: 'Mettre à jour les données',
         steps: [
           'Synchronise d’abord ta montre avec l’application COROS.',
-          'Touche « Synchro COROS » en haut de la page (« Synchro Intervals » si ta montre passe par Intervals.icu) : l’heure de la dernière synchro est écrite dans le bouton.',
+          'Touche « Synchro » en haut de la page : OpenCoach interroge chaque compte relié (COROS, Intervals.icu). L’heure de la dernière synchro est écrite dans le bouton.',
         ],
       },
     ],

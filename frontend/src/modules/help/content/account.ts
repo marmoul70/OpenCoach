@@ -238,7 +238,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
         title: 'Si plus rien n’arrive',
         steps: [
           'Ouvre l’application COROS et synchronise ta montre.',
-          'Attends 15 minutes, ou touche « Synchro COROS » (« Synchro Intervals » sans COROS) dans la page Forme.',
+          'Attends 15 minutes, ou touche « Synchro » dans la page Forme : OpenCoach interroge tous tes comptes reliés.',
           'Toujours rien : touche « Reconnecter COROS » dans ce réglage.',
         ],
       },
@@ -278,7 +278,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     ],
     tips: [
       'Une sortie présente dans COROS et Intervals.icu n’est comptée qu’une fois.',
-      'Sans COROS, le menu « Options » d’une séance propose « Envoyer vers Intervals.icu », et le bouton de la page Forme devient « Synchro Intervals ».',
+      'Les boutons ne nomment aucun service : « Synchro » et « Envoyer sur ta montre » passent par COROS ou par Intervals.icu selon ce qui est relié.',
       'Restent propres à COROS : prédictions de temps, niveau de course, records de la montre, FC de récupération et envoi des parcours.',
       'Ta clé API est un secret : ne la partage pas.',
     ],

@@ -7,9 +7,9 @@ const base = { id: 's1', status: 'planned', type: 'threshold', prescription: { s
 
 describe('intervalsAction', () => {
   it('propose l’envoi, puis la mise à jour une fois envoyée', () => {
-    expect(intervalsAction(base)?.label).toBe('Envoyer vers Intervals.icu')
-    expect(intervalsAction({ ...base, intervalsSyncStatus: 'synced' })?.label).toBe('Mettre à jour dans Intervals.icu')
-    expect(intervalsAction({ ...base, intervalsSyncStatus: 'failed' })?.label).toBe('Réessayer l’envoi Intervals.icu')
+    expect(intervalsAction(base)?.label).toBe('Envoyer sur ta montre')
+    expect(intervalsAction({ ...base, intervalsSyncStatus: 'synced' })?.label).toBe('Mettre à jour sur ta montre')
+    expect(intervalsAction({ ...base, intervalsSyncStatus: 'failed' })?.label).toBe('Réessayer l’envoi')
   })
 
   it('rien pour une séance faite ou un repos, grisé sans étapes', () => {

@@ -170,14 +170,14 @@ export function CorosWorkoutAction({
         type: 'success',
         title: alreadySynced
           ? 'Vérification COROS terminée'
-          : 'Séance envoyée à COROS',
+          : 'Séance envoyée sur ta montre',
         message: result.message,
       })
     } catch (error) {
       setConfirmationOpen(false)
       toast({
         type: 'error',
-        title: 'Envoi COROS impossible',
+        title: 'Envoi impossible',
         message: error instanceof Error
           ? error.message
           : 'Une erreur inattendue est survenue.',
@@ -237,14 +237,14 @@ export function CorosWorkoutAction({
           <CloudUpload className="h-3.5 w-3.5" />
         )}
         {saving || pendingInProgress
-          ? 'Envoi COROS en cours…'
+          ? 'Envoi en cours…'
           : needsConfirmation
-            ? 'Vérifier COROS puis réessayer'
+            ? 'Vérifier puis réessayer'
             : alreadySynced
-              ? 'Mettre à jour dans COROS'
+              ? 'Mettre à jour sur ta montre'
               : session.corosSyncStatus === 'failed'
-                ? 'Réessayer l’envoi COROS'
-                : 'Envoyer vers COROS'}
+                ? 'Réessayer l’envoi'
+                : 'Envoyer sur ta montre'}
       </button>}
       {session.corosSyncError && (
         <p
@@ -299,8 +299,8 @@ export function CorosWorkoutAction({
                   {needsConfirmation
                     ? 'Vérification avant nouvel envoi'
                     : alreadySynced
-                      ? 'Mettre à jour la séance COROS'
-                      : 'Envoyer la séance vers COROS'}
+                      ? 'Mettre à jour la séance'
+                      : 'Envoyer la séance'}
                 </h2>
                 <p className="mt-1 text-[13px] leading-5 text-[var(--oc-text-secondary)]">
                   {session.title} · {formatDate(session.date)}

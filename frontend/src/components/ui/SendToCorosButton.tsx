@@ -1,5 +1,5 @@
 /**
- * « Envoyer vers COROS » : range un parcours dans l'application COROS, d'où
+ * « Envoyer sur ta montre » : range un parcours dans l'application COROS, d'où
  * l'athlète le synchronise sur sa montre. Caché si COROS n'est pas connecté.
  */
 
@@ -18,9 +18,9 @@ export function SendToCorosButton({ send, disabled = false, className = '', shor
   const { connected, sending, run } = useSendRouteToCoros(send)
   if (!connected) return null
   return (
-    <button type="button" aria-label={short ? 'Envoyer vers COROS' : undefined} className={className} disabled={disabled || sending} onClick={() => void run()}>
+    <button type="button" aria-label={short ? 'Envoyer sur ta montre' : undefined} className={className} disabled={disabled || sending} onClick={() => void run()}>
       <Watch className="h-4 w-4" aria-hidden="true" />
-      {sending ? (short ? 'Envoi…' : 'Envoi à COROS…') : short ? 'COROS' : 'Envoyer vers COROS'}
+      {sending ? 'Envoi…' : short ? 'Montre' : 'Envoyer sur ta montre'}
     </button>
   )
 }

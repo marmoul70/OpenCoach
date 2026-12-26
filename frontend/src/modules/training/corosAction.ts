@@ -26,13 +26,13 @@ export function corosAction(session: TrainingSession): CorosMenuAction | null {
     return null
   }
   if (!session.prescription) {
-    return { label: 'Envoyer vers COROS', status: 'Séance ajoutée à la main : pas d’étapes à envoyer', busy: true, unavailable: true }
+    return { label: 'Envoyer sur ta montre', status: 'Séance ajoutée à la main : pas d’étapes à envoyer', busy: true, unavailable: true }
   }
   const pending = isPendingInProgress(session)
   const unsure = session.corosSyncStatus === 'unknown' || (session.corosSyncStatus === 'pending' && !pending)
-  if (pending) return { label: 'Envoi COROS en cours…', status: 'Envoi à ta montre en cours', busy: true }
-  if (unsure) return { label: 'Vérifier COROS puis réessayer', status: 'Envoi à vérifier dans COROS', busy: false }
-  if (session.corosSyncStatus === 'synced') return { label: 'Mettre à jour dans COROS', status: 'Sur ta montre', busy: false }
-  if (session.corosSyncStatus === 'failed') return { label: 'Réessayer l’envoi COROS', status: 'Envoi à ta montre échoué', busy: false }
-  return { label: 'Envoyer vers COROS', status: 'Pas encore sur ta montre', busy: false }
+  if (pending) return { label: 'Envoi en cours…', status: 'Envoi à ta montre en cours', busy: true }
+  if (unsure) return { label: 'Vérifier puis réessayer', status: 'Envoi à vérifier dans COROS', busy: false }
+  if (session.corosSyncStatus === 'synced') return { label: 'Mettre à jour sur ta montre', status: 'Sur ta montre', busy: false }
+  if (session.corosSyncStatus === 'failed') return { label: 'Réessayer l’envoi', status: 'Envoi à ta montre échoué', busy: false }
+  return { label: 'Envoyer sur ta montre', status: 'Pas encore sur ta montre', busy: false }
 }

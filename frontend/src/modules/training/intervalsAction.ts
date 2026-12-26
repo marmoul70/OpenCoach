@@ -13,16 +13,16 @@ export interface IntervalsMenuAction {
 export function intervalsAction(session: TrainingSession): IntervalsMenuAction | null {
   if (session.status !== 'planned' || session.type === 'rest') return null
   if (!session.prescription) {
-    return { label: 'Envoyer vers Intervals.icu', status: 'Séance ajoutée à la main : pas d’étapes à envoyer', unavailable: true }
+    return { label: 'Envoyer sur ta montre', status: 'Séance ajoutée à la main : pas d’étapes à envoyer', unavailable: true }
   }
-  if (session.intervalsSyncStatus === 'synced') return { label: 'Mettre à jour dans Intervals.icu', status: 'Déjà dans Intervals.icu' }
-  if (session.intervalsSyncStatus === 'failed') return { label: 'Réessayer l’envoi Intervals.icu', status: 'Dernier envoi échoué' }
-  return { label: 'Envoyer vers Intervals.icu', status: 'Sinon elle part la veille à 20 h' }
+  if (session.intervalsSyncStatus === 'synced') return { label: 'Mettre à jour sur ta montre', status: 'Déjà envoyée' }
+  if (session.intervalsSyncStatus === 'failed') return { label: 'Réessayer l’envoi', status: 'Dernier envoi échoué' }
+  return { label: 'Envoyer sur ta montre', status: 'Sinon elle part la veille à 20 h' }
 }
 
 export async function sendSessionToIntervals(sessionId: string): Promise<string> {
   const response = await fetch(`/api/training-sessions/${encodeURIComponent(sessionId)}/intervals`, { method: 'POST' })
   const payload = await response.json().catch(() => null) as { message?: string; detail?: string } | null
-  if (!response.ok) throw new Error(payload?.detail ?? 'Envoi à Intervals.icu impossible.')
-  return payload?.message ?? 'Séance envoyée à Intervals.icu.'
+  if (!response.ok) throw new Error(payload?.detail ?? 'Envoi impossible.')
+  return payload?.message ?? 'Séance envoyée sur ta montre.'
 }

@@ -89,7 +89,7 @@ def test_envoie_seulement_cette_seance(setup):
     connect()
     response = client.post(f"/api/training-sessions/{planned}/intervals")
     assert response.status_code == 200
-    assert response.json()["message"] == "Séance envoyée à Intervals.icu."
+    assert response.json()["message"] == "Séance envoyée sur ta montre."
     assert state["calls"] == [{
         "athlete_profile_id": profiles[0], "start_date": DAY, "end_date": DAY, "session_id": planned,
     }]

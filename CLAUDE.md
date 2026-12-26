@@ -1752,6 +1752,16 @@ bash ./scripts/maintenance/shellcheck.sh
    `users.notification_preferences`, activée par défaut). `services/notification_email.py`, appelé par `send_training_reminder` ; un échec d'envoi ne
    bloque jamais la notification. `GET /api/notifications/preferences` donne `email_fallback` et `mail_ready` ; interrupteur `EmailFallbackCard` dans
    Réglages → Notifications, caché sans serveur d'e-mails. `conftest.py` remplace `notification_email._deliver` : jamais de vrai e-mail en test.
+229. ✅ Catalogue des exercices (version 1.109.0, lot 1 de la refonte du renfo, demande de l'athlète : « un vrai système de séances, pas figé ») :
+   `planning/sessions/exercises/catalog.py` = **la seule fiche structurée** de chaque exercice (mouvement `PATTERNS`, muscles 0–1 comme `muscleMap.ts`,
+   niveau 1–3, matériel `EQUIPMENT` « l'un de », versions `easier` / `harder`, dose, unilatéral, impacts, articulations `JOINTS`, `TAGS` excentrique /
+   pliométrie / stabilité / trail). Une chaise, une marche ou une table ne comptent pas comme matériel. `tests/test_exercise_catalog.py` : même liste que
+   `exercise_guide.py`, toute séance (renfo, muscu, HIIT) n'utilise que des exercices du catalogue, versions cohérentes, chaque mouvement faisable sans
+   matériel. `GET /api/coach/exercises` (fiches + libellés), matériel du profil `athlete_profiles.strength_equipment` (migration `c6e8a0b2d4f7`,
+   `GET/PUT /api/profile/strength-equipment`). Bibliothèque : onglets « Séances / Exercices » (`?view=exercises`), `library/exercises/` (filtres purs
+   `exerciseFilters.ts`, fiche `ExerciseSheet` en `PagePanel` : dessin, muscles, « Du plus facile au plus dur », souffle ; `EquipmentPanel`).
+   **Nouvel exercice = fiche du catalogue + fiche d'exécution + souffle + règle de `muscleMap.ts` + dessin vérifié à l'œil.**
+   Suite prévue : générateur et « Demander au coach » (2), « La composer moi-même » et « Mes séances » (3), renfo du programme par le générateur (4).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

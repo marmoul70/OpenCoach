@@ -395,6 +395,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     intro: 'Le catalogue dans lequel le coach pioche : endurance, seuil, VMA, côtes, descentes, sorties longues, renforcement et souplesse, plus les gammes d’échauffement et la respiration.',
     see: [
       ['Carte du haut', 'Le nombre de séances, de familles, de favorites et de séances « à éviter ».'],
+      ['Séances / Exercices', 'Deux onglets en haut : les séances du coach, ou le catalogue de tous les exercices de renforcement, musculation et HIIT.'],
       ['Recherche', 'Cherche dans toutes les familles : nom de la séance, exemple ou exercice (« gainage », « côtes », « 30/30 »…).'],
       ['Familles', 'EF, SV1, SV2, VMA, D+, D−, SL, renforcement, musculation, HIIT, souplesse, gammes, proprioception, respiration, tests : sur PC, touche une tuile ; sur téléphone, choisis-la dans la liste en haut.'],
       ['Tests de terrain', 'Demi-Cooper (6 min à fond, pour ta VMA) et test de seuil (30 min, pour ta FC au seuil). Choisis le jour et touche « Programmer ce test » : la séance s’ajoute au Plan en plus du programme, envoyable à la montre sans cible. Après le test, associe la sortie : la carte « Résultat du test » de la séance montre la valeur lue et « Mettre à jour » l’enregistre dans ton profil. Rien n’est changé sans toi. Un test tous les deux ou trois mois, reposé, suffit : le coach te le propose lui-même (carte « Le bon moment pour un test » sur Aujourd’hui et dans le Plan) pendant une semaine allégée, au moins 8 semaines après le dernier test, jamais dans les 10 jours avant une course. Il choisit un jour loin des séances dures, de préférence à la place d’un footing. « Programmer le test » le pose (et annule ce footing), « Pas maintenant » le repousse à la prochaine semaine allégée. Au démarrage (programme commencé depuis moins de 6 semaines, VMA jamais testée), le coach ne te connaît pas encore : la carte « Bientôt, ton premier test » compte tes 2 sorties de préparation, puis il propose le demi-Cooper sans attendre de semaine allégée (s’il ne reste aucun jour adapté dans la semaine, la carte reste et le test arrive dans la semaine suivante, prête le dimanche soir). Le résultat remplit ta VMA, ta FC max relevée pendant le test (si elle dépasse celle du profil) et, s’ils sont vides, tes seuils et tes zones estimés. Dix jours plus tard au moins, il propose le test de seuil, qui mesure ton seuil 2, recale tes zones et en déduit ton seuil 1. La carte du résultat liste tout ce qui changera avant que tu valides. Deux tests ne sont jamais proposés à moins de 10 jours d’écart.'],
@@ -402,10 +403,13 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Petit dessin', 'La forme de la séance : échauffement, répétitions (en bleu), récupérations et retour au calme.'],
       ['Séance touchée', 'S’ouvre dans un panneau : phases où elle peut être proposée, puis l’échauffement détaillé étape par étape, la séance (exemple ou exercices, et comment la courir) et le retour au calme. Endurance facile et récupération : pas d’échauffement à part, tu pars doucement.'],
       ['Exercice touché', 'Sa fiche : dessin, à faire, à éviter.'],
+      ['Onglet Exercices', 'Chaque exercice avec ses muscles principaux, son matériel et son niveau (trois barres : débutant, intermédiaire, confirmé). Filtre par muscle, par matériel (« Avec mon matériel », « Sans matériel ») ou par niveau, ou cherche un nom ou un muscle.'],
+      ['Fiche d’un exercice', 'Dessin, ce qu’il travaille (muscles principaux en bleu, les autres en gris), « Du plus facile au plus dur » (touche une autre version pour l’ouvrir), comment le faire, le souffle, ce qu’il faut éviter et les articulations sollicitées.'],
     ],
     settings: [
       ['Cœur (favori)', 'Le coach proposera cette séance plus souvent.'],
       ['Interdit (à éviter)', 'Le coach ne la proposera plus. Touche à nouveau pour annuler.'],
+      ['Ton matériel', 'Dans l’onglet Exercices, « Modifier » : élastique, haltères, kettlebell, barre de traction, salle de sport (une chaise ou une marche ne comptent pas : tout le monde en a). Rien de coché = tout au poids du corps. Sert au filtre « Avec mon matériel », et bientôt aux séances créées pour toi.'],
     ],
     tips: [
       'Tes choix comptent pour les prochaines semaines créées, pas pour celle en cours.',

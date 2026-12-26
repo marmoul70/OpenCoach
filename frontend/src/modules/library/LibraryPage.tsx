@@ -29,9 +29,11 @@ import { PreferenceToggles } from './PreferenceToggles'
 import { SessionSketch } from './SessionSketch'
 import { shortExample } from './sessionSketch'
 import { ScheduleTestButton } from './ScheduleTestButton'
+import { ExerciseCatalogView } from './exercises/ExerciseCatalogView'
 
 
 type Opened = { family: LibraryFamily, session: LibrarySession }
+type View = 'sessions' | 'exercises'
 
 export function LibraryPage() {
   const desktop = useIsDesktop()
@@ -42,6 +44,8 @@ export function LibraryPage() {
   const [query, setQuery] = useState('')
   const [preferences, setPreferences] = useState<SessionPreferences>({})
   const [opened, setOpened] = useState<Opened | null>(null)
+  // Lien direct vers le catalogue d'exercices : /library?view=exercises
+  const [view, setView] = useState<View>(() => new URLSearchParams(window.location.search).get('view') === 'exercises' ? 'exercises' : 'sessions')
 
   useEffect(() => {
     let active = true
@@ -131,6 +135,23 @@ export function LibraryPage() {
     </>
   )
 
+  const switcher = (
+    <div role="tablist" aria-label="Que veux-tu voir ?" className="grid grid-cols-2 gap-1 rounded-[14px] bg-[var(--oc-surface-muted)] p-1">
+      {([['sessions', 'Séances'], ['exercises', 'Exercices']] as const).map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={view === key}
+          onClick={() => setView(key)}
+          className={`h-10 rounded-[11px] text-[15px] font-bold transition ${view === key ? 'bg-[var(--oc-surface)] text-[var(--oc-text)] shadow-sm' : 'text-[var(--oc-muted)]'}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+
   const search = (
     <label className="flex h-12 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 focus-within:border-[var(--oc-accent)]">
       <Search className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
@@ -174,6 +195,10 @@ export function LibraryPage() {
         {families && (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
             <div className="contents lg:block lg:min-w-0 lg:space-y-4">
+              <div className="order-2">{switcher}</div>
+              {view === 'exercises' ? (
+                <div className="order-3 min-w-0"><ExerciseCatalogView preferences={preferences} onPreference={changePreference} /></div>
+              ) : (<>
               <div className="order-3">{search}</div>
               <div className="order-5 min-w-0 space-y-4 lg:mt-4">
                 {results ? (
@@ -193,10 +218,11 @@ export function LibraryPage() {
                   </section>
                 )}
               </div>
+              </>)}
             </div>
             <aside className="contents lg:sticky lg:top-5 lg:block lg:space-y-3">
               <div className="order-1">{hero}</div>
-              <div className="order-4">{tiles}</div>
+              {view === 'sessions' && <div className="order-4">{tiles}</div>}
             </aside>
           </div>
         )}

@@ -360,6 +360,12 @@ def _allocate_with_long_endurance_reference(
         ),
     )
 
+    durations = _keep_long_run_longest(
+        other_slots=other_slots,
+        durations=durations,
+        long_duration=durations[long_slot.slot_id],
+    )
+
     return tuple(
         AllocatedSessionDuration(
             slot_id=slot.slot_id,
@@ -371,6 +377,30 @@ def _allocate_with_long_endurance_reference(
         )
         for slot in slots
     )
+
+
+# Un footing reste plus court que la sortie longue de sa semaine : quand la
+# sortie longue est plafonnée (semaine allégée, reprise), le reste du temps ne
+# retombe pas sur un footing qui la dépasserait. La semaine est un peu plus courte.
+LONG_RUN_MARGIN_MINUTES = 10
+
+
+def _keep_long_run_longest(
+    *,
+    other_slots: tuple[WeeklySessionIntentSlot, ...],
+    durations: dict[str, int],
+    long_duration: int,
+) -> dict[str, int]:
+    ceiling = long_duration - LONG_RUN_MARGIN_MINUTES
+    for slot in other_slots:
+        # Footings, récupération et endurance (catégories support et endurance) :
+        # ni la qualité, plafonnée à part, ni le renforcement.
+        if stimulus_load_category(slot.intent.primary_stimulus) not in {StimulusLoadCategory.SUPPORT, StimulusLoadCategory.ENDURANCE}:
+            continue
+        limit = max(_minimum_duration(slot), ceiling)
+        if durations[slot.slot_id] > limit:
+            durations[slot.slot_id] = limit
+    return durations
 
 
 _FUNCTIONAL_MINIMUM_BY_FAMILY = {

@@ -49,6 +49,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
           'Deux à trois semaines de charge, puis une semaine allégée, sauf dans les trois semaines avant une course : la semaine d’avant-course et la course jouent ce rôle.',
           'Récupération la semaine après une course, deux semaines après l’objectif.',
           'Une semaine prévue ne dépasse jamais 1,3 fois la moyenne de tes quatre dernières semaines, et la sortie longue +10 % de ta plus longue récente.',
+          'La sortie longue reste la plus longue séance de sa semaine : un footing s’arrête 10 minutes avant elle, quitte à raccourcir un peu la semaine.',
           'Séances manquées : la semaine suivante reste au même niveau, sans progresser ; une semaine trop courte est refaite 10 % plus bas.',
         ],
       },

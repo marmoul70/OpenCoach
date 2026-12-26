@@ -1706,6 +1706,10 @@ bash ./scripts/maintenance/shellcheck.sh
    au lieu de rien ; le premier réglage annonce ce premier test au lieu de « programme un test » ; « Tes temps » (Forme) sans onglets Records et
    Prédits sans COROS, grille de Régularité fixée (débordait de 21 px en 360 px) ; Aujourd'hui ne demande plus l'état des sauvegardes (403) à
    un compte non admin.
+220. ✅ Footing jamais plus long que la sortie longue (version 1.104.3, vu dans la 2e semaine d'un nouvel athlète : semaine allégée, sortie longue
+   plafonnée à 85 min, footing de 90 min) : `_keep_long_run_longest` dans `planning/sessions/duration/allocator.py` arrête les séances support et
+   endurance 10 min sous la sortie longue de la semaine (`LONG_RUN_MARGIN_MINUTES`), la semaine est un peu plus courte. Saison de référence route :
+   une semaine allégée passe de 185 à 180 min. Rappelé dans « La méthode du coach ».
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

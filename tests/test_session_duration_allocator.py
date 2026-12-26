@@ -769,3 +769,22 @@ def test_short_week_drops_a_session_rather_than_the_long_run():
         slots=slots, target_load=430.0,
         reference_weekly_duration_minutes=330.0, long_endurance_reference_minutes=108.0,
     ) == slots
+
+
+def test_un_footing_reste_plus_court_que_la_sortie_longue_plafonnee():
+    # Semaine allégée : sortie longue plafonnée à 85 min, le reste du temps
+    # ne retombe pas sur le footing (il faisait 90 min, plus que la sortie longue).
+    slots = (
+        create_slot(slot_id="easy", day=Weekday.TUESDAY, intent=create_intent(minimum=30, maximum=None)),
+        create_slot(slot_id="strength", day=Weekday.THURSDAY, intent=create_intent(stimulus=TrainingStimulus.STRENGTH_LOWER_BODY, minimum=20, maximum=30)),
+        create_slot(slot_id="long", day=Weekday.SUNDAY, intent=create_intent(stimulus=TrainingStimulus.LONG_ENDURANCE, minimum=60, maximum=85)),
+    )
+    result = allocate_session_durations(
+        slots=slots,
+        target_load=200.0,
+        reference_weekly_duration_minutes=200.0,
+        long_endurance_reference_minutes=115.0,
+    )
+    durations = {item.slot_id: item.duration_minutes for item in result}
+    assert durations["long"] == 85
+    assert durations["easy"] <= 75

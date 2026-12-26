@@ -1,9 +1,9 @@
 /** Icône et teinte de chaque catégorie de dépense (teintes de cobalt, de la plus franche à la plus pâle). */
 
-import { Backpack, Bike, Droplet, Flag, Footprints, Package, Shirt, Watch } from 'lucide-react'
+import { Backpack, Bike, Droplet, Dumbbell, Flag, Footprints, Package, Shirt, Watch } from 'lucide-react'
 
 export const CATEGORY_ICONS: Record<string, typeof Flag> = {
-  shoes: Footprints, bikes: Bike, watches: Watch, clothing: Shirt, accessories: Backpack, races: Flag, nutrition: Droplet, other: Package,
+  shoes: Footprints, bikes: Bike, watches: Watch, clothing: Shirt, accessories: Backpack, strength: Dumbbell, races: Flag, nutrition: Droplet, other: Package,
 }
 
 const SHADES = [100, 72, 52, 38, 27, 19, 13, 9]

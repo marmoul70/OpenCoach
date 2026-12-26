@@ -1,7 +1,7 @@
 /** Icône d'un objet selon sa catégorie : plus lisible que les initiales de la marque. */
 
 import {
-  Backpack, Bike, BriefcaseMedical, CupSoda, Flashlight, Footprints, Glasses, Hand, Layers, Megaphone, Milk,
+  Backpack, Bike, BriefcaseMedical, CupSoda, Dumbbell, Flashlight, Footprints, Glasses, Hand, Layers, Megaphone, Milk,
   MountainSnow, Package, Shirt, ShieldPlus, Snowflake, Ticket, Umbrella, Watch, Wind,
 } from 'lucide-react'
 
@@ -13,6 +13,7 @@ const GEAR_ICONS: Record<string, typeof Shirt> = {
   gloves_hat: Hand, cap_sunglasses: Glasses, gaiters: Footprints,
   poles: MountainSnow, hydration_vest: Backpack, flasks: Milk, headlamp: Flashlight, survival_blanket: ShieldPlus,
   whistle: Megaphone, cup: CupSoda, race_belt: Ticket, microspikes: Snowflake, first_aid: BriefcaseMedical,
+  strength_band: Dumbbell, dumbbell: Dumbbell, kettlebell: Dumbbell, pullup_bar: Dumbbell, gym_membership: Dumbbell, exercise_mat: Dumbbell,
 }
 
 function iconOf(row: Pick<InventoryRow, 'type' | 'categoryKey'>): typeof Shirt {

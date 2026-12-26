@@ -8,11 +8,12 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from opencoach.database.models import AthleteProfile, DailyCheckIn, Race, SavedStrengthSession, StrengthLog, TrainingSession
-from opencoach.planning.sessions.exercises.catalog import CATALOG, owned_equipment
+from opencoach.database.models import DailyCheckIn, Race, SavedStrengthSession, StrengthLog, TrainingSession
+from opencoach.planning.sessions.exercises.catalog import CATALOG
 from opencoach.planning.sessions.exercises.generator import sore_joints_from_areas
 from opencoach.planning.sessions.prescription.strength import parse_strength_exercises
 from opencoach.planning.sessions.variant_preferences import StrengthContext
+from opencoach.services import strength_equipment
 
 MAX_SAVED = 50
 MAX_EXERCISES = 12
@@ -216,14 +217,13 @@ def descending_race(db: Session, athlete_profile_id: UUID, today: date) -> bool:
 def strength_context(db: Session, athlete_profile_id: UUID, today: date) -> StrengthContext:
     """Matériel, historique, niveau, gênes et course visée : ce que le générateur doit savoir."""
 
-    profile = db.get(AthleteProfile, athlete_profile_id)
     history = _done_strength(db, athlete_profile_id, today - timedelta(weeks=LEVEL_WEEKS), today)
     counts: dict[str, int] = {}
     for names in _done_strength(db, athlete_profile_id, today - timedelta(weeks=MASTERED_WEEKS), today):
         for name in set(names):
             counts[name] = counts.get(name, 0) + 1
     return StrengthContext(
-        equipment=owned_equipment(profile.strength_equipment if profile else None),
+        equipment=strength_equipment.owned(db, athlete_profile_id),
         recent=recent_exercise_names(db, athlete_profile_id, today) | planned_exercise_names(db, athlete_profile_id, today),
         mastered=frozenset(name for name, count in counts.items() if count >= 2 and name in CATALOG),
         sore_joints=sore_joints(db, athlete_profile_id, today),

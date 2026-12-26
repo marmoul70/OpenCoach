@@ -32,7 +32,7 @@ import { ShoeHero } from './ShoeHero'
 import { UsageGroup } from './UsageGroup'
 import { useInventory, type ItemDraft } from './useInventory'
 
-const NEW_TYPE: Record<Usage, ItemDraft['type']> = { shoe: 'shoe', bike: 'bike', watch: 'watch', wear: 'gear', carry: 'gear', other: 'gear' }
+const NEW_TYPE: Record<Usage, ItemDraft['type']> = { shoe: 'shoe', bike: 'bike', watch: 'watch', wear: 'gear', carry: 'gear', strength: 'gear', other: 'gear' }
 
 function draftOf(row: InventoryRow, inventory: ReturnType<typeof useInventory>): ItemDraft {
   const base = { type: row.type, brand: row.brand, name: row.name, notes: row.notes, size: row.size, category: '' }

@@ -28,7 +28,7 @@ export const GEAR_TOPICS: HelpTopic[] = [
         title: 'Retrouver un objet',
         steps: [
           'Tape une marque, un modèle, une catégorie ou un mot de la note dans la recherche.',
-          'Touche un usage (Chaussures, Porter, Emporter, Montres, Vélos…) pour ne voir que lui. Le chiffre indique combien tu en as.',
+          'Touche un usage (Chaussures, Porter, Emporter, Renfo, Montres, Vélos…) pour ne voir que lui. Le chiffre indique combien tu en as.',
           'Pendant une recherche, tes paires préférées apparaissent aussi dans la liste.',
         ],
       },
@@ -44,7 +44,7 @@ export const GEAR_TOPICS: HelpTopic[] = [
     see: [
       ['Tes chaussures', 'En haut, tes deux paires préférées : kilomètres, usure et ce qu’il leur reste. Tes autres paires sont dans « Chaussures », plus bas.'],
       ['Prochaine course', 'Le matériel conseillé pour ta prochaine course que tu as déjà, et ce qui manque, souvent obligatoire d’abord. Touche « Voir le matériel de la course » pour le détail.'],
-      ['Groupes par usage', 'Porter (vêtements), Emporter (sac, flasques, lampe…), Montres, Vélos, Autre : rangés d’après la catégorie de chaque objet, avec son icône.'],
+      ['Groupes par usage', 'Porter (vêtements), Emporter (sac, flasques, lampe…), Renfo (élastique, haltères, kettlebell, barre de traction, abonnement à la salle, tapis), Montres, Vélos, Autre : rangés d’après la catégorie de chaque objet, avec son icône. Le matériel de renfo en service est celui dont le coach se sert pour composer tes séances ; ses dépenses vont dans la catégorie « Renfo » du Budget.'],
       ['Tailles', 'Pointure d’une paire et taille d’un vêtement, d’un gilet ou de gants dans sa fiche (« Modifier »), affichée sur sa ligne. La carte « Tes tailles » garde tes tailles habituelles (pointure, haut, bas, veste, gants, chaussettes, casquette, gilet) et reprend celles de tes chaussures et vêtements en service, par marque (un sac ou des bâtons gardent leur taille sur leur ligne) : pratique pour commander ou t’inscrire.'],
       ['Fiche d’une montre', 'Touche une montre : ses sorties, kilomètres et heures dans OpenCoach, puis ce que COROS en dit (modèle, numéro de série, fin de garantie, en orange deux mois avant). Les sorties COROS sans nom d’appareil reviennent à ta seule montre COROS. COROS ne transmet pas la batterie. « Modifier » ouvre le formulaire.'],
       ['Barre d’usure', 'Kilomètres faits face à la durée de vie (chaussures) ou à l’entretien (vélos). Bleue, puis orange quand il faut surveiller ou remplacer.'],

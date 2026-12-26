@@ -51,6 +51,7 @@ import {
   ADMIN_LINK,
   GROUPS,
   HELP_LINK,
+  SEARCH_ITEM,
   isMenuPage,
   MORE_SHAPE,
   TABS,
@@ -77,6 +78,7 @@ import {
 
 import { CoachIaHeaderButton } from '../../modules/coachIa/CoachIaLauncher'
 import { SearchHeaderButton } from '../../modules/search/SearchHeaderButton'
+import { openSearch } from '../../modules/search/searchApi'
 import { InstallCard } from '../../modules/pwa/InstallCard'
 import { openFeedback } from '../../modules/feedback/feedbackApi'
 
@@ -261,12 +263,12 @@ export function AppNavigation({
 
         <div className="mx-3 flex shrink-0 flex-col gap-1 border-t border-[var(--oc-nav-divider)] pb-3 pt-2">
           <SidebarItem
-            item={HELP_LINK}
+            item={SEARCH_ITEM}
             collapsed={collapsed}
-            active={activePage === HELP_LINK.page}
+            active={false}
             onHover={showTooltip}
             onLeave={hideTooltip}
-            onClick={() => navigate(HELP_LINK.page)}
+            onClick={openSearch}
           />
           <button
             type="button"
@@ -614,7 +616,7 @@ function SidebarItem({
   onLeave,
   onClick,
 }: {
-  item: MenuItem
+  item: Pick<MenuItem, 'label' | 'shape'>
   badge?: MenuBadge
   active: boolean
   collapsed: boolean

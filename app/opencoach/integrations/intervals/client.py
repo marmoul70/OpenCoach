@@ -1,4 +1,6 @@
+import os
 from datetime import date
+from urllib.parse import urlparse
 
 import httpx
 
@@ -10,6 +12,21 @@ from opencoach.integrations.intervals.errors import (
 
 
 INTERVALS_BASE_URL = "https://intervals.icu/api/v1"
+_LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+# Identifiant du faux Intervals.icu (scripts/dev/fake_intervals.py) : jamais un vrai compte.
+FAKE_ATHLETE_ID = "i000000"
+
+
+def intervals_base_url(athlete_id: str = "") -> str:
+    """Adresse de l'API. Pour les essais seulement : un compte relié avec l'identifiant
+    fictif ``i000000`` parle au faux Intervals.icu de ``OPENCOACH_FAKE_INTERVALS_URL``,
+    s'il est sur la machine. Les vrais comptes vont toujours chez Intervals.icu."""
+    if athlete_id.strip() != FAKE_ATHLETE_ID:
+        return INTERVALS_BASE_URL
+    override = os.environ.get("OPENCOACH_FAKE_INTERVALS_URL", "").strip().rstrip("/")
+    if override and urlparse(override).hostname in _LOCAL_HOSTS:
+        return override
+    return INTERVALS_BASE_URL
 
 
 class IntervalsClient:
@@ -320,7 +337,7 @@ class IntervalsClient:
             ) as client:
                 response = client.request(
                     method=method,
-                    url=f"{INTERVALS_BASE_URL}{path}",
+                    url=f"{intervals_base_url(self.athlete_id)}{path}",
                     params=params,
                     json=json_body,
                 )
@@ -389,7 +406,7 @@ class IntervalsClient:
                 transport=self.transport,
             ) as client:
                 response = client.get(
-                    f"{INTERVALS_BASE_URL}{path}",
+                    f"{intervals_base_url(self.athlete_id)}{path}",
                     params=params,
                 )
 

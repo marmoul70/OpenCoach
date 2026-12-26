@@ -64,5 +64,5 @@ def send_session_to_intervals(
     already = item.status is WorkoutSyncStatus.SKIPPED
     return IntervalsSendResponse(
         status="synced",
-        message="Déjà à jour dans Intervals.icu." if already else "Séance envoyée à Intervals.icu.",
+        message="Déjà à jour sur ta montre." if already else "Séance envoyée sur ta montre.",
     )

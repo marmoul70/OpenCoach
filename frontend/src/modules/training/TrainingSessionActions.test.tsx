@@ -109,7 +109,7 @@ describe('TrainingSessionActions', () => {
     )
     expect(screen.queryByText(/Pas encore sur ta montre/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Options de la séance' }))
-    const coros = screen.getByRole('menuitem', { name: /Envoyer vers COROS/ }) as HTMLButtonElement
+    const coros = screen.getByRole('menuitem', { name: /Envoyer sur ta montre/ }) as HTMLButtonElement
     expect(coros.disabled).toBe(true)
     expect(screen.getByText('Séance ajoutée à la main : pas d’étapes à envoyer')).toBeTruthy()
   })
@@ -126,7 +126,7 @@ describe('TrainingSessionActions', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Options de la séance' }))
     expect(screen.queryByRole('menuitem', { name: /COROS/ })).toBeNull()
-    fireEvent.click(screen.getByRole('menuitem', { name: /Envoyer vers Intervals\.icu/ }))
+    fireEvent.click(screen.getByRole('menuitem', { name: /Envoyer sur ta montre/ }))
     await waitFor(() => expect(onChanged).toHaveBeenCalled())
     expect(sendSessionToIntervals).toHaveBeenCalledWith('s1')
     expect(await screen.findByText('Séance envoyée à Intervals.icu.')).toBeTruthy()

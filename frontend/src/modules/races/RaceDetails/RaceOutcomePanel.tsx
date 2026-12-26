@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
-import { fetchCorosConnection, syncCorosHistory } from '../../../core/integrations/coros'
+import { fetchWatchSyncState, syncWatch } from '../../../core/integrations/watchSync'
 import { fetchRaceActivityCandidates } from '../../../core/races/api'
 import { FitImportButton } from '../../activities/FitImportButton'
 import { CANCEL, DurationField, Field, INPUT, SAVE, UnitField } from '../formStyles'
@@ -58,7 +58,7 @@ export function RaceOutcomePanel({ race, initialStatus, onClose }: { race: Race,
   const reached = daysUntil(race.date) <= 0
   const [draft, setDraft] = useState(() => outcomeDraft(race, reached ? initialStatus : 'not_participated'))
   const [candidates, setCandidates] = useState<RaceActivityCandidate[] | null>(null)
-  const [coros, setCoros] = useState(false)
+  const [watchLinked, setWatchLinked] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [saving, setSaving] = useState(false)
   const started = draft.status !== 'not_participated'
@@ -80,9 +80,9 @@ export function RaceOutcomePanel({ race, initialStatus, onClose }: { race: Race,
         setDraft(current => (current.activityId ? current : { ...current, activityId: suggestedActivity(race, found) }))
       })
       .catch(() => { if (active) setCandidates([]) })
-    fetchCorosConnection()
-      .then(connection => { if (active) setCoros(connection.connected && connection.enabled) })
-      .catch(() => { if (active) setCoros(false) })
+    fetchWatchSyncState()
+      .then(state => { if (active) setWatchLinked(state.linked) })
+      .catch(() => { if (active) setWatchLinked(false) })
     return () => { active = false }
     // Relu pour une autre course seulement : la saisie en cours n'est pas remplacée.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -91,11 +91,11 @@ export function RaceOutcomePanel({ race, initialStatus, onClose }: { race: Race,
   async function sync() {
     setSyncing(true)
     try {
-      await syncCorosHistory()
+      await syncWatch()
       const found = await load()
       const suggested = suggestedActivity(race, found)
       if (suggested) change({ activityId: suggested })
-      if (found.length === 0) toast({ type: 'info', title: 'Pas encore de sortie ce jour-là', message: 'Vérifie que ta montre est bien synchronisée avec l’application COROS.' })
+      if (found.length === 0) toast({ type: 'info', title: 'Pas encore de sortie ce jour-là', message: 'Vérifie que ta montre est bien synchronisée avec son application.' })
     } catch (reason) {
       toast({ type: 'error', title: 'Synchronisation impossible', message: reason instanceof Error ? reason.message : 'Réessaie dans un instant.' })
     } finally {
@@ -172,10 +172,10 @@ export function RaceOutcomePanel({ race, initialStatus, onClose }: { race: Race,
               )}
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              {coros && (
+              {watchLinked && (
                 <button type="button" disabled={syncing} onClick={() => void sync()} className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] transition hover:bg-[var(--oc-surface-hover)] disabled:opacity-60">
                   <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
-                  {syncing ? 'Synchro en cours…' : 'Synchroniser COROS'}
+                  {syncing ? 'Synchro en cours…' : 'Synchroniser'}
                 </button>
               )}
               <FitImportButton label="Importer un FIT" onImported={result => { change({ activityId: result.activity_id }); void load().catch(() => undefined) }} />

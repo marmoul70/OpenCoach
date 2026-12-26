@@ -259,7 +259,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
                 groups={[
                   { items: [
                     { key: 'gpx', label: 'Exporter le GPX', description: 'Le fichier, pour une autre appli ou une montre', icon: <Download className="h-4 w-4" aria-hidden="true" />, onSelect: () => void download(), disabled: saving || !editor.ready },
-                    ...(coros.connected ? [{ key: 'coros', label: coros.sending ? 'Envoi à COROS…' : 'Envoyer vers COROS', description: 'Dans « Parcours » de l’application COROS', icon: <Watch className="h-4 w-4" aria-hidden="true" />, onSelect: () => void coros.run(), disabled: saving || !editor.ready || coros.sending }] : []),
+                    ...(coros.connected ? [{ key: 'coros', label: coros.sending ? 'Envoi…' : 'Envoyer sur ta montre', description: 'Dans « Parcours » de l’application COROS', icon: <Watch className="h-4 w-4" aria-hidden="true" />, onSelect: () => void coros.run(), disabled: saving || !editor.ready || coros.sending }] : []),
                   ] },
                   ...(routeId ? [{ items: [{ key: 'delete', label: 'Supprimer le parcours', icon: <Trash2 className="h-4 w-4 text-[var(--oc-danger)]" aria-hidden="true" />, onSelect: () => setAsking('delete'), disabled: saving }] }] : []),
                 ]}

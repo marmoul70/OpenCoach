@@ -117,7 +117,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Envoyer la séance à ta montre',
         steps: [
-          'Touche « Options », puis « Envoyer vers COROS », et confirme.',
+          'Touche « Options », puis « Envoyer sur ta montre », et confirme.',
           'Ouvre l’application COROS pour que la montre la reçoive.',
           'Si la séance change ensuite, choisis « Mettre à jour dans COROS » dans le même menu.',
         ],
@@ -126,7 +126,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Avec une autre montre (Garmin, Suunto, Polar…)',
         steps: [
           'Relie Intervals.icu dans Réglages, et dans Intervals.icu active l’envoi des séances vers ta montre.',
-          'Sur la page de la séance, touche « Options », puis « Envoyer vers Intervals.icu ». Sans rien faire, elle part la veille à 20 h.',
+          'Sur la page de la séance, touche « Options », puis « Envoyer sur ta montre ». Sans rien faire, elle part la veille à 20 h.',
           'Synchronise ta montre avec son application : la séance y apparaît avec ses étapes.',
         ],
       },
@@ -174,7 +174,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'La séance du lendemain part toute seule la veille à 20 h, vers ta montre COROS et ton calendrier Intervals.icu s’ils sont connectés. Le dimanche, celle du lundi part avec le bilan de la semaine.',
       'COROS n’accepte pas les séances de renforcement : lance-les dans OpenCoach.',
       'Un parcours déjà envoyé à COROS n’est pas renvoyé tant que tu ne le modifies pas : COROS refuse les doublons.',
-      'Une séance ajoutée à la main n’a pas d’étapes : « Envoyer vers COROS » est grisé dans « Options ».',
+      'Une séance ajoutée à la main n’a pas d’étapes : « Envoyer sur ta montre » est grisé dans « Options ».',
       'Les séances de côte et de descente partent sans cible de fréquence cardiaque : cours-les à la sensation.',
       'Séance pas faite ? Touche « Options », puis « Non réalisée », pour que le coach en tienne compte.',
     ],
@@ -451,7 +451,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Mettre le parcours sur ta montre COROS',
         steps: [
-          'Ouvre le parcours, touche « ⋯ » à côté de « Partager le parcours », puis « Envoyer vers COROS » (COROS doit être connecté dans les Réglages).',
+          'Ouvre le parcours, touche « ⋯ » à côté de « Partager le parcours », puis « Envoyer sur ta montre » (COROS doit être connecté dans les Réglages).',
           'Le parcours arrive dans « Parcours » de l’application COROS d’ici quelques minutes.',
           'Synchronise la montre. Les indications de direction sont ajoutées par COROS.',
           'Sans COROS, touche « ⋯ » à côté de « Partager le parcours », puis « Exporter le GPX » et importe le fichier dans l’application de ta montre.',

@@ -105,7 +105,7 @@ export const RACE_TOPICS: HelpTopic[] = [
         steps: [
           'À partir du jour de la course, la carte « Alors, cette course ? » apparaît sur sa page. Choisis « Terminée », « Abandon » (DNF) ou « Pas de départ » (DNS).',
           'Terminée ou abandon : choisis ta sortie du jour. Si une seule ressemble à la course, elle est déjà cochée.',
-          'Elle manque ? Touche « Synchroniser COROS » ou « Importer un FIT ». Sans sortie, note la distance et le temps à la main.',
+          'Elle manque ? Touche « Synchroniser » ou « Importer un FIT ». Sans sortie, note la distance et le temps à la main.',
           'Touche « Enregistrer ». Tu peux corriger plus tard avec « Modifier », ou « ⋯ » puis « Résultat ».',
         ],
       },

@@ -353,7 +353,8 @@ def test_plan_semaine_suivante_reste_dans_sa_semaine(env):
 
     dates = [item["date"] for item in plan_options(env, later)]
 
-    assert dates == [day(offset).isoformat() for offset in (7, 8, 10, 11, 12, 13)]
+    # Le 25 décembre (jour 11) n'est jamais proposé.
+    assert dates == [day(offset).isoformat() for offset in (7, 8, 10, 12, 13)]
 
 
 def test_plan_veille_de_course_et_aujourdhui_indisponible_ecartes(env):
@@ -378,3 +379,12 @@ def test_plan_deux_sorties_longues_rapprochees_signalees(env):
 
     assert "Autre sortie longue à 2 jours d'écart." in options[day(2).isoformat()]["warnings"]
     assert not any("sortie longue" in text for text in options[day(5).isoformat()]["warnings"])
+
+
+def test_plan_jamais_noel_ni_le_nouvel_an(env):
+    # Semaine du 21 décembre : le 25 n'est jamais proposé.
+    env.today = day(7)
+    footing = env.add(8, "aerobic_easy", "Footing", 45)
+    dates = [item["date"] for item in plan_options(env, footing)]
+    assert dates
+    assert date(2026, 12, 25).isoformat() not in dates

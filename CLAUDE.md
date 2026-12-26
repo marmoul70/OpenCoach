@@ -1716,6 +1716,11 @@ bash ./scripts/maintenance/shellcheck.sh
 222. ✅ Deux tests à 10 jours d'écart au moins (version 1.104.5, compte d'essai : seuil proposé le 29/12, trois jours après le demi-Cooper). Le
    démarrage ne trouvait pas de jour assez loin et la règle habituelle (semaine allégée) prenait le relais sans regarder l'autre test : elle
    choisit maintenant un jour à partir du dernier test, quel qu'il soit, + `THRESHOLD_AFTER_VMA_DAYS` (`suggest_test`).
+223. ✅ Noël et le Nouvel An dans « Déplacer, inverser ou annuler » (version 1.104.6, capture de l'athlète : 1er janvier proposé à 72 %) :
+   `_day_possible` (`coaching/session_change.py`) écarte `is_rest_holiday`, pour le mode du jour, le mode plan et les cartes de CoachIA.
+   Connexion à l'abonnement Claude : Entrée envoyée une fois le code affiché par Claude Code (0,5 à 3 s, `ENTER_MAX_DELAY_SECONDS`) ; le test
+   échouait sur une machine chargée (code et Entrée lus ensemble = collage). Faux Intervals.icu : test de seuil d'essai chaque jour à 15 h
+   (`_threshold_test`, FC ≈ 169 et 4:50 /km lus par `read_result`).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

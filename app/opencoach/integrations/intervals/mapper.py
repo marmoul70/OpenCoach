@@ -1,9 +1,48 @@
+import re
 from datetime import datetime
 
+from opencoach.integrations.coros.activity_mapper import DEFAULT_NAME_TRANSLATIONS
 from opencoach.integrations.intervals.errors import (
     IntervalsDataError,
 )
 from opencoach.models import Activity
+
+# Noms donnés d'office par Garmin, Suunto, Strava… (« Morning Run »),
+# dits en français. Un nom choisi par l'athlète n'est jamais touché.
+_MOMENTS = {
+    "morning": "du matin",
+    "lunch": "du midi",
+    "afternoon": "de l'après-midi",
+    "evening": "du soir",
+    "night": "de nuit",
+}
+_SPORTS = {
+    "run": "Course",
+    "trail run": "Trail",
+    "trail": "Trail",
+    "walk": "Marche",
+    "hike": "Randonnée",
+    "ride": "Vélo",
+    "mountain bike ride": "VTT",
+    "gravel ride": "Gravel",
+    "swim": "Natation",
+    "workout": "Entraînement",
+    "weight training": "Renforcement",
+    "yoga": "Yoga",
+}
+_DEFAULT_NAME = re.compile(
+    r"^(morning|lunch|afternoon|evening|night)\s+(" + "|".join(sorted(_SPORTS, key=len, reverse=True)) + r")$",
+    re.IGNORECASE,
+)
+
+
+def french_default_name(name: str) -> str:
+    """« Morning Trail » → « Trail du matin » ; tout autre nom est gardé."""
+    text = name.strip()
+    match = _DEFAULT_NAME.match(text)
+    if match:
+        return f"{_SPORTS[match.group(2).lower()]} {_MOMENTS[match.group(1).lower()]}"
+    return DEFAULT_NAME_TRANSLATIONS.get(text, text)
 
 
 def map_intervals_activity(
@@ -37,7 +76,7 @@ def map_intervals_activity(
         provider_activity_id=provider_activity_id,
         source=data.get("source"),
         source_file_name=data.get("external_id"),
-        name=name,
+        name=french_default_name(name),
         sport_type=sport_type,
         start_at=start_at,
         start_at_local=start_at_local,

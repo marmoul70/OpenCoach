@@ -238,7 +238,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
         title: 'Si plus rien n’arrive',
         steps: [
           'Ouvre l’application COROS et synchronise ta montre.',
-          'Attends 15 minutes, ou touche « Synchro COROS » dans la page Forme.',
+          'Attends 15 minutes, ou touche « Synchro COROS » (« Synchro Intervals » sans COROS) dans la page Forme.',
           'Toujours rien : touche « Reconnecter COROS » dans ce réglage.',
         ],
       },
@@ -260,7 +260,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     group: settings,
     icon: Link2,
     path: '/settings?section=intervals',
-    intro: 'Utile si tu utilises déjà Intervals.icu, par exemple avec une montre d’une autre marque. Avec COROS seul, tu peux t’en passer.',
+    intro: 'Pour une montre d’une autre marque (Garmin, Suunto, Polar…) : tes sorties avec leur trace GPS, tes nuits et ta récupération arrivent par Intervals.icu, et tes séances repartent vers ta montre par le même chemin. Avec COROS seul, tu peux t’en passer.',
     guides: [
       {
         title: 'Connecter Intervals.icu',
@@ -278,6 +278,8 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     ],
     tips: [
       'Une sortie présente dans COROS et Intervals.icu n’est comptée qu’une fois.',
+      'Sans COROS, le menu « Options » d’une séance propose « Envoyer vers Intervals.icu », et le bouton de la page Forme devient « Synchro Intervals ».',
+      'Restent propres à COROS : prédictions de temps, niveau de course, records de la montre, FC de récupération et envoi des parcours.',
       'Ta clé API est un secret : ne la partage pas.',
     ],
     related: ['coros', 'activities'],

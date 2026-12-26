@@ -3,6 +3,7 @@ import { useMemo, useState, type PointerEvent } from 'react'
 import type { ActivityChartPoint } from '../../../core/activities'
 
 import {
+  areaUnderPath,
   buildAxis,
   buildLanes,
   distanceRatio,
@@ -123,7 +124,7 @@ export function ActivityCharts({ points, hoverIndex = null, onHover, highlight =
               >
                 {band && <rect x={band.x} width={band.width} y={0} height={LANE_HEIGHT} className="fill-amber-400/25" data-testid="chart-highlight" />}
                 {lane.area && lane.path && (
-                  <path d={`${lane.path} L${WIDTH} ${LANE_HEIGHT} L0 ${LANE_HEIGHT} Z`} fill="currentColor" fillOpacity="0.12" />
+                  <path d={areaUnderPath(lane.path, LANE_HEIGHT)} fill="currentColor" fillOpacity="0.12" />
                 )}
                 {lane.secondaryPath && (
                   <path d={lane.secondaryPath} fill="none" stroke="currentColor" strokeWidth="1.25" strokeDasharray="4 3" strokeOpacity="0.55" vectorEffect="non-scaling-stroke" data-series={`${lane.key}-adjusted`} />

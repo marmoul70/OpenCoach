@@ -75,3 +75,11 @@ describe('ActivityCharts', () => {
     expect(onHover).toHaveBeenLastCalledWith(null)
   })
 })
+
+describe('areaUnderPath', () => {
+  it('ferme chaque morceau de courbe sur la ligne du bas', async () => {
+    const { areaUnderPath } = await import('./lanes')
+    expect(areaUnderPath('M0 5 L10 3 M20 4 L30 2', 40)).toBe('M0 5 L10 3 L10 40 L0 40 Z M20 4 L30 2 L30 40 L20 40 Z')
+    expect(areaUnderPath('', 40)).toBe('')
+  })
+})

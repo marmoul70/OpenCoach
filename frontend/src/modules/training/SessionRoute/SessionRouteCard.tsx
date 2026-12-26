@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { ActionMenu } from '../../../components/ui/ActionMenu'
 import { useToast } from '../../../components/ui/ToastProvider'
+import { useWatchLinks } from '../../../core/integrations/watchLinks'
 import { CARD, CARD_TITLE } from '../../activities/ActivityDetailPage/styles'
 import { ElevationProfile } from '../../navigation/ElevationProfile'
 import { openSavedRoute } from '../../navigation/navigationRoute'
@@ -26,6 +27,7 @@ export function SessionRouteCard({ sessionId, title, editable }: {
   editable: boolean
 }) {
   const { toast } = useToast()
+  const links = useWatchLinks()
   const [route, setRoute] = useState<SessionRoute | null | undefined>(undefined)
   const [choosing, setChoosing] = useState(false)
   const [hover, setHover] = useState<Position | null>(null)
@@ -102,9 +104,11 @@ export function SessionRouteCard({ sessionId, title, editable }: {
           {editable && (
             <p className="mt-3 flex items-start gap-2 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2.5 text-[14px] leading-snug text-[var(--oc-text-secondary)]">
               <Route className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
-              {route.sent_to_coros
-                ? 'Déjà dans « Parcours » de l’application COROS : synchronise ta montre pour l’avoir.'
-                : 'Partira dans « Parcours » de l’application COROS la veille au soir, avec la séance.'}
+              {!links?.coros
+                ? 'Pour l’avoir sur ta montre, ouvre-le dans Navigation et récupère le fichier GPX.'
+                : route.sent_to_coros
+                  ? 'Déjà dans « Parcours » de l’application COROS : synchronise ta montre pour l’avoir.'
+                  : 'Partira dans « Parcours » de l’application COROS la veille au soir, avec la séance.'}
             </p>
           )}
         </>

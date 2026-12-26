@@ -16,11 +16,14 @@ import { createPortal } from 'react-dom'
 import { ActionMenu, type ActionMenuGroup } from '../../components/ui/ActionMenu'
 import { SidePanel } from '../../components/ui/SidePanel'
 import { useToast } from '../../components/ui/ToastProvider'
+import { notifyTrainingSessionUpdated } from '../../core/events/training'
+import { useWatchLinks } from '../../core/integrations/watchLinks'
 import { SessionChanger } from '../feeling/SessionChanger'
 import { openRouteSuggestion } from '../navigation/navigationRoute'
 
 import { corosAction } from './corosAction'
 import { CorosWorkoutAction, type CorosWorkoutHandle } from './CorosWorkoutAction'
+import { intervalsAction, sendSessionToIntervals } from './intervalsAction'
 import { SessionSwapPanel } from './TrainingDetails/SessionSwapPanel'
 import type { TrainingSession } from './types'
 import { RouteChooser } from './SessionRoute/RouteChooser'
@@ -45,10 +48,33 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const coros = useRef<CorosWorkoutHandle | null>(null)
+  const links = useWatchLinks()
+  const [sendingIntervals, setSendingIntervals] = useState(false)
 
   if (session.status !== 'planned' || session.type === 'rest') return null
 
-  const watch = corosAction(session)
+  // COROS seulement s'il est relié ; sinon, Intervals.icu (Garmin, Suunto,
+  // Polar…). Avec les deux, COROS suffit : Intervals.icu suit tout seul.
+  const watch = links?.coros ? corosAction(session) : null
+  const viaIntervals = links && !links.coros && links.intervals ? intervalsAction(session) : null
+
+  async function sendIntervals(): Promise<void> {
+    setSendingIntervals(true)
+    try {
+      const message = await sendSessionToIntervals(session.id)
+      toast({ type: 'success', title: message, message: 'Ta montre la reçoit si Intervals.icu lui envoie tes séances.' })
+      notifyTrainingSessionUpdated()
+      await onChanged()
+    } catch (reason) {
+      toast({
+        type: 'error', title: 'Séance non envoyée',
+        message: reason instanceof Error ? reason.message : 'Réessaie.',
+        actionLabel: 'Réessayer', onAction: () => void sendIntervals(),
+      })
+    } finally {
+      setSendingIntervals(false)
+    }
+  }
 
   async function skipSession() {
     const question = SENT_TO_COROS.includes(session.corosSyncStatus ?? '')
@@ -129,10 +155,20 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
           onSelect: () => coros.current?.open(),
           disabled: watch.busy,
         }] : []),
+        ...(viaIntervals ? [{
+          key: 'intervals',
+          label: sendingIntervals ? 'Envoi à Intervals.icu…' : viaIntervals.label,
+          description: viaIntervals.status,
+          icon: session.intervalsSyncStatus === 'synced'
+            ? <RefreshCw className={ICON} aria-hidden="true" />
+            : <CloudUpload className={ICON} aria-hidden="true" />,
+          onSelect: () => void sendIntervals(),
+          disabled: sendingIntervals || Boolean(viaIntervals.unavailable),
+        }] : []),
         ...(canSuggestRoute && session.status === 'planned' ? [{
           key: 'session-route',
           label: 'Associer un parcours',
-          description: 'GPX envoyé à ta montre la veille',
+          description: links?.coros ? 'GPX envoyé à ta montre la veille' : 'Le parcours à suivre pour cette séance',
           icon: <Route className={ICON} aria-hidden="true" />,
           onSelect: () => setChoosingRoute(true),
         }] : []),

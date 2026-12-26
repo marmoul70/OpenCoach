@@ -7,6 +7,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from opencoach.api.budget import router as budget_router
 from opencoach.api.session_route import router as session_route_router
 from opencoach.api.session_shoe import router as session_shoe_router
+from opencoach.api.session_intervals import router as session_intervals_router
 from opencoach.api.weather_pace import router as weather_pace_router
 from opencoach.api.invitations import admin_router as invitations_admin_router
 from opencoach.api.invitations import router as invitations_router
@@ -173,6 +174,7 @@ def create_app() -> FastAPI:
     app.include_router(coach_physiological_tests_router)
     app.include_router(session_route_router)
     app.include_router(session_shoe_router)
+    app.include_router(session_intervals_router)
     app.include_router(weather_pace_router)
     app.include_router(invitations_router)
     app.include_router(invitations_admin_router)

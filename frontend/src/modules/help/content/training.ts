@@ -123,6 +123,14 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Avec une autre montre (Garmin, Suunto, Polar…)',
+        steps: [
+          'Relie Intervals.icu dans Réglages, et dans Intervals.icu active l’envoi des séances vers ta montre.',
+          'Sur la page de la séance, touche « Options », puis « Envoyer vers Intervals.icu ». Sans rien faire, elle part la veille à 20 h.',
+          'Synchronise ta montre avec son application : la séance y apparaît avec ses étapes.',
+        ],
+      },
+      {
         title: 'Valider une séance faite',
         steps: [
           'Attends que ta sortie soit synchronisée (toutes les 15 minutes environ).',

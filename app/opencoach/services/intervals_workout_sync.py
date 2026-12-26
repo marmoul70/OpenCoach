@@ -137,13 +137,15 @@ class IntervalsWorkoutSyncService:
         start_date: date,
         end_date: date,
         only_sent: bool = False,
+        session_id: UUID | None = None,
     ) -> WorkoutSyncResult:
         """Synchronise les séances planifiées d'une période.
 
         Une séance part dans Intervals.icu la veille, comme sur la montre
         (rappel de 20 h, clôture du dimanche pour le lundi). Avec
         ``only_sent``, seules les séances déjà envoyées sont mises à jour
-        ou retirées : les autres attendent leur veille.
+        ou retirées : les autres attendent leur veille. Avec
+        ``session_id``, seule cette séance est envoyée (bouton de l'athlète).
 
         - une séance non exportable est ignorée ;
         - un hash déjà synchronisé est ignoré ;
@@ -156,6 +158,14 @@ class IntervalsWorkoutSyncService:
             start_date,
             end_date,
         )
+
+        if session_id is not None:
+            # Envoi d'une seule séance, demandé par l'athlète.
+            sessions = [
+                session
+                for session in sessions
+                if session.id == session_id
+            ]
 
         immediate_results: list[
             WorkoutSyncItem

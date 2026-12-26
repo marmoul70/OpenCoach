@@ -34,6 +34,7 @@ import { LineChart } from '../../design-system/charts/LineChart'
 import { SidePanel } from '../../components/ui/SidePanel'
 import { useToast } from '../../components/ui/ToastProvider'
 import { notifyTrainingSessionUpdated } from '../../core/events'
+import { fetchIntervalsConnection, syncIntervals } from '../../core/integrations/api'
 import { fetchCorosConnection, syncCorosHistory } from '../../core/integrations/coros'
 import { useCoachToday } from '../coach/useCoachToday'
 import { CorosFitnessCard } from '../fitness/CorosFitnessCard'
@@ -101,6 +102,9 @@ const SERIES_LABELS: Record<string, string> = {
   temperature: 'Température',
 }
 
+
+type SyncSource = 'coros' | 'intervals'
+
 export function HealthPage({
   onOpenFeeling,
 }: {
@@ -116,6 +120,7 @@ export function HealthPage({
   const [syncing, setSyncing] = useState(false)
   const { toast } = useToast()
   const [lastCorosSyncAt, setLastCorosSyncAt] = useState<Date | null>(null)
+  const [syncSource, setSyncSource] = useState<SyncSource | null>(null)
   const [relativeTimeNow, setRelativeTimeNow] = useState(() => Date.now())
   const [selectedSection, setSelectedSection] = useState<HealthSectionKey | null>(null)
 
@@ -131,18 +136,21 @@ export function HealthPage({
 
     fetchRecoveryAssessment()
       .then(async (assessmentResult) => {
-        const [trendsResult, corosConnection] = await Promise.all([
+        const [trendsResult, corosConnection, intervalsConnection] = await Promise.all([
           fetchWellnessTrends(30),
           fetchCorosConnection().catch(() => null),
+          fetchIntervalsConnection().catch(() => null),
         ])
         if (mounted) {
           setAssessment(assessmentResult)
           setTrends(trendsResult)
-          setLastCorosSyncAt(
-            corosConnection?.last_synced_at
-              ? parseUtcTimestamp(corosConnection.last_synced_at)
-              : null,
-          )
+          // COROS d'abord ; sinon la montre reliée par Intervals.icu.
+          const corosLinked = Boolean(corosConnection?.connected && corosConnection.enabled)
+          const intervalsLinked = Boolean(intervalsConnection?.enabled && intervalsConnection.api_key_configured)
+          const source: SyncSource | null = corosLinked ? 'coros' : intervalsLinked ? 'intervals' : null
+          setSyncSource(source)
+          const syncedAt = source === 'coros' ? corosConnection?.last_synced_at : source === 'intervals' ? intervalsConnection?.last_synced_at : null
+          setLastCorosSyncAt(syncedAt ? parseUtcTimestamp(syncedAt) : null)
         }
       })
       .catch((reason: unknown) => {
@@ -163,25 +171,26 @@ export function HealthPage({
     }
   }, [refreshKey])
 
-  /** Vraie synchro COROS (une quinzaine de secondes), puis relecture de la page. */
+  /** Vraie synchro (COROS ou Intervals.icu, une quinzaine de secondes), puis relecture de la page. */
   async function handleSync() {
+    const name = syncSource === 'intervals' ? 'Intervals.icu' : 'COROS'
     setSyncing(true)
     try {
-      const result = await syncCorosHistory()
-      toast({
-        type: 'success',
-        title: 'Synchro COROS terminée',
-        message: result.skipped.length
-          ? `Données reçues, sauf : ${result.skipped.join(', ')}.`
-          : 'Tes données santé et tes sorties sont à jour.',
-      })
+      let message = 'Tes données santé et tes sorties sont à jour.'
+      if (syncSource === 'intervals') {
+        await syncIntervals(7)
+      } else {
+        const result = await syncCorosHistory()
+        if (result.skipped.length) message = `Données reçues, sauf : ${result.skipped.join(', ')}.`
+      }
+      toast({ type: 'success', title: `Synchro ${name} terminée`, message })
       setRefreshKey((value) => value + 1)
       // Le score de forme dépend de ces mesures.
       notifyTrainingSessionUpdated()
     } catch (reason) {
       toast({
         type: 'error',
-        title: 'Synchro COROS impossible',
+        title: `Synchro ${name} impossible`,
         message: reason instanceof Error ? reason.message : 'Réessaie dans quelques minutes.',
         actionLabel: 'Réessayer',
         onAction: () => void handleSync(),
@@ -224,7 +233,7 @@ export function HealthPage({
             </h1>
           </div>
           {/* La date de la dernière synchro est dans le bouton : moins de place prise. */}
-          <button
+          {syncSource && <button
             type="button"
             onClick={() => void handleSync()}
             disabled={syncing}
@@ -233,7 +242,7 @@ export function HealthPage({
           >
             <RefreshCw className={`h-4 w-4 shrink-0 text-[var(--oc-accent)] ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span className="flex flex-col leading-tight">
-              <span className="text-[14px] font-semibold text-[var(--oc-text)]">Synchro COROS</span>
+              <span className="text-[14px] font-semibold text-[var(--oc-text)]">{syncSource === 'intervals' ? 'Synchro Intervals' : 'Synchro COROS'}</span>
               <span className="text-[13px] text-[var(--oc-muted)]" aria-live="polite">
                 {syncing
                   ? 'En cours…'
@@ -242,7 +251,7 @@ export function HealthPage({
                     : 'Jamais synchronisé'}
               </span>
             </span>
-          </button>
+          </button>}
         </header>
 
         <HealthJumpBar />

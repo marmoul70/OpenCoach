@@ -61,6 +61,28 @@ export function buildAxis(points: ActivityChartPoint[]): ChartAxis {
   }
 }
 
+/**
+ * Aire sous une courbe qui peut avoir des trous (capteur muet, flux
+ * Intervals.icu à valeurs vides) : chaque morceau est fermé sur la ligne du
+ * bas. Fermer le tout d'un coup tirait un trait en diagonale.
+ */
+export function areaUnderPath(path: string, height: number): string {
+  return path
+    .split('M')
+    .map(piece => piece.trim())
+    .filter(Boolean)
+    .map(piece => {
+      const coords = piece.split('L').map(pair => pair.trim().split(' '))
+      const first = coords[0][0]
+      const last = coords[coords.length - 1][0]
+      return `M${piece} L${last} ${height} L${first} ${height} Z`
+    })
+    .join(' ')
+}
+
+/** Trous enjambés sur l'altitude (valeurs absentes de quelques points). */
+const BRIDGE_POINTS = 20
+
 function linePath(
   points: ActivityChartPoint[],
   axis: ChartAxis,
@@ -69,16 +91,21 @@ function linePath(
   width: number,
   height: number,
   invert: boolean,
+  bridge = 0,
 ): string {
   const [low, high] = range
   const parts: string[] = []
   let drawing = false
+  let missing = 0
   points.forEach((point, index) => {
     const raw = value(point)
     if (raw == null) {
-      drawing = false
+      // Un court trou (relief) est enjambé ; un long trou coupe la courbe.
+      missing += 1
+      if (missing > bridge) drawing = false
       return
     }
+    missing = 0
     const ratio = (Math.min(high, Math.max(low, raw)) - low) / (high - low)
     const x = axis.positions[index] * width
     const y = invert ? 2 + ratio * (height - 4) : height - 2 - ratio * (height - 4)
@@ -135,7 +162,7 @@ export function buildLanes(points: ActivityChartPoint[], axis: ChartAxis, width:
       key: spec.key,
       label: spec.label,
       color: spec.color,
-      path: linePath(points, axis, spec.value, range, width, height, spec.invert ?? false),
+      path: linePath(points, axis, spec.value, range, width, height, spec.invert ?? false, spec.area ? BRIDGE_POINTS : 0),
       secondaryPath: spec.secondaryValue && secondary.length >= 2
         ? linePath(points, axis, spec.secondaryValue, range, width, height, spec.invert ?? false)
         : '',

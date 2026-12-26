@@ -368,7 +368,7 @@ def test_sync_activities_fetches_details_and_streams() -> None:
     assert "time" in stream_types
     assert "distance" in stream_types
     assert "heartrate" in stream_types
-    assert "latlng" not in stream_types
+    assert "temp" not in stream_types
 
 
 def test_sync_wellness_imports_all_days() -> None:

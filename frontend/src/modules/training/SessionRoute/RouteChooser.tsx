@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
+import { useWatchLinks } from '../../../core/integrations/watchLinks'
 import { NEW_ROUTE, navigationPath, openRouteSuggestion } from '../../navigation/navigationRoute'
 import { fetchRoutes, importGpx, saveRoute, type RouteSummary } from '../../navigation/routeApi'
 import { RouteThumbnail } from '../../navigation/RouteThumbnail'
@@ -23,6 +24,7 @@ export function RouteChooser({ sessionId, title, currentRouteId = null, onClose 
   onClose: () => void
 }) {
   const { toast } = useToast()
+  const links = useWatchLinks()
   const [routes, setRoutes] = useState<RouteSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -40,7 +42,10 @@ export function RouteChooser({ sessionId, title, currentRouteId = null, onClose 
     setBusy(true)
     try {
       await attachSessionRoute(sessionId, routeId)
-      toast({ type: 'success', title: 'Parcours associé', message: `« ${name} » partira dans COROS la veille, avec la séance.` })
+      toast({
+        type: 'success', title: 'Parcours associé',
+        message: links?.coros ? `« ${name} » partira dans COROS la veille, avec la séance.` : `« ${name} » s’affiche sur la page de la séance.`,
+      })
       onClose()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Association impossible.')
@@ -70,7 +75,9 @@ export function RouteChooser({ sessionId, title, currentRouteId = null, onClose 
     <PagePanel eyebrow={title} title="Parcours de la séance" onClose={onClose}>
       <div className="space-y-4">
         <p className="text-[14px] leading-[1.55] text-[var(--oc-text-secondary)]">
-          Il s’affiche sur la page de la séance et part dans « Parcours » de l’application COROS la veille au soir, avec la séance.
+          {links?.coros
+            ? 'Il s’affiche sur la page de la séance et part dans « Parcours » de l’application COROS la veille au soir, avec la séance.'
+            : 'Il s’affiche sur la page de la séance ; pour ta montre, récupère son fichier GPX dans Navigation.'}
         </p>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={busy} onClick={() => input.current?.click()} className={ACTION}>

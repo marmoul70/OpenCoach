@@ -118,8 +118,8 @@ class IntervalsClient:
     ) -> list[dict]:
         """Retourne les streams utiles à l'analyse d'une activité.
 
-        Les flux GPS ne font volontairement pas partie du contrat
-        OpenCoach.
+        Par défaut sans GPS ; la synchro demande aussi ``latlng`` et
+        ``altitude`` quand la sortie en a (carte, relief, passages).
         """
 
         activity_id = self._validate_activity_id(

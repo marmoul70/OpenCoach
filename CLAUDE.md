@@ -1648,6 +1648,18 @@ bash ./scripts/maintenance/shellcheck.sh
    une cinquantaine de pages suffisait à être bloqué. Audits refaits sur copie (toutes les routes de lecture, identifiants lus dans la base, deux passages
    froid / chaud ; pages en 360/390/1280 px avec les panneaux ouverts, la console et les zones tactiles) : aucune erreur.
 
+210. ✅ Arrivée sans COROS (version 1.102.0, demande de l'athlète : un nouvel athlète Garmin, Suunto ou Polar passe par Intervals.icu). **Trace GPS et
+   altitude lues chez Intervals** (`latlng` : latitudes dans `data`, longitudes dans `data2`, vérifié sur de vraies sorties Suunto ; `altitude`) :
+   avant, ses sorties n'avaient ni carte, ni montées, ni passages, ni carte de chaleur, ni comparateur, ni GPX. Noms par défaut en français
+   (`french_default_name` du mapper Intervals : « Morning Trail » → « Trail du matin », plus les noms COROS), sport affiché en français
+   (`formatSportType` dans `SportPicker`). **Envoi d'une séance tout de suite** : `POST /api/training-sessions/{id}/intervals`
+   (`api/session_intervals.py`, `sync_period(…, session_id=)`, règle « envoi Intervals » 60 / h), entrée « Envoyer vers Intervals.icu » du menu
+   « Options » (`training/intervalsAction.ts`) quand COROS n'est pas relié. Comptes reliés lus une fois par `core/integrations/watchLinks.ts`
+   (`useWatchLinks`, gardé une minute) : l'entrée COROS n'apparaît plus sans COROS, « Synchro COROS » de Forme devient « Synchro Intervals » (ou
+   disparaît), les textes du parcours d'une séance ne promettent COROS que s'il est relié. Courbes d'une sortie : aire fermée morceau par morceau
+   (`areaUnderPath`, trait en diagonale quand l'altitude avait des trous), courts trous de l'altitude enjambés (`BRIDGE_POINTS`). Restent propres à
+   COROS : prédictions, niveau de course, records de la montre, FC de récupération, effet de la séance, envoi des parcours.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

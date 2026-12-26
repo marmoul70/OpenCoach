@@ -77,6 +77,68 @@ def _loop(seconds: int, speed_kmh: float, climb_per_km: float, seed: int) -> dic
             "cadence": cad, "distance": dist, "time": time}
 
 
+STREAM_TYPES = ["time", "distance", "heartrate", "velocity_smooth", "cadence", "altitude", "latlng"]
+
+
+def _half_cooper(seed: int) -> dict[str, list]:
+    """Demi-Cooper d'essai : 20 min d'échauffement, 6 min à fond (≈ 14,5 km/h), 10 min de retour au calme."""
+    rnd = random.Random(seed)
+    phases = [(20 * 60, 9.5, 128, 145), (6 * 60, 14.5, 160, 189), (10 * 60, 8.5, 150, 120)]
+    lat0, lng0 = CENTER[0] + 0.01, CENTER[1] - 0.01
+    radius_m = 400 / (2 * math.pi)  # piste de 400 m
+    m_per_deg_lng = 111_320.0 * math.cos(math.radians(lat0))
+    lat, lng, alt, hr, vel, cad, dist, time = [], [], [], [], [], [], [], []
+    done, t = 0.0, 0
+    for seconds, speed_kmh, hr_start, hr_end in phases:
+        for step in range(seconds):
+            phase = done / 400 * 2 * math.pi
+            speed = speed_kmh / 3.6 + rnd.uniform(-0.08, 0.08)
+            lat.append(round(lat0 + radius_m * math.sin(phase) / 111_320.0, 6))
+            lng.append(round(lng0 + radius_m * (math.cos(phase) - 1) / m_per_deg_lng, 6))
+            alt.append(300.0)
+            hr.append(round(hr_start + (hr_end - hr_start) * step / seconds + rnd.uniform(-1.5, 1.5)))
+            vel.append(round(speed, 2))
+            cad.append(round(80 + speed_kmh * 0.7 + rnd.uniform(-2, 2)))
+            dist.append(round(done, 1))
+            time.append(t)
+            done += speed
+            t += 1
+    return {"lat": lat, "lng": lng, "altitude": alt, "heartrate": hr, "velocity_smooth": vel,
+            "cadence": cad, "distance": dist, "time": time}
+
+
+def _summary(activity_id: str, name: str, kind: str, start: datetime, data: dict[str, list]) -> dict:
+    seconds = len(data["time"])
+    ups = sum(max(0.0, (b or 0) - (a or 0)) for a, b in zip(data["altitude"], data["altitude"][1:]) if a and b)
+    heart = data["heartrate"]
+    return {
+        "id": activity_id,
+        "name": name,
+        "type": kind,
+        "start_date_local": start.isoformat(),
+        "start_date": (start - timedelta(hours=1)).isoformat() + "Z",
+        "distance": data["distance"][-1],
+        "moving_time": seconds,
+        "elapsed_time": seconds + 60,
+        "total_elevation_gain": round(ups),
+        "total_elevation_loss": round(ups),
+        "average_speed": round(data["distance"][-1] / seconds, 2),
+        "max_speed": max(data["velocity_smooth"]),
+        "average_heartrate": round(sum(heart) / len(heart)),
+        "max_heartrate": max(heart),
+        "average_cadence": 82,
+        "calories": round(seconds / 60 * 11),
+        "icu_training_load": round(seconds / 60 * (0.9 if kind == "Ride" else 1.1)),
+        "device_name": "Montre d'essai",
+        "source": "GARMIN_CONNECT",
+        "feel": 2,
+        "icu_intervals": [],
+        "icu_lap_count": 1,
+        # Le vrai Intervals.icu annonce ses courbes : OpenCoach ne demande que celles-là.
+        "stream_types": STREAM_TYPES,
+    }
+
+
 def build_data(today: date) -> tuple[dict[str, dict], dict[str, dict], list[dict]]:
     activities: dict[str, dict] = {}
     streams: dict[str, dict] = {}
@@ -91,34 +153,16 @@ def build_data(today: date) -> tuple[dict[str, dict], dict[str, dict], list[dict
             seconds = int(minutes * 60 * (0.9 + 0.05 * (week % 3)))
             data = _loop(seconds, speed, climb, seed=number)
             activity_id = f"i9{number:05d}"
-            ups = sum(max(0.0, (b or 0) - (a or 0)) for a, b in zip(data["altitude"], data["altitude"][1:]) if a and b)
-            heart = [value for value in data["heartrate"]]
             start = datetime.combine(day, datetime.min.time()).replace(hour=7 if "Morning" in name else 12 if "Lunch" in name else 18)
-            activities[activity_id] = {
-                "id": activity_id,
-                "name": name,
-                "type": kind,
-                "start_date_local": start.isoformat(),
-                "start_date": (start - timedelta(hours=1)).isoformat() + "Z",
-                "distance": data["distance"][-1],
-                "moving_time": seconds,
-                "elapsed_time": seconds + 60,
-                "total_elevation_gain": round(ups),
-                "total_elevation_loss": round(ups),
-                "average_speed": round(data["distance"][-1] / seconds, 2),
-                "max_speed": max(data["velocity_smooth"]),
-                "average_heartrate": round(sum(heart) / len(heart)),
-                "max_heartrate": max(heart),
-                "average_cadence": 82,
-                "calories": round(seconds / 60 * 11),
-                "icu_training_load": round(seconds / 60 * (0.9 if kind == "Ride" else 1.1)),
-                "device_name": "Montre d'essai",
-                "source": "GARMIN_CONNECT",
-                "feel": 2,
-                "icu_intervals": [],
-                "icu_lap_count": 1,
-            }
+            activities[activity_id] = _summary(activity_id, name, kind, start, data)
             streams[activity_id] = data
+    # Un demi-Cooper aujourd'hui à 10 h, pour essayer la lecture des tests de terrain.
+    cooper = _half_cooper(seed=99)
+    cooper_id = f"i8{today:%Y%m%d}"
+    activities[cooper_id] = _summary(
+        cooper_id, "Morning Run", "Run", datetime.combine(today, datetime.min.time()).replace(hour=10), cooper,
+    )
+    streams[cooper_id] = cooper
     wellness: list[dict] = []
     rnd = random.Random(7)
     ctl, atl = 42.0, 45.0

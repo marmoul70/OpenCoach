@@ -1690,6 +1690,9 @@ bash ./scripts/maintenance/shellcheck.sh
    si elle dépasse celle du profil), seuils et zones estimés d'après la FC max **s'ils sont vides** (mesures `source="estimated"`) ; seuil 30 min = seuil 2
    mesuré, zones recalées (Friel), seuil 1 en haut de la zone 2 s'il est vide ou posé par OpenCoach. La carte du résultat liste ce qui changera (`changes`).
    Toujours un toucher de l'athlète.
+216. ✅ Faux Intervals.icu plus fidèle (version 1.103.1) : le détail d'une sortie annonce ses courbes (`stream_types`, comme le vrai : sans elles,
+   OpenCoach n'en demandait aucune) et un demi-Cooper d'essai est créé chaque jour à 10 h (`_half_cooper` : 20 min, 6 min à ≈ 14,5 km/h et FC
+   jusqu'à 190, 10 min), pour essayer la lecture des tests de terrain sur le compte d'essai.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

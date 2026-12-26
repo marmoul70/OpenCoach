@@ -49,6 +49,8 @@ bash ./scripts/maintenance/shellcheck.sh
 - Version : **l'augmenter à chaque modification livrée** (demande de l'athlète, 2026-12-15), dans la même PR :
   `./scripts/maintenance/set-version.sh X.Y.Z` (met à jour `VERSION`, `pyproject.toml`, `frontend/package.json` et son verrou). Correction ou
   retouche = dernier chiffre ; nouvelle fonction = chiffre du milieu. Puis redémarrer le backend, qui lit `VERSION`.
+- « Quoi de neuf » : toute livraison visible par l'athlète ajoute une entrée en tête de `frontend/src/modules/whatsNew/releases.ts`
+  (version, date, titre, deux lignes au plus, au « tu », sans détail technique ni administration).
 - Ne jamais committer `.env`, bases SQLite ou sauvegardes.
 - Langue : code et commentaires en français, comme l'existant.
 - Interface : **pas de contenu qui se déplie dans la page (dropdown, accordéon, « voir plus »)**. Le détail s'ouvre dans un panneau latéral
@@ -1740,6 +1742,10 @@ bash ./scripts/maintenance/shellcheck.sh
    connexion COROS ou Intervals activée avec secret). `users.last_seen_on` (migration `b4d6f8a0c2e5`) écrit au plus une fois par jour par
    `_note_visit` du middleware. Rubriques regroupées (Tableau de bord, Athlètes, Serveur, Réglages) ; pastilles du menu (`HubSection.badge`
    de `SectionHub`) sur Messages, Invitations et Journal.
+227. ✅ « Quoi de neuf » (version 1.107.0, demande de l'athlète) : `modules/whatsNew/` (`releases.ts` = historique écrit pour l'athlète, le plus
+   récent d'abord ; règles pures `whatsNew.ts`). Carte `WhatsNewCard` sur Aujourd'hui avec les nouveautés depuis la dernière version vue sur
+   l'appareil (`opencoach.whatsNew.seen`) ; rien à la toute première visite (version notée sans rien montrer), la croix la range, « Tout voir »
+   ouvre Documentation → « Quoi de neuf » (rubrique générée depuis `RELEASES`). Le test vérifie l'ordre et l'absence de doublon.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -1,0 +1,67 @@
+/**
+ * « Quoi de neuf » : ce qui change pour l'athlète, version par version, la
+ * plus récente d'abord. Une entrée par livraison visible, écrite pour
+ * l'athlète (pas de détail technique ni d'administration).
+ */
+
+export interface Release {
+  version: string
+  /** AAAA-MM-JJ */
+  date: string
+  title: string
+  items: string[]
+}
+
+export const RELEASES: Release[] = [
+  {
+    version: '1.107.0',
+    date: '2026-12-26',
+    title: 'Quoi de neuf',
+    items: [
+      'Après une mise à jour, cette carte te dit en quelques lignes ce qui a changé.',
+      'Tout l’historique est rangé dans la Documentation, rubrique « Quoi de neuf ».',
+    ],
+  },
+  {
+    version: '1.105.0',
+    date: '2026-12-26',
+    title: 'Un problème ou une idée',
+    items: [
+      'Dans le panneau de ta photo, « Signaler un problème ou une idée » écrit directement à l’administrateur.',
+      'Sa réponse arrive en notification et reste sous « Tes messages ».',
+    ],
+  },
+  {
+    version: '1.104.7',
+    date: '2026-12-26',
+    title: 'Sorties importées mieux nommées',
+    items: [
+      'Une sortie importée prend le nom inscrit dans le fichier, sinon le sport et l’heure (« Course du soir »).',
+    ],
+  },
+  {
+    version: '1.104.6',
+    date: '2026-12-26',
+    title: 'Fêtes respectées',
+    items: [
+      'Noël et le Nouvel An ne sont plus proposés pour déplacer une séance.',
+    ],
+  },
+  {
+    version: '1.104.0',
+    date: '2026-12-26',
+    title: 'Changer la sortie d’une séance',
+    items: [
+      'Une séance validée avec la mauvaise sortie se corrige : « Changer de sortie » sous la sortie associée.',
+    ],
+  },
+  {
+    version: '1.103.0',
+    date: '2026-12-26',
+    title: 'Tes premiers tests',
+    items: [
+      'Un nouveau compte reçoit son premier test (6 minutes) après deux sorties de préparation, puis un test de seuil dix jours plus tard.',
+      'Les valeurs mesurées remplissent ton profil quand tu les valides, et servent dès le programme de la semaine suivante.',
+    ],
+  },
+]

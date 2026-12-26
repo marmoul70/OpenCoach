@@ -84,7 +84,7 @@ def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> Te
     ).all()
     if not plans:
         return None
-    sessions = SqlTrainingSessionRepository(db).list_sessions_between(athlete_profile_id, monday, end - timedelta(days=1))
+    sessions = SqlTrainingSessionRepository(db).list_sessions_between(athlete_profile_id, monday - timedelta(days=1), end - timedelta(days=1))
     constraints = tuple(
         db.scalars(
             select(AthleteConstraint).where(
@@ -125,4 +125,9 @@ def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> Te
         last_vma_test=last.get(HALF_COOPER),
         last_threshold_test=last.get(THRESHOLD_30),
         race_dates=races,
+        heavy_days=frozenset(
+            item.date for item in sessions
+            if item.date < monday and item.status not in {"skipped", "cancelled"}
+            and classify_session_load(item) in {"quality", "long", "test"}
+        ),
     )

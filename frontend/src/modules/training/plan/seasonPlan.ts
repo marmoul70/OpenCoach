@@ -158,7 +158,10 @@ export function seasonPlan(
     weeks,
     blocks,
     races: trajectory.races.filter(race => race.date >= start && race.date <= raceDate),
-    plannedMinutes: Math.round(future.reduce((sum, week) => sum + (week.minutes ?? 0), 0)),
+    // Semaine en cours : seulement ce qui reste à faire (le fait est dans « Déjà couru »).
+    plannedMinutes: Math.round(future.reduce((sum, week) => sum + (week.state === 'current'
+      ? Math.max(0, (week.minutes ?? 0) - (doneByWeek[current] ?? 0))
+      : week.minutes ?? 0), 0)),
     // Passé de la préparation + ce qui est déjà couru cette semaine.
     doneMinutes: Math.round(weeks.filter(week => week.state === 'past').reduce((sum, week) => sum + (week.minutes ?? 0), 0) + (doneByWeek[current] ?? 0)),
     longestRunMinutes: longRuns.length ? Math.max(...longRuns) : null,

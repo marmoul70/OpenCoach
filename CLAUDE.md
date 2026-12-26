@@ -1578,7 +1578,7 @@ bash ./scripts/maintenance/shellcheck.sh
    règle, un refus n'est pas compté) appliqué par `api/rate_limit_middleware.py` (ASGI simple, après l'authentification : lit `scope["state"]["user_id"]`,
    routes publiques non concernées ; réponse 429 + `Retry-After`, message « Trop de synchros demandées : réessaie dans 8 min. »). Règles : synchros 12 / 10 min,
    essais 20 / 10 min, e-mail du bilan 5 / jour, envois COROS 60 / h, détails COROS 60 / h, imports 5 000 / jour (archive Strava), adresses 120 / 10 min,
-   tronçons 600 / 10 min, boucles 30 / h, codes-barres 60 / 10 min, CoachIA 120 / h, filet général 1 500 requêtes / 5 min. Écran : `core/api/rateLimitNotice.ts`
+   tronçons 600 / 10 min, boucles 30 / h, codes-barres 60 / 10 min, CoachIA 120 / h, filet général 6 000 requêtes / 5 min (1.101.1). Écran : `core/api/rateLimitNotice.ts`
    écoute les 429 de l'API (fetch enveloppé dans `main.tsx`) et `ToastProvider` affiche « Doucement » avec le message du serveur. `conftest.py` remet les
    compteurs à zéro à chaque test (toute la suite parle au nom du même compte). **Nouvelle route qui appelle un service extérieur : lui donner une règle.**
 
@@ -1639,6 +1639,14 @@ bash ./scripts/maintenance/shellcheck.sh
    rien si un test est déjà prévu ou si une proposition de l'ancien système `physiological_test_proposals` attend), `GET /api/coach/test-suggestion`.
    Carte `training/TestSuggestion/TestSuggestionCard.tsx` sur Aujourd'hui et le Plan (semaine en cours) : « Programmer le test » = route des tests
    + annulation du footing (`changeSession` mode `plan`) ; « Pas maintenant » gardé sur l'appareil pour la semaine. **Jamais posé sans l'athlète.**
+
+209. ✅ Relecture de la phase 3 (version 1.101.1) : plan de saison, « Encore prévu » ne compte plus que le reste de la semaine en cours (doublon avec
+   « Déjà couru ») ; bilan mensuel, un test de terrain n'est plus compté comme séance du programme (`_NOT_PROGRAMME`) ; test proposé jamais le lundi
+   après la sortie longue du dimanche d'avant (`heavy_days` de `suggest_test`, séances lues depuis la veille du lundi). Limite de débit : le filet
+   général ne compte plus `/api/auth/session`, `/api/auth/setup-status`, `/api/account/terms` ni `/api/health` (vérifiés à chaque page : une rafale
+   d'onglets faisait croire à une déconnexion), et passe de 1 500 à 6 000 requêtes / 5 min : une page en ouvre une trentaine, parcourir vite
+   une cinquantaine de pages suffisait à être bloqué. Audits refaits sur copie (toutes les routes de lecture, identifiants lus dans la base, deux passages
+   froid / chaud ; pages en 360/390/1280 px avec les panneaux ouverts, la console et les zones tactiles) : aucune erreur.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

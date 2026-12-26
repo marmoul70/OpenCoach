@@ -24,8 +24,29 @@ GEAR_CATEGORIES: dict[str, str] = {
     "socks": "Chaussettes",
     "underwear": "Brassière ou sous-vêtement",
     "jacket": "Veste ou coupe-vent",
+    # Renfo : le coach lit ce matériel (en service) pour composer les séances.
+    "strength_band": "Élastique de renfo",
+    "dumbbell": "Haltères",
+    "kettlebell": "Kettlebell",
+    "pullup_bar": "Barre de traction",
+    "gym_membership": "Abonnement salle de sport",
+    "exercise_mat": "Tapis de sol",
     "other": "Autre",
 }
+
+# Catégorie du Matériel → matériel du catalogue des exercices
+# (`planning/sessions/exercises/catalog.EQUIPMENT`). Le tapis n'y figure pas :
+# aucun exercice ne l'exige.
+STRENGTH_GEAR: dict[str, str] = {
+    "strength_band": "band",
+    "dumbbell": "dumbbell",
+    "kettlebell": "kettlebell",
+    "pullup_bar": "bar",
+    "gym_membership": "gym",
+}
+
+# Catégories rangées sous « Renfo » dans la page Budget et dans Matériel.
+STRENGTH_CATEGORIES = frozenset({*STRENGTH_GEAR, "exercise_mat"})
 
 # Catégories rangées sous « Habillement » dans la page Budget.
 CLOTHING_CATEGORIES = frozenset({

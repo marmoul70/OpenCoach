@@ -5,9 +5,7 @@
  * coach, la semaine, le prochain objectif et la météo.
  */
 
-import { Search } from 'lucide-react'
 
-import { openSearch } from '../search/searchApi'
 import { PaceSuggestionCard } from '../profile/PaceSuggestionCard'
 import { MobilityRow } from '../mobility/MobilityRow'
 import { useMobility } from '../mobility/useMobility'
@@ -182,16 +180,6 @@ export function TodayPage({
             {firstName ? `Bonjour ${firstName}` : 'Bonjour'}
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={openSearch}
-          aria-label="Rechercher partout"
-          title="Rechercher (Ctrl+K)"
-          className="hidden h-11 shrink-0 items-center gap-2 rounded-full border lg:flex border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 text-[14px] font-semibold text-[var(--oc-text)] shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-[var(--oc-border-strong)]"
-        >
-          <Search className="h-[18px] w-[18px] text-[var(--oc-accent)]" aria-hidden />
-          <span>Rechercher</span>
-        </button>
       </header>
 
       <div className="mb-4 space-y-3 empty:hidden">

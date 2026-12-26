@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { RaceProvider } from '../../modules/races/raceStore'
 import { AppNavigation } from './AppNavigation'
+import { OPEN_SEARCH_EVENT } from '../../modules/search/searchApi'
 
 function inDays(days: number): string {
   const date = new Date()
@@ -85,14 +86,19 @@ describe('AppNavigation (menu latéral)', () => {
     expect(onNavigate).toHaveBeenCalledWith('admin')
   })
 
-  it('ouvre la documentation depuis le menu et le panneau du profil', () => {
+  it('ouvre la recherche depuis le menu, la documentation depuis le panneau du profil', () => {
     const onNavigate = vi.fn()
     const sidebar = renderNavigation(onNavigate)
-    fireEvent.click(sidebar.getByRole('button', { name: 'Documentation' }))
-    expect(onNavigate).toHaveBeenLastCalledWith('help')
+    const opened = vi.fn()
+    window.addEventListener(OPEN_SEARCH_EVENT, opened)
+    fireEvent.click(sidebar.getByRole('button', { name: 'Rechercher' }))
+    window.removeEventListener(OPEN_SEARCH_EVENT, opened)
+    expect(opened).toHaveBeenCalledTimes(1)
+    expect(sidebar.queryByRole('button', { name: 'Documentation' })).toBeNull()
     fireEvent.click(sidebar.getByRole('button', { name: /Profil de Eva Murphy/ }))
     const panel = within(screen.getByRole('dialog', { name: 'Eva Murphy' }))
-    expect(panel.getByRole('button', { name: /Documentation/ })).toBeTruthy()
+    fireEvent.click(panel.getByRole('button', { name: /Documentation/ }))
+    expect(onNavigate).toHaveBeenLastCalledWith('help')
   })
 
   it('affiche les jours avant la course et les produits à vérifier', async () => {

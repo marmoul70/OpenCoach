@@ -20,9 +20,9 @@ from opencoach.planning.sessions.exercises.catalog import (
     MUSCLES,
     PATTERNS,
     TAGS,
-    owned_equipment,
 )
 from opencoach.planning.sessions.prescription.exercise_guide import guide_for
+from opencoach.services import strength_equipment
 
 router = APIRouter(tags=["exercices"])
 
@@ -81,7 +81,8 @@ def get_strength_equipment(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
 ) -> StrengthEquipment:
-    return StrengthEquipment(equipment=sorted(owned_equipment(_profile(db, athlete_profile_id).strength_equipment)))
+    _profile(db, athlete_profile_id)
+    return StrengthEquipment(equipment=sorted(strength_equipment.owned(db, athlete_profile_id)))
 
 
 @router.put("/api/profile/strength-equipment", response_model=StrengthEquipment)
@@ -90,8 +91,8 @@ def put_strength_equipment(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
 ) -> StrengthEquipment:
-    profile = _profile(db, athlete_profile_id)
-    owned = sorted(owned_equipment(payload.equipment))
-    profile.strength_equipment = owned
+    _profile(db, athlete_profile_id)
+    # Cocher ajoute l'objet au Matériel (prix dans Budget), décocher le range.
+    owned = sorted(strength_equipment.set_owned(db, athlete_profile_id, payload.equipment))
     db.commit()
     return StrengthEquipment(equipment=owned)

@@ -116,7 +116,7 @@ def test_routes_generer_remplacer_programmer():
     from opencoach.api.app import app
     from opencoach.authentication.dependencies import get_current_athlete_profile_id
     from opencoach.database.base import Base
-    from opencoach.database.models import AthleteProfile, DailyCheckIn, User
+    from opencoach.database.models import AthleteGear, AthleteProfile, DailyCheckIn, User
     from opencoach.database.models import TrainingSession as TrainingSessionRow
     from opencoach.database.session import get_db
 
@@ -127,9 +127,12 @@ def test_routes_generer_remplacer_programmer():
         user = User(id=uuid4(), email=f"{uuid4()}@example.test")
         db.add(user)
         db.flush()
-        profile = AthleteProfile(id=uuid4(), user_id=user.id, strength_equipment=["dumbbell"])
+        profile = AthleteProfile(id=uuid4(), user_id=user.id)
         db.add(profile)
         db.flush()
+        # Le matériel de renfo vient du Matériel (objets en service).
+        db.add(AthleteGear(athlete_profile_id=profile.id, category="dumbbell", name="Haltères"))
+        db.add(AthleteGear(athlete_profile_id=profile.id, category="kettlebell", name="Kettlebell", active=False))
         db.add(DailyCheckIn(
             athlete_profile_id=profile.id, date=today, energy_rating=4, pain_wellness_rating=3,
             illness=False, unavailable=False, pain_locations=[{"area": "knee", "side": "left"}],

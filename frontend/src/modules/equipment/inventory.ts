@@ -11,7 +11,7 @@ import type { BudgetKind } from '../../core/budget/budgetStore'
 export type ItemType = 'shoe' | 'bike' | 'watch' | 'gear'
 export type WearStatus = 'ok' | 'warning' | 'critical'
 /** Rangement de la page : ce que l'on fait de l'objet. */
-export type Usage = 'shoe' | 'wear' | 'carry' | 'watch' | 'bike' | 'other'
+export type Usage = 'shoe' | 'wear' | 'carry' | 'strength' | 'watch' | 'bike' | 'other'
 
 export const TYPE_LABELS: Record<ItemType, string> = {
   shoe: 'Chaussures',
@@ -24,18 +24,23 @@ export const USAGE_LABELS: Record<Usage, string> = {
   shoe: 'Chaussures',
   wear: 'Porter',
   carry: 'Emporter',
+  strength: 'Renfo',
   watch: 'Montres',
   bike: 'Vélos',
   other: 'Autre',
 }
 
-export const USAGE_ORDER: Usage[] = ['shoe', 'wear', 'carry', 'watch', 'bike', 'other']
+export const USAGE_ORDER: Usage[] = ['shoe', 'wear', 'carry', 'strength', 'watch', 'bike', 'other']
 
 // Catégories du catalogue (`equipment/gear_catalog.py`) : vêtements, puis ce qui se porte sur soi ou dans le sac.
 const WORN = new Set(['tshirt', 'shorts', 'tights', 'socks', 'underwear', 'jacket', 'waterproof_jacket', 'waterproof_pants', 'warm_layer', 'gloves_hat', 'cap_sunglasses', 'gaiters'])
 const CARRIED = new Set(['poles', 'hydration_vest', 'flasks', 'headlamp', 'survival_blanket', 'whistle', 'cup', 'race_belt', 'microspikes', 'first_aid'])
 
+// Matériel de renfo : le coach s'en sert pour composer les séances (`STRENGTH_GEAR`).
+export const STRENGTH_GEAR = new Set(['strength_band', 'dumbbell', 'kettlebell', 'pullup_bar', 'gym_membership', 'exercise_mat'])
+
 function gearUsage(category: string): Usage {
+  if (STRENGTH_GEAR.has(category)) return 'strength'
   return WORN.has(category) ? 'wear' : CARRIED.has(category) ? 'carry' : 'other'
 }
 
@@ -156,7 +161,7 @@ export function groupByUsage(rows: InventoryRow[]): { usage: Usage, rows: Invent
 
 /** Nombre d'objets en service par usage. */
 export function countByUsage(rows: InventoryRow[]): Record<Usage | 'all', number> {
-  const counts = { all: 0, shoe: 0, wear: 0, carry: 0, watch: 0, bike: 0, other: 0 }
+  const counts = { all: 0, shoe: 0, wear: 0, carry: 0, strength: 0, watch: 0, bike: 0, other: 0 }
   for (const row of rows) {
     if (!row.active) continue
     counts[row.usage] += 1

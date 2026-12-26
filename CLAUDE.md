@@ -1791,6 +1791,13 @@ bash ./scripts/maintenance/shellcheck.sh
    Générateur dès 15 min (`MIN_MINUTES`, plancher du renfo du programme). **Bogue corrigé** : `variant_preferences or VariantPreferences()`
    (`generation/service.py`, `session_swap.py`) jetait les préférences d'un athlète sans favori ni « à éviter » (`__bool__` faux) : séances
    réellement faites, vitesse des sorties longues et contexte du renfo n'étaient pas lus pour lui. Toujours `is not None`.
+233. ✅ Matériel de renfo dans Matériel et Budget, recherche dans le menu (version 1.113.0, demandes de l'athlète) : catégories de renfo du
+   catalogue du matériel (`STRENGTH_GEAR` et `STRENGTH_CATEGORIES` de `equipment/gear_catalog.py` : élastique, haltères, kettlebell, barre de traction,
+   abonnement salle de sport, tapis de sol). **Le matériel du coach = les objets de renfo en service** (`services/strength_equipment.py` : `owned`,
+   `set_owned`) : « Ton matériel » de la Bibliothèque crée l'objet dans Matériel (ou remet en service l'ancien), décocher le range (ses dépenses restent) ;
+   `athlete_profiles.strength_equipment` n'est plus lu, recopié en objets par la migration de données `e0a2c4e6f8b1`. Groupe « Renfo » de Matériel
+   (`Usage` `strength`), catégorie « Renfo » du Budget (`gear_budget_category`, `BudgetPanel`). Menu latéral PC : « Rechercher » (`SEARCH_ITEM`, ouvre la
+   recherche) remplace « Documentation », toujours dans le panneau du profil ; bouton « Rechercher » d'Aujourd'hui retiré.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

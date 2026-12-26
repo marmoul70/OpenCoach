@@ -30,7 +30,7 @@ export function EquipmentPanel({ labels, owned, onSave }: {
   return (
     <div className="space-y-4">
       <p className="text-[14px] leading-snug text-[var(--oc-text-secondary)]">
-        Coche ce que tu as sous la main. Les séances proposées n'utiliseront que ce matériel ; sans rien coché, tout se fait au poids du corps.
+        Coche ce que tu as sous la main. Les séances proposées n'utiliseront que ce matériel ; sans rien coché, tout se fait au poids du corps. Ce que tu coches rejoint ta page Matériel, où tu peux noter son prix pour le Budget ; décocher le range.
       </p>
       <ul className="space-y-2">
         {Object.entries(labels).map(([key, label]) => {

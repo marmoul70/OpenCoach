@@ -70,6 +70,7 @@ def test_new_item_lands_in_the_right_place(context):
         ("watch", {"name": "Pace 3", "brand": "COROS"}, "watches"),
         ("gear", {"name": "Split", "category": "shorts"}, "clothing"),
         ("gear", {"name": "Distance Z", "category": "poles"}, "accessories"),
+        ("gear", {"name": "Haltères 2 × 8 kg", "category": "dumbbell"}, "strength"),
         ("nutrition", {"name": "Gel 100", "category": "gel", "carbohydrates_g": 25}, "nutrition"),
     ]
     for kind, item, _category in cases:
@@ -83,13 +84,13 @@ def test_new_item_lands_in_the_right_place(context):
         name = " ".join(part for part in (item.get("brand"), item["name"]) if part)
         assert find(budget, name)["category"] == category
         assert find(budget, name)["total_eur"] == 10.5
-    assert budget["total_eur"] == 63.0
+    assert budget["total_eur"] == 73.5
 
     shoe = db.scalar(select(Shoe))
     assert (shoe.athlete_profile_id, shoe.category, shoe.distance_km) == (profiles[0].id, "trail", 0)
     assert shoe.mileage_reference_at is not None
     assert db.scalar(select(NutritionProduct)).carbohydrates_g == 25
-    assert len(db.scalars(select(AthleteGear)).all()) == 2
+    assert len(db.scalars(select(AthleteGear)).all()) == 3
 
 
 @pytest.mark.parametrize("payload", [

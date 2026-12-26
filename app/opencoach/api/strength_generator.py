@@ -17,7 +17,7 @@ from opencoach.database.models import AthleteProfile
 from opencoach.database.repositories import SqlTrainingSessionRepository
 from opencoach.database.session import get_db
 from opencoach.models.training_session import TrainingSession
-from opencoach.planning.sessions.exercises.catalog import CATALOG, owned_equipment
+from opencoach.planning.sessions.exercises.catalog import CATALOG
 from opencoach.planning.sessions.exercises.generator import (
     GOALS,
     MAX_MINUTES,
@@ -33,7 +33,7 @@ from opencoach.planning.sessions.prescription.strength import (
     describe_strength_exercises,
     strength_minutes,
 )
-from opencoach.services import strength_sessions
+from opencoach.services import strength_equipment, strength_sessions
 from opencoach.services.session_preferences import preference_map
 
 router = APIRouter(prefix="/api/coach/strength", tags=["renforcement"])
@@ -85,7 +85,7 @@ def _request(db: Session, athlete_profile_id: UUID, payload: GeneratePayload) ->
         zones=tuple(payload.zones),
         goal=payload.goal,
         level=payload.level,
-        equipment=owned_equipment(profile.strength_equipment),
+        equipment=strength_equipment.owned(db, athlete_profile_id),
         favorites=frozenset(name for name, value in preferences.items() if value == "favorite"),
         avoided=frozenset(name for name, value in preferences.items() if value == "avoid"),
         sore_joints=strength_sessions.sore_joints(db, athlete_profile_id, today),

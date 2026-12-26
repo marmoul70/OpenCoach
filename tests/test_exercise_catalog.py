@@ -111,6 +111,16 @@ def test_routes_catalogue_et_materiel():
         saved = http.put("/api/profile/strength-equipment", json={"equipment": ["band", "inconnu", "dumbbell"]})
         assert saved.json() == {"equipment": ["band", "dumbbell"]}
         assert http.get("/api/profile/strength-equipment").json() == {"equipment": ["band", "dumbbell"]}
+        # Cocher ajoute l'objet au Matériel, avec sa place dans Budget.
+        gear = {item["category"]: item for item in http.get("/api/equipment/gear").json()}
+        assert set(gear) == {"strength_band", "dumbbell"} and gear["dumbbell"]["name"] == "Haltères"
+        # Décocher le range (ses dépenses restent) ; recocher le remet en service, sans doublon.
+        http.put("/api/profile/strength-equipment", json={"equipment": ["dumbbell"]})
+        gear = {item["category"]: item for item in http.get("/api/equipment/gear").json()}
+        assert gear["strength_band"]["active"] is False and gear["dumbbell"]["active"] is True
+        http.put("/api/profile/strength-equipment", json={"equipment": ["band", "dumbbell"]})
+        listed = http.get("/api/equipment/gear").json()
+        assert len(listed) == 2 and all(item["active"] for item in listed)
     finally:
         app.dependency_overrides.clear()
         engine.dispose()

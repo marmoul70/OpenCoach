@@ -43,7 +43,13 @@ describe('inventaire du matériel', () => {
       ['shoe', ['s1']], ['wear', ['g2']], ['carry', ['g1']], ['watch', ['w1']], ['bike', ['b1']], ['other', ['g3']],
     ])
     expect(filterInventory(rows, { query: '', usage: 'wear' }).map(row => row.id)).toEqual(['g2'])
-    expect(countByUsage(rows)).toEqual({ all: 6, shoe: 1, wear: 1, carry: 1, watch: 1, bike: 1, other: 1 })
+    expect(countByUsage(rows)).toEqual({ all: 6, shoe: 1, wear: 1, carry: 1, strength: 0, watch: 1, bike: 1, other: 1 })
+  })
+
+  it('range le matériel de renfo à part', () => {
+    const withWeights = buildInventory(equipment, [...gear, { id: 'g4', category: 'dumbbell', category_label: 'Haltères', name: 'Haltères', brand: null, notes: null, active: true }])
+    expect(withWeights.find(row => row.id === 'g4')?.usage).toBe('strength')
+    expect(groupByUsage(withWeights).map(group => group.usage)).toEqual(['shoe', 'wear', 'carry', 'strength', 'watch', 'bike', 'other'])
   })
 
   it('deux paires préférées au plus en haut, les plus usées d’abord', () => {

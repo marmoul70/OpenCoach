@@ -23,6 +23,7 @@ from opencoach.database.models import (
 from opencoach.equipment.gear_catalog import (
     CLOTHING_CATEGORIES,
     GEAR_CATEGORIES,
+    STRENGTH_CATEGORIES,
 )
 from opencoach.planning.race_nutrition import PRODUCT_KINDS
 from opencoach.services.nutrition_expiry import expiry_status
@@ -33,6 +34,7 @@ CATEGORIES: dict[str, str] = {
     "watches": "Montres",
     "clothing": "Habillement",
     "accessories": "Accessoires",
+    "strength": "Renfo",
     "races": "Courses",
     "nutrition": "Nutrition",
     "other": "Autres",
@@ -84,7 +86,9 @@ def _name(*parts: str | None) -> str:
 
 
 def gear_budget_category(gear_category: str) -> str:
-    return "clothing" if gear_category in CLOTHING_CATEGORIES else "accessories"
+    if gear_category in CLOTHING_CATEGORIES:
+        return "clothing"
+    return "strength" if gear_category in STRENGTH_CATEGORIES else "accessories"
 
 
 def load_items(db: Session, athlete_profile_id: UUID) -> dict[tuple[str, str], BudgetItem]:

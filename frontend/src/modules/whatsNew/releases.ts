@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.113.0',
+    date: '2026-12-26',
+    title: 'Ton matériel de renfo dans Matériel',
+    items: [
+      'Haltères, élastique, barre ou abonnement à la salle rejoignent Matériel (groupe « Renfo ») et leur prix va dans Budget.',
+      'Sur ordinateur, « Rechercher » prend la place de « Documentation » en bas du menu ; la documentation reste dans le panneau du profil.',
+    ],
+  },
+  {
     version: '1.112.0',
     date: '2026-12-26',
     title: 'Un renfo différent chaque semaine',

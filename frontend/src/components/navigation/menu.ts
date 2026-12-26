@@ -15,6 +15,7 @@ import {
   Map as MapIcon,
   MessageSquareQuote,
   Settings,
+  Search,
   ShieldCheck,
   Sunrise,
   Trophy,
@@ -49,9 +50,14 @@ export const TABS: (MenuItem & { tab: Tab })[] = [
 
 export const MORE_SHAPE: DuoShape = { icon: LayoutGrid, fill: 'M3 3h7v7H3zM14 14h7v7h-7z' }
 
-// À la fin du volet mobile ; en bas du menu sur PC.
+// Dans le panneau du profil.
 export const HELP_LINK: MenuItem = {
   page: 'help', label: 'Documentation', shape: { icon: CircleHelp, fill: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z' },
+}
+
+// En bas du menu sur PC : ouvre la recherche (Ctrl+K), pas une page.
+export const SEARCH_ITEM: Pick<MenuItem, 'label' | 'shape'> = {
+  label: 'Rechercher', shape: { icon: Search, fill: 'M10.5 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z' },
 }
 
 export const GROUPS: MenuGroup[] = [

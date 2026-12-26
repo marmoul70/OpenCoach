@@ -10,6 +10,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import {
   Bike,
   ChevronLeft,
+  Dumbbell,
   Flag,
   Footprints,
   Pencil,
@@ -60,6 +61,7 @@ const TYPES: TypeChoice[] = [
   { category: 'watches', kind: 'watch', label: 'Montre', icon: Watch, placeholder: 'Ex. Pace 3' },
   { category: 'clothing', kind: 'gear', label: 'Habillement', icon: Shirt, placeholder: 'Ex. Short Split' },
   { category: 'accessories', kind: 'gear', label: 'Accessoire', icon: Backpack, placeholder: 'Ex. Distance Carbon Z' },
+  { category: 'strength', kind: 'gear', label: 'Renfo', icon: Dumbbell, placeholder: 'Ex. Haltères 2 × 8 kg' },
   { category: 'races', kind: 'race', label: 'Course', icon: Flag, placeholder: '' },
   { category: 'nutrition', kind: 'nutrition', label: 'Nutrition', icon: Utensils, placeholder: 'Ex. Gel 100' },
   { category: 'other', kind: 'other', label: 'Autre dépense', icon: Receipt, placeholder: 'Ex. Licence, kiné, abonnement' },
@@ -67,6 +69,7 @@ const TYPES: TypeChoice[] = [
 
 // Mêmes clés que le backend (equipment/gear_catalog.py).
 const CLOTHING = ['tshirt', 'shorts', 'tights', 'socks', 'underwear', 'jacket', 'waterproof_jacket', 'waterproof_pants', 'warm_layer', 'gloves_hat', 'cap_sunglasses', 'gaiters']
+const STRENGTH_GEAR = new Set(['strength_band', 'dumbbell', 'kettlebell', 'pullup_bar', 'gym_membership', 'exercise_mat'])
 const SHOE_TYPES = [{ key: 'trail', label: 'Trail' }, { key: 'road', label: 'Route' }, { key: 'mixed', label: 'Mixte' }]
 const BIKE_TYPES = [{ key: 'road', label: 'Route' }, { key: 'gravel', label: 'Gravel' }, { key: 'mtb', label: 'VTT' }, { key: 'indoor', label: 'Home trainer' }]
 const PRODUCT_TYPES = [
@@ -79,7 +82,12 @@ function subtypes(type: TypeChoice, gear: GearCategory[]): { key: string, label:
   if (type.kind === 'shoe') return SHOE_TYPES
   if (type.kind === 'bike') return BIKE_TYPES
   if (type.kind === 'nutrition') return PRODUCT_TYPES
-  if (type.kind === 'gear') return gear.filter(item => CLOTHING.includes(item.key) === (type.category === 'clothing'))
+  if (type.kind === 'gear') {
+    return gear.filter(item => {
+      const family = CLOTHING.includes(item.key) ? 'clothing' : STRENGTH_GEAR.has(item.key) ? 'strength' : 'accessories'
+      return family === type.category
+    })
+  }
   return []
 }
 

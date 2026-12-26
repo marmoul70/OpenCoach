@@ -22,6 +22,10 @@ from opencoach.coaching.session_guidance import (
     build_session_guidance,
 )
 from opencoach.models import TrainingSession
+from opencoach.planning.sessions.watch_guidance import (
+    FEEL_GUIDED_SESSION_TYPES,
+    PACE_GUIDED_SESSION_TYPES,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -234,7 +238,9 @@ def _build_workout_description(
                 work_structure=work_structure,
             )
 
-        if structure_type == "repeats":
+        # Le moteur écrit « intervals » (séances de qualité, tests) ;
+        # « repeats » reste accepté pour les anciennes séances.
+        if structure_type in {"repeats", "intervals"}:
             result = _build_repeats_description(
                 session=session,
                 prescription=prescription,
@@ -350,6 +356,7 @@ def _build_repeats_description(
     ):
         return None
 
+    easy = _recovery_target_text(session)
     lines: list[str] = []
 
     warmup_minutes = _extract_named_block_minutes(
@@ -361,7 +368,7 @@ def _build_repeats_description(
         lines.extend(
             (
                 "Échauffement",
-                f"- {warmup_minutes}m",
+                f"- {warmup_minutes}m{easy}",
                 "",
             )
         )
@@ -379,6 +386,7 @@ def _build_repeats_description(
         work_line = _build_work_line(
             interval=interval,
             prescription=prescription,
+            session_type=session.type,
         )
 
         if work_line:
@@ -402,7 +410,7 @@ def _build_repeats_description(
         lines.extend(
             (
                 "Retour au calme",
-                f"- {cooldown_minutes}m",
+                f"- {cooldown_minutes}m{easy}",
             )
         )
 
@@ -414,10 +422,34 @@ def _build_repeats_description(
     return result
 
 
+def _work_target(
+    prescription: dict[str, Any],
+    session_type: str,
+) -> dict[str, Any] | None:
+    """Cible des répétitions, comme pour COROS (``watch_guidance``) :
+    allure pour les séances à allure imposée, rien pour les séances au
+    ressenti, sinon la première cible du coach (FC en général)."""
+
+    if session_type in FEEL_GUIDED_SESSION_TYPES:
+        return None
+    if session_type in PACE_GUIDED_SESSION_TYPES:
+        intensity = prescription.get("intensity")
+        targets = intensity.get("targets") if isinstance(intensity, dict) else None
+        for target in targets or []:
+            if (
+                isinstance(target, dict)
+                and str(target.get("reference") or "").lower() in {"vma_percent", "pace"}
+                and target.get("pace_fastest_seconds_per_km")
+            ):
+                return target
+    return _primary_target(prescription)
+
+
 def _build_work_line(
     *,
     interval: dict[str, Any],
     prescription: dict[str, Any],
+    session_type: str = "",
 ) -> str | None:
     distance = (
         interval.get("work_distance_meters")
@@ -463,7 +495,7 @@ def _build_work_line(
     if pace:
         return f"{base} {pace} Pace"
 
-    target = _primary_target(prescription)
+    target = _work_target(prescription, session_type)
     target_text = _format_target(target)
 
     if target_text:
@@ -724,12 +756,16 @@ def _extract_named_block_minutes(
         if not isinstance(block, dict):
             continue
 
-        block_name = str(
-            block.get("type")
-            or block.get("name")
-            or block.get("label")
-            or ""
-        ).lower()
+        # Le moteur range l'échauffement et le retour au calme par phase.
+        if str(block.get("phase") or "").lower() == wanted:
+            block_name = wanted
+        else:
+            block_name = str(
+                block.get("type")
+                or block.get("name")
+                or block.get("label")
+                or ""
+            ).lower()
 
         if wanted not in block_name:
             continue

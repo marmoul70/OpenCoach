@@ -155,7 +155,6 @@ export function tick(state: GuidedState, steps: GuidedStep[], now: number, pace 
   return state.phase === 'rest' ? afterRest(state, steps, from, pace) : completeStep(state, steps, from, pace)
 }
 
-/** Première étape de l'exercice suivant, ou null au dernier. */
 /** Séries de la séance : chaque série compte une fois, même faite côté par côté. */
 export function seriesCount(steps: GuidedStep[]): number {
   return steps.filter(step => step.side !== 2).length
@@ -176,6 +175,7 @@ export function doneSetsByExercise(state: GuidedState, steps: GuidedStep[], exer
   return counts
 }
 
+/** Première étape de l'exercice suivant (en circuit : le suivant du tour), ou null au dernier. */
 export function nextExercise(index: number, steps: GuidedStep[], circuit = false): number | null {
   const current = steps[index]
   const found = circuit

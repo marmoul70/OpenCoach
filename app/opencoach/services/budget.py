@@ -24,6 +24,7 @@ from opencoach.equipment.gear_catalog import (
     CLOTHING_CATEGORIES,
     GEAR_CATEGORIES,
     STRENGTH_CATEGORIES,
+    strength_load_fields,
 )
 from opencoach.planning.race_nutrition import PRODUCT_KINDS
 from opencoach.services.nutrition_expiry import expiry_status
@@ -258,7 +259,7 @@ def create_item(
             raise BudgetError("Catégorie de matériel inconnue.")
         record = AthleteGear(
             name=name, category=category,
-            load_kg=fields.get("load_kg"), band_level=fields.get("band_level"), **common,
+            **strength_load_fields(category, fields.get("load_kg"), fields.get("band_level")), **common,
         )
     elif kind == "nutrition":
         if category not in PRODUCT_KINDS:

@@ -161,8 +161,35 @@ def allowed(exercise: Exercise, request: GenerationRequest) -> bool:
     return exercise.pattern != "cardio"
 
 
-def _score(exercise: Exercise, request: GenerationRequest, muscle_use: dict[str, float], rng: random.Random) -> float:
+FEELING_BONUS = 9.0
+
+
+def feeling_targets(request: GenerationRequest) -> frozenset[str]:
+    """Versions plus dures des exercices d'une séance « trop facile », plus faciles d'une séance « trop dure ».
+
+    Ces exercices viennent d'être faits (donc pénalisés pour varier) : sans ce coup de pouce,
+    le ressenti ne changerait que les répétitions.
+    """
+
+    if request.effort > 0:
+        names = (CATALOG[name].harder for name in request.mastered if name in CATALOG)
+    elif request.effort < 0:
+        names = (CATALOG[name].easier for name in request.eased if name in CATALOG)
+    else:
+        return frozenset()
+    return frozenset(name for name in names if name)
+
+
+def _score(
+    exercise: Exercise, request: GenerationRequest, muscle_use: dict[str, float], rng: random.Random,
+    targets: frozenset[str] = frozenset(),
+) -> float:
     score = 3.0 - 1.5 * (request.level - exercise.level)
+    if exercise.name in targets:
+        score += FEELING_BONUS
+    # Dernière séance trop dure : les exercices simples d'abord.
+    if request.effort < 0:
+        score -= 1.5 * (exercise.level - 1)
     if exercise.name in request.favorites:
         score += 2.5
     # Déjà fait ou déjà proposé : ne revient que s'il n'y a pas d'autre choix pour ce mouvement.
@@ -186,11 +213,16 @@ def _score(exercise: Exercise, request: GenerationRequest, muscle_use: dict[str,
     return score + rng.uniform(0, 3.0)
 
 
-def _candidates(pattern: str, request: GenerationRequest, chosen: set[str]) -> list[Exercise]:
+def _candidates(
+    pattern: str, request: GenerationRequest, chosen: set[str], targets: frozenset[str] = frozenset(),
+) -> list[Exercise]:
+    # Version plus dure d'un exercice jugé trop facile : permise un niveau au-dessus, comme une progression.
+    stretched = replace(request, level=min(3, request.level + 1))
     found = [
         exercise for exercise in EXERCISES
         if (exercise.pattern == pattern or (pattern in exercise.combo and request.zones == ("full",)))
-        and exercise.name not in chosen and allowed(exercise, request)
+        and exercise.name not in chosen
+        and (allowed(exercise, request) or (exercise.name in targets and allowed(exercise, stretched)))
     ]
     # Explosivité : les cases squat et fente acceptent aussi les sauts.
     if request.goal == "power" and pattern in ("squat", "lunge"):
@@ -202,8 +234,10 @@ def dose_for(exercise: Exercise, request: GenerationRequest) -> StrengthExercise
     """Séries et répétitions selon l'objectif et le niveau."""
 
     sets = _SETS[request.goal] - (1 if request.level == 1 and request.goal != "endurance" else 0)
+    # Ressenti : autre version de l'exercice OU répétitions et charge changées, jamais les deux à la fois.
+    effort = 0 if request.effort and exercise.name in feeling_targets(request) else request.effort
     if exercise.dose == "time":
-        hold = max(15, _HOLD_SECONDS[request.level] + (15 if request.goal == "endurance" else 0) + 10 * request.effort)
+        hold = max(15, _HOLD_SECONDS[request.level] + (15 if request.goal == "endurance" else 0) + 10 * effort)
         reps = f"{hold} s" + (" par côté" if exercise.pattern == "core_side" else "")
     elif exercise.dose == "distance":
         reps = f"{_DISTANCE_METERS[request.level]} m"
@@ -213,10 +247,10 @@ def dose_for(exercise: Exercise, request: GenerationRequest) -> StrengthExercise
             count = min(count, 8)
         if exercise.pattern in _CORE and request.goal == "strength":
             count = 10
-        count = max(5, count + 2 * request.effort)
+        count = max(5, count + 2 * effort)
         side = " par jambe" if exercise.pattern in ("squat", "lunge", "hinge", "glute", "plyo", "calf") else " par côté"
         reps = f"{count}{side if exercise.unilateral else ''}"
-        load = exercise.home_load(request.equipment) or chosen_load(exercise, request)
+        load = exercise.home_load(request.equipment) or chosen_load(exercise, request, effort)
         if load:
             reps += f" · avec {load}"
     return StrengthExercise(name=exercise.name, sets=max(2, sets), reps=reps)
@@ -228,7 +262,7 @@ _HEAVY_PATTERNS = ("squat", "hinge", "lunge", "glute", "calf")
 _LIGHT_PATTERNS = ("arms", "shoulder")
 
 
-def chosen_load(exercise: Exercise, request: GenerationRequest) -> str | None:
+def chosen_load(exercise: Exercise, request: GenerationRequest, effort: int | None = None) -> str | None:
     """Haltères, kettlebell ou élastique à prendre pour cet exercice, d'après l'objectif.
 
     Force : la plus lourde ; endurance : la plus légère ; renfo du coureur : entre les deux.
@@ -241,7 +275,7 @@ def chosen_load(exercise: Exercise, request: GenerationRequest) -> str | None:
         items = sorted((item for item in request.loads if item.kind == kind), key=lambda item: item.rank)
         if not items:
             continue
-        position = _LOAD_POSITION.get(request.goal, 0.5) + 0.25 * request.effort
+        position = _LOAD_POSITION.get(request.goal, 0.5) + 0.25 * (request.effort if effort is None else effort)
         if exercise.pattern in _HEAVY_PATTERNS:
             position += 0.25
         elif exercise.pattern in _LIGHT_PATTERNS:
@@ -306,13 +340,14 @@ def generate_session(request: GenerationRequest) -> GeneratedSession:
     chosen: list[StrengthExercise] = []
     names: set[str] = set()
     muscle_use: dict[str, float] = {}
+    targets = feeling_targets(request)
     for pattern in _slots(request.zones) * 2:
         if len(chosen) >= request.max_exercises:
             break
-        candidates = _candidates(pattern, request, names)
+        candidates = _candidates(pattern, request, names, targets)
         if not candidates:
             continue
-        best = max(candidates, key=lambda exercise: _score(exercise, request, muscle_use, rng))
+        best = max(candidates, key=lambda exercise: _score(exercise, request, muscle_use, rng, targets))
         best = _eased(best, request, names) if best.name in request.eased else _progressed(best, request, names)
         trial = [*chosen, dose_for(best, request)]
         if len(chosen) >= MIN_EXERCISES and strength_minutes(tuple(trial)) > request.minutes:

@@ -17,6 +17,7 @@ import { openSessionPage } from '../../training/sessionRoute'
 import { ComposeForm } from './ComposeForm'
 import { MINE_CHANGED_EVENT, fetchAlternatives, generateStrength, logDone, saveMine, scheduleStrength, type BuilderRequest, type GeneratedStrength, type SavedStrength } from './strengthBuilderApi'
 import { DURATIONS, GOALS, JOINT_NAMES, LEVELS, ZONES, freshSeed, loadRequest, rememberProposed, recentlyProposed, saveRequest, sessionKey, toggleZone } from './builderRules'
+import { ExercisePeekButton } from '../exercises/ExercisePeek'
 
 const BUILT_PACE = {
   ...STRENGTH_PACE,
@@ -308,6 +309,7 @@ function SessionResult({ session, busy, onReplace, onAnother, onEdit, onModify, 
               <span className="block text-[15px] font-semibold leading-snug text-[var(--oc-text)]">{exercise.name}</span>
               <span className="block text-[13px] tabular-nums text-[var(--oc-muted)]">{exercise.sets} × {exercise.reps}</span>
             </span>
+            <ExercisePeekButton name={exercise.name} />
             <button type="button" aria-label={`Remplacer : ${exercise.name}`} onClick={() => onReplace(exercise)} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--oc-border)] text-[var(--oc-accent)]">
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -356,11 +358,12 @@ function ReplacePanel({ request, exercise, session, onPick, onClose }: {
       {choices && choices.length > 0 && (
         <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]">
           {choices.map(choice => (
-            <li key={choice.name} className="border-t border-[var(--oc-border)] first:border-t-0">
-              <button type="button" onClick={() => onPick(choice)} className="block w-full p-3 text-left transition hover:opacity-80">
+            <li key={choice.name} className="flex items-center gap-2 border-t border-[var(--oc-border)] pr-3 first:border-t-0">
+              <button type="button" onClick={() => onPick(choice)} className="block min-w-0 flex-1 p-3 text-left transition hover:opacity-80">
                 <span className="block text-[15px] font-semibold text-[var(--oc-text)]">{choice.name}</span>
                 <span className="block text-[13px] tabular-nums text-[var(--oc-muted)]">{choice.sets} × {choice.reps}</span>
               </button>
+              <ExercisePeekButton name={choice.name} />
             </li>
           ))}
         </ul>

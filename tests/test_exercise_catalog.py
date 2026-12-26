@@ -109,7 +109,14 @@ def test_ressenti_regle_la_seance_suivante():
     assert average(harder.exercises) > average(first)
     assert average(easier.exercises) < average(first)
     # Trop dur : les exercices jugés durs laissent la place à leur version plus facile.
-    assert easier.exercises[0].name == CATALOG[first[0].name].easier
+    easier_versions = {CATALOG[item.name].easier for item in first} - {None}
+    assert easier_versions & {item.name for item in easier.exercises}
+    harder_versions = {CATALOG[item.name].harder for item in first} - {None}
+    assert harder_versions & {item.name for item in harder.exercises}
+    # Version plus dure : mêmes répétitions (la difficulté vient de l'exercice, pas des deux à la fois).
+    for item in harder.exercises:
+        if item.name in harder_versions and CATALOG[item.name].dose == "reps":
+            assert item.reps.split(" ")[0] == dose_for(CATALOG[item.name], base).reps.split(" ")[0]
 
 
 def test_routes_catalogue_et_materiel():

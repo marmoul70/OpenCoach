@@ -1844,6 +1844,14 @@ bash ./scripts/maintenance/shellcheck.sh
    Renfo ; un `PUT` qui ne les envoie pas les garde. `strength_equipment.loads` → `LoadItem` (`StrengthContext.loads`, `GenerationRequest.loads`) ;
    `chosen_load` (générateur) écrit la charge à prendre dans la dose (« 6 · avec les haltères de 12,5 kg ») : force la plus lourde, endurance la plus
    légère, coureur entre les deux, +1 cran pour les jambes, −1 pour bras et épaules, ±1 selon le dernier ressenti.
+239. ✅ Audit du renfo et fiche des exercices (version 1.119.0, demandes de l'athlète). **Œil sur chaque exercice** d'une séance de renfo
+   (`library/exercises/ExercisePeek.tsx` : `ExercisePeekButton`, catalogue, matériel et préférences chargés au premier toucher puis gardés ;
+   `inline` = le nom devient le bouton, pour une ligne déjà chargée de boutons) : séance créée et remplacements, composition et choix d'un
+   exercice, « Mes séances », historique de la page Renfo ; même fiche `ExerciseSheet` que la Bibliothèque. **Ressenti** : les versions plus dures
+   ou plus faciles des exercices jugés (`feeling_targets`) reçoivent un bonus (`FEELING_BONUS`, sinon la pénalité « déjà fait » les écartait), la
+   version plus dure est permise un niveau au-dessus ; un exercice change **soit** de version, **soit** de répétitions et de charge, jamais les deux ;
+   « trop dur » favorise les exercices simples. Poids et résistance gardés seulement pour leur catégorie (`strength_load_fields` de
+   `gear_catalog.py`, appelé à la création, à la modification et par Budget `new_item`).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -6,6 +6,7 @@ import { useState } from 'react'
 import type { StrengthExercise } from '../../training/sessionGuidanceApi'
 import { defaultReps, estimateMinutes, moveItem } from './builderRules'
 import { ExercisePicker } from './ExercisePicker'
+import { ExercisePeekButton } from '../exercises/ExercisePeek'
 
 const ICON = 'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--oc-border)] text-[var(--oc-text-secondary)] disabled:opacity-30'
 
@@ -45,7 +46,7 @@ export function ComposeForm({ name, exercises, onChange, onNameChange }: {
           <li key={exercise.name} className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3">
             <div className="flex items-start gap-2">
               <span aria-hidden="true" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[13px] font-bold text-[var(--oc-accent)]">{index + 1}</span>
-              <span className="min-w-0 flex-1 text-[15px] font-semibold leading-snug text-[var(--oc-text)]">{exercise.name}</span>
+              <ExercisePeekButton name={exercise.name} inline />
               <button type="button" aria-label={`Monter : ${exercise.name}`} disabled={index === 0} onClick={() => onChange(moveItem(exercises, index, -1))} className={ICON}><ArrowUp className="h-4 w-4" /></button>
               <button type="button" aria-label={`Descendre : ${exercise.name}`} disabled={index === exercises.length - 1} onClick={() => onChange(moveItem(exercises, index, 1))} className={ICON}><ArrowDown className="h-4 w-4" /></button>
               <button type="button" aria-label={`Retirer : ${exercise.name}`} onClick={() => onChange(exercises.filter((_, position) => position !== index))} className={ICON}><Trash2 className="h-4 w-4" /></button>

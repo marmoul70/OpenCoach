@@ -45,6 +45,20 @@ STRENGTH_GEAR: dict[str, str] = {
     "gym_membership": "gym",
 }
 
+# Catégories qui ont un poids (haltères, kettlebell) ou une résistance (élastique).
+WEIGHTED_CATEGORIES = frozenset({"dumbbell", "kettlebell"})
+BAND_CATEGORIES = frozenset({"strength_band"})
+
+
+def strength_load_fields(category: str, load_kg: float | None, band_level: str | None) -> dict:
+    """Poids et résistance gardés seulement pour la catégorie qui les a (rien d'oublié d'un autre type)."""
+
+    return {
+        "load_kg": load_kg if category in WEIGHTED_CATEGORIES else None,
+        "band_level": band_level if category in BAND_CATEGORIES else None,
+    }
+
+
 # Catégories rangées sous « Renfo » dans la page Budget et dans Matériel.
 STRENGTH_CATEGORIES = frozenset({*STRENGTH_GEAR, "exercise_mat"})
 

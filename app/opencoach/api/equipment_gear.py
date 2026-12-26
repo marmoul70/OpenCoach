@@ -17,7 +17,7 @@ from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.models import AthleteGear, Shoe
 from opencoach.database.repositories import SqlRaceRepository
 from opencoach.database.session import get_db
-from opencoach.equipment.gear_catalog import GEAR_CATEGORIES
+from opencoach.equipment.gear_catalog import GEAR_CATEGORIES, strength_load_fields
 from opencoach.planning.race_gear import RaceGearInput, race_gear_checklist
 from opencoach.planning.race_plan import build_race_plan
 from opencoach.planning.readiness.race_readiness import RaceReadinessGoal, estimate_race_duration_minutes
@@ -111,7 +111,9 @@ def create_gear(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
 ) -> GearResponse:
-    item = AthleteGear(athlete_profile_id=athlete_profile_id, **payload.model_dump())
+    fields = payload.model_dump()
+    fields.update(strength_load_fields(payload.category, payload.load_kg, payload.band_level))
+    item = AthleteGear(athlete_profile_id=athlete_profile_id, **fields)
     db.add(item)
     db.commit()
     db.refresh(item)
@@ -129,6 +131,9 @@ def update_gear(
     # Poids et résistance : gardés quand l'écran qui modifie l'objet ne les envoie pas.
     kept = {"load_kg", "band_level"} - payload.model_fields_set
     for key, value in payload.model_dump(exclude=kept).items():
+        setattr(item, key, value)
+    # Changement de type : un poids ou une résistance qui ne le concerne plus est oublié.
+    for key, value in strength_load_fields(item.category, item.load_kg, item.band_level).items():
         setattr(item, key, value)
     db.commit()
     db.refresh(item)

@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { BuiltGuided, SchedulePanel, StrengthBuilderPanel } from './StrengthBuilder'
 import { MINE_CHANGED_EVENT, deleteMine, fetchMine, type SavedStrength, type StrengthHistoryItem } from './strengthBuilderApi'
+import { ExercisePeekButton } from '../exercises/ExercisePeek'
 
 function shortDay(day: string): string {
   return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' }).format(new Date(`${day}T12:00:00`))
@@ -149,6 +150,7 @@ export function SavedDetail({ session, onChanged, onClose }: { session: SavedStr
                 <span className="block text-[15px] font-semibold text-[var(--oc-text)]">{exercise.name}</span>
                 <span className="block text-[13px] tabular-nums text-[var(--oc-muted)]">{exercise.sets} × {exercise.reps}</span>
               </span>
+              <ExercisePeekButton name={exercise.name} />
             </li>
           ))}
         </ol>

@@ -90,6 +90,19 @@ def disable_problem_log(
 @pytest.fixture(
     autouse=True,
 )
+def no_real_fallback_email(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """L'e-mail de secours des notifications ne part jamais pendant les tests."""
+
+    from opencoach.services import notification_email
+
+    monkeypatch.setattr(notification_email, "_deliver", lambda config, **message: None)
+
+
+@pytest.fixture(
+    autouse=True,
+)
 def clear_activity_preview_cache():
     """Chaque test part d'un cache de vignettes vide."""
 

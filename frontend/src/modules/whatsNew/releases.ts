@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.108.0',
+    date: '2026-12-26',
+    title: 'Les messages importants par e-mail',
+    items: [
+      'Si aucun de tes appareils ne reçoit les notifications, ta séance de demain, ton programme et tes rappels arrivent par e-mail.',
+      'Tu peux le couper dans Réglages → Notifications.',
+    ],
+  },
+  {
     version: '1.107.0',
     date: '2026-12-26',
     title: 'Quoi de neuf',

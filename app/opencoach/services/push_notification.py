@@ -291,6 +291,13 @@ class PushNotificationService:
             category=category,
         )
         subscriptions = self.repository.list_for_user(user_id)
+        if not subscriptions:
+            from opencoach.services.notification_email import send_fallback_email
+
+            try:
+                send_fallback_email(self.session, user_id=user_id, kind=kind, title=title, body=body)
+            except Exception:  # noqa: BLE001 - la notification reste enregistrée
+                logger.warning("E-mail de secours impossible à préparer.", exc_info=True)
         return self._send_to_subscriptions(
             subscriptions=subscriptions,
             title=title,

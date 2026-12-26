@@ -37,3 +37,29 @@ export async function isNotificationKindEnabled(key: string): Promise<boolean> {
     return true
   }
 }
+
+/** E-mail en secours : envoyé quand aucun appareil ne reçoit les notifications. */
+export interface EmailFallback {
+  enabled: boolean
+  /** Un serveur d'e-mails est réglé sur l'instance. */
+  mailReady: boolean
+}
+
+async function readFallback(response: Response): Promise<EmailFallback> {
+  if (!response.ok) throw new Error('Impossible de lire le réglage des e-mails.')
+  const data = await response.json() as { email_fallback?: boolean; mail_ready?: boolean }
+  return { enabled: data.email_fallback !== false, mailReady: data.mail_ready === true }
+}
+
+export async function fetchEmailFallback(): Promise<EmailFallback> {
+  return readFallback(await fetch('/api/notifications/preferences', { credentials: 'include', headers: { Accept: 'application/json' } }))
+}
+
+export async function saveEmailFallback(enabled: boolean): Promise<EmailFallback> {
+  return readFallback(await fetch('/api/notifications/preferences', {
+    method: 'PUT',
+    credentials: 'include',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email_fallback: enabled }),
+  }))
+}

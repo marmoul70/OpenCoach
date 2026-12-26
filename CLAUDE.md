@@ -1746,6 +1746,12 @@ bash ./scripts/maintenance/shellcheck.sh
    récent d'abord ; règles pures `whatsNew.ts`). Carte `WhatsNewCard` sur Aujourd'hui avec les nouveautés depuis la dernière version vue sur
    l'appareil (`opencoach.whatsNew.seen`) ; rien à la toute première visite (version notée sans rien montrer), la croix la range, « Tout voir »
    ouvre Documentation → « Quoi de neuf » (rubrique générée depuis `RELEASES`). Le test vérifie l'ordre et l'absence de doublon.
+228. ✅ E-mail en secours des notifications (version 1.108.0) : un athlète **sans aucun appareil abonné** reçoit par e-mail les messages importants
+   (`EMAIL_KINDS` de `services/notification_preferences.py` : séance de demain, programme de la semaine, réponses de l'admin, rappels, PPS, documents,
+   veille de course ; jamais le briefing ni les alertes du jour), si un serveur d'e-mails est réglé et s'il ne l'a pas coupé (clé `email_fallback` de
+   `users.notification_preferences`, activée par défaut). `services/notification_email.py`, appelé par `send_training_reminder` ; un échec d'envoi ne
+   bloque jamais la notification. `GET /api/notifications/preferences` donne `email_fallback` et `mail_ready` ; interrupteur `EmailFallbackCard` dans
+   Réglages → Notifications, caché sans serveur d'e-mails. `conftest.py` remplace `notification_email._deliver` : jamais de vrai e-mail en test.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

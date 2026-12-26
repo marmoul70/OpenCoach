@@ -31,7 +31,7 @@ export function ExerciseCatalogView({ preferences, onPreference }: {
   const [error, setError] = useState<string | null>(null)
   const [owned, setOwned] = useState<string[]>([])
   const [filter, setFilter] = useState<ExerciseFilter>(EMPTY_FILTER)
-  const [opened, setOpened] = useState<string | null>(null)
+  const [opened, setOpened] = useState<string | null>(() => new URLSearchParams(window.location.search).get('exercise'))
   const [editing, setEditing] = useState(false)
 
   useEffect(() => {

@@ -1880,6 +1880,12 @@ bash ./scripts/maintenance/shellcheck.sh
    point orange sans chiffre (plus de « J-42 »), page floutée derrière un volet du bas, en-tête du volet avec trait et croix dans un rond.
    Bibliothèque, onglet Séances : la recherche montre aussi les exercices du catalogue (noms et autres noms). « Proposer un parcours » : les
    chiffres de la séance remplacent toujours ceux de la fois d'avant (une recherche déjà lancée pour cette séance est gardée).
+244. ✅ Audit du 2026-12-27 (version 1.122.2) : code mort (serveur : `exercise_for` ; écran : deux types jamais utilisés), règles de bugs de ruff
+   (B023, B905, PLW2901 : faux positifs, `zip` de paires voulus), dates de l'écran (toutes calées à midi), journal vide, routes récentes < 30 ms.
+   Corrigé : l'état des comptes reliés restait une minute après avoir relié ou débranché une montre (`forgetWatchLinks` jamais appelé) :
+   `core/integrations/linksChanged.ts` (`WATCH_LINKS_CHANGED_EVENT`, émis par l'enregistrement COROS / Intervals.icu et la fin de la connexion
+   COROS, `useWatchLinks` relit tout de suite). Recherche globale : catégorie « Exercices » (catalogue + `ALIASES`, adresse
+   `/library?view=exercises&exercise=…` qui ouvre la fiche).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

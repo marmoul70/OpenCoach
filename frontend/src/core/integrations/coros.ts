@@ -1,3 +1,5 @@
+import { thenWatchLinksChanged, WATCH_LINKS_CHANGED_EVENT } from './linksChanged'
+
 export interface CorosConnection {
   provider: 'coros'
   configured: boolean
@@ -60,23 +62,26 @@ export function startCorosOAuth(): Promise<{ login_url: string; status: string }
 }
 
 export function pollCorosOAuth(): Promise<{ connected: boolean; status: string }> {
-  return corosRequest(
+  return corosRequest<{ connected: boolean; status: string }>(
     '/api/integrations/coros/oauth/poll',
     { method: 'POST' },
-  )
+  ).then(result => {
+    if (result.connected) window.dispatchEvent(new Event(WATCH_LINKS_CHANGED_EVENT))
+    return result
+  })
 }
 
 export function saveCorosSettings(
   payload: CorosSettingsUpdate,
 ): Promise<Pick<CorosConnection, 'enabled' | 'sync_interval_hours' | 'categories'>> {
-  return corosRequest(
+  return thenWatchLinksChanged(corosRequest(
     '/api/integrations/coros/settings',
     {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     },
-  )
+  ))
 }
 
 

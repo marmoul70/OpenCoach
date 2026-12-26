@@ -1,3 +1,5 @@
+import { thenWatchLinksChanged } from './linksChanged'
+
 export interface IntervalsConnection {
   provider: 'intervals'
   configured: boolean
@@ -67,7 +69,7 @@ Promise<IntervalsConnection> {
 export function saveIntervalsConnection(
   payload: IntervalsConnectionUpdate,
 ): Promise<IntervalsConnection> {
-  return request<IntervalsConnection>(
+  return thenWatchLinksChanged(request<IntervalsConnection>(
     '/api/integrations/intervals/connection',
     {
       method: 'PUT',
@@ -76,7 +78,7 @@ export function saveIntervalsConnection(
       },
       body: JSON.stringify(payload),
     },
-  )
+  ))
 }
 
 export function testIntervalsConnection(

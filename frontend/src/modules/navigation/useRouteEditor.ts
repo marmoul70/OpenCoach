@@ -199,7 +199,6 @@ export function useRouteEditor(initial: RouteDraft | null) {
   }
 }
 
-export type RouteEditorState = ReturnType<typeof useRouteEditor>
 
 
 function distanceIsZero(a: Position, b: Position): boolean {

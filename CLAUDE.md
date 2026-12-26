@@ -1693,6 +1693,10 @@ bash ./scripts/maintenance/shellcheck.sh
 216. ✅ Faux Intervals.icu plus fidèle (version 1.103.1) : le détail d'une sortie annonce ses courbes (`stream_types`, comme le vrai : sans elles,
    OpenCoach n'en demandait aucune) et un demi-Cooper d'essai est créé chaque jour à 10 h (`_half_cooper` : 20 min, 6 min à ≈ 14,5 km/h et FC
    jusqu'à 190, 10 min), pour essayer la lecture des tests de terrain sur le compte d'essai.
+217. ✅ Changer la sortie d'une séance validée (version 1.104.0, compte d'essai : test associé à la mauvaise sortie, impossible à corriger) :
+   « Changer de sortie » sous « Sortie associée » (page d'une séance, `ConfirmDialog`), `POST /api/training-sessions/{id}/reopen`
+   (`api/session_reopen.py`) : sortie retirée, statut `planned`, débrief (`session_execution_analyses`) effacé, repère `field_test_applied` retiré ;
+   l'athlète choisit ensuite la bonne sortie comme d'habitude et le débrief est refait. Jamais d'association automatique.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

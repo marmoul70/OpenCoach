@@ -412,6 +412,17 @@ export async function fetchTrainingEquipmentProposal(
 }
 
 
+/** Retire la sortie d'une séance validée : elle redevient à régler, le débrief sera refait. */
+export async function reopenTrainingSession(sessionId: string): Promise<TrainingSession> {
+  const response = await fetch(`/api/training-sessions/${encodeURIComponent(sessionId)}/reopen`, { method: 'POST' })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: string } | null
+    throw new Error(body?.detail ?? `Impossible de changer la sortie (${response.status}).`)
+  }
+  return mapTrainingSession((await response.json()) as TrainingSessionApiResponse)
+}
+
+
 export async function updateTrainingSessionActivity(
   sessionId: string,
   activityId: string | null,

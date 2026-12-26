@@ -10,6 +10,7 @@ import {
   Database,
   Globe,
   HeartPulse,
+  LayoutDashboard,
   ListChecks,
   Mail,
   MailPlus,
@@ -32,6 +33,8 @@ import { TasksSection } from '../settings/TasksSection'
 import { JournalSection } from './JournalSection'
 import { HealthSection } from './HealthSection'
 import { MailSection } from './MailSection'
+import { OverviewSection } from './OverviewSection'
+import { fetchAdminOverview } from './overviewApi'
 import { FeedbackSection } from './FeedbackSection'
 import { LegalSection } from './LegalSection'
 import { MonitoringSection } from './MonitoringSection'
@@ -39,31 +42,61 @@ import { TunnelSection } from './TunnelSection'
 import { InvitationsSection } from '../invitations/InvitationsSection'
 
 
-type AdminSection = 'accounts' | 'invitations' | 'messages' | 'mail' | 'legal' | 'health' | 'tasks' | 'journal' | 'monitoring' | 'backup' | 'tunnel'
+type AdminSection =
+  | 'overview' | 'accounts' | 'invitations' | 'messages' | 'mail' | 'legal'
+  | 'health' | 'tasks' | 'journal' | 'monitoring' | 'backup' | 'tunnel'
 
 const HEADING = {
   eyebrow: 'Instance OpenCoach',
   title: 'Administration',
-  description: 'Comptes, invitations, messages des athlètes, e-mails, confidentialité, santé du serveur, tâches automatiques, journal, surveillance, sauvegardes et accès internet : réservé aux administrateurs.',
+  description: 'Le serveur, les athlètes et ce qui attend une action, puis chaque réglage de l’instance : réservé aux administrateurs.',
 }
 
 const SECTIONS: HubSection<AdminSection>[] = [
-  { id: 'accounts', label: 'Comptes', description: 'Créer, désactiver les comptes, redéfinir un PIN et choisir les administrateurs.', group: 'Utilisateurs', icon: Users },
-  { id: 'invitations', label: 'Invitations', description: 'Demandes reçues depuis la page de connexion et invitations à envoyer.', group: 'Utilisateurs', icon: MailPlus },
-  { id: 'messages', label: 'Messages', description: 'Problèmes et idées envoyés par les athlètes, et tes réponses.', group: 'Utilisateurs', icon: MessagesSquare },
-  { id: 'mail', label: 'E-mail', description: 'Serveur d’envoi des e-mails et test.', group: 'Utilisateurs', icon: Mail },
-  { id: 'legal', label: 'Confidentialité', description: 'Responsable des données, textes publics et registre des traitements.', group: 'Utilisateurs', icon: Scale },
-  { id: 'health', label: 'Santé du serveur', description: 'Disque, mémoire, sauvegardes, synchros et services en un coup d’œil.', group: 'Suivi', icon: HeartPulse },
-  { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', group: 'Suivi', icon: ListChecks },
-  { id: 'journal', label: 'Journal', description: 'Problèmes rencontrés par le serveur, les tâches et l’interface.', group: 'Suivi', icon: ScrollText },
-  { id: 'monitoring', label: 'Surveillance', description: 'Être prévenu par un service externe si OpenCoach s’arrête.', group: 'Suivi', icon: Radar },
-  { id: 'backup', label: 'Sauvegardes', description: 'Sauvegardes, export et restauration des données.', group: 'Données', icon: Database },
+  { id: 'overview', label: 'Vue d’ensemble', description: 'L’état du serveur, ce qui attend une action et les athlètes, en un coup d’œil.', group: 'Tableau de bord', icon: LayoutDashboard },
+  { id: 'accounts', label: 'Comptes', description: 'Créer, désactiver les comptes, redéfinir un PIN et choisir les administrateurs.', group: 'Athlètes', icon: Users },
+  { id: 'invitations', label: 'Invitations', description: 'Demandes reçues depuis la page de connexion et invitations à envoyer.', group: 'Athlètes', icon: MailPlus },
+  { id: 'messages', label: 'Messages', description: 'Problèmes et idées envoyés par les athlètes, et tes réponses.', group: 'Athlètes', icon: MessagesSquare },
+  { id: 'health', label: 'Santé du serveur', description: 'Disque, mémoire, sauvegardes, synchros et services en un coup d’œil.', group: 'Serveur', icon: HeartPulse },
+  { id: 'journal', label: 'Journal', description: 'Problèmes rencontrés par le serveur, les tâches et l’interface.', group: 'Serveur', icon: ScrollText },
+  { id: 'tasks', label: 'Tâches', description: 'Actions automatiques exécutées par OpenCoach.', group: 'Serveur', icon: ListChecks },
+  { id: 'backup', label: 'Sauvegardes', description: 'Sauvegardes, export et restauration des données.', group: 'Serveur', icon: Database },
+  { id: 'monitoring', label: 'Surveillance', description: 'Être prévenu par un service externe si OpenCoach s’arrête.', group: 'Serveur', icon: Radar },
   { id: 'tunnel', label: 'Accès internet', description: 'Tunnel Cloudflare : coller le jeton, relancer ou couper.', group: 'Serveur', icon: Globe },
+  { id: 'mail', label: 'E-mail', description: 'Serveur d’envoi des e-mails et test.', group: 'Réglages', icon: Mail },
+  { id: 'legal', label: 'Confidentialité', description: 'Responsable des données, textes publics et registre des traitements.', group: 'Réglages', icon: Scale },
 ]
+
+
+/** Pastilles du menu : messages à lire, demandes en attente, problèmes du journal. */
+function useAdminBadges(enabled: boolean): HubSection<AdminSection>[] {
+  const [counts, setCounts] = useState<Partial<Record<AdminSection, number>>>({})
+
+  useEffect(() => {
+    if (!enabled) return
+    let active = true
+    const load = () => {
+      fetchAdminOverview()
+        .then(overview => {
+          if (active) setCounts({ messages: overview.messages_unread, invitations: overview.invitation_requests, journal: overview.journal_open })
+        })
+        .catch(() => {})
+    }
+    load()
+    window.addEventListener('popstate', load)
+    return () => {
+      active = false
+      window.removeEventListener('popstate', load)
+    }
+  }, [enabled])
+
+  return SECTIONS.map(section => ({ ...section, badge: counts[section.id] }))
+}
 
 
 export function AdminPage() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null)
+  const sections = useAdminBadges(isAdmin === true)
 
   useEffect(() => {
     let active = true
@@ -77,9 +110,11 @@ export function AdminPage() {
     return (
       <SectionHub
         {...HEADING}
-        sections={SECTIONS}
+        sections={sections}
         renderSection={id => {
           switch (id) {
+            case 'overview': return <OverviewSection />
+            case 'accounts': return <AccountsSection />
             case 'invitations': return <InvitationsSection />
             case 'messages': return <FeedbackSection />
             case 'mail': return <MailSection />
@@ -90,7 +125,7 @@ export function AdminPage() {
             case 'legal': return <LegalSection />
             case 'backup': return <BackupSection />
             case 'tunnel': return <TunnelSection />
-            default: return <AccountsSection />
+            default: return <OverviewSection />
           }
         }}
       />

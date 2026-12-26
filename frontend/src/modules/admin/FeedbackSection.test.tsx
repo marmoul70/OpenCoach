@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ToastProvider } from '../../components/ui/ToastProvider'
-import { FeedbackSection, visibleMessages } from './FeedbackSection'
+import { FeedbackSection } from './FeedbackSection'
+import { visibleMessages } from './feedbackFilters'
 import type { AdminFeedbackMessage } from '../feedback/feedbackApi'
 
 function ok(body: unknown) {

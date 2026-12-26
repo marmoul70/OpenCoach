@@ -6,6 +6,7 @@ vi.mock('../settings/TasksSection', () => ({ TasksSection: () => <p>Section tâc
 vi.mock('../settings/BackupSection', () => ({ BackupSection: () => <p>Section sauvegardes</p> }))
 vi.mock('./JournalSection', () => ({ JournalSection: () => <p>Section journal</p> }))
 vi.mock('./MailSection', () => ({ MailSection: () => <p>Section e-mail</p> }))
+vi.mock('./OverviewSection', () => ({ OverviewSection: () => <p>Section vue d’ensemble</p> }))
 
 import { AdminPage } from './AdminPage'
 
@@ -25,10 +26,12 @@ describe('AdminPage', () => {
     vi.unstubAllGlobals()
   })
 
-  it('regroupe comptes, tâches et sauvegardes pour l’administrateur', async () => {
+  it('ouvre la vue d’ensemble puis chaque rubrique pour l’administrateur', async () => {
     stubAccount(true)
     render(<AdminPage />)
-    expect(await screen.findByText('Section comptes')).toBeTruthy()
+    expect(await screen.findByText('Section vue d’ensemble')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Comptes/ }))
+    expect(screen.getByText('Section comptes')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /E-mail/ }))
     expect(screen.getByText('Section e-mail')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Tâches/ }))

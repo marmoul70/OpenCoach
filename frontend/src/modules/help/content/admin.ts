@@ -1,4 +1,4 @@
-import { Database, Globe, HeartPulse, ListChecks, Mail, MailPlus, MessagesSquare, Radar, Scale, ScrollText, Users } from 'lucide-react'
+import { Database, Globe, HeartPulse, LayoutDashboard, ListChecks, Mail, MailPlus, MessagesSquare, Radar, Scale, ScrollText, Users } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -6,6 +6,25 @@ import type { HelpTopic } from '../types'
 const shared = { group: 'Administration', adminOnly: true }
 
 export const ADMIN_TOPICS: HelpTopic[] = [
+  {
+    ...shared,
+    id: 'admin-overview',
+    label: 'Vue d’ensemble',
+    description: 'Le serveur, ce qui attend une action et les athlètes.',
+    icon: LayoutDashboard,
+    path: '/admin?section=overview',
+    intro: 'La première rubrique de l’Administration : tout ce qu’il faut regarder en un coup d’œil. Chaque élément ouvre la rubrique où agir.',
+    see: [
+      ['Le serveur', 'Son état en une phrase, la version en service et le disque, la mémoire et le processeur. « Détail » ouvre Santé du serveur.'],
+      ['À traiter', 'Messages à lire, demandes d’invitation, problèmes du journal et contrôles à vérifier. « Rien » quand tout est à jour.'],
+      ['Les athlètes', 'Comptes actifs, venus cette semaine, montre reliée et jamais venus, puis la liste : dernière visite et montre reliée ou non. Une montre reliée qui ne se synchronise plus depuis 48 h passe en tête, en orange : l’athlète doit sans doute la relier de nouveau.'],
+      ['Pastilles du menu', 'À côté de Messages, Invitations et Journal, le nombre de choses qui attendent.'],
+    ],
+    tips: [
+      'Rien de personnel n’est affiché : ni marque ni modèle de montre, ni donnée d’entraînement. La dernière visite est notée une fois par jour.',
+    ],
+    related: ['admin-accounts', 'admin-messages', 'admin-health'],
+  },
   {
     ...shared,
     id: 'admin-accounts',

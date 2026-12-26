@@ -80,20 +80,43 @@ def read_active_session_identity(
             select(
                 User.active,
                 User.session_version,
+                User.last_seen_on,
             ).where(User.id == user_id)
         ).first()
+
+        if row is None:
+            return None
+
+        active, session_version, last_seen_on = row
+
+        if not active or session_version != identity.session_version:
+            return None
+
+        _note_visit(db, user_id, last_seen_on)
     finally:
         db.close()
 
-    if row is None:
-        return None
-
-    active, session_version = row
-
-    if not active or session_version != identity.session_version:
-        return None
-
     return identity
+
+
+def _note_visit(db, user_id: UUID, last_seen_on) -> None:
+    """Jour de la dernière visite (heure de Paris), écrit une fois par jour au plus."""
+
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from sqlalchemy import update
+
+    from opencoach.database.models.user import User
+
+    today = datetime.now(ZoneInfo("Europe/Paris")).date()
+    if last_seen_on == today:
+        return
+    try:
+        db.execute(update(User).where(User.id == user_id).values(last_seen_on=today))
+        db.commit()
+    except Exception:  # noqa: BLE001 - une visite non notée ne bloque jamais la requête
+        db.rollback()
 
 
 class AuthenticationMiddleware(

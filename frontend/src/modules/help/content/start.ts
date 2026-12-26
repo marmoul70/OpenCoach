@@ -84,6 +84,7 @@ export const START_TOPICS: HelpTopic[] = [
       ['Gestes de l’application installée', 'Tout en haut d’une page, tire-la vers le bas pour la rafraîchir. Glisse depuis le bord gauche de l’écran pour revenir à l’écran précédent. Retouche l’onglet de la page ouverte pour remonter en haut.'],
       ['Pas encore de compte', 'Les comptes se créent sur invitation : sur la page de connexion, « Demander une invitation ». Tu reçois ensuite un lien par e-mail, valable 7 jours, pour choisir ton PIN.'],
       ['Écran de bienvenue', 'À la première connexion sur un appareil, OpenCoach t’aide à l’installer comme une application puis à activer les notifications, et finit sur la Documentation. Les étapes déjà faites sont sautées ; « Plus tard » le ferme. Le bouton en haut de cette rubrique le rouvre.'],
+      ['Un problème ou une idée', 'Dans le panneau de ta photo, « Signaler un problème ou une idée » : choisis le type, écris ton message, envoie. Seuls ton message, la page où tu étais et la version d’OpenCoach partent, aucune donnée d’entraînement. La réponse de l’administrateur arrive en notification et reste sous « Tes messages », dans le même panneau.'],
       ['Raccourcis de l’icône', 'Sur Android, un appui long sur l’icône d’OpenCoach ouvre directement Ressenti, Plan, Activités ou Courses.'],
     ],
     settings: [

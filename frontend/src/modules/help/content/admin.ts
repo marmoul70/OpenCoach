@@ -1,4 +1,4 @@
-import { Database, Globe, HeartPulse, ListChecks, Mail, MailPlus, Radar, Scale, ScrollText, Users } from 'lucide-react'
+import { Database, Globe, HeartPulse, ListChecks, Mail, MailPlus, MessagesSquare, Radar, Scale, ScrollText, Users } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -70,6 +70,33 @@ export const ADMIN_TOPICS: HelpTopic[] = [
       'Une demande faite avec une adresse qui a déjà un compte est ignorée, sans le dire à la personne.',
     ],
     related: ['admin-accounts', 'admin-mail'],
+  },
+  {
+    ...shared,
+    id: 'admin-messages',
+    label: 'Messages',
+    description: 'Problèmes et idées envoyés par les athlètes.',
+    icon: MessagesSquare,
+    path: '/admin?section=messages',
+    intro: 'Les athlètes t’écrivent depuis le panneau de leur photo, « Signaler un problème ou une idée ». Tu reçois une notification et le message arrive ici, avec la page où ils étaient et la version d’OpenCoach.',
+    guides: [
+      {
+        title: 'Répondre à un message',
+        steps: [
+          'Touche le message : il s’ouvre et passe en « lu ».',
+          'Écris ta réponse et touche « Envoyer la réponse » : l’athlète la reçoit en notification et la retrouve sous « Tes messages ».',
+        ],
+      },
+    ],
+    see: [
+      ['Filtres', 'Tous, Non lus, Problèmes ou Idées. « Nouveau » signale un message pas encore ouvert, « Répondu » un message auquel tu as répondu.'],
+      ['Options du message', 'Marquer comme non lu, pour y revenir plus tard, ou supprimer le message (il disparaît aussi du panneau de l’athlète).'],
+    ],
+    tips: [
+      'Le type de notification « Messages des athlètes » se coupe dans Réglages → Notifications.',
+      'Un problème technique est souvent déjà noté dans Journal, à la même heure.',
+    ],
+    related: ['admin-journal', 'admin-accounts'],
   },
   {
     ...shared,

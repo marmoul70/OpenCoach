@@ -66,6 +66,7 @@ RULES: tuple[Rule, ...] = (
     _rule("export", "GET", r"^/api/account/export$", 5, DAY, "Trop d'exports de tes données"),
     # Code PIN demandé : pas d'essais en rafale.
     _rule("suppression", "POST", r"^/api/account/delete$", 10, HOUR, "Trop d'essais de code PIN"),
+    _rule("messages", "POST", r"^/api/feedback$", 20, DAY, "Trop de messages envoyés"),
     _rule("CoachIA", "POST", r"^/api/coach-ai/chat$", 120, HOUR, "Trop de messages à CoachIA"),
     # Filet général : une page ouvre une trentaine de requêtes ; 1 500 en 5 min
     # étaient atteintes en parcourant vite une cinquantaine de pages (audit du

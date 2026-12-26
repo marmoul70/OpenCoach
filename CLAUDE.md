@@ -1725,6 +1725,13 @@ bash ./scripts/maintenance/shellcheck.sh
    l'archive Strava, sinon nom inscrit dans le GPX (`read_track_title`, traduit par `french_default_name`), sinon nom du fichier s'il est parlant
    (`_file_title` : ni numéro d'export Strava, ni « sortie »), sinon sport et heure (`default_title` : « Course du soir »). Le reste du parcours
    sans montre (import, doublon, carte, météo, GPX, records) fonctionne.
+225. ✅ Messages des athlètes (version 1.105.0, demande de l'athlète avant l'arrivée des invités) : « Signaler un problème ou une idée » dans le
+   panneau de la photo (`modules/feedback/FeedbackPanel.tsx`, monté une fois par `FeedbackHost`, ouvert par `openFeedback()` ou l'adresse
+   `?feedback=1`) : type, message, puis « Tes messages » avec les réponses. Seuls le texte, la page (sans paramètres) et la version partent.
+   Table `feedback_messages` (migration `a2c4e6b8d0f3`, clé étrangère vers `users` : export et suppression du compte la suivent),
+   `services/feedback.py`, `api/feedback.py` (`GET/POST /api/feedback` ; admin : `GET /api/admin/feedback`, `PUT .../{id}/read`,
+   `POST .../{id}/reply`, `DELETE .../{id}`), limite 20 messages / jour. Notifications `feedback` (admins, `admin_only`) et `feedback_replies`
+   (l'auteur, texte de la réponse). Administration → Messages (`admin/FeedbackSection.tsx` : filtres, panneau lu / réponse, « Options »).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

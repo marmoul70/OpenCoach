@@ -170,6 +170,12 @@ def refresh_current_week_for_race(
         )
     except InsufficientPreparationTimeError:
         return _TOO_SHORT_MESSAGE if race.status == "planned" else None
+    except WeeklyPlanningContextError as exc:
+        # Profil incomplet : dire quoi régler plutôt qu'un échec vague.
+        return (
+            f"Cette course est bien enregistrée. {exc} "
+            "Ensuite, touche « Créer mon programme » dans le Plan."
+        )
     except _PLANNING_ERRORS:
         # La course est enregistrée : un profil incomplet ou une semaine
         # impossible à refaire ne doit pas la faire passer pour perdue.

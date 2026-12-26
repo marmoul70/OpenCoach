@@ -1669,6 +1669,10 @@ bash ./scripts/maintenance/shellcheck.sh
    (`intervals_base_url` du client) ; **les vrais comptes vont toujours chez intervals.icu**. Sur la VM : service utilisateur `opencoach-fake-intervals`
    (port 18555), relié au compte d'essai de l'athlète.
 
+212. ✅ Profil incomplet dit clairement (version 1.102.2, compte d'essai : course ajoutée, « ta semaine n'a pas pu être recalculée ») : le profil n'avait
+   aucun jour d'entraînement. `WeeklyPlanningContextError` dit quoi régler (« Choisis tes jours d'entraînement dans ton profil sportif (« Semaine type ») »,
+   distance de l'objectif à indiquer), et l'enregistrement d'une course reprend ce texte suivi de « Créer mon programme » dans le Plan
+   (`refresh_current_week_for_race`).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

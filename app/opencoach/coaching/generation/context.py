@@ -202,8 +202,9 @@ class WeeklyPlanningContextBuilder:
         else:
             if primary_race.distance_km is None:
                 raise WeeklyPlanningContextError(
-                    "La course principale ne possède "
-                    "pas de distance."
+                    "Indique la distance de ton objectif principal "
+                    "sur la page de la course : sans elle, le coach "
+                    "ne peut pas préparer tes semaines."
                 )
 
             target_race_date = primary_race.date
@@ -220,8 +221,9 @@ class WeeklyPlanningContextBuilder:
 
         if not available_days:
             raise WeeklyPlanningContextError(
-                "Aucun jour d'entraînement "
-                "n'est disponible dans le profil."
+                "Choisis tes jours d'entraînement dans ton profil "
+                "sportif (« Semaine type ») : sans eux, le coach ne "
+                "peut pas placer tes séances."
             )
 
         blocked = blocked_training_dates(

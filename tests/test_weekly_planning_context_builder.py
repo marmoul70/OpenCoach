@@ -337,7 +337,7 @@ def test_missing_available_days_is_rejected() -> None:
 
     with pytest.raises(
         WeeklyPlanningContextError,
-        match="Aucun jour",
+        match="jours d.entraînement",
     ):
         builder.build(
             athlete_profile_id=uuid4(),

@@ -49,8 +49,8 @@ class GeneratePayload(BaseModel):
     goal: str = "runner"
     level: int = Field(default=2, ge=1, le=3)
     seed: int = Field(default=0, ge=0, le=1_000_000)
-    # Exercices de la version précédente : moins prioritaires (« Autre version »).
-    previous: list[str] = Field(default_factory=list, max_length=12)
+    # Exercices des dernières séances proposées sur l'appareil : moins prioritaires.
+    previous: list[str] = Field(default_factory=list, max_length=40)
 
 
 class AlternativesPayload(GeneratePayload):

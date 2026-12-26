@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.114.0',
+    date: '2026-12-26',
+    title: 'Des séances de renfo qui changent',
+    items: [
+      'Deux demandes identiques au coach ne donnent plus la même séance : il évite les exercices proposés juste avant.',
+      'Cinq exercices de jambes sans matériel : squat pulsé, good morning, pont fessier tenu, ruade à quatre pattes, mollets sur une jambe.',
+    ],
+  },
+  {
     version: '1.113.0',
     date: '2026-12-26',
     title: 'Ton matériel de renfo dans Matériel',

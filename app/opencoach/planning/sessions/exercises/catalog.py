@@ -132,6 +132,7 @@ EXERCISES: tuple[Exercise, ...] = (
        joints=("knee", "hip"), easier="Squat au poids du corps"),
     _e("Squat bulgare chargé", "squat", _LUNGE, 3, equipment=_LOAD, unilateral=True,
        joints=("knee",), easier="Fentes arrière", tags=("stability",)),
+    _e("Squat pulsé", "squat", _SQUAT, 1, joints=("knee",), easier="Squat au poids du corps", harder="Squat gobelet"),
     _e("Chaise isométrique", "squat", {"quadriceps": 1, "fessiers": 0.4}, 1, joints=("knee",), dose="time",
        harder="Descente de marche excentrique (step-down)", tags=("eccentric",)),
     # Fente
@@ -154,8 +155,9 @@ EXERCISES: tuple[Exercise, ...] = (
     # Charnière de hanche
     _e("Soulevé de terre roumain", "hinge", _HINGE, 2, equipment=_LOAD, joints=("back",),
        harder="Soulevé de terre roumain unipodal"),
+    _e("Good morning", "hinge", _HINGE, 1, joints=("back",), harder="Soulevé de terre unipodal"),
     _e("Soulevé de terre unipodal", "hinge", _HINGE, 2, unilateral=True, joints=("back",),
-       easier="Pont fessier unipodal", harder="Soulevé de terre roumain unipodal", tags=("stability",)),
+       easier="Good morning", harder="Soulevé de terre roumain unipodal", tags=("stability",)),
     _e("Soulevé de terre roumain unipodal", "hinge", _HINGE, 3, equipment=_LOAD, unilateral=True, joints=("back",),
        easier="Soulevé de terre unipodal", tags=("stability",)),
     _e("Nordic hamstring (ischios)", "hinge", {"ischios": 1}, 3, joints=("knee",), easier="Pont fessier unipodal",
@@ -165,6 +167,9 @@ EXERCISES: tuple[Exercise, ...] = (
     # Pont et fessiers
     _e("Pont fessier", "glute", _GLUTE, 1, harder="Pont fessier unipodal"),
     _e("Pont fessier unipodal", "glute", _GLUTE, 2, unilateral=True, easier="Pont fessier", harder="Hip thrust unipodal"),
+    _e("Pont fessier tenu", "glute", _GLUTE, 1, dose="time", harder="Pont fessier unipodal"),
+    _e("Ruade à quatre pattes", "glute", {"fessiers": 1, "ischios": 0.4, "lombaires": 0.2}, 1, unilateral=True,
+       harder="Pont fessier unipodal"),
     _e("Hip thrust", "glute", _GLUTE, 2, easier="Pont fessier", harder="Hip thrust unipodal"),
     _e("Hip thrust unipodal", "glute", _GLUTE, 3, unilateral=True, easier="Hip thrust",
        tags=("stability",)),
@@ -173,6 +178,8 @@ EXERCISES: tuple[Exercise, ...] = (
        harder="Mollets excentriques sur marche"),
     _e("Mollets excentriques sur marche", "calf", {"mollets": 1}, 2, joints=("ankle",),
        easier="Mollets sur marche", harder="Mollets lestés", tags=("eccentric", "trail")),
+    _e("Mollets sur une jambe", "calf", {"mollets": 1}, 2, unilateral=True, joints=("ankle",),
+       easier="Mollets sur marche", tags=("trail",)),
     _e("Mollets lestés", "calf", {"mollets": 1}, 2, equipment=_LOAD, joints=("ankle",),
        easier="Mollets sur marche"),
     # Sauts

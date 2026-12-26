@@ -1673,6 +1673,10 @@ bash ./scripts/maintenance/shellcheck.sh
    aucun jour d'entraînement. `WeeklyPlanningContextError` dit quoi régler (« Choisis tes jours d'entraînement dans ton profil sportif (« Semaine type ») »,
    distance de l'objectif à indiquer), et l'enregistrement d'une course reprend ce texte suivi de « Créer mon programme » dans le Plan
    (`refresh_current_week_for_race`).
+213. ✅ Cibles des séances envoyées à Intervals.icu (version 1.102.3, essai sur le compte de test) : sans FC dans le profil, le coach donne une allure
+   (% de VMA) que l'envoi ignorait (étapes sans cible) : `_format_target` la transmet en « 6:51-7:28/km Pace » ; la sortie longue partait sans aucune
+   cible même avec un profil cardio : chaque étape a la sienne (`_step_target_text`), échauffement et retour au calme reçoivent la cible facile de
+   `recovery_intensity` (`_recovery_target_text`), aussi pour les séances continues. Test : `tests/test_intervals_workout_targets.py`.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

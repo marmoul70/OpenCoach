@@ -52,6 +52,10 @@ RULES: tuple[Rule, ...] = (
         r"^/api/(integrations/coros/workouts/[^/]+/push|races/[^/]+/course/coros|routes/[^/]+/coros)$",
         60, HOUR, "Trop d'envois vers COROS",
     ),
+    _rule(
+        "envoi Intervals", "POST", r"^/api/training-sessions/[^/]+/intervals$",
+        60, HOUR, "Trop d'envois vers Intervals.icu",
+    ),
     _rule("détail COROS", "POST", r"^/api/activities/[^/]+/detail/fetch$", 60, HOUR, "Trop de détails demandés à COROS"),
     # Une archive Strava compte plusieurs milliers de sorties, envoyées une par une.
     _rule("import", "POST", r"^/api/activities/(import-fit|[^/]+/detail/upload)$", 5000, DAY, "Trop de fichiers importés"),

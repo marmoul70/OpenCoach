@@ -4,10 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('./CorosWorkoutAction', () => ({ CorosWorkoutAction: () => null }))
 vi.mock('../navigation/navigationRoute', () => ({ openRouteSuggestion: vi.fn() }))
 vi.mock('../../core/training/sessionChange', () => ({ fetchChangeOptions: vi.fn(), changeSession: vi.fn() }))
+vi.mock('../../core/integrations/watchLinks', () => ({ useWatchLinks: vi.fn(() => ({ coros: true, intervals: false })) }))
+vi.mock('./intervalsAction', async original => ({ ...(await original<typeof import('./intervalsAction')>()), sendSessionToIntervals: vi.fn() }))
 
 import { ToastProvider } from '../../components/ui/ToastProvider'
 import { changeSession, fetchChangeOptions, type ChangeSession } from '../../core/training/sessionChange'
+import { useWatchLinks } from '../../core/integrations/watchLinks'
 import { openRouteSuggestion } from '../navigation/navigationRoute'
+import { sendSessionToIntervals } from './intervalsAction'
 import { TrainingSessionActions } from './TrainingSessionActions'
 import type { TrainingSession } from './types'
 
@@ -108,5 +112,35 @@ describe('TrainingSessionActions', () => {
     const coros = screen.getByRole('menuitem', { name: /Envoyer vers COROS/ }) as HTMLButtonElement
     expect(coros.disabled).toBe(true)
     expect(screen.getByText('Séance ajoutée à la main : pas d’étapes à envoyer')).toBeTruthy()
+  })
+
+  it('sans COROS, propose d’envoyer la séance par Intervals.icu', async () => {
+    vi.mocked(useWatchLinks).mockReturnValue({ coros: false, intervals: true })
+    vi.mocked(sendSessionToIntervals).mockResolvedValue('Séance envoyée à Intervals.icu.')
+    const onChanged = vi.fn(async () => undefined)
+    const planned = { ...session, sportType: 'Run', prescription: { steps: [] }, corosSyncStatus: null } as unknown as TrainingSession
+    render(
+      <ToastProvider>
+        <TrainingSessionActions layout="card" canSuggestRoute={false} session={planned} onRealized={vi.fn()} onSkipped={vi.fn()} onChanged={onChanged} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Options de la séance' }))
+    expect(screen.queryByRole('menuitem', { name: /COROS/ })).toBeNull()
+    fireEvent.click(screen.getByRole('menuitem', { name: /Envoyer vers Intervals\.icu/ }))
+    await waitFor(() => expect(onChanged).toHaveBeenCalled())
+    expect(sendSessionToIntervals).toHaveBeenCalledWith('s1')
+    expect(await screen.findByText('Séance envoyée à Intervals.icu.')).toBeTruthy()
+  })
+
+  it('sans aucun compte relié, rien pour la montre', () => {
+    vi.mocked(useWatchLinks).mockReturnValue({ coros: false, intervals: false })
+    const planned = { ...session, sportType: 'Run', prescription: { steps: [] } } as unknown as TrainingSession
+    render(
+      <ToastProvider>
+        <TrainingSessionActions layout="card" canSuggestRoute={false} session={planned} onRealized={vi.fn()} onSkipped={vi.fn()} onChanged={vi.fn()} />
+      </ToastProvider>,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Options de la séance' }))
+    expect(screen.queryByRole('menuitem', { name: /COROS|Intervals/ })).toBeNull()
   })
 })

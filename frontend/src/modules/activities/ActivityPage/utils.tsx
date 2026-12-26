@@ -248,6 +248,14 @@ export function formatSportType(
     Swim: 'Natation',
     Soccer: 'Football',
     Workout: 'Entraînement',
+    WeightTraining: 'Renforcement musculaire',
+    Yoga: 'Yoga',
+    NordicSki: 'Ski de fond',
+    AlpineSki: 'Ski alpin',
+    Rowing: 'Aviron',
+    VirtualRun: 'Course virtuelle',
+    EBikeRide: 'Vélo électrique',
+    Elliptical: 'Elliptique',
   }
 
   return (

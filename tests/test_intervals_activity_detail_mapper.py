@@ -157,51 +157,44 @@ def test_mapper_builds_all_supported_streams() -> None:
     )
 
 
-def test_mapper_ignores_gps_streams() -> None:
+def test_mapper_lit_la_trace_gps() -> None:
+    """Intervals.icu range les latitudes dans « data », les longitudes dans « data2 »."""
     streams = create_streams()
-
     streams.append(
         {
             "type": "latlng",
-            "data": [
-                [47.0, 6.0],
-            ],
+            "data": [47.0, None],
+            "data2": [6.0, None],
         }
     )
 
-    result = map_intervals_activity_detail(
-        create_detail(),
-        streams,
-    )
+    result = map_intervals_activity_detail(create_detail(), streams)
 
-    assert (
-        "latlng"
-        not in result.streams.available_types
-    )
+    assert result.streams.latitude.data == (47.0, None)
+    assert result.streams.longitude.data == (6.0, None)
+    assert result.streams.latitude.stream_type == "latitude"
+    # La trace sert à l'affichage, pas à l'analyse d'exécution.
+    assert "latitude" not in result.streams.available_types
 
 
-def test_mapper_ignores_altitude_for_now() -> None:
+def test_mapper_ignore_une_trace_incomplete() -> None:
     streams = create_streams()
+    streams.append({"type": "latlng", "data": [47.0, 47.1], "data2": [6.0]})
 
-    streams.append(
-        {
-            "type": "altitude",
-            "data": [
-                300.0,
-                301.0,
-            ],
-        }
-    )
+    result = map_intervals_activity_detail(create_detail(), streams)
 
-    result = map_intervals_activity_detail(
-        create_detail(),
-        streams,
-    )
+    assert result.streams.latitude is None
+    assert result.streams.longitude is None
 
-    assert (
-        "altitude"
-        not in result.streams.available_types
-    )
+
+def test_mapper_lit_l_altitude() -> None:
+    streams = create_streams()
+    streams.append({"type": "altitude", "data": [300.0, 301.0], "data2": None})
+
+    result = map_intervals_activity_detail(create_detail(), streams)
+
+    assert result.streams.altitude.data == (300.0, 301.0)
+    assert "altitude" not in result.streams.available_types
 
 
 def test_mapper_accepts_missing_optional_streams() -> None:
@@ -266,3 +259,15 @@ def test_mapper_rejects_missing_activity_id() -> None:
             detail,
             create_streams(),
         )
+
+
+def test_noms_par_defaut_dits_en_francais() -> None:
+    from opencoach.integrations.intervals.mapper import french_default_name
+
+    assert french_default_name("Morning Trail") == "Trail du matin"
+    assert french_default_name("Lunch Run") == "Course du midi"
+    assert french_default_name("evening trail run") == "Trail du soir"
+    assert french_default_name("Trail Run") == "Trail"
+    # Un nom choisi par l'athlète reste tel quel.
+    assert french_default_name("Sortie en forêt") == "Sortie en forêt"
+    assert french_default_name("Morning with friends") == "Morning with friends"

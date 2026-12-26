@@ -10,6 +10,7 @@ const route = {
 const api = vi.hoisted(() => ({ current: null as unknown, attach: vi.fn(), detach: vi.fn() }))
 
 vi.mock('./TrackMap', () => ({ TrackMap: () => <div>carte</div> }))
+vi.mock('../../../core/integrations/watchLinks', () => ({ useWatchLinks: () => ({ coros: true, intervals: false }) }))
 vi.mock('../../navigation/ElevationProfile', () => ({ ElevationProfile: () => <div>profil</div> }))
 vi.mock('../../navigation/routeApi', () => ({
   fetchRoutes: vi.fn(async () => [{ id: 'r1', name: 'Boucle des crêtes', distance_km: 10.2, elevation_gain_m: 240, elevation_loss_m: 238, preview: [[45, 5], [45.02, 5]], updated_at: '' }]),

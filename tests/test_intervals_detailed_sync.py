@@ -243,13 +243,14 @@ def test_sync_requests_only_available_coach_streams() -> None:
         if call[0] == "streams"
     )
 
-    assert (
-        stream_call[2]
-        == COACH_STREAM_TYPES
+    # L'altitude n'est pas annoncée par cette sortie : elle n'est pas demandée.
+    assert stream_call[2] == tuple(
+        stream_type
+        for stream_type in COACH_STREAM_TYPES
+        if stream_type != "altitude"
     )
 
-    assert "latlng" not in stream_call[2]
-    assert "altitude" not in stream_call[2]
+    assert "latlng" in stream_call[2]
 
 
 def test_sync_excludes_unavailable_optional_streams() -> None:
@@ -302,6 +303,7 @@ def test_sync_excludes_unavailable_optional_streams() -> None:
         "time",
         "distance",
         "heartrate",
+        "latlng",
     )
 
 
@@ -321,9 +323,8 @@ def test_sync_skips_stream_request_when_none_are_useful() -> None:
         )
 
         result["stream_types"] = [
-            "latlng",
-            "altitude",
             "temp",
+            "vertical_speed",
         ]
 
         return result

@@ -20,6 +20,8 @@ SUPPORTED_STREAM_TYPES = {
     "velocity_smooth",
     "cadence",
     "watts",
+    "altitude",
+    "latlng",
 }
 
 
@@ -257,6 +259,32 @@ def _map_streams(
             for value in data
         )
 
+        if stream_type == "latlng":
+            # Intervals.icu range les latitudes dans « data » et les
+            # longitudes dans « data2 ». Un flux incomplet est ignoré : la
+            # sortie reste lisible sans carte.
+            longitudes = raw.get("data2")
+            if (
+                not isinstance(longitudes, list)
+                or len(longitudes) != len(data)
+            ):
+                continue
+            mapped["latitude"] = ActivityStream(
+                stream_type="latitude",
+                data=values,
+            )
+            mapped["longitude"] = ActivityStream(
+                stream_type="longitude",
+                data=tuple(
+                    _stream_value(
+                        value,
+                        stream_type=stream_type,
+                    )
+                    for value in longitudes
+                ),
+            )
+            continue
+
         mapped[stream_type] = ActivityStream(
             stream_type=stream_type,
             data=values,
@@ -271,6 +299,9 @@ def _map_streams(
         ),
         cadence=mapped.get("cadence"),
         watts=mapped.get("watts"),
+        altitude=mapped.get("altitude"),
+        latitude=mapped.get("latitude"),
+        longitude=mapped.get("longitude"),
     )
 
 

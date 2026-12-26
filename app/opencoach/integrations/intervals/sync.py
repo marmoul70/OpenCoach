@@ -24,6 +24,10 @@ COACH_STREAM_TYPES = (
     "velocity_smooth",
     "cadence",
     "watts",
+    # Carte, relief, passages, comparateur : sans eux, un athlète Garmin ou
+    # Suunto relié par Intervals.icu n'aurait ni trace ni montées.
+    "altitude",
+    "latlng",
 )
 
 

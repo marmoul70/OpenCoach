@@ -16,6 +16,7 @@ import {
   MessageSquareQuote,
   Settings,
   Search,
+  Dumbbell,
   ShieldCheck,
   Sunrise,
   Trophy,
@@ -66,6 +67,7 @@ export const GROUPS: MenuGroup[] = [
     items: [
       { page: 'races', label: 'Courses', shape: { icon: Flag, fill: 'M4 4.5C5 3.6 6.3 3 8 3c3 0 5 2 8 2 1.6 0 2.9-.4 4-1v10c-1 .7-2.3 1-4 1-3 0-5-2-8-2-1.7 0-3 .6-4 1.5z' } },
       { page: 'navigation', label: 'Navigation', shape: { icon: MapIcon, fill: 'M9 3.5 15 6v14.5L9 18z' } },
+      { page: 'strength', label: 'Renfo', shape: { icon: Dumbbell, fill: 'M7 8h10v8H7z' } },
       { page: 'library', label: 'Bibliothèque', shape: { icon: BookOpen, fill: 'M12 7a4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3z' } },
       { page: 'weather', label: 'Météo', shape: { icon: CloudSun, fill: 'M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z' } },
     ],

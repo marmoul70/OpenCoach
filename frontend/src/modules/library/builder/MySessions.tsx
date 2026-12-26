@@ -102,7 +102,7 @@ function MySessionsPanel({ sessions, history, onChanged, onClose }: {
   )
 }
 
-function SavedDetail({ session, onChanged, onClose }: { session: SavedStrength, onChanged: () => void, onClose: () => void }) {
+export function SavedDetail({ session, onChanged, onClose }: { session: SavedStrength, onChanged: () => void, onClose: () => void }) {
   const [guided, setGuided] = useState(false)
   const [editing, setEditing] = useState(false)
   const [scheduling, setScheduling] = useState(false)

@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.115.0',
+    date: '2026-12-26',
+    title: 'Une page Renfo rien qu’à toi',
+    items: [
+      'Menu « Renfo » : crée une séance, retrouve tes séances gardées, celles prévues au Plan et tout ton historique.',
+      'Tes séances du mois, tes 8 dernières semaines et les muscles travaillés sur 30 jours.',
+    ],
+  },
+  {
     version: '1.114.0',
     date: '2026-12-26',
     title: 'Des séances de renfo qui changent',

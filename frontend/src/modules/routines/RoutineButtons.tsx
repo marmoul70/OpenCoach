@@ -12,6 +12,7 @@ import { STRENGTH_PACE } from '../training/GuidedStrength/guidedSteps'
 import { BreathingPanel } from './BreathingPanel'
 import { hiitPace } from './hiitPace'
 import { fetchBreathing, fetchDrills, fetchGymSessions, fetchHiitSessions, fetchProprioception, type BreathingContent, type DrillRoutine, type GymSession, type HiitSession } from './routinesApi'
+import { MINE_CHANGED_EVENT, logDone } from '../library/builder/strengthBuilderApi'
 
 const OUTLINE = 'inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-surface-hover)]'
 
@@ -111,6 +112,7 @@ export function GymButton({ session, label = 'Lancer la séance guidée', classN
           canComplete={false}
           pace={GYM_PACE}
           onComplete={async () => undefined}
+          onDone={() => { void logDone(found.name, found.exercises).then(() => window.dispatchEvent(new Event(MINE_CHANGED_EVENT))).catch(() => undefined) }}
           onClose={() => setFound(null)}
         />
       )}
@@ -152,6 +154,7 @@ export function HiitButton({ session, label = 'Lancer la séance guidée', class
           canComplete={false}
           pace={hiitPace(found)}
           onComplete={async () => undefined}
+          onDone={() => { void logDone(found.name, found.exercises).then(() => window.dispatchEvent(new Event(MINE_CHANGED_EVENT))).catch(() => undefined) }}
           onClose={() => setFound(null)}
         />
       )}

@@ -120,3 +120,38 @@ def test_seances_du_plan_prevues_comptent_pour_la_rotation(setup):
         # Pas faite mais prévue il y a 3 jours : comptée ; trop ancienne ou à venir : non.
         assert strength_sessions.planned_exercise_names(db, profile_id, today) == {"Squat gobelet"}
         assert "Squat gobelet" in strength_sessions.strength_context(db, profile_id, today).recent
+
+
+def test_page_renfo_historique_a_venir_regularite(setup):
+    from opencoach.database.models import TrainingSession
+
+    http, engine, profile_id = setup
+    today = datetime.now(ZoneInfo("Europe/Paris")).date()
+    from opencoach.planning.sessions.prescription.strength import StrengthExercise, describe_strength_exercises
+
+    description = describe_strength_exercises((StrengthExercise("Squat gobelet", 3, "10"), StrengthExercise("Pompes", 2, "12")))
+    with Session(engine) as db:
+        for offset, status, key in ((-3, "completed", "w1"), (-1, "completed", None), (-2, "missed", "w1"), (2, "planned", "w2"), (40, "planned", "w9")):
+            db.add(TrainingSession(
+                athlete_profile_id=profile_id, date=today + timedelta(days=offset), type="strength", sport_type="strength",
+                title=f"Renfo {offset}", description=description, duration_minutes=25, status=status, planning_key=key,
+                prescription={"work_structure": {"description": description}},
+            ))
+        db.add(TrainingSession(
+            athlete_profile_id=profile_id, date=today - timedelta(days=1), type="easy_run", sport_type="run",
+            title="Footing", duration_minutes=40, status="completed",
+        ))
+        db.commit()
+    assert http.post("/api/coach/strength/done", json={"title": "Jambes à la carte", "exercises": EXERCISES}).status_code == 201
+
+    data = http.get("/api/coach/strength/overview").json()
+    assert [item["kind"] for item in data["history"]] == ["carte", "extra", "programme"]
+    assert [item["title"] for item in data["history"]] == ["Jambes à la carte", "Renfo -1", "Renfo -3"]
+    done = data["history"][1]
+    assert [e["name"] for e in done["exercises"]] == ["Squat gobelet", "Pompes"] and done["exercises"][0]["how"]
+    assert done["warmup"] and done["session_id"] and done["minutes"] == 25
+    assert data["history"][0]["session_id"] is None and data["history"][0]["minutes"] > 4
+    assert [item["title"] for item in data["upcoming"]] == ["Renfo 2"]
+    stats = data["stats"]
+    assert stats["last_30_days"] == 3 and stats["last_done_on"] == today.isoformat()
+    assert len(stats["weeks"]) == 8 and sum(week["count"] for week in stats["weeks"]) == 3

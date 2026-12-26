@@ -1806,6 +1806,14 @@ bash ./scripts/maintenance/shellcheck.sh
    ruade à quatre pattes, mollets sur une jambe) avec fiche, souffle, règle de muscles et dessin vérifié à l'œil. `tests/test_exercise_drawings.py` lit
    aussi le catalogue : tout exercice du catalogue a son dessin. Mesure (jambes 30 min, coureur) : 0 % d'exercices communs d'une séance à la suivante au
    niveau 2, 33 % au niveau 1 (une seule charnière de hanche et un seul exercice de mollets sans matériel à ce niveau).
+235. ✅ Page Renfo (version 1.115.0, demande de l'athlète : « une page renfo/muscu du coureur, différente de la bibliothèque ») : `/strength`
+   (`modules/strength/StrengthPage.tsx`, groupe Préparer du menu, avant Bibliothèque). Carte nuit (séances du mois, 30 jours, dernière, barres des
+   8 semaines, « Créer une séance » = `StrengthBuilderPanel`), « À venir » (renfo prévu au Plan sur 14 jours, ouvre la séance), « Historique » sur un an
+   par mois (renfo du Plan fait : « Programme » ou « En plus » ; séances à la carte terminées en guidé : « À la carte ») avec détail en `PagePanel`
+   (muscles, exercices, refaire en guidé, garder, ouvrir la séance), « Tes muscles » sur 30 jours (`MuscleMap`, règles pures `strengthPage.ts`),
+   « Mes séances » (`SavedDetail` de la Bibliothèque). Serveur : `services/strength_page.py` (lecture seule), `GET /api/coach/strength/overview`
+   (exercices complétés par leur fiche et l'échauffement). La musculation et le HIIT de la Bibliothèque terminés en guidé sont maintenant notés
+   (`logDone` dans `RoutineButtons.tsx`). Hors charge, hors programme, comme avant.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

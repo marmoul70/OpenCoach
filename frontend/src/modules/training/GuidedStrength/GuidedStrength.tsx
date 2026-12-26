@@ -419,7 +419,7 @@ export function ShareSummaryButton({ summary }: { summary: SessionSummary }) {
 
 
 /** Muscles travaillés, de face et de dos : plus l'orange est vif, plus il a fait de séries. */
-export function MuscleMap({ summary, bare = false }: { summary: SessionSummary; bare?: boolean }) {
+export function MuscleMap({ summary, bare = false }: { summary: Pick<SessionSummary, 'muscles' | 'mainMuscles'>; bare?: boolean }) {
   const body = (regions: Region[], x: number) => regions.map((region, index) => {
     const value = region.muscle ? summary.muscles[region.muscle] ?? 0 : 0
     return (

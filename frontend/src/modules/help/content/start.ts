@@ -1,4 +1,7 @@
-import { BookOpenText, Compass, Smartphone } from 'lucide-react'
+import { BookOpenText, Compass, Smartphone, Sparkles } from 'lucide-react'
+
+import { RELEASES } from '../../whatsNew/releases'
+import { releaseDay } from '../../whatsNew/whatsNew'
 
 import type { HelpTopic } from '../types'
 
@@ -98,6 +101,19 @@ export const START_TOPICS: HelpTopic[] = [
       'Les actions qui sollicitent le serveur ou un service extérieur (synchros, envois à COROS, recherches d’adresse, imports) ont une limite par compte, large pour un usage normal. Si tu la dépasses, un message « Doucement » te dit combien de temps attendre.',
     ],
     related: ['start', 'notification-settings', 'profile'],
+  },
+  {
+    id: 'whats-new',
+    label: 'Quoi de neuf',
+    description: 'Ce qui a changé, version par version.',
+    group,
+    icon: Sparkles,
+    intro: 'Après une mise à jour, une carte « Quoi de neuf » apparaît sur Aujourd’hui avec ce qui a changé depuis ta dernière visite. Voici tout l’historique, le plus récent d’abord.',
+    see: RELEASES.map(release => [`${release.title} · ${releaseDay(release.date)}`, `${release.items.join(' ')} (version ${release.version})`]),
+    tips: [
+      'La croix de la carte la range jusqu’à la prochaine nouveauté. Elle ne s’affiche pas à ta toute première visite.',
+    ],
+    related: ['app', 'start'],
   },
   {
     id: 'glossary',

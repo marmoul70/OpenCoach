@@ -148,6 +148,23 @@ def _e(name: str, pattern: str, muscles: dict[str, float], level: int, **extra) 
     return Exercise(name=name, pattern=pattern, muscles=muscles, level=level, **extra)
 
 
+# Autres noms sous lesquels on cherche un exercice (Bibliothèque, ajout d'un exercice).
+ALIASES: dict[str, tuple[str, ...]] = {
+    "Squat bulgare": ("fente bulgare", "split squat bulgare", "bulgarian split squat"),
+    "Squat bulgare chargé": ("fente bulgare chargée", "split squat bulgare", "bulgarian split squat"),
+    "Tractions": ("traction", "pull-up", "chin-up", "barre de traction"),
+    "Tractions négatives": ("traction excentrique", "pull-up négatif", "barre de traction"),
+    "Rowing inversé sous une table": ("traction australienne", "inverted row"),
+    "Fentes arrière": ("reverse lunge",),
+    "Fentes marchées chargées": ("walking lunge",),
+    "Soulevé de terre unipodal": ("rdl une jambe", "single leg deadlift"),
+    "Hip thrust": ("relevé de bassin",),
+    "Nordic hamstring (ischios)": ("nordic curl",),
+    "Pompes": ("push-up",),
+    "Mountain climbers": ("grimpeur",),
+}
+
+
 _SQUAT = {"quadriceps": 1, "fessiers": 0.8, "ischios": 0.3}
 _LUNGE = {"quadriceps": 1, "fessiers": 0.9, "ischios": 0.4}
 _HINGE = {"ischios": 1, "fessiers": 0.8, "lombaires": 0.6}

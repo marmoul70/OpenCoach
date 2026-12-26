@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.120.0',
+    date: '2026-12-26',
+    title: 'Des exercices plus vivants',
+    items: [
+      'Les dessins des exercices bougent plus naturellement : la position à atteindre en transparence, la flèche qui suit le geste, une ombre qui suit les sauts ; les tractions sont redessinées.',
+      'Cherche « fente bulgare » ou « pull-up » : l’exercice est retrouvé. Sur la page Renfo, touche un objet pour noter son poids ou sa résistance.',
+    ],
+  },
+  {
     version: '1.119.0',
     date: '2026-12-26',
     title: 'Voir chaque exercice de ta séance',

@@ -260,7 +260,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                   <p className="text-[15px] text-[var(--oc-text-secondary)]">
                     {pace.circuit ? `Tour ${upcoming.set} · ` : !flowing && `Série ${upcoming.set} sur ${exercises[upcoming.exercise].sets} · `}{exercises[upcoming.exercise].reps}
                   </p>
-                  <ExerciseDrawing name={exercises[upcoming.exercise].name} className="mx-auto mt-2 w-full max-w-[180px] sm:max-w-[220px]" />
+                  <ExerciseDrawing name={exercises[upcoming.exercise].name} className="mx-auto mt-2 w-full max-w-[220px] sm:max-w-[260px]" />
                   {(flowing || pace.circuit) && exercises[upcoming.exercise].how && (
                     <p className="mt-2 text-[15px] leading-[1.6]">{exercises[upcoming.exercise].how}</p>
                   )}
@@ -278,7 +278,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
               {step.seconds !== null
                 ? <p role="timer" className="mt-2 sm:mt-5 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? step.seconds)}</p>
                 : <Reps text={exercise.reps} />}
-              <ExerciseDrawing name={exercise.name} className="mx-auto mt-3 w-full max-w-[200px] sm:max-w-[260px]" />
+              <ExerciseDrawing name={exercise.name} className="mx-auto mt-3 w-full max-w-[260px] sm:max-w-[320px]" />
               {(exercise.how || exercise.avoid || exercise.breath) && (
                 <div className="mt-4 space-y-2 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left text-[15px] leading-[1.6]">
                   {exercise.how && <p>{exercise.how}</p>}

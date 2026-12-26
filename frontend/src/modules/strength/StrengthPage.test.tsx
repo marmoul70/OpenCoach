@@ -17,6 +17,7 @@ const OVERVIEW = {
 function mockFetch() {
   const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
     if (url.includes('/gear/categories')) return new Response(JSON.stringify([{ key: 'strength_band', label: 'Élastique de renfo' }, { key: 'dumbbell', label: 'Haltères' }, { key: 'trail_shoes', label: 'Chaussures' }]))
+    if (url.includes('/api/equipment/gear/g1')) return new Response(JSON.stringify({ id: 'g1', category: 'dumbbell', category_label: 'Haltères', name: 'Haltères', brand: null, notes: null, load_kg: 8, active: true }))
     if (url.endsWith('/api/equipment/gear')) return new Response(JSON.stringify([{ id: 'g1', category: 'dumbbell', category_label: 'Haltères', name: 'Haltères 2 × 5 kg', brand: null, notes: null, load_kg: 5, active: true }]))
     if (url.includes('/api/budget')) return new Response(JSON.stringify({ id: 'e1' }), { status: 201 })
     if (url.includes('/overview')) return new Response(JSON.stringify(OVERVIEW))
@@ -63,5 +64,18 @@ describe('StrengthPage', () => {
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/api/budget/entries'))).toBe(true))
     const [, init] = fetchMock.mock.calls.find(([url]) => String(url).includes('/api/budget/entries'))!
     expect(JSON.parse(String(init?.body))).toMatchObject({ kind: 'gear', amount_eur: 24.9, new_item: { name: 'Élastique de renfo', category: 'strength_band', band_level: 'strong', load_kg: null } })
+  })
+
+  it('modifie le poids d’un objet depuis la page Renfo, sans effacer le reste', async () => {
+    const fetchMock = mockFetch()
+    render(<StrengthPage />)
+    fireEvent.click(await screen.findByRole('button', { name: /Haltères 2 × 5 kg/ }))
+    const weight = await screen.findByRole('textbox', { name: /Poids/ })
+    expect((weight as HTMLInputElement).value).toBe('5')
+    fireEvent.change(weight, { target: { value: '8' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/api/equipment/gear/g1'))).toBe(true))
+    const [, init] = fetchMock.mock.calls.find(([url]) => String(url).includes('/api/equipment/gear/g1'))!
+    expect(JSON.parse(String(init?.body))).toMatchObject({ category: 'dumbbell', load_kg: 8, band_level: null, active: true, brand: null })
   })
 })

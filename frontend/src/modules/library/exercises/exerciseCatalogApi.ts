@@ -17,6 +17,8 @@ export interface CatalogExercise {
   how: string | null
   avoid: string | null
   breath: string
+  /** Autres noms pour la recherche (« fente bulgare », « pull-up »…). */
+  aliases?: string[]
 }
 
 export interface CatalogLabels {

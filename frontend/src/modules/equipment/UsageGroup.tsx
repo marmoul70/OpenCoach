@@ -11,7 +11,9 @@ import { WearBar } from './WearBar'
 
 export function ItemRow({ row, actions }: { row: InventoryRow, actions: RowActions }) {
   const size = row.size.trim() ? (row.type === 'shoe' ? `Pointure ${row.size.trim()}` : `Taille ${row.size.trim()}`) : ''
-  const detail = [row.category, size, row.load, row.notes].filter(Boolean).join(' · ')
+  // Catégorie retirée quand le nom la répète déjà (« Haltères » / « Haltères »).
+  const category = row.category.trim().toLowerCase() === row.name.trim().toLowerCase() ? '' : row.category
+  const detail = [category, size, row.load, row.notes].filter(Boolean).join(' · ')
   return (
     <li className="flex min-w-0 items-center gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] pr-1">
       <button type="button" onClick={() => (actions.open ?? actions.edit)(row)} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-2.5 text-left">

@@ -35,6 +35,11 @@ class StrengthContext:
     # 1 à 3, d'après les séances de renfo faites sur 10 semaines.
     level: int = 1
     prefer_tags: frozenset[str] = frozenset()
+    # Dernier ressenti : +1 trop facile, -1 trop dur ; exercices de cette séance à rendre plus faciles.
+    effort: int = 0
+    eased: frozenset[str] = frozenset()
+    # Charges du matériel (haltères de 8 kg, élastique fort…) : le coach dit laquelle prendre.
+    loads: tuple = ()
 
 
 @dataclass(frozen=True, slots=True)

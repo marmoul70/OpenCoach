@@ -50,6 +50,9 @@ class NewItem(BaseModel):
     # Type de chaussure, de vélo, de matériel ou de produit.
     category: str | None = Field(default=None, max_length=40)
     carbohydrates_g: float | None = Field(default=None, gt=0, le=200)
+    # Matériel de renfo : poids ou résistance d'un élastique.
+    load_kg: float | None = Field(default=None, gt=0, le=200)
+    band_level: Literal["light", "medium", "strong", "extra"] | None = None
 
 
 class EntryCreate(EntryFields):

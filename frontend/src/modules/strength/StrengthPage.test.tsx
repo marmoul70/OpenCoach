@@ -15,11 +15,16 @@ const OVERVIEW = {
 }
 
 function mockFetch() {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+  const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+    if (url.includes('/gear/categories')) return new Response(JSON.stringify([{ key: 'strength_band', label: 'Élastique de renfo' }, { key: 'dumbbell', label: 'Haltères' }, { key: 'trail_shoes', label: 'Chaussures' }]))
+    if (url.endsWith('/api/equipment/gear')) return new Response(JSON.stringify([{ id: 'g1', category: 'dumbbell', category_label: 'Haltères', name: 'Haltères 2 × 5 kg', brand: null, notes: null, load_kg: 5, active: true }]))
+    if (url.includes('/api/budget')) return new Response(JSON.stringify({ id: 'e1' }), { status: 201 })
     if (url.includes('/overview')) return new Response(JSON.stringify(OVERVIEW))
     if (url.includes('/mine')) return new Response(JSON.stringify({ sessions: [], history: [] }))
     return new Response('{}')
-  }))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
 }
 
 describe('StrengthPage', () => {
@@ -41,5 +46,22 @@ describe('StrengthPage', () => {
     fireEvent.click(await screen.findByText('Jambes à la carte'))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Refaire en séance guidée' })).toBeTruthy())
     expect(screen.getByText('3 × 10')).toBeTruthy()
+  })
+
+  it('ajoute du matériel avec son prix : Matériel et Budget', async () => {
+    const fetchMock = mockFetch()
+    render(<StrengthPage />)
+    expect(await screen.findByText('Haltères 2 × 5 kg')).toBeTruthy()
+    expect(screen.getByText('5 kg')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter du matériel' }))
+    const type = await screen.findByRole('combobox', { name: 'Type' })
+    expect(screen.queryByRole('option', { name: 'Chaussures' })).toBeNull()
+    fireEvent.change(type, { target: { value: 'strength_band' } })
+    fireEvent.change(screen.getByRole('combobox', { name: /Résistance/ }), { target: { value: 'strong' } })
+    fireEvent.change(screen.getByRole('textbox', { name: /Prix/ }), { target: { value: '24,90' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/api/budget/entries'))).toBe(true))
+    const [, init] = fetchMock.mock.calls.find(([url]) => String(url).includes('/api/budget/entries'))!
+    expect(JSON.parse(String(init?.body))).toMatchObject({ kind: 'gear', amount_eur: 24.9, new_item: { name: 'Élastique de renfo', category: 'strength_band', band_level: 'strong', load_kg: null } })
   })
 })

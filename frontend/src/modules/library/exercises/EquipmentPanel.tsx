@@ -3,6 +3,9 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 
+/** La charge maison ne se coche pas : sans haltères ni kettlebell, le coach la propose d'office. */
+const HOME_LOAD = 'home'
+
 export function EquipmentPanel({ labels, owned, onSave }: {
   labels: Record<string, string>
   owned: string[]
@@ -30,10 +33,10 @@ export function EquipmentPanel({ labels, owned, onSave }: {
   return (
     <div className="space-y-4">
       <p className="text-[14px] leading-snug text-[var(--oc-text-secondary)]">
-        Coche ce que tu as sous la main. Les séances proposées n'utiliseront que ce matériel ; sans rien coché, tout se fait au poids du corps. Ce que tu coches rejoint ta page Matériel, où tu peux noter son prix pour le Budget ; décocher le range.
+        Coche ce que tu as sous la main. Les séances proposées n'utiliseront que ce matériel ; sans haltères ni kettlebell, les exercices chargés se font avec un pack d'eau ou un sac à dos (la version sans charge reste dans « Remplacer »). Ce que tu coches rejoint ta page Matériel, où tu peux noter son prix pour le Budget ; décocher le range.
       </p>
       <ul className="space-y-2">
-        {Object.entries(labels).map(([key, label]) => {
+        {Object.entries(labels).filter(([key]) => key !== HOME_LOAD).map(([key, label]) => {
           const active = chosen.includes(key)
           return (
             <li key={key}>

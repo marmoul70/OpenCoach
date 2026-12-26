@@ -1827,9 +1827,23 @@ bash ./scripts/maintenance/shellcheck.sh
    25 exercices ajoutés au catalogue (14 pour les jambes : assis-debout sur chaise, squat élastique, squat bulgare, pistol assisté, reverse Nordic, squat cosaque,
    fente avec montée de genou, fente isométrique, leg curl glissé, pont fessier élastique, abduction couchée, coquillage, marche latérale, mollets assis lestés ;
    haut du corps et tronc : développé et écartés à l'élastique, tractions négatives et tractions, face pull, pompes piquées, position creuse, gainage latéral sur
-   les genoux, crunch vélo, nage au sol), chacun relié par `easier` / `harder` pour une échelle de progression. Matériel « Charge maison » (`home` dans
-   `EQUIPMENT`, compris dans `_LOAD` : pack d'eau, sac à dos) = `home_load` du catalogue du matériel (groupe Renfo). « Step-up chargé » demande une charge.
+   les genoux, crunch vélo, nage au sol), chacun relié par `easier` / `harder` pour une échelle de progression. « Step-up chargé » demande une charge
+   (charge maison : voir le point 238, l'objet « Charge maison » du Matériel a été retiré en 1.118.0).
    Fiches, souffle, règles de `muscleMap.ts` et dessins vérifiés à l'œil. Sources : Fleet Feet, Marathon Handbook, Runner's World.
+238. ✅ Charge maison, ressenti et matériel depuis Renfo (version 1.118.0, demandes de l'athlète : « charge maison dans le matériel, ça veut rien dire »).
+   **Charge maison** : plus un objet (retiré du catalogue du matériel et de « Ton matériel », `OWNABLE_EQUIPMENT`) ; un exercice chargé (`home` dans son
+   matériel) est toujours faisable et, sans haltères ni kettlebell ni salle, sa dose porte la charge (`Exercise.home_load`, `HOME_LOADS` : « 10 · avec un pack
+   de 6 bouteilles d'eau contre la poitrine ») ; « Remplacer » propose d'abord sa version sans charge (`BODYWEIGHT_SWAPS`, dans `alternatives`). Doses
+   jusqu'à 100 caractères. **Ressenti de fin de séance** (`StrengthFeeling.tsx`, fin d'une séance guidée de renfo, pas souplesse ni HIIT) : « Trop facile /
+   Juste bien / Trop dur », table `strength_feelings` (migration `f2c4e6a8b0d3`, un ressenti par séance et par jour), `POST /api/coach/strength/feeling` ;
+   le dernier ressenti de moins de 28 jours (`feeling_adjustment`) règle la séance suivante, programme et séances créées : trop facile = exercices de cette
+   séance en version plus dure (`mastered`) et +2 répétitions / +10 s, trop dur = versions plus faciles (`eased`, `_eased`) et −2 / −10 s (`effort`).
+   **Page Renfo** : carte « Ton matériel » (`strength/StrengthGear.tsx`) avec « Ajouter du matériel » (type, nom, prix, date) : `createGear`, ou avec un prix
+   `createBudgetEntry` + `new_item` (objet du Matériel et dépense en un appel). **Poids et résistance** : `athlete_gear.load_kg` (haltères, kettlebell) et
+   `band_level` (élastique : light, medium, strong, extra ; migration `a4d6f8b0c2e5`), saisis dans Matériel (`LoadFields.tsx`, `strengthLoad.ts`) et la page
+   Renfo ; un `PUT` qui ne les envoie pas les garde. `strength_equipment.loads` → `LoadItem` (`StrengthContext.loads`, `GenerationRequest.loads`) ;
+   `chosen_load` (générateur) écrit la charge à prendre dans la dose (« 6 · avec les haltères de 12,5 kg ») : force la plus lourde, endurance la plus
+   légère, coureur entre les deux, +1 cran pour les jambes, −1 pour bras et épaules, ±1 selon le dernier ressenti.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

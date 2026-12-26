@@ -19,6 +19,7 @@ import { updateAthleteProfile, useAthleteProfile } from '../../core/profile'
 import type { AthleteEquipment } from '../../core/profile/types'
 import { createEquipmentId } from './equipmentId'
 import { buildInventory, type InventoryRow, type ItemType } from './inventory'
+import { loadPayload } from './strengthLoad'
 
 /** Saisie du formulaire, commune aux quatre types. */
 export interface ItemDraft {
@@ -29,6 +30,9 @@ export interface ItemDraft {
   notes: string
   /** Pointure ou taille (chaussures et autre matériel). */
   size: string
+  /** Renfo : poids en kg (texte saisi) ou résistance d'un élastique. */
+  loadKg?: string
+  bandLevel?: string
   distanceKm?: number
   warningKm?: number
   limitKm?: number
@@ -88,7 +92,9 @@ export function useInventory() {
   async function save(draft: ItemDraft, row: InventoryRow | null, purchase: EntryFields | null): Promise<string> {
     let id = row?.id ?? ''
     if (draft.type === 'gear') {
-      const input = { category: draft.category, name: draft.name.trim(), brand: draft.brand.trim() || null, notes: draft.notes.trim() || null, size: draft.size.trim() || null, active: row?.active ?? true }
+      const load = loadPayload(draft.category, draft.loadKg ?? '', draft.bandLevel ?? '')
+      if (load === 'invalid') throw new Error('Le poids n’est pas lisible (exemple : 8 ou 12,5).')
+      const input = { category: draft.category, name: draft.name.trim(), brand: draft.brand.trim() || null, notes: draft.notes.trim() || null, size: draft.size.trim() || null, ...load, active: row?.active ?? true }
       const saved = row ? await updateGear(row.id, input) : await createGear(input)
       id = saved.id
       setGear(current => row ? (current ?? []).map(item => (item.id === saved.id ? saved : item)) : [...(current ?? []), saved])

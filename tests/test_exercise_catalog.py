@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from opencoach.coaching.gym_sessions import GYM_SESSIONS
 from opencoach.coaching.hiit_sessions import HIIT_SESSIONS
 from opencoach.planning.sessions.exercises.catalog import (
@@ -62,10 +64,52 @@ def test_chaque_mouvement_a_un_exercice_sans_materiel_ou_presque():
 
 def test_materiel():
     assert owned_equipment(["dumbbell", "inconnu", "band"]) == frozenset({"dumbbell", "band"})
+    assert owned_equipment(["home"]) == frozenset()
+    # Sans charge : l'exercice chargé se fait avec une charge maison.
     goblet = CATALOG["Squat gobelet"]
-    assert not goblet.available_with(frozenset())
-    assert goblet.available_with(frozenset({"kettlebell"}))
-    assert goblet.available_with(frozenset({"gym"}))
+    assert goblet.available_with(frozenset())
+    assert "pack de 6 bouteilles" in goblet.home_load(frozenset())
+    assert goblet.home_load(frozenset({"kettlebell"})) is None
+    assert goblet.home_load(frozenset({"gym"})) is None
+    assert goblet.home_load(frozenset({"band"})) is not None
+    assert not CATALOG["Tractions"].available_with(frozenset())
+
+
+def test_charge_maison_et_version_sans_charge():
+    from opencoach.planning.sessions.exercises.catalog import BODYWEIGHT_SWAPS, HOME_LOADS
+    from opencoach.planning.sessions.exercises.generator import GenerationRequest, alternatives, dose_for
+
+    loaded = {exercise.name for exercise in EXERCISES if "home" in exercise.equipment}
+    assert set(HOME_LOADS) == loaded == set(BODYWEIGHT_SWAPS)
+    for name, plain in BODYWEIGHT_SWAPS.items():
+        assert CATALOG[plain].equipment == (), name
+    request = GenerationRequest(zones=("legs",), level=2)
+    assert dose_for(CATALOG["Squat gobelet"], request).reps == "10 · avec un pack de 6 bouteilles d'eau contre la poitrine"
+    first = alternatives("Squat gobelet", request, set())[0]
+    assert (first.name, first.reps) == ("Squat au poids du corps", "10")
+    # Avec des haltères : ni charge maison, ni version sans charge imposée en premier.
+    with_weights = GenerationRequest(zones=("legs",), level=2, equipment=frozenset({"dumbbell"}))
+    assert dose_for(CATALOG["Squat gobelet"], with_weights).reps == "10"
+
+
+def test_ressenti_regle_la_seance_suivante():
+    from opencoach.planning.sessions.exercises.generator import GenerationRequest, dose_for, generate_session
+
+    base = GenerationRequest(zones=("legs",), level=2, seed=3)
+    assert dose_for(CATALOG["Pont fessier"], replace(base, effort=1)).reps == "12"
+    assert dose_for(CATALOG["Pont fessier"], replace(base, effort=-1)).reps == "8"
+    assert dose_for(CATALOG["Chaise isométrique"], replace(base, effort=-1)).reps == "20 s"
+    first = generate_session(base).exercises
+    harder = generate_session(replace(base, effort=1, mastered=frozenset(item.name for item in first)))
+    easier = generate_session(replace(base, effort=-1, eased=frozenset(item.name for item in first)))
+
+    def average(items):
+        return sum(CATALOG[item.name].level for item in items) / len(items)
+
+    assert average(harder.exercises) > average(first)
+    assert average(easier.exercises) < average(first)
+    # Trop dur : les exercices jugés durs laissent la place à leur version plus facile.
+    assert easier.exercises[0].name == CATALOG[first[0].name].easier
 
 
 def test_routes_catalogue_et_materiel():
@@ -124,3 +168,34 @@ def test_routes_catalogue_et_materiel():
     finally:
         app.dependency_overrides.clear()
         engine.dispose()
+
+
+def test_le_coach_dit_quelle_charge_prendre():
+    from opencoach.planning.sessions.exercises.catalog import load_item
+    from opencoach.planning.sessions.exercises.generator import GenerationRequest, chosen_load, dose_for
+
+    assert load_item("dumbbell", None, None) is None
+    assert load_item("band", None, "strong").label == "l'élastique fort"
+    loads = tuple(item for item in (
+        load_item("dumbbell", 4, None), load_item("dumbbell", 8, None), load_item("dumbbell", 12.5, None),
+        load_item("band", None, "light"), load_item("band", None, "extra"),
+    ) if item)
+    owned = frozenset({"dumbbell", "band"})
+    goblet, curl = CATALOG["Squat gobelet"], CATALOG["Curl biceps haltères"]
+
+    def pick(exercise, goal, effort=0):
+        return chosen_load(exercise, GenerationRequest(goal=goal, equipment=owned, loads=loads, effort=effort))
+
+    assert pick(goblet, "strength") == "les haltères de 12,5 kg"
+    assert pick(goblet, "endurance") == "les haltères de 8 kg"  # jambes : un cran au-dessus
+    assert pick(curl, "endurance") == "les haltères de 4 kg"
+    assert pick(curl, "runner") == "les haltères de 8 kg"
+    assert pick(goblet, "runner") == "les haltères de 12,5 kg"
+    # Dernière séance trop dure : un cran plus léger.
+    assert pick(goblet, "runner", effort=-1) == "les haltères de 8 kg"
+    assert pick(CATALOG["Rowing élastique"], "endurance") == "l'élastique léger"
+    request = GenerationRequest(goal="strength", equipment=owned, loads=loads)
+    assert dose_for(goblet, request).reps == "6 · avec les haltères de 12,5 kg"
+    # Salle de sport ou objet sans poids indiqué : rien d'imposé.
+    assert chosen_load(goblet, GenerationRequest(equipment=frozenset({"gym"}), loads=loads)) is None
+    assert chosen_load(goblet, GenerationRequest(equipment=owned)) is None

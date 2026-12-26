@@ -155,3 +155,44 @@ def test_page_renfo_historique_a_venir_regularite(setup):
     stats = data["stats"]
     assert stats["last_30_days"] == 3 and stats["last_done_on"] == today.isoformat()
     assert len(stats["weeks"]) == 8 and sum(week["count"] for week in stats["weeks"]) == 3
+
+
+def test_ressenti_de_fin_de_seance(setup):
+    http, engine, profile_id = setup
+    today = datetime.now(ZoneInfo("Europe/Paris")).date()
+    names = ["Squat bulgare", "Pont fessier"]
+    assert http.post("/api/coach/strength/feeling", json={"title": "Jambes", "feeling": "bof", "exercises": names}).status_code == 422
+    hard = http.post("/api/coach/strength/feeling", json={"title": "Jambes", "feeling": "hard", "exercises": [*names, "Inconnu"]})
+    assert hard.status_code == 201 and "plus facile" in hard.json()["note"]
+    with Session(engine) as db:
+        context = strength_sessions.strength_context(db, profile_id, today)
+        assert (context.effort, context.eased) == (-1, frozenset(names))
+    # Changer d'avis le même jour : un seul ressenti pour la séance.
+    http.post("/api/coach/strength/feeling", json={"title": "Jambes", "feeling": "easy", "exercises": names})
+    with Session(engine) as db:
+        from opencoach.database.models import StrengthFeeling
+
+        assert db.query(StrengthFeeling).count() == 1
+        context = strength_sessions.strength_context(db, profile_id, today)
+        assert context.effort == 1 and context.eased == frozenset() and set(names) <= context.mastered
+    # Une séance créée tient compte du ressenti : un peu plus de répétitions.
+    generated = http.post("/api/coach/strength/generate", json={"zones": ["legs"], "minutes": 30, "level": 2}).json()
+    assert any(item["reps"].startswith("12") for item in generated["exercises"])
+    with Session(engine) as db:
+        assert strength_sessions.last_feeling(db, profile_id, today + timedelta(days=strength_sessions.FEELING_DAYS + 1)) is None
+
+
+def test_poids_et_resistance_du_materiel(setup):
+    http, engine, profile_id = setup
+    band = http.post("/api/equipment/gear", json={"category": "strength_band", "name": "Élastique rouge", "band_level": "strong"}).json()
+    assert band["band_level"] == "strong"
+    http.post("/api/budget/entries", json={"kind": "gear", "amount_eur": 30, "purchased_on": None, "new_item": {"name": "Haltères 6 kg", "category": "dumbbell", "load_kg": 6}})
+    # Une modification qui ne parle pas de la résistance la garde.
+    kept = http.put(f"/api/equipment/gear/{band['id']}", json={"category": "strength_band", "name": "Élastique rouge vif"}).json()
+    assert kept["band_level"] == "strong"
+    today = datetime.now(ZoneInfo("Europe/Paris")).date()
+    with Session(engine) as db:
+        labels = [item.label for item in strength_sessions.strength_context(db, profile_id, today).loads]
+    assert labels == ["l'élastique fort", "les haltères de 6 kg"]
+    generated = http.post("/api/coach/strength/generate", json={"zones": ["upper"], "minutes": 40, "level": 2, "goal": "strength"}).json()
+    assert any("avec les haltères de 6 kg" in item["reps"] or "avec l'élastique fort" in item["reps"] for item in generated["exercises"])

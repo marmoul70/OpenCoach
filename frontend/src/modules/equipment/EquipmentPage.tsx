@@ -35,7 +35,7 @@ import { useInventory, type ItemDraft } from './useInventory'
 const NEW_TYPE: Record<Usage, ItemDraft['type']> = { shoe: 'shoe', bike: 'bike', watch: 'watch', wear: 'gear', carry: 'gear', strength: 'gear', other: 'gear' }
 
 function draftOf(row: InventoryRow, inventory: ReturnType<typeof useInventory>): ItemDraft {
-  const base = { type: row.type, brand: row.brand, name: row.name, notes: row.notes, size: row.size, category: '' }
+  const base = { type: row.type, brand: row.brand, name: row.name, notes: row.notes, size: row.size, category: '', loadKg: row.loadKg ? String(row.loadKg).replace('.', ',') : '', bandLevel: row.bandLevel ?? '' }
   if (row.type === 'shoe') {
     const shoe = inventory.equipment.shoes.find(item => item.id === row.id)
     return { ...base, category: shoe?.category ?? 'road', distanceKm: shoe?.distanceKm, warningKm: shoe?.warningDistanceKm, limitKm: shoe?.maxDistanceKm }

@@ -51,7 +51,9 @@ def test_les_zones_sont_respectees_et_le_gainage_arrive_a_la_fin():
 
 def test_sans_materiel_rien_qui_demande_du_materiel():
     session = generate_session(GenerationRequest(minutes=60, zones=("full",), goal="strength", level=3))
-    assert all(not CATALOG[item.name].equipment for item in session.exercises)
+    # Rien que du poids du corps, ou une charge maison écrite dans la dose (pack d'eau, sac à dos).
+    assert all(not CATALOG[item.name].equipment or "avec " in item.reps for item in session.exercises)
+    assert all("home" in CATALOG[item.name].equipment for item in session.exercises if CATALOG[item.name].equipment)
 
 
 def test_a_eviter_et_genes_respectes():

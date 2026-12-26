@@ -18,9 +18,9 @@ function fold(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 }
 
-/** Faisable avec ce matériel : sans matériel, ou l'un des objets cités, ou la salle. */
+/** Faisable avec ce matériel : sans matériel, ou l'un des objets cités, ou la salle ; un exercice chargé se fait avec une charge maison. */
 export function availableWith(exercise: CatalogExercise, owned: string[]): boolean {
-  if (exercise.equipment.length === 0 || owned.includes('gym')) return true
+  if (exercise.equipment.length === 0 || owned.includes('gym') || exercise.equipment.includes('home')) return true
   return exercise.equipment.some(item => owned.includes(item))
 }
 

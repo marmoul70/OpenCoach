@@ -8,7 +8,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from opencoach.database.models import DailyCheckIn, Race, SavedStrengthSession, StrengthLog, TrainingSession
+from opencoach.database.models import DailyCheckIn, Race, SavedStrengthSession, StrengthFeeling, StrengthLog, TrainingSession
 from opencoach.planning.sessions.exercises.catalog import CATALOG
 from opencoach.planning.sessions.exercises.generator import sore_joints_from_areas
 from opencoach.planning.sessions.prescription.strength import parse_strength_exercises
@@ -21,6 +21,9 @@ MAX_EXERCISES = 12
 RECENT_DAYS = 21
 # Séances de renfo du Plan prévues ces jours-là, même pas faites : pas deux fois la même.
 PLANNED_DAYS = 14
+# Ressenti de fin de séance : celui de la dernière séance notée, s'il date de moins de quatre semaines.
+FEELING_DAYS = 28
+FEELINGS = {"easy": 1, "good": 0, "hard": -1}
 
 
 class StrengthSessionError(ValueError):
@@ -39,7 +42,7 @@ def clean_exercises(items: list[dict]) -> list[dict]:
         name = str(item.get("name", "")).strip()
         if name not in CATALOG:
             raise StrengthSessionError(f"Exercice inconnu : {name or '?'}.")
-        reps = str(item.get("reps", "")).strip()[:40] or "10"
+        reps = str(item.get("reps", "")).strip()[:100] or "10"
         sets = max(1, min(10, int(item.get("sets") or 3)))
         cleaned.append({"name": name, "sets": sets, "reps": reps})
     return cleaned
@@ -214,6 +217,44 @@ def descending_race(db: Session, athlete_profile_id: UUID, today: date) -> bool:
     return (race.elevation_gain_m or 0) / race.distance_km >= DESCENT_METERS_PER_KM
 
 
+def record_feeling(db: Session, athlete_profile_id: UUID, today: date, title: str, feeling: str, exercises: list[str]) -> StrengthFeeling:
+    """Note le ressenti d'une séance terminée ; le même jour, la même séance garde un seul ressenti."""
+
+    if feeling not in FEELINGS:
+        raise StrengthSessionError("Ressenti inconnu.")
+    names = [name for name in dict.fromkeys(exercises) if name in CATALOG][:MAX_EXERCISES]
+    row = db.scalar(select(StrengthFeeling).where(
+        StrengthFeeling.athlete_profile_id == athlete_profile_id,
+        StrengthFeeling.done_on == today,
+        StrengthFeeling.title == title[:120],
+    ))
+    if row is None:
+        row = StrengthFeeling(athlete_profile_id=athlete_profile_id, done_on=today, title=title[:120], feeling=feeling, exercises=names)
+        db.add(row)
+    else:
+        row.feeling, row.exercises = feeling, names
+    db.flush()
+    return row
+
+
+def last_feeling(db: Session, athlete_profile_id: UUID, today: date) -> StrengthFeeling | None:
+    return db.scalar(select(StrengthFeeling).where(
+        StrengthFeeling.athlete_profile_id == athlete_profile_id,
+        StrengthFeeling.done_on >= today - timedelta(days=FEELING_DAYS),
+        StrengthFeeling.done_on <= today,
+    ).order_by(StrengthFeeling.done_on.desc(), StrengthFeeling.created_at.desc()))
+
+
+def feeling_adjustment(feeling: StrengthFeeling | None) -> tuple[int, frozenset[str], frozenset[str]]:
+    """(effort, exercices à faire progresser, exercices à rendre plus faciles) d'après le dernier ressenti."""
+
+    if feeling is None:
+        return 0, frozenset(), frozenset()
+    effort = FEELINGS.get(feeling.feeling, 0)
+    names = frozenset(name for name in feeling.exercises or [] if name in CATALOG)
+    return effort, names if effort > 0 else frozenset(), names if effort < 0 else frozenset()
+
+
 def strength_context(db: Session, athlete_profile_id: UUID, today: date) -> StrengthContext:
     """Matériel, historique, niveau, gênes et course visée : ce que le générateur doit savoir."""
 
@@ -222,10 +263,14 @@ def strength_context(db: Session, athlete_profile_id: UUID, today: date) -> Stre
     for names in _done_strength(db, athlete_profile_id, today - timedelta(weeks=MASTERED_WEEKS), today):
         for name in set(names):
             counts[name] = counts.get(name, 0) + 1
+    effort, harder, eased = feeling_adjustment(last_feeling(db, athlete_profile_id, today))
     return StrengthContext(
+        effort=effort,
+        eased=eased,
         equipment=strength_equipment.owned(db, athlete_profile_id),
+        loads=strength_equipment.loads(db, athlete_profile_id),
         recent=recent_exercise_names(db, athlete_profile_id, today) | planned_exercise_names(db, athlete_profile_id, today),
-        mastered=frozenset(name for name, count in counts.items() if count >= 2 and name in CATALOG),
+        mastered=frozenset(name for name, count in counts.items() if count >= 2 and name in CATALOG) | harder,
         sore_joints=sore_joints(db, athlete_profile_id, today),
         level=strength_level(len([names for names in history if names])),
         prefer_tags=frozenset({"eccentric", "trail"}) if descending_race(db, athlete_profile_id, today) else frozenset(),

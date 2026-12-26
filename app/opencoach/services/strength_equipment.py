@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from opencoach.database.models import AthleteGear
 from opencoach.equipment.gear_catalog import GEAR_CATEGORIES, STRENGTH_GEAR
-from opencoach.planning.sessions.exercises.catalog import owned_equipment
+from opencoach.planning.sessions.exercises.catalog import LoadItem, load_item, owned_equipment
 
 # Matériel du catalogue des exercices → catégorie du Matériel.
 CATEGORY_OF = {value: key for key, value in STRENGTH_GEAR.items()}
@@ -32,6 +32,16 @@ def owned(db: Session, athlete_profile_id: UUID) -> frozenset[str]:
     """Clés du catalogue des exercices (`band`, `dumbbell`…) possédées et en service."""
 
     return frozenset(STRENGTH_GEAR[row.category] for row in _rows(db, athlete_profile_id) if row.active)
+
+
+def loads(db: Session, athlete_profile_id: UUID) -> tuple[LoadItem, ...]:
+    """Objets de renfo en service avec leur poids ou leur résistance (le coach dit lequel prendre)."""
+
+    found = (
+        load_item(STRENGTH_GEAR[row.category], row.load_kg, row.band_level)
+        for row in _rows(db, athlete_profile_id) if row.active
+    )
+    return tuple(sorted({item for item in found if item is not None}, key=lambda item: (item.kind, item.rank)))
 
 
 def set_owned(db: Session, athlete_profile_id: UUID, wanted: list[str] | None) -> frozenset[str]:

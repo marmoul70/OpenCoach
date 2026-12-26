@@ -15,6 +15,7 @@ import { MuscleMap } from '../training/GuidedStrength/GuidedStrength'
 import { openSessionPage } from '../training/sessionRoute'
 import { fetchStrengthOverview, type StrengthDone, type StrengthOverview } from './strengthPageApi'
 import { KIND_LABELS, byMonth, dayLabel, lastDays, musclesOf, sessionsWord } from './strengthPage'
+import { StrengthGearCard } from './StrengthGear'
 
 const CARD = 'rounded-[18px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5'
 const ROW = 'flex w-full items-center gap-3 p-3 text-left transition hover:bg-[var(--oc-surface-muted)]'
@@ -223,6 +224,8 @@ export function StrengthPage() {
               ? <MuscleMap summary={muscles} bare />
               : <p className="text-[14px] text-[var(--oc-muted)]">La carte se remplit avec tes séances faites.</p>}
           </section>
+
+          <StrengthGearCard cardClass={CARD} title={note => <CardTitle icon={<Dumbbell className="h-[18px] w-[18px]" />} title="Ton matériel" note={note} />} />
 
           <section className={CARD} aria-label="Mes séances">
             <CardTitle icon={<Dumbbell className="h-[18px] w-[18px]" />} title="Mes séances" note={saved && saved.length ? `${saved.length} ${saved.length > 1 ? 'gardées' : 'gardée'}` : undefined} />

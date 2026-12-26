@@ -18,6 +18,7 @@ import {
 } from './guidedSteps'
 import { BODY_BACK, BODY_FRONT, BODY_HEIGHT, BODY_WIDTH, MUSCLE_LABELS, type Region } from './muscleMap'
 import { buildSummary, drawSummaryImage, summaryFileName, type SessionSummary } from './summaryImage'
+import { StrengthFeeling } from './StrengthFeeling'
 import { useCues, useScreenAwake } from './useCues'
 
 
@@ -230,6 +231,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                   ? 'Si tu l’as enregistrée avec ta montre, ferme cet écran et associe ta sortie après la synchro. Sinon, marque-la comme faite.'
                   : 'Cette séance est prévue plus tard : elle reste dans ton plan.')}
               </p>
+              {!flowing && !stage && <StrengthFeeling title={title} exercises={exercises.map(item => item.name)} />}
             </>
           )}
 
@@ -350,13 +352,16 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
 
 /** « 10 par jambe » : le nombre en grand, la précision dessous. */
 function Reps({ text }: { text: string }) {
-  const [, count = text, detail = ''] = /^(\d+(?: m)?)\s*(.*)$/.exec(text) ?? []
+  // « 10 par jambe · avec un pack de 6 bouteilles d'eau » : la charge maison sur sa propre ligne.
+  const [dose, load = ''] = text.split(' · ')
+  const [, count = dose, detail = ''] = /^(\d+(?: m)?)\s*(.*)$/.exec(dose) ?? []
   return (
     <p className="mt-5">
       <span className="block text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{count}</span>
       <span className="mt-1 block text-[17px] text-[var(--oc-text-secondary)]">
         {count.endsWith('m') ? detail : `répétitions ${detail}`.trim()}
       </span>
+      {load && <span className="mt-2 block text-[15px] font-semibold text-[var(--oc-text)]">{load.charAt(0).toUpperCase() + load.slice(1)}</span>}
     </p>
   )
 }

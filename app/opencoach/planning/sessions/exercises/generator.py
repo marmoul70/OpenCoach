@@ -16,7 +16,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field, replace
 
-from opencoach.planning.sessions.exercises.catalog import CATALOG, EXERCISES, Exercise
+from opencoach.planning.sessions.exercises.catalog import BODYWEIGHT_SWAPS, CATALOG, EXERCISES, Exercise, LoadItem
 from opencoach.planning.sessions.prescription.strength import StrengthExercise, strength_minutes
 
 ZONES: dict[str, str] = {
@@ -76,6 +76,11 @@ class GenerationRequest:
     # Exercices faits au moins deux fois récemment : remplacés par leur version plus dure.
     mastered: frozenset[str] = frozenset()
     max_exercises: int = MAX_EXERCISES
+    # Ressenti de la dernière séance : +1 trop facile, -1 trop dur ; `eased` = ses exercices à rendre plus faciles.
+    effort: int = 0
+    eased: frozenset[str] = frozenset()
+    # Haltères, kettlebells et élastiques avec leur charge : le coach dit lequel prendre.
+    loads: tuple[LoadItem, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +120,7 @@ def clean_request(request: GenerationRequest) -> GenerationRequest:
         goal=request.goal if request.goal in GOALS else "runner",
         level=max(1, min(3, int(request.level))),
         max_exercises=max(MIN_EXERCISES, min(MAX_EXERCISES, int(request.max_exercises))),
+        effort=max(-1, min(1, int(request.effort))),
     )
 
 
@@ -162,6 +168,9 @@ def _score(exercise: Exercise, request: GenerationRequest, muscle_use: dict[str,
     # Déjà fait ou déjà proposé : ne revient que s'il n'y a pas d'autre choix pour ce mouvement.
     if exercise.name in request.recent:
         score -= RECENT_PENALTY
+    # Charge maison : bienvenue, sans remplir toute la séance de packs d'eau.
+    if exercise.home_load(request.equipment):
+        score -= 0.5
     goal = request.goal
     if goal == "runner":
         score += len({"trail", "stability", "eccentric"} & set(exercise.tags)) + (0.5 if exercise.unilateral else 0)
@@ -194,7 +203,7 @@ def dose_for(exercise: Exercise, request: GenerationRequest) -> StrengthExercise
 
     sets = _SETS[request.goal] - (1 if request.level == 1 and request.goal != "endurance" else 0)
     if exercise.dose == "time":
-        hold = _HOLD_SECONDS[request.level] + (15 if request.goal == "endurance" else 0)
+        hold = max(15, _HOLD_SECONDS[request.level] + (15 if request.goal == "endurance" else 0) + 10 * request.effort)
         reps = f"{hold} s" + (" par côté" if exercise.pattern == "core_side" else "")
     elif exercise.dose == "distance":
         reps = f"{_DISTANCE_METERS[request.level]} m"
@@ -204,9 +213,43 @@ def dose_for(exercise: Exercise, request: GenerationRequest) -> StrengthExercise
             count = min(count, 8)
         if exercise.pattern in _CORE and request.goal == "strength":
             count = 10
+        count = max(5, count + 2 * request.effort)
         side = " par jambe" if exercise.pattern in ("squat", "lunge", "hinge", "glute", "plyo", "calf") else " par côté"
         reps = f"{count}{side if exercise.unilateral else ''}"
+        load = exercise.home_load(request.equipment) or chosen_load(exercise, request)
+        if load:
+            reps += f" · avec {load}"
     return StrengthExercise(name=exercise.name, sets=max(2, sets), reps=reps)
+
+
+# Où prendre dans ses charges, de la plus légère (0) à la plus lourde (1).
+_LOAD_POSITION = {"strength": 1.0, "power": 0.75, "runner": 0.5, "endurance": 0.0}
+_HEAVY_PATTERNS = ("squat", "hinge", "lunge", "glute", "calf")
+_LIGHT_PATTERNS = ("arms", "shoulder")
+
+
+def chosen_load(exercise: Exercise, request: GenerationRequest) -> str | None:
+    """Haltères, kettlebell ou élastique à prendre pour cet exercice, d'après l'objectif.
+
+    Force : la plus lourde ; endurance : la plus légère ; renfo du coureur : entre les deux.
+    Les jambes prennent plus lourd que les bras et les épaules ; le dernier ressenti décale d'un cran.
+    """
+
+    if "gym" in request.equipment:
+        return None
+    for kind in exercise.equipment:
+        items = sorted((item for item in request.loads if item.kind == kind), key=lambda item: item.rank)
+        if not items:
+            continue
+        position = _LOAD_POSITION.get(request.goal, 0.5) + 0.25 * request.effort
+        if exercise.pattern in _HEAVY_PATTERNS:
+            position += 0.25
+        elif exercise.pattern in _LIGHT_PATTERNS:
+            position -= 0.25
+        # Arrondi au cran du dessus à mi-chemin (round() de Python arrondit vers le pair).
+        index = int(max(0.0, min(1.0, position)) * (len(items) - 1) + 0.5)
+        return items[index].label
+    return None
 
 
 def _fit(exercises: list[StrengthExercise], minutes: int) -> list[StrengthExercise]:
@@ -244,6 +287,17 @@ def _progressed(exercise: Exercise, request: GenerationRequest, chosen: set[str]
     return harder
 
 
+def _eased(exercise: Exercise, request: GenerationRequest, chosen: set[str]) -> Exercise:
+    """Exercice jugé trop dur à la dernière séance : sa version plus facile, si elle existe."""
+
+    if exercise.name not in request.eased or not exercise.easier:
+        return exercise
+    easier = CATALOG.get(exercise.easier)
+    if easier is None or easier.name in chosen or not allowed(easier, request):
+        return exercise
+    return easier
+
+
 def generate_session(request: GenerationRequest) -> GeneratedSession:
     """Une séance qui tient dans la durée demandée, avec ce que l'athlète a."""
 
@@ -258,7 +312,8 @@ def generate_session(request: GenerationRequest) -> GeneratedSession:
         candidates = _candidates(pattern, request, names)
         if not candidates:
             continue
-        best = _progressed(max(candidates, key=lambda exercise: _score(exercise, request, muscle_use, rng)), request, names)
+        best = max(candidates, key=lambda exercise: _score(exercise, request, muscle_use, rng))
+        best = _eased(best, request, names) if best.name in request.eased else _progressed(best, request, names)
         trial = [*chosen, dose_for(best, request)]
         if len(chosen) >= MIN_EXERCISES and strength_minutes(tuple(trial)) > request.minutes:
             break
@@ -292,4 +347,8 @@ def alternatives(name: str, request: GenerationRequest, session_names: set[str],
         and allowed(exercise, request)
     ]
     ranked = sorted(pool, key=lambda exercise: _score(exercise, request, {}, rng), reverse=True)
+    # Exercice fait avec une charge maison : sa version sans rien d'abord.
+    plain = CATALOG.get(BODYWEIGHT_SWAPS.get(name, ""))
+    if current.home_load(request.equipment) and plain is not None and plain.name not in session_names and allowed(plain, request):
+        ranked = [plain, *(exercise for exercise in ranked if exercise.name != plain.name)]
     return [dose_for(exercise, request) for exercise in ranked[:count]]

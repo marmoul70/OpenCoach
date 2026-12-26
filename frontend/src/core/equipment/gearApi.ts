@@ -13,6 +13,8 @@ export interface GearItem {
   brand: string | null
   notes: string | null
   size?: string | null
+  load_kg?: number | null
+  band_level?: string | null
   active: boolean
 }
 
@@ -22,6 +24,9 @@ export interface GearInput {
   brand?: string | null
   notes?: string | null
   size?: string | null
+  /** Renfo : poids (haltères, kettlebell) ou résistance (light, medium, strong, extra) ; absents = inchangés. */
+  load_kg?: number | null
+  band_level?: string | null
   active?: boolean
 }
 

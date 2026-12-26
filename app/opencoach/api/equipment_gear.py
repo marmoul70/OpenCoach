@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -30,6 +31,9 @@ class GearInput(BaseModel):
     brand: str | None = Field(default=None, max_length=80)
     notes: str | None = Field(default=None, max_length=300)
     size: str | None = Field(default=None, max_length=20)
+    # Renfo : poids (haltères, kettlebell) ou résistance d'un élastique (light, medium, strong, extra).
+    load_kg: float | None = Field(default=None, gt=0, le=200)
+    band_level: Literal["light", "medium", "strong", "extra"] | None = None
     active: bool = True
 
     @field_validator("category")
@@ -56,6 +60,8 @@ class GearResponse(BaseModel):
     brand: str | None
     notes: str | None
     size: str | None = None
+    load_kg: float | None = None
+    band_level: str | None = None
     active: bool
 
 
@@ -68,6 +74,8 @@ def _response(item: AthleteGear) -> GearResponse:
         brand=item.brand,
         notes=item.notes,
         size=item.size,
+        load_kg=item.load_kg,
+        band_level=item.band_level,
         active=item.active,
     )
 
@@ -118,7 +126,9 @@ def update_gear(
     db: Session = Depends(get_db),
 ) -> GearResponse:
     item = _load(db, athlete_profile_id, gear_id)
-    for key, value in payload.model_dump().items():
+    # Poids et résistance : gardés quand l'écran qui modifie l'objet ne les envoie pas.
+    kept = {"load_kg", "band_level"} - payload.model_fields_set
+    for key, value in payload.model_dump(exclude=kept).items():
         setattr(item, key, value)
     db.commit()
     db.refresh(item)

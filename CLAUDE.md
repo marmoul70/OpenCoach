@@ -1697,6 +1697,9 @@ bash ./scripts/maintenance/shellcheck.sh
    « Changer de sortie » sous « Sortie associée » (page d'une séance, `ConfirmDialog`), `POST /api/training-sessions/{id}/reopen`
    (`api/session_reopen.py`) : sortie retirée, statut `planned`, débrief (`session_execution_analyses`) effacé, repère `field_test_applied` retiré ;
    l'athlète choisit ensuite la bonne sortie comme d'habitude et le débrief est refait. Jamais d'association automatique.
+218. ✅ Renforcement et Intervals.icu (version 1.104.1, Journal du compte d'essai : « Cette séance n'a pas d'étapes à envoyer ») : seuls la course
+   (trail compris) et le vélo partent vers Intervals.icu (`_map_sport_type`) ; l'entrée « Envoyer sur ta montre » est grisée pour les autres sports
+   avec la raison (`SENDABLE_SPORTS` dans `training/intervalsAction.ts`).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -1,0 +1,103 @@
+"""Mes séances de renfo et historique des séances à la carte faites."""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+from uuid import uuid4
+from zoneinfo import ZoneInfo
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+from opencoach.services import strength_sessions
+
+
+@pytest.fixture
+def setup():
+    from opencoach.api.app import app
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id
+    from opencoach.database.base import Base
+    from opencoach.database.models import AthleteProfile, User
+    from opencoach.database.session import get_db
+
+    engine = create_engine("sqlite+pysqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    with Session(engine) as db:
+        user = User(id=uuid4(), email=f"{uuid4()}@example.test")
+        db.add(user)
+        db.flush()
+        profile = AthleteProfile(id=uuid4(), user_id=user.id)
+        db.add(profile)
+        db.commit()
+        profile_id = profile.id
+
+    def _db():
+        with Session(engine) as db:
+            yield db
+
+    app.dependency_overrides[get_db] = _db
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile_id
+    try:
+        yield TestClient(app), engine, profile_id
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
+
+
+EXERCISES = [{"name": "Pompes", "sets": 3, "reps": "10"}, {"name": "Fentes arrière", "sets": 3, "reps": "10 par jambe"}]
+
+
+def test_garder_modifier_supprimer(setup):
+    http, _, _ = setup
+    assert http.post("/api/coach/strength/mine", json={"name": "x", "exercises": [{"name": "Inconnu", "sets": 3, "reps": "10"}]}).status_code == 422
+    created = http.post("/api/coach/strength/mine", json={"name": "  Ma séance haut  ", "exercises": EXERCISES})
+    assert created.status_code == 201
+    saved = created.json()
+    assert saved["name"] == "Ma séance haut" and saved["minutes"] > 4 and saved["exercises"][0]["how"]
+    updated = http.put(f"/api/coach/strength/mine/{saved['id']}", json={"name": "Autre nom", "exercises": EXERCISES[:1]}).json()
+    assert updated["name"] == "Autre nom" and len(updated["exercises"]) == 1
+    mine = http.get("/api/coach/strength/mine").json()
+    assert [item["name"] for item in mine["sessions"]] == ["Autre nom"] and mine["history"] == []
+    assert http.delete(f"/api/coach/strength/mine/{saved['id']}").status_code == 204
+    assert http.delete(f"/api/coach/strength/mine/{saved['id']}").status_code == 404
+    assert http.put(f"/api/coach/strength/mine/{uuid4()}", json={"name": "a", "exercises": EXERCISES}).status_code == 404
+
+
+def test_seance_faite_notee_et_moins_proposee(setup):
+    http, engine, profile_id = setup
+    saved = http.post("/api/coach/strength/mine", json={"name": "Jambes", "exercises": EXERCISES}).json()
+    assert http.post("/api/coach/strength/done", json={"title": "Jambes", "exercises": EXERCISES, "saved_id": saved["id"]}).status_code == 201
+    mine = http.get("/api/coach/strength/mine").json()
+    today = datetime.now(ZoneInfo("Europe/Paris")).date()
+    assert mine["sessions"][0]["last_done_on"] == today.isoformat()
+    assert mine["history"][0] == {"done_on": today.isoformat(), "title": "Jambes", "count": 2}
+    with Session(engine) as db:
+        assert strength_sessions.recent_exercise_names(db, profile_id, today) == {"Pompes", "Fentes arrière"}
+        assert strength_sessions.recent_exercise_names(db, profile_id, today + timedelta(days=30)) == frozenset()
+
+
+def test_seance_du_plan_faite_comptee_comme_recente(setup):
+    _, engine, profile_id = setup
+    from opencoach.database.models import TrainingSession
+    from opencoach.planning.sessions.prescription.strength import StrengthExercise, describe_strength_exercises
+
+    today = datetime.now(ZoneInfo("Europe/Paris")).date()
+    description = describe_strength_exercises((StrengthExercise("Squat gobelet", 3, "10"),))
+    with Session(engine) as db:
+        db.add(TrainingSession(
+            athlete_profile_id=profile_id, date=today - timedelta(days=2), type="strength", sport_type="strength",
+            title="Renfo", description=description, duration_minutes=30, status="completed",
+            prescription={"work_structure": {"description": description}},
+        ))
+        db.commit()
+        assert strength_sessions.recent_exercise_names(db, profile_id, today) == {"Squat gobelet"}
+
+
+def test_exercices_bornes():
+    cleaned = strength_sessions.clean_exercises([{"name": "Pompes", "sets": 99, "reps": ""}])
+    assert cleaned == [{"name": "Pompes", "sets": 10, "reps": "10"}]
+    with pytest.raises(strength_sessions.StrengthSessionError):
+        strength_sessions.clean_exercises([])

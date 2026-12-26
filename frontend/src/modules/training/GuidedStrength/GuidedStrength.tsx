@@ -39,6 +39,8 @@ interface GuidedProps {
   pace?: GuidedPace
   onComplete: () => Promise<void>
   onClose: () => void
+  /** Séance terminée jusqu'au bout (une fois, échauffement exclu) : séances à la carte notées pour varier. */
+  onDone?: () => void
 }
 
 /**
@@ -64,7 +66,7 @@ export function GuidedStrength({ warmup = [], ...props }: GuidedProps & { warmup
   return <GuidedSession key="main" {...props} />
 }
 
-function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENGTH_PACE, onComplete, onClose, stage, onFinished }: GuidedProps & {
+function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENGTH_PACE, onComplete, onClose, stage, onFinished, onDone }: GuidedProps & {
   /** Échauffement : rien n'est gardé, la séance enchaîne à la fin. */
   stage?: string
   onFinished?: () => void
@@ -85,6 +87,12 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
 
   useEffect(() => { if (persist) saveProgress(sessionId, exercises, state) }, [persist, sessionId, exercises, state])
   useEffect(() => { if (state.phase === 'done') onFinished?.() }, [state.phase, onFinished])
+  const doneSent = useRef(false)
+  useEffect(() => {
+    if (state.phase !== 'done' || stage || doneSent.current) return
+    doneSent.current = true
+    onDone?.()
+  }, [state.phase, stage, onDone])
   useEffect(() => { dialog.current?.focus() }, [])
 
   useEffect(() => {

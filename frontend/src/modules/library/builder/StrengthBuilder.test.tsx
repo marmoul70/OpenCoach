@@ -11,11 +11,23 @@ const generateStrength = vi.fn(async (request: { seed?: number }) => ({
 }))
 const fetchAlternatives = vi.fn(async () => [exercise('Pont fessier unipodal')])
 const scheduleStrength = vi.fn(async () => ({ id: 's1', date: '2026-12-27', minutes: 38 }))
+const saveMine = vi.fn(async (name: string, exercises: unknown[]) => ({ id: 'm1', name, minutes: 20, last_done_on: null, warmup: [], exercises }))
 
 vi.mock('./strengthBuilderApi', () => ({
   generateStrength: (request: { seed?: number }) => generateStrength(request),
   fetchAlternatives: () => fetchAlternatives(),
   scheduleStrength: () => scheduleStrength(),
+  saveMine: (name: string, exercises: unknown[]) => saveMine(name, exercises),
+  logDone: vi.fn(async () => undefined),
+  MINE_CHANGED_EVENT: 'mine-changed',
+}))
+vi.mock('../exercises/exerciseCatalogApi', () => ({
+  fetchExerciseCatalog: vi.fn(async () => ({
+    exercises: [{ name: 'Pompes', pattern: 'push', muscles: { pecs: 1 }, primary: ['pecs'], level: 1, equipment: [], unilateral: false, impact: false, joints: [], easier: null, harder: null, dose: 'reps', tags: [], how: 'Gainé.', avoid: 'creuser.', breath: 'Souffle.' },
+      { name: 'Fentes arrière', pattern: 'lunge', muscles: { quadriceps: 1 }, primary: ['quadriceps'], level: 1, equipment: [], unilateral: true, impact: false, joints: [], easier: null, harder: null, dose: 'reps', tags: [], how: 'Grand pas.', avoid: 'pencher.', breath: 'Souffle.' }],
+    labels: { patterns: {}, muscles: { pecs: 'Pectoraux', quadriceps: 'Quadriceps' }, equipment: {}, joints: {}, tags: {}, levels: {} },
+  })),
+  fetchStrengthEquipment: vi.fn(async () => []),
 }))
 
 import { StrengthBuilderButton } from './StrengthBuilder'
@@ -46,7 +58,8 @@ describe('StrengthBuilder', () => {
   it('compose, remplace, propose une autre version et ajoute au Plan', async () => {
     render(<StrengthBuilderButton />)
     fireEvent.click(screen.getByRole('button', { name: /Créer une séance de renfo/ }))
-    const panel = await screen.findByRole('dialog', { name: 'Créer une séance' })
+    fireEvent.click(await screen.findByRole('button', { name: /Demander au coach/ }))
+    const panel = await screen.findByRole('dialog', { name: 'Demander au coach' })
     fireEvent.click(within(panel).getByRole('button', { name: '40 minutes' }))
     fireEvent.click(within(panel).getByRole('button', { name: 'Jambes' }))
     fireEvent.click(within(panel).getByRole('button', { name: 'Abdos et gainage' }))
@@ -68,5 +81,25 @@ describe('StrengthBuilder', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Ajouter' }))
     expect(await screen.findByText(/C’est dans ton Plan/)).toBeTruthy()
     expect(scheduleStrength).toHaveBeenCalled()
+  })
+
+  it('compose une séance à la main et la garde', async () => {
+    render(<StrengthBuilderButton />)
+    fireEvent.click(screen.getByRole('button', { name: /Créer une séance de renfo/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /La composer moi-même/ }))
+    fireEvent.change(screen.getByLabelText('Nom de la séance'), { target: { value: 'Ma séance' } })
+    fireEvent.click(screen.getByRole('button', { name: /Ajouter un exercice/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Fentes arrière/ }))
+    expect(await screen.findByDisplayValue('10 par jambe')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Ajouter un exercice/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Pompes/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Monter : Pompes' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Une série de plus' })[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Garder' }))
+    await waitFor(() => expect(saveMine).toHaveBeenCalled())
+    const [name, exercises] = saveMine.mock.calls[0] as [string, { name: string, sets: number }[]]
+    expect(name).toBe('Ma séance')
+    expect(exercises.map(item => [item.name, item.sets])).toEqual([['Pompes', 4], ['Fentes arrière', 3]])
+    expect(await screen.findByText('Enregistrée dans « Mes séances ».')).toBeTruthy()
   })
 })

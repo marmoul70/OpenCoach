@@ -31,6 +31,7 @@ import { shortExample } from './sessionSketch'
 import { ScheduleTestButton } from './ScheduleTestButton'
 import { ExerciseCatalogView } from './exercises/ExerciseCatalogView'
 import { StrengthBuilderButton } from './builder/StrengthBuilder'
+import { MySessionsCard } from './builder/MySessions'
 
 
 type Opened = { family: LibraryFamily, session: LibrarySession }
@@ -196,7 +197,7 @@ export function LibraryPage() {
         {families && (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
             <div className="contents lg:block lg:min-w-0 lg:space-y-4">
-              <div className="order-2 space-y-3">{switcher}<StrengthBuilderButton /></div>
+              <div className="order-2 space-y-3">{switcher}<StrengthBuilderButton /><MySessionsCard /></div>
               {view === 'exercises' ? (
                 <div className="order-3 min-w-0"><ExerciseCatalogView preferences={preferences} onPreference={changePreference} /></div>
               ) : (<>

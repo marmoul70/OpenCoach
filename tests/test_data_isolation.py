@@ -56,6 +56,7 @@ PARAM_TABLES = {
     "conversation_id": ["coach_ai_conversations"],
     "message_id": ["coach_ai_messages"],
     "reminder_id": ["reminders"],
+    "saved_id": ["saved_strength_sessions"],
     "checkin_id": ["daily_checkins"],
     "proposal_id": ["daily_adaptation_proposals"],
     # Routes d'administration : A n'est pas admin, elles doivent refuser

@@ -22,6 +22,17 @@ export interface HubSection<Id extends string = string> {
   description: string
   group: string
   icon: LucideIcon
+  /** Nombre de choses qui attendent dans la rubrique (pastille du menu). */
+  badge?: number
+}
+
+function Badge({ count }: { count?: number }) {
+  if (!count) return null
+  return (
+    <span className="shrink-0 rounded-full bg-[var(--oc-accent)] px-1.5 text-[13px] font-bold leading-5 text-white tabular-nums" aria-label={`${count} à traiter`}>
+      {count > 99 ? '99+' : count}
+    </span>
+  )
 }
 
 const CARD = 'overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] shadow-[0_1px_2px_rgba(15,23,42,0.025)]'
@@ -126,6 +137,7 @@ export function SectionHub<Id extends string>({
                           <span className="block text-[16px] font-semibold text-[var(--oc-text)]">{item.label}</span>
                           <span className="mt-0.5 block text-[13px] leading-snug text-[var(--oc-muted)]">{item.description}</span>
                         </span>
+                        <Badge count={item.badge} />
                         <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />
                       </button>
                     </li>
@@ -173,6 +185,7 @@ export function SectionHub<Id extends string>({
                           >
                             <item.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                            <Badge count={item.badge} />
                             <ChevronRight className={`h-3 w-3 shrink-0 ${active ? '' : 'text-[var(--oc-muted-soft)]'}`} aria-hidden="true" />
                           </button>
                         )

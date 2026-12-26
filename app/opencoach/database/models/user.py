@@ -1,8 +1,8 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
-from sqlalchemy import JSON, Boolean, DateTime, Integer, String
+from sqlalchemy import JSON, Boolean, Date, DateTime, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from opencoach.database.base import Base
@@ -66,6 +66,12 @@ class User(Base):
 
     last_login_at: Mapped[datetime | None] = mapped_column(
         DateTime,
+        nullable=True,
+    )
+
+    # Jour (heure de Paris) de la dernière visite : écrit au plus une fois par jour.
+    last_seen_on: Mapped[date | None] = mapped_column(
+        Date,
         nullable=True,
     )
 

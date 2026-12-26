@@ -1732,6 +1732,14 @@ bash ./scripts/maintenance/shellcheck.sh
    `services/feedback.py`, `api/feedback.py` (`GET/POST /api/feedback` ; admin : `GET /api/admin/feedback`, `PUT .../{id}/read`,
    `POST .../{id}/reply`, `DELETE .../{id}`), limite 20 messages / jour. Notifications `feedback` (admins, `admin_only`) et `feedback_replies`
    (l'auteur, texte de la réponse). Administration → Messages (`admin/FeedbackSection.tsx` : filtres, panneau lu / réponse, « Options »).
+226. ✅ Tableau de bord de l'admin (version 1.106.0, demande de l'athlète : « une meilleure lisibilité » ; pour les montres, **seulement reliée
+   ou non, aucune marque, aucun modèle, aucune info perso**). Administration → Vue d'ensemble, première rubrique (`admin/OverviewSection.tsx`,
+   textes purs `overviewText.ts`) : carte nuit du serveur (phrase, version, jauges de `/api/admin/health`), « À traiter » (messages, demandes
+   d'invitation, journal, contrôles à vérifier), « Les athlètes » (actifs, venus cette semaine, montre reliée, jamais venus ; liste avec dernière
+   visite et montre : synchro arrêtée depuis 48 h d'abord). `GET /api/admin/overview` (`services/admin_overview.py`, `watch_state` : reliée =
+   connexion COROS ou Intervals activée avec secret). `users.last_seen_on` (migration `b4d6f8a0c2e5`) écrit au plus une fois par jour par
+   `_note_visit` du middleware. Rubriques regroupées (Tableau de bord, Athlètes, Serveur, Réglages) ; pastilles du menu (`HubSection.badge`
+   de `SectionHub`) sur Messages, Invitations et Journal.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

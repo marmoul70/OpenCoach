@@ -20,23 +20,10 @@ import {
   replyFeedback,
   type AdminFeedbackMessage,
 } from '../feedback/feedbackApi'
+import { FILTERS, visibleMessages, type Filter } from './feedbackFilters'
 
 const CARD = 'overflow-hidden rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
 const PRIMARY = 'inline-flex h-11 items-center justify-center rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
-
-type Filter = 'all' | 'unread' | 'problem' | 'idea'
-const FILTERS: { id: Filter, label: string }[] = [
-  { id: 'all', label: 'Tous' },
-  { id: 'unread', label: 'Non lus' },
-  { id: 'problem', label: 'Problèmes' },
-  { id: 'idea', label: 'Idées' },
-]
-
-export function visibleMessages(messages: AdminFeedbackMessage[], filter: Filter): AdminFeedbackMessage[] {
-  if (filter === 'unread') return messages.filter(item => !item.read)
-  if (filter === 'all') return messages
-  return messages.filter(item => item.kind === filter)
-}
 
 export function FeedbackSection() {
   const { toast } = useToast()

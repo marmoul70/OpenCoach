@@ -282,3 +282,22 @@ def read_tcx_activity(content: bytes, provider_activity_id: str) -> FitActivity:
     creator = _descendant(root, "Creator")
     device = getattr(_descendant(creator, "Name"), "text", None) if creator is not None else None
     return _activity(_tcx_points(root), sport, provider_activity_id, device)
+
+
+def read_track_title(content: bytes) -> str | None:
+    """Nom inscrit dans un GPX (piste, sinon métadonnées), ou None."""
+
+    if b"<gpx" not in content[:4096].lower():
+        return None
+    try:
+        root = _root(content, "gpx")
+    except FitFileError:
+        return None
+    for parent in ("trk", "metadata"):
+        holder = _descendant(root, parent)
+        if holder is None:
+            continue
+        for child in holder:
+            if _local(child.tag) == "name" and (child.text or "").strip():
+                return child.text.strip()[:200]
+    return None

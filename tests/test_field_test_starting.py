@@ -125,3 +125,17 @@ def test_seuil_garde_un_seuil_1_mesure():
     profile = _empty_profile(max_heart_rate=190, threshold_heart_rate_1=148, zones={})
     update = profile_update(THRESHOLD_30, FieldTestResult(test=THRESHOLD_30, threshold_heart_rate=168), profile)
     assert update.threshold_heart_rate_1 is None
+
+
+def test_jamais_deux_tests_a_moins_de_dix_jours():
+    # Demi-Cooper fait samedi ; la semaine suivante est allégée : la règle
+    # habituelle proposait le seuil trois jours après.
+    saturday = MONDAY - timedelta(days=2)
+    suggestion = suggest_test(
+        today=saturday,
+        weeks=(_week(week_type="recovery"),),
+        last_vma_test=saturday,
+        last_threshold_test=None,
+        starting=StartingState(programme_start=MONDAY, runs_since_start=0),
+    )
+    assert suggestion is None or suggestion.day is None or suggestion.day >= saturday + timedelta(days=10)

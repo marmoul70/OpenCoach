@@ -139,10 +139,14 @@ def suggest_test(
     else:
         key, last = THRESHOLD_30, last_threshold_test
 
+    # Deux tests, quels qu'ils soient, toujours à 10 jours d'écart au moins
+    # (un seuil trois jours après un demi-Cooper ne serait pas fiable).
+    tests = [item for item in (last_vma_test, last_threshold_test) if item is not None]
+    spacing = max(tests) + timedelta(days=THRESHOLD_AFTER_VMA_DAYS) if tests else None
     for week in sorted(weeks, key=lambda item: item.week_start):
         if week.week_type not in LIGHT_WEEK_TYPES or week.phase in NO_TEST_PHASES:
             continue
-        chosen = _choose_day(week, today, race_dates, heavy_days)
+        chosen = _choose_day(week, today, race_dates, heavy_days, spacing)
         if chosen is None:
             continue
         test = field_test(key)

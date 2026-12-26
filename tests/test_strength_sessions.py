@@ -151,7 +151,7 @@ def test_page_renfo_historique_a_venir_regularite(setup):
     assert [e["name"] for e in done["exercises"]] == ["Squat gobelet", "Pompes"] and done["exercises"][0]["how"]
     assert done["warmup"] and done["session_id"] and done["minutes"] == 25
     assert data["history"][0]["session_id"] is None and data["history"][0]["minutes"] > 4
-    assert [item["title"] for item in data["upcoming"]] == ["Renfo 2"]
+    assert all(item["status"] in {"planned", "completed", "missed"} for item in data["week"])
     stats = data["stats"]
     assert stats["last_30_days"] == 3 and stats["last_done_on"] == today.isoformat()
     assert len(stats["weeks"]) == 8 and sum(week["count"] for week in stats["weeks"]) == 3
@@ -205,3 +205,42 @@ def test_poids_oublie_pour_un_autre_type(setup):
     weights = http.post("/api/equipment/gear", json={"category": "dumbbell", "name": "Haltères", "load_kg": 8}).json()
     moved = http.put(f"/api/equipment/gear/{weights['id']}", json={"category": "strength_band", "name": "Haltères"}).json()
     assert moved["load_kg"] is None
+
+
+def test_renfo_de_la_semaine(setup):
+    """Semaine en cours : à faire, faite avec la sortie de la montre, séance à la carte ; rien hors de la semaine."""
+
+    from datetime import date
+
+    from opencoach.database.models import Activity, StrengthLog, TrainingSession
+    from opencoach.services import strength_page
+
+    _, engine, profile_id = setup
+    wednesday = date(2027, 3, 10)
+    with Session(engine) as db:
+        activity_id = uuid4()
+        db.add(Activity(
+            id=activity_id, athlete_profile_id=profile_id, provider="coros", provider_activity_id="a1", name="Renfo montre",
+            sport_type="Strength", start_at=datetime(2027, 3, 8, 18, tzinfo=ZoneInfo("UTC")), moving_time_seconds=1860,
+            average_heart_rate=112.4, calories=210,
+        ))
+        for day, status, title, linked in (
+            (date(2027, 3, 8), "completed", "Renfo lundi", activity_id),
+            (date(2027, 3, 13), "planned", "Renfo samedi", None),
+            (date(2027, 3, 7), "completed", "Semaine d'avant", None),
+            (date(2027, 3, 11), "cancelled", "Annulée", None),
+        ):
+            db.add(TrainingSession(
+                athlete_profile_id=profile_id, date=day, type="strength", sport_type="strength", title=title,
+                description="", duration_minutes=25, status=status, activity_id=linked, planning_key="w",
+            ))
+        db.add(StrengthLog(athlete_profile_id=profile_id, done_on=date(2027, 3, 9), title="Bras à la carte", exercises=EXERCISES))
+        db.commit()
+        week = strength_page.overview(db, profile_id, wednesday)["week"]
+    assert [item["title"] for item in week] == ["Renfo lundi", "Bras à la carte", "Renfo samedi"]
+    assert [item["status"] for item in week] == ["completed", "completed", "planned"]
+    assert week[0]["activity"] == {
+        "provider": "coros", "provider_activity_id": "a1", "name": "Renfo montre", "minutes": 31,
+        "average_heart_rate": 112, "calories": 210,
+    }
+    assert week[1]["activity"] is None and week[1]["kind"] == "carte"

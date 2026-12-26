@@ -1,4 +1,4 @@
-/** Page Renfo : historique, séances à venir et régularité (`GET /api/coach/strength/overview`). */
+/** Page Renfo : historique, renfo de la semaine et régularité (`GET /api/coach/strength/overview`). */
 
 import type { StrengthExercise } from '../training/sessionGuidanceApi'
 
@@ -14,9 +14,25 @@ export interface StrengthDone {
   warmup: StrengthExercise[]
 }
 
+/** La sortie de la montre associée par l'athlète à une séance faite. */
+export interface WeekActivity {
+  provider: string
+  provider_activity_id: string
+  name: string
+  minutes: number | null
+  average_heart_rate: number | null
+  calories: number | null
+}
+
+/** Renfo de la semaine en cours : à faire, faite (sortie de la montre si associée) ou pas faite. */
+export interface StrengthWeekItem extends StrengthDone {
+  status: 'planned' | 'completed' | 'skipped' | 'missed'
+  activity: WeekActivity | null
+}
+
 export interface StrengthOverview {
   history: StrengthDone[]
-  upcoming: StrengthDone[]
+  week: StrengthWeekItem[]
   stats: {
     month: number
     last_30_days: number

@@ -16,6 +16,7 @@ import { openSessionPage } from '../training/sessionRoute'
 import { fetchStrengthOverview, type StrengthDone, type StrengthOverview } from './strengthPageApi'
 import { KIND_LABELS, byMonth, dayLabel, lastDays, musclesOf, sessionsWord } from './strengthPage'
 import { StrengthGearCard } from './StrengthGear'
+import { StrengthWeek } from './StrengthWeek'
 import { ExercisePeekButton } from '../library/exercises/ExercisePeek'
 
 const CARD = 'rounded-[18px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5'
@@ -183,19 +184,13 @@ export function StrengthPage() {
         <div className="space-y-3.5 lg:space-y-[18px]">
           <Hero overview={overview} onCreate={() => setCreating(true)} />
 
-          <section className={CARD} aria-label="Renfo à venir">
-            <CardTitle icon={<CalendarClock className="h-[18px] w-[18px]" />} title="À venir" note="14 prochains jours" />
-            {overview && overview.upcoming.length === 0 && <p className="text-[14px] text-[var(--oc-muted)]">Pas de renfo prévu au Plan ces deux prochaines semaines.</p>}
-            {overview && overview.upcoming.length > 0 && (
-              <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)]">
-                {overview.upcoming.map(item => (
-                  <li key={item.key} className="border-t border-[var(--oc-border)] first:border-t-0">
-                    <DoneRow item={item} onOpen={() => openSessionPage(item.session_id)} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <StrengthWeek
+            items={overview?.week ?? null}
+            today={today()}
+            cardClass={CARD}
+            title={note => <CardTitle icon={<CalendarClock className="h-[18px] w-[18px]" />} title="Cette semaine" note={note} />}
+            onOpenDone={setOpenedDone}
+          />
 
           <section className={CARD} aria-label="Historique">
             <CardTitle icon={<History className="h-[18px] w-[18px]" />} title="Historique" note={overview ? `${overview.history.length} ${sessionsWord(overview.history.length)} sur un an` : undefined} />

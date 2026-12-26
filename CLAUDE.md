@@ -1870,6 +1870,11 @@ bash ./scripts/maintenance/shellcheck.sh
    du Ressenti sur `CHECKIN_SYNCED_EVENT`. **Toute action qui change un compteur passe par `thenRefreshBadges`.** Volet « Plus » : tuiles de trois par ligne,
    icône au-dessus du nom (`MenuTile`), sans défilement sur un téléphone ; avatar de l'en-tête à 40 px centré comme la loupe et CoachIA. Bibliothèque :
    création de séances de renfo et « Mes séances » retirées (doublon de la page Renfo), lien vers la page Renfo (`StrengthPageLink`).
+242. ✅ « Cette semaine » sur la page Renfo (version 1.122.0, demande de l'athlète) : remplace « À venir ». `services/strength_page._week` (renfo du
+   lundi au dimanche, prévu, fait, pas fait ; séances à la carte terminées en guidé ; annulées écartées), `week` de `/api/coach/strength/overview`
+   avec la sortie associée (`_activity_item` : nom, durée en mouvement, FC moyenne, calories ; jamais d'association automatique). Écran
+   `strength/StrengthWeek.tsx`, règles pures `weekItems.ts` (« À faire », « Aujourd'hui », « Faite », « Pas faite » ; résumé = séries de la séance
+   guidée gardées sur l'appareil, sinon toutes les séries prévues, durée de la montre), « Partager l'image » (`ShareSummaryButton`).
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -13,12 +13,11 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from opencoach.database.models import StrengthLog, TrainingSession
+from opencoach.database.models import Activity, StrengthLog, TrainingSession
 from opencoach.planning.sessions.prescription.strength import StrengthExercise, parse_strength_exercises, strength_minutes
 
 HISTORY_DAYS = 365
 HISTORY_LIMIT = 120
-UPCOMING_DAYS = 14
 REGULARITY_WEEKS = 8
 
 
@@ -57,6 +56,60 @@ def _session_item(session: TrainingSession) -> dict:
     }
 
 
+def _activity_item(activity: Activity) -> dict:
+    """La sortie de la montre associée à une séance de renfo faite (jamais associée par OpenCoach)."""
+
+    seconds = activity.moving_time_seconds or activity.elapsed_time_seconds
+    return {
+        "provider": activity.provider,
+        "provider_activity_id": activity.provider_activity_id,
+        "name": activity.name,
+        "minutes": round(seconds / 60) if seconds else None,
+        "average_heart_rate": round(activity.average_heart_rate) if activity.average_heart_rate else None,
+        "calories": activity.calories,
+    }
+
+
+def _week(db: Session, athlete_profile_id: UUID, today: date) -> list[dict]:
+    """Renfo de la semaine en cours (lundi à dimanche) : à faire, faite (avec la sortie de la montre) ou pas faite."""
+
+    monday = today - timedelta(days=today.weekday())
+    sunday = monday + timedelta(days=6)
+    items = []
+    for session in db.scalars(select(TrainingSession).where(
+        TrainingSession.athlete_profile_id == athlete_profile_id,
+        TrainingSession.type.like("strength%"),
+        TrainingSession.status.in_(("planned", "completed", "skipped", "missed")),
+        TrainingSession.date >= monday,
+        TrainingSession.date <= sunday,
+    )):
+        activity = None
+        if session.status == "completed" and session.activity_id is not None:
+            found = db.get(Activity, session.activity_id)
+            if found is not None and found.athlete_profile_id == athlete_profile_id:
+                activity = _activity_item(found)
+        items.append({**_session_item(session), "status": session.status, "activity": activity})
+    for log in db.scalars(select(StrengthLog).where(
+        StrengthLog.athlete_profile_id == athlete_profile_id,
+        StrengthLog.done_on >= monday,
+        StrengthLog.done_on <= sunday,
+    )):
+        exercises = _log_exercises(log)
+        items.append({
+            "key": f"log:{log.id}",
+            "date": log.done_on.isoformat(),
+            "title": log.title,
+            "kind": "carte",
+            "session_id": None,
+            "minutes": round(strength_minutes(tuple(exercises))) if exercises else None,
+            "exercises": _dose(exercises),
+            "status": "completed",
+            "activity": None,
+        })
+    items.sort(key=lambda item: (item["date"], item["key"]))
+    return items
+
+
 def overview(db: Session, athlete_profile_id: UUID, today: date) -> dict:
     start = today - timedelta(days=HISTORY_DAYS)
     done_sessions = db.scalars(select(TrainingSession).where(
@@ -85,16 +138,7 @@ def overview(db: Session, athlete_profile_id: UUID, today: date) -> dict:
     history.sort(key=lambda item: (item["date"], item["key"]), reverse=True)
     history = history[:HISTORY_LIMIT]
 
-    upcoming = [
-        {**_session_item(session), "status": session.status}
-        for session in db.scalars(select(TrainingSession).where(
-            TrainingSession.athlete_profile_id == athlete_profile_id,
-            TrainingSession.type.like("strength%"),
-            TrainingSession.status == "planned",
-            TrainingSession.date >= today,
-            TrainingSession.date <= today + timedelta(days=UPCOMING_DAYS),
-        ).order_by(TrainingSession.date))
-    ]
+    week = _week(db, athlete_profile_id, today)
 
     days = [date.fromisoformat(item["date"]) for item in history]
     monday = today - timedelta(days=today.weekday())
@@ -107,7 +151,7 @@ def overview(db: Session, athlete_profile_id: UUID, today: date) -> dict:
         })
     return {
         "history": history,
-        "upcoming": upcoming,
+        "week": week,
         "stats": {
             "month": sum(1 for day in days if day.year == today.year and day.month == today.month),
             "last_30_days": sum(1 for day in days if day > today - timedelta(days=30)),

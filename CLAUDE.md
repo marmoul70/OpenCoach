@@ -1922,6 +1922,12 @@ bash ./scripts/maintenance/shellcheck.sh
    PC 1280 px, messages à l'écran masqués et carte du test retirée par `localStorage` ; cartes en résolution réduite (Navigation < 1,5 Mo).
    Tractions et tractions négatives dessinées de face (`PULL_UP_HANG`, `PULL_UP_TOP`, zones `LATS` dans `drawings.ts`), demande de l'athlète.
 
+250. ✅ Bouton « Remonter » et CoachIA dans le menu (version 1.125.0, demandes de l'athlète) : `components/ui/BackToTop.tsx` (règle `backToTop.ts` :
+   visible au-delà de 1,2 écran défilé), monté une fois dans `App.tsx`, au-dessus de la barre d'onglets sur téléphone, en bas à droite sur PC.
+   CoachIA : entrée `COACH_IA_ITEM` au-dessus de « Rechercher » dans le menu du PC (avec `--ia` seulement), bouton flottant retiré ; la bulle de
+   l'en-tête du téléphone reste. Bande claire en bas de Forme sous un panneau : le voile fixe d'un `SidePanel` posé dans la page mesurait 24 px de
+   moins que l'écran ; **`SidePanel` est rendu par un portail sur `document.body`** (`createPortal`), indépendant de la page qui l'ouvre.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

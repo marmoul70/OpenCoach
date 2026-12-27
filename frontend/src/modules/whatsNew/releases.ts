@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.125.0',
+    date: '2026-12-27',
+    title: 'Remonter d’un geste',
+    items: [
+      'Sur les pages longues, une flèche apparaît en bas à droite dès que tu descends : touche-la pour revenir en haut.',
+      'Sur ordinateur, CoachIA est dans le menu, juste au-dessus de « Rechercher ».',
+    ],
+  },
+  {
     version: '1.124.1',
     date: '2026-12-27',
     title: 'Les tractions vues de face',

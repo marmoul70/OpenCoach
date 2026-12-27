@@ -4,6 +4,8 @@ import {
   useState,
 } from 'react'
 
+import { createPortal } from 'react-dom'
+
 import type {
   ReactNode,
 } from 'react'
@@ -301,7 +303,9 @@ export function SidePanel({
   closeRef.current = requestClose
 
 
-  return (
+  // Rattaché à <body> : un ancêtre de la page ne doit pas raccourcir le voile
+  // (vu sur Forme : voile 24 px trop court, bande claire en bas de l'écran).
+  return createPortal(
     <div
       className="
         fixed
@@ -504,5 +508,5 @@ export function SidePanel({
         </div>
       </aside>
     </div>
-  )
+    , document.body)
 }

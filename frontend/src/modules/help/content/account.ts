@@ -319,7 +319,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     path: '/settings?section=coachia',
     intro: 'CoachIA est une discussion facultative avec Claude, l’IA d’Anthropic, branchée sur ton propre compte. Il connaît ton profil, ta forme, tes séances, tes sorties et tes courses, explique et conseille. Ton plan reste celui du coach d’OpenCoach.',
     see: [
-      ['Bouton « CoachIA »', 'En bas à droite de toutes les pages sur ordinateur ; sur téléphone, la bulle en haut, à côté de ta photo. Il ouvre la discussion dans un panneau.'],
+      ['Bouton « CoachIA »', 'Sur ordinateur, « CoachIA » en bas du menu, juste au-dessus de « Rechercher » ; sur téléphone, la bulle en haut, à côté de ta photo. Il ouvre la discussion dans un panneau.'],
       ['Page ouverte', 'Depuis une séance, une sortie ou une course, CoachIA sait de laquelle tu parles.'],
       ['« Demander à CoachIA »', 'Sous le débrief d’une séance, l’analyse d’une sortie, les conseils d’une séance à venir, le bilan de la semaine et sur la page d’une course : la question est déjà posée, dans une nouvelle conversation.'],
       ['Mémoire', 'Demande-lui de retenir quelque chose (« retiens que mon genou coince en descente ») : une carte « Retenir » s’affiche. Les notes validées lui sont rappelées à chaque conversation. Tu les relis, ajoutes ou effaces dans Réglages → CoachIA.'],

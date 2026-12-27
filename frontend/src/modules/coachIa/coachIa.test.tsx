@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ToastProvider } from '../../components/ui/ToastProvider'
 import { CoachIaSection } from '../settings/CoachIaSection'
 import { AskCoachIa } from './AskCoachIa'
-import { CoachIaLauncher } from './CoachIaLauncher'
+import { CoachIaHeaderButton, CoachIaLauncher } from './CoachIaLauncher'
 import { sendChatMessage, type CoachIaStatus, type Proposal } from './coachIaApi'
 import { ProposalCard } from './ProposalCard'
 import { hideActionCodes, limitsLabel, suggestions } from './chatText'
@@ -148,7 +148,7 @@ describe('bouton et réglages', () => {
 
   it('ouvre l’invitation à brancher son compte', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ ...installed, configured: false, provider: null, model: null }) }))
-    render(<CoachIaLauncher />)
+    render(<><CoachIaHeaderButton /><CoachIaLauncher /></>)
     fireEvent.click(await screen.findByRole('button', { name: 'Discuter avec CoachIA' }))
     expect(await screen.findByRole('button', { name: 'Brancher mon compte' })).toBeTruthy()
   })

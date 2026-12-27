@@ -1928,6 +1928,13 @@ bash ./scripts/maintenance/shellcheck.sh
    l'en-tête du téléphone reste. Bande claire en bas de Forme sous un panneau : le voile fixe d'un `SidePanel` posé dans la page mesurait 24 px de
    moins que l'écran ; **`SidePanel` est rendu par un portail sur `document.body`** (`createPortal`), indépendant de la page qui l'ouvre.
 
+251. ✅ Pastilles des sous-menus sur l'avatar (version 1.125.1, demande de l'athlète) : compteurs de l'Administration (messages, demandes d'invitation,
+   journal) partagés par `core/admin/useAdminCounts.ts` (relus sur `ADMIN_COUNTS_EVENT`, au retour sur l'app, toutes les 10 min) entre la page
+   Administration, le lien « Administration » du panneau du profil (pastille rouge) et la bulle de l'avatar (`avatarCount` = le plus grand des
+   notifications non lues et de ce qui attend l'admin : un message à lire est souvent aussi une notification, pas compté deux fois). **Toute pastille
+   rangée dans un sous-menu doit remonter sur l'avatar.** Journal : la collecte santé du matin signalait 9 fois « cookie de session Intervals.icu non
+   configuré » pour un compte Intervals sans cookie ; la relance des partenaires est facultative (l'import se fait quand même), plus signalée.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

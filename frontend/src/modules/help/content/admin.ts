@@ -17,6 +17,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
     see: [
       ['Le serveur', 'Son état en une phrase, la version en service et le disque, la mémoire et le processeur. « Détail » ouvre Santé du serveur.'],
       ['À traiter', 'Messages à lire, demandes d’invitation, problèmes du journal et contrôles à vérifier. « Rien » quand tout est à jour.'],
+      ['Pastilles', 'Messages, invitations et problèmes du journal en attente s’affichent aussi sur ta photo et sur « Administration » dans le panneau du profil : tu les vois sans ouvrir l’Administration.'],
       ['Les athlètes', 'Comptes actifs, venus cette semaine, montre reliée et jamais venus, puis la liste : dernière visite et montre reliée ou non. Une montre reliée qui ne se synchronise plus depuis 48 h passe en tête, en orange : l’athlète doit sans doute la relier de nouveau.'],
       ['Pastilles du menu', 'À côté de Messages, Invitations et Journal, le nombre de choses qui attendent.'],
     ],

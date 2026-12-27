@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.125.1',
+    date: '2026-12-27',
+    title: 'Rien ne t’échappe',
+    items: [
+      'Ce qui attend dans un sous-menu s’affiche aussi sur ta photo : tu le vois sans aller le chercher.',
+    ],
+  },
+  {
     version: '1.125.0',
     date: '2026-12-27',
     title: 'Remonter d’un geste',

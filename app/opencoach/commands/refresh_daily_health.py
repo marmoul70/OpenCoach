@@ -226,6 +226,10 @@ def _send_final_failure_notification(
     )
 
 
+class _NoPartnerSync(Exception):
+    """Relance des partenaires impossible sans cookie : rien à signaler."""
+
+
 def _sync_intervals(
     session,
     profile_id,
@@ -240,6 +244,10 @@ def _sync_intervals(
     )
 
     try:
+        # Facultatif : sans cookie de session, Intervals.icu n'est pas relancé
+        # et l'import se fait quand même. Ce n'est pas un problème à signaler.
+        if not getattr(client, "web_cookie", None):
+            raise _NoPartnerSync
         client.trigger_partner_sync()
 
         print(
@@ -250,6 +258,12 @@ def _sync_intervals(
 
         time.sleep(
             WAIT_SECONDS
+        )
+
+    except _NoPartnerSync:
+        print(
+            "[INFO] Pas de cookie Intervals.icu : "
+            "import sans relance des partenaires."
         )
 
     except Exception as exc:

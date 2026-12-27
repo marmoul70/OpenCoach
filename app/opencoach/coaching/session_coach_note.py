@@ -13,7 +13,7 @@ semaine. Règles pures et déterministes, aucun appel à un modèle de langage.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 from opencoach.coaching.repetition_paces import RepetitionReview
 from opencoach.coaching.training_effect import EffectReview
@@ -39,6 +39,11 @@ PROGRESS_PERCENT = 3
 # Sortie facile ou longue courue sous cette part de la durée prévue : écourtée.
 CUT_SHORT_SHARE = 0.75
 HALF_SHARE = 0.5
+# Plus longue que prévu : au-delà de 15 % et d'au moins 10 min.
+TOO_LONG_SHARE = 1.15
+TOO_LONG_MINUTES = 10
+# Plus longue sortie récente : regardée sur six semaines.
+LONGEST_WINDOW_DAYS = 42
 MAX_POINTS = 2
 
 DEMANDING_TYPES = frozenset({
@@ -91,6 +96,12 @@ class NoteFacts:
     effect: EffectReview | None = None
     aerobic_effect: float | None = None
     next_session: TrainingSession | None = None
+    # « recovery » pour une semaine allégée.
+    week_type: str | None = None
+    race_name: str | None = None
+    race_day: date | None = None
+    # Plus longue sortie à pied des six semaines d'avant, en minutes.
+    longest_recent_minutes: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,6 +113,22 @@ class _Point:
 
 def session_label(session_type: str | None) -> str:
     return LABELS.get(str(session_type or ""), "séance")
+
+
+def longest_recent_run_minutes(activity: Activity, recent: tuple[Activity, ...], *, before: date) -> float | None:
+    """Plus longue sortie à pied des six semaines avant la séance (hors celle-ci)."""
+
+    from opencoach.training.activity_segments import is_running_sport
+
+    start = before - timedelta(days=LONGEST_WINDOW_DAYS)
+    minutes = [
+        (item.moving_time_seconds or item.elapsed_time_seconds or 0) / 60
+        for item in recent
+        if item.id != activity.id
+        and is_running_sport(item.sport_type)
+        and start <= (item.start_at_local or item.start_at).date() < before
+    ]
+    return max(minutes, default=None) or None
 
 
 def build_coach_note(
@@ -134,7 +161,7 @@ def build_coach_note(
     )
     points = _unique(candidates)
 
-    headline = _headline(session, goal.goal_type, status, too_fast, reserve)
+    headline = _headline(session, goal.goal_type, status, too_fast, reserve, minutes)
     summary = _summary(session, goal.goal_type, status, minutes, reserve, facts)
     if summary is None and points:
         # Séance ratée ou en partie : la raison principale tient lieu de résumé.
@@ -177,6 +204,7 @@ def _headline(
     status: str,
     too_fast: bool,
     reserve: bool,
+    minutes: float = 0,
 ) -> str:
     label = session_label(session.type)
     if goal_type is GoalType.INTERVALS:
@@ -199,7 +227,22 @@ def _headline(
             if status == "missed"
             else "Séance faite, mais un peu trop appuyée pour une sortie facile."
         )
+    label = session_label(session.type)
+    if _cut_short(session, minutes):
+        return f"{label.capitalize()} faite, mais écourtée."
+    if _too_long(session, minutes):
+        return f"{label.capitalize()} faite, mais plus longue que prévu."
     return "Séance faite, pas tout à fait comme prévu."
+
+
+def _cut_short(session: TrainingSession, minutes: float) -> bool:
+    planned = session.duration_minutes or 0
+    return planned >= 20 and 0 < minutes < planned * CUT_SHORT_SHARE
+
+
+def _too_long(session: TrainingSession, minutes: float) -> bool:
+    planned = session.duration_minutes or 0
+    return planned >= 20 and minutes > planned * TOO_LONG_SHARE and minutes - planned >= TOO_LONG_MINUTES
 
 
 def _summary(
@@ -269,6 +312,40 @@ def _endurance_points(
                 "manque souvent, dis-le dans « Pas le temps de tout faire ? »."
             )
         points.append(_Point(8, text, "cut_short"))
+
+    if _too_long(session, minutes):
+        extra = round(minutes - planned)
+        if facts.week_type == "recovery":
+            text = (
+                f"{extra} min de plus que prévu, en semaine allégée : elle sert à encaisser le travail "
+                "des semaines d'avant. Même si tu te sens bien, garde la durée prévue : c'est là que tu progresses."
+            )
+        elif session.type == "long_endurance":
+            text = (
+                f"{extra} min de plus que prévu : la sortie longue progresse un peu à chaque semaine de "
+                "charge. L'allonger de toi-même ajoute de la fatigue sans te faire progresser plus vite."
+            )
+        else:
+            text = (
+                f"{extra} min de plus que prévu : rien de grave, mais ce temps en plus s'ajoute à la "
+                "fatigue de la semaine. Garde de la fraîcheur pour les séances clés."
+            )
+        points.append(_Point(8, text, "too_long"))
+
+    longest = facts.longest_recent_minutes
+    if (
+        session.type == "long_endurance"
+        and longest is not None
+        and minutes > longest + 5
+        and not _cut_short(session, minutes)
+    ):
+        text = "Ta plus longue sortie de ces six dernières semaines"
+        days = (facts.race_day - session.date).days if facts.race_day else None
+        if facts.race_name and days is not None and days > 0:
+            text += f" : c'est ce fond qui comptera sur {facts.race_name} (J-{days})."
+        else:
+            text += " : ton endurance de fond se construit."
+        points.append(_Point(7, text, "long_progress"))
 
     change = facts.efficiency_change
     if change is not None and easy:
@@ -436,6 +513,8 @@ def _next_step(
         parts.append("Repose-toi tant que la gêne est là.")
     elif following is not None:
         parts.append(_next_session_tip(session, following, costly, too_fast))
+    elif session.date.weekday() == 6:
+        parts.append("Ton programme de la semaine prochaine arrive ce soir, avec le bilan de la semaine.")
     elif facts.feel_level is not None and facts.feel_level >= 4:
         parts.append("Prends au moins une journée facile avant de repartir.")
     if not parts:

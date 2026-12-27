@@ -14,6 +14,7 @@ from opencoach.database.repositories import (
     SqlTrainingSessionRepository,
 )
 from opencoach.database.session import get_db
+from opencoach.services.week_shape import load_week_shape_note
 
 router = APIRouter(prefix="/api/coach", tags=["coach"])
 
@@ -27,6 +28,8 @@ class WeekProgressResponse(BaseModel):
     planned_minutes: int
     # Temps réel de toutes les sorties, séances en plus comprises.
     done_minutes: int
+    # « Comment j'ai construit ta semaine » quand des jours manquent.
+    shape_note: str | None = None
 
 
 @router.get("/weeks/{week_start}/progress", response_model=WeekProgressResponse)
@@ -57,4 +60,5 @@ def get_week_progress(
         done_minutes=round(
             sum(activity_minutes(item) for item in activities) + work.manual_minutes
         ),
+        shape_note=load_week_shape_note(db, athlete_profile_id, monday),
     )

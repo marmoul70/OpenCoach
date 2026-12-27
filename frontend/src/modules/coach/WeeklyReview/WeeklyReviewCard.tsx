@@ -100,6 +100,11 @@ export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
         <p className="text-[13px] font-semibold text-[var(--oc-muted)]">{review.nextLabel}</p>
         <p className="mt-0.5 text-[16px] font-bold text-[var(--oc-text)]">{review.nextTitle}</p>
         <p className="mt-1 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{review.nextText}</p>
+        {review.nextShapeNote && (
+          <p className="mt-2 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">
+            <span className="font-semibold text-[var(--oc-text)]">Comment j’ai construit ta semaine.</span> {review.nextShapeNote}
+          </p>
+        )}
         {review.nextSessions.length > 0 && (
           <ul className="mt-3 space-y-2">
             {review.nextSessions.map(item => (

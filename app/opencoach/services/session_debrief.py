@@ -26,6 +26,8 @@ from opencoach.coaching.session_debrief import (
 )
 from opencoach.database.models import (
     AthleteProfile,
+    Race,
+    WeeklyTrainingPlan,
     SessionExecutionAnalysis,
     TrainingSession as TrainingSessionModel,
 )
@@ -221,7 +223,29 @@ class SessionDebriefBuilder:
                 detail,
                 temperature_c=(self.weather or {}).get("temperature_c"),
             ),
+            week_type=self._week_type(session),
+            **self._next_race(session),
         )
+
+    def _week_type(self, session: TrainingSession) -> str | None:
+        monday = session.date - timedelta(days=session.date.weekday())
+        return self.db.scalar(select(WeeklyTrainingPlan.week_type).where(
+            WeeklyTrainingPlan.athlete_profile_id == self.athlete_profile_id,
+            WeeklyTrainingPlan.week_start == monday,
+        ))
+
+    def _next_race(self, session: TrainingSession) -> dict:
+        race = self.db.scalar(
+            select(Race)
+            .where(
+                Race.athlete_profile_id == self.athlete_profile_id,
+                Race.date > session.date,
+                Race.status == "planned",
+            )
+            .order_by(Race.date)
+            .limit(1)
+        )
+        return {"race_name": race.name, "race_day": race.date} if race is not None else {}
 
     def _previous_repetitions(
         self,

@@ -40,6 +40,8 @@ class WeeklyReviewResponse(BaseModel):
     next_label: str
     next_text: str
     next_sessions: list[NextWeekSessionResponse]
+    # « Comment j'ai construit ta semaine » quand des jours manquent.
+    next_shape_note: str | None = None
 
 
 @router.get("/weekly-review", response_model=WeeklyReviewResponse | None)
@@ -69,4 +71,5 @@ def get_weekly_review(
             NextWeekSessionResponse(day=s.day, weekday=s.weekday, text=s.text)
             for s in review.next_sessions
         ],
+        next_shape_note=review.next_shape_note,
     )

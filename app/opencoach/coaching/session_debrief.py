@@ -16,7 +16,7 @@ from statistics import median
 from opencoach.coaching.training_effect import EffectReview
 from opencoach.coaching.endurance import EnduranceOuting, compare_outing
 from opencoach.coaching.repetition_paces import RepetitionReview
-from opencoach.coaching.session_coach_note import NoteFacts, build_coach_note
+from opencoach.coaching.session_coach_note import NoteFacts, build_coach_note, longest_recent_run_minutes
 from opencoach.models import Activity, TrainingSession
 from opencoach.training.session_execution.goal_analysis.models import (
     GoalComplianceStatus,
@@ -117,6 +117,11 @@ class DebriefContext:
     # Effet mesuré par la montre, comparé au travail prévu.
     effect_review: EffectReview | None = None
     aerobic_effect: float | None = None
+    # Semaine du programme : « loading », « recovery »… (None si inconnue).
+    week_type: str | None = None
+    # Prochaine course prévue : nom et date.
+    race_name: str | None = None
+    race_day: date | None = None
 
 
 def build_session_debrief(
@@ -214,6 +219,12 @@ def build_session_debrief(
                     effect=context.effect_review,
                     aerobic_effect=context.aerobic_effect,
                     next_session=context.next_session,
+                    week_type=context.week_type,
+                    race_name=context.race_name,
+                    race_day=context.race_day,
+                    longest_recent_minutes=longest_recent_run_minutes(
+                        activity, context.recent_activities, before=session.date
+                    ),
                 ),
             ),
         ),

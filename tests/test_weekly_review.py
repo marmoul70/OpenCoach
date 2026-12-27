@@ -100,3 +100,48 @@ def test_sorties_ecourtees_signalees():
     )
     review = build_weekly_review(_inputs(sessions=sessions))
     assert any(point.title == "La durée des sorties." for point in review.work)
+
+
+def test_semaine_allegee_dite_comme_telle_et_reprise_annoncee():
+    review = build_weekly_review(_inputs(
+        plan=WeekPlan("build", 2, "recovery", 200),
+        next_plan=WeekPlan("build", 3, "loading", 205),
+    ))
+    assert review.summary.startswith("Semaine allégée bien passée")
+    assert "Semaine allégée" in review.chips
+    assert review.next_title == "On repart à la hausse"
+
+
+def test_durees_reelles_ecourtee_et_trop_longue():
+    sessions = (
+        WeekSession(date(2030, 3, 5), "aerobic_easy", "Endurance facile", 80, "completed", (), 43),
+        WeekSession(date(2030, 3, 10), "long_endurance", "Sortie longue", 100, "completed", (), 115),
+    )
+    review = build_weekly_review(_inputs(sessions=sessions))
+    assert review.headline == "Tout le programme est fait, mais une sortie a été écourtée."
+    point = next(p for p in review.work if p.title == "La durée des sorties.")
+    assert "Mardi, 43 min sur 1 h 20 prévues ; dimanche, 1 h 55 sur 1 h 40 prévues." in point.text
+
+
+def test_une_seule_sortie_facile_rapide_n_est_pas_une_habitude():
+    sessions = (
+        _session(5, "aerobic_easy", "Endurance facile", 45, tags=("easy_too_fast",)),
+        _session(7, "aerobic_easy", "Endurance facile", 45),
+        _session(10, "long_endurance", "Sortie longue", 120),
+    )
+    review = build_weekly_review(_inputs(sessions=sessions))
+    titles = [p.title for p in review.work]
+    assert "Tes sorties faciles." not in titles
+    assert "Une sortie facile." in titles
+
+
+def test_consigne_propre_au_type_de_seance():
+    review = build_weekly_review(_inputs(next_sessions=(
+        _session(12, "uphill_threshold", "Seuil en montée", 70, "planned"),
+    )))
+    assert "régularité des montées" in review.next_sessions[0].text
+
+
+def test_note_de_construction_reprise():
+    review = build_weekly_review(_inputs(next_shape_note="Le 1er janvier tombe…"))
+    assert review.next_shape_note == "Le 1er janvier tombe…"

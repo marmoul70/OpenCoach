@@ -164,7 +164,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Déplacer, inverser ou annuler',
         steps: [
           'Touche « Options », puis « Déplacer, inverser ou annuler ».',
-          'Regarde le pourcentage de chaque jour : il dit si la séance y est bien placée. L’étiquette montre ce qui est déjà prévu. Une sortie longue posée à moins de cinq jours d’une autre est signalée.',
+          'Regarde le pourcentage de chaque jour : il dit si la séance y est bien placée. L’étiquette montre ce qui est déjà prévu. Une sortie longue posée à moins de cinq jours d’une autre est signalée ; à partir de 50 ans, une séance dure posée à deux jours d’une autre aussi. Ce ne sont que des conseils : le jour reste proposé, c’est toi qui choisis.',
           'Choisis un jour libre, un échange avec une autre séance ou l’annulation, puis confirme.',
         ],
       },

@@ -2021,7 +2021,9 @@ bash ./scripts/maintenance/shellcheck.sh
    le lendemain d'une sortie longue ; séances clés placées d'abord ; une séance trop proche est échangée avec un footing bien placé, sinon posée un jour
    libre, sinon passée au seuil 1 `AEROBIC_ENDURANCE`, qui ne compte pas comme dur). `CurrentWeekCoachingInput.athlete_age` (rempli par
    `generation/context.py`), `_space_masters_hard_sessions` juste après `_protect_long_run_eve`. Volume inchangé. Saison de référence
-   `trail-42km-masters` (même saison, née en 1970). « Déplacer, inverser ou annuler » n'applique pas encore cette règle.
+   `trail-42km-masters` (même saison, née en 1970). « Déplacer, inverser ou annuler » (1.132.2, mode plan seulement, demande de l'athlète : **signaler,
+   jamais retirer**) : `build_plan_options(…, masters=)` → `_score_day` avertit et retire 15 points quand une autre séance dure est à 2 jours
+   (`HARD_GAP_DAYS - 1` ; la veille et le lendemain sont déjà signalés), l'âge lu par `services/session_change.py`.
    1.132.1 (relecture) : `race_specific` n'est guidé à l'allure que s'il a une cible `vma_percent` (`pace_guided` de `watch_guidance.py`, utilisé
    par le repère d'étape de la page et l'envoi COROS) : en trail, la séance spécifique affichait « allure » sans en avoir. 142 routes de lecture
    appelées sur copie : aucune erreur.

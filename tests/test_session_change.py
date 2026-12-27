@@ -60,7 +60,7 @@ class Env:
             return self.push_result
 
         monkeypatch.setattr(api, "push_training_session_to_coros", push)
-        athlete = Athlete()
+        self.athlete = athlete = Athlete()
         athlete.training.available_days = [0, 1, 2, 3, 4, 5, 6]
 
         class Profiles:
@@ -401,3 +401,21 @@ def test_plan_jamais_noel_ni_le_nouvel_an(env):
     dates = [item["date"] for item in plan_options(env, footing)]
     assert dates
     assert date(2026, 12, 25).isoformat() not in dates
+
+
+def test_plan_apres_50_ans_jour_trop_proche_signale_mais_propose(env):
+    seuil = env.add(1, title="Seuil")
+    env.add(4, "vo2max", "VMA")
+
+    jeune = {item["date"]: item for item in plan_options(env, seuil) if item["kind"] == "move"}
+    env.athlete.identity.birth_date = "1970-05-01"
+    senior = {item["date"]: item for item in plan_options(env, seuil) if item["kind"] == "move"}
+
+    mercredi = day(2).isoformat()
+    # Toujours proposé : l'athlète garde le choix, la note le guide.
+    assert mercredi in senior
+    assert any("72 h" in text for text in senior[mercredi]["warnings"])
+    assert senior[mercredi]["score"] < jeune[mercredi]["score"]
+    assert not any("72 h" in text for text in jeune[mercredi]["warnings"])
+    # Lundi, à quatre jours de la VMA : rien à signaler.
+    assert not any("72 h" in text for text in senior[day(0).isoformat()]["warnings"])

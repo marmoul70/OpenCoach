@@ -3,24 +3,42 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { DRAWN_EXERCISES, drawingFor } from './drawings'
 import { ExerciseDrawing } from './ExerciseDrawing'
-import { figureShapes, poseAt } from './figure'
+import { blend, figureShapes, motionAt } from './figure'
 
 describe('Dessins des exercices', () => {
   afterEach(cleanup)
 
   it('reste dans le cadre à tout moment du mouvement', () => {
+    const outside: string[] = []
     for (const name of DRAWN_EXERCISES) {
       const drawing = drawingFor(name)!
       const top = drawing.tall ? -44 : -14
       for (let time = 0; time < 7; time += 0.25) {
-        const shapes = figureShapes(drawing, drawing.poses.length > 1 ? poseAt(drawing.poses, time) : drawing.poses[0])
-        // L'ombre (ellipse) est bornée au cadre par le dessin lui-même.
-        const points = shapes.filter(shape => !shape.fill).flatMap(shape => (shape.d ?? '').split(/[ML]/).filter(Boolean).map(pair => pair.split(' ').map(Number)))
-        for (const [x, y] of points) {
-          expect(x > 2 && x < 208 && y > top && y < 146, `${name} à ${time} s : ${x}, ${y}`).toBe(true)
+        const shapes = figureShapes(drawing, drawing.poses.length > 1 ? motionAt(drawing.poses, time, drawing).pose : drawing.poses[0])
+        // L'ombre (ellipse) est bornée au cadre par le dessin lui-même ; d'une courbe, seul le point d'arrivée compte.
+        for (const shape of shapes) {
+          if (shape.shadow) continue
+          for (const command of (shape.d ?? '').match(/[MLQ][^MLQZ]*/g) ?? []) {
+            const numbers = command.slice(1).trim().split(/\s+/)
+            const x = Number(numbers[numbers.length - 2])
+            const y = Number(numbers[numbers.length - 1])
+            if (!(x > 2 && x < 208 && y > top && y < 146)) outside.push(`${name} à ${time} s : ${x}, ${y}`)
+          }
         }
       }
     }
+    expect(outside.slice(0, 5)).toEqual([])
+  })
+
+  it('fait tourner une main autour de l’épaule et soulève un pied qui avance', () => {
+    const standing = drawingFor('Squat au poids du corps')!.poses[0]
+    const down = { ...standing, a: [0, 40] as [number, number] }
+    const up = { ...standing, a: [0, -40] as [number, number] }
+    const half = blend(down, up, 0.5, { rel: true })
+    // En ligne droite, la main passerait par l'épaule ; en arc, elle reste à bout de bras.
+    expect(Math.hypot(half.a[0], half.a[1])).toBeGreaterThan(35)
+    const step = blend(standing, { ...standing, n: [standing.n[0] + 40, standing.n[1], standing.n[2]] }, 0.5)
+    expect(step.n[1]).toBeLessThan(standing.n[1] - 8)
   })
 
   it('reconnaît le libellé complet de la bibliothèque', () => {

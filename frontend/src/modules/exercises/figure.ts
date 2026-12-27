@@ -60,8 +60,10 @@ export interface Shape {
   color: string
   width?: number
   opacity?: number
-  /** Forme pleine sans contour (ombre au sol). */
+  /** Forme pleine sans contour (membres, buste, chaussures, ombre). */
   fill?: boolean
+  /** Ombre au sol (pas une partie du corps). */
+  shadow?: boolean
   /** Zone qui travaille : son intensité suit le mouvement. */
   hot?: boolean
 }
@@ -97,6 +99,44 @@ function joint(a: Point, b: Point, first: number, second: number, side: number):
   return [a[0] + (dx * along + dy * height) / real, a[1] + (dy * along - dx * height) / real]
 }
 
+/**
+ * Membre plein, plus large à une extrémité, avec un renflement (mollet, biceps) :
+ * `bulge` = [position le long du membre, demi-largeur devant, demi-largeur derrière].
+ * Bouts arrondis tracés en segments (pas d'arc) : le chemin reste en M, L, Q.
+ */
+function limb(a: Point, b: Point, wa: number, wb: number, bulge?: [number, number, number]): string {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const u: Point = length < 0.01 ? [0, -1] : [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
+  const n: Point = [-u[1], u[0]]
+  const at = (p: Point, along: number, side: number): Point => [p[0] + u[0] * along + n[0] * side, p[1] + u[1] * along + n[1] * side]
+  const f = (p: Point) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`
+  const cap = (center: Point, radius: number, forward: number): string => {
+    const parts: string[] = []
+    for (let i = 1; i < 6; i += 1) {
+      const angle = (Math.PI * i) / 6
+      // De +n vers -n en passant par l'avant (forward = 1) ou l'arrière (-1).
+      parts.push(f(at(center, forward * radius * Math.sin(angle), forward * radius * Math.cos(angle))))
+    }
+    return parts.map(point => `L${point}`).join('')
+  }
+  const side = (sign: number, half: number) => {
+    if (!bulge) return null
+    const mid = between(a, b, bulge[0])
+    // Point de contrôle : la courbe passe à peu près par la demi-largeur voulue.
+    const control = 2 * half - ((wa + wb) / 4)
+    return at(mid, 0, sign * control)
+  }
+  const plus = side(1, bulge?.[1] ?? 0)
+  const minus = side(-1, bulge?.[2] ?? 0)
+  return `M${f(at(a, 0, wa / 2))}`
+    + (plus ? `Q${f(plus)} ${f(at(b, 0, wb / 2))}` : `L${f(at(b, 0, wb / 2))}`)
+    + cap(b, wb / 2, 1)
+    + `L${f(at(b, 0, -wb / 2))}`
+    + (minus ? `Q${f(minus)} ${f(at(a, 0, -wa / 2))}` : `L${f(at(a, 0, -wa / 2))}`)
+    + cap(a, wa / 2, -1).split('L').filter(Boolean).reverse().map(point => `L${point}`).join('')
+    + 'Z'
+}
+
 /** Corps aligné des épaules aux chevilles (planches, pompes). */
 export function aligned(shoulder: Point, ankle: Point): Pick<Pose, 'h' | 't'> {
   const length = Math.hypot(shoulder[0] - ankle[0], shoulder[1] - ankle[1])
@@ -110,20 +150,77 @@ export function fromShoulder(shoulder: Point, t: number): Pick<Pose, 'h' | 't'> 
   return { h: [shoulder[0] - TORSO * Math.sin(rad(t)), shoulder[1] + TORSO * Math.cos(rad(t))], t }
 }
 
-export function blend(from: Pose, to: Pose, t: number): Pose {
+/** Main relative à l'épaule : elle tourne autour (angle et distance), au lieu d'aller en ligne droite. */
+function turnOf(a: Point, b: Point, front: boolean): number {
+  const from = Math.atan2(a[1], a[0])
+  let turn = Math.atan2(b[1], b[0]) - from
+  if (turn > Math.PI) turn -= 2 * Math.PI
+  if (turn < -Math.PI) turn += 2 * Math.PI
+  // De profil, un grand geste (bras qui passent du bas au-dessus de la tête) passe par l'avant.
+  if (!front && Math.abs(turn) > 2.4) {
+    const viaFront = (angle: number) => Math.cos(angle) > 0
+    const mid = from + turn / 2
+    if (!viaFront(mid)) turn = turn > 0 ? turn - 2 * Math.PI : turn + 2 * Math.PI
+  }
+  return turn
+}
+
+function arc(a: Point, b: Point, t: number, turn: number): Point {
+  const ra = Math.hypot(a[0], a[1])
+  const rb = Math.hypot(b[0], b[1])
+  if (ra < 4 || rb < 4) return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+  const from = Math.atan2(a[1], a[0])
+  const angle = from + turn * t
+  const radius = ra + (rb - ra) * t
+  return [radius * Math.cos(angle), radius * Math.sin(angle)]
+}
+
+/** Pied posé qui change de place : il se soulève en chemin (un pas), au lieu de glisser au sol. */
+function step(a: Foot, b: Foot, t: number): Foot {
+  const foot = a.map((value, index) => value + (b[index] - value) * t) as Foot
+  const onGround = a[1] > GROUND - 12 && b[1] > GROUND - 12
+  const distance = Math.abs(b[0] - a[0])
+  if (onGround && distance > 8) foot[1] -= Math.sin(Math.PI * t) * Math.min(14, distance * 0.3)
+  return foot
+}
+
+export function blend(from: Pose, to: Pose, t: number, { rel = false, front = false }: { rel?: boolean; front?: boolean } = {}): Pose {
   const mix = (a: number[], b: number[]) => a.map((value, index) => value + (b[index] - value) * t)
   const pose = { ...from }
-  for (const key of ['h', 'n', 'f', 'a', 'b', 'kn', 'kf'] as const) {
+  for (const key of ['h', 'kn', 'kf'] as const) {
     const a = from[key]
     const b = to[key]
     if (a && b) (pose as Record<string, unknown>)[key] = mix(a, b)
   }
+  pose.n = step(from.n, to.n, t)
+  pose.f = step(from.f, to.f, t)
+  if (rel) {
+    // De profil, deux bras qui font le même geste tournent dans le même sens (sinon l'un passe devant,
+    // l'autre derrière) ; un balancier (course, bâtons, fentes) garde des sens opposés.
+    const turnA = turnOf(from.a, to.a, front)
+    const turnB = turnOf(from.b, to.b, front)
+    const together = Math.hypot(from.a[0] - from.b[0], from.a[1] - from.b[1]) < 12 && Math.hypot(to.a[0] - to.b[0], to.a[1] - to.b[1]) < 12
+    const same = !front && together && Math.sign(turnA) !== Math.sign(turnB)
+      ? turnB - Math.sign(turnB) * 2 * Math.PI
+      : turnB
+    pose.a = arc(from.a, to.a, t, turnA)
+    pose.b = arc(from.b, to.b, t, Math.abs(same) < 2 * Math.PI ? same : turnB)
+  } else {
+    pose.a = mix(from.a, to.a) as Point
+    pose.b = mix(from.b, to.b) as Point
+  }
   pose.t = from.t + (to.t - from.t) * t
-  pose.hd = from.hd + (to.hd - from.hd) * t
+  // La tête suit le buste avec un léger retard, comme dans un vrai geste.
+  const late = ease(Math.min(1, Math.max(0, (t - 0.1) / 0.9)))
+  pose.hd = from.hd + (to.hd - from.hd) * (t <= 0 || t >= 1 ? t : 0.65 * t + 0.35 * late)
+  if (from.tl !== undefined || to.tl !== undefined) pose.tl = (from.tl ?? TORSO) + ((to.tl ?? TORSO) - (from.tl ?? TORSO)) * t
   return pose
 }
 
 const MOVE = 1.15
+/** On descend en retenant (plus lent), on remonte plus franchement : le tempo d'un vrai squat ou d'une pompe. */
+const DOWN = 1.2
+const UP = 0.85
 /** Arrêt sur la position de départ, et un peu plus long sur la position d'effort. */
 const HOLD = 0.4
 const HOLD_EFFORT = 0.7
@@ -136,27 +233,31 @@ export function poseAt(poses: Pose[], seconds: number): Pose {
   return motionAt(poses, seconds).pose
 }
 
-export function motionAt(poses: Pose[], seconds: number): Motion {
+export function motionAt(poses: Pose[], seconds: number, drawing?: Pick<Drawing, 'rel' | 'view'>): Motion {
   if (poses.length < 2) return { pose: poses[0], progress: 1, forward: true, moving: false }
   const path = [...poses, ...poses.slice(1, -1).reverse()]
   const last = poses.length - 1
   // Durée de chaque étape : arrêt sur la pose de départ de l'étape, puis le geste.
   const holds = path.map((_, index) => (index === last ? HOLD_EFFORT : HOLD))
-  const total = holds.reduce((sum, hold) => sum + hold + MOVE, 0)
+  const moves = path.map((pose, index) => {
+    const drop = path[(index + 1) % path.length].h[1] - pose.h[1]
+    return MOVE * (drop > 6 ? DOWN : drop < -6 ? UP : 1)
+  })
+  const total = holds.reduce((sum, hold, index) => sum + hold + moves[index], 0)
   let time = seconds % total
   let index = 0
-  while (index < path.length - 1 && time >= holds[index] + MOVE) {
-    time -= holds[index] + MOVE
+  while (index < path.length - 1 && time >= holds[index] + moves[index]) {
+    time -= holds[index] + moves[index]
     index += 1
   }
-  const t = Math.min(1, Math.max(0, (time - holds[index]) / MOVE))
+  const t = Math.min(1, Math.max(0, (time - holds[index]) / moves[index]))
   const eased = ease(t)
   const forward = index < last
   // Rang dans la liste des poses : 0 … last à l'aller, last … 0 au retour.
   const from = forward ? index : path.length - index
   const to = forward ? from + 1 : from - 1
   return {
-    pose: blend(path[index], path[(index + 1) % path.length], eased),
+    pose: blend(path[index], path[(index + 1) % path.length], eased, { rel: drawing?.rel, front: drawing?.view === 'front' }),
     progress: (from + (to - from) * eased) / last,
     forward,
     moving: t > 0 && t < 1,
@@ -189,28 +290,47 @@ export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0 }: { bre
   ]
 
   const line = (color: string, width: number, ...points: Point[]): Shape => ({ d: path(...points), color, width })
-  const leg = (i: 0 | 1): Shape[] => {
-    const far = i === 1 && !front ? '-far' : ''
+  const solid = (color: string, d: string): Shape => ({ d, color, fill: true })
+  const shoe = (i: 0 | 1, color: string): Shape => {
     const foot = i === 0 ? pose.n : pose.f
     const angle = rad(foot[2])
-    const sole = (length: number): Point => [
-      ankles[i][0] + length * Math.cos(angle) - 2 * Math.sin(angle),
-      ankles[i][1] + length * Math.sin(angle) + 2 * Math.cos(angle),
-    ]
+    const c = Math.cos(angle)
+    const s = Math.sin(angle)
+    const at = (x: number, y: number): Point => [ankles[i][0] + x * c - y * s, ankles[i][1] + x * s + y * c]
+    // Basket de profil : talon arrondi, empeigne qui descend vers la pointe ; de face, plus courte.
+    const points: Point[] = front
+      ? [at(-2.5, -1.5), at(3, -2.5), at(6.5, 0), at(6.5, 3.2), at(-2.5, 3.2), at(-3.5, 1)]
+      : [at(-4.5, -2.5), at(1, -3.5), at(6, -2), at(11, 0.5), at(12, 2.5), at(11, 4), at(-4, 4), at(-5.5, 1.5)]
+    return solid(color, `${path(...points)}Z`)
+  }
+  const leg = (i: 0 | 1): Shape[] => {
+    const far = i === 1 && !front ? '-far' : ''
     const hem = between(hips[i], knees[i], 0.55)
+    // Mollet derrière la jambe : de profil, du côté opposé à la pointe du pied.
+    const foot = i === 0 ? pose.n : pose.f
+    const toes: Point = [Math.cos(rad(foot[2])), Math.sin(rad(foot[2]))]
+    const shin: Point = [ankles[i][0] - knees[i][0], ankles[i][1] - knees[i][1]]
+    const calfSide = front ? 0 : (shin[0] * toes[1] - shin[1] * toes[0]) > 0 ? -1 : 1
+    const calf: [number, number, number] = front
+      ? [0.3, 5.8, 5.8]
+      : calfSide > 0 ? [0.32, 6.6, 5] : [0.32, 5, 6.6]
     return [
-      line(`skin${far}`, 10, knees[i], ankles[i]),
-      line(`skin${far}`, 12, hem, knees[i]),
-      line(`short${far}`, 15, hips[i], hem),
-      line('shoe', 8, sole(front ? -1 : -3), sole(front ? 5 : 10)),
+      solid(`skin${far}`, limb(knees[i], ankles[i], 9.5, 6, calf)),
+      solid(`skin${far}`, limb(hem, knees[i], 12.5, 10)),
+      solid(`short${far}`, limb(hips[i], hem, 15, 13.5)),
+      shoe(i, 'shoe'),
     ]
   }
   const arm = (i: 0 | 1): Shape[] => {
     const far = i === 1 && !front ? '-far' : ''
+    const fore: Point = [hands[i][0] - elbows[i][0], hands[i][1] - elbows[i][1]]
+    const length = Math.hypot(fore[0], fore[1]) || 1
+    const fist: Point = [hands[i][0] + (fore[0] / length) * 3.5, hands[i][1] + (fore[1] / length) * 3.5]
     return [
-      line(`skin${far}`, 7, elbows[i], hands[i]),
-      line(`skin${far}`, 8, shoulders[i], elbows[i]),
-      line(`shirt${far}`, 10, shoulders[i], between(shoulders[i], elbows[i], 0.5)),
+      solid(`skin${far}`, limb(elbows[i], hands[i], 7.5, 5.2, [0.3, 4.4, 4.2])),
+      solid(`skin${far}`, limb(hands[i], fist, 6.2, 6.6)),
+      solid(`skin${far}`, limb(shoulders[i], elbows[i], 8.6, 7.2, [0.42, 5, 4.6])),
+      solid(`shirt${far}`, limb(shoulders[i], between(shoulders[i], elbows[i], 0.5), 11, 9.6)),
     ]
   }
   const turn = (x: number, y: number): Point => {
@@ -287,16 +407,23 @@ export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0 }: { bre
     const rx = Math.max(10, ((right - left) / 2) * shrink)
     const ry = 3.5 * shrink
     const cx = (left + right) / 2
-    shadows.push({ d: `M${(cx - rx).toFixed(1)} ${GROUND + 1}a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(-2 * rx).toFixed(1)} 0z`, color: 'prop', fill: true, opacity: 0.55 * shrink })
+    shadows.push({ d: `M${(cx - rx).toFixed(1)} ${GROUND + 1}a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(2 * rx).toFixed(1)} 0a${rx.toFixed(1)} ${ry.toFixed(1)} 0 1 0 ${(-2 * rx).toFixed(1)} 0z`, color: 'prop', fill: true, shadow: true, opacity: 0.55 * shrink })
   }
 
+  // Buste : en V de face ; de profil, poitrine bombée devant et dos légèrement arrondi.
   const trunk = front
-    ? [line('shirt', 20, between(shoulders[0], shoulders[1], 0.25), between(shoulders[0], shoulders[1], 0.75)), line('shirt', 25, between(hip, shoulder, 0.2), between(hip, shoulder, 0.78))]
-    : [line('shirt', 17, between(hip, shoulder, 0.12), between(hip, shoulder, 0.9))]
-  const neck = line('skin', 7, shoulder, between(shoulder, head, 0.6))
+    ? [
+        line('shirt', 20, between(shoulders[0], shoulders[1], 0.25), between(shoulders[0], shoulders[1], 0.75)),
+        solid('shirt', limb(between(hip, shoulder, 0.08), between(hip, shoulder, 0.8), 23, 30)),
+      ]
+    : [solid('shirt', limb(between(hip, shoulder, 0.06), between(hip, shoulder, 0.92), 16, 15, [0.66, 10.2, 8.6]))]
+  const neck = solid('skin', limb(shoulder, between(shoulder, head, 0.62), 7.4, 6.6))
+  const pelvis = front
+    ? solid('short', limb(between(hips[0], hip, 0.2), between(hips[1], hip, 0.2), 15, 15))
+    : solid('short', limb(hip, between(hip, shoulder, 0.12), 15.5, 15.5))
   return front
-    ? [...shadows, neck, ...leg(1), ...leg(0), ...trunk, ...headShapes, ...zones, ...bands, ...arm(1), ...arm(0), ...armZones, ...loads]
-    : [...shadows, ...arm(1), ...leg(1), neck, ...trunk, ...leg(0), ...headShapes, ...zones, ...bands, ...arm(0), ...armZones, ...loads]
+    ? [...shadows, neck, ...leg(1), ...leg(0), pelvis, ...trunk, ...headShapes, ...zones, ...bands, ...arm(1), ...arm(0), ...armZones, ...loads]
+    : [...shadows, ...arm(1), ...leg(1), neck, pelvis, ...trunk, ...leg(0), ...headShapes, ...zones, ...bands, ...arm(0), ...armZones, ...loads]
 }
 
 export function arrowPath([x1, y1, x2, y2]: [number, number, number, number]): string {

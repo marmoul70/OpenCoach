@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.124.0',
+    date: '2026-12-27',
+    title: 'Des exercices plus vivants',
+    items: [
+      'Les personnages des exercices ont de vrais membres, des mains et des chaussures, et bougent plus naturellement : bras qui tournent, pied qui se soulève, descente plus lente que la montée.',
+    ],
+  },
+  {
     version: '1.123.0',
     date: '2026-12-27',
     title: 'Ta montre et ton plan restent d’accord',

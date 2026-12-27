@@ -6,6 +6,11 @@ OpenCoach prépare mes semaines d'entraînement, suit ma forme, analyse mes sort
 
 **[📖 Guide d'installation](docs/INSTALLATION_help.md)**
 
+> [!NOTE]
+> **J'ouvre mon serveur à quelques coureurs qui veulent essayer OpenCoach.**
+> Rien à installer : va sur **[opencoach.homecronos.ovh](https://opencoach.homecronos.ovh)**, touche « Demander une invitation » sur la page de connexion, puis laisse ton prénom, ton nom et ton e-mail. Tu recevras une invitation par e-mail dès que je l'aurai validée.
+> C'est gratuit, sans publicité, et tes données ne sont ni vendues ni transmises. Les places sont limitées : c'est mon serveur personnel.
+
 <p align="center">
   <img src="docs/captures/aujourdhui.png" width="32%" alt="Aujourd'hui : forme du jour et séance prévue">
   <img src="docs/captures/plan.png" width="32%" alt="Plan : la semaine, jour par jour">

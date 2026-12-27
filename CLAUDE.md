@@ -1908,6 +1908,13 @@ bash ./scripts/maintenance/shellcheck.sh
    titre d'abord, les 177 sorties existantes sont renommées à la synchro suivante depuis les relevés gardés (sauf nom choisi par l'athlète).
    `querySportRecords` rend 20 sorties par défaut (`limit`) : la synchro en demande 100 par fenêtre de 7 jours. Alerte « Données de la nuit absentes » :
    l'app COROS n'est citée que si COROS est relié (`providers`), et renvoie vers Forme.
+248. ✅ Dessins d'exercices plus réels (version 1.124.0, demande de l'athlète). `figure.ts` : membres pleins effilés (`limb` : cuisse, mollet et biceps
+   renflés, bouts arrondis tracés en segments, chemins en M, L, Q seulement), mains, baskets dessinées, buste bombé de profil et en V de face, bassin
+   (`pelvis`) qui relie les jambes ; `Shape.shadow` distingue l'ombre des formes pleines du corps. Mouvement (`blend`) : main relative à l'épaule qui
+   tourne autour (`arc`, `turnOf` : par l'avant pour un grand geste de profil, même sens pour deux bras qui font le même geste, sens opposés pour un
+   balancier), pied posé qui se soulève en avançant (`step`), tête en léger retard, descente plus lente que la remontée (`DOWN`, `UP` de `motionAt`,
+   qui reçoit le dessin). Le test du cadre vérifie le contour entier (une seule vérification à la fin, sinon trop lent). Coude posé au sol des
+   exercices couchés sur le côté rectifié. README : encart d'invitation à essayer le serveur.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

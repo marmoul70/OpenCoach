@@ -24,6 +24,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Les 7 jours', 'Sur téléphone, chaque bloc a la couleur de l’intensité du jour : coché quand c’est fait, croix si c’est manqué. Touche un jour pour voir ses séances ou en ajouter une. Sur PC, les 7 jours sont côte à côte.'],
       ['Faite, À faire, Manquée, Annulée', 'L’état de chaque séance. « En plus » : une sortie hors du programme.'],
       ['Souplesse', 'Sous le jour conseillé, facultative : elle ne compte ni dans la charge ni dans les séances.'],
+      ['Renfo en option', 'Le programme garde une séance de renfo par semaine ; le coach en propose une seconde de 20 min (haut du corps et tronc si le renfo du programme travaille les jambes), un jour calme, au moins deux jours après ou avant l’autre renfo, jamais un jour de grosse séance ni la veille. « Ajouter au Plan » la pose en séance en plus (hors charge), « Pas cette semaine » la range. Ignorée, rien n’est compté.'],
       ['Petit nuage', 'Nuage bleu coché : la séance est déjà sur ta montre COROS ou dans ton calendrier Intervals.icu. Nuage gris clair : pas encore envoyée.'],
       ['Le mot du coach', 'Touche la ligne pour tout lire : la séance clé de la semaine, la sortie longue et la place des autres sports.'],
       ['Absences prévues', 'Tes vacances, déplacements ou jours de travail chargés à venir. Touche une absence pour la modifier ou la supprimer.'],
@@ -252,10 +253,11 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     group,
     icon: PersonStanding,
     path: '/library',
-    intro: 'Quatre séances d’étirements de 5 à 10 minutes environ, sans matériel. Le coach en propose une ou deux par semaine, les jours sans séance ou de footing facile.',
+    intro: 'Cinq séances d’étirements de 5 à 10 minutes environ, sans matériel. Le coach en propose une ou deux par semaine, les jours sans séance ou de footing facile.',
     see: [
       ['Ligne « Souplesse »', 'Sous le jour concerné dans le Plan, et sous la séance du jour sur Aujourd’hui.'],
-      ['Jambes, Hanches et dos, Corps entier', 'Elles tournent d’une fois à l’autre.'],
+      ['Souplesse et équilibre', 'Étirements doux puis trois exercices d’équilibre faciles, pieds nus (équilibre sur une jambe, montée sur pointe, marche funambule) : proposée chaque semaine, pour des chevilles qui encaissent mieux.'],
+      ['Jambes, Hanches et dos, Corps entier', 'Elles tournent d’une fois à l’autre, à côté de « Souplesse et équilibre ».'],
       ['Détente', 'La plus douce, proposée le lendemain d’une sortie longue.'],
     ],
     guides: [
@@ -421,6 +423,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['La composer moi-même', 'Donne un nom, « Ajouter un exercice » (recherche, muscle, « Avec mon matériel »), puis règle les séries (− / +) et les répétitions : « 12 », « 30 s » (le chrono se lance) ou « 10 par jambe ». Les flèches changent l’ordre, la corbeille retire. La durée estimée suit le circuit : 15 s de transition entre deux exercices, 1 min 30 entre deux tours. Une séance créée par le coach se modifie de la même façon (« Modifier »).'],
       ['Ton matériel', 'Ton matériel de renfo en service. « Ajouter du matériel » : type, nom, et si tu veux le prix et la date d’achat ; l’objet rejoint ta page Matériel (groupe Renfo) et sert au coach, le prix va dans ton Budget. Note le poids de tes haltères et kettlebells et la résistance de tes élastiques : le coach écrit lequel prendre dans chaque exercice (« 3 × 6 · avec les haltères de 12 kg »). Touche un objet pour changer son nom, son poids ou sa résistance, ou le ranger ; « Poids ? » ou « Résistance ? » signale ce qui manque.'],
       ['Mes séances', 'Tes séances gardées : touche-en une pour la relancer, ou « Options » pour la modifier, l’ajouter au Plan ou la supprimer. « Séances toutes prêtes » mène à la musculation et au HIIT de la Bibliothèque.'],
+      ['Renfo en option', 'Quand le coach propose une seconde séance de 20 min cette semaine, la carte apparaît ici comme dans le Plan : « Ajouter au Plan » ou « Pas cette semaine ». Facultative : ignorée, elle ne compte nulle part.'],
     ],
     tips: [
       'Une séance à la carte compte dans l’historique seulement une fois terminée en séance guidée. Elle reste hors charge et hors programme.',

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { ToastProvider } from '../../components/ui/ToastProvider'
 import { StrengthPage } from './StrengthPage'
 
 const OVERVIEW = {
@@ -36,7 +37,7 @@ describe('StrengthPage', () => {
 
   it('montre le mois, l’historique et les séances à venir', async () => {
     mockFetch()
-    render(<StrengthPage />)
+    render(<ToastProvider><StrengthPage /></ToastProvider>)
     expect(await screen.findByText('Jambes à la carte')).toBeTruthy()
     expect(screen.getByText('Renfo du dimanche')).toBeTruthy()
     expect(screen.getByText('À faire')).toBeTruthy()
@@ -51,7 +52,7 @@ describe('StrengthPage', () => {
 
   it('ouvre le détail d’une séance faite', async () => {
     mockFetch()
-    render(<StrengthPage />)
+    render(<ToastProvider><StrengthPage /></ToastProvider>)
     fireEvent.click(await screen.findByText('Jambes à la carte'))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Refaire en séance guidée' })).toBeTruthy())
     expect(screen.getByText('3 × 10')).toBeTruthy()
@@ -59,7 +60,7 @@ describe('StrengthPage', () => {
 
   it('ajoute du matériel avec son prix : Matériel et Budget', async () => {
     const fetchMock = mockFetch()
-    render(<StrengthPage />)
+    render(<ToastProvider><StrengthPage /></ToastProvider>)
     expect(await screen.findByText('Haltères 2 × 5 kg')).toBeTruthy()
     expect(screen.getByText('5 kg')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter du matériel' }))
@@ -76,7 +77,7 @@ describe('StrengthPage', () => {
 
   it('modifie le poids d’un objet depuis la page Renfo, sans effacer le reste', async () => {
     const fetchMock = mockFetch()
-    render(<StrengthPage />)
+    render(<ToastProvider><StrengthPage /></ToastProvider>)
     fireEvent.click(await screen.findByRole('button', { name: /Haltères 2 × 5 kg/ }))
     const weight = await screen.findByRole('textbox', { name: /Poids/ })
     expect((weight as HTMLInputElement).value).toBe('5')

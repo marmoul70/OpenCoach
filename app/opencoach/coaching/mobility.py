@@ -134,6 +134,29 @@ _ANKLE = Stretch(
 )
 
 
+# Équilibre facile (repris par la proprioception) : sans coussin ni saut.
+BALANCE = Stretch(
+    "Équilibre sur une jambe", 30,
+    "Pieds nus, debout sur une jambe, genou d'appui très légèrement fléchi, regard fixé sur un point devant toi. "
+    "Les orteils s'étalent au sol et la cheville corrige toute seule.",
+    "verrouiller le genou ou poser l'autre pied dès que ça bouge : laisse la cheville travailler.",
+    "jambe", 2,
+)
+TOE_RAISE = Stretch(
+    "Montée sur pointe, une jambe", 30,
+    "Sur une jambe, monte lentement sur la pointe du pied, tiens une seconde, redescends en trois secondes. "
+    "Un doigt contre un mur si besoin, juste pour l'équilibre.",
+    "laisser la cheville partir vers l'extérieur : le poids reste sur le gros orteil.",
+    "jambe",
+)
+TIGHTROPE = Stretch(
+    "Marche funambule", 40,
+    "Marche lentement sur une ligne droite, le talon du pied avant collé aux orteils du pied arrière, bras ouverts. "
+    "Fais demi-tour au bout et reviens.",
+    "regarder tes pieds : regarde loin devant.",
+)
+
+
 def _twice(stretch: Stretch) -> Stretch:
     return Stretch(stretch.name, stretch.seconds, stretch.how, stretch.avoid, stretch.sides, 2)
 
@@ -155,13 +178,19 @@ ROUTINES: tuple[MobilityRoutine, ...] = (
         (_CALF, _HAMSTRING, _HIP_FLEXOR, _GLUTE, _SIDE, _CHEST, _CHILD),
     ),
     MobilityRoutine(
+        "balance", "Souplesse et équilibre",
+        "Étirements doux et équilibre facile, pieds nus : des chevilles qui encaissent mieux les sentiers.",
+        (_CALF, _HAMSTRING, _HIP_FLEXOR, BALANCE, TOE_RAISE, TIGHTROPE),
+    ),
+    MobilityRoutine(
         "evening", "Détente",
         "Court et très doux, pour relâcher après une grosse journée.",
         (_GLUTE, _TWIST, _CHILD, _LEGS_UP),
     ),
 )
 _BY_KEY = {routine.key: routine for routine in ROUTINES}
-_ROTATION = ("legs", "hips", "full")
+# « Souplesse et équilibre » revient chaque semaine, les autres tournent.
+_ROTATION = ("balance", "legs", "balance", "hips", "balance", "full")
 
 
 def mobility_routine(key: str) -> MobilityRoutine | None:

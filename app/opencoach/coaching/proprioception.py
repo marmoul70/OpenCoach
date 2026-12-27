@@ -12,6 +12,9 @@ entorse (programmes de prévention type « balance training »).
 
 from __future__ import annotations
 
+from opencoach.coaching.mobility import BALANCE as _BALANCE
+from opencoach.coaching.mobility import TIGHTROPE as _TIGHTROPE
+from opencoach.coaching.mobility import TOE_RAISE as _TOE_RAISE
 from opencoach.coaching.mobility import MobilityRoutine, Stretch
 
 # Pause entre deux exercices : changer de jambe, se replacer.
@@ -19,25 +22,11 @@ CHANGE_SECONDS = 15
 
 PROPRIOCEPTION_BREATH = "Respire calmement par le nez : un souffle bloqué raidit le corps et fait vaciller."
 
-_BALANCE = Stretch(
-    "Équilibre sur une jambe", 30,
-    "Pieds nus, debout sur une jambe, genou d'appui très légèrement fléchi, regard fixé sur un point devant toi. "
-    "Les orteils s'étalent au sol et la cheville corrige toute seule.",
-    "verrouiller le genou ou poser l'autre pied dès que ça bouge : laisse la cheville travailler.",
-    "jambe", 2,
-)
 _SWING = Stretch(
     "Pendule de jambe", 30,
     "En équilibre sur une jambe, balance lentement l'autre jambe d'avant en arrière, sans toucher le sol. "
     "Le bassin reste face à toi.",
     "accélérer le mouvement ou te tenir au mur en permanence.",
-    "jambe",
-)
-_TOE_RAISE = Stretch(
-    "Montée sur pointe, une jambe", 30,
-    "Sur une jambe, monte lentement sur la pointe du pied, tiens une seconde, redescends en trois secondes. "
-    "Un doigt contre un mur si besoin, juste pour l'équilibre.",
-    "laisser la cheville partir vers l'extérieur : le poids reste sur le gros orteil.",
     "jambe",
 )
 _EYES_CLOSED = Stretch(
@@ -46,12 +35,6 @@ _EYES_CLOSED = Stretch(
     "Près d'un mur ou d'une chaise.",
     "insister si tu poses le pied toutes les deux secondes : rouvre les yeux, reprends, puis réessaie.",
     "jambe", 2,
-)
-_TIGHTROPE = Stretch(
-    "Marche funambule", 40,
-    "Marche lentement sur une ligne droite, le talon du pied avant collé aux orteils du pied arrière, bras ouverts. "
-    "Fais demi-tour au bout et reviens.",
-    "regarder tes pieds : regarde loin devant.",
 )
 _CUSHION = Stretch(
     "Équilibre sur coussin", 30,

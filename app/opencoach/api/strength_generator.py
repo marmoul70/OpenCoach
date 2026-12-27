@@ -34,6 +34,7 @@ from opencoach.planning.sessions.prescription.strength import (
     strength_minutes,
 )
 from opencoach.services import strength_equipment, strength_page, strength_sessions
+from opencoach.services.optional_strength import load_optional_strength
 from opencoach.services.session_preferences import preference_map
 
 router = APIRouter(prefix="/api/coach/strength", tags=["renforcement"])
@@ -178,6 +179,65 @@ def post_schedule(
     )
     created = SqlTrainingSessionRepository(db).save_session(athlete_profile_id, session)
     return {"id": str(created.id), "date": created.date.isoformat(), "minutes": minutes}
+
+
+def _optional_payload(suggestion) -> dict | None:
+    if suggestion is None:
+        return None
+    return {
+        "date": suggestion.day.isoformat(),
+        "title": suggestion.title,
+        "zones": list(suggestion.zones),
+        "minutes": suggestion.minutes,
+        "reason": suggestion.reason,
+    }
+
+
+@router.get("/optional")
+def get_optional(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Seconde séance de renfo proposée cette semaine, facultative."""
+
+    return {"suggestion": _optional_payload(load_optional_strength(db, athlete_profile_id, today=_today()))}
+
+
+@router.post("/optional", status_code=201)
+def post_optional(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Ajoute la séance proposée au Plan, en plus du programme (hors charge)."""
+
+    today = _today()
+    suggestion = load_optional_strength(db, athlete_profile_id, today=today)
+    if suggestion is None:
+        raise HTTPException(status_code=409, detail="Plus de renfo en option à proposer cette semaine.")
+    level = strength_sessions.strength_context(db, athlete_profile_id, today).level
+    request = _request(db, athlete_profile_id, GeneratePayload(
+        minutes=suggestion.minutes, zones=list(suggestion.zones), goal="runner", level=level,
+        seed=suggestion.day.toordinal() % 1_000_000,
+    ))
+    generated = generate_session(request)
+    description = describe_strength_exercises(generated.exercises)
+    session = TrainingSession(
+        id=None,
+        date=suggestion.day,
+        type="strength",
+        sport_type="strength",
+        title=suggestion.title,
+        description=description,
+        duration_minutes=max(10, round(strength_minutes(generated.exercises))),
+        intensity="low",
+        prescription={
+            "work_structure": {"type": "strength", "description": description},
+            "generated_strength": True,
+            "optional_strength": True,
+        },
+    )
+    created = SqlTrainingSessionRepository(db).save_session(athlete_profile_id, session)
+    return {"id": str(created.id), "date": created.date.isoformat(), "minutes": created.duration_minutes}
 
 
 class SavedPayload(BaseModel):

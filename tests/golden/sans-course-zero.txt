@@ -1,0 +1,9 @@
+# Saison de référence « sans-course-zero » : regénérer avec OPENCOACH_UPDATE_GOLDEN=1
+2027-01-04 foundation   81′ | Lu Marche-course 22′ · Me Marche-course 22′ · Ve Renforcement membres inférieurs 15′ · Sa Marche-course 22′
+2027-01-11 foundation   81′ | Lu Marche-course 22′ · Me Marche-course 22′ · Ve Renforcement membres inférieurs 15′ · Sa Marche-course 22′
+2027-01-18 foundation   84′ | Lu Marche-course 23′ · Me Marche-course 23′ · Ve Renforcement membres inférieurs 15′ · Sa Marche-course 23′
+2027-01-25 foundation   93′ | Lu Marche-course 26′ · Me Marche-course 26′ · Ve Renforcement membres inférieurs 15′ · Sa Marche-course 26′
+2027-02-01 foundation   99′ | Lu Marche-course 28′ · Me Marche-course 28′ · Ve Renforcement membres inférieurs 15′ · Sa Marche-course 28′
+2027-02-08 foundation   93′ | Lu Marche-course 26′ · Me Marche-course 26′ · Ve Renforcement membres inférieurs 15′ · Sa Marche-course 26′
+2027-02-15 foundation  108′ | Lu Marche-course 31′ · Me Marche-course 31′ · Ve Renforcement membres inférieurs 15′ · Sa Marche-course 31′
+2027-02-22 foundation  105′ | Lu Course continue 30′ · Me Course continue 30′ · Ve Renforcement membres inférieurs 15′ · Sa Course continue 30′

@@ -184,6 +184,7 @@ class WeeklyTrainingGenerationService:
                     variant_preferences if variant_preferences is not None else VariantPreferences(),
                     week_formats=week_formats,
                 ),
+                run_walk_week=getattr(envelope, "run_walk_week", None),
             )
 
             proposal = (

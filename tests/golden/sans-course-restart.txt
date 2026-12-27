@@ -1,0 +1,9 @@
+# Saison de référence « sans-course-restart » : regénérer avec OPENCOACH_UPDATE_GOLDEN=1
+2027-01-04 foundation   85′ | Ma Endurance facile 20′ · Je Endurance facile 25′ · Sa Renforcement membres inférieurs 15′ · Di Endurance facile 25′
+2027-01-11 foundation  120′ | Ma Endurance facile 30′ · Je Endurance facile 30′ · Sa Renforcement membres inférieurs 30′ · Di Endurance facile 30′
+2027-01-18 foundation  125′ | Ma Endurance facile 35′ · Je Endurance facile 35′ · Sa Renforcement membres inférieurs 20′ · Di Endurance facile 35′
+2027-01-25 foundation  135′ | Ma Endurance facile 35′ · Je Endurance facile 40′ · Sa Renforcement membres inférieurs 20′ · Di Endurance facile 40′
+2027-02-01 foundation  110′ | Ma Endurance facile 35′ · Je Endurance facile 30′ · Sa Renforcement membres inférieurs 15′ · Di Endurance facile 30′
+2027-02-08 foundation  140′ | Ma Endurance facile 40′ · Je Endurance facile 40′ · Sa Renforcement membres inférieurs 20′ · Di Endurance facile 40′
+2027-02-15 foundation  135′ | Ma Endurance facile 35′ · Je Endurance facile 40′ · Sa Renforcement membres inférieurs 20′ · Di Endurance facile 40′
+2027-02-22 foundation  135′ | Ma Endurance facile 40′ · Je Endurance facile 40′ · Sa Renforcement membres inférieurs 15′ · Di Endurance facile 40′

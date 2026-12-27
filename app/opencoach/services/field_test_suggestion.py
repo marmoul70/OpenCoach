@@ -89,6 +89,18 @@ def _starting_state(db: Session, athlete_profile_id: UUID, today: date) -> Start
     return StartingState(programme_start=start, runs_since_start=len(runs))
 
 
+def _gentle_block(db: Session, athlete_profile_id: UUID, today: date) -> bool:
+    """Reprise, remise en forme, partir de zéro : aucun test pendant le bloc."""
+
+    from opencoach.planning.training_goal import GENTLE_GOALS
+    from opencoach.services.training_goal import goal_state
+
+    state = goal_state(db, athlete_profile_id, today)
+    if state.current not in GENTLE_GOALS:
+        return False
+    return state.progress is None or not state.progress.finished
+
+
 def _goal_test(db: Session, athlete_profile_id: UUID, today: date):
     """« Gagner en vitesse » : demi-Cooper dans les deux dernières semaines du bloc."""
 
@@ -114,7 +126,7 @@ def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> Te
     from opencoach.database.models import PhysiologicalTestProposal
 
     last, planned = _last_tests(db, athlete_profile_id, today)
-    if planned:
+    if planned or _gentle_block(db, athlete_profile_id, today):
         return None
     # Une proposition de l'ancien système attend une réponse (carte d'Aujourd'hui) : pas de doublon.
     waiting = db.scalar(

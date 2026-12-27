@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.129.0',
+    date: '2026-12-27',
+    title: 'Reprendre, se remettre en forme, partir de zéro',
+    items: [
+      'Trois nouveaux objectifs dans le Plan : des footings courts qui s’allongent, sans séance dure au début.',
+      'Partir de zéro : de la marche-course jusqu’à 30 minutes de course, guidée sur ta montre.',
+    ],
+  },
+  {
     version: '1.128.0',
     date: '2026-12-27',
     title: 'Préparer un 5 km ou un 10 km',

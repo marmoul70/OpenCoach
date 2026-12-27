@@ -131,6 +131,8 @@ class WeeklyPlanningContextBuilder:
 
     # Objectif choisi sans course principale, pour une semaine (optionnel).
     training_goal_provider: Callable[[UUID, date], str | None] | None = None
+    # Semaine du bloc de l'objectif (marche-course, reprise progressive).
+    training_goal_week_provider: Callable[[UUID, date], int | None] | None = None
 
     def build(
         self,
@@ -433,6 +435,14 @@ class WeeklyPlanningContextBuilder:
                             planning_date - timedelta(days=planning_date.weekday()),
                         )
                         if self.training_goal_provider is not None and target_race_date is None
+                        else None
+                    ),
+                    training_goal_week=(
+                        self.training_goal_week_provider(
+                            athlete_profile_id,
+                            planning_date - timedelta(days=planning_date.weekday()),
+                        )
+                        if self.training_goal_week_provider is not None and target_race_date is None
                         else None
                     ),
                     target_race_date=(

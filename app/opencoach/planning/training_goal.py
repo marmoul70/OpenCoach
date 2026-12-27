@@ -39,9 +39,9 @@ GOALS: dict[str, GoalInfo] = {
     for info in (
         GoalInfo(MAINTAIN, "Garder la forme", "Courir régulièrement, une séance de qualité par semaine.", None, None, True),
         GoalInfo(SPEED, "Gagner en vitesse", "Deux séances de qualité par semaine (VMA et seuil), pendant 8 semaines.", 8, MAINTAIN, True),
-        GoalInfo(FITNESS, "Remise en forme", "Endurance facile et renfo, une progression douce.", 8, MAINTAIN, False),
-        GoalInfo(RESTART, "Reprendre le sport", "Des sorties courtes et faciles pour revenir en douceur.", 6, FITNESS, False),
-        GoalInfo(ZERO, "Partir de zéro", "Alternance marche-course jusqu’à 30 minutes de course.", 8, RACE_5K, False),
+        GoalInfo(FITNESS, "Remise en forme", "Endurance facile et renfo, une progression douce.", 8, MAINTAIN, True),
+        GoalInfo(RESTART, "Reprendre le sport", "Des sorties courtes et faciles pour revenir en douceur.", 6, FITNESS, True),
+        GoalInfo(ZERO, "Partir de zéro", "Alternance marche-course jusqu’à 30 minutes de course.", 8, RACE_5K, True),
         GoalInfo(RACE_5K, "Préparer un 5 km", "Huit semaines de préparation, un chrono en solo à la fin.", 8, RACE_10K, True),
         GoalInfo(RACE_10K, "Préparer un 10 km", "Dix semaines de préparation, un chrono en solo à la fin.", 10, SPEED, True),
     )
@@ -127,3 +127,44 @@ def race_goal_progress(started_on: date, race_date: date, done: bool, today: dat
     week = max(1, (monday(today) - started_on).days // 7 + 1)
     finished = done or today > race_date
     return GoalProgress(week=min(week, weeks), weeks=weeks, finished=finished)
+
+
+# --- Objectifs de reprise : rien de dur, un volume qui monte doucement ---
+
+GENTLE_GOALS = frozenset({FITNESS, RESTART, ZERO})
+# Remise en forme : quatre semaines sans séance dure, puis une par semaine.
+FITNESS_FOUNDATION_WEEKS = 4
+# Part du volume habituel, semaine après semaine (la dernière valeur se répète).
+_VOLUME_RAMP: dict[str, tuple[float, ...]] = {
+    RESTART: (0.5, 0.6, 0.7, 0.8, 0.9, 1.0),
+    FITNESS: (0.85, 0.9, 0.95, 1.0),
+    ZERO: (0.6,),
+}
+
+
+def gentle_foundation(goal: str | None, week: int | None) -> bool:
+    """Semaine sans séance dure : endurance facile et renfo seulement."""
+
+    if goal in (RESTART, ZERO):
+        return True
+    return goal == FITNESS and (week is None or week <= FITNESS_FOUNDATION_WEEKS)
+
+
+def gentle_volume_factor(goal: str | None, week: int | None) -> float | None:
+    """Part du volume habituel visée cette semaine, ou None (pas de réduction)."""
+
+    ramp = _VOLUME_RAMP.get(goal or "")
+    if ramp is None:
+        return None
+    index = min(max((week or 1) - 1, 0), len(ramp) - 1)
+    factor = ramp[index]
+    return factor if factor < 1.0 else None
+
+
+# Reprendre le sport : footings courts, de 20 min jusqu'à cette durée.
+RESTART_EASY_MIN_MINUTES = 20
+_RESTART_EASY_MAX = (25, 30, 35, 40, 45, 50)
+
+
+def restart_easy_max_minutes(week: int | None) -> int:
+    return _RESTART_EASY_MAX[min(max((week or 1) - 1, 0), len(_RESTART_EASY_MAX) - 1)]

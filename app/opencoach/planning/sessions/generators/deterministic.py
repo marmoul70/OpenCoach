@@ -36,6 +36,7 @@ from opencoach.planning.sessions.prescription.intervals import (
     build_work_structure,
 )
 from opencoach.planning.sessions.prescription.models import (
+    IntensityRange,
     IntensityReference,
     SessionIntensityPrescription,
 )
@@ -101,6 +102,9 @@ class DeterministicSessionGenerator:
         """Génère une séance déterministe."""
 
         intent = request.slot.intent
+
+        if request.run_walk_week is not None and intent.primary_stimulus in _RUN_WALK_STIMULI:
+            return _run_walk_session(request)
 
         recipe = get_session_recipe(
             intent.primary_stimulus
@@ -210,6 +214,63 @@ class DeterministicSessionGenerator:
                 )
             ),
         )
+
+
+# Sorties remplacées par la marche-course (« Partir de zéro »).
+_RUN_WALK_STIMULI = {
+    TrainingStimulus.RECOVERY,
+    TrainingStimulus.AEROBIC_EASY,
+    TrainingStimulus.AEROBIC_ENDURANCE,
+    TrainingStimulus.LONG_ENDURANCE,
+}
+
+
+def _run_walk_session(request: SessionGenerationRequest) -> SessionProposal:
+    """Alternance marche-course de la semaine : un seul bloc, marche sans cible."""
+
+    from opencoach.planning.sessions import run_walk
+
+    step = run_walk.step_for(request.run_walk_week or 1)
+    structure = run_walk.work_structure(step)
+    intensity = build_intensity_prescription(
+        stimulus=TrainingStimulus.AEROBIC_EASY,
+        physiology=request.physiology,
+        phase=request.phase,
+        work_structure=structure,
+    )
+    title = run_walk.title_for(step)
+    return SessionProposal(
+        title=title,
+        modality=TrainingModality.RUNNING,
+        duration_minutes=step.minutes,
+        covered_stimuli=request.slot.intent.stimuli,
+        blocks=(
+            SessionBlock(
+                name=title,
+                description=structure.description,
+                duration_minutes=step.minutes,
+                phase="main",
+                intensity_prescription=intensity,
+            ),
+        ),
+        objective=(
+            "Habituer ton corps à courir, en douceur : la marche fait partie de la séance, "
+            "elle n’est pas un échec. Semaine après semaine, la course s’allonge."
+        ),
+        intensity_prescription=intensity,
+        # La marche se fait au ressenti : aucune cible, la montre ne sonne pas.
+        recovery_intensity_prescription=SessionIntensityPrescription(
+            stimulus=TrainingStimulus.RECOVERY,
+            primary_target=IntensityRange(
+                reference=IntensityReference.RPE, minimum=1, maximum=2, unit="RPE", label="Marche active",
+            ),
+            guidance=("Marche d’un bon pas, en respirant tranquillement.",),
+        ),
+        work_structure=structure,
+        coach_notes=(
+            "Si une séance a été trop dure, refais la même la fois suivante avant de passer à la suite.",
+        ),
+    )
 
 
 def _enrich_distance_repetition_targets(

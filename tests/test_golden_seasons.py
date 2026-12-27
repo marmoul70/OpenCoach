@@ -63,8 +63,22 @@ SEASONS = [
             races=[],
             history=[(1, 45, "Course extérieure", 20), (3, 50, "Course extérieure", 20), (6, 80, "Course extérieure", 40)],
         )
-        for goal in ("maintain", "speed")
+        for goal in ("maintain", "speed", "fitness", "restart")
     ],
+    # « Partir de zéro » : débutant presque sans historique, marche-course.
+    SeasonSpec(
+        name="sans-course-zero",
+        first_monday=_dt.date(2027, 1, 4),
+        last_monday=_dt.date(2027, 2, 22),
+        profile=dict(
+            gender="female", birth_date=_dt.date(1985, 4, 1), weight_kg=68, height_cm=164, max_heart_rate=185, resting_heart_rate=62,
+            weekly_sessions=4, weekly_duration_minutes=120, available_days=[0, 2, 4, 5], experience="beginner",
+            sport_disciplines=["road_running"], training_goal="zero", training_goal_started_on=_dt.date(2027, 1, 4),
+        ),
+        races=[],
+        history=[(2, 20, "Marche", 0), (5, 30, "Marche", 0)],
+        history_weeks=4,
+    ),
     # « Préparer un 5 km » : le chrono en solo, préparé comme une course principale.
     SeasonSpec(
         name="chrono-5km",

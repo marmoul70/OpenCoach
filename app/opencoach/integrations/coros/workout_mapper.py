@@ -732,9 +732,15 @@ def _build_interval_groups(
             sport_type,
         )
         if isinstance(recovery_intensity_source.get("intensity"), dict):
-            recovery_section.update(
-                _intensity_fields(recovery_intensity_source, sport_type)
-            )
+            try:
+                recovery_section.update(
+                    _intensity_fields(recovery_intensity_source, sport_type)
+                )
+            except CorosWorkoutMappingError:
+                # Récupération au ressenti seulement (marche d'une marche-course) :
+                # étape libre, la montre ne sonne pas parce qu'on marche.
+                if not _rpe_only(recovery_intensity_source):
+                    raise
 
         # Chaque groupe COROS est limité à 20 répétitions. Le découpage
         # conserve exactement les répétitions et les récupérations inter-reps,
@@ -869,6 +875,15 @@ def _build_work_section(
     else:
         section.update(_intensity_fields(prescription, sport_type, work=True))
     return section
+
+
+def _rpe_only(source: dict[str, Any]) -> bool:
+    intensity = source.get("intensity")
+    targets = intensity.get("targets") if isinstance(intensity, dict) else None
+    return bool(targets) and all(
+        isinstance(target, dict) and str(target.get("reference") or "").strip().lower() == "rpe"
+        for target in targets
+    )
 
 
 def _select_intensity_source(

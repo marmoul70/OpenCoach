@@ -48,6 +48,23 @@ SEASONS = [
         history=[(1, 45, "Course extérieure", 20), (3, 50, "Course extérieure", 20), (6, 75, "Course extérieure", 40)],
         long_run_growth=3,
     ),
+    # Sans course : « Garder la forme » (mode entretien) face à « Gagner en vitesse ».
+    *[
+        SeasonSpec(
+            name=f"sans-course-{goal}",
+            first_monday=_dt.date(2027, 1, 4),
+            last_monday=_dt.date(2027, 2, 22),
+            profile=dict(
+                gender="female", birth_date=_dt.date(1988, 3, 1), weight_kg=58, height_cm=165, max_heart_rate=190, resting_heart_rate=50,
+                vma=15.5, threshold_heart_rate_1=152, threshold_heart_rate_2=172, heart_rate_zones=ZONES, weekly_sessions=4,
+                weekly_duration_minutes=240, available_days=[1, 3, 5, 6], experience="intermediate", sport_disciplines=["road_running"],
+                training_goal=goal, training_goal_started_on=_dt.date(2027, 1, 4),
+            ),
+            races=[],
+            history=[(1, 45, "Course extérieure", 20), (3, 50, "Course extérieure", 20), (6, 80, "Course extérieure", 40)],
+        )
+        for goal in ("maintain", "speed")
+    ],
 ]
 
 

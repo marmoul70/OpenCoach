@@ -126,6 +126,10 @@ class WeeklyTrainingEnvelopeInput:
 
     athlete_schedule_constrained: bool = False
 
+    # Objectif « Gagner en vitesse » (mode entretien) : deux séances de qualité
+    # par semaine de charge.
+    speed_goal: bool = False
+
 
 @dataclass(frozen=True, slots=True)
 class _AdjustedLoads:
@@ -184,6 +188,7 @@ def build_weekly_training_envelope(
                 input_data.target_race_date
                 is None
             ),
+            speed_goal=input_data.speed_goal,
         )
     )
 

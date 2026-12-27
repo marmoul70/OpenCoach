@@ -238,6 +238,8 @@ class CurrentWeekCoachingInput:
     loading_weeks_since_recovery: int = 0
     # Courses de préparation : pas de semaine allégée planifiée juste avant.
     training_race_dates: tuple[date, ...] = ()
+    # Objectif choisi sans course principale (planning/training_goal.py).
+    training_goal: str | None = None
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -609,6 +611,7 @@ def build_current_week_coaching(
             athlete_schedule_constrained=(
                 input_data.athlete_schedule_constrained
             ),
+            training_goal=input_data.training_goal,
             race_phase=resolve_race_phase(
                 week_start=trajectory_week.week_start,
                 planned_phase=trajectory_week.phase,

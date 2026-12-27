@@ -227,6 +227,23 @@ class AthleteProfile(Base):
         nullable=True,
     )
 
+    # Objectif sans course (planning/training_goal.py) : vaut à partir de
+    # training_goal_started_on, l'objectif d'avant reste lu jusque-là.
+    training_goal: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
+    training_goal_previous: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
+    training_goal_started_on: Mapped[date | None] = mapped_column(
+        Date,
+        nullable=True,
+    )
+
     # Nutrition
     carbohydrates_per_hour: Mapped[float | None] = mapped_column(
         Float,

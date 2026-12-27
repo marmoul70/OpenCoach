@@ -18,6 +18,15 @@ vi.mock('../../core/profile', async importOriginal => {
   }
 })
 
+const GOAL = {
+  goal: null, label: null, upcoming: null, upcoming_label: null, started_on: null, week: null, weeks: null, finished: false,
+  next_goal: null, next_label: null, primary_race: null,
+  options: [
+    { key: 'maintain', label: 'Garder la forme', summary: 'Courir régulièrement.', weeks: null, available: true },
+    { key: 'zero', label: 'Partir de zéro', summary: 'Marche-course.', weeks: 8, available: false },
+  ],
+}
+
 const ESTIMATES = {
   heart: { max_heart_rate: 180, max_estimated: true, threshold_heart_rate_1: 144, threshold_heart_rate_2: 162, zones: { z1: 136, z2: 144, z3: 152, z4: 160, z5: 180 } },
   vma: null,
@@ -29,8 +38,12 @@ afterEach(() => {
 })
 
 describe('FirstSetup', () => {
-  it('guide les quatre étapes puis propose la suite', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(ESTIMATES))))
+  it('guide les cinq étapes, objectif compris, puis propose la suite', async () => {
+    const calls: { url: string, body?: string }[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({ url, body: init?.body as string | undefined })
+      return new Response(JSON.stringify(String(url).startsWith('/api/profile/goal') ? GOAL : ESTIMATES))
+    }))
     render(<ToastProvider><FirstSetup onClose={() => undefined} /></ToastProvider>)
     const next = async () => {
       const button = screen.getByRole('button', { name: /Continuer|Enregistrer/ }) as HTMLButtonElement
@@ -44,7 +57,13 @@ describe('FirstSetup', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Je ne sais pas' }))
     await next()
     await next()
+    // Étape objectif : pas de course, « Garder la forme » ; « Partir de zéro » arrive bientôt.
+    expect((screen.getByRole('button', { name: /Partir de zéro/ }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: /Garder la forme/ }))
+    await next()
     expect(await screen.findByText('Ton premier test')).toBeTruthy()
+    expect(calls.some(call => call.url === '/api/profile/goal' && call.body === JSON.stringify({ goal: 'maintain' }))).toBe(true)
+    expect(screen.queryByText('Ajoute ta prochaine course')).toBeNull()
     await act(async () => undefined)
     expect((saved.profile as typeof defaultAthleteProfile).physiology.thresholdHeartRate2).toBe(162)
   })

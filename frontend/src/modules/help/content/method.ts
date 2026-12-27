@@ -53,6 +53,15 @@ export const METHOD_TOPICS: HelpTopic[] = [
           'Séances manquées : la semaine suivante reste au même niveau, sans progresser ; une semaine trop courte est refaite 10 % plus bas.',
         ],
       },
+      {
+        title: 'Sans course prévue',
+        steps: [
+          'Le programme tourne autour de ton volume habituel, en cycles de quatre semaines (modérée, plus chargée, modérée, allégée), sans pic ni affûtage.',
+          'Garder la forme : une séance de qualité par semaine, deux les semaines plus chargées.',
+          'Gagner en vitesse : VMA et seuil chaque semaine de charge (deux séances dures au plus, jamais la semaine allégée), pendant huit semaines.',
+          'Un nouvel objectif commence le lundi suivant, ta semaine en cours ne bouge pas. Une course principale ajoutée passe devant l’objectif.',
+        ],
+      },
     ],
     tips: [
       'Le volume de ton profil est une moyenne, pas un plafond : le coach peut le dépasser et te prévient d’une grosse semaine. Pas le temps ? « Pas le temps de tout faire ? » retire des séances plutôt que de les raccourcir.',

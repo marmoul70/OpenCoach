@@ -1,0 +1,9 @@
+# Saison de référence « sans-course-speed » : regénérer avec OPENCOACH_UPDATE_GOLDEN=1
+2027-01-04 base      170′ | Ma Endurance facile 50′ · Je Endurance facile 50′ · Sa Renforcement membres inférieurs 20′ · Di Endurance facile 50′
+2027-01-11 base      230′ | Ma Travail au seuil 65′ · Sa Endurance facile 45′ · Di Sortie longue 120′
+2027-01-18 base      265′ | Ma Travail au seuil 55′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 110′
+2027-01-25 base      265′ | Ma Travail au seuil 55′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 110′
+2027-02-01 base      195′ | Ma Endurance facile 60′ · Je Endurance facile 55′ · Sa Renforcement membres inférieurs 25′ · Di Endurance facile 55′
+2027-02-08 base      270′ | Ma Travail au seuil 55′ · Je Développement de la vitesse 60′ · Sa Endurance facile 45′ · Di Sortie longue 110′
+2027-02-15 base      285′ | Ma Travail au seuil 55′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 130′
+2027-02-22 base      290′ | Ma Travail au seuil 55′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 135′

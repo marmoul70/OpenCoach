@@ -18,6 +18,8 @@ from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from opencoach.planning.readiness.race_phase import RacePhase
+from opencoach.planning.stimulus.phase_prescription import speed_goal_requirement
+from opencoach.planning.training_goal import SPEED
 from opencoach.planning.trajectory.coaching_phase_allocation import (
     CoachingPhaseAllocation,
     allocate_coaching_phases,
@@ -148,6 +150,9 @@ class CoachingTrajectoryInput:
     # Course de préparation proche : phase et profil de course des séances.
     # La charge et la récupération restent celles de la saison.
     race_phase: RacePhase | None = None
+
+    # Objectif choisi sans course principale (planning/training_goal.py).
+    training_goal: str | None = None
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -410,6 +415,20 @@ def build_coaching_trajectory(
         phase_week_index=phase_week_index,
     )
 
+    # « Gagner en vitesse » sans course : VMA et seuil, deux séances de qualité
+    # les semaines de charge (le reste du mode entretien ne change pas).
+    speed_goal = (
+        input_data.training_goal == SPEED
+        and input_data.target_race_date is None
+        and race_phase is None
+        and session_phase is TrainingPhase.BASE
+    )
+    if speed_goal:
+        prescription = replace(
+            prescription,
+            requirements=prescription.requirements + (speed_goal_requirement(),),
+        )
+
     if resolved_adjustment.suppressed_stimuli:
         suppressed_stimuli = set(
             resolved_adjustment.suppressed_stimuli
@@ -472,6 +491,7 @@ def build_coaching_trajectory(
                 input_data.athlete_schedule_constrained
                 or resolved_events.athlete_schedule_constrained
             ),
+            speed_goal=speed_goal,
         )
     )
 

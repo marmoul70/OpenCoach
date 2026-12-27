@@ -14,6 +14,7 @@ from dataclasses import replace
 from datetime import date
 from uuid import UUID
 
+from opencoach.services.training_goal import goal_for_planning
 from opencoach.services.course_terrain import load_course_terrain
 from opencoach.services.effort_history import race_minutes_estimator
 from opencoach.services.session_preferences import (
@@ -271,6 +272,9 @@ def get_weekly_planning_context_builder(
         cycle_reader=SqlTrainingCycleReader(
             db,
             history_service.training_stats_service,
+        ),
+        training_goal_provider=lambda athlete_profile_id, week_start: (
+            goal_for_planning(db, athlete_profile_id, week_start)
         ),
         race_minutes_provider=lambda athlete_profile_id, planning_date: (
             race_minutes_estimator(

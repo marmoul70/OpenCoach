@@ -1,5 +1,5 @@
 /**
- * « Premier réglage » : parcours guidé d'un nouvel athlète, en quatre étapes, dans un
+ * « Premier réglage » : parcours guidé d'un nouvel athlète, en cinq étapes (la dernière : course ou objectif), dans un
  * panneau latéral. Ce qu'il ne connaît pas (FC max, zones, VMA) est estimé par le
  * serveur et affiché comme tel ; tout reste modifiable dans le profil sportif.
  */
@@ -13,8 +13,11 @@ import { loadAthleteProfile, updateAthleteProfile, type AthleteProfile } from '.
 import { Choice } from '../profile/sport/ProfilePanels'
 import { DAYS, EXPERIENCE } from '../profile/sport/labels'
 import { CANCEL, Field, INPUT, SAVE, UnitField } from '../races/formStyles'
+import { createRace } from '../../core/races/api'
+import { GoalOptions } from '../training/Goal/GoalOptions'
+import { fetchGoal, saveGoal, type GoalOption } from '../training/Goal/goalApi'
 import {
-  applyDraft, blocker, chosenVma, draftFrom, estimateQuery, RACE_DISTANCES, SETUP_STEPS,
+  applyDraft, blocker, chosenVma, draftFrom, estimateQuery, number, RACE_DISTANCES, SETUP_STEPS, TARGET_DISTANCES, targetKm,
   type Estimates, type SetupDraft, type SetupStep,
 } from './setup'
 
@@ -23,6 +26,7 @@ const TITLES: Record<SetupStep, string> = {
   heart: 'Ton cœur',
   pace: 'Ton allure',
   week: 'Ta semaine',
+  goal: 'Ton objectif',
 }
 
 const INTROS: Record<SetupStep, string> = {
@@ -30,6 +34,7 @@ const INTROS: Record<SetupStep, string> = {
   heart: 'Tes zones cardiaques règlent l’intensité des séances faciles. Pas de souci si tu ne connais pas tes chiffres : on les estime.',
   pace: 'Ta VMA règle les allures de travail. Si tu ne la connais pas, un temps de course récent suffit.',
   week: 'Une moyenne, pas un plafond : le coach fait progresser et te prévient d’une grosse semaine.',
+  goal: 'Une course à préparer, ou un objectif : le coach construit tes semaines autour.',
 }
 
 const EMPTY: Estimates = { heart: null, vma: null }
@@ -67,6 +72,8 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
   const [savedVma, setSavedVma] = useState(true)
+  const [goalOptions, setGoalOptions] = useState<GoalOption[]>([])
+  const [target, setTarget] = useState<'race' | 'goal' | null>(null)
   const { toast } = useToast()
   const estimates = useEstimates(draft, today)
 
@@ -75,6 +82,14 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
     loadAthleteProfile()
       .then((profile: AthleteProfile) => { if (alive) setDraft(draftFrom(profile)) })
       .catch(() => { if (alive) toast({ type: 'error', title: 'Profil illisible pour le moment.' }) })
+    fetchGoal()
+      .then(goal => {
+        if (!alive) return
+        setGoalOptions(goal.options)
+        // Déjà une course principale ou un objectif : on le reprend.
+        setDraft(current => (current && goal.goal ? { ...current, goal: goal.goal } : current))
+      })
+      .catch(() => {})
     return () => { alive = false }
   }, [toast])
 
@@ -90,6 +105,24 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
     try {
       await updateAthleteProfile(current => applyDraft(current, draft, estimates))
       setSavedVma(chosenVma(draft, estimates) != null)
+      const km = targetKm(draft)
+      if (draft.goalMode === 'race' && km != null) {
+        const gain = number(draft.targetElevation)
+        await createRace({
+          date: draft.targetDate,
+          name: draft.targetName.trim(),
+          location: '',
+          raceType: draft.targetTrail ? 'trail' : 'road',
+          priority: 'primary',
+          distanceKm: km,
+          elevationGainM: gain,
+          status: 'planned',
+        })
+        setTarget('race')
+      } else if (draft.goalMode === 'goal' && draft.goal) {
+        await saveGoal(draft.goal)
+        setTarget('goal')
+      }
       setDone(true)
     } catch (reason) {
       toast({ type: 'error', title: 'Enregistrement impossible', message: reason instanceof Error ? reason.message : undefined })
@@ -101,7 +134,7 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
   if (done) {
     const next: { icon: ReactNode, title: string, detail: string, path: string }[] = [
       { icon: <Watch className="h-5 w-5" aria-hidden="true" />, title: 'Relie ta montre', detail: 'COROS, ou une autre montre par Intervals.icu.', path: '/settings?section=coros' },
-      { icon: <Flag className="h-5 w-5" aria-hidden="true" />, title: 'Ajoute ta prochaine course', detail: 'Le programme se construit jusqu’à elle.', path: '/races' },
+      ...(target ? [] : [{ icon: <Flag className="h-5 w-5" aria-hidden="true" />, title: 'Ajoute ta prochaine course', detail: 'Le programme se construit jusqu’à elle.', path: '/races' }]),
       { icon: <CalendarPlus className="h-5 w-5" aria-hidden="true" />, title: 'Crée ton programme', detail: 'Préparé tout de suite, dès cette semaine s’il y reste deux jours d’entraînement.', path: '/training' },
       // Démarrage : le coach propose le test lui-même après deux sorties de préparation.
       ...(savedVma ? [] : [{ icon: <Gauge className="h-5 w-5" aria-hidden="true" />, title: 'Ton premier test', detail: 'Après tes 2 premières sorties, le coach te propose un test de 6 minutes : il mesure ta VMA et ta FC max.', path: '/library?family=tests' }]),
@@ -111,7 +144,9 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] text-white"><Check className="h-5 w-5" aria-hidden="true" /></span>
-            <p className="text-[15px] leading-[1.5] text-[var(--oc-text)]">Ton profil est enregistré. Ton premier test et ta montre préciseront ensuite tes seuils et ta VMA : le coach te proposera de les mettre à jour.</p>
+            <p className="text-[15px] leading-[1.5] text-[var(--oc-text)]">
+              Ton profil est enregistré{target === 'race' ? ', ta course aussi' : target === 'goal' ? ', ton objectif aussi' : ''}. Ton premier test et ta montre préciseront ensuite tes seuils et ta VMA : le coach te proposera de les mettre à jour.
+            </p>
           </div>
           <ol className="divide-y divide-[var(--oc-border)] rounded-[14px] border border-[var(--oc-border)]">
             {next.map(item => (
@@ -242,6 +277,45 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
                 ))}
               </div>
             </Field>
+          </>
+        )}
+
+        {step === 'goal' && (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <Choice pressed={draft.goalMode === 'race'} onClick={() => set({ goalMode: 'race' })}>J’ai une course</Choice>
+              <Choice pressed={draft.goalMode === 'goal'} onClick={() => set({ goalMode: 'goal' })}>Pas de course</Choice>
+            </div>
+            {draft.goalMode === 'race' ? (
+              <>
+                <Field label="Nom de la course">
+                  <input className={INPUT} value={draft.targetName} maxLength={120} aria-label="Nom de la course" placeholder="10 km de ta ville" onChange={event => set({ targetName: event.target.value })} />
+                </Field>
+                <Field label="Date">
+                  <input type="date" className={INPUT} value={draft.targetDate} aria-label="Date de la course" onChange={event => set({ targetDate: event.target.value })} />
+                </Field>
+                <Field label="Distance">
+                  <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
+                    {TARGET_DISTANCES.map(item => (
+                      <Choice key={item.value} pressed={draft.targetDistance === item.value} onClick={() => set({ targetDistance: item.value })}>{item.label}</Choice>
+                    ))}
+                  </div>
+                </Field>
+                {draft.targetDistance === 'other' && <UnitField label="Distance" value={draft.targetKm} unit="km" onChange={targetKm => set({ targetKm })} />}
+                <Field label="Terrain">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Choice pressed={!draft.targetTrail} onClick={() => set({ targetTrail: false })}>Route</Choice>
+                    <Choice pressed={draft.targetTrail} onClick={() => set({ targetTrail: true })}>Trail</Choice>
+                  </div>
+                </Field>
+                {draft.targetTrail && <UnitField label="Dénivelé positif" value={draft.targetElevation} unit="m" optional onChange={targetElevation => set({ targetElevation })} />}
+                <Note>Le parcours, l’heure de départ et ton objectif de temps s’ajoutent ensuite sur la page de la course.</Note>
+              </>
+            ) : (
+              goalOptions.length
+                ? <GoalOptions options={goalOptions} selected={draft.goal} onSelect={goal => set({ goal })} />
+                : <Note>Les objectifs se chargent…</Note>
+            )}
           </>
         )}
 

@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.124.1',
+    date: '2026-12-27',
+    title: 'Les tractions vues de face',
+    items: [
+      'Les tractions et les tractions négatives se dessinent de face : mains écartées sur la barre, dos qui travaille des deux côtés.',
+    ],
+  },
+  {
     version: '1.124.0',
     date: '2026-12-27',
     title: 'Des exercices plus vivants',

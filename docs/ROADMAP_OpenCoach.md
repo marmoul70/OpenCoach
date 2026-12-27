@@ -1,6 +1,6 @@
 # OpenCoach — Feuille de route et état du projet
 
-> Mise à jour : 8 décembre 2026. Remplace la feuille de route d'août 2026
+> Mise à jour : 27 décembre 2026 (version 1.124). Remplace la feuille de route d'août 2026
 > (Suunto, Raspberry Pi, Telegram, moteur IA), devenue obsolète.
 
 ## 1. Vision
@@ -9,15 +9,21 @@ OpenCoach est un coach d'entraînement personnel open source (licence MIT),
 orienté course à pied et trail, auto-hébergé.
 
 Le coach est **100 % Python et déterministe** : aucun modèle de langage n'est
-utilisé. Chaque décision (planification, adaptation, débrief) découle de règles
-explicites et testées.
+utilisé. Chaque décision (planification, conseil du jour, débrief) découle de règles
+explicites et testées. Seule exception, facultative : CoachIA (option `--ia`), une
+discussion avec le compte Claude de chaque athlète, qui explique et propose mais ne
+décide rien.
+
+Depuis le 25 décembre 2026, une instance peut accueillir plusieurs athlètes
+(10 à 50), inscrits sur invitation, chacun en autonomie.
 
 ## 2. Architecture actuelle
 
 ```
 COROS (OAuth + MCP) ─┐
-Intervals.icu ───────┼─► synchronisation (timers systemd) ─► SQLite
-Open-Meteo ──────────┘                                         │
+Intervals.icu ───────┤  (Garmin, Suunto, Polar…)
+Open-Meteo, IGN ─────┼─► synchronisation (timers systemd) ─► SQLite
+BRouter (local) ─────┘                                         │
                                                                ▼
                          moteur Python : charge, forme, planification,
                          adaptation quotidienne, débrief hebdomadaire
@@ -49,6 +55,20 @@ Open-Meteo ──────────┘                                    
 - Forme : progression sur 3, 6 ou 12 mois.
 - Reprise après blessure ou maladie, palier par palier.
 - Briefing du matin en notification, mode hors ligne, gestion des comptes par l'admin.
+- Programme par cycles (phases, semaines allégées, affûtage), garde-fou de progression, deux séances dures au plus.
+- L'athlète garde la main : déplacer, inverser, annuler ou changer une séance, « Pas le temps de tout faire ? », absences.
+- Tests de terrain guidés (demi-Cooper, seuil 30 min) proposés au bon moment, valeurs appliquées seulement par l'athlète.
+- Courses : temps estimé d'après l'historique, repas, sommeil, chaleur et altitude, matériel, veille de course, course rejouée.
+- Navigation : parcours, boucles proposées, carte de chaleur, partage public, envoi COROS, parcours associé à une séance.
+- Renfo : catalogue de 103 exercices dessinés, générateur selon le matériel et le ressenti, circuits guidés ; musculation, HIIT,
+  proprioception, souplesse, gammes, respiration.
+- Analyse : débriefs rédigés, répétition par répétition, records, comparateur, bilans de la semaine, du mois et de l'année.
+- Au quotidien : nutrition et stock, budget, documents d'inscription, rappels, recherche globale.
+- Montre relue chaque soir face au plan ; séances envoyées la veille (COROS et Intervals.icu).
+- Plusieurs athlètes : invitations, isolement des données vérifié sur toutes les routes, limites de débit, export et suppression
+  du compte, conditions et consentement.
+- Exploitation : version figée avec retour arrière automatique, santé du serveur, journal, sauvegarde vérifiée et exercice de
+  restauration, copies chiffrées vers un NAS, surveillance externe, tunnel Cloudflare réglé dans l'interface.
 
 ## 4. Chantiers
 
@@ -97,4 +117,7 @@ Terminés :
 Ouverts :
 
 - Renforcement : non envoyable vers COROS (limite de l'API COROS MCP).
-- Sauvegardes : conservées en local sur la VM, puis copiées à la main sur le PC (choix de l'utilisateur).
+- Renforcement et autres séances sans course : pas envoyés à Intervals.icu (course et vélo seulement).
+- COROS ne sait ni déplacer ni supprimer une séance planifiée : l'athlète supprime l'ancienne copie lui-même (il est prévenu).
+
+Le détail des évolutions de chaque version est dans `CLAUDE.md` (points 1 à 249).

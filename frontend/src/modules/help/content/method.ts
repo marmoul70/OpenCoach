@@ -41,6 +41,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
           'Renforcement : une séance au programme chaque semaine (sauf la semaine de course), et une seconde de 20 min proposée en option, jamais imposée : deux séances font mieux qu’une pour l’économie de course (Balsalobre-Fernández 2016, Blagrove 2018), mais c’est beaucoup pour débuter.',
           'Développement : plus d’intensité, la sortie longue s’allonge.',
           'Spécifique : séances à l’allure et sur le terrain de la course (côtes, descentes et D+ en trail) ; avant l’objectif, une semaine « intensité » et une semaine « volume » alternent.',
+          'Semi ou marathon sur route : en spécifique, la séance de seuil devient « Allure semi » ou « Allure marathon », des blocs de 8 à 25 min à l’allure du jour J (temps visé, sinon temps estimé par le coach), guidés à l’allure sur la montre. Avec une seule séance de qualité dans la semaine, elle alterne avec le seuil (Daniels, Pfitzinger).',
           'Affûtage : deux semaines avant l’objectif, le volume baisse (environ 70 % puis 40 % du pic), l’intensité et le nombre de séances restent, pour arriver frais sans perdre le rythme. Pour un 5 ou un 10 km, une seule semaine suffit, à la moitié du volume.',
           'Course de 10 km ou moins : le seuil en développement, puis la VMA (l’allure de course) en spécifique.',
         ],

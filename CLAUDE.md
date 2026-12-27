@@ -2005,7 +2005,16 @@ bash ./scripts/maintenance/shellcheck.sh
    plus rien à proposer). Carte `strength/OptionalStrengthCard.tsx` dans le Plan (semaine en cours) et la page Renfo, « Pas cette semaine » gardé sur
    l'appareil. Deux renfos fixes essayés puis retirés (ils tombaient le même jour). Souplesse : routine `balance` « Souplesse et équilibre »
    (`coaching/mobility.py` : mollets, ischios, hanche + `BALANCE`, `TOE_RAISE`, `TIGHTROPE`, déplacés de `proprioception.py` qui les importe), présente
-   chaque semaine dans `_ROTATION`. Reste du lot B : séances à l'allure objectif sur route (la séance `race_specific` actuelle est au ressenti).
+   chaque semaine dans `_ROTATION`.
+
+258. ✅ Allure objectif sur route (version 1.131.0, fin du lot B de l'audit) : `planning/sessions/race_pace.py` (règles pures : course de plus de 10 km
+   jusqu'au marathon, moins de 10 m D+/km, temps visé sinon `expected_minutes` ; blocs 3 × 8 → 3 × 12 min pour un semi, 2 × 15 → 3 × 20 min au-delà de
+   30 km, récupération en trottinant, raccourcis pour tenir dans le temps donné ; allure = centre en % de VMA, resserré à ±5 s/km par le moteur).
+   `_race_pace_slots` (`trajectory/service.py`, fin de `_apply_race_readiness`) : en spécifique, semaine de charge, la séance de seuil devient
+   `race_specific` en course à pied (chaque semaine avec deux qualités, une semaine sur deux avec une seule) ; l'allure passe par
+   `TrainingWeekEnvelope.race_pace_seconds_per_km` / `race_distance_km` → `SessionGenerationRequest` → `_race_pace_structure`, `_race_pace_policy`,
+   titre « Allure semi » / « Allure marathon ». `race_specific` ajouté à `PACE_GUIDED_SESSION_TYPES` (montre guidée à l'allure, débrief répétition par
+   répétition, allure allégée à la chaleur). Sans allure (trail), la séance spécifique reste au ressenti. Saison de référence route : seuil → Allure semi.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

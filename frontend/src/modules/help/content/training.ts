@@ -24,6 +24,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Les 7 jours', 'Sur téléphone, chaque bloc a la couleur de l’intensité du jour : coché quand c’est fait, croix si c’est manqué. Touche un jour pour voir ses séances ou en ajouter une. Sur PC, les 7 jours sont côte à côte.'],
       ['Faite, À faire, Manquée, Annulée', 'L’état de chaque séance. « En plus » : une sortie hors du programme.'],
       ['Souplesse', 'Sous le jour conseillé, facultative : elle ne compte ni dans la charge ni dans les séances.'],
+      ['Allure semi, Allure marathon', 'Pour un semi ou un marathon sur route, en phase spécifique : des blocs à l’allure de ton temps visé (ou du temps estimé par le coach), avec une courte récupération en trottinant. Ta montre te guide à l’allure, à 5 s/km près, et le débrief juge chaque bloc.'],
       ['Renfo en option', 'Le programme garde une séance de renfo par semaine ; le coach en propose une seconde de 20 min (haut du corps et tronc si le renfo du programme travaille les jambes), un jour calme, au moins deux jours après ou avant l’autre renfo, jamais un jour de grosse séance ni la veille. « Ajouter au Plan » la pose en séance en plus (hors charge), « Pas cette semaine » la range. Ignorée, rien n’est compté.'],
       ['Petit nuage', 'Nuage bleu coché : la séance est déjà sur ta montre COROS ou dans ton calendrier Intervals.icu. Nuage gris clair : pas encore envoyée.'],
       ['Le mot du coach', 'Touche la ligne pour tout lire : la séance clé de la semaine, la sortie longue et la place des autres sports.'],

@@ -137,6 +137,7 @@ class DeterministicSessionGenerator:
                 ),
                 phase=request.phase,
                 work_structure=work_structure,
+                policy=_race_pace_policy(request),
             )
         )
 
@@ -186,7 +187,7 @@ class DeterministicSessionGenerator:
         )
 
         return SessionProposal(
-            title=_session_title(recipe.title, request),
+            title=_race_pace_title(request) or _session_title(recipe.title, request),
             modality=modality,
             duration_minutes=duration,
             covered_stimuli=(
@@ -214,6 +215,49 @@ class DeterministicSessionGenerator:
                 )
             ),
         )
+
+
+def _race_pace_wanted(request: SessionGenerationRequest) -> bool:
+    return (
+        request.slot.intent.primary_stimulus is TrainingStimulus.RACE_SPECIFIC
+        and request.race_pace_seconds_per_km is not None
+        and request.race_distance_km is not None
+    )
+
+
+def _race_pace_structure(request: SessionGenerationRequest, available_minutes: int) -> WorkStructure | None:
+    """Blocs à l'allure du jour J (semi, marathon), sinon None."""
+
+    if not _race_pace_wanted(request):
+        return None
+    from opencoach.planning.sessions import race_pace
+
+    return race_pace.work_structure(
+        distance_km=request.race_distance_km,
+        pace=request.race_pace_seconds_per_km,
+        available_minutes=available_minutes,
+        phase_week_index=request.phase_week_index,
+    )
+
+
+def _race_pace_policy(request: SessionGenerationRequest):
+    if not _race_pace_wanted(request):
+        return None
+    from opencoach.planning.sessions import race_pace
+
+    vma = request.physiology.vma if request.physiology is not None else None
+    vma_kmh = vma.value if vma is not None and vma.usable and vma.value else None
+    return race_pace.intensity_policy(
+        distance_km=request.race_distance_km, pace=request.race_pace_seconds_per_km, vma_kmh=vma_kmh,
+    )
+
+
+def _race_pace_title(request: SessionGenerationRequest) -> str | None:
+    if not _race_pace_wanted(request):
+        return None
+    from opencoach.planning.sessions import race_pace
+
+    return f"Allure {race_pace.label(request.race_distance_km)}"
 
 
 # Sorties remplacées par la marche-course (« Partir de zéro »).
@@ -572,7 +616,8 @@ def _build_session_content(
 
     terrain = request.course_terrain
     work_structure = (
-        build_work_structure(
+        _race_pace_structure(request, main_available)
+        or build_work_structure(
             stimulus=stimulus,
             phase=request.phase,
             phase_week_index=(

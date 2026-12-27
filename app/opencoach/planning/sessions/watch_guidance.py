@@ -30,5 +30,7 @@ PACE_GUIDED_SESSION_TYPES = frozenset(
         "threshold",
         "vo2max",
         "speed_development",
+        # Allure objectif (semi, marathon) : blocs guidés à l'allure du jour J.
+        "race_specific",
     }
 )

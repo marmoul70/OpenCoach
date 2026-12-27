@@ -185,6 +185,8 @@ class WeeklyTrainingGenerationService:
                     week_formats=week_formats,
                 ),
                 run_walk_week=getattr(envelope, "run_walk_week", None),
+                race_pace_seconds_per_km=getattr(envelope, "race_pace_seconds_per_km", None),
+                race_distance_km=getattr(envelope, "race_distance_km", None),
             )
 
             proposal = (

@@ -2016,6 +2016,13 @@ bash ./scripts/maintenance/shellcheck.sh
    titre « Allure semi » / « Allure marathon ». `race_specific` ajouté à `PACE_GUIDED_SESSION_TYPES` (montre guidée à l'allure, débrief répétition par
    répétition, allure allégée à la chaleur). Sans allure (trail), la séance spécifique reste au ressenti. Saison de référence route : seuil → Allure semi.
 
+259. ✅ 72 h entre deux séances dures après 50 ans (version 1.132.0, lot C de l'audit) : `planning/weekly/masters_spacing.py` (règles pures :
+   `age_on` d'après `identity.birth_date`, `MASTERS_AGE = 50`, `HARD_GAP_DAYS = 3` entre deux séances de catégorie QUALITY, aucune la veille ni
+   le lendemain d'une sortie longue ; séances clés placées d'abord ; une séance trop proche est échangée avec un footing bien placé, sinon posée un jour
+   libre, sinon passée au seuil 1 `AEROBIC_ENDURANCE`, qui ne compte pas comme dur). `CurrentWeekCoachingInput.athlete_age` (rempli par
+   `generation/context.py`), `_space_masters_hard_sessions` juste après `_protect_long_run_eve`. Volume inchangé. Saison de référence
+   `trail-42km-masters` (même saison, née en 1970). « Déplacer, inverser ou annuler » n'applique pas encore cette règle.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

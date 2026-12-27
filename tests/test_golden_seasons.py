@@ -6,6 +6,7 @@ semaine (c'est le but), puis regénère les références :
     OPENCOACH_UPDATE_GOLDEN=1 pytest -q tests/test_golden_seasons.py
 """
 
+import dataclasses
 import datetime as _dt
 import difflib
 import os
@@ -95,6 +96,15 @@ SEASONS = [
         long_run_growth=2,
     ),
 ]
+
+# Même saison, athlète de 56 ans : 72 h entre deux séances dures.
+SEASONS.append(
+    dataclasses.replace(
+        SEASONS[0],
+        name="trail-42km-masters",
+        profile={**SEASONS[0].profile, "birth_date": _dt.date(1970, 5, 1)},
+    )
+)
 
 
 @pytest.mark.parametrize("spec", SEASONS, ids=lambda spec: spec.name)

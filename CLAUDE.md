@@ -1975,6 +1975,18 @@ bash ./scripts/maintenance/shellcheck.sh
    date dans le panneau), `RaceDetails/TimeTrialCard.tsx` (comment courir le chrono), étiquette « Chrono en solo » de `RaceHero`, le rôle survit à
    « Modifier ». Saison de référence `chrono-5km`.
 
+255. ✅ Objectif sans course, lot 3 (version 1.129.0) : les six objectifs sont actifs. « Reprendre le sport », « Remise en forme » et « Partir
+   de zéro » (`GENTLE_GOALS`) mettent la semaine en phase **fondation** (endurance facile + renfo, aucune séance dure ; remise en forme : 4 semaines,
+   puis base) dans `coaching.py` (`gentle_foundation`), seulement sans course. Semaine du bloc lue par `goal_week_for_planning`
+   (`training_goal_week_provider` → `CurrentWeekCoachingInput.training_goal_week`). `_apply_gentle_goal` (`trajectory/service.py`) réduit le volume
+   (`gentle_volume_factor` : reprise 50 → 100 % en 6 semaines, remise en forme 85 → 100 %, zéro 60 %), raccourcit les footings de la reprise
+   (20 min à `restart_easy_max_minutes`), et pour « Partir de zéro » garde trois sorties réparties et pose `envelope.run_walk_week`.
+   **Marche-course** (`planning/sessions/run_walk.py`, `PLAN` : 8 × (1′ + 2′) … 2 × (15′ + 1′), puis 30 min continues) : le générateur
+   (`_run_walk_session`) remplace chaque sortie facile ou longue par la séance de la semaine, structure `intervals` (course = travail en endurance
+   facile, marche = récupération au ressenti RPE 1–2). Sur COROS, une récupération au ressenti part **sans cible** (`_rpe_only`), Intervals.icu
+   reçoit « 2m recovery ». Aucun test de terrain pendant ces blocs (`_gentle_block`). Saisons de référence `sans-course-fitness`,
+   `sans-course-restart`, `sans-course-zero`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

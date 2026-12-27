@@ -61,6 +61,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
           'Garder la forme : une séance de qualité par semaine, deux les semaines plus chargées.',
           'Gagner en vitesse : VMA et seuil chaque semaine de charge (deux séances dures au plus, jamais la semaine allégée), pendant huit semaines ; un demi-Cooper est proposé dans les deux dernières pour mesurer le progrès.',
           'Préparer un 5 km ou un 10 km : un chrono en solo à la fin du bloc (8 ou 10 semaines, date au choix), préparé comme une vraie course. Ton temps estime ta VMA ; tu choisis de la garder.',
+          'Reprendre le sport, Remise en forme, Partir de zéro : endurance facile et renfo, sans séance dure (la remise en forme retrouve une séance de qualité après quatre semaines). Le volume part de la moitié de ton habitude pour une reprise ; partir de zéro, c’est de la marche-course jusqu’à 30 minutes de course continue. Aucun test pendant ces blocs.',
           'Un nouvel objectif commence le lundi suivant, ta semaine en cours ne bouge pas. Une course principale ajoutée passe devant l’objectif.',
         ],
       },

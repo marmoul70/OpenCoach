@@ -76,6 +76,9 @@ class SessionGenerationRequest:
     # Séances favorites / à éviter choisies dans la bibliothèque.
     variant_preferences: VariantPreferences | None = None
 
+    # Objectif « Partir de zéro » : semaine du bloc marche-course (1 à 8).
+    run_walk_week: int | None = None
+
     def __post_init__(
         self,
     ) -> None:

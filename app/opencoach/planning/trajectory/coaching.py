@@ -19,7 +19,7 @@ from datetime import date, timedelta
 
 from opencoach.planning.readiness.race_phase import RacePhase
 from opencoach.planning.stimulus.phase_prescription import speed_goal_requirement
-from opencoach.planning.training_goal import SPEED
+from opencoach.planning.training_goal import SPEED, gentle_foundation
 from opencoach.planning.trajectory.coaching_phase_allocation import (
     CoachingPhaseAllocation,
     allocate_coaching_phases,
@@ -154,6 +154,7 @@ class CoachingTrajectoryInput:
 
     # Objectif choisi sans course principale (planning/training_goal.py).
     training_goal: str | None = None
+    training_goal_week: int | None = None
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -410,6 +411,16 @@ def build_coaching_trajectory(
 
     if race_phase is not None:
         phase_week_index = race_phase.week_index
+
+    # Reprise, remise en forme, partir de zéro : endurance facile et renfo,
+    # sans séance dure (phase de fondation), tant qu'aucune course n'est visée.
+    if (
+        input_data.target_race_date is None
+        and race_phase is None
+        and session_phase is TrainingPhase.BASE
+        and gentle_foundation(input_data.training_goal, input_data.training_goal_week)
+    ):
+        session_phase = TrainingPhase.FOUNDATION
 
     prescription = build_contextual_stimulus_prescription(
         phase=session_phase,

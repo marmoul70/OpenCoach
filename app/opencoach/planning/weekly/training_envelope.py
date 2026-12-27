@@ -105,6 +105,8 @@ class WeeklyTrainingEnvelope:
     easy_run_elevation_gain_m: float | None = None
     # Semaine de la sortie longue « pic » : répétition générale du jour J.
     long_run_rehearsal: bool = False
+    # Objectif « Partir de zéro » : semaine du bloc marche-course (1 à 8).
+    run_walk_week: int | None = None
 
     notes: tuple[
         str,

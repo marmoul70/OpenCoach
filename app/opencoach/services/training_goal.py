@@ -19,6 +19,7 @@ from opencoach.planning.training_goal import (
     GoalProgress,
     goal_for_week,
     is_race_goal,
+    monday,
     progress,
     race_goal_progress,
     start_of_new_goal,
@@ -262,3 +263,13 @@ def goal_for_planning(db: Session, athlete_profile_id: UUID, week_start: date) -
     return goal_for_week(
         profile.training_goal, profile.training_goal_previous, profile.training_goal_started_on, week_start,
     )
+
+
+def goal_week_for_planning(db: Session, athlete_profile_id: UUID, week_start: date) -> int | None:
+    """Semaine du bloc de l'objectif (1 = la première), ou None si inconnue."""
+
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    if profile is None or profile.training_goal is None or profile.training_goal_started_on is None:
+        return None
+    week = (monday(week_start) - profile.training_goal_started_on).days // 7 + 1
+    return week if week >= 1 else None

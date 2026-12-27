@@ -240,6 +240,7 @@ class CurrentWeekCoachingInput:
     training_race_dates: tuple[date, ...] = ()
     # Objectif choisi sans course principale (planning/training_goal.py).
     training_goal: str | None = None
+    training_goal_week: int | None = None
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -613,6 +614,7 @@ def build_current_week_coaching(
                 input_data.athlete_schedule_constrained
             ),
             training_goal=input_data.training_goal,
+            training_goal_week=input_data.training_goal_week,
             race_phase=resolve_race_phase(
                 week_start=trajectory_week.week_start,
                 planned_phase=trajectory_week.phase,
@@ -647,6 +649,8 @@ def build_current_week_coaching(
             input_data.trajectory_history_metrics.last_28_days.duration_minutes
         ),
     )
+
+    coaching = _apply_gentle_goal(coaching, input_data=input_data)
 
     coaching = _apply_weekly_duration_cap(
         coaching=coaching,
@@ -1394,6 +1398,89 @@ def _keep_most_useful_slots(slots, cap_minutes: float):
             used += minutes
     return tuple(
         slot for position, slot in enumerate(slots) if position in kept
+    )
+
+
+def _apply_gentle_goal(coaching, *, input_data):
+    """Reprise, remise en forme, partir de zéro : volume réduit, marche-course.
+
+    Seulement sans course principale. « Partir de zéro » garde trois sorties
+    de course au plus (marche-course, réparties dans la semaine) et le renfo.
+    """
+
+    from opencoach.planning.sessions.run_walk import RUN_WALK_SESSIONS_PER_WEEK, RUN_WALK_WEEKS
+    from opencoach.planning.training_goal import (
+        RESTART,
+        RESTART_EASY_MIN_MINUTES,
+        ZERO,
+        gentle_volume_factor,
+        restart_easy_max_minutes,
+    )
+
+    goal = input_data.training_goal
+    if goal is None or input_data.target_race_date is not None:
+        return coaching
+    envelope = coaching.envelope
+    factor = gentle_volume_factor(goal, input_data.training_goal_week)
+    changes = {}
+    if factor is not None:
+        if envelope.target_duration_minutes is not None:
+            changes["target_duration_minutes"] = round(envelope.target_duration_minutes * factor)
+        if envelope.long_endurance_reference_minutes is not None:
+            changes["long_endurance_reference_minutes"] = round(envelope.long_endurance_reference_minutes * factor)
+        for field_name in ("target_load", "load_min", "load_max"):
+            value = getattr(envelope, field_name)
+            if value is not None:
+                changes[field_name] = value * factor
+    if goal == RESTART:
+        # Footings courts qui s'allongent de semaine en semaine.
+        longest = restart_easy_max_minutes(input_data.training_goal_week)
+        changes["session_slots"] = tuple(
+            _replace(
+                slot,
+                intent=_replace(
+                    slot.intent,
+                    duration_min_minutes=RESTART_EASY_MIN_MINUTES,
+                    duration_max_minutes=longest,
+                ),
+            )
+            if slot.intent.primary_stimulus in _RUNNING_STIMULI
+            else slot
+            for slot in envelope.session_slots
+        )
+    if goal == ZERO:
+        week = min(max(input_data.training_goal_week or 1, 1), RUN_WALK_WEEKS)
+        changes["run_walk_week"] = week
+        changes["session_slots"] = _spread_running_slots(envelope.session_slots, RUN_WALK_SESSIONS_PER_WEEK)
+    if not changes:
+        return coaching
+    return _replace(coaching, envelope=_replace(envelope, **changes))
+
+
+_RUNNING_STIMULI = frozenset({
+    _TrainingStimulus.RECOVERY,
+    _TrainingStimulus.AEROBIC_EASY,
+    _TrainingStimulus.AEROBIC_ENDURANCE,
+    _TrainingStimulus.LONG_ENDURANCE,
+})
+
+
+def _spread_running_slots(slots, keep: int):
+    """Garde ``keep`` sorties de course réparties dans la semaine (renfo intact)."""
+
+    from opencoach.planning.weekly.schedule_types import Weekday
+
+    order = list(Weekday)
+    running = sorted(
+        (slot for slot in slots if slot.intent.primary_stimulus in _RUNNING_STIMULI),
+        key=lambda slot: order.index(slot.day),
+    )
+    if len(running) <= keep:
+        return slots
+    chosen = {running[round(index * (len(running) - 1) / (keep - 1))].slot_id for index in range(keep)}
+    return tuple(
+        slot for slot in slots
+        if slot.intent.primary_stimulus not in _RUNNING_STIMULI or slot.slot_id in chosen
     )
 
 

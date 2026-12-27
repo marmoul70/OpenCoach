@@ -67,12 +67,9 @@ def test_choix_puis_changement_vaut_lundi_prochain():
     assert goal_for_planning(db, profile.id, date(2027, 1, 11)) == "maintain"
 
 
-def test_objectifs_pas_encore_pris_en_charge_refuses():
+def test_objectif_inconnu_refuse():
     db, profile = _session()
-    unavailable = [key for key, info in GOALS.items() if not info.available]
-    assert unavailable
-    with pytest.raises(GoalError):
-        choose_goal(db, profile.id, unavailable[0], WEDNESDAY)
+    assert all(info.available for info in GOALS.values())
     with pytest.raises(GoalError):
         choose_goal(db, profile.id, "inconnu", WEDNESDAY)
 
@@ -99,7 +96,7 @@ def test_route():
     assert empty["goal"] is None and len(empty["options"]) == len(GOALS)
     saved = client.put("/api/profile/goal", json={"goal": "speed"}).json()
     assert saved["goal"] == "speed" and saved["label"] == "Gagner en vitesse" and saved["weeks"] == 8 and saved["week"] == 1
-    assert client.put("/api/profile/goal", json={"goal": "zero"}).status_code == 400
+    assert client.put("/api/profile/goal", json={"goal": "inconnu"}).status_code == 400
 
 
 def test_moteur_vitesse_deux_qualites_hors_semaine_allegee():
@@ -246,3 +243,72 @@ def test_chrono_reprogramme_tard_jamais_dans_le_passe():
     late = date(2027, 2, 24)
     _, again = choose_goal(db, profile.id, "race_5k", late)
     assert again.date >= date(2027, 3, 17) and again.date.weekday() == 6
+
+
+def test_reprise_rien_de_dur_et_volume_qui_monte():
+    from opencoach.planning.training_goal import gentle_foundation, gentle_volume_factor, restart_easy_max_minutes
+
+    assert gentle_foundation("restart", 6) and gentle_foundation("zero", 1)
+    assert gentle_foundation("fitness", 4) and not gentle_foundation("fitness", 5)
+    assert not gentle_foundation("maintain", 1) and not gentle_foundation(None, None)
+    assert gentle_volume_factor("restart", 1) == 0.5 and gentle_volume_factor("restart", 6) is None
+    assert gentle_volume_factor("fitness", 9) is None and gentle_volume_factor("speed", 1) is None
+    assert restart_easy_max_minutes(1) == 25 and restart_easy_max_minutes(12) == 50
+
+
+def test_marche_course_progresse_jusqu_a_30_minutes_continues():
+    from opencoach.planning.sessions import run_walk
+
+    first, last = run_walk.step_for(1), run_walk.step_for(8)
+    assert (first.repetitions, first.run_minutes, first.walk_minutes) == (8, 1, 2)
+    assert last.continuous and last.minutes == 30 and run_walk.step_for(20) == last
+    structure = run_walk.work_structure(first)
+    assert structure.intervals[0].recovery_duration == 2 and structure.planned_minutes == 22
+    assert "8 × (1 min de course + 2 min de marche)" in structure.description
+    assert run_walk.work_structure(last).continuous_minutes == 30
+
+
+def test_semaine_du_bloc_pour_le_moteur():
+    from opencoach.services.training_goal import goal_week_for_planning
+
+    db, profile = _session()
+    assert goal_week_for_planning(db, profile.id, MONDAY) is None
+    choose_goal(db, profile.id, "zero", WEDNESDAY)
+    assert goal_week_for_planning(db, profile.id, MONDAY) == 1
+    assert goal_week_for_planning(db, profile.id, date(2027, 2, 22)) == 8
+
+
+def test_aucun_test_propose_pendant_une_reprise():
+    from opencoach.services.field_test_suggestion import _gentle_block
+
+    db, profile = _session()
+    choose_goal(db, profile.id, "restart", WEDNESDAY)
+    assert _gentle_block(db, profile.id, WEDNESDAY)
+    assert not _gentle_block(db, profile.id, date(2027, 3, 1))  # bloc de 6 semaines fini
+
+
+def test_marche_course_sur_la_montre_course_guidee_marche_libre():
+    from opencoach.integrations.coros.workout_mapper import map_training_session_to_coros
+    from opencoach.integrations.intervals.workout_mapper import map_training_session_to_intervals
+    from opencoach.models import TrainingSession
+
+    hr = {"targets": [{"reference": "heart_rate", "minimum": 120, "maximum": 150, "unit": "bpm", "label": "FC"}], "guidance": []}
+    walk = {"targets": [{"reference": "rpe", "minimum": 1, "maximum": 2, "unit": "RPE", "label": "Marche active"}], "guidance": []}
+    session = TrainingSession(
+        id=uuid4(), date=date(2027, 1, 13), title="Marche-course", description="Objectif.", status="planned",
+        type="aerobic_easy", sport_type="running", duration_minutes=22,
+        prescription={
+            "version": 2, "intensity": hr, "recovery_intensity": walk,
+            "work_structure": {"type": "intervals", "intervals": [
+                {"repetitions": 8, "work_duration": 1, "work_unit": "minutes", "recovery_duration": 2, "recovery_unit": "minutes"},
+            ]},
+            "blocks": [{"name": "Marche-course", "phase": "main", "duration_minutes": 22, "description": "8 × (1 min + 2 min).", "intensity": hr}],
+        },
+    )
+    sections = map_training_session_to_coros(session).course["sections"]
+    group = next(section for section in sections if section.get("intervalGroup"))
+    run, rest = group["sets"]
+    assert run["targetValue"] == 60 and run["intensityType"] == 1
+    assert rest["targetValue"] == 120 and "intensityType" not in rest
+    description = map_training_session_to_intervals(session).description
+    assert "8x" in description.replace(" ", "")

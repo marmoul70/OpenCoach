@@ -11,6 +11,13 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from statistics import median
 
+from opencoach.planning.readiness.race_readiness import (
+    RaceReadinessGoal,
+    estimate_race_duration_minutes,
+    peak_long_run_minutes,
+    peak_week_start,
+)
+
 # Ta forme
 DRIFT_POINTS = 2.0
 LOW_DRIFT_PERCENT = 5
@@ -23,9 +30,8 @@ RACE_HORIZON_DAYS = 120
 LONG_RACE_MINUTES = 150
 TRAIL_METERS_PER_KM = 20
 FLAT_SHARE = 0.4
-LAST_LONG_RUN_DAYS = 21
-PEAK_MIN_MINUTES = 90
-PEAK_MAX_MINUTES = 240
+# Écart au pic idéal à partir duquel on explique que le délai est court.
+SHORT_PEAK_MINUTES = 15
 GUT_START_CARBS = 50
 GUT_STEP_CARBS = 8
 _MONTHS = (
@@ -36,6 +42,14 @@ _DAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
 
 
 @dataclass(frozen=True, slots=True)
+class PlannedPeak:
+    """Sortie longue la plus longue prévue par le programme avant la course."""
+
+    minutes: int
+    week_start: date
+
+
+@dataclass(frozen=True, slots=True)
 class RaceDemand:
     """La prochaine course et ce qu'elle va demander."""
 
@@ -43,8 +57,13 @@ class RaceDemand:
     day: date
     distance_km: float | None = None
     elevation_gain_m: float | None = None
-    # Temps visé, sinon estimé par le coach.
+    # Temps visé par l'athlète.
     minutes: float | None = None
+    # Durée estimée d'après l'historique (sans temps visé).
+    expected_minutes: float | None = None
+    primary: bool = True
+    # Pic de sortie longue lu dans le programme (None : inconnu, on ne l'annonce pas).
+    planned_peak: PlannedPeak | None = None
 
     @property
     def climb_per_km(self) -> float | None:
@@ -53,13 +72,28 @@ class RaceDemand:
         return self.elevation_gain_m / self.distance_km
 
     @property
-    def duration(self) -> float | None:
-        if self.minutes:
-            return self.minutes
-        if not self.distance_km:
+    def goal(self) -> RaceReadinessGoal | None:
+        """La course vue par le moteur : mêmes règles que le programme."""
+
+        if not self.distance_km or self.distance_km <= 0:
             return None
-        # 8 km-effort par heure : un ordre de grandeur, si rien de mieux.
-        return (self.distance_km + (self.elevation_gain_m or 0) / 100) / 8 * 60
+        return RaceReadinessGoal(
+            race_id=self.name,
+            name=self.name,
+            race_date=self.day,
+            distance_km=self.distance_km,
+            elevation_gain_m=self.elevation_gain_m,
+            target_time_minutes=self.minutes,
+            primary=self.primary,
+            expected_minutes=self.expected_minutes,
+        )
+
+    @property
+    def duration(self) -> float | None:
+        goal = self.goal
+        if goal is not None:
+            return estimate_race_duration_minutes(goal)
+        return self.minutes or self.expected_minutes
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,14 +206,6 @@ def _efficiency_reading(facts: FormFacts) -> Reading:
     return Reading('efficiency', f"À FC égale, tu cours à ton allure habituelle, comme sur {base} : niveau stable.")
 
 
-def peak_long_run_minutes(race_minutes: float) -> int:
-    """Sortie longue la plus longue à viser avant la course."""
-
-    share = 0.6 if race_minutes >= 300 else 0.7
-    value = round(race_minutes * share / 15) * 15
-    return int(min(max(value, PEAK_MIN_MINUTES), PEAK_MAX_MINUTES))
-
-
 def race_reading(
     race: RaceDemand | None,
     *,
@@ -203,33 +229,48 @@ def race_reading(
     if not long_session:
         return None
     longest = max(longest_minutes or 0, minutes)
-    peak = peak_long_run_minutes(race_minutes)
+    goal = race.goal
+    if goal is None:
+        return None
+    # Le pic annoncé est celui que le programme a vraiment prévu : il ne
+    # promet que ce qui est atteignable. Sans lui, aucune durée n'est annoncée.
+    planned = race.planned_peak
+    peak_week = planned.week_start if planned is not None else peak_week_start(goal)
+    built = today >= peak_week + timedelta(days=7)
     sentences: list[str] = []
     label = f"{race.name}{_race_details(race)}, J-{days}"
-    if days < LAST_LONG_RUN_DAYS:
+    if built:
         sentences.append(
             f"{race.name} est dans {days} jours : la plus grosse sortie est derrière toi, "
             "le travail est fait. Maintenant, on arrive frais."
         )
-    elif longest >= peak - 15:
+    elif planned is not None and longest >= planned.minutes - 10:
         sentences.append(
-            f"Pour {label}, ta plus longue sortie ({_duration(longest)}) est déjà au niveau qu'il faut : "
-            "d'ici la course, on la répète plutôt qu'on ne l'allonge."
+            f"Pour {label}, ta plus longue sortie ({_duration(longest)}) est déjà au niveau prévu "
+            f"({_duration(planned.minutes)}) : d'ici la course, on la répète plutôt qu'on ne l'allonge."
         )
     else:
-        low, high = peak - 15, min(peak + 15, PEAK_MAX_MINUTES)
-        deadline = race.day - timedelta(days=LAST_LONG_RUN_DAYS)
-        sentence = (
-            f"Pour {label} : la plus longue sortie de préparation tourne autour de {_duration(low)} à "
-            f"{_duration(high)}, au plus tard vers le {deadline.day} {_MONTHS[deadline.month - 1]} ; "
-            f"la tienne fait {_duration(longest)} pour l'instant."
-        )
+        if planned is not None:
+            sentence = (
+                f"Pour {label} : le programme monte ta sortie longue jusqu'à {_duration(planned.minutes)}, "
+                f"la semaine du {peak_week.day} {_MONTHS[peak_week.month - 1]} ; la plus longue de tes six "
+                f"dernières semaines fait {_duration(longest)}."
+            )
+        else:
+            sentence = f"Pour {label} : la plus longue de tes six dernières semaines fait {_duration(longest)}."
         if next_long_day is not None and next_long_minutes and next_long_day > today:
-            sentence += f" La prochaine, {_DAYS[next_long_day.weekday()]} : {_duration(next_long_minutes)}."
+            sentence += f" Prochaine étape, {_DAYS[next_long_day.weekday()]} : {_duration(next_long_minutes)}."
         sentences.append(sentence)
+        ideal = int(peak_long_run_minutes(goal))
+        if planned is not None and planned.minutes <= ideal - SHORT_PEAK_MINUTES:
+            # Le programme plafonne la progression : il le dit, avec la conséquence.
+            sentences.append(
+                f"C'est moins que l'idéal pour cette course ({_duration(ideal)}) : le délai ne permet pas "
+                "d'allonger plus vite sans risque de blessure, alors le jour J, pars plus doucement que prévu."
+            )
     race_climb = race.climb_per_km
     if (
-        days >= LAST_LONG_RUN_DAYS
+        not built
         and race_climb is not None
         and race_climb >= TRAIL_METERS_PER_KM
         and climb_per_km is not None
@@ -253,7 +294,7 @@ def race_reading(
                 f"Entraîne ton estomac : sur la prochaine sortie longue, mange dès 45 min, {today_carbs} g de "
                 f"glucides par heure (objectif course : {race_carbs} g/h)."
             )
-    return Reading('race', " ".join(sentences[:3]), "race_gap")
+    return Reading('race', " ".join(sentences[:4]), "race_gap")
 
 
 def _race_details(race: RaceDemand) -> str:
@@ -264,6 +305,8 @@ def _race_details(race: RaceDemand) -> str:
         parts.append(f"{round(race.elevation_gain_m):,} m D+".replace(",", "\u202f"))
     if race.minutes:
         parts.append(f"{_duration(race.minutes)} visées")
+    elif race.expected_minutes:
+        parts.append(f"environ {_duration(race.expected_minutes)} d'après tes sorties")
     return f" ({', '.join(parts)})" if parts else ""
 
 

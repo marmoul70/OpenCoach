@@ -116,9 +116,9 @@ def build_coach_weekly_assessment(
     )
     if projection.remaining_sessions_count == 0 and status is not CoachWeeklyStatus.UNKNOWN:
         # Plus rien de prévu : « garde le programme » n'a plus de sens.
-        instruction = (
-            "Semaine bouclée : rien à ajouter. Récupère, le bilan arrive dimanche soir."
-        )
+        # Le dimanche (plus aucun jour restant), le bilan arrive « ce soir ».
+        when = "ce soir" if projection.remaining_days == 0 else "dimanche soir"
+        instruction = f"Semaine bouclée : rien à ajouter. Récupère, le bilan arrive {when}."
 
     return CoachWeeklyAssessment(
         status=status,

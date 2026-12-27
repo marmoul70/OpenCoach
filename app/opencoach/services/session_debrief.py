@@ -41,6 +41,7 @@ from opencoach.database.repositories.sql_daily_checkin import (
 )
 from opencoach.models import Activity, ActivityDetail, TrainingSession
 from opencoach.services.coros_activity_record import coros_activity_record
+from opencoach.services.effort_history import race_minutes_estimator
 from opencoach.services.endurance import load_endurance_outings, refresh_endurance
 from opencoach.training.activity_detail_view import first_position
 from opencoach.training.session_execution.models import (
@@ -71,8 +72,11 @@ class SessionDebriefBuilder:
         activity_id: UUID,
         *,
         today: date | None = None,
+        planned_peaks: dict | None = None,
     ) -> None:
         self.db = db
+        # Pic de sortie longue prévu par le programme, par (nom, date) de course.
+        self.planned_peaks = planned_peaks or {}
         self.athlete_profile_id = athlete_profile_id
         self.today = today or date.today()
         self.weather = self._load_weather(activity_id)
@@ -254,6 +258,9 @@ class SessionDebriefBuilder:
             "race_distance_km": race.distance_km,
             "race_elevation_gain_m": race.elevation_gain_m,
             "race_minutes": race.target_time_minutes,
+            "race_expected_minutes": _expected_minutes(self.db, self.athlete_profile_id, race, session.date),
+            "race_primary": str(race.priority) == "primary",
+            "race_planned_peak": self.planned_peaks.get((race.name, race.date)),
         }
 
     def _next_long_run(self, session: TrainingSession) -> dict:
@@ -314,3 +321,15 @@ class SessionDebriefBuilder:
             and item.id != session.id
         ]
         return min(upcoming, key=lambda item: item.date, default=None)
+
+
+def _expected_minutes(db: Session, athlete_profile_id: UUID, race, today: date) -> float | None:
+    """Durée attendue de la course d'après l'historique (sans temps visé)."""
+
+    if race.target_time_minutes:
+        return None
+    try:
+        return race_minutes_estimator(db, athlete_profile_id=athlete_profile_id, today=today)(race)
+    except Exception:  # noqa: BLE001 - une estimation manquante ne bloque pas le débrief
+        logger.warning("Durée estimée de la course illisible", exc_info=True)
+        return None

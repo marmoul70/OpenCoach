@@ -54,6 +54,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
           'Aucune sortie prévue ne dépasse de plus de 15 % ta plus longue sortie des 30 derniers jours (courses comprises) : chez les coureurs, c’est une sortie bien plus longue que d’habitude qui blesse, plus que le volume de la semaine (Nielsen, BJSM 2025).',
           'En plus, une semaine prévue ne dépasse jamais 1,3 fois la moyenne de tes quatre dernières semaines.',
           'Reprendre le sport, Remise en forme, Partir de zéro : on passe à l’étape suivante après une semaine faite (au moins deux jours de course) ; sinon, la même semaine est refaite.',
+          'Avant une course, la sortie longue monte vers une durée « pic » (environ les deux tiers de la durée de l’objectif, 4 h 30 au plus ; un peu plus de la moitié pour une course de préparation, 3 h 30 au plus), deux à trois semaines avant ; si le délai est trop court pour y arriver sans brûler d’étape, le coach vise moins et te le dit. Le débrief, le bilan et le mot du coach annoncent tous la durée que le programme a vraiment prévue.',
           'La sortie longue reste la plus longue séance de sa semaine : un footing s’arrête 10 minutes avant elle, quitte à raccourcir un peu la semaine.',
           'Séances manquées : la semaine suivante reste au même niveau, sans progresser ; une semaine trop courte est refaite 10 % plus bas.',
         ],
@@ -116,7 +117,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
     icon: HeartPulse,
     intro: 'La charge de chaque sortie vient de ta montre. Le coach la compare à tes habitudes pour repérer une montée trop rapide ou une fatigue qui s’installe.',
     see: [
-      ['Forme (CTL − ATL)', 'Ta charge des six dernières semaines moins celle de la dernière. Très négative = fatigue ; mais si ta nuit, ta récupération et ta VFC vont bien, le coach considère que tu l’encaisses.'],
+      ['Forme (CTL − ATL)', 'Ta charge des six dernières semaines moins celle de la dernière. Très négative = fatigue ; mais si ta nuit, ta récupération et ta VFC vont bien, le coach considère que tu l’encaisses. Le conseil du jour la lit telle qu’au matin, avant ta séance : le soir d’une sortie longue, elle chute à cause de la séance elle-même, et ça ne compte que pour le lendemain.'],
       ['Rythme de la charge', 'Charge récente sur charge habituelle : de 0,8 à 1,3, ton rythme habituel ; au-delà de 1,5, ça monte vite (Gabbett, 2016). Un repère seulement : son lien avec les blessures est contesté (Impellizzeri), le coach s’appuie d’abord sur la règle sortie par sortie.'],
       ['Monotonie', 'Des jours trop semblables usent plus que des jours variés (Foster, 1998) : au-delà de 2, le coach le signale.'],
       ['VFC sur 7 jours', 'La variabilité cardiaque se juge sur la moyenne de la semaine, pas sur une seule nuit (Plews et coll., 2013).'],

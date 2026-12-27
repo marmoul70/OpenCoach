@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.135.1',
+    date: '2026-12-27',
+    title: 'Un coach qui ne se contredit plus',
+    items: [
+      'La sortie longue à viser avant une course est la même partout, celle que ton programme prévoit vraiment, et le coach te dit quand le délai l’oblige à viser moins.',
+      'Le soir d’une sortie longue, ta forme du jour n’est plus plombée par la séance que tu viens de faire.',
+    ],
+  },
+  {
     version: '1.135.0',
     date: '2026-12-27',
     title: 'Un débrief qui te situe',

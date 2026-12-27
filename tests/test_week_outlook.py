@@ -1,5 +1,6 @@
 from datetime import date
 
+from opencoach.coaching.coach_reading import PlannedPeak
 from opencoach.coaching.week_outlook import (
     OutlookActivity,
     OutlookRace,
@@ -20,6 +21,7 @@ RACE = OutlookRace(
     distance_km=42,
     elevation_gain_m=1300,
     target_time_minutes=360,
+    planned_peak=PlannedPeak(200, date(2027, 1, 11)),
 )
 
 
@@ -53,6 +55,21 @@ def test_key_session_long_run_and_race_peak() -> None:
     assert "50 min de plus" in long_run
     assert "3 h 20" in long_run
     assert "janvier" in long_run
+
+
+def test_long_run_compared_to_what_was_really_run() -> None:
+    items = by_category(
+        build_week_outlook(
+            week_start=WEEK,
+            sessions=sessions(),
+            previous_long_run_minutes=100,
+            previous_week_activities=(OutlookActivity("TrailRun", 125.4), OutlookActivity("Yoga", 50)),
+            next_race=None,
+        )
+    )
+    long_run = items["long_run"].message
+    assert "25 min de plus que ta plus longue de la semaine passée (2 h 05)" in long_run
+    assert "Objectif" not in long_run
 
 
 def test_cross_training_counts_other_sports_including_raw_coros_codes() -> None:

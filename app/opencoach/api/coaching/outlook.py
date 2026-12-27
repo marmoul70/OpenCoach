@@ -10,6 +10,8 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.api.coaching.dependencies import get_weekly_planning_context_builder
+from opencoach.api.coaching.long_run_plan import planned_long_run_peaks
 from opencoach.authentication.dependencies import (
     get_current_athlete_profile_id,
 )
@@ -55,6 +57,7 @@ def get_week_outlook(
     week_start: date,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
+    context_builder=Depends(get_weekly_planning_context_builder),
 ) -> WeekOutlookResponse:
     monday = week_start - timedelta(days=week_start.weekday())
     sunday = monday + timedelta(days=6)
@@ -85,7 +88,12 @@ def get_week_outlook(
             monday - timedelta(days=7),
             monday,
         ),
-        next_race=_next_race(db, athlete_profile_id, monday),
+        next_race=_next_race(
+            db,
+            athlete_profile_id,
+            monday,
+            planned_long_run_peaks(athlete_profile_id, context_builder, db),
+        ),
         missing_profile_fields=_missing_fields(db, athlete_profile_id),
         endurance=load_endurance_summary(db, athlete_profile_id, today=date.today()),
     )
@@ -163,6 +171,7 @@ def _next_race(
     db: Session,
     athlete_profile_id: UUID,
     start: date,
+    planned_peaks: dict | None = None,
 ) -> OutlookRace | None:
     race = db.scalars(
         select(Race)
@@ -186,6 +195,7 @@ def _next_race(
         expected_minutes=race_minutes_estimator(
             db, athlete_profile_id=athlete_profile_id, today=date.today()
         )(race),
+        planned_peak=(planned_peaks or {}).get((race.name, race.date)),
     )
 
 

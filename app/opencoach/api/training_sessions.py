@@ -106,6 +106,8 @@ from opencoach.database.models.shoe import (
 )
 
 
+from opencoach.api.coaching.dependencies import get_weekly_planning_context_builder
+from opencoach.api.coaching.long_run_plan import planned_long_run_peaks
 from opencoach.services.session_debrief import SessionDebriefBuilder
 from opencoach.training.session_execution.validation_service import (
     TrainingSessionActivityNotFoundError,
@@ -882,6 +884,7 @@ def validate_training_session(
     db: Session = Depends(
         get_db
     ),
+    context_builder=Depends(get_weekly_planning_context_builder),
 ) -> TrainingSessionValidationResponse:
     """Valide l'activité choisie explicitement par l'athlète."""
 
@@ -910,6 +913,7 @@ def validate_training_session(
             db,
             athlete_profile_id,
             payload.activity_id,
+            planned_peaks=planned_long_run_peaks(athlete_profile_id, context_builder, db),
         ),
     )
 

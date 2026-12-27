@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from uuid import UUID
 
@@ -130,6 +130,8 @@ class ReadinessService:
                 "Aucune donnée Wellness exploitable n'est disponible dans OpenCoach "
                 f"pour le {source_date.isoformat()}."
             )
+        if source_date == latest_import.date:
+            current = self._load_entering_day(athlete_profile_id, source_date, current)
 
         data_conflicts = [
             f"{day}:{metric}"
@@ -215,6 +217,28 @@ class ReadinessService:
             data_status=data_status,
             data_conflicts=tuple(sorted(set(data_conflicts))),
         )
+
+    def _load_entering_day(
+        self,
+        athlete_profile_id: UUID,
+        day: date,
+        current: WellnessDay,
+    ) -> WellnessDay:
+        """Charge (CTL, ATL) avec laquelle la journée commence : celle de la veille au soir.
+
+        La montre met la charge du jour à jour après chaque séance : le soir d'une
+        sortie longue, la forme du jour paraît très basse à cause de la séance même
+        qu'on juge. Comme la récupération COROS lue « avant ta séance », la note du
+        jour part de l'état d'avant la journée. Sans relevé la veille, on garde celui
+        du jour ; sans charge du jour, rien n'est ajouté.
+        """
+
+        if current.fitness_ctl is None and current.fatigue_atl is None:
+            return current
+        _, previous = self._aggregate_day(athlete_profile_id, day - timedelta(days=1))
+        if previous is None or previous.fitness_ctl is None or previous.fatigue_atl is None:
+            return current
+        return replace(current, fitness_ctl=previous.fitness_ctl, fatigue_atl=previous.fatigue_atl)
 
     def _aggregate_day(
         self,

@@ -228,6 +228,7 @@ def build_weekly_stimulus_demand(
     reference_load: float,
     phase_week_index: int = 1,
     maintenance_mode: bool = False,
+    speed_goal: bool = False,
 ) -> WeeklyStimulusDemand:
     """Quantifie la prescription pour une semaine donnée."""
 
@@ -364,6 +365,7 @@ def build_weekly_stimulus_demand(
     maximum_quality_exposures = (
         _maintenance_quality_limit(
             load_ratio=load_ratio,
+            speed_goal=speed_goal,
         )
         if maintenance_mode
         else (
@@ -403,16 +405,20 @@ def build_weekly_stimulus_demand(
 def _maintenance_quality_limit(
     *,
     load_ratio: float | None,
+    speed_goal: bool = False,
 ) -> int:
     """Retourne la densité qualitative maximale en Maintenance.
 
     Une semaine haute autorise jusqu'à deux expositions
     qualitatives. Une semaine modérée reste limitée à une.
+    Objectif « Gagner en vitesse » : deux dès qu'il ne s'agit pas
+    d'une semaine allégée.
     """
 
+    threshold = 0.9 if speed_goal else 1.04
     if (
         load_ratio is not None
-        and load_ratio >= 1.04
+        and load_ratio >= threshold
     ):
         return 2
 

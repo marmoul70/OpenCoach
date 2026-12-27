@@ -1948,6 +1948,19 @@ bash ./scripts/maintenance/shellcheck.sh
    qui contient une alerte ; replié, l'icône du groupe ouvre au clic une bulle de ses pages (Échap ou clic ailleurs la ferme). Exception à « rien ne se
    déplie » ajoutée aux Règles de travail. Téléphone inchangé.
 
+253. ✅ Objectif sans course, lot 1 (version 1.127.0, demande de l'athlète : un nouveau doit avoir un plan même sans course). Six objectifs prévus
+   (`planning/training_goal.py`, `GOALS` : Garder la forme, Gagner en vitesse, Remise en forme, Reprendre le sport, Partir de zéro avec alternance
+   marche-course, Préparer un 5 km / 10 km), **seuls les deux premiers actifs** (`available`), les autres « Bientôt » (lots 2 et 3). Colonnes
+   `athlete_profiles.training_goal`, `training_goal_previous`, `training_goal_started_on` (migration `b9d1f3a5c7e2`) : un changement vaut le lundi suivant
+   (`goal_for_week` lit l'objectif d'avant jusque-là), le tout premier choix tout de suite ; bloc de durée fixe, la suite est proposée, jamais lancée.
+   `services/training_goal.py`, `GET/PUT /api/profile/goal`. Moteur : l'objectif passe par `WeeklyPlanningContextBuilder.training_goal_provider` →
+   `CurrentWeekCoachingInput.training_goal` → `CoachingTrajectoryInput` ; une course principale (ou une course de préparation proche, `race_phase`)
+   passe toujours devant. « Gagner en vitesse » (mode entretien, phase base) : seuil ajouté à la VMA (`speed_goal_requirement`) et deux séances de
+   qualité dès que la semaine n'est pas allégée (`_maintenance_quality_limit(speed_goal=True)`, seuil 0,9 au lieu de 1,04). Saisons de référence
+   `sans-course-maintain` et `sans-course-speed` (avec 4 séances par semaine, le renfo saute les semaines à deux qualités : voulu pour l'instant).
+   Écran : carte `training/Goal/GoalCard.tsx` dans le Plan (semaine en cours, cachée s'il y a une course principale), tuiles `GoalOptions`, étape
+   « Ton objectif » du premier réglage (`SETUP_STEPS` : « J'ai une course » crée la course principale, sinon un objectif).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

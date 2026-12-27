@@ -12,6 +12,7 @@ import { useMinWidth } from '../../core/layout/useIsDesktop'
 
 import { AddTrainingSessionModal } from './AddTrainingSessionModal'
 import { CreateProgrammeCard } from './CreateProgrammeCard'
+import { GoalCard } from './Goal/GoalCard'
 import { TestSuggestionCard } from './TestSuggestion/TestSuggestionCard'
 import { DayPanel } from './plan/DayPanel'
 import { PlanDayColumns, PlanDayRows } from './plan/PlanDays'
@@ -112,6 +113,7 @@ export function TrainingWeek() {
   const programme = !isPastWeek && (
     <>
       <CreateProgrammeCard onCreated={plan.programmeCreated} />
+      {plan.isCurrentWeek && <GoalCard />}
       {plan.isCurrentWeek && <TestSuggestionCard />}
     </>
   )

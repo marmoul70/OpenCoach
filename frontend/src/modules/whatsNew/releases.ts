@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.127.0',
+    date: '2026-12-27',
+    title: 'Un plan même sans course',
+    items: [
+      'Pas de course prévue ? Choisis ton objectif dans le Plan : Garder la forme ou Gagner en vitesse, d’autres arrivent bientôt.',
+      'Le premier réglage se termine par ta course ou ton objectif.',
+    ],
+  },
+  {
     version: '1.126.0',
     date: '2026-12-27',
     title: 'Un menu plus court',

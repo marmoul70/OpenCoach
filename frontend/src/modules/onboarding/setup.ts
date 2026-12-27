@@ -6,8 +6,19 @@
 
 import type { AthleteProfile, AthleteTraining } from '../../core/profile'
 
-export type SetupStep = 'you' | 'heart' | 'pace' | 'week'
-export const SETUP_STEPS: SetupStep[] = ['you', 'heart', 'pace', 'week']
+export type SetupStep = 'you' | 'heart' | 'pace' | 'week' | 'goal'
+export const SETUP_STEPS: SetupStep[] = ['you', 'heart', 'pace', 'week', 'goal']
+
+/** Distances proposées pour la course à préparer (« other » = distance saisie). */
+export const TARGET_DISTANCES = [
+  { value: '5', label: '5 km', km: 5 },
+  { value: '10', label: '10 km', km: 10 },
+  { value: 'half', label: 'Semi', km: 21.0975 },
+  { value: 'marathon', label: 'Marathon', km: 42.195 },
+  { value: 'other', label: 'Autre', km: 0 },
+] as const
+
+export type GoalMode = 'race' | 'goal'
 
 export const RACE_DISTANCES = [
   { value: '5', label: '5 km', km: 5 },
@@ -36,6 +47,14 @@ export interface SetupDraft {
   sessions: string
   hours: string
   days: number[]
+  goalMode: GoalMode
+  goal: string | null
+  targetName: string
+  targetDate: string
+  targetDistance: (typeof TARGET_DISTANCES)[number]['value']
+  targetKm: string
+  targetTrail: boolean
+  targetElevation: string
 }
 
 export interface HeartEstimate {
@@ -78,7 +97,26 @@ export function draftFrom(profile: AthleteProfile): SetupDraft {
     sessions: text(training.weeklySessions ?? 3),
     hours: training.weeklyDurationMinutes != null ? text(Math.round(training.weeklyDurationMinutes / 6) / 10) : '',
     days: training.availableDays?.length ? training.availableDays : [1, 3, 5, 6],
+    goalMode: 'goal',
+    goal: null,
+    targetName: '',
+    targetDate: '',
+    targetDistance: '10',
+    targetKm: '',
+    targetTrail: false,
+    targetElevation: '',
   }
+}
+
+/** Distance de la course à préparer, en km (null si invalide). */
+export function targetKm(draft: SetupDraft): number | null {
+  if (draft.targetDistance !== 'other') return TARGET_DISTANCES.find(item => item.value === draft.targetDistance)?.km ?? null
+  const km = number(draft.targetKm)
+  return km != null && km > 0 && km <= 400 ? km : null
+}
+
+function isoDay(day: Date): string {
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
 }
 
 /** Âge en années pleines à une date donnée (date de naissance « AAAA-MM-JJ »). */
@@ -128,6 +166,14 @@ export function blocker(step: SetupStep, draft: SetupDraft, estimates: Estimates
     if (draft.days.length < sessions) return `Choisis au moins ${sessions} jours.`
     const hours = number(draft.hours)
     if (draft.hours.trim() && (hours == null || hours <= 0 || hours > 25)) return 'Temps par semaine : entre 0,5 et 25 h.'
+  }
+  if (step === 'goal') {
+    if (draft.goalMode === 'goal') return draft.goal ? null : 'Choisis un objectif, ou indique ta course.'
+    if (!draft.targetName.trim()) return 'Donne un nom à ta course.'
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.targetDate) || draft.targetDate <= isoDay(today)) return 'Choisis une date à venir.'
+    if (targetKm(draft) == null) return 'Indique la distance de ta course.'
+    const gain = number(draft.targetElevation)
+    if (draft.targetElevation.trim() && (gain == null || gain < 0 || gain > 30000)) return 'Dénivelé : entre 0 et 30 000 m.'
   }
   return null
 }

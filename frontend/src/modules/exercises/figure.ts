@@ -229,10 +229,6 @@ const HOLD_EFFORT = 0.7
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
 
 /** Pose à l'instant `seconds` : aller-retour, avec un arrêt à chaque position. */
-export function poseAt(poses: Pose[], seconds: number): Pose {
-  return motionAt(poses, seconds).pose
-}
-
 export function motionAt(poses: Pose[], seconds: number, drawing?: Pick<Drawing, 'rel' | 'view'>): Motion {
   if (poses.length < 2) return { pose: poses[0], progress: 1, forward: true, moving: false }
   const path = [...poses, ...poses.slice(1, -1).reverse()]

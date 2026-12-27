@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from typing import Any
 from uuid import UUID
 
@@ -76,13 +77,46 @@ def _boxes(db: Session, athlete_profile_id: UUID) -> dict[str, tuple[float, floa
     return boxes
 
 
+# Traces déjà reconstruites (les plus récentes), avec l'empreinte des flux qui les ont données.
+_TRACK_CACHE: OrderedDict[str, tuple[tuple[tuple[str, int], ...], Track | None]] = OrderedDict()
+_TRACK_CACHE_SIZE = 120
+_TRACK_STREAMS = ("latitude", "longitude", "time", "distance")
+
+
+def clear_track_cache() -> None:
+    _TRACK_CACHE.clear()
+
+
 def _track(db: Session, activity_id: UUID) -> Track | None:
+    key = _key(activity_id)
+    # Taille de chaque flux, lue sans charger les données : une trace changée ou remplacée est refaite.
+    fingerprint = tuple(sorted(
+        (stream_type, size or 0)
+        for stream_type, size in db.execute(
+            select(ActivityStream.stream_type, func.length(ActivityStream.data)).where(
+                ActivityStream.activity_id == activity_id, ActivityStream.stream_type.in_(_TRACK_STREAMS)
+            )
+        )
+    ))
+    cached = _TRACK_CACHE.get(key)
+    if cached is not None and cached[0] == fingerprint:
+        _TRACK_CACHE.move_to_end(key)
+        return cached[1]
+    track = _build_track(db, activity_id)
+    _TRACK_CACHE[key] = (fingerprint, track)
+    _TRACK_CACHE.move_to_end(key)
+    while len(_TRACK_CACHE) > _TRACK_CACHE_SIZE:
+        _TRACK_CACHE.popitem(last=False)
+    return track
+
+
+def _build_track(db: Session, activity_id: UUID) -> Track | None:
     streams = {
         stream_type: data
         for stream_type, data in db.execute(
             select(ActivityStream.stream_type, ActivityStream.data).where(
                 ActivityStream.activity_id == activity_id,
-                ActivityStream.stream_type.in_(("latitude", "longitude", "time", "distance")),
+                ActivityStream.stream_type.in_(_TRACK_STREAMS),
             )
         )
     }

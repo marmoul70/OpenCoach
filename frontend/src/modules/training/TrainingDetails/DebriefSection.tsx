@@ -11,6 +11,8 @@ import {
 
 import { CoachNoteCard } from './CoachNoteCard'
 import { RepetitionPaces } from './RepetitionPaces'
+import { StepReviewView } from './StepReview'
+import { useStepReview } from './stepReviewApi'
 import {
   getDebriefBadgeClass,
   formatDebriefStatus,
@@ -30,6 +32,8 @@ export function DebriefSection({
   loading,
   debrief,
 }: DebriefSectionProps) {
+  const steps = useStepReview(debrief?.trainingSessionId)
+
   if (loading) {
     return (
       <div
@@ -75,11 +79,7 @@ export function DebriefSection({
     return (
       <div className="workout-debrief-card space-y-4">
         <CoachNoteCard note={coach} />
-        {debrief.insights?.repetitions && (
-          <DebriefBlock title="Tes répétitions">
-            <RepetitionPaces review={debrief.insights.repetitions} />
-          </DebriefBlock>
-        )}
+        <StepsOrRepetitions steps={steps} debrief={debrief} />
       </div>
     )
   }
@@ -149,11 +149,7 @@ export function DebriefSection({
       </p>
 
 
-      {debrief.insights?.repetitions && (
-        <DebriefBlock title="Tes répétitions">
-          <RepetitionPaces review={debrief.insights.repetitions} />
-        </DebriefBlock>
-      )}
+      <StepsOrRepetitions steps={steps} debrief={debrief} />
 
       {debrief.strengths.length > 0 && (
         <div
@@ -302,6 +298,30 @@ export function DebriefSection({
         </div>
       )}
     </div>
+  )
+}
+
+
+/** Étape par étape si la montre le permet, sinon l'allure des répétitions gardée avec le débrief. */
+function StepsOrRepetitions({
+  steps,
+  debrief,
+}: {
+  steps: ReturnType<typeof useStepReview>
+  debrief: SessionExecutionDebrief
+}) {
+  if (steps) {
+    return (
+      <DebriefBlock title="Étape par étape">
+        <StepReviewView review={steps} />
+      </DebriefBlock>
+    )
+  }
+  if (!debrief.insights?.repetitions) return null
+  return (
+    <DebriefBlock title="Tes répétitions">
+      <RepetitionPaces review={debrief.insights.repetitions} />
+    </DebriefBlock>
   )
 }
 

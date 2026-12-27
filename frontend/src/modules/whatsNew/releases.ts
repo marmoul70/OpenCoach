@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.134.0',
+    date: '2026-12-27',
+    title: 'Ta séance, étape par étape',
+    items: [
+      'Sous le débrief, chaque partie de ta séance face au programme : échauffement, chaque répétition, chaque récupération, retour au calme.',
+      'Durée, distance, allure et FC comparées à ce qui était prévu, avec les kilomètres sortis de ta zone sur une sortie continue.',
+    ],
+  },
+  {
     version: '1.133.0',
     date: '2026-12-27',
     title: 'Des débriefs plus justes',

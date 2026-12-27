@@ -144,7 +144,7 @@ _FINISH_TITLE = "Fin progressive"
 _RACE_FINISH_TITLE = "Fin à l'effort du jour J"
 
 
-def step_guide(session_type: str, phase: str, step_title: str = "") -> str:
+def step_guide(session_type: str, phase: str, step_title: str = "", *, paced: bool | None = None) -> str:
     """Repère principal d'une étape : celui que suit la montre."""
 
     # La montre reste à la FC, mais elle ne change pas sur cette fin : c'est
@@ -152,7 +152,7 @@ def step_guide(session_type: str, phase: str, step_title: str = "") -> str:
     if step_title == _FINISH_TITLE:
         return "pace"
     if phase == "main":
-        if session_type in PACE_GUIDED_SESSION_TYPES:
+        if paced if paced is not None else session_type in PACE_GUIDED_SESSION_TYPES:
             return "pace"
         if session_type in FEEL_GUIDED_SESSION_TYPES or session_type in NON_RUNNING_TYPES:
             return "rpe"

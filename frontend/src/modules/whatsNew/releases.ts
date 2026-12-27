@@ -14,6 +14,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.132.1',
+    date: '2026-12-27',
+    title: 'Repère juste pour la séance spécifique en trail',
+    items: ['En trail, la séance spécifique indique de nouveau la fréquence cardiaque ou le ressenti, jamais une allure qu’elle n’a pas.'],
+  },
+  {
     version: '1.132.0',
     date: '2026-12-27',
     title: 'Plus de récupération après 50 ans',

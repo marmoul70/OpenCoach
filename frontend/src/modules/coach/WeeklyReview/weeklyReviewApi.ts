@@ -21,6 +21,8 @@ export interface WeeklyReview {
   nextSessions: Array<{ day: string, weekday: string, text: string }>
   /** « Comment j'ai construit ta semaine » quand des jours manquent. */
   nextShapeNote: string | null
+  trend: string | null
+  raceGap: string | null
 }
 
 interface WeeklyReviewApi {
@@ -38,6 +40,8 @@ interface WeeklyReviewApi {
   next_text: string
   next_sessions: Array<{ day: string, weekday: string, text: string }>
   next_shape_note?: string | null
+  trend?: string | null
+  race_gap?: string | null
 }
 
 export function toWeeklyReview(data: WeeklyReviewApi): WeeklyReview {
@@ -56,6 +60,8 @@ export function toWeeklyReview(data: WeeklyReviewApi): WeeklyReview {
     nextText: data.next_text,
     nextSessions: data.next_sessions,
     nextShapeNote: data.next_shape_note ?? null,
+    trend: data.trend ?? null,
+    raceGap: data.race_gap ?? null,
   }
 }
 

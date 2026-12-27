@@ -585,6 +585,9 @@ export interface CoachNote {
   headline: string
   summary?: string
   points: string[]
+  // « Ta forme » et « Face à ta course » (débriefs depuis la 1.135.0).
+  form?: string
+  race?: string
   nextStep?: string
   nextSession?: {
     id: string | null
@@ -686,6 +689,8 @@ interface SessionExecutionDebriefApiResponse {
       headline: string
       summary: string | null
       points: string[]
+      form?: string | null
+      race?: string | null
       next_step: string | null
       next_session: {
         id: string | null
@@ -806,6 +811,8 @@ function mapSessionExecutionDebrief(
                   headline: data.insights.coach.headline,
                   summary: data.insights.coach.summary ?? undefined,
                   points: data.insights.coach.points,
+                  form: data.insights.coach.form ?? undefined,
+                  race: data.insights.coach.race ?? undefined,
                   nextStep: data.insights.coach.next_step ?? undefined,
                   nextSession: data.insights.coach.next_session
                     ? {

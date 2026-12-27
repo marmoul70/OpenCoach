@@ -2068,6 +2068,18 @@ bash ./scripts/maintenance/shellcheck.sh
    course à pied seulement), carte « Étape par étape » sous le débrief (`TrainingDetails/StepReview.tsx`, `stepReviewApi.ts`), à la place de
    « Tes répétitions » quand elle existe, panneau au-delà de 9 étapes.
 
+264. ✅ Débriefs qui situent (version 1.135.0, demande de l'athlète : « que ça ressemble à du vrai coaching ») : `coaching/coach_reading.py`
+   (règles pures, un chiffre seulement s'il compare). « Ta forme » (`form_reading`) : sortie longue = dérive du cœur face à la médiane des
+   5 dernières sorties longues fiables (`endurance.usual_drift`, écart ≥ 2 points, cause dite : chaleur, relief, fatigue, ravitaillement) ; sortie
+   facile = allure à FC égale face aux sorties comparables (`pace_change_at_same_heart_rate`) ; fractionné = vitesse face à la dernière séance au
+   même format. « Face à ta course » (`race_reading`, course de 2 h 30 ou plus dans les 120 jours, après une sortie longue ou de 90 min) : plus longue
+   sortie à viser (`peak_long_run_minutes` : 60 % de la durée dès 5 h, sinon 70 %, 1 h 30 à 4 h, au plus tard 3 semaines avant), la plus longue des
+   6 semaines, la prochaine sortie longue prévue, sortie trop plate pour un trail (< 40 % du D+/km de la course), glucides par heure (même règle que
+   `gut_training_carbs`) ; à moins de 3 semaines, « le travail est fait ». **Constat, jamais de promesse sur le programme.** Champs `form` et `race` du
+   mot du coach (nouvelles validations), les idées déjà dites sortent de « À retenir » (`_Point.about`). Bilan de la semaine : « Sur 4 semaines »
+   (`trend_reading` : temps de course par semaine, médiane des semaines d'avant, semaine allégée voulue, plus longue sortie qui s'allonge) et
+   « Face à ta course » (`trend`, `race_gap` de `/api/coach/weekly-review`, `_running_history` dans `services/weekly_review.py`), calculés à la lecture.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

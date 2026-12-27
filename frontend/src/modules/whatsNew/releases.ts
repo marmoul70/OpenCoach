@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.135.0',
+    date: '2026-12-27',
+    title: 'Un débrief qui te situe',
+    items: [
+      'Après une séance, « Ta forme » la compare à tes séances d’avant et « Face à ta course » dit ce qu’il reste à construire.',
+      'Le bilan de la semaine montre tes 4 dernières semaines et où tu en es face à ta prochaine course.',
+    ],
+  },
+  {
     version: '1.134.0',
     date: '2026-12-27',
     title: 'Ta séance, étape par étape',

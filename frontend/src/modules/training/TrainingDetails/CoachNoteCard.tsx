@@ -1,4 +1,5 @@
-import { ArrowRight, ChevronRight } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Activity, ArrowRight, ChevronRight, Flag } from 'lucide-react'
 
 import type { CoachNote } from '../../../core/training/api'
 import { openSessionPage } from '../sessionRoute'
@@ -34,6 +35,13 @@ export function CoachNoteCard({ note }: { note: CoachNote }) {
         <p className="mt-2 break-words text-[17px] font-bold leading-snug">{note.headline}</p>
         {note.summary && <p className="mt-1 text-[14px] leading-5 text-[#d5dcef]">{note.summary}</p>}
       </div>
+
+      {(note.form || note.race) && (
+        <div className="space-y-2.5 text-[13px] leading-5">
+          {note.form && <Reading icon={<Activity size={15} aria-hidden="true" />} title="Ta forme" text={note.form} />}
+          {note.race && <Reading icon={<Flag size={15} aria-hidden="true" />} title="Face à ta course" text={note.race} />}
+        </div>
+      )}
 
       {note.points.length > 0 && (
         <div className="text-[13px] leading-5">
@@ -83,6 +91,19 @@ export function CoachNoteCard({ note }: { note: CoachNote }) {
         </div>
       )}
       <AskCoachIa question="Explique-moi le débrief de cette séance : qu’est-ce que j’ai bien fait et que dois-je améliorer ?" />
+    </div>
+  )
+}
+
+
+function Reading({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
+  return (
+    <div className="flex items-start gap-2.5">
+      <span className="mt-0.5 shrink-0 text-[var(--oc-accent)]">{icon}</span>
+      <div className="min-w-0">
+        <p className="font-bold text-[var(--oc-text)]">{title}</p>
+        <p className="mt-0.5 text-[var(--oc-text-secondary)]">{text}</p>
+      </div>
     </div>
   )
 }

@@ -9,6 +9,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.coaching.coach_reading import WeekVolume
 from opencoach.coaching.weekly_review import (
     NextRace,
     WeekInputs,
@@ -89,7 +90,7 @@ def load_weekly_review(
                 db, athlete_profile_id, week_start + timedelta(days=7), week_end + timedelta(days=7)
             ),
             race=(
-                NextRace(race.name, race.date, race.distance_km, race.elevation_gain_m)
+                NextRace(race.name, race.date, race.distance_km, race.elevation_gain_m, race.target_time_minutes)
                 if race is not None
                 else None
             ),
@@ -98,8 +99,53 @@ def load_weekly_review(
             illness=any(item.illness for item in checkins),
             recovery_trend=recovery.trend if recovery is not None else None,
             next_shape_note=_safe_shape_note(db, athlete_profile_id, week_start + timedelta(days=7)),
+            **_running_history(db, athlete_profile_id, week_start),
         )
     )
+
+
+TREND_WEEKS = 4
+LONGEST_DAYS = 42
+FUELED_DAYS = 70
+FUELED_MINUTES = 110
+
+
+def _running_history(db: Session, athlete_profile_id: UUID, week_start: date) -> dict:
+    """Temps de course des 4 dernières semaines, plus longue sortie (6 semaines), sorties de 1 h 50 (10 semaines)."""
+
+    from opencoach.database.repositories import SqlActivityRepository
+    from opencoach.training.activity_segments import is_running_sport
+
+    week_end = week_start + timedelta(days=6)
+    start = week_end - timedelta(days=FUELED_DAYS - 1)
+    runs = [
+        (
+            (item.start_at_local or item.start_at).date(),
+            (item.moving_time_seconds or item.elapsed_time_seconds or 0) / 60,
+        )
+        for item in SqlActivityRepository(db).list_activities_between(athlete_profile_id, start, week_end)
+        if is_running_sport(item.sport_type)
+    ]
+    recovery = {
+        plan.week_start
+        for plan in db.scalars(select(WeeklyTrainingPlan).where(
+            WeeklyTrainingPlan.athlete_profile_id == athlete_profile_id,
+            WeeklyTrainingPlan.week_start >= week_start - timedelta(days=7 * (TREND_WEEKS - 1)),
+            WeeklyTrainingPlan.week_start <= week_start,
+        ))
+        if plan.week_type == "recovery"
+    }
+    weeks = []
+    for back in range(TREND_WEEKS - 1, -1, -1):
+        monday = week_start - timedelta(days=7 * back)
+        minutes = [value for day, value in runs if monday <= day <= monday + timedelta(days=6)]
+        weeks.append(WeekVolume(monday, sum(minutes), max(minutes, default=0), monday in recovery))
+    longest_start = week_end - timedelta(days=LONGEST_DAYS - 1)
+    return {
+        "weeks": tuple(weeks),
+        "longest_recent_minutes": max((value for day, value in runs if day >= longest_start), default=None),
+        "fueled_long_runs": sum(1 for _, value in runs if value >= FUELED_MINUTES),
+    }
 
 
 def _safe_shape_note(db: Session, athlete_profile_id: UUID, week_start: date) -> str | None:

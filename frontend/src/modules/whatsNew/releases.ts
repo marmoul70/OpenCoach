@@ -14,6 +14,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.132.3',
+    date: '2026-12-27',
+    title: 'Une application plus légère',
+    items: ['L’application s’ouvre plus vite sur ton téléphone, et « Tes passages » s’affichent plus vite sur la page d’une sortie.'],
+  },
+  {
     version: '1.132.2',
     date: '2026-12-27',
     title: 'Conseil de récupération quand tu déplaces une séance',

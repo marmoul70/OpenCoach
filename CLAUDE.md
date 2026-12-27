@@ -2028,6 +2028,15 @@ bash ./scripts/maintenance/shellcheck.sh
    par le repère d'étape de la page et l'envoi COROS) : en trail, la séance spécifique affichait « allure » sans en avoir. 142 routes de lecture
    appelées sur copie : aucune erreur.
 
+260. ✅ Audit du 2026-12-27 au soir (version 1.132.3) : 142 routes de lecture (aucune 500, aucune lente à chaud) et 31 pages
+   (360 px clair, 390 px sombre, 1280 px) sans débordement ni erreur, Journal vide, 6 tâches à l'heure. Code mort : `poseAt`
+   (écran) et la dépendance `class-variance-authority` retirés ; côté serveur, rien (les fonctions signalées servent aux scripts
+   ou aux tests ; les arguments inutilisés de `personal_advice` & co sont des signatures communes, voulues). **La recherche
+   (`SearchHost`) charge son panneau à la première ouverture** : elle importait toute la Documentation dans le fichier principal
+   (617 → 415 Ko, 192 → 126 Ko compressés) ; ne pas réimporter `help/content` depuis un composant monté par `App.tsx`.
+   « Tes passages » : traces des autres sorties gardées en mémoire (`_TRACK_CACHE` de `services/route_passages.py`, 120 au plus,
+   empreinte = taille de chaque flux, `clear_track_cache` dans `conftest.py`) : ~200 → 40–110 ms à chaud.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

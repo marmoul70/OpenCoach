@@ -1,9 +1,13 @@
-/** Recherche globale montée une fois : ouverte par la loupe d'Aujourd'hui, ou Ctrl+K (⌘K) sur ordinateur. */
+/**
+ * Recherche globale montée une fois : ouverte par la loupe, ou Ctrl+K (⌘K) sur ordinateur.
+ * Le panneau (et la Documentation qu'il fouille) n'est chargé qu'à la première ouverture.
+ */
 
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 
-import { SearchPanel } from './SearchPanel'
 import { OPEN_SEARCH_EVENT } from './searchApi'
+
+const SearchPanel = lazy(() => import('./SearchPanel').then(module => ({ default: module.SearchPanel })))
 
 export function SearchHost({ isAdmin }: { isAdmin: boolean }) {
   const [open, setOpen] = useState(false)
@@ -24,5 +28,12 @@ export function SearchHost({ isAdmin }: { isAdmin: boolean }) {
     }
   }, [])
 
-  return <SearchPanel open={open} onClose={() => setOpen(false)} isAdmin={isAdmin} />
+  const [used, setUsed] = useState(false)
+  if (open && !used) setUsed(true)
+  if (!used) return null
+  return (
+    <Suspense fallback={null}>
+      <SearchPanel open={open} onClose={() => setOpen(false)} isAdmin={isAdmin} />
+    </Suspense>
+  )
 }

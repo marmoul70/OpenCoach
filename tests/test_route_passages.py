@@ -96,6 +96,15 @@ def test_passages_endpoint_ranks_current_activity():
         assert [effort["current"] for effort in climb["efforts"]] == [False, True, False]
         assert payload["route"]["count"] == 3 and payload["route"]["rank"] == 2
         assert http.get(f"/api/activities/{uuid4()}/passages").status_code == 404
+
+        # Traces gardées en mémoire : une trace remplacée (détail relu) est refaite.
+        with Session(engine) as db:
+            slower = _line(seconds_per_point=5.0)[2]
+            stream = db.query(ActivityStream).filter_by(activity_id=ids[1], stream_type="time").one()
+            stream.data = slower
+            db.commit()
+        climb = http.get(f"/api/activities/{ids[0]}/passages").json()["segments"][0]
+        assert climb["count"] == 3 and climb["rank"] == 1
     finally:
         app.dependency_overrides.clear()
         engine.dispose()

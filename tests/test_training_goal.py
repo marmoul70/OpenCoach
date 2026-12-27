@@ -312,3 +312,26 @@ def test_marche_course_sur_la_montre_course_guidee_marche_libre():
     assert rest["targetValue"] == 120 and "intensityType" not in rest
     description = map_training_session_to_intervals(session).description
     assert "8x" in description.replace(" ", "")
+
+
+def test_objectif_d_avant_jusqu_au_lundi_lu_comme_bloc_avance():
+    from opencoach.planning.training_goal import gentle_volume_factor
+    from opencoach.services.training_goal import FINISHED_BLOCK_WEEK, goal_for_planning, goal_week_for_planning
+
+    db, profile = _session()
+    choose_goal(db, profile.id, "restart", date(2026, 12, 2))  # premier choix : tout de suite
+    choose_goal(db, profile.id, "maintain", WEDNESDAY)  # vaut lundi prochain
+    assert goal_for_planning(db, profile.id, MONDAY) == "restart"
+    assert goal_week_for_planning(db, profile.id, MONDAY) == FINISHED_BLOCK_WEEK
+    assert gentle_volume_factor("restart", FINISHED_BLOCK_WEEK) is None
+    assert goal_week_for_planning(db, profile.id, date(2027, 1, 11)) == 1
+
+
+def test_pas_d_autre_forme_pour_une_marche_course():
+    from opencoach.planning.sessions import run_walk
+
+    structure = {"type": "intervals", "stimulus": "aerobic_easy"}
+    assert run_walk.is_run_walk({"work_structure": structure})
+    assert not run_walk.is_run_walk({"work_structure": {"type": "intervals", "stimulus": "threshold"}})
+    assert not run_walk.is_run_walk({"work_structure": {"type": "continuous", "stimulus": "aerobic_easy"}})
+    assert not run_walk.is_run_walk(None)

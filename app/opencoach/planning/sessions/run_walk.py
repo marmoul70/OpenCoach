@@ -53,6 +53,17 @@ PLAN: tuple[RunWalkStep, ...] = (
 )
 
 
+def is_run_walk(prescription: object) -> bool:
+    """Séance enregistrée en marche-course (fractions en endurance facile)."""
+
+    structure = prescription.get("work_structure") if isinstance(prescription, dict) else None
+    return (
+        isinstance(structure, dict)
+        and structure.get("type") == WorkStructureType.INTERVALS.value
+        and structure.get("stimulus") == TrainingStimulus.AEROBIC_EASY.value
+    )
+
+
 def step_for(week: int) -> RunWalkStep:
     """Séance de la semaine ``week`` du bloc (1 = la première)."""
 

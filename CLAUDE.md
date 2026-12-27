@@ -281,8 +281,8 @@ bash ./scripts/maintenance/shellcheck.sh
    `daily_session_*`, `daily_adaptation_application`, `daily_week_replanning` supprimés) : on déplace, on inverse avec une séance plus
    légère, on annule, ou on garde. Règles pures `coaching/session_change.py` (jours possibles, défauts signalés, un conseillé ; semaine
    suivante proposée seulement si déjà planifiée ; pas d'inversion si indisponible), `services/session_change.py`,
-   `GET /api/training-sessions/{id}/change-options`, `POST .../change`. Une séance déjà envoyée à COROS est déplacée puis renvoyée
-   (même identifiant, pas de doublon) ; échec COROS = plan changé quand même, message à l'athlète ; une annulation reste à retirer à la
+   `GET /api/training-sessions/{id}/change-options`, `POST .../change`. Une séance déjà envoyée à COROS est recréée au nouveau jour
+   (COROS ne sait pas déplacer : point 246) ; échec COROS = plan changé quand même, message à l'athlète ; une annulation reste à retirer à la
    main dans COROS. Date choisie marquée `prescription.athlete_move`, conservée à la régénération, comme une séance annulée. Déclarer
    ou prolonger un arrêt annule aussi les séances déjà envoyées à COROS. Page : tout se passe dans `feeling/FeelingPanel.tsx`
    (zone de gêne, motif, `SessionChanger`, pause du plan), ouvert tout seul si malade, gêne ≤ 3 ou indisponible.
@@ -1891,6 +1891,13 @@ bash ./scripts/maintenance/shellcheck.sh
    `_main_share_of_session_distance` (`integrations/coros/workout_mapper.py`) : distance entière seulement pour une séance d'un seul bloc ;
    sinon course à pied = durée du bloc, trail (COROS impose une distance) = part au prorata du temps, arrondie à 100 m. Les distances
    explicites du bloc restent prioritaires. Rappel : les heures en base sont en UTC.
+246. ✅ Séance déplacée et COROS (version 1.122.4, séance déplacée de jeudi à samedi restée au jeudi sur la montre) : **COROS ne sait ni déplacer
+   ni supprimer une séance planifiée** (« Moving or removing a scheduled workout is not supported », lu dans `list_tools()` le 2026-12-27) ;
+   `updateScheduledWorkout` ne change jamais la date, il répondait « OK » et OpenCoach croyait la séance déplacée. Désormais
+   (`push_training_session_to_coros`) : même `idInPlan` retrouvé au nouveau jour (déplacée par l'athlète dans l'appli, l'identifiant
+   survit, vérifié) = mise à jour ; sinon `createScheduledWorkout` au nouveau jour, nouvel identifiant, `remove_from_watch` dans la réponse,
+   message et notification (`_ask_to_remove_old_copy`, type `sync_errors`) « supprime l'ancienne du … dans l'application COROS » (choix de
+   l'athlète). Une séance dont la date COROS diffère n'est jamais « déjà à jour ». `watch_remove` dans `POST .../change`, `SessionChanger`.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

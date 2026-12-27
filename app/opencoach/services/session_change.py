@@ -48,6 +48,8 @@ class SessionChangeResult:
     # Titres des séances mises à jour, ou à vérifier à la main, dans COROS.
     watch_updated: tuple[str, ...]
     watch_manual: tuple[str, ...]
+    # Anciennes copies à supprimer dans l'appli COROS : (titre, ancien jour ISO).
+    watch_remove: tuple[tuple[str, str], ...] = ()
 
 
 def is_on_watch(session: TrainingSession) -> bool:
@@ -62,7 +64,7 @@ class SessionChangeService:
         athlete_profile_id: UUID,
         athlete_provider: Callable[[], AthleteProfile],
         today: date,
-        push_to_watch: Callable[[UUID], None],
+        push_to_watch: Callable[[UUID], object],
         sync_intervals: Callable[[date, date], None],
     ) -> None:
         self.db = db
@@ -147,8 +149,8 @@ class SessionChangeService:
 
         changed = [item for item in (session, other) if item is not None]
         self._after_change(changed, min(source_day, target), max(source_day, target))
-        updated, manual = self._update_watch(changed)
-        return SessionChangeResult(session, other, updated, manual)
+        updated, manual, remove = self._update_watch(changed)
+        return SessionChangeResult(session, other, updated, manual, remove)
 
     def cancel(self, session_id: UUID, mode: ChangeMode = "day") -> SessionChangeResult:
         session = self._changeable(session_id, mode)
@@ -196,17 +198,23 @@ class SessionChangeService:
         if proposal is not None:
             decisions.save(self.athlete_profile_id, proposal.accept())
 
-    def _update_watch(self, sessions: list[TrainingSession]) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    def _update_watch(
+        self, sessions: list[TrainingSession]
+    ) -> tuple[tuple[str, ...], tuple[str, ...], tuple[tuple[str, str], ...]]:
         updated: list[str] = []
         manual: list[str] = []
+        remove: list[tuple[str, str]] = []
         for session in sessions:
             if session.id is None or not is_on_watch(session):
                 continue
             title = session.title
             try:
-                self.push_to_watch(session.id)
+                result = self.push_to_watch(session.id)
                 updated.append(title)
+                old_copy = result.get("remove_from_watch") if isinstance(result, dict) else None
+                if isinstance(old_copy, dict) and old_copy.get("date"):
+                    remove.append((title, str(old_copy["date"])))
             except Exception:  # noqa: BLE001 - à refaire depuis la page de la séance
                 logger.warning("Séance déplacée, calendrier COROS non mis à jour.")
                 manual.append(title)
-        return tuple(updated), tuple(manual)
+        return tuple(updated), tuple(manual), tuple(remove)

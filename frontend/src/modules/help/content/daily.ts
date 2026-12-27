@@ -67,7 +67,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
         steps: [
           'Note ton état. Le panneau s’ouvre tout seul si tu signales une maladie ou une gêne, ou si tu n’es pas disponible. Sinon, touche « Inverser ou annuler » sous ta séance du jour.',
           'Choisis : l’inverser avec une plus facile, l’annuler ou la garder. « La déplacer » est proposé quand tu n’es pas disponible.',
-          'Valide. Si la séance était déjà dans COROS, elle y est déplacée aussi.',
+          'Valide. Si la séance était déjà sur ta montre COROS, elle y est ajoutée au nouveau jour : COROS ne sait pas déplacer une séance, supprime l’ancienne dans l’application COROS (une notification te le rappelle). Si tu l’as déjà déplacée toi-même dans l’application, elle est simplement mise à jour.',
         ],
       },
       {

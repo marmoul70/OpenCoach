@@ -49,6 +49,7 @@ class FakeRepository:
         *,
         allow_uncertain=False,
         allow_synced_update=False,
+        relocate=False,
     ):
         status = self.session.coros_sync_status
         eligible = status in {None, "failed"}
@@ -296,8 +297,17 @@ def make_client(monkeypatch, session):
     FakeCorosClient.details_available_dates = None
     FakeCorosClient.details_error_dates = set()
     monkeypatch.setattr(coros_api, "CorosMcpClient", FakeCorosClient)
+    REMOVAL_NOTICES.clear()
+    monkeypatch.setattr(
+        coros_api,
+        "_ask_to_remove_old_copy",
+        lambda db, owner, **kwargs: REMOVAL_NOTICES.append(kwargs),
+    )
 
     return TestClient(app), repository, profile_id
+
+
+REMOVAL_NOTICES: list[dict] = []
 
 
 def test_rejects_incompatible_coros_tool_schema_before_sending(monkeypatch):
@@ -613,7 +623,7 @@ def test_updates_existing_coros_workout_instead_of_creating_a_duplicate(monkeypa
 
 
 
-def test_moving_session_updates_existing_coros_workout_from_previous_date(monkeypatch):
+def _moved_session():
     session = make_session()
     session.coros_sync_status = "synced"
     session.coros_workout_id = "existing-workout-id"
@@ -622,7 +632,69 @@ def test_moving_session_updates_existing_coros_workout_from_previous_date(monkey
         session
     ).payload_hash
     session.date = date(2026, 11, 13)
+    return session
+
+
+def test_moving_session_creates_it_at_the_new_date_and_asks_to_remove_the_old_one(monkeypatch):
+    # COROS ne sait pas déplacer une séance : updateScheduledWorkout ne change
+    # jamais la date (la séance restait au jeudi alors qu'OpenCoach la disait
+    # au samedi).
+    client, repository, _ = make_client(monkeypatch, _moved_session())
+    FakeCorosClient.details_error_dates = {"20261113"}
+
+    response = client.post(
+        f"/api/integrations/coros/workouts/{repository.session.id}/push",
+        json={},
+    )
+
+    assert response.status_code == 200
+    names = [name for name, _ in FakeCorosClient.calls]
+    assert "updateScheduledWorkout" not in names
+    assert FakeCorosClient.calls[0] == (
+        "queryScheduledWorkoutDetails",
+        {"date": "20261113", "idInPlan": "existing-workout-id"},
+    )
+    created = [arguments for name, arguments in FakeCorosClient.calls if name == "createScheduledWorkout"]
+    assert [item["date"] for item in created] == ["20261113"]
+    assert repository.session.coros_workout_id == "new-workout-id"
+    assert repository.session.coros_scheduled_date == date(2026, 11, 13)
+    assert repository.session.coros_sync_status == "synced"
+    body = response.json()
+    assert body["remove_from_watch"] == {"date": "2026-11-12", "title": "Footing aérobie"}
+    assert "supprime l'ancienne du 12/11/2026" in body["message"]
+    assert REMOVAL_NOTICES == [{
+        "title": "Footing aérobie",
+        "old_day": date(2026, 11, 12),
+        "new_day": date(2026, 11, 13),
+    }]
+
+
+def test_session_already_moved_in_the_coros_app_is_updated_without_duplicate(monkeypatch):
+    client, repository, _ = make_client(monkeypatch, _moved_session())
+    FakeCorosClient.details_available_dates = {"20261113"}
+
+    response = client.post(
+        f"/api/integrations/coros/workouts/{repository.session.id}/push",
+        json={},
+    )
+
+    assert response.status_code == 200
+    names = [name for name, _ in FakeCorosClient.calls]
+    assert "createScheduledWorkout" not in names
+    update = next(arguments for name, arguments in FakeCorosClient.calls if name == "updateScheduledWorkout")
+    assert update["date"] == "20261113"
+    assert update["idInPlan"] == "existing-workout-id"
+    assert repository.session.coros_scheduled_date == date(2026, 11, 13)
+    assert response.json()["remove_from_watch"] is None
+    assert REMOVAL_NOTICES == []
+
+
+def test_moved_session_is_never_declared_up_to_date_while_coros_has_the_old_day(monkeypatch):
+    session = _moved_session()
+    # Ancien défaut : l'empreinte du nouveau jour était gardée sans déplacement.
+    session.coros_payload_hash = map_training_session_to_coros(session).payload_hash
     client, repository, _ = make_client(monkeypatch, session)
+    FakeCorosClient.details_error_dates = {"20261113"}
 
     response = client.post(
         f"/api/integrations/coros/workouts/{session.id}/push",
@@ -630,12 +702,7 @@ def test_moving_session_updates_existing_coros_workout_from_previous_date(monkey
     )
 
     assert response.status_code == 200
-    assert FakeCorosClient.calls[0] == (
-        "queryScheduledWorkoutDetails",
-        {"date": "20261112", "idInPlan": "existing-workout-id"},
-    )
-    assert FakeCorosClient.calls[1][0] == "updateScheduledWorkout"
-    assert FakeCorosClient.calls[1][1]["date"] == "20261113"
+    assert any(name == "createScheduledWorkout" for name, _ in FakeCorosClient.calls)
     assert repository.session.coros_scheduled_date == date(2026, 11, 13)
 
 
@@ -661,7 +728,7 @@ def test_uncertain_move_reconciles_workout_at_new_date_when_old_date_lookup_miss
         if name == "queryScheduledWorkoutDetails"
     ]
     assert detail_calls == [
-        {"date": "20261112", "idInPlan": "existing-workout-id"},
+        {"date": "20261113", "idInPlan": "existing-workout-id"},
         {"date": "20261113", "idInPlan": "existing-workout-id"},
     ]
     assert repository.session.coros_scheduled_date == date(2026, 11, 13)
@@ -691,7 +758,7 @@ def test_uncertain_move_reconciles_when_coros_errors_on_old_date(monkeypatch):
         if name == "queryScheduledWorkoutDetails"
     ]
     assert [item["date"] for item in detail_calls] == [
-        "20261112",
+        "20261113",
         "20261113",
     ]
     assert repository.session.coros_scheduled_date == date(2026, 11, 13)

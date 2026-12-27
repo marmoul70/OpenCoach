@@ -53,7 +53,11 @@ function resultMessage(result: ChangeResult, cancelled: boolean, mode: ChangeMod
     const when = mode === 'day' ? 'Aujourd’hui' : longDay(result.other.date)
     parts.push(`${when.charAt(0).toUpperCase()}${when.slice(1)} : ${result.other.title}.`)
   }
-  if (result.watch_updated.length > 0) parts.push('Ta montre est à jour : synchronise-la avec l’application COROS.')
+  const remove = result.watch_remove ?? []
+  if (remove.length > 0) {
+    const old = remove.map(item => `« ${item.title} » du ${longDay(item.date)}`).join(' et ')
+    parts.push(`Elle est ajoutée au nouveau jour sur ta montre. COROS ne sait pas déplacer une séance : supprime ${old} dans l’application COROS.`)
+  } else if (result.watch_updated.length > 0) parts.push('Ta montre est à jour : synchronise-la avec l’application COROS.')
   if (result.watch_manual.length > 0) {
     parts.push(cancelled
       ? 'Retire-la aussi du calendrier dans l’application COROS.'
@@ -134,7 +138,7 @@ export function SessionChanger({ session, mode = 'day', onChanged }: {
       const result = await changeSession(session.id, selected ? { action: 'move', target_date: selected.date, kind: selected.kind } : { action: 'cancel' }, mode)
       notifyTrainingSessionUpdated()
       toast({
-        type: result.watch_manual.length > 0 ? 'warning' : 'success',
+        type: result.watch_manual.length > 0 || (result.watch_remove ?? []).length > 0 ? 'warning' : 'success',
         title: !selected ? 'Séance annulée' : result.other ? `Inversée avec ${weekday(selected.date)}` : `Déplacée à ${weekday(selected.date)}`,
         message: resultMessage(result, cancelled, mode),
       })

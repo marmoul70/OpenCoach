@@ -50,8 +50,8 @@ def _service(
     db: Session = Depends(get_db),
     today: date = Depends(get_today),
 ) -> SessionChangeService:
-    def push(session_id: UUID) -> None:
-        push_training_session_to_coros(
+    def push(session_id: UUID) -> object:
+        return push_training_session_to_coros(
             session_id, CorosWorkoutPushRequest(), athlete_profile_id=athlete_profile_id, db=db
         )
 
@@ -136,4 +136,5 @@ def change_session(
         "other": _session(result.other) if result.other is not None else None,
         "watch_updated": list(result.watch_updated),
         "watch_manual": list(result.watch_manual),
+        "watch_remove": [{"title": title, "date": day} for title, day in result.watch_remove],
     }

@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.122.4',
+    date: '2026-12-27',
+    title: 'Séance déplacée : ta montre suit',
+    items: [
+      'Une séance déplacée arrive au nouveau jour sur ta montre. COROS ne sait pas la déplacer : OpenCoach te dit de supprimer l’ancienne dans l’application COROS.',
+    ],
+  },
+  {
     version: '1.122.3',
     date: '2026-12-27',
     title: 'La bonne durée sur ta montre',

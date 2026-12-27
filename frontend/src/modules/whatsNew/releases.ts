@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.122.3',
+    date: '2026-12-27',
+    title: 'La bonne durée sur ta montre',
+    items: [
+      'Une sortie longue envoyée à ta montre durait trop longtemps (2 h au lieu de 1 h 40) : la montre reçoit maintenant la même durée que le Plan.',
+    ],
+  },
+  {
     version: '1.122.2',
     date: '2026-12-27',
     title: 'Les exercices dans la recherche',

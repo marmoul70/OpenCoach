@@ -1886,6 +1886,11 @@ bash ./scripts/maintenance/shellcheck.sh
    `core/integrations/linksChanged.ts` (`WATCH_LINKS_CHANGED_EVENT`, émis par l'enregistrement COROS / Intervals.icu et la fin de la connexion
    COROS, `useWatchLinks` relit tout de suite). Recherche globale : catégorie « Exercices » (catalogue + `ALIASES`, adresse
    `/library?view=exercises&exercise=…` qui ouvre la fiche).
+245. ✅ Durée des séances sur la montre (version 1.122.3, sortie longue de 1 h 40 affichée 2 h sur la montre) : le bloc principal d'une séance
+   continue recevait **la distance de toute la séance** (16 km) comme cible COROS, échauffement et retour au calme s'y ajoutaient.
+   `_main_share_of_session_distance` (`integrations/coros/workout_mapper.py`) : distance entière seulement pour une séance d'un seul bloc ;
+   sinon course à pied = durée du bloc, trail (COROS impose une distance) = part au prorata du temps, arrondie à 100 m. Les distances
+   explicites du bloc restent prioritaires. Rappel : les heures en base sont en UTC.
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

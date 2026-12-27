@@ -1010,3 +1010,70 @@ def test_rpe_only_easy_session_is_still_refused() -> None:
 
     with pytest.raises(CorosWorkoutMappingError, match="uniquement exprimée en RPE"):
         map_training_session_to_coros(session)
+
+
+def _long_run_blocks(*, warmup_distance: int | None = None) -> list[dict]:
+    return [
+        {
+            "name": "Échauffement",
+            "phase": "warmup",
+            "duration_minutes": 20,
+            "target_distance_meters": warmup_distance,
+        },
+        {"name": "Endurance longue", "phase": "main", "duration_minutes": 70},
+        {
+            "name": "Retour au calme",
+            "phase": "cooldown",
+            "duration_minutes": 10,
+            "target_distance_meters": warmup_distance and 1500,
+        },
+    ]
+
+
+def test_sortie_longue_garde_la_duree_du_bloc_principal_et_pas_la_distance_totale() -> None:
+    # Sortie longue de 100 min pour 16 km : les 16 km couvrent toute la séance,
+    # la montre ne doit pas les ajouter après l'échauffement (affiché 2 h).
+    session = make_session(
+        sport_type="TrailRun",
+        distance_km=16.0,
+        prescription=heart_rate_prescription(
+            {"type": "continuous", "continuous_minutes": 70},
+            blocks=_long_run_blocks(),
+        ),
+    )
+
+    sections = map_training_session_to_coros(session).course["sections"]
+
+    assert [section["targetType"] for section in sections] == [2, 2, 2]
+    assert [section["targetValue"] for section in sections] == [1200, 4200, 600]
+
+
+def test_trail_recoit_sa_part_de_distance_au_prorata_du_temps() -> None:
+    session = make_session(
+        sport_type="TrailRun",
+        distance_km=16.0,
+        prescription=heart_rate_prescription(
+            {"type": "continuous", "continuous_minutes": 70},
+            blocks=_long_run_blocks(warmup_distance=3000),
+        ),
+    )
+
+    main = map_training_session_to_coros(session).course["sections"][1]
+
+    assert main["targetType"] == 1
+    assert main["targetValue"] == 11200
+
+
+def test_seance_d_un_bloc_reprend_la_distance_entiere() -> None:
+    session = make_session(
+        distance_km=10.0,
+        prescription=heart_rate_prescription(
+            {"type": "continuous", "continuous_minutes": 50},
+            blocks=[{"name": "Endurance", "phase": "main", "duration_minutes": 50}],
+        ),
+    )
+
+    section = map_training_session_to_coros(session).course["sections"][0]
+
+    assert section["targetType"] == 1
+    assert section["targetValue"] == 10000

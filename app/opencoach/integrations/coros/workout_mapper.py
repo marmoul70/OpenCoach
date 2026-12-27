@@ -494,9 +494,12 @@ def _build_continuous_section(
     if distance is None and isinstance(main_block, dict):
         distance = main_block.get("target_distance_meters")
     if distance is None and session.distance_km is not None:
-        distance = _positive_integer(
-            session.distance_km * 1000,
-            "distance",
+        distance = _main_share_of_session_distance(
+            session_distance_m=session.distance_km * 1000,
+            sport_type=sport_type,
+            warmup_seconds=warmup_seconds,
+            cooldown_seconds=cooldown_seconds,
+            main_seconds=main_seconds,
         )
 
     if distance is not None:
@@ -568,6 +571,32 @@ def _build_continuous_section(
     )
     section.update(_intensity_fields(intensity_source, sport_type, work=True))
     return section
+
+
+def _main_share_of_session_distance(
+    *,
+    session_distance_m: float,
+    sport_type: int,
+    warmup_seconds: int,
+    cooldown_seconds: int,
+    main_seconds: int | None,
+) -> int | None:
+    """Distance du bloc principal tirée de la distance de toute la séance.
+
+    La distance d'une séance couvre l'échauffement et le retour au calme :
+    la donner telle quelle au bloc principal allongeait la séance sur la
+    montre (sortie longue de 1 h 40 affichée 2 h). Seule la séance d'un
+    bloc la reprend entière. Sinon, la course à pied garde la durée du
+    bloc ; le trail, à qui COROS impose une distance, en reçoit la part
+    au prorata du temps, arrondie à 100 m.
+    """
+    around_seconds = max(warmup_seconds, 0) + max(cooldown_seconds, 0)
+    if around_seconds == 0:
+        return _positive_integer(session_distance_m, "distance")
+    if sport_type != 5 or not main_seconds or main_seconds <= 0:
+        return None
+    share = session_distance_m * main_seconds / (main_seconds + around_seconds)
+    return max(100, int(round(share / 100.0)) * 100)
 
 
 def _build_interval_groups(

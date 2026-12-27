@@ -28,6 +28,7 @@ from opencoach.database.repositories.sql_training_session import SqlTrainingSess
 from opencoach.models import AthleteProfile, TrainingSession
 from opencoach.planning.athlete.weekly_availability import build_weekly_availability
 from opencoach.planning.sessions.athlete_swap import mark_moved
+from opencoach.planning.weekly.masters_spacing import age_on, is_masters
 
 logger = logging.getLogger(__name__)
 
@@ -108,8 +109,7 @@ class SessionChangeService:
                 Race.status != "cancelled",
             )
         ).all()
-        build = build_plan_options if mode == "plan" else build_change_options
-        return session, build(
+        arguments = dict(
             session=session,
             sessions=self.repository.list_sessions_between(self.athlete_profile_id, first, last),
             days=days,
@@ -117,6 +117,11 @@ class SessionChangeService:
             today=self.today,
             state=self.day_state(),
         )
+        if mode != "plan":
+            return session, build_change_options(**arguments)
+        # 50 ans et plus : jour trop proche d'une autre séance dure signalé, jamais retiré.
+        masters = is_masters(age_on(athlete.identity.birth_date, self.today))
+        return session, build_plan_options(**arguments, masters=masters)
 
     def move(
         self,

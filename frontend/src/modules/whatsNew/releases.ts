@@ -14,6 +14,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.132.2',
+    date: '2026-12-27',
+    title: 'Conseil de récupération quand tu déplaces une séance',
+    items: ['À partir de 50 ans, un jour trop proche d’une autre séance dure est signalé et moins bien noté. Le choix reste le tien.'],
+  },
+  {
     version: '1.132.1',
     date: '2026-12-27',
     title: 'Repère juste pour la séance spécifique en trail',

@@ -96,7 +96,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
         title: 'Les règles',
         steps: [
           'Deux séances dures par semaine au plus (seuil, VMA, côtes, descentes), jamais le lendemain d’une sortie longue, et la veille d’une grosse sortie longue reste facile.',
-          'À partir de 50 ans (d’après la date de naissance de ton profil), on récupère plus lentement d’une séance intense (Tanaka et Seals 2008) : 72 h au moins entre deux séances dures, et aucune la veille ni le lendemain de la sortie longue. Une séance trop proche est échangée avec un footing, sinon elle devient une séance au seuil 1, qui ne compte pas comme dure. Le volume ne change pas.',
+          'À partir de 50 ans (d’après la date de naissance de ton profil), on récupère plus lentement d’une séance intense (Tanaka et Seals 2008) : 72 h au moins entre deux séances dures, et aucune la veille ni le lendemain de la sortie longue. Une séance trop proche est échangée avec un footing, sinon elle devient une séance au seuil 1, qui ne compte pas comme dure. Le volume ne change pas. Quand tu déplaces une séance toi-même, un jour trop proche est seulement signalé et moins bien noté : tu gardes le choix.',
           'Chaque séance dure démarre par 20 minutes d’échauffement au moins et finit par 10 minutes de retour au calme.',
           'Le nombre de répétitions monte sur trois séances du même type réellement faites ; deux séances de la même semaine n’ont jamais la même durée de répétition.',
           'Sur la montre, les étapes de travail sont guidées à l’allure (± 5 s/km), le reste à la fréquence cardiaque.',

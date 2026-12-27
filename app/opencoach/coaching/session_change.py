@@ -14,6 +14,12 @@ from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from typing import Literal
 
+from opencoach.planning.weekly.masters_spacing import HARD_GAP_DAYS
+from opencoach.planning.stimulus.training import (
+    StimulusLoadCategory,
+    TrainingStimulus,
+    stimulus_load_category,
+)
 from opencoach.coaching.session_load import MAJOR_CLASSES, SessionLoadClass, classify_session_load
 from opencoach.models import TrainingSession
 from opencoach.planning.athlete.availability import DayAvailability
@@ -142,8 +148,12 @@ def build_plan_options(
     race_dates: frozenset[date],
     today: date,
     state: DayState,
+    masters: bool = False,
 ) -> tuple[ChangeOption, ...]:
     """Jours possibles pour organiser la semaine, notés de 0 à 100.
+
+    ``masters`` (50 ans et plus) : un jour à moins de 72 h d'une autre séance
+    dure est signalé et moins bien noté, jamais retiré : l'athlète choisit.
 
     Un jour déjà pris peut être proposé deux fois : pour y ajouter la séance
     (un renforcement le jour d'un footing) et pour inverser les deux.
@@ -168,7 +178,7 @@ def build_plan_options(
             continue
         same_day = tuple(item for item in active if item.date == day.date)
         if _can_share_day(session, same_day):
-            score, warnings = _score_day(session, day, active, distance=_gap(day.date, session.date))
+            score, warnings = _score_day(session, day, active, distance=_gap(day.date, session.date), masters=masters)
             options.append(ChangeOption("move", day.date, None, warnings, score=score, planned=same_day))
         other = same_day[0] if len(same_day) == 1 else None
         # Une séance manquée ne s'inverse pas : l'autre passerait hier.
@@ -182,7 +192,7 @@ def build_plan_options(
             or not _can_share_day(other, tuple(item for item in active if item.date == source.date))
         ):
             continue
-        options.append(_plan_exchange(session, day, other, source, active))
+        options.append(_plan_exchange(session, day, other, source, active, masters=masters))
 
     if not options:
         return ()
@@ -219,6 +229,8 @@ def _plan_exchange(
     other: TrainingSession,
     source: DayAvailability,
     active: list[TrainingSession],
+    *,
+    masters: bool = False,
 ) -> ChangeOption:
     """Les deux séances sont jugées à leur nouvelle place ; la moins bien
     placée donne la note."""
@@ -227,10 +239,12 @@ def _plan_exchange(
     distance = _gap(day.date, source.date)
     # Les deux jours ont déjà une séance : qu'ils soient habituels ne joue pas.
     score, warnings = _score_day(
-        session, replace(day, preferred=True), [*rest, replace(other, date=source.date)], distance=distance
+        session, replace(day, preferred=True), [*rest, replace(other, date=source.date)], distance=distance,
+        masters=masters,
     )
     other_score, other_warnings = _score_day(
-        other, replace(source, preferred=True), [*rest, replace(session, date=day.date)], distance=distance
+        other, replace(source, preferred=True), [*rest, replace(session, date=day.date)], distance=distance,
+        masters=masters,
     )
     warnings += tuple(f"{other.title} : {text[0].lower()}{text[1:]}" for text in other_warnings)
     return ChangeOption("exchange", day.date, other, warnings, score=min(score, other_score), planned=(other,))
@@ -247,6 +261,7 @@ def _score_day(
     others: list[TrainingSession],
     *,
     distance: int,
+    masters: bool = False,
 ) -> tuple[int, tuple[str, ...]]:
     """Note le placement d'une séance (règles d'OpenCoach, pas une probabilité)."""
 
@@ -295,7 +310,30 @@ def _score_day(
             warnings.append(f"Autre sortie longue à {closest} jour{'s' if closest > 1 else ''} d'écart.")
             score -= 30 if closest <= 2 else 18
 
+    # 50 ans et plus : 72 h entre deux séances dures (la veille et le lendemain
+    # sont déjà signalés plus haut).
+    if masters and _is_hard(session.type):
+        close = any(
+            abs((item.date - day.date).days) == HARD_GAP_DAYS - 1
+            for item in others
+            if _is_hard(item.type)
+        )
+        if close:
+            warnings.append("Autre séance dure à 2 jours : après 50 ans, garde plutôt 72 h entre les deux.")
+            score -= 15
+
     return max(1, min(100, score)), tuple(warnings)
+
+
+
+def _is_hard(session_type: str) -> bool:
+    """Séance dure : seuil, VMA, vitesse, côtes, descentes, allure de course."""
+
+    try:
+        stimulus = TrainingStimulus(session_type)
+    except ValueError:
+        return False
+    return stimulus_load_category(stimulus) is StimulusLoadCategory.QUALITY
 
 
 def _shared_day_cost(moving: SessionLoadClass, same_day: list[SessionLoadClass]) -> int:

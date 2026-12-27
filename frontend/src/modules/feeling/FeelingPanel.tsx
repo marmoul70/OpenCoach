@@ -29,7 +29,7 @@ function Chips<T extends string>({ label, choices, value, disabled, onSelect }: 
           disabled={disabled}
           aria-pressed={choice.value === value}
           onClick={() => onSelect(choice.value)}
-          className={`min-h-9 rounded-full border px-3 ${choice.value === value ? 'border-[var(--oc-accent)] bg-[var(--oc-accent)] text-white' : 'border-[var(--oc-border)] text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-muted)]'}`}
+          className={`min-h-9 rounded-full border px-3 ${choice.value === value ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-solid)] text-white' : 'border-[var(--oc-border)] text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-muted)]'}`}
         >
           <span className="text-[13px] font-semibold">{choice.label}</span>
         </button>

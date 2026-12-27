@@ -25,7 +25,7 @@ export function OpenCoachLoadingScreen({
         className="flex w-full max-w-[220px] flex-col items-center text-center"
       >
         <div className="flex items-center gap-2.5">
-          <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[var(--oc-accent)] text-[17px] font-extrabold tracking-[-0.04em] text-white">
+          <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[var(--oc-accent-solid)] text-[17px] font-extrabold tracking-[-0.04em] text-white">
             OC
           </span>
           <span className="text-[22px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)]">

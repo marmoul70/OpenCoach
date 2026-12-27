@@ -97,7 +97,7 @@ export function RaceMealsSection({ raceId, startTime }: { raceId: string, startT
           {steps.map((step, index) => (
             <span key={step.time + step.title} className={`relative flex items-start gap-3 ${index < steps.length - 1 ? 'pb-3.5' : ''}`}>
               {index < steps.length - 1 && <i aria-hidden="true" className="absolute bottom-0 left-[17px] top-9 w-0.5 bg-[var(--oc-border)]" />}
-              <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${step.start ? 'bg-[var(--oc-accent)] text-white' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>
+              <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${step.start ? 'bg-[var(--oc-accent-solid)] text-white' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>
                 {step.start ? <Flag className="h-4 w-4" /> : <Utensils className="h-4 w-4" />}
               </span>
               <span className="min-w-0 flex-1">

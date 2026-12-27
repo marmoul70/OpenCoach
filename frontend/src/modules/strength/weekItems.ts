@@ -8,7 +8,7 @@ export type Look = { label: string, tone: string }
 
 /** État affiché d'une séance de la semaine, selon son statut et sa date. */
 export function weekLook(item: StrengthWeekItem, today: string): Look {
-  if (item.status === 'completed') return { label: 'Faite', tone: 'bg-[var(--oc-accent)] text-white' }
+  if (item.status === 'completed') return { label: 'Faite', tone: 'bg-[var(--oc-accent-solid)] text-white' }
   if (item.status === 'planned' && item.date >= today) {
     return { label: item.date === today ? 'Aujourd’hui' : 'À faire', tone: 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]' }
   }

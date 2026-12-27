@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 
+import { keepFocusInside } from './panelFocus'
 import { attachPanelSwipe } from './panelSwipe'
 
 
@@ -24,6 +25,8 @@ interface SidePanelProps {
   onClose: () => void
   /** `bottom` : volet qui monte du bas (menu mobile) ; se ferme aussi en le tirant vers le bas. */
   placement?: 'right' | 'bottom'
+  /** Le contenu place lui-même le focus (champ de recherche) : le panneau ne le prend pas. */
+  focusesItself?: boolean
   /**
    * Zone visible de l'écran (clavier de l'iPhone ouvert) : le panneau s'y cale. Son fond
    * continue sous le clavier, translucide, pour ne pas laisser voir la page derrière.
@@ -49,6 +52,7 @@ export function SidePanel({
   eyebrow = 'Détail',
   onClose,
   placement = 'right',
+  focusesItself = false,
   fitTo = null,
   children,
 }: SidePanelProps) {
@@ -76,6 +80,8 @@ export function SidePanel({
     useRef<object>({})
 
   const panelRef = useRef<HTMLElement | null>(null)
+  const focusesItselfRef = useRef(focusesItself)
+  focusesItselfRef.current = focusesItself
   const closeRef = useRef<() => void>(() => undefined)
 
   useEffect(() => {
@@ -86,10 +92,30 @@ export function SidePanel({
     const token = stackToken.current
     openPanels.push(token)
 
+    // Le focus entre dans le panneau, et revient au bouton qui l'a ouvert à la fermeture
+    // (sauf si un champ du panneau l'a déjà pris, ou si l'athlète est allé ailleurs).
+    const selfFocus = focusesItselfRef.current
+    let panelAtOpen: HTMLElement | null = null
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const frame = window.requestAnimationFrame(() => {
+      const panel = panelRef.current
+      panelAtOpen = panel
+      if (panel && !selfFocus && !panel.contains(document.activeElement)) {
+        panel.focus({ preventScroll: true })
+      }
+    })
+
     return () => {
+      window.cancelAnimationFrame(frame)
       const index = openPanels.indexOf(token)
       if (index >= 0) {
         openPanels.splice(index, 1)
+      }
+      const active = document.activeElement
+      const focusLost = !active || active === document.body || !active.isConnected
+        || panelAtOpen?.contains(active)
+      if (opener?.isConnected && focusLost) {
+        opener.focus({ preventScroll: true })
       }
     }
   }, [mounted])
@@ -212,13 +238,17 @@ export function SidePanel({
     function handleKeyDown(
       event: KeyboardEvent,
     ) {
+      const onTop = openPanels[openPanels.length - 1] === stackToken.current
       if (
         event.key === 'Escape'
         && visible
-        && openPanels[openPanels.length - 1]
-          === stackToken.current
+        && onTop
       ) {
         requestClose()
+      }
+      // Tab reste dans le panneau du dessus (le volet du bas laisse la barre d'onglets accessible).
+      if (event.key === 'Tab' && onTop && placement !== 'bottom') {
+        keepFocusInside(event, panelRef.current)
       }
     }
 
@@ -313,7 +343,6 @@ export function SidePanel({
         z-[80]
       "
       role="dialog"
-      aria-modal="true"
       aria-label={title}
     >
       <button
@@ -339,7 +368,9 @@ export function SidePanel({
 
       <aside
         ref={panelRef}
+        tabIndex={-1}
         className={[
+          'focus:outline-none',
           (
             fromBottom
               ? (

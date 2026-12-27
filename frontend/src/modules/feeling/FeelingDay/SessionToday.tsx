@@ -45,7 +45,7 @@ export function SessionToday({ state, today, onKeep, onChange }: {
       {state && sessions.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {awaiting && (
-            <button type="button" onClick={onKeep} className="h-10 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-hover)]">
+            <button type="button" onClick={onKeep} className="h-10 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)]">
               La garder
             </button>
           )}

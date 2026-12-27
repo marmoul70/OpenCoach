@@ -65,7 +65,7 @@ export function CheckInCard({ onOpen }: { onOpen: () => void }) {
               <MoodFace key={score} score={score} tone="empty" className="mx-auto h-12 w-12" />
             ))}
           </span>
-          <span className="mt-5 flex min-h-12 items-center justify-center rounded-full bg-[var(--oc-accent)] px-5 text-[15px] font-bold text-white transition group-hover:bg-[var(--oc-accent-hover)]">
+          <span className="mt-5 flex min-h-12 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[15px] font-bold text-white transition group-hover:bg-[var(--oc-accent-solid-hover)]">
             Noter mon ressenti
           </span>
         </button>

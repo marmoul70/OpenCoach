@@ -111,6 +111,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
+        data-toast-region
         className="pointer-events-none fixed inset-x-3 top-[calc(env(safe-area-inset-top)+10px)] z-[120] mx-auto flex max-w-[420px] flex-col gap-2.5 lg:left-auto lg:right-5 lg:top-5 lg:mx-0 lg:w-[400px]"
       >
         {toasts.map(item => (

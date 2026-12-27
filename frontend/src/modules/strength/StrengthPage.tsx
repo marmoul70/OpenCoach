@@ -135,7 +135,7 @@ function DoneDetail({ item, onClose }: { item: StrengthDone, onClose: () => void
           : <p className="text-[14px] text-[var(--oc-muted)]">Les exercices de cette séance ne sont pas détaillés.</p>}
         <div className="grid gap-2">
           {item.exercises.length > 0 && (
-            <button type="button" onClick={() => setGuided(true)} className="h-12 rounded-[12px] bg-[var(--oc-accent)] px-4 text-[15px] font-bold text-white">Refaire en séance guidée</button>
+            <button type="button" onClick={() => setGuided(true)} className="h-12 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white">Refaire en séance guidée</button>
           )}
           {item.exercises.length > 0 && (
             <button type="button" disabled={busy} onClick={() => { void keep() }} className="h-12 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[15px] font-semibold text-[var(--oc-text)] disabled:opacity-60">Garder dans « Mes séances »</button>

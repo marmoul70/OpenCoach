@@ -71,7 +71,7 @@ export function StartChecklist({ raceCount }: { raceCount: number | null }) {
               onClick={() => (step.key === 'profile' && !step.done ? setSetup(true) : open(step.path))}
               className="flex w-full items-center gap-3 py-3 text-left"
             >
-              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${step.done ? 'bg-[var(--oc-accent)] text-white' : 'border border-[var(--oc-border)] text-[var(--oc-muted)]'}`}>
+              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${step.done ? 'bg-[var(--oc-accent-solid)] text-white' : 'border border-[var(--oc-border)] text-[var(--oc-muted)]'}`}>
                 {step.done ? <Check className="h-4 w-4" aria-hidden="true" /> : <span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />}
               </span>
               <span className="min-w-0 flex-1">

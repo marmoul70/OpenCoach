@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 
 export const INPUT = 'h-11 w-full min-w-0 rounded-[12px] border border-transparent bg-[var(--oc-surface-muted)] px-3 text-[16px] font-medium text-[var(--oc-text)] placeholder:font-normal placeholder:text-[var(--oc-muted-soft)] transition focus:border-[var(--oc-accent)] focus:bg-[var(--oc-surface)] focus:outline-none lg:text-[15px]'
-export const SAVE = 'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50'
+export const SAVE = 'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-50'
 export const CANCEL = 'h-11 rounded-full px-4 text-[14px] font-semibold text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-muted)]'
 
 export function Field({ label, optional = false, className = '', children }: { label: string, optional?: boolean, className?: string, children: ReactNode }) {

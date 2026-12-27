@@ -110,7 +110,7 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
       <PagePanel eyebrow="Premier réglage" title="C’est réglé" onClose={onClose}>
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent)] text-white"><Check className="h-5 w-5" aria-hidden="true" /></span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] text-white"><Check className="h-5 w-5" aria-hidden="true" /></span>
             <p className="text-[15px] leading-[1.5] text-[var(--oc-text)]">Ton profil est enregistré. Ton premier test et ta montre préciseront ensuite tes seuils et ta VMA : le coach te proposera de les mettre à jour.</p>
           </div>
           <ol className="divide-y divide-[var(--oc-border)] rounded-[14px] border border-[var(--oc-border)]">

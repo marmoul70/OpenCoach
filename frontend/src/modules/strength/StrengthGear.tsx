@@ -105,7 +105,7 @@ function EditGearPanel({ item, onClose, onSaved }: { item: GearItem, onClose: ()
         </label>
         <LoadFields category={item.category} kg={kg} band={band} onKg={setKg} onBand={setBand} labelClass={LABEL} fieldClass={INPUT} />
         {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
-        <button type="submit" disabled={saving} className="h-12 w-full rounded-[12px] bg-[var(--oc-accent)] text-[15px] font-bold text-white disabled:opacity-60">
+        <button type="submit" disabled={saving} className="h-12 w-full rounded-[12px] bg-[var(--oc-accent-solid)] text-[15px] font-bold text-white disabled:opacity-60">
           {saving ? 'Enregistrement…' : 'Enregistrer'}
         </button>
         <button type="button" disabled={saving} onClick={() => void save(false)} className="h-12 w-full rounded-[12px] border border-[var(--oc-border)] text-[15px] font-semibold text-[var(--oc-text)] disabled:opacity-60">
@@ -180,7 +180,7 @@ function AddGearPanel({ categories, onClose, onAdded }: { categories: GearCatego
         </div>
         <p className="text-[13px] leading-snug text-[var(--oc-muted)]">Il rejoint ta page Matériel (groupe Renfo) et sert au coach pour tes séances : avec le poids ou la résistance, il te dit lequel prendre selon l’exercice ; avec un prix, la dépense va dans ton Budget.</p>
         {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
-        <button type="submit" disabled={saving || !category} className="h-12 w-full rounded-[12px] bg-[var(--oc-accent)] text-[15px] font-bold text-white disabled:opacity-60">
+        <button type="submit" disabled={saving || !category} className="h-12 w-full rounded-[12px] bg-[var(--oc-accent-solid)] text-[15px] font-bold text-white disabled:opacity-60">
           {saving ? 'Enregistrement…' : 'Ajouter'}
         </button>
       </form>

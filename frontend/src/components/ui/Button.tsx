@@ -44,7 +44,7 @@ export function Button({
           'disabled:opacity-50',
         ],
         variant === 'primary' && [
-          'bg-[var(--oc-accent)] text-white',
+          'bg-[var(--oc-accent-solid)] text-white',
           'hover:bg-[var(--oc-accent-hover)]',
         ],
         variant === 'secondary' && [

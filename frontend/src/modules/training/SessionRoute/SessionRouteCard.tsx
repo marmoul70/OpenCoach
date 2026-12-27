@@ -118,7 +118,7 @@ export function SessionRouteCard({ sessionId, title, editable }: {
             Associe un GPX pour voir le tracé ici : il partira sur ta montre la veille au soir, avec la séance.
           </p>
           <div className="mt-3">
-            <button type="button" onClick={() => setChoosing(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white">
+            <button type="button" onClick={() => setChoosing(true)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white">
               <MapIcon className="h-4 w-4" aria-hidden="true" />Choisir un parcours
             </button>
           </div>

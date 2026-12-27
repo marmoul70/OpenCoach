@@ -80,7 +80,7 @@ export function TermsGate({ children }: { children: ReactNode }) {
           type="button"
           disabled={!sure || busy}
           onClick={() => { void accept() }}
-          className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--oc-accent)] text-[15px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-full bg-[var(--oc-accent-solid)] text-[15px] font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? 'Un instant…' : 'Continuer'}
         </button>

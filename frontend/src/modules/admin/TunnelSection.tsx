@@ -133,7 +133,7 @@ export function TunnelSection() {
           <button
             type="submit"
             disabled={busy !== null || !token.trim()}
-            className="mt-3 min-h-11 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50"
+            className="mt-3 min-h-11 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-50"
           >
             {busy === 'save' ? 'Essai du jeton…' : 'Essayer et enregistrer'}
           </button>

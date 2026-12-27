@@ -24,7 +24,7 @@ const BUILT_PACE = {
   doneText: 'Séance à la carte : elle ne compte pas dans ton programme. Partage l’image si tu veux la garder ou la poster.',
 }
 
-const PRIMARY = 'inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent)] px-4 text-[15px] font-bold text-white disabled:opacity-60'
+const PRIMARY = 'inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white disabled:opacity-60'
 const SECONDARY = 'inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-60'
 
 type Mode = 'choose' | 'ask' | 'result' | 'compose'
@@ -194,7 +194,7 @@ function Chip({ active, onClick, children, label }: { active: boolean, onClick: 
       aria-pressed={active}
       aria-label={label}
       onClick={onClick}
-      className={`min-h-11 rounded-[12px] border px-3 py-2 text-left text-[14px] font-semibold transition ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent)] text-white' : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'}`}
+      className={`min-h-11 rounded-[12px] border px-3 py-2 text-left text-[14px] font-semibold transition ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-solid)] text-white' : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'}`}
     >
       {children}
     </button>

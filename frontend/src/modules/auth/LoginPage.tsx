@@ -483,13 +483,13 @@ export function LoginPage({
               justify-center
               gap-2
               rounded-[11px]
-              bg-[var(--oc-accent)]
+              bg-[var(--oc-accent-solid)]
               px-4
               text-[13px]
               font-semibold
               text-white
               transition
-              hover:bg-[var(--oc-accent-hover)]
+              hover:bg-[var(--oc-accent-solid-hover)]
               disabled:cursor-not-allowed
               disabled:bg-slate-200
               disabled:text-[var(--oc-muted)]

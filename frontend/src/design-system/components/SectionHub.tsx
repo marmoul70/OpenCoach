@@ -29,7 +29,7 @@ export interface HubSection<Id extends string = string> {
 function Badge({ count }: { count?: number }) {
   if (!count) return null
   return (
-    <span className="shrink-0 rounded-full bg-[var(--oc-accent)] px-1.5 text-[13px] font-bold leading-5 text-white tabular-nums" aria-label={`${count} à traiter`}>
+    <span className="shrink-0 rounded-full bg-[var(--oc-accent-solid)] px-1.5 text-[13px] font-bold leading-5 text-white tabular-nums" aria-label={`${count} à traiter`}>
       {count > 99 ? '99+' : count}
     </span>
   )

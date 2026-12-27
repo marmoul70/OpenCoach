@@ -684,11 +684,11 @@ export function CreateAccountPage({
               justify-center
               gap-2
               rounded-[11px]
-              bg-[var(--oc-accent)]
+              bg-[var(--oc-accent-solid)]
               text-[13px]
               font-semibold
               text-white
-              hover:bg-[var(--oc-accent-hover)]
+              hover:bg-[var(--oc-accent-solid-hover)]
              
              
             "

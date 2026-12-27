@@ -36,7 +36,7 @@ export function BreathingPanel({ content, onClose }: { content: BreathingContent
                 <button
                   type="button"
                   onClick={() => setRunning(exercise)}
-                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-[12px] bg-[var(--oc-accent)] px-4 text-[14px] font-bold text-white"
+                  className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[14px] font-bold text-white"
                 >
                   <Play className="h-4 w-4" aria-hidden="true" />Commencer
                 </button>

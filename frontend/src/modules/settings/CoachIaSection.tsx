@@ -33,7 +33,7 @@ import { looksAutofilled, useNoAutofill } from './noAutofill'
 
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
-const PRIMARY = 'inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50'
+const PRIMARY = 'inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-50'
 const DANGER = 'inline-flex min-h-11 items-center justify-center rounded-full px-4 text-[14px] font-semibold text-[var(--oc-danger)] transition hover:bg-[var(--oc-danger-soft)] disabled:opacity-50'
 
 const PROVIDERS: { id: CoachIaProvider, label: string, description: string, prefix: string }[] = [
@@ -425,7 +425,7 @@ function MemoriesCard() {
           placeholder="Ex. : genou gauche sensible en descente"
           className="min-h-11 min-w-0 flex-1 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[15px] text-[var(--oc-text)] outline-none placeholder:text-[var(--oc-muted)] focus:border-[var(--oc-accent)]"
         />
-        <button type="submit" disabled={busy || !text.trim()} className="min-h-11 shrink-0 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white disabled:opacity-50">
+        <button type="submit" disabled={busy || !text.trim()} className="min-h-11 shrink-0 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white disabled:opacity-50">
           Ajouter
         </button>
       </form>

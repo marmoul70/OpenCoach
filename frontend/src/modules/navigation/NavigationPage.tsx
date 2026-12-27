@@ -190,7 +190,7 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
             />
           </div>
           <div className="hidden flex-wrap gap-2 lg:flex">
-            <button type="button" onClick={() => onOpen(NEW_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white">
+            <button type="button" onClick={() => onOpen(NEW_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white">
               <Plus className="h-4 w-4" aria-hidden="true" />Dessiner
             </button>
             <button type="button" onClick={() => onOpen(SUGGEST_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)]">

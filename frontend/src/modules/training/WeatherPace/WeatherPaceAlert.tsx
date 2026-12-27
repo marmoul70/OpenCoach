@@ -9,7 +9,7 @@ import { ThermometerSun, Wind } from 'lucide-react'
 import { notifyTrainingSessionUpdated } from '../../../core/events'
 import { dayWord, decideWeatherPace, fetchWeatherPace, paceRange, type WeatherPace } from './weatherPaceApi'
 
-const PRIMARY = 'rounded-full bg-[var(--oc-accent)] px-4 py-2 text-[14px] font-semibold text-white disabled:opacity-60'
+const PRIMARY = 'rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white disabled:opacity-60'
 const SECONDARY = 'rounded-full border border-[var(--oc-border-strong)] bg-[var(--oc-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-60'
 
 export function WeatherPaceAlert({ sessionId, date }: { sessionId: string, date: string }) {

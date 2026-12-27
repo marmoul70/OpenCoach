@@ -72,7 +72,7 @@ export function ExerciseSheet({ exercise, byName, labels, owned, preferences, on
               const current = item.name === exercise.name
               return (
                 <li key={item.name} className="flex items-center gap-2.5">
-                  <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${current ? 'bg-[var(--oc-accent)] text-white' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>{index + 1}</span>
+                  <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${current ? 'bg-[var(--oc-accent-solid)] text-white' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>{index + 1}</span>
                   {current
                     ? <span className="min-w-0 text-[14px] font-bold text-[var(--oc-text)]">{item.name} <span className="font-normal text-[var(--oc-muted)]">(celui-ci)</span></span>
                     : <button type="button" onClick={() => onOpen(item.name)} className="oc-tap min-w-0 text-left text-[14px] font-semibold text-[var(--oc-accent)]">{item.name}</button>}

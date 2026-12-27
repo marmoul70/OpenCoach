@@ -509,7 +509,7 @@ function App() {
           <OfflineBanner />
 
           <Suspense fallback={<PageLoadingIndicator />}>
-            <div key={`${page}-${refreshKey}`} className="oc-page-enter">
+            <div key={`${page}-${refreshKey}`} id="contenu" tabIndex={-1} className="oc-page-enter focus:outline-none">
             {page === 'dashboard' && (
               <TodayPage
                 onOpenSession={(session) => openSessionPage(session.id)}

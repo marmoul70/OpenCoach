@@ -51,7 +51,7 @@ function WeekList({ weeks }: { weeks: PreparationWeek[] }) {
               {milestones.filter(label => label !== 'Début de l’affûtage').map(label => (
                 <span
                   key={label}
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${label === 'Semaine de course' ? 'bg-[var(--oc-accent)] text-white' : 'bg-[var(--oc-surface)] text-[var(--oc-accent)] ring-1 ring-[var(--oc-accent)]/25'}`}
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold ${label === 'Semaine de course' ? 'bg-[var(--oc-accent-solid)] text-white' : 'bg-[var(--oc-surface)] text-[var(--oc-accent)] ring-1 ring-[var(--oc-accent)]/25'}`}
                 >
                   {label === 'Semaine de course' && <Flag className="h-3.5 w-3.5" aria-hidden="true" />}
                   {label}

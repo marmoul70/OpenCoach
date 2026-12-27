@@ -199,7 +199,7 @@ export function ExportPanel({ state, onClose, onSaved }: {
           <button
             type="submit"
             disabled={busy !== null}
-            className="min-h-11 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50"
+            className="min-h-11 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-50"
           >
             {busy === 'save' ? 'Enregistrement…' : 'Enregistrer'}
           </button>

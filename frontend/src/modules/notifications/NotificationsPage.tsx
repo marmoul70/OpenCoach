@@ -292,7 +292,7 @@ function MessageDetail({ item, now, onGo, onDelete }: { item: AppNotification, n
       <p className="mt-3 whitespace-pre-wrap text-[15px] leading-[1.6] text-[var(--oc-text)]">{item.body}</p>
       <div className="mt-5 grid gap-2">
         {go && item.url && (
-          <button type="button" onClick={() => onGo(item.url as string)} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-bold text-white transition hover:opacity-90">
+          <button type="button" onClick={() => onGo(item.url as string)} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-bold text-white transition hover:opacity-90">
             {go}
           </button>
         )}

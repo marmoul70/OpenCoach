@@ -106,9 +106,13 @@
   --oc-text: #0e1113;
   --oc-text-secondary: #2c3339;
   --oc-muted: #5b646c;
-  --oc-muted-soft: #6f7881;
+  --oc-muted-soft: #636c75; /* 4,7:1 sur le fond de page, 5,3:1 sur blanc */
   --oc-accent: var(--oc-brand-500);
   --oc-accent-hover: var(--oc-brand-600);
+  /* Fond des boutons pleins (texte blanc) : même cobalt en clair et en sombre, contraste ≥ 4,5:1. */
+  /* Valeurs écrites en dur : le thème sombre redéfinit --oc-brand-500 (#5b83ff, 3,42:1 avec du blanc). */
+  --oc-accent-solid: #2e5bff;
+  --oc-accent-solid-hover: #1f47e6;
   --oc-accent-soft: rgba(46, 91, 255, 0.08);
   /* Pas d'ombre sur les cartes ; une ombre légère pour ce qui flotte. */
   --oc-shadow-card: none;

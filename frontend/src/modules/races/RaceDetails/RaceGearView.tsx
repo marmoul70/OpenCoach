@@ -20,7 +20,7 @@ function GearRow({ item }: { item: RaceGearItem }) {
   return (
     <li className="flex items-start gap-3 border-t border-[var(--oc-border)] py-3">
       {owned ? (
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent)] text-white">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] text-white">
           <Check className="h-4 w-4" strokeWidth={3} aria-label="Possédé" />
         </span>
       ) : (

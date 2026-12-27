@@ -194,7 +194,7 @@ export function RouteSharePanel({ routeId, name, track, stats, onClose }: {
         <section aria-label="Envoyer" className="space-y-2">
           <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Envoyer</h3>
           {canShare && (
-            <button type="button" disabled={!link || busy} onClick={() => void shareNative()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 text-[15px] font-bold text-white transition hover:opacity-90 disabled:opacity-40">
+            <button type="button" disabled={!link || busy} onClick={() => void shareNative()} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white transition hover:opacity-90 disabled:opacity-40">
               <Share2 className="h-4 w-4" aria-hidden="true" />Partager…
             </button>
           )}

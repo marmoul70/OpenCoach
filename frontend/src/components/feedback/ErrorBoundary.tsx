@@ -64,7 +64,7 @@ export class ErrorBoundary extends Component<Props, { failed: boolean, updating:
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-5 rounded-full bg-[var(--oc-accent)] px-5 py-2.5 text-[15px] font-semibold text-white"
+            className="mt-5 rounded-full bg-[var(--oc-accent-solid)] px-5 py-2.5 text-[15px] font-semibold text-white"
           >
             Recharger
           </button>

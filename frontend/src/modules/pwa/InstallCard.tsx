@@ -24,7 +24,7 @@ export function InstallCard() {
         <button
           type="button"
           onClick={() => void install()}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white"
+          className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white"
         >
           <Download className="h-4 w-4" aria-hidden="true" /> Installer l’application
         </button>

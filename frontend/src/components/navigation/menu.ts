@@ -2,6 +2,9 @@
 
 import {
   Activity,
+  ChartLine,
+  Compass,
+  SlidersHorizontal,
   Backpack,
   BellRing,
   BookOpen,
@@ -38,6 +41,8 @@ export interface MenuItem {
 
 export interface MenuGroup {
   title: string
+  /** Icône du groupe dans le menu latéral PC (groupe qui s'ouvre, bulle du menu replié). */
+  shape: DuoShape
   items: MenuItem[]
 }
 
@@ -70,6 +75,7 @@ export const SEARCH_ITEM: Pick<MenuItem, 'label' | 'shape'> = {
 export const GROUPS: MenuGroup[] = [
   {
     title: 'Préparer',
+    shape: { icon: Compass, fill: 'M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z' },
     items: [
       { page: 'races', label: 'Courses', shape: { icon: Flag, fill: 'M4 4.5C5 3.6 6.3 3 8 3c3 0 5 2 8 2 1.6 0 2.9-.4 4-1v10c-1 .7-2.3 1-4 1-3 0-5-2-8-2-1.7 0-3 .6-4 1.5z' } },
       { page: 'strength', label: 'Renfo', shape: { icon: Dumbbell, fill: 'M7 8h10v8H7z' } },
@@ -80,6 +86,7 @@ export const GROUPS: MenuGroup[] = [
   },
   {
     title: 'Suivre',
+    shape: { icon: ChartLine, fill: 'M3 21V12l5-4 5 5 8-8v16z' },
     items: [
       { page: 'coach', label: 'Analyse du coach', shape: { icon: MessageSquareQuote, fill: 'M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7l-5 5V5a2 2 0 0 1 2-2z' } },
       { page: 'feeling', label: 'Ressenti', shape: { icon: Gauge, fill: 'M3.3 19a10 10 0 1 1 17.4 0z' } },
@@ -88,6 +95,7 @@ export const GROUPS: MenuGroup[] = [
   },
   {
     title: 'Gérer',
+    shape: { icon: SlidersHorizontal, fill: 'M3 4h18v16H3z' },
     items: [
       { page: 'equipment', label: 'Matériel', shape: { icon: Backpack, fill: 'M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z' } },
       { page: 'nutrition', label: 'Nutrition', shape: { icon: Utensils, fill: 'M16 15V4c2.5 0 5 3 5 6.5V15zM3 2h8v5a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z' } },

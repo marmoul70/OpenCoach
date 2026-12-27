@@ -96,7 +96,7 @@ export function FieldTestCard({ sessionId, activityId }: { sessionId: string, ac
               type="button"
               disabled={busy}
               onClick={() => void apply()}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-[12px] bg-[var(--oc-accent)] px-4 text-[15px] font-semibold text-white disabled:opacity-60 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-semibold text-white disabled:opacity-60 sm:w-auto"
             >
               {busy ? 'Mise à jour…' : (status.changes?.length ?? 0) > 1 ? 'Mettre à jour mon profil' : vma ? 'Mettre à jour ma VMA' : 'Mettre à jour mon seuil'}
             </button>

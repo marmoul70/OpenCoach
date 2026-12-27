@@ -23,7 +23,7 @@ export function PreferenceToggles({
         title="Favori : le coach la proposera plus souvent"
         onClick={() => onChange(name, value === 'favorite' ? null : 'favorite')}
         className={`${base} ${value === 'favorite'
-          ? 'border-[var(--oc-accent)] bg-[var(--oc-accent)] text-white'
+          ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-solid)] text-white'
           : 'border-[var(--oc-border)] text-[var(--oc-muted)] hover:text-[var(--oc-accent)]'}`}
       >
         <Heart className="h-3.5 w-3.5" fill={value === 'favorite' ? 'currentColor' : 'none'} />

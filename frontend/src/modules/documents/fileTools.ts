@@ -1,7 +1,7 @@
 /** Outils sans composant de la page Mes documents. */
 
 export const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
-export const PRIMARY = 'inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white'
+export const PRIMARY = 'inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white'
 
 export function fileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} Ko`

@@ -552,9 +552,9 @@ export function TodaySessionCard({
           onClick={() => onOpenSession(main)}
           className="
             inline-flex items-center gap-2 rounded-full
-            bg-[var(--oc-accent)] px-5 py-2.5
+            bg-[var(--oc-accent-solid)] px-5 py-2.5
             text-[15px] font-semibold text-white
-            transition-colors hover:bg-[var(--oc-accent-hover)]
+            transition-colors hover:bg-[var(--oc-accent-solid-hover)]
           "
         >
           {main.status === 'completed' ? 'Voir le débrief' : 'Voir la séance'}

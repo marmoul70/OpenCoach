@@ -19,6 +19,8 @@
 
 import {
   useEffect,
+  useId,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -56,6 +58,7 @@ import {
   isMenuPage,
   MORE_SHAPE,
   TABS,
+  type MenuGroup,
   type MenuItem,
   sheetSpans,
 } from './menu'
@@ -67,6 +70,7 @@ import {
 import {
   useMenuBadges,
   type MenuBadge,
+  type MenuBadges,
 } from './useMenuBadges'
 
 import {
@@ -186,6 +190,22 @@ export function AppNavigation({
   const badges =
     useMenuBadges(activePage)
 
+  // Menu latéral PC : un seul groupe ouvert à la fois. Déplié, celui de la page en cours
+  // s'ouvre tout seul ; replié, la bulle ne s'ouvre qu'au clic.
+  const [
+    openGroup,
+    setOpenGroup,
+  ] = useState<string | null>(() => (collapsed ? null : groupOfPage(activePage)))
+  const [
+    groupKey,
+    setGroupKey,
+  ] = useState(`${activePage}|${collapsed}`)
+  if (groupKey !== `${activePage}|${collapsed}`) {
+    // Nouvelle page ou menu replié/déplié : on suit la page en cours (rien d'ouvert en replié).
+    setGroupKey(`${activePage}|${collapsed}`)
+    setOpenGroup(collapsed ? null : (groupOfPage(activePage) ?? openGroup))
+  }
+
   // Alerte rangée dans le volet « Plus » (téléphone) : signalée sur l'onglet.
   const hiddenAlert =
     GROUPS.some(group => group.items.some(item => badges[item.page]?.alert))
@@ -216,10 +236,23 @@ export function AppNavigation({
 
   return (
     <>
+      {/* Premier élément du clavier : saute le menu (invisible tant qu'il n'a pas le focus). */}
+      <a
+        href="#contenu"
+        onClick={(event) => {
+          // Pas de « #contenu » dans l'adresse : les sous-pages suivent l'adresse.
+          event.preventDefault()
+          document.getElementById('contenu')?.focus()
+        }}
+        className="sr-only z-[130] rounded-full bg-[var(--oc-accent-solid)] text-[15px] font-semibold text-white shadow-[0_8px_24px_rgba(15,23,42,0.25)] focus:not-sr-only focus:fixed focus:px-4 focus:py-2.5 focus:left-3 focus:top-[calc(env(safe-area-inset-top)+8px)]"
+      >
+        Aller au contenu
+      </a>
+
       {/* ================================================
           PC : menu latéral
          ================================================ */}
-      <aside
+      <nav
         aria-label="Navigation principale"
         className={[
           'fixed inset-y-0 left-0 z-50 hidden flex-col',
@@ -252,22 +285,32 @@ export function AppNavigation({
             ))}
           </SidebarGroup>
 
-          {GROUPS.map((group) => (
-            <SidebarGroup key={group.title} title={group.title} collapsed={collapsed}>
-              {group.items.map((item) => (
-                <SidebarItem
-                  key={item.page}
-                  item={item}
-                  badge={badges[item.page]}
-                  collapsed={collapsed}
-                  active={activePage === item.page}
-                  onHover={showTooltip}
-                  onLeave={hideTooltip}
-                  onClick={() => navigate(item.page)}
-                />
-              ))}
-            </SidebarGroup>
-          ))}
+          <div aria-hidden="true" className={`my-3 h-px bg-[var(--oc-nav-divider)] ${collapsed ? 'mx-auto w-7' : 'mx-3'}`} />
+
+          {/* Groupes : un seul ouvert à la fois, au clic (déplié) ; bulle à côté de l'icône (replié). */}
+          <div className="flex flex-col gap-0.5">
+            {GROUPS.map((group) => (
+              <SidebarFolder
+                key={group.title}
+                group={group}
+                badges={badges}
+                activePage={activePage}
+                collapsed={collapsed}
+                open={openGroup === group.title}
+                onToggle={() => {
+                  hideTooltip()
+                  setOpenGroup(value => (value === group.title ? null : group.title))
+                }}
+                onClose={() => setOpenGroup(null)}
+                onHover={showTooltip}
+                onLeave={hideTooltip}
+                onNavigate={(page) => {
+                  if (collapsed) setOpenGroup(null)
+                  navigate(page)
+                }}
+              />
+            ))}
+          </div>
         </div>
 
         <div className="mx-3 flex shrink-0 flex-col gap-1 border-t border-[var(--oc-nav-divider)] pb-3 pt-2">
@@ -302,7 +345,7 @@ export function AppNavigation({
                 : 'w-full rounded-[14px] bg-[var(--oc-nav-hover)] px-3 py-2.5 text-[var(--oc-nav-text)] hover:bg-[var(--oc-nav-divider)]',
             ].join(' ')}
           >
-            <Avatar avatar={avatar} initials={initials} unread={bubble} />
+            <Avatar avatar={avatar} initials={initials} unread={bubble} ring="nav" />
             {!collapsed && (
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold">
@@ -325,7 +368,7 @@ export function AppNavigation({
             {tooltip.label}
           </span>
         )}
-      </aside>
+      </nav>
 
 
       {/* ================================================
@@ -351,16 +394,12 @@ export function AppNavigation({
           <CoachIaHeaderButton />
           <button
             type="button"
-            aria-label={
-              bubble > 0
-                ? profileLabel('Profil et notifications', notifications.unreadCount, adminPending)
-                : 'Profil, notifications et réglages'
-            }
+            aria-label={profileLabel(`Profil de ${fullName}`, notifications.unreadCount, adminPending)}
             onClick={() => setAccountOpen(true)}
             className="flex size-10 shrink-0 items-center justify-center rounded-full"
           >
             {/* Même taille (40 px) et même centrage que la loupe et CoachIA : sinon l'avatar remonte. */}
-            <Avatar avatar={avatar} initials={initials} unread={bubble} />
+            <Avatar avatar={avatar} initials={initials} unread={bubble} ring="page" />
           </button>
           </div>
         </div>
@@ -496,7 +535,7 @@ export function AppNavigation({
             </p>
 
             <div
-              role="radiogroup"
+              role="group"
               aria-label="Thème"
               className="
                 grid grid-cols-3 gap-1
@@ -603,6 +642,160 @@ function MobileBrand({
 }
 
 
+function groupOfPage(page: Page): string | null {
+  return GROUPS.find(group => group.items.some(item => item.page === page))?.title ?? null
+}
+
+
+/** Groupe du menu latéral PC : titre qui s'ouvre (déplié) ou icône avec sa bulle (replié). */
+function SidebarFolder({
+  group,
+  badges,
+  activePage,
+  collapsed,
+  open,
+  onToggle,
+  onClose,
+  onHover,
+  onLeave,
+  onNavigate,
+}: {
+  group: MenuGroup
+  badges: MenuBadges
+  activePage: Page
+  collapsed: boolean
+  open: boolean
+  onToggle: () => void
+  onClose: () => void
+  onHover: (target: HTMLElement, label: string) => void
+  onLeave: () => void
+  onNavigate: (page: Page) => void
+}) {
+  const listId = useId()
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const bubbleRef = useRef<HTMLDivElement>(null)
+  const [
+    bubbleTop,
+    setBubbleTop,
+  ] = useState(0)
+  const holdsActive = group.items.some(item => item.page === activePage)
+  const alert = group.items.some(item => badges[item.page]?.alert)
+  const label = alert && !open ? `${group.title}, à traiter` : group.title
+  const bubble = collapsed && open
+  // Toujours la dernière fonction, sans relancer l'effet (ni reprendre le focus) à chaque rendu.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+
+  // Bulle du menu replié : posée à droite de l'icône, focus sur sa première page,
+  // fermée par Échap, un clic ailleurs ou le choix d'une page.
+  useEffect(() => {
+    if (!bubble) return
+    const rect = toggleRef.current?.getBoundingClientRect()
+    if (rect) setBubbleTop(Math.max(8, Math.min(rect.top - 6, window.innerHeight - 8 - (group.items.length * 40 + 44))))
+    const frame = requestAnimationFrame(() => bubbleRef.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true }))
+    function onPointer(event: PointerEvent) {
+      const target = event.target as Node
+      if (!bubbleRef.current?.contains(target) && !toggleRef.current?.contains(target)) onCloseRef.current()
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      onCloseRef.current()
+      toggleRef.current?.focus({ preventScroll: true })
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [bubble, group.items.length])
+
+  return (
+    <div>
+      <button
+        ref={toggleRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-label={collapsed ? label : undefined}
+        onClick={onToggle}
+        onMouseEnter={event => !open && onHover(event.currentTarget, label)}
+        onMouseLeave={onLeave}
+        className={[
+          'relative flex h-10 shrink-0 items-center rounded-[12px] text-[15px] transition-colors',
+          collapsed ? 'mx-auto w-12 justify-center' : 'w-full gap-3 px-3 text-left',
+          collapsed && (holdsActive || open)
+            ? 'bg-[var(--oc-nav-active-bg)] text-[var(--oc-nav-active-text)]'
+            : 'text-[var(--oc-nav-text)] hover:bg-[var(--oc-nav-hover)]',
+        ].join(' ')}
+      >
+        <DuoIcon shape={group.shape} className="h-5 w-5" tint="var(--oc-nav-tint)" tintOpacity={holdsActive ? 0.5 : 0.24} />
+        {!collapsed && <span className="min-w-0 flex-1 truncate font-semibold">{group.title}</span>}
+        {alert && !open && (
+          <span
+            aria-hidden="true"
+            className={collapsed
+              ? 'absolute right-2 top-1.5 h-2 w-2 rounded-full bg-[var(--oc-nav-alert)]'
+              : 'h-2 w-2 shrink-0 rounded-full bg-[var(--oc-nav-alert)]'}
+          />
+        )}
+        {!collapsed && (
+          <ChevronRight
+            aria-hidden="true"
+            className={`h-4 w-4 shrink-0 text-[var(--oc-nav-muted)] transition-transform duration-200 ${open ? 'rotate-90' : ''}`}
+          />
+        )}
+      </button>
+
+      {open && !collapsed && (
+        <div id={listId} className="ml-[21px] mt-0.5 flex flex-col gap-0.5 border-l border-[var(--oc-nav-divider)] pl-2">
+          {group.items.map(item => (
+            <SidebarItem
+              key={item.page}
+              item={item}
+              badge={badges[item.page]}
+              collapsed={false}
+              active={activePage === item.page}
+              onHover={onHover}
+              onLeave={onLeave}
+              onClick={() => onNavigate(item.page)}
+            />
+          ))}
+        </div>
+      )}
+
+      {bubble && (
+        <div
+          ref={bubbleRef}
+          id={listId}
+          role="group"
+          aria-label={group.title}
+          style={{ top: bubbleTop }}
+          className="fixed left-[calc(5.5rem+8px)] z-[60] flex w-[15rem] flex-col gap-0.5 rounded-[16px] bg-[var(--oc-nav-bg)] p-1.5 shadow-[0_16px_40px_rgba(15,23,42,0.35)] ring-1 ring-white/10"
+        >
+          <p className="px-3 pb-1 pt-1.5 text-[13px] font-semibold text-[var(--oc-nav-muted)]">{group.title}</p>
+          {group.items.map(item => (
+            <SidebarItem
+              key={item.page}
+              item={item}
+              badge={badges[item.page]}
+              collapsed={false}
+              active={activePage === item.page}
+              onHover={() => {}}
+              onLeave={() => {}}
+              onClick={() => onNavigate(item.page)}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+
 function SidebarGroup({
   title,
   collapsed,
@@ -620,9 +813,9 @@ function SidebarGroup({
       {!first && (collapsed
         ? <div aria-hidden="true" className="mx-auto my-3 h-px w-7 bg-[var(--oc-nav-divider)]" />
         : <p className="px-3 pb-1 pt-3 text-[13px] font-medium text-[var(--oc-nav-muted)]">{title}</p>)}
-      <nav aria-label={title} className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-0.5">
         {children}
-      </nav>
+      </div>
     </div>
   )
 }
@@ -750,7 +943,7 @@ function MobileTab({
 function TabBadge({ badge }: { badge: MenuBadge }) {
   const color = badge.alert
     ? 'bg-[var(--oc-nav-alert)] text-[var(--oc-nav-alert-text)]'
-    : 'bg-[var(--oc-accent)] text-white'
+    : 'bg-[var(--oc-accent-solid)] text-white'
   // Texte de plus de deux signes (« Auj. ») : un point suffit, le détail est lu à voix haute.
   if (!badge.text || badge.text.length > 2) {
     return <span aria-hidden="true" className={`absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[var(--oc-surface)] ${color}`} />
@@ -880,12 +1073,15 @@ function PanelLink({
       </span>
 
       {count > 0 && (
-        <span
-          aria-label={`${count} à traiter`}
-          className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--oc-danger)] px-1.5 text-[13px] font-bold tabular-nums text-white"
-        >
-          {count > 99 ? '99+' : count}
-        </span>
+        <>
+          <span
+            aria-hidden="true"
+            className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--oc-nav-alert)] px-1.5 text-[13px] font-bold tabular-nums text-[var(--oc-nav-alert-text)]"
+          >
+            {count > 99 ? '99+' : count}
+          </span>
+          <span className="sr-only">, {count} à traiter</span>
+        </>
       )}
 
       <ChevronRight
@@ -920,8 +1116,7 @@ function ThemeButton({
   return (
     <button
       type="button"
-      role="radio"
-      aria-checked={active}
+      aria-pressed={active}
       onClick={onClick}
       className={[
         'flex items-center justify-center gap-1.5 rounded-full py-2 text-[14px] transition-colors',
@@ -942,11 +1137,14 @@ function Avatar({
   initials,
   size = 'normal',
   unread = 0,
+  ring,
 }: {
   avatar?: string
   initials: string
   size?: 'small' | 'normal'
   unread?: number
+  /** Fond sur lequel est posée la photo : l'anneau de la bulle reprend sa couleur. */
+  ring: 'nav' | 'page'
 }) {
   return (
     <span className="relative inline-flex shrink-0">
@@ -954,12 +1152,13 @@ function Avatar({
       {unread > 0 && (
         <span
           aria-hidden="true"
-          className="
+          className={`
             absolute -right-2 -top-1.5 flex h-5 min-w-5
             items-center justify-center rounded-full
-            border-2 border-[var(--oc-surface)] bg-[var(--oc-danger)]
-            px-1 text-[13px] font-bold leading-none tabular-nums text-white
-          "
+            border-2 bg-[var(--oc-nav-alert)]
+            px-1 text-[13px] font-bold leading-none tabular-nums text-[var(--oc-nav-alert-text)]
+            ${ring === 'nav' ? 'border-[var(--oc-nav-bg)]' : 'border-[var(--oc-page)]'}
+          `}
         >
           {unread > 99 ? '99+' : unread}
         </span>

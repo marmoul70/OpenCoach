@@ -61,7 +61,7 @@ export function CopyValue({ label, value, mono = true, copyLabel }: { label: str
       <button
         type="button"
         onClick={() => { void copy() }}
-        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white"
+        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white"
         aria-label={copyLabel ?? `Copier : ${label}`}
       >
         {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}

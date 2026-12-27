@@ -225,7 +225,7 @@ export function SessionChanger({ session, mode = 'day', onChanged }: {
             type="button"
             disabled={!choice || saving}
             onClick={() => void apply()}
-            className={`h-11 w-full rounded-[12px] px-4 text-[15px] font-semibold text-white disabled:opacity-50 ${choice === CANCEL ? 'bg-[var(--oc-danger)]' : 'bg-[var(--oc-accent)]'}`}
+            className={`h-11 w-full rounded-[12px] px-4 text-[15px] font-semibold text-white disabled:opacity-50 ${choice === CANCEL ? 'bg-[var(--oc-danger)]' : 'bg-[var(--oc-accent-solid)]'}`}
           >
             {saving
               ? 'Mise à jour du plan…'

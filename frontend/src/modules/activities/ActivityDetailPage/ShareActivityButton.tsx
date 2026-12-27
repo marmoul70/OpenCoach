@@ -83,7 +83,7 @@ export function ShareActivityButton({ name, subtitle, figures, chart, extra }: {
             type="button"
             disabled={!image}
             onClick={() => void share()}
-            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] text-[15px] font-semibold text-white disabled:opacity-60"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] text-[15px] font-semibold text-white disabled:opacity-60"
           >
             <Share2 className="h-[18px] w-[18px]" aria-hidden="true" />
             Partager l’image

@@ -72,7 +72,7 @@ export function StartPicker({ start, home, onChoose }: {
         type="button"
         disabled={!point}
         onClick={() => onChoose({ label: 'Point choisi sur la carte', position: point })}
-        className="min-h-11 shrink-0 rounded-full bg-[var(--oc-accent)] px-6 text-[14px] font-bold text-white disabled:opacity-50"
+        className="min-h-11 shrink-0 rounded-full bg-[var(--oc-accent-solid)] px-6 text-[14px] font-bold text-white disabled:opacity-50"
       >
         Partir d’ici
       </button>

@@ -47,7 +47,7 @@ export function EquipmentPanel({ labels, owned, onSave }: {
                 onClick={() => toggle(key)}
                 className={`flex w-full items-center gap-3 rounded-[12px] border p-3 text-left transition ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)]' : 'border-[var(--oc-border)] bg-[var(--oc-surface)]'}`}
               >
-                <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] border ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent)] text-white' : 'border-[var(--oc-border-strong)]'}`}>
+                <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[7px] border ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-solid)] text-white' : 'border-[var(--oc-border-strong)]'}`}>
                   {active && <Check className="h-4 w-4" />}
                 </span>
                 <span className="min-w-0 flex-1 text-[15px] font-semibold text-[var(--oc-text)]">{label}</span>
@@ -58,7 +58,7 @@ export function EquipmentPanel({ labels, owned, onSave }: {
       </ul>
       {chosen.includes('gym') && <p className="text-[13px] leading-snug text-[var(--oc-muted)]">Salle de sport : tout le matériel est considéré comme disponible.</p>}
       {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
-      <button type="button" disabled={saving} onClick={() => { void save() }} className="h-12 w-full rounded-[12px] bg-[var(--oc-accent)] text-[15px] font-bold text-white disabled:opacity-60">
+      <button type="button" disabled={saving} onClick={() => { void save() }} className="h-12 w-full rounded-[12px] bg-[var(--oc-accent-solid)] text-[15px] font-bold text-white disabled:opacity-60">
         {saving ? 'Enregistrement…' : 'Enregistrer'}
       </button>
     </div>

@@ -219,7 +219,7 @@ export function RaceForm({ race, open, onClose }: {
                   onClick={() => change({ priority: value })}
                   className={`flex items-start gap-3 rounded-[14px] border p-3.5 text-left transition ${selected ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)]' : 'border-[var(--oc-border)] hover:border-[var(--oc-border-strong)]'}`}
                 >
-                  <span className={`mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${selected ? 'bg-[var(--oc-accent)] text-white' : 'border-2 border-[var(--oc-border-strong)]'}`}>
+                  <span className={`mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${selected ? 'bg-[var(--oc-accent-solid)] text-white' : 'border-2 border-[var(--oc-border-strong)]'}`}>
                     {selected && <Check className="h-3 w-3" strokeWidth={3.5} aria-hidden="true" />}
                   </span>
                   <span className="min-w-0">

@@ -43,7 +43,7 @@ export function SizesCard({ rows }: { rows: InventoryRow[] }) {
       {empty ? (
         <>
           <p className="mt-2 text-[14px] leading-[1.5] text-[var(--oc-muted)]">Pointure, haut, bas, gants… notés une fois, sous la main pour commander ou t’inscrire.</p>
-          <button type="button" onClick={() => setEditing(true)} className="mt-3 inline-flex h-11 items-center rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white">Noter mes tailles</button>
+          <button type="button" onClick={() => setEditing(true)} className="mt-3 inline-flex h-11 items-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white">Noter mes tailles</button>
         </>
       ) : (
         <>

@@ -36,7 +36,7 @@ const SURFACES: { key: Surface, label: string }[] = [
   { key: 'road', label: 'Route uniquement' },
 ]
 const CHOICE = 'min-h-10 rounded-[9px] text-[14px] font-semibold'
-const choice = (active: boolean) => `${CHOICE} ${active ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-text-secondary)]'}`
+const choice = (active: boolean) => `${CHOICE} ${active ? 'bg-[var(--oc-accent-solid)] text-white' : 'text-[var(--oc-text-secondary)]'}`
 const POLL_MS = 1500
 const FIELD = 'mt-1 block min-h-11 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[16px] font-medium text-[var(--oc-text)]'
 const LABEL = 'block text-[13px] font-semibold text-[var(--oc-muted)]'
@@ -260,7 +260,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
             </p>
           )}
           {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
-          <button type="submit" disabled={running} className="min-h-11 rounded-full bg-[var(--oc-accent)] px-6 text-[14px] font-bold text-white disabled:opacity-50 sm:justify-self-start">
+          <button type="submit" disabled={running} className="min-h-11 rounded-full bg-[var(--oc-accent-solid)] px-6 text-[14px] font-bold text-white disabled:opacity-50 sm:justify-self-start">
             {running ? 'Recherche en cours…' : job ? 'Chercher à nouveau' : 'Chercher des boucles'}
           </button>
         </div>

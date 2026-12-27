@@ -275,7 +275,7 @@ function toApiPayload(
       payload.startTime || null,
 
     race_role:
-      payload.priority === 'training' ? payload.raceRole ?? null : null,
+      payload.priority === 'training' || payload.raceRole === 'time_trial' ? payload.raceRole ?? null : null,
 
     status:
       payload.status,

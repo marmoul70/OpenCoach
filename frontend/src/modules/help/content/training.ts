@@ -27,7 +27,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Petit nuage', 'Nuage bleu coché : la séance est déjà sur ta montre COROS ou dans ton calendrier Intervals.icu. Nuage gris clair : pas encore envoyée.'],
       ['Le mot du coach', 'Touche la ligne pour tout lire : la séance clé de la semaine, la sortie longue et la place des autres sports.'],
       ['Absences prévues', 'Tes vacances, déplacements ou jours de travail chargés à venir. Touche une absence pour la modifier ou la supprimer.'],
-      ['Ton objectif', 'Sans course principale prévue, la carte « Ton objectif » dit ce que le coach prépare (Garder la forme, Gagner en vitesse…) et où tu en es (« Semaine 3 sur 8 »). À la fin d’un bloc, le coach propose la suite ; c’est toi qui la choisis.'],
+      ['Ton objectif', 'Sans course principale prévue, la carte « Ton objectif » dit ce que le coach prépare (Garder la forme, Gagner en vitesse, Préparer un 5 km…) et où tu en es (« Semaine 3 sur 8 »), avec la date de ton chrono s’il y en a un. À la fin d’un bloc, le coach propose la suite ; c’est toi qui la choisis.'],
     ],
     guides: [
       {
@@ -43,7 +43,9 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         steps: [
           'Dans le Plan, carte « Ton objectif » : « Choisir mon objectif » (ou « Changer d’objectif »).',
           'Touche un objectif puis « Enregistrer ». Le premier vaut dès cette semaine ; un changement commence lundi prochain, ta semaine en cours ne bouge pas.',
-          'Les objectifs marqués « Bientôt » arrivent dans les prochaines versions (remise en forme, reprise, partir de zéro, 5 km et 10 km).',
+          'Préparer un 5 km ou un 10 km : un chrono en solo est ajouté à tes courses, le dimanche de la dernière semaine du bloc (ou à la date choisie). Le coach le prépare comme une course ; sa page dit comment le courir.',
+          'Après le chrono, note ton temps sur sa page : la carte « Ton objectif » donne la VMA estimée et « Mettre à jour ma VMA » ; rien ne change sans toi.',
+          'Les objectifs marqués « Bientôt » arrivent dans une prochaine version (remise en forme, reprise, partir de zéro).',
           'Tu as une course ? « J’ai une course » ouvre Courses : une fois ajoutée, elle passe devant ton objectif.',
         ],
       },

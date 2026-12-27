@@ -65,6 +65,21 @@ SEASONS = [
         )
         for goal in ("maintain", "speed")
     ],
+    # « Préparer un 5 km » : le chrono en solo, préparé comme une course principale.
+    SeasonSpec(
+        name="chrono-5km",
+        first_monday=_dt.date(2027, 1, 4),
+        last_monday=_dt.date(2027, 3, 8),
+        profile=dict(
+            gender="male", birth_date=_dt.date(1993, 6, 1), weight_kg=70, height_cm=176, max_heart_rate=192, resting_heart_rate=55,
+            vma=14.0, threshold_heart_rate_1=152, threshold_heart_rate_2=172, heart_rate_zones=ZONES, weekly_sessions=3,
+            weekly_duration_minutes=150, available_days=[1, 3, 6], experience="beginner", sport_disciplines=["road_running"],
+            training_goal="race_5k", training_goal_started_on=_dt.date(2027, 1, 4),
+        ),
+        races=[RaceSpec(_dt.date(2027, 2, 28), "primary", 5.0, 0.0, race_type="road", race_role="time_trial")],
+        history=[(1, 35, "Course extérieure", 10), (3, 35, "Course extérieure", 10), (6, 50, "Course extérieure", 20)],
+        long_run_growth=2,
+    ),
 ]
 
 

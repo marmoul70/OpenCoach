@@ -1961,6 +1961,20 @@ bash ./scripts/maintenance/shellcheck.sh
    Écran : carte `training/Goal/GoalCard.tsx` dans le Plan (semaine en cours, cachée s'il y a une course principale), tuiles `GoalOptions`, étape
    « Ton objectif » du premier réglage (`SETUP_STEPS` : « J'ai une course » crée la course principale, sinon un objectif).
 
+254. ✅ Objectif sans course, lot 2 (version 1.128.0) : « Préparer un 5 km / 10 km » actifs. Le choix crée un **chrono en solo** = course principale
+   de rôle `time_trial` (`races.race_role`, aucune migration ; `TIME_TRIAL_ROLE` dans `planning/training_goal.py`), « Chrono 5 km », dimanche de la
+   dernière semaine du bloc (`time_trial_date`) ou date choisie (3 semaines à 6 mois), jamais dans le passé quand il est reprogrammé. Le moteur le
+   prépare comme une course ; changer d'objectif retire le chrono prévu ; une vraie course principale refuse le choix. Chrono couru : VMA estimée par
+   `vma_from_race` (`chrono_result`), appliquée **au toucher** (`POST /api/profile/goal/chrono-vma`, mesure `source="field_test"`, protocole
+   « Chrono 5 km », une fois). `GET /api/profile/goal` donne `time_trial`, `time_trial_missing`, `chrono` ; le PUT accepte `date` et refait la semaine
+   seulement si le bloc commence cette semaine. **Courses de 10 km ou moins** (`SHORT_RACE_MAX_KM`) : affûtage d'une semaine
+   (`phase_policies_for` → `SHORT_RACE_PHASE_POLICIES`, passé à `allocate_coaching_phases` par la trajectoire et `coaching.py`) et VMA au lieu du
+   seuil en spécifique (`contextual_prescription.py`). Tests de terrain : le chrono sert de test ; « Gagner en vitesse » propose un demi-Cooper dans
+   ses deux dernières semaines sans attendre une semaine allégée (`GoalTest`, `_goal_test`), sauf demi-Cooper déjà fait dans le bloc. Les objectifs
+   de reprise (lot 3) ne proposeront pas de test au démarrage. Écran : carte `GoalCard` (chrono à venir, temps et VMA, « Mettre à jour ma VMA »,
+   date dans le panneau), `RaceDetails/TimeTrialCard.tsx` (comment courir le chrono), étiquette « Chrono en solo » de `RaceHero`, le rôle survit à
+   « Modifier ». Saison de référence `chrono-5km`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

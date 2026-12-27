@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 from opencoach.planning.trajectory.coaching_phase_allocation import (
     allocate_coaching_phases,
+    phase_policies_for,
 )
 from opencoach.planning.trajectory.load_recovery_cycle import (
     decide_load_recovery,
@@ -49,6 +50,7 @@ def build_multi_week_trajectory(
     phase_anchor_date: date | None = None,
     loading_weeks_since_recovery: int = 0,
     race_dates: tuple[date, ...] = (),
+    target_distance_km: float | None = None,
 ) -> MultiWeekTrajectory:
     """Construit la courbe de progression jusqu'à une course cible.
 
@@ -67,6 +69,7 @@ def build_multi_week_trajectory(
     allocation = allocate_coaching_phases(
         planning_date=anchor,
         target_race_date=target_race_date,
+        policies=phase_policies_for(target_distance_km),
     )
 
     return build_trajectory_from_phases(

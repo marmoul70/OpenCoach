@@ -23,6 +23,7 @@ from opencoach.planning.training_goal import SPEED
 from opencoach.planning.trajectory.coaching_phase_allocation import (
     CoachingPhaseAllocation,
     allocate_coaching_phases,
+    phase_policies_for,
 )
 from opencoach.planning.stimulus.contextual_prescription import (
     build_contextual_stimulus_prescription,
@@ -262,6 +263,7 @@ def build_coaching_trajectory(
         allocation = allocate_coaching_phases(
             planning_date=input_data.planning_date,
             target_race_date=input_data.target_race_date,
+            policies=phase_policies_for(input_data.target_distance_km),
         )
 
         planned_phase = allocation.phase_on(

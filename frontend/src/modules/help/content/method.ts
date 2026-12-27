@@ -40,7 +40,8 @@ export const METHOD_TOPICS: HelpTopic[] = [
           'Base : construire le moteur aérobie et le corps (endurance, renforcement 35 à 45 min, premières séances de qualité).',
           'Développement : plus d’intensité, la sortie longue s’allonge.',
           'Spécifique : séances à l’allure et sur le terrain de la course (côtes, descentes et D+ en trail) ; avant l’objectif, une semaine « intensité » et une semaine « volume » alternent.',
-          'Affûtage : deux semaines avant l’objectif, le volume baisse (environ 70 % puis 40 % du pic), l’intensité et le nombre de séances restent, pour arriver frais sans perdre le rythme.',
+          'Affûtage : deux semaines avant l’objectif, le volume baisse (environ 70 % puis 40 % du pic), l’intensité et le nombre de séances restent, pour arriver frais sans perdre le rythme. Pour un 5 ou un 10 km, une seule semaine suffit, à la moitié du volume.',
+          'Course de 10 km ou moins : le seuil en développement, puis la VMA (l’allure de course) en spécifique.',
         ],
       },
       {
@@ -58,7 +59,8 @@ export const METHOD_TOPICS: HelpTopic[] = [
         steps: [
           'Le programme tourne autour de ton volume habituel, en cycles de quatre semaines (modérée, plus chargée, modérée, allégée), sans pic ni affûtage.',
           'Garder la forme : une séance de qualité par semaine, deux les semaines plus chargées.',
-          'Gagner en vitesse : VMA et seuil chaque semaine de charge (deux séances dures au plus, jamais la semaine allégée), pendant huit semaines.',
+          'Gagner en vitesse : VMA et seuil chaque semaine de charge (deux séances dures au plus, jamais la semaine allégée), pendant huit semaines ; un demi-Cooper est proposé dans les deux dernières pour mesurer le progrès.',
+          'Préparer un 5 km ou un 10 km : un chrono en solo à la fin du bloc (8 ou 10 semaines, date au choix), préparé comme une vraie course. Ton temps estime ta VMA ; tu choisis de la garder.',
           'Un nouvel objectif commence le lundi suivant, ta semaine en cours ne bouge pas. Une course principale ajoutée passe devant l’objectif.',
         ],
       },
@@ -146,7 +148,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
     icon: Flag,
     intro: 'Ta course principale fixe la saison. Les autres courses sont préparées selon ce que tu en fais.',
     see: [
-      ['Objectif principal', 'Les phases et l’affûtage de deux semaines se calent sur lui ; les trois derniers jours restent légers.'],
+      ['Objectif principal', 'Les phases et l’affûtage (deux semaines, une pour un 5 ou 10 km) se calent sur lui ; les trois derniers jours restent légers.'],
       ['Course de préparation', 'Phase avancée si elle est longue, affûtage seulement la semaine de la course, récupération la semaine d’après.'],
       ['Course d’entraînement', 'Elle remplace la sortie longue de sa semaine : deux jours faciles avant et après, pas d’affûtage.'],
       ['Répétition générale', 'Préparée comme une course de préparation, avec un plan de course pour tester l’allure et le ravitaillement.'],

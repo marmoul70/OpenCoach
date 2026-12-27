@@ -56,7 +56,7 @@ function initialDraft(race?: Race): Draft {
     location: race?.location ?? '',
     type: race?.type ?? 'trail',
     priority: race?.priority ?? 'training',
-    raceRole: race?.raceRole ?? 'preparation',
+    raceRole: race?.raceRole && race.raceRole !== 'time_trial' ? race.raceRole : 'preparation',
     distance: race?.distanceKm?.toString().replace('.', ',') ?? '',
     elevation: race?.elevationGainM?.toString() ?? '',
     hours,
@@ -122,7 +122,8 @@ export function RaceForm({ race, open, onClose }: {
       date: draft.date,
       raceType: draft.type,
       priority: draft.priority,
-      raceRole: draft.priority === 'training' ? draft.raceRole : undefined,
+      // Le chrono d'un objectif 5 km / 10 km garde son rôle tant qu'il reste l'objectif principal.
+      raceRole: draft.priority === 'training' ? draft.raceRole : race?.raceRole === 'time_trial' && draft.priority === 'primary' ? 'time_trial' : undefined,
       distanceKm: distance,
       elevationGainM: parseNumber(draft.elevation),
       targetTimeMinutes: minutesFrom(draft.hours, draft.minutes),

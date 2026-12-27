@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.128.0',
+    date: '2026-12-27',
+    title: 'Préparer un 5 km ou un 10 km',
+    items: [
+      'Nouveaux objectifs dans le Plan : un chrono en solo à la fin du bloc, préparé comme une course, qui estime ta VMA.',
+      'Gagner en vitesse te propose un test de 6 minutes à la fin des huit semaines pour mesurer ton progrès.',
+    ],
+  },
+  {
     version: '1.127.0',
     date: '2026-12-27',
     title: 'Un plan même sans course',

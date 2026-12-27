@@ -161,6 +161,33 @@ DEFAULT_PHASE_POLICIES = (
 )
 
 
+# Course courte (5 km, 10 km) : une semaine d'affûtage suffit, la semaine
+# gagnée va au travail spécifique.
+SHORT_RACE_MAX_KM = 10.5
+
+SHORT_RACE_PHASE_POLICIES = tuple(
+    PhaseDurationPolicy(
+        phase=TrainingPhase.TAPER,
+        minimum_weeks=1,
+        preferred_weeks=1,
+        compressible=False,
+        maximum_weeks=1,
+        extension_priority=0,
+    )
+    if policy.phase is TrainingPhase.TAPER
+    else policy
+    for policy in DEFAULT_PHASE_POLICIES
+)
+
+
+def phase_policies_for(distance_km: float | None) -> tuple[PhaseDurationPolicy, ...]:
+    """Durées des phases selon la longueur de la course visée."""
+
+    if distance_km is not None and distance_km <= SHORT_RACE_MAX_KM:
+        return SHORT_RACE_PHASE_POLICIES
+    return DEFAULT_PHASE_POLICIES
+
+
 def allocate_coaching_phases(
     *,
     planning_date: date,

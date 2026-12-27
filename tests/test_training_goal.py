@@ -55,14 +55,14 @@ def test_progression_du_bloc():
 
 def test_choix_puis_changement_vaut_lundi_prochain():
     db, profile = _session()
-    state = choose_goal(db, profile.id, "maintain", WEDNESDAY)
+    state, _ = choose_goal(db, profile.id, "maintain", WEDNESDAY)
     assert (state.current, state.upcoming, state.started_on) == ("maintain", None, MONDAY)
-    state = choose_goal(db, profile.id, "speed", WEDNESDAY)
+    state, _ = choose_goal(db, profile.id, "speed", WEDNESDAY)
     assert (state.current, state.upcoming) == ("maintain", "speed")
     assert goal_for_planning(db, profile.id, MONDAY) == "maintain"
     assert goal_for_planning(db, profile.id, date(2027, 1, 11)) == "speed"
     # Revenir à l'objectif en cours annule le changement prévu.
-    state = choose_goal(db, profile.id, "maintain", WEDNESDAY)
+    state, _ = choose_goal(db, profile.id, "maintain", WEDNESDAY)
     assert (state.current, state.upcoming) == ("maintain", None)
     assert goal_for_planning(db, profile.id, date(2027, 1, 11)) == "maintain"
 
@@ -108,3 +108,141 @@ def test_moteur_vitesse_deux_qualites_hors_semaine_allegee():
     assert _maintenance_quality_limit(load_ratio=1.0) == 1
     assert _maintenance_quality_limit(load_ratio=1.0, speed_goal=True) == 2
     assert _maintenance_quality_limit(load_ratio=0.8, speed_goal=True) == 1
+
+
+def _race(db, profile, **extra):
+    values = dict(id=uuid4(), athlete_profile_id=profile.id, date=date(2027, 3, 1), name="Course A", race_type="road",
+                  priority="primary", distance_km=10, status="planned")
+    values.update(extra)
+    db.add(Race(**values))
+    db.commit()
+
+
+def test_cinq_km_cree_un_chrono_prepare_comme_une_course():
+    db, profile = _session()
+    state, created = choose_goal(db, profile.id, "race_5k", WEDNESDAY)
+    # Premier objectif : le bloc commence ce lundi, chrono le dimanche de la 8e semaine.
+    assert created.date == date(2027, 2, 28) and created.priority == "primary"
+    assert (created.race_role, created.distance_km, created.name) == ("time_trial", 5.0, "Chrono 5 km")
+    assert state.time_trial.id == created.id and state.progress.weeks == 8 and state.progress.week == 1
+    # Le chrono est la course principale, mais l'objectif reste affiché.
+    assert state.primary_race.race_role == "time_trial"
+    # Re-choisir le même objectif ne crée pas un second chrono.
+    _, again = choose_goal(db, profile.id, "race_5k", WEDNESDAY)
+    assert again is None
+    # Changer d'objectif retire le chrono prévu.
+    state, _ = choose_goal(db, profile.id, "speed", WEDNESDAY)
+    assert state.time_trial is None and db.query(Race).count() == 0
+
+
+def test_date_du_chrono_choisie_et_bornee():
+    db, profile = _session()
+    _, created = choose_goal(db, profile.id, "race_10k", WEDNESDAY, trial_date=date(2027, 3, 14))
+    assert created.date == date(2027, 3, 14)
+    state = goal_state(db, profile.id, WEDNESDAY)
+    assert state.progress.weeks == 10
+    with pytest.raises(GoalError):
+        choose_goal(db, profile.id, "race_5k", WEDNESDAY, trial_date=date(2027, 1, 10))
+
+
+def test_une_vraie_course_principale_passe_devant_le_chrono():
+    db, profile = _session()
+    _race(db, profile)
+    with pytest.raises(GoalError):
+        choose_goal(db, profile.id, "race_5k", WEDNESDAY)
+
+
+def test_chrono_supprime_signale():
+    db, profile = _session()
+    _, created = choose_goal(db, profile.id, "race_5k", WEDNESDAY)
+    db.delete(created)
+    db.commit()
+    state = goal_state(db, profile.id, WEDNESDAY)
+    assert state.time_trial_missing
+    _, again = choose_goal(db, profile.id, "race_5k", WEDNESDAY)
+    assert again is not None
+
+
+def test_vma_du_chrono_proposee_puis_appliquee_au_toucher():
+    from opencoach.database.models import PhysiologicalMeasurement
+    from opencoach.services.training_goal import apply_chrono_vma, chrono_result
+
+    db, profile = _session()
+    profile.vma = 14.0
+    _, trial = choose_goal(db, profile.id, "race_5k", WEDNESDAY)
+    trial.status, trial.actual_time_minutes = "completed", 22
+    db.commit()
+    after = date(2027, 3, 1)
+    result = chrono_result(db, profile.id, goal_state(db, profile.id, after).time_trial)
+    assert result.vma and result.vma > 14.0 and not result.applied and profile.vma == 14.0
+    assert goal_state(db, profile.id, after).progress.finished
+    applied = apply_chrono_vma(db, profile.id, after)
+    assert applied.applied and profile.vma == result.vma
+    assert db.query(PhysiologicalMeasurement).filter_by(metric="vma", source="field_test").count() == 1
+    with pytest.raises(GoalError):
+        apply_chrono_vma(db, profile.id, after)
+
+
+def test_route_chrono_refait_la_semaine_seulement_s_il_commence_maintenant(monkeypatch):
+    from opencoach.api import training_goal as route
+    from opencoach.api.app import create_app
+    from opencoach.api.coaching.dependencies import get_current_week_planning_service
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id
+    from opencoach.database.session import get_db
+
+    calls = []
+
+    class FakePlanning:
+        def refresh(self, **kwargs):
+            calls.append(kwargs)
+
+    db, profile = _session()
+    monkeypatch.setattr(route, "paris_today", lambda: WEDNESDAY)
+    monkeypatch.setattr("opencoach.api.races.date", type("D", (), {"today": staticmethod(lambda: WEDNESDAY)}))
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile.id
+    app.dependency_overrides[get_current_week_planning_service] = lambda: FakePlanning()
+    client = TestClient(app)
+    first = client.put("/api/profile/goal", json={"goal": "race_5k"}).json()
+    assert first["time_trial"]["name"] == "Chrono 5 km" and first["primary_race"]["time_trial"] is True
+    assert len(calls) == 1
+    # Changement : vaut lundi prochain, la semaine en cours ne bouge pas.
+    second = client.put("/api/profile/goal", json={"goal": "race_10k"}).json()
+    assert second["upcoming"] == "race_10k" and second["time_trial"]["distance_km"] == 10
+    assert len(calls) == 1
+
+
+def test_demi_cooper_propose_en_fin_de_bloc_vitesse():
+    from datetime import timedelta
+
+    from opencoach.coaching.field_test_suggestion import GoalTest, PlannedDay, PlannedWeek, suggest_test
+
+    week_start = date(2027, 2, 15)  # 7e semaine d'un bloc commencé le 4 janvier
+    days = tuple(
+        PlannedDay(day=week_start + timedelta(days=offset), loads=("easy",) if offset == 2 else (), easy_session_id="s3" if offset == 2 else None)
+        for offset in range(7)
+    )
+    # Semaine de charge (pas allégée) : la règle habituelle ne proposerait rien.
+    weeks = (PlannedWeek(week_start=week_start, week_type="load", phase="base", days=days),)
+    goal = GoalTest(block_start=date(2027, 1, 4), window_start=week_start, goal_label="Gagner en vitesse")
+    recent = date(2027, 1, 10)
+    assert suggest_test(today=week_start, weeks=weeks, last_vma_test=recent, last_threshold_test=None) is None
+    found = suggest_test(today=week_start, weeks=weeks, last_vma_test=None, last_threshold_test=None, goal_test=goal)
+    assert found.test == "half_cooper" and found.day == date(2027, 2, 17) and found.replaces_session_id == "s3"
+    assert "Gagner en vitesse" in found.why
+    # Avant la fenêtre ou demi-Cooper déjà fait dans le bloc : rien de plus.
+    early = GoalTest(block_start=date(2027, 1, 4), window_start=date(2027, 2, 22), goal_label="Gagner en vitesse")
+    assert suggest_test(today=week_start, weeks=weeks, last_vma_test=recent, last_threshold_test=None, goal_test=early) is None
+    done = suggest_test(today=week_start, weeks=weeks, last_vma_test=date(2027, 2, 1), last_threshold_test=None, goal_test=goal)
+    assert done is None
+
+
+def test_chrono_reprogramme_tard_jamais_dans_le_passe():
+    db, profile = _session()
+    _, created = choose_goal(db, profile.id, "race_5k", WEDNESDAY)
+    db.delete(created)
+    db.commit()
+    late = date(2027, 2, 24)
+    _, again = choose_goal(db, profile.id, "race_5k", late)
+    assert again.date >= date(2027, 3, 17) and again.date.weekday() == 6

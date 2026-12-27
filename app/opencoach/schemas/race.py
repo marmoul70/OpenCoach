@@ -63,7 +63,7 @@ class RaceCreate(BaseModel):
     # Course de préparation : « training », « preparation » ou « rehearsal ».
     race_role: str | None = Field(
         default=None,
-        pattern="^(training|preparation|rehearsal)$",
+        pattern="^(training|preparation|rehearsal|time_trial)$",
     )
 
     status: str = Field(

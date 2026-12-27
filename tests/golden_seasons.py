@@ -73,6 +73,7 @@ class RaceSpec:
     distance_km: float
     elevation_gain_m: float
     race_type: str = "trail"
+    race_role: str | None = None
 
 
 @dataclass
@@ -124,6 +125,7 @@ def simulate(spec: SeasonSpec, monkeypatch) -> str:
         db.add(Race(
             id=uid(), athlete_profile_id=profile.id, date=race.day, name=f"Course {'AB'[index]}", race_type=race.race_type,
             priority=race.priority, distance_km=race.distance_km, elevation_gain_m=race.elevation_gain_m, status="planned",
+            race_role=race.race_role,
         ))
     start = spec.first_monday - _dt.timedelta(days=7 * spec.history_weeks)
     for week in range(spec.history_weeks):

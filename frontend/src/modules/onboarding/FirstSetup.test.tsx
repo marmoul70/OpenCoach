@@ -20,7 +20,8 @@ vi.mock('../../core/profile', async importOriginal => {
 
 const GOAL = {
   goal: null, label: null, upcoming: null, upcoming_label: null, started_on: null, week: null, weeks: null, finished: false,
-  next_goal: null, next_label: null, primary_race: null,
+  next_goal: null, next_label: null, primary_race: null, time_trial: null, time_trial_missing: false, chrono: null,
+  planning_warning: null,
   options: [
     { key: 'maintain', label: 'Garder la forme', summary: 'Courir régulièrement.', weeks: null, available: true },
     { key: 'zero', label: 'Partir de zéro', summary: 'Marche-course.', weeks: 8, available: false },

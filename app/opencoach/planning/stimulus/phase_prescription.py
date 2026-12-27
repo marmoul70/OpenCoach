@@ -171,6 +171,10 @@ def _threshold_requirement() -> TrainingStimulusRequirement:
         duration_max_minutes=120,
     )
 
+def vo2max_requirement() -> TrainingStimulusRequirement:
+    return _vo2max_requirement()
+
+
 def speed_goal_requirement() -> TrainingStimulusRequirement:
     """Objectif « Gagner en vitesse » sans course : le seuil s'ajoute à la VMA."""
 

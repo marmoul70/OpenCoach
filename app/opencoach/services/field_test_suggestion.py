@@ -89,6 +89,23 @@ def _starting_state(db: Session, athlete_profile_id: UUID, today: date) -> Start
     return StartingState(programme_start=start, runs_since_start=len(runs))
 
 
+def _goal_test(db: Session, athlete_profile_id: UUID, today: date):
+    """« Gagner en vitesse » : demi-Cooper dans les deux dernières semaines du bloc."""
+
+    from opencoach.coaching.field_test_suggestion import GoalTest
+    from opencoach.planning.training_goal import GOALS, SPEED
+    from opencoach.services.training_goal import goal_state
+
+    state = goal_state(db, athlete_profile_id, today)
+    info = GOALS.get(state.current or "")
+    if state.current != SPEED or state.started_on is None or info is None or not info.weeks:
+        return None
+    if state.progress is not None and state.progress.finished:
+        return None
+    window = state.started_on + timedelta(days=7 * (info.weeks - 2))
+    return GoalTest(block_start=state.started_on, window_start=window, goal_label=info.label)
+
+
 def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> TestSuggestion | None:
     from opencoach.database.models import AthleteConstraint, WeeklyTrainingPlan
     from opencoach.database.models.race import Race
@@ -158,6 +175,7 @@ def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> Te
         )
     )
     return suggest_test(
+        goal_test=_goal_test(db, athlete_profile_id, today),
         today=today,
         weeks=tuple(weeks),
         last_vma_test=last.get(HALF_COOPER),

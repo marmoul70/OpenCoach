@@ -60,6 +60,17 @@ class StartingState:
 
 
 @dataclass(frozen=True, slots=True)
+class GoalTest:
+    """Test de fin de bloc d'un objectif sans course (« Gagner en vitesse »)."""
+
+    # Début du bloc : un demi-Cooper fait depuis suffit.
+    block_start: date
+    # À partir de ce jour (les deux dernières semaines du bloc).
+    window_start: date
+    goal_label: str
+
+
+@dataclass(frozen=True, slots=True)
 class TestSuggestion:
     test: str
     title: str
@@ -115,6 +126,7 @@ def suggest_test(
     race_dates: tuple[date, ...] = (),
     heavy_days: frozenset[date] = frozenset(),
     starting: StartingState | None = None,
+    goal_test: GoalTest | None = None,
 ) -> TestSuggestion | None:
     """Le test à proposer cette semaine ou la suivante, ou None."""
 
@@ -128,6 +140,14 @@ def suggest_test(
         )
         if first is not None:
             return first
+
+    if goal_test is not None:
+        closing = _goal_test(
+            today=today, weeks=weeks, goal_test=goal_test, last_vma_test=last_vma_test,
+            last_threshold_test=last_threshold_test, race_dates=race_dates, heavy_days=heavy_days,
+        )
+        if closing is not None:
+            return closing
 
     vma_due = _due(last_vma_test, today)
     threshold_due = _due(last_threshold_test, today)
@@ -223,4 +243,37 @@ def _starting_test(
             ),
             last_tested=None, runs_done=starting.runs_since_start, runs_needed=PREPARATION_RUNS,
         )
+    return None
+
+
+def _goal_test(
+    *,
+    today: date,
+    weeks: tuple[PlannedWeek, ...],
+    goal_test: GoalTest,
+    last_vma_test: date | None,
+    last_threshold_test: date | None,
+    race_dates: tuple[date, ...],
+    heavy_days: frozenset[date],
+) -> TestSuggestion | None:
+    """Demi-Cooper de fin de bloc, sans attendre une semaine allégée."""
+
+    if last_vma_test is not None and last_vma_test >= goal_test.block_start:
+        return None
+    tests = [item for item in (last_vma_test, last_threshold_test) if item is not None]
+    not_before = max([goal_test.window_start, *(item + timedelta(days=THRESHOLD_AFTER_VMA_DAYS) for item in tests)])
+    for week in sorted(weeks, key=lambda item: item.week_start):
+        if week.phase in NO_TEST_PHASES:
+            continue
+        chosen = _choose_day(week, today, race_dates, heavy_days, not_before)
+        if chosen is not None:
+            return TestSuggestion(
+                test=HALF_COOPER, title=field_test(HALF_COOPER).title, day=chosen.day,
+                replaces_session_id=chosen.easy_session_id,
+                why=(
+                    f"Fin de ton bloc « {goal_test.goal_label} » : ce test de 6 minutes mesure ce que "
+                    "tu as gagné, et le coach recale tes allures sur ta nouvelle VMA."
+                ),
+                last_tested=last_vma_test,
+            )
     return None

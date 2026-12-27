@@ -425,6 +425,7 @@ def build_training_trajectory(
             phase_anchor_date=preparation_anchor_date,
             loading_weeks_since_recovery=loading_weeks_since_recovery,
             race_dates=race_dates,
+            target_distance_km=target_distance_km,
         )
 
     return TrainingTrajectoryResult(

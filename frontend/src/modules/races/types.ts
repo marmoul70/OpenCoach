@@ -93,4 +93,5 @@ export interface Race {
 
 
 /** Course de préparation : entraînement, préparation ou répétition générale. */
-export type RaceRole = 'training' | 'preparation' | 'rehearsal'
+/** « time_trial » : chrono en solo créé par l'objectif 5 km / 10 km (course principale). */
+export type RaceRole = 'training' | 'preparation' | 'rehearsal' | 'time_trial'

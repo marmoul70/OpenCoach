@@ -11,7 +11,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from opencoach.planning.trajectory.coaching_phase_allocation import SHORT_RACE_MAX_KM
 from opencoach.planning.stimulus.phase_prescription import (
+    vo2max_requirement,
     build_phase_stimulus_prescription,
 )
 from opencoach.planning.stimulus.phase_progression import (
@@ -94,6 +96,19 @@ def build_contextual_stimulus_prescription(
             race_profile=race_profile,
             phase=phase,
         )
+
+    # Course courte (5 km, 10 km) : en spécifique, la VMA (allure de course)
+    # remplace le seuil travaillé pendant le développement.
+    if (
+        race_profile is not None
+        and phase is TrainingPhase.SPECIFIC
+        and race_profile.distance_km <= SHORT_RACE_MAX_KM
+    ):
+        requirements = [
+            requirement
+            for requirement in requirements
+            if requirement.stimulus is not TrainingStimulus.THRESHOLD
+        ] + [vo2max_requirement()]
 
     requirements = _apply_contextual_specializations(
         requirements

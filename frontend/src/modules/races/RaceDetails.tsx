@@ -27,6 +27,7 @@ import { RaceForm } from './RaceForm'
 import { RaceHero } from './RaceHero'
 import { RaceEvePanel } from './RaceDetails/RaceEvePanel'
 import { RaceSleepCard } from './RaceDetails/RaceSleepCard'
+import { TimeTrialCard } from './RaceDetails/TimeTrialCard'
 import { RaceAcclimatizationCard } from './RaceDetails/RaceAcclimatizationCard'
 import { daysUntil } from './RacePage/utils'
 import { useRaces } from './raceStore'
@@ -155,6 +156,7 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
           </button>
         )}
         {planned && race.priority === 'primary' && days >= 0 && days <= 5 && <RaceSleepCard raceId={race.id} />}
+        {planned && days >= 0 && race.raceRole === 'time_trial' && <TimeTrialCard distanceKm={race.distanceKm} />}
         {planned && days >= 0 && <RaceAcclimatizationCard raceId={race.id} raceName={race.name} />}
         {ahead && <RaceTiles race={race} day={day} onOpenPassages={openPassages} />}
         {planned && days >= 0 && <RaceEvePanel race={race} day={day} open={eveOpen} onClose={closeEve} />}

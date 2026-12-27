@@ -42,8 +42,8 @@ GOALS: dict[str, GoalInfo] = {
         GoalInfo(FITNESS, "Remise en forme", "Endurance facile et renfo, une progression douce.", 8, MAINTAIN, False),
         GoalInfo(RESTART, "Reprendre le sport", "Des sorties courtes et faciles pour revenir en douceur.", 6, FITNESS, False),
         GoalInfo(ZERO, "Partir de zéro", "Alternance marche-course jusqu’à 30 minutes de course.", 8, RACE_5K, False),
-        GoalInfo(RACE_5K, "Préparer un 5 km", "Huit semaines de préparation, un chrono test à la fin.", 8, RACE_10K, False),
-        GoalInfo(RACE_10K, "Préparer un 10 km", "Dix semaines de préparation, un chrono test à la fin.", 10, SPEED, False),
+        GoalInfo(RACE_5K, "Préparer un 5 km", "Huit semaines de préparation, un chrono en solo à la fin.", 8, RACE_10K, True),
+        GoalInfo(RACE_10K, "Préparer un 10 km", "Dix semaines de préparation, un chrono en solo à la fin.", 10, SPEED, True),
     )
 }
 
@@ -90,3 +90,40 @@ def progress(goal: str, started_on: date, today: date) -> GoalProgress | None:
     week = (monday(today) - started_on).days // 7 + 1
     finished = info.weeks is not None and week > info.weeks
     return GoalProgress(week=min(week, info.weeks) if info.weeks and finished else week, weeks=info.weeks, finished=finished)
+
+
+# --- Préparer un 5 km / 10 km : un chrono en solo, préparé comme une course ---
+
+# Rôle de la course principale créée pour l'objectif (la vraie course prime).
+TIME_TRIAL_ROLE = "time_trial"
+RACE_GOAL_DISTANCES: dict[str, float] = {RACE_5K: 5.0, RACE_10K: 10.0}
+# Bornes de la date choisie par l'athlète.
+TIME_TRIAL_MIN_DAYS = 21
+TIME_TRIAL_MAX_DAYS = 26 * 7
+
+
+def is_race_goal(goal: str | None) -> bool:
+    return goal in RACE_GOAL_DISTANCES
+
+
+def time_trial_date(start_monday: date, weeks: int) -> date:
+    """Dimanche de la dernière semaine du bloc."""
+
+    return start_monday + timedelta(days=weeks * 7 - 1)
+
+
+def time_trial_name(goal: str) -> str:
+    return f"Chrono {RACE_GOAL_DISTANCES[goal]:g} km"
+
+
+def valid_time_trial_date(day: date, today: date) -> bool:
+    return TIME_TRIAL_MIN_DAYS <= (day - today).days <= TIME_TRIAL_MAX_DAYS
+
+
+def race_goal_progress(started_on: date, race_date: date, done: bool, today: date) -> GoalProgress:
+    """Semaines jusqu'au chrono (sa date peut avoir été déplacée)."""
+
+    weeks = max(1, (monday(race_date) - started_on).days // 7 + 1)
+    week = max(1, (monday(today) - started_on).days // 7 + 1)
+    finished = done or today > race_date
+    return GoalProgress(week=min(week, weeks), weeks=weeks, finished=finished)

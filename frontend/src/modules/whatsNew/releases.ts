@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.132.0',
+    date: '2026-12-27',
+    title: 'Plus de récupération après 50 ans',
+    items: [
+      'À partir de 50 ans, le coach laisse au moins 72 h entre deux séances dures, et rien de dur autour de la sortie longue.',
+      'Il se sert de ta date de naissance : vérifie qu’elle est remplie dans ton profil.',
+    ],
+  },
+  {
     version: '1.131.0',
     date: '2026-12-27',
     title: 'Séances à l’allure de ta course',

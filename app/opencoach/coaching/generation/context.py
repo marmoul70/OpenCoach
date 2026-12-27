@@ -8,6 +8,7 @@ Il ne contient aucune règle de génération de séance.
 
 from __future__ import annotations
 
+from opencoach.planning.weekly.masters_spacing import age_on
 from opencoach.coaching.weekly_fatigue import load_absorbed
 from opencoach.config.thresholds import get_threshold_settings
 from opencoach.planning.readiness.goals import (
@@ -492,6 +493,9 @@ class WeeklyPlanningContextBuilder:
                     ),
                     longest_run_30_days_minutes=(
                         history_metrics.longest_run_30_days_minutes
+                    ),
+                    athlete_age=age_on(
+                        context.athlete.identity.birth_date, planning_date
                     ),
                     return_to_training_readiness=(
                         apply_athlete_answers(

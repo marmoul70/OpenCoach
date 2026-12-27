@@ -167,6 +167,8 @@ class CurrentWeekCoachingInput:
     # départ de la progression vers les courses.
     long_run_capacity_minutes: float | None = None
     longest_run_30_days_minutes: float | None = None
+    # Âge de l'athlète : 50 ans et plus = 72 h entre deux séances dures.
+    athlete_age: int | None = None
 
     reconciliation_history: tuple[
         ContextualWeeklyLoadReconciliation,
@@ -642,6 +644,8 @@ def build_current_week_coaching(
     coaching = _protect_long_run_eve(
         coaching, available_days=input_data.available_days
     )
+
+    coaching = _space_masters_hard_sessions(coaching, input_data=input_data)
 
     coaching = _ensure_useful_sessions(coaching)
 
@@ -1378,6 +1382,27 @@ def _protect_long_run_eve(coaching, *, available_days):
             session_slots=updated,
             notes=envelope.notes
             + ("Veille de grosse sortie longue gardée facile.",),
+        ),
+    )
+
+
+def _space_masters_hard_sessions(coaching, *, input_data):
+    """50 ans et plus : 72 h entre deux séances dures, rien de dur autour de la sortie longue."""
+
+    from opencoach.planning.weekly.masters_spacing import is_masters, space_hard_sessions
+
+    if not is_masters(input_data.athlete_age):
+        return coaching
+    envelope = coaching.envelope
+    slots, changed = space_hard_sessions(envelope.session_slots, available_days=input_data.available_days)
+    if not changed:
+        return coaching
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            session_slots=slots,
+            notes=envelope.notes + ("Après 50 ans : 72 h entre deux séances dures.",),
         ),
     )
 

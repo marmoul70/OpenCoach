@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from opencoach.database.models.activity import Activity
@@ -19,12 +19,62 @@ from opencoach.training.activity_compare import (
     comparable_length,
     compare_series,
     compare_summary,
-    track_overlap,
+    sample_track,
+    samples_overlap,
 )
 from opencoach.training.activity_segments import detect_climbs
 from opencoach.training.route_passages import build_track, index_at_distance, same_route, segment_duration
 
 RECENT_COUNT = 20
+_TRACK_STREAMS = ("latitude", "longitude", "distance")
+# Trace réduite (un point tous les 100 m) de chaque sortie, avec l'empreinte des flux qui l'ont donnée.
+_SAMPLE_CACHE: dict[str, tuple[tuple[tuple[str, int], ...], list[tuple[float, float]] | None]] = {}
+_SAMPLE_CACHE_SIZE = 2000
+
+
+def clear_sample_cache() -> None:
+    _SAMPLE_CACHE.clear()
+
+
+def _sampled_tracks(db: Session, activity_ids: list[UUID]) -> dict[str, list[tuple[float, float]] | None]:
+    """Traces réduites des sorties : seules celles jamais vues ou changées sont relues en base."""
+
+    from opencoach.services.route_passages import _key
+
+    sizes: dict[str, list[tuple[str, int]]] = {}
+    for chunk_start in range(0, len(activity_ids), 400):
+        chunk = activity_ids[chunk_start:chunk_start + 400]
+        for activity_id, stream_type, size in db.execute(
+            select(ActivityStream.activity_id, ActivityStream.stream_type, func.length(ActivityStream.data)).where(
+                ActivityStream.activity_id.in_(chunk), ActivityStream.stream_type.in_(_TRACK_STREAMS)
+            )
+        ):
+            sizes.setdefault(_key(activity_id), []).append((stream_type, size or 0))
+    result: dict[str, list[tuple[float, float]] | None] = {}
+    for activity_id in activity_ids:
+        key = _key(activity_id)
+        fingerprint = tuple(sorted(sizes.get(key, [])))
+        cached = _SAMPLE_CACHE.get(key)
+        if cached is not None and cached[0] == fingerprint:
+            result[key] = cached[1]
+            continue
+        streams = {
+            stream_type: data
+            for stream_type, data in db.execute(
+                select(ActivityStream.stream_type, ActivityStream.data).where(
+                    ActivityStream.activity_id == activity_id, ActivityStream.stream_type.in_(_TRACK_STREAMS)
+                )
+            )
+        }
+        points = (
+            sample_track(streams["latitude"], streams["longitude"], streams["distance"])
+            if all(name in streams for name in _TRACK_STREAMS) else None
+        )
+        if len(_SAMPLE_CACHE) >= _SAMPLE_CACHE_SIZE:
+            _SAMPLE_CACHE.clear()
+        _SAMPLE_CACHE[key] = (fingerprint, points)
+        result[key] = points
+    return result
 
 
 def _owned(db: Session, athlete_profile_id: UUID, activity_id: UUID) -> Activity:
@@ -94,11 +144,13 @@ def compare_candidates(db: Session, athlete_profile_id: UUID, activity_id: UUID)
         and (own_box is None or _boxes_meet(own_box, boxes[_key(item.id)]))
     ]
     scored: list[tuple[float, Activity]] = []
+    reference_points = sample_track(*reference)
+    tracks = _sampled_tracks(db, [item.id for item in candidates])
     for item in candidates:
-        streams = _streams(db, item.id)
-        if not all(key in streams for key in ("latitude", "longitude", "distance")):
+        points = tracks.get(_key(item.id))
+        if points is None:
             continue
-        overlap = track_overlap(reference, (streams["latitude"], streams["longitude"], streams["distance"]))
+        overlap = samples_overlap(reference_points, points)
         if overlap >= COMPARABLE_OVERLAP:
             scored.append((overlap, item))
     scored.sort(key=lambda pair: (-round(pair[0], 1), -pair[1].start_at.timestamp()))

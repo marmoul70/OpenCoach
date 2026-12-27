@@ -116,6 +116,7 @@ def clear_activity_preview_cache():
     from opencoach.services.sleep_regularity import clear_sleep_regularity_cache
     from opencoach.services.watch_laps import clear_watch_laps_cache
     from opencoach.services.route_passages import clear_track_cache
+    from opencoach.services.activity_compare import clear_sample_cache
 
     clear_preview_cache()
     clear_best_efforts_cache()
@@ -127,6 +128,7 @@ def clear_activity_preview_cache():
     clear_sleep_regularity_cache()
     clear_watch_laps_cache()
     clear_track_cache()
+    clear_sample_cache()
     yield
     clear_preview_cache()
     clear_best_efforts_cache()

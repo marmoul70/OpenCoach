@@ -76,6 +76,15 @@ class ActivityInterval:
 
 def normalize_stream_number(value: object) -> float | None:
     """Normalise un échantillon numérique fini ; exclut booléens et valeurs non finies."""
+    # Chemin rapide : les flux lus en JSON ne contiennent que des float, des int et des None
+    # (appelée des centaines de milliers de fois par page ; isinstance(…, Real) est lent).
+    kind = type(value)
+    if kind is float:
+        return value if isfinite(value) else None
+    if kind is int:
+        return float(value)
+    if value is None:
+        return None
     if not isinstance(value, Real) or isinstance(value, bool):
         return None
     normalized = float(value)

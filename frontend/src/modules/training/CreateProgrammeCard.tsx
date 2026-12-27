@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { Button } from '../../components/ui/Button'
+import { buttonClass } from '../../components/ui/buttonClass'
 import { createProgramme, fetchProgramme } from './programmeApi'
 import type { Programme } from './programmeApi'
 
@@ -59,9 +60,7 @@ export function CreateProgrammeCard({ onCreated }: CreateProgrammeCardProps) {
       </p>
 
       {programme.status === 'incomplete_profile' && (
-        <Button asChild className="mt-4">
-          <a href="/profile/sport">Compléter mon profil</a>
-        </Button>
+        <a href="/profile/sport" className={buttonClass('primary', 'mt-4')}>Compléter mon profil</a>
       )}
 
       {programme.status === 'missing' && (

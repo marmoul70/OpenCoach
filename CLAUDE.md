@@ -2037,6 +2037,14 @@ bash ./scripts/maintenance/shellcheck.sh
    « Tes passages » : traces des autres sorties gardées en mémoire (`_TRACK_CACHE` de `services/route_passages.py`, 120 au plus,
    empreinte = taille de chaque flux, `clear_track_cache` dans `conftest.py`) : ~200 → 40–110 ms à chaud.
 
+261. ✅ Suite de l'audit (version 1.132.4) : `normalize_stream_number` (appelée ~200 000 fois par page d'une sortie) a un chemin rapide
+   `float` / `int` / `None` avant `isinstance(…, Real)` (7× plus rapide, mêmes résultats) : détail d'une sortie 160 → 90 ms.
+   Comparateur : traces réduites à un point tous les 100 m gardées en mémoire (`_SAMPLE_CACHE` de `services/activity_compare.py`,
+   empreinte = taille des flux lue pour tous les candidats en une requête, `sample_track` / `samples_overlap` dans
+   `training/activity_compare.py`, `clear_sample_cache` dans `conftest.py`) : 100 → 23 ms, listes identiques à l'ancienne version
+   sur 68 sorties. Bouton commun `components/ui/Button.tsx` réécrit sans `tailwind-merge`, `clsx` ni `@radix-ui/react-slot`
+   (classes dans `buttonClass.ts`, aussi pour un lien) : page d'une séance et Plan 202 → 169 Ko. `lib/cn.ts` supprimé.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

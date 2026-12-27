@@ -231,5 +231,16 @@ def _share_near(points: list[tuple[float, float]], others: list[tuple[float, flo
 def track_overlap(a: tuple[list, list, list], b: tuple[list, list, list]) -> float:
     """Part commune des deux traces (0 à 1) : chaque trace doit passer près de l'autre."""
 
-    points_a, points_b = _samples(*a), _samples(*b)
+    return samples_overlap(_samples(*a), _samples(*b))
+
+
+def sample_track(latitudes, longitudes, distances) -> list[tuple[float, float]]:
+    """Trace réduite à un point tous les 100 m, comme pour `track_overlap`."""
+
+    return _samples(latitudes, longitudes, distances)
+
+
+def samples_overlap(points_a: list[tuple[float, float]], points_b: list[tuple[float, float]]) -> float:
+    """`track_overlap` sur des traces déjà réduites par `sample_track`."""
+
     return min(_share_near(points_a, points_b), _share_near(points_b, points_a))

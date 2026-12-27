@@ -14,6 +14,12 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.132.4',
+    date: '2026-12-27',
+    title: 'Sorties et Plan plus rapides',
+    items: ['La page d’une sortie, le comparateur et la page d’une séance s’affichent plus vite.'],
+  },
+  {
     version: '1.132.3',
     date: '2026-12-27',
     title: 'Une application plus légère',

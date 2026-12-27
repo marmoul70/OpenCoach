@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.130.0',
+    date: '2026-12-27',
+    title: 'Renfo en option et souplesse avec équilibre',
+    items: [
+      'Le coach te propose une seconde séance de renfo de 20 min, à ajouter seulement si tu en as envie.',
+      'Nouvelle séance « Souplesse et équilibre » : étirements doux et équilibre facile, chaque semaine.',
+    ],
+  },
+  {
     version: '1.129.2',
     date: '2026-12-27',
     title: 'Des sorties qui ne s’allongent pas trop vite',

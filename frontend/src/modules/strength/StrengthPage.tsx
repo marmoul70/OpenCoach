@@ -16,6 +16,7 @@ import { openSessionPage } from '../training/sessionRoute'
 import { fetchStrengthOverview, type StrengthDone, type StrengthOverview } from './strengthPageApi'
 import { KIND_LABELS, byMonth, dayLabel, lastDays, musclesOf, sessionsWord } from './strengthPage'
 import { StrengthGearCard } from './StrengthGear'
+import { OptionalStrengthCard } from './OptionalStrengthCard'
 import { StrengthWeek } from './StrengthWeek'
 import { ExercisePeekButton } from '../library/exercises/ExercisePeek'
 
@@ -183,6 +184,8 @@ export function StrengthPage() {
       <div className="mt-4 grid gap-3.5 lg:mt-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-[18px]">
         <div className="space-y-3.5 lg:space-y-[18px]">
           <Hero overview={overview} onCreate={() => setCreating(true)} />
+
+          <OptionalStrengthCard />
 
           <StrengthWeek
             items={overview?.week ?? null}

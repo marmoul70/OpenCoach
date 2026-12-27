@@ -1996,6 +1996,17 @@ bash ./scripts/maintenance/shellcheck.sh
    de course, `_weeks_done` de `services/training_goal.py`), jamais plus que le calendrier : une semaine ratée est refaite. Restent à faire (accord
    de l'athlète à demander) : renfo deux fois par semaine, allure objectif sur route, récupération selon l'âge.
 
+257. ✅ Renfo en option et souplesse avec équilibre (version 1.130.0, lot B de l'audit, demandes de l'athlète : « 1 séance de renfo et une en option,
+   2 fixes c'est beaucoup pour un débutant », « une séance d'étirement avec de la proprioception facile »). Le programme garde **une** séance de renfo ;
+   `coaching/optional_strength.py` (règles pures) propose une seconde séance de 20 min dans la semaine en cours : seulement si le programme a un renfo,
+   pas de course dans la semaine, au moins 2 jours du renfo du programme, ni le jour ni la veille d'une séance dure ou d'une sortie longue, jour sans
+   séance d'abord ; haut du corps + tronc si le renfo du programme est `strength_lower_body`, sinon jambes. `services/optional_strength.py`,
+   `GET/POST /api/coach/strength/optional` (le POST génère avec le générateur et pose une séance en plus, `prescription.optional_strength`, 409 si
+   plus rien à proposer). Carte `strength/OptionalStrengthCard.tsx` dans le Plan (semaine en cours) et la page Renfo, « Pas cette semaine » gardé sur
+   l'appareil. Deux renfos fixes essayés puis retirés (ils tombaient le même jour). Souplesse : routine `balance` « Souplesse et équilibre »
+   (`coaching/mobility.py` : mollets, ischios, hanche + `BALANCE`, `TOE_RAISE`, `TIGHTROPE`, déplacés de `proprioception.py` qui les importe), présente
+   chaque semaine dans `_ROTATION`. Reste du lot B : séances à l'allure objectif sur route (la séance `race_specific` actuelle est au ressenti).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

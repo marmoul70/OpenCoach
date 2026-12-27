@@ -14,6 +14,7 @@ import { AddTrainingSessionModal } from './AddTrainingSessionModal'
 import { CreateProgrammeCard } from './CreateProgrammeCard'
 import { GoalCard } from './Goal/GoalCard'
 import { TestSuggestionCard } from './TestSuggestion/TestSuggestionCard'
+import { OptionalStrengthCard } from '../strength/OptionalStrengthCard'
 import { DayPanel } from './plan/DayPanel'
 import { PlanDayColumns, PlanDayRows } from './plan/PlanDays'
 import { PlanHeader } from './plan/PlanHeader'
@@ -115,6 +116,7 @@ export function TrainingWeek() {
       <CreateProgrammeCard onCreated={plan.programmeCreated} />
       {plan.isCurrentWeek && <GoalCard />}
       {plan.isCurrentWeek && <TestSuggestionCard />}
+      {plan.isCurrentWeek && <OptionalStrengthCard />}
     </>
   )
   const pendingWeek = notCreated && (

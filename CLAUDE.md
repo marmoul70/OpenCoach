@@ -1985,7 +1985,8 @@ bash ./scripts/maintenance/shellcheck.sh
    (`_run_walk_session`) remplace chaque sortie facile ou longue par la séance de la semaine, structure `intervals` (course = travail en endurance
    facile, marche = récupération au ressenti RPE 1–2). Sur COROS, une récupération au ressenti part **sans cible** (`_rpe_only`), Intervals.icu
    reçoit « 2m recovery ». Aucun test de terrain pendant ces blocs (`_gentle_block`). Saisons de référence `sans-course-fitness`,
-   `sans-course-restart`, `sans-course-zero`.
+   `sans-course-restart`, `sans-course-zero`. 1.129.1 : « Changer la séance » ne propose rien pour une marche-course (`is_run_walk`) ;
+   l'objectif d'avant, encore valable jusqu'au lundi, est lu comme un bloc avancé (`FINISHED_BLOCK_WEEK`), plus comme une 1re semaine à 50 %.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

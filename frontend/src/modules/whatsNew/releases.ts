@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.129.1',
+    date: '2026-12-27',
+    title: 'Marche-course et changement d’objectif',
+    items: [
+      'Une marche-course n’est plus remplacée par un footing continu dans « Changer la séance ».',
+      'En changeant d’objectif, la semaine en cours garde son volume normal jusqu’au lundi.',
+    ],
+  },
+  {
     version: '1.129.0',
     date: '2026-12-27',
     title: 'Reprendre, se remettre en forme, partir de zéro',

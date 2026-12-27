@@ -265,6 +265,9 @@ def goal_for_planning(db: Session, athlete_profile_id: UUID, week_start: date) -
     )
 
 
+FINISHED_BLOCK_WEEK = 99
+
+
 def goal_week_for_planning(db: Session, athlete_profile_id: UUID, week_start: date) -> int | None:
     """Semaine du bloc de l'objectif (1 = la première), ou None si inconnue."""
 
@@ -272,4 +275,9 @@ def goal_week_for_planning(db: Session, athlete_profile_id: UUID, week_start: da
     if profile is None or profile.training_goal is None or profile.training_goal_started_on is None:
         return None
     week = (monday(week_start) - profile.training_goal_started_on).days // 7 + 1
-    return week if week >= 1 else None
+    if week >= 1:
+        return week
+    # L'objectif d'avant vaut encore jusqu'au lundi : sa semaine n'est pas connue,
+    # il est lu comme un bloc déjà avancé (volume plein, marche-course finie),
+    # jamais comme une première semaine qui couperait le volume de moitié.
+    return FINISHED_BLOCK_WEEK if profile.training_goal_previous is not None else None

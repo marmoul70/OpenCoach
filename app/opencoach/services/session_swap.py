@@ -99,6 +99,11 @@ class SessionSwapService:
 
     def options(self, session_id: UUID) -> list[SwapOption]:
         session = self._swappable(session_id)
+        # Marche-course : un footing continu à la place serait trop dur pour un débutant.
+        from opencoach.planning.sessions.run_walk import is_run_walk
+
+        if is_run_walk(session.prescription):
+            return []
         stimulus = _stimulus_of(session)
         phase, week_index = self._phase_of(session)
         physiology = self.physiology_provider(session.date)

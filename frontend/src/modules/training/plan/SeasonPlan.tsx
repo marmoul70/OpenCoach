@@ -173,7 +173,7 @@ export function SeasonPlan({ trajectory, onSelectWeek }: {
                   <span className="block truncate text-[15px] font-semibold text-[var(--oc-text)]">{race.name}</span>
                   <span className="block text-[13px] text-[var(--oc-muted)]">{shortDate(race.date)}{race.distanceKm ? ` · ${race.distanceKm.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km` : ''}</span>
                 </span>
-                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold ${race.priority === 'primary' ? 'bg-[var(--oc-accent)] text-white' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)]'}`}>
+                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold ${race.priority === 'primary' ? 'bg-[var(--oc-accent-solid)] text-white' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)]'}`}>
                   {race.priority === 'primary' ? 'Objectif' : 'Préparation'}
                 </span>
               </li>

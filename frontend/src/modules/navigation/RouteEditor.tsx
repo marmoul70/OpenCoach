@@ -147,7 +147,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
         <button type="button" onClick={() => (dirty ? setAsking('leave') : onClose())} className="oc-tap inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--oc-text)]">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />{backLabel}
         </button>
-        <button type="button" onClick={() => void save()} disabled={saving || !editor.ready || !dirty} className="min-h-10 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-bold text-white disabled:opacity-40">
+        <button type="button" onClick={() => void save()} disabled={saving || !editor.ready || !dirty} className="min-h-10 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-40">
           {saving ? 'Un instant…' : dirty || count === 0 ? 'Enregistrer' : 'Enregistré'}
         </button>
       </div>
@@ -251,7 +251,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
           <section className={CARD} aria-label="Utiliser le parcours">
             <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Utiliser</h2>
             <div className="mt-3 flex gap-2">
-              <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[var(--oc-accent)] px-3 text-[14px] font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40" disabled={saving || !editor.ready} onClick={() => void share()}>
+              <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[var(--oc-accent-solid)] px-3 text-[14px] font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40" disabled={saving || !editor.ready} onClick={() => void share()}>
                 <Share2 className="h-4 w-4" aria-hidden="true" />Partager le parcours
               </button>
               <ActionMenu
@@ -305,7 +305,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
 
 function ModeButton({ active, onClick, children }: { active: boolean, onClick: () => void, children: ReactNode }) {
   return (
-    <button type="button" aria-pressed={active} onClick={onClick} className={`min-h-10 rounded-[9px] text-[14px] font-semibold ${active ? 'bg-[var(--oc-accent)] text-white' : 'text-[var(--oc-text-secondary)]'}`}>
+    <button type="button" aria-pressed={active} onClick={onClick} className={`min-h-10 rounded-[9px] text-[14px] font-semibold ${active ? 'bg-[var(--oc-accent-solid)] text-white' : 'text-[var(--oc-text-secondary)]'}`}>
       {children}
     </button>
   )

@@ -16,7 +16,7 @@ import {
   type DeviceState, type WelcomeStep,
 } from './welcome'
 
-const PRIMARY = 'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent)] px-5 text-[16px] font-semibold text-white transition hover:opacity-90 disabled:opacity-60'
+const PRIMARY = 'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-5 text-[16px] font-semibold text-white transition hover:opacity-90 disabled:opacity-60'
 const SECONDARY = 'oc-tap min-h-11 w-full rounded-[12px] px-5 text-[15px] font-semibold text-[var(--oc-text-secondary)] hover:text-[var(--oc-text)]'
 
 async function readDevice(canPrompt: boolean): Promise<DeviceState> {
@@ -121,7 +121,7 @@ function Title({ icon, children }: { icon: ReactNode, children: ReactNode }) {
 function Gesture({ number, children }: { number: number, children: ReactNode }) {
   return (
     <li className="flex items-start gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3.5">
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--oc-accent)] text-[14px] font-bold text-white">{number}</span>
+      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--oc-accent-solid)] text-[14px] font-bold text-white">{number}</span>
       <span className="flex flex-wrap items-center gap-1.5 pt-0.5 text-[15px] text-[var(--oc-text)]">{children}</span>
     </li>
   )

@@ -41,7 +41,7 @@ function ActivityRow({ title, detail, selected, onSelect }: { title: string, det
       onClick={onSelect}
       className={`flex w-full items-center gap-3 rounded-[12px] border px-3.5 py-3 text-left transition ${selected ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)]' : 'border-[var(--oc-border)] hover:border-[var(--oc-border-strong)]'}`}
     >
-      <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full ${selected ? 'bg-[var(--oc-accent)] text-white' : 'border-2 border-[var(--oc-border-strong)]'}`}>
+      <span className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full ${selected ? 'bg-[var(--oc-accent-solid)] text-white' : 'border-2 border-[var(--oc-border-strong)]'}`}>
         {selected && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}
       </span>
       <span className="min-w-0">
@@ -235,7 +235,7 @@ export function RaceOutcomeCard({ onChoose }: { onChoose: (status: ResultStatus)
             type="button"
             aria-haspopup="dialog"
             onClick={() => onChoose(status)}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition ${index === 0 ? 'bg-[var(--oc-accent)] text-white hover:bg-[var(--oc-accent-hover)]' : 'border border-[var(--oc-border)] text-[var(--oc-text)] hover:border-[var(--oc-accent)]'}`}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition ${index === 0 ? 'bg-[var(--oc-accent-solid)] text-white hover:bg-[var(--oc-accent-solid-hover)]' : 'border border-[var(--oc-border)] text-[var(--oc-text)] hover:border-[var(--oc-accent)]'}`}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
             {label}{index > 0 && <span className="text-[13px] font-medium text-[var(--oc-muted)]">{tag}</span>}

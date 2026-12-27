@@ -31,7 +31,7 @@ import { RaceReplay } from './RaceReplay'
 
 
 const VERDICTS = {
-  ahead: { label: 'Objectif battu', className: 'bg-[var(--oc-accent)] text-white' },
+  ahead: { label: 'Objectif battu', className: 'bg-[var(--oc-accent-solid)] text-white' },
   on_target: { label: 'Objectif tenu', className: 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]' },
   behind: { label: "Au-delà de l'objectif", className: 'bg-[var(--oc-warning-soft)] text-[var(--oc-warning)]' },
 } as const

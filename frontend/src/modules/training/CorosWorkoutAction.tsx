@@ -369,7 +369,7 @@ export function CorosWorkoutAction({
                 type="button"
                 disabled={saving || (needsConfirmation && !confirmedNoDuplicate)}
                 onClick={() => void sendToCoros()}
-                className="inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent)] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent-solid)] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {saving
                   ? <RefreshCw className="h-3.5 w-3.5 animate-spin" />

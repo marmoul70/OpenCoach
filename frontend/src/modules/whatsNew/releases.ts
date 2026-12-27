@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.126.0',
+    date: '2026-12-27',
+    title: 'Un menu plus court',
+    items: [
+      'Sur ordinateur, Préparer, Suivre et Gérer s’ouvrent d’un clic, un seul à la fois : tout tient sans faire défiler le menu.',
+      'Les boutons et les textes discrets sont plus lisibles, surtout en thème sombre.',
+    ],
+  },
+  {
     version: '1.125.1',
     date: '2026-12-27',
     title: 'Rien ne t’échappe',

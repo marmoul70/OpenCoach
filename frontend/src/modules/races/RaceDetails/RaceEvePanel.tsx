@@ -48,7 +48,7 @@ export function RaceEvePanel({ race, day, open, onClose }: { race: Race, day: Ra
                       onClick={() => toggle(item.key)}
                       className="flex w-full items-start gap-3 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3 text-left"
                     >
-                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border ${on ? 'border-[var(--oc-accent)] bg-[var(--oc-accent)] text-white' : 'border-[var(--oc-border-strong)]'}`}>
+                      <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border ${on ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-solid)] text-white' : 'border-[var(--oc-border-strong)]'}`}>
                         {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                       </span>
                       <span className="min-w-0">

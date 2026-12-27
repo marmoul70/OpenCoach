@@ -19,7 +19,7 @@ function Day({ day, letter }: { day: DayLoad, letter: string }) {
     <li className="flex flex-1 flex-col items-center gap-1" aria-label={`${letter} : ${STATE[day.state]}`}>
       <span aria-hidden="true" className={`text-[13px] ${day.isToday ? 'font-bold text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'}`}>{letter}</span>
       <span aria-hidden="true" className={`flex h-7 w-7 items-center justify-center rounded-full text-[13px] font-bold ${
-        day.state === 'done' ? 'bg-[var(--oc-accent)] text-white'
+        day.state === 'done' ? 'bg-[var(--oc-accent-solid)] text-white'
           : day.state === 'skipped' ? 'border-[1.5px] border-dashed border-[var(--oc-warning)] text-[var(--oc-warning)]'
             : day.state === 'rest' ? 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'
               : day.isToday ? 'border-2 border-[var(--oc-accent)] text-[var(--oc-accent)]'

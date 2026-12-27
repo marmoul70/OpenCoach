@@ -46,7 +46,7 @@ export function FindCoursePanel({ race, busy, error, onImport, onClose }: {
         type="button"
         disabled={busy}
         onClick={onImport}
-        className="mt-3 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white disabled:opacity-50"
+        className="mt-3 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white disabled:opacity-50"
       >
         <Upload className="h-4 w-4" aria-hidden="true" />
         {busy ? 'Import…' : 'Choisir le fichier GPX'}

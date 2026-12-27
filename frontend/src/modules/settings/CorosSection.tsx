@@ -258,7 +258,7 @@ export function CorosSection() {
           type="button"
           onClick={handleConnect}
           disabled={connecting}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent)] px-3.5 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent-solid)] px-3.5 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {connecting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
           {connecting ? 'En attente de l’autorisation COROS…' : connection.connected ? 'Reconnecter COROS' : 'Connecter mon compte COROS'}
@@ -282,7 +282,7 @@ export function CorosSection() {
             <p className="text-sm font-semibold text-[var(--oc-text)]">Importer l’historique COROS</p>
             <p className="mt-1 text-[13px] text-[var(--oc-muted)]">Import initial sur six mois, puis mise à jour des données disponibles.</p>
           </div>
-          <button type="button" onClick={handleSyncHistory} disabled={syncing || testing} className="inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent)] disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="button" onClick={handleSyncHistory} disabled={syncing || testing} className="inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent-solid)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-solid)] disabled:cursor-not-allowed disabled:opacity-50">
             {syncing ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             {syncing ? 'Import en cours…' : 'Lancer l’import'}
           </button>
@@ -350,7 +350,7 @@ export function CorosSection() {
           type="button"
           onClick={handleSave}
           disabled={saving || !connection.connected}
-          className="inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent-solid)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-solid)] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
           Enregistrer les préférences

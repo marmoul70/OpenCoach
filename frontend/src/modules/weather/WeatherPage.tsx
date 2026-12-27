@@ -229,7 +229,7 @@ export function WeatherPage() {
 
             <a
               href="/settings"
-              className="mt-4 inline-flex rounded-full bg-[var(--oc-accent)] px-4 py-2 text-[14px] font-semibold text-white"
+              className="mt-4 inline-flex rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white"
             >
               Choisir ma ville
             </a>

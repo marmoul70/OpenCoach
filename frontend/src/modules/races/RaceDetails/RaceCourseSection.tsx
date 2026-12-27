@@ -195,7 +195,7 @@ export function RaceCourseSection({
                 type="button"
                 disabled={busy}
                 onClick={() => input.current?.click()}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[13px] font-semibold text-white disabled:opacity-50"
               >
                 <Upload className="h-4 w-4" />
                 {busy ? 'Import…' : 'Importer un GPX'}

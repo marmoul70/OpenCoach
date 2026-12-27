@@ -138,7 +138,7 @@ export function PaceSuggestionCard({ onApplied }: { onApplied?: (vmaKmh: number)
           type="button"
           disabled={applying}
           onClick={() => void apply(suggestion.proposed_vma_kmh)}
-          className="min-h-10 rounded-[10px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white disabled:opacity-50"
+          className="min-h-10 rounded-[10px] bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white disabled:opacity-50"
         >
           Mettre à jour mes allures
         </button>

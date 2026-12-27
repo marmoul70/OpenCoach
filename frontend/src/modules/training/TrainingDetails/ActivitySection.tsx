@@ -537,14 +537,14 @@ export function ActivitySection({
                 justify-center
                 gap-2
                 rounded-[9px]
-                bg-[var(--oc-accent)]
+                bg-[var(--oc-accent-solid)]
                 px-3
                 py-1.5
                 text-[13px]
                 font-semibold
                 text-white
                 transition
-                hover:bg-[var(--oc-accent-hover)]
+                hover:bg-[var(--oc-accent-solid-hover)]
                 disabled:pointer-events-none
                 disabled:opacity-45
                

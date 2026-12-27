@@ -354,13 +354,13 @@ function OfflineScreen({
             justify-center
             gap-2
             rounded-[10px]
-            bg-[var(--oc-accent)]
+            bg-[var(--oc-accent-solid)]
             px-4
             text-[13px]
             font-semibold
             text-white
             transition
-            hover:bg-[var(--oc-accent-hover)]
+            hover:bg-[var(--oc-accent-solid-hover)]
            
            
           "
@@ -424,7 +424,7 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
           </label>
           )}
           {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
-          <button type="button" disabled={!file || loading || (encrypted && !passphrase)} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--oc-accent)] hover:bg-[var(--oc-accent-hover)] text-[13px] font-semibold text-white disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer la sauvegarde'}</button>
+          <button type="button" disabled={!file || loading || (encrypted && !passphrase)} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--oc-accent-solid)] hover:bg-[var(--oc-accent-solid-hover)] text-[13px] font-semibold text-white disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer la sauvegarde'}</button>
         </div>
       </section>
     </main>

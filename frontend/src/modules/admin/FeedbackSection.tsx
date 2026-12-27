@@ -23,7 +23,7 @@ import {
 import { FILTERS, visibleMessages, type Filter } from './feedbackFilters'
 
 const CARD = 'overflow-hidden rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
-const PRIMARY = 'inline-flex h-11 items-center justify-center rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
+const PRIMARY = 'inline-flex h-11 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
 
 export function FeedbackSection() {
   const { toast } = useToast()
@@ -123,7 +123,7 @@ export function FeedbackSection() {
                   </span>
                   <span className="flex flex-col items-end gap-1">
                     <span className="whitespace-nowrap text-[13px] text-[var(--oc-muted)]">{formatMessageDate(item.created_at)}</span>
-                    {!item.read && <span className="rounded-full bg-[var(--oc-accent)] px-2 text-[13px] font-semibold text-white">Nouveau</span>}
+                    {!item.read && <span className="rounded-full bg-[var(--oc-accent-solid)] px-2 text-[13px] font-semibold text-white">Nouveau</span>}
                     {item.reply && <span className="text-[13px] text-[var(--oc-accent)]">Répondu</span>}
                   </span>
                 </button>

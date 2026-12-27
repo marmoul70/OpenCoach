@@ -72,7 +72,7 @@ export function MissingDetailNotice({ activityId, provider, onImported, auto = f
             type="button"
             disabled={busy !== null}
             onClick={() => void fetchDetail()}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--oc-accent)] px-3.5 text-[13px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-3.5 text-[13px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             {busy === 'fetch' ? 'Récupération…' : 'Récupérer le détail'}

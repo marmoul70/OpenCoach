@@ -75,7 +75,7 @@ export function EncryptionPanel({ encrypted, onClose, onSaved }: {
         )}
         {error && <p role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
         <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={!ready || busy} className="inline-flex min-h-10 items-center rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50">
+          <button type="submit" disabled={!ready || busy} className="inline-flex min-h-10 items-center rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50">
             {busy ? 'Enregistrement…' : 'Chiffrer les copies'}
           </button>
           {encrypted && (

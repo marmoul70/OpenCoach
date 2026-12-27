@@ -88,7 +88,7 @@ export function TestSuggestionCard() {
             type="button"
             disabled={busy}
             onClick={() => void schedule()}
-            className="min-h-10 rounded-[12px] bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white disabled:opacity-60"
+            className="min-h-10 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white disabled:opacity-60"
           >
             {busy ? 'Programmation…' : 'Programmer le test'}
           </button>

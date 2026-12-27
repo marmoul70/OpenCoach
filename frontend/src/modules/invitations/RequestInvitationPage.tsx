@@ -91,7 +91,7 @@ export function RequestInvitationPage({ onBack }: { onBack: () => void }) {
             <button
               type="button"
               onClick={onBack}
-              className="mt-4 inline-flex h-11 items-center justify-center rounded-[11px] bg-[var(--oc-accent)] px-5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-hover)]"
+              className="mt-4 inline-flex h-11 items-center justify-center rounded-[11px] bg-[var(--oc-accent-solid)] px-5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)]"
             >
               Retour à la connexion
             </button>
@@ -138,7 +138,7 @@ export function RequestInvitationPage({ onBack }: { onBack: () => void }) {
             <button
               type="submit"
               disabled={loading}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-[11px] bg-[var(--oc-accent)] text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-hover)] disabled:opacity-60"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-[11px] bg-[var(--oc-accent-solid)] text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-60"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               {loading ? 'Envoi…' : 'Envoyer ma demande'}

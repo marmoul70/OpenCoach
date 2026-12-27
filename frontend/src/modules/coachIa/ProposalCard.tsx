@@ -111,7 +111,7 @@ export function ProposalCard({ proposal, messageId, onState }: {
       )}
       {proposal.state === null && (
         <div className="mt-2.5 flex flex-wrap gap-2">
-          <button type="button" disabled={busy !== null} onClick={() => void apply()} className="min-h-11 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50">
+          <button type="button" disabled={busy !== null} onClick={() => void apply()} className="min-h-11 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-50">
             {busy === 'apply' ? 'En cours…' : proposal.kind === 'memory' ? 'Retenir' : 'Appliquer'}
           </button>
           <button type="button" disabled={busy !== null} onClick={() => void decline()} className="min-h-11 rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50">

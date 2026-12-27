@@ -33,7 +33,7 @@ export function StrengthFeeling({ title, exercises }: { title: string; exercises
               role="radio"
               aria-checked={active}
               onClick={() => { void choose(choice.value) }}
-              className={`min-h-12 rounded-[12px] border px-2 text-[14px] font-bold transition ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent)] text-white' : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'}`}
+              className={`min-h-12 rounded-[12px] border px-2 text-[14px] font-bold transition ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-solid)] text-white' : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'}`}
             >
               {choice.label}
             </button>

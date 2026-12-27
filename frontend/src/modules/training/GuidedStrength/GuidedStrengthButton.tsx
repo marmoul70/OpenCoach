@@ -28,7 +28,7 @@ export function GuidedStrengthButton({ session, exercises, warmup = [], onComple
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent)] px-4 text-[15px] font-bold text-white"
+        className="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white"
       >
         <Play className="h-4 w-4" aria-hidden="true" />
         {loadProgress(session.id, exercises) ? 'Reprendre la séance guidée' : 'Lancer la séance guidée'}

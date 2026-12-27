@@ -243,7 +243,7 @@ export function CoachIaPanel({ open, onClose, status, ask = null }: {
                   <Square className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : (
-                <button type="submit" disabled={!input.trim()} aria-label="Envoyer" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent)] text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-40">
+                <button type="submit" disabled={!input.trim()} aria-label="Envoyer" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-40">
                   <ArrowUp className="h-5 w-5" aria-hidden="true" />
                 </button>
               )}
@@ -285,7 +285,7 @@ function MessageBubble({ message, onProposalState }: {
   if (message.role === 'user') {
     return (
       <li className="flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-wrap rounded-[14px] rounded-br-[4px] bg-[var(--oc-accent)] px-3 py-2 text-[15px] leading-6 text-white">{message.content}</p>
+        <p className="max-w-[85%] whitespace-pre-wrap rounded-[14px] rounded-br-[4px] bg-[var(--oc-accent-solid)] px-3 py-2 text-[15px] leading-6 text-white">{message.content}</p>
       </li>
     )
   }
@@ -324,7 +324,7 @@ function SetupInvite({ onOpenSettings }: { onOpenSettings: () => void }) {
           CoachIA utilise ton propre compte : ton abonnement Claude, ou une clé API Anthropic. Personne d’autre ne s’en sert.
         </p>
       </div>
-      <button type="button" onClick={onOpenSettings} className="min-h-11 w-full rounded-[12px] bg-[var(--oc-accent)] px-4 text-[15px] font-semibold text-white hover:bg-[var(--oc-accent-hover)]">
+      <button type="button" onClick={onOpenSettings} className="min-h-11 w-full rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)]">
         Brancher mon compte
       </button>
     </div>

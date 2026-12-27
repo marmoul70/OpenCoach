@@ -48,7 +48,7 @@ export function BeforeYouGo({ tiles, routeSessionId }: {
               <button
                 type="button"
                 onClick={() => openRouteSuggestion(routeSessionId)}
-                className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[12px] bg-[var(--oc-accent)] px-4 text-[15px] font-bold text-white"
+                className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white"
               >
                 Proposer un parcours
               </button>

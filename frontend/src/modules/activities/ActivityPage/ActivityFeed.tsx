@@ -214,7 +214,7 @@ function EmptyState({
         <button
           type="button"
           onClick={action.onClick}
-          className="mt-4 rounded-full bg-[var(--oc-accent)] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-hover)]"
+          className="mt-4 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)]"
         >
           {action.label}
         </button>

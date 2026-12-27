@@ -42,7 +42,7 @@ export function ScheduleTestButton({ test }: { test: string }) {
         type="button"
         disabled={busy}
         onClick={() => void schedule()}
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent)] px-4 text-[15px] font-semibold text-white disabled:opacity-60"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-semibold text-white disabled:opacity-60"
       >
         <CalendarPlus className="h-4 w-4" aria-hidden="true" /> {busy ? 'Programmation…' : 'Programmer ce test'}
       </button>

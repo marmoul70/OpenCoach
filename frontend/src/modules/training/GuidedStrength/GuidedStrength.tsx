@@ -22,7 +22,7 @@ import { StrengthFeeling } from './StrengthFeeling'
 import { useCues, useScreenAwake } from './useCues'
 
 
-const PRIMARY = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-[14px] bg-[var(--oc-accent)] px-4 text-[17px] font-bold text-white disabled:opacity-50'
+const PRIMARY = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-[14px] bg-[var(--oc-accent-solid)] px-4 text-[17px] font-bold text-white disabled:opacity-50'
 const SECONDARY = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[15px] font-semibold text-[var(--oc-text)] disabled:opacity-30'
 const ICON_BUTTON = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'
 
@@ -406,7 +406,7 @@ function SummaryCard({ summary }: { summary: SessionSummary }) {
       <ul className="mt-3 space-y-2 border-t border-[var(--oc-border)] pt-3">
         {summary.lines.map(line => (
           <li key={line.name} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
-            <span className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded-full ${line.complete ? 'bg-[var(--oc-accent)] text-white' : 'border border-[var(--oc-border-strong)]'}`}>
+            <span className={`mt-0.5 flex h-5 w-5 items-center justify-center rounded-full ${line.complete ? 'bg-[var(--oc-accent-solid)] text-white' : 'border border-[var(--oc-border-strong)]'}`}>
               {line.complete && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
             </span>
             <span className="min-w-0">

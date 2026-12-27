@@ -85,7 +85,7 @@ export function Choice({ pressed, onClick, children, label }: { pressed: boolean
       aria-pressed={pressed}
       aria-label={label}
       onClick={onClick}
-      className={`h-11 rounded-[12px] px-3 text-[14px] font-semibold transition ${pressed ? 'bg-[var(--oc-accent)] text-white' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'}`}
+      className={`h-11 rounded-[12px] px-3 text-[14px] font-semibold transition ${pressed ? 'bg-[var(--oc-accent-solid)] text-white' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'}`}
     >
       {children}
     </button>

@@ -56,7 +56,9 @@ bash ./scripts/maintenance/shellcheck.sh
 - Interface : **pas de contenu qui se déplie dans la page (dropdown, accordéon, « voir plus »)**. Le détail s'ouvre dans un panneau latéral
   (`DetailRow` = ligne à toucher + panneau, `PagePanel` = panneau seul, `components/ui/DetailPanel.tsx`), formulaires d'ajout et de modification
   compris (demande de l'athlète, 2026-12-13). Restent dans la page : « Voir plus » du fil des sorties (suite de la liste), champs `<select>` natifs, et le menu d'actions
-  « Options » (`components/ui/ActionMenu.tsx`, demande de l'athlète du 2026-12-15) : des actions seulement, jamais de contenu.
+  « Options » (`components/ui/ActionMenu.tsx`, demande de l'athlète du 2026-12-15) : des actions seulement, jamais de contenu ; et les groupes
+  du menu latéral PC (`components/navigation/AppNavigation.tsx`, demande de l'athlète du 2026-12-27) : Préparer, Suivre et Gérer s'ouvrent au clic,
+  un seul à la fois (celui de la page en cours ouvert d'office), bulle de ses pages au clic quand le menu est replié : de la navigation, jamais de contenu.
 
 ## Chantiers en cours (audit du 2026-12-02)
 1. ✅ Sécurité (PR #54, #55) : `users.is_admin` (premier compte = admin), inscription réservée à l'admin après la première installation,
@@ -1934,6 +1936,17 @@ bash ./scripts/maintenance/shellcheck.sh
    notifications non lues et de ce qui attend l'admin : un message à lire est souvent aussi une notification, pas compté deux fois). **Toute pastille
    rangée dans un sous-menu doit remonter sur l'avatar.** Journal : la collecte santé du matin signalait 9 fois « cookie de session Intervals.icu non
    configuré » pour un compte Intervals sans cookie ; la relance des partenaires est facultative (l'import se fait quand même), plus signalée.
+
+252. ✅ Accessibilité et menu à groupes (version 1.126.0). Audit de l'interface : **panneaux latéraux** (`SidePanel`) : focus placé dans le panneau à
+   l'ouverture et rendu au bouton qui l'a ouvert, Tab gardé dans le panneau du dessus (règles dans `components/ui/panelFocus.ts`), messages à l'écran
+   compris (`data-toast-region` de `ToastProvider`, joignables au Tab et lus : plus d'`aria-modal`) ; un panneau dont le contenu place lui-même le
+   focus le dit (`focusesItself`, recherche). Lien « Aller au contenu » au premier Tab (vers `#contenu`, l'enveloppe de la page dans `App.tsx`, pas de
+   `<main>` ajouté). Jeton `--oc-accent-solid` (`#2e5bff`, survol `#1f47e6`, en valeur fixe : le sombre redéfinit `--oc-brand-500`) pour le fond des
+   boutons pleins à texte blanc (5,2:1 en clair et en sombre) ; `--oc-accent` reste celui des textes et liens. `--oc-muted-soft` `#636c75` (4,7:1 sur le
+   fond de page). Bulle de la photo et pastille Administration en orange du menu. **Menu latéral PC** : Préparer, Suivre et Gérer (icône dans
+   `MenuGroup.shape`) s'ouvrent au clic, un seul à la fois, celui de la page en cours ouvert d'office (`SidebarFolder`), point orange sur un groupe fermé
+   qui contient une alerte ; replié, l'icône du groupe ouvre au clic une bulle de ses pages (Échap ou clic ailleurs la ferme). Exception à « rien ne se
+   déplie » ajoutée aux Règles de travail. Téléphone inchangé.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

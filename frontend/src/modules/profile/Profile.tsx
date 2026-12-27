@@ -172,7 +172,7 @@ function WeekCard({ profile, onEdit }: { profile: AthleteProfile, onEdit: () => 
         {DAYS.map(day => {
           const on = training.availableDays.includes(day.value)
           return (
-            <li key={day.value} title={day.name} aria-label={`${day.name} : ${on ? 'disponible' : 'pas disponible'}`} className={`grid h-9 place-items-center rounded-[10px] text-[14px] font-bold ${on ? 'bg-[var(--oc-accent)] text-white' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'}`}>
+            <li key={day.value} title={day.name} aria-label={`${day.name} : ${on ? 'disponible' : 'pas disponible'}`} className={`grid h-9 place-items-center rounded-[10px] text-[14px] font-bold ${on ? 'bg-[var(--oc-accent-solid)] text-white' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'}`}>
               {day.label}
             </li>
           )

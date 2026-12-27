@@ -24,7 +24,7 @@ import {
 } from './returnToTrainingApi'
 
 
-const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
+const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
 const SECONDARY = 'inline-flex items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-2.5 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
 const FIELD = 'w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2 text-[14px] text-[var(--oc-text)]'
 
@@ -257,7 +257,7 @@ function StepItem({ step }: { step: ReturnStep }) {
         <span
           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${
             step.state === 'done'
-              ? 'bg-[var(--oc-accent)] text-white'
+              ? 'bg-[var(--oc-accent-solid)] text-white'
               : current
                 ? 'bg-[var(--oc-surface)] text-[var(--oc-accent)] ring-1 ring-[var(--oc-accent)]'
                 : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'
@@ -340,7 +340,7 @@ function YesNo({ label, value, onChange }: { label: string, value: boolean | nul
             onClick={() => onChange(option)}
             className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold ring-1 transition ${
               value === option
-                ? 'bg-[var(--oc-accent)] text-white ring-[var(--oc-accent)]'
+                ? 'bg-[var(--oc-accent-solid)] text-white ring-[var(--oc-accent)]'
                 : 'bg-[var(--oc-surface)] text-[var(--oc-text)] ring-[var(--oc-border)]'
             }`}
           >

@@ -382,13 +382,13 @@ export function IntervalsConfigForm({
             items-center
             gap-1.5
             rounded-[8px]
-            bg-[var(--oc-accent)]
+            bg-[var(--oc-accent-solid)]
             px-3
             text-[13px]
             font-semibold
             text-white
             transition
-            hover:bg-[var(--oc-accent-hover)]
+            hover:bg-[var(--oc-accent-solid-hover)]
             disabled:cursor-not-allowed
             disabled:bg-[var(--oc-surface-muted)]
             disabled:text-[var(--oc-muted-soft)]

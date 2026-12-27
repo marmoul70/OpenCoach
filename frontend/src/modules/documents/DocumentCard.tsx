@@ -122,7 +122,7 @@ function PhoneValue({ name, relation, phone }: { name?: string, relation?: strin
         <p className="truncate text-[15px] font-bold text-[var(--oc-text)]">{name}{relation ? <span className="font-medium text-[var(--oc-muted)]"> · {relation}</span> : null}</p>
         <p className="select-all font-mono text-[18px] font-bold tracking-[0.03em] text-[var(--oc-text)]">{phone}</p>
       </div>
-      <a href={telHref(phone)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--oc-accent)] px-4 text-[14px] font-semibold text-white" aria-label={`Appeler ${name ?? ''}`}>
+      <a href={telHref(phone)} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white" aria-label={`Appeler ${name ?? ''}`}>
         <Phone className="h-4 w-4" aria-hidden="true" /> Appeler
       </a>
     </div>

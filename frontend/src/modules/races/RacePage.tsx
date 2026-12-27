@@ -178,7 +178,7 @@ export function RacePage() {
                     <button
                       type="button"
                       onClick={() => setIsAddModalOpen(true)}
-                      className="mt-4 min-h-11 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-hover)]"
+                      className="mt-4 min-h-11 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)]"
                     >
                       Ajouter un objectif
                     </button>

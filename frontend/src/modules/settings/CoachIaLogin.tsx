@@ -17,7 +17,7 @@ import {
 import { looksAutofilled, useNoAutofill } from './noAutofill'
 
 
-const PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--oc-accent)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-hover)] disabled:opacity-50'
+const PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-50'
 const SECONDARY = 'inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
 
 export function CoachIaLogin({ model, disabled, connected }: { model: CoachIaModel, disabled: boolean, connected: boolean }) {

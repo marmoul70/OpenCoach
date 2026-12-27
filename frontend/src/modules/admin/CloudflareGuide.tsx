@@ -55,7 +55,7 @@ export function CloudflareGuide() {
           <li key={step.title} className="flex gap-3 rounded-[12px] bg-[var(--oc-surface-muted)] p-3">
             <span
               aria-hidden="true"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent)] text-[13px] font-bold text-white"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] text-[13px] font-bold text-white"
             >
               {index + 1}
             </span>

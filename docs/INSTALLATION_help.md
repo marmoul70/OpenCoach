@@ -21,10 +21,12 @@ Ensuite, dans le navigateur :
 
 1. crée ton compte : le premier compte est l’administrateur ;
 2. complète ton profil sportif ;
-3. relie ta montre dans **Réglages → COROS** ou **Réglages → Intervals.icu** ;
+3. relie ta montre dans **Réglages → COROS** ou **Réglages → Intervals.icu** (Garmin, Suunto, Polar et les autres passent par Intervals.icu) ;
 4. ajoute tes courses, puis crée ton programme dans **Plan**.
 
-La carte **« Pour bien démarrer »** de la page Aujourd’hui suit ces étapes et mène à chacune.
+La carte **« Pour bien démarrer »** de la page Aujourd’hui suit ces étapes et mène à chacune ; « Fais ton premier réglage » estime ce que tu ne connais pas encore (FC max, zones, VMA).
+
+D’autres coureurs veulent l’utiliser ? Envoie-leur une invitation depuis **Administration → Invitations** : chacun crée son compte avec le lien reçu (valable 7 jours) et garde ses données séparées. La page de connexion propose aussi « Demander une invitation » : la demande t’arrive en notification.
 
 Tu reprends une ancienne installation ? Sur le premier écran, choisis **« Restaurer une sauvegarde »** au lieu de créer un compte (section 16).
 
@@ -363,7 +365,11 @@ systemctl --user status opencoach-brouter.service --no-pager
 ### Ce qui se règle ensuite dans l’application
 
 - **Accès depuis Internet** : `cloudflared` est déjà installé ; colle le jeton de ton tunnel Cloudflare dans **Administration → Accès internet**. L’encart « Chez Cloudflare » explique comment l’obtenir. Le jeton est essayé avant d’être gardé : un jeton faux ne coupe jamais l’accès.
-- **Copie des sauvegardes hors de la VM** : **Administration → Sauvegardes → Copie vers le NAS** (partage réseau SMB, sans montage ni sudo). Voir aussi la section 18.
+- **Copie des sauvegardes hors de la VM** : **Administration → Sauvegardes → Copie vers le NAS** (partage réseau SMB, sans montage ni sudo), avec « Chiffrer les copies » pour protéger chaque archive par une phrase secrète. Voir aussi la section 18.
+- **Surveillance depuis l’extérieur** : **Administration → Surveillance** accepte deux adresses de pulsation (healthchecks.io ou équivalent) : le serveur s’y signale toutes les 15 minutes, la sauvegarde après chaque nuit réussie. Le service externe te prévient si la VM s’arrête.
+- **Serveur d’e-mails** : **Administration → E-mail**, pour les invitations, le souvenir de l’année et les messages de secours des athlètes sans notifications.
+- **Confidentialité** : **Administration → Confidentialité**, nom et e-mail du responsable de l’instance, affichés dans les conditions et la politique de confidentialité.
+- **CoachIA** (facultatif) : installé seulement avec `--ia` ; chaque athlète branche ensuite son propre compte Claude dans **Réglages → CoachIA**.
 
 ---
 
@@ -861,10 +867,16 @@ Le timer `opencoach-backup.timer` crée chaque nuit vers 03:30 une archive
 aussitôt comme pour une restauration (une archive qui ne se relit pas est
 effacée et signalée) et supprime les archives de plus de 7 jours.
 
+Une fois par semaine, un exercice de restauration remet l’archive dans un
+dossier temporaire, la met à niveau si besoin et relit chaque table, sans
+toucher à la base en service ; son résultat apparaît dans **Administration →
+Santé du serveur**.
+
 Pour en garder une copie hors de la VM sans rien faire, règle la copie vers
 un NAS dans **Administration → Sauvegardes → Copie vers le NAS** : chaque
-sauvegarde de nuit y est copiée. Sinon, copie régulièrement la plus récente
-à la main.
+sauvegarde de nuit y est copiée, chiffrée si tu as choisi une phrase secrète
+(**sans elle, une copie chiffrée ne peut pas être relue** : note-la ailleurs).
+Sinon, copie régulièrement la plus récente à la main.
 
 ---
 

@@ -13,6 +13,12 @@ const LUNGE: Pose = { ...STAND, h: [86, 98], t: 4, n: [104, 132, 0], f: [48, 125
 const LUNGE_START: Pose = { ...STAND, h: [100, 64.6], n: [104, 132, 0], f: [98, 132, 0] }
 const FRONT: Pose = { h: [105, 64.5], t: 0, hd: 0, n: [97, 132, 120], f: [113, 132, 60], a: [-5, 41], b: [5, 41] }
 
+/** Traction vue de face : mains plus larges que les épaules sur la barre, pieds décollés. */
+const PULL_UP_HANG: Pose = { ...FRONT, h: [105, 52], n: [101, 117, 100], f: [109, 117, 80], a: [72, -30], b: [138, -30] }
+const PULL_UP_TOP: Pose = { ...FRONT, h: [105, 24], n: [101, 89, 100], f: [109, 89, 80], a: [72, -30], b: [138, -30] }
+/** Grands dorsaux, de chaque côté du dos. */
+const LATS: Drawing['hot'] = [['torso', 0.45, 0.85, -9], ['torso', 0.45, 0.85, 9]]
+
 /** Hauteur du corps allongé au sol. */
 const FLOOR = 131
 
@@ -557,18 +563,12 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [{ ...FRONT, a: [-8, 4], b: [8, 4] }, { ...FRONT, a: [-41, 2], b: [41, 2] }],
   },
   "Tractions négatives": {
-    tall: true, hot: BACK, boxes: [[60, -34, 90, 5]], arrows: [[150, 0, 150, 26]],
-    poses: [
-      { ...STAND, h: [99, 22], t: 6, hd: 0, n: [84, 82, 115], f: [88, 84, 115], a: [100, -30], b: [103, -30] },
-      { ...STAND, h: [101, 50], t: 2, hd: 0, n: [88, 113, 110], f: [92, 114, 110], a: [100, -30], b: [103, -30] },
-    ],
+    view: 'front', tall: true, hot: LATS, boxes: [[48, -34, 114, 5]], arrows: [[166, 0, 166, 26]],
+    poses: [PULL_UP_TOP, PULL_UP_HANG],
   },
   "Tractions": {
-    tall: true, hot: BACK, boxes: [[60, -34, 90, 5]], arrows: [[150, 26, 150, 0]],
-    poses: [
-      { ...STAND, h: [101, 50], t: 2, hd: 0, n: [88, 113, 110], f: [92, 114, 110], a: [100, -30], b: [103, -30] },
-      { ...STAND, h: [99, 22], t: 6, hd: 0, n: [84, 82, 115], f: [88, 84, 115], a: [100, -30], b: [103, -30] },
-    ],
+    view: 'front', tall: true, hot: LATS, boxes: [[48, -34, 114, 5]], arrows: [[166, 26, 166, 0]],
+    poses: [PULL_UP_HANG, PULL_UP_TOP],
   },
   "Face pull élastique": {
     rel: true, hot: SHOULDERS, band: [204, 14], elbows: [-1, -1], arrows: [[70, 20, 50, 20]],

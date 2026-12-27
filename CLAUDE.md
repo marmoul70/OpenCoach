@@ -1915,6 +1915,12 @@ bash ./scripts/maintenance/shellcheck.sh
    balancier), pied posé qui se soulève en avançant (`step`), tête en léger retard, descente plus lente que la remontée (`DOWN`, `UP` de `motionAt`,
    qui reçoit le dessin). Le test du cadre vérifie le contour entier (une seule vérification à la fin, sinon trop lent). Coude posé au sol des
    exercices couchés sur le côté rectifié. README : encart d'invitation à essayer le serveur.
+249. ✅ Page GitHub et documentation (version 1.124.1, demande de l'athlète) : README réécrit (tableau complet des possibilités, CoachIA facultatif,
+   plusieurs athlètes, administration, « Sous le capot »), notice d'installation complétée (invitations, surveillance, e-mail, confidentialité,
+   copies chiffrées, exercice de restauration), feuille de route remise à jour. Captures `docs/captures/` refaites dans un bac à sable (base vide,
+   `OPENCOACH_HOME` dans le bloc-notes, faux Intervals.icu sur un autre port, athlète et courses fictifs, tracé BRouter local) : téléphone 390 px,
+   PC 1280 px, messages à l'écran masqués et carte du test retirée par `localStorage` ; cartes en résolution réduite (Navigation < 1,5 Mo).
+   Tractions et tractions négatives dessinées de face (`PULL_UP_HANG`, `PULL_UP_TOP`, zones `LATS` dans `drawings.ts`), demande de l'athlète.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

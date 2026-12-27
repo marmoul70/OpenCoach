@@ -309,3 +309,18 @@ def test_la_synchro_garde_le_nom_et_le_sport_changes_par_l_athlete():
     activity.name_locked = activity.sport_locked = False
     upsert_coros_activity(ExistingDb(activity), profile_id, record)
     assert activity.sport_type == "Trail"
+
+
+def test_le_nom_de_la_sortie_vient_de_la_montre():
+    # La liste des sorties COROS range le nom sous « Location » (souvent le nom de la séance faite).
+    db = FakeDb()
+    record = {"labelId": "a-1", "sportType": 100, "startTimestamp": 1790000000, "workoutTime": 3600, "name": "Outdoor Run", "location": "Endurance facile"}
+    assert upsert_coros_activity(db, uuid4(), record) is True
+    assert db.added[0].name == "Endurance facile"
+    record = {"labelId": "a-2", "sportType": 1200, "startTimestamp": 1790000000, "workoutTime": 1300, "location": "Hybrid Fitness Training"}
+    upsert_coros_activity(db, uuid4(), record)
+    assert db.added[1].name == "Entraînement hybride"
+    # Sans nom, le sport en français, comme avant.
+    record = {"labelId": "a-3", "sportType": 100, "startTimestamp": 1790000000, "workoutTime": 1300}
+    upsert_coros_activity(db, uuid4(), record)
+    assert db.added[2].name == "Course extérieure"

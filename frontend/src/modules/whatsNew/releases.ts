@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.123.0',
+    date: '2026-12-27',
+    title: 'Ta montre et ton plan restent d’accord',
+    items: [
+      'Chaque soir, OpenCoach relit ta montre et te prévient si une séance n’y est pas au bon jour, n’a pas la bonne durée, ou s’il reste une ancienne copie à supprimer.',
+      'Tes sorties COROS portent enfin leur vrai nom, celui de ta montre (« Endurance facile », « Sortie longue »…).',
+    ],
+  },
+  {
     version: '1.122.4',
     date: '2026-12-27',
     title: 'Séance déplacée : ta montre suit',

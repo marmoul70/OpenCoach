@@ -59,7 +59,16 @@ DEFAULT_NAME_TRANSLATIONS = {
     "Flatwater": "Eau calme",
     "Soccer": "Football",
     "Hybrid Fitness": "Entraînement hybride",
+    "Hybrid Fitness Training": "Entraînement hybride",
 }
+
+
+def _activity_title(record: dict) -> object:
+    """Nom de la sortie : COROS le range sous « Location » dans sa liste des sorties
+    (« Endurance facile », nom de la séance faite, ou celui donné par l'appli) ;
+    son « name » n'est que le sport (« Outdoor Run »), gardé à défaut."""
+
+    return record.get("location") or record.get("name")
 
 
 def french_activity_name(name: object, fallback: str) -> str:
@@ -220,7 +229,7 @@ def upsert_coros_activity(db: Session, profile_id: UUID, record: dict[str, Any])
             athlete_profile_id=profile_id,
             provider="coros",
             provider_activity_id=str(label_id),
-            name=french_activity_name(record.get("name"), sport_type),
+            name=french_activity_name(_activity_title(record), sport_type),
             sport_type=sport_type,
             start_at=start_at,
             start_at_local=start_at_local,
@@ -228,7 +237,7 @@ def upsert_coros_activity(db: Session, profile_id: UUID, record: dict[str, Any])
         db.add(activity)
     # Nom ou sport changé par l'athlète : la synchro ne les remplace pas.
     if not activity.name_locked:
-        activity.name = french_activity_name(record.get("name"), sport_type)
+        activity.name = french_activity_name(_activity_title(record), sport_type)
     if not activity.sport_locked:
         activity.sport_type = sport_type
     activity.start_at = start_at

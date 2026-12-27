@@ -79,6 +79,7 @@ import {
 } from '../../app/routes'
 
 import { CoachIaHeaderButton } from '../../modules/coachIa/CoachIaLauncher'
+import { adminTotal, avatarCount, useAdminCounts } from '../../core/admin/useAdminCounts'
 import { openCoachIa } from '../../modules/coachIa/openCoachIa'
 import { useCoachIaStatus } from '../../modules/coachIa/useCoachIaStatus'
 import { SearchHeaderButton } from '../../modules/search/SearchHeaderButton'
@@ -172,6 +173,9 @@ export function AppNavigation({
   const coachIa = useCoachIaStatus()
   const notifications =
     useNotificationFeed()
+  const adminCounts = useAdminCounts(isAdmin)
+  const adminPending = adminTotal(adminCounts)
+  const bubble = avatarCount(notifications.unreadCount, adminCounts)
 
   const activeTab =
     tabForPage(activePage)
@@ -288,7 +292,7 @@ export function AppNavigation({
           <button
             type="button"
             onClick={() => setAccountOpen(true)}
-            aria-label={notifications.unreadCount > 0 ? `Profil de ${fullName}, ${notifications.unreadCount} notification${notifications.unreadCount > 1 ? 's' : ''} non lue${notifications.unreadCount > 1 ? 's' : ''}` : `Profil de ${fullName}`}
+            aria-label={profileLabel(`Profil de ${fullName}`, notifications.unreadCount, adminPending)}
             onMouseEnter={event => showTooltip(event.currentTarget, `${fullName} · Profil`)}
             onMouseLeave={hideTooltip}
             className={[
@@ -298,7 +302,7 @@ export function AppNavigation({
                 : 'w-full rounded-[14px] bg-[var(--oc-nav-hover)] px-3 py-2.5 text-[var(--oc-nav-text)] hover:bg-[var(--oc-nav-divider)]',
             ].join(' ')}
           >
-            <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
+            <Avatar avatar={avatar} initials={initials} unread={bubble} />
             {!collapsed && (
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold">
@@ -348,15 +352,15 @@ export function AppNavigation({
           <button
             type="button"
             aria-label={
-              notifications.unreadCount > 0
-                ? `Profil et notifications, ${notifications.unreadCount} non lue(s)`
+              bubble > 0
+                ? profileLabel('Profil et notifications', notifications.unreadCount, adminPending)
                 : 'Profil, notifications et réglages'
             }
             onClick={() => setAccountOpen(true)}
             className="flex size-10 shrink-0 items-center justify-center rounded-full"
           >
             {/* Même taille (40 px) et même centrage que la loupe et CoachIA : sinon l'avatar remonte. */}
-            <Avatar avatar={avatar} initials={initials} unread={notifications.unreadCount} />
+            <Avatar avatar={avatar} initials={initials} unread={bubble} />
           </button>
           </div>
         </div>
@@ -462,6 +466,7 @@ export function AppNavigation({
               <PanelLink
                 key={item.page}
                 item={item}
+                count={item.page === 'admin' ? adminPending : 0}
                 active={activePage === item.page}
                 onClick={() => navigate(item.page)}
               />
@@ -837,10 +842,12 @@ function PanelGroup({
 
 function PanelLink({
   item,
+  count = 0,
   active,
   onClick,
 }: {
   item: MenuItem
+  count?: number
   active: boolean
   onClick: () => void
 }) {
@@ -872,12 +879,30 @@ function PanelLink({
         {item.label}
       </span>
 
+      {count > 0 && (
+        <span
+          aria-label={`${count} à traiter`}
+          className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--oc-danger)] px-1.5 text-[13px] font-bold tabular-nums text-white"
+        >
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+
       <ChevronRight
         aria-hidden="true"
         className="h-4 w-4 text-[var(--oc-muted-soft)]"
       />
     </button>
   )
+}
+
+
+/** Nom lu par les lecteurs d'écran : notifications non lues et ce qui attend l'administrateur. */
+function profileLabel(name: string, unread: number, adminPending: number): string {
+  const parts: string[] = []
+  if (unread > 0) parts.push(`${unread} notification${unread > 1 ? 's' : ''} non lue${unread > 1 ? 's' : ''}`)
+  if (adminPending > 0) parts.push(`${adminPending} à traiter dans l’Administration`)
+  return parts.length ? `${name}, ${parts.join(', ')}` : name
 }
 
 

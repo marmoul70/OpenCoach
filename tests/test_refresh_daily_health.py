@@ -107,6 +107,8 @@ def test_partner_sync_failure_does_not_block_incremental_sync(
     }
 
     class FakeClient:
+        web_cookie = "cookie-fictif"
+
         def trigger_partner_sync(self) -> None:
             calls["partner"] += 1
             raise RuntimeError(
@@ -223,6 +225,36 @@ def test_partner_sync_failure_does_not_block_incremental_sync(
     assert result == 0
     assert calls["partner"] == 1
     assert calls["incremental"] == 1
+
+
+
+def test_no_web_cookie_imports_without_warning(monkeypatch, capsys) -> None:
+    # Sans cookie de session, la relance des partenaires est facultative :
+    # l'import se fait, et rien n'est signalé au Journal.
+    calls = {"partner": 0, "incremental": 0}
+
+    class FakeClient:
+        web_cookie = None
+
+        def trigger_partner_sync(self) -> None:
+            calls["partner"] += 1
+
+    class FakeService:
+        def sync_incremental(self, profile_id):
+            calls["incremental"] += 1
+            return SimpleNamespace(synced_wellness_days=1)
+
+    from opencoach.commands import refresh_daily_health as module
+
+    monkeypatch.setattr(module, "_build_intervals_client", lambda session, profile_id: FakeClient())
+    monkeypatch.setattr(module, "build_service", lambda session, profile_id: FakeService())
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+
+    module._sync_intervals(None, 123)
+
+    output = capsys.readouterr().out
+    assert calls == {"partner": 0, "incremental": 1}
+    assert "AVERTISSEMENT" not in output
 
 
 # --- Données santé fournies par COROS -------------------------------------

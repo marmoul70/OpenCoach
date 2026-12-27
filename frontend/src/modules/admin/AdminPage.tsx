@@ -34,13 +34,12 @@ import { JournalSection } from './JournalSection'
 import { HealthSection } from './HealthSection'
 import { MailSection } from './MailSection'
 import { OverviewSection } from './OverviewSection'
-import { fetchAdminOverview } from './overviewApi'
+import { useAdminCounts } from '../../core/admin/useAdminCounts'
 import { FeedbackSection } from './FeedbackSection'
 import { LegalSection } from './LegalSection'
 import { MonitoringSection } from './MonitoringSection'
 import { TunnelSection } from './TunnelSection'
 import { InvitationsSection } from '../invitations/InvitationsSection'
-import { ADMIN_COUNTS_EVENT } from '../../core/events/badges'
 
 
 type AdminSection =
@@ -71,29 +70,9 @@ const SECTIONS: HubSection<AdminSection>[] = [
 
 /** Pastilles du menu : messages à lire, demandes en attente, problèmes du journal. */
 function useAdminBadges(enabled: boolean): HubSection<AdminSection>[] {
-  const [counts, setCounts] = useState<Partial<Record<AdminSection, number>>>({})
-
-  useEffect(() => {
-    if (!enabled) return
-    let active = true
-    const load = () => {
-      fetchAdminOverview()
-        .then(overview => {
-          if (active) setCounts({ messages: overview.messages_unread, invitations: overview.invitation_requests, journal: overview.journal_open })
-        })
-        .catch(() => {})
-    }
-    load()
-    window.addEventListener('popstate', load)
-    window.addEventListener(ADMIN_COUNTS_EVENT, load)
-    return () => {
-      active = false
-      window.removeEventListener('popstate', load)
-      window.removeEventListener(ADMIN_COUNTS_EVENT, load)
-    }
-  }, [enabled])
-
-  return SECTIONS.map(section => ({ ...section, badge: counts[section.id] }))
+  const counts = useAdminCounts(enabled)
+  const byId: Partial<Record<AdminSection, number>> = counts ? { messages: counts.messages, invitations: counts.invitations, journal: counts.journal } : {}
+  return SECTIONS.map(section => ({ ...section, badge: byId[section.id] }))
 }
 
 

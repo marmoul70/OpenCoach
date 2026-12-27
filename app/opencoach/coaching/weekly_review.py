@@ -42,6 +42,8 @@ class WeekSession:
     status: str
     # Étiquettes du mot du coach de la séance (ou déduites d'un ancien débrief).
     tags: tuple[str, ...] = ()
+    # Temps réel de la sortie associée, en minutes.
+    done_minutes: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +82,8 @@ class WeekInputs:
     illness: bool = False
     # « slower », « faster » ou « usual » (FC de récupération), None sans relevés.
     recovery_trend: str | None = None
+    # « Comment j'ai construit ta semaine » pour la semaine qui suit.
+    next_shape_note: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,6 +114,7 @@ class WeeklyReview:
     next_text: str
     next_label: str = "La semaine prochaine"
     next_sessions: tuple[NextWeekSession, ...] = field(default_factory=tuple)
+    next_shape_note: str | None = None
 
 
 def build_weekly_review(data: WeekInputs) -> WeeklyReview:
@@ -130,6 +135,7 @@ def build_weekly_review(data: WeekInputs) -> WeeklyReview:
         next_title=_next_title(data),
         next_text=_next_text(data),
         next_sessions=tuple(_next_sessions(data, tags, trail))[:4],
+        next_shape_note=data.next_shape_note,
     )
 
 
@@ -146,6 +152,9 @@ def _headline(data: WeekInputs) -> str:
     if data.completed == 0:
         return "Semaine blanche : aucune séance du programme."
     if data.completed >= data.planned and data.skipped == 0:
+        short = len(_cut_short(data))
+        if short:
+            return f"Tout le programme est fait, mais {'une sortie a été écourtée' if short == 1 else f'{short} sorties ont été écourtées'}."
         return "Semaine réussie : tout le programme est fait."
     if data.key_planned and data.key_completed < data.key_planned:
         return "Semaine incomplète : une séance clé est passée à la trappe."
@@ -156,7 +165,9 @@ def _summary(data: WeekInputs) -> str:
     parts: list[str] = []
     when = _following_week(data)
     plan = data.plan
-    if plan is not None and plan.phase in PHASE_LABELS and data.completed:
+    if plan is not None and plan.week_type == "recovery" and data.completed:
+        parts.append("Semaine allégée bien passée : c'est pendant ces semaines que ton corps encaisse le travail d'avant.")
+    elif plan is not None and plan.phase in PHASE_LABELS and data.completed:
         label = PHASE_LABELS[plan.phase]
         week = f", semaine {plan.phase_week}" if plan.phase_week else ""
         validated = data.completed >= data.planned or data.key_completed >= data.key_planned
@@ -169,6 +180,8 @@ def _summary(data: WeekInputs) -> str:
             parts.append("Place à l'affûtage : moins de volume, de la fraîcheur pour la course.")
         elif data.skipped and data.completed < data.planned:
             parts.append(f"{when.capitalize()} repart au même niveau, sans rien rattraper.")
+        elif plan is not None and plan.week_type == "recovery":
+            parts.append(f"On repart {when} sur une semaine de charge.")
         else:
             parts.append(f"On continue de construire {when}.")
     return " ".join(parts) or f"Le programme de {when} suit."
@@ -187,7 +200,9 @@ def _chips(data: WeekInputs) -> tuple[str, ...]:
         extra = f" · + {data.supplementary} en plus" if data.supplementary else ""
         chips.append(f"{data.completed} séance{'s' if data.completed > 1 else ''} sur {data.planned}{extra}")
     plan = data.plan
-    if plan is not None and plan.phase in PHASE_LABELS:
+    if plan is not None and plan.week_type == "recovery":
+        chips.append("Semaine allégée")
+    elif plan is not None and plan.phase in PHASE_LABELS:
         chips.append(PHASE_LABELS[plan.phase] + (f" · semaine {plan.phase_week}" if plan.phase_week else ""))
     if data.race is not None:
         days = (data.race.day - data.today).days
@@ -250,10 +265,17 @@ def _work(data: WeekInputs, tags: Counter, trail: bool) -> list[ReviewPoint]:
         else:
             text += " Pars plus doucement et mange dès 45 min."
         points.append(ReviewPoint("La fin des sorties longues.", text))
-    if tags["easy_too_fast"]:
+    fast = [s for s in data.sessions if "easy_too_fast" in s.tags]
+    easy = [s for s in data.sessions if s.type in EASY_TYPES and s.status == "completed"]
+    if len(fast) >= 2 or (fast and len(fast) >= len(easy)):
         points.append(ReviewPoint(
             "Tes sorties faciles.",
             "Trop rapides : en ralentissant, tu progresserais autant et tu arriverais frais aux séances clés.",
+        ))
+    elif fast:
+        points.append(ReviewPoint(
+            "Une sortie facile.",
+            f"{_WEEKDAYS[fast[0].day.weekday()].capitalize()}, un peu trop rapide ; les autres étaient bien tenues. Garde ce cap.",
         ))
     if tags["reps_fade"] or tags["reps_off"]:
         points.append(ReviewPoint(
@@ -265,7 +287,10 @@ def _work(data: WeekInputs, tags: Counter, trail: bool) -> list[ReviewPoint]:
             "L'engagement sur les répétitions.",
             "La montre juge tes fractionnés trop légers : engage-toi davantage, quitte à en faire une de moins.",
         ))
-    if tags["cut_short"] >= 2:
+    durations = _duration_point(data)
+    if durations is not None:
+        points.append(durations)
+    elif tags["cut_short"] >= 2:
         points.append(ReviewPoint(
             "La durée des sorties.",
             "Plusieurs sorties écourtées : si le temps manque, dis-le dans « Pas le temps de tout faire ? »."
@@ -327,6 +352,8 @@ def _next_title(data: WeekInputs) -> str:
         return "Semaine allégée"
     if plan.phase == "taper":
         return "Affûtage"
+    if data.plan is not None and data.plan.week_type == "recovery":
+        return "On repart à la hausse"
     current = data.plan.target_minutes if data.plan else None
     if current and plan.target_minutes and plan.target_minutes >= current * 1.05:
         return "On monte d'un cran"
@@ -386,7 +413,7 @@ def _session_tip(
         tip = (
             "pars au bas de la fourchette sur les premières répétitions."
             if tags["reps_fade"] or tags["reps_off"]
-            else "garde la régularité d'une répétition à l'autre."
+            else SESSION_TIPS.get(session.type, "garde la régularité d'une répétition à l'autre.")
         )
         return f"{session.title} : {tip}"
     if session.type in STRENGTH_TYPES:
@@ -399,6 +426,69 @@ def _session_tip(
     if last_long is not None and session.day == last_long + timedelta(days=1):
         return f"Endurance facile {duration} : vraiment tranquille, c'est le lendemain de la sortie longue."
     return None
+
+
+SESSION_TIPS = {
+    "aerobic_endurance": "allure régulière, tu dois pouvoir parler par phrases courtes. Si la FC monte trop, ralentis.",
+    "threshold": "allure seuil tenue du premier au dernier bloc ; la première répétition ne doit pas être la plus rapide.",
+    "uphill_threshold": "monte au seuil et redescends en trottinant : c'est la régularité des montées qui compte, pas la vitesse.",
+    "vo2max": "des répétitions franches mais égales ; la récupération est faite pour récupérer, pas pour trottiner vite.",
+    "speed_development": "vite et relâché, récupération complète : la vitesse se travaille frais.",
+    "uphill_strength": "pousse fort dans chaque côte, appuis dynamiques ; redescends tranquillement.",
+    "uphill_strength_endurance": "côtes à effort soutenu mais régulier ; redescends tranquillement.",
+    "downhill_specificity": "pas courts et rapides, regard loin devant ; ne freine pas avec les talons.",
+    "race_specific": "colle à l'allure de course, ni plus vite ni plus lent : c'est elle que tu répètes.",
+}
+EASY_TYPES = frozenset({"aerobic_easy", "recovery", "long_endurance"})
+RUN_TYPES = EASY_TYPES | {"return_to_running"}
+CUT_SHORT_SHARE = 0.75
+TOO_LONG_SHARE = 1.15
+TOO_LONG_MINUTES = 10
+_WEEKDAYS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+
+
+def _cut_short(data: WeekInputs) -> list[WeekSession]:
+    return [
+        s for s in data.sessions
+        if s.type in RUN_TYPES and s.status == "completed" and s.done_minutes
+        and (s.duration_minutes or 0) >= 20 and s.done_minutes < s.duration_minutes * CUT_SHORT_SHARE
+    ]
+
+
+def _too_long(data: WeekInputs) -> list[WeekSession]:
+    return [
+        s for s in data.sessions
+        if s.type in RUN_TYPES and s.status == "completed" and s.done_minutes and s.duration_minutes
+        and s.done_minutes > s.duration_minutes * TOO_LONG_SHARE
+        and s.done_minutes - s.duration_minutes >= TOO_LONG_MINUTES
+    ]
+
+
+def _duration_point(data: WeekInputs) -> ReviewPoint | None:
+    """Sorties écourtées ou allongées, dites avec leurs vraies durées."""
+
+    short, long = _cut_short(data), _too_long(data)
+    if not short and not long:
+        return None
+    facts = [
+        f"{_WEEKDAYS[s.day.weekday()]}, {_duration(round(s.done_minutes))} sur {_duration(s.duration_minutes)} prévues"
+        for s in sorted(short + long, key=lambda s: s.day)
+    ]
+    text = _sentence(" ; ".join(facts)) + "."
+    if short:
+        text += " Si le temps manque, dis-le dans « Pas le temps de tout faire ? » : le coach retire une séance plutôt que de toutes les raccourcir."
+    if long:
+        if data.plan is not None and data.plan.week_type == "recovery":
+            text += " En semaine allégée, garde la durée prévue même si tu te sens bien : c'est là que tu récupères."
+        elif any(s.type == "long_endurance" for s in long):
+            text += " La sortie longue progresse d'elle-même chaque semaine de charge : inutile de l'allonger."
+        else:
+            text += " Le temps en plus s'ajoute à la fatigue : garde de la fraîcheur pour les séances clés."
+    return ReviewPoint("La durée des sorties.", text)
+
+
+def _sentence(text: str) -> str:
+    return text[:1].upper() + text[1:]
 
 
 # --- Outils ------------------------------------------------------------------

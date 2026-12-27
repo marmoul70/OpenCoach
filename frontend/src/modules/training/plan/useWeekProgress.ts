@@ -17,6 +17,7 @@ interface WeekProgressDto {
   extra_sessions: number
   planned_minutes: number
   done_minutes: number
+  shape_note?: string | null
 }
 
 export function useWeekProgress(weekStart: string, sessions: TrainingSession[]): WeekTotals {
@@ -43,5 +44,6 @@ export function useWeekProgress(weekStart: string, sessions: TrainingSession[]):
     plannedMinutes: progress.planned_minutes,
     doneMinutes: progress.done_minutes,
     plannedElevationM: plannedElevation(sessions),
+    shapeNote: progress.shape_note ?? null,
   }
 }

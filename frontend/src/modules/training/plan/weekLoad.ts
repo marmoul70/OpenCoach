@@ -41,6 +41,8 @@ export interface WeekTotals {
   doneMinutes: number
   /** D+ prévu des séances de la semaine (trail), 0 sinon. */
   plannedElevationM?: number
+  /** « Comment j'ai construit ta semaine » quand des jours manquent (serveur). */
+  shapeNote?: string | null
 }
 
 

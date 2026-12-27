@@ -145,3 +145,37 @@ def test_sortie_facile_ecourtee():
         facts=NoteFacts(),
     )
     assert "cut_short" not in full["tags"]
+
+
+def test_sortie_longue_trop_longue_en_semaine_allegee():
+    # 115 min pour 100 prévues, en semaine allégée : le titre nomme l'écart.
+    note = build_coach_note(
+        session=_session("long_endurance", 100),
+        activity=_activity(115),
+        goal=_goal(GoalType.ENDURANCE, status=GoalComplianceStatus.ATTENTION),
+        facts=NoteFacts(week_type="recovery"),
+    )
+    assert note["headline"] == "Sortie longue faite, mais plus longue que prévu."
+    assert "too_long" in note["tags"]
+    assert any("semaine allégée" in text for text in [note["summary"], *note["points"]] if text)
+
+
+def test_plus_longue_sortie_recente_rapportee_a_la_course():
+    note = build_coach_note(
+        session=_session("long_endurance", 150),
+        activity=_activity(150),
+        goal=_goal(GoalType.ENDURANCE),
+        facts=NoteFacts(longest_recent_minutes=120, race_name="Course A", race_day=date(2027, 1, 30)),
+    )
+    assert "long_progress" in note["tags"]
+    assert any("Course A (J-41)" in text for text in note["points"])
+
+
+def test_dimanche_sans_semaine_suivante_annonce_le_programme():
+    note = build_coach_note(
+        session=_session("aerobic_easy", 60, day=27),
+        activity=_activity(60),
+        goal=_goal(GoalType.ENDURANCE),
+        facts=NoteFacts(),
+    )
+    assert "arrive ce soir" in note["next_step"]

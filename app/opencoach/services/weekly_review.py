@@ -18,6 +18,7 @@ from opencoach.coaching.weekly_review import (
     build_weekly_review,
 )
 from opencoach.database.models import (
+    Activity,
     DailyCheckIn,
     Race,
     SessionExecutionAnalysis,
@@ -26,6 +27,7 @@ from opencoach.database.models import (
     WeeklyTrainingPlan,
 )
 from opencoach.services.recovery_heart_rate import load_recovery_summary
+from opencoach.services.week_shape import load_week_shape_note
 
 logger = logging.getLogger(__name__)
 
@@ -95,8 +97,17 @@ def load_weekly_review(
             wellness_ratings=tuple(item.pain_wellness_rating for item in checkins),
             illness=any(item.illness for item in checkins),
             recovery_trend=recovery.trend if recovery is not None else None,
+            next_shape_note=_safe_shape_note(db, athlete_profile_id, week_start + timedelta(days=7)),
         )
     )
+
+
+def _safe_shape_note(db: Session, athlete_profile_id: UUID, week_start: date) -> str | None:
+    try:
+        return load_week_shape_note(db, athlete_profile_id, week_start)
+    except Exception:
+        logger.exception("Note sur la forme de la semaine indisponible.")
+        return None
 
 
 def _plan(db: Session, athlete_profile_id: UUID, week_start: date) -> WeekPlan | None:
@@ -115,11 +126,12 @@ def _week_sessions(
     db: Session, athlete_profile_id: UUID, start: date, end: date
 ) -> tuple[WeekSession, ...]:
     rows = db.execute(
-        select(TrainingSession, SessionExecutionAnalysis)
+        select(TrainingSession, SessionExecutionAnalysis, Activity.moving_time_seconds, Activity.elapsed_time_seconds)
         .outerjoin(
             SessionExecutionAnalysis,
             SessionExecutionAnalysis.training_session_id == TrainingSession.id,
         )
+        .outerjoin(Activity, Activity.id == TrainingSession.activity_id)
         .where(
             TrainingSession.athlete_profile_id == athlete_profile_id,
             TrainingSession.date.between(start, end),
@@ -134,8 +146,9 @@ def _week_sessions(
             duration_minutes=session.duration_minutes,
             status=session.status,
             tags=session_tags(session.type, analysis),
+            done_minutes=((moving or elapsed) / 60) if (moving or elapsed) else None,
         )
-        for session, analysis in rows
+        for session, analysis, moving, elapsed in rows
         if session.status != "cancelled"
     )
 

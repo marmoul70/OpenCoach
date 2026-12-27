@@ -2045,6 +2045,18 @@ bash ./scripts/maintenance/shellcheck.sh
    sur 68 sorties. Bouton commun `components/ui/Button.tsx` réécrit sans `tailwind-merge`, `clsx` ni `@radix-ui/react-slot`
    (classes dans `buttonClass.ts`, aussi pour un lien) : page d'une séance et Plan 202 → 169 Ko. `lib/cn.ts` supprimé.
 
+262. ✅ Débriefs relus (version 1.133.0, demande de l'athlète : « pas de bilan de la semaine passée, débrief de séance très léger »). **Mot du coach**
+   (`coaching/session_coach_note.py`) : titre qui nomme l'écart (« écourtée », « plus longue que prévu » : `_cut_short`, `_too_long`, +15 % et 10 min),
+   point `too_long` (semaine allégée : garder la durée prévue ; sortie longue : la progression se fait seule), point `long_progress` (plus longue sortie
+   à pied des 6 dernières semaines, `longest_recent_run_minutes`, rapportée à la prochaine course), dimanche sans semaine suivante = « ton programme
+   arrive ce soir ». Faits ajoutés au contexte du débrief (`week_type`, `race_name`, `race_day`, lus par `services/session_debrief.py`) ; nouvelles
+   validations seulement. **Bilan de la semaine** (`coaching/weekly_review.py`) : semaine allégée dite comme telle (résumé, repère, « On repart à la
+   hausse »), durées réelles des sorties (`WeekSession.done_minutes`, `_duration_point` : écourtées et allongées), « sorties faciles trop rapides »
+   seulement si 2 au moins ou toutes, consignes propres à chaque type (`SESSION_TIPS`). **« Comment j'ai construit ta semaine »**
+   (`coaching/week_shape.py`, règles pures ; `services/week_shape.py`) : jours d'entraînement perdus (fête, absence, arrêt), séances gardées, renfo et
+   footings qui sautent, renfo à la carte suggéré ; rien si la semaine a sa forme habituelle ou si l'athlète l'a réduite. `shape_note` de
+   `/api/coach/weeks/{lundi}/progress` (carte `training/plan/WeekShapeNote.tsx` du Plan) et `next_shape_note` du bilan.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

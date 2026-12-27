@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.133.0',
+    date: '2026-12-27',
+    title: 'Des débriefs plus justes',
+    items: [
+      'Le coach nomme ce qui a cloché sur une séance (écourtée, trop longue) et le bilan de la semaine reprend les vraies durées.',
+      'Quand un jour d’entraînement saute (fête, absence), « Comment j’ai construit ta semaine » explique ce qui est gardé.',
+    ],
+  },
+  {
     version: '1.132.4',
     date: '2026-12-27',
     title: 'Sorties et Plan plus rapides',

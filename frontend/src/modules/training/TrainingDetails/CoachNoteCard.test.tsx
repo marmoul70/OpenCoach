@@ -17,6 +17,18 @@ const note = {
 afterEach(cleanup)
 
 describe('CoachNoteCard', () => {
+  it('affiche « Ta forme » et « Face à ta course » quand le coach les a', () => {
+    render(<CoachNoteCard note={{ ...note, form: 'Ton cœur a moins dérivé que d’habitude.', race: 'Pour Course A : il faudra allonger.' }} />)
+    expect(screen.getByText('Ta forme')).toBeTruthy()
+    expect(screen.getByText('Ton cœur a moins dérivé que d’habitude.')).toBeTruthy()
+    expect(screen.getByText('Face à ta course')).toBeTruthy()
+  })
+
+  it('rien de plus pour un ancien débrief', () => {
+    render(<CoachNoteCard note={note} />)
+    expect(screen.queryByText('Ta forme')).toBeNull()
+  })
+
   it('affiche verdict, points numérotés et prochaine séance', () => {
     const listener = vi.fn()
     window.addEventListener('popstate', listener)

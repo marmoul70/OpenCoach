@@ -17,6 +17,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
+from opencoach.coaching.coach_reading import RaceDemand, WeekVolume, race_reading, trend_reading
 from opencoach.coaching.session_coach_note import DEMANDING_TYPES, STRENGTH_TYPES, session_label
 
 PHASE_LABELS = {
@@ -60,6 +61,7 @@ class NextRace:
     day: date
     distance_km: float | None
     elevation_gain_m: float | None
+    target_minutes: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,6 +86,11 @@ class WeekInputs:
     recovery_trend: str | None = None
     # « Comment j'ai construit ta semaine » pour la semaine qui suit.
     next_shape_note: str | None = None
+    # Temps de course des quatre dernières semaines (celle du bilan comprise), la plus ancienne d'abord.
+    weeks: tuple[WeekVolume, ...] = ()
+    # Plus longue sortie à pied des six dernières semaines et sorties de 1 h 50 ou plus sur dix.
+    longest_recent_minutes: float | None = None
+    fueled_long_runs: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +122,9 @@ class WeeklyReview:
     next_label: str = "La semaine prochaine"
     next_sessions: tuple[NextWeekSession, ...] = field(default_factory=tuple)
     next_shape_note: str | None = None
+    # « Sur 4 semaines » et « Face à ta course ».
+    trend: str | None = None
+    race_gap: str | None = None
 
 
 def build_weekly_review(data: WeekInputs) -> WeeklyReview:
@@ -136,7 +146,32 @@ def build_weekly_review(data: WeekInputs) -> WeeklyReview:
         next_text=_next_text(data),
         next_sessions=tuple(_next_sessions(data, tags, trail))[:4],
         next_shape_note=data.next_shape_note,
+        trend=_trend(data),
+        race_gap=_race_gap(data, week_end),
     )
+
+
+def _trend(data: WeekInputs) -> str | None:
+    reading = trend_reading(list(data.weeks))
+    return reading.text if reading else None
+
+
+def _race_gap(data: WeekInputs, week_end: date) -> str | None:
+    race = data.race
+    if race is None or not data.weeks:
+        return None
+    this_week = data.weeks[-1]
+    following = next((item for item in data.next_sessions if item.type == "long_endurance"), None)
+    reading = race_reading(
+        RaceDemand(race.name, race.day, race.distance_km, race.elevation_gain_m, race.target_minutes),
+        today=max(week_end, data.today),
+        minutes=this_week.longest_minutes,
+        longest_minutes=data.longest_recent_minutes,
+        next_long_day=following.day if following else None,
+        next_long_minutes=following.duration_minutes if following else None,
+        fueled_long_runs=data.fueled_long_runs,
+    )
+    return reading.text if reading else None
 
 
 # --- En une phrase ---------------------------------------------------------

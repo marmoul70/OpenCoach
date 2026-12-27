@@ -88,6 +88,18 @@ export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
           icon={<Wrench size={16} className="text-[var(--oc-warning)]" aria-hidden="true" />}
           points={review.work}
         />
+        {review.trend && (
+          <div className="lg:col-span-2">
+            <p className="text-[14px] font-bold text-[var(--oc-text)]">Sur 4 semaines</p>
+            <p className="mt-1 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{review.trend}</p>
+          </div>
+        )}
+        {review.raceGap && (
+          <div className="lg:col-span-2">
+            <p className="text-[14px] font-bold text-[var(--oc-text)]">Face à ta course</p>
+            <p className="mt-1 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{review.raceGap}</p>
+          </div>
+        )}
         {review.body && (
           <div className="lg:col-span-2">
             <p className="text-[14px] font-bold text-[var(--oc-text)]">Ton corps</p>

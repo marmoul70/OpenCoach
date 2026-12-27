@@ -10,11 +10,12 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, timedelta
 from statistics import median
 
 from opencoach.coaching.training_effect import EffectReview
-from opencoach.coaching.endurance import EnduranceOuting, compare_outing
+from opencoach.coaching.coach_reading import FormFacts, RaceDemand, form_reading, race_reading
+from opencoach.coaching.endurance import EnduranceOuting, compare_outing, usual_drift
 from opencoach.coaching.repetition_paces import RepetitionReview
 from opencoach.coaching.session_coach_note import NoteFacts, build_coach_note, longest_recent_run_minutes
 from opencoach.models import Activity, TrainingSession
@@ -122,6 +123,13 @@ class DebriefContext:
     # Prochaine course prévue : nom et date.
     race_name: str | None = None
     race_day: date | None = None
+    race_distance_km: float | None = None
+    race_elevation_gain_m: float | None = None
+    # Temps visé, sinon estimé par le coach.
+    race_minutes: float | None = None
+    # Prochaine sortie longue prévue.
+    next_long_day: date | None = None
+    next_long_minutes: int | None = None
 
 
 def build_session_debrief(
@@ -225,11 +233,108 @@ def build_session_debrief(
                     longest_recent_minutes=longest_recent_run_minutes(
                         activity, context.recent_activities, before=session.date
                     ),
+                    form=_form(session, activity, goal, metrics, context, climb),
+                    race=_race(session, activity, context, climb),
                 ),
             ),
         ),
     )
     return replace(assessment, overall_status=overall, goal_analysis=goal)
+
+
+# ----------------------------------------------------------------------
+# Ta forme, face à ta course
+# ----------------------------------------------------------------------
+
+# Sortie à pied d'au moins 1 h 50 : compte comme entraînement de l'estomac.
+FUELED_RUN_MINUTES = 110
+FUELED_RUN_DAYS = 70
+
+
+def _form(session, activity, goal, metrics, context: DebriefContext, climb: float | None):
+    minutes = (activity.moving_time_seconds or activity.elapsed_time_seconds or 0) / 60
+    usual = usual_drift(context.earlier_outings)
+    pace = (
+        pace_change_at_same_heart_rate(session, activity, context.recent_activities)
+        if goal.goal_type is GoalType.ENDURANCE
+        else None
+    )
+    temperature = (context.weather or {}).get("temperature_c")
+    return form_reading(FormFacts(
+        session_type=session.type,
+        minutes=minutes,
+        average_heart_rate=activity.average_heart_rate,
+        drift_percent=context.drift_percent if minutes >= 75 else None,
+        usual_drift_percent=usual[0] if usual else None,
+        usual_drift_count=usual[1] if usual else 0,
+        pace_change_seconds=pace[0] if pace else None,
+        efficiency_change=pace[1] if pace else None,
+        comparable_count=pace[2] if pace else 0,
+        repetition_change=(
+            repetition_change(session, metrics, context.previous_repetitions)
+            if goal.goal_type is GoalType.INTERVALS
+            else None
+        ),
+        hot=temperature is not None and temperature >= 24,
+        hilly=climb is not None and climb >= 15,
+        felt_hard=context.feel_level is not None and context.feel_level >= 4,
+    ))
+
+
+def _race(session, activity, context: DebriefContext, climb: float | None):
+    if not context.race_name or context.race_day is None:
+        return None
+    minutes = (activity.moving_time_seconds or activity.elapsed_time_seconds or 0) / 60
+    return race_reading(
+        RaceDemand(
+            name=context.race_name,
+            day=context.race_day,
+            distance_km=context.race_distance_km,
+            elevation_gain_m=context.race_elevation_gain_m,
+            minutes=context.race_minutes,
+        ),
+        today=session.date,
+        minutes=minutes,
+        longest_minutes=longest_recent_run_minutes(activity, context.recent_activities, before=session.date),
+        climb_per_km=climb,
+        next_long_day=context.next_long_day,
+        next_long_minutes=context.next_long_minutes,
+        fueled_long_runs=fueled_long_runs(activity, context.recent_activities, before=session.date),
+        long_session=session.type == "long_endurance" or minutes >= 90,
+    )
+
+
+def fueled_long_runs(activity: Activity, recent: tuple[Activity, ...], *, before: date) -> int:
+    """Sorties à pied d'au moins 1 h 50 des dix semaines d'avant (hors celle-ci)."""
+
+    from opencoach.training.activity_segments import is_running_sport
+
+    start = before - timedelta(days=FUELED_RUN_DAYS)
+    return sum(
+        1
+        for item in recent
+        if item.id != activity.id
+        and is_running_sport(item.sport_type)
+        and start <= (item.start_at_local or item.start_at).date() < before
+        and (item.moving_time_seconds or item.elapsed_time_seconds or 0) >= FUELED_RUN_MINUTES * 60
+    )
+
+
+def pace_change_at_same_heart_rate(
+    session: TrainingSession,
+    activity: Activity,
+    recent: tuple[Activity, ...],
+) -> tuple[float, float, int] | None:
+    """(écart d'allure en s/km à FC égale, négatif = plus vite ; écart d'efficacité en % ; nombre de sorties)."""
+
+    change = efficiency_change(session, activity, recent)
+    if change is None:
+        return None
+    similar = [other for other in recent if _is_similar(activity, other)]
+    usual = median(_speed(other) / other.average_heart_rate for other in similar)
+    expected = usual * activity.average_heart_rate
+    seconds = 1000 / _speed(activity) - 1000 / expected
+    return seconds, change, len(similar)
 
 
 # ----------------------------------------------------------------------

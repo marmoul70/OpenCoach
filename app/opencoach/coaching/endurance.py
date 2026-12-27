@@ -112,6 +112,15 @@ def _message(level: str, value: float, count: int, previous: float | None, chang
     return text
 
 
+def usual_drift(earlier: Sequence[EnduranceOuting]) -> tuple[float, int] | None:
+    """Dérive habituelle (médiane) sur les dernières sorties longues fiables, et leur nombre."""
+
+    usual = _comparable(earlier)[-_RECENT_OUTINGS:]
+    if len(usual) < _MIN_OUTINGS:
+        return None
+    return median(item.drift_percent for item in usual), len(usual)
+
+
 def compare_outing(
     *,
     drift_percent: float | None,

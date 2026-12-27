@@ -179,3 +179,26 @@ def test_dimanche_sans_semaine_suivante_annonce_le_programme():
         facts=NoteFacts(),
     )
     assert "arrive ce soir" in note["next_step"]
+
+
+def test_ta_forme_et_face_a_ta_course_sans_doublon_dans_a_retenir():
+    from opencoach.coaching.coach_reading import Reading
+
+    note = build_coach_note(
+        session=_session("long_endurance", 120),
+        activity=_activity(120),
+        goal=_goal(GoalType.ENDURANCE),
+        facts=NoteFacts(
+            drift_percent=3.0,
+            longest_recent_minutes=100,
+            race_name="Course A",
+            race_day=date(2027, 2, 6),
+            form=Reading("drift", "Ton cœur a dérivé comme d'habitude.", "long_solid"),
+            race=Reading("race", "Pour Course A : il faudra allonger.", "race_gap"),
+        ),
+    )
+    assert note["form"] == "Ton cœur a dérivé comme d'habitude."
+    assert note["race"] == "Pour Course A : il faudra allonger."
+    # Dérive et plus longue sortie déjà dites : pas répétées dans « À retenir ».
+    assert not any("FC est restée stable" in point or "six dernières semaines" in point for point in note["points"])
+    assert {"long_solid", "race_gap"} <= set(note["tags"])

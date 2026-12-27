@@ -1,6 +1,6 @@
 """Bilan de la semaine du coach : règles pures, données neutres."""
 
-from datetime import date
+from datetime import date, timedelta
 
 from opencoach.coaching.weekly_review import (
     NextRace,
@@ -145,3 +145,25 @@ def test_consigne_propre_au_type_de_seance():
 def test_note_de_construction_reprise():
     review = build_weekly_review(_inputs(next_shape_note="Le 1er janvier tombe…"))
     assert review.next_shape_note == "Le 1er janvier tombe…"
+
+
+def test_sur_quatre_semaines_et_face_a_la_course():
+    from opencoach.coaching.coach_reading import WeekVolume
+
+    weeks = tuple(
+        WeekVolume(MONDAY - timedelta(days=7 * (3 - i)), m, longest)
+        for i, (m, longest) in enumerate(((240, 100), (260, 110), (270, 115), (280, 120)))
+    )
+    review = build_weekly_review(_inputs(
+        weeks=weeks,
+        longest_recent_minutes=120,
+        race=NextRace("Trail test", date(2030, 4, 20), 40.0, 1500.0, 330),
+    ))
+    assert review.trend.startswith("Temps de course, semaine après semaine : 4 h → 4 h 20 → 4 h 30 → 4 h 40.")
+    assert "Trail test (40 km, 1\u202f500 m D+, 5 h 30 visées), J-41" in review.race_gap
+    assert "la tienne fait 2 h pour l'instant. La prochaine, dimanche : 1 h 40." in review.race_gap
+
+
+def test_pas_de_rubriques_sans_historique():
+    review = build_weekly_review(_inputs())
+    assert review.trend is None and review.race_gap is None

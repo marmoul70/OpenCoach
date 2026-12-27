@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from opencoach.coaching.coach_reading import Reading
 from opencoach.coaching.repetition_paces import RepetitionReview
 from opencoach.coaching.training_effect import EffectReview
 from opencoach.models import Activity, TrainingSession
@@ -102,6 +103,9 @@ class NoteFacts:
     race_day: date | None = None
     # Plus longue sortie à pied des six semaines d'avant, en minutes.
     longest_recent_minutes: float | None = None
+    # « Ta forme » et « Face à ta course », déjà rédigés (coach_reading).
+    form: Reading | None = None
+    race: Reading | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +113,8 @@ class _Point:
     priority: int
     text: str
     tag: str | None = None
+    # Même sujet qu'une lecture de coach_reading : « drift », « efficiency », « reps », « race ».
+    about: str | None = None
 
 
 def session_label(session_type: str | None) -> str:
@@ -159,7 +165,9 @@ def build_coach_note(
         ) + _common_points(session, status, facts),
         key=lambda point: -point.priority,
     )
-    points = _unique(candidates)
+    # Une idée déjà dite par « Ta forme » ou « Face à ta course » ne revient pas dans « À retenir ».
+    said = {reading.about for reading in (facts.form, facts.race) if reading is not None}
+    points = _unique([point for point in candidates if point.about not in said])
 
     headline = _headline(session, goal.goal_type, status, too_fast, reserve, minutes)
     summary = _summary(session, goal.goal_type, status, minutes, reserve, facts)
@@ -170,7 +178,10 @@ def build_coach_note(
         # Le résumé dit déjà la réserve : pas deux fois la même idée.
         points = [point for point in points if point.tag != "reps_reserve"]
     shown = points[:MAX_POINTS]
-    tags = sorted({point.tag for point in candidates if point.tag})
+    tags = sorted(
+        {point.tag for point in candidates if point.tag}
+        | {reading.tag for reading in (facts.form, facts.race) if reading is not None and reading.tag}
+    )
     if goal.goal_type is GoalType.INTERVALS and status == "success":
         tags.append("intervals_done")
 
@@ -180,6 +191,8 @@ def build_coach_note(
         "headline": headline,
         "summary": summary,
         "points": [point.text for point in shown],
+        "form": facts.form.text if facts.form else None,
+        "race": facts.race.text if facts.race else None,
         "next_step": _next_step(session, goal.goal_type, status, minutes, too_fast, reserve, facts),
         "next_session": (
             {
@@ -345,7 +358,7 @@ def _endurance_points(
             text += f" : c'est ce fond qui comptera sur {facts.race_name} (J-{days})."
         else:
             text += " : ton endurance de fond se construit."
-        points.append(_Point(7, text, "long_progress"))
+        points.append(_Point(7, text, "long_progress", "race"))
 
     change = facts.efficiency_change
     if change is not None and easy:
@@ -355,12 +368,15 @@ def _endurance_points(
                 "À effort égal, tu vas plus vite que sur tes sorties comparables de ces "
                 "trois derniers mois : ton endurance de base progresse.",
                 "endurance_progress",
+                "efficiency",
             ))
         elif change <= -PROGRESS_PERCENT:
             points.append(_Point(
                 3,
                 "Un peu moins efficace que d'habitude : sur une seule sortie, rien "
                 "d'inquiétant. À surveiller si ça se répète.",
+                "efficiency_down",
+                "efficiency",
             ))
 
     long = session.type == "long_endurance" or minutes >= LONG_MINUTES
@@ -392,12 +408,13 @@ def _endurance_points(
                 "long_fade",
             ))
     elif long and drift is not None and drift < LOW_DRIFT_PERCENT:
-        points.append(_Point(6, "Ta FC est restée stable jusqu'au bout : tu tiens bien la durée.", "long_solid"))
+        points.append(_Point(6, "Ta FC est restée stable jusqu'au bout : tu tiens bien la durée.", "long_solid", "drift"))
     elif long and drift is not None and drift >= MARKED_DRIFT_PERCENT:
         points.append(_Point(
             7,
             "Ta FC a dérivé en deuxième moitié : bois régulièrement et mange avant d'en avoir besoin.",
             "long_fade",
+            "drift",
         ))
 
     if easy and facts.feel_level is not None and facts.feel_level >= 4:
@@ -448,9 +465,9 @@ def _interval_points(session: TrainingSession, facts: NoteFacts) -> list[_Point]
     change = facts.repetition_change
     if change is not None:
         if change >= 1:
-            points.append(_Point(8, "Plus rapide qu'à ta dernière séance du même format : tu progresses.", "reps_progress"))
+            points.append(_Point(8, "Plus rapide qu'à ta dernière séance du même format : tu progresses.", "reps_progress", "reps"))
         elif change <= -1:
-            points.append(_Point(4, "Un peu moins vite qu'à ta dernière séance du même format : rien d'alarmant sur une séance."))
+            points.append(_Point(4, "Un peu moins vite qu'à ta dernière séance du même format : rien d'alarmant sur une séance.", "reps_slower", "reps"))
 
     effect = facts.effect
     if effect is not None and effect.verdict == "too_soft":

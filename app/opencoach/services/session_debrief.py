@@ -225,6 +225,7 @@ class SessionDebriefBuilder:
             ),
             week_type=self._week_type(session),
             **self._next_race(session),
+            **self._next_long_run(session),
         )
 
     def _week_type(self, session: TrainingSession) -> str | None:
@@ -245,7 +246,32 @@ class SessionDebriefBuilder:
             .order_by(Race.date)
             .limit(1)
         )
-        return {"race_name": race.name, "race_day": race.date} if race is not None else {}
+        if race is None:
+            return {}
+        return {
+            "race_name": race.name,
+            "race_day": race.date,
+            "race_distance_km": race.distance_km,
+            "race_elevation_gain_m": race.elevation_gain_m,
+            "race_minutes": race.target_time_minutes,
+        }
+
+    def _next_long_run(self, session: TrainingSession) -> dict:
+        """Prochaine sortie longue prévue dans les deux semaines."""
+
+        upcoming = [
+            item
+            for item in SqlTrainingSessionRepository(self.db).list_sessions_between(
+                self.athlete_profile_id,
+                session.date + timedelta(days=1),
+                session.date + timedelta(days=14),
+            )
+            if item.status == "planned" and item.type == "long_endurance" and item.id != session.id
+        ]
+        following = min(upcoming, key=lambda item: item.date, default=None)
+        if following is None:
+            return {}
+        return {"next_long_day": following.date, "next_long_minutes": following.duration_minutes}
 
     def _previous_repetitions(
         self,

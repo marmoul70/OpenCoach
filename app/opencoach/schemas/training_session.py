@@ -220,6 +220,9 @@ class CoachNoteResponse(BaseModel):
     headline: str
     summary: str | None = None
     points: list[str] = []
+    # « Ta forme » et « Face à ta course » (débriefs depuis 1.135.0).
+    form: str | None = None
+    race: str | None = None
     next_step: str | None = None
     next_session: CoachNextSessionResponse | None = None
 

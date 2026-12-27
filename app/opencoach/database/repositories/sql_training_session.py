@@ -155,8 +155,13 @@ class SqlTrainingSessionRepository(
         *,
         allow_uncertain: bool = False,
         allow_synced_update: bool = False,
+        relocate: bool = False,
     ) -> bool:
-        """Réserve atomiquement une création ou la mise à jour d'une copie COROS."""
+        """Réserve atomiquement une création ou la mise à jour d'une copie COROS.
+
+        ``relocate`` : séance déplacée, recréée au nouveau jour même si son
+        contenu (et donc son empreinte) n'a pas changé.
+        """
         started_at_utc = (
             started_at.replace(tzinfo=None)
             if started_at.tzinfo is not None
@@ -175,6 +180,13 @@ class SqlTrainingSessionRepository(
                         TrainingSessionModel.coros_payload_hash.is_(None),
                         TrainingSessionModel.coros_payload_hash != payload_hash,
                     ),
+                )
+            )
+        if relocate:
+            eligible_statuses.append(
+                and_(
+                    TrainingSessionModel.coros_sync_status == "synced",
+                    TrainingSessionModel.coros_workout_id.is_not(None),
                 )
             )
         if allow_uncertain:

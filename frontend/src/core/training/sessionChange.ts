@@ -38,6 +38,8 @@ export interface ChangeResult {
   other: ChangeSession | null
   watch_updated: string[]
   watch_manual: string[]
+  /** Anciennes copies à supprimer dans l’application COROS (elle ne sait pas déplacer). */
+  watch_remove?: { title: string, date: string }[]
 }
 
 async function read<T>(response: Response): Promise<T> {

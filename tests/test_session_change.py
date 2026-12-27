@@ -51,11 +51,13 @@ class Env:
         self.today = MONDAY
         self.pushed = []
         self.push_error = None
+        self.push_result = None
 
         def push(session_id, payload, athlete_profile_id, db):
             if self.push_error:
                 raise self.push_error
             self.pushed.append(session_id)
+            return self.push_result
 
         monkeypatch.setattr(api, "push_training_session_to_coros", push)
         athlete = Athlete()
@@ -233,6 +235,17 @@ def test_coros_en_panne_le_plan_change_quand_meme(env):
     assert response.json()["watch_manual"] == ["Seuil"]
     env.db.refresh(hard)
     assert hard.date == day(2)
+
+
+def test_deplacer_dit_de_supprimer_l_ancienne_copie_coros(env):
+    hard = env.add(0, coros_workout_id="7", coros_sync_status="synced", coros_scheduled_date=day(0))
+    env.checkin(unavailable=True)
+    env.push_result = {"status": "synced", "remove_from_watch": {"date": day(0).isoformat(), "title": "Seuil"}}
+
+    response = env.change(hard, action="move", target_date=day(2).isoformat())
+
+    assert response.status_code == 200, response.text
+    assert response.json()["watch_remove"] == [{"title": "Seuil", "date": day(0).isoformat()}]
 
 
 def test_annuler(env):

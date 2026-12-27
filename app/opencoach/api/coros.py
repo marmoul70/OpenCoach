@@ -514,7 +514,12 @@ def push_training_session_to_coros(
     previous_payload_hash = training_session.coros_payload_hash
     is_update = False
     if current_status == "synced":
-        if training_session.coros_payload_hash == workout_payload.payload_hash:
+        # Une séance déplacée dans OpenCoach mais pas dans COROS n'est jamais
+        # « déjà à jour », même si son contenu n'a pas changé.
+        if (
+            training_session.coros_payload_hash == workout_payload.payload_hash
+            and training_session.coros_scheduled_date in (None, training_session.date)
+        ):
             return {
                 "status": "synced",
                 "last_synced_at": (
@@ -769,6 +774,26 @@ def push_training_session_to_coros(
                         "ambiguïté. Aucun nouvel envoi n'a été effectué."
                     ),
                 )
+
+    # COROS ne sait ni déplacer ni supprimer une séance planifiée
+    # (« Moving or removing a scheduled workout is not supported »).
+    # Séance déplacée dans OpenCoach : si l'athlète l'a déjà déplacée dans
+    # l'appli COROS (même idInPlan au nouveau jour), on la met à jour ;
+    # sinon on la crée au nouveau jour et on lui demande de supprimer
+    # l'ancienne.
+    relocate_from = None
+    if (
+        is_update
+        and training_session.coros_scheduled_date is not None
+        and training_session.coros_scheduled_date != training_session.date
+    ):
+        if _scheduled_workout_found(
+            client, training_session.date, training_session.coros_workout_id
+        ):
+            training_session.coros_scheduled_date = training_session.date
+        else:
+            relocate_from = training_session.coros_scheduled_date
+            is_update = False
 
     if is_update:
         required_tools = {
@@ -1034,6 +1059,7 @@ def push_training_session_to_coros(
     if (
         current_status in {"unknown", "pending"}
         and not is_update
+        and relocate_from is None
         and (
             not payload.confirmed_no_duplicate
             or not recovery_schedule_checked
@@ -1061,7 +1087,8 @@ def push_training_session_to_coros(
         workout_payload.payload_hash,
         started_at,
         allow_uncertain=(payload.confirmed_no_duplicate or is_update),
-        allow_synced_update=is_update,
+        allow_synced_update=is_update or relocate_from is not None,
+        relocate=relocate_from is not None,
     )
     if not claimed:
         raise HTTPException(
@@ -1456,6 +1483,23 @@ def push_training_session_to_coros(
         f"du {saved_session.date.strftime('%d/%m/%Y')}. "
         "Synchronise ensuite ta montre avec l'application COROS."
     )
+    remove_from_watch = None
+    if relocate_from is not None:
+        message += (
+            " COROS ne permet pas de déplacer une séance : supprime l'ancienne "
+            f"du {relocate_from.strftime('%d/%m/%Y')} dans l'application COROS."
+        )
+        remove_from_watch = {
+            "date": relocate_from.isoformat(),
+            "title": saved_session.title,
+        }
+        _ask_to_remove_old_copy(
+            db,
+            athlete_profile_id,
+            title=saved_session.title,
+            old_day=relocate_from,
+            new_day=saved_session.date,
+        )
     if other_workouts:
         message += (
             " Autres séances déjà présentes ce jour : "
@@ -1472,7 +1516,72 @@ def push_training_session_to_coros(
         ),
         "message": message,
         "other_workouts": other_workouts,
+        "remove_from_watch": remove_from_watch,
     }
+
+
+def _scheduled_workout_found(client: CorosMcpClient, day, workout_id: str | None) -> bool:
+    """Vrai si la séance COROS ``workout_id`` est planifiée le jour ``day``."""
+    if not workout_id:
+        return False
+    try:
+        result = client.call_tool(
+            "queryScheduledWorkoutDetails",
+            {"date": day.strftime("%Y%m%d"), "idInPlan": workout_id},
+        )
+    except CorosMcpAuthenticationError as exc:
+        raise HTTPException(
+            status_code=401,
+            detail="La connexion COROS a expiré. Reconnecte ton compte.",
+        ) from exc
+    except CorosMcpToolError:
+        return False
+    except CorosMcpError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "Impossible de vérifier la séance déjà planifiée dans COROS. "
+                "Aucune modification n'a été effectuée."
+            ),
+        ) from exc
+    return _extract_coros_scheduled_details(result) is not None
+
+
+_FRENCH_DAY = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+_FRENCH_MONTH = (
+    "janvier", "février", "mars", "avril", "mai", "juin", "juillet",
+    "août", "septembre", "octobre", "novembre", "décembre",
+)
+
+
+def _long_day(day) -> str:
+    return f"{_FRENCH_DAY[day.weekday()]} {day.day} {_FRENCH_MONTH[day.month - 1]}"
+
+
+def _ask_to_remove_old_copy(db: Session, athlete_profile_id: UUID, *, title: str, old_day, new_day) -> None:
+    """Notification : l'ancienne copie COROS est à supprimer à la main."""
+    try:
+        from opencoach.database.models import AthleteProfile
+        from opencoach.services.push_notification import PushNotificationService
+
+        user_id = db.execute(
+            select(AthleteProfile.user_id).where(AthleteProfile.id == athlete_profile_id)
+        ).scalar_one_or_none()
+        if user_id is None:
+            return
+        PushNotificationService(db).send_training_reminder(
+            user_id=user_id,
+            title="Supprime l'ancienne séance sur COROS",
+            body=(
+                f"« {title} » est maintenant {_long_day(new_day)} sur ta montre. "
+                f"COROS ne sait pas la déplacer : supprime celle du {_long_day(old_day)} "
+                "dans l'application COROS."
+            ),
+            url="/training",
+            kind="sync_errors",
+        )
+    except Exception:  # noqa: BLE001 - le message de l'envoi le dit aussi
+        logger.warning("Notification de suppression COROS non envoyée.")
 
 
 def _coros_push_is_stale(

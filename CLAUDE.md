@@ -2022,6 +2022,9 @@ bash ./scripts/maintenance/shellcheck.sh
    libre, sinon passée au seuil 1 `AEROBIC_ENDURANCE`, qui ne compte pas comme dur). `CurrentWeekCoachingInput.athlete_age` (rempli par
    `generation/context.py`), `_space_masters_hard_sessions` juste après `_protect_long_run_eve`. Volume inchangé. Saison de référence
    `trail-42km-masters` (même saison, née en 1970). « Déplacer, inverser ou annuler » n'applique pas encore cette règle.
+   1.132.1 (relecture) : `race_specific` n'est guidé à l'allure que s'il a une cible `vma_percent` (`pace_guided` de `watch_guidance.py`, utilisé
+   par le repère d'étape de la page et l'envoi COROS) : en trail, la séance spécifique affichait « allure » sans en avoir. 142 routes de lecture
+   appelées sur copie : aucune erreur.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -34,3 +34,22 @@ PACE_GUIDED_SESSION_TYPES = frozenset(
         "race_specific",
     }
 )
+
+
+def pace_guided(session_type: str, prescription: dict | None) -> bool:
+    """Travail guidé à l'allure : type d'allure, et pour la séance spécifique, une vraie allure.
+
+    La séance spécifique n'a une allure que pour un semi ou un marathon sur
+    route avec une VMA connue ; en trail, elle reste à la FC ou au ressenti.
+    """
+
+    if session_type not in PACE_GUIDED_SESSION_TYPES:
+        return False
+    if session_type != "race_specific":
+        return True
+    intensity = (prescription or {}).get("intensity")
+    targets = intensity.get("targets") if isinstance(intensity, dict) else None
+    return any(
+        isinstance(target, dict) and target.get("reference") == "vma_percent"
+        for target in targets or ()
+    )

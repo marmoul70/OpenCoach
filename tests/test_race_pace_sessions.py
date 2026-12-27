@@ -103,3 +103,15 @@ def test_sans_vma_la_seance_reste_au_ressenti() -> None:
 def test_sans_allure_l_ancienne_seance_specifique() -> None:
     generated = _generated()
     assert generated.proposal.title != "Allure semi"
+
+
+def test_seance_specifique_trail_jamais_guidee_a_l_allure() -> None:
+    from opencoach.coaching.session_brief import step_guide
+    from opencoach.planning.sessions.watch_guidance import pace_guided
+
+    trail = {"intensity": {"targets": [{"reference": "heart_rate", "minimum": 150, "maximum": 160}]}}
+    road = {"intensity": {"targets": [{"reference": "vma_percent", "minimum": 78, "maximum": 81}]}}
+    assert not pace_guided("race_specific", trail)
+    assert pace_guided("race_specific", road)
+    assert pace_guided("threshold", trail)
+    assert step_guide("race_specific", "main", paced=pace_guided("race_specific", trail)) == "heart_rate"

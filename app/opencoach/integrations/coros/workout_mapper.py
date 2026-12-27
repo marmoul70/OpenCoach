@@ -14,7 +14,7 @@ from typing import Any
 from opencoach.models import TrainingSession
 from opencoach.planning.sessions.watch_guidance import (
     FEEL_GUIDED_SESSION_TYPES,
-    PACE_GUIDED_SESSION_TYPES,
+    pace_guided,
 )
 
 
@@ -54,7 +54,7 @@ def map_training_session_to_coros(
     token = _OPEN_INTENSITY.set(
         session.type in FEEL_GUIDED_SESSION_TYPES
     )
-    pace_token = _PACE_WORK.set(session.type in PACE_GUIDED_SESSION_TYPES)
+    pace_token = _PACE_WORK.set(pace_guided(session.type, session.prescription))
     try:
         return _map_training_session_to_coros(session)
     finally:

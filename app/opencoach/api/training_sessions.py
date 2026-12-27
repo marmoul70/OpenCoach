@@ -11,6 +11,7 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
+from opencoach.planning.sessions.watch_guidance import pace_guided
 from opencoach.api.training_session_serializers import (
     _debrief_response,
     to_response,
@@ -752,7 +753,10 @@ def get_training_session_guidance(
             ],
             interval_rounds=step.interval_rounds,
             work_total=step.work_total,
-            guide=step_guide(session.type, phase, step.title),
+            guide=step_guide(
+                session.type, phase, step.title,
+                paced=pace_guided(session.type, session.prescription),
+            ),
             cue=step_cue(session, step, phase),
         )
 

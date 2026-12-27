@@ -58,7 +58,7 @@ export function ExerciseDrawing({ name, className = '' }: { name: string; classN
   }, [drawing, name, visible])
 
   if (!drawing) return null
-  const motion = moving && seconds !== null ? motionAt(drawing.poses, seconds) : null
+  const motion = moving && seconds !== null ? motionAt(drawing.poses, seconds, drawing) : null
   const hold = !moving && seconds !== null ? Math.sin((2 * Math.PI * seconds) / HOLD_PULSE_S) : 0
   const pose = motion?.pose ?? drawing.poses[drawing.poses.length - 1]
   // Zone qui travaille : plus vive vers la position d'effort ; sur une position tenue, une lente pulsation.
@@ -70,7 +70,7 @@ export function ExerciseDrawing({ name, className = '' }: { name: string; classN
   // Position tenue : le buste monte et descend à peine, comme une respiration.
   const shapes = figureShapes(drawing, pose, { breath: 0.9 * hold })
   // Fantôme de la position d'effort, pour voir où va le geste.
-  const ghost = moving ? figureShapes(drawing, drawing.poses[drawing.poses.length - 1]).filter(shape => !shape.fill && !shape.hot) : []
+  const ghost = moving ? figureShapes(drawing, drawing.poses[drawing.poses.length - 1]).filter(shape => !shape.shadow && !shape.hot) : []
 
   return (
     <svg
@@ -103,7 +103,9 @@ export function ExerciseDrawing({ name, className = '' }: { name: string; classN
         <g opacity={0.16 * (1 - (motion?.progress ?? 1)) ** 2} aria-hidden="true">
           {ghost.map((shape, index) => (shape.circle
             ? <circle key={index} cx={shape.circle[0]} cy={shape.circle[1]} r={shape.circle[2]} fill={color('short')} />
-            : <path key={index} d={shape.d} stroke={color('short')} strokeWidth={shape.width} />))}
+            : shape.fill
+              ? <path key={index} d={shape.d} fill={color('short')} />
+              : <path key={index} d={shape.d} stroke={color('short')} strokeWidth={shape.width} />))}
         </g>
       )}
       {shapes.map((shape, index) => <ShapeView key={index} shape={shape} hotOpacity={hotOpacity} glow />)}

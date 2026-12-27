@@ -1,6 +1,6 @@
 /**
  * « Rythme de la charge » : charge des 7 derniers jours face à ton habitude
- * (ACWR = ATL / CTL, zone sûre de 0,8 à 1,3) et monotonie de la semaine.
+ * (ACWR = ATL / CTL, repère habituel de 0,8 à 1,3) et monotonie de la semaine.
  */
 
 import { HowToRead } from '../guide/HowToRead'
@@ -54,7 +54,7 @@ export function LoadMonitoringCard() {
         <HowToRead guide="load_ratio" />
       </div>
       <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
-        Ta charge des 7 derniers jours face à ton habitude des 6 dernières semaines. Entre 0,8 et 1,3, tu progresses sans trop de risque.
+        Ta charge des 7 derniers jours face à ton habitude des 6 dernières semaines. Entre 0,8 et 1,3, c’est ton rythme habituel : un repère, pas une garantie.
       </p>
 
       {data.acwr !== null && (
@@ -64,7 +64,7 @@ export function LoadMonitoringCard() {
             <span className="text-[14px] font-semibold text-[var(--oc-text-secondary)]">{LABEL[data.acwr_level]}</span>
           </p>
           <div className="mt-2"><NormBar scale={SCALE} value={data.acwr} tone={TONE[data.acwr_level]} /></div>
-          {/* Repères posés au bord de la zone sûre, pas aux bouts de la barre. */}
+          {/* Repères posés au bord de la plage habituelle, pas aux bouts de la barre. */}
           <p className="relative mt-1 h-5 text-[13px] tabular-nums text-[var(--oc-muted)]">
             <span className="absolute -translate-x-1/2" style={{ left: `${bandAt(SCALE.low)}%` }}>0,8</span>
             <span className="absolute -translate-x-1/2" style={{ left: `${bandAt(SCALE.high)}%` }}>1,3</span>

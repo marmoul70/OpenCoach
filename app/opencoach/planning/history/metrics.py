@@ -68,6 +68,10 @@ class TrainingHistoryMetrics:
     # Plus longue sortie récente, bornée à 15 % au-dessus de la deuxième.
     long_run_capacity_minutes: float | None = None
 
+    # Plus longue sortie à pied des 30 derniers jours, courses comprises :
+    # aucune sortie prévue ne la dépasse de plus de 15 % (Nielsen, BJSM 2025).
+    longest_run_30_days_minutes: float | None = None
+
     # Référence réellement utilisable par le moteur.
     #
     # Contrairement à last_28_days, cette moyenne n'est pas
@@ -172,6 +176,9 @@ def calculate_training_history_metrics(
         ),
         long_run_capacity_minutes=(
             long_run_capacity_minutes
+        ),
+        longest_run_30_days_minutes=_longest_recent_run(
+            snapshot.activities_84_days, snapshot.reference_date,
         ),
         adaptive_weekly_reference=(
             adaptive_weekly_reference
@@ -441,6 +448,24 @@ def _calculate_long_endurance_reference_minutes(
     if recent >= reference * _MAINTAINED_LONG_RUN_SHARE:
         return reference
     return round(max(recent, reference * _LOST_LONG_RUN_FLOOR), 2)
+
+
+SPIKE_WINDOW_DAYS = 30
+
+
+def _longest_recent_run(activities: tuple[Activity, ...], reference_date: date | None) -> float | None:
+    if reference_date is None:
+        return None
+    longest = max(
+        (
+            _activity_duration_minutes(activity) or 0.0
+            for activity in activities
+            if activity.sport_type in _LONG_ENDURANCE_SPORT_TYPES
+            and 0 <= (reference_date - activity.start_at.date()).days <= SPIKE_WINDOW_DAYS
+        ),
+        default=0.0,
+    )
+    return longest or None
 
 
 def _find_highest_elevation_activity(

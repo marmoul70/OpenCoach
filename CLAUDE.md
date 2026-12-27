@@ -1988,6 +1988,14 @@ bash ./scripts/maintenance/shellcheck.sh
    `sans-course-restart`, `sans-course-zero`. 1.129.1 : « Changer la séance » ne propose rien pour une marche-course (`is_run_walk`) ;
    l'objectif d'avant, encore valable jusqu'au lundi, est lu comme un bloc avancé (`FINISHED_BLOCK_WEEK`), plus comme une 1re semaine à 50 %.
 
+256. ✅ Audit « coach pro » (version 1.129.2, 2026-12-27, appuyé sur Nielsen BJSM 2025 et la critique d'Impellizzeri). **Plafond par sortie** :
+   aucune sortie à pied prévue (sortie longue comprise) ne dépasse la plus longue des 30 derniers jours, courses comprises, de plus de **15 %**
+   (choix de l'athlète, 10 % dans l'étude ; +5 min au moins) : `longest_run_30_days_minutes` (`planning/history/metrics.py`), `_apply_run_spike_cap`
+   en dernier dans `build_current_week_coaching`. Le plafond 1,3 × la moyenne de 4 semaines reste, la carte « Rythme de la charge » est présentée comme
+   un repère, plus comme une « zone sûre ». **Reprise, remise en forme, partir de zéro** : la semaine du bloc = 1 + semaines faites (au moins deux jours
+   de course, `_weeks_done` de `services/training_goal.py`), jamais plus que le calendrier : une semaine ratée est refaite. Restent à faire (accord
+   de l'athlète à demander) : renfo deux fois par semaine, allure objectif sur route, récupération selon l'âge.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

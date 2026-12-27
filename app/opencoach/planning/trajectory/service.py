@@ -48,6 +48,7 @@ from opencoach.planning.trajectory.multi_week import (
     TrajectoryWeekType as _TrajectoryWeekType,
 )
 from opencoach.planning.stimulus.training import (
+    TrainingModality as _TrainingModality,
     TrainingStimulus as _TrainingStimulus,
 )
 from opencoach.planning.weekly.schedule_types import Weekday as _Weekday
@@ -165,6 +166,7 @@ class CurrentWeekCoachingInput:
     # Plus longue sortie récente, sans l'effet d'un effort isolé : point de
     # départ de la progression vers les courses.
     long_run_capacity_minutes: float | None = None
+    longest_run_30_days_minutes: float | None = None
 
     reconciliation_history: tuple[
         ContextualWeeklyLoadReconciliation,
@@ -655,6 +657,10 @@ def build_current_week_coaching(
     coaching = _apply_weekly_duration_cap(
         coaching=coaching,
         cap_minutes=input_data.weekly_duration_cap_minutes,
+    )
+
+    coaching = _apply_run_spike_cap(
+        coaching, longest_recent=input_data.longest_run_30_days_minutes,
     )
 
     return CurrentWeekCoachingResult(
@@ -1398,6 +1404,65 @@ def _keep_most_useful_slots(slots, cap_minutes: float):
             used += minutes
     return tuple(
         slot for position, slot in enumerate(slots) if position in kept
+    )
+
+
+# Une sortie plus de 15 % au-dessus de la plus longue des 30 derniers jours
+# augmente le risque de blessure de surcharge (Nielsen et al., BJSM 2025 :
+# seuil de 10 % dans l'étude, 15 % choisi par l'athlète). Les hausses de
+# volume de la semaine, elles, ne prédisent rien.
+_NOT_RUNS = frozenset({_TrainingStimulus.STRENGTH_LOWER_BODY, _TrainingStimulus.STRENGTH_CORE})
+_RUN_MODALITIES = frozenset({_TrainingModality.RUNNING, _TrainingModality.TRAIL_RUNNING})
+RUN_SPIKE_SHARE = 0.15
+RUN_SPIKE_MIN_STEP_MINUTES = 5
+
+
+def run_spike_cap_minutes(longest_recent: float | None) -> int | None:
+    """Durée maximale d'une sortie à pied, ou None sans sortie récente."""
+
+    if longest_recent is None or longest_recent <= 0:
+        return None
+    raw = round(max(longest_recent * (1 + RUN_SPIKE_SHARE), longest_recent + RUN_SPIKE_MIN_STEP_MINUTES), 6)
+    return int(raw // 5 * 5) or 5
+
+
+def _apply_run_spike_cap(coaching, *, longest_recent: float | None):
+    """Aucune sortie à pied ne dépasse le plafond (sortie longue comprise)."""
+
+    cap = run_spike_cap_minutes(longest_recent)
+    if cap is None:
+        return coaching
+    envelope = coaching.envelope
+    slots = []
+    changed = False
+    for slot in envelope.session_slots:
+        stimulus = slot.intent.primary_stimulus
+        running = stimulus not in _NOT_RUNS and (
+            not slot.intent.required_modalities
+            or any(modality in _RUN_MODALITIES for modality in slot.intent.required_modalities)
+        )
+        maximum = slot.intent.duration_max_minutes
+        if running and (maximum is None or maximum > cap):
+            minimum = slot.intent.duration_min_minutes
+            slot = _replace(
+                slot,
+                intent=_replace(
+                    slot.intent,
+                    duration_max_minutes=cap,
+                    duration_min_minutes=min(minimum, cap) if minimum is not None else None,
+                ),
+            )
+            changed = True
+        slots.append(slot)
+    long_reference = envelope.long_endurance_reference_minutes
+    if long_reference is not None and long_reference > cap:
+        long_reference = float(cap)
+        changed = True
+    if not changed:
+        return coaching
+    return _replace(
+        coaching,
+        envelope=_replace(envelope, session_slots=tuple(slots), long_endurance_reference_minutes=long_reference),
     )
 
 

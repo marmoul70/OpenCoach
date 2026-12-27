@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from opencoach.database.models import AthleteProfile, Race
+from opencoach.database.models import Activity, AthleteProfile, Race
 from opencoach.physiology.profile_estimates import vma_from_race
 from opencoach.planning.training_goal import (
     GOALS,
@@ -17,6 +17,7 @@ from opencoach.planning.training_goal import (
     TIME_TRIAL_MIN_DAYS,
     TIME_TRIAL_ROLE,
     GoalProgress,
+    GENTLE_GOALS,
     goal_for_week,
     is_race_goal,
     monday,
@@ -266,6 +267,30 @@ def goal_for_planning(db: Session, athlete_profile_id: UUID, week_start: date) -
 
 
 FINISHED_BLOCK_WEEK = 99
+# Semaine comptée comme faite : au moins deux jours avec une sortie à pied.
+WEEK_DONE_RUN_DAYS = 2
+_RUN_SPORTS = frozenset({"Run", "TrailRun", "Course extérieure", "Course sur tapis", "Trail", "Piste", "running", "trail_running"})
+
+
+def _weeks_done(db: Session, athlete_profile_id: UUID, started_on: date, until: date) -> int:
+    """Semaines du bloc (avant ``until``) avec au moins deux jours de course."""
+
+    if until <= started_on:
+        return 0
+    rows = db.execute(
+        select(Activity.start_at, Activity.sport_type).where(
+            Activity.athlete_profile_id == athlete_profile_id,
+            Activity.start_at >= datetime.combine(started_on, time.min),
+            Activity.start_at < datetime.combine(until, time.min),
+        )
+    ).all()
+    days_by_week: dict[int, set[date]] = {}
+    for start_at, sport in rows:
+        if sport not in _RUN_SPORTS:
+            continue
+        day = start_at.date()
+        days_by_week.setdefault((day - started_on).days // 7, set()).add(day)
+    return sum(1 for days in days_by_week.values() if len(days) >= WEEK_DONE_RUN_DAYS)
 
 
 def goal_week_for_planning(db: Session, athlete_profile_id: UUID, week_start: date) -> int | None:
@@ -276,6 +301,10 @@ def goal_week_for_planning(db: Session, athlete_profile_id: UUID, week_start: da
         return None
     week = (monday(week_start) - profile.training_goal_started_on).days // 7 + 1
     if week >= 1:
+        if profile.training_goal in GENTLE_GOALS:
+            # Reprise, remise en forme, partir de zéro : une étape n'est franchie
+            # qu'après une semaine faite (refaire une semaine n'est pas un échec).
+            return 1 + _weeks_done(db, athlete_profile_id, profile.training_goal_started_on, monday(week_start))
         return week
     # L'objectif d'avant vaut encore jusqu'au lundi : sa semaine n'est pas connue,
     # il est lu comme un bloc déjà avancé (volume plein, marche-course finie),

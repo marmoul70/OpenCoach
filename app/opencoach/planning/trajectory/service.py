@@ -880,11 +880,19 @@ def _apply_race_readiness(
         race_week=readiness.race_week,
     )
 
+    race_pace, race_distance = None, None
+    if not readiness.race_week and envelope.week_type is _TrajectoryWeekType.LOADING:
+        slots, race_pace, race_distance = _race_pace_slots(
+            slots, focus=focus, phase=envelope.phase, phase_week_index=envelope.phase_week_index,
+        )
+
     return _replace(
         coaching,
         envelope=_replace(
             envelope,
             session_slots=slots,
+            race_pace_seconds_per_km=race_pace,
+            race_distance_km=race_distance,
             long_endurance_reference_minutes=long_reference,
             target_duration_minutes=target_duration,
             weekly_elevation_target_m=weekly_vertical,
@@ -899,6 +907,48 @@ def _apply_race_readiness(
             notes=envelope.notes + notes,
         ),
     )
+
+
+def _race_pace_slots(slots, *, focus, phase, phase_week_index: int):
+    """Semi, marathon sur route : en spécifique, la séance de seuil passe à l'allure du jour J.
+
+    Deux séances de qualité : le seuil devient l'allure objectif chaque semaine.
+    Une seule : une semaine sur deux, le seuil reste l'autre semaine.
+    """
+
+    from opencoach.planning.sessions import race_pace
+
+    minutes = focus.target_time_minutes or focus.expected_minutes
+    if phase is not _TrainingPhase.SPECIFIC or not race_pace.applies(
+        distance_km=focus.distance_km, elevation_gain_m=focus.elevation_gain_m, minutes=minutes,
+    ):
+        return slots, None, None
+    quality = [
+        slot for slot in slots
+        if _stimulus_load_category(slot.intent.primary_stimulus) is _StimulusLoadCategory.QUALITY
+    ]
+    threshold = next((slot for slot in quality if slot.intent.primary_stimulus is _TrainingStimulus.THRESHOLD), None)
+    if threshold is None or (len(quality) < 2 and phase_week_index % 2 == 0):
+        return slots, None, None
+    replaced = tuple(
+        _replace(
+            slot,
+            intent=_replace(
+                slot.intent,
+                primary_stimulus=_TrainingStimulus.RACE_SPECIFIC,
+                secondary_stimuli=tuple(
+                    item for item in slot.intent.secondary_stimuli if item is not _TrainingStimulus.RACE_SPECIFIC
+                ),
+                required_modalities=(_TrainingModality.RUNNING,),
+                preferred_modalities=(_TrainingModality.RUNNING,),
+            ),
+        )
+        if slot is threshold
+        else slot
+        for slot in slots
+    )
+    pace = race_pace.pace_seconds_per_km(distance_km=focus.distance_km, minutes=minutes)
+    return replaced, pace, focus.distance_km
 
 
 # Footing sans durée connue à ce stade : durée habituelle.

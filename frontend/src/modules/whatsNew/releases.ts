@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.131.0',
+    date: '2026-12-27',
+    title: 'Séances à l’allure de ta course',
+    items: [
+      'Pour un semi ou un marathon sur route, le coach programme des blocs à l’allure de ton temps visé.',
+      'Ta montre te guide à cette allure et le débrief juge chaque bloc.',
+    ],
+  },
+  {
     version: '1.130.0',
     date: '2026-12-27',
     title: 'Renfo en option et souplesse avec équilibre',

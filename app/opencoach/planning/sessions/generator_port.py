@@ -79,6 +79,10 @@ class SessionGenerationRequest:
     # Objectif « Partir de zéro » : semaine du bloc marche-course (1 à 8).
     run_walk_week: int | None = None
 
+    # Course sur route préparée (semi, marathon) : allure du jour J.
+    race_pace_seconds_per_km: float | None = None
+    race_distance_km: float | None = None
+
     def __post_init__(
         self,
     ) -> None:

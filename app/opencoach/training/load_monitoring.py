@@ -3,8 +3,11 @@
 Règles pures, sans base ni réseau.
 
 - ACWR = charge aiguë (ATL, 7 jours) / charge chronique (CTL, 42 jours) :
-  de 0,8 à 1,3 la zone où l'on progresse sans trop de risque, au-delà de
-  1,5 la charge monte trop vite (Gabbett 2016).
+  un repère de rythme (0,8 à 1,3 habituel, au-delà de 1,5 hausse rapide,
+  Gabbett 2016), pas un prédicteur de blessure : le lien est contesté
+  (Impellizzeri 2020-2021) et n'apparaît pas chez les coureurs (Nielsen,
+  BJSM 2025). Le vrai garde-fou est la sortie par sortie : jamais plus de
+  15 % au-dessus de la plus longue des 30 derniers jours (planning).
 - Monotonie (Foster 1998) = charge moyenne par jour / écart-type sur
   7 jours : au-delà de 2, les jours se ressemblent trop (pas assez de
   jours faciles) ; contrainte = charge de la semaine × monotonie.
@@ -80,7 +83,7 @@ def assess_load(
     if level == "danger":
         message = (
             "Ta charge des 7 derniers jours monte beaucoup plus vite que ton "
-            "habitude : c'est là que les blessures arrivent. Garde les "
+            "habitude. Si tu sens de la fatigue ou une gêne, garde les "
             "prochains jours faciles."
         )
     elif level == "high":

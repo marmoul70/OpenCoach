@@ -49,6 +49,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
           'Remise en forme : quatre semaines sans séance dure, puis une séance de qualité par semaine, pendant huit semaines.',
           'Partir de zéro : trois sorties de marche-course par semaine, de 8 × (1 min de course + 2 min de marche) jusqu’à 30 minutes de course continue en huit semaines. Sur la montre, la course est guidée en cœur facile et la marche n’a aucune cible : elle ne sonne pas parce que tu marches.',
           'Pendant ces trois objectifs, aucun test de terrain n’est proposé : place d’abord à la régularité.',
+          'Tu passes à l’étape suivante après une semaine faite (au moins deux jours de course). Sinon, la même semaine revient : la refaire n’est pas un échec.',
           'Tu as une course ? « J’ai une course » ouvre Courses : une fois ajoutée, elle passe devant ton objectif.',
         ],
       },

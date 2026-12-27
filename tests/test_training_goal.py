@@ -1,6 +1,6 @@
 """Objectif sans course : choix, semaine suivante, moteur."""
 
-from datetime import date
+from datetime import date, timedelta
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
@@ -275,7 +275,26 @@ def test_semaine_du_bloc_pour_le_moteur():
     assert goal_week_for_planning(db, profile.id, MONDAY) is None
     choose_goal(db, profile.id, "zero", WEDNESDAY)
     assert goal_week_for_planning(db, profile.id, MONDAY) == 1
-    assert goal_week_for_planning(db, profile.id, date(2027, 2, 22)) == 8
+    # Aucune sortie : la semaine 1 est refaite, jamais sautée.
+    assert goal_week_for_planning(db, profile.id, date(2027, 2, 22)) == 1
+    from datetime import datetime
+
+    from opencoach.database.models import Activity
+
+    def run(day, sport="Run"):
+        db.add(Activity(
+            id=uuid4(), athlete_profile_id=profile.id, provider="coros", provider_activity_id=str(uuid4()),
+            name="Sortie", sport_type=sport, start_at=datetime.combine(day, datetime.min.time()).replace(hour=8),
+            moving_time_seconds=1500,
+        ))
+
+    for week in range(3):  # semaines 1 à 3 : deux jours de course
+        run(MONDAY + timedelta(days=7 * week))
+        run(MONDAY + timedelta(days=7 * week + 3))
+    run(MONDAY + timedelta(days=21))  # semaine 4 : un seul jour
+    run(MONDAY + timedelta(days=24), "Vélo")
+    db.commit()
+    assert goal_week_for_planning(db, profile.id, date(2027, 2, 22)) == 4
 
 
 def test_aucun_test_propose_pendant_une_reprise():

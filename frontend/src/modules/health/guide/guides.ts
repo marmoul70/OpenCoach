@@ -132,9 +132,9 @@ export const GUIDES: Record<GuideKey, Guide> = {
       '1 = tu fais pareil que d’habitude. 1,2 = 20 % de plus.',
       'La monotonie dit si tes jours se ressemblent trop (tout à la même intensité, sans vrai repos).',
     ],
-    good: ['Entre 0,8 et 1,3 : tu progresses sans trop de risque.', 'Monotonie sous 2 : tes jours alternent facile et dur.'],
-    watch: ['Au-dessus de 1,5 : tu augmentes trop vite, c’est là que viennent beaucoup de blessures.', 'Sous 0,8 longtemps : tu perds un peu de forme (normal en affûtage ou en pause).'],
-    todo: ['Monte par paliers : le programme ne dépasse jamais 1,3 fois ta moyenne des 4 dernières semaines.', 'Garde de vrais jours faciles entre les séances dures.'],
+    good: ['Entre 0,8 et 1,3 : ton rythme habituel.', 'Monotonie sous 2 : tes jours alternent facile et dur.'],
+    watch: ['Au-dessus de 1,5 : la charge monte vite, écoute ta fatigue et tes gênes.', 'Sous 0,8 longtemps : tu perds un peu de forme (normal en affûtage ou en pause).', 'C’est un repère, pas une prédiction : chez les coureurs, le risque vient surtout d’une sortie bien plus longue que d’habitude, pas de la semaine.'],
+    todo: ['Le programme ne prévoit jamais une sortie plus de 15 % au-dessus de ta plus longue des 30 derniers jours.', 'Garde de vrais jours faciles entre les séances dures.'],
   },
   form_projection: {
     title: 'Ta forme le jour J',

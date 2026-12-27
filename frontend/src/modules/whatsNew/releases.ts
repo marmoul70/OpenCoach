@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.129.2',
+    date: '2026-12-27',
+    title: 'Des sorties qui ne s’allongent pas trop vite',
+    items: [
+      'Aucune sortie prévue ne dépasse de plus de 15 % ta plus longue du mois.',
+      'Reprise et marche-course : on passe à l’étape suivante après une semaine faite.',
+    ],
+  },
+  {
     version: '1.129.1',
     date: '2026-12-27',
     title: 'Marche-course et changement d’objectif',

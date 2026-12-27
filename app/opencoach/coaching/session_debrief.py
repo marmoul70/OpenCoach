@@ -14,7 +14,7 @@ from datetime import date, timedelta
 from statistics import median
 
 from opencoach.coaching.training_effect import EffectReview
-from opencoach.coaching.coach_reading import FormFacts, RaceDemand, form_reading, race_reading
+from opencoach.coaching.coach_reading import FormFacts, PlannedPeak, RaceDemand, form_reading, race_reading
 from opencoach.coaching.endurance import EnduranceOuting, compare_outing, usual_drift
 from opencoach.coaching.repetition_paces import RepetitionReview
 from opencoach.coaching.session_coach_note import NoteFacts, build_coach_note, longest_recent_run_minutes
@@ -125,8 +125,13 @@ class DebriefContext:
     race_day: date | None = None
     race_distance_km: float | None = None
     race_elevation_gain_m: float | None = None
-    # Temps visé, sinon estimé par le coach.
+    # Temps visé par l'athlète.
     race_minutes: float | None = None
+    # Durée estimée d'après l'historique, et objectif principal ou non.
+    race_expected_minutes: float | None = None
+    race_primary: bool = True
+    # Sortie longue la plus longue prévue par le programme avant la course.
+    race_planned_peak: PlannedPeak | None = None
     # Prochaine sortie longue prévue.
     next_long_day: date | None = None
     next_long_minutes: int | None = None
@@ -292,6 +297,9 @@ def _race(session, activity, context: DebriefContext, climb: float | None):
             distance_km=context.race_distance_km,
             elevation_gain_m=context.race_elevation_gain_m,
             minutes=context.race_minutes,
+            expected_minutes=context.race_expected_minutes,
+            primary=context.race_primary,
+            planned_peak=context.race_planned_peak,
         ),
         today=session.date,
         minutes=minutes,

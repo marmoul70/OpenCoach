@@ -2080,6 +2080,16 @@ bash ./scripts/maintenance/shellcheck.sh
    (`trend_reading` : temps de course par semaine, médiane des semaines d'avant, semaine allégée voulue, plus longue sortie qui s'allonge) et
    « Face à ta course » (`trend`, `race_gap` de `/api/coach/weekly-review`, `_running_history` dans `services/weekly_review.py`), calculés à la lecture.
 
+265. ✅ Raisonnement du coach relu sur les vraies données (version 1.135.1). **Une seule sortie longue « pic »** : le débrief, le bilan de la
+   semaine et « Le mot du coach » lisent le pic **réellement prévu** par la trajectoire (`api/coaching/long_run_plan.py`
+   `planned_long_run_peaks`, plus longue `long_run_target_minutes` avant chaque course, `PlannedPeak` dans `coach_reading.py`, passé par la
+   validation, `/weekly-review` et `/outlook`) ; avant, deux formules différentes annonçaient 3 h 20 (semaine du 11) et 3 h 15–3 h 45 (le 16)
+   alors que le programme, plafonné par le délai, prévoyait 2 h 55. Sans trajectoire : aucune durée annoncée. Pic prévu ≥ 15 min sous l'idéal du
+   moteur (`peak_long_run_minutes`) = le coach dit que le délai l'oblige à viser moins. « Le mot du coach » compare la sortie longue à la plus
+   longue **réellement courue** la semaine d'avant (`_longest_run`), plus à la durée prévue. **Note du jour** : la charge (CTL, ATL) est celle de
+   la veille au soir (`ReadinessService._load_entering_day`) ; la montre met la charge du jour à jour après la séance, le soir d'une sortie
+   longue la forme passait de −5 à −24 « critique » (note 80 → 60) à cause de la séance même.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

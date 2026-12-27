@@ -148,7 +148,7 @@ def test_note_de_construction_reprise():
 
 
 def test_sur_quatre_semaines_et_face_a_la_course():
-    from opencoach.coaching.coach_reading import WeekVolume
+    from opencoach.coaching.coach_reading import PlannedPeak, WeekVolume
 
     weeks = tuple(
         WeekVolume(MONDAY - timedelta(days=7 * (3 - i)), m, longest)
@@ -157,11 +157,15 @@ def test_sur_quatre_semaines_et_face_a_la_course():
     review = build_weekly_review(_inputs(
         weeks=weeks,
         longest_recent_minutes=120,
-        race=NextRace("Trail test", date(2030, 4, 20), 40.0, 1500.0, 330),
+        race=NextRace(
+            "Trail test", date(2030, 4, 20), 40.0, 1500.0, 330,
+            planned_peak=PlannedPeak(200, date(2030, 3, 25)),
+        ),
     ))
     assert review.trend.startswith("Temps de course, semaine après semaine : 4 h → 4 h 20 → 4 h 30 → 4 h 40.")
     assert "Trail test (40 km, 1\u202f500 m D+, 5 h 30 visées), J-41" in review.race_gap
-    assert "la tienne fait 2 h pour l'instant. La prochaine, dimanche : 1 h 40." in review.race_gap
+    assert "jusqu'à 3 h 20, la semaine du 25 mars ; la plus longue de tes six dernières semaines fait 2 h." in review.race_gap
+    assert "Prochaine étape, dimanche : 1 h 40." in review.race_gap
 
 
 def test_pas_de_rubriques_sans_historique():

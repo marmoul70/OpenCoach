@@ -11,17 +11,13 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
+from opencoach.coaching.coach_reading import PlannedPeak
 from opencoach.coaching.endurance import (
     LONG_RUN_SECONDS,
     EnduranceSummary,
     long_run_advice,
-)
-from opencoach.planning.readiness.race_readiness import (
-    RaceReadinessGoal,
-    peak_long_run_minutes,
-    peak_week_start,
 )
 
 
@@ -50,6 +46,8 @@ class OutlookRace:
     elevation_gain_m: float | None
     target_time_minutes: int | None
     expected_minutes: float | None = None
+    # Pic de sortie longue prévu par le programme (None : non annoncé).
+    planned_peak: PlannedPeak | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,7 +117,13 @@ def build_week_outlook(
 ) -> tuple[OutlookItem, ...]:
     items = (
         _key_session(sessions),
-        _long_run(sessions, previous_long_run_minutes, next_race, endurance),
+        _long_run(
+            sessions,
+            previous_long_run_minutes,
+            next_race,
+            endurance,
+            _longest_run(previous_week_activities),
+        ),
         _cross_training(previous_week_activities),
         _missing_data(missing_profile_fields),
     )
@@ -149,11 +153,22 @@ def _key_session(sessions: tuple[OutlookSession, ...]) -> OutlookItem | None:
     )
 
 
+def _longest_run(activities: tuple[OutlookActivity, ...]) -> float | None:
+    """Plus longue sortie à pied de la semaine passée (45 min au moins)."""
+
+    longest = max(
+        (activity.moving_minutes for activity in activities if activity.sport_type in _RUNNING_SPORTS),
+        default=0.0,
+    )
+    return longest if longest >= 45 else None
+
+
 def _long_run(
     sessions: tuple[OutlookSession, ...],
     previous_minutes: int | None,
     race: OutlookRace | None,
     endurance: EnduranceSummary | None,
+    previous_run_minutes: float | None = None,
 ) -> OutlookItem | None:
     long_runs = [s for s in sessions if s.type == "long_endurance"]
     if not long_runs:
@@ -165,7 +180,17 @@ def _long_run(
     )
     if long_run.elevation_gain_m:
         message += f" avec environ {int(long_run.elevation_gain_m)} m de D+"
-    if previous_minutes:
+    if previous_run_minutes:
+        # Comparé à ce qui a vraiment été couru, pas à la durée prévue.
+        delta = long_run.duration_minutes - round(previous_run_minutes)
+        reference = _format_duration(round(previous_run_minutes))
+        if delta >= 5:
+            message += f", {delta} min de plus que ta plus longue de la semaine passée ({reference})"
+        elif delta <= -5:
+            message += f", plus courte que ta plus longue de la semaine passée ({reference})"
+        else:
+            message += f", comme ta plus longue de la semaine passée ({reference})"
+    elif previous_minutes:
         delta = long_run.duration_minutes - previous_minutes
         if delta > 0:
             message += f", {delta} min de plus que la précédente"
@@ -173,25 +198,18 @@ def _long_run(
             message += ", plus courte que la précédente pour assimiler"
     message += "."
 
-    if race is not None and race.distance_km:
-        goal = RaceReadinessGoal(
-            race_id=race.name,
-            name=race.name,
-            race_date=race.date,
-            distance_km=race.distance_km,
-            elevation_gain_m=race.elevation_gain_m,
-            target_time_minutes=race.target_time_minutes,
-            primary=race.priority == "primary",
-            expected_minutes=race.expected_minutes,
-        )
-        peak = int(peak_long_run_minutes(goal))
-        peak_week = peak_week_start(goal)
-        if peak_week >= long_run.date:
+    # Le pic annoncé est celui que le programme a prévu : il ne promet que
+    # ce qui est atteignable. Inconnu, il n'est pas annoncé.
+    planned = race.planned_peak if race is not None else None
+    if planned is not None and planned.week_start >= long_run.date - timedelta(days=6):
+        if planned.minutes > long_run.duration_minutes:
             message += (
                 f" Objectif pour {race.name} : monter progressivement "
-                f"jusqu'à {_format_duration(peak)}, la semaine du "
-                f"{peak_week.day} {_MONTHS[peak_week.month - 1]}."
+                f"jusqu'à {_format_duration(planned.minutes)}, la semaine du "
+                f"{planned.week_start.day} {_MONTHS[planned.week_start.month - 1]}."
             )
+        elif planned.minutes == long_run.duration_minutes:
+            message += f" C'est la plus longue de ta préparation pour {race.name}."
     if endurance is not None and long_run.duration_minutes * 60 >= LONG_RUN_SECONDS:
         message += f" {long_run_advice(endurance)}"
     return OutlookItem(

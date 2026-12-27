@@ -27,6 +27,7 @@ from opencoach.database.models import (
     WeeklyDebriefRecord,
     WeeklyTrainingPlan,
 )
+from opencoach.services.effort_history import race_minutes_estimator
 from opencoach.services.recovery_heart_rate import load_recovery_summary
 from opencoach.services.week_shape import load_week_shape_note
 
@@ -38,6 +39,7 @@ def load_weekly_review(
     athlete_profile_id: UUID,
     *,
     today: date,
+    planned_peaks: dict | None = None,
 ) -> WeeklyReview | None:
     """Bilan de la dernière semaine close ; None s'il n'y en a pas encore."""
 
@@ -90,7 +92,16 @@ def load_weekly_review(
                 db, athlete_profile_id, week_start + timedelta(days=7), week_end + timedelta(days=7)
             ),
             race=(
-                NextRace(race.name, race.date, race.distance_km, race.elevation_gain_m, race.target_time_minutes)
+                NextRace(
+                    race.name,
+                    race.date,
+                    race.distance_km,
+                    race.elevation_gain_m,
+                    race.target_time_minutes,
+                    expected_minutes=_expected_minutes(db, athlete_profile_id, race, today),
+                    primary=str(race.priority) == "primary",
+                    planned_peak=(planned_peaks or {}).get((race.name, race.date)),
+                )
                 if race is not None
                 else None
             ),
@@ -230,3 +241,15 @@ def session_tags(session_type: str, analysis: SessionExecutionAnalysis | None) -
     if analysis.goal_type == "intervals" and analysis.overall_status != "compliant":
         tags.append("reps_off")
     return tuple(tags)
+
+
+def _expected_minutes(db: Session, athlete_profile_id: UUID, race, today: date) -> float | None:
+    """Durée attendue de la course d'après l'historique (sans temps visé)."""
+
+    if race.target_time_minutes:
+        return None
+    try:
+        return race_minutes_estimator(db, athlete_profile_id=athlete_profile_id, today=today)(race)
+    except Exception:  # noqa: BLE001 - une estimation manquante ne bloque pas le bilan
+        logger.exception("Durée estimée de la course indisponible.")
+        return None

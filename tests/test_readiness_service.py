@@ -745,6 +745,8 @@ def test_readiness_service_builds_baseline_before_latest_imported_date() -> None
 
     assert repository.list_range_calls == [
         (profile_id, date(2026, 8, 17), date(2026, 8, 17), None),
+        # Charge de la veille au soir : la journée commence avec elle.
+        (profile_id, date(2026, 8, 16), date(2026, 8, 16), None),
         (
             profile_id,
             date(2026, 8, 3),
@@ -900,3 +902,25 @@ def test_low_week_is_seen_even_after_a_good_night() -> None:
 
     hrv = next(signal for signal in result.readiness.signals if signal.metric == "hrv")
     assert hrv.level in {"warning", "critical"}
+
+
+def test_training_load_is_judged_as_the_day_began_not_after_today_session():
+    """Le soir d'une sortie longue, la forme du jour paraît très basse à cause de
+    la séance elle-même : la note part de la charge de la veille au soir."""
+
+    after_long_run = WellnessDay(
+        provider="intervals",
+        date=TARGET_DATE,
+        fitness_ctl=40.0,
+        fatigue_atl=64.0,
+        hrv=50.0,
+        resting_hr=46,
+        sleep_seconds=27000,
+        sleep_score=80.0,
+    )
+    repository = FakeWellnessRepository(current=after_long_run, history=create_history())
+    result = create_service(repository).calculate(uuid4(), TARGET_DATE)
+
+    load = next(signal for signal in result.readiness.signals if signal.metric == "training_load")
+    assert load.level == "normal"
+    assert load.current_value == 5.0

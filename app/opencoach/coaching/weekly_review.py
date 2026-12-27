@@ -17,7 +17,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from opencoach.coaching.coach_reading import RaceDemand, WeekVolume, race_reading, trend_reading
+from opencoach.coaching.coach_reading import PlannedPeak, RaceDemand, WeekVolume, race_reading, trend_reading
 from opencoach.coaching.session_coach_note import DEMANDING_TYPES, STRENGTH_TYPES, session_label
 
 PHASE_LABELS = {
@@ -62,6 +62,9 @@ class NextRace:
     distance_km: float | None
     elevation_gain_m: float | None
     target_minutes: float | None = None
+    expected_minutes: float | None = None
+    primary: bool = True
+    planned_peak: PlannedPeak | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -163,7 +166,16 @@ def _race_gap(data: WeekInputs, week_end: date) -> str | None:
     this_week = data.weeks[-1]
     following = next((item for item in data.next_sessions if item.type == "long_endurance"), None)
     reading = race_reading(
-        RaceDemand(race.name, race.day, race.distance_km, race.elevation_gain_m, race.target_minutes),
+        RaceDemand(
+            race.name,
+            race.day,
+            race.distance_km,
+            race.elevation_gain_m,
+            race.target_minutes,
+            expected_minutes=race.expected_minutes,
+            primary=race.primary,
+            planned_peak=race.planned_peak,
+        ),
         today=max(week_end, data.today),
         minutes=this_week.longest_minutes,
         longest_minutes=data.longest_recent_minutes,

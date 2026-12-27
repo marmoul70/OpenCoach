@@ -4,15 +4,17 @@ from datetime import date
 
 from opencoach.coaching.coach_reading import (
     FormFacts,
+    PlannedPeak,
     RaceDemand,
     WeekVolume,
     form_reading,
-    peak_long_run_minutes,
     race_reading,
     trend_reading,
 )
 
-RACE = RaceDemand("Course A", date(2030, 3, 10), 42, 1300, 360)
+RACE = RaceDemand(
+    "Course A", date(2030, 3, 10), 42, 1300, 360, planned_peak=PlannedPeak(200, date(2030, 2, 11)),
+)
 
 
 def test_derive_comparee_aux_sorties_longues_d_avant():
@@ -46,10 +48,21 @@ def test_rien_a_comparer_rien_a_dire():
     assert form_reading(FormFacts("aerobic_easy", 45)) is None
 
 
-def test_sortie_longue_a_viser_selon_la_duree_de_course():
-    assert peak_long_run_minutes(360) == 210
-    assert peak_long_run_minutes(180) == 120
-    assert peak_long_run_minutes(900) == 240
+def test_pic_annonce_celui_du_programme_et_delai_court_explique():
+    short = RaceDemand(
+        "Course A", date(2030, 3, 10), 42, 1300, 360, primary=False,
+        planned_peak=PlannedPeak(175, date(2030, 2, 11)),
+    )
+    text = race_reading(short, today=date(2030, 1, 20), minutes=120, longest_minutes=130).text
+    assert "le programme monte ta sortie longue jusqu'à 2 h 55, la semaine du 11 février" in text
+    assert "moins que l'idéal pour cette course (3 h 20)" in text
+
+
+def test_sans_pic_prevu_aucune_duree_annoncee():
+    unknown = RaceDemand("Course A", date(2030, 3, 10), 42, 1300, 360)
+    text = race_reading(unknown, today=date(2030, 1, 20), minutes=120, longest_minutes=130).text
+    assert "la plus longue de tes six dernières semaines fait 2 h 10" in text
+    assert "jusqu'à" not in text and "idéal" not in text
 
 
 def test_ecart_a_la_course_duree_relief_estomac():
@@ -59,8 +72,9 @@ def test_ecart_a_la_course_duree_relief_estomac():
     )
     text = reading.text
     assert "Course A (42 km, 1\u202f300 m D+, 6 h visées), J-49" in text
-    assert "3 h 15 à 3 h 45, au plus tard vers le 17 février ; la tienne fait 2 h 10" in text
-    assert "La prochaine, dimanche : 2 h 25." in text
+    assert "jusqu'à 3 h 20, la semaine du 11 février ; la plus longue de tes six dernières semaines fait 2 h 10" in text
+    assert "Prochaine étape, dimanche : 2 h 25." in text
+    assert "moins que l'idéal pour cette course (3 h 55)" in text
     assert "presque plat (4 m de D+ par km, la course en demande 31)" in text
     assert "mange dès 45 min, 60 g de glucides par heure (objectif course : 80 g/h)" in text
 

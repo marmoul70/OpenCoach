@@ -2057,6 +2057,17 @@ bash ./scripts/maintenance/shellcheck.sh
    footings qui sautent, renfo à la carte suggéré ; rien si la semaine a sa forme habituelle ou si l'athlète l'a réduite. `shape_note` de
    `/api/coach/weeks/{lundi}/progress` (carte `training/plan/WeekShapeNote.tsx` du Plan) et `next_shape_note` du bilan.
 
+263. ✅ Débrief étape par étape (version 1.134.0, demande de l'athlète : « regarder chaque partie, chaque boucle, conforme au programme, la distance,
+   la durée, la FC… comme le ferait un vrai coach ») : `coaching/step_review.py` (règles pures) relit les étapes prévues dans la prescription
+   (`blocks` + `work_structure`, dans l'ordre reçu par la montre : échauffement, répétitions et récupérations, retour au calme) et les compare aux
+   tours de la montre quand ils suivent les étapes (séance envoyée par OpenCoach ; dernière étape arrêtée plus tôt ou plus tard acceptée), sinon
+   à la sortie découpée au temps. Par étape : prévu (durée ou distance, cible) et fait (durée, distance, allure, FC moyenne), verdict conforme,
+   écourté, allongé, trop rapide, trop lent, FC trop haute ; répétitions jugées à l'allure si la montre guidait à l'allure (`pace_guided`), le reste
+   à la FC, **plus doucement n'est jamais une faute** ; sortie continue : kilomètres ou tours au-dessus de la zone nommés (`lap_notes`).
+   `GET /api/training-sessions/{id}/steps` (`api/session_steps.py`), **calculé à la lecture** (rien d'enregistré, vaut pour les séances déjà faites,
+   course à pied seulement), carte « Étape par étape » sous le débrief (`TrainingDetails/StepReview.tsx`, `stepReviewApi.ts`), à la place de
+   « Tes répétitions » quand elle existe, panneau au-delà de 9 étapes.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

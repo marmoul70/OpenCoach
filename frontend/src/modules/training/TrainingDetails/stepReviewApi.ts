@@ -1,0 +1,45 @@
+import { useEffect, useState } from 'react'
+
+export interface StepRow {
+  kind: string
+  label: string
+  planned: string
+  planned_target: string | null
+  done: string
+  heart_rate: string | null
+  pace: string | null
+  verdict: string
+  note: string | null
+}
+
+export interface StepReviewData {
+  source: string
+  summary: string
+  planned_total: string
+  done_total: string
+  notes: string[]
+  rows: StepRow[]
+}
+
+export async function fetchStepReview(sessionId: string): Promise<StepReviewData | null> {
+  const response = await fetch(`/api/training-sessions/${sessionId}/steps`)
+  if (!response.ok) return null
+  const data = (await response.json()) as { review: StepReviewData | null }
+  return data.review
+}
+
+
+/** Charge le débrief étape par étape ; rien tant qu'il n'est pas là. */
+export function useStepReview(sessionId: string | null | undefined): StepReviewData | null {
+  const [review, setReview] = useState<StepReviewData | null>(null)
+  useEffect(() => {
+    let alive = true
+    setReview(null)
+    if (!sessionId) return
+    fetchStepReview(sessionId)
+      .then(value => { if (alive) setReview(value) })
+      .catch(() => { if (alive) setReview(null) })
+    return () => { alive = false }
+  }, [sessionId])
+  return review
+}

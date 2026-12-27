@@ -262,7 +262,7 @@ def _patch_commun(monkeypatch, donnees, notifications, synchros):
     monkeypatch.setattr(
         collecte,
         "_send_final_failure_notification",
-        lambda session, *, user_id: notifications.append(user_id),
+        lambda session, *, user_id, providers=None: notifications.append(user_id),
     )
     monkeypatch.setattr(
         collecte,
@@ -375,3 +375,22 @@ def test_cibles_reunissent_coros_et_intervals(monkeypatch):
     cibles = {c.athlete_profile_id: c.providers for c in collecte.list_health_targets(None)}
 
     assert cibles == {"p1": frozenset({"coros", "intervals"}), "p2": frozenset({"coros"})}
+
+
+def test_alerte_de_la_nuit_sans_coros_ne_parle_pas_de_l_app_coros(monkeypatch):
+    envois = []
+
+    class Service:
+        def __init__(self, session):
+            pass
+
+        def send_system_sync_error(self, **kwargs):
+            envois.append(kwargs)
+            return type("Rapport", (), {"sent": 1})()
+
+    monkeypatch.setattr(collecte, "PushNotificationService", Service)
+    collecte._send_final_failure_notification(None, user_id="u1", providers=frozenset({"intervals"}))
+    collecte._send_final_failure_notification(None, user_id="u1", providers=frozenset({"coros", "intervals"}))
+    assert "COROS" not in envois[0]["body"] and "l'application de ta montre" in envois[0]["body"]
+    assert "l'app COROS" in envois[1]["body"]
+    assert envois[0]["url"] == "/health"

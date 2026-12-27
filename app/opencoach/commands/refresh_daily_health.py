@@ -198,7 +198,10 @@ def _send_final_failure_notification(
     session,
     *,
     user_id,
+    providers=frozenset({"coros"}),
 ) -> None:
+    # Sans COROS, la montre passe par Intervals.icu : ne pas parler de l'app COROS.
+    app = "l'app COROS" if "coros" in providers else "l'application de ta montre"
     report = (
         PushNotificationService(
             session
@@ -210,10 +213,10 @@ def _send_final_failure_notification(
             ),
             body=(
                 "Les mesures de ta nuit (VFC, sommeil) ne sont pas "
-                "arrivées. Ouvre l'app COROS pour synchroniser ta "
-                "montre, puis lance une synchro dans Réglages."
+                f"arrivées. Ouvre {app} pour synchroniser ta "
+                "montre, puis touche « Synchro » dans Forme."
             ),
-            url="/settings",
+            url="/health",
         )
     )
 
@@ -380,6 +383,7 @@ def _refresh_target(
             _send_final_failure_notification(
                 session,
                 user_id=target.user_id,
+                providers=target.providers,
             )
 
         except Exception as exc:

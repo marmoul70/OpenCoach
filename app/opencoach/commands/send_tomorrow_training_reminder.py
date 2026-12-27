@@ -390,6 +390,15 @@ def main() -> int:
 
                 continue
 
+        # Après les envois : la montre et le plan sont-ils d'accord sur les jours à venir ?
+        # Lecture seule chez COROS ; un écart n'est signalé qu'une fois.
+        from opencoach.services.watch_calendar_check import check_and_notify_safely
+
+        for profile in profiles:
+            gaps = check_and_notify_safely(database, profile.id)
+            if gaps:
+                print(f"[AVERTISSEMENT] Montre pas à jour pour {profile.id} : {len(gaps)} écart(s).")
+
         print()
         print("=" * 72)
         print(" BILAN RAPPELS")

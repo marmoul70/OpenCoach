@@ -1897,7 +1897,18 @@ bash ./scripts/maintenance/shellcheck.sh
    (`push_training_session_to_coros`) : même `idInPlan` retrouvé au nouveau jour (déplacée par l'athlète dans l'appli, l'identifiant
    survit, vérifié) = mise à jour ; sinon `createScheduledWorkout` au nouveau jour, nouvel identifiant, `remove_from_watch` dans la réponse,
    message et notification (`_ask_to_remove_old_copy`, type `sync_errors`) « supprime l'ancienne du … dans l'application COROS » (choix de
-   l'athlète). Une séance dont la date COROS diffère n'est jamais « déjà à jour ». `watch_remove` dans `POST .../change`, `SessionChanger`.
+   l'athlète). Une séance dont la date COROS diffère n'est jamais « déjà à jour ». `watch_remove` dans `POST .../change`, `SessionChanger`.247. ✅ Audit « réalité » des synchros (version 1.123.0, demande de l'athlète : comparer OpenCoach à la vraie montre, lecture seule). Calendrier COROS et
+   Intervals.icu comparés au Plan, sorties COROS à la base, notifications réellement parties. **Ta montre et ton plan** : le rappel de 20 h relit ensuite
+   `queryTrainingSchedule` des 7 prochains jours (`integrations/coros/schedule.py` lit le rapport texte, règles pures `coaching/watch_calendar.py` :
+   mauvais jour, séance disparue, durée à 15 min et 15 % près, séance annulée encore sur la montre, ancienne copie de même nom ; une séance pas encore
+   notée comme envoyée n'est jamais signalée), `services/watch_calendar_check.py` prévient une fois par ensemble d'écarts (empreinte dans
+   `config["watch_calendar_check"]` de la connexion COROS, oubliée quand tout est réglé ; type `sync_errors`). **Pour un audit :
+   `python -m opencoach.commands.check_watch_calendar`** (lecture seule, rien d'envoyé). **Nom des sorties COROS** : COROS range le titre (nom de la
+   séance faite ou donné dans l'appli) sous « Location » de `querySportRecords`, son « name » n'est que le sport ; `_activity_title` du mapper lit le
+   titre d'abord, les 177 sorties existantes sont renommées à la synchro suivante depuis les relevés gardés (sauf nom choisi par l'athlète).
+   `querySportRecords` rend 20 sorties par défaut (`limit`) : la synchro en demande 100 par fenêtre de 7 jours. Alerte « Données de la nuit absentes » :
+   l'app COROS n'est citée que si COROS est relié (`providers`), et renvoie vers Forme.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

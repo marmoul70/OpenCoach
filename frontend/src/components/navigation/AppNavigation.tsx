@@ -52,6 +52,7 @@ import {
   GROUPS,
   HELP_LINK,
   SEARCH_ITEM,
+  COACH_IA_ITEM,
   isMenuPage,
   MORE_SHAPE,
   TABS,
@@ -78,6 +79,8 @@ import {
 } from '../../app/routes'
 
 import { CoachIaHeaderButton } from '../../modules/coachIa/CoachIaLauncher'
+import { openCoachIa } from '../../modules/coachIa/openCoachIa'
+import { useCoachIaStatus } from '../../modules/coachIa/useCoachIaStatus'
 import { SearchHeaderButton } from '../../modules/search/SearchHeaderButton'
 import { openSearch } from '../../modules/search/searchApi'
 import { InstallCard } from '../../modules/pwa/InstallCard'
@@ -166,6 +169,7 @@ export function AppNavigation({
     }
   }, [collapsed])
 
+  const coachIa = useCoachIaStatus()
   const notifications =
     useNotificationFeed()
 
@@ -263,6 +267,16 @@ export function AppNavigation({
         </div>
 
         <div className="mx-3 flex shrink-0 flex-col gap-1 border-t border-[var(--oc-nav-divider)] pb-3 pt-2">
+          {coachIa?.installed && (
+            <SidebarItem
+              item={COACH_IA_ITEM}
+              collapsed={collapsed}
+              active={false}
+              onHover={showTooltip}
+              onLeave={hideTooltip}
+              onClick={() => openCoachIa()}
+            />
+          )}
           <SidebarItem
             item={SEARCH_ITEM}
             collapsed={collapsed}

@@ -13,6 +13,7 @@ import {
   HeartPulse,
   LayoutGrid,
   Map as MapIcon,
+  MessageCircle,
   MessageSquareQuote,
   Settings,
   Search,
@@ -54,6 +55,11 @@ export const MORE_SHAPE: DuoShape = { icon: LayoutGrid, fill: 'M3 3h7v7H3zM14 14
 // Dans le panneau du profil.
 export const HELP_LINK: MenuItem = {
   page: 'help', label: 'Documentation', shape: { icon: CircleHelp, fill: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z' },
+}
+
+// En bas du menu sur PC, au-dessus de Rechercher : ouvre la discussion CoachIA (serveur installé avec --ia).
+export const COACH_IA_ITEM: Pick<MenuItem, 'label' | 'shape'> = {
+  label: 'CoachIA', shape: { icon: MessageCircle, fill: 'M12 3a9 9 0 0 0-7.8 13.5L3 21l4.5-1.2A9 9 0 1 0 12 3z' },
 }
 
 // En bas du menu sur PC : ouvre la recherche (Ctrl+K), pas une page.

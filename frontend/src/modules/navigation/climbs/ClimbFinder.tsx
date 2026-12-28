@@ -6,7 +6,7 @@
  */
 
 import { ArrowLeft, ChevronRight, Globe, House, MapPin, Mountain } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { CardWatermark } from '../../../components/ui/CardWatermark'
 import { PagePanel } from '../../../components/ui/DetailPanel'
@@ -81,6 +81,8 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
+  const [detail, setDetail] = useState(false)
+  const mapArea = useRef<HTMLDivElement | null>(null)
   const [opening, setOpening] = useState(false)
 
   // Départ rempli d'office avec le domicile, tant que l'athlète n'en a pas choisi un autre.
@@ -128,6 +130,7 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
       })
       setResult({ ...found, form })
       setSelected(null)
+      setDetail(false)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Réessaie dans un instant.')
     } finally {
@@ -146,6 +149,12 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
     } finally {
       setOpening(false)
     }
+  }
+
+  /** Une côte choisie dans la liste se surligne sur la carte, qui reste utilisable. */
+  function pick(index: number) {
+    setSelected(index)
+    mapArea.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const zones = useMemo(() => {
@@ -286,13 +295,33 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
           </div>
 
           {result.climbs.length > 0 && (
-            <ClimbMap center={result.form.start.position} radius={result.form.radius} climbs={result.climbs} selected={selected} onSelect={setSelected} />
+            <div ref={mapArea} className="scroll-mt-20 space-y-2">
+              <ClimbMap center={result.form.start.position} radius={result.form.radius} climbs={result.climbs} selected={selected} onSelect={setSelected} />
+              {climb && (
+                <div className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[var(--oc-accent)] bg-[var(--oc-surface)] p-4" aria-live="polite">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white" style={{ background: gradeColor(climb.avg_grade) }} aria-hidden="true">
+                    <Mountain className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-bold text-[var(--oc-text)]">{climbTitle(climb, result.form.downhill)}</span>
+                    <span className="block text-[14px] tabular-nums text-[var(--oc-text)]">{climbFigures(climb, result.form.downhill)}</span>
+                    <span className="block text-[13px] text-[var(--oc-muted)]">À {distanceText(climb.distance_m)} · {climbSource(climb)}</span>
+                  </span>
+                  <span className="flex w-full gap-2 sm:w-auto">
+                    <button type="button" onClick={() => setDetail(true)} className={`${OUTLINE} flex-1 sm:flex-none`}>Voir le détail</button>
+                    <button type="button" disabled={opening} onClick={() => void goThere(climb)} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-50 sm:flex-none">
+                      {opening ? 'Préparation…' : 'M’y emmener'}
+                    </button>
+                  </span>
+                </div>
+              )}
+            </div>
           )}
 
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 md:grid-cols-2">
             {result.climbs.map((item, index) => (
               <li key={`${item.points[0][0]}-${item.points[0][1]}-${index}`}>
-                <button type="button" onClick={() => setSelected(index)} className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left transition hover:border-[var(--oc-border-strong)]">
+                <button type="button" aria-pressed={selected === index} onClick={() => pick(index)} className={`flex w-full items-center gap-3 rounded-[14px] border bg-[var(--oc-surface)] p-4 text-left transition ${selected === index ? 'border-[var(--oc-accent)]' : 'border-[var(--oc-border)] hover:border-[var(--oc-border-strong)]'}`}>
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white" style={{ background: gradeColor(item.avg_grade) }} aria-hidden="true">
                     <Mountain className="h-5 w-5" />
                   </span>
@@ -315,8 +344,8 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
         </section>
       )}
 
-      {climb && result && (
-        <PagePanel title={climbTitle(climb, result.form.downhill)} eyebrow={climbSource(climb)} onClose={() => setSelected(null)}>
+      {climb && result && detail && (
+        <PagePanel title={climbTitle(climb, result.form.downhill)} eyebrow={climbSource(climb)} onClose={() => setDetail(false)}>
           <div className="space-y-4">
             <ClimbProfile climb={climb} downhill={result.form.downhill} />
             <dl className="grid grid-cols-2 gap-3 text-[14px]">

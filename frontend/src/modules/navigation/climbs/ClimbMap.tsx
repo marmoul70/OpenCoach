@@ -27,7 +27,8 @@ export function ClimbMap({ center, radius, climbs, selected, onSelect }: {
 
   useEffect(() => {
     if (!container.current) return
-    const instance = L.map(container.current, { scrollWheelZoom: false })
+    // Carte d'exploration : la molette zoome, comme dans l'éditeur.
+    const instance = L.map(container.current)
     // Cadre du rayon calculé sans la carte : un cercle n'a de limites qu'une fois la vue posée.
     instance.fitBounds(L.latLng(center).toBounds(radius * 2), { padding: [8, 8] })
     L.circle(center, { radius, color: '#475569', weight: 2, opacity: 0.8, dashArray: '6 8', fill: false, interactive: false }).addTo(instance)

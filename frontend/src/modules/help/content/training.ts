@@ -181,7 +181,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Trouver où courir',
         steps: [
           'Touche « Options », puis « Proposer un parcours » : la distance et le dénivelé de la séance sont déjà remplis.',
-          'Pour une séance de côte ou de descente, « Options », puis « Trouver une pente » : la pente de la séance et la longueur d’une répétition sont déjà remplies.',
+          'Pour une séance de côte ou de descente, la carte « Ta pente » donne la pente et la longueur d’une répétition ; son bouton « Trouver une pente » (aussi dans « Options ») les reprend, tu n’as plus qu’à choisir le lieu.',
         ],
       },
       {
@@ -499,10 +499,10 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Trouver une pente',
         steps: [
-          'Touche « Trouver une pente » (sur téléphone : dans « Nouveau parcours »), ou depuis une séance de côte : « Options », puis « Trouver une pente ».',
+          'Touche « Trouver une pente » (sur téléphone : dans « Nouveau parcours »), ou depuis une séance de côte : le bouton « Trouver une pente » de la carte « Ta pente » (ou « Options », puis « Trouver une pente ») ; la pente et la longueur sont déjà remplies, il reste à choisir le lieu.',
           'Choisis le départ, le sens (montée ou descente), la pente (Douce 3 à 6 %, Côte 6 à 10 %, Raide 10 à 15 %, Très raide au-delà), le rayon et la longueur minimale, puis touche « Chercher une montée ».',
           'Les montées passées dans tes sorties arrivent en premier, avec le nombre de fois où tu les as courues. Si elles sont moins de trois, la carte en ligne complète la liste.',
-          'Touche une montée pour voir son profil, puis « M’y emmener » : un parcours de ton départ jusqu’en haut s’ouvre dans l’éditeur, à retoucher et enregistrer.',
+          'Touche une montée : elle se surligne sur la carte, qui reste libre pour zoomer. « Voir le détail » montre son profil, « M’y emmener » ouvre un parcours de ton départ jusqu’en haut dans l’éditeur, à retoucher et enregistrer.',
         ],
       },
       {

@@ -48,6 +48,8 @@ import { readinessTiles } from './readinessTiles'
 import { NormBar } from '../../components/charts/NormBar'
 import { RingGauge } from '../../components/charts/RingGauge'
 
+import { SportWatermark } from '../../components/ui/SportWatermark'
+
 import {
   CardWatermark,
   type WatermarkRhythm,
@@ -493,7 +495,7 @@ export function TodaySessionCard({
     STATUS_CHIPS[main.status] ?? STATUS_CHIPS.planned
 
   return (
-    <Panel ariaLabel="Séance du jour">
+    <Panel ariaLabel="Séance du jour" watermark={<SportWatermark session={main} />}>
       <div className="flex items-center justify-between gap-3">
         <Kicker>Séance du jour</Kicker>
         <span className={`rounded-full px-2.5 py-1 text-[13px] font-semibold ${chip.className}`}>

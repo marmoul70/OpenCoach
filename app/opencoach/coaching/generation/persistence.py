@@ -27,7 +27,13 @@ from opencoach.planning.sessions.prescription.integrity import (
 from .mapper import (
     generated_session_to_training_session,
 )
-from opencoach.planning.sessions.athlete_swap import MOVE_MARKER, is_athlete_move, is_athlete_swap
+from opencoach.planning.sessions.athlete_swap import (
+    MOVE_MARKER,
+    is_athlete_move,
+    is_athlete_swap,
+    is_athlete_warmup,
+    with_athlete_warmup,
+)
 
 from .models import (
     GeneratedTrainingWeek,
@@ -278,10 +284,19 @@ class WeeklyTrainingPersistenceService:
                 week.sessions, generated, existing.date
             )
             keep_date_only = redo_move and not release_move
-            if (
-                existing is not None
-                and not redo_move
-                and (is_athlete_swap(existing) or is_athlete_move(existing))
+            # Échauffement allongé et validé par l'athlète (séance de côte) : la
+            # séance est gardée telle quelle ; refaite à sa demande (« Pas le
+            # temps »), elle est recalculée mais garde l'échauffement validé.
+            redo_warmup = (
+                redo
+                and existing is not None
+                and is_athlete_warmup(existing)
+                and not is_athlete_swap(existing)
+            )
+            if existing is not None and (
+                is_athlete_swap(existing)
+                or (is_athlete_move(existing) and not redo_move)
+                or (is_athlete_warmup(existing) and not redo_warmup)
             ):
                 persisted.append(existing)
                 continue
@@ -300,6 +315,8 @@ class WeeklyTrainingPersistenceService:
 
             if keep_date_only:
                 mapped = _at_athlete_date(mapped, existing)
+            if redo_warmup:
+                mapped = with_athlete_warmup(mapped, existing)
 
             if existing is None and not redo and _duplicates_athlete_move(
                 mapped,
@@ -518,7 +535,7 @@ def _remove_obsolete_generated_sessions(
 
         if session.planning_key is None:
             continue
-        if is_athlete_move(session) and not reduced_week:
+        if (is_athlete_move(session) or is_athlete_warmup(session)) and not reduced_week:
             continue
 
         if session.status != "planned":

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 
 import type { ReviewPoint, WeeklyReview } from './weeklyReviewApi'
 import { AskCoachIa } from '../../coachIa/AskCoachIa'
+import { localDay } from '../../../core/checkin/offlineQueue'
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
 
@@ -18,11 +19,20 @@ function formatWeek(start: string, end: string): string {
 }
 
 
-function ReviewHero({ review }: { review: WeeklyReview }) {
+/**
+ * Titre court d'Aujourd'hui : « la semaine dernière » dès le lundi ; le dimanche soir,
+ * la semaine dont on fait le bilan est encore la tienne.
+ */
+export function teaserTitle(review: WeeklyReview, today: string = localDay()): string {
+  return today > review.weekEnd ? 'BILAN DE LA SEMAINE DERNIÈRE' : 'BILAN DE TA SEMAINE'
+}
+
+
+function ReviewHero({ review, title }: { review: WeeklyReview, title?: string }) {
   return (
     <>
       <p className="text-[13px] font-semibold tracking-wide text-[#a9b6d6]">
-        BILAN DE LA SEMAINE · {formatWeek(review.weekStart, review.weekEnd).toUpperCase()}
+        {title ?? `BILAN DE LA SEMAINE · ${formatWeek(review.weekStart, review.weekEnd).toUpperCase()}`}
       </p>
       <p className="mt-2 break-words text-[18px] font-bold leading-snug">{review.headline}</p>
       <p className="mt-1 text-[14px] leading-5 text-[#d5dcef]">{review.summary}</p>
@@ -44,7 +54,7 @@ function ReviewHero({ review }: { review: WeeklyReview }) {
 export function WeeklyReviewTeaser({ review, onOpen }: { review: WeeklyReview, onOpen: () => void }) {
   return (
     <button type="button" onClick={onOpen} className="block w-full rounded-[14px] bg-[#141a2b] p-4 text-left text-white">
-      <ReviewHero review={review} />
+      <ReviewHero review={review} title={teaserTitle(review)} />
       <span className="mt-3 flex items-center gap-1 text-[13px] font-semibold text-[#a9bcff]">
         Lire le bilan <ChevronRight size={15} aria-hidden="true" />
       </span>

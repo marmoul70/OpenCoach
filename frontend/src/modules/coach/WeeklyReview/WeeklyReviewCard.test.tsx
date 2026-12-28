@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { WeeklyReviewCard, WeeklyReviewTeaser } from './WeeklyReviewCard'
+import { teaserTitle, WeeklyReviewCard, WeeklyReviewTeaser } from './WeeklyReviewCard'
 import { toWeeklyReview } from './weeklyReviewApi'
 
 const review = toWeeklyReview({
@@ -37,5 +37,10 @@ describe('WeeklyReviewCard', () => {
     render(<WeeklyReviewTeaser review={review} onOpen={onOpen} />)
     fireEvent.click(screen.getByText('Lire le bilan'))
     expect(onOpen).toHaveBeenCalled()
+  })
+
+  it('Aujourd’hui dit « la semaine dernière » dès le lundi', () => {
+    expect(teaserTitle(review, '2030-03-10')).toBe('BILAN DE TA SEMAINE')
+    expect(teaserTitle(review, '2030-03-11')).toBe('BILAN DE LA SEMAINE DERNIÈRE')
   })
 })

@@ -2139,6 +2139,17 @@ bash ./scripts/maintenance/shellcheck.sh
    `POST /api/climbs/session/{id}/warmup` (`extend_warmup` : bloc d'échauffement et durée de la séance, `prescription.warmup_extended`, jamais
    plus court ; renvoyée à COROS si elle y est, mise à jour sur Intervals.icu si déjà envoyée), puis le parcours est refait.
 
+268. ✅ Choix gardés et séance du jour (version 1.140.0, demandes de l'athlète). **Échauffement allongé par l'athlète** (point 267, bouton de la
+   séance sur une côte) : repère `warmup_extended` (`WARMUP_MARKER` de `planning/sessions/athlete_swap.py`) traité comme un choix de l'athlète
+   dans `coaching/generation/persistence.py` : séance gardée telle quelle quand la semaine est refaite (course, absence, arrêt…), jamais retirée
+   comme obsolète ; refaite à sa demande (« Pas le temps de tout faire ? », `VOLUME_CHANGE`), elle est recalculée mais garde l'échauffement validé
+   (`with_athlete_warmup`, durée augmentée d'autant ; une semaine réduite peut encore la retirer). **Filigrane du sport** sur la carte
+   « Séance du jour » d'Aujourd'hui (style C « double trait » de la maquette « OpenCoach — filigrane de la séance du jour », choisi par
+   l'athlète) : `components/ui/SportWatermark.tsx` (icône de `SPORT_ICONS`, famille par `watermarkFamily` : renfo et autres séances sans cardio
+   = haltère), trait de 1,5 px à la vraie taille (`size` + `absoluteStrokeWidth`), écho décalé, règles `.oc-sport-watermark` dans `index.css`.
+   Bilan sur Aujourd'hui : « Bilan de la semaine dernière » dès le lundi, « Bilan de ta semaine » le dimanche soir (`teaserTitle`) ; la page du
+   coach garde les dates.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

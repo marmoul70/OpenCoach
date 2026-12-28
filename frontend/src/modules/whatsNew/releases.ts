@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.140.0',
+    date: '2026-12-28',
+    title: 'Une séance du jour plus jolie',
+    items: [
+      'La carte de la séance du jour porte en fond le dessin de son sport, et le bilan dit « la semaine dernière ».',
+      'Un échauffement que tu as allongé pour rejoindre une côte ne bouge plus quand ta semaine est refaite.',
+    ],
+  },
+  {
     version: '1.139.0',
     date: '2026-12-28',
     title: 'Un aller et un retour à la bonne durée',

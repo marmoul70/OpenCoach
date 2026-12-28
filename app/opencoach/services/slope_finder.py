@@ -25,6 +25,7 @@ from opencoach.database.models import Activity, ActivityStream, AthleteProfile, 
 from opencoach.database.repositories.activity_dedup import deduplicate_activities
 from opencoach.integrations import overpass, route_planner
 from opencoach.planning import slope_finder as rules
+from opencoach.planning.sessions.athlete_swap import WARMUP_MARKER
 from opencoach.planning.race_course import haversine_m
 from opencoach.services.climb_profile import load_climb_profile
 from opencoach.services.route_passages import _boxes
@@ -525,9 +526,10 @@ def extend_warmup(db: Session, athlete_profile_id: UUID, session_id: UUID, minut
         raise ValueError(f"Choisis un échauffement de {current + 1} à {MAX_WARMUP_MINUTES} min.")
     warmup["duration_minutes"] = minutes
     prescription["blocks"] = blocks
-    extended = dict(prescription.get("warmup_extended") or {"from": current})
+    # Repère d'un choix de l'athlète : gardé quand la semaine est refaite (planning/sessions/athlete_swap.py).
+    extended = dict(prescription.get(WARMUP_MARKER) or {"from": current})
     extended["to"] = minutes
-    prescription["warmup_extended"] = extended
+    prescription[WARMUP_MARKER] = extended
     row.prescription = prescription
     row.duration_minutes = (row.duration_minutes or 0) + minutes - current
     db.commit()

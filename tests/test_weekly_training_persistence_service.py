@@ -822,3 +822,63 @@ def test_volume_change_adopts_a_moved_session_whose_slot_changed() -> None:
     [saved] = repository.sessions
     assert saved.id == existing.id
     assert saved.planning_key != "2027-07-05:ancien-creneau"
+
+
+def _warmup_prescription(warmup=20, extended=None):
+    prescription = {
+        "version": 2,
+        "blocks": [
+            {"phase": "warmup", "duration_minutes": warmup},
+            {"phase": "main", "duration_minutes": 30},
+        ],
+    }
+    if extended:
+        prescription["warmup_extended"] = extended
+    return prescription
+
+
+def test_warmup_extended_by_athlete_is_kept_on_regeneration() -> None:
+    existing = create_existing_session(status="planned")
+    existing.prescription = _warmup_prescription(35, {"from": 20, "to": 35})
+
+    repository = _persist(existing)
+
+    [saved] = repository.sessions
+    assert saved.id == existing.id
+    assert saved.title == "Ancienne séance"
+    assert saved.prescription["warmup_extended"] == {"from": 20, "to": 35}
+
+
+def test_warmup_extended_survives_a_reduced_week() -> None:
+    from opencoach.coaching.generation.persistence import _remove_obsolete_generated_sessions
+
+    existing = create_existing_session(status="planned")
+    existing.prescription = _warmup_prescription(35, {"from": 20, "to": 35})
+    repository = FakeTrainingSessionRepository((existing,))
+    _remove_obsolete_generated_sessions(
+        repository=repository,
+        athlete_profile_id=uuid4(),
+        existing_sessions=[existing],
+        generated_planning_keys=set(),
+        reduced_week=False,
+    )
+    assert len(repository.sessions) == 1
+
+
+def test_athlete_warmup_put_back_on_a_recomputed_session() -> None:
+    from dataclasses import replace
+
+    from opencoach.planning.sessions.athlete_swap import with_athlete_warmup
+
+    existing = create_existing_session(status="planned")
+    existing.prescription = _warmup_prescription(35, {"from": 20, "to": 35})
+    fresh = replace(create_existing_session(), title="Nouvelle", duration_minutes=50, prescription=_warmup_prescription(20))
+
+    kept = with_athlete_warmup(fresh, existing)
+
+    assert kept.prescription["blocks"][0]["duration_minutes"] == 35
+    assert kept.duration_minutes == 65
+    assert kept.prescription["warmup_extended"]["to"] == 35
+    # Nouvel échauffement déjà assez long : rien ne change.
+    longer = replace(fresh, prescription=_warmup_prescription(40))
+    assert with_athlete_warmup(longer, existing) is longer

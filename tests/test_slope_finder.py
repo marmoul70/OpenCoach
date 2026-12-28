@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 from opencoach.integrations.overpass import parse_ways
 from opencoach.planning import slope_finder as rules
+from opencoach.planning.race_course import haversine_m
 from opencoach.training.climb_profile import generic_factor
 
 # Une rue fictive vers le nord : 1 degré de latitude ≈ 111 km.
@@ -159,7 +160,7 @@ def _estimate(meters=1250, work=480.0, back=420, recovery=180.0):
 def test_seance_sur_la_cote_aller_repetitions_retour():
     plan = rules.workout_plan(
         climb_m=850, approach_m=1650, back_m=1650, repetitions=2, estimate=_estimate(),
-        warmup_seconds=1200, after_seconds=1860, planned_seconds=4200, vma_kmh=15, downhill=False,
+        warmup_seconds=1200, after_seconds=1860, planned_seconds=4200, easy_speed=15 * 0.65 / 3.6, downhill=False,
     )
     assert plan.rep_m == 850
     assert plan.work_seconds == 480
@@ -175,12 +176,14 @@ def test_seance_sur_la_cote_aller_repetitions_retour():
 def test_cote_tout_pres_et_plus_longue_que_la_repetition():
     plan = rules.workout_plan(
         climb_m=2000, approach_m=3500, back_m=3500, repetitions=3, estimate=_estimate(),
-        warmup_seconds=1200, after_seconds=600, planned_seconds=4200, vma_kmh=15, downhill=False,
+        warmup_seconds=1200, after_seconds=600, planned_seconds=4200, easy_speed=15 * 0.65 / 3.6, downhill=False,
     )
     assert plan.rep_m == 1250
     text = " ".join(plan.notes)
     assert "Chaque répétition s'arrête vers 1250 m" in text
-    assert "sert d'échauffement" in text
+    # 3,5 km à 9,75 km/h : 21 min 30 pour 20 min d'échauffement ; avec la marge de 12,5 % → 25 min.
+    assert plan.warmup_needed_minutes == 25
+    assert "allonge l'échauffement à 25 min" in text
     assert "dure plus que la fin de séance prévue" in text
 
 
@@ -209,9 +212,67 @@ def test_parcours_complet_part_et_revient_au_lieu_choisi(monkeypatch):
         ]},
     )
     start = (_LAT - 0.01, _LON)
+    monkeypatch.setattr(service, "_router", lambda start: None)
     result = service.session_workout(None, None, session, start, _track([(8, 600)]), "Côte test")
     draft, plan = result["draft"], result["plan"]
     assert draft["anchors"][0] == list(start) and draft["anchors"][-1] == list(start)
     assert len(draft["legs"]) == len(draft["anchors"]) - 1 == 2 + 2 * 2
     assert plan["after_seconds"] == 31 * 60
     assert service.session_workout(None, None, SimpleNamespace(type="threshold"), start, _track([(8, 600)]), "x") is None
+
+
+
+def test_echauffement_suffisant_rien_a_allonger():
+    assert rules.needed_warmup_minutes(17 * 60, 20 * 60) is None
+    assert rules.needed_warmup_minutes(19 * 60, 20 * 60) == 22
+    assert rules.needed_warmup_minutes(19 * 60, None) is None
+
+
+def test_detour_de_part_et_d_autre():
+    a, b = (_LAT, _LON), (_LAT + 0.01, _LON)
+    left = rules.detour_via(a, b, 3000, side=1)
+    right = rules.detour_via(a, b, 3000, side=-1)
+    # A→B vers le nord : à gauche = à l'ouest, à droite = à l'est.
+    assert left[1] < _LON < right[1]
+    via_sum = haversine_m(*a, *left) + haversine_m(*left, *b)
+    assert abs(via_sum - 3000) < 30
+
+
+def test_detour_vise_court_pour_arriver_avant_la_fin():
+    assert rules.detour_fits(2850, 3250)
+    assert not rules.detour_fits(3250, 3250)
+    # Trop long compte double : 10 % de trop pèse plus que 10 % de moins.
+    assert rules.detour_score(3250 * 0.975, 3250) > rules.detour_score(3250 * 0.775, 3250)
+
+
+def test_detour_choisi_ou_chemin_direct(monkeypatch):
+    from opencoach.services import slope_finder as service
+
+    class Router:
+        """Faux calcul d'itinéraire : tout droit par le point de passage."""
+
+        local = True
+
+        def __call__(self, positions):
+            a, via, b = positions
+            return SimpleNamespace(points=[(*a, 300.0), (*via, 310.0), (*b, 320.0)])
+
+    a, b = (_LAT, _LON), (_LAT + 0.009, _LON)  # ~1 km
+    direct = [(*a, 300.0), (*b, 320.0)]
+    easy = 9.75 / 3.6
+    legs = service._detoured(Router(), a, b, direct, 20 * 60 * easy, side=1, easy=easy)
+    assert len(legs) == 2
+    assert 0.82 * 3250 <= rules.track_length(legs[0]) + rules.track_length(legs[1]) <= 0.95 * 3250
+    # Chemin direct déjà assez long : pas de détour.
+    assert service._detoured(Router(), a, b, direct, 1000, side=1, easy=easy) == [direct]
+    # Sans calcul d'itinéraire : chemin direct.
+    assert service._detoured(None, a, b, direct, 20 * 60 * easy, side=1, easy=easy) == [direct]
+
+
+def test_cote_trop_loin_pour_un_echauffement():
+    plan = rules.workout_plan(
+        climb_m=900, approach_m=12000, back_m=12000, repetitions=2, estimate=_estimate(),
+        warmup_seconds=1200, after_seconds=1860, planned_seconds=4200, easy_speed=15 * 0.65 / 3.6, downhill=False,
+    )
+    assert plan.warmup_needed_minutes is None
+    assert "trop loin pour un échauffement" in " ".join(plan.notes)

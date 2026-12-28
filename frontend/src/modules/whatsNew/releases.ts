@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.139.0',
+    date: '2026-12-28',
+    title: 'Un aller et un retour à la bonne durée',
+    items: [
+      'Ta séance sur une côte : l’aller fait un détour pour durer ton échauffement, avec un peu de marge pour arriver avant la première répétition ; le retour prend un autre chemin.',
+      'Côte trop loin ? Un bouton allonge l’échauffement de la séance (ta montre suit), puis le parcours est refait.',
+    ],
+  },
+  {
     version: '1.138.0',
     date: '2026-12-28',
     title: 'Ta séance de côte, du départ au retour',

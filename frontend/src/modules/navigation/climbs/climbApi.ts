@@ -115,6 +115,12 @@ export interface WorkoutPlan {
   notes: string[]
   /** Pas d'itinéraire trouvé : trajets en ligne droite, à retoucher. */
   straight: boolean
+  /** L'aller ou le retour fait un détour pour durer le temps prévu. */
+  approach_detour: boolean
+  back_detour: boolean
+  warmup_minutes: number | null
+  /** Côte trop loin pour l'échauffement prévu : échauffement à proposer. */
+  warmup_needed_minutes: number | null
 }
 
 export interface ClimbWorkout {
@@ -128,5 +134,20 @@ export function climbWorkout(sessionId: string, start: Position, climb: Climb, n
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ session_id: sessionId, start, points: climb.points, name, climb_length_m: climb.length_m }),
+  })
+}
+
+export interface WarmupChange {
+  warmup_minutes: number
+  duration_minutes: number
+  watch_message: string | null
+}
+
+/** Allonge l'échauffement de la séance (choix de l'athlète) ; la montre suit si elle a déjà la séance. */
+export function extendWarmup(sessionId: string, minutes: number): Promise<WarmupChange> {
+  return request(`/api/climbs/session/${encodeURIComponent(sessionId)}/warmup`, 'Échauffement impossible à changer.', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ minutes }),
   })
 }

@@ -16,3 +16,15 @@ export function overtime(plan: WorkoutPlan): string | null {
   if (gap <= 300) return null
   return `${durationText(gap)} de plus que prévu, à cause des trajets.`
 }
+
+export function approachHint(plan: WorkoutPlan): string {
+  if (plan.warmup_needed_minutes) return 'Plus long que ton échauffement : vois plus bas.'
+  if (plan.approach_detour) return 'À ton allure d’échauffement, avec un petit détour pour arriver juste avant la fin de l’échauffement.'
+  return 'À ton allure d’échauffement : c’est ton échauffement.'
+}
+
+export function backHint(plan: WorkoutPlan): string {
+  if (plan.back_detour) return 'Par un autre chemin, avec un détour pour la fin de séance.'
+  if (plan.approach_detour) return 'Par le chemin direct, jusqu’au point de départ.'
+  return 'Par le même chemin, jusqu’au point de départ.'
+}

@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.136.3',
+    date: '2026-12-28',
+    title: 'Le bilan de la semaine compte juste',
+    items: [
+      'Une séance que tu ajoutes toi-même (étirements, yoga…) n’apparaît plus dans « Cette semaine » du bilan comme une séance du programme.',
+    ],
+  },
+  {
     version: '1.136.2',
     date: '2026-12-28',
     title: 'La bulle suit tes notifications',

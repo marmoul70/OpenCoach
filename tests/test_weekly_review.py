@@ -171,3 +171,15 @@ def test_sur_quatre_semaines_et_face_a_la_course():
 def test_pas_de_rubriques_sans_historique():
     review = build_weekly_review(_inputs())
     assert review.trend is None and review.race_gap is None
+
+
+def test_seance_en_plus_hors_de_la_semaine_suivante():
+    # Étirements ajoutés par l'athlète le lundi : ni comptés, ni pris pour un footing.
+    review = build_weekly_review(_inputs(next_sessions=(
+        _session(11, "supplementary", "Étirements", 43),
+        _session(12, "uphill_threshold", "Seuil en montée", 70, "planned"),
+        _session(14, "aerobic_endurance", "Endurance active (seuil 1)", 75, "planned"),
+        _session(17, "long_endurance", "Sortie longue", 145, "planned"),
+    )))
+    assert review.next_text == "3 séances, environ 4 h 50. 2 séances clés, le reste en endurance."
+    assert [s.weekday for s in review.next_sessions] == ["Mar.", "Jeu.", "Dim."]

@@ -1869,7 +1869,7 @@ bash ./scripts/maintenance/shellcheck.sh
    (`GET /api/admin/feedback`) et Invitations (`GET /api/admin/invitations`). Un admin qui écrit lui-même un message est aussi prévenu. Écran :
    `core/events/badges.ts` (`thenRefreshBadges`, `ADMIN_COUNTS_EVENT`, `NOTIFICATIONS_EVENT`) relit les pastilles de l'Administration et la bulle de
    l'avatar après chaque lecture ou action (messages, invitations, journal) ; badge « Auj. » du Plan relu sur `TRAINING_SESSION_UPDATED_EVENT`, « À noter »
-   du Ressenti sur `CHECKIN_SYNCED_EVENT`. **Toute action qui change un compteur passe par `thenRefreshBadges`.** Volet « Plus » : tuiles de trois par ligne,
+   du Ressenti sur `CHECKIN_SYNCED_EVENT`. **Toute action qui change un compteur passe par `thenRefreshBadges`.** Une notification push reçue fait relire la bulle de l'avatar et les compteurs de l'Administration à la page ouverte (message `opencoach:push` du service worker, écouté par `useNotificationFeed` ; 1.136.2). Volet « Plus » : tuiles de trois par ligne,
    icône au-dessus du nom (`MenuTile`), sans défilement sur un téléphone ; avatar de l'en-tête à 40 px centré comme la loupe et CoachIA. Bibliothèque :
    création de séances de renfo et « Mes séances » retirées (doublon de la page Renfo), lien vers la page Renfo (`StrengthPageLink`).
 242. ✅ « Cette semaine » sur la page Renfo (version 1.122.0, demande de l'athlète) : remplace « À venir ». `services/strength_page._week` (renfo du

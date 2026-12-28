@@ -16,6 +16,10 @@ import {
   type AppNotification,
 } from '../../modules/notifications/notificationsApi'
 import { syncAppBadge } from '../../modules/pwa/appBadge'
+import { notifyAdminCounts } from '../../core/events/badges'
+
+/** Message du service worker à l'arrivée d'une notification push. */
+export const PUSH_MESSAGE = 'opencoach:push'
 
 
 export interface NotificationFeed {
@@ -51,6 +55,13 @@ export function useNotificationFeed(): NotificationFeed {
     const interval = window.setInterval(() => void refresh(), 60_000)
     const onChange = () => void refresh()
 
+    // Une notification push vient d'arriver : la bulle suit sans attendre la minute.
+    const onWorkerMessage = (event: MessageEvent) => {
+      if ((event.data as { type?: string } | null)?.type !== PUSH_MESSAGE) return
+      void refresh()
+      notifyAdminCounts()
+    }
+
     const onVisible = () => {
       if (document.visibilityState === 'visible') void refresh()
     }
@@ -58,12 +69,14 @@ export function useNotificationFeed(): NotificationFeed {
     window.addEventListener('focus', onChange)
     window.addEventListener('opencoach:notifications-updated', onChange)
     document.addEventListener('visibilitychange', onVisible)
+    navigator.serviceWorker?.addEventListener('message', onWorkerMessage)
 
     return () => {
       window.clearInterval(interval)
       window.removeEventListener('focus', onChange)
       window.removeEventListener('opencoach:notifications-updated', onChange)
       document.removeEventListener('visibilitychange', onVisible)
+      navigator.serviceWorker?.removeEventListener('message', onWorkerMessage)
     }
   }, [refresh])
 

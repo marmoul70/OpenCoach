@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.141.0',
+    date: '2026-12-28',
+    title: 'Ta séance de côte validée en une fois',
+    items: [
+      'Un seul bouton allonge l’échauffement si besoin, enregistre le parcours, l’associe à ta séance et l’envoie dans COROS : chaque étape se coche en vert.',
+      'Si ta montre a déjà la séance (après 20 h la veille), le GPX part tout de suite.',
+    ],
+  },
+  {
     version: '1.140.0',
     date: '2026-12-28',
     title: 'Une séance du jour plus jolie',

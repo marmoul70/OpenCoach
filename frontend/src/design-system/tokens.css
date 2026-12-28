@@ -29,7 +29,8 @@
   --oc-info-soft: #eef3ff;
 
   /* Zones d'intensité : mêmes couleurs sur la carte, les courbes et le plan */
-  --oc-zone-1: #3fae6a; /* vert : choix de l'athlète, seule exception à la règle « aucun vert » */
+  --oc-zone-1: #3fae6a; /* vert : choix de l'athlète, exception à la règle « aucun vert » */
+  --oc-check: #23864c; /* coche verte d'une étape réussie (validation en une fois) : seconde exception voulue par l'athlète */
   --oc-neutral-mark: #9aa3b2; /* gris ardoise des barres et courbes neutres */
 
   /* Menu latéral (PC) : panneau nuit flottant, élément actif en pastille claire. */
@@ -191,6 +192,7 @@
   --oc-accent-soft: rgba(91, 131, 255, 0.14);
   --oc-success: #5b83ff;
   --oc-success-soft: rgba(91, 131, 255, 0.14);
+  --oc-check: #3fb26b;
   --oc-warning: #f5b94a;
   --oc-warning-soft: rgba(245, 185, 74, 0.12);
   --oc-danger: #f26b6b;

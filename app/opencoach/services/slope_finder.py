@@ -290,17 +290,7 @@ def session_target(db: Session, athlete_profile_id: UUID, session: TrainingSessi
 
     if session.type not in rules.SLOPE_SESSION_TYPES:
         return None
-    band = rules.session_band(session.type, session.description)
-    prescription = session.prescription if isinstance(session.prescription, dict) else {}
-    target = rules.rep_target(prescription.get("work_structure"))
-    profile = db.scalar(select(AthleteProfile).where(AthleteProfile.id == athlete_profile_id))
-    estimate = None
-    if target is not None and profile is not None and profile.vma:
-        climb_profile = load_climb_profile(db, athlete_profile_id=athlete_profile_id)
-        factor = climb_profile.factor if climb_profile is not None else generic_factor
-        estimate = rules.estimate_length(
-            target, session_type=session.type, vma_kmh=float(profile.vma), band=band, factor=factor,
-        )
+    band, target, estimate, _vma = _session_estimate(db, athlete_profile_id, session)
     length = 200
     if estimate is not None:
         length = max((item for item in LENGTHS_M if item <= estimate.meters * 0.85), default=LENGTHS_M[0])
@@ -325,6 +315,104 @@ def session_target(db: Session, athlete_profile_id: UUID, session: TrainingSessi
     }
 
 
+def _session_estimate(
+    db: Session, athlete_profile_id: UUID, session: TrainingSession,
+) -> tuple[tuple[int, int], rules.RepTarget | None, rules.LengthEstimate | None, float | None]:
+    band = rules.session_band(session.type, session.description)
+    prescription = session.prescription if isinstance(session.prescription, dict) else {}
+    target = rules.rep_target(prescription.get("work_structure"))
+    profile = db.scalar(select(AthleteProfile).where(AthleteProfile.id == athlete_profile_id))
+    vma = float(profile.vma) if profile is not None and profile.vma else None
+    estimate = None
+    if target is not None and vma:
+        climb_profile = load_climb_profile(db, athlete_profile_id=athlete_profile_id)
+        factor = climb_profile.factor if climb_profile is not None else generic_factor
+        estimate = rules.estimate_length(target, session_type=session.type, vma_kmh=vma, band=band, factor=factor)
+    return band, target, estimate, vma
+
+
+def _phase_seconds(session: TrainingSession, phases: set[str], *, other: bool = False) -> float | None:
+    """Durée des blocs de ces phases (ou de toutes les autres avec ``other``)."""
+
+    prescription = session.prescription if isinstance(session.prescription, dict) else {}
+    minutes = sum(
+        float(block.get("duration_minutes") or 0)
+        for block in prescription.get("blocks") or []
+        if isinstance(block, dict) and (block.get("phase") in phases) != other
+    )
+    return minutes * 60 or None
+
+
+def _approach(start: rules.Position, foot: rules.Position) -> tuple[list[list], str]:
+    try:
+        # BRouter de la VM, avec le service public en secours.
+        return [list(point) for point in route_planner.routed_leg(start, foot, surface="trail")], "trail"
+    except route_planner.RouteLegError:
+        return [[start[0], start[1], None], [foot[0], foot[1], None]], "straight"
+
+
+def session_workout(
+    db: Session, athlete_profile_id: UUID, session: TrainingSession,
+    start: rules.Position, points: list[rules.Point], name: str, climb_m: float | None = None,
+) -> dict[str, Any] | None:
+    """La séance faite sur une pente, depuis un lieu : aller, répétitions, retour au même lieu.
+
+    ``points`` suivent le sens de l'effort (du pied au sommet, ou du haut vers
+    le bas pour une descente). Le temps total peut dépasser le temps prévu :
+    il est dit, jamais caché.
+    """
+
+    if session.type not in rules.SLOPE_SESSION_TYPES:
+        return None
+    _band, target, estimate, vma = _session_estimate(db, athlete_profile_id, session)
+    repetitions = target.repetitions if target else 4
+    foot = (points[0][0], points[0][1])
+    approach, mode = _approach(start, foot)
+    back = list(reversed(approach))
+    approach_m = rules.track_length(approach)
+    plan = rules.workout_plan(
+        climb_m=climb_m or rules.track_length(points),
+        approach_m=approach_m,
+        back_m=approach_m,
+        repetitions=repetitions,
+        estimate=estimate,
+        warmup_seconds=_phase_seconds(session, {"warmup"}),
+        after_seconds=_phase_seconds(session, {"warmup", "main"}, other=True),
+        planned_seconds=(session.duration_minutes or 0) * 60 or None,
+        vma_kmh=vma or 12.0,
+        downhill=session.type in rules.DOWNHILL_TYPES,
+    )
+    effort = [list(point) for point in rules.cut_to_length(points, plan.rep_m)]
+    turn = (effort[-1][0], effort[-1][1])
+    anchors: list[list[float]] = [list(start), list(foot)]
+    legs: list[dict[str, Any]] = [{"mode": mode, "points": approach}]
+    for _ in range(repetitions):
+        anchors += [list(turn), list(foot)]
+        legs += [{"mode": "import", "points": effort}, {"mode": "import", "points": list(reversed(effort))}]
+    anchors.append(list(start))
+    legs.append({"mode": mode, "points": back})
+    return {
+        "draft": {"name": name, "anchors": anchors, "legs": legs, "waypoints": []},
+        "plan": {
+            "repetitions": plan.repetitions,
+            "rep_m": plan.rep_m,
+            "climb_m": plan.climb_m,
+            "work_seconds": plan.work_seconds,
+            "rest_seconds": plan.rest_seconds,
+            "approach_m": plan.approach_m,
+            "approach_seconds": plan.approach_seconds,
+            "warmup_seconds": plan.warmup_seconds,
+            "back_m": plan.back_m,
+            "back_seconds": plan.back_seconds,
+            "after_seconds": plan.after_seconds,
+            "total_seconds": plan.total_seconds,
+            "planned_seconds": plan.planned_seconds,
+            "notes": list(plan.notes),
+            "straight": mode == "straight",
+        },
+    }
+
+
 def route_draft(start: rules.Position, points: list[rules.Point], name: str) -> dict[str, Any]:
     """Parcours prêt à ouvrir dans l'éditeur : départ → pied de la pente → haut.
 
@@ -332,13 +420,7 @@ def route_draft(start: rules.Position, points: list[rules.Point], name: str) -> 
     """
 
     foot = (points[0][0], points[0][1])
-    try:
-        # BRouter de la VM, avec le service public en secours.
-        approach = [list(point) for point in route_planner.routed_leg(start, foot, surface="trail")]
-        mode = "trail"
-    except route_planner.RouteLegError:
-        approach = [[start[0], start[1], None], [foot[0], foot[1], None]]
-        mode = "straight"
+    approach, mode = _approach(start, foot)
     return {
         "name": name,
         "anchors": [list(start), list(foot), [points[-1][0], points[-1][1]]],

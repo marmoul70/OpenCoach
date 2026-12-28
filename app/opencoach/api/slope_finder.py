@@ -82,3 +82,31 @@ def climb_route(
         return service.route_draft(body.start, list(body.points), body.name.strip() or "Côte")
     except RouteLegError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+class ClimbWorkoutRequest(ClimbRouteRequest):
+    session_id: UUID
+    # Longueur de la montée telle que la liste l'affiche (le tracé envoyé est simplifié).
+    climb_length_m: float | None = Field(default=None, ge=50, le=20000)
+
+
+@router.post("/workout")
+def climb_workout(
+    body: ClimbWorkoutRequest,
+    db: Session = Depends(get_db),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+) -> dict:
+    session = db.scalar(select(TrainingSession).where(
+        TrainingSession.id == body.session_id,
+        TrainingSession.athlete_profile_id == athlete_profile_id,
+    ))
+    result = (
+        service.session_workout(
+            db, athlete_profile_id, session, body.start, list(body.points), body.name.strip() or "Côte",
+            climb_m=body.climb_length_m,
+        )
+        if session is not None else None
+    )
+    if result is None:
+        raise HTTPException(status_code=404, detail="Cette séance ne se fait pas sur une pente.")
+    return result

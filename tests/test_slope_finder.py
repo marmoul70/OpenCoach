@@ -147,3 +147,71 @@ def test_m_y_emmener_sans_itineraire_ligne_droite(monkeypatch):
     draft = service.route_draft((_LAT - 0.01, _LON), _track([(8, 500)]), "Côte test")
     assert draft["legs"][0]["mode"] == "straight"
     assert len(draft["legs"][0]["points"]) == 2
+
+
+def _estimate(meters=1250, work=480.0, back=420, recovery=180.0):
+    return rules.LengthEstimate(
+        meters=meters, speed_kmh=9.3, grade=9.2, work_seconds=work,
+        return_seconds=back, recovery_seconds=recovery, note="",
+    )
+
+
+def test_seance_sur_la_cote_aller_repetitions_retour():
+    plan = rules.workout_plan(
+        climb_m=850, approach_m=1650, back_m=1650, repetitions=2, estimate=_estimate(),
+        warmup_seconds=1200, after_seconds=1860, planned_seconds=4200, vma_kmh=15, downhill=False,
+    )
+    assert plan.rep_m == 850
+    assert plan.work_seconds == 480
+    # Retour au pied en trottinant, plus long que les 3 min prévues.
+    assert plan.rest_seconds > 180
+    text = " ".join(plan.notes)
+    assert "termine l'échauffement sur place" in text
+    assert "moins que la longueur visée (1250 m)" in text
+    assert "ajoute" in text and "footing tranquille" in text
+    assert "de plus, à cause des trajets" in text
+
+
+def test_cote_tout_pres_et_plus_longue_que_la_repetition():
+    plan = rules.workout_plan(
+        climb_m=2000, approach_m=3500, back_m=3500, repetitions=3, estimate=_estimate(),
+        warmup_seconds=1200, after_seconds=600, planned_seconds=4200, vma_kmh=15, downhill=False,
+    )
+    assert plan.rep_m == 1250
+    text = " ".join(plan.notes)
+    assert "Chaque répétition s'arrête vers 1250 m" in text
+    assert "sert d'échauffement" in text
+    assert "dure plus que la fin de séance prévue" in text
+
+
+def test_couper_un_trace_a_une_longueur():
+    track = _track([(8, 1000)])
+    cut = rules.cut_to_length(track, 400)
+    assert 400 <= rules.track_length(cut) < 430
+
+
+def test_parcours_complet_part_et_revient_au_lieu_choisi(monkeypatch):
+    from types import SimpleNamespace
+
+    from opencoach.integrations import route_planner
+    from opencoach.services import slope_finder as service
+
+    monkeypatch.setattr(route_planner, "routed_leg", lambda start, end, surface: [(*start, 290.0), (*end, 300.0)])
+    monkeypatch.setattr(
+        service, "_session_estimate",
+        lambda *_args: ((6, 14), rules.RepTarget(2, 480.0, None, 180.0), _estimate(), 15.0),
+    )
+    session = SimpleNamespace(
+        type="uphill_threshold", duration_minutes=70, description="",
+        prescription={"blocks": [
+            {"phase": "warmup", "duration_minutes": 20}, {"phase": "main", "duration_minutes": 19},
+            {"phase": "easy", "duration_minutes": 21}, {"phase": "cooldown", "duration_minutes": 10},
+        ]},
+    )
+    start = (_LAT - 0.01, _LON)
+    result = service.session_workout(None, None, session, start, _track([(8, 600)]), "Côte test")
+    draft, plan = result["draft"], result["plan"]
+    assert draft["anchors"][0] == list(start) and draft["anchors"][-1] == list(start)
+    assert len(draft["legs"]) == len(draft["anchors"]) - 1 == 2 + 2 * 2
+    assert plan["after_seconds"] == 31 * 60
+    assert service.session_workout(None, None, SimpleNamespace(type="threshold"), start, _track([(8, 600)]), "x") is None

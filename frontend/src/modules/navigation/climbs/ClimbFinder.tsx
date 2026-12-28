@@ -19,8 +19,9 @@ import { PageHeader } from '../../../design-system/components/PageHeader'
 import { PlaceSearch } from '../PlaceSearch'
 import type { Place, RouteDraft } from '../routeApi'
 import { StartPicker } from '../StartPicker'
-import { climbRoute, fetchClimbTarget, searchClimbs, type Climb, type ClimbSearch, type ClimbTarget } from './climbApi'
+import { climbRoute, climbWorkout, fetchClimbTarget, searchClimbs, type Climb, type ClimbSearch, type ClimbTarget, type ClimbWorkout } from './climbApi'
 import { ClimbMap } from './ClimbMap'
+import { WorkoutSteps } from './WorkoutSteps'
 import {
   climbFigures,
   climbSource,
@@ -86,6 +87,8 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
   const [detail, setDetail] = useState(false)
   const mapArea = useRef<HTMLDivElement | null>(null)
   const [opening, setOpening] = useState(false)
+  const [workout, setWorkout] = useState<ClimbWorkout | null>(null)
+  const [building, setBuilding] = useState(false)
 
   // Départ rempli d'office avec le domicile, tant que l'athlète n'en a pas choisi un autre.
   useEffect(() => {
@@ -155,6 +158,20 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
       toast({ type: 'error', title: 'Parcours impossible', message: reason instanceof Error ? reason.message : undefined })
     } finally {
       setOpening(false)
+    }
+  }
+
+  /** La séance de côte sur la côte choisie, depuis le lieu choisi. */
+  async function buildWorkout(climb: Climb) {
+    if (!result?.form.start || !target) return
+    setBuilding(true)
+    try {
+      const name = `${target.title} · ${climbTitle(climb, result.form.downhill)}`.slice(0, 120)
+      setWorkout(await climbWorkout(target.session_id, result.form.start.position, climb, name))
+    } catch (reason) {
+      toast({ type: 'error', title: 'Séance impossible', message: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setBuilding(false)
     }
   }
 
@@ -323,9 +340,14 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
                     <span className="block text-[14px] tabular-nums text-[var(--oc-text)]">{climbFigures(climb, result.form.downhill)}</span>
                     <span className="block text-[13px] text-[var(--oc-muted)]">À {distanceText(climb.distance_m)} · {climbSource(climb)}</span>
                   </span>
+                  {target && (
+                    <button type="button" disabled={building} onClick={() => void buildWorkout(climb)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-50">
+                      <Mountain className="h-4 w-4" aria-hidden="true" />{building ? 'Préparation…' : 'Faire ma séance ici'}
+                    </button>
+                  )}
                   <span className="flex w-full gap-2 sm:w-auto">
                     <button type="button" onClick={() => setDetail(true)} className={`${OUTLINE} flex-1 sm:flex-none`}>Voir le détail</button>
-                    <button type="button" disabled={opening} onClick={() => void goThere(climb)} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-50 sm:flex-none">
+                    <button type="button" disabled={opening} onClick={() => void goThere(climb)} className={target ? `${OUTLINE} flex-1 sm:flex-none` : 'inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-50 sm:flex-none'}>
                       {opening ? 'Préparation…' : 'M’y emmener'}
                     </button>
                   </span>
@@ -358,6 +380,19 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
             </button>
           )}
         </section>
+      )}
+
+      {workout && result && target && (
+        <PagePanel eyebrow={target.title} title="Ta séance sur cette côte" onClose={() => setWorkout(null)}>
+          <div className="space-y-4 pb-6">
+            <p className="text-[14px] text-[var(--oc-text-secondary)]">Départ et arrivée : {result.form.start?.label ?? 'le lieu choisi'}.</p>
+            <WorkoutSteps plan={workout.plan} downhill={result.form.downhill} />
+            <button type="button" onClick={() => onChoose(workout.draft)} className="min-h-11 w-full rounded-full bg-[var(--oc-accent-solid)] px-6 text-[14px] font-bold text-white">
+              Ouvrir le parcours
+            </button>
+            <p className="text-[13px] text-[var(--oc-muted)]">Le parcours complet (aller, aller-retours sur la côte, retour) s’ouvre dans l’éditeur. Enregistré, il est associé à ta séance (et part sur ta montre la veille si COROS est relié).</p>
+          </div>
+        </PagePanel>
       )}
 
       {climb && result && detail && (

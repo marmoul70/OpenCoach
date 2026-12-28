@@ -636,6 +636,11 @@ async function handleOpenCoachPush(
         },
       },
     )
+
+  // La page ouverte relit tout de suite ses bulles (avatar, Administration).
+  await notifyClients({
+    type: 'opencoach:push',
+  })
 }
 
 

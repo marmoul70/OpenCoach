@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.136.2',
+    date: '2026-12-28',
+    title: 'La bulle suit tes notifications',
+    items: [
+      'Quand une notification arrive sur ton appareil, la bulle de ta photo se met à jour tout de suite, sans recharger la page.',
+    ],
+  },
+  {
     version: '1.136.0',
     date: '2026-12-28',
     title: 'Un site pour faire découvrir OpenCoach',

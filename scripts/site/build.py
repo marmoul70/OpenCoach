@@ -4,7 +4,7 @@
 Copie les fichiers du site, écrit la page « Nouveautés » à partir de l'historique
 de l'application (`frontend/src/modules/whatsNew/releases.ts`), la page 404 et le
 plan du site pour les moteurs de recherche. Bibliothèque standard seulement :
-c'est la commande de construction de Cloudflare Pages.
+c'est la commande de construction du Worker Cloudflare (voir wrangler.jsonc).
 
     python3 scripts/site/build.py [dossier de sortie]
 """

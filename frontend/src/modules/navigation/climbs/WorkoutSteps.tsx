@@ -2,19 +2,19 @@
 
 import type { WorkoutPlan } from './climbApi'
 import { distanceText, minutesText } from './climbRules'
-import { durationText, overtime } from './workoutRules'
+import { approachHint, backHint, durationText, overtime } from './workoutRules'
 
 
 export function WorkoutSteps({ plan, downhill }: { plan: WorkoutPlan, downhill: boolean }) {
   const effort = downhill ? 'descente' : 'montée'
   const steps = [
-    { label: 'Aller', value: `${distanceText(plan.approach_m)} · environ ${durationText(plan.approach_seconds)}`, hint: 'En endurance facile, c’est ton échauffement.' },
+    { label: 'Aller', value: `${distanceText(plan.approach_m)} · environ ${durationText(plan.approach_seconds)}`, hint: approachHint(plan) },
     {
       label: 'Sur la côte',
       value: `${plan.repetitions} × ${minutesText(plan.work_seconds)} en ${effort}`,
       hint: `Sur ${distanceText(plan.rep_m)}, puis retour au départ en trottinant (environ ${minutesText(plan.rest_seconds)}).`,
     },
-    { label: 'Retour', value: `${distanceText(plan.back_m)} · environ ${durationText(plan.back_seconds)}`, hint: 'Par le même chemin, jusqu’au point de départ.' },
+    { label: 'Retour', value: `${distanceText(plan.back_m)} · environ ${durationText(plan.back_seconds)}`, hint: backHint(plan) },
   ]
   const over = overtime(plan)
   return (

@@ -538,8 +538,12 @@ def _angle(a: float, b: float) -> float:
 
 # ---------------------------------------------------------------- séance sur la pente
 
-# Allure des trajets aller et retour : endurance facile (67–73 % de la VMA).
-EASY_RUN_VMA_SHARE = 0.70
+# Échauffement le plus long que l'athlète peut demander pour rejoindre une côte.
+MAX_WARMUP_MINUTES = 60
+
+# Allure des trajets aller et retour : milieu de la zone d'échauffement (60–70 % de la VMA).
+# Plus lente que l'endurance facile : le temps estimé ne doit pas faire arriver en retard.
+EASY_RUN_VMA_SHARE = 0.65
 # Écart (s) sous lequel un trajet « vaut » l'échauffement ou le retour au calme prévus.
 _CLOSE_ENOUGH_S = 120
 _TOO_LONG_S = 300
@@ -563,6 +567,8 @@ class WorkoutPlan:
     total_seconds: int
     planned_seconds: int | None
     notes: tuple[str, ...]
+    # Côte trop loin pour l'échauffement prévu : durée d'échauffement à proposer (min).
+    warmup_needed_minutes: int | None = None
 
 
 def track_length(points: Sequence[Sequence[float]]) -> float:
@@ -601,10 +607,12 @@ def workout_plan(
     warmup_seconds: float | None,
     after_seconds: float | None,
     planned_seconds: float | None,
-    vma_kmh: float,
+    easy_speed: float,
     downhill: bool,
 ) -> WorkoutPlan:
-    easy = max(vma_kmh, 8.0) * EASY_RUN_VMA_SHARE / 3.6
+    """``easy_speed`` : allure des trajets (m/s), celle de l'échauffement."""
+
+    easy = max(easy_speed, 1.5)
     rep_m = min(climb_m, estimate.meters) if estimate else climb_m
     if estimate and estimate.work_seconds:
         work = estimate.work_seconds
@@ -623,15 +631,22 @@ def workout_plan(
 
     notes: list[str] = []
     end = "en bas" if downhill else "en haut"
-    if warmup_seconds and approach < warmup_seconds - _CLOSE_ENOUGH_S:
+    needed = needed_warmup_minutes(approach, warmup_seconds)
+    if needed is not None and needed > MAX_WARMUP_MINUTES:
+        notes.append(
+            f"La côte est à {_km(approach_m)} par le plus court, environ {duration_text(approach)} à ton allure "
+            f"d'échauffement : c'est trop loin pour un échauffement, choisis un départ plus proche."
+        )
+        needed = None
+    elif needed is not None:
+        notes.append(
+            f"La côte est à {_km(approach_m)} par le plus court, environ {duration_text(approach)} à ton allure "
+            f"d'échauffement : allonge l'échauffement à {needed} min pour y arriver avant la première répétition."
+        )
+    elif warmup_seconds and approach < warmup_seconds - _CLOSE_ENOUGH_S:
         notes.append(
             f"Le trajet aller prend environ {duration_text(approach)} : termine l'échauffement sur place "
             f"({duration_text(on_site_warmup)} de plus) avant la première répétition."
-        )
-    elif warmup_seconds and approach > warmup_seconds + _TOO_LONG_S:
-        notes.append(
-            f"Le trajet aller prend environ {duration_text(approach)}, plus que l'échauffement prévu "
-            f"({duration_text(warmup_seconds)}) : reste très facile jusqu'au départ de la côte."
         )
     else:
         notes.append(f"Le trajet aller (environ {duration_text(approach)}) sert d'échauffement.")
@@ -683,4 +698,88 @@ def workout_plan(
         total_seconds=int(round(total)),
         planned_seconds=int(planned_seconds) if planned_seconds else None,
         notes=tuple(notes),
+        warmup_needed_minutes=needed,
     )
+
+
+def needed_warmup_minutes(approach_seconds: float, warmup_seconds: float | None) -> int | None:
+    """Échauffement à prévoir quand l'aller le plus court ne laisse plus la marge voulue.
+
+    L'aller doit tenir dans 92 % de l'échauffement (marge pour ne pas que la
+    montre lance la répétition en chemin) ; sinon, l'échauffement qui le
+    permet (aller ≈ 87,5 % de l'échauffement), arrondi à la minute au-dessus.
+    """
+
+    if not warmup_seconds or approach_seconds <= warmup_seconds * _DETOUR_LONG:
+        return None
+    return int(math.ceil(approach_seconds / DETOUR_AIM / 60))
+
+
+def _km(meters: float) -> str:
+    return f"{meters / 1000:.1f} km".replace(".", ",")
+
+
+# ---------------------------------------------------------------- détours de l'aller et du retour
+
+# Un trajet direct plus court que le temps à faire de plus de 2 min reçoit un détour.
+DETOUR_MIN_GAP_S = 120
+# Marge du détour (demande de l'athlète) : arriver au pied de la côte un peu avant la fin de
+# l'échauffement, pour que la montre ne lance pas la répétition en chemin. On vise la distance
+# faite à l'allure d'échauffement moins 12,5 % (10 à 15 %), acceptée entre 82 et 92 %.
+DETOUR_AIM = 0.875
+_DETOUR_SHORT = 0.82
+_DETOUR_LONG = 0.92
+
+
+def detour_score(length_m: float, target_m: float) -> float:
+    """Écart à la longueur visée ; être trop long compte double. 0 = parfait."""
+
+    aim = target_m * DETOUR_AIM
+    gap = (length_m - aim) / target_m
+    return 2 * gap if gap > 0 else -gap
+
+
+def detour_fits(length_m: float, target_m: float) -> bool:
+    return target_m * _DETOUR_SHORT <= length_m <= target_m * _DETOUR_LONG
+
+
+def detour_via(a: Position, b: Position, sum_m: float, side: int, angle: float = 90.0) -> Position:
+    """Point de passage W tel que |AW| + |WB| ≈ ``sum_m`` (à vol d'oiseau).
+
+    W est sur l'ellipse de foyers A et B, du côté ``side`` (+1 à gauche de A→B,
+    −1 à droite) : l'aller et le retour passent ainsi de part et d'autre.
+    ``angle`` (degrés) déplace W le long de l'ellipse : 90 = à mi-chemin.
+    """
+
+    lat0 = (a[0] + b[0]) / 2
+    kx = 111_320 * math.cos(math.radians(lat0))
+    ky = 110_540
+    ax, ay = a[1] * kx, a[0] * ky
+    bx, by = b[1] * kx, b[0] * ky
+    dx, dy = bx - ax, by - ay
+    distance = math.hypot(dx, dy)
+    half_major = max(sum_m / 2, distance / 2 + 1)
+    half_minor = math.sqrt(max(half_major**2 - (distance / 2) ** 2, 1.0))
+    if distance < 1:
+        ux, uy = 1.0, 0.0
+    else:
+        ux, uy = dx / distance, dy / distance
+    # Perpendiculaire à gauche de A→B.
+    px, py = -uy, ux
+    theta = math.radians(angle)
+    along = -half_major * math.cos(theta)
+    across = half_minor * math.sin(theta) * (1 if side >= 0 else -1)
+    cx, cy = (ax + bx) / 2, (ay + by) / 2
+    x = cx + along * ux + across * px
+    y = cy + along * uy + across * py
+    return (y / ky, x / kx)
+
+
+def split_at(points: Sequence[Sequence], via: Position) -> tuple[list, list]:
+    """Coupe un tracé A→W→B au point le plus proche de W (deux tronçons qui se touchent)."""
+
+    best = min(
+        range(1, len(points) - 1) if len(points) > 2 else range(len(points)),
+        key=lambda index: haversine_m(points[index][0], points[index][1], via[0], via[1]),
+    )
+    return list(points[: best + 1]), list(points[best:])

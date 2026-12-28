@@ -19,7 +19,7 @@ import { PageHeader } from '../../../design-system/components/PageHeader'
 import { PlaceSearch } from '../PlaceSearch'
 import type { Place, RouteDraft } from '../routeApi'
 import { StartPicker } from '../StartPicker'
-import { climbRoute, climbWorkout, fetchClimbTarget, searchClimbs, type Climb, type ClimbSearch, type ClimbTarget, type ClimbWorkout } from './climbApi'
+import { climbRoute, climbWorkout, extendWarmup, fetchClimbTarget, searchClimbs, type Climb, type ClimbSearch, type ClimbTarget, type ClimbWorkout } from './climbApi'
 import { ClimbMap } from './ClimbMap'
 import { WorkoutSteps } from './WorkoutSteps'
 import {
@@ -89,6 +89,8 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
   const [opening, setOpening] = useState(false)
   const [workout, setWorkout] = useState<ClimbWorkout | null>(null)
   const [building, setBuilding] = useState(false)
+  const [workoutClimb, setWorkoutClimb] = useState<Climb | null>(null)
+  const [extending, setExtending] = useState(false)
 
   // Départ rempli d'office avec le domicile, tant que l'athlète n'en a pas choisi un autre.
   useEffect(() => {
@@ -168,10 +170,26 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
     try {
       const name = `${target.title} · ${climbTitle(climb, result.form.downhill)}`.slice(0, 120)
       setWorkout(await climbWorkout(target.session_id, result.form.start.position, climb, name))
+      setWorkoutClimb(climb)
     } catch (reason) {
       toast({ type: 'error', title: 'Séance impossible', message: reason instanceof Error ? reason.message : undefined })
     } finally {
       setBuilding(false)
+    }
+  }
+
+  /** Côte trop loin : l'athlète allonge l'échauffement, puis le parcours est refait avec la nouvelle durée. */
+  async function lengthenWarmup(minutes: number) {
+    if (!target || !workoutClimb) return
+    setExtending(true)
+    try {
+      const change = await extendWarmup(target.session_id, minutes)
+      toast({ type: 'success', title: `Échauffement : ${change.warmup_minutes} min`, message: change.watch_message ?? undefined })
+      await buildWorkout(workoutClimb)
+    } catch (reason) {
+      toast({ type: 'error', title: 'Échauffement inchangé', message: reason instanceof Error ? reason.message : undefined })
+    } finally {
+      setExtending(false)
     }
   }
 
@@ -387,6 +405,17 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
           <div className="space-y-4 pb-6">
             <p className="text-[14px] text-[var(--oc-text-secondary)]">Départ et arrivée : {result.form.start?.label ?? 'le lieu choisi'}.</p>
             <WorkoutSteps plan={workout.plan} downhill={result.form.downhill} />
+            {workout.plan.warmup_needed_minutes && (
+              <div className="space-y-2 rounded-[12px] border border-[var(--oc-warning)] bg-[var(--oc-warning-soft)] px-3 py-3">
+                <p className="text-[14px] font-semibold leading-snug text-[var(--oc-text)]">
+                  Avec {workout.plan.warmup_minutes} min d’échauffement, tu n’arriveras pas à la côte avant la première répétition.
+                </p>
+                <button type="button" disabled={extending || building} onClick={() => void lengthenWarmup(workout.plan.warmup_needed_minutes ?? 0)} className="min-h-11 w-full rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-50">
+                  {extending ? 'Changement…' : `Allonger l’échauffement à ${workout.plan.warmup_needed_minutes} min`}
+                </button>
+                <p className="text-[13px] text-[var(--oc-muted)]">La séance change (ta montre aussi si elle l’a déjà), puis le parcours est refait.</p>
+              </div>
+            )}
             <button type="button" onClick={() => onChoose(workout.draft)} className="min-h-11 w-full rounded-full bg-[var(--oc-accent-solid)] px-6 text-[14px] font-bold text-white">
               Ouvrir le parcours
             </button>

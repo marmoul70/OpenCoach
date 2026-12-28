@@ -351,11 +351,81 @@ def _approach(start: rules.Position, foot: rules.Position) -> tuple[list[list], 
         return [[start[0], start[1], None], [foot[0], foot[1], None]], "straight"
 
 
+def _warmup_speed(session: TrainingSession) -> float | None:
+    """Allure d'échauffement de la séance (m/s), milieu de la fourchette de son bloc."""
+
+    prescription = session.prescription if isinstance(session.prescription, dict) else {}
+    for block in prescription.get("blocks") or []:
+        if not isinstance(block, dict) or block.get("phase") != "warmup":
+            continue
+        for item in (block.get("intensity") or {}).get("targets") or []:
+            low, high = item.get("speed_min_kmh"), item.get("speed_max_kmh")
+            if isinstance(low, (int, float)) and isinstance(high, (int, float)) and 4 <= low <= high <= 25:
+                return (low + high) / 2 / 3.6
+    return None
+
+
+def _router(start: rules.Position) -> route_planner.LoopRouter | None:
+    try:
+        return route_planner.LoopRouter(start, surface="trail")
+    except route_planner.RouteLegError:
+        return None
+
+
+def _detoured(
+    router: route_planner.LoopRouter | None,
+    a: rules.Position,
+    b: rules.Position,
+    direct: list,
+    target_m: float | None,
+    *,
+    side: int,
+    easy: float,
+) -> list[list]:
+    """Le trajet de A à B, allongé par un détour s'il est trop court pour la durée voulue.
+
+    Rend un ou deux tronçons (A→W, W→B). Sur la VM, jusqu'à trois essais en
+    corrigeant la taille du détour ; sur le service public, un seul. Sans
+    détour satisfaisant, le chemin direct.
+    """
+
+    direct_m = rules.track_length(direct)
+    if router is None or not target_m or direct_m >= target_m - rules.DETOUR_MIN_GAP_S * easy:
+        return [direct]
+    straight = haversine_m(a[0], a[1], b[0], b[1])
+    # Les chemins font des tours : on vise à vol d'oiseau la longueur divisée par leur sinuosité.
+    winding = min(max(direct_m / straight, 1.15), 1.8) if straight > 50 else 1.3
+    sum_m = target_m * rules.DETOUR_AIM / winding
+    best: tuple[float, list[list]] | None = None
+    for attempt in range(3 if router.local else 1):
+        via = rules.detour_via(a, b, sum_m, side, angle=(90, 70, 110)[attempt])
+        try:
+            routed = router([a, via, b])
+        except route_planner.RouteLegError:
+            routed = None
+        if routed is None:
+            continue
+        length = rules.track_length(routed.points)
+        score = rules.detour_score(length, target_m)
+        if best is None or score < best[0]:
+            best = (score, list(rules.split_at(routed.points, via)))
+        if rules.detour_fits(length, target_m):
+            break
+        sum_m *= target_m * rules.DETOUR_AIM / max(length, 1.0)
+    if best is None or rules.detour_score(direct_m, target_m) <= best[0]:
+        return [direct]
+    return best[1]
+
+
 def session_workout(
     db: Session, athlete_profile_id: UUID, session: TrainingSession,
     start: rules.Position, points: list[rules.Point], name: str, climb_m: float | None = None,
 ) -> dict[str, Any] | None:
     """La séance faite sur une pente, depuis un lieu : aller, répétitions, retour au même lieu.
+
+    L'aller vise la durée de l'échauffement, le retour celle de la fin de séance,
+    par un détour si le chemin direct est trop court ; ils passent de part et
+    d'autre pour ne pas refaire exactement le même chemin.
 
     ``points`` suivent le sens de l'effort (du pied au sommet, ou du haut vers
     le bas pour une descente). Le temps total peut dépasser le temps prévu :
@@ -367,30 +437,42 @@ def session_workout(
     _band, target, estimate, vma = _session_estimate(db, athlete_profile_id, session)
     repetitions = target.repetitions if target else 4
     foot = (points[0][0], points[0][1])
-    approach, mode = _approach(start, foot)
-    back = list(reversed(approach))
-    approach_m = rules.track_length(approach)
+    direct, mode = _approach(start, foot)
+    warmup = _phase_seconds(session, {"warmup"})
+    after = _phase_seconds(session, {"warmup", "main"}, other=True)
+    easy = _warmup_speed(session) or (vma or 12.0) * rules.EASY_RUN_VMA_SHARE / 3.6
+    # L'aller dure l'échauffement, le retour la fin de séance : détour si le chemin direct est trop court,
+    # l'aller d'un côté, le retour de l'autre (jamais exactement le même chemin).
+    router = _router(start) if mode != "straight" else None
+    go = _detoured(router, start, foot, direct, warmup * easy if warmup else None, side=1, easy=easy)
+    come = _detoured(router, foot, start, list(reversed(direct)), after * easy if after else None, side=-1, easy=easy)
     plan = rules.workout_plan(
         climb_m=climb_m or rules.track_length(points),
-        approach_m=approach_m,
-        back_m=approach_m,
+        approach_m=sum(rules.track_length(leg) for leg in go),
+        back_m=sum(rules.track_length(leg) for leg in come),
         repetitions=repetitions,
         estimate=estimate,
-        warmup_seconds=_phase_seconds(session, {"warmup"}),
-        after_seconds=_phase_seconds(session, {"warmup", "main"}, other=True),
+        warmup_seconds=warmup,
+        after_seconds=after,
         planned_seconds=(session.duration_minutes or 0) * 60 or None,
-        vma_kmh=vma or 12.0,
+        easy_speed=easy,
         downhill=session.type in rules.DOWNHILL_TYPES,
     )
     effort = [list(point) for point in rules.cut_to_length(points, plan.rep_m)]
     turn = (effort[-1][0], effort[-1][1])
-    anchors: list[list[float]] = [list(start), list(foot)]
-    legs: list[dict[str, Any]] = [{"mode": mode, "points": approach}]
+    anchors: list[list[float]] = [list(start)]
+    legs: list[dict[str, Any]] = []
+    for leg in go:
+        anchors.append([leg[-1][0], leg[-1][1]])
+        legs.append({"mode": mode, "points": [list(point) for point in leg]})
+    anchors[-1] = list(foot)
     for _ in range(repetitions):
         anchors += [list(turn), list(foot)]
         legs += [{"mode": "import", "points": effort}, {"mode": "import", "points": list(reversed(effort))}]
-    anchors.append(list(start))
-    legs.append({"mode": mode, "points": back})
+    for leg in come:
+        anchors.append([leg[-1][0], leg[-1][1]])
+        legs.append({"mode": mode, "points": [list(point) for point in leg]})
+    anchors[-1] = list(start)
     return {
         "draft": {"name": name, "anchors": anchors, "legs": legs, "waypoints": []},
         "plan": {
@@ -408,9 +490,48 @@ def session_workout(
             "total_seconds": plan.total_seconds,
             "planned_seconds": plan.planned_seconds,
             "notes": list(plan.notes),
+            "warmup_minutes": int(round(warmup / 60)) if warmup else None,
+            "warmup_needed_minutes": plan.warmup_needed_minutes,
             "straight": mode == "straight",
+            "approach_detour": len(go) > 1,
+            "back_detour": len(come) > 1,
         },
     }
+
+
+MAX_WARMUP_MINUTES = rules.MAX_WARMUP_MINUTES
+
+
+def extend_warmup(db: Session, athlete_profile_id: UUID, session_id: UUID, minutes: int) -> TrainingSession:
+    """Allonge l'échauffement d'une séance de pente à faire (choix de l'athlète, jamais automatique).
+
+    Le bloc d'échauffement et la durée de la séance grandissent d'autant ; le
+    reste ne change pas. Une valeur plus courte que l'actuelle est refusée.
+    """
+
+    row = db.scalar(select(TrainingSession).where(
+        TrainingSession.id == session_id,
+        TrainingSession.athlete_profile_id == athlete_profile_id,
+    ))
+    if row is None or row.type not in rules.SLOPE_SESSION_TYPES or row.status != "planned":
+        raise LookupError("Cette séance ne se fait pas sur une pente.")
+    prescription = dict(row.prescription or {})
+    blocks = [dict(block) if isinstance(block, dict) else block for block in prescription.get("blocks") or []]
+    warmup = next((block for block in blocks if isinstance(block, dict) and block.get("phase") == "warmup"), None)
+    if warmup is None:
+        raise ValueError("Cette séance n'a pas d'échauffement à allonger.")
+    current = int(warmup.get("duration_minutes") or 0)
+    if not current < minutes <= MAX_WARMUP_MINUTES:
+        raise ValueError(f"Choisis un échauffement de {current + 1} à {MAX_WARMUP_MINUTES} min.")
+    warmup["duration_minutes"] = minutes
+    prescription["blocks"] = blocks
+    extended = dict(prescription.get("warmup_extended") or {"from": current})
+    extended["to"] = minutes
+    prescription["warmup_extended"] = extended
+    row.prescription = prescription
+    row.duration_minutes = (row.duration_minutes or 0) + minutes - current
+    db.commit()
+    return row
 
 
 def route_draft(start: rules.Position, points: list[rules.Point], name: str) -> dict[str, Any]:

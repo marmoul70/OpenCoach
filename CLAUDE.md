@@ -2129,6 +2129,15 @@ bash ./scripts/maintenance/shellcheck.sh
    VMA, aller face à l'échauffement (reste à faire sur place), fin de séance = blocs hors échauffement et corps de séance (endurance facile + retour au
    calme), couverte en partie par le retour ; **dépassement du temps prévu dit franchement** au-delà de 5 min. Panneau `climbs/WorkoutSteps.tsx`
    (textes `workoutRules.ts`), « Ouvrir le parcours » = éditeur avec `?for` : enregistré, il est associé à la séance.
+   1.139.0 (demandes de l'athlète) : **aller et retour à la bonne durée**, jamais exactement le même chemin. Allure des trajets = celle du bloc
+   d'échauffement (milieu de sa fourchette, `_warmup_speed`, sinon 65 % de la VMA) ; distance visée = échauffement à cette allure **moins 12,5 %**
+   (acceptée entre 82 et 92 %, `DETOUR_AIM`, `detour_fits`, trop long compté double) : arriver un peu avant que la montre lance la première
+   répétition ; retour visé sur la fin de séance de la même façon. Chemin direct trop court = détour par un point W sur l'ellipse de foyers
+   départ / côte (`detour_via`), aller d'un côté, retour de l'autre ; `LoopRouter` (VM : trois essais en corrigeant la taille, service public : un
+   seul), tracé coupé en deux tronçons à W (`split_at`). **Côte trop loin** (aller direct > 92 % de l'échauffement) : message et bouton
+   « Allonger l'échauffement à N min » (`needed_warmup_minutes`, arrondi à la minute ; au-delà de 60 min, choisir un départ plus proche) →
+   `POST /api/climbs/session/{id}/warmup` (`extend_warmup` : bloc d'échauffement et durée de la séance, `prescription.warmup_extended`, jamais
+   plus court ; renvoyée à COROS si elle y est, mise à jour sur Intervals.icu si déjà envoyée), puis le parcours est refait.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

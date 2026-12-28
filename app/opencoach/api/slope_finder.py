@@ -110,3 +110,47 @@ def climb_workout(
     if result is None:
         raise HTTPException(status_code=404, detail="Cette séance ne se fait pas sur une pente.")
     return result
+
+
+class WarmupRequest(BaseModel):
+    minutes: int = Field(ge=5, le=service.MAX_WARMUP_MINUTES)
+
+
+@router.post("/session/{session_id}/warmup")
+def extend_warmup(
+    session_id: UUID,
+    body: WarmupRequest,
+    db: Session = Depends(get_db),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+) -> dict:
+    """Allonge l'échauffement pour arriver à la pente ; la montre et Intervals.icu suivent s'ils l'ont déjà."""
+
+    try:
+        row = service.extend_warmup(db, athlete_profile_id, session_id, body.minutes)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    watch_message = None
+    from opencoach.services.weather_pace import on_watch
+
+    if on_watch(row):
+        # Déjà sur la montre : même identifiant, pas de doublon (ou nouvelle copie si COROS refuse : message dans la réponse).
+        from opencoach.api.coros import CorosWorkoutPushRequest, push_training_session_to_coros
+
+        try:
+            push_training_session_to_coros(session_id, CorosWorkoutPushRequest(), athlete_profile_id=athlete_profile_id, db=db)
+            watch_message = "Séance mise à jour sur ta montre."
+        except Exception:  # noqa: BLE001
+            watch_message = "Échauffement allongé, mais l'envoi à la montre a échoué : renvoie la séance depuis « Options »."
+    if row.intervals_external_id:
+        from opencoach.api.coaching.dependencies import build_intervals_workout_sync_service
+        from opencoach.database.repositories.sql_training_session import SqlTrainingSessionRepository
+
+        try:
+            build_intervals_workout_sync_service(
+                db=db, training_session_repository=SqlTrainingSessionRepository(db)
+            ).sync_period(athlete_profile_id=athlete_profile_id, start_date=row.date, end_date=row.date, only_sent=True)
+        except Exception:  # noqa: BLE001
+            watch_message = watch_message or "Échauffement allongé, mais Intervals.icu n'a pas pu être mis à jour."
+    return {"warmup_minutes": body.minutes, "duration_minutes": row.duration_minutes, "watch_message": watch_message}

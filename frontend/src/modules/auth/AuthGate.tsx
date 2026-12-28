@@ -25,21 +25,23 @@ import {
   restoreInitialBackup,
 } from './api'
 import { RESTORED_KEY } from './restoredNotice'
-import { invitationTokenFromPath } from '../invitations/invitationApi'
+import { invitationTokenFromPath, isInvitationRequestPath } from '../invitations/invitationApi'
 import { BACKUP_FILE_ACCEPT, isEncryptedBackup } from '../../core/backup/encryptedBackup'
 
 
 type AuthView = 'first-install' | 'login' | 'create-account' | 'request-invitation' | 'invitation'
 
-/** Vue d'arrivée sans session : lien d'invitation, sinon connexion. */
+/** Vue d'arrivée sans session : lien d'invitation, demande d'invitation (`/invitation`), sinon connexion. */
 function startView(initialSetup: boolean): AuthView {
   if (initialSetup) return 'first-install'
+  if (isInvitationRequestPath(window.location.pathname)) return 'request-invitation'
   return invitationTokenFromPath(window.location.pathname) ? 'invitation' : 'login'
 }
 
-/** Quitte l'adresse du lien d'invitation (retour à la connexion). */
+/** Quitte l'adresse d'une invitation ou d'une demande (retour à la connexion). */
 function leaveInvitationPath() {
-  if (invitationTokenFromPath(window.location.pathname)) window.history.replaceState(null, '', '/')
+  const path = window.location.pathname
+  if (invitationTokenFromPath(path) || isInvitationRequestPath(path)) window.history.replaceState(null, '', '/')
 }
 
 // Écrans de connexion chargés seulement quand il faut se connecter.

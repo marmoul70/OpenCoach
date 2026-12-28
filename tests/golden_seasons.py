@@ -74,6 +74,8 @@ class RaceSpec:
     elevation_gain_m: float
     race_type: str = "trail"
     race_role: str | None = None
+    # Jour où la course est inscrite (par défaut : avant l'historique). Jamais la vraie date du jour.
+    added_on: _dt.date | None = None
 
 
 @dataclass
@@ -121,13 +123,14 @@ def simulate(spec: SeasonSpec, monkeypatch) -> str:
     db.flush()
     profile = AthleteProfile(id=uid(), user_id=user.id, first_name="Camille", last_name="Martin", **spec.profile)
     db.add(profile)
+    start = spec.first_monday - _dt.timedelta(days=7 * spec.history_weeks)
     for index, race in enumerate(spec.races):
         db.add(Race(
+            created_at=_dt.datetime.combine(race.added_on or start, _dt.time(12, 0)),
             id=uid(), athlete_profile_id=profile.id, date=race.day, name=f"Course {'AB'[index]}", race_type=race.race_type,
             priority=race.priority, distance_km=race.distance_km, elevation_gain_m=race.elevation_gain_m, status="planned",
             race_role=race.race_role,
         ))
-    start = spec.first_monday - _dt.timedelta(days=7 * spec.history_weeks)
     for week in range(spec.history_weeks):
         for weekday, minutes, sport, gain in spec.history:
             day = start + _dt.timedelta(days=7 * week + weekday)

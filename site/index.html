@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCoach — coach de course à pied et de trail, gratuit et open source</title>
+<meta name="description" content="OpenCoach construit ta semaine d’entraînement, prépare tes courses et relit chacune de tes sorties comme un entraîneur. Gratuit, sans publicité, code ouvert. Compatible COROS, Garmin, Suunto et Polar.">
+<link rel="canonical" href="https://decouvrir-opencoach.homecronos.ovh/">
+<meta name="theme-color" content="#f6f5f1">
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="OpenCoach">
+<meta property="og:title" content="OpenCoach — un coach de trail qui t’explique pourquoi">
+<meta property="og:description" content="Ta semaine, tes courses et tes sorties relues comme par un entraîneur. Gratuit, sans publicité, code ouvert.">
+<meta property="og:url" content="https://decouvrir-opencoach.homecronos.ovh/">
+<meta property="og:image" content="https://decouvrir-opencoach.homecronos.ovh/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenCoach, coach de course à pied et de trail, sur téléphone">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "OpenCoach",
+  "url": "https://decouvrir-opencoach.homecronos.ovh/",
+  "applicationCategory": "HealthApplication",
+  "applicationSubCategory": "Entraînement course à pied et trail",
+  "operatingSystem": "Web, iOS, Android",
+  "inLanguage": "fr",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/marmoul70/OpenCoach",
+  "description": "Coach de course à pied et de trail : plan d’entraînement, préparation des courses, débrief de chaque sortie, renfo guidé. Gratuit, sans publicité, code ouvert."
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<!--HEADER-START-->
+<header class="wrap top">
+  <a class="brand" href="/" aria-label="OpenCoach, accueil">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" fill="#2e5bff"/><path d="M12.5 39.8A21 21 0 1 1 51.8 39.2L41 21 32 34.5 24.5 26z" fill="#fff"/><path d="M41 21 36.2 28.2 39.2 31 42 28.8 44.6 31.2 47 31.1z" fill="#a9bcff"/></svg>
+    OpenCoach
+  </a>
+  <nav class="menu" aria-label="Rubriques">
+    <a href="/#coach">Le coach</a>
+    <a href="/#courses">Tes courses</a>
+    <a href="/#renfo">Renfo</a>
+    <a href="/#navigation">Navigation</a>
+    <a href="/#montre">Ta montre</a>
+    <a href="/nouveautes/">Nouveautés</a>
+    <a href="https://github.com/marmoul70/OpenCoach"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1 .8-.2 1.7-.3 2.5-.3s1.7.1 2.5.3c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5 4-1.4 6.8-5.2 6.8-9.7C22 6.6 17.5 2 12 2Z"/></svg>GitHub</a>
+  </nav>
+  <a class="btn" href="https://opencoach.homecronos.ovh/invitation"><span class="short">Essayer</span><span class="long">Demander une invitation</span></a>
+</header>
+<!--HEADER-END-->
+
+<main id="contenu">
+<section class="hero">
+  <svg class="contours" viewBox="0 0 1440 700" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 520 C200 470 330 380 520 400 C700 420 820 300 1000 280 C1180 260 1300 340 1440 300" fill="none" stroke="#c9d3f5" stroke-width="1.5"/>
+    <path d="M0 560 C220 510 340 430 540 445 C720 460 840 350 1010 330 C1190 310 1310 390 1440 350" fill="none" stroke="#c9d3f5" stroke-width="1.5"/>
+    <path d="M0 600 C230 555 360 480 560 490 C740 500 860 400 1030 382 C1200 365 1320 440 1440 402" fill="none" stroke="#d6ddf6" stroke-width="1.5"/>
+    <path d="M0 640 C240 600 380 530 580 535 C760 540 880 452 1050 435 C1210 420 1330 490 1440 455" fill="none" stroke="#dfe4f6" stroke-width="1.5"/>
+  </svg>
+  <div class="wrap">
+    <div class="hero-text">
+      <p class="kicker">Coach de course à pied et de trail</p>
+      <h1>Un coach qui t’explique pourquoi.</h1>
+      <p class="lead">OpenCoach construit ta semaine, prépare tes courses et relit chacune de tes sorties à partir de ce que tu cours vraiment. Il propose, il explique, et c’est toi qui décides.</p>
+      <div class="actions">
+        <a class="btn btn-lg" href="https://opencoach.homecronos.ovh/invitation">Demander une invitation</a>
+        <a class="link-line" href="#coach">Voir comment il raisonne</a>
+      </div>
+      <p class="hero-note">Gratuit · Code ouvert (licence MIT) · Sur invitation · Sans publicité ni traceur</p>
+    </div>
+    <div class="hero-phones">
+      <div class="phone"><img src="/assets/img/aujourdhui.webp" width="600" height="1298" alt="Écran Aujourd’hui d’OpenCoach : la séance du jour et la forme du matin" fetchpriority="high"></div>
+      <div class="phone"><img src="/assets/img/course-mobile.webp" width="600" height="1298" alt="Page d’une course : profil du parcours et préparation du jour J"></div>
+    </div>
+  </div>
+</section>
+
+<section class="figures" aria-label="Quelques règles du coach">
+  <div class="wrap">
+    <div><p class="figure-num">+15 %</p><p>au plus, d’une sortie longue à la suivante. Le volume monte, les blessures non.</p></div>
+    <div><p class="figure-num">2</p><p>séances dures par semaine, jamais plus. Tout le reste en endurance facile.</p></div>
+    <div><p class="figure-num">72 h</p><p>entre deux séances dures après 50 ans. Le plan s’adapte à ton âge.</p></div>
+    <div><p class="figure-num">2 semaines</p><p>d’affûtage avant ton objectif : moins de volume, la même intensité.</p></div>
+  </div>
+</section>
+
+<section id="coach" class="wrap split reverse">
+  <div class="split-media"><div class="phone"><img src="/assets/img/plan.webp" width="600" height="1298" alt="Le Plan : la semaine en une carte et la séance du jour" loading="lazy"></div></div>
+  <div class="split-text">
+    <p class="kicker">Le coach</p>
+    <h2 class="h2">Il relit ta sortie comme un entraîneur.</h2>
+    <p class="lead">Chaque séance est comparée à ce qui était prévu, étape par étape : échauffement, répétitions, récupérations. Puis le coach te dit ce que ça change pour la suite. Pas un tableau de chiffres : une lecture.</p>
+    <figure class="quote">
+      <figcaption>Le mot du coach · sortie longue</figcaption>
+      <blockquote>« 2 h 25, soit 30 min de plus que ta plus longue de la semaine passée. Ton cœur a moins dérivé que d’habitude en seconde moitié : l’endurance s’installe. »</blockquote>
+      <p>Pour ton trail de février, le programme monte ta sortie longue jusqu’à 2 h 55, trois semaines avant. Prochaine étape dimanche : 2 h 25, en mangeant 60 g de glucides par heure.</p>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap block" aria-label="Ce que fait le coach chaque semaine">
+  <div class="cols">
+    <div class="col"><h3>Une semaine qui tient compte de toi</h3><p>Tes jours disponibles, ta forme du matin, tes absences, Noël. « Pas le temps de tout faire ? » : il retire une séance plutôt que de tout raccourcir.</p></div>
+    <div class="col"><h3>Le conseil du jour, sans drame</h3><p>Nuit, VFC, fréquence cardiaque au repos et ton ressenti : tu gardes ta séance, tu fais attention, ou tu te reposes. Jamais de séance changée sans toi.</p></div>
+    <div class="col"><h3>Sans course aussi</h3><p>Garder la forme, gagner en vitesse, reprendre le sport ou partir de zéro en alternant marche et course : six objectifs, un plan pour chacun.</p></div>
+  </div>
+</section>
+
+<section id="courses" class="wrap split">
+  <div class="split-text">
+    <p class="kicker">Tes courses</p>
+    <h2 class="h2">Prêt jusqu’au dîner de la veille.</h2>
+    <p class="lead">Importe le GPX : OpenCoach calcule tes temps de passage sur ton allure réelle en côte, et prépare tout le reste.</p>
+    <ul class="ticks">
+      <li>Ravitaillement heure par heure, avec tes propres gels</li>
+      <li>Météo du jour J dès 16 jours avant</li>
+      <li>Matériel conseillé, coché si tu l’as</li>
+      <li>Chaleur et altitude : quand t’y habituer</li>
+      <li>Repas et heure du coucher calés sur le départ</li>
+      <li>Fiche de course à imprimer ou garder sur ton téléphone</li>
+    </ul>
+  </div>
+  <div class="split-media"><div class="phone"><img src="/assets/img/course-mobile.webp" width="600" height="1298" alt="Page d’une course avec le profil du parcours" loading="lazy"></div></div>
+</section>
+
+<section class="wrap block">
+  <h2 class="h2-sm" style="max-width: 760px; margin-bottom: 32px">Ta forme, lue chaque matin. Sur téléphone comme sur ordinateur.</h2>
+  <div class="screen"><img src="/assets/img/forme.webp" width="1600" height="1075" alt="Page Forme sur ordinateur : forme du jour, ressenti et tendances" loading="lazy"></div>
+</section>
+
+<section id="renfo" class="wrap split reverse">
+  <div class="split-media"><div class="phone"><img src="/assets/img/renfo-mobile.webp" width="600" height="1298" alt="Page Renfo : séances de la semaine et muscles travaillés" loading="lazy"></div></div>
+  <div class="split-text">
+    <p class="kicker">Renfo et souplesse</p>
+    <h2 class="h2">Le renfo du coureur, guidé au chrono.</h2>
+    <p class="lead">Des séances créées pour ta phase, ton matériel et tes gênes du moment, jamais deux fois les mêmes. Plus de 100 exercices dessinés et animés, en circuit, avec transitions et pauses. Trop facile ? La séance suivante monte d’un cran.</p>
+    <p class="lead">Et aussi : souplesse, proprioception, gammes, respiration et tests de terrain pour mesurer ta VMA.</p>
+  </div>
+</section>
+
+<section id="navigation" class="wrap block">
+  <div class="block-head">
+    <div>
+      <p class="kicker">Navigation</p>
+      <h2 class="h2">Le bon parcours pour la séance du jour.</h2>
+    </div>
+    <p class="lead">Dessine ton tracé sur les chemins, ou laisse OpenCoach te proposer une boucle de la bonne distance et du bon dénivelé, au départ de chez toi.</p>
+  </div>
+  <div class="screen"><img src="/assets/img/navigation.webp" width="1600" height="1075" alt="Éditeur de parcours : tracé sur carte topographique et profil d’altitude" loading="lazy"></div>
+  <div class="cols small">
+    <div class="col"><h3>Boucles proposées</h3><p>La durée de ta séance devient une distance et un D+, calculés sur ton allure réelle. Trois boucles, sur route ou par les chemins.</p></div>
+    <div class="col"><h3>Cartes de randonnée</h3><p>Sentiers, relief, plans et photos IGN, balisage des GR, et la carte de chaleur de tous tes passages.</p></div>
+    <div class="col"><h3>Sur ta montre</h3><p>Associe un parcours à ta séance : il part sur ta montre la veille au soir. Partage-le en un lien, avec le GPX à télécharger.</p></div>
+  </div>
+</section>
+
+<section class="wrap block">
+  <h2 class="h2-sm" style="margin-bottom: 28px">Et aussi</h2>
+  <div class="cards">
+    <div class="card"><h3>Tes records et ton année</h3><p>Record battu sur 5 km ? Tu es prévenu. Bilan de chaque mois, bilan de l’année comparé à l’an dernier à la même date, et tes passages classés sur tes boucles habituelles.</p></div>
+    <div class="card"><h3>Matériel, nutrition, budget</h3><p>L’usure de tes chaussures, ton stock de gels et leur date de péremption, ce que te coûte ta saison. Et ton PPS rappelé avant qu’il expire.</p></div>
+    <div class="card"><h3>CoachIA, si tu le veux</h3><p>Une discussion facultative avec ton propre compte Claude, qui connaît ta situation. Elle explique et propose ; rien ne change sans ton accord.</p></div>
+  </div>
+</section>
+
+<section id="montre" class="wrap block">
+  <div class="cards">
+    <div class="card"><h2 class="display" style="font-size: 1.9rem; font-weight: 800">Ta montre, telle qu’elle est</h2><p>COROS en direct : sorties, nuits, récupération, et tes séances envoyées sur la montre la veille au soir. Garmin, Suunto ou Polar passent par Intervals.icu. Pas de montre ? Importe tes fichiers FIT ou GPX, ou ton archive Strava.</p></div>
+    <div class="card"><h2 class="display" style="font-size: 1.9rem; font-weight: 800">Tes données restent tes données</h2><p>Hébergé sur un serveur personnel, sans publicité, sans revente, sans traceur. Sauvegardes chaque nuit, export complet et suppression de ton compte en un geste. Le moteur du coach n’utilise aucune intelligence artificielle.</p></div>
+  </div>
+</section>
+
+<section class="wrap block" aria-labelledby="code-ouvert">
+  <div class="oss">
+    <div>
+      <p class="kicker">Code ouvert</p>
+      <h2 id="code-ouvert" class="h2-sm">Tout le code est sur GitHub, sous licence MIT.</h2>
+      <p class="lead">Tu peux lire comment le coach décide, signaler un problème ou proposer une idée. Tu préfères ton propre serveur ? Une notice pas à pas installe OpenCoach sur une petite machine Debian, avec sauvegardes, accès internet et mises à jour réglés depuis l’application.</p>
+    </div>
+    <a class="btn btn-dark" href="https://github.com/marmoul70/OpenCoach"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2C6.5 2 2 6.6 2 12.2c0 4.5 2.9 8.3 6.8 9.7.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1 .8-.2 1.7-.3 2.5-.3s1.7.1 2.5.3c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5 4-1.4 6.8-5.2 6.8-9.7C22 6.6 17.5 2 12 2Z"/></svg>Voir le code sur GitHub</a>
+  </div>
+</section>
+
+<section id="tester" class="wrap block">
+  <div class="invite">
+    <svg class="contours" viewBox="0 0 1100 420" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 330 C180 300 300 220 480 235 C640 250 760 160 920 150 C1010 145 1060 170 1100 160" fill="none" stroke="#2e5bff" stroke-width="1.5"/>
+      <path d="M0 370 C190 345 320 270 500 280 C660 290 780 210 940 200 C1020 196 1070 215 1100 210" fill="none" stroke="#2e5bff" stroke-width="1.5"/>
+    </svg>
+    <div>
+      <h2 class="h2">Envie d’essayer ? Il suffit de demander.</h2>
+      <div class="steps">
+        <div><h3>1 · Tu demandes</h3><p>Ton prénom, ton e-mail et, si tu veux, un mot sur ce que tu prépares.</p></div>
+        <div><h3>2 · Tu reçois ton lien</h3><p>Une invitation personnelle, valable 7 jours, pour créer ton compte.</p></div>
+        <div><h3>3 · Tu cours</h3><p>Quatre questions pour te connaître, et ton programme démarre dès cette semaine.</p></div>
+      </div>
+      <a class="btn btn-lg" href="https://opencoach.homecronos.ovh/invitation">Demander une invitation</a>
+    </div>
+  </div>
+</section>
+
+<section id="questions" class="wrap block">
+  <h2 class="h2-sm">Questions</h2>
+  <div class="faq">
+    <div><h3>C’est gratuit ?</h3><p>Oui. OpenCoach est un projet personnel, sans abonnement ni publicité.</p></div>
+    <div><h3>Il faut une montre ?</h3><p>Non, mais c’est plus simple. Sans montre, tu importes tes sorties depuis un fichier.</p></div>
+    <div><h3>Débutant, ça marche ?</h3><p>Oui : « Partir de zéro » commence par de la marche et de la course alternées, trois fois par semaine.</p></div>
+    <div><h3>Je peux l’installer chez moi ?</h3><p>Oui, le code est ouvert (licence MIT) sur <a href="https://github.com/marmoul70/OpenCoach">GitHub</a>, avec une notice d’installation pour un petit serveur Debian.</p></div>
+  </div>
+</section>
+</main>
+
+<!--FOOTER-START-->
+<footer class="wrap foot">
+  <div>
+    <span>OpenCoach · coach de course à pied et de trail</span>
+    <nav aria-label="Liens utiles">
+      <a href="/nouveautes/">Nouveautés</a>
+      <a href="https://github.com/marmoul70/OpenCoach">Code sur GitHub</a>
+      <a href="https://opencoach.homecronos.ovh/legal/privacy">Confidentialité</a>
+      <a href="https://opencoach.homecronos.ovh/legal/terms">Conditions</a>
+    </nav>
+  </div>
+</footer>
+<!--FOOTER-END-->
+</body>
+</html>

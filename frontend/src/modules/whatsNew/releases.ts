@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.136.0',
+    date: '2026-12-28',
+    title: 'Un site pour faire découvrir OpenCoach',
+    items: [
+      'Une page de présentation à partager à tes amis coureurs : ce que fait le coach, tes courses, le renfo, la navigation.',
+      'Son bouton ouvre directement la demande d’invitation.',
+    ],
+  },
+  {
     version: '1.135.1',
     date: '2026-12-27',
     title: 'Un coach qui ne se contredit plus',

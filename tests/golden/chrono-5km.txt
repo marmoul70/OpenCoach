@@ -1,9 +1,9 @@
 # Saison de référence « chrono-5km » : regénérer avec OPENCOACH_UPDATE_GOLDEN=1
 2027-01-04 base      110′ | Ma Endurance facile 45′ · Je Renforcement membres inférieurs 20′ · Di Sortie longue 45′
-2027-01-11 build     195′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Travail au seuil 55′ · Di Sortie longue 60′
+2027-01-11 base      195′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement VO2max 55′ · Di Sortie longue 60′
 2027-01-18 build     195′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Travail au seuil 55′ · Di Sortie longue 60′
 2027-01-25 build     200′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Travail au seuil 60′ · Di Sortie longue 60′
-2027-02-01 specific  195′ | Ma Endurance facile 50′ · Ma Renforcement membres inférieurs 20′ · Je Développement VO2max 65′ · Di Sortie longue 60′
+2027-02-01 build     110′ | Ma Endurance facile 45′ · Je Renforcement membres inférieurs 20′ · Di Sortie longue 45′
 2027-02-08 specific  195′ | Ma Endurance facile 50′ · Ma Renforcement membres inférieurs 20′ · Je Développement VO2max 65′ · Di Sortie longue 60′
 2027-02-15 specific  195′ | Ma Endurance facile 50′ · Ma Renforcement membres inférieurs 20′ · Je Développement VO2max 65′ · Di Sortie longue 60′
 2027-02-22 taper     100′ | Ma Travail au seuil 55′ · Je Endurance facile 45′ · Di Course A (primary)

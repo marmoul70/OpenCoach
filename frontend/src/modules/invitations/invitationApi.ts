@@ -116,3 +116,8 @@ export function invitationTokenFromPath(path: string): string | null {
   const match = /^\/invitation\/([A-Za-z0-9_-]{20,200})\/?$/.exec(path)
   return match ? match[1] : null
 }
+
+/** Adresse `/invitation` sans jeton : ouvre la demande d’invitation (lien du site vitrine). */
+export function isInvitationRequestPath(path: string): boolean {
+  return /^\/invitation\/?$/.test(path)
+}

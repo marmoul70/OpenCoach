@@ -534,3 +534,153 @@ def _bearing(a: Position, b: Position) -> float:
 def _angle(a: float, b: float) -> float:
     difference = abs(a - b) % 360
     return 360 - difference if difference > 180 else difference
+
+
+# ---------------------------------------------------------------- séance sur la pente
+
+# Allure des trajets aller et retour : endurance facile (67–73 % de la VMA).
+EASY_RUN_VMA_SHARE = 0.70
+# Écart (s) sous lequel un trajet « vaut » l'échauffement ou le retour au calme prévus.
+_CLOSE_ENOUGH_S = 120
+_TOO_LONG_S = 300
+
+
+@dataclass(frozen=True, slots=True)
+class WorkoutPlan:
+    """Une séance de côte faite depuis un lieu : aller, répétitions, retour."""
+
+    repetitions: int
+    rep_m: int
+    climb_m: int
+    work_seconds: int
+    rest_seconds: int
+    approach_m: int
+    approach_seconds: int
+    warmup_seconds: int | None
+    back_m: int
+    back_seconds: int
+    after_seconds: int | None
+    total_seconds: int
+    planned_seconds: int | None
+    notes: tuple[str, ...]
+
+
+def track_length(points: Sequence[Sequence[float]]) -> float:
+    return sum(haversine_m(a[0], a[1], b[0], b[1]) for a, b in zip(points, points[1:], strict=False))
+
+
+def cut_to_length(points: Sequence[Point], meters: float) -> list[Point]:
+    """Début d'un tracé, jusqu'à ``meters`` mètres (le point de demi-tour)."""
+
+    kept = [points[0]]
+    done = 0.0
+    for previous, point in zip(points, points[1:], strict=False):
+        done += haversine_m(previous[0], previous[1], point[0], point[1])
+        kept.append(point)
+        if done >= meters:
+            break
+    return kept
+
+
+def duration_text(seconds: float) -> str:
+    """« 45 min », « 1 h 35 »."""
+
+    minutes = max(1, int(round(seconds / 60)))
+    if minutes < 60:
+        return f"{minutes} min"
+    return f"{minutes // 60} h {minutes % 60:02d}"
+
+
+def workout_plan(
+    *,
+    climb_m: float,
+    approach_m: float,
+    back_m: float,
+    repetitions: int,
+    estimate: LengthEstimate | None,
+    warmup_seconds: float | None,
+    after_seconds: float | None,
+    planned_seconds: float | None,
+    vma_kmh: float,
+    downhill: bool,
+) -> WorkoutPlan:
+    easy = max(vma_kmh, 8.0) * EASY_RUN_VMA_SHARE / 3.6
+    rep_m = min(climb_m, estimate.meters) if estimate else climb_m
+    if estimate and estimate.work_seconds:
+        work = estimate.work_seconds
+    elif estimate:
+        work = rep_m / (estimate.speed_kmh / 3.6)
+    else:
+        work = rep_m / (easy * 0.85)
+    back_rep = estimate.return_seconds * rep_m / estimate.meters if estimate else rep_m / (easy * 0.9)
+    rest = max(back_rep, (estimate.recovery_seconds or 0) if estimate else 0)
+    approach = approach_m / easy
+    back = back_m / easy
+    on_site_warmup = max(0.0, (warmup_seconds or 0) - approach)
+    # Fin de séance prévue après les répétitions (endurance facile, retour au calme) : le retour en fait partie.
+    on_site_after = max(0.0, (after_seconds or 0) - back)
+    total = approach + on_site_warmup + repetitions * (work + rest) + back + on_site_after
+
+    notes: list[str] = []
+    end = "en bas" if downhill else "en haut"
+    if warmup_seconds and approach < warmup_seconds - _CLOSE_ENOUGH_S:
+        notes.append(
+            f"Le trajet aller prend environ {duration_text(approach)} : termine l'échauffement sur place "
+            f"({duration_text(on_site_warmup)} de plus) avant la première répétition."
+        )
+    elif warmup_seconds and approach > warmup_seconds + _TOO_LONG_S:
+        notes.append(
+            f"Le trajet aller prend environ {duration_text(approach)}, plus que l'échauffement prévu "
+            f"({duration_text(warmup_seconds)}) : reste très facile jusqu'au départ de la côte."
+        )
+    else:
+        notes.append(f"Le trajet aller (environ {duration_text(approach)}) sert d'échauffement.")
+    if estimate and estimate.work_seconds and climb_m < estimate.meters * 0.9:
+        notes.append(
+            f"La côte fait {int(round(climb_m, -1))} m, moins que la longueur visée ({estimate.meters} m) : "
+            f"arrivé {end}, continue à la même allure jusqu'au bout des {_minutes(work)}."
+        )
+    elif climb_m > rep_m + 50:
+        notes.append(f"Chaque répétition s'arrête vers {int(round(rep_m, -1))} m : le parcours y marque le demi-tour.")
+    if after_seconds and back < after_seconds - _CLOSE_ENOUGH_S:
+        notes.append(
+            f"Après les répétitions, la séance prévoit encore {duration_text(after_seconds)} faciles : le trajet retour en "
+            f"couvre environ {duration_text(back)}, ajoute {duration_text(on_site_after)} de footing tranquille avant de rentrer."
+        )
+    elif after_seconds and back > after_seconds + _TOO_LONG_S:
+        notes.append(
+            f"Le trajet retour (environ {duration_text(back)}) dure plus que la fin de séance prévue "
+            f"({duration_text(after_seconds)}) : rentre tranquillement."
+        )
+    else:
+        notes.append(f"Le trajet retour (environ {duration_text(back)}) fait la fin de séance, tranquillement.")
+    if planned_seconds:
+        gap = total - planned_seconds
+        if gap > _TOO_LONG_S:
+            notes.append(
+                f"Au total, environ {duration_text(total)} pour {duration_text(planned_seconds)} prévues : "
+                f"{duration_text(gap)} de plus, à cause des trajets."
+            )
+        elif gap < -_TOO_LONG_S:
+            notes.append(
+                f"Au total, environ {duration_text(total)} pour {duration_text(planned_seconds)} prévues : "
+                f"{duration_text(-gap)} de moins, la côte est tout près."
+            )
+        else:
+            notes.append(f"Au total, environ {duration_text(total)}, comme prévu.")
+    return WorkoutPlan(
+        repetitions=repetitions,
+        rep_m=int(round(rep_m)),
+        climb_m=int(round(climb_m)),
+        work_seconds=int(round(work)),
+        rest_seconds=int(round(rest)),
+        approach_m=int(round(approach_m)),
+        approach_seconds=int(round(approach)),
+        warmup_seconds=int(warmup_seconds) if warmup_seconds else None,
+        back_m=int(round(back_m)),
+        back_seconds=int(round(back)),
+        after_seconds=int(after_seconds) if after_seconds else None,
+        total_seconds=int(round(total)),
+        planned_seconds=int(planned_seconds) if planned_seconds else None,
+        notes=tuple(notes),
+    )

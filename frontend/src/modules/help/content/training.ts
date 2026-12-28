@@ -503,6 +503,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
           'Choisis le départ, le sens (montée ou descente), la pente (Douce 3 à 6 %, Côte 6 à 10 %, Raide 10 à 15 %, Très raide au-delà), le rayon et la longueur minimale, puis touche « Chercher une montée ».',
           'Les montées passées dans tes sorties arrivent en premier, avec le nombre de fois où tu les as courues. Si elles sont moins de trois, la carte en ligne complète la liste.',
           'Touche une montée : elle se surligne sur la carte, qui reste libre pour zoomer. « Voir le détail » montre son profil, « M’y emmener » ouvre un parcours de ton départ jusqu’en haut dans l’éditeur, à retoucher et enregistrer.',
+          'Venu d’une séance de côte, « Faire ma séance ici » prépare toute la séance depuis le lieu choisi : l’aller (ton échauffement), les répétitions en aller-retour sur la côte, le retour au même endroit. Le temps total est comparé au temps prévu ; s’il dépasse, c’est écrit. « Ouvrir le parcours » le met dans l’éditeur : enregistré, il est associé à la séance.',
         ],
       },
       {

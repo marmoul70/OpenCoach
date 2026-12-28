@@ -97,3 +97,36 @@ export function climbRoute(start: Position, points: ClimbPoint[], name: string):
     body: JSON.stringify({ start, points, name }),
   })
 }
+
+export interface WorkoutPlan {
+  repetitions: number
+  rep_m: number
+  climb_m: number
+  work_seconds: number
+  rest_seconds: number
+  approach_m: number
+  approach_seconds: number
+  warmup_seconds: number | null
+  back_m: number
+  back_seconds: number
+  after_seconds: number | null
+  total_seconds: number
+  planned_seconds: number | null
+  notes: string[]
+  /** Pas d'itinéraire trouvé : trajets en ligne droite, à retoucher. */
+  straight: boolean
+}
+
+export interface ClimbWorkout {
+  draft: RouteDraft
+  plan: WorkoutPlan
+}
+
+/** La séance sur cette côte, depuis le lieu choisi : aller, répétitions, retour au même lieu. */
+export function climbWorkout(sessionId: string, start: Position, climb: Climb, name: string): Promise<ClimbWorkout> {
+  return request('/api/climbs/workout', 'Séance impossible à préparer sur cette côte.', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ session_id: sessionId, start, points: climb.points, name, climb_length_m: climb.length_m }),
+  })
+}

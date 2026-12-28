@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.138.0',
+    date: '2026-12-28',
+    title: 'Ta séance de côte, du départ au retour',
+    items: [
+      'Depuis une séance de côte, choisis la côte puis « Faire ma séance ici » : l’aller, les répétitions et le retour au lieu choisi, avec le temps total comparé au prévu.',
+      '« Ouvrir le parcours » le met dans l’éditeur ; enregistré, il est associé à ta séance.',
+    ],
+  },
+  {
     version: '1.137.2',
     date: '2026-12-28',
     title: 'Tu vois la recherche de pentes avancer',

@@ -2122,6 +2122,13 @@ bash ./scripts/maintenance/shellcheck.sh
    molette zoome sur cette carte.
    1.137.2 : barre de chargement pendant la recherche (même barre fine que les boucles, qui défile : le serveur ne donne pas d'avancement), phrase
    « Je cherche dans tes sorties… » puis, après 4 s sans réponse, « Je complète avec la carte en ligne… ».
+   1.138.0 (demande de l'athlète : « faire la séance dans cette pente, aller, l'exercice, retour, même si le temps prévu dépasse », depuis **le lieu choisi**,
+   pas forcément le domicile) : « Faire ma séance ici » (carte « Côte choisie », seulement venu d'une séance) → `POST /api/climbs/workout`
+   (`session_workout` : approche BRouter de la VM puis brouter.de, sinon ligne droite ; répétitions coupées à la longueur visée par `cut_to_length`,
+   aller-retour sur la côte ; retour par le même chemin ; points et tronçons prêts pour l'éditeur). Règles pures `workout_plan` : trajets à 70 % de la
+   VMA, aller face à l'échauffement (reste à faire sur place), fin de séance = blocs hors échauffement et corps de séance (endurance facile + retour au
+   calme), couverte en partie par le retour ; **dépassement du temps prévu dit franchement** au-delà de 5 min. Panneau `climbs/WorkoutSteps.tsx`
+   (textes `workoutRules.ts`), « Ouvrir le parcours » = éditeur avec `?for` : enregistré, il est associé à la séance.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

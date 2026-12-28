@@ -913,7 +913,7 @@ bash ./scripts/maintenance/shellcheck.sh
    affichage reste pour les anciens débriefs. **Fin de semaine** : `coaching/weekly_review.py` (règles pures), `services/weekly_review.py` (dernière
    semaine close, calculé à la lecture : étiquettes des séances, ou déduites du texte d'un ancien débrief), `GET /api/coach/weekly-review` ; carte
    `coach/WeeklyReview/` sur la page du coach (remplace `LastWeekCard`, gardé en secours), version courte sur Aujourd'hui du dimanche soir au mercredi ;
-   la notification du dimanche reprend sa phrase et ouvre `/coach` (`review_resolver`, l'ancien message en secours).
+   la notification du dimanche reprend sa phrase et ouvre `/coach` (`review_resolver`, l'ancien message en secours). La partie « semaine prochaine » ne compte que le programme (`NOT_PROGRAMME_TYPES` : repos et séances en plus, comme `split_week_work` ; 1.136.3).
 
 119. ✅ Coaching relu (version 1.48.0, demande de l'athlète : « comme le ferait une IA », toujours sans IA) : **pourquoi cette séance ce jour-là**
    (`coaching/session_purpose.py`, règles pures ; `services/session_purpose.py` lit la semaine et ses deux jours voisins, le plan de la semaine, la

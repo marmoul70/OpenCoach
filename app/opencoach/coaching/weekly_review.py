@@ -407,10 +407,19 @@ def _next_title(data: WeekInputs) -> str:
     return "Même niveau, on consolide"
 
 
+# Hors programme : les jours de repos et les séances ajoutées par l'athlète
+# (même règle que split_week_work).
+NOT_PROGRAMME_TYPES = frozenset({"rest", "supplementary"})
+
+
+def _programme(sessions: tuple[WeekSession, ...]) -> list[WeekSession]:
+    return [s for s in sessions if s.type not in NOT_PROGRAMME_TYPES]
+
+
 def _next_text(data: WeekInputs) -> str:
     if not data.next_sessions:
         return "Le programme de la semaine prochaine arrive dimanche soir."
-    planned = [s for s in data.next_sessions if s.type != "rest"]
+    planned = _programme(data.next_sessions)
     total = sum(s.duration_minutes or 0 for s in planned)
     hours = f"environ {total // 60} h {total % 60:02d}" if total >= 60 else f"environ {total} min"
     demanding = [s for s in planned if s.type in DEMANDING_TYPES]
@@ -429,7 +438,7 @@ def _next_text(data: WeekInputs) -> str:
 
 
 def _next_sessions(data: WeekInputs, tags: Counter, trail: bool) -> list[NextWeekSession]:
-    sessions = sorted((s for s in data.next_sessions if s.type != "rest"), key=lambda s: s.day)
+    sessions = sorted(_programme(data.next_sessions), key=lambda s: s.day)
     last_long = max(
         (s.day for s in data.sessions if s.type == "long_endurance" and s.status == "completed"),
         default=None,

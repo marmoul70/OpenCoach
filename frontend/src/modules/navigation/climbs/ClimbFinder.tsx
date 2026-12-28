@@ -79,6 +79,8 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
   const [picking, setPicking] = useState(false)
   const [result, setResult] = useState<(ClimbSearch & { form: Form }) | null>(null)
   const [busy, setBusy] = useState(false)
+  /** Ce que la recherche est en train de faire, dit à l'écran. */
+  const [stage, setStage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
   const [detail, setDetail] = useState(false)
@@ -118,6 +120,9 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
     }
     setError(null)
     setBusy(true)
+    setStage(online ? 'Je regarde la carte en ligne autour de ton départ…' : 'Je cherche dans tes sorties…')
+    // Sans réponse rapide, c'est que la carte en ligne prend le relais.
+    const slow = online ? 0 : window.setTimeout(() => setStage('Je complète avec la carte en ligne, ça peut prendre un moment…'), 4000)
     try {
       const found = await searchClimbs({
         center: form.start.position,
@@ -134,7 +139,9 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Réessaie dans un instant.')
     } finally {
+      window.clearTimeout(slow)
       setBusy(false)
+      setStage(null)
     }
   }
 
@@ -267,6 +274,15 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
           </button>
         </div>
       </form>
+
+      {busy && stage && (
+        <div role="status">
+          <p className="text-[14px] text-[var(--oc-text-secondary)]">{stage}</p>
+          <span className="relative mt-2 block h-1 overflow-hidden rounded-full bg-[var(--oc-surface-muted)]" aria-hidden="true">
+            <span className="oc-loading-bar absolute inset-y-0 left-0 w-2/5 rounded-full bg-[var(--oc-accent)]" />
+          </span>
+        </div>
+      )}
 
       <SidePanel open={picking} eyebrow="Trouver une pente" title="Choisir le départ" onClose={() => setPicking(false)}>
         <StartPicker

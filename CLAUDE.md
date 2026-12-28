@@ -2120,6 +2120,8 @@ bash ./scripts/maintenance/shellcheck.sh
    longueur d'une répétition, bouton qui ouvre la recherche préremplie, il ne reste que le lieu) ; toucher une côte la surligne sur la carte **sans panneau**
    (le panneau couvrait la carte, plus de zoom possible) : carte « Côte choisie » sous la carte avec « Voir le détail » (panneau) et « M'y emmener » ; la
    molette zoome sur cette carte.
+   1.137.2 : barre de chargement pendant la recherche (même barre fine que les boucles, qui défile : le serveur ne donne pas d'avancement), phrase
+   « Je cherche dans tes sorties… » puis, après 4 s sans réponse, « Je complète avec la carte en ligne… ».
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

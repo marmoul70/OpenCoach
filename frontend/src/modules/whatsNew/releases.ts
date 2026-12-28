@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.137.2',
+    date: '2026-12-28',
+    title: 'Tu vois la recherche de pentes avancer',
+    items: [
+      '« Trouver une pente » affiche une barre de chargement pendant la recherche, et dit quand la carte en ligne prend le relais.',
+    ],
+  },
+  {
     version: '1.137.1',
     date: '2026-12-28',
     title: 'Ta pente, directement depuis la séance',

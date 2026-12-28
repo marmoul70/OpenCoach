@@ -1,6 +1,6 @@
 /** Page Navigation : mes parcours, et l'éditeur sur carte. */
 
-import { ChevronRight, Plus, Sparkles, Upload } from 'lucide-react'
+import { ChevronRight, Mountain, Plus, Sparkles, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
@@ -8,7 +8,8 @@ import { ActionMenu } from '../../components/ui/ActionMenu'
 import { CardWatermark } from '../../components/ui/CardWatermark'
 import { useToast } from '../../components/ui/ToastProvider'
 import { PageHeader } from '../../design-system/components/PageHeader'
-import { isNavigationPath, NEW_ROUTE, navigationPath, SUGGEST_ROUTE, parseNavigationPath } from './navigationRoute'
+import { ClimbFinder } from './climbs/ClimbFinder'
+import { CLIMBS_ROUTE, isNavigationPath, NEW_ROUTE, navigationPath, SUGGEST_ROUTE, TOOL_ROUTES, parseNavigationPath } from './navigationRoute'
 import { fetchRoute, fetchRoutes, importGpx, type RouteDraft, type RouteSummary } from './routeApi'
 import { RouteEditor } from './RouteEditor'
 import { RouteSuggestions } from './RouteSuggestions'
@@ -24,6 +25,8 @@ interface Opened {
   draft: RouteDraft | null
   /** Boucle proposée : le retour ramène aux propositions. */
   suggested?: boolean
+  /** Ouvert depuis « Trouver une pente ». */
+  climbs?: boolean
   /** Ouvert depuis une séance : le parcours s'y associe au premier enregistrement. */
   forSession?: string | null
 }
@@ -71,7 +74,7 @@ export function NavigationPage() {
     }
     if (openedId === routeId) return
     setError(null)
-    if (routeId === SUGGEST_ROUTE) {
+    if (TOOL_ROUTES.has(routeId)) {
       setOpened(null)
       return
     }
@@ -114,7 +117,7 @@ export function NavigationPage() {
 
   return (
     <main className="oc-app-shell min-h-screen">
-      <div className={`mx-auto space-y-3 px-3 py-4 pb-28 sm:px-5 lg:py-5 lg:pb-8 ${routeId && routeId !== SUGGEST_ROUTE ? 'max-w-[1500px]' : 'max-w-[1120px]'}`}>
+      <div className={`mx-auto space-y-3 px-3 py-4 pb-28 sm:px-5 lg:py-5 lg:pb-8 ${routeId && !TOOL_ROUTES.has(routeId) ? 'max-w-[1500px]' : 'max-w-[1120px]'}`}>
         {!routeId && <RouteList onOpen={go} onFile={openFile} />}
         {routeId === SUGGEST_ROUTE && (
           <RouteSuggestions
@@ -125,7 +128,16 @@ export function NavigationPage() {
             }}
           />
         )}
-        {routeId && routeId !== SUGGEST_ROUTE && !opened && !error && <LoadingBar />}
+        {routeId === CLIMBS_ROUTE && (
+          <ClimbFinder
+            onBack={() => go(null)}
+            onChoose={draft => {
+              setOpened({ key: `climbs-${Date.now()}`, id: null, draft, climbs: true, forSession: sessionParam() })
+              go(NEW_ROUTE)
+            }}
+          />
+        )}
+        {routeId && !TOOL_ROUTES.has(routeId) && !opened && !error && <LoadingBar />}
         {routeId && error && (
           <div className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">
             <p>{error}</p>
@@ -138,14 +150,14 @@ export function NavigationPage() {
             routeId={opened.id}
             initial={opened.draft}
             guard={guard}
-            backLabel={opened.suggested ? 'Propositions' : 'Mes parcours'}
+            backLabel={opened.suggested ? 'Propositions' : opened.climbs ? 'Pentes' : 'Mes parcours'}
             onSaved={route => {
               if (opened.id === route.id) return
               setOpened({ ...opened, id: route.id, forSession: null })
               go(route.id, true)
               if (opened.forSession) void attachToSession(opened.forSession, route.id)
             }}
-            onClose={() => go(opened.suggested ? SUGGEST_ROUTE : null)}
+            onClose={() => go(opened.suggested ? SUGGEST_ROUTE : opened.climbs ? CLIMBS_ROUTE : null)}
           />
         )}
       </div>
@@ -185,6 +197,7 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
               groups={[{ items: [
                 { key: 'draw', label: 'Dessiner', description: 'Pose des points sur la carte', icon: <Plus className="h-4 w-4" aria-hidden="true" />, onSelect: () => onOpen(NEW_ROUTE) },
                 { key: 'suggest', label: 'Proposer une boucle', description: 'Le coach cherche une boucle selon ta séance', icon: <Sparkles className="h-4 w-4" aria-hidden="true" />, onSelect: () => onOpen(SUGGEST_ROUTE) },
+                { key: 'climbs', label: 'Trouver une pente', description: 'Les côtes autour de toi, selon leur pente', icon: <Mountain className="h-4 w-4" aria-hidden="true" />, onSelect: () => onOpen(CLIMBS_ROUTE) },
                 { key: 'gpx', label: 'Ouvrir un GPX', description: 'Un fichier de ton téléphone', icon: <Upload className="h-4 w-4" aria-hidden="true" />, onSelect: () => input.current?.click(), disabled: importing },
               ] }]}
             />
@@ -195,6 +208,9 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
             </button>
             <button type="button" onClick={() => onOpen(SUGGEST_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)]">
               <Sparkles className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />Proposer une boucle
+            </button>
+            <button type="button" onClick={() => onOpen(CLIMBS_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)]">
+              <Mountain className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />Trouver une pente
             </button>
             <button type="button" disabled={importing} onClick={() => input.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-50">
               <Upload className="h-4 w-4" aria-hidden="true" />{importing ? 'Lecture…' : 'Ouvrir un GPX'}

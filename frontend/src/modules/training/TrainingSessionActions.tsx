@@ -9,7 +9,7 @@
  * `menu` (Plan) : le menu seul, réduit à son icône.
  */
 
-import { CalendarDays, Check, CloudUpload, Map as MapIcon, RefreshCw, Route, Shuffle, X } from 'lucide-react'
+import { CalendarDays, Check, CloudUpload, Map as MapIcon, Mountain, RefreshCw, Route, Shuffle, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -19,7 +19,8 @@ import { useToast } from '../../components/ui/ToastProvider'
 import { notifyTrainingSessionUpdated } from '../../core/events/training'
 import { useWatchLinks } from '../../core/integrations/watchLinks'
 import { SessionChanger } from '../feeling/SessionChanger'
-import { openRouteSuggestion } from '../navigation/navigationRoute'
+import { SLOPE_SESSION_TYPES } from '../navigation/climbs/climbRules'
+import { openRouteSuggestion, openSlopeFinder } from '../navigation/navigationRoute'
 
 import { corosAction } from './corosAction'
 import { CorosWorkoutAction, type CorosWorkoutHandle } from './CorosWorkoutAction'
@@ -171,6 +172,13 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
           description: links?.coros ? 'GPX envoyé à ta montre la veille' : 'Le parcours à suivre pour cette séance',
           icon: <Route className={ICON} aria-hidden="true" />,
           onSelect: () => setChoosingRoute(true),
+        }] : []),
+        ...(SLOPE_SESSION_TYPES.has(session.type) ? [{
+          key: 'slope',
+          label: 'Trouver une pente',
+          description: 'Une côte à la bonne pente, autour de toi',
+          icon: <Mountain className={ICON} aria-hidden="true" />,
+          onSelect: () => openSlopeFinder(session.id),
         }] : []),
         ...(canSuggestRoute ? [{
           key: 'route',

@@ -181,6 +181,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         title: 'Trouver où courir',
         steps: [
           'Touche « Options », puis « Proposer un parcours » : la distance et le dénivelé de la séance sont déjà remplis.',
+          'Pour une séance de côte ou de descente, « Options », puis « Trouver une pente » : la pente de la séance et la longueur d’une répétition sont déjà remplies.',
         ],
       },
       {
@@ -471,7 +472,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
   {
     id: 'navigation',
     label: 'Navigation',
-    description: 'Dessiner un parcours ou recevoir des idées de boucles.',
+    description: 'Dessiner un parcours, recevoir des idées de boucles ou trouver une pente.',
     group,
     icon: Map,
     path: '/navigation',
@@ -480,7 +481,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       {
         title: 'Dessiner un parcours',
         steps: [
-          'Touche « Dessiner » (sur téléphone : « Nouveau parcours », puis « Dessiner » ; « Proposer une boucle » et « Ouvrir un GPX » sont dans le même menu), puis cherche un lieu ou utilise ta position.',
+          'Touche « Dessiner » (sur téléphone : « Nouveau parcours », puis « Dessiner » ; « Proposer une boucle », « Trouver une pente » et « Ouvrir un GPX » sont dans le même menu), puis cherche un lieu ou utilise ta position.',
           'Touche la carte pour poser le départ, puis les points suivants. Le tracé suit les chemins.',
           'Pour corriger : glisse un point pour le déplacer, touche le tracé pour en ajouter un, touche un point pour le supprimer.',
           'Donne un nom et touche « Enregistrer ».',
@@ -493,6 +494,15 @@ export const TRAINING_TOPICS: HelpTopic[] = [
           'Indique le départ : une adresse, ta position ou « Choisir sur la carte » (un parking, une entrée de sentier…).',
           'Vérifie la distance, le dénivelé, le terrain et l’écart accepté, puis touche « Chercher des boucles ».',
           'Touche « Voir sur la carte » sur celle qui te plaît, pour la modifier ou l’enregistrer.',
+        ],
+      },
+      {
+        title: 'Trouver une pente',
+        steps: [
+          'Touche « Trouver une pente » (sur téléphone : dans « Nouveau parcours »), ou depuis une séance de côte : « Options », puis « Trouver une pente ».',
+          'Choisis le départ, le sens (montée ou descente), la pente (Douce 3 à 6 %, Côte 6 à 10 %, Raide 10 à 15 %, Très raide au-delà), le rayon et la longueur minimale, puis touche « Chercher une montée ».',
+          'Les montées passées dans tes sorties arrivent en premier, avec le nombre de fois où tu les as courues. Si elles sont moins de trois, la carte en ligne complète la liste.',
+          'Touche une montée pour voir son profil, puis « M’y emmener » : un parcours de ton départ jusqu’en haut s’ouvre dans l’éditeur, à retoucher et enregistrer.',
         ],
       },
       {
@@ -520,6 +530,8 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['% de route, % de chemins', 'La part goudronnée et non goudronnée de la boucle.'],
       ['Parcours d’une course', 'Utilise ce tracé à la place du GPX d’une de tes courses.'],
       ['Partager le parcours', 'Image de la carte et lien vers le GPX, à envoyer par message ou par e-mail.'],
+      ['Longueur visée', 'Depuis une séance de côte : la longueur d’une répétition, estimée d’après sa durée, ta VMA et ta vitesse habituelle en montée, et le temps pour redescendre comparé à la récupération prévue. C’est une approximation.'],
+      ['Courue N fois, Carte en ligne', 'Une montée de tes sorties, avec le nombre de passages ; ou une montée trouvée sur la carte en ligne, jamais courue : vérifie sur place qu’elle est praticable.'],
     ],
     settings: [
       ['Fond de carte', 'Sentiers, Relief, Plan IGN, Photo ou OpenStreetMap. Le choix par défaut se fait dans Réglages → Cartes.'],
@@ -533,6 +545,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       'Le calcul ne connaît pas les fermetures, la chasse ou la boue : vérifie sur place.',
       '« Mes passages » est calculé sur OpenCoach à partir de tes sorties à pied (doublons écartés) : rien n’est envoyé ailleurs. Les traces OSM sont clairsemées hors des chemins fréquentés.',
       '« Ouvrir un GPX » permet de modifier un parcours reçu ou téléchargé.',
+      '« Trouver une pente » lit d’abord tes sorties, sur OpenCoach. La carte en ligne (OpenStreetMap et l’altitude de l’IGN) ne sert qu’en secours, ou avec « Chercher aussi sur la carte (service en ligne) » : seules les coordonnées du départ partent.',
       'Pour refaire une sortie, ouvre-la dans Activités et touche « GPX » : elle arrive dans « Mes parcours ». Son D+ est recalculé sur le tracé, il peut être plus bas que celui de la montre.',
       'Le lien d’un parcours partagé reste actif tant que tu ne le retires pas (« Retirer le lien », dans le panneau de partage). Il est mis à jour si tu modifies le parcours puis le partages de nouveau.',
       'Un parcours modifié se renvoie à COROS : supprime d’abord l’ancien dans l’application COROS, elle refuse les doublons.',

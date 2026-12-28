@@ -40,7 +40,7 @@ du compte et à chaque nouvelle version des conditions (date et version gardées
 5. Destinataires
 L'athlète lui-même ; le responsable pour l'administration et la réparation du service.
 Sous-traitants et services tiers, seulement si la fonction est utilisée : COROS,
-Intervals.icu, Open-Meteo, IGN (Géoplateforme), BRouter, OpenStreetMap, Open Food Facts,
+Intervals.icu, Open-Meteo, IGN (Géoplateforme), BRouter, OpenStreetMap (fonds et Overpass), Open Food Facts,
 Anthropic (CoachIA, avec le compte de l'athlète), services de notification push
 (Apple, Google, Mozilla), serveur d'e-mails, hébergeur du serveur, stockage des sauvegardes.
 

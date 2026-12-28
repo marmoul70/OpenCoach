@@ -2101,6 +2101,22 @@ bash ./scripts/maintenance/shellcheck.sh
    Saisons de référence : la date d'ajout des courses est fixée (`RaceSpec.added_on`, sinon avant l'historique) ; elle prenait la vraie date du
    jour et la saison `chrono-5km` changeait d'un lundi à l'autre (la préparation part de la semaine d'ajout de la course).
 
+267. ✅ Trouver une pente (version 1.137.0, demande de l'athlète : « demain j'ai besoin d'une pente entre 6 et 10 %, je ne sais pas où » ; **la VM d'abord,
+   le service en ligne en secours et dit comme tel**, comme BRouter). `/navigation/climbs` (`navigation/climbs/ClimbFinder.tsx`, `ClimbMap.tsx`, règles
+   d'affichage `climbRules.ts`, `climbApi.ts`), entrée « Trouver une pente » de Navigation, « Options » et case « Terrain » des séances de côte et de
+   descente (`SLOPE_SESSION_TYPES`, `openSlopeFinder(sessionId)`). Règles pures `planning/slope_finder.py` : traces rééchantillonnées tous les 25 m,
+   pente sur 50 m, montée = plus long tronçon dont la pente moyenne est dans la fourchette, sans replat sous `bas − 2,5 %` ni mur au-dessus de
+   `haut + 6 %` ; zones Douce 3–6, Côte 6–10, Raide 10–15, Très raide 15–35 ; doublons fusionnés (70 % de points communs à 40 m, ou même pied et
+   même sommet à 60 m) ; passages comptés sur toutes les traces (`TrackIndex`, pied puis sommet dans le sens de la montée). `services/slope_finder.py` :
+   tes sorties à pied (altitude de la montre, sans doublon, traces en mémoire), puis **la carte en ligne seulement si moins de 3 montées**
+   (`ENOUGH_KNOWN`) ou à la demande (`online=true`, bouton « Chercher aussi sur la carte (service en ligne) ») : routes et chemins d'OpenStreetMap
+   par Overpass (`integrations/overpass.py`, ponts, tunnels et chemins privés écartés, rues recollées aux carrefours par `chain_ways`) et altitudes IGN
+   (`route_planner.elevations`, secours Open-Meteo), gardées en mémoire 24 h ; une panne = `problem` dit à l'écran, les montées de tes sorties restent.
+   Cible d'une séance (`GET /api/climbs/session/{id}`) : fourchette lue dans la consigne (« entre 6 et 14 % »), sinon par type ; **longueur d'une
+   répétition estimée** (`estimate_length` : VMA × part de l'effort, ralentie par le profil personnel en relief à la pente bas + 0,4 × écart) et temps
+   pour redescendre à 65 % de VMA face à la récupération prévue ; approximation dite à l'écran. « M'y emmener » (`POST /api/climbs/route`) : parcours
+   départ → pied (BRouter de la VM, puis brouter.de) → sommet (tracé de la montée), ouvert dans l'éditeur. Limites : 40 recherches / h, 120 parcours / h.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

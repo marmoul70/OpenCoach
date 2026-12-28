@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.137.0',
+    date: '2026-12-28',
+    title: 'Trouve une pente près de chez toi',
+    items: [
+      'Navigation → « Trouver une pente » : choisis une pente (6 à 10 %…) et le coach te montre les côtes autour de toi, d’abord celles de tes sorties.',
+      'Depuis une séance de côte, « Options » → « Trouver une pente » reprend sa pente et estime la longueur d’une répétition ; « M’y emmener » prépare le parcours.',
+    ],
+  },
+  {
     version: '1.136.3',
     date: '2026-12-28',
     title: 'Le bilan de la semaine compte juste',

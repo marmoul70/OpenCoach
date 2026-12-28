@@ -2095,7 +2095,7 @@ bash ./scripts/maintenance/shellcheck.sh
    tirées de `docs/captures/`, image d'aperçu `assets/img/og.png` 1200 × 630, données structurées `WebApplication`, `_headers` avec une CSP stricte),
    construites par `python3 scripts/site/build.py` dans `site-dist/` (ignoré par git) : page « Nouveautés » tirée de `releases.ts` (30 dernières),
    404 et `sitemap.xml`. En-tête et pied de page de `index.html` entre repères `HEADER` / `FOOTER`, repris par les autres pages. Hébergé par
-   Cloudflare Pages (commande `python3 scripts/site/build.py`, sortie `site-dist`) sur `decouvrir-opencoach.homecronos.ovh`. Application :
+   un Worker Cloudflare `opencoach` en fichiers seuls (`wrangler.jsonc` : `assets` = `site-dist`, page 404 ; build `python3 scripts/site/build.py`, déploiement `npx wrangler deploy`) sur `decouvrir-opencoach.homecronos.ovh`. Application :
    `/invitation` sans jeton ouvre la demande d'invitation (`isInvitationRequestPath`). **Une fonction annoncée sur le site doit exister** ; une capture
    refaite dans `docs/captures/` se reconvertit en WebP. Test : `tests/test_site_build.py`.
    Saisons de référence : la date d'ajout des courses est fixée (`RaceSpec.added_on`, sinon avant l'historique) ; elle prenait la vraie date du

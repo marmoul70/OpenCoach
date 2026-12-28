@@ -39,7 +39,9 @@ import type { TrainingSession } from '../types'
 
 import { plannedVsActual } from './plannedVsActual'
 import { SessionHero } from './SessionHero'
+import { SLOPE_SESSION_TYPES } from '../../navigation/climbs/climbRules'
 import { SessionRouteCard } from '../SessionRoute/SessionRouteCard'
+import { SessionSlopeCard } from '../SessionSlope/SessionSlopeCard'
 import { SessionWeatherCard } from './SessionWeatherCard'
 import { SessionShoeCard } from '../SessionShoe/SessionShoeCard'
 import { useSessionPage } from './useSessionPage'
@@ -199,6 +201,11 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
               </div>
             </section>
           </div>
+          {session.status === 'planned' && SLOPE_SESSION_TYPES.has(session.type) && (
+            <div className="order-4 min-w-0 empty:hidden">
+              <SessionSlopeCard sessionId={session.id} />
+            </div>
+          )}
           {!isRest && OUTDOOR_RUNS.has(session.sportType ?? '') && (
             <div className={`min-w-0 empty:hidden ${completed ? 'order-9' : 'order-4'}`}>
               <SessionRouteCard sessionId={session.id} title={session.title} editable={session.status === 'planned'} />

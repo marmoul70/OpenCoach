@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.137.1',
+    date: '2026-12-28',
+    title: 'Ta pente, directement depuis la séance',
+    items: [
+      'Une séance de côte affiche « Ta pente » : la pente et la longueur d’une répétition, et un bouton « Trouver une pente » qui les reprend, il ne reste qu’à choisir le lieu.',
+      'Toucher une côte la montre sur la carte sans la bloquer : tu peux de nouveau zoomer.',
+    ],
+  },
+  {
     version: '1.137.0',
     date: '2026-12-28',
     title: 'Trouve une pente près de chez toi',

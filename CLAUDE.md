@@ -2116,6 +2116,10 @@ bash ./scripts/maintenance/shellcheck.sh
    répétition estimée** (`estimate_length` : VMA × part de l'effort, ralentie par le profil personnel en relief à la pente bas + 0,4 × écart) et temps
    pour redescendre à 65 % de VMA face à la récupération prévue ; approximation dite à l'écran. « M'y emmener » (`POST /api/climbs/route`) : parcours
    départ → pied (BRouter de la VM, puis brouter.de) → sommet (tracé de la montée), ouvert dans l'éditeur. Limites : 40 recherches / h, 120 parcours / h.
+   1.137.1 (demandes de l'athlète) : carte « Ta pente » sur la page d'une séance de côte à faire (`training/SessionSlope/SessionSlopeCard.tsx` : pente,
+   longueur d'une répétition, bouton qui ouvre la recherche préremplie, il ne reste que le lieu) ; toucher une côte la surligne sur la carte **sans panneau**
+   (le panneau couvrait la carte, plus de zoom possible) : carte « Côte choisie » sous la carte avec « Voir le détail » (panneau) et « M'y emmener » ; la
+   molette zoome sur cette carte.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

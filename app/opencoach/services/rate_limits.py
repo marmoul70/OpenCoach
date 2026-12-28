@@ -62,6 +62,8 @@ RULES: tuple[Rule, ...] = (
     _rule("adresse", "GET", r"^/api/routes/places$", 120, 10 * MINUTE, "Trop de recherches d'adresse"),
     _rule("tronçon", "GET", r"^/api/routes/leg$", 600, 10 * MINUTE, "Trop de tronçons calculés"),
     _rule("boucles", "POST", r"^/api/routes/suggestions$", 30, HOUR, "Trop de recherches de boucles"),
+    _rule("pentes", "GET", r"^/api/climbs$", 40, HOUR, "Trop de recherches de pentes"),
+    _rule("parcours pente", "POST", r"^/api/climbs/route$", 120, HOUR, "Trop de parcours vers une pente"),
     _rule("code-barres", "GET", r"^/api/nutrition/barcode/[^/]+$", 60, 10 * MINUTE, "Trop de codes-barres cherchés"),
     _rule("export", "GET", r"^/api/account/export$", 5, DAY, "Trop d'exports de tes données"),
     # Code PIN demandé : pas d'essais en rafale.

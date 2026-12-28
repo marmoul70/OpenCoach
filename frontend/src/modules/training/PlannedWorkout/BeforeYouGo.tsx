@@ -4,15 +4,17 @@ import { CloudSun, Droplet, Footprints, Mountain } from 'lucide-react'
 import { useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
-import { openRouteSuggestion } from '../../navigation/navigationRoute'
+import { openRouteSuggestion, openSlopeFinder } from '../../navigation/navigationRoute'
 import type { SessionBriefTile } from '../sessionGuidanceApi'
 
 const ICONS = { nutrition: Droplet, equipment: Footprints, weather: CloudSun, terrain: Mountain }
 
-export function BeforeYouGo({ tiles, routeSessionId }: {
+export function BeforeYouGo({ tiles, routeSessionId, slopeSessionId = null }: {
   tiles: SessionBriefTile[]
   /** Séance de course dehors : le terrain propose un parcours. */
   routeSessionId: string | null
+  /** Séance de côte : le terrain mène d'abord à « Trouver une pente ». */
+  slopeSessionId?: string | null
 }) {
   const [open, setOpen] = useState<SessionBriefTile | null>(null)
   if (tiles.length === 0) return null
@@ -44,7 +46,16 @@ export function BeforeYouGo({ tiles, routeSessionId }: {
         <PagePanel eyebrow="Avant de partir" title={open.title} onClose={() => setOpen(null)}>
           <div className="p-1 pb-6">
             <p className="whitespace-pre-line text-[15px] leading-[1.6] text-[var(--oc-text-secondary)]">{open.text}</p>
-            {open.category === 'terrain' && routeSessionId && (
+            {open.category === 'terrain' && slopeSessionId && (
+              <button
+                type="button"
+                onClick={() => openSlopeFinder(slopeSessionId)}
+                className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white"
+              >
+                Trouver une pente
+              </button>
+            )}
+            {open.category === 'terrain' && routeSessionId && !slopeSessionId && (
               <button
                 type="button"
                 onClick={() => openRouteSuggestion(routeSessionId)}

@@ -1,0 +1,149 @@
+"""« Trouver une pente » : règles pures, données neutres, aucun appel réseau."""
+
+from types import SimpleNamespace
+
+from opencoach.integrations.overpass import parse_ways
+from opencoach.planning import slope_finder as rules
+from opencoach.training.climb_profile import generic_factor
+
+# Une rue fictive vers le nord : 1 degré de latitude ≈ 111 km.
+_LAT, _LON = 45.0, 5.0
+
+
+def _track(profile):
+    """Points tous les 25 m vers le nord, altitudes données par segment (pente %, longueur m)."""
+
+    points = [(_LAT, _LON, 300.0)]
+    for grade, length in profile:
+        for _ in range(int(length / 25)):
+            lat, lon, ele = points[-1]
+            points.append((lat + 25 / 111_195, lon, ele + 25 * grade / 100))
+    return points
+
+
+def test_trouve_une_cote_de_huit_pourcent_entre_deux_replats():
+    climbs = rules.find_climbs(
+        _track([(0, 300), (8, 500), (0, 300)]), low=6, high=10, min_length=400, smooth=0, both_ways=False,
+    )
+    assert len(climbs) == 1
+    climb = climbs[0]
+    assert 450 <= climb.length_m <= 550
+    assert 7.5 <= climb.avg_grade <= 8.5
+    assert climb.gain_m == 40
+
+
+def test_trop_raide_ou_trop_courte_ecartee():
+    steep = rules.find_climbs(_track([(0, 200), (14, 500), (0, 200)]), low=6, high=10, min_length=400, smooth=0)
+    short = rules.find_climbs(_track([(0, 200), (8, 200), (0, 200)]), low=6, high=10, min_length=400, smooth=0)
+    assert steep == []
+    assert short == []
+
+
+def test_lue_a_l_envers_une_descente_devient_une_montee():
+    descent = _track([(0, 200), (-8, 500), (0, 200)])
+    assert rules.find_climbs(descent, low=6, high=10, min_length=400, smooth=0, both_ways=False) == []
+    assert len(rules.find_climbs(descent, low=6, high=10, min_length=400, smooth=0, both_ways=True)) == 1
+
+
+def test_meme_cote_courue_plusieurs_fois_une_seule_ligne():
+    track = _track([(0, 200), (8, 500), (0, 200)])
+    first = rules.find_climbs(track, low=6, high=10, min_length=400, smooth=0, both_ways=False)[0]
+    shorter = rules.find_climbs(track[2:-6], low=6, high=10, min_length=400, smooth=0, both_ways=False)[0]
+    merged = rules.merge_runs([first, shorter])
+    assert len(merged) == 1
+    assert merged[0].runs == 2
+
+
+def test_passages_par_le_pied_puis_le_haut():
+    track = _track([(0, 200), (8, 500), (0, 200)])
+    climb = rules.find_climbs(track, low=6, high=10, min_length=400, smooth=0, both_ways=False)[0]
+    assert rules.passes_through(rules.TrackIndex(track), climb)
+    elsewhere = [(lat + 0.05, lon, ele) for lat, lon, ele in track]
+    assert not rules.passes_through(rules.TrackIndex(elsewhere), climb)
+    # Dans l'autre sens (descente), ce n'est pas un passage en montée.
+    assert not rules.passes_through(rules.TrackIndex(list(reversed(track))), climb)
+
+
+def test_fourchette_de_la_seance_sinon_zone_type():
+    assert rules.session_band("uphill_threshold", "Choisis une côte entre 6 et 14 % pour travailler.") == (6, 14)
+    assert rules.session_band("uphill_strength", "Sans précision.") == (10, 15)
+    assert rules.zone_band("hill") == (6, 10)
+
+
+def test_longueur_estimee_d_apres_la_duree_et_l_allure():
+    target = rules.rep_target({"intervals": [{
+        "repetitions": 2, "work_duration": 8, "work_unit": "minutes",
+        "recovery_duration": 3, "recovery_unit": "minutes",
+    }]})
+    assert target == rules.RepTarget(2, 480.0, None, 180.0)
+    estimate = rules.estimate_length(
+        target, session_type="uphill_threshold", vma_kmh=15.0, band=(6, 10), factor=generic_factor,
+    )
+    # Seuil à 84,5 % de 15 km/h, ralenti par une pente de 7,6 % : environ 7,2 km/h sur 8 min.
+    assert 900 <= estimate.meters <= 1050
+    assert estimate.return_seconds > target.recovery_seconds
+    assert "la récupération dure le temps du retour" in estimate.note
+
+
+def test_repetition_en_distance_gardee_telle_quelle():
+    target = rules.rep_target({"intervals": [{"repetitions": 6, "work_distance_meters": 200}]})
+    estimate = rules.estimate_length(
+        target, session_type="uphill_strength", vma_kmh=15.0, band=(10, 15), factor=generic_factor,
+    )
+    assert estimate.meters == 200
+
+
+def _way(nodes, positions, name=None):
+    return SimpleNamespace(nodes=tuple(nodes), positions=tuple(positions), name=name)
+
+
+def test_une_rue_coupee_au_carrefour_est_recollee():
+    north = [(_LAT + i * 0.001, _LON) for i in range(4)]
+    chains = rules.chain_ways([
+        _way([1, 2], north[:2], "Rue A"),
+        _way([2, 3, 4], north[1:], "Rue A"),
+        # Rue perpendiculaire au même carrefour : elle ne prolonge pas la première.
+        _way([2, 9], [north[1], (_LAT + 0.001, _LON + 0.002)], "Rue B"),
+    ])
+    longest = max(chains, key=lambda chain: len(chain.positions))
+    assert len(longest.positions) == 4
+    assert longest.name == "Rue A"
+    assert len(chains) == 2
+
+
+def test_carte_sans_ponts_ni_chemins_prives():
+    answer = {"elements": [
+        {"type": "way", "nodes": [1, 2], "tags": {"highway": "path", "name": "Sentier"},
+         "geometry": [{"lat": 45.0, "lon": 5.0}, {"lat": 45.001, "lon": 5.0}]},
+        {"type": "way", "nodes": [3, 4], "tags": {"highway": "residential", "bridge": "yes"},
+         "geometry": [{"lat": 45.0, "lon": 5.1}, {"lat": 45.001, "lon": 5.1}]},
+        {"type": "way", "nodes": [5, 6], "tags": {"highway": "track", "access": "private"},
+         "geometry": [{"lat": 45.0, "lon": 5.2}, {"lat": 45.001, "lon": 5.2}]},
+    ]}
+    ways = parse_ways(answer)
+    assert [way.name for way in ways] == ["Sentier"]
+
+
+def test_m_y_emmener_depart_pied_puis_sommet(monkeypatch):
+    from opencoach.integrations import route_planner
+    from opencoach.services import slope_finder as service
+
+    climb = _track([(8, 500)])
+    monkeypatch.setattr(route_planner, "routed_leg", lambda start, end, surface: [(*start, 290.0), (*end, 300.0)])
+    draft = service.route_draft((_LAT - 0.01, _LON), climb, "Côte test")
+    assert draft["anchors"][1] == [climb[0][0], climb[0][1]]
+    assert draft["anchors"][2] == [climb[-1][0], climb[-1][1]]
+    assert [leg["mode"] for leg in draft["legs"]] == ["trail", "import"]
+
+
+def test_m_y_emmener_sans_itineraire_ligne_droite(monkeypatch):
+    from opencoach.integrations import route_planner
+    from opencoach.services import slope_finder as service
+
+    def refuse(*_args, **_kwargs):
+        raise route_planner.RouteLegError("Aucun chemin.")
+
+    monkeypatch.setattr(route_planner, "routed_leg", refuse)
+    draft = service.route_draft((_LAT - 0.01, _LON), _track([(8, 500)]), "Côte test")
+    assert draft["legs"][0]["mode"] == "straight"
+    assert len(draft["legs"][0]["points"]) == 2

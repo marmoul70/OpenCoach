@@ -58,6 +58,7 @@ from opencoach.api.training_goal import router as training_goal_router
 from opencoach.api.documents import router as documents_router
 from opencoach.api.maps import router as maps_router
 from opencoach.api.planned_routes import router as planned_routes_router
+from opencoach.api.slope_finder import router as slope_finder_router
 from opencoach.api.route_shares import router as route_shares_router
 from opencoach.api.session_change import router as session_change_router
 from opencoach.api.session_swap import router as session_swap_router
@@ -154,6 +155,7 @@ def create_app() -> FastAPI:
     app.include_router(problems_router)
     app.include_router(route_shares_router)
     app.include_router(planned_routes_router)
+    app.include_router(slope_finder_router)
     app.include_router(map_preferences_router)
     app.include_router(pps_router)
     app.include_router(training_goal_router)

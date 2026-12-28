@@ -62,7 +62,7 @@ export function privacySections(info: LegalInfo): LegalSection[] {
       paragraphs: ['Seulement ce qui est nécessaire, et seulement si tu utilises la fonction :'],
       items: [
         'COROS et Intervals.icu, si tu les relies : tes sorties et mesures en viennent, tes séances et parcours y partent.',
-        'Open-Meteo (météo), la Géoplateforme de l’IGN (recherche d’adresse et altitudes), BRouter (calcul des chemins), OpenStreetMap et l’IGN (fonds de carte) : des coordonnées ou le texte tapé, jamais ton nom.',
+        'Open-Meteo (météo), la Géoplateforme de l’IGN (recherche d’adresse et altitudes), BRouter (calcul des chemins), OpenStreetMap et l’IGN (fonds de carte), Overpass (routes et chemins d’OpenStreetMap autour d’un point, pour « Trouver une pente ») : des coordonnées ou le texte tapé, jamais ton nom.',
         'Open Food Facts : le seul code-barres scanné.',
         'CoachIA, s’il est installé et si tu y branches ton compte Claude : un résumé de ta situation et tes messages partent chez Anthropic, avec ton propre compte.',
         'Les notifications passent par le service de ton téléphone ou de ton navigateur (Apple, Google, Mozilla), leur contenu est chiffré.',

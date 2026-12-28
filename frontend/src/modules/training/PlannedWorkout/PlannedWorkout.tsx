@@ -13,6 +13,8 @@ import { profileSegments, profileTimes } from '../plan/sessionShape'
 import type { SessionBrief, SessionGuidance } from '../sessionGuidanceApi'
 import type { TrainingSession } from '../types'
 
+import { SLOPE_SESSION_TYPES } from '../../navigation/climbs/climbRules'
+
 import { BeforeYouGo } from './BeforeYouGo'
 import { ExerciseList } from './ExerciseList'
 import { listExercises } from './exercises'
@@ -53,7 +55,7 @@ export function PlannedWorkout({ session, guidance, start, drills }: {
             </>
           )}
       {brief && <KeyAdvice brief={brief} />}
-      {brief && <BeforeYouGo tiles={brief.tiles} routeSessionId={OUTDOOR.has(session.sportType) ? session.id : null} />}
+      {brief && <BeforeYouGo tiles={brief.tiles} routeSessionId={OUTDOOR.has(session.sportType) ? session.id : null} slopeSessionId={SLOPE_SESSION_TYPES.has(session.type) ? session.id : null} />}
     </div>
   )
 }

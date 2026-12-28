@@ -2150,6 +2150,15 @@ bash ./scripts/maintenance/shellcheck.sh
    Bilan sur Aujourd'hui : « Bilan de la semaine dernière » dès le lundi, « Bilan de ta semaine » le dimanche soir (`teaserTitle`) ; la page du
    coach garde les dates.
 
+269. ✅ Séance de côte validée en une fois (version 1.141.0, demande de l'athlète : « une seule action, avec une coche verte par étape »).
+   « Valider la séance et le parcours » (panneau « Ta séance sur cette côte ») remplace « Allonger l'échauffement » puis « Ouvrir le parcours » :
+   `POST /api/climbs/session/{id}/apply` (`api/slope_finder.py`) allonge l'échauffement si `warmup_minutes`, renvoie la séance à COROS / Intervals.icu
+   s'ils l'ont déjà (`_sync_session`), refait le parcours, l'enregistre et l'associe (`attach_route`), puis envoie le GPX dans COROS **seulement si la
+   séance est déjà sur la montre** (`on_watch`, après le rappel de 20 h), sinon il part avec elle la veille. Réponse `steps` (`warmup`, `watch`,
+   `route`, `gpx` ; `ok`, `skipped`, `error`). Fenêtre `climbs/ValidationDialog.tsx` (étapes annoncées par `plannedSteps`, résultats révélés un par
+   un, « Voir ma séance ») ; coche en vert `--oc-check` : **seconde exception à « aucun vert »**, voulue par l'athlète, réservée à cette coche.
+   « Retoucher le parcours dans l'éditeur » reste. L'ancienne route `/warmup` est gardée (tests), l'écran ne s'en sert plus.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

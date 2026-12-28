@@ -28,3 +28,9 @@ export function backHint(plan: WorkoutPlan): string {
   if (plan.approach_detour) return 'Par le chemin direct, jusqu’au point de départ.'
   return 'Par le même chemin, jusqu’au point de départ.'
 }
+
+/** Ce que fait « Valider la séance et le parcours », en une phrase. */
+export function validateNote(warmupMinutes: number | null): string {
+  const warmup = warmupMinutes ? `l’échauffement passe à ${warmupMinutes} min, ` : ''
+  return `En une fois : ${warmup}le parcours est enregistré et associé à ta séance, et part dans COROS avec elle (tout de suite si ta montre a déjà la séance, sinon la veille à 20 h).`
+}

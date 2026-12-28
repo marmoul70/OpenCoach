@@ -1,6 +1,7 @@
 /** « Trouver une pente » : recherche, cible d'une séance, parcours vers une pente. */
 
 import type { RouteDraft, Position } from '../routeApi'
+import type { ValidationStep } from './validationSteps'
 
 /** [latitude, longitude, altitude] */
 export type ClimbPoint = [number, number, number]
@@ -137,17 +138,21 @@ export function climbWorkout(sessionId: string, start: Position, climb: Climb, n
   })
 }
 
-export interface WarmupChange {
-  warmup_minutes: number
+export interface AppliedWorkout {
+  ok: boolean
+  route_id: string | null
   duration_minutes: number
-  watch_message: string | null
+  steps: ValidationStep[]
 }
 
-/** Allonge l'échauffement de la séance (choix de l'athlète) ; la montre suit si elle a déjà la séance. */
-export function extendWarmup(sessionId: string, minutes: number): Promise<WarmupChange> {
-  return request(`/api/climbs/session/${encodeURIComponent(sessionId)}/warmup`, 'Échauffement impossible à changer.', {
+/**
+ * Une seule action : échauffement allongé si besoin, parcours enregistré et associé à la séance,
+ * séance et GPX envoyés à la montre si elle a déjà la séance (sinon la veille à 20 h).
+ */
+export function applyWorkout(sessionId: string, start: Position, climb: Climb, name: string, warmupMinutes: number | null): Promise<AppliedWorkout> {
+  return request(`/api/climbs/session/${encodeURIComponent(sessionId)}/apply`, 'Séance impossible à valider.', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ minutes }),
+    body: JSON.stringify({ start, points: climb.points, name, climb_length_m: climb.length_m, warmup_minutes: warmupMinutes }),
   })
 }

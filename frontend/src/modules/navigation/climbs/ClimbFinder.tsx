@@ -19,9 +19,14 @@ import { PageHeader } from '../../../design-system/components/PageHeader'
 import { PlaceSearch } from '../PlaceSearch'
 import type { Place, RouteDraft } from '../routeApi'
 import { StartPicker } from '../StartPicker'
-import { climbRoute, climbWorkout, extendWarmup, fetchClimbTarget, searchClimbs, type Climb, type ClimbSearch, type ClimbTarget, type ClimbWorkout } from './climbApi'
+import { applyWorkout, climbRoute, climbWorkout, fetchClimbTarget, searchClimbs, type Climb, type ClimbSearch, type ClimbTarget, type ClimbWorkout } from './climbApi'
 import { ClimbMap } from './ClimbMap'
 import { WorkoutSteps } from './WorkoutSteps'
+import { ValidationDialog } from './ValidationDialog'
+import { plannedSteps, type ValidationStep } from './validationSteps'
+import { validateNote } from './workoutRules'
+import { useWatchLinks } from '../../../core/integrations/watchLinks'
+import { openSessionPage } from '../../training/sessionRoute'
 import {
   climbFigures,
   climbSource,
@@ -90,7 +95,9 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
   const [workout, setWorkout] = useState<ClimbWorkout | null>(null)
   const [building, setBuilding] = useState(false)
   const [workoutClimb, setWorkoutClimb] = useState<Climb | null>(null)
-  const [extending, setExtending] = useState(false)
+  const watchLinks = useWatchLinks()
+  // Validation en une fois : étapes annoncées, puis résultat du serveur (ou erreur avant toute étape).
+  const [validation, setValidation] = useState<{ planned: ValidationStep[]; result: ValidationStep[] | null; failure: string | null } | null>(null)
 
   // Départ rempli d'office avec le domicile, tant que l'athlète n'en a pas choisi un autre.
   useEffect(() => {
@@ -178,18 +185,21 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
     }
   }
 
-  /** Côte trop loin : l'athlète allonge l'échauffement, puis le parcours est refait avec la nouvelle durée. */
-  async function lengthenWarmup(minutes: number) {
-    if (!target || !workoutClimb) return
-    setExtending(true)
+  /**
+   * Une seule validation : échauffement allongé si la côte est loin, séance mise à jour sur la montre
+   * si elle l'a déjà, parcours enregistré et associé, GPX dans COROS ; chaque étape cochée dans la fenêtre.
+   */
+  async function validateWorkout() {
+    if (!target || !workoutClimb || !workout || !result?.form.start) return
+    const warmup = workout.plan.warmup_needed_minutes
+    setValidation({ planned: plannedSteps(warmup, watchLinks?.coros ?? false), result: null, failure: null })
     try {
-      const change = await extendWarmup(target.session_id, minutes)
-      toast({ type: 'success', title: `Échauffement : ${change.warmup_minutes} min`, message: change.watch_message ?? undefined })
-      await buildWorkout(workoutClimb)
+      const name = `${target.title} · ${climbTitle(workoutClimb, result.form.downhill)}`.slice(0, 120)
+      const done = await applyWorkout(target.session_id, result.form.start.position, workoutClimb, name, warmup)
+      setValidation(current => current && { ...current, result: done.steps })
     } catch (reason) {
-      toast({ type: 'error', title: 'Échauffement inchangé', message: reason instanceof Error ? reason.message : undefined })
-    } finally {
-      setExtending(false)
+      const failure = reason instanceof Error ? reason.message : 'Séance impossible à valider.'
+      setValidation(current => current && { ...current, failure })
     }
   }
 
@@ -406,24 +416,36 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
             <p className="text-[14px] text-[var(--oc-text-secondary)]">Départ et arrivée : {result.form.start?.label ?? 'le lieu choisi'}.</p>
             <WorkoutSteps plan={workout.plan} downhill={result.form.downhill} />
             {workout.plan.warmup_needed_minutes && (
-              <div className="space-y-2 rounded-[12px] border border-[var(--oc-warning)] bg-[var(--oc-warning-soft)] px-3 py-3">
-                <p className="text-[14px] font-semibold leading-snug text-[var(--oc-text)]">
-                  Avec {workout.plan.warmup_minutes} min d’échauffement, tu n’arriveras pas à la côte avant la première répétition.
-                </p>
-                <button type="button" disabled={extending || building} onClick={() => void lengthenWarmup(workout.plan.warmup_needed_minutes ?? 0)} className="min-h-11 w-full rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-50">
-                  {extending ? 'Changement…' : `Allonger l’échauffement à ${workout.plan.warmup_needed_minutes} min`}
-                </button>
-                <p className="text-[13px] text-[var(--oc-muted)]">La séance change (ta montre aussi si elle l’a déjà), puis le parcours est refait.</p>
-              </div>
+              <p className="rounded-[12px] border border-[var(--oc-warning)] bg-[var(--oc-warning-soft)] px-3 py-3 text-[14px] font-semibold leading-snug text-[var(--oc-text)]">
+                Avec {workout.plan.warmup_minutes} min d’échauffement, tu n’arriveras pas à la côte avant la première répétition : en validant, il passe à {workout.plan.warmup_needed_minutes} min.
+              </p>
             )}
-            <button type="button" onClick={() => onChoose(workout.draft)} className="min-h-11 w-full rounded-full bg-[var(--oc-accent-solid)] px-6 text-[14px] font-bold text-white">
-              Ouvrir le parcours
+            <div className="space-y-2">
+              <button type="button" disabled={validation !== null || building} onClick={() => void validateWorkout()} className="min-h-11 w-full rounded-full bg-[var(--oc-accent-solid)] px-6 text-[14px] font-bold text-white disabled:opacity-50">
+                Valider la séance et le parcours
+              </button>
+              <p className="text-[13px] text-[var(--oc-muted)]">{validateNote(workout.plan.warmup_needed_minutes)}</p>
+            </div>
+            <button type="button" disabled={validation !== null} onClick={() => onChoose(workout.draft)} className="oc-tap text-[14px] font-semibold text-[var(--oc-accent)]">
+              Retoucher le parcours dans l’éditeur
             </button>
-            <p className="text-[13px] text-[var(--oc-muted)]">Le parcours complet (aller, aller-retours sur la côte, retour) s’ouvre dans l’éditeur. Enregistré, il est associé à ta séance (et part sur ta montre la veille si COROS est relié).</p>
           </div>
         </PagePanel>
       )}
 
+      {validation && target && (
+        <ValidationDialog
+          planned={validation.planned}
+          result={validation.result}
+          failure={validation.failure}
+          onOpenSession={() => openSessionPage(target.session_id)}
+          onClose={() => {
+            const routeDone = validation.result?.some(step => step.key === 'route' && step.status === 'ok')
+            setValidation(null)
+            if (routeDone) setWorkout(null)
+          }}
+        />
+      )}
       {climb && result && detail && (
         <PagePanel title={climbTitle(climb, result.form.downhill)} eyebrow={climbSource(climb)} onClose={() => setDetail(false)}>
           <div className="space-y-4">

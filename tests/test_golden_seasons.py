@@ -91,7 +91,9 @@ SEASONS = [
             weekly_duration_minutes=150, available_days=[1, 3, 6], experience="beginner", sport_disciplines=["road_running"],
             training_goal="race_5k", training_goal_started_on=_dt.date(2027, 1, 4),
         ),
-        races=[RaceSpec(_dt.date(2027, 2, 28), "primary", 5.0, 0.0, race_type="road", race_role="time_trial")],
+        # Le chrono est créé au choix de l'objectif, la veille du premier lundi.
+        races=[RaceSpec(_dt.date(2027, 2, 28), "primary", 5.0, 0.0, race_type="road", race_role="time_trial",
+                        added_on=_dt.date(2027, 1, 3))],
         history=[(1, 35, "Course extérieure", 10), (3, 35, "Course extérieure", 10), (6, 50, "Course extérieure", 20)],
         long_run_growth=2,
     ),

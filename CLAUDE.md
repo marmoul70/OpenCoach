@@ -2090,6 +2090,17 @@ bash ./scripts/maintenance/shellcheck.sh
    la veille au soir (`ReadinessService._load_entering_day`) ; la montre met la charge du jour à jour après la séance, le soir d'une sortie
    longue la forme passait de −5 à −24 « critique » (note 80 → 60) à cause de la séance même.
 
+266. ✅ Site vitrine (version 1.136.0, maquette A « éditoriale » validée par l'athlète ; but : faire tester, donc tout mène à « Demander une invitation »).
+   Sources dans `site/` (HTML et CSS écrits à la main, **aucun script ni appel extérieur** : polices Archivo et Inter servies par le site, images WebP
+   tirées de `docs/captures/`, image d'aperçu `assets/img/og.png` 1200 × 630, données structurées `WebApplication`, `_headers` avec une CSP stricte),
+   construites par `python3 scripts/site/build.py` dans `site-dist/` (ignoré par git) : page « Nouveautés » tirée de `releases.ts` (30 dernières),
+   404 et `sitemap.xml`. En-tête et pied de page de `index.html` entre repères `HEADER` / `FOOTER`, repris par les autres pages. Hébergé par
+   Cloudflare Pages (commande `python3 scripts/site/build.py`, sortie `site-dist`) sur `decouvrir-opencoach.homecronos.ovh`. Application :
+   `/invitation` sans jeton ouvre la demande d'invitation (`isInvitationRequestPath`). **Une fonction annoncée sur le site doit exister** ; une capture
+   refaite dans `docs/captures/` se reconvertit en WebP. Test : `tests/test_site_build.py`.
+   Saisons de référence : la date d'ajout des courses est fixée (`RaceSpec.added_on`, sinon avant l'historique) ; elle prenait la vraie date du
+   jour et la saison `chrono-5km` changeait d'un lundi à l'autre (la préparation part de la semaine d'ajout de la course).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

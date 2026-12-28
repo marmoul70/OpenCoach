@@ -164,8 +164,7 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs documentation
-/site
+# mkdocs documentation (le dossier site/ est le site vitrine, versionné)
 
 # mypy
 .mypy_cache/
@@ -253,3 +252,4 @@ data/backups/
 # OpenCoach runtime notifications
 data/notifications/
 
+site-dist/

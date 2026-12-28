@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ToastProvider } from '../../components/ui/ToastProvider'
-import { invitationTokenFromPath } from './invitationApi'
+import { invitationTokenFromPath, isInvitationRequestPath } from './invitationApi'
 import { invitationNote, readableMoment, requestsSummary } from './invitationText'
 import { InvitationLinkPage } from './InvitationLinkPage'
 import { InvitationsSection } from './InvitationsSection'
@@ -21,6 +21,13 @@ describe('textes des invitations', () => {
     expect(invitationTokenFromPath(`/invitation/${TOKEN}`)).toBe(TOKEN)
     expect(invitationTokenFromPath('/invitation/court')).toBeNull()
     expect(invitationTokenFromPath('/plan')).toBeNull()
+  })
+
+  it('reconnaît l’adresse de demande d’invitation du site vitrine', () => {
+    expect(isInvitationRequestPath('/invitation')).toBe(true)
+    expect(isInvitationRequestPath('/invitation/')).toBe(true)
+    expect(isInvitationRequestPath(`/invitation/${TOKEN}`)).toBe(false)
+    expect(isInvitationRequestPath('/plan')).toBe(false)
   })
 
   it('date à l’heure de Paris et résume', () => {

@@ -8,7 +8,7 @@ OpenCoach prépare mes semaines d'entraînement, suit ma forme, analyse mes sort
 
 > [!NOTE]
 > **J'ouvre mon serveur à quelques coureurs qui veulent essayer OpenCoach.**
-> Rien à installer : va sur **[opencoach.homecronos.ovh](https://opencoach.homecronos.ovh)**, touche « Demander une invitation » sur la page de connexion, puis laisse ton prénom, ton nom et ton e-mail. Tu recevras une invitation par e-mail dès que je l'aurai validée.
+> Rien à installer : découvre OpenCoach sur **[decouvrir-opencoach.homecronos.ovh](https://decouvrir-opencoach.homecronos.ovh)**, puis [demande une invitation](https://opencoach.homecronos.ovh/invitation) : ton prénom, ton nom et ton e-mail suffisent. Tu recevras une invitation par e-mail dès que je l'aurai validée.
 > C'est gratuit, sans publicité, et tes données ne sont ni vendues ni transmises. Les places sont limitées : c'est mon serveur personnel.
 
 <p align="center">

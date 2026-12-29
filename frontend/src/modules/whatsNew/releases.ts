@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.141.1',
+    date: '2026-12-29',
+    title: 'Séance de côte : corrections',
+    items: [
+      'L’aller et le retour vers la côte passent maintenant de part et d’autre, au lieu de refaire le même chemin.',
+      'Si le parcours échoue, tu peux valider de nouveau sans tout recommencer.',
+    ],
+  },
+  {
     version: '1.141.0',
     date: '2026-12-28',
     title: 'Ta séance de côte validée en une fois',

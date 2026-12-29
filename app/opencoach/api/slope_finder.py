@@ -205,12 +205,18 @@ def apply_workout(
     if row.status != "planned":
         raise HTTPException(status_code=422, detail="Cette séance n'est plus à faire.")
     steps: list[dict] = []
-    if body.warmup_minutes is not None:
+    current_warmup = service.warmup_minutes(row)
+    if body.warmup_minutes is not None and current_warmup is not None and current_warmup >= body.warmup_minutes:
+        # Déjà allongé (nouvel essai après un échec) : rien à refaire, mais la montre est
+        # renvoyée au cas où le premier envoi aurait échoué (même identifiant, sans doublon).
+        steps.append(_step("warmup", "ok", f"Échauffement déjà à {current_warmup} min"))
+    elif body.warmup_minutes is not None:
         try:
             row = service.extend_warmup(db, athlete_profile_id, session_id, body.warmup_minutes)
         except (LookupError, ValueError) as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
         steps.append(_step("warmup", "ok", f"Échauffement allongé à {body.warmup_minutes} min"))
+    if body.warmup_minutes is not None:
         watch = _sync_session(db, athlete_profile_id, row)
         if watch:
             steps.append(watch)
@@ -220,6 +226,7 @@ def apply_workout(
         elif coros_access_token(db, athlete_profile_id):
             steps.append(_step("watch", "skipped", "Séance envoyée sur ta montre la veille à 20 h"))
     # Parcours refait avec la séance telle qu'elle est maintenant (échauffement compris).
+    saved_id = None
     try:
         result = service.session_workout(
             db, athlete_profile_id, row, body.start, list(body.points), body.name.strip() or "Côte",
@@ -231,9 +238,16 @@ def apply_workout(
         fill_route(route, RouteDraft.model_validate(result["draft"]))
         db.add(route)
         db.commit()
+        saved_id = route.id
         session_route.attach_route(db, athlete_profile_id, session_id, route.id)
     except Exception:  # noqa: BLE001
         db.rollback()
+        # Parcours déjà enregistré mais pas associé : on ne laisse pas un parcours orphelin.
+        if saved_id is not None:
+            db.query(PlannedRoute).filter(
+                PlannedRoute.id == saved_id, PlannedRoute.athlete_profile_id == athlete_profile_id,
+            ).delete()
+            db.commit()
         steps.append(_step("route", "error", "Le parcours n'a pas pu être créé : réessaie depuis la côte choisie."))
         return {"ok": False, "route_id": None, "duration_minutes": row.duration_minutes, "steps": steps}
     steps.append(_step("route", "ok", "Parcours enregistré et associé à ta séance"))

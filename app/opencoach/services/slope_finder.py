@@ -304,6 +304,8 @@ def session_target(db: Session, athlete_profile_id: UUID, session: TrainingSessi
         "high": band[1],
         "min_length_m": length,
         "repetitions": target.repetitions if target else None,
+        # Séance encore à faire : seule celle-ci peut être faite sur une côte et validée.
+        "to_do": session.status == "planned",
         "estimate": None if estimate is None else {
             "meters": estimate.meters,
             "speed_kmh": estimate.speed_kmh,
@@ -446,7 +448,9 @@ def session_workout(
     # l'aller d'un côté, le retour de l'autre (jamais exactement le même chemin).
     router = _router(start) if mode != "straight" else None
     go = _detoured(router, start, foot, direct, warmup * easy if warmup else None, side=1, easy=easy)
-    come = _detoured(router, foot, start, list(reversed(direct)), after * easy if after else None, side=-1, easy=easy)
+    # Le retour va dans l'autre sens : « sa gauche » est la droite de l'aller, donc le même côté (+1)
+    # le fait passer de l'autre côté (avec −1, il repassait par le point de détour de l'aller).
+    come = _detoured(router, foot, start, list(reversed(direct)), after * easy if after else None, side=1, easy=easy)
     plan = rules.workout_plan(
         climb_m=climb_m or rules.track_length(points),
         approach_m=sum(rules.track_length(leg) for leg in go),
@@ -501,6 +505,16 @@ def session_workout(
 
 
 MAX_WARMUP_MINUTES = rules.MAX_WARMUP_MINUTES
+
+
+def warmup_minutes(session: TrainingSession) -> int | None:
+    """Durée du bloc d'échauffement de la séance (min), None sans échauffement."""
+
+    prescription = session.prescription if isinstance(session.prescription, dict) else {}
+    for block in prescription.get("blocks") or []:
+        if isinstance(block, dict) and block.get("phase") == "warmup":
+            return int(block.get("duration_minutes") or 0)
+    return None
 
 
 def extend_warmup(db: Session, athlete_profile_id: UUID, session_id: UUID, minutes: int) -> TrainingSession:

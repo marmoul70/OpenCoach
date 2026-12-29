@@ -44,6 +44,8 @@ export interface ClimbTarget {
   high: number
   min_length_m: number
   repetitions: number | null
+  /** Séance encore à faire : seule celle-ci peut être faite sur une côte et validée. */
+  to_do: boolean
   estimate: LengthEstimate | null
 }
 

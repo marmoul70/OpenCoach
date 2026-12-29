@@ -138,3 +138,40 @@ def test_seance_d_un_autre_athlete_ou_faite(setup):
     db.commit()
     assert client.post(f"/api/climbs/session/{session.id}/apply", json=_body()).status_code == 422
     assert db.scalar(select(PlannedRoute)) is None
+
+
+def test_nouvel_essai_apres_echec_du_parcours(setup, monkeypatch):
+    """L'échauffement déjà allongé ne fait plus échouer un nouvel essai ; la montre est renvoyée."""
+
+    client, db, session, _, _sent, pushed = setup
+    session.coros_workout_id = "plan-1"
+    db.commit()
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("BRouter en panne")
+
+    monkeypatch.setattr(service, "session_workout", broken)
+    first = client.post(f"/api/climbs/session/{session.id}/apply", json=_body(30)).json()
+    assert _states(first)["warmup"] == "ok" and _states(first)["route"] == "error"
+    assert db.scalar(select(PlannedRoute)) is None
+
+    monkeypatch.setattr(service, "session_workout", _workout)
+    second = client.post(f"/api/climbs/session/{session.id}/apply", json=_body(30))
+    assert second.status_code == 200, second.text
+    assert _states(second.json()) == {"warmup": "ok", "watch": "ok", "route": "ok", "gpx": "ok"}
+    db.refresh(session)
+    assert session.duration_minutes == 80
+    assert pushed == [session.id, session.id]
+
+
+def test_parcours_non_associe_retire(setup, monkeypatch):
+    client, db, session, _, _sent, _pushed = setup
+    from opencoach.services import session_route
+
+    def refuse(*args, **kwargs):
+        raise LookupError("séance introuvable")
+
+    monkeypatch.setattr(session_route, "attach_route", refuse)
+    body = client.post(f"/api/climbs/session/{session.id}/apply", json=_body()).json()
+    assert body["ok"] is False and _states(body)["route"] == "error"
+    assert db.scalar(select(PlannedRoute)) is None

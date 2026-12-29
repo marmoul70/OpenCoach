@@ -35,4 +35,20 @@ describe('ValidationDialog', () => {
     expect(screen.getByRole('heading', { name: 'Rien n’a été validé' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Compris' })).toBeTruthy()
   })
+
+  it('Échap ne ferme jamais le panneau du dessous, ni pendant ni après', () => {
+    const below = vi.fn()
+    const listener = (event: KeyboardEvent) => { if (event.key === 'Escape') below() }
+    document.addEventListener('keydown', listener)
+    const onClose = vi.fn()
+    const { rerender } = render(<ValidationDialog planned={planned} result={null} failure={null} onOpenSession={vi.fn()} onClose={onClose} />)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(below).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
+    rerender(<ValidationDialog planned={planned} result={null} failure="Erreur" onOpenSession={vi.fn()} onClose={onClose} />)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(below).not.toHaveBeenCalled()
+    document.removeEventListener('keydown', listener)
+  })
 })

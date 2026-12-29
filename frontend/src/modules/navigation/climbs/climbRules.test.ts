@@ -23,6 +23,7 @@ const target: ClimbTarget = {
   high: 14,
   min_length_m: 800,
   repetitions: 2,
+  to_do: true,
   estimate: { meters: 1000, speed_kmh: 7.5, grade: 9.2, work_seconds: 480, return_seconds: 411, recovery_seconds: 180, note: '' },
 }
 

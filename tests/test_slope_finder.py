@@ -276,3 +276,39 @@ def test_cote_trop_loin_pour_un_echauffement():
     )
     assert plan.warmup_needed_minutes is None
     assert "trop loin pour un échauffement" in " ".join(plan.notes)
+
+
+def test_aller_et_retour_passent_de_part_et_d_autre(monkeypatch):
+    """Les deux détours ne passent jamais par le même point : l'aller d'un côté, le retour de l'autre."""
+
+    from opencoach.integrations import route_planner
+    from opencoach.services import slope_finder as service
+
+    calls = []
+
+    class Router:
+        local = False
+
+        def __call__(self, positions):
+            calls.append(positions[1])
+            a, via, b = positions
+            return SimpleNamespace(points=[(*a, 300.0), (*via, 310.0), (*b, 320.0)])
+
+    monkeypatch.setattr(route_planner, "routed_leg", lambda start, end, surface: [(*start, 290.0), (*end, 300.0)])
+    monkeypatch.setattr(service, "_router", lambda start: Router())
+    monkeypatch.setattr(
+        service, "_session_estimate",
+        lambda *_args: ((6, 14), rules.RepTarget(2, 480.0, None, 180.0), _estimate(), 15.0),
+    )
+    session = SimpleNamespace(
+        type="uphill_threshold", duration_minutes=90, description="",
+        prescription={"blocks": [
+            {"phase": "warmup", "duration_minutes": 25}, {"phase": "main", "duration_minutes": 20},
+            {"phase": "easy", "duration_minutes": 25}, {"phase": "cooldown", "duration_minutes": 10},
+        ]},
+    )
+    start = (_LAT - 0.005, _LON)
+    service.session_workout(None, None, session, start, _track([(8, 600)]), "Côte test")
+    go, back = calls
+    # Côte au nord du départ : un détour à l'ouest, l'autre à l'est.
+    assert (go[1] - _LON) * (back[1] - _LON) < 0

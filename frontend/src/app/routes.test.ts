@@ -10,6 +10,7 @@ describe('routes', () => {
     expect(pageFromLocation({ pathname: '/activities/coros/42', search: '' })).toBe('activities')
     expect(pageFromLocation({ pathname: '/training/abc', search: '' })).toBe('training')
     expect(pageFromLocation({ pathname: '/', search: '?session=abc' })).toBe('training')
+    expect(pageFromLocation({ pathname: '/library', search: '?family=easy&session=Footing' })).toBe('library')
     expect(pageFromLocation({ pathname: '/inconnue', search: '' })).toBe('dashboard')
   })
 

@@ -252,21 +252,52 @@ function SessionDetail({ family, session, preferences, onChange }: {
   preferences: SessionPreferences
   onChange: (name: string, next: SessionPreference | null) => void
 }) {
+  const hero = !session.exercises?.length && Boolean(session.example)
+  const block = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4'
+  const steps = Boolean(session.warmup?.length || session.cooldown?.length)
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-1.5">
-        {session.phases.map(phase => (
-          <span key={phase} className="rounded-full bg-[var(--oc-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--oc-accent)]">{phase}</span>
-        ))}
-      </div>
-      {session.start_note && <p className="rounded-[14px] bg-[var(--oc-surface-muted)] p-3 text-[14px] leading-snug text-[var(--oc-text-secondary)]">{session.start_note}</p>}
-      {session.warmup && session.warmup.length > 0 && <StepBlock title="Échauffement" lines={session.warmup} />}
-      {(session.warmup?.length || session.cooldown?.length) ? <h3 className="text-[15px] font-bold text-[var(--oc-text)]">La séance</h3> : null}
-      {session.exercises && session.exercises.length > 0
-        ? <ExerciseList exercises={session.exercises} preferences={preferences} onChange={onChange} />
-        : session.example && <p className="text-[15px] leading-[1.6] text-[var(--oc-text)]">{session.example}</p>}
-      {session.effort && <p className="text-[15px] leading-[1.55] text-[var(--oc-accent)]">{session.effort}</p>}
-      {session.cooldown && session.cooldown.length > 0 && <StepBlock title="Retour au calme" lines={session.cooldown} />}
+    <div className="space-y-3">
+      {hero
+        ? (
+            <section aria-label="Le cœur de la séance" className="rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5">
+              <p className="text-[13px] text-white/70">Le cœur de la séance</p>
+              <p className="mt-2 text-[22px] font-extrabold leading-[1.2] tracking-[-0.02em]">{session.example}</p>
+              {session.effort && <p className="mt-3 text-[14px] leading-[1.5] text-white/80">{session.effort}</p>}
+              {session.phases.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {session.phases.map(phase => (
+                    <span key={phase} className="rounded-full bg-white/10 px-2.5 py-0.5 text-[13px] font-medium text-white/85">{phase}</span>
+                  ))}
+                </div>
+              )}
+            </section>
+          )
+        : session.phases.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {session.phases.map(phase => (
+              <span key={phase} className="rounded-full bg-[var(--oc-accent-soft)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--oc-accent)]">{phase}</span>
+            ))}
+          </div>
+        )}
+      {session.start_note && <p className={`${block} text-[14px] leading-snug text-[var(--oc-text-secondary)]`}>{session.start_note}</p>}
+      {(steps || !hero) && (
+        <section aria-label="Le déroulé" className={`${block} space-y-4`}>
+          <h3 className="text-[13px] font-semibold text-[var(--oc-muted)]">Le déroulé</h3>
+          {session.warmup && session.warmup.length > 0 && <StepBlock title="Échauffement" lines={session.warmup} />}
+          {(steps || !hero) && (
+            <section>
+              {steps && <h4 className="text-[15px] font-bold text-[var(--oc-text)]">La séance</h4>}
+              <div className={steps ? 'mt-1.5' : ''}>
+                {session.exercises && session.exercises.length > 0
+                  ? <ExerciseList exercises={session.exercises} preferences={preferences} onChange={onChange} />
+                  : session.example && <p className="text-[15px] leading-[1.6] text-[var(--oc-text-secondary)]">{session.example}</p>}
+              </div>
+              {!hero && session.effort && <p className="mt-2 text-[15px] leading-[1.55] text-[var(--oc-accent)]">{session.effort}</p>}
+            </section>
+          )}
+          {session.cooldown && session.cooldown.length > 0 && <StepBlock title="Retour au calme" lines={session.cooldown} />}
+        </section>
+      )}
       {family.key === 'mobility' && <MobilityButton name={session.name} />}
       {family.key === 'drills' && <DrillsButton routine={session.name} />}
       {family.key === 'proprioception' && <ProprioceptionButton routine={session.name} />}
@@ -290,7 +321,7 @@ function SessionDetail({ family, session, preferences, onChange }: {
 function StepBlock({ title, lines }: { title: string, lines: string[] }) {
   return (
     <section>
-      <h3 className="text-[15px] font-bold text-[var(--oc-text)]">{title}</h3>
+      <h4 className="text-[15px] font-bold text-[var(--oc-text)]">{title}</h4>
       <ol className="mt-1.5 space-y-1.5">
         {lines.map((line, index) => (
           <li key={line} className="flex gap-2.5 text-[15px] leading-[1.5] text-[var(--oc-text-secondary)]">

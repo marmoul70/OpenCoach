@@ -140,6 +140,10 @@ def test_m_y_emmener_depart_pied_puis_sommet(monkeypatch):
         ("Début côte", round(climb[0][0], 6), round(climb[0][1], 6)),
         ("Haut côte", round(climb[-1][0], 6), round(climb[-1][1], 6)),
     ]
+    # Une descente (trace du haut vers le bas) porte les noms de la descente.
+    descent = list(reversed(climb))
+    names = [w["name"] for w in service.route_draft((_LAT - 0.01, _LON), descent, "Descente test")["waypoints"]]
+    assert names == ["Début descente", "Bas descente"]
 
 
 def test_m_y_emmener_sans_itineraire_ligne_droite(monkeypatch):

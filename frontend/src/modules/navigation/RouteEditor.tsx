@@ -276,7 +276,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
               <button type="button" className={TOOL} disabled={count < 2 || editor.closed} onClick={editor.closeLoop}>Fermer la boucle</button>
               <button type="button" className={TOOL} disabled={!editor.ready} onClick={editor.thereAndBack}>Aller-retour</button>
               <button type="button" className={TOOL} disabled={!editor.ready} onClick={editor.reverse}>Inverser le sens</button>
-              <button type="button" className={TOOL} disabled={count === 0} onClick={() => { setSelected(null); editor.clear() }}>Tout effacer</button>
+              <button type="button" className={TOOL} disabled={count === 0} onClick={() => { setSelected(null); setPlacing(false); setWaypoints([]); editor.clear() }}>Tout effacer</button>
             </div>
           </section>
 

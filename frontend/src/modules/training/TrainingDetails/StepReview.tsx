@@ -1,6 +1,7 @@
 import { DetailRow } from '../../../components/ui/DetailPanel'
 
 import type { StepReviewData, StepRow } from './stepReviewApi'
+import { OUT_TEXT } from '../../../components/ui/indicatorTone'
 
 /** Au-delà, la liste complète s'ouvre dans un panneau latéral. */
 const ROWS_IN_PAGE = 9
@@ -40,7 +41,7 @@ function Rows({ rows }: { rows: StepRow[] }) {
             <span
               className={`shrink-0 text-[13px] font-semibold ${row.verdict === 'ok'
                 ? 'text-[var(--oc-accent)]'
-                : 'text-amber-600 dark:text-amber-400'}`}
+                : OUT_TEXT}`}
             >
               {VERDICT[row.verdict] ?? row.verdict}
             </span>

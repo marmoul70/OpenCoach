@@ -9,6 +9,7 @@ import { MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { TrendChart } from '../LongTermTrends/TrendChart'
+import { noteBox } from '../../../components/ui/indicatorTone'
 import { fetchRecoveryHeartRate, type RecoveryHeartRate } from './recoveryHeartRateApi'
 
 const SHOWN = 30
@@ -34,6 +35,8 @@ export function RecoveryHeartRateCard() {
 
   if (!data) return null
   const readings = data.readings.slice(-SHOWN)
+  const slower = data.trend === 'slower'
+  const note = noteBox(slower)
 
   return (
     <section aria-label="Récupération après l’effort" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
@@ -46,8 +49,8 @@ export function RecoveryHeartRateCard() {
       </p>
 
       {data.message ? (
-        <p className="mt-3 flex items-start gap-2 rounded-[14px] bg-[var(--oc-accent-soft)] px-3 py-2.5 text-[14px] text-[var(--oc-text)]">
-          <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+        <p className={`mt-3 flex items-start gap-2 rounded-[14px] px-3 py-2.5 text-[14px] text-[var(--oc-text)] ${note.box}`}>
+          <MessageCircle className={`mt-0.5 h-4 w-4 shrink-0 ${note.icon}`} aria-hidden="true" />
           {data.message}
         </p>
       ) : (
@@ -61,7 +64,7 @@ export function RecoveryHeartRateCard() {
           <TrendChart
             weeks={readings.map(reading => reading.day)}
             ariaLabel="Baisse de ta FC en deux minutes après chaque sortie"
-            series={[{ key: 'drop', label: 'Baisse', values: readings.map(reading => reading.drop_bpm), color: 'var(--oc-chart-1)' }]}
+            series={[{ key: 'drop', label: 'Baisse', values: readings.map(reading => reading.drop_bpm), color: slower ? 'var(--oc-warning)' : 'var(--oc-chart-1)' }]}
             format={bpm}
             pointTitle={fullDate}
             irregular

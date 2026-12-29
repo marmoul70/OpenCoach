@@ -12,6 +12,8 @@ export interface Endurance {
   recent_percent: number | null
   previous_percent: number | null
   message: string | null
+  /** Hors de la plage : endurance fragile ou qui se dégrade (orange). */
+  attention?: boolean
 }
 
 /** Tenue sur la durée, sortie longue après sortie longue (2 ans). */

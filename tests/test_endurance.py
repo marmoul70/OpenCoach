@@ -225,11 +225,26 @@ def test_api_endurance(db):
     client = TestClient(app)
 
     empty = client.get("/api/training-stats/endurance").json()
-    assert empty == {"outings": [], "recent_percent": None, "previous_percent": None, "message": None}
+    assert empty == {"outings": [], "recent_percent": None, "previous_percent": None, "message": None, "attention": False}
 
     for days in (10, 20, 30):
         add_activity(db, owner, days, drift=random.Random(days).uniform(1, 3))
     body = client.get("/api/training-stats/endurance").json()
     assert len(body["outings"]) == 3
     assert body["message"].startswith("Tu tiens bien la durée")
+    assert body["attention"] is False
     assert db.scalar(select(func.count()).select_from(ActivityDurability)) == 3
+
+
+def test_api_endurance_fragile_signalee(db):
+    """Endurance fragile : `attention` vrai, la carte de Forme l'affiche en orange."""
+
+    owner = profile(db)
+    app = create_app()
+    app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: owner.id
+    for days in (10, 20, 30):
+        add_activity(db, owner, days, drift=14.0)
+    body = TestClient(app).get("/api/training-stats/endurance").json()
+    assert body["recent_percent"] is not None and body["recent_percent"] > 10
+    assert body["attention"] is True

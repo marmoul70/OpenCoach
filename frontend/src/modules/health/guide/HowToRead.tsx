@@ -6,6 +6,7 @@
 import { ChevronRight, CircleHelp } from 'lucide-react'
 import { useState } from 'react'
 
+import { isOutOfRange, OUT_TEXT, toneWord, type IndicatorTone } from '../../../components/ui/indicatorTone'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 
 import { GUIDES, type Guide, type GuideKey } from './guides'
@@ -71,7 +72,14 @@ export function GuideBody({ guide, personal }: { guide: Guide, personal?: string
 }
 
 /** Lignes « Comment lire » d'un panneau : une touche ouvre la fiche, avec la phrase sur tes chiffres. */
-export function GuideRows({ items }: { items: Array<{ guide: GuideKey, personal?: string | null }> }) {
+/** Une ligne « Comment lire » ; `tone` met en orange la phrase sur tes chiffres hors de la plage. */
+export interface GuideItem {
+  guide: GuideKey
+  personal?: string | null
+  tone?: IndicatorTone
+}
+
+export function GuideRows({ items }: { items: GuideItem[] }) {
   const [openKey, setOpenKey] = useState<GuideKey | null>(null)
   const current = items.find(item => item.guide === openKey)
   return (
@@ -87,7 +95,12 @@ export function GuideRows({ items }: { items: Array<{ guide: GuideKey, personal?
               <CircleHelp className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-semibold text-[var(--oc-text)]">{GUIDES[item.guide].title}</span>
-                {item.personal && <span className="block text-[13px] text-[var(--oc-muted)]">{item.personal}</span>}
+                {item.personal && (
+                  <span className={`block text-[13px] ${isOutOfRange(item.tone) ? `font-semibold ${OUT_TEXT}` : 'text-[var(--oc-muted)]'}`}>
+                    {item.personal}
+                    {toneWord(item.tone) && <span className="sr-only"> : {toneWord(item.tone)}</span>}
+                  </span>
+                )}
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
             </button>

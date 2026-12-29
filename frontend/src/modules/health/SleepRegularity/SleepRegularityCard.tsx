@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 
 import { chartDomain, fetchSleepRegularity, hourLabel, median, wakeDay, type SleepRegularity } from './sleepRegularity'
+import { OUT_TEXT, OUT_TILE } from '../../../components/ui/indicatorTone'
 
 const HEIGHT = 168
 const COLUMN = 24
@@ -61,9 +62,11 @@ export function SleepRegularityCard() {
   }, [])
 
   if (!data) return null
+  // Horaires irréguliers : hors de la plage (écart moyen de plus d'une heure).
+  const irregular = data.level === 'irregular'
   return (
-    <section aria-label="Tes horaires" className="rounded-[14px] border border-[var(--oc-border)] p-3.5">
-      <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Tes horaires · {data.title.toLowerCase()}</h3>
+    <section aria-label="Tes horaires" className={`rounded-[14px] p-3.5 ${irregular ? OUT_TILE : 'border border-[var(--oc-border)]'}`}>
+      <h3 className={`text-[15px] font-bold ${irregular ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>Tes horaires · {data.title.toLowerCase()}</h3>
       <p className="mt-1 text-[14px] text-[var(--oc-text-secondary)]">{data.message}</p>
       <Chart data={data} />
       <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Une barre par nuit, du coucher au lever ; pointillés : tes heures habituelles.</p>

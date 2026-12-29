@@ -48,6 +48,7 @@ import { readinessTiles } from './readinessTiles'
 import { NormBar } from '../../components/charts/NormBar'
 import { RingGauge } from '../../components/charts/RingGauge'
 
+import { isOutOfRange, OUT_TEXT, OUT_TILE, toneColor, toneWord } from '../../components/ui/indicatorTone'
 import { SportWatermark } from '../../components/ui/SportWatermark'
 
 import {
@@ -167,11 +168,8 @@ function readinessColor(
     return 'var(--oc-success)'
   }
 
-  if (level === 'moderate') {
-    return 'var(--oc-warning)'
-  }
-
-  return 'var(--oc-danger)'
+  // Hors de la plage (moyenne, basse, très basse) : orange, jamais rouge (règle des indicateurs).
+  return 'var(--oc-warning)'
 }
 
 
@@ -278,15 +276,15 @@ export function ReadinessHero({
       </button>
 
       {tiles.length > 0 && (
-        <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4" aria-label="Ce qui fait ta note">
+        <ul className={`mt-4 grid grid-cols-2 gap-2.5 ${tiles.length > 4 ? 'sm:grid-cols-5 [&>li:last-child]:col-span-2 sm:[&>li:last-child]:col-span-1' : 'sm:grid-cols-4'}`} aria-label="Ce qui fait ta note">
           {tiles.map(tile => (
-            <li key={tile.metric} className="rounded-[14px] bg-[var(--oc-surface-muted)] px-3 py-2.5">
+            <li key={tile.metric} className={`rounded-[14px] px-3 py-2.5 ${isOutOfRange(tile.tone) ? OUT_TILE : 'border border-transparent bg-[var(--oc-surface-muted)]'}`}>
               <p className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-[var(--oc-muted)]">
-                <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${TILE_DOTS[tile.tone]}`} />
+                <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: toneColor(tile.tone) }} />
                 {tile.label}
-                {tile.tone !== 'normal' && <span className="sr-only"> : {tile.tone === 'critical' ? 'en alerte' : 'à surveiller'}</span>}
+                {toneWord(tile.tone) && <span className="sr-only"> : {toneWord(tile.tone)}</span>}
               </p>
-              <p className="mt-1 text-[19px] font-bold tabular-nums tracking-[-0.01em] text-[var(--oc-text)]">
+              <p className={`mt-1 text-[19px] font-bold tabular-nums tracking-[-0.01em] ${isOutOfRange(tile.tone) ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>
                 {tile.value}
                 {tile.unit && <span className="ml-1 text-[13px] font-semibold text-[var(--oc-muted)]">{tile.unit}</span>}
               </p>
@@ -303,13 +301,6 @@ export function ReadinessHero({
     </Panel>
   )
 }
-
-
-const TILE_DOTS = {
-  normal: 'bg-[var(--oc-accent)]',
-  warning: 'bg-[var(--oc-warning)]',
-  critical: 'bg-[var(--oc-danger)]',
-} as const
 
 
 /** Anneau de la note du jour, ouvert en bas, graduations au quart. */

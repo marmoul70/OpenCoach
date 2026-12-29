@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { smoothPath } from '../../../components/charts/paths'
 import { fetchFormProjection, type FormProjection } from './formProjectionApi'
 import { dayIndex, monthTicks, shortDate, signed, smoothed, valueRange } from './formProjectionMath'
+import { OUT_TEXT, OUT_TILE } from '../../../components/ui/indicatorTone'
 
 const WIDTH = 600
 const HEIGHT = 170
@@ -70,7 +71,9 @@ export function FormProjectionView({ data, showRace }: { data: FormProjection, s
   const days = daysUntil(data.race_date)
   const hovered = hover === null ? null : points[hover]
   const hoverLeft = hover === null ? 0 : (x(hover) / WIDTH) * 100
-  const tone = data.level === 'tired' ? 'var(--oc-warning)' : 'var(--oc-accent)'
+  // Fraîcheur du jour J hors de la plage visée (trop fatigué ou trop reposé) : orange.
+  const out = data.level === 'tired' || data.level === 'too_fresh'
+  const tone = out ? 'var(--oc-warning)' : 'var(--oc-accent)'
 
   return (
     <section aria-label="Ta forme jusqu'au jour J" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
@@ -85,7 +88,7 @@ export function FormProjectionView({ data, showRace }: { data: FormProjection, s
         Prévue d’après les séances du programme : une absence ou une séance manquée la change.
       </p>
 
-      <div className="mt-4 rounded-[14px] border-l-4 bg-[var(--oc-accent-soft)] px-3 py-2.5" style={{ borderLeftColor: tone }}>
+      <div className={`mt-4 rounded-[14px] border-l-4 px-3 py-2.5 ${out ? 'bg-[var(--oc-warning-soft)]' : 'bg-[var(--oc-accent-soft)]'}`} style={{ borderLeftColor: tone }}>
         <p className="flex items-center gap-2 text-[15px] font-bold text-[var(--oc-text)]">
           <MessageCircle className="h-4 w-4 shrink-0" style={{ color: tone }} aria-hidden="true" />
           {data.title}
@@ -102,9 +105,9 @@ export function FormProjectionView({ data, showRace }: { data: FormProjection, s
           <dt className="text-[13px] text-[var(--oc-muted)]">Fatigue</dt>
           <dd className="whitespace-nowrap text-[15px] font-bold tabular-nums text-[var(--oc-text)] sm:text-[16px]">{Math.round(data.atl_now)} → {Math.round(data.atl_race)}</dd>
         </div>
-        <div className="rounded-[14px] bg-[var(--oc-surface-muted)] px-2.5 py-2 sm:px-3">
-          <dt className="text-[13px] text-[var(--oc-muted)]">Fraîcheur</dt>
-          <dd className="whitespace-nowrap text-[15px] font-bold tabular-nums text-[var(--oc-text)] sm:text-[16px]">{signed(data.tsb_now)} → {signed(data.tsb_race)}</dd>
+        <div className={`rounded-[14px] px-2.5 py-2 sm:px-3 ${out ? OUT_TILE : 'border border-transparent bg-[var(--oc-surface-muted)]'}`}>
+          <dt className="text-[13px] text-[var(--oc-muted)]">Fraîcheur{out && <span className="sr-only"> : hors de la plage visée</span>}</dt>
+          <dd className={`whitespace-nowrap text-[15px] font-bold tabular-nums sm:text-[16px] ${out ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>{signed(data.tsb_now)} → {signed(data.tsb_race)}</dd>
         </div>
       </dl>
 

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 
 import { RingGauge } from '../../components/charts/RingGauge'
 import { RunningLevelCard } from './RunningLevelCard'
+import { OUT_TEXT } from '../../components/ui/indicatorTone'
 import {
   fetchCorosFitnessStatus,
   type CorosFitnessStatus,
@@ -11,14 +12,10 @@ import {
   formatRecoveryDelay,
   formatThresholdPace,
   formatVo2maxChange,
-  recoveryTone,
 } from './corosFitness'
 
-const TONE_COLORS = {
-  good: 'var(--oc-accent)',
-  medium: 'var(--oc-warning)',
-  low: 'var(--oc-danger)',
-} as const
+/** Sous ce seuil, la récupération pèse sur la note du jour (`thresholds.toml`, comme « Forme du jour »). */
+const RECOVERY_LOW = 50
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string | null }) {
   return (
@@ -45,7 +42,8 @@ export function CorosFitnessCard() {
 
   const recovery = status.recovery
   const percent = recovery?.recovery_percent ?? null
-  const tone = percent != null ? TONE_COLORS[recoveryTone(percent)] : null
+  const lowRecovery = percent != null && percent < RECOVERY_LOW
+  const tone = percent != null ? (lowRecovery ? 'var(--oc-warning)' : 'var(--oc-accent)') : null
   const fitness = status.fitness
   const threshold = formatThresholdPace(fitness?.threshold_pace_seconds_per_km ?? null)
   // Montre COROS, ou autre appareil dont les mesures arrivent par Intervals.icu.
@@ -70,7 +68,7 @@ export function CorosFitnessCard() {
         {percent != null && tone && (
           <div className="flex items-center gap-4">
             <RingGauge value={percent / 100} size={104} stroke={11} sweep={360} color={tone} label={`Récupération ${percent} %`}>
-              <span aria-hidden="true" className="text-[26px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-[var(--oc-text)]">
+              <span aria-hidden="true" className={`text-[26px] font-extrabold leading-none tracking-[-0.03em] tabular-nums ${lowRecovery ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>
                 {percent}<span className="text-[14px] font-bold text-[var(--oc-muted)]"> %</span>
               </span>
             </RingGauge>

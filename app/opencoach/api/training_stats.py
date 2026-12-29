@@ -367,6 +367,7 @@ def get_endurance(
         recent_percent=summary.recent_percent if summary else None,
         previous_percent=summary.previous_percent if summary else None,
         message=summary.message if summary else None,
+        attention=bool(summary and (summary.level == "fragile" or summary.change == "worse")),
     )
 
 

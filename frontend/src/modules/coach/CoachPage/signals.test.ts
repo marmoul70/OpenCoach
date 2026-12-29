@@ -13,7 +13,7 @@ describe('tuiles des mesures', () => {
     expect(tiles.map(tile => [tile.label, tile.value, tile.detail, tile.ok])).toEqual([
       ['VFC', '38 ms', 'ta norme : 42 ms', true],
       ['Sommeil', '7 h 53', 'ta norme : 8 h 39', true],
-      ['Fraîcheur', '−16', 'CTL − ATL, seuil −10', false],
+      ['Fraîcheur', '−16', 'ce matin, avant ta séance · seuil −10', false],
       ['inconnue', '', 'Texte du coach.', false],
     ])
     expect(greenCount(tiles)).toBe('2 sur 4 au vert')

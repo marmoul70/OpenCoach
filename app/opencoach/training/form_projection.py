@@ -128,6 +128,13 @@ def race_day_verdict(
                 f"{base} Pour une course de préparation, un peu de fatigue est normal, "
                 "mais là elle est marquée : pars prudemment.",
             )
+        if tsb >= 5:
+            return RaceDayVerdict(
+                "good",
+                "Frais pour cette course",
+                f"{base} Ta fatigue aurait le temps de retomber : tu arriverais reposé, sans affûtage "
+                "voulu pour une course de préparation. Profites-en, le travail reprend juste après.",
+            )
         return RaceDayVerdict(
             "good",
             "Un peu de fatigue, c'est voulu",

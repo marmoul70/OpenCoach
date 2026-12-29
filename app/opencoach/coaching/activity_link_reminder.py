@@ -11,7 +11,7 @@ Règles déterministes, aucun appel à un modèle de langage.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
 from sqlalchemy import select
@@ -19,6 +19,8 @@ from sqlalchemy.orm import Session
 
 from opencoach.database.repositories.activity_dedup import deduplicate_activities
 from opencoach.database.models.activity import Activity as ActivityModel
+from opencoach.database.models.activity_detail import ActivityDetail
+from opencoach.database.models.notification import Notification
 from opencoach.database.models.training_session import (
     TrainingSession as TrainingSessionModel,
 )
@@ -44,6 +46,11 @@ _STRENGTH_SPORTS = frozenset(
         "COROS (1200)",
     }
 )
+REMINDER_TITLE = "Nouvelle sortie synchronisée"
+# Sortie COROS sans fichier détaillé commencée il y a moins de 4 h : sans doute en cours, le rappel attend
+# (comme NOT_READY_HOURS de coros_activity_details). Fenêtre de reprise un peu plus large.
+IN_PROGRESS_HOURS = 4
+PENDING_HOURS = 8
 # Une séance peut être faite avec un peu de retard, ou un jour en avance.
 _DAYS_LATE = 2
 _DAYS_EARLY = 1
@@ -120,7 +127,7 @@ def _reminder(
     return ActivityLinkReminder(
         session_id=session.id,
         activity_id=activity.id,
-        title="Nouvelle sortie synchronisée",
+        title=REMINDER_TITLE,
         body=(
             f"{activity.label} du {_format_day(activity.day)}{distance}. "
             f"Pense à l'associer à « {session.title} » {session_day} "
@@ -139,10 +146,14 @@ def load_activity_link_reminders(
     athlete_profile_id: UUID,
     *,
     imported_since: datetime,
+    now: datetime | None = None,
 ) -> list[ActivityLinkReminder]:
-    """Rappels pour les activités importées depuis ``imported_since``."""
+    """Rappels pour les activités importées depuis ``imported_since`` (ou gardées en attente)."""
 
     since = imported_since.replace(tzinfo=None) if imported_since.tzinfo else imported_since
+    # Une sortie gardée en attente (encore en cours) est reprise aux synchros suivantes.
+    current = (now or datetime.now(timezone.utc)).replace(tzinfo=None)
+    since = min(since, current - timedelta(hours=PENDING_HOURS))
     linked_ids = select(TrainingSessionModel.activity_id).where(
         TrainingSessionModel.athlete_profile_id == athlete_profile_id,
         TrainingSessionModel.activity_id.is_not(None),
@@ -154,10 +165,15 @@ def load_activity_link_reminders(
             ActivityModel.id.not_in(linked_ids),
         )
     ).all()
+    with_detail = set(db.scalars(
+        select(ActivityDetail.activity_id).where(ActivityDetail.activity_id.in_([item.id for item in new_activities]))
+    ).all()) if new_activities else set()
     activities = [
         candidate
         for candidate in (
-            _to_candidate_activity(item) for item in deduplicate_activities(new_activities)
+            _to_candidate_activity(item)
+            for item in deduplicate_activities(new_activities)
+            if not _maybe_in_progress(item, with_detail, current)
         )
         if candidate is not None
     ]
@@ -185,7 +201,29 @@ def load_activity_link_reminders(
             )
         )
     ]
-    return build_activity_link_reminders(activities, sessions)
+    reminders = build_activity_link_reminders(activities, sessions)
+    if not reminders:
+        return []
+    # Une séance déjà rappelée ces derniers jours ne l'est pas deux fois.
+    already = set(db.scalars(
+        select(Notification.url).where(
+            Notification.title == REMINDER_TITLE,
+            Notification.url.in_([item.url for item in reminders]),
+            Notification.created_at >= current - timedelta(days=_DAYS_LATE + 2),
+        )
+    ).all())
+    return [item for item in reminders if item.url not in already]
+
+
+def _maybe_in_progress(activity: ActivityModel, with_detail: set[UUID], now: datetime) -> bool:
+    """Sortie COROS commencée il y a peu, sans fichier détaillé : sans doute encore en cours."""
+
+    if activity.provider != "coros" or activity.id in with_detail or activity.start_at is None:
+        return False
+    start = activity.start_at
+    if start.tzinfo is not None:
+        start = start.astimezone(timezone.utc).replace(tzinfo=None)
+    return now - start < timedelta(hours=IN_PROGRESS_HOURS)
 
 
 def _to_candidate_activity(activity: ActivityModel) -> LinkCandidateActivity | None:
@@ -216,6 +254,7 @@ def send_activity_link_reminders(
     athlete_profile_id: UUID,
     *,
     imported_since: datetime,
+    now: datetime | None = None,
 ) -> int:
     """Envoie les rappels (centre de notifications + push). Retourne leur nombre."""
 
@@ -226,6 +265,7 @@ def send_activity_link_reminders(
         db,
         athlete_profile_id,
         imported_since=imported_since,
+        now=now,
     )
     if not reminders:
         return 0

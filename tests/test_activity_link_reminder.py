@@ -139,3 +139,44 @@ def test_notification_envoyee_une_seule_fois(session):
     [notification] = session.scalars(select(Notification)).all()
     assert notification.title == "Nouvelle sortie synchronisée"
     assert notification.category == "training"
+
+
+def test_sortie_en_cours_attend_ses_vrais_chiffres(session):
+    # Synchro pendant la course (2026-12-29) : COROS n'a qu'un résumé partiel et pas encore le fichier.
+    user = User(id=uuid4(), email=f"{uuid4()}@example.test")
+    session.add(user)
+    session.flush()
+    profile = AthleteProfile(id=uuid4(), user_id=user.id)
+    session.add(profile)
+    session.flush()
+    session.add(TrainingSession(
+        id=uuid4(), athlete_profile_id=profile.id, date=SATURDAY, type="aerobic_easy", sport_type="Run",
+        title="Endurance facile", description="", duration_minutes=90, intensity="easy", status="planned",
+    ))
+    run = Activity(
+        id=uuid4(), athlete_profile_id=profile.id, provider="coros", provider_activity_id="run", name="Course",
+        sport_type="Course extérieure", start_at=datetime(2026, 12, 5, 9, 0), distance_m=6900,
+        created_at=datetime(2026, 12, 5, 9, 50),
+    )
+    session.add(run)
+    session.commit()
+
+    # Pendant la course : rien.
+    assert send_activity_link_reminders(
+        session, profile.id, imported_since=datetime(2026, 12, 5, 9, 45), now=datetime(2026, 12, 5, 9, 50),
+    ) == 0
+    # La sortie se termine, le fichier arrive : rappel avec la vraie distance, à la synchro suivante.
+    from opencoach.database.models.activity_detail import ActivityDetail
+
+    run.distance_m = 14400
+    session.add(ActivityDetail(activity_id=run.id))
+    session.commit()
+    assert send_activity_link_reminders(
+        session, profile.id, imported_since=datetime(2026, 12, 5, 10, 45), now=datetime(2026, 12, 5, 10, 50),
+    ) == 1
+    [notification] = session.scalars(select(Notification)).all()
+    assert "(14,4 km)" in notification.body
+    # Et jamais deux fois.
+    assert send_activity_link_reminders(
+        session, profile.id, imported_since=datetime(2026, 12, 5, 11, 0), now=datetime(2026, 12, 5, 11, 5),
+    ) == 0

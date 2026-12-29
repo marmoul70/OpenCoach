@@ -40,7 +40,7 @@ function figures(signal: CoachReadinessSignal): { value: string, detail: string 
     case 'resting_hr': return { value: `${number(current)} bpm`, detail: norm(`${number(reference ?? 0)} bpm`) }
     case 'sleep_duration': return { value: duration(current), detail: norm(duration(reference ?? 0)) }
     case 'sleep_score': return { value: `${number(current)} %`, detail: norm(`${number(reference ?? 0)} %`) }
-    case 'training_load': return { value: `${current > 0 ? '+' : ''}${number(Math.round(current))}`, detail: 'CTL − ATL, seuil −10' }
+    case 'training_load': return { value: `${current > 0 ? '+' : ''}${number(Math.round(current))}`, detail: 'ce matin, avant ta séance · seuil −10' }
     default: return null
   }
 }

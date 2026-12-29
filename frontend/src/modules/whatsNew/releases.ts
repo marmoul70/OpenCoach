@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.145.2',
+    date: '2026-12-29',
+    title: 'Des messages plus justes',
+    items: [
+      'Une sortie encore en cours n’est plus annoncée avec une distance partielle : le message attend qu’elle soit finie.',
+      'La fraîcheur dit quand elle est mesurée, et une course de préparation abordée frais n’est plus dite « un peu fatiguée ».',
+    ],
+  },
+  {
     version: '1.145.1',
     date: '2026-12-29',
     title: 'Bonjour, bon après-midi, bonsoir',

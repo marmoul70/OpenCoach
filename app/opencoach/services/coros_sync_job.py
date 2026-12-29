@@ -346,7 +346,8 @@ def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
         db.commit()
         # Après le commit de l'import : un échec ici ne touche pas aux données.
         _assign_new_activities_to_shoes(db, athlete_profile_id, logger)
-        _remind_activities_to_link(db, athlete_profile_id, sync_started_at, logger)
+        # Le détail d'abord : une sortie dont COROS n'a pas encore le fichier est sans doute en cours,
+        # son rappel attend la synchro suivante (activity_link_reminder).
         _import_activity_details(
             db,
             athlete_profile_id,
@@ -354,6 +355,7 @@ def run_coros_sync_job(*, job_id: UUID, athlete_profile_id: UUID) -> None:
             FULL_SYNC_DOWNLOADS,
             logger,
         )
+        _remind_activities_to_link(db, athlete_profile_id, sync_started_at, logger)
         _refresh_fitness_status(
             db,
             athlete_profile_id,

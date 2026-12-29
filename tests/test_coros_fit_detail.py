@@ -1,6 +1,6 @@
 """Détail des activités COROS lu dans leurs fichiers FIT."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
@@ -243,6 +243,36 @@ def test_refus_coros_arrete_le_passage(session, profile):
     assert result.stopped is True
     assert result.imported == 0
     assert len(client.calls) == 1
+    connection = session.query(IntegrationConnection).one()
+    assert connection.config[FAILURES_KEY] == {}
+
+
+def test_sortie_en_cours_pas_encore_prete_sans_alerte(session, profile, caplog):
+    # Sortie commencée il y a 2 h (encore en cours) : COROS n'a pas le fichier.
+    # Ce n'est pas une alerte du journal, et la sortie d'avant est quand même importée.
+    _activity(session, profile, "100", day=7)
+    session.add(Activity(
+        id=uuid4(), athlete_profile_id=profile.id, provider="coros", provider_activity_id="200",
+        name="Sortie", sport_type="Trail", start_at=NOW.replace(tzinfo=None) - timedelta(hours=2),
+    ))
+    session.commit()
+    client = FakeClient()
+
+    def call_tool(name, arguments):
+        client.calls.append((name, arguments))
+        if arguments["labelId"] == "200":
+            raise CorosMcpToolError("file not ready")
+        return {"content": [{"type": "text", "text": f"1. abc.fit\n   {FIT_URL}"}]}
+
+    client.call_tool = call_tool
+    with caplog.at_level("INFO", logger="opencoach"):
+        result = import_coros_activity_details(
+            session, profile.id, client, max_downloads=5, download=lambda url: _sample_fit(), now=NOW,
+        )
+
+    assert result.stopped is False
+    assert result.imported == 1
+    assert not [r for r in caplog.records if r.levelname == "WARNING"]
     connection = session.query(IntegrationConnection).one()
     assert connection.config[FAILURES_KEY] == {}
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { CoachToday } from '../types'
-import { dayState, decisionHeadline, decisionSummary, levelLabel, levelTone } from './decisionText'
+import { dayState, decisionHeadline, decisionSummary, levelTone } from './decisionText'
 
 type Item = CoachToday['sessionDecisions'][number]
 
@@ -40,7 +40,6 @@ describe('décision du jour du Coach', () => {
   })
 
   it('même mot de forme que la carte d’Aujourd’hui', () => {
-    expect(levelLabel('moderate')).toBe('Moyenne')
     expect(levelTone('moderate')).toBe('warning')
     expect(levelTone('good')).toBe('good')
   })

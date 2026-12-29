@@ -8,6 +8,7 @@ import type { AthleteEquipment } from '../../core/profile/types'
 import type { GearItem } from '../../core/equipment/gearApi'
 import type { BudgetKind } from '../../core/budget/budgetStore'
 import { loadText } from './strengthLoad'
+import { shoeWear } from '../widgets/shoeWear'
 
 export type ItemType = 'shoe' | 'bike' | 'watch' | 'gear'
 export type WearStatus = 'ok' | 'warning' | 'critical'
@@ -48,8 +49,6 @@ function gearUsage(category: string): Usage {
 const SHOE_CATEGORIES: Record<string, string> = { road: 'Route', trail: 'Trail', mixed: 'Mixte' }
 const BIKE_CATEGORIES: Record<string, string> = { road: 'Route', gravel: 'Gravel', mtb: 'VTT', indoor: 'Home trainer' }
 
-/** Durée de vie supposée d'une paire sans limite renseignée. */
-export const DEFAULT_SHOE_LIFE_KM = 800
 
 export interface InventoryRow {
   key: string
@@ -89,13 +88,12 @@ export function fullName(row: Pick<InventoryRow, 'brand' | 'name'>): string {
 export function buildInventory(equipment: AthleteEquipment, gear: GearItem[]): InventoryRow[] {
   const rows: InventoryRow[] = []
   for (const shoe of equipment.shoes) {
-    const life = shoe.maxDistanceKm && shoe.maxDistanceKm > 0 ? shoe.maxDistanceKm : DEFAULT_SHOE_LIFE_KM
-    const warning = shoe.warningDistanceKm && shoe.warningDistanceKm > 0 ? shoe.warningDistanceKm : life * 0.85
+    const { life, worn, over } = shoeWear(shoe)
     rows.push({
       key: `shoe-${shoe.id}`, type: 'shoe', id: shoe.id, brand: shoe.brand ?? '', name: shoe.model,
       category: SHOE_CATEGORIES[shoe.category ?? ''] ?? 'Chaussures', categoryKey: shoe.category ?? '', usage: 'shoe', active: shoe.active, preferred: shoe.preferred, notes: '', size: shoe.size ?? '',
       distanceKm: shoe.distanceKm, limitKm: life, limitLabel: 'durée de vie', wear: shoe.distanceKm / life,
-      status: shoe.distanceKm >= life ? 'critical' : shoe.distanceKm >= Math.min(warning, life * 0.85) ? 'warning' : 'ok',
+      status: over ? 'critical' : worn ? 'warning' : 'ok',
       budgetKind: 'shoe',
     })
   }

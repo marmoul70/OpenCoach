@@ -2179,6 +2179,15 @@ bash ./scripts/maintenance/shellcheck.sh
    1.142.1 (audit) : « Ressenti et charge » en orange si énergie ou bien-être baissent (`attention`, `feeling_load_attention`), forme au jour J en
    orange dès que le verdict n'est pas `good` (`fresh` = fraîcheur un peu juste, sous +5), `recoveryTone` (inutilisé) retiré.
 
+272. ✅ Harmonisation (version 1.142.2, demande de l'athlète : « jamais deux infos différentes sur deux pages ») : titre du bilan commun
+   (`teaserTitle` de `WeeklyReviewCard`, aussi sur la page du coach : « Bilan de la semaine dernière », carte de secours `LastWeekCard` comprise) ;
+   mot de la forme du jour unique (`readinessLabel` de `today/readinessTiles.ts`, repris par `CoachHero` : plus de « Bonne » face à « En bonne forme »),
+   décompte et phrase des mesures à surveiller (`alertCount`, `alertSentence`) ; usure des chaussures en une seule règle (`shoeWear` de
+   `widgets/shoeWear.ts`, reprise par `equipment/inventory.ts`) ; J-x des courses arrondi (`Math.round`, plus `Math.ceil` : un changement d'heure
+   ajoutait un jour). **Sortie encore en cours** (vu le 2026-12-29 : synchro pendant la course, résumé partiel de 49 min, fichier FIT refusé
+   trois fois) : une sortie commencée il y a moins de 4 h (`NOT_READY_HOURS`, `_still_recent` de `services/coros_activity_details.py`) dont
+   COROS refuse le fichier est notée en information, sans arrêter les autres ni alerter le Journal ; le résumé se corrige à la synchro suivante.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

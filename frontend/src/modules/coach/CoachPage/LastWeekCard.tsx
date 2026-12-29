@@ -1,4 +1,4 @@
-/** « La semaine passée » : score, chiffres, ce qui a marché, ce qu'il faut corriger, la suite décidée par le coach. */
+/** « Bilan de la semaine dernière » (secours, anciens débriefs) : score, chiffres, ce qui a marché, ce qu'il faut corriger, la suite décidée par le coach. */
 
 import { Check } from 'lucide-react'
 
@@ -44,9 +44,9 @@ export function LastWeekCard({ debrief }: { debrief: CoachWeeklyDebrief }) {
   const extra = debrief.supplementarySessions + debrief.compensatedSessions
   const score = Math.round(debrief.overallScore)
   return (
-    <section aria-label="La semaine passée" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+    <section aria-label="Bilan de la semaine dernière" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">La semaine passée</h2>
+        <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Bilan de la semaine dernière</h2>
         <span className="text-[13px] text-[var(--oc-muted)]">{formatDebriefPeriod(debrief.weekStart, debrief.weekEnd)}</span>
       </div>
       <div className="mt-3 flex items-center gap-3.5">

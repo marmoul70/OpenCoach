@@ -111,9 +111,15 @@ def import_coros_activity_details(
             if device and not activity.device_name:
                 activity.device_name = device[:120]
             repository.save_activity_detail(athlete_profile_id, detail)
-        except CorosMcpToolError:
+        except CorosMcpToolError as exc:
+            db.rollback()
+            if _still_recent(activity, now):
+                # Sortie en cours ou qui vient de finir : COROS n'a pas encore le fichier.
+                # Rien d'anormal, la synchro suivante le reprendra.
+                logger.info("Fichier FIT COROS de %s pas encore prêt : %s", label_id, exc)
+                continue
             # Quota journalier atteint ou refus : on reprendra plus tard.
-            logger.warning("COROS refuse le fichier FIT de %s.", label_id)
+            logger.warning("COROS refuse le fichier FIT de %s : %s", label_id, exc)
             result.stopped = True
             break
         except (
@@ -134,6 +140,23 @@ def import_coros_activity_details(
         connection.config = {**(connection.config or {}), FAILURES_KEY: failures}
         db.commit()
     return result
+
+
+# Une sortie qui a commencé il y a moins de 4 h peut être encore en cours :
+# COROS n'en a pas encore le fichier, et le résumé reçu peut être partiel.
+NOT_READY_HOURS = 4
+
+
+def _still_recent(activity: Activity, now: datetime | None) -> bool:
+    start = activity.start_at
+    if start is None:
+        return False
+    if start.tzinfo is not None:
+        start = start.astimezone(timezone.utc).replace(tzinfo=None)
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is not None:
+        current = current.astimezone(timezone.utc).replace(tzinfo=None)
+    return current - start < timedelta(hours=NOT_READY_HOURS)
 
 
 def import_single_activity_detail(

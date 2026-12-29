@@ -43,7 +43,7 @@ import { isExtraSession, isTrainingSession } from '../training/plan/weekLoad'
 
 import { SessionAlert } from '../feeling/SessionAlert'
 
-import { readinessTiles } from './readinessTiles'
+import { alertCount, alertSentence, readinessLabel, readinessTiles } from './readinessTiles'
 
 import { NormBar } from '../../components/charts/NormBar'
 import { RingGauge } from '../../components/charts/RingGauge'
@@ -152,13 +152,6 @@ function Skeleton({
    Forme du jour
    ==================================================== */
 
-const READINESS_LABELS: Record<string, string> = {
-  high: 'Prêt à t’entraîner',
-  good: 'En bonne forme',
-  moderate: 'Forme moyenne, reste à l’écoute',
-  low: 'Fatigue : écoute-toi',
-  very_low: 'Récupération prioritaire',
-}
 
 
 function readinessColor(
@@ -180,8 +173,7 @@ function readinessSummary(
     return `Dernières mesures il y a ${readiness.dataAgeDays} j : synchronise ta montre.`
   }
 
-  const alerts =
-    readiness.warningCount + readiness.criticalCount
+  const alerts = alertCount(readiness)
 
   const coros = readiness.signals.find((signal) => signal.metric === 'coros_recovery')
   const corosText = coros?.currentValue != null
@@ -194,9 +186,7 @@ function readinessSummary(
       : 'Sommeil, VFC et FC de repos dans ta norme.'
   }
 
-  return alerts === 1
-    ? 'Un indicateur à surveiller aujourd’hui.'
-    : `${alerts} indicateurs à surveiller aujourd’hui.`
+  return alertSentence(alerts)
 }
 
 
@@ -262,7 +252,7 @@ export function ReadinessHero({
         <span className="min-w-0 flex-1">
           <Kicker>Forme du jour</Kicker>
           <span className="mt-1 block text-[20px] font-bold leading-tight tracking-[-0.02em] text-[var(--oc-text)] lg:text-[22px]">
-            {READINESS_LABELS[readiness.level] ?? 'Forme du jour'}
+            {readinessLabel(readiness.level)}
           </span>
           <span className="mt-1.5 block text-[14px] leading-snug text-[var(--oc-muted)]">
             {readinessSummary(readiness)}

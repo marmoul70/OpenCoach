@@ -24,7 +24,9 @@ export function daysUntil(
       12,
     )
 
-  return Math.ceil(
+  // Arrondi (pas au-dessus) : un changement d’heure donne un jour de 23 h ou 25 h,
+  // le compte reste le même que sur Forme, Matériel et Nutrition.
+  return Math.round(
     (
       target.getTime()
       - todayStart.getTime()

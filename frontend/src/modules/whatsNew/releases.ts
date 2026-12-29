@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.142.2',
+    date: '2026-12-29',
+    title: 'Les mêmes mots sur toutes les pages',
+    items: [
+      'Le bilan s’appelle « Bilan de la semaine dernière » sur la page du coach comme sur Aujourd’hui, et ta forme du jour y porte les mêmes mots.',
+      'Une sortie encore en cours ne déclenche plus d’alerte : ses chiffres se complètent tout seuls à la synchro suivante.',
+    ],
+  },
+  {
     version: '1.142.1',
     date: '2026-12-29',
     title: 'Encore plus d’orange là où il faut',

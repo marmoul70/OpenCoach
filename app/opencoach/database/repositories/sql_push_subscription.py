@@ -85,28 +85,6 @@ class SqlPushSubscriptionRepository:
             ) from exc
 
 
-    def get_by_endpoint(
-        self,
-        endpoint: str,
-    ) -> PushSubscription | None:
-        try:
-            return self.session.scalar(
-                select(
-                    PushSubscription
-                ).where(
-                    PushSubscription.endpoint
-                    == endpoint
-                )
-            )
-
-        except SQLAlchemyError as exc:
-            self.session.rollback()
-
-            raise PushSubscriptionRepositoryError(
-                "Impossible de charger "
-                "l'abonnement Push."
-            ) from exc
-
     def get_by_endpoint_for_user(
         self,
         endpoint: str,
@@ -311,39 +289,6 @@ class SqlPushSubscriptionRepository:
                 "Impossible d'incrémenter "
                 "le badge Push."
             ) from exc
-
-    def reset_badge(
-        self,
-        endpoint: str,
-    ) -> None:
-        try:
-            subscription = self.session.scalar(
-                select(
-                    PushSubscription
-                ).where(
-                    PushSubscription.endpoint
-                    == endpoint
-                )
-            )
-
-            if subscription is None:
-                return
-
-            subscription.badge_count = 0
-
-            self.session.commit()
-            self.session.refresh(
-                subscription
-            )
-
-        except SQLAlchemyError as exc:
-            self.session.rollback()
-
-            raise PushSubscriptionRepositoryError(
-                "Impossible de remettre "
-                "le badge Push à zéro."
-            ) from exc
-
 
     def reset_badge_for_user(
         self,

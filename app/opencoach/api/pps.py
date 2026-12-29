@@ -92,6 +92,21 @@ def _profile(db: Session, athlete_profile_id: UUID) -> AthleteProfile:
 
 
 MAX_CERTIFICATE_BYTES = 8 * 1024 * 1024
+TOO_HEAVY = "Fichier trop lourd (8 Mo au plus)."
+
+
+async def read_limited(request: Request, max_bytes: int = MAX_CERTIFICATE_BYTES) -> bytes:
+    """Lit le corps envoyé en s'arrêtant dès qu'il dépasse la limite (jamais 100 Mo en mémoire)."""
+
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > max_bytes:
+        raise HTTPException(status_code=413, detail=TOO_HEAVY)
+    data = bytearray()
+    async for chunk in request.stream():
+        data.extend(chunk)
+        if len(data) > max_bytes:
+            raise HTTPException(status_code=413, detail=TOO_HEAVY)
+    return bytes(data)
 # Le type se lit dans les premiers octets, jamais dans le nom ni l'en-tête envoyés.
 _SIGNATURES = (
     (b"%PDF-", "application/pdf"),
@@ -188,9 +203,7 @@ async def put_certificate(
     profile = _profile(db, athlete_profile_id)
     if profile.pps_issued_on is None:
         raise HTTPException(status_code=409, detail="Ajoute d'abord ton PPS.")
-    data = await request.body()
-    if len(data) > MAX_CERTIFICATE_BYTES:
-        raise HTTPException(status_code=413, detail="Fichier trop lourd (8 Mo au plus).")
+    data = await read_limited(request)
     content_type = certificate_type(data)
     if content_type is None:
         raise HTTPException(status_code=415, detail="Envoie un PDF ou une image (PNG, JPEG, WebP).")

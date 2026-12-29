@@ -117,32 +117,6 @@ class PushNotificationService:
                 url=url,
             )
 
-    def send_to_all(
-        self,
-        *,
-        title: str,
-        body: str,
-        url: str = "/",
-    ) -> PushDeliveryReport:
-        subscriptions = self.repository.list_all()
-        user_ids = self._active_user_ids(
-            {subscription.user_id for subscription in subscriptions}
-        )
-        self._persist_for_users(
-            user_ids=user_ids,
-            title=title,
-            body=body,
-            url=url,
-            category="system",
-        )
-        return self._send_to_subscriptions(
-            persisted=bool(user_ids),
-            subscriptions=subscriptions,
-            title=title,
-            body=body,
-            url=url,
-        )
-
     def send_system_sync_error(
         self,
         *,

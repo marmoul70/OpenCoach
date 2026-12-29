@@ -12,6 +12,7 @@ from fastapi import (
     Response,
 )
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from opencoach.services.climb_profile import load_climb_profile
 from opencoach.api.races import (
@@ -286,24 +287,29 @@ async def upload_course(
                 detail="Le fichier dépasse 15 Mo.",
             )
 
-    try:
-        course = parse_gpx(bytes(data))
-    except GpxError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    # Lecture du fichier et écriture hors de la boucle du serveur : les autres
+    # requêtes (de tous les athlètes) restent servies pendant ce calcul.
+    def _work():
+        try:
+            course = parse_gpx(bytes(data))
+        except GpxError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    record = save_race_course(
-        db,
-        athlete_profile_id=athlete_profile_id,
-        race_id=race_id,
-        course=course,
-        file_name=file_name.strip() or "parcours.gpx",
-    )
-    return build_course_response(
-        race,
-        record,
-        db=db,
-        athlete_profile_id=athlete_profile_id,
-    )
+        record = save_race_course(
+            db,
+            athlete_profile_id=athlete_profile_id,
+            race_id=race_id,
+            course=course,
+            file_name=file_name.strip() or "parcours.gpx",
+        )
+        return build_course_response(
+            race,
+            record,
+            db=db,
+            athlete_profile_id=athlete_profile_id,
+        )
+
+    return await run_in_threadpool(_work)
 
 
 @router.delete(

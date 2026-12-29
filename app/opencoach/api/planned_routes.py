@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session, load_only
@@ -154,22 +155,27 @@ async def import_gpx(
         data.extend(chunk)
         if len(data) > MAX_GPX_BYTES:
             raise HTTPException(status_code=413, detail="Le fichier dépasse 15 Mo.")
-    try:
-        imported = import_route(bytes(data))
-    except GpxError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    if sum(len(leg) for leg in imported.legs) > _MAX_POINTS:
-        raise HTTPException(status_code=422, detail="Le parcours est trop long.")
-    return RouteDraft(
-        name=(imported.name or "").strip()[:120] or "Parcours importé",
-        anchors=imported.anchors,
-        legs=[RouteLeg(mode="import", points=leg) for leg in imported.legs],
-        waypoints=[
-            RouteWaypoint(name=item.name, latitude=item.latitude, longitude=item.longitude)
-            for item in imported.waypoints[:300]
-            if item.name
-        ],
-    )
+    # Lecture du fichier et écriture hors de la boucle du serveur : les autres
+    # requêtes (de tous les athlètes) restent servies pendant ce calcul.
+    def _work():
+        try:
+            imported = import_route(bytes(data))
+        except GpxError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if sum(len(leg) for leg in imported.legs) > _MAX_POINTS:
+            raise HTTPException(status_code=422, detail="Le parcours est trop long.")
+        return RouteDraft(
+            name=(imported.name or "").strip()[:120] or "Parcours importé",
+            anchors=imported.anchors,
+            legs=[RouteLeg(mode="import", points=leg) for leg in imported.legs],
+            waypoints=[
+                RouteWaypoint(name=item.name, latitude=item.latitude, longitude=item.longitude)
+                for item in imported.waypoints[:300]
+                if item.name
+            ],
+        )
+
+    return await run_in_threadpool(_work)
 
 
 # --- Boucles proposées ------------------------------------------------------

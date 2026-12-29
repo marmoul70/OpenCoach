@@ -198,15 +198,6 @@ class WeeklyStimulusDemand:
         return None
 
     @property
-    def minimum_exposure_count(self) -> int:
-        """Nombre minimal total d'expositions demandées."""
-
-        return sum(
-            demand.minimum_occurrences
-            for demand in self.demands
-        )
-
-    @property
     def target_exposure_count(self) -> int:
         """Nombre total d'expositions souhaitées.
 

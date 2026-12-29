@@ -97,11 +97,13 @@ export function attachPanelSwipe(panel: HTMLElement, axis: SwipeAxis, onClose: (
   panel.addEventListener('touchstart', start, { passive: true })
   panel.addEventListener('touchmove', move, { passive: false })
   panel.addEventListener('touchend', end)
-  panel.addEventListener('touchcancel', () => reset(true))
+  const cancel = () => reset(true)
+  panel.addEventListener('touchcancel', cancel)
   return () => {
     panel.removeEventListener('touchstart', start)
     panel.removeEventListener('touchmove', move)
     panel.removeEventListener('touchend', end)
+    panel.removeEventListener('touchcancel', cancel)
     reset(false)
   }
 }

@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.143.3',
+    date: '2026-12-29',
+    title: 'Cartes plus solides sur iPhone',
+    items: [
+      'Quitter une carte juste après un zoom ne fait plus planter l’application.',
+    ],
+  },
+  {
     version: '1.143.2',
     date: '2026-12-29',
     title: 'Repères : plus simple à poser',

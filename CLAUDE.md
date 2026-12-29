@@ -713,6 +713,8 @@ bash ./scripts/maintenance/shellcheck.sh
 96. ✅ Journal du 2026-12-18 (version 1.29.1) : carte lancée d'un geste puis retirée (changement de page, carte recréée) = plantage Safari
    « e.classList » dans le glissement d'inertie de Leaflet (`panBy` à l'image suivante). `core/map/leafletGuard.ts` (chargé par `useBaseLayer`, donc par
    toutes les cartes) fait ignorer `panBy` à une carte retirée. Ne pas retirer : Leaflet 1.9 ne le gère pas.
+   1.143.3 (journal du 2026-12-29, « evaluating 'e._leaflet_pos' ») : même garde sur `_onZoomTransitionEnd`, appelé 250 ms après un zoom
+   animé par un minuteur que `remove()` n'annule pas (carte quittée juste après un zoom).
 
 97. ✅ Badges du jour dans le menu (version 1.30.0, demande de l'athlète) : Plan « Auj. » si une séance reste à faire aujourd'hui (repos, faites et annulées
    écartées), Activités = sorties arrivées depuis la dernière visite de la page (`opencoach.activities.seenAt` sur l'appareil, posé à la première ouverture :

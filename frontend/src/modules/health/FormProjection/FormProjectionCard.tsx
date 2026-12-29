@@ -71,8 +71,8 @@ export function FormProjectionView({ data, showRace }: { data: FormProjection, s
   const days = daysUntil(data.race_date)
   const hovered = hover === null ? null : points[hover]
   const hoverLeft = hover === null ? 0 : (x(hover) / WIDTH) * 100
-  // Fraîcheur du jour J hors de la plage visée (trop fatigué ou trop reposé) : orange.
-  const out = data.level === 'tired' || data.level === 'too_fresh'
+  // Fraîcheur du jour J hors de la plage visée (fatigué, un peu juste ou trop reposé) : orange.
+  const out = data.level !== 'good'
   const tone = out ? 'var(--oc-warning)' : 'var(--oc-accent)'
 
   return (

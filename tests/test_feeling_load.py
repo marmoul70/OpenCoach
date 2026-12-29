@@ -125,3 +125,11 @@ def test_calculate_range_matches_day_by_day():
         ]
         assert ranged[-1].total_load == 80
     engine.dispose()
+
+
+
+def test_baisse_signalee_en_orange_mais_pas_les_felicitations():
+    from opencoach.coaching.feeling_load import feeling_load_attention
+
+    assert feeling_load_attention(_days([4] * 51 + [2, 3, 2, 3, 2])) is True
+    assert feeling_load_attention(_days([4] * 56, loads=[40.0] * 49 + [70.0] * 7)) is False

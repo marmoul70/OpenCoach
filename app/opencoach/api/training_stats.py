@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from opencoach.authentication.dependencies import (
     get_current_athlete_profile_id,
 )
-from opencoach.coaching.feeling_load import FeelingLoadDay, feeling_load_insight
+from opencoach.coaching.feeling_load import FeelingLoadDay, feeling_load_attention, feeling_load_insight
 from opencoach.database.repositories import (
     ActivityRepositoryError,
     SqlActivityRepository,
@@ -221,6 +221,7 @@ def get_feeling_load(
     return FeelingLoadResponse(
         days=[FeelingLoadDayResponse(**asdict(day)) for day in series],
         insight=feeling_load_insight(series),
+        attention=feeling_load_attention(series),
     )
 
 

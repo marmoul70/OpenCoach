@@ -13,12 +13,6 @@ export function formatThresholdPace(seconds: number | null): string | null {
   return `${formatRaceTime(seconds)} /km`
 }
 
-export function recoveryTone(percent: number): 'good' | 'medium' | 'low' {
-  if (percent >= 70) return 'good'
-  if (percent >= 40) return 'medium'
-  return 'low'
-}
-
 export function formatRecoveryDelay(hours: number | null): string | null {
   if (hours == null) return null
   if (hours <= 0) return 'récupération complète'

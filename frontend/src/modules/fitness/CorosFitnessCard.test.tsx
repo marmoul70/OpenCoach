@@ -8,7 +8,7 @@ vi.mock('../../core/integrations', async importOriginal => ({
 
 import * as integrations from '../../core/integrations'
 import { CorosFitnessCard } from './CorosFitnessCard'
-import { formatRecoveryDelay, formatVo2maxChange, recoveryTone } from './corosFitness'
+import { formatRecoveryDelay, formatVo2maxChange } from './corosFitness'
 
 afterEach(() => {
   cleanup()
@@ -61,9 +61,6 @@ describe('CorosFitnessCard', () => {
 
 describe('corosFitness', () => {
   it('formate les valeurs', () => {
-    expect(recoveryTone(77)).toBe('good')
-    expect(recoveryTone(45)).toBe('medium')
-    expect(recoveryTone(20)).toBe('low')
     expect(formatRecoveryDelay(72)).toBe('pleine récupération dans 3 jours')
     expect(formatVo2maxChange(0)).toBe('stable sur 90 jours')
     expect(formatVo2maxChange(-1)).toBe('-1 sur 90 jours')

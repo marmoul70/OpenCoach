@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.142.1',
+    date: '2026-12-29',
+    title: 'Encore plus d’orange là où il faut',
+    items: [
+      'La remarque « Ressenti et charge » passe en orange quand ton énergie ou ton bien-être baisse.',
+      'Ta forme au jour J passe aussi en orange quand ta fraîcheur reste un peu juste.',
+    ],
+  },
+  {
     version: '1.142.0',
     date: '2026-12-29',
     title: 'Ce qui sort de la norme, en orange',

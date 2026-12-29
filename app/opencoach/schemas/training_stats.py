@@ -60,6 +60,8 @@ class FeelingLoadDayResponse(BaseModel):
 class FeelingLoadResponse(BaseModel):
     days: list[FeelingLoadDayResponse]
     insight: str | None = None
+    # Énergie ou bien-être en baisse : remarque affichée en orange.
+    attention: bool = False
 
 
 class RegularityDayResponse(BaseModel):

@@ -6,7 +6,7 @@
 
 import { RingGauge } from '../../components/charts/RingGauge'
 import { useAthleteProfile } from '../../core/profile'
-import { Kicker, Panel } from '../today/parts'
+import { Card, CardChevron } from '../../components/ui/Card'
 import { openPath } from './openPath'
 import { shoeWear } from './shoeWear'
 
@@ -20,18 +20,17 @@ export function ShoeWearCard() {
   if (shoes.length === 0) return null
 
   return (
-    <Panel ariaLabel="Tes chaussures">
-      <button type="button" onClick={() => openPath('/equipment')} className="block w-full text-left">
-        <div className="flex items-baseline justify-between gap-3">
-          <Kicker>Tes chaussures</Kicker>
-          <span className="text-[13px] text-[var(--oc-muted)]">km / durée de vie</span>
+    <Card onOpen={() => openPath('/equipment')} openLabel="Tes chaussures : ouvrir Matériel">
+        <div className="flex min-h-6 items-center justify-between gap-3">
+          <span className="text-[13px] font-semibold text-[var(--oc-muted)]">Tes chaussures</span>
+          <span className="flex items-center gap-1 text-[13px] text-[var(--oc-muted)]">km / durée de vie <CardChevron /></span>
         </div>
-        <ul className="mt-3 space-y-3">
+        <ul className="mt-2.5 space-y-2.5">
           {shoes.map(({ shoe, share, life, worn }) => {
             const color = worn ? 'var(--oc-zone-4)' : 'var(--oc-accent)'
             return (
               <li key={shoe.id} className="flex items-center gap-3">
-                <RingGauge value={share} size={42} stroke={6} sweep={360} color={color} />
+                <RingGauge value={share} size={36} stroke={5} sweep={360} color={color} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-semibold text-[var(--oc-text)]">
                     {[shoe.brand, shoe.model].filter(Boolean).join(' ')}
@@ -48,7 +47,6 @@ export function ShoeWearCard() {
             )
           })}
         </ul>
-      </button>
-    </Panel>
+    </Card>
   )
 }

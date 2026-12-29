@@ -5,6 +5,7 @@ import {
 
 import {
   AlertTriangle,
+  ChevronRight,
   CloudSun,
   Droplets,
   Wind,
@@ -15,6 +16,7 @@ import {
 } from '../../components/ui/ToastProvider'
 
 import { useWeatherPlace } from './weatherPlace'
+import { CardSkeleton } from '../../components/ui/Card'
 
 import {
   getWeather,
@@ -232,37 +234,7 @@ export function WeatherWidget({
       )
     }
 
-    return (
-      <div
-        className="
-          flex
-          min-h-36
-          w-full
-          items-center
-          justify-center
-          rounded-[14px]
-          border
-          border-[var(--oc-border)]
-          bg-[var(--oc-surface)]
-         
-         
-        "
-      >
-        <span
-          className="
-            h-6
-            w-6
-            animate-spin
-            rounded-full
-            border-[2.5px]
-            border-[var(--oc-border)]
-            border-t-[var(--oc-accent)]
-           
-            dark:border-t-[var(--oc-accent)]
-          "
-        />
-      </div>
-    )
+    return <CardSkeleton variant="compact" label="Météo" lines={['w-11 !h-11', 'w-24', 'w-32']} />
   }
 
 
@@ -456,42 +428,21 @@ export function WeatherWidget({
       type="button"
       onClick={onClick}
       className="
-        group
-        min-h-[82px]
-        w-full
-        flex-1
-        rounded-[13px]
-        border
-        border-[var(--oc-border)]
-        bg-[var(--oc-surface)]
-        px-4
-        py-3.5
-        text-left
-        shadow-[0_1px_2px_rgba(15,23,42,0.02)]
-        transition
-        hover:border-[var(--oc-border-strong)]
-        
-       
-       
-        dark:shadow-none
-       
-        
+        group flex min-h-14 w-full items-center rounded-[14px]
+        border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-left
+        transition-[border-color] duration-150 ease-out hover:border-[var(--oc-border-strong)]
       "
       aria-label="Ouvrir la météo"
+      aria-describedby="today-weather-summary"
     >
       <div
-        className="
-          flex
-          h-full
-          items-center
-          gap-3.5
-        "
+        className="flex w-full items-center gap-3.5"
       >
         <div
           className="
             flex
-            h-11
-            w-11
+            h-10
+            w-10
             shrink-0
             items-center
             justify-center
@@ -513,7 +464,7 @@ export function WeatherWidget({
         </div>
 
 
-        <div className="min-w-0 flex-1">
+        <div id="today-weather-summary" className="min-w-0 flex-1">
           <div
             className="
               flex
@@ -644,21 +595,7 @@ export function WeatherWidget({
         </div>
 
 
-        <span
-          className="
-            shrink-0
-            text-[16px]
-            text-[var(--oc-muted-soft)]
-            transition
-            group-hover:translate-x-0.5
-            group-hover:text-[var(--oc-muted)]
-           
-           
-          "
-          aria-hidden="true"
-        >
-          →
-        </span>
+        <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--oc-muted-soft)]" strokeWidth={2} />
       </div>
     </button>
   )

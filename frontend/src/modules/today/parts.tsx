@@ -8,17 +8,25 @@
 import { EASY_RUN_OFFER, holidayName } from './holidays'
 import { shortDayMinutes } from './dayMinutes'
 import { openRacePage } from '../races/raceRoute'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 
 import { fetchCoachTrajectory, type CoachTrajectory } from '../training/trajectoryApi'
 import { currentLongRun, phaseSegments, weeksUntilRace } from '../widgets/racePhases'
 
 import {
-  ArrowRight,
   Check,
   Moon,
   X,
 } from 'lucide-react'
+
+import {
+  Card,
+  CardChevron,
+  CardHeader,
+  CardMessage,
+  CardPrimaryButton,
+  CardSkeleton,
+} from '../../components/ui/Card'
 
 import type {
   CoachReadiness,
@@ -63,89 +71,6 @@ import {
   sessionColor,
   readableZone,
 } from './zones'
-
-
-/* ====================================================
-   Briques communes
-   ==================================================== */
-
-export function Panel({
-  children,
-  className = '',
-  ariaLabel,
-  watermark,
-}: {
-  children: ReactNode
-  className?: string
-  ariaLabel?: string
-  /** Filigrane de la carte principale (CardWatermark). */
-  watermark?: ReactNode
-}) {
-  return (
-    <section
-      aria-label={ariaLabel}
-      className={[
-        'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5',
-        watermark ? 'oc-watermarked' : '',
-        className,
-      ].join(' ')}
-    >
-      {watermark}
-      {children}
-    </section>
-  )
-}
-
-
-export function Kicker({
-  children,
-}: {
-  children: ReactNode
-}) {
-  return (
-    <p className="text-[13px] font-semibold text-[var(--oc-muted)]">
-      {children}
-    </p>
-  )
-}
-
-
-function TextLink({
-  children,
-  onClick,
-}: {
-  children: ReactNode
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="
-        oc-tap inline-flex items-center gap-1.5
-        text-[14px] font-semibold text-[var(--oc-accent)]
-        hover:text-[var(--oc-accent-hover)]
-      "
-    >
-      {children}
-      <ArrowRight aria-hidden="true" className="h-4 w-4" />
-    </button>
-  )
-}
-
-
-function Skeleton({
-  className,
-}: {
-  className: string
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`animate-pulse rounded-[8px] bg-[var(--oc-surface-muted)] ${className}`}
-    />
-  )
-}
 
 
 /* ====================================================
@@ -195,37 +120,53 @@ export function ReadinessHero({
   loading,
   onOpen,
   rhythm = 'steady',
+  failed = false,
+  onRetry,
 }: {
   readiness: CoachReadiness | null
   loading: boolean
   onOpen: () => void
   /** Rythme des ondes du filigrane : régulier sur Aujourd'hui, vif sur Forme. */
   rhythm?: WatermarkRhythm
+  /** Le conseil du jour n'a pas pu être chargé (≠ pas encore de mesure). */
+  failed?: boolean
+  onRetry?: () => void
 }) {
   if (loading) {
     return (
-      <Panel className="flex items-center gap-5">
-        <Skeleton className="h-[124px] w-[124px] shrink-0 rounded-full" />
-        <div className="min-w-0 flex-1 space-y-3">
-          <Skeleton className="h-4 w-24 max-w-full" />
-          <Skeleton className="h-6 w-48 max-w-full" />
-          <Skeleton className="h-4 w-56 max-w-full" />
+      <Card ariaLabel="Forme du jour">
+        <span className="sr-only">Chargement…</span>
+        <div aria-hidden="true" className="flex items-center gap-4">
+          <span className="oc-skeleton block h-[108px] w-[108px] shrink-0 rounded-full" />
+          <div className="min-w-0 flex-1 space-y-3">
+            <span className="oc-skeleton block h-4 w-24 max-w-full rounded-[8px]" />
+            <span className="oc-skeleton block h-6 w-40 max-w-full rounded-[8px]" />
+            <span className="oc-skeleton block h-4 w-48 max-w-full rounded-[8px]" />
+          </div>
         </div>
-      </Panel>
+      </Card>
     )
   }
 
   if (!readiness) {
     return (
-      <Panel>
-        <Kicker>Forme du jour</Kicker>
-        <p className="mt-1 text-[20px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
-          Pas encore de mesure aujourd’hui
-        </p>
-        <p className="mt-1 text-[15px] text-[var(--oc-muted)]">
-          La note de forme apparaîtra après la synchronisation de ta montre.
-        </p>
-      </Panel>
+      <Card ariaLabel="Forme du jour">
+        <CardHeader title="Forme du jour" />
+        {failed ? (
+          <CardMessage
+            kind="error"
+            title="Forme du jour indisponible"
+            text="Le serveur n’a pas répondu. Vérifie ta connexion puis réessaie."
+            action={onRetry ? { label: 'Réessayer', onClick: onRetry } : undefined}
+          />
+        ) : (
+          <CardMessage
+            kind="empty"
+            title="Pas encore de mesure aujourd’hui"
+            text="La note de forme apparaîtra après la synchronisation de ta montre."
+          />
+        )}
+      </Card>
     )
   }
 
@@ -238,43 +179,41 @@ export function ReadinessHero({
   const tiles = readinessTiles(readiness)
 
   return (
-    <Panel
+    <Card
       ariaLabel="Forme du jour"
       watermark={<CardWatermark variant="waves" rhythm={rhythm} />}
     >
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full items-center gap-5 text-left"
+        aria-label={`Forme du jour : ${score} sur 100, ${readinessLabel(readiness.level).toLowerCase()}. Ouvrir Forme`}
+        className="group flex w-full items-center gap-4 text-left"
       >
         <ReadinessGauge score={score} color={color} />
 
         <span className="min-w-0 flex-1">
-          <Kicker>Forme du jour</Kicker>
-          <span className="mt-1 block text-[20px] font-bold leading-tight tracking-[-0.02em] text-[var(--oc-text)] lg:text-[22px]">
+          <span className="block text-[13px] font-semibold text-[var(--oc-muted)]">Forme du jour</span>
+          <span className="mt-0.5 block text-[20px] font-bold leading-tight tracking-[-0.02em] text-[var(--oc-text)] lg:text-[22px]">
             {readinessLabel(readiness.level)}
           </span>
-          <span className="mt-1.5 block text-[14px] leading-snug text-[var(--oc-muted)]">
+          <span className="mt-1 block text-[14px] leading-snug text-[var(--oc-muted)]">
             {readinessSummary(readiness)}
           </span>
         </span>
 
-        <ArrowRight
-          aria-hidden="true"
-          className="hidden h-5 w-5 shrink-0 text-[var(--oc-muted-soft)] sm:block"
-        />
+        <CardChevron />
       </button>
 
       {tiles.length > 0 && (
-        <ul className={`mt-4 grid grid-cols-2 gap-2.5 ${tiles.length > 4 ? 'sm:grid-cols-5 [&>li:last-child]:col-span-2 sm:[&>li:last-child]:col-span-1' : 'sm:grid-cols-4'}`} aria-label="Ce qui fait ta note">
+        <ul className={`mt-4 grid grid-cols-2 gap-2 ${tiles.length > 4 ? 'sm:grid-cols-5 [&>li:last-child]:col-span-2 sm:[&>li:last-child]:col-span-1' : 'sm:grid-cols-4'}`} aria-label="Ce qui fait ta note">
           {tiles.map(tile => (
-            <li key={tile.metric} className={`rounded-[14px] px-3 py-2.5 ${isOutOfRange(tile.tone) ? OUT_TILE : 'border border-transparent bg-[var(--oc-surface-muted)]'}`}>
+            <li key={tile.metric} className={`rounded-[10px] px-3 py-2 ${isOutOfRange(tile.tone) ? OUT_TILE : 'border border-transparent bg-[var(--oc-surface-muted)]'}`}>
               <p className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-[var(--oc-muted)]">
                 <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: toneColor(tile.tone) }} />
                 {tile.label}
                 {toneWord(tile.tone) && <span className="sr-only"> : {toneWord(tile.tone)}</span>}
               </p>
-              <p className={`mt-1 text-[19px] font-bold tabular-nums tracking-[-0.01em] ${isOutOfRange(tile.tone) ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>
+              <p className={`mt-0.5 text-[18px] font-bold tabular-nums tracking-[-0.01em] ${isOutOfRange(tile.tone) ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>
                 {tile.value}
                 {tile.unit && <span className="ml-1 text-[13px] font-semibold text-[var(--oc-muted)]">{tile.unit}</span>}
               </p>
@@ -288,7 +227,7 @@ export function ReadinessHero({
           ))}
         </ul>
       )}
-    </Panel>
+    </Card>
   )
 }
 
@@ -298,13 +237,13 @@ function ReadinessGauge({ score, color }: { score: number, color: string }) {
   return (
     <RingGauge
       value={score / 100}
-      size={124}
-      stroke={13}
+      size={108}
+      stroke={12}
       color={color}
       ticks={[0.25, 0.5, 0.75]}
       label={`Forme du jour : ${score} sur 100`}
     >
-      <span aria-hidden="true" className="text-[38px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[var(--oc-text)]">{score}</span>
+      <span aria-hidden="true" className="text-[34px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[var(--oc-text)]">{score}</span>
       <span aria-hidden="true" className="mt-0.5 text-[13px] text-[var(--oc-muted)]">sur 100</span>
     </RingGauge>
   )
@@ -427,14 +366,7 @@ export function TodaySessionCard({
   onOpenPlan: () => void
 }) {
   if (loading) {
-    return (
-      <Panel className="space-y-3">
-        <Skeleton className="h-4 w-28" />
-        <Skeleton className="h-7 w-56" />
-        <Skeleton className="h-2.5 w-full" />
-        <Skeleton className="h-10 w-40 !rounded-full" />
-      </Panel>
-    )
+    return <CardSkeleton variant="main" label="Séance du jour" lines={['w-28', 'w-56', 'w-full', 'w-40']} />
   }
 
   const training = sessions.filter(
@@ -444,25 +376,18 @@ export function TodaySessionCard({
   if (training.length === 0) {
     const holiday = holidayName(new Date())
     return (
-      <Panel ariaLabel="Séance du jour">
-        <Kicker>Séance du jour</Kicker>
-        <div className="mt-2 flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]">
-            <Moon aria-hidden="true" className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="text-[20px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
-              {holiday ? `Jour de fête : ${holiday}` : emptyWeek ? 'Rien de prévu cette semaine' : 'Jour de repos'}
-            </p>
-            <p className="text-[14px] text-[var(--oc-muted)]">
-              {holiday ? EASY_RUN_OFFER : emptyWeek ? 'Le programme se crée depuis le Plan.' : 'Récupère : c’est aussi là que tu progresses.'}
-            </p>
-          </div>
-        </div>
+      <Card variant="main" ariaLabel="Séance du jour">
+        <CardHeader title="Séance du jour" />
+        <CardMessage
+          kind="empty"
+          icon={Moon}
+          title={holiday ? `Jour de fête : ${holiday}` : emptyWeek ? 'Rien de prévu cette semaine' : 'Jour de repos'}
+          text={holiday ? EASY_RUN_OFFER : emptyWeek ? 'Le programme se crée depuis le Plan.' : 'Récupère : c’est aussi là que tu progresses.'}
+        />
         <div className="mt-4">
-          <TextLink onClick={onOpenPlan}>Voir le plan de la semaine</TextLink>
+          <CardPrimaryButton onClick={onOpenPlan}>{emptyWeek ? 'Créer mon programme' : 'Voir ma semaine'}</CardPrimaryButton>
         </div>
-      </Panel>
+      </Card>
     )
   }
 
@@ -476,10 +401,10 @@ export function TodaySessionCard({
     STATUS_CHIPS[main.status] ?? STATUS_CHIPS.planned
 
   return (
-    <Panel ariaLabel="Séance du jour" watermark={<SportWatermark session={main} />}>
-      <div className="flex items-center justify-between gap-3">
-        <Kicker>Séance du jour</Kicker>
-        <span className={`rounded-full px-2.5 py-1 text-[13px] font-semibold ${chip.className}`}>
+    <Card variant="main" ariaLabel="Séance du jour" watermark={<SportWatermark session={main} />}>
+      <div className="flex min-h-6 items-center justify-between gap-3">
+        <h2 className="text-[13px] font-semibold text-[var(--oc-muted)]">Séance du jour</h2>
+        <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${chip.className}`}>
           {main.status === 'completed' && (
             <Check aria-hidden="true" className="-mt-0.5 mr-1 inline h-3.5 w-3.5" />
           )}
@@ -487,10 +412,10 @@ export function TodaySessionCard({
         </span>
       </div>
 
-      <p className={`mt-2 text-[24px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--oc-text)] ${main.status === 'skipped' ? `${STRUCK} opacity-70` : ''}`}>
+      <p className={`mt-1.5 text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--oc-text)] ${main.status === 'skipped' ? `${STRUCK} opacity-70` : ''}`}>
         {main.title}
       </p>
-      <p className="mt-1 text-[15px] text-[var(--oc-muted)]">
+      <p className="mt-0.5 text-[15px] text-[var(--oc-muted)]">
         {sessionMeta(main)}
       </p>
 
@@ -510,7 +435,7 @@ export function TodaySessionCard({
           key={session.id}
           type="button"
           onClick={() => onOpenSession(session)}
-          className="mt-3 flex w-full items-center gap-3 rounded-[8px] bg-[var(--oc-surface-muted)] px-3 py-2.5 text-left"
+          className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2 text-left transition-colors duration-150 hover:bg-[var(--oc-surface-hover)]"
         >
           <span
             aria-hidden="true"
@@ -525,34 +450,16 @@ export function TodaySessionCard({
               {sessionMeta(session)}
             </span>
           </span>
-          <ArrowRight aria-hidden="true" className="h-4 w-4 text-[var(--oc-muted-soft)]" />
+          <CardChevron />
         </button>
       ))}
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => onOpenSession(main)}
-          className="
-            inline-flex items-center gap-2 rounded-full
-            bg-[var(--oc-accent-solid)] px-5 py-2.5
-            text-[15px] font-semibold text-white
-            transition-colors hover:bg-[var(--oc-accent-solid-hover)]
-          "
-        >
+      <div className="mt-5">
+        <CardPrimaryButton onClick={() => onOpenSession(main)}>
           {main.status === 'completed' ? 'Voir le débrief' : 'Voir la séance'}
-          <ArrowRight aria-hidden="true" className="h-4 w-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={onOpenPlan}
-          className="rounded-full px-3 py-2.5 text-[15px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-hover)]"
-        >
-          Toute la semaine
-        </button>
+        </CardPrimaryButton>
       </div>
-    </Panel>
+    </Card>
   )
 }
 
@@ -564,29 +471,39 @@ export function TodaySessionCard({
 export function CoachWord({
   lines,
   loading,
+  failed = false,
+  onRetry,
   onOpenCoach,
 }: {
   lines: string[]
   loading: boolean
+  /** Le conseil du jour n'a pas pu être chargé. */
+  failed?: boolean
+  onRetry?: () => void
   onOpenCoach: () => void
 }) {
-  return (
-    <Panel ariaLabel="Le mot du coach">
-      <Kicker>Le mot du coach</Kicker>
+  if (loading) {
+    return <CardSkeleton label="Le mot du coach" lines={['w-28', 'w-full', 'w-5/6']} />
+  }
 
-      {loading ? (
-        <div className="mt-3 space-y-2">
-          <Skeleton className="h-4 w-full" />
-          <Skeleton className="h-4 w-5/6" />
-          <Skeleton className="h-4 w-4/6" />
-        </div>
+  return (
+    <Card ariaLabel="Le mot du coach">
+      <CardHeader title="Le mot du coach" action={failed ? undefined : { label: 'Analyse complète', onClick: onOpenCoach }} />
+
+      {failed ? (
+        <CardMessage
+          kind="error"
+          title="Le coach n’a pas pu être joint"
+          text="Vérifie ta connexion puis réessaie."
+          action={onRetry ? { label: 'Réessayer', onClick: onRetry } : undefined}
+        />
       ) : lines.length === 0 ? (
         <p className="mt-2 text-[15px] text-[var(--oc-muted)]">
           Le coach n’a rien de particulier à signaler aujourd’hui.
         </p>
       ) : (
-        <ul className="mt-3 space-y-3">
-          {lines.slice(0, 4).map((line) => {
+        <ul className="mt-2.5 space-y-2.5">
+          {lines.slice(0, 3).map((line) => {
             const [head, ...rest] = line.split(' : ')
             const hasHead = rest.length > 0 && head.length <= 28
 
@@ -614,10 +531,7 @@ export function CoachWord({
         </ul>
       )}
 
-      <div className="mt-4">
-        <TextLink onClick={onOpenCoach}>Analyse complète</TextLink>
-      </div>
-    </Panel>
+    </Card>
   )
 }
 
@@ -649,27 +563,25 @@ export function WeekRibbon({
   const totals = useWeekProgress(days[0], sessions)
 
   return (
-    <Panel ariaLabel="Cette semaine">
-      <button
-        type="button"
-        onClick={onOpenPlan}
-        className="block w-full text-left"
-      >
+    <Card
+      onOpen={onOpenPlan}
+      openLabel={`Cette semaine : ${formatDuration(totals.doneMinutes)} sur ${formatDuration(totals.plannedMinutes)}, ${totals.doneSessions} séances sur ${totals.sessions}. Ouvrir le Plan`}
+    >
         <div className="flex items-center gap-4">
           <WeekRings
             time={totals.plannedMinutes > 0 ? totals.doneMinutes / totals.plannedMinutes : 0}
             sessions={totals.sessions > 0 ? totals.doneSessions / totals.sessions : 0}
           />
           <div className="min-w-0 flex-1">
-            <Kicker>Cette semaine</Kicker>
-            <p className="mt-1 flex items-center gap-2 text-[22px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
+            <span className="block text-[13px] font-semibold text-[var(--oc-muted)]">Cette semaine</span>
+            <p className="mt-0.5 flex items-center gap-2 text-[22px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
               <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--oc-accent)]" />
               {formatDuration(totals.doneMinutes)}
               <span className="text-[15px] font-semibold text-[var(--oc-muted)]">
                 / {formatDuration(totals.plannedMinutes)}
               </span>
             </p>
-            <p className="mt-1.5 flex items-center gap-2 text-[15px] font-semibold text-[var(--oc-text-secondary)]">
+            <p className="mt-1 flex items-center gap-2 text-[15px] font-semibold text-[var(--oc-text-secondary)]">
               <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--oc-chart-1)] opacity-60" />
               {totals.doneSessions} / {totals.sessions} séances
               {totals.extraSessions > 0 && (
@@ -679,6 +591,7 @@ export function WeekRibbon({
               )}
             </p>
           </div>
+          <CardChevron />
         </div>
 
         <div className="mt-4 grid grid-cols-7 gap-1.5">
@@ -718,7 +631,7 @@ export function WeekRibbon({
 
                 <div
                   className={[
-                    'relative mt-1.5 flex h-12 items-center justify-center rounded-[8px]',
+                    'relative mt-1.5 flex h-10 items-center justify-center rounded-[8px]',
                     isToday ? 'ring-2 ring-[var(--oc-accent)] ring-offset-2 ring-offset-[var(--oc-surface)]' : '',
                     !main ? 'bg-[var(--oc-surface-muted)]' : '',
                   ].join(' ')}
@@ -749,8 +662,7 @@ export function WeekRibbon({
             )
           })}
         </div>
-      </button>
-    </Panel>
+    </Card>
   )
 }
 
@@ -758,15 +670,15 @@ export function WeekRibbon({
 /** Deux anneaux : temps fait (extérieur) et séances faites (intérieur). */
 function WeekRings({ time, sessions }: { time: number, sessions: number }) {
   return (
-    <span className="relative block h-[76px] w-[76px] shrink-0" aria-hidden="true">
-      <RingGauge value={time} size={76} stroke={9} sweep={360} className="absolute left-0 top-0" />
+    <span className="relative block h-[60px] w-[60px] shrink-0" aria-hidden="true">
+      <RingGauge value={time} size={60} stroke={7} sweep={360} className="absolute left-0 top-0" />
       <RingGauge
         value={sessions}
-        size={50}
-        stroke={9}
+        size={40}
+        stroke={7}
         sweep={360}
         color="color-mix(in srgb, var(--oc-chart-1) 60%, transparent)"
-        className="absolute left-[13px] top-[13px]"
+        className="absolute left-[10px] top-[10px]"
       />
     </span>
   )
@@ -800,15 +712,12 @@ export function NextRace({
 
   if (!race) {
     return (
-      <Panel ariaLabel="Prochain objectif">
-        <Kicker>Prochain objectif</Kicker>
+      <Card ariaLabel="Prochain objectif">
+        <CardHeader title="Prochain objectif" action={{ label: 'Ajouter une course', onClick: onOpenRaces }} />
         <p className="mt-1 text-[15px] text-[var(--oc-muted)]">
           Ajoute une course pour que le coach prépare ton plan.
         </p>
-        <div className="mt-3">
-          <TextLink onClick={onOpenRaces}>Ajouter une course</TextLink>
-        </div>
-      </Panel>
+      </Card>
     )
   }
 
@@ -835,15 +744,11 @@ export function NextRace({
   const totalWeeks = segments.reduce((total, segment) => total + segment.weeks, 0)
 
   return (
-    <section
-      aria-label="Prochain objectif"
-      className="rounded-[14px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5"
+    <Card
+      tone="night"
+      onOpen={() => openRacePage(race.id)}
+      openLabel={`${race.priority === 'primary' ? 'Objectif principal' : 'Prochaine course'} : ${race.name}, dans ${days} ${days > 1 ? 'jours' : 'jour'}. Ouvrir la course`}
     >
-      <button
-        type="button"
-        onClick={() => openRacePage(race.id)}
-        className="block w-full text-left"
-      >
         <span className="flex items-baseline justify-between gap-3">
           <span className="text-[13px] font-semibold text-white/70">
             {race.priority === 'primary' ? 'Objectif principal' : 'Prochaine course'}
@@ -851,8 +756,8 @@ export function NextRace({
           <span className="text-[13px] text-white/70">{date}</span>
         </span>
 
-        <span className="mt-2 flex items-baseline gap-2.5">
-          <span className="text-[52px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{days}</span>
+        <span className="mt-1 flex items-baseline gap-2.5">
+          <span className="text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{days}</span>
           <span className="text-[15px] text-white/70">
             {days > 1 ? 'jours' : 'jour'}
             {days >= 14 && ` · ${Math.floor(days / 7)} semaines`}
@@ -891,8 +796,7 @@ export function NextRace({
             ].filter(Boolean).join(' · ')}
           </span>
         )}
-      </button>
-    </section>
+    </Card>
   )
 }
 

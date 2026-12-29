@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { CoachReadiness } from '../coach/types'
@@ -97,3 +97,14 @@ describe('indicateur hors de la plage', () => {
   })
 })
 
+
+describe('ReadinessHero sans réponse du serveur', () => {
+  it('dit que la forme est indisponible (pas « pas encore de mesure ») et propose de réessayer', () => {
+    const onRetry = vi.fn()
+    render(<ReadinessHero readiness={null} loading={false} failed onRetry={onRetry} onOpen={vi.fn()} />)
+    expect(screen.getByText('Forme du jour indisponible')).toBeTruthy()
+    expect(screen.queryByText('Pas encore de mesure aujourd’hui')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(onRetry).toHaveBeenCalled()
+  })
+})

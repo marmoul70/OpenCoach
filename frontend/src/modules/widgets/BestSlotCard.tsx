@@ -10,7 +10,7 @@ import type { TrainingSession } from '../training/types'
 import { getWeather } from '../weather/api'
 import { useWeatherPlace } from '../weather/weatherPlace'
 import type { WeatherData } from '../weather/types'
-import { Kicker, Panel } from '../today/parts'
+import { Card, CardHeader } from '../../components/ui/Card'
 import { bestSlot, todayOutdoorSession } from './bestSlot'
 
 export function BestSlotCard({ sessions, date }: { sessions: TrainingSession[], date: string }) {
@@ -34,20 +34,17 @@ export function BestSlotCard({ sessions, date }: { sessions: TrainingSession[], 
   const temperatures = slot.hours.map(hour => hour.temperature)
   const low = Math.min(...temperatures)
   const high = Math.max(...temperatures)
-  const height = (value: number) => 14 + ((value - low) / (high - low || 1)) * 34
+  const height = (value: number) => 10 + ((value - low) / (high - low || 1)) * 22
 
   return (
-    <Panel ariaLabel="Meilleur créneau">
-      <div className="flex items-baseline justify-between gap-3">
-        <Kicker>Meilleur créneau</Kicker>
-        <span className="truncate text-[13px] text-[var(--oc-muted)]">{session.title}</span>
-      </div>
-      <p className="mt-1 text-[20px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
+    <Card ariaLabel="Meilleur créneau">
+      <CardHeader title="Meilleur créneau" meta={<span className="block max-w-[50vw] truncate">{session.title}</span>} />
+      <p className="mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
         {slot.start} h – {slot.end} h
       </p>
       <p className="text-[14px] text-[var(--oc-muted)]">{slot.summary}</p>
 
-      <div className="mt-4 flex items-end gap-1" aria-hidden="true">
+      <div className="mt-3 flex items-end gap-1" aria-hidden="true">
         {slot.hours.map(hour => (
           <div key={hour.hour} className="flex min-w-0 flex-1 flex-col items-center gap-1">
             <span className={`text-[13px] font-semibold tabular-nums ${hour.best ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'} ${hour.past ? 'opacity-50' : ''}`}>
@@ -68,6 +65,6 @@ export function BestSlotCard({ sessions, date }: { sessions: TrainingSession[], 
         <span>{slot.hours[0]?.hour} h</span>
         <span>{slot.hours.at(-1)?.hour} h</span>
       </div>
-    </Panel>
+    </Card>
   )
 }

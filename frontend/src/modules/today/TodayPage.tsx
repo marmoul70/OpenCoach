@@ -113,6 +113,8 @@ export function TodayPage({
   const {
     coach,
     loading: coachLoading,
+    error: coachError,
+    retry: retryCoach,
   } = useCoachToday()
 
   // Bilan de la semaine : du dimanche soir au mercredi.
@@ -191,7 +193,7 @@ export function TodayPage({
         </div>
       </header>
 
-      <div className="mb-4 space-y-3 empty:hidden">
+      <div className="mb-3 space-y-3 empty:hidden lg:mb-5">
         <StartChecklist raceCount={racesLoading || racesError ? null : races.length} />
         <ReturnToTrainingBanner onOpen={onOpenFeeling} />
         <PhysiologicalTestProposalCard />
@@ -202,77 +204,63 @@ export function TodayPage({
         <WhatsNewCard />
       </div>
 
-      <div
-        className="
-          flex flex-col gap-4
-          lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5
-        "
-      >
-        <div className="contents lg:flex lg:flex-col lg:gap-5">
-          <div className="order-1">
-            <ReadinessHero
-              readiness={coach?.readiness ?? null}
-              loading={coachLoading}
-              onOpen={onOpenFitness}
-            />
+      {/* Un seul ordre : celui du code, lu au clavier comme à l'écran (une colonne sur téléphone, deux sur PC). */}
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
+        <div className="flex flex-col gap-3 lg:gap-5">
+          <ReadinessHero
+            readiness={coach?.readiness ?? null}
+            loading={coachLoading}
+            failed={Boolean(coachError)}
+            onRetry={retryCoach}
+            onOpen={onOpenFitness}
+          />
+
+          <TodaySessionCard
+            sessions={todaySessions}
+            decisions={coach?.sessionDecisions ?? []}
+            loading={sessionsLoading && sessions.length === 0}
+            emptyWeek={!sessionsLoading && weekSessions.length === 0}
+            onOpenSession={onOpenSession}
+            onOpenPlan={onOpenPlan}
+          />
+          <MobilityRow week={mobility} date={today} />
+          <div className="empty:hidden">
+            <BestSlotCard sessions={todaySessions} date={today} />
           </div>
 
-          <div className="order-2">
-            <TodaySessionCard
-              sessions={todaySessions}
-              decisions={coach?.sessionDecisions ?? []}
-              loading={sessionsLoading && sessions.length === 0}
-              emptyWeek={!sessionsLoading && weekSessions.length === 0}
-              onOpenSession={onOpenSession}
-              onOpenPlan={onOpenPlan}
-            />
-            <MobilityRow week={mobility} date={today} className="mt-3" />
-            <div className="mt-3 empty:hidden">
-              <BestSlotCard sessions={todaySessions} date={today} />
-            </div>
-          </div>
-
-          <div className="order-4">
-            <WeekRibbon
-              days={weekDays}
-              today={today}
-              sessions={weekSessions}
-              loading={sessionsLoading && sessions.length === 0}
-              onOpenPlan={onOpenPlan}
-            />
-          </div>
+          <WeekRibbon
+            days={weekDays}
+            today={today}
+            sessions={weekSessions}
+            loading={sessionsLoading && sessions.length === 0}
+            onOpenPlan={onOpenPlan}
+          />
         </div>
 
-        <div className="contents lg:flex lg:flex-col lg:gap-5">
+        <div className="flex flex-col gap-3 lg:gap-5">
           {weeklyReview?.showOnToday && (
-            <div className="order-3">
-              <WeeklyReviewTeaser review={weeklyReview} onOpen={onOpenCoach} />
-            </div>
+            <WeeklyReviewTeaser review={weeklyReview} onOpen={onOpenCoach} />
           )}
 
-          <div className="order-3">
-            <CoachWord
-              lines={coachWordLines(coach?.briefing ?? [])}
-              loading={coachLoading}
-              onOpenCoach={onOpenCoach}
-            />
-          </div>
+          <CoachWord
+            lines={coachWordLines(coach?.briefing ?? [])}
+            loading={coachLoading}
+            failed={Boolean(coachError)}
+            onRetry={retryCoach}
+            onOpenCoach={onOpenCoach}
+          />
 
-          <div className="order-5">
-            <NextRace
-              race={nextRace}
-              today={today}
-              onOpenRaces={onOpenRaces}
-            />
-          </div>
+          <NextRace
+            race={nextRace}
+            today={today}
+            onOpenRaces={onOpenRaces}
+          />
 
-          <div className="order-6">
-            <WeatherWidget
-              onClick={onOpenWeather}
-            />
-          </div>
+          <WeatherWidget
+            onClick={onOpenWeather}
+          />
 
-          <div className="order-7 empty:hidden">
+          <div className="empty:hidden">
             <ShoeWearCard />
           </div>
         </div>

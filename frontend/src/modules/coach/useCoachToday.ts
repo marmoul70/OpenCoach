@@ -22,6 +22,8 @@ interface CoachTodayState {
   loading: boolean
   unavailable: boolean
   error: string | null
+  /** Relance le chargement après une erreur. */
+  retry: () => void
 }
 
 
@@ -49,6 +51,8 @@ export function useCoachToday(): CoachTodayState {
   ] = useState<string | null>(
     null,
   )
+
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
@@ -106,12 +110,16 @@ export function useCoachToday(): CoachTodayState {
       active = false
       window.removeEventListener(TRAINING_SESSION_UPDATED_EVENT, reload)
     }
-  }, [])
+  }, [attempt])
 
   return {
     coach,
     loading,
     unavailable,
     error,
+    retry: () => {
+      setLoading(true)
+      setAttempt(value => value + 1)
+    },
   }
 }

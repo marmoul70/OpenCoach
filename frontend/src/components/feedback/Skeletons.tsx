@@ -36,12 +36,12 @@ export function TodaySkeleton() {
         <Bone className="mt-3 h-9 w-56 lg:h-11 lg:w-72" />
       </div>
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
-        <div className="flex flex-col gap-4 lg:gap-5">
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
+        <div className="flex flex-col gap-3 lg:gap-5">
           {/* Forme du jour */}
           <Card>
             <div className="flex items-center gap-5">
-              <Bone className="size-[110px] shrink-0 !rounded-full" />
+              <Bone className="size-[108px] shrink-0 !rounded-full" />
               <div className="min-w-0 flex-1 space-y-3">
                 <Bone className="h-4 w-24 max-w-full" />
                 <Bone className="h-6 w-48 max-w-full" />
@@ -49,9 +49,9 @@ export function TodaySkeleton() {
               </div>
             </div>
             {/* Les mesures : 2 colonnes sur téléphone, une ligne sur PC */}
-            <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
               {Array.from({ length: 4 }, (_, index) => (
-                <Bone key={index} className="h-[104px] !rounded-[12px] sm:h-[116px]" />
+                <Bone key={index} className="h-[104px] !rounded-[10px] sm:h-[104px]" />
               ))}
               <Bone className="col-span-2 h-[104px] !rounded-[12px] sm:col-span-1 sm:h-[116px]" />
             </div>
@@ -77,7 +77,7 @@ export function TodaySkeleton() {
           </Card>
         </div>
 
-        <div className="flex flex-col gap-4 lg:gap-5">
+        <div className="flex flex-col gap-3 lg:gap-5">
           {/* Le mot du coach */}
           <Card className="space-y-2">
             <Bone className="h-4 w-32" />

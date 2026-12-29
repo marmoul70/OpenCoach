@@ -8,7 +8,7 @@ import type { MobilityWeek } from './mobilityApi'
 
 const FRAME = 'border border-dashed border-[var(--oc-border-strong)] rounded-[14px] hover:bg-[var(--oc-surface)]'
 const LAYOUTS = {
-  card: `min-h-12 items-center gap-3 px-4 py-2.5 ${FRAME}`,
+  card: `min-h-14 items-center gap-3 px-4 py-3 ${FRAME}`,
   line: 'min-h-12 items-center gap-2.5 rounded-[8px] py-1 hover:bg-[var(--oc-surface-hover)]',
   column: `min-h-12 items-start gap-1.5 p-2.5 ${FRAME}`,
 }
@@ -35,7 +35,9 @@ export function MobilityRow({ week, date, className = '', variant = 'card' }: {
         onClick={() => setOpen(true)}
         className={`flex w-full text-left transition ${LAYOUTS[variant]}`}
       >
-        {variant !== 'card' && <PersonStanding className="h-[18px] w-[18px] shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />}
+        {variant === 'card'
+          ? <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-surface-muted)]"><PersonStanding className="h-5 w-5 text-[var(--oc-accent)]" aria-hidden="true" /></span>
+          : <PersonStanding className="h-[18px] w-[18px] shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />}
         <span className="min-w-0 flex-1">
           <span className={`block font-semibold leading-snug text-[var(--oc-text)] ${variant === 'column' ? 'text-[13px]' : variant === 'line' ? 'text-[14px]' : 'text-[15px]'}`}>{routine.name}</span>
           <span className="block text-[13px] text-[var(--oc-muted)]">
@@ -44,7 +46,7 @@ export function MobilityRow({ week, date, className = '', variant = 'card' }: {
         </span>
         {variant !== 'column' && (done
           ? <Check className="h-4 w-4 shrink-0 text-[var(--oc-success)]" aria-hidden="true" />
-          : <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />)}
+          : <ChevronRight className={`shrink-0 text-[var(--oc-muted-soft)] ${variant === 'card' ? 'h-5 w-5' : 'h-4 w-4'}`} aria-hidden="true" />)}
       </button>
       {open && (
         <MobilityPanel

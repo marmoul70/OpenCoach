@@ -190,6 +190,43 @@ _login_states: dict[
 )
 
 
+# Verrou par compte, en plus du verrou par adresse : des essais venus de
+# nombreuses adresses ne peuvent pas parcourir le million de PIN d'un compte.
+# Même dictionnaire (clé « compte:<identifiant> »), donc vidé avec lui.
+ACCOUNT_ATTEMPTS_FACTOR = 2
+ACCOUNT_LOCK_FACTOR = 3
+# Au-delà, les entrées sans verrou en cours sont oubliées.
+MAX_LOGIN_STATES = 5000
+
+# PIN fictif : un identifiant inconnu coûte le même calcul qu'un vrai,
+# la durée de la réponse ne dit pas si le compte existe.
+_DUMMY_PIN: tuple[str, str] | None = None
+
+
+def _dummy_pin() -> tuple[str, str]:
+    global _DUMMY_PIN
+    if _DUMMY_PIN is None:
+        from opencoach.authentication.user_credentials import hash_pin
+
+        _DUMMY_PIN = hash_pin("000000")
+    return _DUMMY_PIN
+
+
+def _prune_login_states(now: float) -> None:
+    if len(_login_states) <= MAX_LOGIN_STATES:
+        return
+    for key in [key for key, state in _login_states.items() if state.locked_until <= now]:
+        _login_states.pop(key, None)
+
+
+def _lock_message(state: LoginState, now: float) -> HTTPException:
+    remaining = max(1, int(state.locked_until - now))
+    return HTTPException(
+        status_code=429,
+        detail=f"Trop de tentatives. Réessayez dans {remaining} s.",
+    )
+
+
 _PROXYS_DE_CONFIANCE = frozenset(
     {
         "127.0.0.1",
@@ -479,37 +516,21 @@ def login(
         request
     )
 
-    state = (
-        _login_states[key]
-    )
-
     now = time.monotonic()
-
-    if (
-        state.locked_until
-        > now
-    ):
-        remaining = max(
-            1,
-            int(
-                state.locked_until
-                - now
-            ),
-        )
-
-        raise HTTPException(
-            status_code=429,
-            detail=(
-                "Trop de tentatives. "
-                f"Réessayez dans {remaining} s."
-            ),
-        )
+    _prune_login_states(now)
 
     username = (
         payload.username
         .strip()
         .lower()
     )
+    account_key = f"compte:{username}"
+
+    state = _login_states[key]
+    account_state = _login_states[account_key]
+    for current in (state, account_state):
+        if current.locked_until > now:
+            raise _lock_message(current, now)
 
     db = SessionLocal()
 
@@ -522,29 +543,27 @@ def login(
             )
         )
 
-        valid_credentials = (
-            user is not None
-            and user.pin_hash is not None
-            and user.pin_salt is not None
-            and verify_user_pin(
+        if user is not None and user.pin_hash is not None and user.pin_salt is not None:
+            valid_credentials = verify_user_pin(
                 payload.pin,
                 pin_hash=user.pin_hash,
                 pin_salt=user.pin_salt,
             )
-        )
+        else:
+            dummy_hash, dummy_salt = _dummy_pin()
+            verify_user_pin(payload.pin, pin_hash=dummy_hash, pin_salt=dummy_salt)
+            valid_credentials = False
 
         if not valid_credentials:
             state.failures += 1
-
-            if (
-                state.failures
-                >= settings.max_attempts
-            ):
+            if state.failures >= settings.max_attempts:
                 state.failures = 0
-                state.locked_until = (
-                    now
-                    + settings.lock_seconds
-                )
+                state.locked_until = now + settings.lock_seconds
+
+            account_state.failures += 1
+            if account_state.failures >= settings.max_attempts * ACCOUNT_ATTEMPTS_FACTOR:
+                account_state.failures = 0
+                account_state.locked_until = now + settings.lock_seconds * ACCOUNT_LOCK_FACTOR
 
             raise HTTPException(
                 status_code=401,
@@ -567,6 +586,7 @@ def login(
             key,
             None,
         )
+        _login_states.pop(account_key, None)
 
         user.last_login_at = (
             datetime.now(

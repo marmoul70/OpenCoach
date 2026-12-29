@@ -2203,6 +2203,19 @@ bash ./scripts/maintenance/shellcheck.sh
    1.143.2 (audit) : en mode « Poser un repère », toucher le tracé pose le repère (le trait touchable de `RouteMap` ajoutait un point du tracé) ;
    « Tout effacer » retire aussi les repères ; « M'y emmener » nomme les repères d'une descente d'après l'altitude (`_ends_lower`).
 
+274. ✅ Audit sécurité, code mort et lenteurs (version 1.143.4, 2026-12-29). **Connexion** : verrou par compte en plus du verrou par
+   adresse (`compte:<identifiant>` dans `_login_states` de `api/auth.py` : 10 PIN faux = 15 min, `ACCOUNT_ATTEMPTS_FACTOR`,
+   `ACCOUNT_LOCK_FACTOR`), même pour un identifiant inconnu ; un identifiant inconnu coûte le même calcul scrypt (`_dummy_pin`) ;
+   entrées oubliées au-delà de 5 000 (`_prune_login_states`). Liens d'invitation : `Host` seulement (réécrit par nginx), plus
+   `X-Forwarded-Host` envoyé tel quel par le navigateur. Documents et certificat PPS lus par morceaux, arrêtés à 8 Mo (`read_limited`
+   de `api/pps.py`). **Imports** (FIT/GPX/TCX d'une sortie, détail d'une sortie, GPX de Navigation, parcours d'une course) : calcul
+   et écriture dans un fil à part (`run_in_threadpool`) ; ils tournaient sur la boucle du serveur et le figeaient pour tous
+   (0,4 s par sortie de 4 h, archive Strava = des centaines). **Une route `async def` ne fait que lire le corps : le reste passe
+   par `run_in_threadpool`.** Code mort retiré (~425 lignes) : `RacePreparationService` et des méthodes de l'ancien coach
+   conversationnel (`build_training_context`, `history_summary`, `weekly_plan_context`, `list_between`, `send_to_all`…).
+   Contrôlé sans suite : `pip-audit` et `npm audit` à 0, noms de fichiers des sauvegardes, XML (expat 2.9), échappement de la page
+   publique, routes publiques, 140 routes de lecture (< 0,2 s à chaud, lentes à froid = appels COROS et météo).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

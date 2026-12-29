@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.143.4',
+    date: '2026-12-29',
+    title: 'Connexion mieux protégée',
+    items: [
+      'Ton compte se bloque 15 minutes après 10 codes faux, même tapés depuis plusieurs appareils.',
+      'Importer des sorties ne ralentit plus l’application pendant l’import.',
+    ],
+  },
+  {
     version: '1.143.3',
     date: '2026-12-29',
     title: 'Cartes plus solides sur iPhone',

@@ -229,3 +229,40 @@ def test_ancien_format_de_cookie_accepte_en_version_zero(monkeypatch):
     expires, user_id, _version, nonce, sig = token.split(".")
     falsifie = ".".join([expires, user_id, "0", nonce, sig])
     assert read_session_identity(falsifie) is None
+
+
+def test_verrou_par_compte_meme_depuis_plusieurs_adresses(environnement, monkeypatch):
+    client, TestSession = environnement
+    assert _inscrire(client, "Alice", "alice@example.com").status_code == 201
+    with TestSession() as db:
+        username = db.scalars(select(User)).one().username
+
+    adresses = iter(f"203.0.113.{n}" for n in range(1, 50))
+    monkeypatch.setattr(auth_api, "_client_key", lambda request: next(adresses))
+
+    # Une adresse différente à chaque essai : le verrou par adresse ne joue pas.
+    for _ in range(9):
+        faux = client.post("/api/auth/login", json={"username": username, "pin": "000001"})
+        assert faux.status_code == 401
+    dixieme = client.post("/api/auth/login", json={"username": username, "pin": "000001"})
+    assert dixieme.status_code == 401
+
+    # Le compte est verrouillé, même avec le bon PIN depuis une nouvelle adresse.
+    bloque = client.post("/api/auth/login", json={"username": username, "pin": PIN})
+    assert bloque.status_code == 429
+
+    # Un identifiant inconnu se comporte pareil (rien ne dit qu'il n'existe pas).
+    for _ in range(10):
+        assert client.post("/api/auth/login", json={"username": "inconnu", "pin": "000001"}).status_code == 401
+    assert client.post("/api/auth/login", json={"username": "inconnu", "pin": "000001"}).status_code == 429
+
+
+def test_les_essais_oublies_ne_grossissent_pas_sans_fin(monkeypatch):
+    monkeypatch.setattr(auth_api, "MAX_LOGIN_STATES", 3)
+    auth_api._login_states.clear()
+    for n in range(5):
+        auth_api._login_states[f"10.0.0.{n}"].failures = 1
+    auth_api._login_states["verrouille"].locked_until = 10**12
+    auth_api._prune_login_states(now=100.0)
+    assert list(auth_api._login_states) == ["verrouille"]
+    auth_api._login_states.clear()

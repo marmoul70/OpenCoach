@@ -133,20 +133,6 @@ class CoachDecisionService:
         except Exception:  # noqa: BLE001 - le ressenti ne doit jamais bloquer le conseil
             return None
 
-    def calculate_next(
-        self,
-        athlete_profile_id: UUID,
-    ) -> CoachDecisionAssessment | None:
-        """Calcule la décision pour la prochaine séance planifiée connue."""
-        if self.planned_training_service is None:
-            raise CoachDecisionServiceError(
-                "Le service de consultation du planning n'est pas configuré."
-            )
-        _, session = self.planned_training_service.next_planned()
-        if session is None:
-            return None
-        return self.calculate(athlete_profile_id, session.date)
-
     def calculate(
         self,
         athlete_profile_id: UUID,

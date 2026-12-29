@@ -2,6 +2,7 @@ from datetime import date, datetime, time, timedelta
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -613,52 +614,57 @@ async def import_fit_file(
     if not data:
         raise HTTPException(status_code=422, detail="Le fichier est vide.")
 
-    try:
-        result = import_activity_file(
-            db,
-            athlete_profile_id,
-            bytes(data),
-            file_name=file_name,
-            name=name,
-            sport=sport,
-            source="Import en lot" if archive else "Fichier FIT",
-        )
-    except FitFileError as exc:
-        db.rollback()
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-
-    activity = result.activity
-    if result.created:
+    # Lecture du fichier et écriture hors de la boucle du serveur : les autres
+    # requêtes (de tous les athlètes) restent servies pendant ce calcul.
+    def _work():
         try:
-            from opencoach.equipment.auto_assignment import assign_new_activities_to_shoes
-
-            assign_new_activities_to_shoes(db, athlete_profile_id)
-            db.commit()
-        except Exception:  # noqa: BLE001  (le compteur des chaussures est secondaire)
+            result = import_activity_file(
+                db,
+                athlete_profile_id,
+                bytes(data),
+                file_name=file_name,
+                name=name,
+                sport=sport,
+                source="Import en lot" if archive else "Fichier FIT",
+            )
+        except FitFileError as exc:
             db.rollback()
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-    linked = False
-    if race_id is not None:
-        try:
-            SqlRaceRepository(db).link_activity(athlete_profile_id, race_id, activity.id)
-            linked = True
-        except RaceRepositoryError as exc:
-            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        activity = result.activity
+        if result.created:
+            try:
+                from opencoach.equipment.auto_assignment import assign_new_activities_to_shoes
 
-    if result.created:
-        message = "Sortie importée."
-    else:
-        source = PROVIDER_LABELS.get(activity.provider, activity.provider)
-        message = f"Cette sortie existe déjà ({source}) : elle est réutilisée."
-    return {
-        "activity_id": str(activity.id),
-        "provider": activity.provider,
-        "provider_activity_id": activity.provider_activity_id,
-        "name": activity.name,
-        "created": result.created,
-        "linked_race": linked,
-        "message": message,
-    }
+                assign_new_activities_to_shoes(db, athlete_profile_id)
+                db.commit()
+            except Exception:  # noqa: BLE001  (le compteur des chaussures est secondaire)
+                db.rollback()
+
+        linked = False
+        if race_id is not None:
+            try:
+                SqlRaceRepository(db).link_activity(athlete_profile_id, race_id, activity.id)
+                linked = True
+            except RaceRepositoryError as exc:
+                raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+        if result.created:
+            message = "Sortie importée."
+        else:
+            source = PROVIDER_LABELS.get(activity.provider, activity.provider)
+            message = f"Cette sortie existe déjà ({source}) : elle est réutilisée."
+        return {
+            "activity_id": str(activity.id),
+            "provider": activity.provider,
+            "provider_activity_id": activity.provider_activity_id,
+            "name": activity.name,
+            "created": result.created,
+            "linked_race": linked,
+            "message": message,
+        }
+
+    return await run_in_threadpool(_work)
 
 
 @router.get("")
@@ -882,14 +888,19 @@ async def upload_activity_detail(
             raise HTTPException(status_code=413, detail="Le fichier dépasse 25 Mo.")
     if not data:
         raise HTTPException(status_code=422, detail="Le fichier est vide.")
-    try:
-        status = attach_detail_from_file(db, athlete_profile_id, activity, bytes(data), file_name=file_name)
-    except DetailMismatchError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except (FitFileError, ValueError) as exc:
-        db.rollback()
-        raise HTTPException(status_code=422, detail="Ce fichier est illisible : il faut le fichier FIT, GPX ou TCX de la sortie.") from exc
-    return {"status": status}
+    # Lecture du fichier et écriture hors de la boucle du serveur : les autres
+    # requêtes (de tous les athlètes) restent servies pendant ce calcul.
+    def _work():
+        try:
+            status = attach_detail_from_file(db, athlete_profile_id, activity, bytes(data), file_name=file_name)
+        except DetailMismatchError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except (FitFileError, ValueError) as exc:
+            db.rollback()
+            raise HTTPException(status_code=422, detail="Ce fichier est illisible : il faut le fichier FIT, GPX ou TCX de la sortie.") from exc
+        return {"status": status}
+
+    return await run_in_threadpool(_work)
 
 
 @router.get("/provider/{provider}/{provider_activity_id}/detail")

@@ -129,7 +129,9 @@ def _row(invitation: Invitation) -> InvitationRow:
 
 
 def _base_url(request: Request) -> str:
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or "localhost"
+    # « Host » est réécrit par nginx ; « X-Forwarded-Host » viendrait tel quel
+    # du navigateur et pourrait glisser une autre adresse dans l'e-mail envoyé.
+    host = request.headers.get("host") or "localhost"
     proto = (request.headers.get("x-forwarded-proto") or request.url.scheme).split(",", 1)[0].strip()
     return f"{proto}://{host.split(',', 1)[0].strip()}"
 

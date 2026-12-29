@@ -60,54 +60,6 @@ class GoalAnalysisPlan:
         ...,
     ] = ()
 
-    @property
-    def primary_metrics(
-        self,
-    ) -> tuple[
-        GoalMetricDefinition,
-        ...,
-    ]:
-        return tuple(
-            metric
-            for metric in self.metrics
-            if (
-                metric.importance
-                is MetricImportance.PRIMARY
-            )
-        )
-
-    @property
-    def secondary_metrics(
-        self,
-    ) -> tuple[
-        GoalMetricDefinition,
-        ...,
-    ]:
-        return tuple(
-            metric
-            for metric in self.metrics
-            if (
-                metric.importance
-                is MetricImportance.SECONDARY
-            )
-        )
-
-    @property
-    def informational_metrics(
-        self,
-    ) -> tuple[
-        GoalMetricDefinition,
-        ...,
-    ]:
-        return tuple(
-            metric
-            for metric in self.metrics
-            if (
-                metric.importance
-                is MetricImportance.INFORMATIONAL
-            )
-        )
-
 @dataclass(frozen=True, slots=True)
 class GoalMetricAssessment:
     """Interprétation coaching d'un indicateur existant."""
@@ -178,18 +130,3 @@ class SessionGoalAnalysis:
     # Contexte, comparaison et suite, ajoutés par le débrief du coach.
     insights: SessionDebriefInsights | None = None
 
-    @property
-    def primary_metrics(
-        self,
-    ) -> tuple[
-        GoalMetricAssessment,
-        ...,
-    ]:
-        return tuple(
-            metric
-            for metric in self.metrics
-            if (
-                metric.importance
-                is MetricImportance.PRIMARY
-            )
-        )

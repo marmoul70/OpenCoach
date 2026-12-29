@@ -196,58 +196,6 @@ class PlanningContextService:
             ],
         }
 
-    def weekly_plan_context(
-        self,
-        athlete_profile_id: UUID,
-        week_start: date | None = None,
-    ) -> dict:
-        """Retourne le cadre hebdomadaire enregistré dans le domaine planning."""
-        if self.weekly_plan_repository is None:
-            raise RuntimeError("Le repository de plans hebdomadaires n'est pas configuré.")
-
-        reference_date = self.reference_date_provider()
-        effective_week_start = week_start or (
-            reference_date - timedelta(days=reference_date.weekday())
-        )
-        plan = self.weekly_plan_repository.get_plan_for_week(
-            athlete_profile_id,
-            effective_week_start,
-        )
-        if plan is None:
-            return {
-                "status": "not_found",
-                "week_start": effective_week_start.isoformat(),
-                "message": (
-                    "Aucun cadre hebdomadaire enregistré pour cette semaine. "
-                    "Ne pas inventer la phase, le type de semaine ou les objectifs de charge."
-                ),
-            }
-
-        return {
-            "status": "ok",
-            "week": {
-                "start_date": plan.week_start.isoformat(),
-                "end_date": plan.week_end.isoformat(),
-                "phase": plan.phase,
-                "week_type": plan.week_type,
-                "phase_week_index": plan.phase_week_index,
-                "generated_at": plan.generated_at.isoformat() if plan.generated_at else None,
-                "updated_at": plan.updated_at.isoformat() if plan.updated_at else None,
-            },
-            "targets": {
-                "load_target": plan.target_load,
-                "load_min": plan.load_min,
-                "load_max": plan.load_max,
-                "reference_duration_minutes": plan.reference_duration_minutes,
-                "target_duration_minutes": plan.target_duration_minutes,
-                "long_endurance_reference_minutes": plan.long_endurance_reference_minutes,
-            },
-            "schedule": {
-                "pressure": plan.schedule_pressure,
-                "athlete_schedule_constrained": plan.athlete_schedule_constrained,
-            },
-        }
-
     def _get_training_races(
         self,
         *,

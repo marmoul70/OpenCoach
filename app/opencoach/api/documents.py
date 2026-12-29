@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from opencoach.api.pps import MAX_CERTIFICATE_BYTES, certificate_type
+from opencoach.api.pps import certificate_type, read_limited
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.models import AthleteDocument, AthleteDocumentFile
 from opencoach.database.session import get_db
@@ -151,9 +151,7 @@ async def put_document_file(
 ) -> DocumentFileInfo:
     _side(kind, side)
     document = athlete_document(db, athlete_profile_id, kind)
-    data = await request.body()
-    if len(data) > MAX_CERTIFICATE_BYTES:
-        raise HTTPException(status_code=413, detail="Fichier trop lourd (8 Mo au plus).")
+    data = await read_limited(request)
     content_type = certificate_type(data)
     if content_type is None:
         raise HTTPException(status_code=415, detail="Envoie un PDF ou une image (PNG, JPEG, WebP).")

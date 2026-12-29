@@ -122,3 +122,9 @@ def test_photo_avant_les_informations():
     assert identity["label"] == "Carte d'identité" or identity["fields"]["doc_type"] == "id_card"
     assert [file["side"] for file in identity["files"]] == ["back"]
     assert client.put("/api/documents/licence/files/front", content=PNG).status_code == 200
+
+
+def test_fichier_trop_lourd_refuse():
+    client, _, _ = _client()
+    trop = PNG + b"0" * (8 * 1024 * 1024)
+    assert client.put("/api/documents/identity/files/front", content=trop).status_code == 413

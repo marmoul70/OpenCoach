@@ -25,7 +25,7 @@ describe('WeeklyReviewCard', () => {
   it('affiche les quatre parties du bilan', () => {
     render(<WeeklyReviewCard review={review} />)
     // Même titre que sur Aujourd'hui (teaserTitle) : la semaine de 2030 n'est pas encore finie.
-    expect(screen.getByText('BILAN DE TA SEMAINE')).toBeTruthy()
+    expect(screen.getByText('Bilan de ta semaine')).toBeTruthy()
     expect(screen.getByText('Ce qui progresse')).toBeTruthy()
     expect(screen.getByText('À travailler')).toBeTruthy()
     expect(screen.getByText('Ton corps')).toBeTruthy()
@@ -36,12 +36,12 @@ describe('WeeklyReviewCard', () => {
   it('la version courte ouvre le bilan complet', () => {
     const onOpen = vi.fn()
     render(<WeeklyReviewTeaser review={review} onOpen={onOpen} />)
-    fireEvent.click(screen.getByText('Lire le bilan'))
+    fireEvent.click(screen.getByRole('button', { name: /Lire le bilan/ }))
     expect(onOpen).toHaveBeenCalled()
   })
 
   it('Aujourd’hui dit « la semaine dernière » dès le lundi', () => {
-    expect(teaserTitle(review, '2030-03-10')).toBe('BILAN DE TA SEMAINE')
-    expect(teaserTitle(review, '2030-03-11')).toBe('BILAN DE LA SEMAINE DERNIÈRE')
+    expect(teaserTitle(review, '2030-03-10')).toBe('Bilan de ta semaine')
+    expect(teaserTitle(review, '2030-03-11')).toBe('Bilan de la semaine dernière')
   })
 })

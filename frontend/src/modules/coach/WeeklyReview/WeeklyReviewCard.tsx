@@ -1,6 +1,8 @@
 /** « Bilan de la semaine » : ce que la semaine a apporté, ton corps, et la suite. */
 
-import { ArrowRight, ChevronRight, TrendingUp, Wrench } from 'lucide-react'
+import { ArrowRight, TrendingUp, Wrench } from 'lucide-react'
+
+import { Card, CardChevron } from '../../../components/ui/Card'
 import type { ReactNode } from 'react'
 
 import type { ReviewPoint, WeeklyReview } from './weeklyReviewApi'
@@ -12,14 +14,14 @@ import { localDay } from '../../../core/checkin/offlineQueue'
  * dès le lundi ; le dimanche soir, la semaine dont on fait le bilan est encore la tienne.
  */
 export function teaserTitle(review: WeeklyReview, today: string = localDay()): string {
-  return today > review.weekEnd ? 'BILAN DE LA SEMAINE DERNIÈRE' : 'BILAN DE TA SEMAINE'
+  return today > review.weekEnd ? 'Bilan de la semaine dernière' : 'Bilan de ta semaine'
 }
 
 
 function ReviewHero({ review, title }: { review: WeeklyReview, title: string }) {
   return (
     <>
-      <p className="text-[13px] font-semibold tracking-wide text-[#a9b6d6]">
+      <p className="text-[13px] font-semibold uppercase tracking-wide text-[#a9b6d6]">
         {title}
       </p>
       <p className="mt-2 break-words text-[18px] font-bold leading-snug">{review.headline}</p>
@@ -40,13 +42,25 @@ function ReviewHero({ review, title }: { review: WeeklyReview, title: string }) 
 
 /** Version courte pour Aujourd'hui : touche = bilan complet sur la page du coach. */
 export function WeeklyReviewTeaser({ review, onOpen }: { review: WeeklyReview, onOpen: () => void }) {
+  const title = teaserTitle(review)
   return (
-    <button type="button" onClick={onOpen} className="block w-full rounded-[14px] bg-[#141a2b] p-4 text-left text-white">
-      <ReviewHero review={review} title={teaserTitle(review)} />
-      <span className="mt-3 flex items-center gap-1 text-[13px] font-semibold text-[#a9bcff]">
-        Lire le bilan <ChevronRight size={15} aria-hidden="true" />
+    <Card tone="night" onOpen={onOpen} openLabel={`${title} : ${review.headline} Lire le bilan`}>
+      <span className="flex min-h-6 items-center justify-between gap-3">
+        <span className="text-[13px] font-semibold text-white/70">{title}</span>
+        <CardChevron />
       </span>
-    </button>
+      <span className="mt-1 block break-words text-[18px] font-bold leading-snug">{review.headline}</span>
+      <span className="mt-1 block text-[14px] leading-5 text-white/75">{review.summary}</span>
+      {review.chips.length > 0 && (
+        <span className="mt-3 flex flex-wrap gap-1.5">
+          {review.chips.slice(0, 2).map(chip => (
+            <span key={chip} className="rounded-full bg-white/10 px-2.5 py-0.5 text-[13px] font-semibold text-white/85">
+              {chip}
+            </span>
+          ))}
+        </span>
+      )}
+    </Card>
   )
 }
 

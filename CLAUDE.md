@@ -2266,6 +2266,17 @@ bash ./scripts/maintenance/shellcheck.sh
    `GET /api/training-stats/climb-efficiency`, carte `health/ClimbEfficiency/` dans Forme sous l'endurance, fiche « Comment lire ? » `climb`.
    Constat seulement : le moteur ne s'en sert pas. Test de connexion à Claude fiabilisé : le faux `claude` passe en mode brut avant d'afficher le lien.
 
+280. ✅ Cartes d'Aujourd'hui (version 1.146.1, revue better-interface demandée par l'athlète : « cards plus modernes et plus compactes, pas de refonte »).
+   Composant commun `components/ui/Card.tsx`, **trois variantes au plus** : `main` (carte phare, une par page : 18 px, p-5 puis p-6, un bouton plein
+   `CardPrimaryButton`), `standard` (14 px, p-4 puis p-5, en-tête `CardHeader` : titre 13 px + un lien `CardLink` ou un repère), `compact` (une ligne
+   d'au moins 56 px) ; `tone="night"` (jeton `--oc-nav-bg`) n'est pas une variante. `onOpen` + `openLabel` : toute la carte est un bouton au nom court,
+   son contenu en description. États communs `CardSkeleton` (`.oc-skeleton`) et `CardMessage` (vide, erreur avec « Réessayer »). Pas d'ombre, bordure
+   au survol 150 ms, bouton plein réduit à 0,96 à l'appui, jamais de carte dans une carte (sous-éléments à 10 px sur fond atténué). Aujourd'hui : un seul
+   ordre (celui du code, plus de `order-*`), écarts 12 px puis 20 px sur PC, une action par carte (« Toute la semaine » retiré, « Analyse complète »
+   dans l'en-tête), erreur du conseil du jour affichée (`useCoachToday().retry`, elle se faisait passer pour « pas encore de mesure »). Titre du bilan en
+   casse normale (`teaserTitle`, capitales par CSS sur la page du coach). Les encarts du haut (partagés avec Plan et Profil) ne sont pas encore passés
+   au composant. **Nouvelle carte : partir de `Card`.**
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

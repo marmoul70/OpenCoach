@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.146.1',
+    date: '2026-12-29',
+    title: 'Aujourd’hui plus clair',
+    items: [
+      'Les cartes d’Aujourd’hui sont plus compactes, avec une info clé et une seule action chacune.',
+      'Si le coach ne répond pas, la page le dit et te propose de réessayer.',
+    ],
+  },
+  {
     version: '1.146.0',
     date: '2026-12-29',
     title: 'Ta vitesse en montée',

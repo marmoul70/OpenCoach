@@ -167,7 +167,7 @@ export function RacePage() {
             {nextRace
               ? <RaceHero race={nextRace} heading="h2" onOpen={() => setSelectedRaceId(nextRace.id)} />
               : (
-                  <section className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-10 text-center">
+                  <section className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center">
                     <Flag className="mx-auto h-7 w-7 text-[var(--oc-accent)]" aria-hidden="true" />
                     <p className="mt-3 text-[17px] font-bold text-[var(--oc-text)]">
                       Aucune course à venir

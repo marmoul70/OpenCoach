@@ -92,7 +92,7 @@ export function LibraryPage() {
   const exerciseMatches = useExerciseMatches(query)
 
   const hero = (
-    <section aria-label="La bibliothèque" className="relative overflow-hidden rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
+    <section aria-label="La bibliothèque" className="relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
       <p className="text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
         {total}<span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4]">séances · {list.length} familles</span>
       </p>
@@ -141,7 +141,7 @@ export function LibraryPage() {
   )
 
   const switcher = (
-    <div role="tablist" aria-label="Que veux-tu voir ?" className="grid grid-cols-2 gap-1 rounded-[14px] bg-[var(--oc-surface-muted)] p-1">
+    <div role="tablist" aria-label="Que veux-tu voir ?" className="grid grid-cols-2 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
       {([['sessions', 'Séances'], ['exercises', 'Exercices']] as const).map(([key, label]) => (
         <button
           key={key}
@@ -149,7 +149,7 @@ export function LibraryPage() {
           role="tab"
           aria-selected={view === key}
           onClick={() => setView(key)}
-          className={`h-10 rounded-[11px] text-[15px] font-bold transition ${view === key ? 'bg-[var(--oc-surface)] text-[var(--oc-text)] shadow-sm' : 'text-[var(--oc-muted)]'}`}
+          className={`min-h-10 rounded-[9px] text-[14px] transition-colors duration-150 ${view === key ? 'bg-[var(--oc-surface)] font-semibold text-[var(--oc-text)] shadow-[0_1px_3px_rgba(14,17,19,0.14)]' : 'font-medium text-[var(--oc-text-secondary)] hover:text-[var(--oc-text)]'}`}
         >
           {label}
         </button>

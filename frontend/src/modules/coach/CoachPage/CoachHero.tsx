@@ -64,7 +64,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
     <>
       <section
         aria-label="Décision du jour"
-        className="grid gap-4 rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white sm:p-5 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-6 lg:px-7 lg:py-6"
+        className="grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-6 lg:px-7 lg:py-6"
         style={{ backgroundImage: 'radial-gradient(520px 340px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
       >
         <div className="min-w-0">

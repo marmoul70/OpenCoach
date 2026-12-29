@@ -291,7 +291,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
                 </div>
               </>
             )}
-            {job.done && job.problem && <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-6 text-center text-[14px] text-[var(--oc-muted)]">{job.problem}</p>}
+            {job.done && job.problem && <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">{job.problem}</p>}
             {job.done && job.suggestions.length > 0 && (
               <p className="text-[14px] text-[var(--oc-text-secondary)]">
                 Demandé : {number(job.distance_km, 1)} km et {number(job.elevation_gain_m)} m D+, à ± {job.tolerance_percent} %{job.surface === 'road' ? ', sur route' : ''}. {resultNote(job)}

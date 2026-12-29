@@ -32,7 +32,7 @@ export function CompletedRace({ race, onEdit }: { race: Race, onEdit: () => void
     <section aria-label="Résultat" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Résultat</h2>
+          <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Résultat</h2>
           <p className="text-[14px] text-[var(--oc-muted)]">{TITLES[race.status]}</p>
         </div>
         <EditOutcomeButton onOpen={onEdit} />

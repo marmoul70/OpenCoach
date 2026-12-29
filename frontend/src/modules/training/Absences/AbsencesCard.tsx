@@ -87,7 +87,7 @@ export function AbsencesCard({ onChanged }: { onChanged: () => void }) {
       <div className="flex items-center gap-3">
         <CalendarOff className="h-5 w-5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-[16px] font-bold text-[var(--oc-text)]">Absences prévues</h2>
+          <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Absences prévues</h2>
           {absences.length === 0 && (
             <p className="text-[13px] leading-5 text-[var(--oc-muted)]">Vacances, déplacement ? Préviens le coach, il organise tes semaines autour.</p>
           )}

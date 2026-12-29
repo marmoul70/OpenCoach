@@ -68,7 +68,7 @@ export function OptionalStrengthCard({ onAdded }: { onAdded?: () => void }) {
         </span>
         <div className="min-w-0">
           <p className="text-[13px] font-semibold text-[var(--oc-accent)]">En option · {dayLine(current.date)} · {current.minutes} min</p>
-          <h2 className="text-[16px] font-bold leading-snug text-[var(--oc-text)]">{current.title.replace('Renfo en option : ', 'Renfo ')}</h2>
+          <h2 className="text-[17px] font-bold leading-snug text-[var(--oc-text)]">{current.title.replace('Renfo en option : ', 'Renfo ')}</h2>
           <p className="mt-1 text-[14px] leading-snug text-[var(--oc-text-secondary)]">
             {current.reason} Pas obligatoire : si tu ne la fais pas, rien n’est compté.
           </p>

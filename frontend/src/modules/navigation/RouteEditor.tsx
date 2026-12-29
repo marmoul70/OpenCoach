@@ -265,7 +265,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
           </section>
 
           <section className={CARD} aria-label="Outils de tracé">
-            <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Tracé</h2>
+            <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Tracé</h2>
             <div className="mt-2 grid grid-cols-3 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1" role="group" aria-label="Façon de relier les points">
               <ModeButton active={editor.mode === 'trail'} onClick={() => editor.setMode('trail')}>Chemins</ModeButton>
               <ModeButton active={editor.mode === 'road'} onClick={() => editor.setMode('road')}>Route</ModeButton>
@@ -282,7 +282,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
 
           <section className={CARD} aria-label="Repères">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Repères</h2>
+              <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Repères</h2>
               <button type="button" className={TOOL} disabled={count < 2} aria-pressed={placing} onClick={() => { setSelected(null); setPlacing(value => !value) }}>
                 <Flag className="h-4 w-4" aria-hidden="true" />{placing ? 'Touche le tracé' : 'Poser un repère'}
               </button>
@@ -305,7 +305,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
           </section>
 
           <section className={CARD} aria-label="Utiliser le parcours">
-            <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Utiliser</h2>
+            <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Utiliser</h2>
             <div className="mt-3 flex gap-2">
               <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-3 text-[14px] font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 enabled:active:scale-[0.96]" disabled={saving || !editor.ready} onClick={() => void share()}>
                 <Share2 className="h-4 w-4" aria-hidden="true" />Partager le parcours

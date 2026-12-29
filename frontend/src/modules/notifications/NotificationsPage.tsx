@@ -145,7 +145,7 @@ export function NotificationsPage() {
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
           <div className="min-w-0 space-y-3 lg:space-y-5">
-            <section aria-label="Tes notifications" className="relative overflow-hidden rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
+            <section aria-label="Tes notifications" className="relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
               <p className="text-[13px] text-[#c3cce4]">À lire</p>
               {unread > 0 ? (
                 <p className="mt-0.5 text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
@@ -204,7 +204,7 @@ export function NotificationsPage() {
             {loading && <LoadingLines className="px-1" label="Chargement des notifications…" />}
 
             {!loading && shown.length === 0 && (
-              <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-10 text-center">
+              <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center">
                 <Bell className="h-7 w-7 text-[var(--oc-muted)]" aria-hidden="true" />
                 <p className="mt-2 text-[15px] font-semibold text-[var(--oc-text)]">{filter === 'all' ? 'Aucune notification' : 'Rien ici'}</p>
                 <p className="mt-1 max-w-sm text-[14px] leading-snug text-[var(--oc-muted)]">Les messages du coach, les rappels et les alertes restent ici, même effacés du téléphone.</p>

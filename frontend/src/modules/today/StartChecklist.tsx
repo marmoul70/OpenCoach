@@ -58,7 +58,7 @@ export function StartChecklist({ raceCount }: { raceCount: number | null }) {
           type="button"
           aria-label="Masquer « Pour bien démarrer »"
           onClick={() => { try { localStorage.setItem(HIDDEN_KEY, '1') } catch { /* masqué jusqu'au prochain chargement */ } setHidden(true) }}
-          className="oc-tap -mr-1 -mt-1 rounded-full p-1.5 text-[var(--oc-muted)] hover:text-[var(--oc-text)]"
+          className="oc-tap -mt-1 shrink-0 rounded-full p-1.5 text-[var(--oc-muted)] hover:text-[var(--oc-text)]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

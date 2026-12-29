@@ -13,6 +13,7 @@ import { ReturnToTrainingBanner } from '../feeling/ReturnToTraining/ReturnToTrai
 import {
   useEffect,
   useMemo,
+  useState,
 } from 'react'
 
 import {
@@ -68,6 +69,7 @@ import {
 } from '../weather/WeatherWidget'
 
 import { BestSlotCard } from '../widgets/BestSlotCard'
+import { greetingTitle } from './greeting'
 import { ShoeWearCard } from '../widgets/ShoeWearCard'
 import { useWeeklyReview } from '../coach/WeeklyReview/useWeeklyReview'
 import { coachWordLines } from './coachWordLines'
@@ -162,6 +164,13 @@ export function TodayPage({
   const firstName =
     profile.identity.firstName.trim()
 
+  // La salutation suit l'heure, même si la page reste ouverte (relue chaque minute).
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
   return (
     <main
       className="
@@ -177,7 +186,7 @@ export function TodayPage({
             {formatLongDate(new Date())}
           </p>
           <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
-            {firstName ? `Bonjour ${firstName}` : 'Bonjour'}
+            {greetingTitle(now, firstName)}
           </h1>
         </div>
       </header>

@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.145.1',
+    date: '2026-12-29',
+    title: 'Bonjour, bon après-midi, bonsoir',
+    items: [
+      'Le titre d’Aujourd’hui te salue selon le moment de la journée.',
+    ],
+  },
+  {
     version: '1.145.0',
     date: '2026-12-29',
     title: 'Se préparer à l’horaire de sa course',

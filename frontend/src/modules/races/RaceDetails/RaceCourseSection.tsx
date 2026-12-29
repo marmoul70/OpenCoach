@@ -30,6 +30,7 @@ import {
   Search,
   Trash2,
   Upload,
+  Flag,
 } from 'lucide-react'
 
 import {
@@ -57,6 +58,7 @@ import {
   RaceCourseProfile,
 } from './RaceCourseProfile'
 import { FindCoursePanel } from './FindCoursePanel'
+import { openRaceCourseEditor } from '../../navigation/navigationRoute'
 import { courseMismatch, shouldCheckOfficialCourse, type CourseRace } from './courseSearch'
 import { heatFluidsNote } from './utils'
 
@@ -259,6 +261,7 @@ export function RaceCourseSection({
                 ariaLabel="Options du parcours"
                 groups={[{
                   items: [
+                    { key: 'markers', label: 'Ajouter des repères', description: 'Ravito non indiqué, point d’eau… ta montre te prévient à leur approche', icon: <Flag className="h-4 w-4" />, disabled: busy, onSelect: () => openRaceCourseEditor(raceId) },
                     { key: 'replace', label: 'Remplacer le GPX', description: course.file_name, icon: <RefreshCw className="h-4 w-4" />, disabled: busy, onSelect: () => input.current?.click() },
                     { key: 'remove', label: 'Supprimer le parcours', description: 'La course reste, sans tracé ni passages', icon: <Trash2 className="h-4 w-4" />, disabled: busy, onSelect: () => setRemoveOpen(true) },
                   ],

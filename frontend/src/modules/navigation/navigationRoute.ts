@@ -40,3 +40,9 @@ export function openSlopeFinder(sessionId?: string): void {
   window.history.pushState(null, '', `${navigationPath(CLIMBS_ROUTE)}${query}`)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
+
+/** Ouvre la trace d'une course dans l'éditeur, pour y poser des repères ; l'enregistrement met la course à jour. */
+export function openRaceCourseEditor(raceId: string): void {
+  window.history.pushState(null, '', `${navigationPath(NEW_ROUTE)}?race=${encodeURIComponent(raceId)}`)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}

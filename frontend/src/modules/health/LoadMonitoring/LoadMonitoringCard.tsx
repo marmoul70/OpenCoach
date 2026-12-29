@@ -9,6 +9,7 @@ import { MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { NormBar, type NormTone } from '../../../components/charts/NormBar'
+import { isOutOfRange, noteBox, OUT_TEXT } from '../../../components/ui/indicatorTone'
 import { fetchLoadMonitoring, type LoadMonitoring } from './loadMonitoringApi'
 
 const SCALE = { min: 0.4, max: 2, low: 0.8, high: 1.3 }
@@ -46,6 +47,7 @@ export function LoadMonitoringCard() {
   }, [])
 
   if (!data) return null
+  const note = noteBox(isOutOfRange(TONE[data.acwr_level]) || data.monotony_high)
 
   return (
     <section aria-label="Rythme de la charge" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
@@ -60,8 +62,8 @@ export function LoadMonitoringCard() {
       {data.acwr !== null && (
         <div className="mt-4">
           <p className="flex items-baseline justify-between gap-3">
-            <span className="text-[28px] font-bold tabular-nums text-[var(--oc-text)]">{decimal(data.acwr)}</span>
-            <span className="text-[14px] font-semibold text-[var(--oc-text-secondary)]">{LABEL[data.acwr_level]}</span>
+            <span className={`text-[28px] font-bold tabular-nums ${isOutOfRange(TONE[data.acwr_level]) ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>{decimal(data.acwr)}</span>
+            <span className={`text-[14px] font-semibold ${isOutOfRange(TONE[data.acwr_level]) ? OUT_TEXT : 'text-[var(--oc-text-secondary)]'}`}>{LABEL[data.acwr_level]}</span>
           </p>
           <div className="mt-2"><NormBar scale={SCALE} value={data.acwr} tone={TONE[data.acwr_level]} /></div>
           {/* Repères posés au bord de la plage habituelle, pas aux bouts de la barre. */}
@@ -72,14 +74,14 @@ export function LoadMonitoringCard() {
         </div>
       )}
 
-      <p className="mt-3 flex items-start gap-2 rounded-[14px] bg-[var(--oc-accent-soft)] px-3 py-2.5 text-[14px] text-[var(--oc-text)]">
-        <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+      <p className={`mt-3 flex items-start gap-2 rounded-[14px] px-3 py-2.5 text-[14px] text-[var(--oc-text)] ${note.box}`}>
+        <MessageCircle className={`mt-0.5 h-4 w-4 shrink-0 ${note.icon}`} aria-hidden="true" />
         {data.message}
       </p>
 
       {data.monotony !== null && (
         <p className="mt-3 text-[14px] text-[var(--oc-text-secondary)]">
-          Monotonie de la semaine : <strong className="tabular-nums text-[var(--oc-text)]">{decimal(data.monotony)}</strong>
+          Monotonie de la semaine : <strong className={`tabular-nums ${data.monotony_high ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>{decimal(data.monotony)}</strong>
           {data.monotony_high ? ' — au-dessus de 2, tes jours se ressemblent trop.' : ' — tes jours durs et faciles alternent bien.'}
         </p>
       )}

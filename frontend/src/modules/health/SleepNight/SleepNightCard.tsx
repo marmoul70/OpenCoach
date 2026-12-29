@@ -99,7 +99,7 @@ export function SleepNightCard() {
             ))}
           </dl>
           {night.remark && (
-            <p className="mt-3 rounded-[12px] bg-[var(--oc-surface-muted)] px-3 py-2 text-[14px] leading-snug text-[var(--oc-text)]">
+            <p className="mt-3 rounded-[12px] bg-[var(--oc-warning-soft)] px-3 py-2 text-[14px] leading-snug text-[var(--oc-text)]">
               {night.remark}
             </p>
           )}

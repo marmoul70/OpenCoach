@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { CoachReadiness } from '../coach/types'
 import { ReadinessHero } from './parts'
-import { readinessTiles } from './readinessTiles'
+import { freshnessTone, readinessTiles, trendTones } from './readinessTiles'
+import { MetricTrendTile } from '../health/FormeParts'
 
 const readiness: CoachReadiness = {
   score: 99,
@@ -48,3 +49,51 @@ describe('ReadinessHero', () => {
     expect(screen.getByText(/à surveiller/, { selector: '.sr-only' })).toBeTruthy()
   })
 })
+
+
+describe('indicateur hors de la plage', () => {
+  afterEach(cleanup)
+
+  it('les tendances de Forme reprennent le niveau du coach', () => {
+    expect(trendTones(readiness)).toEqual({
+      sleep_seconds: 'normal', resting_hr: 'warning', hrv: 'normal', sleep_score: 'normal',
+    })
+    expect(trendTones(null)).toEqual({})
+    expect([freshnessTone(-3), freshnessTone(-10), freshnessTone(-25)]).toEqual(['normal', 'warning', 'critical'])
+  })
+
+  it('Forme du jour : la tuile hors de la plage est orange et dite « à surveiller »', () => {
+    render(<ReadinessHero readiness={readiness} loading={false} onOpen={vi.fn()} />)
+    const tile = screen.getByText('FC repos').closest('li')!
+    expect(tile.className).toContain('--oc-warning')
+    expect(tile.textContent).toContain('à surveiller')
+    expect(screen.getByText('VFC nuit').closest('li')!.className).not.toContain('--oc-warning')
+  })
+
+  it('tuile de tendance en orange seulement hors de la plage', () => {
+    const { rerender } = render(<MetricTrendTile label="FC au repos" value="58 bpm" detail="moy." points={[]} tone="warning" onOpen={vi.fn()} />)
+    expect(screen.getByRole('button').className).toContain('--oc-warning')
+    expect(screen.getByText('58 bpm').className).toContain('--oc-warning')
+    rerender(<MetricTrendTile label="FC au repos" value="52 bpm" detail="moy." points={[]} tone="normal" onOpen={vi.fn()} />)
+    expect(screen.getByRole('button').className).not.toContain('--oc-warning')
+  })
+
+  it('la charge et la durée de sommeil hors de la plage sont toujours montrées', () => {
+    const signals = readiness.signals.map(signal => {
+      if (signal.metric === 'training_load') return { ...signal, level: 'warning', currentValue: -12 }
+      if (signal.metric === 'sleep_duration') return { ...signal, level: 'warning', currentValue: 20000 }
+      if (signal.metric === 'resting_hr') return { ...signal, level: 'normal' }
+      return signal
+    })
+    const tiles = readinessTiles({ ...readiness, signals })
+    expect(tiles.map(tile => [tile.label, tile.value, tile.tone])).toEqual([
+      ['Récup', '100', 'normal'],
+      ['VFC nuit', '42', 'normal'],
+      ['FC repos', '58', 'normal'],
+      ['Sommeil', '5 h 33', 'warning'],
+      ['Fraîcheur', '−12', 'warning'],
+    ])
+    expect(readinessTiles(readiness).some(tile => tile.label === 'Fraîcheur')).toBe(false)
+  })
+})
+

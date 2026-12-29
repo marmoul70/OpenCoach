@@ -12,7 +12,7 @@ import { dayState, decisionHeadline, decisionSummary, levelLabel, levelTone } fr
 import { isNonCardioSession, readableZone } from '../../today/zones'
 import { humanizeSessionType } from './utils'
 
-const RING: Record<string, string> = { good: '#a9bcff', warning: '#ffb27a', critical: '#ff9a8a' }
+const RING: Record<string, string> = { good: '#a9bcff', warning: '#ffb27a', critical: '#ffb27a' }
 
 function shortDay(value: string): string {
   return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(`${value}T12:00:00`))

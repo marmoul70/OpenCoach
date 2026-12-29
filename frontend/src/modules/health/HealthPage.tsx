@@ -36,12 +36,14 @@ import { useToast } from '../../components/ui/ToastProvider'
 import { notifyTrainingSessionUpdated } from '../../core/events'
 import { fetchWatchSyncState, syncWatch } from '../../core/integrations/watchSync'
 import { useCoachToday } from '../coach/useCoachToday'
+import { freshnessTone, trendTones } from '../today/readinessTiles'
+import { isOutOfRange, OUT_TEXT, OUT_TILE, toneColor, toneWord, type IndicatorTone } from '../../components/ui/indicatorTone'
 import { CorosFitnessCard } from '../fitness/CorosFitnessCard'
 import { LongTermTrends } from './LongTermTrends/LongTermTrends'
 import { ReadinessHero } from '../today/parts'
 import { CheckInCard } from './CheckInCard'
 import { MetricTrendTile } from './FormeParts'
-import { GuideRows } from './guide/HowToRead'
+import { GuideRows, type GuideItem } from './guide/HowToRead'
 import { freshnessReading, personalReading, type GuideKey } from './guide/guides'
 import { RegularityCard } from '../widgets/RegularityCard'
 
@@ -108,6 +110,7 @@ export function HealthPage({
   onOpenFeeling: () => void
 }) {
   const { coach, loading: coachLoading } = useCoachToday()
+  const tones = trendTones(coach?.readiness)
   const [assessment, setAssessment] = useState<RecoveryAssessment | null>(null)
   const [trends, setTrends] = useState<WellnessTrends | null>(null)
   const [loading, setLoading] = useState(true)
@@ -307,6 +310,7 @@ export function HealthPage({
                       detail={metric?.average == null ? 'Pas de moyenne' : `moy. ${windowSize} j : ${formatMetric(metric.average, unit)}`}
                       chip={deltaChip(metric?.current ?? null, metric?.average ?? null, unit)}
                       points={trendPoints(tile.key)}
+                      tone={tones[tile.key]}
                       onOpen={() => setSelectedSection(tile.section)}
                     />
                   )
@@ -364,7 +368,7 @@ export function HealthPage({
 
                     <section>
                       <h3 className="mb-2 text-sm font-semibold text-[var(--oc-text)]">Comment lire tes chiffres</h3>
-                      <GuideRows items={sectionGuides(selectedSection, selectedWindow.metrics)} />
+                      <GuideRows items={sectionGuides(selectedSection, selectedWindow.metrics, tones)} />
                     </section>
 
                     <section>
@@ -378,6 +382,7 @@ export function HealthPage({
                               label={definition.label}
                               unit={definition.unit}
                               metric={selectedWindow.metrics[key]}
+                              tone={tones[key]}
                             />
                           )
                         })}
@@ -470,15 +475,18 @@ export function HealthPage({
 type WindowMetrics = Record<string, { current?: number | null, average?: number | null } | undefined>
 
 /** Fiches de lecture d'une rubrique, avec une phrase sur les chiffres de l'athlète. */
-function sectionGuides(section: HealthSectionKey, metrics: WindowMetrics): Array<{ guide: GuideKey, personal?: string | null }> {
+function sectionGuides(section: HealthSectionKey, metrics: WindowMetrics, tones: Record<string, IndicatorTone>): GuideItem[] {
   const reading = (guide: GuideKey, key: string) => personalReading(guide, metrics[key]?.current, metrics[key]?.average)
-  if (section === 'cardio') return [{ guide: 'resting_hr', personal: reading('resting_hr', 'resting_hr') }]
-  if (section === 'sleep') return [{ guide: 'sleep', personal: reading('sleep', 'sleep_seconds') }]
+  if (section === 'cardio') return [{ guide: 'resting_hr', personal: reading('resting_hr', 'resting_hr'), tone: tones.resting_hr }]
+  if (section === 'sleep') {
+    const sleepTone = isOutOfRange(tones.sleep_seconds) ? tones.sleep_seconds : tones.sleep_score
+    return [{ guide: 'sleep', personal: reading('sleep', 'sleep_seconds'), tone: sleepTone }]
+  }
   const freshness = freshnessReading(metrics.fitness_ctl?.current, metrics.fatigue_atl?.current)
   return [
     { guide: 'readiness' },
-    { guide: 'hrv', personal: reading('hrv', 'hrv') },
-    { guide: 'form', personal: freshness ? `${freshness.value > 0 ? '+' : ''}${freshness.value} : ${freshness.text}` : null },
+    { guide: 'hrv', personal: reading('hrv', 'hrv'), tone: tones.hrv },
+    { guide: 'form', personal: freshness ? `${freshness.value > 0 ? '+' : ''}${freshness.value} : ${freshness.text}` : null, tone: freshnessTone(freshness?.value) },
     { guide: 'ctl' },
     { guide: 'atl' },
     { guide: 'stress', personal: reading('stress', 'stress_avg') },
@@ -544,19 +552,26 @@ function MetricTile({
   label,
   unit,
   metric,
+  tone,
 }: {
   label: string
   unit: string
   metric: RecoveryMetricSummary | undefined
+  /** Niveau du jour selon le coach : orange hors de la plage. */
+  tone?: IndicatorTone
 }) {
   const value = metric?.current
+  const out = isOutOfRange(tone)
   return (
-    <article className="min-w-0 rounded-lg border border-[var(--oc-border)] bg-[var(--oc-page)]/70 p-3 transition-colors hover:border-[var(--oc-border-strong)]">
+    <article className={`min-w-0 rounded-lg p-3 transition-colors hover:border-[var(--oc-border-strong)] ${out ? OUT_TILE : 'border border-[var(--oc-border)] bg-[var(--oc-page)]/70'}`}>
       <div className="flex items-start justify-between gap-3">
-        <p className="oc-type-body font-semibold leading-snug text-[var(--oc-text-secondary)]">{label}</p>
-        <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-[var(--oc-accent)]" aria-hidden="true" />
+        <p className="oc-type-body font-semibold leading-snug text-[var(--oc-text-secondary)]">
+          {label}
+          {toneWord(tone) && <span className="sr-only"> : {toneWord(tone)}</span>}
+        </p>
+        <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full" style={{ background: toneColor(tone) }} aria-hidden="true" />
       </div>
-      <p className="mt-1.5 text-xl font-bold tracking-tight tabular-nums text-[var(--oc-text)]">
+      <p className={`mt-1.5 text-xl font-bold tracking-tight tabular-nums ${out ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>
         {value == null ? '—' : formatMetric(value, unit)}
       </p>
       <div className="mt-2 grid grid-cols-3 gap-2 border-t border-[var(--oc-border)] pt-2">

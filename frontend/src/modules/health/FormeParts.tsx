@@ -6,6 +6,7 @@
 import { useId } from 'react'
 
 import { areaPath, smoothPath, usualRange } from '../../components/charts/paths'
+import { isOutOfRange, OUT_TEXT, OUT_TILE, toneWord, type IndicatorTone } from '../../components/ui/indicatorTone'
 
 import type {
   WellnessTrendPoint,
@@ -66,6 +67,7 @@ export function MetricTrendTile({
   chip,
   points,
   color,
+  tone,
   onOpen,
 }: {
   label: string
@@ -75,28 +77,34 @@ export function MetricTrendTile({
   chip?: string | null
   points: WellnessTrendPoint[]
   color?: string
+  /** Niveau du jour selon le coach : orange hors de la plage. */
+  tone?: IndicatorTone
   onOpen: () => void
 }) {
+  const out = isOutOfRange(tone)
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="flex min-w-0 flex-col rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left transition hover:border-[var(--oc-border-strong)]"
+      className={`flex min-w-0 flex-col rounded-[14px] p-4 text-left transition hover:border-[var(--oc-border-strong)] ${out ? OUT_TILE : 'border border-[var(--oc-border)] bg-[var(--oc-surface)]'}`}
     >
       <span className="flex flex-col items-start gap-1">
-        <span className="text-[13px] font-medium text-[var(--oc-muted)]">{label}</span>
+        <span className="text-[13px] font-medium text-[var(--oc-muted)]">
+          {label}
+          {toneWord(tone) && <span className="sr-only"> : {toneWord(tone)}</span>}
+        </span>
         {chip && (
           <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--oc-accent-soft)] px-2 py-0.5 text-[13px] font-semibold text-[var(--oc-accent)]">
             {chip}
           </span>
         )}
       </span>
-      <span className="mt-0.5 text-[26px] font-extrabold leading-tight tabular-nums tracking-[-0.03em] text-[var(--oc-text)]">
+      <span className={`mt-0.5 text-[26px] font-extrabold leading-tight tabular-nums tracking-[-0.03em] ${out ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>
         {value}
       </span>
       <span className="text-[13px] text-[var(--oc-muted)]">{detail}</span>
       <span className="mt-3 block">
-        <Sparkline points={points} color={color} />
+        <Sparkline points={points} color={out ? 'var(--oc-warning)' : color} />
       </span>
     </button>
   )

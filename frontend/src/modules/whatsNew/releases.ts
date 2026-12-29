@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.142.0',
+    date: '2026-12-29',
+    title: 'Ce qui sort de la norme, en orange',
+    items: [
+      'Partout, une mesure hors de ta plage habituelle s’affiche en orange, comme dans l’analyse du coach, panneaux compris.',
+      '« Forme du jour » montre toujours la mesure à surveiller, ta charge des derniers jours comprise.',
+    ],
+  },
+  {
     version: '1.141.1',
     date: '2026-12-29',
     title: 'Séance de côte : corrections',

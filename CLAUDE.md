@@ -2166,6 +2166,17 @@ bash ./scripts/maintenance/shellcheck.sh
    sur `window` avec `stopPropagation` (sinon Échap fermait le `PagePanel` du dessous pendant l'enregistrement), focus rendu à l'ouverture ;
    « Faire ma séance ici » seulement pour une séance à faire (`to_do` de `/api/climbs/session/{id}`).
 
+271. ✅ Indicateurs hors de la plage en orange partout (version 1.142.0, demande de l'athlète : « comme dans la page du coach », panneaux compris) :
+   `components/ui/indicatorTone.ts` est **la seule** règle (`isOutOfRange`, `OUT_TILE` bordure et fond orange pâle, `OUT_TEXT`, `toneColor`,
+   `noteBox` pour l'encadré du coach) : dans la plage cobalt, en dehors orange, **jamais rouge** pour un indicateur (« à surveiller » comme
+   « en alerte » ; `NormBar`, anneau de forme, anneau du coach). « Forme du jour » montre toujours la mesure qui sort : durée de sommeil plutôt
+   que le score si c'est elle, et tuile « Fraîcheur » (CTL − ATL, seuil −10, `FRESHNESS_WARNING`) en cinquième quand la charge est en alerte
+   (avant, « un indicateur à surveiller » sans dire lequel). Tendances et panneau de Forme reprennent le niveau du serveur (`trendTones`) ;
+   la fraîcheur des tendances est jugée sur sa propre valeur (`freshnessTone`, autre relevé que le score du jour). Aussi : rythme de la
+   charge, FC de récupération (`trend = slower`), endurance (`attention` de `/api/training-stats/endurance` : fragile ou en baisse),
+   horaires irréguliers, remarque sur la nuit, forme au jour J (`tired` ou `too_fresh`), récupération de la montre sous 50 %, verdicts du
+   débrief. **Tout nouvel indicateur avec une plage passe par `indicatorTone.ts`.**
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

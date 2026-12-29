@@ -1,5 +1,6 @@
 import { DetailRow } from '../../../components/ui/DetailPanel'
 import type { RepetitionPace, RepetitionReview } from '../../../core/training/api'
+import { OUT_TEXT } from '../../../components/ui/indicatorTone'
 
 /** Au-delà, la liste complète s'ouvre dans un panneau latéral. */
 const ROWS_IN_PAGE = 6
@@ -34,7 +35,7 @@ function Rows({ rows }: { rows: RepetitionPace[] }) {
           <span
             className={`shrink-0 text-[13px] font-semibold ${row.status === 'in'
               ? 'text-[var(--oc-accent)]'
-              : 'text-amber-600 dark:text-amber-400'}`}
+              : OUT_TEXT}`}
           >
             {verdict(row)}
           </span>

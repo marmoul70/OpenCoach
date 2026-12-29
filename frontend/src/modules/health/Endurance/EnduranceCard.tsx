@@ -9,6 +9,7 @@ import { MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { TrendChart } from '../LongTermTrends/TrendChart'
+import { noteBox } from '../../../components/ui/indicatorTone'
 import { fetchEndurance, type Endurance } from './enduranceApi'
 
 
@@ -52,8 +53,8 @@ export function EnduranceCard() {
       </p>
 
       {data.message ? (
-        <p className="mt-3 flex items-start gap-2 rounded-[14px] bg-[var(--oc-accent-soft)] px-3 py-2.5 text-[14px] text-[var(--oc-text)]">
-          <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+        <p className={`mt-3 flex items-start gap-2 rounded-[14px] px-3 py-2.5 text-[14px] text-[var(--oc-text)] ${noteBox(Boolean(data.attention)).box}`}>
+          <MessageCircle className={`mt-0.5 h-4 w-4 shrink-0 ${noteBox(Boolean(data.attention)).icon}`} aria-hidden="true" />
           {data.message}
         </p>
       ) : (

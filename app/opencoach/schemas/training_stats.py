@@ -127,6 +127,8 @@ class EnduranceResponse(BaseModel):
     recent_percent: float | None = None
     previous_percent: float | None = None
     message: str | None = None
+    # Hors de la plage : endurance fragile (dérive > 10 %) ou qui se dégrade (affiché en orange).
+    attention: bool = False
 
 
 class LoadMonitoringResponse(BaseModel):

@@ -86,7 +86,8 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     see: [
       ['Raccourcis', 'Sous le titre : Aujourd’hui, Tendances, Tes temps, Charge, Progression. Touche-en un pour descendre à la section.'],
       ['Ressenti du jour', 'Un visage qui suit tes notes du matin, ton énergie et ton bien-être sur 5, et tes 7 derniers jours. Un visage orange signale un jour à surveiller : note de 1 ou 2, ou maladie. Un rond en pointillés : jour non noté.'],
-      ['Tendances', 'VFC, FC de repos, sommeil, forme et fatigue sur 7, 14 ou 30 jours. La bande grise montre la plage où se trouvent la moitié de tes mesures, la pastille l’écart du jour à ta moyenne. Touche une mesure pour son détail.'],
+      ['Tendances', 'VFC, FC de repos, sommeil, forme et fatigue sur 7, 14 ou 30 jours. La bande grise montre la plage où se trouvent la moitié de tes mesures, la pastille l’écart du jour à ta moyenne. Une mesure que le coach juge hors de ta plage ce jour-là passe en orange, ici comme dans son panneau. Touche une mesure pour son détail.'],
+      ['En orange', 'Partout dans l’application, une mesure qui sort de sa plage habituelle s’affiche en orange : tuile bordée d’orange, valeur en orange, message du coach sur fond orange pâle. Dans la plage, elle reste en bleu. Les seuils sont ceux du coach, les mêmes que pour la note du jour.'],
       ['Niveau de course à pied', 'Tes allures d’endurance, de seuil, de vitesse et de sprint, et le temps passé dans chacune.'],
       ['Forme COROS (ou « Forme de ta montre »)', 'Récupération, VO2max et allure seuil (les temps estimés sont dans « Tes temps » → « Prédits »). Avec une autre montre reliée à Intervals.icu (Garmin, Suunto…), récupération et VO2max s’affichent si elle les transmet.'],
       ['Régularité', 'Une case par jour sur 16 semaines, plus foncée quand la journée a été chargée (par rapport à tes journées habituelles). Une semaine compte comme régulière à partir de 3 jours actifs ; la pastille donne la série en cours.'],

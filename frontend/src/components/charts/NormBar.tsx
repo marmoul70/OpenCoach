@@ -1,3 +1,5 @@
+import { toneColor } from '../ui/indicatorTone'
+
 /**
  * Barre de repère : la piste couvre l'échelle, la bande claire montre
  * la plage où la mesure est habituelle, le trait montre la valeur du jour.
@@ -5,11 +7,6 @@
 
 export type NormTone = 'normal' | 'warning' | 'critical'
 
-const MARK = {
-  normal: 'var(--oc-accent)',
-  warning: 'var(--oc-warning)',
-  critical: 'var(--oc-danger)',
-} as const
 
 export interface NormScale {
   min: number
@@ -32,7 +29,7 @@ export function NormBar({ scale, value, tone = 'normal' }: { scale: NormScale, v
       />
       <span
         className="absolute top-0 h-3.5 w-1 -translate-x-1/2 rounded-full ring-2 ring-[var(--oc-surface-muted)]"
-        style={{ left: `${Math.max(1.5, Math.min(98.5, at(value)))}%`, background: MARK[tone] }}
+        style={{ left: `${Math.max(1.5, Math.min(98.5, at(value)))}%`, background: toneColor(tone) }}
       />
     </span>
   )

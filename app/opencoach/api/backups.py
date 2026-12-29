@@ -35,7 +35,9 @@ from opencoach.database.session import (
     engine,
     get_db,
 )
-from opencoach.authentication.dependencies import require_admin
+from opencoach.api.jobs import JobResponse, job_response
+from opencoach.authentication.dependencies import get_current_user_id, require_admin
+from opencoach.services import background
 from opencoach.database.models.user import User
 from opencoach.database.models.athlete_profile import AthleteProfile as AthleteProfileModel
 from opencoach.database.repositories.sql_profile import SqlProfileRepository
@@ -304,29 +306,23 @@ def list_backups() -> list[BackupResponse]:
 
 @router.post(
     "",
-    response_model=BackupResponse,
+    response_model=JobResponse,
+    status_code=202,
     dependencies=[Depends(require_admin)],
 )
-def create_backup() -> BackupResponse:
+def create_backup(user_id: UUID = Depends(get_current_user_id)) -> JobResponse:
+    """Crée une sauvegarde en tâche de fond ; l'écran suit la tâche."""
+
     service = _service()
 
-    try:
-        backup = (
-            service.create_backup()
-        )
+    def work(_job: background.Job) -> dict:
+        try:
+            backup = service.create_backup()
+        except (FileNotFoundError, RuntimeError) as exc:
+            raise background.JobError(str(exc)) from exc
+        return _to_response(backup).model_dump(mode="json")
 
-    except (
-        FileNotFoundError,
-        RuntimeError,
-    ) as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=str(exc),
-        ) from exc
-
-    return _to_response(
-        backup
-    )
+    return job_response(background.start("backup", user_id, work))
 
 
 class BackupExportPayload(BaseModel):
@@ -459,9 +455,11 @@ def test_backup_export(payload: BackupExportPayload, db: Session = Depends(get_d
 
 @router.post(
     "/export",
+    response_model=JobResponse,
+    status_code=202,
     dependencies=[Depends(require_admin)],
 )
-def run_backup_export(db: Session = Depends(get_db)) -> dict:
+def run_backup_export(db: Session = Depends(get_db), user_id: UUID = Depends(get_current_user_id)) -> JobResponse:
     """Copie tout de suite la dernière sauvegarde vers la destination externe."""
 
     from opencoach.backup.export import BackupExportError, run_export
@@ -472,11 +470,18 @@ def run_backup_export(db: Session = Depends(get_db)) -> dict:
     backups = _service().list_backups()
     if not backups:
         raise HTTPException(status_code=409, detail="Aucune sauvegarde à copier : crée-en une d'abord.")
-    try:
-        result = run_export(backups[0].path, db)
-    except BackupExportError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-    return {"filename": result.filename, "directory": result.destination, "deleted": result.deleted}
+    factory = background.session_factory(db)
+    path = backups[0].path
+
+    def work(_job: background.Job) -> dict:
+        with factory() as session:
+            try:
+                result = run_export(path, session)
+            except BackupExportError as exc:
+                raise background.JobError(str(exc)) from exc
+        return {"filename": result.filename, "directory": result.destination, "deleted": result.deleted}
+
+    return job_response(background.start("backup_export", user_id, work))
 
 
 @router.get(

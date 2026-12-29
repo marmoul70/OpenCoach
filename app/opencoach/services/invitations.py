@@ -10,6 +10,7 @@ invitée.
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 import secrets
 import threading
@@ -35,6 +36,8 @@ _PER_DAY = 40
 _recent: dict[str, deque[float]] = {}
 _all_recent: deque[float] = deque()
 _lock = threading.Lock()
+
+logger = logging.getLogger(__name__)
 
 
 class InvitationError(ValueError):
@@ -120,25 +123,23 @@ def request_invitation(
 
 
 def _notify_admins(db: Session, name: str) -> None:
+    from opencoach.services import background
     from opencoach.services.notification_preferences import notification_enabled
-    from opencoach.services.push_notification import PushNotificationService
 
     admins = db.scalars(select(User.id).where(User.is_admin.is_(True), User.active.is_(True))).all()
     for admin_id in admins:
         if not notification_enabled(db, admin_id, REQUESTS_KIND):
             continue
-        try:
-            PushNotificationService(db).send_training_reminder(
-                user_id=admin_id,
-                title="Nouvelle demande d'invitation",
-                body=f"{name} aimerait rejoindre OpenCoach. Réponds depuis Administration → Invitations.",
-                url=ADMIN_URL,
-                kind=REQUESTS_KIND,
-                category="system",
-            )
-            db.commit()
-        except Exception:  # noqa: BLE001 - la demande reste enregistrée et visible dans la page
-            db.rollback()
+        # Envoi hors de la requête (page publique : réponse immédiate au visiteur).
+        background.notify_later(
+            db,
+            user_id=admin_id,
+            title="Nouvelle demande d'invitation",
+            body=f"{name} aimerait rejoindre OpenCoach. Réponds depuis Administration → Invitations.",
+            url=ADMIN_URL,
+            kind=REQUESTS_KIND,
+            category="system",
+        )
 
 
 def create_invitation(
@@ -177,11 +178,13 @@ def create_invitation(
         request.status, request.handled_at, request.handled_by = "invited", current, admin_id
     db.commit()
     link = f"{base_url.rstrip('/')}/invitation/{token}"
-    sent, error = _send_invitation_email(db, address, first, link)
+    sent, error = _send_invitation_email(db, address, first, link, admin_id=admin_id)
     return CreatedInvitation(invitation, link, sent, error)
 
 
-def _send_invitation_email(db: Session, email: str, first_name: str, link: str) -> tuple[bool, str | None]:
+def _send_invitation_email(
+    db: Session, email: str, first_name: str, link: str, *, admin_id: UUID | None = None
+) -> tuple[bool, str | None]:
     from opencoach.email_service import send_email
     from opencoach.services.mail_settings import MailNotConfiguredError, load_smtp_config
 
@@ -205,10 +208,31 @@ def _send_invitation_email(db: Session, email: str, first_name: str, link: str) 
         "ou les effacer à tout moment depuis ton profil.\n\n"
         "À bientôt sur les sentiers !"
     )
-    try:
-        send_email(config, recipient_email=email, subject="Ton invitation à OpenCoach", body=body)
-    except Exception:  # noqa: BLE001 - l'invitation reste valable, le lien se copie
-        return False, "L'e-mail n'est pas parti : copie le lien et envoie-le toi-même."
+    from opencoach.services import background
+
+    factory = background.session_factory(db)
+
+    def deliver() -> None:
+        # Hors de la requête : le serveur d'e-mails peut mettre 20 s à répondre.
+        try:
+            send_email(config, recipient_email=email, subject="Ton invitation à OpenCoach", body=body)
+        except Exception:  # noqa: BLE001 - l'invitation reste valable, l'admin est prévenu
+            logger.warning("E-mail d'invitation non parti.", exc_info=True)
+            if admin_id is None:
+                return
+            from opencoach.services.push_notification import PushNotificationService
+
+            with factory() as session:
+                PushNotificationService(session).send_training_reminder(
+                    user_id=admin_id,
+                    title="Invitation non envoyée",
+                    body=f"L'e-mail pour {email} n'est pas parti : renvoie un nouveau lien depuis Administration → Invitations.",
+                    url=ADMIN_URL,
+                    category="system",
+                )
+                session.commit()
+
+    background.run_later(deliver)
     return True, None
 
 

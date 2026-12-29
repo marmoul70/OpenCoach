@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.144.0',
+    date: '2026-12-29',
+    title: 'Une appli plus fluide',
+    items: [
+      'La page se dessine tout de suite pendant le chargement, et les pages principales s’ouvrent sans attendre.',
+      'Une page ouverte depuis le menu commence en haut, le retour te remet où tu étais ; exports et e-mails se préparent en arrière-plan.',
+    ],
+  },
+  {
     version: '1.143.4',
     date: '2026-12-29',
     title: 'Connexion mieux protégée',

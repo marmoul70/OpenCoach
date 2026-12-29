@@ -226,7 +226,8 @@ def test_api_reglage_du_nas(tmp_path, monkeypatch):
     kept = client.put("/api/backups/export/settings", json={**payload, "password": ""}).json()
     assert kept["settings"]["has_password"] is True
     copied = client.post("/api/backups/export")
-    assert copied.status_code == 200, copied.text
+    assert copied.status_code == 202, copied.text
+    assert copied.json()["status"] == "done"
     assert (nas / "OpenCoach" / "VM" / archive.name).exists()
     assert client.get("/api/backups/export").json()["last"]["status"] == "success"
 
@@ -251,14 +252,14 @@ def test_api_dossier_de_la_vm_et_ancienne_variable(tmp_path, monkeypatch):
     monkeypatch.setenv("OPENCOACH_BACKUP_EXPORT_DIR", str(nas))
     state = client.get("/api/backups/export").json()
     assert state["configured"] is True and state["source"] == "env" and state["directory"] == str(nas)
-    assert client.post("/api/backups/export").status_code == 200
+    assert client.post("/api/backups/export").json()["status"] == "done"
     assert os.path.exists(nas / archive.name)
 
     other = tmp_path / "autre"
     other.mkdir()
     saved = client.put("/api/backups/export/settings", json={"mode": "folder", "folder_path": str(other)}).json()
     assert saved["source"] == "settings" and saved["directory"] == str(other)  # le réglage passe avant le .env
-    assert client.post("/api/backups/export").json()["directory"] == str(other)
+    assert client.post("/api/backups/export").json()["result"]["directory"] == str(other)
 
 
 def test_adresse_et_partage_colles_depuis_le_nas():
@@ -297,7 +298,7 @@ def test_copie_de_la_nuit_chiffree(tmp_path, monkeypatch):
     assert PHRASE not in client.get("/api/backups/export").text
 
     copied = client.post("/api/backups/export")
-    assert copied.status_code == 200
+    assert copied.status_code == 202 and copied.json()["status"] == "done"
     names = sorted(path.name for path in nas.iterdir())
     assert names == [archive.name + ".enc"]
     assert decrypt_bytes((nas / names[0]).read_bytes(), PHRASE) == archive.read_bytes()

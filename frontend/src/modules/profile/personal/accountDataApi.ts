@@ -1,5 +1,7 @@
 /** Mes données : télécharger l'archive complète, supprimer mon compte. */
 
+import { downloadJobFile, runJob } from '../../../core/jobs/jobs'
+
 async function detailOf(response: Response, fallback: string): Promise<string> {
   try {
     const payload = await response.json() as { detail?: unknown }
@@ -17,17 +19,9 @@ export function exportFileName(disposition: string | null, today = new Date()): 
 }
 
 export async function downloadMyData(): Promise<void> {
-  const response = await fetch('/api/account/export', { credentials: 'same-origin' })
-  if (!response.ok) throw new Error(await detailOf(response, 'Export impossible pour le moment.'))
-  const blob = await response.blob()
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = exportFileName(response.headers.get('content-disposition'))
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  // Préparée en tâche de fond (une dizaine de secondes) : l'écran reste libre.
+  const job = await runJob('/api/account/export', 'Préparation de ton archive…', 'Export impossible pour le moment.')
+  await downloadJobFile(job, exportFileName(null))
 }
 
 export async function deleteMyAccount(pin: string): Promise<void> {

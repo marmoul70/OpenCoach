@@ -210,14 +210,34 @@ def test_api_recevoir_par_email(monkeypatch):
     app.dependency_overrides[get_current_athlete_profile_id] = lambda: uuid4()
     app.dependency_overrides[get_current_user_id] = lambda: user.id
     app.dependency_overrides[get_db] = FakeDb
+    import contextlib
+
+    from opencoach.services import background, mail_settings
+
+    configured = {"ok": True}
+
+    def smtp(db):
+        if not configured["ok"]:
+            raise MailNotConfiguredError("x")
+
+    monkeypatch.setattr(mail_settings, "load_smtp_config", smtp)
+    monkeypatch.setattr(background, "session_factory", lambda db: contextlib.nullcontext)
     monkeypatch.setattr(api, "send_souvenir", lambda db, **options: calls.append(options))
     client = TestClient(app)
-    assert client.post("/api/season-review/email?year=2025").status_code == 200
+    sent = client.post("/api/season-review/email?year=2025")
+    assert sent.status_code == 202 and sent.json()["status"] == "done"
+    assert sent.json()["result"]["message"] == "Envoyé à athlete@example.test."
     assert (calls[0]["recipient"], calls[0]["year"]) == ("athlete@example.test", 2025)
 
-    for error, status in ((MailNotConfiguredError("x"), 409), (service.NothingToShowError("Aucune sortie"), 404), (TimeoutError(), 422)):
+    configured["ok"] = False
+    assert client.post("/api/season-review/email").status_code == 409
+    configured["ok"] = True
+    for error, message in ((service.NothingToShowError("Aucune sortie"), "Aucune sortie"), (TimeoutError(), None)):
         def fail(db, *, raised=error, **options):
             raise raised
 
         monkeypatch.setattr(api, "send_souvenir", fail)
-        assert client.post("/api/season-review/email").status_code == status
+        job = client.post("/api/season-review/email").json()
+        assert job["status"] == "error" and job["message"]
+        if message:
+            assert job["message"] == message

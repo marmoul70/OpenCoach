@@ -311,6 +311,36 @@ body {
   animation: oc-loading-slide 1.1s ease-in-out infinite;
 }
 
+/* Squelettes de chargement (components/feedback/Skeletons.tsx) : un reflet qui passe. */
+.oc-skeleton {
+  background-color: var(--oc-surface-muted);
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: oc-skeleton-shine 1.4s ease-in-out infinite;
+}
+
+[data-theme="dark"] .oc-skeleton {
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.07) 50%, transparent 100%);
+}
+
+.oc-skeleton.oc-skeleton-night {
+  background-color: rgba(255, 255, 255, 0.09);
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.10) 50%, transparent 100%);
+}
+
+@keyframes oc-skeleton-shine {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-skeleton {
+    animation: none;
+    background-image: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .oc-loading-bar {
     animation: none;

@@ -18,6 +18,8 @@ import {
 import {
   OpenCoachLoadingScreen,
 } from '../../components/feedback/OpenCoachLoadingScreen'
+import { AppShellSkeleton } from '../../components/feedback/Skeletons'
+import { pageFromLocation } from '../../app/routes'
 
 import {
   checkSession,
@@ -164,8 +166,9 @@ export function AuthGate({
   if (
     state === 'loading'
   ) {
+    // Vérification de la session : la forme de l'appli apparaît déjà.
     return (
-      <OpenCoachLoadingScreen />
+      <AppShellSkeleton page={pageFromLocation(window.location)} />
     )
   }
 

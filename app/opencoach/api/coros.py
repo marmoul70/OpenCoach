@@ -1562,14 +1562,15 @@ def _ask_to_remove_old_copy(db: Session, athlete_profile_id: UUID, *, title: str
     """Notification : l'ancienne copie COROS est à supprimer à la main."""
     try:
         from opencoach.database.models import AthleteProfile
-        from opencoach.services.push_notification import PushNotificationService
+        from opencoach.services import background
 
         user_id = db.execute(
             select(AthleteProfile.user_id).where(AthleteProfile.id == athlete_profile_id)
         ).scalar_one_or_none()
         if user_id is None:
             return
-        PushNotificationService(db).send_training_reminder(
+        background.notify_later(
+            db,
             user_id=user_id,
             title="Supprime l'ancienne séance sur COROS",
             body=(

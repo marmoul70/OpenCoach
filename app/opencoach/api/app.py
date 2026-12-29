@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from opencoach.api.jobs import router as jobs_router
 from opencoach.api.budget import router as budget_router
 from opencoach.api.session_route import router as session_route_router
 from opencoach.api.session_shoe import router as session_shoe_router
@@ -202,6 +203,7 @@ def create_app() -> FastAPI:
     app.include_router(form_projection_router)
     app.include_router(absences_router)
     app.include_router(field_tests_router)
+    app.include_router(jobs_router)
 
     return app
 

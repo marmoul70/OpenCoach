@@ -52,6 +52,11 @@ bash ./scripts/maintenance/shellcheck.sh
 - « Quoi de neuf » : toute livraison visible par l'athlète ajoute une entrée en tête de `frontend/src/modules/whatsNew/releases.ts`
   (version, date, titre, deux lignes au plus, au « tu », sans détail technique ni administration).
 - Ne jamais committer `.env`, bases SQLite ou sauvegardes.
+- **Rien ne fait attendre l'écran** (demande de l'athlète, 2026-12-29) : tout ce qui peut bloquer l'interface passe en tâche de fond dans le moteur
+  (`services/background.py`) : e-mail, notification envoyée pendant une requête, export, sauvegarde, copie, fichier à préparer, calcul de plus
+  d'une seconde. `run_later` pour lancer et oublier, `start` pour une tâche que l'écran suit (`GET /api/jobs/{id}`, fichier par
+  `/api/jobs/{id}/file`, `core/jobs/` côté écran avec un message qui reste pendant l'attente) ; un import lu dans une route `async def`
+  passe par `run_in_threadpool`. Seuls restent directs les essais dont l'athlète attend le verdict (e-mail de test, test COROS).
 - Langue : code et commentaires en français, comme l'existant.
 - Interface : **pas de contenu qui se déplie dans la page (dropdown, accordéon, « voir plus »)**. Le détail s'ouvre dans un panneau latéral
   (`DetailRow` = ligne à toucher + panneau, `PagePanel` = panneau seul, `components/ui/DetailPanel.tsx`), formulaires d'ajout et de modification
@@ -2215,6 +2220,21 @@ bash ./scripts/maintenance/shellcheck.sh
    conversationnel (`build_training_context`, `history_summary`, `weekly_plan_context`, `list_between`, `send_to_all`…).
    Contrôlé sans suite : `pip-audit` et `npm audit` à 0, noms de fichiers des sauvegardes, XML (expat 2.9), échappement de la page
    publique, routes publiques, 140 routes de lecture (< 0,2 s à chaud, lentes à froid = appels COROS et météo).
+
+275. ✅ Tâches de fond, squelettes et navigation (version 1.144.0, demandes de l'athlète du 2026-12-29 : « la meilleure expérience user possible »).
+   **Tâches de fond** `services/background.py` (règle de travail « Rien ne fait attendre l'écran ») : `run_later` (lancer et oublier, échec dans le
+   journal) et `start` (tâche suivie, une seule par compte et par sorte, oubliée 1 h après, fichier effacé), `notify_later` (notification hors
+   requête), `session_factory(db)` (session sur le moteur de la requête), `INLINE` en test (`conftest.py`). Suivi `api/jobs.py` :
+   `GET /api/jobs/{id}`, `GET /api/jobs/{id}/file` (compte qui l'a lancée seulement). Passés en tâche : export de mes données
+   (`POST /api/account/export`, était GET), sauvegarde (`POST /api/backups`), copie NAS (`POST /api/backups/export`), e-mail du bilan
+   (`POST /api/season-review/email`, serveur d'e-mails vérifié avant) ; lancer et oublier : e-mail de bienvenue, e-mail d'invitation (admin
+   prévenu par notification s'il ne part pas), notifications des messages, des demandes d'invitation et de l'ancienne copie COROS. Écran :
+   `core/jobs/jobs.ts` (`runJob`, `downloadJobFile`), message « en cours » qui reste quel que soit l'écran (`JOB_EVENT` écouté par `ToastProvider`).
+   **Squelettes** `components/feedback/Skeletons.tsx` (`TodaySkeleton` à la place exacte des cartes d'Aujourd'hui, `PageSkeleton`,
+   `AppShellSkeleton` au démarrage avec menu, en-tête et onglets ; reflet `.oc-skeleton`, arrêté sous « réduire les animations ») à la place de
+   l'écran « OC » et de la barre fine (`PageLoadingIndicator` supprimé ; l'écran « OC » reste pour la création de compte). **Navigation**
+   (`core/navigation/scrollMemory.ts`) : page ouverte depuis le menu = en haut, retour arrière = même hauteur (essais 1,5 s le temps que le
+   contenu arrive) ; pages principales préchargées au repos (`prefetchMainPages` d'`App.tsx`, pas en mode économie de données).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

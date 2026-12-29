@@ -30,6 +30,7 @@ from opencoach.database.models.athlete_profile import (
 )
 from opencoach.database.models.user import User
 from opencoach.database.session import SessionLocal
+from opencoach.services import background
 from opencoach.authentication.user_credentials import (
     generate_username,
     hash_pin,
@@ -404,7 +405,9 @@ def register(
 
         db.commit()
 
-        send_welcome_email_safely(
+        # Hors de la requête : le serveur d'e-mails peut mettre 20 s à répondre.
+        background.run_later(
+            send_welcome_email_safely,
             recipient_email=email,
             first_name=(
                 payload.first_name

@@ -12,17 +12,18 @@ from datetime import datetime
 from pathlib import Path
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from opencoach.api.jobs import JobResponse, job_response
 from opencoach.authentication import COOKIE_NAME
 from opencoach.authentication.dependencies import get_current_user_id
 from opencoach.authentication.user_credentials import verify_user_pin
 from opencoach.database.models.user import User
 from opencoach.database.session import get_db
+from opencoach.services import background
 from opencoach.services.account_data import delete_account, export_account
 
 router = APIRouter(prefix="/api/account", tags=["account"])
@@ -37,25 +38,35 @@ def _cipher():
         return None
 
 
-@router.get("/export")
+@router.post("/export", response_model=JobResponse, status_code=202)
 def export_my_data(
-    background: BackgroundTasks,
     user_id: UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
-) -> FileResponse:
-    """Archive ZIP de toutes les données du compte (sans les secrets)."""
+) -> JobResponse:
+    """Prépare l'archive ZIP de toutes les données du compte (sans les secrets), en tâche de fond.
 
-    handle, name = tempfile.mkstemp(prefix="opencoach-export-", suffix=".zip")
-    os.close(handle)
-    path = Path(name)
-    try:
-        export_account(db, user_id, path, cipher=_cipher())
-    except Exception:
-        path.unlink(missing_ok=True)
-        raise
-    background.add_task(path.unlink, missing_ok=True)
-    day = datetime.now().strftime("%Y-%m-%d")
-    return FileResponse(path, media_type="application/zip", filename=f"opencoach-mes-donnees-{day}.zip")
+    L'écran suit la tâche puis télécharge le fichier (``/api/jobs/{id}/file``).
+    """
+
+    factory = background.session_factory(db)
+    cipher = _cipher()
+
+    def work(job: background.Job) -> dict:
+        handle, name = tempfile.mkstemp(prefix="opencoach-export-", suffix=".zip")
+        os.close(handle)
+        path = Path(name)
+        try:
+            with factory() as session:
+                export_account(session, user_id, path, cipher=cipher)
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+        job.file = path
+        job.media_type = "application/zip"
+        job.filename = f"opencoach-mes-donnees-{datetime.now().strftime('%Y-%m-%d')}.zip"
+        return {"size": path.stat().st_size}
+
+    return job_response(background.start("account_export", user_id, work))
 
 
 class DeleteMyAccountRequest(BaseModel):

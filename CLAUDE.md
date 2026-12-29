@@ -2236,6 +2236,15 @@ bash ./scripts/maintenance/shellcheck.sh
    (`core/navigation/scrollMemory.ts`) : page ouverte depuis le menu = en haut, retour arrière = même hauteur (essais 1,5 s le temps que le
    contenu arrive) ; pages principales préchargées au repos (`prefetchMainPages` d'`App.tsx`, pas en mode économie de données).
 
+276. ✅ Horaire de la course (version 1.145.0, demande de l'athlète : « ma course de février est de nuit, propose des essais de nuit ») :
+   `planning/race_timing.py` (règles pures, conseils seulement) : course de nuit = 45 min ou plus entre coucher et lever du soleil
+   (`dark_minutes`, tables approchées `sun_times` de `race_gear.py`), départ matinal avant 7 h 30, heures chaudes 11 h–15 h de mai à
+   septembre ; montré dès J-70 si l'heure de départ est donnée, essais de J-56 à J-10 (`try_window`) en citant les sorties longues prévues
+   (`long_endurance`), puis repos, sommeil et repas les derniers jours. Dans `GET /api/races/{id}/acclimatization` (`_timing_advice`, durée
+   du plan de course sinon l'objectif), carte « Chaleur, altitude et horaire » ; une sortie longue de la fenêtre d'une course de nuit affiche
+   « Un essai de nuit » (`_night_rehearsal` de `session_brief.py`, `RaceSummary.start_time`). Montre : une séance faite ou marquée non faite
+   encore sur la montre n'est plus une « ancienne copie » (`used` de `coaching/watch_calendar.compare`, faux message du 2026-12-29 à 20 h).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

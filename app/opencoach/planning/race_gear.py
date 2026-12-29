@@ -59,13 +59,20 @@ def _clock(value: str) -> time:
     return time(int(hours), int(minutes))
 
 
+def sun_times(day: date) -> tuple[time, time]:
+    """Lever et coucher du soleil approximatifs (France, heure locale) pour ce jour."""
+
+    return _clock(_SUNRISE[day.month]), _clock(_SUNSET[day.month])
+
+
 def runs_in_dark(race: RaceGearInput) -> bool:
     """Départ avant le lever ou arrivée estimée après le coucher du soleil."""
 
     start = datetime.combine(race.race_date, race.start_time or DEFAULT_START)
     end = start + timedelta(minutes=race.duration_minutes)
-    sunrise = datetime.combine(race.race_date, _clock(_SUNRISE[race.race_date.month]))
-    sunset = datetime.combine(race.race_date, _clock(_SUNSET[race.race_date.month]))
+    rise, set_ = sun_times(race.race_date)
+    sunrise = datetime.combine(race.race_date, rise)
+    sunset = datetime.combine(race.race_date, set_)
     return start < sunrise or end > sunset
 
 

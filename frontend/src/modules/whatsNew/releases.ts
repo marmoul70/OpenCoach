@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.145.0',
+    date: '2026-12-29',
+    title: 'Se préparer à l’horaire de sa course',
+    items: [
+      'Course de nuit, départ très tôt ou aux heures chaudes : le coach te dit quelles sorties longues faire à la même heure, et comment.',
+      'Ta montre n’annonce plus une « ancienne copie » pour une séance que tu as déjà faite dans la journée.',
+    ],
+  },
+  {
     version: '1.144.0',
     date: '2026-12-29',
     title: 'Une appli plus fluide',

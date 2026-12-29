@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, time
 
 from opencoach.coaching.recovery_heart_rate import RecoverySummary
 from opencoach.coaching.endurance import (
@@ -43,6 +43,7 @@ class RaceSummary:
     distance_km: float | None = None
     elevation_gain_m: float | None = None
     target_time_minutes: int | None = None
+    start_time: time | None = None
 
 
 @dataclass(frozen=True, slots=True)

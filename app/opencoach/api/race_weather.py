@@ -4,6 +4,7 @@ from datetime import date
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from opencoach.api.race_courses import load_race
@@ -119,6 +120,45 @@ def get_race_weather(
     }
 
 
+def _timing_advice(db: Session, *, athlete_profile_id: UUID, race, today: date):
+    """Nuit, départ matinal ou heures chaudes : essais à faire sur les sorties longues prévues."""
+
+    from opencoach.database.models import TrainingSession
+    from opencoach.planning.race_timing import SHOW_FROM_DAYS, LongRun, race_timing_advice, try_window
+
+    if race.start_time is None or (race.date - today).days > SHOW_FROM_DAYS:
+        return None
+    try:
+        plan = build_race_plan(race_plan_input(race, db=db, athlete_profile_id=athlete_profile_id), today=today)
+        duration = plan.recommended_time_minutes or race.target_time_minutes
+    except Exception:  # noqa: BLE001 - sans estimation, on prend l'objectif
+        duration = race.target_time_minutes
+    if not duration:
+        return None
+    first, last = try_window(race.date)
+    sessions = db.scalars(
+        select(TrainingSession).where(
+            TrainingSession.athlete_profile_id == athlete_profile_id,
+            TrainingSession.type == "long_endurance",
+            TrainingSession.status == "planned",
+            TrainingSession.date >= max(today, first),
+            TrainingSession.date <= last,
+        )
+    ).all()
+    gain = race.elevation_gain_m or 0.0
+    trail = str(race.race_type or "") in {"trail", "ultra"} or (
+        bool(race.distance_km) and gain / race.distance_km >= 10.0
+    )
+    return race_timing_advice(
+        race_date=race.date,
+        start_time=race.start_time,
+        duration_minutes=int(duration),
+        today=today,
+        long_runs=[LongRun(session.date, session.duration_minutes) for session in sessions],
+        trail=trail,
+    )
+
+
 @router.get("/{race_id}/acclimatization")
 def get_race_acclimatization(
     race_id: UUID,
@@ -126,7 +166,7 @@ def get_race_acclimatization(
     repository: SqlRaceRepository = Depends(get_race_repository),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Chaleur prévue (ou habituelle) et altitude du parcours : comment s'y préparer."""
+    """Chaleur prévue (ou habituelle), altitude du parcours et horaire de départ : comment s'y préparer."""
 
     from opencoach.planning.race_acclimatization import (
         SHOW_FROM_DAYS,
@@ -149,6 +189,10 @@ def get_race_acclimatization(
         found = altitude_acclimatization(max_altitude_m=altitude[0], share_above_mid=altitude[1])
         if found is not None:
             items.append(found)
+
+    timing = _timing_advice(db, athlete_profile_id=athlete_profile_id, race=race, today=today)
+    if timing is not None:
+        items.append(timing)
 
     # La chaleur ne se prépare que dans le dernier mois : pas d'appel météo avant.
     if days_until <= SHOW_FROM_DAYS:

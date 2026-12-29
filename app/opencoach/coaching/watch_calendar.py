@@ -73,7 +73,11 @@ def compare(
         if session.status == "planned" and session.workout_id and today <= session.day <= last
     ]
     gaps: list[WatchGap] = []
-    used: set[str] = set()
+    # Une séance faite (ou marquée non faite) reste la sienne sur la montre : jamais une « ancienne copie ».
+    used: set[str] = {
+        session.workout_id for session in sessions
+        if session.workout_id and session.status not in {"planned", "skipped"}
+    }
     for session in active:
         used.add(session.workout_id)
         entry = by_id.get(session.workout_id)

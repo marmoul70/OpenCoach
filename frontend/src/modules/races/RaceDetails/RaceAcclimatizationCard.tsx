@@ -1,18 +1,27 @@
 /**
- * S'habituer à la chaleur (dernier mois, météo prévue ou habituelle) ou à l'altitude du parcours.
+ * S'habituer à la chaleur (dernier mois, météo prévue ou habituelle), à l'altitude du parcours et à l'horaire
+ * de départ (nuit, départ matinal, heures chaudes : essais sur les sorties longues prévues).
  * Une ligne par sujet ; le « comment faire » s'ouvre dans un panneau. Rien n'est changé au programme.
  */
 
-import { ChevronRight, MountainSnow, ThermometerSun } from 'lucide-react'
+import { ChevronRight, Moon, MountainSnow, Sun, Sunrise, ThermometerSun, type LucideIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { fetchRaceAcclimatization, type RaceAcclimatizationItem } from '../raceMealsApi'
 
+const ICONS: Record<string, LucideIcon> = {
+  heat: ThermometerSun,
+  altitude: MountainSnow,
+  night: Moon,
+  early: Sunrise,
+  midday: Sun,
+}
+
 const STATUS: Record<string, string> = {
   upcoming: 'À venir',
   active: 'En cours',
-  late: 'Jour J',
+  late: 'Derniers jours',
 }
 
 export function RaceAcclimatizationCard({ raceId, raceName }: { raceId: string, raceName: string }) {
@@ -27,10 +36,10 @@ export function RaceAcclimatizationCard({ raceId, raceName }: { raceId: string, 
   if (!items.length) return null
 
   return (
-    <section aria-label="Chaleur et altitude" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2">
+    <section aria-label="Chaleur, altitude et horaire" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2">
       <ul className="divide-y divide-[var(--oc-border)]">
         {items.map(item => {
-          const Icon = item.kind === 'heat' ? ThermometerSun : MountainSnow
+          const Icon = ICONS[item.kind] ?? MountainSnow
           return (
             <li key={item.kind}>
               <button

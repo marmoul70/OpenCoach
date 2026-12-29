@@ -1,6 +1,6 @@
 /** Éditeur d'un parcours : carte, outils, profil, enregistrement et GPX. */
 
-import { ArrowLeft, Download, House, Redo2, Share2, Trash2, Undo2, Watch } from 'lucide-react'
+import { ArrowLeft, Download, Flag, House, Redo2, Share2, Trash2, Undo2, Watch } from 'lucide-react'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -16,11 +16,13 @@ import { useRaces } from '../races/raceStore'
 import { ElevationProfile } from './ElevationProfile'
 import { LayerSelect } from './LayerSelect'
 import { PlaceSearch } from './PlaceSearch'
-import { deleteRoute, fetchGpx, saveRoute, type Position, type RouteDraft, type SavedRoute } from './routeApi'
+import { deleteRoute, fetchGpx, saveRoute, type Position, type RouteDraft, type RouteWaypoint, type SavedRoute } from './routeApi'
 import { RouteMap } from './RouteMap'
 import { joinLegs } from './routeGeometry'
 import { RouteSharePanel } from './share/RouteSharePanel'
 import { useRouteEditor } from './useRouteEditor'
+import { WaypointPanel } from './waypoints/WaypointPanel'
+import { nextWaypointName, snapToTrack } from './waypoints/waypointRules'
 
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4'
@@ -50,12 +52,16 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
   const [asking, setAsking] = useState<'leave' | 'delete' | null>(null)
   const [raceId, setRaceId] = useState('')
   const [sharing, setSharing] = useState<string | null>(null)
+  const [waypoints, setWaypoints] = useState<RouteWaypoint[]>(() => initial?.waypoints ?? [])
+  const [placing, setPlacing] = useState(false)
+  const [editing, setEditing] = useState<number | null>(null)
   // Dernier état enregistré ; un GPX importé n'est pas encore enregistré.
-  const [saved, setSaved] = useState(() => (routeId ? { state: editor.present, name } : null))
+  const [saved, setSaved] = useState(() => (routeId ? { state: editor.present, name, waypoints } : null))
 
-  const waypoints = initial?.waypoints ?? []
   const count = editor.anchors.length
-  const dirty = saved ? saved.state !== editor.present || saved.name !== name : count > 0
+  const dirty = saved
+    ? saved.state !== editor.present || saved.name !== name || saved.waypoints !== waypoints
+    : count > 0
   const homePlace = useHomePlace()
   const coros = useSendRouteToCoros(async () => sendPlannedRouteToCoros(await persist()))
   const house: Position | null = homePlace ? [homePlace.latitude, homePlace.longitude] : null
@@ -90,7 +96,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
     const label = name.trim() || `Parcours de ${number(editor.stats.distanceKm, 1)} km`
     const route = await saveRoute(routeId, { name: label, waypoints, ...editor.content })
     setName(route.name)
-    setSaved({ state, name: route.name })
+    setSaved({ state, name: route.name, waypoints })
     onSaved(route)
     return route.id
   }
@@ -177,6 +183,16 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
                 setSelected(null)
               }}
               onSelect={setSelected}
+              placing={placing}
+              onAddWaypoint={position => {
+                const track = editor.drawn.flatMap(leg => leg.points)
+                const [latitude, longitude] = snapToTrack(position, track)
+                const next = [...waypoints, { name: nextWaypointName(waypoints), latitude, longitude }]
+                setWaypoints(next)
+                setPlacing(false)
+                setEditing(next.length - 1)
+              }}
+              onPickWaypoint={index => { setPlacing(false); setEditing(index) }}
             />
             <div className="absolute left-2 top-2 z-[500] flex gap-1.5">
               <button type="button" className={`${TOOL} shadow-md`} aria-label="Annuler" title="Annuler" disabled={!editor.canUndo} onClick={() => { setSelected(null); editor.undo() }}><Undo2 className="h-4 w-4" aria-hidden="true" /></button>
@@ -196,7 +212,23 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
                   <House className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
+              <button
+                type="button"
+                className={`${TOOL} shadow-md ${placing ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)]' : ''}`}
+                aria-label="Poser un repère"
+                aria-pressed={placing}
+                title="Poser un repère"
+                disabled={count < 2}
+                onClick={() => { setSelected(null); setPlacing(value => !value) }}
+              >
+                <Flag className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
+            {placing && (
+              <p role="status" className="absolute bottom-11 left-2 right-14 z-[500] rounded-[12px] bg-[var(--oc-surface)] p-2 px-3 text-[14px] text-[var(--oc-text)] shadow-lg sm:right-auto sm:w-[340px]">
+                Touche le tracé à l’endroit du repère : ta montre te préviendra à son approche.
+              </p>
+            )}
             <LayerSelect />
             {selected !== null && selected < count && (
               <div className="absolute bottom-11 left-2 right-14 z-[500] flex items-center justify-between gap-2 rounded-[12px] bg-[var(--oc-surface)] p-2 pl-3 text-[14px] text-[var(--oc-text)] shadow-lg sm:right-auto sm:w-[340px]">
@@ -248,6 +280,30 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
             </div>
           </section>
 
+          <section className={CARD} aria-label="Repères">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Repères</h2>
+              <button type="button" className={TOOL} disabled={count < 2} aria-pressed={placing} onClick={() => { setSelected(null); setPlacing(value => !value) }}>
+                <Flag className="h-4 w-4" aria-hidden="true" />{placing ? 'Touche le tracé' : 'Poser un repère'}
+              </button>
+            </div>
+            {waypoints.length === 0
+              ? <p className="mt-2 text-[13px] leading-5 text-[var(--oc-muted)]">Un repère (début de côte, ravito, demi-tour…) devient un point de passage sur ta montre COROS : elle te prévient à son approche.</p>
+              : (
+                <ul className="mt-2 divide-y divide-[var(--oc-border)]">
+                  {waypoints.map((waypoint, index) => (
+                    <li key={`${waypoint.latitude},${waypoint.longitude},${index}`}>
+                      <button type="button" onClick={() => setEditing(index)} className="flex min-h-11 w-full items-center gap-2 text-left text-[14px] font-semibold text-[var(--oc-text)]">
+                        <span className="h-3 w-3 shrink-0 rounded-full bg-[#f07b2b]" aria-hidden="true" />
+                        <span className="min-w-0 flex-1 truncate">{waypoint.name}</span>
+                        <span className="text-[13px] font-normal text-[var(--oc-muted)]">Modifier</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+          </section>
+
           <section className={CARD} aria-label="Utiliser le parcours">
             <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Utiliser</h2>
             <div className="mt-3 flex gap-2">
@@ -289,6 +345,21 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
       <ConfirmDialog open={asking === 'delete'} title="Supprimer ce parcours ?" confirmLabel="Supprimer" tone="danger" busy={saving} onConfirm={() => void remove()} onCancel={() => setAsking(null)}>
         Cette suppression est définitive. Une course qui utilise ce parcours garde son GPX.
       </ConfirmDialog>
+      {editing !== null && waypoints[editing] && (
+        <WaypointPanel
+          key={editing}
+          waypoint={waypoints[editing]}
+          onSave={label => {
+            setWaypoints(current => current.map((item, index) => (index === editing ? { ...item, name: label } : item)))
+            setEditing(null)
+          }}
+          onDelete={() => {
+            setWaypoints(current => current.filter((_, index) => index !== editing))
+            setEditing(null)
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
       {sharing && (
         <RouteSharePanel
           routeId={sharing}

@@ -2189,6 +2189,13 @@ bash ./scripts/maintenance/shellcheck.sh
    COROS refuse le fichier est notée en information, sans arrêter les autres ni alerter le Journal ; le résumé se corrige à la synchro suivante.
    1.142.3 : tuiles de la page du coach (`signals.ts`) alignées sur Aujourd'hui : « Fraîcheur » (plus « Fatigue récente ») arrondie, seuil −10, score de sommeil en %.
 
+273. ✅ Repères sur un parcours (version 1.143.0, demande de l'athlète : « une alerte sur ma montre au début de la côte »). **Vérifié le 2026-12-29**
+   par un parcours d'essai envoyé à COROS puis relu (`queryRoutes` + `routeId`) : un `<wpt>` du GPX est gardé et converti en point de passage COROS
+   (`coros_type`, `coros_flag`), la montre prévient à l'approche. `build_gpx` écrivait déjà `planned_routes.waypoints`. « Faire ma séance ici » et
+   « M'y emmener » posent « Début côte » / « Haut côte » (« Début descente » / « Bas descente ») : `slope_waypoints` de `services/slope_finder.py`.
+   Éditeur : drapeau « Poser un repère » sur la carte et carte « Repères » (`navigation/waypoints/` : `snapToTrack` à 60 m du tracé, noms proposés
+   de 30 caractères au plus, `WaypointPanel` pour renommer ou supprimer), noms affichés en permanence sur la carte (`.oc-route-waypoint-label`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

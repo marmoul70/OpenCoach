@@ -435,6 +435,22 @@ body {
   outline: 3px solid #f07b2b;
 }
 
+/* Nom d'un repère du parcours, toujours affiché au-dessus de son point orange. */
+.oc-route-map .oc-route-waypoint-label {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #f07b2b;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.oc-route-map .oc-route-waypoint-label::before {
+  border-top-color: #f07b2b;
+}
+
 /* Filigrane de la carte principale de chaque page (CardWatermark) :
    dessiné sous le contenu, au-dessus du fond de la carte, et effacé vers
    la gauche pour laisser le texte lisible. */

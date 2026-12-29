@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.143.0',
+    date: '2026-12-29',
+    title: 'Ta montre te prévient au pied de la côte',
+    items: [
+      'Pose des repères sur un parcours (début de côte, ravito, demi-tour) : ta montre COROS te prévient à leur approche.',
+      'Une séance préparée sur une côte a déjà « Début côte » et « Haut côte ».',
+    ],
+  },
+  {
     version: '1.142.3',
     date: '2026-12-29',
     title: 'La fraîcheur, partout pareille',

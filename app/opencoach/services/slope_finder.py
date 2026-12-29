@@ -479,7 +479,10 @@ def session_workout(
         legs.append({"mode": mode, "points": [list(point) for point in leg]})
     anchors[-1] = list(start)
     return {
-        "draft": {"name": name, "anchors": anchors, "legs": legs, "waypoints": []},
+        "draft": {
+            "name": name, "anchors": anchors, "legs": legs,
+            "waypoints": slope_waypoints(foot, turn, downhill=session.type in rules.DOWNHILL_TYPES),
+        },
         "plan": {
             "repetitions": plan.repetitions,
             "rep_m": plan.rep_m,
@@ -550,6 +553,22 @@ def extend_warmup(db: Session, athlete_profile_id: UUID, session_id: UUID, minut
     return row
 
 
+def slope_waypoints(
+    start: rules.Position, end: rules.Position, *, downhill: bool = False,
+) -> list[dict[str, Any]]:
+    """Repères du début et de la fin de l'effort, gardés par COROS dans le parcours.
+
+    La montre prévient à l'approche d'un repère : l'athlète sait où lancer sa
+    répétition. Noms courts, lisibles sur l'écran de la montre.
+    """
+
+    names = ("Début descente", "Bas descente") if downhill else ("Début côte", "Haut côte")
+    return [
+        {"name": names[0], "latitude": round(start[0], 6), "longitude": round(start[1], 6)},
+        {"name": names[1], "latitude": round(end[0], 6), "longitude": round(end[1], 6)},
+    ]
+
+
 def route_draft(start: rules.Position, points: list[rules.Point], name: str) -> dict[str, Any]:
     """Parcours prêt à ouvrir dans l'éditeur : départ → pied de la pente → haut.
 
@@ -565,5 +584,5 @@ def route_draft(start: rules.Position, points: list[rules.Point], name: str) -> 
             {"mode": mode, "points": approach},
             {"mode": "import", "points": [list(point) for point in points]},
         ],
-        "waypoints": [],
+        "waypoints": slope_waypoints(foot, (points[-1][0], points[-1][1])),
     }

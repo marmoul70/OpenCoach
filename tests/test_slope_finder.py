@@ -135,6 +135,11 @@ def test_m_y_emmener_depart_pied_puis_sommet(monkeypatch):
     assert draft["anchors"][1] == [climb[0][0], climb[0][1]]
     assert draft["anchors"][2] == [climb[-1][0], climb[-1][1]]
     assert [leg["mode"] for leg in draft["legs"]] == ["trail", "import"]
+    # Repères du pied et du haut, gardés par COROS (la montre prévient à l'approche).
+    assert [(w["name"], w["latitude"], w["longitude"]) for w in draft["waypoints"]] == [
+        ("Début côte", round(climb[0][0], 6), round(climb[0][1], 6)),
+        ("Haut côte", round(climb[-1][0], 6), round(climb[-1][1], 6)),
+    ]
 
 
 def test_m_y_emmener_sans_itineraire_ligne_droite(monkeypatch):
@@ -218,6 +223,10 @@ def test_parcours_complet_part_et_revient_au_lieu_choisi(monkeypatch):
     assert draft["anchors"][0] == list(start) and draft["anchors"][-1] == list(start)
     assert len(draft["legs"]) == len(draft["anchors"]) - 1 == 2 + 2 * 2
     assert plan["after_seconds"] == 31 * 60
+    # Repère au début de l'effort (pied) et au bout de la répétition.
+    assert [w["name"] for w in draft["waypoints"]] == ["Début côte", "Haut côte"]
+    foot = _track([(8, 600)])[0]
+    assert (draft["waypoints"][0]["latitude"], draft["waypoints"][0]["longitude"]) == (round(foot[0], 6), round(foot[1], 6))
     assert service.session_workout(None, None, SimpleNamespace(type="threshold"), start, _track([(8, 600)]), "x") is None
 
 

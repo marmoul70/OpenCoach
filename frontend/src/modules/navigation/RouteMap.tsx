@@ -24,6 +24,10 @@ interface Props {
   onInsert: (leg: number, position: Position) => void
   onMove: (index: number, position: Position) => void
   onSelect: (index: number | null) => void
+  /** Mode « Poser un repère » : toucher la carte pose un repère au lieu d'un point du tracé. */
+  placing?: boolean
+  onAddWaypoint?: (position: Position) => void
+  onPickWaypoint?: (index: number) => void
 }
 
 /** Carte de l'éditeur : toucher ajoute un point, le tracé se coupe, les points se déplacent. */
@@ -48,7 +52,8 @@ export function RouteMap(props: Props) {
     if (drawn.length > 1) instance.fitBounds(L.latLngBounds(drawn), { padding: [32, 32] })
     else instance.setView(initial.start ?? FRANCE, initial.start ? 13 : 6)
     instance.on('click', event => {
-      if (latest.current.selected !== null) latest.current.onSelect(null)
+      if (latest.current.placing && latest.current.onAddWaypoint) latest.current.onAddWaypoint([event.latlng.lat, event.latlng.lng])
+      else if (latest.current.selected !== null) latest.current.onSelect(null)
       else latest.current.onAdd([event.latlng.lat, event.latlng.lng])
     })
     track.current = L.layerGroup().addTo(instance)
@@ -83,10 +88,15 @@ export function RouteMap(props: Props) {
       // Trait invisible et large : facile à toucher du doigt.
       L.polyline(positions, { weight: 22, opacity: 0, bubblingMouseEvents: false }).on('click', onClick).addTo(group)
     })
-    for (const waypoint of waypoints) {
-      L.circleMarker([waypoint.latitude, waypoint.longitude], { radius: 6, color: '#ffffff', weight: 2, fillColor: '#f07b2b', fillOpacity: 1 })
-        .bindTooltip(waypoint.name).addTo(group)
-    }
+    waypoints.forEach((waypoint, index) => {
+      L.circleMarker([waypoint.latitude, waypoint.longitude], { radius: 8, color: '#ffffff', weight: 2, fillColor: '#f07b2b', fillOpacity: 1, bubblingMouseEvents: false })
+        .bindTooltip(waypoint.name, { permanent: true, direction: 'top', offset: [0, -8], className: 'oc-route-waypoint-label' })
+        .on('click', event => {
+          L.DomEvent.stop(event)
+          latest.current.onPickWaypoint?.(index)
+        })
+        .addTo(group)
+    })
   }, [legs, waypoints])
 
   useEffect(() => {
@@ -134,5 +144,5 @@ export function RouteMap(props: Props) {
       : null
   }, [cursor])
 
-  return <div ref={container} className="oc-route-map h-full w-full" role="application" aria-label="Carte du parcours" />
+  return <div ref={container} className={`oc-route-map h-full w-full${props.placing ? ' cursor-crosshair' : ''}`} role="application" aria-label="Carte du parcours" />
 }

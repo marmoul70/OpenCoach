@@ -258,6 +258,40 @@ def get_totals(
     )
 
 
+@router.get("/climb-efficiency")
+def get_climb_efficiency(
+    athlete_profile_id: UUID = Depends(
+        get_current_athlete_profile_id,
+    ),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Ta montée : vitesse de montée prévue selon la pente et le cœur, et son évolution."""
+
+    from opencoach.services.climb_efficiency import load_climb_efficiency
+
+    result = load_climb_efficiency(db, athlete_profile_id=athlete_profile_id)
+    if result is None:
+        return {"available": False}
+    return {
+        "available": True,
+        "outings": result.outings,
+        "segments": result.segments,
+        "forecasts": [
+            {
+                "grade_percent": item.grade_percent,
+                "zone": item.zone,
+                "heart_rate": item.heart_rate,
+                "vertical_m_per_hour": item.vertical_m_per_hour,
+            }
+            for item in result.forecasts
+        ],
+        "trend": result.trend,
+        "change_percent": result.change_percent,
+        "recent_outings": result.recent_outings,
+        "message": result.message,
+    }
+
+
 @router.get(
     "/regularity",
     response_model=RegularityResponse,

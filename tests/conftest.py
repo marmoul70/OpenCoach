@@ -121,6 +121,7 @@ def clear_activity_preview_cache():
     from opencoach.services.activity_previews import clear_preview_cache
     from opencoach.services.best_efforts import clear_best_efforts_cache
     from opencoach.services.climb_profile import clear_climb_profile_cache
+    from opencoach.services.climb_efficiency import clear_climb_efficiency_cache
     from opencoach.services.personal_heatmap import clear_personal_heatmap_cache
     from opencoach.services.watch_details import clear_watch_cache
     from opencoach.services.coros_records import clear_coros_records_cache
@@ -134,6 +135,7 @@ def clear_activity_preview_cache():
     clear_preview_cache()
     clear_best_efforts_cache()
     clear_climb_profile_cache()
+    clear_climb_efficiency_cache()
     clear_personal_heatmap_cache()
     clear_watch_cache()
     clear_coros_records_cache()
@@ -147,6 +149,7 @@ def clear_activity_preview_cache():
     clear_preview_cache()
     clear_best_efforts_cache()
     clear_climb_profile_cache()
+    clear_climb_efficiency_cache()
     clear_personal_heatmap_cache()
 
 

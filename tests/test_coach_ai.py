@@ -344,6 +344,11 @@ FAKE_TOKEN = "sk-ant-oat01-" + "Ab3_x-" * 15
 SETUP_TOKEN_SCRIPT = r'''
 import sys
 assert sys.argv[1:] == ["setup-token"], sys.argv
+# Comme le vrai : terminal en mode brut AVANT d'afficher le lien. Sinon, sur une machine
+# chargée, le code et Entrée envoyés juste après le lien arrivaient en mode ligne, ensemble,
+# et le faux attendait sans fin (test instable).
+import os, time, tty
+tty.setraw(0)
 out = sys.stdout
 url = "https://claude.ai/oauth/authorize?FAUXLIEN123"
 out.write("\x1b[1mWelcome\x1b[1Cto\x1b[1CClaude\x1b[1CCode\x1b[0m\r\n")
@@ -351,10 +356,7 @@ out.write("Browser didn't open? Use the url below\r\n")
 out.write("\x1b]8;id=1;" + url + "\x1b\\" + url + "\x1b]8;;\x1b\\\r\n")
 out.write("Paste\x1b[1Ccode\x1b[1Chere\x1b[1Cif\x1b[1Cprompted\r\n> ")
 out.flush()
-# Comme le vrai : terminal en mode brut ; un code arrivé avec Entrée est un collage,
-# Entrée y reste comme du texte et la commande attend toujours.
-import os, time, tty
-tty.setraw(0)
+# Un code arrivé avec Entrée est un collage : Entrée y reste comme du texte et la commande attend toujours.
 typed = b""
 while True:
     chunk = os.read(0, 4096)

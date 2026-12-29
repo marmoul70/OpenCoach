@@ -1,4 +1,5 @@
 import { EnduranceCard } from './Endurance/EnduranceCard'
+import { ClimbEfficiencyCard } from './ClimbEfficiency/ClimbEfficiencyCard'
 import { RecoveryHeartRateCard } from './RecoveryHeartRate/RecoveryHeartRateCard'
 import { TimesGroup } from './TimesGroup'
 import { HealthJumpBar } from './HealthJumpBar'
@@ -336,6 +337,8 @@ export function HealthPage({
             <LoadMonitoringCard key={`rythme-${refreshKey}`} />
 
             <EnduranceCard key={`endurance-${refreshKey}`} />
+
+            <ClimbEfficiencyCard key={`montee-${refreshKey}`} />
 
             <RecoveryHeartRateCard key={`recuperation-${refreshKey}`} />
 

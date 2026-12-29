@@ -22,7 +22,7 @@ export type Guide = {
 export type GuideKey =
   | 'readiness' | 'hrv' | 'resting_hr' | 'sleep' | 'stress' | 'ctl' | 'atl' | 'form'
   | 'load_ratio' | 'form_projection' | 'endurance' | 'recovery_hr' | 'feeling_load'
-  | 'device_fitness' | 'trends' | 'predictions'
+  | 'device_fitness' | 'trends' | 'predictions' | 'climb'
 
 export const GUIDES: Record<GuideKey, Guide> = {
   readiness: {
@@ -155,6 +155,17 @@ export const GUIDES: Record<GuideKey, Guide> = {
     good: ['Sous 5 % : très bonne tenue.', 'Qui baisse au fil des semaines de sorties longues.'],
     watch: ['Au-dessus de 10 % de façon régulière : l’endurance de fond est à travailler.'],
     todo: ['Sorties longues vraiment faciles, bien hydraté et bien alimenté : c’est ce qui fait baisser la dérive.'],
+  },
+  climb: {
+    title: 'Ta montée',
+    what: 'La vitesse à laquelle tu prends du dénivelé (mètres par heure) selon la pente et ton cœur, apprise sur tes montées des 12 derniers mois.',
+    read: [
+      'Le tableau dit à quelle vitesse tu montes une pente de 5, 8 ou 12 % au haut de tes zones 2, 3 et 4 : un repère pour régler une côte ou une course.',
+      'L’évolution compare tes montées des 6 dernières semaines à celles d’avant, à pente et cœur égaux. Une sortie varie d’environ 5 % d’une fois à l’autre : il en faut au moins 3 récentes.',
+    ],
+    good: ['Monter plus vite au même cœur : tu progresses en côte.'],
+    watch: ['Monter moins vite au même cœur plusieurs semaines de suite : fatigue, chaleur ou manque de côtes.', 'La température compte : au chaud, le cœur monte plus pour le même effort.'],
+    todo: ['Des séances de côte et des sorties vallonnées régulières font progresser ; à ton terrain plat, des escaliers ou un tapis incliné aident aussi.'],
   },
   recovery_hr: {
     title: 'Récupération après l’effort',

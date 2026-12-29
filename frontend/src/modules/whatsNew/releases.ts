@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.146.0',
+    date: '2026-12-29',
+    title: 'Ta vitesse en montée',
+    items: [
+      'Nouvelle carte « Ta montée » dans Forme : à quelle vitesse tu prends du dénivelé selon la pente et ton cœur.',
+      'Elle dit aussi si tu montes plus vite qu’avant à cœur égal, dès 3 sorties vallonnées récentes.',
+    ],
+  },
+  {
     version: '1.145.2',
     date: '2026-12-29',
     title: 'Des messages plus justes',

@@ -508,6 +508,15 @@ export const TRAINING_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Poser un repère (alerte sur la montre)',
+        steps: [
+          'Dans l’éditeur, touche le drapeau sur la carte (ou « Poser un repère » dans la carte « Repères »), puis touche le tracé à l’endroit voulu : le repère se pose sur le tracé le plus proche.',
+          'Donne-lui un nom court (« Début côte », « Ravito », « Demi-tour »…), il doit tenir sur l’écran de la montre. Touche un repère pour le renommer ou le supprimer.',
+          'Enregistre puis envoie le parcours sur ta montre : COROS en fait un point de passage et la montre te prévient à son approche.',
+          'Une séance sur une côte préparée avec « Faire ma séance ici » a déjà ses repères : « Début côte » au pied et « Haut côte » au bout de la répétition (« Début descente » et « Bas descente » pour une descente).',
+        ],
+      },
+      {
         title: 'Partager un parcours',
         steps: [
           'Ouvre le parcours et touche « Partager le parcours ».',
@@ -529,6 +538,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
     see: [
       ['Chemins, Route, Tout droit', 'La façon de relier deux points : par les sentiers, par la route, ou en ligne droite.'],
       ['Fermer la boucle, Aller-retour, Inverser le sens', 'Pour finir le parcours en une touche.'],
+      ['Repères', 'Les points nommés du parcours (point orange). Envoyés à COROS, ils deviennent des points de passage : la montre prévient à leur approche.'],
       ['% de route, % de chemins', 'La part goudronnée et non goudronnée de la boucle.'],
       ['Parcours d’une course', 'Utilise ce tracé à la place du GPX d’une de tes courses.'],
       ['Partager le parcours', 'Image de la carte et lien vers le GPX, à envoyer par message ou par e-mail.'],

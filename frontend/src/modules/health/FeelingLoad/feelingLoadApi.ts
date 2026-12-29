@@ -8,6 +8,8 @@ export interface FeelingLoadDay {
 export interface FeelingLoad {
   days: FeelingLoadDay[]
   insight: string | null
+  /** Énergie ou bien-être en baisse : remarque en orange. */
+  attention?: boolean
 }
 
 /** Charge et notes du check-in jour par jour (8 semaines par défaut). */

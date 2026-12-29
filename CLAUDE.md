@@ -2176,6 +2176,8 @@ bash ./scripts/maintenance/shellcheck.sh
    charge, FC de récupération (`trend = slower`), endurance (`attention` de `/api/training-stats/endurance` : fragile ou en baisse),
    horaires irréguliers, remarque sur la nuit, forme au jour J (`tired` ou `too_fresh`), récupération de la montre sous 50 %, verdicts du
    débrief. **Tout nouvel indicateur avec une plage passe par `indicatorTone.ts`.**
+   1.142.1 (audit) : « Ressenti et charge » en orange si énergie ou bien-être baissent (`attention`, `feeling_load_attention`), forme au jour J en
+   orange dès que le verdict n'est pas `good` (`fresh` = fraîcheur un peu juste, sous +5), `recoveryTone` (inutilisé) retiré.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -56,6 +56,12 @@ def _load_rise(days: list[FeelingLoadDay]) -> float | None:
     return ratio - 1 if ratio >= LOAD_RISE else None
 
 
+def feeling_load_attention(days: list[FeelingLoadDay]) -> bool:
+    """Énergie ou bien-être en baisse face à l'habitude : la remarque est à surveiller (orange)."""
+
+    return bool(_drop(days, "energy") or _drop(days, "wellness"))
+
+
 def feeling_load_insight(days: list[FeelingLoadDay]) -> str | None:
     """Remarque du coach sur le ressenti et la charge (``days`` du plus ancien au plus récent)."""
 

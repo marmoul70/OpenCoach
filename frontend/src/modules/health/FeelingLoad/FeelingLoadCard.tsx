@@ -13,6 +13,7 @@ import { TrendChart } from '../LongTermTrends/TrendChart'
 import { fetchFeelingLoad, type FeelingLoad } from './feelingLoadApi'
 import { dayTitle } from './dayTitle'
 import { RatingStrips } from './RatingStrips'
+import { noteBox } from '../../../components/ui/indicatorTone'
 
 const LOAD_COLOR = 'var(--oc-neutral-mark)'
 export function FeelingLoadCard() {
@@ -39,8 +40,8 @@ export function FeelingLoadCard() {
       <p className="text-[13px] text-[var(--oc-muted)]">Les 8 dernières semaines, jour par jour.</p>
 
       {data.insight ? (
-        <p className="mt-3 flex items-start gap-2 rounded-[14px] bg-[var(--oc-accent-soft)] px-3 py-2.5 text-[14px] text-[var(--oc-text)]">
-          <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+        <p className={`mt-3 flex items-start gap-2 rounded-[14px] px-3 py-2.5 text-[14px] text-[var(--oc-text)] ${noteBox(Boolean(data.attention)).box}`}>
+          <MessageCircle className={`mt-0.5 h-4 w-4 shrink-0 ${noteBox(Boolean(data.attention)).icon}`} aria-hidden="true" />
           {data.insight}
         </p>
       ) : answers < 3 ? (

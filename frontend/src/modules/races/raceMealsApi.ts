@@ -66,7 +66,7 @@ export async function fetchRaceSleep(raceId: string): Promise<RaceSleep> {
 }
 
 export interface RaceAcclimatizationItem {
-  kind: 'heat' | 'altitude'
+  kind: 'heat' | 'altitude' | 'night' | 'early' | 'midday'
   level: 'warm' | 'hot' | 'high' | 'very_high'
   title: string
   summary: string

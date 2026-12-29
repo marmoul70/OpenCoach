@@ -18,6 +18,7 @@ from opencoach.coaching.personal_advice import (
     UPHILL_TYPES,
     AthleteAdviceContext,
     PersonalAdvice,
+    RaceSummary,
     StockedProduct,
     climb_length_m,
     fuel_needs,
@@ -436,6 +437,23 @@ def _terrain_tile(session, context, advice, guidance) -> BriefTile | None:
     return None
 
 
+def _night_rehearsal(session: TrainingSession, race: RaceSummary) -> tuple[str, str] | None:
+    """Sortie longue dans la fenêtre d'essai d'une course de nuit : la faire en partie de nuit."""
+
+    from opencoach.planning.race_timing import night_session_note
+
+    duration = race.target_time_minutes or round(((race.distance_km or 0) + (race.elevation_gain_m or 0) / 100) * 6)
+    if not duration:
+        return None
+    return night_session_note(
+        race_name=race.name,
+        race_date=race.date,
+        start_time=race.start_time,
+        duration_minutes=duration,
+        session_date=session.date,
+    )
+
+
 def build_session_brief(
     session: TrainingSession,
     guidance: SessionGuidance,
@@ -449,6 +467,10 @@ def build_session_brief(
     title, detail = _KEY_ADVICE.get(session.type, (None, None))
     if alert is not None:
         title, detail = alert.title, alert.message
+    elif session.type == "long_endurance" and context.next_race is not None:
+        night = _night_rehearsal(session, context.next_race)
+        if night is not None:
+            title, detail = night
 
     if session.type in NON_RUNNING_TYPES:
         return SessionBrief(key_title=title, key_detail=detail, key_alert=alert is not None)

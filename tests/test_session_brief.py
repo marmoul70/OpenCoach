@@ -181,3 +181,19 @@ def test_long_run_blocks_are_said_under_the_target():
     step = SessionGuidanceStep(title="Endurance longue", description=f"Effort. {form}", duration_minutes=90)
     assert split_long_run_finish(item, (step,)) == (step,)
     assert step_cue(item, step, "main") == form.rstrip(".")
+
+
+def test_long_run_before_a_night_race_suggests_a_night_try():
+    from datetime import time
+
+    from opencoach.coaching.personal_advice import RaceSummary
+
+    night = RaceSummary(
+        name="Course A", date=date(2026, 2, 21), priority="training", distance_km=42.0,
+        elevation_gain_m=1300.0, target_time_minutes=360, start_time=time(19, 30),
+    )
+    result = brief(session("long_endurance", 140), AthleteAdviceContext(next_race=night))
+    assert result.key_title == "Un essai de nuit"
+    assert "Course A part à 19 h 30" in result.key_detail
+    day = replace(night, start_time=time(8, 0))
+    assert brief(session("long_endurance", 140), AthleteAdviceContext(next_race=day)).key_title != "Un essai de nuit"

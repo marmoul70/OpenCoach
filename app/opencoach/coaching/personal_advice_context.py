@@ -226,6 +226,7 @@ def _next_race(
         distance_km=race.distance_km,
         elevation_gain_m=race.elevation_gain_m,
         target_time_minutes=race.target_time_minutes,
+        start_time=race.start_time,
     )
 
 

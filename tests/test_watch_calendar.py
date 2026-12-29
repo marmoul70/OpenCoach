@@ -192,3 +192,10 @@ def test_une_panne_de_coros_ne_bloque_rien(db, profile, monkeypatch):
 
     monkeypatch.setattr(watch_calendar_check, "check_watch_calendar", broken)
     assert watch_calendar_check.check_and_notify_safely(db, profile.id) is None
+
+
+def test_seance_faite_le_jour_meme_n_est_pas_une_ancienne_copie():
+    # Séance faite ce matin, encore sur la montre ce soir : rien à signaler (faux « ancienne copie » du 2026-12-29).
+    watch = [ScheduledWorkout(TODAY, "50", "Seuil en montée", 3600)]
+    sessions = [_session(TODAY, "Seuil en montée", "50", minutes=60, status="completed")]
+    assert compare(watch, sessions, TODAY) == []

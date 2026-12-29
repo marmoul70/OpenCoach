@@ -56,7 +56,7 @@ export function TermsGate({ children }: { children: ReactNode }) {
   const changed = state.accepted_version !== null
   return (
     <main className="pwa-safe-screen flex min-h-[100dvh] items-center justify-center bg-[var(--oc-page)] px-4 py-6">
-      <section aria-label="Conditions d’utilisation" className="w-full max-w-[460px] rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:p-6">
+      <section aria-label="Conditions d’utilisation" className="w-full max-w-[460px] rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 lg:p-6">
         <Logo className="h-10 w-10" />
         <h1 className="mt-4 text-[22px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)]">
           {changed ? 'Les conditions ont changé' : 'Avant de continuer'}

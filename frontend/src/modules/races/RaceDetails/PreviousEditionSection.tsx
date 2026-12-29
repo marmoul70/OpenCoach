@@ -23,7 +23,7 @@ export function PreviousEditionSection({ raceId }: { raceId: string }) {
   if (!data?.previous || data.lines.length === 0) return null
 
   return (
-    <section aria-label="Édition précédente" className="rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3">
+    <section aria-label="Édition précédente" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3">
       <div className="flex items-center gap-2">
         <History className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
         <h3 className="text-[14px] font-semibold text-[var(--oc-text)]">Édition précédente</h3>

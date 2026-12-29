@@ -144,7 +144,7 @@ export function NotificationsPage() {
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
           <div className="min-w-0 space-y-4">
-            <section aria-label="Tes notifications" className="relative overflow-hidden rounded-[20px] bg-[#141a2b] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
+            <section aria-label="Tes notifications" className="relative overflow-hidden rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
               <p className="text-[13px] text-[#c3cce4]">À lire</p>
               {unread > 0 ? (
                 <p className="mt-0.5 text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
@@ -212,7 +212,7 @@ export function NotificationsPage() {
 
             {groups.map(group => (
               <section key={group.label} aria-label={group.label}>
-                <h2 className="mb-1.5 px-1 text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--oc-muted)]">{group.label}</h2>
+                <h2 className="mb-1.5 px-1 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">{group.label}</h2>
                 <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]">
                   {group.items.map(item => (
                     <li key={item.id} className="border-t border-[var(--oc-border)] first:border-t-0">
@@ -231,7 +231,7 @@ export function NotificationsPage() {
           </div>
 
           {desktop && (
-            <aside aria-label="Message" className="sticky top-5 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+            <aside aria-label="Message" className="sticky top-5 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
               {detail || <p className="py-10 text-center text-[14px] text-[var(--oc-muted)]">Touche un message pour le lire en entier.</p>}
             </aside>
           )}
@@ -288,7 +288,7 @@ function MessageDetail({ item, now, onGo, onDelete }: { item: AppNotification, n
   return (
     <div>
       <p className="text-[13px] text-[var(--oc-muted)]">{KIND_LABELS[kindOf(item)]} · {fullTime(item.created_at, now)}</p>
-      <h2 className="mt-1 hidden text-[20px] font-extrabold tracking-[-0.02em] text-[var(--oc-text)] lg:block">{item.title}</h2>
+      <h2 className="mt-1 hidden text-[17px] font-extrabold tracking-[-0.02em] text-[var(--oc-text)] lg:block">{item.title}</h2>
       <p className="mt-3 whitespace-pre-wrap text-[15px] leading-[1.6] text-[var(--oc-text)]">{item.body}</p>
       <div className="mt-5 grid gap-2">
         {go && item.url && (

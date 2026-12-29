@@ -151,7 +151,7 @@ export function RouteSharePanel({ routeId, name, track, stats, onClose }: {
   return (
     <PagePanel eyebrow="Navigation" title="Partager le parcours" onClose={onClose}>
       <div className="space-y-5">
-        <div className="relative overflow-hidden rounded-[14px] bg-[#141a2b]" style={{ aspectRatio: '1080 / 1350' }}>
+        <div className="relative overflow-hidden rounded-[14px] bg-[var(--oc-nav-bg)]" style={{ aspectRatio: '1080 / 1350' }}>
           {preview && <img src={preview} alt={`Carte du parcours ${title}`} className="h-full w-full object-cover" />}
           {busy && (
             <p role="status" className="absolute inset-x-0 bottom-0 bg-black/55 px-3 py-2 text-center text-[13px] font-semibold text-white">

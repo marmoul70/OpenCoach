@@ -53,7 +53,7 @@ export function BestEffortsCard() {
   if (!data || data.efforts.length === 0) return null
 
   return (
-    <section aria-label="Meilleurs temps" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+    <section aria-label="Meilleurs temps" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.01em] text-[var(--oc-text)]">Tes meilleurs temps {data.year}</h2>
         <span className="text-[13px] text-[var(--oc-muted)]">date du record</span>

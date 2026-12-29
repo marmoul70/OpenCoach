@@ -28,7 +28,7 @@ export function SessionToday({ state, today, onKeep, onChange }: {
       ? 'Bravo. Récupère bien maintenant : de l’eau, un vrai repas et une bonne nuit.'
       : 'Profite du repos : une marche ou de la mobilité suffisent.'
   return (
-    <section aria-label="Séance du jour" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+    <section aria-label="Séance du jour" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
           {sessions.length > 0 || done.length > 0 ? <Footprints className="h-5 w-5" /> : <Moon className="h-5 w-5" />}

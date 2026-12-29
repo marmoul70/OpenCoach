@@ -50,7 +50,7 @@ export function ConfirmDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="oc-confirm-title"
-        className="w-full max-w-[420px] rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 shadow-xl"
+        className="w-full max-w-[420px] rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5 shadow-xl"
       >
         <h2 id="oc-confirm-title" className="text-[16px] font-bold text-[var(--oc-text)]">{title}</h2>
         <div className="mt-2 space-y-3 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{children}</div>

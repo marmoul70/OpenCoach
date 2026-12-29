@@ -49,7 +49,7 @@ function Hero({ overview, onCreate }: { overview: StrengthOverview | null, onCre
   return (
     <section
       aria-label="Ton renfo ce mois-ci"
-      className="rounded-[20px] bg-[#141a2b] p-4 text-white lg:px-6 lg:py-5"
+      className="rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white lg:px-6 lg:py-5"
       style={{ backgroundImage: 'radial-gradient(420px 300px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
     >
       <p className="text-[13px] text-[#c3cce4]">Ce mois-ci</p>
@@ -203,7 +203,7 @@ export function StrengthPage() {
             <div className="space-y-4">
               {overview && byMonth(overview.history).map(group => (
                 <div key={group.label}>
-                  <h3 className="mb-1.5 text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">{group.label}</h3>
+                  <h3 className="mb-1.5 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">{group.label}</h3>
                   <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)]">
                     {group.items.map(item => (
                       <li key={item.key} className="border-t border-[var(--oc-border)] first:border-t-0">

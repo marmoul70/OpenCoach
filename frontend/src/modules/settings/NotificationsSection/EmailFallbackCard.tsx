@@ -38,7 +38,7 @@ export function EmailFallbackCard() {
   }
 
   return (
-    <section className="flex items-center gap-3 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3" aria-label="E-mail en secours">
+    <section className="flex items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3" aria-label="E-mail en secours">
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
         <Mail className="h-[18px] w-[18px]" aria-hidden="true" />
       </span>

@@ -71,7 +71,7 @@ export function YearHero({ review, sharing, mailing, onYear, onShare, onMail }: 
   return (
     <section
       aria-label={`Ton année ${year}`}
-      className="relative overflow-hidden rounded-[20px] bg-[#141a2b] text-white"
+      className="relative overflow-hidden rounded-[20px] bg-[var(--oc-nav-bg)] text-white"
       style={{ backgroundImage: 'radial-gradient(420px 300px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
     >
       <div className="px-[18px] pt-3.5 lg:px-7 lg:pt-6">
@@ -110,7 +110,7 @@ export function YearHero({ review, sharing, mailing, onYear, onShare, onMail }: 
       {totals.count > 0 && (
         <>
           <Relief review={review} />
-          <div aria-hidden="true" className="flex bg-[#141a2b] pb-3 pt-2 text-[13px] text-[#9aa8c9]">
+          <div aria-hidden="true" className="flex bg-[var(--oc-nav-bg)] pb-3 pt-2 text-[13px] text-[#9aa8c9]">
             {MONTH_INITIALS.map((initial, index) => <span key={index} className="flex-1 text-center">{initial}</span>)}
           </div>
         </>

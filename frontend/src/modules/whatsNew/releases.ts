@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.146.2',
+    date: '2026-12-29',
+    title: 'Les mêmes cartes partout',
+    items: [
+      'Toutes les pages et les panneaux reprennent le style des cartes d’Aujourd’hui : mêmes arrondis, marges et titres.',
+      'La forme du jour s’affiche en % dans l’anneau.',
+    ],
+  },
+  {
     version: '1.146.1',
     date: '2026-12-29',
     title: 'Aujourd’hui plus clair',

@@ -57,7 +57,7 @@ export function CorosFitnessCard() {
     )}
     <section
       aria-label={title}
-      className="mt-3 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5"
+      className="mt-3 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-bold text-[var(--oc-success)]">{title}</p>

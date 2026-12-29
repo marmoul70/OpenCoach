@@ -30,7 +30,7 @@ export function RainSection({ hours, now = new Date().getHours(), sun }: { hours
   const detail = selected != null ? hours[selected] : null
 
   return (
-    <section aria-label="Pluie aujourd’hui" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+    <section aria-label="Pluie aujourd’hui" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <SectionHead title="Pluie aujourd’hui" aside="et course du soleil" />
 
       <dl className="mt-3 grid grid-cols-3 gap-2">

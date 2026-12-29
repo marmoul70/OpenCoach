@@ -17,7 +17,7 @@ function Bone({ className = '' }: { className?: string }) {
 
 function Card({ children, className = '' }: { children: ReactNode, className?: string }) {
   return (
-    <div className={`rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 ${className}`}>
+    <div className={`rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5 ${className}`}>
       {children}
     </div>
   )

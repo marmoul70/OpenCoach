@@ -101,7 +101,7 @@ export function FeedbackPanel({ open, page, onClose }: { open: boolean, page: st
           <h3 className="mb-2 text-[14px] font-semibold text-[var(--oc-muted)]">Tes messages</h3>
           <ul className="space-y-3">
             {history.map(item => (
-              <li key={item.id} className="rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3">
+              <li key={item.id} className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3">
                 <p className="text-[13px] text-[var(--oc-muted)]">
                   {item.kind === 'problem' ? 'Problème' : 'Idée'} · {formatMessageDate(item.created_at)}
                 </p>

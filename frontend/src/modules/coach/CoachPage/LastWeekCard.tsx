@@ -44,7 +44,7 @@ export function LastWeekCard({ debrief }: { debrief: CoachWeeklyDebrief }) {
   const extra = debrief.supplementarySessions + debrief.compensatedSessions
   const score = Math.round(debrief.overallScore)
   return (
-    <section aria-label="Bilan de la semaine dernière" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+    <section aria-label="Bilan de la semaine dernière" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Bilan de la semaine dernière</h2>
         <span className="text-[13px] text-[var(--oc-muted)]">{formatDebriefPeriod(debrief.weekStart, debrief.weekEnd)}</span>

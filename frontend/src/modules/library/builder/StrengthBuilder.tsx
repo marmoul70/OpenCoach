@@ -204,7 +204,7 @@ function Chip({ active, onClick, children, label }: { active: boolean, onClick: 
 function Field({ title, children }: { title: string, children: React.ReactNode }) {
   return (
     <fieldset className="space-y-2">
-      <legend className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">{title}</legend>
+      <legend className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">{title}</legend>
       {children}
     </fieldset>
   )

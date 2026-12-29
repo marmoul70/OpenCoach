@@ -130,7 +130,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
 
           {edition?.previous && edition.lines.length > 0 && (
             <section>
-              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Édition précédente</h2>
+              <h2 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Édition précédente</h2>
               <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px]">
                 {edition.lines.map(line => <li key={line}>{line}</li>)}
               </ul>
@@ -139,7 +139,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
 
           {forecast && (
             <section>
-              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">{forecast.title}</h2>
+              <h2 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">{forecast.title}</h2>
               <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px]">
                 {forecast.lines.map(line => <li key={line}>{line}</li>)}
               </ul>
@@ -148,7 +148,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
 
           {aidStations.length > 0 && (
             <section>
-              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Ravitaillements</h2>
+              <h2 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Ravitaillements</h2>
               {heatFluidsNote(course) && <p className="mt-1 text-[13px] text-[var(--oc-text-secondary)]">{heatFluidsNote(course)}</p>}
               <ol className="mt-1 text-[13px]">
                 {aidStations.map(station => (
@@ -167,7 +167,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
 
           {course && course.sections.length > 0 && (
             <section>
-              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Tronçons et temps de passage</h2>
+              <h2 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Tronçons et temps de passage</h2>
               <ol className="mt-1 text-[13px]">
                 {course.sections.map(section => (
                   <li key={section.index} className="oc-sheet-row border-b border-[var(--oc-border)] py-1.5">
@@ -188,7 +188,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
 
           {planSections.map(section => (
             <section key={section.title}>
-              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">{section.title}</h2>
+              <h2 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">{section.title}</h2>
               <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[13px]">
                 {section.items.map(item => <li key={item}>{item}</li>)}
               </ul>
@@ -197,7 +197,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
 
           {gearGroups.length > 0 && (
             <section>
-              <h2 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Matériel à préparer</h2>
+              <h2 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Matériel à préparer</h2>
               {gearGroups.map(group => (
                 <div key={group.title} className="mt-1">
                   <p className="text-[13px] font-semibold">{group.title}</p>

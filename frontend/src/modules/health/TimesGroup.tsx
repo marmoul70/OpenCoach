@@ -44,7 +44,7 @@ export function TimesGroup({ refreshKey = 0 }: { refreshKey?: number }) {
   return (
     <section aria-label="Tes temps" className="oc-times">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
-        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes temps</h2>
+        <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes temps</h2>
         {views.length > 1 && <div role="group" aria-label="Quels temps" className="flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
           {views.map(item => (
             <button

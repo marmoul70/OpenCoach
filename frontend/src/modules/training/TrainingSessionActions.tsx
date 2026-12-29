@@ -245,7 +245,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
   }
 
   return (
-    <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5" aria-label="Actions">
+    <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5" aria-label="Actions">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Ta séance</h2>

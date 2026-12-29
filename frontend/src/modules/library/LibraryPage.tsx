@@ -91,7 +91,7 @@ export function LibraryPage() {
   const exerciseMatches = useExerciseMatches(query)
 
   const hero = (
-    <section aria-label="La bibliothèque" className="relative overflow-hidden rounded-[20px] bg-[#141a2b] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
+    <section aria-label="La bibliothèque" className="relative overflow-hidden rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
       <p className="text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
         {total}<span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4]">séances · {list.length} familles</span>
       </p>
@@ -213,13 +213,13 @@ export function LibraryPage() {
                     ? exerciseMatches.length > 0 ? null : <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">Rien ne correspond à « {query.trim()} ».</p>
                     : results.map(({ family, sessions }) => (
                       <section key={family.key} aria-label={familyTitle(family)}>
-                        <h2 className="mb-1.5 px-1 text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--oc-muted)]">{familyTitle(family)} · {sessions.length}</h2>
+                        <h2 className="mb-1.5 px-1 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">{familyTitle(family)} · {sessions.length}</h2>
                         {rows(family, sessions)}
                       </section>
                     ))
                 ) : current && (
                   <section aria-label={familyTitle(current)}>
-                    <h2 className="px-1 text-[18px] font-extrabold tracking-[-0.02em] text-[var(--oc-text)]">{current.title}</h2>
+                    <h2 className="px-1 text-[17px] font-extrabold tracking-[-0.02em] text-[var(--oc-text)]">{current.title}</h2>
                     <p className="mb-2.5 mt-0.5 px-1 text-[14px] leading-snug text-[var(--oc-muted)]">{current.description}</p>
                     {rows(current, current.sessions)}
                   </section>
@@ -348,12 +348,12 @@ function ExerciseGuide({ exercise }: { exercise: LibraryExercise }) {
       <p className="text-[15px] font-semibold text-[var(--oc-text)]">{exercise.label}</p>
       <ExerciseDrawing name={exercise.name || exercise.label} className="mx-auto w-full max-w-[320px]" />
       <section aria-label="À faire" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
-        <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-accent)]">À faire</h3>
+        <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-accent)]">À faire</h3>
         <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{exercise.how}</p>
       </section>
       {avoid && (
         <section aria-label="À éviter" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
-          <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-warning)]">À éviter</h3>
+          <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-warning)]">À éviter</h3>
           <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{avoid}</p>
         </section>
       )}
@@ -404,7 +404,7 @@ function useExerciseMatches(query: string): CatalogExercise[] {
 function ExerciseMatches({ matches, onSeeAll }: { matches: CatalogExercise[], onSeeAll: () => void }) {
   return (
     <section aria-label="Exercices">
-      <h2 className="mb-1.5 px-1 text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--oc-muted)]">Exercices · {matches.length}</h2>
+      <h2 className="mb-1.5 px-1 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Exercices · {matches.length}</h2>
       <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]">
         {matches.map(exercise => (
           <li key={exercise.name} className="flex min-h-[48px] items-center gap-2 border-t border-[var(--oc-border)] px-3 first:border-t-0">

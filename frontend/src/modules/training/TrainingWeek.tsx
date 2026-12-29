@@ -152,7 +152,7 @@ export function TrainingWeek() {
           <section aria-label="Ton programme" className="mt-6">
             {volume(
               <div className="flex items-center gap-5">
-                <h2 className="text-[20px] font-bold tracking-[-0.025em] text-[var(--oc-text)]">Ton programme</h2>
+                <h2 className="text-[17px] font-bold tracking-[-0.025em] text-[var(--oc-text)]">Ton programme</h2>
                 <div className="w-[150px] shrink-0"><WeekProgressBar totals={totals} /></div>
                 <WeekTotalsLine totals={totals} status={plan.status} />
               </div>,

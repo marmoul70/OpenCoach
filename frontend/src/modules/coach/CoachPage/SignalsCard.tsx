@@ -27,7 +27,7 @@ function Tile({ tile, onOpen }: { tile: SignalTile, onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       aria-label={`${tile.label} : ${tile.value || tile.reason}${tile.ok ? '' : ', à surveiller'}`}
-      className={`block min-w-0 rounded-[12px] border p-3 text-left transition hover:border-[var(--oc-border-strong)] ${tile.ok ? 'border-[var(--oc-border)] bg-[var(--oc-surface)]' : 'border-[color-mix(in_srgb,var(--oc-warning)_35%,transparent)] bg-[color-mix(in_srgb,var(--oc-warning-soft)_55%,var(--oc-surface))]'}`}
+      className={`block min-w-0 rounded-[14px] border p-3 text-left transition hover:border-[var(--oc-border-strong)] ${tile.ok ? 'border-[var(--oc-border)] bg-[var(--oc-surface)]' : 'border-[color-mix(in_srgb,var(--oc-warning)_35%,transparent)] bg-[color-mix(in_srgb,var(--oc-warning-soft)_55%,var(--oc-surface))]'}`}
     >
       <span className="flex items-center justify-between text-[var(--oc-muted)]">
         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -47,7 +47,7 @@ export function SignalsCard({ coach }: { coach: CoachToday }) {
   const recent = coach.recentLoad
 
   return (
-    <section aria-label="Pourquoi cette décision ?" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+    <section aria-label="Pourquoi cette décision ?" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Pourquoi cette décision ?</h2>
         {tiles.length > 0 && <span className="text-[13px] text-[var(--oc-muted)]">{greenCount(tiles)}</span>}

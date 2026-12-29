@@ -83,7 +83,7 @@ export function AbsencesCard({ onChanged }: { onChanged: () => void }) {
   if (absences === null) return null
 
   return (
-    <section aria-label="Absences prévues" className="rounded-[18px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <section aria-label="Absences prévues" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
       <div className="flex items-center gap-3">
         <CalendarOff className="h-5 w-5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
         <div className="min-w-0 flex-1">

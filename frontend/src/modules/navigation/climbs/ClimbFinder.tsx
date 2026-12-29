@@ -227,7 +227,7 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
       <PageHeader eyebrow="Navigation" title="Trouver une pente" description="Choisis une pente : le coach cherche les côtes autour de toi, d’abord dans tes sorties." />
 
       {target && (
-        <section aria-label="Ta séance" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+        <section aria-label="Ta séance" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
           <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Pour ta séance de {day(target.date)}</p>
           <h2 className="mt-0.5 text-[17px] font-bold text-[var(--oc-text)]">{target.title}{target.repetitions ? ` · ${target.repetitions} répétitions` : ''}</h2>
           <p className="mt-2 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">

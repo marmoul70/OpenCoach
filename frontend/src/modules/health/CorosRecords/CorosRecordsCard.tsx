@@ -28,10 +28,10 @@ export function CorosRecordsCard() {
   if (!data || data.records.length === 0) return null
 
   return (
-    <section aria-label="Tes records" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+    <section aria-label="Tes records" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex items-center gap-2">
         <Trophy className="h-5 w-5 text-[var(--oc-accent)]" aria-hidden="true" />
-        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes records</h2>
+        <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes records</h2>
       </div>
       <p className="text-[13px] leading-5 text-[var(--oc-muted)]">Gardés par ta montre COROS, depuis que tu l’as.</p>
       <ul className="mt-3 grid grid-cols-2 gap-2 min-[520px]:grid-cols-3">

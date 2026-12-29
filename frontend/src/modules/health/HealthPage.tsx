@@ -276,7 +276,7 @@ export function HealthPage({
             <section id="forme-tendances" aria-label="Tendances" className="scroll-mt-24">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
                 <div>
-                  <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tendances</h2>
+                  <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tendances</h2>
                   <p className="text-[13px] text-[var(--oc-muted)]">
                     {selectedWindow
                       ? `${selectedWindow.recorded_days} jours mesurés sur ${selectedWindow.days}`

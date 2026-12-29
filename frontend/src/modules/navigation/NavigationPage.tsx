@@ -214,7 +214,7 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
   return (
     <>
       <PageHeader eyebrow="Carte et parcours" title="Navigation" description="Dessine un parcours sur la carte ou modifie un GPX, puis exporte-le pour ta montre." />
-      <section aria-label="Nouveau parcours" className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+      <section aria-label="Nouveau parcours" className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
         <CardWatermark variant="strata" />
         <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Nouveau parcours</h2>
         <p className="mt-1 max-w-[46ch] text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">Pose des points sur la carte, ou laisse le coach proposer une boucle selon ta séance.</p>

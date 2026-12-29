@@ -74,7 +74,7 @@ export function ShareActivityButton({ name, subtitle, figures, chart, extra }: {
       </button>
       <PagePanel open={open} eyebrow={name} title="Partager la sortie" onClose={() => setOpen(false)}>
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[#141a2b]" style={{ aspectRatio: '1080 / 1350' }}>
+          <div className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-nav-bg)]" style={{ aspectRatio: '1080 / 1350' }}>
             {preview
               ? <img src={preview} alt="Aperçu de l’image à partager" className="h-full w-full" />
               : <div className="flex h-full items-center justify-center text-[14px] text-[#c3cce4]">Dessin de l’image…</div>}

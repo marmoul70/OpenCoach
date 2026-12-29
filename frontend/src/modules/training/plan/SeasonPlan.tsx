@@ -72,7 +72,7 @@ export function SeasonPlan({ trajectory, onSelectWeek }: {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[14px] text-[var(--oc-nav-muted)]">Ta saison · semaine {plan.weekNumber} sur {plan.totalWeeks}</p>
-            <h2 className="mt-0.5 text-[20px] font-extrabold leading-tight tracking-[-0.03em]">{plan.race.name}</h2>
+            <h2 className="mt-0.5 text-[17px] font-extrabold leading-tight tracking-[-0.03em]">{plan.race.name}</h2>
             <p className="mt-0.5 text-[14px] text-[var(--oc-nav-muted)]">{shortDate(plan.race.date)}</p>
           </div>
           <p className="shrink-0 text-[32px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{plan.daysLeft === 0 ? 'Jour J' : `J-${plan.daysLeft}`}</p>

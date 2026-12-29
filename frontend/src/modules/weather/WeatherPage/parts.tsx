@@ -57,7 +57,7 @@ export function DailySection({ days }: { days: DailyWeather[] }) {
   const weeklyMin = Math.min(...days.map(day => day.temperatureMin))
   const weeklyMax = Math.max(...days.map(day => day.temperatureMax))
   return (
-    <section aria-label="7 prochains jours" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+    <section aria-label="7 prochains jours" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <SectionHead title="7 prochains jours" aside={`${Math.round(weeklyMin)}° → ${Math.round(weeklyMax)}°`} />
       <div className="mt-3">
         {days.map((day, index) => (

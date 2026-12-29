@@ -41,7 +41,7 @@ export function RaceWeatherView({ data }: { data: RaceWeatherResponse | null }) 
   if (data.status !== 'ok' || !data.weather) {
     const daysLeft = data.days_until - data.horizon_days + 1
     return (
-      <section aria-label="Météo du jour J" className="flex items-center gap-3 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3">
+      <section aria-label="Météo du jour J" className="flex items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3">
         <CloudSun className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
         <p className="text-[13px] text-[var(--oc-muted)]">
           {data.status === 'too_early'
@@ -66,7 +66,7 @@ export function RaceWeatherView({ data }: { data: RaceWeatherResponse | null }) 
   ]
 
   return (
-    <section aria-label="Météo du jour J" className="space-y-3 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <section aria-label="Météo du jour J" className="space-y-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
       <div className="flex items-center gap-2 font-bold text-[var(--oc-text)]">
         <CloudSun className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
         Météo du jour J

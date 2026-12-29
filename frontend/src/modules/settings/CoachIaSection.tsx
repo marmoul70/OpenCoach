@@ -169,7 +169,7 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="pb-1 text-[13px] font-semibold uppercase tracking-[0.06em] text-[var(--oc-muted)]">Mode</legend>
+          <legend className="pb-1 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Mode</legend>
           {PROVIDERS.map(item => {
             const enabled = providerAvailable(status, item.id)
             const selected = provider === item.id
@@ -210,7 +210,7 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
         </div>
 
         <fieldset>
-          <legend className="pb-1.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-[var(--oc-muted)]">Modèle</legend>
+          <legend className="pb-1.5 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Modèle</legend>
           <div className="grid grid-cols-3 gap-2">
             {MODELS.map(item => (
               <label key={item.id} className={`flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-[12px] border px-2 py-2 text-center ${model === item.id ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)]' : 'border-[var(--oc-border)]'}`}>

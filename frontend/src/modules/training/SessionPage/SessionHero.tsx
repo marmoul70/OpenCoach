@@ -50,7 +50,7 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
   ].filter(metric => metric.value)
 
   return (
-    <section aria-label="Séance" className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:p-6">
+    <section aria-label="Séance" className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 lg:p-6">
       {profile.length > 1
         ? <CardWatermark variant="strata" profile={profile} />
         : <CardWatermark variant="waves" rhythm={['vo2max', 'threshold', 'interval', 'speed_development'].includes(session.type) ? 'lively' : 'steady'} />}

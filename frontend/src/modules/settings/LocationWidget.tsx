@@ -77,7 +77,7 @@ export function LocationWidget({ location }: LocationWidgetProps) {
 
   return (
     <div className="space-y-3">
-      <section className="rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+      <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
             <MapPin className="h-5 w-5" />
@@ -100,7 +100,7 @@ export function LocationWidget({ location }: LocationWidgetProps) {
         )}
       </section>
 
-      <section className="rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+      <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
         <label className="block text-[13px] font-semibold text-[var(--oc-text)]">
           {hasCity ? 'Changer de ville' : 'Choisir ta ville'}
           <span className="relative mt-2 block">

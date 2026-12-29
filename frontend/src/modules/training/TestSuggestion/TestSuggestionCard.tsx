@@ -78,7 +78,7 @@ export function TestSuggestionCard() {
         </span>
         <div className="min-w-0">
           <p className="text-[13px] font-semibold text-[var(--oc-accent)]">{waiting ? 'Bientôt, ton premier test' : 'Le bon moment pour un test'}</p>
-          <h2 className="text-[16px] font-bold leading-snug text-[var(--oc-text)]">{current.title}</h2>
+          <h2 className="text-[17px] font-bold leading-snug text-[var(--oc-text)]">{current.title}</h2>
           <p className="mt-1 text-[14px] leading-snug text-[var(--oc-text-secondary)]">{placementLine(current)} {current.why}</p>
         </div>
       </div>

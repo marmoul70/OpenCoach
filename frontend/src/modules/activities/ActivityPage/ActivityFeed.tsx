@@ -203,7 +203,7 @@ function EmptyState({
   action?: { label: string, onClick: () => void }
 }) {
   return (
-    <div className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-12 text-center">
+    <div className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center">
       <p className="text-[16px] font-bold text-[var(--oc-text)]">
         {title}
       </p>

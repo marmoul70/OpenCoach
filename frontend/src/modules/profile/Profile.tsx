@@ -65,7 +65,7 @@ function MarkersHero({ profile, onEdit }: { profile: AthleteProfile, onEdit: () 
   return (
     <section
       aria-label="Tes repères"
-      className="relative overflow-hidden rounded-[20px] bg-[var(--oc-nav-bg)] px-4 py-5 text-white sm:px-6 lg:px-7 lg:py-6"
+      className="relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:px-7 lg:py-6"
       style={{ backgroundImage: 'radial-gradient(520px 320px at 92% 0%, rgba(91,131,255,0.42), transparent 70%)' }}
     >
       <div className="flex items-start justify-between gap-3">

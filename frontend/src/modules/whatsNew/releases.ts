@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.147.1',
+    date: '2026-12-29',
+    title: 'Pages encore plus régulières',
+    items: [
+      'Les grandes cartes sombres en tête de page ont toutes la même forme, les titres de cartes la même taille.',
+      'Les choix d’affichage du Plan et de la Bibliothèque se ressemblent, les pages vides aussi.',
+    ],
+  },
+  {
     version: '1.147.0',
     date: '2026-12-29',
     title: 'Ta séance, plus lisible',

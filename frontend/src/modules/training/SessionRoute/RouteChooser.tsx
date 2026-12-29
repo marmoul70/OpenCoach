@@ -111,7 +111,7 @@ export function RouteChooser({ sessionId, title, currentRouteId = null, onClose 
           <h3 className="mb-2 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Mes parcours</h3>
           {!routes && !error && <LoadingLines />}
           {routes?.length === 0 && (
-            <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-5 py-6 text-center text-[14px] text-[var(--oc-muted)]">
+            <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">
               Aucun parcours enregistré pour l’instant.
             </p>
           )}

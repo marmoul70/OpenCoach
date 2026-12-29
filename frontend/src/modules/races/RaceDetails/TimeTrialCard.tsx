@@ -21,7 +21,7 @@ export function TimeTrialCard({ distanceKm }: { distanceKm: number }) {
           <Timer className="h-5 w-5" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <h2 className="text-[16px] font-bold text-[var(--oc-text)]">Ton chrono en solo</h2>
+          <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Ton chrono en solo</h2>
           <p className="text-[14px] text-[var(--oc-text-secondary)]">{distanceKm} km à fond, sans dossard : le coach le prépare comme une course.</p>
         </div>
       </div>

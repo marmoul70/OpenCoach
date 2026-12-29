@@ -229,14 +229,14 @@ function ViewSwitch({ view, onChange, road, season }: { view: PlanView, onChange
   const options = ([['week', 'Semaine'], ['road', 'Jusqu’à la course'], ['season', 'Saison']] as const)
     .filter(([key]) => key === 'week' || (key === 'road' ? road : season))
   return (
-    <div role="group" aria-label="Affichage du plan" className={`grid gap-1 rounded-[14px] bg-[color-mix(in_srgb,var(--oc-neutral-mark)_22%,transparent)] p-1 ${options.length === 3 ? 'grid-cols-[1fr_1.5fr_1fr]' : 'grid-cols-2'}`}>
+    <div role="group" aria-label="Affichage du plan" className={`grid gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)] ${options.length === 3 ? 'grid-cols-[1fr_1.5fr_1fr]' : 'grid-cols-2'}`}>
       {options.map(([key, label]) => (
         <button
           key={key}
           type="button"
           aria-pressed={view === key}
           onClick={() => onChange(key)}
-          className={`min-h-10 rounded-[10px] px-2 text-[14px] transition ${view === key ? 'bg-[var(--oc-surface)] font-bold text-[var(--oc-text)] shadow-[0_1px_3px_rgba(14,17,19,0.14)]' : 'font-medium text-[var(--oc-text-secondary)]'}`}
+          className={`min-h-10 rounded-[9px] px-2 text-[14px] transition-colors duration-150 ${view === key ? 'bg-[var(--oc-surface)] font-semibold text-[var(--oc-text)] shadow-[0_1px_3px_rgba(14,17,19,0.14)]' : 'font-medium text-[var(--oc-text-secondary)] hover:text-[var(--oc-text)]'}`}
         >
           {label}
         </button>

@@ -2303,6 +2303,12 @@ bash ./scripts/maintenance/shellcheck.sh
    Corrigé au passage : `/library?family=…&session=…` (liens de la recherche) ouvrait la page « Séance introuvable » du Plan (`pageFromLocation`
    prenait tout `?session=` pour un ancien lien). **Tout nouvel écran qui décrit une séance reprend `WorkoutHero` + `StepList`.**
 
+284. ✅ Harmonisation, suite (version 1.147.1) : les 15 grandes cartes nuit en tête de page (Coach, Météo, Ressenti, Renfo, Matériel, Budget,
+   Nutrition, Notifications, Bibliothèque, Profils, Bilan de l'année, Courses, sortie, Vue d'ensemble) passent à 18 px, marge p-5 puis lg:p-6
+   (ou lg:px-7 pour celles en grille) et liseré `ring-1 ring-white/5`, comme `Card` `variant="main" tone="night"` ; `CARD_TITLE` (pages Sortie et Séance)
+   et les titres `<h2>` de 15–16 px en gras passent à 17 px, `CARD` à p-4 puis lg:p-5 ; états vides en pointillés à px-6 py-8 ; sélecteurs de vue
+   du Plan et de la Bibliothèque identiques (rail `rounded-[12px]` sur `--oc-surface-muted` avec liseré, choix `rounded-[9px]` blanc ombré).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

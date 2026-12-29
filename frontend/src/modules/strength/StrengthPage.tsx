@@ -49,7 +49,7 @@ function Hero({ overview, onCreate }: { overview: StrengthOverview | null, onCre
   return (
     <section
       aria-label="Ton renfo ce mois-ci"
-      className="rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white lg:px-6 lg:py-5"
+      className="rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
       style={{ backgroundImage: 'radial-gradient(420px 300px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
     >
       <p className="text-[13px] text-[#c3cce4]">Ce mois-ci</p>

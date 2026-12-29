@@ -142,7 +142,7 @@ export function FuelCard({ target, className }: { target: FuelTarget, className:
     <section className={className} aria-label="Ce que tu as pris">
       <div className="flex items-center gap-2">
         <Utensils className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
-        <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Ce que tu as pris</h2>
+        <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Ce que tu as pris</h2>
       </div>
       {empty ? (
         <p className="mt-2 text-[14px] text-[var(--oc-muted)]">Gels, compotes, doses de poudre : ce que tu notes est retiré de ton stock.</p>

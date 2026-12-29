@@ -35,11 +35,11 @@ export function ShoeHero({ shoes, yearKm, onOpen }: { shoes: InventoryRow[], yea
   return (
     <section
       aria-label="Tes chaussures préférées"
-      className="h-full rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white lg:px-6 lg:py-5"
+      className="h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
       style={{ backgroundImage: 'radial-gradient(420px 300px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
     >
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[15px] font-bold">Tes chaussures</h2>
+        <h2 className="text-[17px] font-bold">Tes chaussures</h2>
         {yearKm !== null && <p className="text-[13px] text-[#c3cce4]">{km(yearKm)} km sur tes paires</p>}
       </div>
       <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">

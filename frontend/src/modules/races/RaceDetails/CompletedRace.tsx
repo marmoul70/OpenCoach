@@ -29,7 +29,7 @@ function resultRows(race: Race): Row[] {
 export function CompletedRace({ race, onEdit }: { race: Race, onEdit: () => void }) {
   const rows = resultRows(race)
   return (
-    <section aria-label="Résultat" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+    <section aria-label="Résultat" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Résultat</h2>

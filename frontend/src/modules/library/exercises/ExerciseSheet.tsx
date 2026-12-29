@@ -51,7 +51,7 @@ export function ExerciseSheet({ exercise, byName, labels, owned, preferences, on
       )}
 
       <section aria-label="Muscles travaillés" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
-        <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Muscles travaillés</h3>
+        <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Muscles travaillés</h3>
         <ul className="mt-2 space-y-2">
           {muscles.map(([key, weight]) => (
             <li key={key} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-center gap-3">
@@ -66,7 +66,7 @@ export function ExerciseSheet({ exercise, byName, labels, owned, preferences, on
 
       {chain.length > 1 && (
         <section aria-label="Versions" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
-          <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-muted)]">Du plus facile au plus dur</h3>
+          <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Du plus facile au plus dur</h3>
           <ol className="mt-2 space-y-1.5">
             {chain.map((item, index) => {
               const current = item.name === exercise.name
@@ -85,14 +85,14 @@ export function ExerciseSheet({ exercise, byName, labels, owned, preferences, on
 
       {exercise.how && (
         <section aria-label="À faire" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
-          <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-accent)]">À faire</h3>
+          <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-accent)]">À faire</h3>
           <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{exercise.how}</p>
           <p className="mt-2 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]"><span className="font-semibold text-[var(--oc-text)]">Souffle : </span>{exercise.breath}</p>
         </section>
       )}
       {avoid && (
         <section aria-label="À éviter" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
-          <h3 className="text-[13px] font-bold uppercase tracking-wide text-[var(--oc-warning)]">À éviter</h3>
+          <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-warning)]">À éviter</h3>
           <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{avoid}</p>
         </section>
       )}

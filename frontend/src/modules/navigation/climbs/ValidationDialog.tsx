@@ -88,7 +88,7 @@ export function ValidationDialog({ planned, result, failure, onOpenSession, onCl
         aria-modal="true"
         aria-labelledby="oc-validation-title"
         aria-busy={!finished}
-        className="w-full max-w-[420px] rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 shadow-xl outline-none"
+        className="w-full max-w-[420px] rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5 shadow-xl outline-none"
       >
         <h2 id="oc-validation-title" className="text-[16px] font-bold text-[var(--oc-text)]">{title}</h2>
         {failure ? (

@@ -29,7 +29,7 @@ export function LegalSections({ sections }: { sections: LegalSection[] }) {
     <div className="space-y-6">
       {sections.map(section => (
         <section key={section.title}>
-          <h2 className="text-[18px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">{section.title}</h2>
+          <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">{section.title}</h2>
           {section.paragraphs?.map(text => (
             <p key={text} className="mt-2 text-[15px] leading-[1.6] text-[var(--oc-text)]">{text}</p>
           ))}
@@ -56,7 +56,7 @@ export function LegalPage({ kind }: { kind: LegalPageKind }) {
   const sections = kind === 'privacy' ? privacySections(info) : termsSections(info)
   return (
     <main className="pwa-safe-screen min-h-[100dvh] bg-[var(--oc-page)] px-4 py-6 sm:py-10">
-      <article className="mx-auto max-w-[720px] rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:p-8">
+      <article className="mx-auto max-w-[720px] rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5 sm:p-8">
         <div className="flex items-center justify-between gap-3">
           <a href="/" className="oc-tap inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--oc-accent)]">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> OpenCoach

@@ -41,7 +41,7 @@ export function DetailRow({ label, hint, eyebrow, title, className = '', childre
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className={`flex min-h-12 w-full items-center gap-3 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-2.5 text-left transition hover:bg-[var(--oc-surface-hover)] ${className}`}
+        className={`flex min-h-12 w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-2.5 text-left transition hover:bg-[var(--oc-surface-hover)] ${className}`}
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-semibold text-[var(--oc-text)]">{label}</span>

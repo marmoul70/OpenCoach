@@ -27,7 +27,7 @@ export type GuideKey =
 export const GUIDES: Record<GuideKey, Guide> = {
   readiness: {
     title: 'Forme du jour',
-    what: 'Une note sur 100 qui résume ta nuit et ta récupération : VFC, FC au repos, sommeil, récupération de la montre et ton ressenti.',
+    what: 'Une note en % qui résume ta nuit et ta récupération : VFC, FC au repos, sommeil, récupération de la montre et ton ressenti.',
     read: [
       'Chaque mesure est comparée à TA norme (tes dernières semaines), jamais à celle des autres.',
       'Une seule mesure un peu hors norme ne veut pas dire grand-chose ; plusieurs le même jour, oui.',

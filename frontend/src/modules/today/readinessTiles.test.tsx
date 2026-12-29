@@ -44,7 +44,7 @@ describe('readinessTiles', () => {
 describe('ReadinessHero', () => {
   it('affiche la jauge et les indicateurs, avec l’alerte lisible', () => {
     render(<ReadinessHero readiness={readiness} loading={false} onOpen={vi.fn()} />)
-    expect(screen.getByRole('img', { name: 'Forme du jour : 99 sur 100' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Forme du jour : 99 %' })).toBeTruthy()
     expect(screen.getByRole('list', { name: 'Ce qui fait ta note' }).querySelectorAll('li')).toHaveLength(4)
     expect(screen.getByText(/à surveiller/, { selector: '.sr-only' })).toBeTruthy()
   })

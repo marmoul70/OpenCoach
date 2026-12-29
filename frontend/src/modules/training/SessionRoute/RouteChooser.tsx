@@ -107,7 +107,7 @@ export function RouteChooser({ sessionId, title, currentRouteId = null, onClose 
         {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
 
         <section aria-label="Mes parcours">
-          <h3 className="mb-2 text-[13px] font-bold uppercase tracking-[0.04em] text-[var(--oc-muted)]">Mes parcours</h3>
+          <h3 className="mb-2 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Mes parcours</h3>
           {!routes && !error && <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
           {routes?.length === 0 && (
             <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-5 py-6 text-center text-[14px] text-[var(--oc-muted)]">

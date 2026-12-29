@@ -27,7 +27,7 @@ export function ConditionsSection({
   today?: DailyWeather
 }) {
   return (
-    <section aria-label="Conditions du jour" className="flex h-full flex-col rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+    <section aria-label="Conditions du jour" className="flex h-full flex-col rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <SectionHead title="Conditions du jour" />
       <div
         className="

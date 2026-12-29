@@ -2277,6 +2277,14 @@ bash ./scripts/maintenance/shellcheck.sh
    casse normale (`teaserTitle`, capitales par CSS sur la page du coach). Les encarts du haut (partagés avec Plan et Profil) ne sont pas encore passés
    au composant. **Nouvelle carte : partir de `Card`.**
 
+281. ✅ Cartes harmonisées dans toute l'app (version 1.146.2, demande de l'athlète : « applique ces modifications pour tout OC, le Dashboard comme base,
+   n'oublie pas les sidepanel »). Toute carte (bordure `--oc-border` + fond `--oc-surface`, marge ≥ p-3) : arrondi 14 px, marge p-4 puis lg:p-5
+   (p-5 puis lg:p-6 pour une carte phare), sans ombre ; cartes nuit sur le jeton `--oc-nav-bg` (plus de `#141a2b` écrit en dur) ; titres de carte en
+   17 px (jeton `--oc-type-card-title`) ; petits titres de 13 px en casse normale (`first-letter:uppercase`, plus de capitales). Panneaux latéraux :
+   contenu sur le fond de page `--oc-page` (les cartes s'y lisent comme sur Aujourd'hui ; volets du bas restés blancs), bouton de fermeture rond
+   identique au volet du bas (zone de 44 px). Forme du jour en % (« 83 % ») sur Aujourd'hui, Forme et la page du coach. Les nouvelles cartes partent
+   de `components/ui/Card.tsx` (point 280).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

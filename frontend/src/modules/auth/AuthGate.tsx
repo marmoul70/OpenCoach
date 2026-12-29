@@ -290,16 +290,16 @@ function OfflineScreen({
         className="
           w-full
           max-w-[340px]
-          rounded-[16px]
+          rounded-[14px]
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
-          p-5
+          p-4 lg:p-5
           text-center
-          shadow-[0_12px_36px_rgba(15,23,42,0.06)]
          
          
-          dark:shadow-[0_14px_42px_rgba(0,0,0,0.22)]
+         
+         
         "
       >
         <div
@@ -406,7 +406,7 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
           <span><strong className="block font-semibold">Restauration en cours…</strong><span className="text-[13px] text-[var(--oc-muted)]">Patiente et ne ferme pas cette page.</span></span>
         </div>
       )}
-      <section className="w-full max-w-[420px] rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-6 shadow-sm">
+      <section className="w-full max-w-[420px] rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-6">
         <img src="/opencoach-logo.png" alt="OpenCoach" className="mx-auto h-16 w-16 object-contain" />
         <h1 className="mt-3 text-center text-xl font-bold text-[var(--oc-text)]">Bienvenue sur OpenCoach</h1>
         <p className="mt-2 text-center text-sm text-[var(--oc-muted)]">Comment veux-tu démarrer ?</p>

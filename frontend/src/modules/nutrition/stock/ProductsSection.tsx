@@ -115,7 +115,7 @@ export function ProductsSection({ needs = new Map() }: { needs?: Map<string, num
     <section aria-label="Ton stock">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[19px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)] lg:text-[20px]">Ton stock</h2>
+          <h2 className="text-[17px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)] lg:text-[20px]">Ton stock</h2>
           <p className="text-[13px] text-[var(--oc-muted)]">Ce que tu notes après une séance est retiré tout seul.</p>
         </div>
         <div className="flex shrink-0 gap-2">

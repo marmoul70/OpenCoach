@@ -43,7 +43,7 @@ export function WhatsNewCard() {
   return (
     <section
       aria-label="Quoi de neuf"
-      className="relative rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 pr-12"
+      className="relative rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 pr-12"
     >
       <button
         type="button"

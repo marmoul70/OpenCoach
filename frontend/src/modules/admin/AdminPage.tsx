@@ -120,7 +120,7 @@ export function AdminPage() {
         <PageHeader {...HEADING} />
 
         {isAdmin === null ? <LoadingBar /> : (
-          <section className="flex items-start gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+          <section className="flex items-start gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
             <div>
               <p className="text-[15px] font-semibold text-[var(--oc-text)]">Réservé à l’administrateur</p>

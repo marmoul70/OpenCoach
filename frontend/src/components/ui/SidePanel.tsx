@@ -412,7 +412,7 @@ export function SidePanel({
           >
             <span aria-hidden="true" className="mx-auto block h-[5px] w-10 rounded-full bg-[var(--oc-border-strong)]" />
             <div className="mt-3 flex items-center justify-between gap-3 border-b border-[var(--oc-border)] pb-3">
-              <h2 className="pl-1 text-[20px] font-bold tracking-[-0.025em] text-[var(--oc-text)]">{title}</h2>
+              <h2 className="pl-1 text-[17px] font-bold tracking-[-0.025em] text-[var(--oc-text)]">{title}</h2>
               <button
                 type="button"
                 onClick={requestClose}
@@ -472,53 +472,20 @@ export function SidePanel({
 
             <button
               type="button"
-              onClick={
-                requestClose
-              }
+              onClick={requestClose}
               aria-label="Fermer le détail"
-              className="
-                flex
-                h-8
-                w-8
-                shrink-0
-                items-center
-                justify-center
-
-                rounded-[9px]
-
-                border
-                border-[var(--oc-border)]
-
-                bg-[var(--oc-surface)]
-
-                text-[var(--oc-muted)]
-
-                transition
-
-                hover:border-[var(--oc-border-strong)]
-                hover:bg-[var(--oc-surface-hover)]
-                hover:text-[var(--oc-text)]
-
-                border-[var(--oc-border)]
-                dark:bg-[var(--oc-surface)]/[0.035]
-                text-[var(--oc-muted)]
-                dark:hover:bg-[var(--oc-surface)]/[0.06]
-                hover:text-[var(--oc-text)]
-              "
+              className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
             >
-              <X
-                className="
-                  h-4
-                  w-4
-                "
-              />
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] transition-[background-color,scale] duration-150 ease-out hover:bg-[var(--oc-surface-hover)] active:scale-[0.96]">
+                <X className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden="true" />
+              </span>
             </button>
           </header>
         )}
 
 
         <div
-          className="
+          className={`
             min-h-0
             flex-1
             overflow-y-auto
@@ -527,12 +494,13 @@ export function SidePanel({
             [webkit-overflow-scrolling:touch]
             pb-[calc(0.75rem+env(safe-area-inset-bottom))]
 
+            ${fromBottom ? '' : 'bg-[var(--oc-page)]'}
             px-3
             pt-3
 
             sm:px-4
             sm:py-4
-          "
+          `}
           style={fitTo && !fromBottom ? { paddingBottom: '0.75rem' } : undefined}
         >
           {children}

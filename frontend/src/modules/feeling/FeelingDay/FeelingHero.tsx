@@ -71,7 +71,7 @@ export function FeelingHero({ checkin, comparison, saving, onEnergy, onWellness,
   return (
     <section
       aria-label="Ton ressenti du jour"
-      className="rounded-[20px] bg-[#141a2b] p-4 text-white sm:p-5 lg:px-7 lg:py-6"
+      className="rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white sm:p-5 lg:px-7 lg:py-6"
       style={{ backgroundImage: 'radial-gradient(520px 340px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
     >
       <div className="flex items-center gap-4">

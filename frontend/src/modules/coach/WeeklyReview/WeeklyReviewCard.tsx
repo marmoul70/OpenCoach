@@ -21,7 +21,7 @@ export function teaserTitle(review: WeeklyReview, today: string = localDay()): s
 function ReviewHero({ review, title }: { review: WeeklyReview, title: string }) {
   return (
     <>
-      <p className="text-[13px] font-semibold uppercase tracking-wide text-[#a9b6d6]">
+      <p className="text-[13px] font-semibold first-letter:uppercase text-[#a9b6d6]">
         {title}
       </p>
       <p className="mt-2 break-words text-[18px] font-bold leading-snug">{review.headline}</p>
@@ -85,11 +85,11 @@ function Points({ title, icon, points }: { title: string, icon: ReactNode, point
 export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
   return (
     <section aria-label="Bilan de la semaine" className="space-y-3">
-      <div className="rounded-[14px] bg-[#141a2b] p-4 text-white sm:p-5">
+      <div className="rounded-[14px] bg-[var(--oc-nav-bg)] p-4 text-white sm:p-5">
         <ReviewHero review={review} title={teaserTitle(review)} />
       </div>
 
-      <div className="grid gap-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5 lg:grid-cols-2">
+      <div className="grid gap-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5 lg:grid-cols-2">
         <Points
           title="Ce qui progresse"
           icon={<TrendingUp size={16} className="text-[var(--oc-accent)]" aria-hidden="true" />}
@@ -120,7 +120,7 @@ export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
         )}
       </div>
 
-      <div className="rounded-[14px] border border-[var(--oc-border)] border-l-4 bg-[var(--oc-surface)] border-l-[var(--oc-accent)] p-4 sm:p-5">
+      <div className="rounded-[14px] border border-[var(--oc-border)] border-l-4 bg-[var(--oc-surface)] border-l-[var(--oc-accent)] p-4 lg:p-5">
         <p className="text-[13px] font-semibold text-[var(--oc-muted)]">{review.nextLabel}</p>
         <p className="mt-0.5 text-[16px] font-bold text-[var(--oc-text)]">{review.nextTitle}</p>
         <p className="mt-1 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{review.nextText}</p>

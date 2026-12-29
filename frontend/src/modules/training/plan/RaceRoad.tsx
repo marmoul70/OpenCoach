@@ -86,7 +86,7 @@ export function RaceRoadList({ road, selected, onSelectWeek }: {
       <section aria-label="Prochaine course" className="flex items-center justify-between gap-3 rounded-[14px] bg-[var(--oc-nav-bg)] px-[18px] py-4 text-[var(--oc-nav-text)]">
         <div className="min-w-0">
           <p className="text-[14px] text-[var(--oc-nav-muted)]">Prochaine course</p>
-          <h2 className="mt-0.5 text-[20px] font-extrabold leading-tight tracking-[-0.03em]">{road.race.name}</h2>
+          <h2 className="mt-0.5 text-[17px] font-extrabold leading-tight tracking-[-0.03em]">{road.race.name}</h2>
           <p className="mt-0.5 text-[14px] tabular-nums text-[var(--oc-nav-muted)]">{raceLine(road.race)}</p>
         </div>
         <p className="shrink-0 text-[32px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{countdown(road.daysLeft)}</p>

@@ -39,9 +39,9 @@ export function RecoveryHeartRateCard() {
   const note = noteBox(slower)
 
   return (
-    <section aria-label="Récupération après l’effort" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+    <section aria-label="Récupération après l’effort" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Récupération après l’effort</h2>
+        <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Récupération après l’effort</h2>
         <HowToRead guide="recovery_hr" />
       </div>
       <p className="text-[13px] leading-5 text-[var(--oc-muted)]">

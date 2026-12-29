@@ -15,7 +15,7 @@ export function WeekFaces({ days }: { days: CheckInHistoryDay[] | null }) {
   const note = weekNote(days)
 
   return (
-    <section aria-label="Ta semaine" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5">
+    <section aria-label="Ta semaine" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Ta semaine</h2>
         <span className="flex items-center gap-1 text-[13px] text-[var(--oc-muted)]">

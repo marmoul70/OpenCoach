@@ -50,7 +50,7 @@ export function CreateProgrammeCard({ onCreated }: CreateProgrammeCardProps) {
   return (
     <section
       aria-label="Ton programme"
-      className="mt-4 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5"
+      className="mt-4 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
     >
       <h2 className="text-lg font-semibold text-[var(--oc-text)]">
         {programme.status === 'paused' ? 'Ton programme est en pause' : 'Tu n’as pas encore de programme'}

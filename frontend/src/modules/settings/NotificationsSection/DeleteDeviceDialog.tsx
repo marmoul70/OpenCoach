@@ -55,7 +55,7 @@ export function DeleteDeviceDialog({
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
-          p-5
+          p-4 lg:p-5
           shadow-2xl
          
           dark:bg-[var(--oc-surface)]

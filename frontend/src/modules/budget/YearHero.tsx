@@ -57,7 +57,7 @@ export function YearHero({ budget, rows, year, years, today, onYear }: {
   return (
     <section
       aria-label="Dépenses par année"
-      className="h-full rounded-[20px] bg-[#141a2b] p-4 text-white lg:px-6 lg:py-5"
+      className="h-full rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white lg:px-6 lg:py-5"
       style={{ backgroundImage: 'radial-gradient(460px 320px at 95% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">

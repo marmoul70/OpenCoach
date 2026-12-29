@@ -186,7 +186,7 @@ export function ReadinessHero({
       <button
         type="button"
         onClick={onOpen}
-        aria-label={`Forme du jour : ${score} sur 100, ${readinessLabel(readiness.level).toLowerCase()}. Ouvrir Forme`}
+        aria-label={`Forme du jour : ${score} %, ${readinessLabel(readiness.level).toLowerCase()}. Ouvrir Forme`}
         className="group flex w-full items-center gap-4 text-left"
       >
         <ReadinessGauge score={score} color={color} />
@@ -241,10 +241,11 @@ function ReadinessGauge({ score, color }: { score: number, color: string }) {
       stroke={12}
       color={color}
       ticks={[0.25, 0.5, 0.75]}
-      label={`Forme du jour : ${score} sur 100`}
+      label={`Forme du jour : ${score} %`}
     >
-      <span aria-hidden="true" className="text-[34px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[var(--oc-text)]">{score}</span>
-      <span aria-hidden="true" className="mt-0.5 text-[13px] text-[var(--oc-muted)]">sur 100</span>
+      <span aria-hidden="true" className="flex items-baseline text-[34px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[var(--oc-text)]">
+        {score}<span className="ml-0.5 text-[17px] font-bold tracking-normal text-[var(--oc-muted)]">%</span>
+      </span>
     </RingGauge>
   )
 }

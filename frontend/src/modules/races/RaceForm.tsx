@@ -76,7 +76,7 @@ function Preview({ draft }: { draft: Draft }) {
     target ? `objectif ${formatPlanDuration(target)}` : null,
   ].filter(Boolean).join(' · ')
   return (
-    <div aria-hidden="true" className="flex items-center justify-between gap-4 rounded-[18px] bg-[#141a2b] p-4 text-white" style={{ backgroundImage: 'radial-gradient(280px 180px at 96% 0%, rgba(91,131,255,0.46), transparent 70%)' }}>
+    <div aria-hidden="true" className="flex items-center justify-between gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-4 text-white" style={{ backgroundImage: 'radial-gradient(280px 180px at 96% 0%, rgba(91,131,255,0.46), transparent 70%)' }}>
       <div className="min-w-0">
         <p className="truncate text-[18px] font-extrabold tracking-[-0.03em]">{draft.name.trim() || 'Ta course'}</p>
         <p className="mt-0.5 truncate text-[13px] text-[#c3cce4]">{when || 'Date et lieu'}</p>

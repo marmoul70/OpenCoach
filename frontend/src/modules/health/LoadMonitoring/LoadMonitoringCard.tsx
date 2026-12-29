@@ -50,9 +50,9 @@ export function LoadMonitoringCard() {
   const note = noteBox(isOutOfRange(TONE[data.acwr_level]) || data.monotony_high)
 
   return (
-    <section aria-label="Rythme de la charge" className="rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">
+    <section aria-label="Rythme de la charge" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[19px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Rythme de la charge</h2>
+        <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Rythme de la charge</h2>
         <HowToRead guide="load_ratio" />
       </div>
       <p className="text-[13px] leading-5 text-[var(--oc-muted)]">

@@ -30,6 +30,7 @@ import { COACH_IA_TONES, type CoachIaTone } from '../coachIa/tones'
 import { useCoachIaStatus } from '../coachIa/useCoachIaStatus'
 import { CoachIaLogin } from './CoachIaLogin'
 import { looksAutofilled, useNoAutofill } from './noAutofill'
+import { LoadingLines } from '../../components/feedback/Skeletons'
 
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
@@ -63,7 +64,7 @@ function providerAvailable(status: CoachIaStatus, provider: CoachIaProvider): bo
 
 export function CoachIaSection() {
   const status = useCoachIaStatus()
-  if (status === null) return <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>
+  if (status === null) return <LoadingLines />
   if (!status.installed) {
     return (
       <div className={CARD}>
@@ -401,7 +402,7 @@ function MemoriesCard() {
       <p className="mt-1 text-[14px] leading-5 text-[var(--oc-muted)]">
         CoachIA les relit à chaque conversation. Il te propose une carte « Retenir » quand tu lui demandes de se souvenir de quelque chose ; rien n’est gardé sans ton accord.
       </p>
-      {items === null && <p className="mt-3 text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
+      {items === null && <LoadingLines className="mt-3" />}
       {items?.length === 0 && <p className="mt-3 text-[14px] text-[var(--oc-muted)]">Aucune note pour l’instant.</p>}
       {items && items.length > 0 && (
         <ul className="mt-3 divide-y divide-[var(--oc-border)] rounded-[12px] border border-[var(--oc-border)]">

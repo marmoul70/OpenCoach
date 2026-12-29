@@ -31,12 +31,12 @@ export function DocumentsPage() {
       {error && <p className="rounded-[14px] bg-[var(--oc-danger-soft)] p-4 text-[14px] text-[var(--oc-danger)]">{error}</p>}
       {!documents && !error && <LoadingBar />}
       {documents && (
-        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2 lg:gap-5">
-          <div className="space-y-4 lg:space-y-5">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 lg:gap-5">
+          <div className="space-y-3 lg:space-y-5">
             <PpsCard />
             <DocumentCard kind="licence" document={documents.licence} identityTypes={documents.identity_types} onChange={reload} />
           </div>
-          <div className="space-y-4 lg:space-y-5">
+          <div className="space-y-3 lg:space-y-5">
             <DocumentCard kind="identity" document={documents.identity} identityTypes={documents.identity_types} onChange={reload} />
             <DocumentCard kind="emergency" document={documents.emergency} identityTypes={documents.identity_types} onChange={reload} />
           </div>

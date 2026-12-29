@@ -14,6 +14,7 @@ import { useKeyboardArea } from '../coachIa/useKeyboardInset'
 import { searchHelp, searchPages } from './localSearch'
 import { fetchSearch, goTo, shortDate, type SearchCategory, type SearchHit } from './searchApi'
 import { forgetSearches, highlightParts, orderCategories, recentSearches, rememberSearch } from './searchRanking'
+import { LoadingLines } from '../../components/feedback/Skeletons'
 
 const ICONS: Record<string, LucideIcon> = {
   pages: LayoutGrid,
@@ -215,7 +216,7 @@ export function SearchPanel({ open, onClose, isAdmin }: { open: boolean, onClose
             ? <div className="divide-y divide-[var(--oc-border)] overflow-hidden rounded-[12px] border border-[var(--oc-border)]">
                 {more.items.map(hit => <HitButton key={`${hit.path}-${hit.title}-${hit.date}`} hit={hit} query={trimmed} onOpen={openPath} />)}
               </div>
-            : <p className="text-[13px] text-[var(--oc-muted)]">Chargement…</p>}
+            : <LoadingLines />}
           {more.total > more.items.length && more.items.length > 0 && (
             <p className="mt-3 text-[13px] text-[var(--oc-muted)]">Les {more.items.length} premiers sur {more.total} : précise ta recherche pour trouver le reste.</p>
           )}

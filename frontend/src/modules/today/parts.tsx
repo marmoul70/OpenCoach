@@ -243,9 +243,8 @@ function ReadinessGauge({ score, color }: { score: number, color: string }) {
       ticks={[0.25, 0.5, 0.75]}
       label={`Forme du jour : ${score} %`}
     >
-      <span aria-hidden="true" className="flex items-baseline text-[34px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[var(--oc-text)]">
-        {score}<span className="ml-0.5 text-[17px] font-bold tracking-normal text-[var(--oc-muted)]">%</span>
-      </span>
+      <span aria-hidden="true" className="text-[34px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[var(--oc-text)]">{score}</span>
+      <span aria-hidden="true" className="mt-0.5 text-[14px] font-semibold text-[var(--oc-muted)]">%</span>
     </RingGauge>
   )
 }

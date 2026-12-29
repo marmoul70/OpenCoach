@@ -683,7 +683,7 @@ export function CreateAccountPage({
               items-center
               justify-center
               gap-2
-              rounded-[11px]
+              rounded-full
               bg-[var(--oc-accent-solid)]
               text-[13px]
               font-semibold
@@ -691,7 +691,7 @@ export function CreateAccountPage({
               hover:bg-[var(--oc-accent-solid-hover)]
              
              
-            "
+             enabled:active:scale-[0.96]"
           >
             <UserPlus
               className="h-4 w-4"

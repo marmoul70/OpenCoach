@@ -25,7 +25,7 @@ export function MobilityButton({ name }: { name: string }) {
         aria-haspopup="dialog"
         aria-label={`Faire cette séance : ${name}`}
         onClick={open}
-        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-surface-hover)]"
+        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-surface-hover)] enabled:active:scale-[0.96]"
       >
         <Play className="h-4 w-4" aria-hidden="true" />Faire cette séance
       </button>

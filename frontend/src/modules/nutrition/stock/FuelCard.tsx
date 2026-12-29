@@ -13,6 +13,7 @@ import { fetchProducts, type NutritionProduct, type ProductKind } from '../../..
 import { PRIMARY, QUIET } from '../../budget/styles'
 import { formatNumber, fullName, KINDS, portions, servingStep } from './product'
 import { Stepper } from './Stepper'
+import { LoadingLines } from '../../../components/feedback/Skeletons'
 
 interface Line {
   id: string
@@ -67,7 +68,7 @@ function FuelEditor({ target, consumption, onSaved, onCancel }: {
   }, [])
 
   if (error) return <p className="text-[14px] text-[var(--oc-muted)]">Tes produits sont indisponibles pour le moment.</p>
-  if (!products) return <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>
+  if (!products) return <LoadingLines />
   const lines = buildLines(products, initial, consumption)
   if (lines.length === 0) {
     return <p className="text-[14px] text-[var(--oc-text-secondary)]">Ajoute d’abord tes gels, compotes ou poudres dans la page Nutrition.</p>

@@ -307,7 +307,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
           <section className={CARD} aria-label="Utiliser le parcours">
             <h2 className="text-[15px] font-bold text-[var(--oc-text)]">Utiliser</h2>
             <div className="mt-3 flex gap-2">
-              <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[var(--oc-accent-solid)] px-3 text-[14px] font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40" disabled={saving || !editor.ready} onClick={() => void share()}>
+              <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-3 text-[14px] font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 enabled:active:scale-[0.96]" disabled={saving || !editor.ready} onClick={() => void share()}>
                 <Share2 className="h-4 w-4" aria-hidden="true" />Partager le parcours
               </button>
               <ActionMenu

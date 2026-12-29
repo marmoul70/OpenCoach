@@ -28,6 +28,7 @@ import { pageContext, pageLabel } from './pageContext'
 import { ProposalCard } from './ProposalCard'
 import { COACH_IA_TONES, type CoachIaTone } from './tones'
 import { useKeyboardArea } from './useKeyboardInset'
+import { LoadingLines } from '../../components/feedback/Skeletons'
 
 
 export interface UiMessage {
@@ -324,7 +325,7 @@ function SetupInvite({ onOpenSettings }: { onOpenSettings: () => void }) {
           CoachIA utilise ton propre compte : ton abonnement Claude, ou une clé API Anthropic. Personne d’autre ne s’en sert.
         </p>
       </div>
-      <button type="button" onClick={onOpenSettings} className="min-h-11 w-full rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)]">
+      <button type="button" onClick={onOpenSettings} className="min-h-11 w-full rounded-full bg-[var(--oc-accent-solid)] px-4 text-[15px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] enabled:active:scale-[0.96]">
         Brancher mon compte
       </button>
     </div>
@@ -387,7 +388,7 @@ function ConversationsPanel({ open, activeId, onClose, onOpen, onDeleted }: {
         />
       </label>
       {error && <p className="pb-2 text-[14px] text-[var(--oc-warning)]">{error}</p>}
-      {items === null && !error && <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
+      {items === null && !error && <LoadingLines />}
       {items?.length === 0 && (
         <p className="text-[14px] text-[var(--oc-muted)]">{query.trim() ? `Aucune conversation avec « ${query.trim()} ».` : 'Aucune conversation pour l’instant.'}</p>
       )}

@@ -72,7 +72,7 @@ export function RaceGearView({ gear }: { gear: RaceGear }) {
       <p className="rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2 text-[13px] text-[var(--oc-text-secondary)]">
         Le règlement de la course fait foi : vérifie sa liste de matériel obligatoire.
       </p>
-      <button type="button" onClick={openEquipmentPage} className="min-h-11 w-full rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]">
+      <button type="button" onClick={openEquipmentPage} className="min-h-11 w-full rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] enabled:active:scale-[0.96]">
         Ouvrir mon matériel
       </button>
     </div>

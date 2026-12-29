@@ -23,6 +23,7 @@ import { CompareButton } from '../ActivityCompare/CompareButton'
 import { LinkedRaceCard } from './LinkedRaceCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { MissingDetailNotice } from './MissingDetailNotice'
+import { LoadingLines } from '../../../components/feedback/Skeletons'
 
 interface Props {
   activity: ActivityRef
@@ -101,7 +102,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const zonesCard = zones.length > 0 ? <HeartRateZones zones={zones} /> : null
 
   return (
-    <div className="space-y-5 pb-10">
+    <div className="space-y-3 pb-10 lg:space-y-5">
       <nav className="flex items-center justify-between gap-2" aria-label="Navigation entre les sorties">
         <button type="button" onClick={onBack} className="-ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Activités
@@ -151,7 +152,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
         </div>
       </nav>
 
-      {loading && <div className="flex min-h-48 items-center justify-center text-[14px] text-[var(--oc-muted)]">Chargement de la sortie…</div>}
+      {loading && <LoadingLines className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5" lines={5} label="Chargement de la sortie…" />}
       {error && <div className="rounded-[14px] border border-[var(--oc-danger)]/30 bg-[var(--oc-danger-soft)] p-4 text-[14px] text-[var(--oc-danger)]">{error}</div>}
 
       {!loading && detail && built && (
@@ -167,8 +168,8 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
             onOpenCoach={isDesktop ? undefined : () => setCoachOpen(true)}
           />
 
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="min-w-0 space-y-5">
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-5">
+            <div className="min-w-0 space-y-3 lg:space-y-5">
               {detail.detail?.available && (
                 <div className="space-y-2.5">
                   <HighlightBar highlight={highlight} onClear={() => setHighlight(null)} />

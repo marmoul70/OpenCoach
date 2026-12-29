@@ -98,7 +98,7 @@ function UnavailableReason({ note, onSave }: { note: string, onSave: (note: stri
             onChange={event => setValue(event.target.value)}
             className="h-11 min-w-0 flex-1 rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[15px] text-[var(--oc-text)] focus:border-[var(--oc-accent)] focus:outline-none"
           />
-          <button type="submit" disabled={saving || value.trim() === note.trim()} className="h-11 rounded-[10px] border border-[var(--oc-border)] px-3 font-semibold text-[var(--oc-text)] disabled:opacity-50">
+          <button type="submit" disabled={saving || value.trim() === note.trim()} className="h-11 rounded-full border border-[var(--oc-border)] px-3 font-semibold text-[var(--oc-text)] disabled:opacity-50 enabled:active:scale-[0.96]">
             Enregistrer
           </button>
         </span>

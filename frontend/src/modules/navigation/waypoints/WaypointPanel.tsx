@@ -50,7 +50,7 @@ export function WaypointPanel({ waypoint, onSave, onDelete, onClose }: {
           >
             Garder ce nom
           </button>
-          <button type="button" onClick={onDelete} className="min-h-11 rounded-[10px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-danger)]">
+          <button type="button" onClick={onDelete} className="min-h-11 rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-danger)] enabled:active:scale-[0.96]">
             Supprimer
           </button>
         </div>

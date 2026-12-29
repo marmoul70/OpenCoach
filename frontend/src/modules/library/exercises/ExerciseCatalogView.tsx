@@ -20,6 +20,7 @@ import {
 import { EMPTY_FILTER, equipmentLabel, filterExercises, primaryLabel, type ExerciseFilter } from './exerciseFilters'
 import { ExerciseSheet } from './ExerciseSheet'
 import { EquipmentPanel } from './EquipmentPanel'
+import { LoadingLines } from '../../../components/feedback/Skeletons'
 
 const SELECT = 'h-12 w-full appearance-none rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] pl-3 pr-9 text-[16px] font-semibold text-[var(--oc-text)] focus:border-[var(--oc-accent)] focus:outline-none lg:text-[15px]'
 
@@ -52,7 +53,7 @@ export function ExerciseCatalogView({ preferences, onPreference }: {
   )
 
   if (error) return <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>
-  if (!catalog) return <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>
+  if (!catalog) return <LoadingLines />
   const { labels } = catalog
   const openedExercise = opened ? byName.get(opened) : undefined
   const ownedText = owned.length === 0 ? 'Rien : poids du corps et charge maison (pack d’eau, sac à dos)' : owned.map(key => labels.equipment[key] ?? key).join(', ')

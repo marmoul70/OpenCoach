@@ -11,6 +11,7 @@ import {
   saveNotificationKind,
   type NotificationKindPreference,
 } from '../../notifications/notificationPreferencesApi'
+import { LoadingLines } from '../../../components/feedback/Skeletons'
 
 export function NotificationKindsCard() {
   const { toast } = useToast()
@@ -42,7 +43,7 @@ export function NotificationKindsCard() {
         <p className="mt-0.5 text-[13px] text-[var(--oc-muted)]">Pour tous tes appareils et le centre de notifications.</p>
       </div>
       {kinds === null ? (
-        <p className="px-4 py-4 text-[13px] text-[var(--oc-muted)]">Chargement…</p>
+        <LoadingLines className="px-4 py-4" />
       ) : kinds.length === 0 ? (
         <p className="px-4 py-4 text-[13px] text-[var(--oc-muted)]">Préférences indisponibles pour le moment.</p>
       ) : (

@@ -13,6 +13,7 @@ import { NEW_ROUTE, navigationPath, openRouteSuggestion } from '../../navigation
 import { fetchRoutes, importGpx, saveRoute, type RouteSummary } from '../../navigation/routeApi'
 import { RouteThumbnail } from '../../navigation/RouteThumbnail'
 import { attachSessionRoute } from './sessionRouteApi'
+import { LoadingLines } from '../../../components/feedback/Skeletons'
 
 
 const ACTION = 'inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
@@ -108,7 +109,7 @@ export function RouteChooser({ sessionId, title, currentRouteId = null, onClose 
 
         <section aria-label="Mes parcours">
           <h3 className="mb-2 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Mes parcours</h3>
-          {!routes && !error && <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
+          {!routes && !error && <LoadingLines />}
           {routes?.length === 0 && (
             <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-5 py-6 text-center text-[14px] text-[var(--oc-muted)]">
               Aucun parcours enregistré pour l’instant.

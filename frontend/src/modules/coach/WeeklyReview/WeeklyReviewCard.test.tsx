@@ -24,7 +24,8 @@ afterEach(cleanup)
 describe('WeeklyReviewCard', () => {
   it('affiche les quatre parties du bilan', () => {
     render(<WeeklyReviewCard review={review} />)
-    expect(screen.getByText('BILAN DE LA SEMAINE · DU 4 AU 10 MARS')).toBeTruthy()
+    // Même titre que sur Aujourd'hui (teaserTitle) : la semaine de 2030 n'est pas encore finie.
+    expect(screen.getByText('BILAN DE TA SEMAINE')).toBeTruthy()
     expect(screen.getByText('Ce qui progresse')).toBeTruthy()
     expect(screen.getByText('À travailler')).toBeTruthy()
     expect(screen.getByText('Ton corps')).toBeTruthy()

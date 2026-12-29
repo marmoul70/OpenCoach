@@ -18,7 +18,7 @@ function answer(body: unknown) {
 describe('widgets', () => {
   it('usure : durée de vie par défaut et alerte à 85 %', () => {
     const shoe = { id: 's', model: 'Paire', active: true, preferred: false, distanceKm: 700 }
-    expect(shoeWear(shoe)).toEqual({ share: 0.875, life: 800, worn: true })
+    expect(shoeWear(shoe)).toEqual({ share: 0.875, life: 800, worn: true, over: false })
     expect(shoeWear({ ...shoe, maxDistanceKm: 1000 }).worn).toBe(false)
   })
 

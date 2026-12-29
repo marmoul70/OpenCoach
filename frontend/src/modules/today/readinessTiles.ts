@@ -8,6 +8,30 @@ import type { CoachReadiness, CoachReadinessSignal } from '../coach/types'
 
 export type TileTone = 'normal' | 'warning' | 'critical'
 
+/** Mot de la forme du jour, le même sur Aujourd'hui, Forme et la page du coach. */
+export const READINESS_LABELS: Record<string, string> = {
+  high: 'Prêt à t’entraîner',
+  good: 'En bonne forme',
+  moderate: 'Forme moyenne, reste à l’écoute',
+  low: 'Fatigue : écoute-toi',
+  very_low: 'Récupération prioritaire',
+}
+
+export function readinessLabel(level: string): string {
+  return READINESS_LABELS[level] ?? 'Forme du jour'
+}
+
+/** Nombre de mesures hors de leur plage (« à surveiller » ou « en alerte »), compté pareil partout. */
+export function alertCount(readiness: { warningCount: number, criticalCount: number }): number {
+  return readiness.warningCount + readiness.criticalCount
+}
+
+/** Phrase du nombre de mesures à surveiller, la même sur toutes les pages. */
+export function alertSentence(count: number): string {
+  if (count === 0) return 'Mesures dans ta norme.'
+  return count === 1 ? 'Un indicateur à surveiller aujourd’hui.' : `${count} indicateurs à surveiller aujourd’hui.`
+}
+
 export interface ReadinessTile {
   metric: string
   label: string

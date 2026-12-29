@@ -8,7 +8,8 @@ import { SessionAlert } from '../../feeling/SessionAlert'
 import { openSessionPage } from '../../training/sessionRoute'
 import type { TrainingSession } from '../../training/types'
 import type { CoachToday } from '../types'
-import { dayState, decisionHeadline, decisionSummary, levelLabel, levelTone } from './decisionText'
+import { dayState, decisionHeadline, decisionSummary, levelTone } from './decisionText'
+import { readinessLabel } from '../../today/readinessTiles'
 import { isNonCardioSession, readableZone } from '../../today/zones'
 import { humanizeSessionType } from './utils'
 
@@ -106,7 +107,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
           </RingGauge>
           <div>
             <p className="text-[13px] text-[#a9b6d6]">Forme du jour</p>
-            <p className="text-[18px] font-bold" style={{ color: RING[tone] }}>{levelLabel(readiness.level)}</p>
+            <p className="text-[18px] font-bold leading-[1.25]" style={{ color: RING[tone] }}>{readinessLabel(readiness.level)}</p>
             <p className="text-[13px] text-[#a9b6d6]">
               {stale ? `mesures du ${shortDay(readiness.sourceDate)}` : 'mesures du jour'}
             </p>

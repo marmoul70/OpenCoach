@@ -57,7 +57,7 @@ describe('CoachPage', () => {
 
   it('résume la semaine passée et la suite', () => {
     render(<CoachPage />)
-    const last = screen.getByRole('region', { name: 'La semaine passée' })
+    const last = screen.getByRole('region', { name: 'Bilan de la semaine dernière' })
     expect(last.textContent).toContain('3 sur 5')
     expect(last.textContent).toContain('Le coach maintient le programme.')
     expect(last.textContent).toContain('4 h 48')

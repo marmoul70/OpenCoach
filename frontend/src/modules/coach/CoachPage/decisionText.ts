@@ -58,18 +58,6 @@ export function decisionSummary(state: DayState, score: number, signalCount: num
 }
 
 /** Même échelle que la carte « Forme du jour » d'Aujourd'hui (niveau calculé par le serveur). */
-const LEVEL_LABELS: Record<string, string> = {
-  high: 'Excellente',
-  good: 'Bonne',
-  moderate: 'Moyenne',
-  low: 'Basse',
-  very_low: 'Très basse',
-}
-
-export function levelLabel(level: string): string {
-  return LEVEL_LABELS[level] ?? 'Forme du jour'
-}
-
 export function levelTone(level: string): 'good' | 'warning' | 'critical' {
   if (level === 'high' || level === 'good') return 'good'
   if (level === 'moderate') return 'warning'

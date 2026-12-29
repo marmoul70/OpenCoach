@@ -7,32 +7,20 @@ import type { ReviewPoint, WeeklyReview } from './weeklyReviewApi'
 import { AskCoachIa } from '../../coachIa/AskCoachIa'
 import { localDay } from '../../../core/checkin/offlineQueue'
 
-const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
-
-function formatWeek(start: string, end: string): string {
-  const from = new Date(`${start}T12:00:00`)
-  const to = new Date(`${end}T12:00:00`)
-  const sameMonth = from.getMonth() === to.getMonth()
-  return sameMonth
-    ? `du ${from.getDate()} au ${to.getDate()} ${MONTHS[to.getMonth()]}`
-    : `du ${from.getDate()} ${MONTHS[from.getMonth()]} au ${to.getDate()} ${MONTHS[to.getMonth()]}`
-}
-
-
 /**
- * Titre court d'Aujourd'hui : « la semaine dernière » dès le lundi ; le dimanche soir,
- * la semaine dont on fait le bilan est encore la tienne.
+ * Titre du bilan, le même sur Aujourd'hui et sur la page du coach : « la semaine dernière »
+ * dès le lundi ; le dimanche soir, la semaine dont on fait le bilan est encore la tienne.
  */
 export function teaserTitle(review: WeeklyReview, today: string = localDay()): string {
   return today > review.weekEnd ? 'BILAN DE LA SEMAINE DERNIÈRE' : 'BILAN DE TA SEMAINE'
 }
 
 
-function ReviewHero({ review, title }: { review: WeeklyReview, title?: string }) {
+function ReviewHero({ review, title }: { review: WeeklyReview, title: string }) {
   return (
     <>
       <p className="text-[13px] font-semibold tracking-wide text-[#a9b6d6]">
-        {title ?? `BILAN DE LA SEMAINE · ${formatWeek(review.weekStart, review.weekEnd).toUpperCase()}`}
+        {title}
       </p>
       <p className="mt-2 break-words text-[18px] font-bold leading-snug">{review.headline}</p>
       <p className="mt-1 text-[14px] leading-5 text-[#d5dcef]">{review.summary}</p>
@@ -84,7 +72,7 @@ export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
   return (
     <section aria-label="Bilan de la semaine" className="space-y-3">
       <div className="rounded-[14px] bg-[#141a2b] p-4 text-white sm:p-5">
-        <ReviewHero review={review} />
+        <ReviewHero review={review} title={teaserTitle(review)} />
       </div>
 
       <div className="grid gap-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5 lg:grid-cols-2">

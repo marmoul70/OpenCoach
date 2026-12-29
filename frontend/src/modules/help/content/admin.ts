@@ -77,7 +77,7 @@ export const ADMIN_TOPICS: HelpTopic[] = [
         title: 'Inviter quelqu’un toi-même',
         steps: [
           'Touche « Envoyer une invitation », saisis son adresse (prénom et nom facultatifs).',
-          'Le lien part par e-mail si un serveur d’e-mails est réglé. Sinon, copie-le et envoie-le toi-même : il n’est affiché qu’une fois.',
+          'Le lien part par e-mail si un serveur d’e-mails est réglé (en arrière-plan : tu es prévenu s’il ne part pas). Sinon, copie-le et envoie-le toi-même : il n’est affiché qu’une fois.',
         ],
       },
     ],

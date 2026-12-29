@@ -39,7 +39,7 @@ def env(monkeypatch):
     sent: list[tuple[str, str]] = []
     monkeypatch.setattr(
         service, "_send_invitation_email",
-        lambda db, email, first, link: (sent.append((email, link)) or (True, None)),
+        lambda db, email, first, link, **_: (sent.append((email, link)) or (True, None)),
     )
     service.reset_rate_limit()
     auth_api._login_states.clear()

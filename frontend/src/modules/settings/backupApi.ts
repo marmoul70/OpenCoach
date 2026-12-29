@@ -1,4 +1,5 @@
 import { passphraseHeaders } from '../../core/backup/encryptedBackup'
+import { runJob } from '../../core/jobs/jobs'
 
 export interface BackupInfo {
   filename: string
@@ -134,28 +135,9 @@ export async function fetchBackups(): Promise<
 export async function createBackup(): Promise<
   BackupInfo
 > {
-  const response = await fetch(
-    '/api/backups',
-    {
-      method: 'POST',
-    },
-  )
-
-  if (!response.ok) {
-    throw new Error(
-      await errorMessage(
-        response,
-        'Impossible de créer la sauvegarde.',
-      ),
-    )
-  }
-
-  const data =
-    await response.json() as ApiBackupInfo
-
-  return fromApi(
-    data,
-  )
+  // Tâche de fond : l'écran reste libre pendant la sauvegarde.
+  const job = await runJob('/api/backups', 'Sauvegarde en cours…', 'Impossible de créer la sauvegarde.')
+  return fromApi(job.result as unknown as ApiBackupInfo)
 }
 
 

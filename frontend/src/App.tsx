@@ -17,10 +17,8 @@ import {
   AppNavigation,
 } from './components/navigation/AppNavigation'
 
-import {
-  OpenCoachLoadingScreen,
-  PageLoadingIndicator,
-} from './components/feedback/OpenCoachLoadingScreen'
+import { AppShellSkeleton, PageSkeleton, TodaySkeleton } from './components/feedback/Skeletons'
+import { rememberScroll, restoreScroll, scrollToTop, startScrollMemory } from './core/navigation/scrollMemory'
 
 import {
   loadAthleteProfile,
@@ -44,16 +42,22 @@ import {
  * pas les modules non visités (activités, météo, santé, réglages, etc.).
  */
 const TodayPage = lazy(() => import('./modules/today/TodayPage').then(module => ({ default: module.TodayPage })))
-const CoachPage = lazy(() => import('./modules/coach/CoachPage').then(module => ({ default: module.CoachPage })))
+const loadCoachPage = () => import('./modules/coach/CoachPage')
+const CoachPage = lazy(() => loadCoachPage().then(module => ({ default: module.CoachPage })))
 const Profile = lazy(() => import('./modules/profile/Profile').then(module => ({ default: module.Profile })))
 const PersonalProfile = lazy(() => import('./modules/profile/PersonalProfile').then(module => ({ default: module.PersonalProfile })))
-const TrainingPage = lazy(() => import('./modules/training/TrainingPage').then(module => ({ default: module.TrainingPage })))
-const RacePage = lazy(() => import('./modules/races/RacePage').then(module => ({ default: module.RacePage })))
-const ActivityPage = lazy(() => import('./modules/activities/ActivityPage').then(module => ({ default: module.ActivityPage })))
-const FeelingPage = lazy(() => import('./modules/feeling/FeelingPage').then(module => ({ default: module.FeelingPage })))
+const loadTrainingPage = () => import('./modules/training/TrainingPage')
+const TrainingPage = lazy(() => loadTrainingPage().then(module => ({ default: module.TrainingPage })))
+const loadRacePage = () => import('./modules/races/RacePage')
+const RacePage = lazy(() => loadRacePage().then(module => ({ default: module.RacePage })))
+const loadActivityPage = () => import('./modules/activities/ActivityPage')
+const ActivityPage = lazy(() => loadActivityPage().then(module => ({ default: module.ActivityPage })))
+const loadFeelingPage = () => import('./modules/feeling/FeelingPage')
+const FeelingPage = lazy(() => loadFeelingPage().then(module => ({ default: module.FeelingPage })))
 const Settings = lazy(() => import('./modules/settings').then(module => ({ default: module.Settings })))
 const WeatherPage = lazy(() => import('./modules/weather/WeatherPage').then(module => ({ default: module.WeatherPage })))
-const HealthPage = lazy(() => import('./modules/health/HealthPage').then(module => ({ default: module.HealthPage })))
+const loadHealthPage = () => import('./modules/health/HealthPage')
+const HealthPage = lazy(() => loadHealthPage().then(module => ({ default: module.HealthPage })))
 const SeasonReviewPage = lazy(() => import('./modules/season/SeasonReviewPage').then(module => ({ default: module.SeasonReviewPage })))
 const NavigationPage = lazy(() => import('./modules/navigation/NavigationPage').then(module => ({ default: module.NavigationPage })))
 const EquipmentPage = lazy(() => import('./modules/equipment/EquipmentPage').then(module => ({ default: module.EquipmentPage })))
@@ -66,6 +70,21 @@ const LibraryPage = lazy(() => import('./modules/library/LibraryPage').then(modu
 const AdminPage = lazy(() => import('./modules/admin/AdminPage').then(module => ({ default: module.AdminPage })))
 const HelpPage = lazy(() => import('./modules/help/HelpPage').then(module => ({ default: module.HelpPage })))
 const NotificationsPage = lazy(() => import('./modules/notifications/NotificationsPage').then(module => ({ default: module.NotificationsPage })))
+
+/**
+ * Pages les plus ouvertes, téléchargées en arrière-plan quand l'appli est au repos :
+ * leur premier affichage est immédiat (pas d'attente du fichier au premier clic).
+ */
+function prefetchMainPages(): void {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  if (connection?.saveData) return
+  const run = () => {
+    for (const load of [loadTrainingPage, loadActivityPage, loadHealthPage, loadCoachPage, loadRacePage, loadFeelingPage]) void load().catch(() => undefined)
+  }
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 4000 })
+  else globalThis.setTimeout(run, 2500)
+}
+
 
 type Theme = 'light' | 'dark' | 'system'
 
@@ -102,6 +121,7 @@ function App() {
         `${window.location.pathname}${window.location.search}`
         !== target
       ) {
+        rememberScroll()
         window.history.pushState(
           null,
           '',
@@ -109,6 +129,9 @@ function App() {
         )
         // Les écrans à sous-pages (une course, une sortie) suivent l'adresse.
         window.dispatchEvent(new PopStateEvent('popstate'))
+        // Une autre page ouverte depuis le menu commence en haut (retoucher l'onglet
+        // ouvert garde sa remontée en douceur).
+        window.requestAnimationFrame(scrollToTop)
       }
 
       setPage(nextPage)
@@ -117,10 +140,14 @@ function App() {
   )
 
   useEffect(() => {
-    function syncWithLocation() {
+    startScrollMemory()
+    function syncWithLocation(event?: Event) {
       setPage(
         pageFromLocation(window.location),
       )
+      // Vrai retour arrière ou en avant (pas un changement d'adresse fait par l'appli) :
+      // la page revient à la hauteur où tu l'avais laissée.
+      if (event?.isTrusted) restoreScroll()
     }
 
     window.addEventListener(
@@ -188,6 +215,7 @@ function App() {
       .finally(() => {
         if (mounted) {
           setLoading(false)
+          prefetchMainPages()
         }
       })
 
@@ -429,7 +457,7 @@ function App() {
 
   if (loading) {
     return (
-      <OpenCoachLoadingScreen />
+      <AppShellSkeleton page={page} />
     )
   }
 
@@ -508,7 +536,7 @@ function App() {
 
           <OfflineBanner />
 
-          <Suspense fallback={<PageLoadingIndicator />}>
+          <Suspense fallback={page === 'dashboard' ? <TodaySkeleton /> : <PageSkeleton />}>
             <div key={`${page}-${refreshKey}`} id="contenu" tabIndex={-1} className="oc-page-enter focus:outline-none">
             {page === 'dashboard' && (
               <TodayPage

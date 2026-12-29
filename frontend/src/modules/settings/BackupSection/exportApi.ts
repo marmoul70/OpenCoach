@@ -1,5 +1,7 @@
 /** Copie des sauvegardes vers une destination externe (NAS). */
 
+import { runJob } from '../../../core/jobs/jobs'
+
 export type ExportMode = 'smb' | 'folder'
 
 export interface ExportSettings {
@@ -66,9 +68,8 @@ export async function fetchBackupExport(): Promise<BackupExportState> {
 }
 
 export async function runBackupExport(): Promise<{ filename: string; directory: string }> {
-  const response = await fetch('/api/backups/export', { method: 'POST', credentials: 'include' })
-  if (!response.ok) throw new Error(await detail(response, 'Copie impossible.'))
-  return response.json() as Promise<{ filename: string; directory: string }>
+  const job = await runJob('/api/backups/export', 'Copie vers le NAS en cours…', 'Copie impossible.')
+  return job.result as { filename: string; directory: string }
 }
 
 export async function saveExportSettings(draft: ExportDraft): Promise<BackupExportState> {

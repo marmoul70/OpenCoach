@@ -1,5 +1,7 @@
 /** Bilan de l'année (année civile). */
 
+import { runJob } from '../../core/jobs/jobs'
+
 export interface SeasonTotals {
   distance_km: number
   elevation_gain_m: number
@@ -73,12 +75,11 @@ export async function fetchSeasonReview(year?: number): Promise<SeasonReview> {
   return response.json() as Promise<SeasonReview>
 }
 
-/** Envoie le souvenir de l'année à l'adresse du compte ; rend le message à afficher. */
+/** Envoie le souvenir de l'année à l'adresse du compte (tâche de fond) ; rend le message à afficher. */
 export async function emailSeasonReview(year: number): Promise<string> {
-  const response = await fetch(`/api/season-review/email?year=${year}`, { method: 'POST', credentials: 'include' })
-  const body = await response.json().catch(() => ({})) as { message?: string, detail?: string }
-  if (!response.ok) throw new Error(body.detail ?? 'L’e-mail n’a pas pu partir.')
-  return body.message ?? 'E-mail envoyé.'
+  const job = await runJob(`/api/season-review/email?year=${year}`, 'Envoi de ton année par e-mail…', 'L’e-mail n’a pas pu partir.')
+  const message = job.result.message
+  return typeof message === 'string' ? message : 'E-mail envoyé.'
 }
 
 export function formatHours(minutes: number): string {

@@ -100,6 +100,18 @@ def no_real_fallback_email(
     monkeypatch.setattr(notification_email, "_deliver", lambda config, **message: None)
 
 
+@pytest.fixture(autouse=True)
+def background_inline():
+    """Tâches de fond exécutées tout de suite en test, oubliées après chaque test."""
+
+    from opencoach.services import background
+
+    background.INLINE = True
+    background.clear()
+    yield
+    background.clear()
+
+
 @pytest.fixture(
     autouse=True,
 )

@@ -285,7 +285,7 @@ function CreatedView({ result }: { result: InvitationCreated }) {
     <div className="space-y-3">
       <p className="text-[14px] text-[var(--oc-text)]">
         {result.mail_sent
-          ? `E-mail envoyé à ${result.invitation.email}. Tu peux aussi lui donner le lien toi-même.`
+          ? `E-mail en route vers ${result.invitation.email} (tu es prévenu s’il ne part pas). Tu peux aussi lui donner le lien toi-même.`
           : (result.mail_error ?? 'L’e-mail n’est pas parti : copie le lien et envoie-le toi-même.')}
       </p>
       <p className="break-all rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-3 py-2 font-mono text-[13px] text-[var(--oc-text)] select-all">

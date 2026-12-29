@@ -79,7 +79,11 @@ def world(monkeypatch):
 
 
 def test_export_contient_mes_donnees_et_seulement_les_miennes(world):
-    response = world["client"].get("/api/account/export")
+    job = world["client"].post("/api/account/export")
+    assert job.status_code == 202
+    assert job.json()["status"] == "done" and job.json()["has_file"] is True
+    assert world["client"].get(f"/api/jobs/{job.json()['id']}").json()["status"] == "done"
+    response = world["client"].get(f"/api/jobs/{job.json()['id']}/file")
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/zip"
     assert "opencoach-mes-donnees-" in response.headers["content-disposition"]

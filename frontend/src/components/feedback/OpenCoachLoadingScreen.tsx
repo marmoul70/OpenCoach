@@ -46,24 +46,6 @@ export function OpenCoachLoadingScreen({
 }
 
 
-/** Chargement d'une page dans l'appli : la barre seule, sans quitter le menu. */
-export function PageLoadingIndicator({
-  message = 'Chargement de la page…',
-}: OpenCoachLoadingScreenProps) {
-  return (
-    <div
-      role="status"
-      aria-label={message}
-      className="flex min-h-[60vh] items-center justify-center px-6"
-    >
-      <div className="relative h-1 w-40 overflow-hidden rounded-full bg-[var(--oc-border)]">
-        <span className="oc-loading-bar absolute inset-y-0 left-0 w-2/5 rounded-full bg-[var(--oc-accent)]" />
-      </div>
-    </div>
-  )
-}
-
-
 /** Barre de chargement seule, pour une carte ou une section. */
 export function LoadingBar() {
   return (

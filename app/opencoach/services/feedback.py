@@ -133,15 +133,11 @@ def delete(db: Session, message_id: UUID) -> None:
 
 
 def _send(db: Session, user_id: UUID, *, title: str, body: str, url: str, kind: str) -> None:
-    from opencoach.services.push_notification import PushNotificationService
+    """Notification envoyée hors de la requête : le message est déjà enregistré."""
 
-    try:
-        PushNotificationService(db).send_training_reminder(
-            user_id=user_id, title=title, body=body, url=url, kind=kind, category="system"
-        )
-        db.commit()
-    except Exception:  # noqa: BLE001 - le message reste enregistré et visible dans la page
-        db.rollback()
+    from opencoach.services import background
+
+    background.notify_later(db, user_id=user_id, title=title, body=body, url=url, kind=kind, category="system")
 
 
 def _notify_admins(db: Session, row: FeedbackMessage, name: str) -> None:

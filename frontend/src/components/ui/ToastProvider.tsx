@@ -20,6 +20,7 @@ import {
 } from 'react'
 
 import { RATE_LIMITED_EVENT, type RateLimitedDetail } from '../../core/api/rateLimitNotice'
+import { JOB_EVENT, type JobNotice } from '../../core/jobs/jobs'
 import { Check, CircleAlert, Info, LoaderCircle, TriangleAlert, X, type LucideIcon } from 'lucide-react'
 
 type ToastType = 'success' | 'info' | 'warning' | 'error' | 'loading'
@@ -102,6 +103,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     window.addEventListener(RATE_LIMITED_EVENT, onLimited)
     return () => window.removeEventListener(RATE_LIMITED_EVENT, onLimited)
   }, [toast])
+
+  // Tâche de fond en cours : un message qui reste, quel que soit l'écran, jusqu'à la fin.
+  useEffect(() => {
+    const running = new Map<string, number>()
+    const onJob = (event: Event) => {
+      const notice = (event as CustomEvent<JobNotice>).detail
+      if (notice.phase === 'start') {
+        if (!running.has(notice.id)) running.set(notice.id, toast({ type: 'loading', title: notice.title ?? 'En cours…' }))
+        return
+      }
+      const toastId = running.get(notice.id)
+      if (toastId !== undefined) dismissToast(toastId)
+      running.delete(notice.id)
+    }
+    window.addEventListener(JOB_EVENT, onJob)
+    return () => window.removeEventListener(JOB_EVENT, onJob)
+  }, [toast, dismissToast])
 
   const value = useMemo(() => ({ toast, dismissToast }), [toast, dismissToast])
 

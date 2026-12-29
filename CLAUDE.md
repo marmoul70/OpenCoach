@@ -2257,6 +2257,15 @@ bash ./scripts/maintenance/shellcheck.sh
    comprises »). **Forme au jour J d'une course de préparation** : fraîcheur prévue ≥ +5 = « Frais pour cette course », plus « Un peu de
    fatigue, c'est voulu ».
 
+279. ✅ Ta montée (version 1.146.0, demande de l'athlète : « commence le système de prévision en côte »). `training/climb_efficiency.py` (règles pures) :
+   tronçons d'environ 3 min qui montent d'au moins 4 % (après 10 min, FC prise une minute après le début du tronçon), modèle personnel
+   VAM = a + b × pente + c × FC sur 12 mois (40 tronçons et 8 sorties au moins, rien si pente ou FC ne font pas monter plus vite) ; prévision sur
+   5, 8 et 12 % au haut des zones 2, 3 et 4 ; évolution = médiane des sorties des 6 dernières semaines (3 au moins) face à celles d'avant (5 au moins),
+   « stable » sous 5 % (une sortie varie d'environ 5 % d'une fois à l'autre, mesuré sur deux ans le 2026-12-29). `services/climb_efficiency.py` (tronçons
+   gardés en mémoire par sortie, empreinte = taille des flux, `clear_climb_efficiency_cache` dans `conftest.py`, préparé au démarrage),
+   `GET /api/training-stats/climb-efficiency`, carte `health/ClimbEfficiency/` dans Forme sous l'endurance, fiche « Comment lire ? » `climb`.
+   Constat seulement : le moteur ne s'en sert pas. Test de connexion à Claude fiabilisé : le faux `claude` passe en mode brut avant d'afficher le lien.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

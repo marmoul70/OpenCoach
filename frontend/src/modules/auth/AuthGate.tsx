@@ -358,7 +358,7 @@ function OfflineScreen({
             items-center
             justify-center
             gap-2
-            rounded-[10px]
+            rounded-full
             bg-[var(--oc-accent-solid)]
             px-4
             text-[13px]
@@ -368,7 +368,7 @@ function OfflineScreen({
             hover:bg-[var(--oc-accent-solid-hover)]
            
            
-          "
+           enabled:active:scale-[0.96]"
           onClick={() => {
             void onRetry()
           }}

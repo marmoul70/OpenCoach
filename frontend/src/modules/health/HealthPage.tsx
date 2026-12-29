@@ -245,7 +245,7 @@ export function HealthPage({
 
         <HealthJumpBar />
 
-        <div id="forme-jour" className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch">
+        <div id="forme-jour" className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch lg:gap-5">
           <ReadinessHero
             rhythm="lively"
             readiness={coach?.readiness ?? null}
@@ -321,7 +321,7 @@ export function HealthPage({
 
             <CorosFitnessCard key={`coros-${refreshKey}`} />
 
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:items-start">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
               <RegularityCard key={`regularite-${refreshKey}`} />
               <div id="forme-temps" className="scroll-mt-24">
                 <TimesGroup refreshKey={refreshKey} />
@@ -357,7 +357,7 @@ export function HealthPage({
                 const sectionMetrics = section.metrics
                 const trendKeys = section.trends
                 return (
-                  <div className="space-y-5">
+                  <div className="space-y-3 lg:space-y-5">
                     <div>
                       <p className="text-sm text-[var(--oc-text-secondary)]">{section.description}</p>
                       <div className="mt-2 flex flex-wrap gap-2 text-[13px] text-[var(--oc-muted)]">

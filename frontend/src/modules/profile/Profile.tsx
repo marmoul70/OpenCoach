@@ -222,7 +222,7 @@ export function Profile() {
   }
 
   return (
-    <main className="mx-auto max-w-[1380px] space-y-4 px-3 py-4 pb-10 sm:px-5 lg:space-y-5 lg:py-[18px]">
+    <main className="mx-auto max-w-[1380px] space-y-3 px-3 py-4 pb-10 sm:px-5 lg:space-y-5 lg:py-[18px]">
       <header>
         <p className="oc-page-eyebrow">Ton profil d’athlète</p>
         <h1 className="oc-page-title">Profil sportif</h1>
@@ -233,9 +233,9 @@ export function Profile() {
 
       <MarkersHero profile={profile} onEdit={() => setPanel('markers')} />
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-5">
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-5">
         <ZonesCard profile={profile} onEdit={() => setPanel('zones')} />
-        <div className="space-y-4 lg:space-y-5">
+        <div className="space-y-3 lg:space-y-5">
           <WeekCard profile={profile} onEdit={() => setPanel('training')} />
           <BodyCard profile={profile} onEdit={() => setPanel('body')} />
         </div>

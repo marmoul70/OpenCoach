@@ -100,10 +100,10 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
         </div>
         <div className="flex items-center gap-4 border-t border-white/[0.12] pt-4 lg:flex-col lg:justify-center lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 lg:text-center">
           <RingGauge value={score / 100} size={92} stroke={9} sweep={360} color={RING[tone]} track="rgba(255,255,255,0.12)" label={`Forme du jour : ${score} %`} className="relative lg:hidden">
-            <span className="text-[28px] font-extrabold tabular-nums tracking-[-0.04em]">{score}<span className="ml-0.5 text-[15px] font-bold tracking-normal text-white/70">%</span></span>
+            <span className="text-[28px] font-extrabold leading-none tabular-nums tracking-[-0.04em]">{score}</span><span className="mt-0.5 text-[13px] font-semibold text-white/70">%</span>
           </RingGauge>
           <RingGauge value={score / 100} size={116} stroke={10} sweep={360} color={RING[tone]} track="rgba(255,255,255,0.12)" label={`Forme du jour : ${score} %`} className="relative hidden lg:block">
-            <span className="text-[34px] font-extrabold tabular-nums tracking-[-0.04em]">{score}<span className="ml-0.5 text-[17px] font-bold tracking-normal text-white/70">%</span></span>
+            <span className="text-[34px] font-extrabold leading-none tabular-nums tracking-[-0.04em]">{score}</span><span className="mt-0.5 text-[15px] font-semibold text-white/70">%</span>
           </RingGauge>
           <div>
             <p className="text-[13px] text-[#a9b6d6]">Forme du jour</p>

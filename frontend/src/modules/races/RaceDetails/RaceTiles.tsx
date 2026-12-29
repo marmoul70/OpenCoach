@@ -87,7 +87,7 @@ export function RaceTiles({ race, day, onOpenPassages }: {
                     : 'Ajoute un objectif de temps à la course, ou ta VMA dans ton profil : les quantités en dépendent.'}
                 </p>
               )}
-          <button type="button" onClick={openNutritionPage} className="min-h-11 w-full rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]">
+          <button type="button" onClick={openNutritionPage} className="min-h-11 w-full rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] enabled:active:scale-[0.96]">
             Ouvrir mes produits
           </button>
         </div>

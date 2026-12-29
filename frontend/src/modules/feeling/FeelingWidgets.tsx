@@ -157,13 +157,13 @@ export function FeelingWidgets() {
   )
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-5">
       {/* Téléphone : visage, séance, signalements, semaine. PC : deux colonnes. */}
-      <div className="contents lg:flex lg:flex-col lg:gap-4">
+      <div className="contents lg:flex lg:flex-col lg:gap-5">
         <div className="order-1">{hero}</div>
         <div className="order-4"><WeekFaces days={days} /></div>
       </div>
-      <div className="contents lg:flex lg:flex-col lg:gap-4">
+      <div className="contents lg:flex lg:flex-col lg:gap-5">
         <div className="order-2"><SessionToday state={state} today={today} onKeep={() => void keepSession()} onChange={openPanel} /></div>
         <div className="order-3">
           <SignalCard

@@ -60,8 +60,8 @@ function GoalsForm({ nutrition, onDone }: { nutrition: AthleteNutrition, onDone:
       ))}
       <p className="text-[13px] text-[var(--oc-muted)]">Laissé vide : le coach prend {DEFAULT_GOALS.carbs} g de glucides, {DEFAULT_GOALS.fluids} ml d’eau et {DEFAULT_GOALS.sodium} mg de sodium par heure.</p>
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onDone} className="h-11 rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)]">Annuler</button>
-        <button type="submit" className="h-11 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)]">Enregistrer</button>
+        <button type="button" onClick={onDone} className="h-11 rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-text)] enabled:active:scale-[0.96]">Annuler</button>
+        <button type="submit" className="h-11 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] enabled:active:scale-[0.96]">Enregistrer</button>
       </div>
     </form>
   )

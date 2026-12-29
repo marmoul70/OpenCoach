@@ -120,7 +120,7 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3 lg:space-y-5">
       <SessionHero
         session={session}
         guidance={page.guidance}
@@ -128,9 +128,9 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
         actions={desktop ? <TrainingSessionActions layout="header" {...actions} /> : null}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start lg:gap-5">
         {/* Mobile : une colonne réordonnée ; PC : deux vraies colonnes. */}
-        <div className="contents lg:block lg:min-w-0 lg:space-y-4">
+        <div className="contents lg:block lg:min-w-0 lg:space-y-5">
           {completed && (
             <div className="order-1 min-w-0">
               <section className={CARD} aria-label="Débrief du coach">
@@ -213,7 +213,7 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
           )}
         </div>
 
-        <div className="contents lg:block lg:min-w-0 lg:space-y-4">
+        <div className="contents lg:block lg:min-w-0 lg:space-y-5">
           {desktop && !isRest && !completed && page.guidance && (
             <section className={CARD} aria-label="Comprendre la séance">
               <h2 className={CARD_TITLE}>Comprendre la séance</h2>

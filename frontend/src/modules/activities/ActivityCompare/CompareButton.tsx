@@ -11,6 +11,7 @@ import { formatPace } from '../ActivityStreams/format'
 import { fetchCompareCandidates, fetchComparison, type CompareCandidates, type CompareCard, type Comparison } from './compareApi'
 import { CompareView } from './CompareView'
 import { shortDuration } from './compareMath'
+import { LoadingLines } from '../../../components/feedback/Skeletons'
 
 function CandidateList({ title, items, onPick }: { title: string, items: CompareCard[], onPick: (card: CompareCard) => void }) {
   if (!items.length) return null
@@ -90,7 +91,7 @@ export function CompareButton({ activityId, onOpenActivity }: {
               <ArrowLeft className="h-4 w-4" aria-hidden /> Choisir une autre sortie
             </button>
           )}
-          {loading && <p className="text-[13px] text-[var(--oc-muted)]">Chargement…</p>}
+          {loading && <LoadingLines />}
           {error && <p role="alert" className="text-[13px] text-[var(--oc-warning)]">{error}</p>}
           {!loading && comparison && (
             <CompareView comparison={comparison} onOpenOther={() => { setOpen(false); onOpenActivity(comparison.b) }} />

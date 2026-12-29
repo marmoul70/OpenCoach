@@ -2285,6 +2285,13 @@ bash ./scripts/maintenance/shellcheck.sh
    identique au volet du bas (zone de 44 px). Forme du jour en % (« 83 % ») sur Aujourd'hui, Forme et la page du coach. Les nouvelles cartes partent
    de `components/ui/Card.tsx` (point 280).
 
+282. ✅ Suite de l'harmonisation (version 1.146.3, demande de l'athlète : « continue à améliorer ») : « % » de la forme du jour sous le chiffre
+   (Aujourd'hui, Forme, Coach) ; boutons pleins et boutons à bordure des formulaires et panneaux en pilule (`rounded-full`) avec la réduction
+   à 0,96 à l'appui, comme `CardPrimaryButton` (codemod sur 20 boutons ; les boutons à état, onglets et pavés restent tels quels) ; chargements
+   en lignes au reflet (`LoadingLines` de `components/feedback/Skeletons.tsx`, `role="status"`) au lieu de « Chargement… » (16 endroits) ;
+   espace entre les cartes d'une page 12 px puis 20 px sur PC (`gap-3 lg:gap-5`, `space-y-3 lg:space-y-5`) sur la page d'une sortie,
+   d'une séance, Forme, Ressenti, Profil, Profil perso, Documents, Notifications, Bibliothèque. **Un nouveau chargement passe par `LoadingLines`.**
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

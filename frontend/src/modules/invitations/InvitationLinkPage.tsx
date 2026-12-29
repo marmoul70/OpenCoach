@@ -64,7 +64,7 @@ export function InvitationLinkPage({ token, onBackToLogin, onRequestInvitation }
           <button
             type="button"
             onClick={onRequestInvitation}
-            className="inline-flex h-11 items-center justify-center rounded-[11px] bg-[var(--oc-accent-solid)] px-5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)]"
+            className="inline-flex h-11 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] enabled:active:scale-[0.96]"
           >
             Demander une invitation
           </button>

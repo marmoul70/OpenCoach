@@ -23,6 +23,7 @@ import {
   type AppNotification,
 } from './notificationsApi'
 import { destinationLabel, FILTERS, fullTime, groupByDay, KIND_LABELS, kindOf, matches, shortTime, type NotificationFilter } from './notificationGroups'
+import { LoadingLines } from '../../components/feedback/Skeletons'
 
 
 const PAGE_SIZE = 100
@@ -142,8 +143,8 @@ export function NotificationsPage() {
       <div className="mx-auto max-w-[1180px] px-3 py-4 sm:px-5 lg:py-5">
         <PageHeader eyebrow="Profil" title="Notifications" />
 
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start">
-          <div className="min-w-0 space-y-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
+          <div className="min-w-0 space-y-3 lg:space-y-5">
             <section aria-label="Tes notifications" className="relative overflow-hidden rounded-[20px] bg-[var(--oc-nav-bg)] p-4 text-white sm:p-5" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
               <p className="text-[13px] text-[#c3cce4]">À lire</p>
               {unread > 0 ? (
@@ -200,7 +201,7 @@ export function NotificationsPage() {
             </section>
 
             {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
-            {loading && <p className="px-1 text-[14px] text-[var(--oc-muted)]">Chargement des notifications…</p>}
+            {loading && <LoadingLines className="px-1" label="Chargement des notifications…" />}
 
             {!loading && shown.length === 0 && (
               <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-10 text-center">

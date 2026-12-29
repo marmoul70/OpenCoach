@@ -33,6 +33,7 @@ import { SessionSketch } from './SessionSketch'
 import { shortExample } from './sessionSketch'
 import { ScheduleTestButton } from './ScheduleTestButton'
 import { ExerciseCatalogView } from './exercises/ExerciseCatalogView'
+import { LoadingLines } from '../../components/feedback/Skeletons'
 
 
 type Opened = { family: LibraryFamily, session: LibrarySession }
@@ -194,17 +195,17 @@ export function LibraryPage() {
         <PageHeader eyebrow="Coach" title="Bibliothèque" />
 
         {error && <p role="alert" className="mb-3 text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
-        {!families && !error && <p className="text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
+        {!families && !error && <LoadingLines />}
 
         {families && (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
-            <div className="contents lg:block lg:min-w-0 lg:space-y-4">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
+            <div className="contents lg:block lg:min-w-0 lg:space-y-5">
               <div className="order-2 space-y-3">{switcher}<StrengthPageLink /></div>
               {view === 'exercises' ? (
                 <div className="order-3 min-w-0"><ExerciseCatalogView preferences={preferences} onPreference={changePreference} /></div>
               ) : (<>
               <div className="order-3">{search}</div>
-              <div className="order-5 min-w-0 space-y-4 lg:mt-4">
+              <div className="order-5 min-w-0 space-y-3 lg:mt-5 lg:space-y-5">
                 {exerciseMatches.length > 0 && (
                   <ExerciseMatches matches={exerciseMatches} onSeeAll={() => setView('exercises')} />
                 )}

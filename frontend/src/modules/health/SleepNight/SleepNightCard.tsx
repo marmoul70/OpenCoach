@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 
 import { fetchSleepNight, type SleepNight } from './sleepNightApi'
 import { STAGE_COLORS, STAGE_LABELS, STAGE_ORDER, isoDay, minutesText, nightTitle, share, shiftDay } from './sleepNight'
+import { LoadingLines } from '../../../components/feedback/Skeletons'
 
 const OLDEST_DAYS = 30
 
@@ -69,7 +70,7 @@ export function SleepNightCard() {
         </div>
       </div>
 
-      {night === undefined && <p className="mt-3 text-[14px] text-[var(--oc-muted)]">Chargement…</p>}
+      {night === undefined && <LoadingLines className="mt-3" />}
       {night === null && <p className="mt-3 text-[14px] text-[var(--oc-text-secondary)]">Pas de phases de sommeil pour cette nuit.</p>}
       {night && (
         <>

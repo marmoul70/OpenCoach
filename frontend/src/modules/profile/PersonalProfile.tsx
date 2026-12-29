@@ -167,7 +167,7 @@ export function PersonalProfile() {
     : []
 
   return (
-    <main className="mx-auto max-w-[1380px] space-y-4 px-3 py-4 pb-10 sm:px-5 lg:space-y-5 lg:py-[18px]">
+    <main className="mx-auto max-w-[1380px] space-y-3 px-3 py-4 pb-10 sm:px-5 lg:space-y-5 lg:py-[18px]">
       <header>
         <p className="oc-page-eyebrow">Compte</p>
         <h1 className="oc-page-title">Profil perso</h1>
@@ -199,8 +199,8 @@ export function PersonalProfile() {
         )}
       </section>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2 lg:gap-5">
-        <div className="space-y-4 lg:space-y-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 lg:gap-5">
+        <div className="space-y-3 lg:space-y-5">
           <section className={CARD} aria-label="Toi">
             <CardTitle action={<EditButton onClick={() => setPanel('identity')} label="Modifier ton identité" />}>Toi</CardTitle>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
@@ -237,7 +237,7 @@ export function PersonalProfile() {
           </section>
         </div>
 
-        <div className="space-y-4 lg:space-y-5">
+        <div className="space-y-3 lg:space-y-5">
           <section className={CARD} aria-label="Sécurité">
             <CardTitle>Sécurité</CardTitle>
             <div className="mt-1">

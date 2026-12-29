@@ -232,7 +232,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
             type="button"
             onClick={onRealized}
             disabled={saving}
-            className="inline-flex min-h-11 items-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-45"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-45 enabled:active:scale-[0.96]"
           >
             <Check className={ICON} aria-hidden="true" />
             Réalisée

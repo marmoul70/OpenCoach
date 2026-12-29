@@ -23,6 +23,19 @@ function Card({ children, className = '' }: { children: ReactNode, className?: s
   )
 }
 
+/** Chargement d'un bloc (panneau, liste, carte) : quelques lignes au reflet, annoncées aux lecteurs d'écran. */
+export function LoadingLines({ lines = 3, label = 'Chargement…', className = '' }: { lines?: number, label?: string, className?: string }) {
+  const widths = ['w-3/4', 'w-full', 'w-5/6', 'w-2/3', 'w-11/12']
+  return (
+    <div role="status" className={`space-y-2.5 ${className}`}>
+      <span className="sr-only">{label}</span>
+      {Array.from({ length: lines }, (_, index) => (
+        <Bone key={index} className={`h-4 max-w-full ${widths[index % widths.length]}`} />
+      ))}
+    </div>
+  )
+}
+
 /** Mêmes marges que la page Aujourd'hui (`TodayPage`). */
 export function TodaySkeleton() {
   return (

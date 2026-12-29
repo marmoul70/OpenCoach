@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.146.3',
+    date: '2026-12-29',
+    title: 'Pages plus régulières',
+    items: [
+      'Mêmes espaces entre les cartes et mêmes boutons arrondis sur toutes les pages ; le % de la forme du jour passe sous le chiffre.',
+      'Pendant un chargement, la forme du contenu apparaît au lieu du mot « Chargement… ».',
+    ],
+  },
+  {
     version: '1.146.2',
     date: '2026-12-29',
     title: 'Les mêmes cartes partout',

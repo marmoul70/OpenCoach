@@ -107,7 +107,8 @@ export function pageFromLocation(
   // notifications visent encore la séance par ?session=.
   if (
     isTrainingPath(pathname)
-    || new URLSearchParams(location.search).has('session')
+    // La Bibliothèque ouvre une de ses séances par ?session=<nom> : pas un ancien lien.
+    || (pathname !== PAGE_PATHS.library && new URLSearchParams(location.search).has('session'))
   ) {
     return 'training'
   }

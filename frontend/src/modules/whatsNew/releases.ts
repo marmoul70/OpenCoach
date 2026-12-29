@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.147.0',
+    date: '2026-12-29',
+    title: 'Ta séance, plus lisible',
+    items: [
+      'En haut, le cœur de la séance en grand avec sa cible, la récup et le dessin ; dessous, une ligne courte par étape.',
+      'Touche une étape pour son détail : repère de la montre, déroulé numéroté, autres repères et comment faire. Même présentation dans la Bibliothèque.',
+    ],
+  },
+  {
     version: '1.146.3',
     date: '2026-12-29',
     title: 'Pages plus régulières',

@@ -58,8 +58,12 @@ describe('PlannedWorkout', () => {
     const work = screen.getByRole('button', { name: /Bloc seuil/ })
     expect(work.textContent).toContain('4 × 5 min')
     expect(work.textContent).toContain('4:40–4:50 /km')
-    expect(work.textContent).toContain('Repère : 160–168 bpm')
+    expect(work.textContent).toContain('récup. 1 min')
     expect(work.textContent).not.toContain('km/h')
+    const hero = within(screen.getByRole('region', { name: 'Le cœur de la séance' }))
+    expect(hero.getByText('4 × 5 min')).toBeTruthy()
+    expect(hero.getByText('Bloc seuil')).toBeTruthy()
+    expect(hero.getByText('1 min')).toBeTruthy()
     expect(screen.getByRole('button', { name: /Échauffement/ }).textContent).toContain('140–150 bpm')
     expect(screen.getByRole('button', { name: 'Gammes' })).toBeTruthy()
     expect(screen.getByText('Pars doucement.')).toBeTruthy()
@@ -67,6 +71,7 @@ describe('PlannedWorkout', () => {
     fireEvent.click(work)
     const panel = within(await screen.findByRole('dialog'))
     expect(panel.getByText('83–86 %')).toBeTruthy()
+    expect(panel.getByText('160–168 bpm')).toBeTruthy()
     expect(panel.getByText(/20 min d’effort au total/)).toBeTruthy()
     expect(panel.getByText('Régularité avant tout.')).toBeTruthy()
   })
@@ -98,15 +103,17 @@ describe('PlannedWorkout', () => {
     expect(screen.getByRole('button', { name: /Endurance facile/ }).textContent).toContain('moins de 150 bpm')
   })
 
-  it('pyramide : une ligne par palier', () => {
+  it('pyramide : les paliers dans le panneau', async () => {
     const pyramid = { ...seuil, main_set: [step('VMA', {
       guide: 'pace', interval_rounds: 2, intervals: [{ work: '1 min', recovery: '30 s en marchant' }, { work: '2 min', recovery: '1 min en marchant' }],
     })] }
     render(<PlannedWorkout session={session()} guidance={pyramid} />)
     const row = screen.getByRole('button', { name: /VMA/ })
-    expect(row.textContent).toContain('2 fois :')
-    expect(row.textContent).toContain('1 minrécup. 30 s2 min')
-    expect(row.textContent).toContain('Récup. en marchant')
+    expect(row.textContent).toContain('2 × 2 paliers')
+    fireEvent.click(row)
+    const panel = within(await screen.findByRole('dialog'))
+    expect(panel.getByText('Déroulé · 2 fois')).toBeTruthy()
+    expect(panel.getByText('récup. 30 s en marchant')).toBeTruthy()
   })
 
   it('renforcement : la liste des exercices, le geste dans un panneau', async () => {

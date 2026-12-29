@@ -1,4 +1,4 @@
-/** Étapes d'une séance : une ligne chacune, un seul repère ; le reste s'ouvre au toucher. */
+/** Le déroulé d'une séance : une ligne courte par étape ; le détail s'ouvre dans un panneau. */
 
 import { ChevronRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -9,7 +9,7 @@ import { formatMinutes } from '../plan/weekLoad'
 import type { SessionGuidance, SessionGuidanceStep } from '../sessionGuidanceApi'
 
 import { StepPanel } from './StepPanel'
-import { isHilly, mainReading, repetitionTime, secondReading, stepZone, type Reading } from './targets'
+import { mainReading, repetitionTime, stepZone } from './targets'
 
 interface Item {
   step: SessionGuidanceStep
@@ -44,84 +44,78 @@ export function StepList({ guidance, zone, neutral = false, onWatch, title, afte
   /** Gammes de fin d'échauffement. */
   afterWarmup?: ReactNode
 }) {
-  const [open, setOpen] = useState<Item | null>(null)
+  const [open, setOpen] = useState<number | null>(null)
   const items = stepItems(guidance, zone)
+  const opened = open === null ? null : items[open]
 
   return (
     <>
-      <ol className="space-y-1">
+      <ol className="divide-y divide-[var(--oc-border)]">
         {items.map((item, index) => (
           <li key={`${item.name}-${index}`}>
-            <StepRow item={item} neutral={neutral} onOpen={() => setOpen(item)} />
-            {afterWarmup && index === guidance.warmup.length - 1 && <div className="pb-2 pl-[29px] pt-1 empty:hidden">{afterWarmup}</div>}
+            <StepRow item={item} neutral={neutral} onOpen={() => setOpen(index)} />
+            {afterWarmup && index === guidance.warmup.length - 1 && <div className="pb-3 pl-4 empty:hidden">{afterWarmup}</div>}
           </li>
         ))}
       </ol>
-      {open && (
-        <PagePanel eyebrow={title} title={open.name} onClose={() => setOpen(null)}>
-          <StepPanel step={open.step} advice={open.main ? guidance.execution_advice : []} onWatch={onWatch} />
+      {opened && open !== null && (
+        <PagePanel
+          eyebrow={[`Étape ${open + 1} sur ${items.length}`, opened.step.duration_minutes ? formatMinutes(opened.step.duration_minutes) : null, title].filter(Boolean).join(' · ')}
+          title={rowName(opened)}
+          onClose={() => setOpen(null)}
+        >
+          <StepPanel step={opened.step} advice={opened.main ? guidance.execution_advice : []} onWatch={onWatch} />
         </PagePanel>
       )}
     </>
   )
 }
 
-function StepRow({ item, neutral, onOpen }: { item: Item, neutral: boolean, onOpen: () => void }) {
+function rowName(item: Item): string {
+  const rows = item.step.intervals ?? []
+  const single = rows.length === 1 && (item.step.interval_rounds ?? 1) === 1 ? rows[0] : null
+  return item.name === single?.work ? 'Répétitions' : item.name
+}
+
+/** Ce que dit une ligne sous son nom : le travail, puis le repère, la récupération. */
+function rowSummary(item: Item): string {
   const { step, main } = item
   const reading = mainReading(step)
-  // En relief, l'allure n'est pas un repère.
-  const second = main && !(reading?.kind === 'heart_rate' && isHilly(step)) ? secondReading(step) : null
   const rows = step.intervals ?? []
-  const single = rows.length === 1 && (step.interval_rounds ?? 1) === 1 ? rows[0] : null
+  const rounds = step.interval_rounds ?? 1
+  const single = rows.length === 1 && rounds === 1 ? rows[0] : null
   const chrono = repetitionTime(step)
-  const shared = single ? null : splitRecovery(rows[0]?.recovery)?.how
-  const notes = [
-    single?.recovery ? `Récup. ${single.recovery}` : null,
-    shared ? `Récup. ${shared}` : null,
+  const shared = splitRecovery(rows[0]?.recovery)
+  const parts = [
+    single && single.work !== item.name ? single.work : null,
+    !single && rows.length > 1
+      ? (main ? `${rounds > 1 ? `${rounds} × ` : ''}${rows.length} paliers` : `${rows.length} temps`)
+      : null,
+    reading ? `${reading.kind === 'rpe' ? 'effort ' : ''}${reading.value} ${reading.unit}` : null,
+    single?.recovery ? `récup. ${splitRecovery(single.recovery)?.time ?? single.recovery}` : (!single && shared ? `récup. ${shared.time}` : null),
     chrono ? `${chrono} par répétition` : null,
-    step.cue ?? null,
-    second ? `Repère : ${second.value} ${second.unit}` : null,
-  ].filter((note): note is string => note !== null)
+  ].filter((part): part is string => Boolean(part))
+  return parts.join(' · ') || step.cue || ''
+}
 
+function StepRow({ item, neutral, onOpen }: { item: Item, neutral: boolean, onOpen: () => void }) {
+  const { step, main } = item
+  const summary = rowSummary(item)
   return (
     <button
       type="button"
       aria-haspopup="dialog"
       onClick={onOpen}
-      className={`flex w-full items-stretch gap-3 rounded-[14px] px-3 text-left transition ${main ? 'bg-[var(--oc-accent-soft)] py-3.5' : 'py-2.5 hover:bg-[var(--oc-surface-hover)]'}`}
+      className="flex min-h-16 w-full items-center gap-3 py-3 text-left transition-colors duration-150 hover:bg-[var(--oc-surface-hover)] sm:px-2"
     >
-      <span aria-hidden="true" className="w-[5px] shrink-0 rounded-full" style={{ background: neutral ? NON_CARDIO_COLOR : zoneColor(item.zone) }} />
-      <span className="min-w-0 flex-1 sm:grid sm:grid-cols-[8.5rem_minmax(0,1fr)_minmax(0,0.8fr)] sm:items-center sm:gap-x-4">
-        <span className="flex justify-between gap-3 text-[14px] sm:block">
-          <span className="font-semibold text-[var(--oc-text)] sm:block sm:text-[15px]">{item.name === single?.work ? 'Répétitions' : item.name}</span>
-          {step.duration_minutes && <span className="shrink-0 text-[var(--oc-muted)]">{formatMinutes(step.duration_minutes)}</span>}
-        </span>
-        <span className="mt-0.5 block min-w-0 sm:mt-0">
-          {rows.length > 0 && !single && <IntervalLines step={step} />}
-          <span className="flex flex-wrap items-baseline gap-x-3.5 gap-y-0.5">
-            {single && <span className="text-[21px] font-extrabold tracking-[-0.03em] text-[var(--oc-text)]">{single.work}</span>}
-            {reading && <ReadingText reading={reading} main={main} />}
-          </span>
-        </span>
-        {notes.length > 0 && (
-          <span className="mt-1 block text-[14px] leading-[1.4] text-[var(--oc-muted)] sm:mt-0">
-            {notes.map(note => <span key={note} className="block">{note}</span>)}
-          </span>
-        )}
+      <span aria-hidden="true" className="w-1 self-stretch shrink-0 rounded-full" style={{ background: neutral ? NON_CARDIO_COLOR : zoneColor(item.zone) }} />
+      <span className="min-w-0 flex-1">
+        <span className={`block text-[15px] font-semibold text-[var(--oc-text)] ${main ? 'sm:text-[16px]' : ''}`}>{rowName(item)}</span>
+        {summary && <span className={`mt-0.5 block text-[14px] leading-[1.4] ${main ? 'font-semibold text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'}`}>{summary}</span>}
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 self-center text-[var(--oc-muted-soft)]" aria-hidden="true" />
+      {step.duration_minutes && <span className="shrink-0 text-[14px] tabular-nums text-[var(--oc-text-secondary)]">{formatMinutes(step.duration_minutes)}</span>}
+      <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted-soft)]" aria-hidden="true" />
     </button>
-  )
-}
-
-function ReadingText({ reading, main }: { reading: Reading, main: boolean }) {
-  const effort = reading.kind === 'rpe'
-  return (
-    <span className={`whitespace-nowrap font-extrabold tabular-nums tracking-[-0.025em] ${main ? 'text-[21px] text-[var(--oc-accent)]' : 'text-[17px] text-[var(--oc-text)]'}`}>
-      {effort && <span className="text-[14px] font-semibold tracking-normal">Effort </span>}
-      {reading.value}
-      <span className={`text-[14px] font-semibold tracking-normal ${main ? '' : 'text-[var(--oc-muted)]'}`}> {reading.unit}</span>
-    </span>
   )
 }
 
@@ -129,20 +123,4 @@ function ReadingText({ reading, main }: { reading: Reading, main: boolean }) {
 function splitRecovery(recovery: string | null | undefined): { time: string, how: string } | null {
   const match = /^(\d+ (?:min(?: \d\d)?|s)) (\D.*)$/.exec(recovery ?? '')
   return match ? { time: match[1], how: match[2] } : null
-}
-
-/** Pyramide, fartlek, circuit : une ligne par palier. */
-function IntervalLines({ step }: { step: SessionGuidanceStep }) {
-  const rounds = step.interval_rounds ?? 1
-  return (
-    <span className="mb-1.5 block space-y-0.5">
-      {rounds > 1 && <span className="block text-[15px] font-bold text-[var(--oc-accent)]">{rounds} fois :</span>}
-      {(step.intervals ?? []).map((row, index) => (
-        <span key={index} className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-[16px] font-bold text-[var(--oc-text)]">{row.work}</span>
-          {row.recovery && <span className="text-[14px] text-[var(--oc-muted)]">récup. {splitRecovery(row.recovery)?.time ?? row.recovery}</span>}
-        </span>
-      ))}
-    </span>
-  )
 }

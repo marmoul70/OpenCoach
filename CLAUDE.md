@@ -2292,6 +2292,17 @@ bash ./scripts/maintenance/shellcheck.sh
    espace entre les cartes d'une page 12 px puis 20 px sur PC (`gap-3 lg:gap-5`, `space-y-3 lg:space-y-5`) sur la page d'une sortie,
    d'une séance, Forme, Ressenti, Profil, Profil perso, Documents, Notifications, Bibliothèque. **Un nouveau chargement passe par `LoadingLines`.**
 
+283. ✅ Descriptif d'une séance refait (version 1.147.0, maquette C « L'essentiel d'abord » choisie par l'athlète, « pour tout OC ») :
+   `training/PlannedWorkout/WorkoutHero.tsx` (carte nuit « Le cœur de la séance » : travail en grand d'après la première étape du corps de
+   séance — répétition unique, paliers ou durée —, son nom teinté de la zone, cible, récup, total s'il diffère, ce que suit la montre, dessin
+   et prises ; `heroFacts`), puis carte « Le déroulé » (`StepList` : une ligne courte par étape, barre de zone, résumé « 4 × 5 min · 4:39–4:49 /km ·
+   récup. 1 min », durée, chevron). Le panneau d'une étape (`StepPanel`, titre « Étape 2 sur 4 · 23 min · séance ») range tout en cartes : repère de
+   la montre et consigne courte (`cue`), déroulé numéroté, autres repères, comment faire et conseils. Page d'une séance : plus de carte autour
+   (sauf chargement, erreur, repos) ; renfo détaillé = carte « Entraînement prévu » avec la liste des exercices. Même modèle dans la Bibliothèque
+   (`SessionDetail` : carte nuit de l'exemple et de « comment la courir », carte « Le déroulé ») et pour la séance associée d'une sortie.
+   Corrigé au passage : `/library?family=…&session=…` (liens de la recherche) ouvrait la page « Séance introuvable » du Plan (`pageFromLocation`
+   prenait tout `?session=` pour un ancien lien). **Tout nouvel écran qui décrit une séance reprend `WorkoutHero` + `StepList`.**
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

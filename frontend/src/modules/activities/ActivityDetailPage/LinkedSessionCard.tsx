@@ -85,7 +85,7 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
             <div className="space-y-6">
               {listExercises(value).length > 0
                 ? <ExerciseList guidance={value} title={session.title} />
-                : <StepList guidance={value} zone={2} onWatch={false} title={session.title} />}
+                : <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-1"><StepList guidance={value} zone={2} onWatch={false} title={session.title} /></div>}
               <SessionContext guidance={value} />
             </div>
           )}

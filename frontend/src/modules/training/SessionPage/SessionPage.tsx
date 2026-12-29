@@ -161,14 +161,14 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
             </div>
           )}
           <div className={`min-w-0 ${completed ? 'order-9' : 'order-4'}`}>
-            <section className={CARD} aria-label={isRest ? 'Consignes' : 'Entraînement prévu'}>
-              <div className="flex items-baseline justify-between gap-3">
+            <section className={isRest || !page.guidance ? CARD : ''} aria-label={isRest ? 'Consignes' : 'Entraînement prévu'}>
+              <div className={`flex items-baseline justify-between gap-3 ${isRest || !page.guidance ? '' : 'sr-only'}`}>
                 <h2 className={CARD_TITLE}>{isRest ? 'Consignes' : 'Entraînement prévu'}</h2>
                 {!isRest && session.durationMinutes > 0 && (
                   <strong className="text-[16px] tabular-nums text-[var(--oc-text)]">{formatMinutes(session.durationMinutes)}</strong>
                 )}
               </div>
-              <div className="mt-2">
+              <div className={isRest || !page.guidance ? 'mt-2' : ''}>
                 <GuidanceState loading={page.loadingGuidance} guidance={page.guidance} error={page.guidanceError}>
                   {guidance => (
                     <>
@@ -194,7 +194,7 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                                 : null}
                             />
                           )}
-                      {!isRest && !desktop && <UnderstandRow guidance={guidance} title={session.title} />}
+                      {!isRest && !desktop && <div className="mt-3"><UnderstandRow guidance={guidance} title={session.title} /></div>}
                     </>
                   )}
                 </GuidanceState>

@@ -2195,6 +2195,9 @@ bash ./scripts/maintenance/shellcheck.sh
    « M'y emmener » posent « Début côte » / « Haut côte » (« Début descente » / « Bas descente ») : `slope_waypoints` de `services/slope_finder.py`.
    Éditeur : drapeau « Poser un repère » sur la carte et carte « Repères » (`navigation/waypoints/` : `snapToTrack` à 60 m du tracé, noms proposés
    de 30 caractères au plus, `WaypointPanel` pour renommer ou supprimer), noms affichés en permanence sur la carte (`.oc-route-waypoint-label`).
+   1.143.1 (demande de l'athlète : « simple, juste un point avec mon texte », pas de types ni de points proposés par OpenStreetMap) : « Ajouter des
+   repères » dans le menu du parcours d'une course (`openRaceCourseEditor`, `/navigation/new?race=<id>`) ouvre sa trace (`GET /api/races/{id}/course/gpx`,
+   `_course_gpx` partagé avec l'envoi COROS) dans l'éditeur ; chaque enregistrement remplace le GPX de la course (`updateRace` de `NavigationPage`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -149,6 +149,37 @@ describe('page Navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Mes parcours' }))
     expect(await screen.findByRole('heading', { name: 'Navigation' })).toBeTruthy()
   })
+
+  it('pose un repère sur la trace d’une course et met la course à jour', async () => {
+    window.history.replaceState(null, '', '/navigation/new?race=c1')
+    const saved = { ...draft, id: 'r2', distance_km: 2.2, elevation_gain_m: 40, elevation_loss_m: 0, preview: [A, C], updated_at: '2026-12-29T10:00:00' }
+    let posted: RouteDraft | null = null
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/races/c1/course/gpx') return Promise.resolve(new Response('<gpx/>', { status: 200 }))
+      if (url === '/api/routes/import') return json({ ...draft, name: 'Trail test' })
+      if (url === '/api/routes' && init?.method === 'POST') {
+        posted = JSON.parse(String(init.body))
+        return json({ ...saved, ...posted }, 201)
+      }
+      if (url === '/api/routes/r2/gpx') return Promise.resolve(new Response('<gpx/>', { status: 200, headers: { 'Content-Disposition': 'attachment; filename="trail.gpx"' } }))
+      if (url.startsWith('/api/races/c1/course?') && init?.method === 'PUT') return json({})
+      return json([])
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<ToastProvider><NavigationPage /></ToastProvider>)
+    expect(((await screen.findByLabelText('Nom')) as HTMLInputElement).value).toBe('Trail test')
+    expect(screen.getByRole('button', { name: 'La course' })).toBeTruthy()
+
+    // Repère posé depuis la carte « Repères », renommé dans son panneau.
+    fireEvent.click(screen.getByRole('button', { name: 'Poser un repère', pressed: false, description: '' }))
+    expect(screen.getByRole('status').textContent).toContain('Touche le tracé')
+    expect(posted).toBeNull()
+
+    // Enregistrer met aussi à jour le GPX de la course.
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url, init]) => String(url).startsWith('/api/races/c1/course?') && (init as RequestInit | undefined)?.method === 'PUT')).toBe(true))
+    expect(await screen.findByText('Parcours de la course mis à jour')).toBeTruthy()
+  })
 })
 
 function within(role: string, label: string): HTMLElement {

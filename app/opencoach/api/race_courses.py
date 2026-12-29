@@ -340,23 +340,52 @@ def send_course_to_coros(
 ) -> Response:
     """Range le parcours de la course dans « Parcours » de l'application COROS."""
 
-    from opencoach.planning.planned_route import build_gpx
-    from opencoach.planning.race_course import points_from_json
     from opencoach.services.coros_routes import CorosRouteError, send_route_to_coros
 
     race = load_race(repository, athlete_profile_id, race_id)
     record = get_race_course(db, athlete_profile_id=athlete_profile_id, race_id=race_id)
     if record is None:
         raise HTTPException(status_code=404, detail="Aucun parcours importé pour cette course.")
+    try:
+        send_route_to_coros(db, athlete_profile_id, name=race.name, gpx=_course_gpx(race.name, record))
+    except CorosRouteError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return Response(status_code=204)
+
+
+
+def _course_gpx(name: str, record) -> str:
+    """GPX du parcours enregistré : la trace et ses repères (ravitos, points notés par l'athlète)."""
+
+    from opencoach.planning.planned_route import build_gpx
+    from opencoach.planning.race_course import points_from_json
+
     track = [(point.latitude, point.longitude, point.elevation_m) for point in points_from_json(record.points)]
     waypoints = [
         {"name": item["name"], "latitude": item["latitude"], "longitude": item["longitude"]}
         for item in (record.waypoints or [])
         if isinstance(item, dict) and {"name", "latitude", "longitude"} <= item.keys()
     ]
-    try:
-        send_route_to_coros(db, athlete_profile_id, name=race.name, gpx=build_gpx(race.name, track, waypoints))
-    except CorosRouteError as error:
-        raise HTTPException(status_code=409, detail=str(error)) from error
-    return Response(status_code=204)
+    return build_gpx(name, track, waypoints)
 
+
+@router.get("/{race_id}/course/gpx")
+def download_course_gpx(
+    race_id: UUID,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    repository: SqlRaceRepository = Depends(get_race_repository),
+    db: Session = Depends(get_db),
+) -> Response:
+    """Le parcours de la course en GPX, pour l'ouvrir dans l'éditeur et y poser des repères."""
+
+    from opencoach.planning.planned_route import gpx_file_name
+
+    race = load_race(repository, athlete_profile_id, race_id)
+    record = get_race_course(db, athlete_profile_id=athlete_profile_id, race_id=race_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Aucun parcours importé pour cette course.")
+    return Response(
+        content=_course_gpx(race.name, record),
+        media_type="application/gpx+xml",
+        headers={"Content-Disposition": f'attachment; filename="{gpx_file_name(race.name)}"'},
+    )

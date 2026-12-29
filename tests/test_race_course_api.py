@@ -147,3 +147,24 @@ def test_course_sent_to_coros(monkeypatch):
     assert [waypoint.name for waypoint in course.waypoints] == ["Ravito"]
     current["id"] = other_id
     assert client.post(f"/api/races/{race_id}/course/coros").status_code == 404
+
+
+def test_gpx_de_la_course_pour_poser_des_reperes():
+    from opencoach.planning.race_course import parse_gpx
+
+    app, (profile_id, other_id), (race_id, _) = _setup()
+    current = {"id": profile_id}
+    app.dependency_overrides[get_current_athlete_profile_id] = lambda: current["id"]
+    client = TestClient(app)
+
+    assert client.get(f"/api/races/{race_id}/course/gpx").status_code == 404
+    client.put(f"/api/races/{race_id}/course", content=_gpx(waypoints=_wpt("Ravito", 5)))
+    response = client.get(f"/api/races/{race_id}/course/gpx")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/gpx+xml")
+    course = parse_gpx(response.content)
+    assert abs(course.distance_km - 10) < 0.2
+    # Les repères déjà là repartent avec la trace : l'éditeur les garde.
+    assert [waypoint.name for waypoint in course.waypoints] == ["Ravito"]
+    current["id"] = other_id
+    assert client.get(f"/api/races/{race_id}/course/gpx").status_code == 404

@@ -513,6 +513,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
           'Dans l’éditeur, touche le drapeau sur la carte (ou « Poser un repère » dans la carte « Repères »), puis touche le tracé à l’endroit voulu : le repère se pose sur le tracé le plus proche.',
           'Donne-lui un nom court (« Début côte », « Ravito », « Demi-tour »…), il doit tenir sur l’écran de la montre. Touche un repère pour le renommer ou le supprimer.',
           'Enregistre puis envoie le parcours sur ta montre : COROS en fait un point de passage et la montre te prévient à son approche.',
+          'Pour une course : sur sa page, menu « ⋯ » du parcours, puis « Ajouter des repères » (ravito non indiqué, point d’eau…). La trace s’ouvre dans l’éditeur ; à chaque enregistrement, le GPX de la course est mis à jour. Renvoie ensuite le parcours sur ta montre depuis la page de la course (supprime l’ancien dans l’application COROS).',
           'Une séance sur une côte préparée avec « Faire ma séance ici » a déjà ses repères : « Début côte » au pied et « Haut côte » au bout de la répétition (« Début descente » et « Bas descente » pour une descente).',
         ],
       },

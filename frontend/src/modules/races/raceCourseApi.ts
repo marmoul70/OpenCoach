@@ -112,6 +112,16 @@ async function readRaceCourse(
 }
 
 
+/** GPX du parcours enregistré (trace et repères), en fichier prêt à ouvrir dans l'éditeur. */
+export async function fetchRaceCourseGpx(raceId: string): Promise<File> {
+  const response = await fetch(`/api/races/${raceId}/course/gpx`)
+  if (!response.ok) {
+    throw new Error(await errorMessage(response, 'Impossible de lire le parcours de la course.'))
+  }
+  return new File([await response.blob()], 'parcours.gpx', { type: 'application/gpx+xml' })
+}
+
+
 export async function uploadRaceCourse(
   raceId: string,
   file: File,

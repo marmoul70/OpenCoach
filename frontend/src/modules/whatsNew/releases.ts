@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.143.1',
+    date: '2026-12-29',
+    title: 'Tes repères sur le parcours d’une course',
+    items: [
+      'Sur la page d’une course, « Ajouter des repères » ouvre sa trace : note un ravito non indiqué ou un point d’eau, ta montre te préviendra.',
+    ],
+  },
+  {
     version: '1.143.0',
     date: '2026-12-29',
     title: 'Ta montre te prévient au pied de la côte',

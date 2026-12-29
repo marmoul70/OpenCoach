@@ -10,7 +10,9 @@ import { useToast } from '../../components/ui/ToastProvider'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { ClimbFinder } from './climbs/ClimbFinder'
 import { CLIMBS_ROUTE, isNavigationPath, NEW_ROUTE, navigationPath, SUGGEST_ROUTE, TOOL_ROUTES, parseNavigationPath } from './navigationRoute'
-import { fetchRoute, fetchRoutes, importGpx, type RouteDraft, type RouteSummary } from './routeApi'
+import { fetchGpx, fetchRoute, fetchRoutes, importGpx, type RouteDraft, type RouteSummary } from './routeApi'
+import { fetchRaceCourseGpx, uploadRaceCourse } from '../races/raceCourseApi'
+import { openRacePage } from '../races/raceRoute'
 import { RouteEditor } from './RouteEditor'
 import { RouteSuggestions } from './RouteSuggestions'
 import { RouteThumbnail } from './RouteThumbnail'
@@ -29,9 +31,12 @@ interface Opened {
   climbs?: boolean
   /** Ouvert depuis une séance : le parcours s'y associe au premier enregistrement. */
   forSession?: string | null
+  /** Ouvert depuis le parcours d'une course : chaque enregistrement met la course à jour. */
+  forRace?: string | null
 }
 
 const sessionParam = () => new URLSearchParams(window.location.search).get('for')
+const raceParam = () => new URLSearchParams(window.location.search).get('race')
 
 const currentId = () => parseNavigationPath(window.location.pathname)
 
@@ -78,11 +83,20 @@ export function NavigationPage() {
       setOpened(null)
       return
     }
+    let active = true
+    const race = routeId === NEW_ROUTE ? raceParam() : null
+    if (race) {
+      // Trace de la course (et ses repères) ouverte comme un GPX importé.
+      fetchRaceCourseGpx(race)
+        .then(importGpx)
+        .then(draft => { if (active) setOpened({ key: `race-${race}`, id: null, draft, forRace: race }) })
+        .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Parcours de la course introuvable.') })
+      return () => { active = false }
+    }
     if (routeId === NEW_ROUTE) {
       setOpened({ key: NEW_ROUTE, id: null, draft: null, forSession: sessionParam() })
       return
     }
-    let active = true
     setOpened(null)
     fetchRoute(routeId)
       .then(route => { if (active) setOpened({ key: route.id, id: route.id, draft: route }) })
@@ -102,6 +116,22 @@ export function NavigationPage() {
       })
     } catch (reason) {
       toast({ type: 'error', title: 'Parcours non associé', message: reason instanceof Error ? reason.message : undefined })
+    }
+  }
+
+  async function updateRace(raceId: string, routeId: string) {
+    try {
+      const { blob, fileName } = await fetchGpx(routeId)
+      await uploadRaceCourse(raceId, new File([blob], fileName, { type: blob.type || 'application/gpx+xml' }))
+      toast({
+        type: 'success',
+        title: 'Parcours de la course mis à jour',
+        message: 'Renvoie-le sur ta montre depuis la page de la course pour avoir les repères.',
+        actionLabel: 'Voir la course',
+        onAction: () => openRacePage(raceId),
+      })
+    } catch (reason) {
+      toast({ type: 'error', title: 'Course non mise à jour', message: reason instanceof Error ? reason.message : undefined })
     }
   }
 
@@ -150,14 +180,15 @@ export function NavigationPage() {
             routeId={opened.id}
             initial={opened.draft}
             guard={guard}
-            backLabel={opened.suggested ? 'Propositions' : opened.climbs ? 'Pentes' : 'Mes parcours'}
+            backLabel={opened.forRace ? 'La course' : opened.suggested ? 'Propositions' : opened.climbs ? 'Pentes' : 'Mes parcours'}
             onSaved={route => {
+              if (opened.forRace) void updateRace(opened.forRace, route.id)
               if (opened.id === route.id) return
               setOpened({ ...opened, id: route.id, forSession: null })
               go(route.id, true)
               if (opened.forSession) void attachToSession(opened.forSession, route.id)
             }}
-            onClose={() => go(opened.suggested ? SUGGEST_ROUTE : opened.climbs ? CLIMBS_ROUTE : null)}
+            onClose={() => (opened.forRace ? openRacePage(opened.forRace) : go(opened.suggested ? SUGGEST_ROUTE : opened.climbs ? CLIMBS_ROUTE : null))}
           />
         )}
       </div>

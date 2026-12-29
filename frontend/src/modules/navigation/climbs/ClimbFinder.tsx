@@ -368,14 +368,14 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
                     <span className="block text-[14px] tabular-nums text-[var(--oc-text)]">{climbFigures(climb, result.form.downhill)}</span>
                     <span className="block text-[13px] text-[var(--oc-muted)]">À {distanceText(climb.distance_m)} · {climbSource(climb)}</span>
                   </span>
-                  {target && (
+                  {target?.to_do && (
                     <button type="button" disabled={building} onClick={() => void buildWorkout(climb)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-50">
                       <Mountain className="h-4 w-4" aria-hidden="true" />{building ? 'Préparation…' : 'Faire ma séance ici'}
                     </button>
                   )}
                   <span className="flex w-full gap-2 sm:w-auto">
                     <button type="button" onClick={() => setDetail(true)} className={`${OUTLINE} flex-1 sm:flex-none`}>Voir le détail</button>
-                    <button type="button" disabled={opening} onClick={() => void goThere(climb)} className={target ? `${OUTLINE} flex-1 sm:flex-none` : 'inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-50 sm:flex-none'}>
+                    <button type="button" disabled={opening} onClick={() => void goThere(climb)} className={target?.to_do ? `${OUTLINE} flex-1 sm:flex-none` : 'inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-50 sm:flex-none'}>
                       {opening ? 'Préparation…' : 'M’y emmener'}
                     </button>
                   </span>

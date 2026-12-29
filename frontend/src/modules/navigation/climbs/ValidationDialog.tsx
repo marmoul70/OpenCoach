@@ -7,6 +7,8 @@
 import { AlertCircle, Check, Clock } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+
+import { keepFocusInside } from '../../../components/ui/panelFocus'
 import { statusLabel, validationTitle, type ValidationStep } from './validationSteps'
 
 const REVEAL_MS = 220
@@ -50,14 +52,28 @@ export function ValidationDialog({ planned, result, failure, onOpenSession, onCl
     ? result.map((step, index) => (index < revealed ? step : pendingStep(step, planned)))
     : planned
 
-  useEffect(() => { dialogRef.current?.focus() }, [])
+  // Focus dans la fenêtre à l'ouverture, rendu au bouton qui l'a ouverte à la fermeture.
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dialogRef.current?.focus()
+    return () => { if (opener?.isConnected) opener.focus() }
+  }, [])
   useEffect(() => { if (finished) actionRef.current?.focus() }, [finished])
+  // La fenêtre passe avant le panneau du dessous : Échap et Tab ne lui parviennent plus
+  // (sinon Échap fermait le panneau pendant l'enregistrement et Tab y ramenait le focus).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !working) onClose()
+      if (event.key === 'Escape') {
+        event.stopPropagation()
+        if (!working) onClose()
+      }
+      if (event.key === 'Tab') {
+        event.stopPropagation()
+        keepFocusInside(event, dialogRef.current)
+      }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [working, onClose])
 
   const title = failure ? 'Rien n’a été validé' : validationTitle(steps)

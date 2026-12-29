@@ -2159,6 +2159,13 @@ bash ./scripts/maintenance/shellcheck.sh
    un, « Voir ma séance ») ; coche en vert `--oc-check` : **seconde exception à « aucun vert »**, voulue par l'athlète, réservée à cette coche.
    « Retoucher le parcours dans l'éditeur » reste. L'ancienne route `/warmup` est gardée (tests), l'écran ne s'en sert plus.
 
+270. ✅ Audit du code de 1.137 à 1.141 (version 1.141.1). Corrigé : l'aller et le retour vers la côte passaient par **le même point de détour**
+   (le retour part dans l'autre sens, donc le même `side=1` le met de l'autre côté ; `-1` retombait sur le point de l'aller) ; un nouvel essai de
+   « Valider la séance et le parcours » après un échec du parcours échouait (échauffement déjà allongé refusé) : `warmup_minutes` déjà atteint =
+   étape « déjà » + montre renvoyée ; un parcours enregistré mais pas associé est retiré ; fenêtre de validation : Échap et Tab écoutés en capture
+   sur `window` avec `stopPropagation` (sinon Échap fermait le `PagePanel` du dessous pendant l'enregistrement), focus rendu à l'ouverture ;
+   « Faire ma séance ici » seulement pour une séance à faire (`to_do` de `/api/climbs/session/{id}`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

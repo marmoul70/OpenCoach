@@ -25,7 +25,8 @@ function duration(seconds: number): string {
 const SHORT_LABELS: Record<string, string> = {
   resting_hr: 'FC au repos',
   sleep_duration: 'Sommeil',
-  training_load: 'Fatigue récente',
+  // Mêmes noms que les tuiles « Forme du jour » d'Aujourd'hui.
+  training_load: 'Fraîcheur',
 }
 
 function figures(signal: CoachReadinessSignal): { value: string, detail: string } | null {
@@ -38,8 +39,8 @@ function figures(signal: CoachReadinessSignal): { value: string, detail: string 
     case 'hrv': return { value: `${number(current)} ms`, detail: norm(`${number(reference ?? 0)} ms`) }
     case 'resting_hr': return { value: `${number(current)} bpm`, detail: norm(`${number(reference ?? 0)} bpm`) }
     case 'sleep_duration': return { value: duration(current), detail: norm(duration(reference ?? 0)) }
-    case 'sleep_score': return { value: number(current), detail: norm(number(reference ?? 0)) }
-    case 'training_load': return { value: `${current > 0 ? '+' : ''}${number(current, 1)}`, detail: 'forme (CTL − ATL)' }
+    case 'sleep_score': return { value: `${number(current)} %`, detail: norm(`${number(reference ?? 0)} %`) }
+    case 'training_load': return { value: `${current > 0 ? '+' : ''}${number(Math.round(current))}`, detail: 'CTL − ATL, seuil −10' }
     default: return null
   }
 }

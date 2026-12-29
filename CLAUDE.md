@@ -2187,6 +2187,7 @@ bash ./scripts/maintenance/shellcheck.sh
    ajoutait un jour). **Sortie encore en cours** (vu le 2026-12-29 : synchro pendant la course, résumé partiel de 49 min, fichier FIT refusé
    trois fois) : une sortie commencée il y a moins de 4 h (`NOT_READY_HOURS`, `_still_recent` de `services/coros_activity_details.py`) dont
    COROS refuse le fichier est notée en information, sans arrêter les autres ni alerter le Journal ; le résumé se corrige à la synchro suivante.
+   1.142.3 : tuiles de la page du coach (`signals.ts`) alignées sur Aujourd'hui : « Fraîcheur » (plus « Fatigue récente ») arrondie, seuil −10, score de sommeil en %.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.142.3',
+    date: '2026-12-29',
+    title: 'La fraîcheur, partout pareille',
+    items: [
+      'La page du coach dit « Fraîcheur » comme Aujourd’hui, avec le même chiffre arrondi, et donne le score de sommeil en %.',
+    ],
+  },
+  {
     version: '1.142.2',
     date: '2026-12-29',
     title: 'Les mêmes mots sur toutes les pages',

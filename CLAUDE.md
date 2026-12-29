@@ -2198,6 +2198,8 @@ bash ./scripts/maintenance/shellcheck.sh
    1.143.1 (demande de l'athlète : « simple, juste un point avec mon texte », pas de types ni de points proposés par OpenStreetMap) : « Ajouter des
    repères » dans le menu du parcours d'une course (`openRaceCourseEditor`, `/navigation/new?race=<id>`) ouvre sa trace (`GET /api/races/{id}/course/gpx`,
    `_course_gpx` partagé avec l'envoi COROS) dans l'éditeur ; chaque enregistrement remplace le GPX de la course (`updateRace` de `NavigationPage`).
+   1.143.2 (audit) : en mode « Poser un repère », toucher le tracé pose le repère (le trait touchable de `RouteMap` ajoutait un point du tracé) ;
+   « Tout effacer » retire aussi les repères ; « M'y emmener » nomme les repères d'une descente d'après l'altitude (`_ends_lower`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

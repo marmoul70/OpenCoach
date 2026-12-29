@@ -569,6 +569,11 @@ def slope_waypoints(
     ]
 
 
+def _ends_lower(points: list[rules.Point]) -> bool:
+    first, last = points[0][2], points[-1][2]
+    return first is not None and last is not None and last < first
+
+
 def route_draft(start: rules.Position, points: list[rules.Point], name: str) -> dict[str, Any]:
     """Parcours prêt à ouvrir dans l'éditeur : départ → pied de la pente → haut.
 
@@ -584,5 +589,8 @@ def route_draft(start: rules.Position, points: list[rules.Point], name: str) -> 
             {"mode": mode, "points": approach},
             {"mode": "import", "points": [list(point) for point in points]},
         ],
-        "waypoints": slope_waypoints(foot, (points[-1][0], points[-1][1])),
+        # Trace dans le sens de l'effort : si elle finit plus bas, c'est une descente.
+        "waypoints": slope_waypoints(
+            foot, (points[-1][0], points[-1][1]), downhill=_ends_lower(points),
+        ),
     }

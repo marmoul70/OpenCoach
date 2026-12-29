@@ -247,6 +247,24 @@ def test_refus_coros_arrete_le_passage(session, profile):
     assert connection.config[FAILURES_KEY] == {}
 
 
+def test_un_echec_n_efface_pas_la_sortie_importee_juste_avant(session, profile):
+    # Plus récente d'abord : « 200 » est importée, puis le fichier de « 100 » est illisible.
+    _activity(session, profile, "100", day=6)
+    _activity(session, profile, "200", day=7)
+    client = FakeClient()
+    files = iter([_sample_fit(), b"illisible"])
+
+    result = import_coros_activity_details(
+        session, profile.id, client, max_downloads=5, download=lambda url: next(files), now=NOW,
+    )
+
+    assert result.imported == 1 and result.failed == ["100"]
+    session.expire_all()
+    repository = SqlActivityDetailRepository(session)
+    kept = session.query(Activity).filter_by(provider_activity_id="200").one()
+    assert repository.get_activity_detail(profile.id, kept.id) is not None
+
+
 def test_sortie_en_cours_pas_encore_prete_sans_alerte(session, profile, caplog):
     # Sortie commencée il y a 2 h (encore en cours) : COROS n'a pas le fichier.
     # Ce n'est pas une alerte du journal, et la sortie d'avant est quand même importée.

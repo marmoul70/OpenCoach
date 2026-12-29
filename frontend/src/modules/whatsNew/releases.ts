@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.143.2',
+    date: '2026-12-29',
+    title: 'Repères : plus simple à poser',
+    items: [
+      'Toucher le tracé pose bien le repère (il ajoutait un point au tracé), et une descente a ses propres repères.',
+    ],
+  },
+  {
     version: '1.143.1',
     date: '2026-12-29',
     title: 'Tes repères sur le parcours d’une course',

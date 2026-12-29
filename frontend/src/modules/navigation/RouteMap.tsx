@@ -81,7 +81,10 @@ export function RouteMap(props: Props) {
       const positions = path.map(point => [point[0], point[1]] as Position)
       const onClick = (event: L.LeafletMouseEvent) => {
         L.DomEvent.stop(event)
-        latest.current.onInsert(index, [event.latlng.lat, event.latlng.lng])
+        const position: Position = [event.latlng.lat, event.latlng.lng]
+        // En mode « Poser un repère », toucher le tracé pose le repère, pas un point du tracé.
+        if (latest.current.placing && latest.current.onAddWaypoint) latest.current.onAddWaypoint(position)
+        else latest.current.onInsert(index, position)
       }
       L.polyline(positions, { color: '#ffffff', weight: 8, opacity: 0.9, interactive: false }).addTo(group)
       L.polyline(positions, { color: accent, weight: 4, opacity: ready ? 1 : 0.6, dashArray: ready ? undefined : '6 8', interactive: false }).addTo(group)

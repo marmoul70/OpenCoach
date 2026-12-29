@@ -2245,6 +2245,9 @@ bash ./scripts/maintenance/shellcheck.sh
    « Un essai de nuit » (`_night_rehearsal` de `session_brief.py`, `RaceSummary.start_time`). Montre : une séance faite ou marquée non faite
    encore sur la montre n'est plus une « ancienne copie » (`used` de `coaching/watch_calendar.compare`, faux message du 2026-12-29 à 20 h).
 
+277. ✅ Salutation selon l'heure (version 1.145.1, demande de l'athlète) : titre d'Aujourd'hui « Bonjour » de 5 h à midi, « Bon après-midi »
+   jusqu'à 18 h, « Bonsoir » ensuite et la nuit (`today/greeting.ts`), relu chaque minute si la page reste ouverte.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -399,7 +399,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['E-mail en secours', 'Si aucun de tes appareils ne reçoit les notifications (appli pas installée, notifications refusées), les messages importants arrivent par e-mail : séance de demain, programme de la semaine, veille de course, rappels, documents, réponses de l’admin. Proposé seulement si l’instance sait envoyer des e-mails ; activé par défaut.'],
       ['Briefing du matin', 'Forme, séance et météo, entre 8 h et 10 h.'],
       ['Séance de demain', 'La veille à 20 h, sauf le dimanche.'],
-      ['Sortie à associer', 'Quand une nouvelle sortie peut correspondre à une séance.'],
+      ['Sortie à associer', 'Quand une nouvelle sortie peut correspondre à une séance. Une sortie encore en cours attend d’être finie : le message part avec sa vraie distance.'],
       ['Rappel du ressenti', 'Le matin, seulement si la nuit a été mauvaise et la séance exigeante.'],
       ['Ressenti oublié à midi', 'Si tu n’as encore rien noté.'],
       ['Programme de la semaine', 'Le dimanche soir.'],

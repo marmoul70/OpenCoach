@@ -182,3 +182,10 @@ def test_valeurs_du_jour_affichees_calcul_depuis_la_veille(db):
     # Le calcul repart de la veille (60 / 75), sans charge prévue ce jour-là.
     first = next(point for point in result.points if point.projected)
     assert first.day == TODAY and round(first.atl, 1) == round(75 - 75 / 7, 1)
+
+
+def test_course_de_preparation_fraiche_n_est_pas_dite_fatiguee():
+    fresh = race_day_verdict(tsb=10, ctl_now=68, ctl_race=67, primary=False)
+    assert fresh.title == "Frais pour cette course" and "fatigue" not in fresh.title.lower()
+    assert race_day_verdict(tsb=-5, ctl_now=68, ctl_race=67, primary=False).title == "Un peu de fatigue, c'est voulu"
+    assert race_day_verdict(tsb=-25, ctl_now=68, ctl_race=67, primary=False).level == "tired"

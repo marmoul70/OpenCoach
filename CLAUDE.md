@@ -2248,6 +2248,15 @@ bash ./scripts/maintenance/shellcheck.sh
 277. ✅ Salutation selon l'heure (version 1.145.1, demande de l'athlète) : titre d'Aujourd'hui « Bonjour » de 5 h à midi, « Bon après-midi »
    jusqu'à 18 h, « Bonsoir » ensuite et la nuit (`today/greeting.ts`), relu chaque minute si la page reste ouverte.
 
+278. ✅ Vérification de cohérence du 2026-12-29 (version 1.145.2) : sorties COROS des 14 derniers jours (10 / 10), calendrier COROS et
+   Intervals.icu face au plan, Journal, tâches et chiffres des pages comparés. Corrigé : **rappel « Nouvelle sortie synchronisée » envoyé
+   pendant la course** avec un résumé partiel (6,9 km pour 14,4) : la synchro COROS demande le détail avant les rappels, une sortie COROS
+   sans fichier commencée il y a moins de 4 h attend (`_maybe_in_progress`, `IN_PROGRESS_HOURS`), reprise aux synchros des 8 h suivantes
+   (`PENDING_HOURS`), jamais deux fois pour une séance (notification de même adresse). **Deux « Fraîcheur »** : Aujourd'hui et Coach
+   lisent celle du matin (point 265), Forme celle d'après les séances du jour ; chacune le dit maintenant (« ce matin », « séances du jour
+   comprises »). **Forme au jour J d'une course de préparation** : fraîcheur prévue ≥ +5 = « Frais pour cette course », plus « Un peu de
+   fatigue, c'est voulu ».
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

@@ -486,7 +486,7 @@ function sectionGuides(section: HealthSectionKey, metrics: WindowMetrics, tones:
   return [
     { guide: 'readiness' },
     { guide: 'hrv', personal: reading('hrv', 'hrv'), tone: tones.hrv },
-    { guide: 'form', personal: freshness ? `${freshness.value > 0 ? '+' : ''}${freshness.value} : ${freshness.text}` : null, tone: freshnessTone(freshness?.value) },
+    { guide: 'form', personal: freshness ? `${freshness.value > 0 ? '+' : ''}${freshness.value} maintenant, séances du jour comprises (le conseil du jour la lit au matin) : ${freshness.text}` : null, tone: freshnessTone(freshness?.value) },
     { guide: 'ctl' },
     { guide: 'atl' },
     { guide: 'stress', personal: reading('stress', 'stress_avg') },

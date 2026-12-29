@@ -431,7 +431,7 @@ def _evaluate_training_load(
         metric="training_load",
         level=level,
         reason=(
-            f"Forme (CTL − ATL) : "
+            f"Fraîcheur (CTL − ATL) au matin, avant ta séance : "
             f"{_signed(balance)}."
         ),
         current_value=round(

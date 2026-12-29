@@ -114,7 +114,7 @@ function tile(signal: CoachReadinessSignal, sleepSeconds: number | undefined): R
     case 'sleep_duration':
       return { ...base, label: 'Sommeil', value: hours(value), unit: '', note: signal.referenceValue ? `norme ${hours(signal.referenceValue)}` : null }
     case 'training_load':
-      return { ...base, label: 'Fraîcheur', value: `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(Math.round(value))}`, unit: '', note: 'seuil −10' }
+      return { ...base, label: 'Fraîcheur', value: `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(Math.round(value))}`, unit: '', note: 'ce matin · seuil −10' }
     default:
       return null
   }

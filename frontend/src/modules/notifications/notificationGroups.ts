@@ -99,6 +99,7 @@ export function destinationLabel(url: string | null): string | null {
   if (path === '/nutrition') return 'Voir le stock'
   if (path.startsWith('/races')) return 'Voir la course'
   if (path === '/health') return 'Voir ma forme'
+  if (path === '/level') return 'Voir mon niveau'
   if (path === '/season') return 'Voir le bilan'
   if (path === '/') return 'Voir la forme du jour'
   return 'Ouvrir'

@@ -24,6 +24,7 @@ const TOPIC_OF_PAGE: Record<Exclude<Page, 'help'>, string> = {
   library: 'library',
   strength: 'strength-page',
   season: 'season',
+  level: 'level',
   equipment: 'equipment',
   nutrition: 'nutrition',
   budget: 'budget',

@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.150.0',
+    date: '2026-12-30',
+    title: 'Mon niveau, une page pour ta course',
+    items: [
+      'Tes allures, tes temps, ton endurance, ta montée, ta régularité et ta progression ont leur page, dans Suivre.',
+      'Forme est plus courte : elle garde ta récupération, ton sommeil et ta charge au quotidien.',
+    ],
+  },
+  {
     version: '1.149.1',
     date: '2026-12-30',
     title: 'Des pages qui se dessinent en chargeant',

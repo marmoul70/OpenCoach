@@ -1,4 +1,4 @@
-import { Activity, CloudSun, HeartPulse, Trophy } from 'lucide-react'
+import { Activity, CloudSun, HeartPulse, TrendingUp, Trophy } from 'lucide-react'
 
 import type { HelpTopic } from '../types'
 
@@ -78,32 +78,24 @@ export const TRACKING_TOPICS: HelpTopic[] = [
   {
     id: 'health',
     label: 'Forme',
-    description: 'Récupération, niveau et progression.',
+    description: 'Récupération et charge au quotidien.',
     group,
     icon: HeartPulse,
     path: '/health',
-    intro: 'Comment ton corps récupère et comment tu progresses, sur quelques jours comme sur plusieurs années.',
+    intro: 'Comment ton corps récupère et encaisse la charge, jour après jour. Ton niveau de course (allures, temps, progression) a sa propre page : « Mon niveau ».',
     see: [
-      ['Raccourcis', 'Sous le titre : Aujourd’hui, Tendances, Tes temps, Charge, Progression. Touche-en un pour descendre à la section.'],
+      ['Raccourcis', 'Sous le titre : Aujourd’hui, Tendances, Charge. Touche-en un pour descendre à la section.'],
+      ['Voir mon niveau', 'En bas de la page : ouvre « Mon niveau » (allures, temps, endurance, montée, régularité, progression).'],
       ['Ressenti du jour', 'Un visage qui suit tes notes du matin, ton énergie et ton bien-être sur 5, et tes 7 derniers jours. Un visage orange signale un jour à surveiller : note de 1 ou 2, ou maladie. Un rond en pointillés : jour non noté.'],
       ['Tendances', 'VFC, FC de repos, sommeil, forme et fatigue sur 7, 14 ou 30 jours. La bande grise montre la plage où se trouvent la moitié de tes mesures, la pastille l’écart du jour à ta moyenne. Une mesure que le coach juge hors de ta plage ce jour-là passe en orange, ici comme dans son panneau. Touche une mesure pour son détail.'],
       ['En orange', 'Partout dans l’application, une mesure qui sort de sa plage habituelle s’affiche en orange : tuile bordée d’orange, valeur en orange, message du coach sur fond orange pâle. Dans la plage, elle reste en bleu. Les seuils sont ceux du coach, les mêmes que pour la note du jour.'],
-      ['Niveau de course à pied', 'Tes allures d’endurance, de seuil, de vitesse et de sprint, et le temps passé dans chacune.'],
       ['Forme COROS (ou « Forme de ta montre »)', 'Récupération, VO2max et allure seuil (les temps estimés sont dans « Tes temps » → « Prédits »). Avec une autre montre reliée à Intervals.icu (Garmin, Suunto…), récupération et VO2max s’affichent si elle les transmet.'],
-      ['Régularité', 'Une case par jour sur 16 semaines, plus foncée quand la journée a été chargée (par rapport à tes journées habituelles). Une semaine compte comme régulière à partir de 3 jours actifs ; la pastille donne la série en cours.'],
-      ['Tes temps', 'Trois pastilles pour passer d’une carte à l’autre : « Meilleurs temps » (calculés par OpenCoach), « Records » (ceux de ta montre COROS) et « Prédits » (prédictions COROS). Ton choix est gardé.'],
-      ['Tes meilleurs temps', 'Ton meilleur passage de l’année sur 1 km, 5 km, 10 km, semi et marathon, pris dans tes sorties de course à pied, avec sa progression mois par mois. Touche une ligne pour ouvrir la sortie.'],
       ['Ressenti et charge', 'Ta charge et tes notes du matin, jour par jour, sur 8 semaines.'],
-      ['Endurance en sortie longue', 'Les battements en plus qu’il te faut en deuxième moitié. Plus c’est bas, mieux tu tiens.'],
-      ['Ta montée', 'À quelle vitesse tu prends du dénivelé (m/h) sur 5, 8 et 12 % au haut de tes zones 2, 3 et 4, appris sur tes montées de l’année, et si tu montes plus vite qu’avant à cœur égal (au moins 3 sorties vallonnées en 6 semaines).'],
       ['Ta forme jusqu’au jour J', 'Ta forme de fond (moyenne de ta charge sur 42 jours) et ta fatigue (sur 7 jours), réelles sur six semaines puis prévues en pointillé jusqu’à ta prochaine course, d’après les séances du programme et le temps prévu par le coach. L’écart des deux est ta fraîcheur : pour un objectif, entre +5 et +25 (jusqu’à +35 pour une course de 3 h et plus), tu arrives reposé et en forme. Une absence (zone grisée) ou une séance manquée change la prévision. Même échelle que ta montre COROS.'],
       ['Rythme de la charge', 'Ta charge des 7 derniers jours divisée par ton habitude des 6 dernières semaines (ACWR). Entre 0,8 et 1,3, c’est ton rythme habituel ; au-delà de 1,5, la charge monte vite. C’est un repère, pas une prédiction de blessure : le programme, lui, ne prévoit jamais une sortie plus de 15 % au-dessus de ta plus longue des 30 derniers jours. La monotonie dit si tes jours se ressemblent trop : au-dessus de 2, il manque de vrais jours faciles. Le coach ne prévoit jamais une semaine de plus de 1,3 fois ta moyenne des 4 dernières semaines (reprise après une coupure).'],
       ['Récupération après l’effort', 'De combien ton cœur redescend dans les deux minutes après l’arrêt, relevé par ta montre COROS après chaque sortie. Plus c’est haut, mieux tu récupères. Le coach compare tes 10 derniers jours à ton habitude et te prévient dans « Pour toi » si ton cœur redescend nettement moins vite (signe possible de fatigue).'],
       ['Ta nuit', 'Dans le panneau Sommeil (touche la tuile du score ou de la durée de sommeil) : heure du coucher et du réveil, phases de la nuit au fil des heures (éveil, paradoxal, léger, profond), temps et part de chacune, et tes siestes. Les flèches remontent jusqu’à 30 nuits. Données de ta montre COROS ; une nuit est rangée au jour où tu te réveilles. Une nuit hachée (45 min d’éveil ou plus au milieu de la nuit) ou avec très peu de sommeil profond est signalée en une phrase, ici et dans le briefing du matin ; ta note de forme ne change pas.'],
       ['Tes horaires', 'Sous « Ta nuit », dans le panneau Sommeil : une barre par nuit (14 dernières nuits), du coucher au lever, et tes heures habituelles en pointillé. Le coach dit si tes horaires sont réguliers (± 30 min), assez réguliers (± 1 h) ou s’ils changent beaucoup, et signale un week-end décalé d’une heure ou plus. Se lever à heure fixe aide autant à récupérer que dormir longtemps. Données de ta montre COROS, dès 7 nuits ; ta note de forme ne change pas.'],
-      ['Tes records', 'Les records de course que garde ta montre COROS : temps sur 1, 3, 5, 10, 15 km (semi et marathon quand tu en auras couru), plus longue sortie et plus gros dénivelé, avec leur date. Touche un record pour ouvrir la sortie quand elle est dans OpenCoach. Ils ne couvrent que la période où tu as ta montre COROS ; les records d’OpenCoach (page d’une sortie) comptent aussi ton historique importé.'],
-      ['Tes temps prédits', 'Les temps que ta montre COROS prédit chaque jour sur 5 km, 10 km, semi et marathon, relevés depuis le 8 décembre 2026 (COROS n’en garde pas l’historique). Touche une distance pour voir sa courbe : plus rapide = plus haut. L’écart depuis le premier relevé passe en bleu quand c’est un vrai progrès (10 s sur 5 km, 20 s sur 10 km, 45 s sur semi, 1 min 30 sur marathon) ; en dessous, c’est le bruit de la montre.'],
-      ['Progression', 'Forme, volume, efficacité, FC de repos, VFC et VO2max, semaine par semaine. À la première synchro, OpenCoach reprend l’historique gardé par COROS (VO2max, allure seuil, forme) : les courbes commencent avant la date où tu as connecté ta montre. Les temps estimés (5 km, 10 km…) ne sont relevés que depuis la connexion.'],
     ],
     guides: [
       {
@@ -117,11 +109,37 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     tips: [
       'Chaque carte a un « Comment lire ? » : ce que mesure le chiffre, les bons signes, ce qui doit alerter et quoi faire. Dans le panneau d’une mesure (VFC, FC au repos, sommeil), « Comment lire tes chiffres » ajoute une phrase sur TES valeurs du moment.',
       'Regarde la tendance plutôt qu’une seule journée : une mauvaise nuit ne veut rien dire toute seule.',
-      'La carte Endurance demande au moins 3 sorties d’1 h 15 ou plus. Les sorties par forte chaleur sont mises à part.',
       'Une valeur absente s’affiche « — », jamais zéro.',
       'Ces chiffres ne sont pas un diagnostic médical.',
     ],
-    related: ['glossary', 'feeling', 'coros', 'season'],
+    related: ['glossary', 'feeling', 'level', 'coros'],
+  },
+  {
+    id: 'level',
+    label: 'Mon niveau',
+    description: 'Allures, temps et progression en course.',
+    group,
+    icon: TrendingUp,
+    path: '/level',
+    intro: 'Ce que tu sais faire en course à pied et ce qui progresse : tes allures, tes temps, ton endurance, ta montée et ta régularité, sur quelques semaines comme sur plusieurs années.',
+    see: [
+      ['Niveau de course à pied', 'Tes allures d’endurance, de seuil, de vitesse et de sprint, et le temps passé dans chacune.'],
+      ['Régularité', 'Une case par jour sur 16 semaines, plus foncée quand la journée a été chargée (par rapport à tes journées habituelles). Une semaine compte comme régulière à partir de 3 jours actifs ; la pastille donne la série en cours.'],
+      ['Tes temps', 'Trois pastilles pour passer d’une carte à l’autre : « Meilleurs temps » (calculés par OpenCoach), « Records » (ceux de ta montre COROS) et « Prédits » (prédictions COROS). Ton choix est gardé.'],
+      ['Tes meilleurs temps', 'Ton meilleur passage de l’année sur 1 km, 5 km, 10 km, semi et marathon, pris dans tes sorties de course à pied, avec sa progression mois par mois. Touche une ligne pour ouvrir la sortie.'],
+      ['Endurance en sortie longue', 'Les battements en plus qu’il te faut en deuxième moitié. Plus c’est bas, mieux tu tiens.'],
+      ['Ta montée', 'À quelle vitesse tu prends du dénivelé (m/h) sur 5, 8 et 12 % au haut de tes zones 2, 3 et 4, appris sur tes montées de l’année, et si tu montes plus vite qu’avant à cœur égal (au moins 3 sorties vallonnées en 6 semaines).'],
+      ['Tes records', 'Les records de course que garde ta montre COROS : temps sur 1, 3, 5, 10, 15 km (semi et marathon quand tu en auras couru), plus longue sortie et plus gros dénivelé, avec leur date. Touche un record pour ouvrir la sortie quand elle est dans OpenCoach. Ils ne couvrent que la période où tu as ta montre COROS ; les records d’OpenCoach (page d’une sortie) comptent aussi ton historique importé.'],
+      ['Tes temps prédits', 'Les temps que ta montre COROS prédit chaque jour sur 5 km, 10 km, semi et marathon, relevés depuis le 8 décembre 2026 (COROS n’en garde pas l’historique). Touche une distance pour voir sa courbe : plus rapide = plus haut. L’écart depuis le premier relevé passe en bleu quand c’est un vrai progrès (10 s sur 5 km, 20 s sur 10 km, 45 s sur semi, 1 min 30 sur marathon) ; en dessous, c’est le bruit de la montre.'],
+      ['Progression', 'Forme, volume, efficacité, FC de repos, VFC et VO2max, semaine par semaine. À la première synchro, OpenCoach reprend l’historique gardé par COROS (VO2max, allure seuil, forme) : les courbes commencent avant la date où tu as connecté ta montre. Les temps estimés (5 km, 10 km…) ne sont relevés que depuis la connexion.'],
+      ['Ta forme au quotidien', 'En bas de la page : revient à « Ta forme » (récupération, sommeil, charge).'],
+    ],
+    tips: [
+      'Chaque carte a un « Comment lire ? » : ce que mesure le chiffre, les bons signes et ce qui doit alerter.',
+      'La carte Endurance demande au moins 3 sorties d’1 h 15 ou plus. Les sorties par forte chaleur sont mises à part.',
+      'Un progrès se voit sur plusieurs semaines : une sortie plus lente un jour de fatigue ne dit rien de ton niveau.',
+    ],
+    related: ['health', 'season', 'sport', 'glossary'],
   },
   {
     id: 'season',

@@ -45,8 +45,8 @@ export function PlannedWorkout({ session, guidance, start, drills }: {
 
   if (exercises) {
     return (
-      <Card ariaLabel="Entraînement prévu">
-        <CardHeader title="Entraînement prévu" meta={session.durationMinutes > 0 ? formatMinutes(session.durationMinutes) : undefined} />
+      <Card ariaLabel={session.status === 'completed' ? 'Ta séance' : 'Entraînement prévu'}>
+        <CardHeader title={session.status === 'completed' ? 'Ta séance' : 'Entraînement prévu'} meta={session.durationMinutes > 0 ? formatMinutes(session.durationMinutes) : undefined} />
         <div className="mt-3">
           {start}
           <ExerciseList guidance={guidance} title={session.title} />

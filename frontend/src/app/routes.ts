@@ -65,7 +65,7 @@ const PAGE_PATHS: Record<Page, string> = {
   library: '/library',
   strength: '/strength',
   season: '/season',
-  level: '/level',
+  level: '/progression',
   equipment: '/equipment',
   nutrition: '/nutrition',
   budget: '/budget',
@@ -89,6 +89,9 @@ export function pageFromLocation(
   const pathname =
     location.pathname.replace(/\/+$/, '')
     || '/'
+
+  // Ancienne adresse de Progression (1.150.0), gardée pour les liens déjà ouverts.
+  if (pathname === '/level') return 'level'
 
   // Page d'une sortie : /activities/<fournisseur>/<identifiant>.
   if (isActivitiesPath(pathname)) {

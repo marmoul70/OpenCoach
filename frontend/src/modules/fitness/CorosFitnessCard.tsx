@@ -30,7 +30,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 
 /**
  * `show="device"` (Forme) : récupération, VO2max et seuil de la montre ;
- * `show="level"` (Mon niveau) : le niveau de course à pied et les zones d'allure.
+ * `show="level"` (Progression) : le niveau de course à pied et les zones d'allure.
  */
 export function CorosFitnessCard({ show = 'device' }: { show?: 'device' | 'level' }) {
   const [status, setStatus] = useState<CorosFitnessStatus | null | undefined>(undefined)

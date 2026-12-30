@@ -69,7 +69,7 @@ export function LongTermTrends() {
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Progression</h2>
+            <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Sur plusieurs mois</h2>
             <HowToRead guide="trends" />
           </div>
           <p className="text-[13px] text-[var(--oc-muted)]">Semaine par semaine</p>
@@ -196,7 +196,7 @@ export function LongTermTrends() {
             </div>
           </div>
 
-          <DetailRow label="Voir les données en tableau" eyebrow="Progression" title="Semaine par semaine">
+          <DetailRow label="Voir les données en tableau" eyebrow="Sur plusieurs mois" title="Semaine par semaine">
             <div className="overflow-x-auto rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
               <table className="w-full min-w-[560px] text-left text-[13px] tabular-nums">
                 <thead className="text-[var(--oc-muted)]">

@@ -15,7 +15,7 @@ import { fetchBreathing, fetchDrills, fetchGymSessions, fetchHiitSessions, fetch
 import { MINE_CHANGED_EVENT, logDone } from '../library/builder/strengthBuilderApi'
 import { ErrorText } from '../../components/ui/ErrorText'
 
-const OUTLINE = 'inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-surface-hover)]'
+const OUTLINE = 'inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-surface-hover)]'
 
 function failure(reason: unknown): string {
   return reason instanceof Error ? reason.message : 'Chargement impossible.'

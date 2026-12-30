@@ -31,10 +31,10 @@ export function RaceReadyCard({ refreshKey }: { refreshKey: number }) {
   return (
     <section aria-label="Matériel de ta prochaine course" className="flex h-full flex-col rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
       <div className="flex items-center gap-3">
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Flag className="h-5 w-5" /></span>
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Flag className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
           <p className="text-[13px] text-[var(--oc-muted)]">Prochaine course · {days === 0 ? 'aujourd’hui' : `J-${days}`}</p>
-          <h2 className="line-clamp-2 break-words text-[16px] leading-snug font-bold text-[var(--oc-text)]">{race.name}</h2>
+          <h2 className="line-clamp-2 break-words text-[17px] leading-snug font-bold text-[var(--oc-text)]">{race.name}</h2>
         </div>
         <div className="shrink-0 text-right">
           <p className="text-[22px] font-extrabold leading-tight tabular-nums tracking-[-0.03em] text-[var(--oc-text)]">

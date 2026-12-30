@@ -26,6 +26,7 @@ import {
   type ProblemList,
   type ProblemStatus,
 } from './problemsApi'
+import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
 
 
 const SECONDARY = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
@@ -82,7 +83,7 @@ export function JournalSection() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Problèmes affichés" className="mr-auto flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
+        <div role="group" aria-label="Problèmes affichés" className={`mr-auto flex gap-1 ${SEGMENT_RAIL}`}>
           {([
             ['open', 'À traiter', list?.open_count],
             ['resolved', 'Traités', list?.resolved_count],
@@ -92,7 +93,7 @@ export function JournalSection() {
               type="button"
               aria-pressed={status === value}
               onClick={() => setStatus(value)}
-              className={`min-h-9 rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${status === value ? 'bg-[var(--oc-surface)] text-[var(--oc-text)] shadow-sm ring-1 ring-[var(--oc-border)]' : 'text-[var(--oc-muted)] hover:text-[var(--oc-text)]'}`}
+              className={segmentClass(status === value)}
             >
               {label}{count ? ` (${count})` : ''}
             </button>

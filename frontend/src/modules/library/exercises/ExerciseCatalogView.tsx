@@ -67,7 +67,7 @@ export function ExerciseCatalogView({ preferences, onPreference }: {
   return (
     <div className="space-y-3">
       <section aria-label="Ton matériel" className="flex items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3">
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Dumbbell className="h-5 w-5" /></span>
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Dumbbell className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-bold text-[var(--oc-text)]">Ton matériel</span>
           <span className="block text-[13px] leading-snug text-[var(--oc-muted)]">{ownedText}</span>

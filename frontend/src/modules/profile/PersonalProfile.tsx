@@ -63,7 +63,7 @@ function CardTitle({ children, action }: { children: ReactNode, action?: ReactNo
 function Row({ icon: Icon, label, value, action, first = false }: { icon: LucideIcon, label: string, value: ReactNode, action?: ReactNode, first?: boolean }) {
   return (
     <div className={`flex items-center gap-3 py-3 ${first ? '' : 'border-t border-[var(--oc-border)]'}`}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
       <div className="min-w-0 flex-1">
         <p className="text-[13px] text-[var(--oc-muted)]">{label}</p>
         <p className="truncate text-[15px] font-bold text-[var(--oc-text)]">{value}</p>
@@ -276,7 +276,7 @@ export function PersonalProfile() {
               {([[HeartPulse, 'Profil sportif', '/profile/sport'], [BellRing, 'Notifications', '/settings?section=notifications'], [Settings, 'Réglages', '/settings'], [BookOpen, 'Documentation', '/help']] as const).map(([Icon, label, path], index) => (
                 <li key={path} className={index ? 'border-t border-[var(--oc-border)]' : ''}>
                   <a href={path} onClick={event => { event.preventDefault(); goTo(path) }} className="flex items-center gap-3 py-2.5 text-[15px] font-semibold text-[var(--oc-text)]">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Icon className="h-[18px] w-[18px]" aria-hidden="true" /></span>
                     <span className="flex-1">{label}</span>
                     <ChevronRight className="h-4 w-4 text-[var(--oc-muted)]" aria-hidden="true" />
                   </a>

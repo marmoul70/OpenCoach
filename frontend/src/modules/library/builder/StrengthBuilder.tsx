@@ -15,9 +15,10 @@ import { STRENGTH_PACE } from '../../training/GuidedStrength/guidedSteps'
 import type { StrengthExercise } from '../../training/sessionGuidanceApi'
 import { openSessionPage } from '../../training/sessionRoute'
 import { ComposeForm } from './ComposeForm'
-import { MINE_CHANGED_EVENT, fetchAlternatives, generateStrength, logDone, saveMine, scheduleStrength, type BuilderRequest, type GeneratedStrength, type SavedStrength } from './strengthBuilderApi'
+import { MINE_CHANGED_EVENT, fetchAlternatives, generateStrength, saveMine, scheduleStrength, type BuilderRequest, type GeneratedStrength, type SavedStrength } from './strengthBuilderApi'
 import { DURATIONS, GOALS, JOINT_NAMES, LEVELS, ZONES, freshSeed, loadRequest, rememberProposed, recentlyProposed, saveRequest, sessionKey, toggleZone } from './builderRules'
 import { ExercisePeekButton } from '../exercises/ExercisePeek'
+import { useLogDone } from './useLogDone'
 import { ErrorText } from '../../../components/ui/ErrorText'
 
 const BUILT_PACE = {
@@ -151,6 +152,7 @@ export function BuiltGuided({ title, exercises, warmup, savedId, onClose }: {
   savedId?: string
   onClose: () => void
 }) {
+  const logDone = useLogDone()
   return (
     <GuidedStrength
       sessionId={`built:${sessionKey(exercises)}`}
@@ -160,7 +162,7 @@ export function BuiltGuided({ title, exercises, warmup, savedId, onClose }: {
       canComplete={false}
       pace={BUILT_PACE}
       onComplete={async () => undefined}
-      onDone={() => { void logDone(title, exercises, savedId).then(() => window.dispatchEvent(new Event(MINE_CHANGED_EVENT))) }}
+      onDone={() => logDone(title, exercises, savedId)}
       onClose={onClose}
     />
   )

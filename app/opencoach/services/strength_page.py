@@ -49,11 +49,18 @@ def _session_item(session: TrainingSession) -> dict:
         "key": f"session:{session.id}",
         "date": session.date.isoformat(),
         "title": session.title,
-        "kind": "programme" if session.planning_key else "extra",
+        "kind": "programme" if session.planning_key else ("carte" if _log_id(session) else "extra"),
         "session_id": str(session.id),
         "minutes": session.duration_minutes or (round(strength_minutes(tuple(exercises))) if exercises else None),
         "exercises": _dose(exercises),
     }
+
+
+def _log_id(session: TrainingSession) -> str | None:
+    """Séance à la carte terminée en guidé, entrée dans le Plan : la note d'origine n'est plus montrée à part."""
+
+    value = (session.prescription or {}).get("strength_log_id")
+    return str(value) if value else None
 
 
 def _activity_item(activity: Activity) -> dict:
@@ -76,6 +83,7 @@ def _week(db: Session, athlete_profile_id: UUID, today: date) -> list[dict]:
     monday = today - timedelta(days=today.weekday())
     sunday = monday + timedelta(days=6)
     items = []
+    in_plan: set[str] = set()
     for session in db.scalars(select(TrainingSession).where(
         TrainingSession.athlete_profile_id == athlete_profile_id,
         TrainingSession.type.like("strength%"),
@@ -89,11 +97,15 @@ def _week(db: Session, athlete_profile_id: UUID, today: date) -> list[dict]:
             if found is not None and found.athlete_profile_id == athlete_profile_id:
                 activity = _activity_item(found)
         items.append({**_session_item(session), "status": session.status, "activity": activity})
+        if (log_id := _log_id(session)) is not None:
+            in_plan.add(log_id)
     for log in db.scalars(select(StrengthLog).where(
         StrengthLog.athlete_profile_id == athlete_profile_id,
         StrengthLog.done_on >= monday,
         StrengthLog.done_on <= sunday,
     )):
+        if str(log.id) in in_plan:
+            continue
         exercises = _log_exercises(log)
         items.append({
             "key": f"log:{log.id}",
@@ -119,12 +131,16 @@ def overview(db: Session, athlete_profile_id: UUID, today: date) -> dict:
         TrainingSession.date >= start,
         TrainingSession.date <= today,
     ))
+    done_sessions = list(done_sessions)
     history = [_session_item(session) for session in done_sessions]
+    in_plan = {log_id for session in done_sessions if (log_id := _log_id(session)) is not None}
     for log in db.scalars(select(StrengthLog).where(
         StrengthLog.athlete_profile_id == athlete_profile_id,
         StrengthLog.done_on >= start,
         StrengthLog.done_on <= today,
     )):
+        if str(log.id) in in_plan:
+            continue
         exercises = _log_exercises(log)
         history.append({
             "key": f"log:{log.id}",

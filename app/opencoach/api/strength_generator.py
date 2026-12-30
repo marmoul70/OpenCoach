@@ -335,7 +335,41 @@ def post_done(
         )
     except strength_sessions.StrengthSessionError as exc:
         raise _bad_request(exc) from exc
-    return {"done_on": log.done_on.isoformat()}
+    session = _done_session(db, athlete_profile_id, log)
+    return {"done_on": log.done_on.isoformat(), "session_id": str(session.id) if session is not None else None}
+
+
+def _done_session(db: Session, athlete_profile_id: UUID, log) -> TrainingSession | None:
+    """La séance faite entre dans le Plan du jour, faite et en plus du programme.
+
+    Rien n'y est associé : l'athlète choisit lui-même la sortie de sa montre depuis la page de la séance.
+    """
+
+    exercises = tuple(
+        StrengthExercise(name=str(item["name"]), sets=int(item.get("sets") or 1), reps=str(item.get("reps") or ""))
+        for item in (log.exercises or [])
+        if isinstance(item, dict) and item.get("name")
+    )
+    if not exercises:
+        return None
+    description = describe_strength_exercises(exercises)
+    session = TrainingSession(
+        id=None,
+        date=log.done_on,
+        type="strength",
+        sport_type="strength",
+        title=log.title,
+        description=description,
+        duration_minutes=max(10, round(strength_minutes(exercises))),
+        intensity="low",
+        status="completed",
+        prescription={
+            "work_structure": {"type": "strength", "description": description},
+            "generated_strength": True,
+            "strength_log_id": str(log.id),
+        },
+    )
+    return SqlTrainingSessionRepository(db).save_session(athlete_profile_id, session)
 
 
 class FeelingPayload(BaseModel):

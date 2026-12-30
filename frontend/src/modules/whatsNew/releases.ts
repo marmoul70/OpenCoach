@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.149.0',
+    date: '2026-12-30',
+    title: 'Ton renfo dans le Plan',
+    items: [
+      'Une séance de renfo, de muscu ou de HIIT faite en guidé arrive dans ton Plan du jour, faite.',
+      'Tu peux ensuite lui associer la sortie de ta montre : elle garde ses exercices et reçoit durée, FC et calories.',
+    ],
+  },
+  {
     version: '1.148.5',
     date: '2026-12-30',
     title: 'Plus lisible, en clair comme en sombre',

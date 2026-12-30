@@ -265,11 +265,17 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                           <ChangeActivity onConfirm={page.reopen} />
                         </>
                       )
-                    : completed ? (
+                    : completed && !page.loadingActivities && page.activities.length === 0 && !page.activityError ? (
                         <p className="text-[14px] text-[var(--oc-muted)]">
-                          {page.loadingActivities ? 'Chargement…' : 'Aucune sortie n’est associée à cette séance.'}
+                          Aucune sortie ce jour-là. Si ta montre l’a enregistrée, elle apparaîtra ici après la prochaine synchro.
                         </p>
                       ) : (
+                        <>
+                        {completed && (
+                          <p className="mb-3 text-[14px] text-[var(--oc-muted)]">
+                            Marquée faite sans sortie. Si ta montre l’a enregistrée, choisis-la : sa durée, sa FC et ses calories rejoindront la séance.
+                          </p>
+                        )}
                         <ActivitySection
                           session={session}
                           activities={page.activities}
@@ -286,6 +292,7 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
                           onActivitySelect={page.selectActivity}
                           onValidate={() => void validate()}
                         />
+                        </>
                       )}
                 </div>
               </section>

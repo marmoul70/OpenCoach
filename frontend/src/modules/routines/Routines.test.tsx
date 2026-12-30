@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { breathAt, totalCycles } from './breathingSteps'
 import { BreathingButton, DrillsButton, GymButton, ProprioceptionButton } from './RoutineButtons'
 import type { BreathingExercise } from './routinesApi'
+import { ToastProvider } from '../../components/ui/ToastProvider'
 
 const square: BreathingExercise = {
   key: 'square', name: 'Avant le départ', focus: 'Calme le trac.', how: 'Debout.',
@@ -68,7 +69,7 @@ describe('respiration', () => {
       exercises: [{ name: 'Curl biceps haltères', sets: 3, reps: '12', how: 'Coudes collés.', avoid: 'Balancer.', breath: 'Souffle.' }],
     }] })))
     vi.stubGlobal('fetch', fetchMock)
-    render(<GymButton session="Bras" />)
+    render(<ToastProvider><GymButton session="Bras" /></ToastProvider>)
     fireEvent.click(screen.getByRole('button', { name: 'Lancer la séance guidée' }))
     expect(await screen.findByRole('dialog', { name: 'Séance guidée : Bras' })).toBeTruthy()
     expect(fetchMock.mock.calls[0]).toEqual(['/api/coach/gym'])

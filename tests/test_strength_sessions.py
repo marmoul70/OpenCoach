@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from uuid import UUID
 from datetime import datetime, timedelta
 from uuid import uuid4
 from zoneinfo import ZoneInfo
@@ -150,7 +151,13 @@ def test_page_renfo_historique_a_venir_regularite(setup):
     done = data["history"][1]
     assert [e["name"] for e in done["exercises"]] == ["Squat gobelet", "Pompes"] and done["exercises"][0]["how"]
     assert done["warmup"] and done["session_id"] and done["minutes"] == 25
-    assert data["history"][0]["session_id"] is None and data["history"][0]["minutes"] > 4
+    assert data["history"][0]["session_id"] and data["history"][0]["minutes"] > 4
+    # La séance à la carte est entrée dans le Plan, faite, sans sortie associée ; une seule fois dans la semaine.
+    with Session(engine) as db:
+        added = db.get(TrainingSession, UUID(data["history"][0]["session_id"]))
+        assert added.status == "completed" and added.type == "strength" and added.activity_id is None
+        assert added.planning_key is None and added.date == today
+    assert sum(1 for item in data["week"] if item["title"] == "Jambes à la carte") == 1
     assert all(item["status"] in {"planned", "completed", "missed"} for item in data["week"])
     stats = data["stats"]
     assert stats["last_30_days"] == 3 and stats["last_done_on"] == today.isoformat()

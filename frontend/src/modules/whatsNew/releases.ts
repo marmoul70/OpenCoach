@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.150.2',
+    date: '2026-12-30',
+    title: 'Progression et renfo fait plus lisible',
+    items: [
+      'La page « Mon niveau » s’appelle maintenant « Progression ».',
+      'Un renfo fait en séance guidée montre d’abord ce que tu as fait : muscles, échauffement et exercices.',
+    ],
+  },
+  {
     version: '1.150.1',
     date: '2026-12-30',
     title: 'Mon niveau se dessine en chargeant',

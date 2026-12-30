@@ -82,10 +82,10 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     group,
     icon: HeartPulse,
     path: '/health',
-    intro: 'Comment ton corps récupère et encaisse la charge, jour après jour. Ton niveau de course (allures, temps, progression) a sa propre page : « Mon niveau ».',
+    intro: 'Comment ton corps récupère et encaisse la charge, jour après jour. Ton niveau de course (allures, temps, progression) a sa propre page : « Progression ».',
     see: [
       ['Raccourcis', 'Sous le titre : Aujourd’hui, Tendances, Charge. Touche-en un pour descendre à la section.'],
-      ['Voir mon niveau', 'En bas de la page : ouvre « Mon niveau » (allures, temps, endurance, montée, régularité, progression).'],
+      ['Voir ma progression', 'En bas de la page : ouvre « Progression » (allures, temps, endurance, montée, régularité, progression).'],
       ['Ressenti du jour', 'Un visage qui suit tes notes du matin, ton énergie et ton bien-être sur 5, et tes 7 derniers jours. Un visage orange signale un jour à surveiller : note de 1 ou 2, ou maladie. Un rond en pointillés : jour non noté.'],
       ['Tendances', 'VFC, FC de repos, sommeil, forme et fatigue sur 7, 14 ou 30 jours. La bande grise montre la plage où se trouvent la moitié de tes mesures, la pastille l’écart du jour à ta moyenne. Une mesure que le coach juge hors de ta plage ce jour-là passe en orange, ici comme dans son panneau. Touche une mesure pour son détail.'],
       ['En orange', 'Partout dans l’application, une mesure qui sort de sa plage habituelle s’affiche en orange : tuile bordée d’orange, valeur en orange, message du coach sur fond orange pâle. Dans la plage, elle reste en bleu. Les seuils sont ceux du coach, les mêmes que pour la note du jour.'],
@@ -116,11 +116,11 @@ export const TRACKING_TOPICS: HelpTopic[] = [
   },
   {
     id: 'level',
-    label: 'Mon niveau',
+    label: 'Progression',
     description: 'Allures, temps et progression en course.',
     group,
     icon: TrendingUp,
-    path: '/level',
+    path: '/progression',
     intro: 'Ce que tu sais faire en course à pied et ce qui progresse : tes allures, tes temps, ton endurance, ta montée et ta régularité, sur quelques semaines comme sur plusieurs années.',
     see: [
       ['Niveau de course à pied', 'Tes allures d’endurance, de seuil, de vitesse et de sprint, et le temps passé dans chacune.'],
@@ -131,7 +131,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
       ['Ta montée', 'À quelle vitesse tu prends du dénivelé (m/h) sur 5, 8 et 12 % au haut de tes zones 2, 3 et 4, appris sur tes montées de l’année, et si tu montes plus vite qu’avant à cœur égal (au moins 3 sorties vallonnées en 6 semaines).'],
       ['Tes records', 'Les records de course que garde ta montre COROS : temps sur 1, 3, 5, 10, 15 km (semi et marathon quand tu en auras couru), plus longue sortie et plus gros dénivelé, avec leur date. Touche un record pour ouvrir la sortie quand elle est dans OpenCoach. Ils ne couvrent que la période où tu as ta montre COROS ; les records d’OpenCoach (page d’une sortie) comptent aussi ton historique importé.'],
       ['Tes temps prédits', 'Les temps que ta montre COROS prédit chaque jour sur 5 km, 10 km, semi et marathon, relevés depuis le 8 décembre 2026 (COROS n’en garde pas l’historique). Touche une distance pour voir sa courbe : plus rapide = plus haut. L’écart depuis le premier relevé passe en bleu quand c’est un vrai progrès (10 s sur 5 km, 20 s sur 10 km, 45 s sur semi, 1 min 30 sur marathon) ; en dessous, c’est le bruit de la montre.'],
-      ['Progression', 'Forme, volume, efficacité, FC de repos, VFC et VO2max, semaine par semaine. À la première synchro, OpenCoach reprend l’historique gardé par COROS (VO2max, allure seuil, forme) : les courbes commencent avant la date où tu as connecté ta montre. Les temps estimés (5 km, 10 km…) ne sont relevés que depuis la connexion.'],
+      ['Sur plusieurs mois', 'Forme, volume, efficacité, FC de repos, VFC et VO2max, semaine par semaine. À la première synchro, OpenCoach reprend l’historique gardé par COROS (VO2max, allure seuil, forme) : les courbes commencent avant la date où tu as connecté ta montre. Les temps estimés (5 km, 10 km…) ne sont relevés que depuis la connexion.'],
       ['Ta forme au quotidien', 'En bas de la page : revient à « Ta forme » (récupération, sommeil, charge).'],
     ],
     tips: [

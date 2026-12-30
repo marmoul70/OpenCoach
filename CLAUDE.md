@@ -2372,7 +2372,7 @@ bash ./scripts/maintenance/shellcheck.sh
    **Une page qui charge ses données affiche un squelette, jamais `LoadingBar` sur une page vide** ; la barre fine ne reste que pour rafraîchir un
    contenu déjà affiché (changement de période des Activités). Vérifié en ralentissant l'API de 3 s dans le navigateur d'essai.
 
-292. ✅ Page « Mon niveau » (version 1.150.0, demande de l'athlète : Forme était trop longue) : `/level` (`modules/level/LevelPage.tsx`, groupe Suivre
+292. ✅ Page « Progression », d'abord « Mon niveau » (version 1.150.0, demande de l'athlète : Forme était trop longue) : `/level` (`modules/level/LevelPage.tsx`, groupe Suivre
    du menu après Ressenti, `TrendingUp`) réunit la partie course : niveau de course à pied (`CorosFitnessCard show="level"`), « Tes temps », régularité,
    endurance en sortie longue, « Ta montée », progression multi-mois (`LongTermTrends`). Forme garde la récupération au quotidien (forme du jour,
    ressenti, tendances, forme de la montre, ressenti et charge, forme au jour J, rythme de la charge, FC de récupération) ; raccourcis réduits à
@@ -2380,6 +2380,9 @@ bash ./scripts/maintenance/shellcheck.sh
    1.150.1 : chaque carte (niveau, forme de la montre, temps, records, prédits, régularité, endurance, montée) distingue `undefined` (chargement :
    `SkeletonCard` avec `block` pour la place d'un graphique) de `null` (rien à montrer : cachée). **Une carte qui se cache sans données garde ce
    squelette pendant son chargement.**
+   1.150.2 (choix de l'athlète) : nom « Progression », adresse `/progression` (`/level` toujours lue, identifiant de page `level`), la carte des
+   courbes devient « Sur plusieurs mois ». Renfo fait : pas de carte « Débrief du coach » vide, « Ta séance » (exercices, muscles) en premier,
+   badge « Renforcement » (`formatSportType` accepte `strength`), objectif égal au titre non répété.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

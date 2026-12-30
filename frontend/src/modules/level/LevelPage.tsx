@@ -1,5 +1,5 @@
 /**
- * Mon niveau : ce que tu sais faire en course et si tu progresses (VMA et allures, temps, endurance, montée,
+ * Progression : ce que tu sais faire en course et si tu progresses (VMA et allures, temps, endurance, montée,
  * régularité, progression sur plusieurs mois). Sortie de la page Forme, qui garde la récupération au quotidien.
  */
 
@@ -19,7 +19,7 @@ export function LevelPage({ onOpenHealth }: { onOpenHealth: () => void }) {
         <header className="mb-3 lg:mb-1">
           <p className="text-[15px] font-medium text-[var(--oc-muted)]">Course à pied</p>
           <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
-            Mon niveau
+            Progression
           </h1>
           <p className="mt-2 max-w-[640px] text-[15px] text-[var(--oc-text-secondary)]">
             Ce que tu sais faire en course et ce qui progresse, semaine après semaine.

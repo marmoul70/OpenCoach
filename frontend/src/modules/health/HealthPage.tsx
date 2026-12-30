@@ -337,7 +337,7 @@ export function HealthPage({
               className="flex w-full items-center justify-between gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left transition-colors hover:border-[var(--oc-border-strong)] lg:p-5"
             >
               <span className="min-w-0">
-                <span className="block text-[17px] font-bold text-[var(--oc-text)]">Voir mon niveau</span>
+                <span className="block text-[17px] font-bold text-[var(--oc-text)]">Voir ma progression</span>
                 <span className="mt-0.5 block text-[14px] text-[var(--oc-muted)]">Allures, temps, endurance, montée et progression sur plusieurs mois.</span>
               </span>
               <ChevronRight className="h-5 w-5 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />

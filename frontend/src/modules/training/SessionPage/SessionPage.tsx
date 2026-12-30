@@ -104,6 +104,7 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const completed = session.status === 'completed'
   const isRest = session.type === 'rest'
+  const strength = session.type.startsWith('strength')
   // Une sortie du jour correspond à la séance : l'associer passe devant.
   const toSettle = session.status === 'planned' && !isRest && !isFutureTrainingSession(session.date)
     && page.activities.some(activity => activity.sportMatches)
@@ -137,7 +138,8 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start lg:gap-5">
         {/* Mobile : une colonne réordonnée ; PC : deux vraies colonnes. */}
         <div className="contents lg:block lg:min-w-0 lg:space-y-5">
-          {completed && (
+          {/* Le renfo n'a pas de débrief (choix de l'athlète) : la séance faite montre directement ce qui a été fait. */}
+          {completed && !strength && (
             <div className="order-1 min-w-0">
               <section className={CARD} aria-label="Débrief du coach">
                 <h2 className={CARD_TITLE}>Débrief du coach</h2>
@@ -166,10 +168,10 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
               <ActivityStreamsSection view={page.activityDetail.detail} hoverIndex={hoverIndex} onHover={setHoverIndex} highlight={null} />
             </div>
           )}
-          <div className={`min-w-0 ${completed ? 'order-9' : 'order-4'}`}>
-            <section className={isRest || !page.guidance ? CARD : ''} aria-label={isRest ? 'Consignes' : 'Entraînement prévu'}>
+          <div className={`min-w-0 ${completed && !strength ? 'order-9' : completed ? 'order-1' : 'order-4'}`}>
+            <section className={isRest || !page.guidance ? CARD : ''} aria-label={isRest ? 'Consignes' : completed && strength ? 'Ta séance' : 'Entraînement prévu'}>
               <div className={`flex items-baseline justify-between gap-3 ${isRest || !page.guidance ? '' : 'sr-only'}`}>
-                <h2 className={CARD_TITLE}>{isRest ? 'Consignes' : 'Entraînement prévu'}</h2>
+                <h2 className={CARD_TITLE}>{isRest ? 'Consignes' : completed && strength ? 'Ta séance' : 'Entraînement prévu'}</h2>
                 {!isRest && session.durationMinutes > 0 && (
                   <strong className="text-[16px] tabular-nums text-[var(--oc-text)]">{formatMinutes(session.durationMinutes)}</strong>
                 )}

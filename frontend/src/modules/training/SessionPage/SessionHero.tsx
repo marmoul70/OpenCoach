@@ -64,7 +64,8 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
         </div>
         <p className="mt-4 text-[15px] font-medium text-[var(--oc-muted)] first-letter:uppercase">{formatDate(session.date)}</p>
         <h1 className="mt-0.5 text-[28px] font-extrabold leading-[1.1] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[36px]">{session.title}</h1>
-        {guidance?.objective && (
+        {/* Une séance de renfo à la carte prend son titre comme objectif : pas de doublon. */}
+        {guidance?.objective && guidance.objective.trim() !== session.title.trim() && (
           <p className="mt-2 max-w-[640px] text-[15px] leading-[1.6] text-[var(--oc-text-secondary)]">{guidance.objective}</p>
         )}
         {metrics.length > 0 && (

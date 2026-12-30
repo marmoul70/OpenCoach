@@ -290,7 +290,7 @@ export function formatSportType(
     }
 
   return (
-    labels[sportType]
+    labels[sportType] ?? labels[sportType.charAt(0).toUpperCase() + sportType.slice(1)]
     ?? sportType
   )
 }

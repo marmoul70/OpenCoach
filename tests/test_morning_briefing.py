@@ -50,7 +50,7 @@ def test_briefing_content():
         checkin_hint=True,
     )
 
-    assert briefing.title == "Ce matin · forme 93/100"
+    assert briefing.title == "Ce matin · forme 93\u00a0%"
     assert briefing.body.startswith("Nuit correcte. Footing 45 min en Z2 : maintenu. A. B. Météo : 6 °C, temps sec.")
     assert "Ligne en trop" not in briefing.body
     assert briefing.body.endswith("tu pourras inverser ou annuler la séance.")
@@ -104,7 +104,7 @@ def test_send_once_and_wait_for_night(db, monkeypatch):
     assert service.send_morning_briefing(db, night_data_available=True, final_attempt=False, **kwargs) == "sent"
     assert service.send_morning_briefing(db, night_data_available=True, final_attempt=True, **kwargs) == "already_sent"
     assert sent == [(
-        "Ce matin · forme 81/100",
+        "Ce matin · forme 81\u00a0%",
         "Nuit correcte. Sortie longue 1 h 40 : maintenue. Pas de séance prévue aujourd'hui : profite du repos.",
         "/",
     )]

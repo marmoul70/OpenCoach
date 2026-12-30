@@ -14,7 +14,7 @@ const markAllNotificationsRead = vi.fn(async () => undefined)
 vi.mock('./notificationsApi', () => ({
   fetchNotifications: vi.fn(async () => ({
     items: [
-      { id: 'a', title: 'Ce matin · forme 92/100', body: 'Récupération complète.', category: 'coaching', severity: 'info', url: '/', created_at: today.toISOString(), read_at: null },
+      { id: 'a', title: 'Ce matin · forme 92 %', body: 'Récupération complète.', category: 'coaching', severity: 'info', url: '/', created_at: today.toISOString(), read_at: null },
       { id: 'b', title: 'Nouvelle erreur OpenCoach', body: 'TypeError', category: 'system', severity: 'error', url: '/admin?section=journal', created_at: today.toISOString(), read_at: '2026-01-01' },
       { id: 'c', title: 'Séance de demain', body: 'Endurance facile.', category: 'training', severity: 'info', url: '/training/x', created_at: yesterday.toISOString(), read_at: null },
     ],

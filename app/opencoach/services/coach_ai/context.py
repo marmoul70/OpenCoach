@@ -125,7 +125,7 @@ def _readiness(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
         coros_recovery_provider=lambda profile_id, day: recovery_reading(db, profile_id, day),
     )
     readiness = service.calculate(athlete_profile_id, today).readiness
-    lines = ["## Forme du jour", f"Score {_number(readiness.score, 0)} sur 100 ({readiness.level})."]
+    lines = ["## Forme du jour", f"Score {_number(readiness.score, 0)}\u00a0% ({readiness.level})."]
     lines.extend(f"- {signal.reason}" for signal in readiness.signals if signal.reason)
     return lines
 

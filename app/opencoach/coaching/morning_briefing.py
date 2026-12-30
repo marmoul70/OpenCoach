@@ -56,7 +56,7 @@ def build_morning_briefing(
     holiday: str | None = None,
 ) -> MorningBriefing:
     title = (
-        f"{MORNING_TITLE_PREFIX} · forme {round(score)}/100"
+        f"{MORNING_TITLE_PREFIX} · forme {round(score)}\u00a0%"
         if score is not None
         else f"{MORNING_TITLE_PREFIX} · ton programme"
     )

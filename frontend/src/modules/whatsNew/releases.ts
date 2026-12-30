@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.148.1',
+    date: '2026-12-30',
+    title: 'Forme du jour en % dans le briefing',
+    items: [
+      'La notification du matin donne ta forme en pourcentage (« forme 93 % »), comme sur les pages.',
+    ],
+  },
+  {
     version: '1.148.0',
     date: '2026-12-30',
     title: 'Volets par le bas et CoachIA qui se souvient',

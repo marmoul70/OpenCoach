@@ -173,6 +173,15 @@ export async function fetchConversation(id: string): Promise<Conversation> {
   return (await request(`${BASE}/conversations/${encodeURIComponent(id)}`, 'Conversation introuvable.', { cache: 'no-store' })).json()
 }
 
+/** Discussion déjà ouverte depuis cette séance, sortie ou course (`null` sinon, ou pour une autre page). */
+export async function fetchPageConversation(context: PageContext): Promise<string | null> {
+  if (context.kind === 'page' || !context.id) return null
+  const query = new URLSearchParams({ kind: context.kind, id: context.id })
+  if (context.provider) query.set('provider', context.provider)
+  const response = await request(`${BASE}/conversations/for-page?${query}`, 'Conversation introuvable.', { cache: 'no-store' })
+  return ((await response.json()) as { id: string | null }).id
+}
+
 export async function deleteConversation(id: string): Promise<void> {
   await request(`${BASE}/conversations/${encodeURIComponent(id)}`, 'Impossible d’effacer la conversation.', { method: 'DELETE' })
 }

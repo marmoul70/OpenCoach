@@ -107,6 +107,7 @@ export function TrainingWeek() {
       onPreviousWeek={plan.goToPreviousWeek}
       onNextWeek={plan.goToNextWeek}
       onCurrentWeek={plan.goToCurrentWeek}
+      note={!isPastWeek && <WeekShapeNote key={weekStart} note={totals.shapeNote} />}
     />
   )
   const todayCard = split.today && (
@@ -115,7 +116,6 @@ export function TrainingWeek() {
   const programme = !isPastWeek && (
     <>
       <CreateProgrammeCard onCreated={plan.programmeCreated} />
-      <WeekShapeNote note={totals.shapeNote} />
       {plan.isCurrentWeek && <GoalCard />}
       {plan.isCurrentWeek && <TestSuggestionCard />}
       {plan.isCurrentWeek && <OptionalStrengthCard />}

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 
+import { useIsDesktop } from '../../core/layout/useIsDesktop'
 import { keepFocusInside } from './panelFocus'
 import { attachPanelSwipe } from './panelSwipe'
 
@@ -23,8 +24,13 @@ interface SidePanelProps {
   title?: string
   eyebrow?: string
   onClose: () => void
-  /** `bottom` : volet qui monte du bas (menu mobile) ; se ferme aussi en le tirant vers le bas. */
-  placement?: 'right' | 'bottom'
+  /**
+   * `auto` (par défaut) : volet qui monte du bas sur téléphone et tablette, panneau latéral sur PC (≥ 1024 px).
+   * `right` : toujours latéral (plein écran sur téléphone : CoachIA, recherche).
+   * `bottom` : toujours volet du bas, fond blanc, barre d'onglets joignable (menu « Plus »).
+   * Un volet du bas se ferme aussi en le tirant vers le bas.
+   */
+  placement?: 'auto' | 'right' | 'bottom'
   /** Le contenu place lui-même le focus (champ de recherche) : le panneau ne le prend pas. */
   focusesItself?: boolean
   /**
@@ -51,7 +57,7 @@ export function SidePanel({
   title,
   eyebrow = 'Détail',
   onClose,
-  placement = 'right',
+  placement = 'auto',
   focusesItself = false,
   fitTo = null,
   children,
@@ -83,6 +89,11 @@ export function SidePanel({
   const focusesItselfRef = useRef(focusesItself)
   focusesItselfRef.current = focusesItself
   const closeRef = useRef<() => void>(() => undefined)
+  const isDesktop = useIsDesktop()
+  // Menu « Plus » : volet blanc qui laisse la barre d'onglets joignable au clavier.
+  const menuSheet = placement === 'bottom'
+  const resolved = placement === 'auto' ? (isDesktop ? 'right' : 'bottom') : placement
+  const keyboard = useKeyboardGap(mounted && resolved === 'bottom')
 
   useEffect(() => {
     if (!mounted) {
@@ -247,7 +258,7 @@ export function SidePanel({
         requestClose()
       }
       // Tab reste dans le panneau du dessus (le volet du bas laisse la barre d'onglets accessible).
-      if (event.key === 'Tab' && onTop && placement !== 'bottom') {
+      if (event.key === 'Tab' && onTop && !menuSheet) {
         keepFocusInside(event, panelRef.current)
       }
     }
@@ -287,8 +298,8 @@ export function SidePanel({
   useEffect(() => {
     const panel = panelRef.current
     if (!mounted || !panel) return
-    return attachPanelSwipe(panel, placement === 'bottom' ? 'y' : 'x', () => closeRef.current())
-  }, [mounted, placement])
+    return attachPanelSwipe(panel, resolved === 'bottom' ? 'y' : 'x', () => closeRef.current())
+  }, [mounted, resolved])
 
   function requestClose() {
     if (!visible) {
@@ -329,7 +340,7 @@ export function SidePanel({
     return null
   }
 
-  const fromBottom = placement === 'bottom'
+  const fromBottom = resolved === 'bottom'
   closeRef.current = requestClose
 
 
@@ -376,7 +387,8 @@ export function SidePanel({
               ? (
                 'absolute inset-x-0 bottom-0 '
                 + 'flex max-h-[calc(100dvh-3rem-env(safe-area-inset-top))] w-full flex-col '
-                + 'overflow-hidden rounded-t-[28px] bg-[var(--oc-surface)] '
+                + 'overflow-hidden rounded-t-[28px] '
+                + (menuSheet ? 'bg-[var(--oc-surface)] ' : 'bg-[var(--oc-page)] ')
               )
               : (
                 'absolute inset-y-0 right-0 '
@@ -404,6 +416,10 @@ export function SidePanel({
           height: fitTo.height + UNDER_KEYBOARD_PX,
           maxHeight: 'none',
           paddingBottom: UNDER_KEYBOARD_PX,
+        } : fromBottom && keyboard ? {
+          // Clavier ouvert : le volet se pose au-dessus, jamais dessous.
+          bottom: keyboard.gap,
+          maxHeight: keyboard.height - 48,
         } : undefined}
       >
         {fromBottom ? (
@@ -412,12 +428,15 @@ export function SidePanel({
           >
             <span aria-hidden="true" className="mx-auto block h-[5px] w-10 rounded-full bg-[var(--oc-border-strong)]" />
             <div className="mt-3 flex items-center justify-between gap-3 border-b border-[var(--oc-border)] pb-3">
-              <h2 className="pl-1 text-[17px] font-bold tracking-[-0.025em] text-[var(--oc-text)]">{title}</h2>
+              <div className="min-w-0 pl-1">
+                {!menuSheet && eyebrow && <p className="text-[13px] font-medium text-[var(--oc-muted)]">{eyebrow}</p>}
+                <h2 className="truncate text-[17px] font-bold tracking-[-0.025em] text-[var(--oc-text)]">{title}</h2>
+              </div>
               <button
                 type="button"
                 onClick={requestClose}
                 aria-label="Fermer le détail"
-                className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full"
+                className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] transition active:scale-95">
                   <X className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden="true" />
@@ -494,7 +513,7 @@ export function SidePanel({
             [webkit-overflow-scrolling:touch]
             pb-[calc(0.75rem+env(safe-area-inset-bottom))]
 
-            ${fromBottom ? '' : 'bg-[var(--oc-page)]'}
+            ${menuSheet ? '' : 'bg-[var(--oc-page)]'}
             px-3
             pt-3
 
@@ -508,4 +527,33 @@ export function SidePanel({
       </aside>
     </div>
     , document.body)
+}
+
+
+/**
+ * Clavier de l'iPhone ouvert : hauteur cachée en bas de l'écran et hauteur visible.
+ * Safari ne raccourcit pas l'écran pour le clavier, seule la zone visible rétrécit :
+ * un volet posé en bas passerait dessous sans cette mesure.
+ */
+function useKeyboardGap(active: boolean): { gap: number, height: number } | null {
+  const [state, setState] = useState<{ gap: number, height: number } | null>(null)
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!active || !viewport) {
+      setState(null)
+      return
+    }
+    const update = () => {
+      const gap = Math.max(0, window.innerHeight - (viewport.offsetTop + viewport.height))
+      setState(gap > 40 ? { gap: Math.round(gap), height: Math.round(viewport.height) } : null)
+    }
+    update()
+    viewport.addEventListener('resize', update)
+    viewport.addEventListener('scroll', update)
+    return () => {
+      viewport.removeEventListener('resize', update)
+      viewport.removeEventListener('scroll', update)
+    }
+  }, [active])
+  return state
 }

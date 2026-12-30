@@ -127,7 +127,7 @@ export const DAILY_TOPICS: HelpTopic[] = [
       ['Options → Tout effacer', 'Supprime tous les messages d’OpenCoach, après confirmation. Ceux du téléphone ne changent pas.'],
     ],
     tips: [
-      'Touche un message pour le lire en entier : il s’ouvre dans un panneau sur téléphone, à droite sur PC. Il est alors marqué comme lu.',
+      'Touche un message pour le lire en entier : il monte du bas de l’écran sur téléphone, il s’ouvre à droite sur PC. Il est alors marqué comme lu.',
       'Le bouton du message mène où il faut : la séance, la forme du jour, le journal…',
       'Pour supprimer un seul message, ouvre-le puis touche « Supprimer ce message ».',
     ],

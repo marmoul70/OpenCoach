@@ -14,17 +14,19 @@ import { SidePanel } from '../../components/ui/SidePanel'
 import {
   deleteConversation,
   fetchConversation,
+  fetchPageConversation,
   listConversations,
   saveCoachIaTone,
   sendChatMessage,
   type CoachIaStatus,
+  type Conversation,
   type ConversationSummary,
   type Limits,
   type Proposal,
 } from './coachIaApi'
 import { hideActionCodes, limitsLabel, suggestions } from './chatText'
 import { Markdown } from './markdown'
-import { pageContext, pageLabel } from './pageContext'
+import { pageContext, pageKey, pageLabel } from './pageContext'
 import { ProposalCard } from './ProposalCard'
 import { COACH_IA_TONES, type CoachIaTone } from './tones'
 import { useKeyboardArea } from './useKeyboardInset'
@@ -78,21 +80,53 @@ export function CoachIaPanel({ open, onClose, status, ask = null }: {
 
   useEffect(() => () => abortRef.current?.abort(), [])
 
-  // « Demander à CoachIA » depuis une page : une seule fois par question.
+  // Séance, sortie ou course ouverte : sa discussion est reprise à chaque ouverture.
+  const currentKey = pageKey(context)
+  const loadedPageRef = useRef<string | null>(null)
+
+  async function resumePage(key: string): Promise<Conversation | null> {
+    loadedPageRef.current = key
+    const id = await fetchPageConversation(pageContext(window.location)).catch(() => null)
+    if (id) return openConversation(id)
+    abortRef.current?.abort()
+    setConversationId(null)
+    setMessages([])
+    setLimits(null)
+    return null
+  }
+
+  // « Demander à CoachIA » depuis une page : une seule fois par question. Si la page a déjà
+  // sa discussion, on la rouvre ; la question n'est renvoyée que si elle n'y a pas été posée.
   const askedRef = useRef<number | null>(null)
+  const askPending = Boolean(ask && askedRef.current !== ask.id)
   useEffect(() => {
     if (!ask || !status.configured || askedRef.current === ask.id || sending) return
     askedRef.current = ask.id
-    void send(ask.question, true)
+    const question = ask.question.trim()
+    const key = pageKey(pageContext(window.location))
+    if (!key) {
+      void send(question, true)
+      return
+    }
+    void resumePage(key).then(found => {
+      if (!found) void send(question, true)
+      else if (!found.messages.some(message => message.role === 'user' && message.content.trim() === question)) void send(question, false, found.id)
+    })
     // send lit l'état courant : seule une nouvelle question doit relancer l'envoi.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ask, status.configured, sending])
+
+  useEffect(() => {
+    if (!open || !status.configured || askPending || !currentKey || loadedPageRef.current === currentKey) return
+    void resumePage(currentKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, status.configured, currentKey, askPending])
 
   function patchLast(change: (message: UiMessage) => UiMessage) {
     setMessages(current => current.map((message, index) => (index === current.length - 1 ? change(message) : message)))
   }
 
-  async function send(text: string, fresh = false) {
+  async function send(text: string, fresh = false, into?: string) {
     const message = text.trim()
     if (!message || sending) return
     setInput('')
@@ -110,7 +144,7 @@ export function CoachIaPanel({ open, onClose, status, ask = null }: {
     abortRef.current = controller
     try {
       await sendChatMessage(
-        { message, conversation_id: fresh ? null : conversationId, page: pageContext(window.location) },
+        { message, conversation_id: fresh ? null : (into ?? conversationId), page: pageContext(window.location) },
         {
           onConversation: setConversationId,
           onDelta: delta => patchLast(last => ({ ...last, content: last.content + delta })),
@@ -162,7 +196,7 @@ export function CoachIaPanel({ open, onClose, status, ask = null }: {
     fieldRef.current?.focus()
   }
 
-  async function openConversation(id: string) {
+  async function openConversation(id: string): Promise<Conversation | null> {
     setListOpen(false)
     abortRef.current?.abort()
     try {
@@ -173,8 +207,10 @@ export function CoachIaPanel({ open, onClose, status, ask = null }: {
         key: message.id, role: message.role, content: message.content, error: message.error,
         messageId: message.id, proposals: message.proposals,
       })))
+      return conversation
     } catch (reason) {
       setMessages([{ key: nextKey(), role: 'assistant', error: true, content: reason instanceof Error ? reason.message : 'Conversation introuvable.' }])
+      return null
     }
   }
 
@@ -182,7 +218,7 @@ export function CoachIaPanel({ open, onClose, status, ask = null }: {
   const quota = limitsLabel(limits)
 
   return (
-    <SidePanel open={open} onClose={onClose} title="CoachIA" eyebrow="Discussion" fitTo={keyboard}>
+    <SidePanel placement="right" open={open} onClose={onClose} title="CoachIA" eyebrow="Discussion" fitTo={keyboard}>
       {!status.configured ? (
         <SetupInvite onOpenSettings={() => { onClose(); openSettings() }} />
       ) : (

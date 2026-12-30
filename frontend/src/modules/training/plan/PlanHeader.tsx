@@ -1,11 +1,14 @@
 /** En-tête du Plan : semaine affichée, phase de préparation et navigation. */
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 const NAV_BUTTON = 'inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)]'
 
-export function PlanHeader({ title, subtitle, isCurrentWeek, onPreviousWeek, onNextWeek, onCurrentWeek }: {
+export function PlanHeader({ title, subtitle, isCurrentWeek, onPreviousWeek, onNextWeek, onCurrentWeek, note }: {
   title: string
+  /** Bulle facultative posée avant les flèches (« Comment j'ai construit ta semaine »). */
+  note?: ReactNode
   subtitle: string
   isCurrentWeek: boolean
   onPreviousWeek: () => void
@@ -23,14 +26,17 @@ export function PlanHeader({ title, subtitle, isCurrentWeek, onPreviousWeek, onN
           </button>
         )}
       </div>
-      <nav aria-label="Navigation de la semaine" className="flex shrink-0 items-center gap-2">
-        <button type="button" onClick={onPreviousWeek} aria-label="Semaine précédente" className={NAV_BUTTON}>
-          <ChevronLeft className="h-[18px] w-[18px]" aria-hidden="true" />
-        </button>
-        <button type="button" onClick={onNextWeek} aria-label="Semaine suivante" className={NAV_BUTTON}>
-          <ChevronRight className="h-[18px] w-[18px]" aria-hidden="true" />
-        </button>
-      </nav>
+      <div className="flex shrink-0 items-center gap-2">
+        {note}
+        <nav aria-label="Navigation de la semaine" className="flex items-center gap-2">
+          <button type="button" onClick={onPreviousWeek} aria-label="Semaine précédente" className={NAV_BUTTON}>
+            <ChevronLeft className="h-[18px] w-[18px]" aria-hidden="true" />
+          </button>
+          <button type="button" onClick={onNextWeek} aria-label="Semaine suivante" className={NAV_BUTTON}>
+            <ChevronRight className="h-[18px] w-[18px]" aria-hidden="true" />
+          </button>
+        </nav>
+      </div>
     </header>
   )
 }

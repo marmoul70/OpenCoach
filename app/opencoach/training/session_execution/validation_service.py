@@ -215,10 +215,9 @@ class ValidateTrainingSessionService:
                 "être validée comme réalisée."
             )
 
-        if (
-            session.status == "completed"
-            or session.activity_id is not None
-        ):
+        # Une séance marquée faite sans sortie (renfo guidé, séance à la carte) peut
+        # recevoir ensuite la sortie de la montre, choisie par l'athlète.
+        if session.activity_id is not None:
             raise TrainingSessionAlreadyValidatedError(
                 "Cette séance possède déjà une activité validée."
             )

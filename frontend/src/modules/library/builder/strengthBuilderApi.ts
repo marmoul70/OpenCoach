@@ -1,5 +1,6 @@
 /** Séances de renforcement créées à la demande (générateur du coach). */
 
+import { notifyTrainingSessionUpdated } from '../../../core/events/training'
 import type { StrengthExercise } from '../../training/sessionGuidanceApi'
 
 export interface BuilderRequest {
@@ -100,14 +101,26 @@ export async function deleteMine(id: string): Promise<void> {
   if (!response.ok) throw new Error('Séance non supprimée.')
 }
 
-/** Séance guidée terminée : gardée pour varier les prochaines (jamais bloquant). */
-export async function logDone(title: string, exercises: StrengthExercise[], savedId?: string): Promise<void> {
-  await fetch('/api/coach/strength/done', {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, exercises: dose(exercises), saved_id: savedId ?? null }),
-  }).catch(() => undefined)
+/**
+ * Séance guidée terminée : gardée pour varier les prochaines et ajoutée au Plan du jour, faite (jamais bloquant).
+ * Rend l'identifiant de la séance du Plan, pour y associer ensuite la sortie de la montre.
+ */
+export async function logDone(title: string, exercises: StrengthExercise[], savedId?: string): Promise<string | null> {
+  try {
+    const response = await fetch('/api/coach/strength/done', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title, exercises: dose(exercises), saved_id: savedId ?? null }),
+    })
+    if (!response.ok) return null
+    const data = await response.json() as { session_id?: string | null }
+    window.dispatchEvent(new Event(MINE_CHANGED_EVENT))
+    notifyTrainingSessionUpdated()
+    return data.session_id ?? null
+  } catch {
+    return null
+  }
 }
 
 export const MINE_CHANGED_EVENT = 'opencoach:strength-mine-changed'

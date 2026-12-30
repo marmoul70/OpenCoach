@@ -222,7 +222,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
           'Fais l’exercice puis touche « Fait, exercice suivant » : une « Transition » de 15 secondes (écran gris) te laisse te mettre en place, avec l’exercice suivant expliqué. « Je suis en place » repart tout de suite.',
           'À la fin d’un tour, « Pause entre les tours » : 1 min 30 pour souffler, puis le tour suivant. « + 15 s » allonge une transition ou une pause.',
           'Pour les exercices tenus, touche « Démarrer le chrono », un côté après l’autre. « Passer l’exercice » va à l’exercice suivant du tour.',
-          'À la fin : le résumé (durée, séries faites, exercices, carte des muscles travaillés), puis « Marquer comme faite », ou ferme l’écran et associe la sortie enregistrée avec ta montre.',
+          'À la fin : le résumé (durée, séries faites, exercices, carte des muscles travaillés), puis « Marquer comme faite ». Si ta montre a aussi enregistré la séance, choisis ensuite sa sortie sous « Sortie associée » : la séance garde ses exercices et reçoit la durée, la FC et les calories de la montre.',
         ],
       },
       {
@@ -430,7 +430,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Renfo en option', 'Quand le coach propose une seconde séance de 20 min cette semaine, la carte apparaît ici comme dans le Plan : « Ajouter au Plan » ou « Pas cette semaine ». Facultative : ignorée, elle ne compte nulle part.'],
     ],
     tips: [
-      'Une séance à la carte compte dans l’historique seulement une fois terminée en séance guidée. Elle reste hors charge et hors programme.',
+      'Une séance à la carte (créée, gardée, musculation, HIIT) terminée en séance guidée entre dans ton Plan du jour, faite, comme une séance en plus : « Voir la séance » dans le message de fin l’ouvre. Associe-lui la sortie de ta montre si elle l’a enregistrée. Elle reste hors programme.',
       'Le coach se sert de cet historique pour varier tes prochaines séances.',
       'À la fin d’une séance de renfo guidée, « C’était comment ? » : « Trop facile » rend la suivante un peu plus dure (chaque exercice passe à sa version plus dure, sinon deux répétitions de plus et une charge un cran plus lourde), « Trop dur » un peu plus facile (versions plus faciles, sinon moins de répétitions), « Juste bien » garde le rythme. C’est la dernière séance notée (moins de quatre semaines) qui compte, pour le renfo du programme comme pour les séances créées.',
     ],

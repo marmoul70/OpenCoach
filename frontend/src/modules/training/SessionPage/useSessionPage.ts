@@ -220,7 +220,7 @@ export function useSessionPage(sessionId: string) {
       // serveur répond « déjà validée ». On relit la séance plutôt que
       // d'afficher un échec.
       const current = await fetchTrainingSession(sessionId).catch(() => null)
-      if (current?.status === 'completed') {
+      if (current?.status === 'completed' && current.activityId) {
         setSession(current)
         notifyChange()
         return true

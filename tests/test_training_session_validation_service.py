@@ -318,6 +318,7 @@ def test_missing_session_is_rejected() -> None:
 def test_completed_session_cannot_be_validated_again() -> None:
     planned = session()
     planned.status = "completed"
+    planned.activity_id = uuid4()
 
     application, _, performed = service(
         session_value=planned,
@@ -331,6 +332,27 @@ def test_completed_session_cannot_be_validated_again() -> None:
             training_session_id=planned.id,
             activity_id=performed.id,
         )
+
+
+def test_session_done_without_activity_takes_the_watch_activity() -> None:
+    """Renfo marqué fait sans sortie : l'athlète associe ensuite la sortie de sa montre."""
+
+    planned = session()
+    planned.status = "completed"
+    performed = activity()
+
+    application, _, _ = service(session_value=planned, activity_value=performed)
+
+    application.execute(
+        athlete_profile_id=uuid4(),
+        training_session_id=planned.id,
+        activity_id=performed.id,
+    )
+
+    persisted = application.validation_writer.persisted_session
+    assert persisted is not None
+    assert persisted.status == "completed"
+    assert persisted.activity_id == performed.id
 
 
 def test_missing_activity_detail_allows_partial_validation() -> None:

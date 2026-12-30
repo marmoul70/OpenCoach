@@ -2356,6 +2356,14 @@ bash ./scripts/maintenance/shellcheck.sh
    à choisir restent carrées. Étiquette d'altitude de la carte d'une sortie détachée du relief, titre de la forme du jour resserré sur téléphone.
    Les captures « page entière » de Playwright posent à tort le menu PC sur le contenu : mesurer à l'écran avant de conclure.
 
+290. ✅ Renfo fait = séance du Plan (version 1.149.0, demande de l'athlète). Une séance à la carte terminée en guidé (renfo créé ou gardé,
+   musculation, HIIT : `POST /api/coach/strength/done`) crée aussi une séance « en plus » du jour, **faite**, type `strength`, sans sortie
+   (`_done_session` dans `api/strength_generator.py`, `prescription.strength_log_id` relie la note `strength_logs` : la page Renfo ne la montre
+   qu'une fois, étiquette « À la carte ») ; réponse `session_id`, message « Ajoutée à ton Plan » avec « Voir la séance » (`useLogDone`).
+   **Une séance faite sans sortie peut recevoir la sortie de la montre** (`ValidateTrainingSessionService.execute` ne refuse plus que les
+   séances qui ont déjà une sortie) : la page d'une séance faite sans sortie propose le même choix que pour valider ; jamais d'association
+   automatique. La reprise après coupure réseau exige une sortie associée (`current.activityId`).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

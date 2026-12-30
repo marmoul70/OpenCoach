@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.151.1',
+    date: '2026-12-30',
+    title: 'Petites retouches',
+    items: [
+      'La carte de ta prochaine course dans Nutrition se dessine pendant le calcul des quantités.',
+    ],
+  },
+  {
     version: '1.151.0',
     date: '2026-12-30',
     title: 'Supprimer une séance en plus',

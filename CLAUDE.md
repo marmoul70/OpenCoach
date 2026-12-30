@@ -2373,6 +2373,8 @@ bash ./scripts/maintenance/shellcheck.sh
    contenu déjà affiché (changement de période des Activités). Vérifié en ralentissant l'API de 3 s dans le navigateur d'essai.
    Audit du 2026-12-30 (1.151.1) : 30 pages en 360/390/1280 px, 27 pages en chargement lent, 147 routes de lecture : aucune erreur ; seul
    reste corrigé le texte « Calcul des quantités… » de la carte nuit de Nutrition (`RaceFuelHero`, squelette nuit).
+   Site vérifié (1.151.2) : rendu 390/1280 px clair et sombre sans défaut ; « Quatre questions » → « Cinq questions » (le premier réglage a
+   gagné l'étape « Ton objectif »). Les captures `docs/captures/` datent du 2026-12-27 (avant l'harmonisation et Progression).
 
 292. ✅ Page « Progression », d'abord « Mon niveau » (version 1.150.0, demande de l'athlète : Forme était trop longue) : `/level` (`modules/level/LevelPage.tsx`, groupe Suivre
    du menu après Ressenti, `TrendingUp`) réunit la partie course : niveau de course à pied (`CorosFitnessCard show="level"`), « Tes temps », régularité,

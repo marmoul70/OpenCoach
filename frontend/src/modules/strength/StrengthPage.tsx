@@ -21,6 +21,7 @@ import { StrengthWeek } from './StrengthWeek'
 import { ExercisePeekButton } from '../library/exercises/ExercisePeek'
 import { ErrorText } from '../../components/ui/ErrorText'
 import { LoadingLines } from '../../components/feedback/Skeletons'
+import { segmentClass, segmentRailFill } from '../../components/ui/segmented'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5'
 const ROW = 'flex w-full items-center gap-3 p-3 text-left transition hover:bg-[var(--oc-surface-muted)]'
@@ -163,6 +164,10 @@ function DoneDetail({ item, onClose }: { item: StrengthDone, onClose: () => void
   )
 }
 
+type StrengthView = 'week' | 'history' | 'mine'
+
+const VIEWS: Array<[StrengthView, string]> = [['week', 'Cette semaine'], ['history', 'Historique'], ['mine', 'Mes séances']]
+
 export function StrengthPage() {
   const [overview, setOverview] = useState<StrengthOverview | null>(null)
   const [saved, setSaved] = useState<SavedStrength[] | null>(null)
@@ -170,6 +175,9 @@ export function StrengthPage() {
   const [creating, setCreating] = useState(false)
   const [openedDone, setOpenedDone] = useState<StrengthDone | null>(null)
   const [openedSaved, setOpenedSaved] = useState<string | null>(null)
+  // Téléphone : une partie à la fois (l'historique d'un an rallonge la page) ; sur PC, tout reste affiché.
+  const [view, setView] = useState<StrengthView>('week')
+  const shown = (key: StrengthView) => (view === key ? 'empty:hidden' : 'hidden lg:block empty:hidden')
 
   const load = useCallback(() => {
     fetchStrengthOverview().then(setOverview).catch(reason => setError(reason instanceof Error ? reason.message : 'Impossible de lire ton renfo.'))
@@ -196,17 +204,25 @@ export function StrengthPage() {
         <div className="space-y-3.5 lg:space-y-[18px]">
           <Hero overview={overview} onCreate={() => setCreating(true)} />
 
-          <OptionalStrengthCard />
+          <div role="group" aria-label="Que veux-tu voir ?" className="lg:hidden" >
+            <div {...segmentRailFill(VIEWS.length)}>
+              {VIEWS.map(([key, label]) => (
+                <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)} className={segmentClass(view === key, '', true)}>{label}</button>
+              ))}
+            </div>
+          </div>
 
-          <StrengthWeek
+          <div className={shown('week')}><OptionalStrengthCard /></div>
+
+          <div className={shown('week')}><StrengthWeek
             items={overview?.week ?? null}
             today={today()}
             cardClass={CARD}
             title={note => <CardTitle icon={<CalendarClock className="h-[18px] w-[18px]" />} title="Cette semaine" note={note} />}
             onOpenDone={setOpenedDone}
-          />
+          /></div>
 
-          <section className={CARD} aria-label="Historique">
+          <section className={`${CARD} ${shown('history')}`} aria-label="Historique">
             <CardTitle icon={<History className="h-[18px] w-[18px]" />} title="Historique" note={overview ? `${overview.history.length} ${sessionsWord(overview.history.length)} sur un an` : undefined} />
             {overview && overview.history.length === 0 && (
               <p className="text-[14px] text-[var(--oc-muted)]">Rien encore : tes séances de renfo du Plan faites et celles terminées en séance guidée arriveront ici.</p>
@@ -230,16 +246,16 @@ export function StrengthPage() {
         </div>
 
         <div className="space-y-3.5 lg:space-y-[18px]">
-          <section className={CARD} aria-label="Tes muscles sur 30 jours">
+          <section className={`${CARD} ${shown('week')}`} aria-label="Tes muscles sur 30 jours">
             <CardTitle icon={<Dumbbell className="h-[18px] w-[18px]" />} title="Tes muscles" note="30 derniers jours" />
             {muscles.mainMuscles.length > 0
               ? <MuscleMap summary={muscles} bare />
               : <p className="text-[14px] text-[var(--oc-muted)]">La carte se remplit avec tes séances faites.</p>}
           </section>
 
-          <StrengthGearCard cardClass={CARD} title={note => <CardTitle icon={<Dumbbell className="h-[18px] w-[18px]" />} title="Ton matériel" note={note} />} />
+          <div className={shown('week')}><StrengthGearCard cardClass={CARD} title={note => <CardTitle icon={<Dumbbell className="h-[18px] w-[18px]" />} title="Ton matériel" note={note} />} /></div>
 
-          <section className={CARD} aria-label="Mes séances">
+          <section className={`${CARD} ${shown('mine')}`} aria-label="Mes séances">
             <CardTitle icon={<Dumbbell className="h-[18px] w-[18px]" />} title="Mes séances" note={saved && saved.length ? `${saved.length} ${saved.length > 1 ? 'gardées' : 'gardée'}` : undefined} />
             {saved && saved.length === 0 && <p className="text-[14px] text-[var(--oc-muted)]">Crée une séance puis touche « Garder » : elle t’attend ici pour la refaire.</p>}
             {saved && saved.length > 0 && (

@@ -26,11 +26,13 @@ interface SidePanelProps {
   onClose: () => void
   /**
    * `auto` (par défaut) : volet qui monte du bas sur téléphone et tablette, panneau latéral sur PC (≥ 1024 px).
-   * `right` : toujours latéral (plein écran sur téléphone : CoachIA, recherche).
+   * `right` : toujours latéral, même sur téléphone (à éviter : sur téléphone, tout panneau monte du bas).
    * `bottom` : toujours volet du bas, fond blanc, barre d'onglets joignable (menu « Plus »).
    * Un volet du bas se ferme aussi en le tirant vers le bas.
    */
   placement?: 'auto' | 'right' | 'bottom'
+  /** Volet du bas à pleine hauteur, même peu rempli (discussion, recherche : la taille ne saute pas pendant la saisie). */
+  tall?: boolean
   /** Le contenu place lui-même le focus (champ de recherche) : le panneau ne le prend pas. */
   focusesItself?: boolean
   /**
@@ -59,6 +61,7 @@ export function SidePanel({
   onClose,
   placement = 'auto',
   focusesItself = false,
+  tall = false,
   fitTo = null,
   children,
 }: SidePanelProps) {
@@ -387,6 +390,7 @@ export function SidePanel({
               ? (
                 'absolute inset-x-0 bottom-0 '
                 + 'flex max-h-[calc(100dvh-3rem-env(safe-area-inset-top))] w-full flex-col '
+                + (tall ? 'h-[calc(100dvh-3rem-env(safe-area-inset-top))] ' : '')
                 + 'overflow-hidden rounded-t-[28px] '
                 // Relief : ombre portée vers le haut ; en sombre, liseré clair en haut (une ombre seule ne se voit pas sur du noir).
                 + 'shadow-[0_-12px_32px_-8px_rgba(15,23,42,0.28),0_-1px_0_rgba(15,23,42,0.06)] '
@@ -423,6 +427,7 @@ export function SidePanel({
           // Clavier ouvert : le volet se pose au-dessus, jamais dessous.
           bottom: keyboard.gap,
           maxHeight: keyboard.height - 48,
+          ...(tall ? { height: keyboard.height - 48 } : {}),
         } : undefined}
       >
         {fromBottom ? (

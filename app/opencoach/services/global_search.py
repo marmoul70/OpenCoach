@@ -38,15 +38,19 @@ PARIS = ZoneInfo("Europe/Paris")
 PER_CATEGORY = 6
 
 # Mots ajoutés au texte cherché selon le sport (« trail », « vélo »…).
+# Famille d'un sport, la première qui correspond (mêmes règles que les pastilles d'Activités,
+# `FAMILY_PATTERNS` de `ActivityPage/sport.ts`) : « Entraînement hybride » contient « ride »
+# mais reste du renforcement.
 _SPORT_WORDS = (
     (("trail",), "trail course"),
     (("run", "course"), "course running footing"),
-    (("ride", "bike", "cycl", "vélo", "velo"), "vélo cyclisme"),
-    (("swim", "nata"), "natation nage"),
-    (("strength", "renfo", "hybride", "weight", "muscu"), "renforcement musculation"),
-    (("walk", "hik", "marche", "rando"), "marche randonnée"),
-    (("yoga",), "yoga souplesse"),
+    (("weight", "renforcement", "strength", "hybrid", "workout", "cardio", "yoga", "musculation", "muscu",
+      "renfo", "hiit"), "renforcement musculation cardio yoga souplesse hiit"),
+    (("ride", "bike", "vélo", "velo", "cycl", "vtt", "gravel"), "vélo cyclisme vtt"),
+    (("swim", "natation", "nage", "eau calme", "paddle", "kayak"), "natation nage eau"),
+    (("walk", "marche", "hike", "rando"), "marche randonnée"),
 )
+
 
 CATEGORY_LABELS = {
     "documents": "Mes documents",
@@ -82,7 +86,7 @@ class SearchCategory:
 
 def sport_words(sport_type: str) -> str:
     lowered = (sport_type or "").lower()
-    return " ".join(words for keys, words in _SPORT_WORDS if any(key in lowered for key in keys))
+    return next((words for keys, words in _SPORT_WORDS if any(key in lowered for key in keys)), "")
 
 
 def _day(value: datetime | None) -> date | None:

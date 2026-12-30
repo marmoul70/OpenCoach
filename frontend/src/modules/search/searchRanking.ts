@@ -1,6 +1,6 @@
 /** Recherche globale : ordre des catégories, mots surlignés, dernières recherches (règles pures). */
 
-import { normalize } from '../activities/ActivityPage/search'
+import { normalize } from './normalize'
 import type { SearchCategory } from './searchApi'
 
 function best(category: SearchCategory): number {

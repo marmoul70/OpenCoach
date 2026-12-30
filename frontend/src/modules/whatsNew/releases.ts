@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.153.0',
+    date: '2026-12-30',
+    title: 'Des pages plus courtes sur téléphone',
+    items: [
+      'Recherche et CoachIA montent du bas, comme les autres volets ; la recherche des sorties passe par la recherche générale.',
+      'Onglets « À venir / Passées » sur Courses et Rappels, « Cette semaine / Historique / Mes séances » sur Renfo, « Tes temps » sur toute la largeur.',
+    ],
+  },
+  {
     version: '1.152.3',
     date: '2026-12-30',
     title: 'Séances de renfo plus claires',

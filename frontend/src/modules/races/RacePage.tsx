@@ -26,6 +26,7 @@ import {
 } from './RaceForm'
 
 import { RaceHero } from './RaceHero'
+import { segmentClass, segmentRailFill } from '../../components/ui/segmented'
 
 import { PastRaceRow, UpcomingRaceRow } from './RacePage/RaceCards'
 
@@ -97,6 +98,8 @@ export function RacePage() {
 
   const upcomingRaces = getUpcomingRaces(races)
   const [nextRace, ...laterRaces] = upcomingRaces
+  // « À venir » ou « Passées » : une seule liste à la fois, la page reste courte sur téléphone.
+  const [view, setView] = useState<'upcoming' | 'past'>('upcoming')
   const season = buildSeason(upcomingRaces)
   const hasGoal = upcomingRaces.some(race => race.priority === 'primary')
 
@@ -170,6 +173,15 @@ export function RacePage() {
 
       {!loading && !error && (
         <div className="space-y-6 lg:space-y-8">
+          <div role="group" aria-label="Quelles courses" {...segmentRailFill(2, true)}>
+            {([['upcoming', 'À venir', upcomingRaces.length], ['past', 'Passées', pastRaces.length]] as const).map(([key, label, count]) => (
+              <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)} className={segmentClass(view === key, 'sm:px-5', true)}>
+                {label}{count > 0 && <span className="ml-1.5 tabular-nums text-[var(--oc-muted)]">{count}</span>}
+              </button>
+            ))}
+          </div>
+
+          {view === 'upcoming' && <>
           <div className="space-y-3 lg:space-y-5">
             {nextRace
               ? <RaceHero race={nextRace} heading="h2" onOpen={() => setSelectedRaceId(nextRace.id)} />
@@ -209,7 +221,9 @@ export function RacePage() {
             </RaceSection>
           )}
 
-          <RaceSection title="Courses passées">
+          </>}
+
+          {view === 'past' && <RaceSection title="Courses passées">
             {pastRaces.length > 0
               ? (
                   <div className="grid gap-3 lg:grid-cols-2">
@@ -223,7 +237,7 @@ export function RacePage() {
                     Tes résultats apparaîtront ici après tes courses.
                   </p>
                 )}
-          </RaceSection>
+          </RaceSection>}
         </div>
       )}
 

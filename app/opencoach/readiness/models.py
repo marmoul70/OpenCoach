@@ -57,11 +57,13 @@ class ReadinessSignal:
 
 @dataclass(frozen=True)
 class RecoveryReading:
-    """Récupération COROS retenue pour le score du jour."""
+    """Récupération de la montre retenue pour le score du jour."""
 
     percent: float
     # « avant ta séance » quand la valeur est celle d'avant la première sortie.
     note: str | None = None
+    # Qui l'a mesurée, dit dans le texte : « COROS », ou « de ta montre » (montre reliée par Intervals.icu).
+    source: str = "COROS"
 
 
 @dataclass(frozen=True)

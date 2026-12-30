@@ -55,6 +55,11 @@ def test_sans_coros_la_montre_lue_par_intervals_suffit(db):
 
     reading = device_status.recovery_reading(db, profile.id, TODAY)
     assert reading is not None and reading.percent == 64
+    # Le texte de la forme du jour ne parle pas de COROS quand la mesure vient d'une autre montre.
+    assert reading.source == "de ta montre"
+    from opencoach.readiness.scoring import _evaluate_coros_recovery
+
+    assert _evaluate_coros_recovery(reading.percent, source=reading.source).reason == "Récupération de ta montre : 64 %."
     assert device_status.recovery_percent(db, profile.id) == 64
     status = device_status.recovery_status(db, profile.id)
     assert status["source"] == device_status.DEVICE_LABEL and status["stale"] is False

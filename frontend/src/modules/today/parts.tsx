@@ -104,8 +104,10 @@ function readinessSummary(
   const alerts = alertCount(readiness)
 
   const coros = readiness.signals.find((signal) => signal.metric === 'coros_recovery')
+  // « Récupération COROS 88 % », ou « Récupération de ta montre 88 % » : la source vient du texte du serveur.
+  const source = coros?.reason.match(/^Récupération (COROS|de ta montre)/)?.[1] ?? 'de ta montre'
   const corosText = coros?.currentValue != null
-    ? `Récupération COROS ${Math.round(coros.currentValue)} %`
+    ? `Récupération ${source} ${Math.round(coros.currentValue)} %`
     : null
 
   if (alerts === 0) {

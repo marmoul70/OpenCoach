@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.152.3',
+    date: '2026-12-30',
+    title: 'Séances de renfo plus claires',
+    items: [
+      'Une seule carte « Ton matériel » sur une séance de renfo : ta montre y est rappelée, les chaussures ont disparu.',
+      'La forme du jour dit « Récupération de ta montre » quand ta montre n’est pas une COROS.',
+    ],
+  },
+  {
     version: '1.152.2',
     date: '2026-12-30',
     title: 'Petite correction',

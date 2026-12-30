@@ -185,8 +185,9 @@ class ReadinessService:
             if self.coros_recovery_provider is not None
             else None
         )
+        recovery_source = "COROS"
         if isinstance(reading, RecoveryReading):
-            coros_recovery, recovery_note = reading.percent, reading.note
+            coros_recovery, recovery_note, recovery_source = reading.percent, reading.note, reading.source
         else:
             coros_recovery, recovery_note = reading, None
         readiness = calculate_daily_readiness(
@@ -195,6 +196,7 @@ class ReadinessService:
             thresholds=self.thresholds.readiness,
             coros_recovery_percent=coros_recovery,
             coros_recovery_note=recovery_note,
+            coros_recovery_source=recovery_source,
         )
 
         context = self._get_daily_context(athlete_profile_id, target_date)

@@ -39,6 +39,7 @@ def calculate_daily_readiness(
     thresholds: ReadinessThresholds,
     coros_recovery_percent: float | None = None,
     coros_recovery_note: str | None = None,
+    coros_recovery_source: str = "COROS",
 ) -> DailyReadiness:
     """Calcule l'état de disponibilité quotidien.
 
@@ -77,7 +78,7 @@ def calculate_daily_readiness(
         # En tête : c'est la part principale du score.
         signals.insert(
             0,
-            _evaluate_coros_recovery(coros_recovery_percent, coros_recovery_note),
+            _evaluate_coros_recovery(coros_recovery_percent, coros_recovery_note, coros_recovery_source),
         )
 
     warning_count = sum(
@@ -533,6 +534,7 @@ def _append_unique(
 def _evaluate_coros_recovery(
     percent: float,
     note: str | None = None,
+    source: str = "COROS",
 ) -> ReadinessSignal:
     level = (
         "warning"
@@ -544,9 +546,9 @@ def _evaluate_coros_recovery(
         metric="coros_recovery",
         level=level,
         reason=(
-            f"Récupération COROS {note} : {percent:.0f} %."
+            f"Récupération {source} {note} : {percent:.0f} %."
             if note
-            else f"Récupération COROS : {percent:.0f} %."
+            else f"Récupération {source} : {percent:.0f} %."
         ),
         current_value=percent,
         note=note,

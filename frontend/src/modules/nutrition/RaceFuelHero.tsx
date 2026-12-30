@@ -117,7 +117,14 @@ export function RaceFuelHero({ race, fuel, details }: { race: Race, fuel: RaceFu
         </button>
       </div>
 
-      {fuel === undefined && <p className="mt-4 text-[14px] text-[var(--oc-night-text-3)]">Calcul des quantités…</p>}
+      {fuel === undefined && (
+        <div role="status" aria-label="Calcul des quantités" className="mt-4 space-y-3">
+          <div className="grid grid-cols-3 gap-2" aria-hidden="true">
+            {[0, 1, 2].map(index => <span key={index} className="oc-skeleton oc-skeleton-night block h-[72px] rounded-[12px]" />)}
+          </div>
+          <span aria-hidden="true" className="oc-skeleton oc-skeleton-night block h-16 w-full rounded-[12px]" />
+        </div>
+      )}
       {fuel === null && <p className="mt-4 text-[14px] text-[var(--oc-night-text-3)]">Course trop courte pour un plan d’alimentation : de l’eau suffit.</p>}
 
       {fuel && (

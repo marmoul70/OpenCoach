@@ -2371,6 +2371,8 @@ bash ./scripts/maintenance/shellcheck.sh
    avant la réponse), Bibliothèque, Renfo, Mes documents, Bilan de l'année, Navigation, Rappels, Administration et ses rubriques, Réglages.
    **Une page qui charge ses données affiche un squelette, jamais `LoadingBar` sur une page vide** ; la barre fine ne reste que pour rafraîchir un
    contenu déjà affiché (changement de période des Activités). Vérifié en ralentissant l'API de 3 s dans le navigateur d'essai.
+   Audit du 2026-12-30 (1.151.1) : 30 pages en 360/390/1280 px, 27 pages en chargement lent, 147 routes de lecture : aucune erreur ; seul
+   reste corrigé le texte « Calcul des quantités… » de la carte nuit de Nutrition (`RaceFuelHero`, squelette nuit).
 
 292. ✅ Page « Progression », d'abord « Mon niveau » (version 1.150.0, demande de l'athlète : Forme était trop longue) : `/level` (`modules/level/LevelPage.tsx`, groupe Suivre
    du menu après Ressenti, `TrendingUp`) réunit la partie course : niveau de course à pied (`CorosFitnessCard show="level"`), « Tes temps », régularité,

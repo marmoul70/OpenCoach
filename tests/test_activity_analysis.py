@@ -149,7 +149,8 @@ def test_course_jugee_comme_une_course():
 
 def test_yoga_et_renfo_sans_analyse_cardiaque():
     # Une séance de yoga n'est pas « une sortie d'endurance qui développe le moteur aérobie ».
-    for sport in ("Yoga", "Renforcement musculaire"):
+    # Cardio extérieur (« GPS Cardio » COROS, code 401) : un renfo fait dehors.
+    for sport in ("Yoga", "Renforcement musculaire", "Cardio extérieur", "Cardio en salle", "Entraînement hybride"):
         assert analyze_activity(ActivityAnalysisInput(
             sport_type=sport,
             moving_time_seconds=1500,
@@ -160,3 +161,9 @@ def test_yoga_et_renfo_sans_analyse_cardiaque():
             heart_rate_zones=_zones(100, 0, 0, 0, 0),
             session_type=None,
         )) is None
+
+
+def test_code_coros_401_reconnu():
+    from opencoach.integrations.coros.activity_mapper import SPORT_NAMES
+
+    assert SPORT_NAMES[401] == "Cardio extérieur"

@@ -27,6 +27,8 @@ SPORT_NAMES = {
     301: "Eau libre",
     201: "Vélo d'intérieur",
     400: "Cardio en salle",
+    # « GPS Cardio » de la montre : souvent un renfo ou un circuit fait dehors.
+    401: "Cardio extérieur",
     402: "Renforcement musculaire",
     704: "Eau calme",
     900: "Marche",

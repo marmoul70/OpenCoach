@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.152.2',
+    date: '2026-12-30',
+    title: 'Petite correction',
+    items: [
+      'Une séance enregistrée en « GPS Cardio » sur ta montre COROS s’appelle « Cardio extérieur » et n’est plus lue comme une sortie d’endurance.',
+    ],
+  },
+  {
     version: '1.152.0',
     date: '2026-12-30',
     title: 'Ton matériel dans tes séances de renfo',

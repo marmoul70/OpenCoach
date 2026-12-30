@@ -9,12 +9,15 @@ import { EASY_RUN_OFFER, holidayName } from './holidays'
 import { shortDayMinutes } from './dayMinutes'
 import { openRacePage } from '../races/raceRoute'
 import { useEffect, useState } from 'react'
+import type { CoachToday } from '../coach/types'
+import { coachWord } from './coachWord'
 
 import { fetchCoachTrajectory, type CoachTrajectory } from '../training/trajectoryApi'
 import { currentLongRun, phaseSegments, weeksUntilRace } from '../widgets/racePhases'
 
 import {
   Check,
+  MessageSquareQuote,
   Moon,
   X,
 } from 'lucide-react'
@@ -469,13 +472,13 @@ export function TodaySessionCard({
    ==================================================== */
 
 export function CoachWord({
-  lines,
+  coach,
   loading,
   failed = false,
   onRetry,
   onOpenCoach,
 }: {
-  lines: string[]
+  coach: CoachToday | null
   loading: boolean
   /** Le conseil du jour n'a pas pu être chargé. */
   failed?: boolean
@@ -486,51 +489,48 @@ export function CoachWord({
     return <CardSkeleton label="Le mot du coach" lines={['w-28', 'w-full', 'w-5/6']} />
   }
 
-  return (
-    <Card ariaLabel="Le mot du coach">
-      <CardHeader title="Le mot du coach" action={failed ? undefined : { label: 'Analyse complète', onClick: onOpenCoach }} />
-
-      {failed ? (
+  if (failed || !coach) {
+    return (
+      <Card ariaLabel="Le mot du coach">
+        <CardHeader title="Le mot du coach" />
         <CardMessage
           kind="error"
           title="Le coach n’a pas pu être joint"
           text="Vérifie ta connexion puis réessaie."
           action={onRetry ? { label: 'Réessayer', onClick: onRetry } : undefined}
         />
-      ) : lines.length === 0 ? (
-        <p className="mt-2 text-[15px] text-[var(--oc-muted)]">
-          Le coach n’a rien de particulier à signaler aujourd’hui.
-        </p>
-      ) : (
-        <ul className="mt-2.5 space-y-2.5">
-          {lines.slice(0, 3).map((line) => {
-            const [head, ...rest] = line.split(' : ')
-            const hasHead = rest.length > 0 && head.length <= 28
+      </Card>
+    )
+  }
 
-            return (
-              <li
-                key={line}
-                className="flex gap-3 text-[15px] leading-[1.5] text-[var(--oc-text-secondary)]"
-              >
-                <span
-                  aria-hidden="true"
-                  className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--oc-accent)]"
-                />
-                <span>
-                  {hasHead ? (
-                    <>
-                      <span className="font-semibold text-[var(--oc-text)]">{head}</span>
-                      {' : '}
-                      {rest.join(' : ')}
-                    </>
-                  ) : line}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+  const word = coachWord(coach)
 
+  return (
+    <Card onOpen={onOpenCoach} openLabel={`Le mot du coach : ${word.headline}. Ouvrir l’analyse du coach`}>
+      <span className="flex items-start gap-3">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+          <MessageSquareQuote className="h-5 w-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex min-h-5 items-center justify-between gap-3">
+            <span className="text-[13px] font-semibold text-[var(--oc-muted)]">Le mot du coach</span>
+            <CardChevron />
+          </span>
+          <span className="mt-0.5 block text-[17px] font-bold leading-snug text-[var(--oc-text)]">{word.headline}</span>
+        </span>
+      </span>
+      <span className="mt-2 block text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{word.summary}</span>
+      <span className="mt-3 flex flex-wrap gap-1.5">
+        {word.chips.map(chip => (
+          <span
+            key={chip.label}
+            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-semibold ${chip.out ? `${OUT_TILE} ${OUT_TEXT}` : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}
+          >
+            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${chip.out ? 'bg-[var(--oc-warning)]' : 'bg-[var(--oc-accent)]'}`} />
+            {chip.label}
+          </span>
+        ))}
+      </span>
     </Card>
   )
 }

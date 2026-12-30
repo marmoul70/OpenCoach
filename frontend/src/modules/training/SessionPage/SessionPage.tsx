@@ -44,7 +44,9 @@ import { SLOPE_SESSION_TYPES } from '../../navigation/climbs/climbRules'
 import { SessionRouteCard } from '../SessionRoute/SessionRouteCard'
 import { SessionSlopeCard } from '../SessionSlope/SessionSlopeCard'
 import { SessionWeatherCard } from './SessionWeatherCard'
+import { isNonCardioSession } from '../../today/zones'
 import { SessionShoeCard } from '../SessionShoe/SessionShoeCard'
+import { SessionGearCard } from '../SessionGear/SessionGearCard'
 import { useSessionPage } from './useSessionPage'
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonList } from '../../../components/feedback/Skeletons'
 
@@ -310,7 +312,9 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
           )}
 
           {session.status === 'planned' && <div className="order-5 min-w-0 empty:hidden"><SessionWeatherCard date={session.date} sessionId={session.id} /></div>}
-          {session.status === 'planned' && !isRest && <div className="order-5 min-w-0 empty:hidden"><SessionShoeCard sessionId={session.id} /></div>}
+          {!isRest && isNonCardioSession(session)
+            ? (session.status === 'planned' || session.status === 'completed') && <div className="order-5 min-w-0 empty:hidden"><SessionGearCard sessionId={session.id} /></div>
+            : session.status === 'planned' && !isRest && <div className="order-5 min-w-0 empty:hidden"><SessionShoeCard sessionId={session.id} /></div>}
           {page.activityDetail && (
             <>
               <div className="order-6 min-w-0 empty:hidden"><AthleteFeelCard feel={page.activityDetail.athlete_feel} /></div>

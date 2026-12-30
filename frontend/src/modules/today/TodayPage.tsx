@@ -72,7 +72,6 @@ import { BestSlotCard } from '../widgets/BestSlotCard'
 import { greetingTitle } from './greeting'
 import { ShoeWearCard } from '../widgets/ShoeWearCard'
 import { useWeeklyReview } from '../coach/WeeklyReview/useWeeklyReview'
-import { coachWordLines } from './coachWordLines'
 import { WeeklyReviewTeaser } from '../coach/WeeklyReview/WeeklyReviewCard'
 import { StartChecklist } from './StartChecklist'
 import { WhatsNewCard } from '../whatsNew/WhatsNewCard'
@@ -243,7 +242,7 @@ export function TodayPage({
           )}
 
           <CoachWord
-            lines={coachWordLines(coach?.briefing ?? [])}
+            coach={coach ?? null}
             loading={coachLoading}
             failed={Boolean(coachError)}
             onRetry={retryCoach}

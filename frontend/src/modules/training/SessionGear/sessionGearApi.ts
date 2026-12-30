@@ -1,0 +1,24 @@
+/** Matériel d'une séance sans course : plusieurs objets du Matériel, choisis par l'athlète. */
+
+import type { GearItem } from '../../../core/equipment/gearApi'
+
+export async function fetchSessionGear(sessionId: string): Promise<string[]> {
+  const response = await fetch(`/api/training-sessions/${sessionId}/gear`)
+  if (!response.ok) throw new Error('Matériel indisponible.')
+  return ((await response.json()) as { gear_ids: string[] }).gear_ids
+}
+
+export async function saveSessionGear(sessionId: string, gearIds: string[]): Promise<string[]> {
+  const response = await fetch(`/api/training-sessions/${sessionId}/gear`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ gear_ids: gearIds }),
+  })
+  if (!response.ok) throw new Error('Impossible d’enregistrer le matériel.')
+  return ((await response.json()) as { gear_ids: string[] }).gear_ids
+}
+
+/** Par nom. */
+export function orderGear(items: GearItem[]): GearItem[] {
+  return [...items].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+}

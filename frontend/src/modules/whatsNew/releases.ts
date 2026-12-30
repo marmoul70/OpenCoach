@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.152.0',
+    date: '2026-12-30',
+    title: 'Ton matériel dans tes séances de renfo',
+    items: [
+      'Sur une séance de renfo, choisis le matériel que tu prends, plusieurs objets possibles, et ajoute-en un sans quitter la séance.',
+      'Le mot du coach d’Aujourd’hui reprend sa décision du jour et tes mesures à surveiller : touche la carte pour lire l’analyse.',
+    ],
+  },
+  {
     version: '1.151.3',
     date: '2026-12-30',
     title: 'Le bonhomme des muscles redessiné',

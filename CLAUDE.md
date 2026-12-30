@@ -2404,6 +2404,17 @@ bash ./scripts/maintenance/shellcheck.sh
    écran qui montre les muscles passe par `MuscleBody`.** Bouton « Remonter » plus clair en sombre (`.oc-back-to-top`) ; « Prévu et réalisé »
    d'une séance sans cardio : FC moyenne et calories au lieu de distance et dénivelé.
 
+295. ✅ Matériel d'une séance et mot du coach (version 1.152.0, demandes de l'athlète). **Séance sans course** (renfo, musculation,
+   souplesse : `isNonCardioSession`) : carte « Ton matériel » à la place de la paire (`training/SessionGear/`, à faire et faite), pastilles
+   du matériel de renfo en service (`STRENGTH_GEAR`) à toucher, plusieurs objets, « Ajouter » ouvre `AddGearPanel` de la page Renfo (objet
+   ajouté coché d'office) ; **compact, jamais une grande liste** (demande de l'athlète : le reste du Matériel n'y figure pas).
+   `training_sessions.gear_ids` (JSON, sans clé étrangère, migration `c1d3e5f7a9b0`), `GET/PUT /api/training-sessions/{id}/gear`
+   (`api/session_gear.py` : objets de l'athlète seulement, un objet supprimé est ignoré à la lecture). **« Le mot du coach »**
+   d'Aujourd'hui (`CoachWord` de `today/parts.tsx`, règles pures `today/coachWord.ts`) : titre et phrase de la décision du jour
+   (`decisionHeadline`, `decisionSummary` de la page du coach : jamais deux textes différents), pastilles forme du jour et mesures hors
+   de leur plage (orange `OUT_TILE`), carte entière cliquable vers le coach, plus de lien « Analyse complète » ni de lignes du briefing
+   (`coachWordLines` supprimé).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

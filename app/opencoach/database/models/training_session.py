@@ -126,6 +126,10 @@ class TrainingSession(Base):
     # Paire choisie par l'athlète (sans clé étrangère) ; vide = la paire proposée par le coach.
     shoe_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
+    # Matériel choisi par l'athlète pour une séance sans course (identifiants d'``athlete_gear``,
+    # sans clé étrangère : un objet supprimé est ignoré à la lecture).
+    gear_ids: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+
     activity_id: Mapped[UUID | None] = mapped_column(
         ForeignKey(
             "activities.id",

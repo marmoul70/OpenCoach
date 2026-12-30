@@ -118,7 +118,7 @@ function EditGearPanel({ item, onClose, onSaved }: { item: GearItem, onClose: ()
   )
 }
 
-function AddGearPanel({ categories, onClose, onAdded }: { categories: GearCategory[], onClose: () => void, onAdded: () => void }) {
+export function AddGearPanel({ categories, onClose, onAdded }: { categories: GearCategory[], onClose: () => void, onAdded: () => void }) {
   const [category, setCategory] = useState(categories[0]?.key ?? '')
   const [name, setName] = useState('')
   const [price, setPrice] = useState('')

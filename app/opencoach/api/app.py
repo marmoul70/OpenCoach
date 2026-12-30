@@ -8,6 +8,7 @@ from opencoach.api.jobs import router as jobs_router
 from opencoach.api.budget import router as budget_router
 from opencoach.api.session_route import router as session_route_router
 from opencoach.api.session_shoe import router as session_shoe_router
+from opencoach.api.session_gear import router as session_gear_router
 from opencoach.api.session_intervals import router as session_intervals_router
 from opencoach.api.session_reopen import router as session_reopen_router
 from opencoach.api.session_delete import router as session_delete_router
@@ -186,6 +187,7 @@ def create_app() -> FastAPI:
     app.include_router(coach_physiological_tests_router)
     app.include_router(session_route_router)
     app.include_router(session_shoe_router)
+    app.include_router(session_gear_router)
     app.include_router(session_intervals_router)
     app.include_router(session_reopen_router)
     app.include_router(session_delete_router)

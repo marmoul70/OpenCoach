@@ -140,6 +140,9 @@
   --oc-figure-hair: #4a352a;
   --oc-figure-eye: #1b1f24;
   --oc-figure-hot: #f0652b;
+  /* Bonhomme des muscles : le corps, et un muscle qui n'a pas travaillé. */
+  --oc-body-base: #e3e8ee;
+  --oc-body-muscle: #c7cfd9;
   --oc-figure-prop: #c3ccd7;
   --oc-figure-metal: #5b646c;
   --oc-figure-band: #e5383b;
@@ -174,6 +177,8 @@
   --oc-figure-shoe: #eef1f3;
   --oc-figure-hair: #7a5947;
   --oc-figure-hot: #ff8a4c;
+  --oc-body-base: #313942;
+  --oc-body-muscle: #4a545f;
   --oc-figure-prop: #3a444e;
   --oc-figure-metal: #9aa4ad;
   --oc-figure-band: #f26b6b;

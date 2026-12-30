@@ -47,8 +47,9 @@ export function BackToTop() {
       className={[
         'fixed right-4 z-40 flex size-12 items-center justify-center rounded-full',
         'bottom-[calc(6rem+env(safe-area-inset-bottom))] lg:bottom-6 lg:right-6',
-        'bg-[var(--oc-nav-bg)] text-white shadow-[0_8px_24px_rgba(20,26,43,0.28)] ring-1 ring-white/10',
-        'transition duration-200 hover:brightness-125 active:scale-95 print:hidden',
+        // Clair : pastille nuit. Sombre : pastille plus claire que la page, liseré et ombre, pour qu'elle se détache.
+        'oc-back-to-top bg-[var(--oc-nav-bg)] text-white shadow-[0_8px_24px_rgba(20,26,43,0.28)] ring-1 ring-white/10',
+        'transition-[opacity,translate,scale,filter] duration-200 hover:brightness-110 active:scale-[0.96] print:hidden',
         visible ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0',
       ].join(' ')}
     >

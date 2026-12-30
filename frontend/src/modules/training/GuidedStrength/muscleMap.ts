@@ -143,36 +143,46 @@ const mirrored = (d: string, muscle?: Muscle): Region[] => [
   { d: d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${BODY_WIDTH - Number(x)} ${y}`), muscle },
 ]
 
-const COMMON_TOP: Region[] = [
-  { d: ellipse(50, 13, 9, 11) },
-  { d: 'M46 23L54 23L54 30L46 30Z' },
-  ...pair(19, 93, 3.5, 4.5),
-  ...pair(42, 141, 5, 4),
-  ...pair(41, 182, 5.5, 3.2),
+// Corps d'un seul bloc (tête, cou, tronc, bassin, mains, genoux, pieds) sous les muscles,
+// qui s'y posent avec un fin espace entre eux : une planche d'anatomie simplifiée.
+const COMMON_BASE: Region[] = [
+  { d: ellipse(50, 12, 8, 10) },
+  { d: 'M45.5 20 Q50 24 54.5 20 L55.5 28 Q50 31 44.5 28 Z' },
+  ...pair(21.5, 92.5, 2.8, 4.4),
+  ...pair(42, 141.5, 4.2, 3.4),
+  ...mirrored('M38.6 178 L45.4 178 Q47.4 181.5 46.4 184.5 L37.2 184.5 Q36.6 180 38.6 178 Z'),
+]
+
+/** Épaule (deltoïde), bras et avant-bras : même place devant et derrière. */
+const ARMS = (upper: Muscle): Region[] => [
+  ...mirrored('M37 29.5 C30 29 25.6 32.6 24.6 39.6 C24.3 43.6 25 46.6 26.6 48.4 C28.6 43 32 38.6 37.6 35.6 Z', 'epaules'),
+  ...mirrored('M26.4 50 C24.4 54 23.6 59.4 24.4 64.2 C25.2 67 27.8 67.4 29.4 64.6 C31 59 30.8 53.2 28.8 49.2 Z', upper),
+  ...mirrored('M23.8 67.6 C21.6 72.6 20.2 79.6 19.8 86.6 L23.4 87.6 C25.8 80.6 27.8 74.6 28.6 68.6 Z', 'avantBras'),
 ]
 
 export const BODY_FRONT: Region[] = [
-  ...COMMON_TOP,
-  ...pair(31, 39, 8, 8, 'epaules'),
-  ...mirrored('M49 33C42 31 36 33 35 39L36 50C40 55 46 55 49 53Z', 'pecs'),
-  { d: 'M42 56L58 56L58 84Q58 88 54 88L46 88Q42 88 42 84Z', muscle: 'abdos' },
-  ...mirrored('M35 55L40 57L40 85L37 87Q34 70 35 55Z', 'obliques'),
-  ...pair(25, 57, 5, 10, 'biceps'),
-  ...pair(21, 78, 4.5, 11, 'avantBras'),
-  { d: 'M37 90L63 90L61 100L39 100Z' },
-  ...pair(42, 120, 7.5, 18, 'quadriceps'),
-  ...pair(42, 162, 4.5, 15),
+  ...COMMON_BASE,
+  { d: 'M50 26 C46 28 40 29.6 37.8 31.6 L49.2 32.4 L50.8 32.4 L62.2 31.6 C60 29.6 54 28 50 26 Z' },
+  ...ARMS('biceps'),
+  ...mirrored('M49.2 33.4 C44 32.4 39 33.2 37.4 36.4 C35.6 40.4 35.8 45.6 37.2 49 C41 51.8 45.8 52 49.2 50.4 Z', 'pecs'),
+  ...mirrored('M43.2 53.2 L49.2 53 L49.2 61 L43.6 61.4 Q42.6 57.2 43.2 53.2 Z', 'abdos'),
+  ...mirrored('M43.6 62.8 L49.2 62.6 L49.2 70.8 L43.8 71.2 Q43.2 67 43.6 62.8 Z', 'abdos'),
+  ...mirrored('M43.8 72.6 L49.2 72.4 L49.2 81.2 L44 81.6 Q43.4 77 43.8 72.6 Z', 'abdos'),
+  ...mirrored('M44.2 83 L49.2 82.8 L49.2 92.4 Q46.2 90.8 44.6 87.4 Z', 'abdos'),
+  ...mirrored('M37.4 50.6 C38.8 52.4 40.8 53.2 41.8 54 L42.4 85.4 C40.2 83.4 38 79 37.2 72.6 C36.4 64.6 36.4 56.4 37.4 50.6 Z', 'obliques'),
+  { d: 'M37.6 88.6 C40 93 44.6 96.6 50 97.8 C55.4 96.6 60 93 62.4 88.6 L63.6 100 Q50 106.6 36.4 100 Z' },
+  ...mirrored('M36.8 102 C35 113 35.4 126.4 38 137 C40.2 139.6 44 139.6 46 137 C48.2 126 48.6 113 48 104 C45 105 39.8 104.4 36.8 102 Z', 'quadriceps'),
+  ...mirrored('M38.4 146.4 C37.4 155.4 38.4 166.4 40 176.4 L44.6 176.4 C46.2 166.4 46.6 155.4 45.6 146.4 Z'),
 ]
 
 export const BODY_BACK: Region[] = [
-  ...COMMON_TOP,
-  { d: 'M40 29L60 29L56 44L50 50L44 44Z', muscle: 'trapezes' },
-  ...pair(31, 39, 8, 8, 'epaules'),
-  ...mirrored('M36 45L44 47L49 53L49 70L40 72Q35 58 36 45Z', 'dos'),
-  { d: 'M42 74L58 74L58 87L42 87Z', muscle: 'lombaires' },
-  ...pair(25, 57, 5, 10, 'triceps'),
-  ...pair(21, 78, 4.5, 11, 'avantBras'),
-  ...pair(43, 98, 7.5, 8.5, 'fessiers'),
-  ...pair(42, 124, 6.5, 16, 'ischios'),
-  ...pair(42, 160, 5, 13, 'mollets'),
+  ...COMMON_BASE,
+  { d: 'M50 22.4 C47.4 27 41.4 29.4 35.6 31.6 C40.4 34.4 45.2 40.4 50 52.4 C54.8 40.4 59.6 34.4 64.4 31.6 C58.6 29.4 52.6 27 50 22.4 Z', muscle: 'trapezes' },
+  ...ARMS('triceps'),
+  ...mirrored('M37.8 37.4 C36.2 45.4 37.2 55.4 40.6 64.2 C43 70 46.8 72.4 49.2 73.2 L49.2 55 C46 47.4 42.2 41.6 37.8 37.4 Z', 'dos'),
+  ...mirrored('M42.4 74 Q45.8 75.8 49.2 76.6 L49.2 88 L43.2 88 Q41.8 80.6 42.4 74 Z', 'lombaires'),
+  ...mirrored('M37.6 89.6 C36 95.6 37 102.4 40.6 106.2 C44 108.4 47.6 107.6 49.4 104.6 L49.4 90.6 Q43.2 92.4 37.6 89.6 Z', 'fessiers'),
+  ...mirrored('M37.2 108.6 C35.4 118.4 35.8 128.4 38.4 138 C40.8 140 44.4 140 46.4 137.2 C48.6 128.2 48.6 118.4 48 109.4 C45 110.6 40 110.4 37.2 108.6 Z', 'ischios'),
+  ...mirrored('M38.2 146.4 C36.6 153.4 37 160.4 39.4 167.2 C41 172.2 43.8 172.2 45 167.2 C46.8 160.2 46.8 153.4 45.6 146.4 Z', 'mollets'),
+  ...mirrored('M40.2 170.4 L44.6 170.4 L44.4 177.4 L40.6 177.4 Z'),
 ]

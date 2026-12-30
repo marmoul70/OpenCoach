@@ -1,5 +1,6 @@
 /** Fiche d'un exercice : dessin, muscles, versions, comment le faire. */
 
+import { MuscleBody } from '../../../components/body/MuscleBody'
 import { Heart } from 'lucide-react'
 
 import { ExerciseDrawing } from '../../exercises/ExerciseDrawing'
@@ -52,7 +53,10 @@ export function ExerciseSheet({ exercise, byName, labels, owned, preferences, on
 
       <section aria-label="Muscles travaillés" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
         <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Muscles travaillés</h3>
-        <ul className="mt-2 space-y-2">
+        <div className="mt-3 flex justify-center">
+          <MuscleBody muscles={exercise.muscles} className="h-[150px]" label={`Muscles travaillés par ${exercise.name}, de face et de dos`} />
+        </div>
+        <ul className="mt-3 space-y-2">
           {muscles.map(([key, weight]) => (
             <li key={key} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-center gap-3">
               <span className={`truncate text-[14px] ${weight >= 1 ? 'font-bold text-[var(--oc-text)]' : 'text-[var(--oc-text-secondary)]'}`}>{labels.muscles[key] ?? key}</span>

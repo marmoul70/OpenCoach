@@ -204,6 +204,27 @@ describe('bouton et réglages', () => {
     expect(await screen.findByText('Retenue')).toBeTruthy()
   })
 
+  it('rouvre la discussion d’une séance sans reposer la même question', async () => {
+    window.history.pushState({}, '', '/training/s1')
+    const fetchMock = vi.fn((url: string, _init?: RequestInit) => {
+      if (url.includes('/conversations/for-page')) return Promise.resolve({ ok: true, json: () => Promise.resolve({ id: 'c9' }) })
+      if (url.endsWith('/conversations/c9')) return Promise.resolve({ ok: true, json: () => Promise.resolve({
+        id: 'c9', title: 'Hier', updated_at: '', messages: [
+          { id: 'm1', role: 'user', content: 'Pourquoi ce verdict ?', created_at: '', error: false, proposals: [] },
+          { id: 'm2', role: 'assistant', content: 'Réponse d’hier.', created_at: '', error: false, proposals: [] },
+        ],
+      }) })
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(installed) })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<ToastProvider><CoachIaLauncher /><AskCoachIa question="Pourquoi ce verdict ?" /></ToastProvider>)
+    fireEvent.click(await screen.findByRole('button', { name: 'Demander à CoachIA' }))
+    expect(await screen.findByText('Réponse d’hier.')).toBeTruthy()
+    expect(String(fetchMock.mock.calls.find(call => String(call[0]).includes('for-page'))![0])).toContain('kind=session&id=s1')
+    expect(fetchMock.mock.calls.some(call => String(call[0]).endsWith('/chat'))).toBe(false)
+    window.history.pushState({}, '', '/')
+  })
+
   it('ne laisse pas le navigateur remplir le jeton ni le code', async () => {
     const fetchMock = vi.fn((url: string, init?: RequestInit) => {
       if (url.endsWith('/subscription/login') && init?.method === 'POST') return Promise.resolve({ ok: true, json: () => Promise.resolve({ url: 'https://claude.ai/oauth/authorize?abc' }) })

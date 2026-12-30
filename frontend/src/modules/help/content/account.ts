@@ -321,8 +321,9 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
     see: [
       ['Bouton « CoachIA »', 'Sur ordinateur, « CoachIA » en bas du menu, juste au-dessus de « Rechercher » ; sur téléphone, la bulle en haut, à côté de ta photo. Il ouvre la discussion dans un panneau.'],
       ['Page ouverte', 'Depuis une séance, une sortie ou une course, CoachIA sait de laquelle tu parles.'],
-      ['« Demander à CoachIA »', 'Sous le débrief d’une séance, l’analyse d’une sortie, les conseils d’une séance à venir, le bilan de la semaine et sur la page d’une course : la question est déjà posée, dans une nouvelle conversation.'],
+      ['« Demander à CoachIA »', 'Sous le débrief d’une séance, l’analyse d’une sortie, les conseils d’une séance à venir, le bilan de la semaine et sur la page d’une course : la question est déjà posée. Une séance, une sortie ou une course garde sa discussion : la rouvrir la reprend là où tu l’as laissée, et une question déjà posée n’est pas renvoyée.'],
       ['Mémoire', 'Demande-lui de retenir quelque chose (« retiens que mon genou coince en descente ») : une carte « Retenir » s’affiche. Les notes validées lui sont rappelées à chaque conversation. Tu les relis, ajoutes ou effaces dans Réglages → CoachIA.'],
+      ['Ce que CoachIA voit', 'Sur une séance ou une sortie, il lit ce que tu vois : la consigne, le débrief du coach, chaque étape face au programme et les tours de ta montre (durée, allure, cœur moyen et maximal).'],
       ['Mes conversations', 'Reprends ou efface une ancienne conversation. Chacune prend un titre qui résume son sujet ; le champ en haut cherche un mot dans les titres et tous les messages.'],
       ['Cartes de proposition', 'CoachIA peut proposer de déplacer, inverser, annuler ou remplacer une séance, d’associer un de tes parcours à une séance de course dehors (ou de le retirer), de noter ton ressenti du jour d’après ce que tu lui dis, et de créer, modifier ou supprimer un rappel à la date que tu lui donnes. « Appliquer » fait le changement, « Non merci » ne change rien.'],
     ],

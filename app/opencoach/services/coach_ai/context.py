@@ -23,6 +23,7 @@ from opencoach.database.repositories import SqlDailyContextRepository, SqlWellne
 from opencoach.database.repositories.sql_activity import SqlActivityRepository
 from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
 from opencoach.readiness import ReadinessService
+from opencoach.services.coach_ai import page_data
 from opencoach.services.device_status import fitness_status, recovery_reading
 
 logger = logging.getLogger(__name__)
@@ -302,7 +303,8 @@ def page_details(db: Session, athlete_profile_id: UUID, page: dict | None) -> st
         text = f"L'athlète regarde la séance : {_session_line(session)}."
         if session.description:
             text += f"\nConsigne :\n{session.description[:_DESCRIPTION_CHARS * 2]}"
-        return text
+        extra = page_data.session_extra(db, athlete_profile_id, session)
+        return text + ("\n" + "\n".join(extra) if extra else "")
     if kind == "race":
         race = db.get(Race, item_id)
         if race is None or race.athlete_profile_id != athlete_profile_id:
@@ -316,9 +318,13 @@ def page_details(db: Session, athlete_profile_id: UUID, page: dict | None) -> st
         if activity is None:
             return None
         day = (activity.start_at_local or activity.start_at).date()
-        return (
+        text = (
             f"L'athlète regarde la sortie du {french_day(day)} : {activity.name}, {activity.sport_type}, "
             f"{(activity.distance_m or 0) / 1000:.1f} km, {_duration(activity.moving_time_seconds)}, "
-            f"D+ {activity.elevation_gain_m or 0:.0f} m, FC moyenne {activity.average_heart_rate or '?'}."
+            f"D+ {activity.elevation_gain_m or 0:.0f} m, FC moyenne {activity.average_heart_rate or '?'}"
+            + (f", FC max {activity.max_heart_rate:.0f}" if getattr(activity, "max_heart_rate", None) else "")
+            + "."
         )
+        extra = page_data.activity_extra(db, athlete_profile_id, item_id)
+        return text + ("\n" + "\n".join(extra) if extra else "")
     return None

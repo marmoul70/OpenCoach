@@ -120,6 +120,33 @@ def list_conversations(db: Session, athlete_profile_id: UUID, query: str | None 
     ]
 
 
+def same_page(page: dict | None, kind: str, item_id: str, provider: str | None = None) -> bool:
+    """Le message est-il parti de cette séance, cette sortie ou cette course ?"""
+
+    if not isinstance(page, dict) or page.get("kind") != kind or str(page.get("id") or "") != item_id:
+        return False
+    return kind != "activity" or str(page.get("provider") or "") == (provider or "")
+
+
+def conversation_for_page(
+    db: Session, athlete_profile_id: UUID, kind: str, item_id: str, provider: str | None = None,
+) -> CoachAIConversation | None:
+    """Dernière conversation commencée ou poursuivie depuis cette page : on la reprend."""
+
+    rows = db.execute(
+        select(CoachAIMessage.page, CoachAIConversation)
+        .join(CoachAIConversation, CoachAIConversation.id == CoachAIMessage.conversation_id)
+        .where(CoachAIConversation.athlete_profile_id == athlete_profile_id)
+        .where(CoachAIMessage.role == "user")
+        .where(CoachAIMessage.page.is_not(None))
+        .order_by(CoachAIConversation.updated_at.desc(), CoachAIMessage.created_at.desc())
+    )
+    for page, conversation in rows:
+        if same_page(page, kind, item_id, provider):
+            return conversation
+    return None
+
+
 def get_conversation(db: Session, athlete_profile_id: UUID, conversation_id: UUID) -> CoachAIConversation:
     conversation = db.get(CoachAIConversation, conversation_id)
     if conversation is None or conversation.athlete_profile_id != athlete_profile_id:

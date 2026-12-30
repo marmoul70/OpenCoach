@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.148.0',
+    date: '2026-12-30',
+    title: 'Volets par le bas et CoachIA qui se souvient',
+    items: [
+      'Sur téléphone, le détail monte du bas de l’écran, comme le menu « Plus ». « Comment j’ai construit ta semaine » passe dans une bulle à côté des flèches du Plan.',
+      'CoachIA reprend la discussion d’une séance, d’une sortie ou d’une course quand tu la rouvres, et il lit les étapes, les tours de ta montre et le débrief.',
+    ],
+  },
+  {
     version: '1.147.2',
     date: '2026-12-30',
     title: 'Filtres et interrupteurs harmonisés',

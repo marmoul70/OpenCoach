@@ -60,7 +60,8 @@ bash ./scripts/maintenance/shellcheck.sh
 - Langue : code et commentaires en français, comme l'existant.
 - Interface : **pas de contenu qui se déplie dans la page (dropdown, accordéon, « voir plus »)**. Le détail s'ouvre dans un panneau latéral
   (`DetailRow` = ligne à toucher + panneau, `PagePanel` = panneau seul, `components/ui/DetailPanel.tsx`), formulaires d'ajout et de modification
-  compris (demande de l'athlète, 2026-12-13). Restent dans la page : « Voir plus » du fil des sorties (suite de la liste), champs `<select>` natifs, et le menu d'actions
+  compris (demande de l'athlète, 2026-12-13). `SidePanel` (`placement="auto"` par défaut) : volet qui monte du bas sous 1 024 px, panneau latéral
+  sur PC (demande de l'athlète, 2026-12-30) ; `right` = plein écran sur téléphone (CoachIA, recherche), `bottom` = menu « Plus ». Restent dans la page : « Voir plus » du fil des sorties (suite de la liste), champs `<select>` natifs, et le menu d'actions
   « Options » (`components/ui/ActionMenu.tsx`, demande de l'athlète du 2026-12-15) : des actions seulement, jamais de contenu ; et les groupes
   du menu latéral PC (`components/navigation/AppNavigation.tsx`, demande de l'athlète du 2026-12-27) : Préparer, Suivre et Gérer s'ouvrent au clic,
   un seul à la fois (celui de la page en cours ouvert d'office), bulle de ses pages au clic quand le menu est replié : de la navigation, jamais de contenu.
@@ -2315,6 +2316,19 @@ bash ./scripts/maintenance/shellcheck.sh
    contour de focus du navigateur) dans Réglages → Notifications, CoachIA et Intervals.icu. `SectionHub` : plus de carte autour d'une rubrique
    ouverte (en-tête posé sur la page, cartes de la rubrique dessous) ; la Documentation garde son texte dans une carte. Focus visible sur les
    champs de la connexion et de la recherche d'adresse ; plus de `transition-all`. **Nouveau filtre : `chipClass` ; nouvel interrupteur : `Switch`.**
+
+286. ✅ Volets, bulle de la semaine et CoachIA (version 1.148.0, demandes de l'athlète). **Volets du bas sur téléphone** : `SidePanel`
+   `placement="auto"` (par défaut) = volet du bas sous 1 024 px (`useIsDesktop`), panneau latéral sur PC ; fond `--oc-page` et surtitre comme
+   le panneau latéral, focus gardé dedans, fermé en tirant vers le bas ; clavier de l'iPhone suivi (`useKeyboardGap` : `visualViewport`, le volet
+   se pose au-dessus et se raccourcit). `placement="right"` explicite pour CoachIA et la recherche (plein écran, ils suivent eux-mêmes le clavier),
+   `bottom` = menu « Plus » (blanc, barre d'onglets joignable). **« Comment j'ai construit ta semaine »** : bulle ronde à côté des flèches du Plan
+   (`plan/WeekShapeNote.tsx`, prop `note` de `PlanHeader`), point cobalt tant que la note n'a pas été lue (`opencoach.weekShape.seen`), note en panneau.
+   **CoachIA reprend la discussion d'une page** : `chat.conversation_for_page` (dernière conversation dont un message de l'athlète est parti de
+   cette séance, sortie — fournisseur compris — ou course, lu dans `coach_ai_messages.page` : rétroactif, sans migration),
+   `GET /api/coach-ai/conversations/for-page`, rouverte à l'ouverture du panneau sur la page (`pageKey`, `resumePage` de `CoachIaPanel`) ;
+   « Demander à CoachIA » ne renvoie pas une question déjà posée dans cette discussion. **Détail de page enrichi**
+   (`services/coach_ai/page_data.py`) : séance faite et sortie = débrief enregistré (mot du coach, détail), étape par étape (`session_steps`),
+   tours de la montre (30 au plus : durée, distance, allure, FC moyenne et max, D+), séance prévue associée à une sortie (consigne).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

@@ -306,6 +306,24 @@ def remove_memory(
     return Response(status_code=204)
 
 
+class PageConversation(BaseModel):
+    id: UUID | None
+
+
+@router.get("/conversations/for-page", response_model=PageConversation, dependencies=[Depends(require_installed)])
+def get_page_conversation(
+    kind: str = Query(pattern="^(session|activity|race)$"),
+    id: str = Query(min_length=1, max_length=100),
+    provider: str | None = Query(default=None, max_length=40),
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> PageConversation:
+    """Discussion déjà ouverte depuis cette séance, sortie ou course : reprise à la réouverture."""
+
+    found = chat.conversation_for_page(db, athlete_profile_id, kind, id, provider)
+    return PageConversation(id=found.id if found else None)
+
+
 @router.get(
     "/conversations/{conversation_id}",
     response_model=ConversationResponse,

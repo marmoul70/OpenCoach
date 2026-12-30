@@ -26,3 +26,9 @@ export function pageLabel(context: PageContext): string | null {
     default: return null
   }
 }
+
+/** Clé d'une séance, sortie ou course : la discussion ouverte depuis elle y est reprise. */
+export function pageKey(context: PageContext): string | null {
+  if (context.kind === 'page' || !context.id) return null
+  return [context.kind, context.provider ?? '', context.id].join(':')
+}

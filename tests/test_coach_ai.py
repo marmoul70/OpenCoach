@@ -665,3 +665,53 @@ def test_recherche_dans_les_conversations(setup):
     assert titles("dors") == ["Sommeil"]
     assert titles("") == ["Sommeil", "Hydratation"]
     assert titles("rien du tout") == []
+
+
+def test_discussion_d_une_page_reprise(setup):
+    # Rouvrir CoachIA sur la même séance reprend la discussion, au lieu d'en recommencer une.
+    _connect(setup.client)
+    session_id = str(setup.db.scalar(select(TrainingSession)).id)
+    url = "/api/coach-ai/conversations/for-page"
+    assert setup.client.get(url, params={"kind": "session", "id": session_id}).json() == {"id": None}
+    events = _events(setup.client.post(
+        "/api/coach-ai/chat",
+        json={"message": "Comment s'est passée cette séance ?", "page": {"kind": "session", "id": session_id}},
+    ))
+    conversation_id = events[0][1]["id"]
+    assert setup.client.get(url, params={"kind": "session", "id": session_id}).json() == {"id": conversation_id}
+    assert setup.client.get(url, params={"kind": "session", "id": str(uuid4())}).json() == {"id": None}
+    assert setup.client.get(url, params={"kind": "page", "id": "x"}).status_code == 422
+    # Une sortie se reconnaît à son fournisseur et son identifiant.
+    setup.client.post(
+        "/api/coach-ai/chat",
+        json={"message": "Et cette sortie ?", "page": {"kind": "activity", "provider": "coros", "id": "77"}},
+    )
+    found = setup.client.get(url, params={"kind": "activity", "id": "77", "provider": "coros"}).json()["id"]
+    assert found and found != conversation_id
+    assert setup.client.get(url, params={"kind": "activity", "id": "77", "provider": "fit"}).json() == {"id": None}
+    # Jamais la discussion d'un autre athlète.
+    setup.current["index"] = 1
+    _connect(setup.client)
+    assert setup.client.get(url, params={"kind": "session", "id": session_id}).json() == {"id": None}
+
+
+def test_sortie_ouverte_avec_sa_seance_et_son_debrief(setup):
+    owner = setup.people[0][1].id
+    activity = Activity(
+        id=uuid4(), athlete_profile_id=owner, provider="coros", provider_activity_id="5151",
+        name="Seuil du mardi", sport_type="Run", start_at=datetime.now(timezone.utc),
+        distance_m=12000, moving_time_seconds=4200,
+    )
+    setup.db.add(activity)
+    page = {"kind": "activity", "provider": "coros", "id": "5151"}
+    setup.db.commit()
+    assert "Aucune séance du plan" in page_details(setup.db, owner, page)
+    session = setup.db.scalar(select(TrainingSession))
+    session.activity_id = activity.id
+    session.status = "completed"
+    setup.db.commit()
+    text = page_details(setup.db, owner, page)
+    assert "Séance prévue associée : Travail au seuil" in text
+    assert "3 × 10 min au seuil" in text
+    # La séance ouverte reprend aussi ce que la sortie apporte, sans erreur sans détail de la montre.
+    assert "Travail au seuil" in page_details(setup.db, owner, {"kind": "session", "id": str(session.id)})

@@ -36,7 +36,7 @@ function Curve({ current, previous, lastMonth, year }: { current: number[], prev
         {MONTH_LETTERS.map((letter, index) => <span key={index} className={index <= lastMonth ? '' : 'opacity-60'}>{letter}</span>)}
       </div>
       <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[var(--oc-night-text-3)]">
-        <span className="flex items-center gap-1.5"><i className="h-[3px] w-3.5 rounded-full bg-[#a9bcff]" />{year}, cumulé</span>
+        <span className="flex items-center gap-1.5"><i className="h-[3px] w-3.5 rounded-full bg-[var(--oc-night-accent)]" />{year}, cumulé</span>
         {previous[11] > 0 && <span className="flex items-center gap-1.5"><i className="w-3.5 border-t-2 border-dashed border-white/50" />{year - 1}</span>}
       </div>
     </div>

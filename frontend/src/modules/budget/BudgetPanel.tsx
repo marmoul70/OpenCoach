@@ -5,6 +5,8 @@
  * - Détail d'un élément : ses achats, à corriger, et un nouvel achat.
  */
 
+import { ErrorText } from '../../components/ui/ErrorText'
+import { LoadingLines } from '../../components/feedback/Skeletons'
 import { useEffect, useState, type FormEvent } from 'react'
 
 import {
@@ -439,7 +441,7 @@ export function BudgetPanel() {
       title={panel?.mode === 'new' ? 'Ajouter une dépense' : item?.name ?? 'Dépense'}
       onClose={closeBudgetPanel}
     >
-      {!budget && <p className="text-[14px] text-[var(--oc-muted)]">{error ?? 'Chargement…'}</p>}
+      {!budget && (error ? <ErrorText>{error}</ErrorText> : <LoadingLines />)}
       {budget && panel?.mode === 'new' && <NewExpense items={items} />}
       {item && <ItemDetail key={`${item.kind}-${item.ref_id ?? item.entries[0]?.id}`} item={item} />}
     </SidePanel>

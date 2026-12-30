@@ -441,7 +441,7 @@ export function SidePanel({
                 aria-label="Fermer le détail"
                 className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] transition active:scale-95">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] transition active:scale-[0.96]">
                   <X className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden="true" />
                 </span>
               </button>

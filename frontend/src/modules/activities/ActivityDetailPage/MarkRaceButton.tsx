@@ -118,7 +118,7 @@ export function MarkRaceButton({ detail, onSaved, tone = 'card' }: { detail: Act
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className={`oc-tap relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold transition ${tone === 'night' ? 'bg-[#a9bcff]/20 text-[var(--oc-night-accent-soft)] ring-1 ring-[#a9bcff]/30 hover:ring-[#a9bcff]' : 'bg-[var(--oc-surface)] text-[var(--oc-accent)] ring-1 ring-[var(--oc-border)] hover:ring-[var(--oc-accent)]'}`}
+        className={`oc-tap relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold transition ${tone === 'night' ? 'bg-[var(--oc-night-accent)]/20 text-[var(--oc-night-accent-soft)] ring-1 ring-[#a9bcff]/30 hover:ring-[#a9bcff]' : 'bg-[var(--oc-surface)] text-[var(--oc-accent)] ring-1 ring-[var(--oc-border)] hover:ring-[var(--oc-accent)]'}`}
       >
         <Flag className="h-3.5 w-3.5" aria-hidden="true" /> C’était une course
       </button>

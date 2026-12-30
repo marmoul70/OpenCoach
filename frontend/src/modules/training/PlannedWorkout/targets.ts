@@ -65,13 +65,6 @@ export function mainReading(step: SessionGuidanceStep): Reading | null {
   return null
 }
 
-/** Deuxième repère, rappelé en petit sous le travail : FC si on suit l'allure, et l'inverse. */
-export function secondReading(step: SessionGuidanceStep): Reading | null {
-  const main = mainReading(step)
-  if (main?.kind === 'pace') return heartRateOf(step)
-  return main?.kind === 'heart_rate' ? paceOf(step) : null
-}
-
 /** Parcours vallonné prescrit dans la consigne. */
 export function isHilly(step: SessionGuidanceStep): boolean {
   return /\d+ m de D\+/.test(step.description)

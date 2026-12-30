@@ -2309,6 +2309,13 @@ bash ./scripts/maintenance/shellcheck.sh
    et les titres `<h2>` de 15–16 px en gras passent à 17 px, `CARD` à p-4 puis lg:p-5 ; états vides en pointillés à px-6 py-8 ; sélecteurs de vue
    du Plan et de la Bibliothèque identiques (rail `rounded-[12px]` sur `--oc-surface-muted` avec liseré, choix `rounded-[9px]` blanc ombré).
 
+285. ✅ Revue better-interface (version 1.147.2) : pastille de filtre commune `components/ui/chip.ts` (`chipClass(active)` : choisie = cobalt pâle
+   bordé de cobalt, sinon blanche bordée de gris) sur Activités, Matériel, Budget et Administration → Messages ; les choix d'un formulaire (plein
+   cobalt) et les sélecteurs de vue (rail gris) restent à part. Interrupteur commun `components/ui/Switch.tsx` (bordure et bouton visibles coupé,
+   contour de focus du navigateur) dans Réglages → Notifications, CoachIA et Intervals.icu. `SectionHub` : plus de carte autour d'une rubrique
+   ouverte (en-tête posé sur la page, cartes de la rubrique dessous) ; la Documentation garde son texte dans une carte. Focus visible sur les
+   champs de la connexion et de la recherche d'adresse ; plus de `transition-all`. **Nouveau filtre : `chipClass` ; nouvel interrupteur : `Switch`.**
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

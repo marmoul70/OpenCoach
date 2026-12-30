@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 
 import { useToast } from '../../../components/ui/ToastProvider'
 import { fetchEmailFallback, saveEmailFallback, type EmailFallback } from '../../notifications/notificationPreferencesApi'
+import { Switch } from '../../../components/ui/Switch'
 
 export function EmailFallbackCard() {
   const { toast } = useToast()
@@ -49,16 +50,7 @@ export function EmailFallbackCard() {
           programme de la semaine, veille de course, rappels, documents, réponses de l’admin.
         </p>
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={state.enabled}
-        aria-label="E-mail en secours"
-        onClick={() => void toggle()}
-        className={`relative inline-flex h-[24px] w-[42px] shrink-0 items-center rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--oc-accent)]/20 ${state.enabled ? 'border-[var(--oc-accent)]/30 bg-[var(--oc-accent)]' : 'border-[var(--oc-border)] bg-[var(--oc-surface-muted)]'}`}
-      >
-        <span className={`inline-block h-[16px] w-[16px] rounded-full bg-white shadow transition-transform duration-200 ${state.enabled ? 'translate-x-[22px]' : 'translate-x-[3px]'}`} />
-      </button>
+      <Switch checked={state.enabled} onChange={() => void toggle()} label="E-mail en secours" />
     </section>
   )
 }

@@ -31,6 +31,7 @@ import { SizesCard } from './SizesCard'
 import { ShoeHero } from './ShoeHero'
 import { UsageGroup } from './UsageGroup'
 import { useInventory, type ItemDraft } from './useInventory'
+import { chipClass } from '../../components/ui/chip'
 
 const NEW_TYPE: Record<Usage, ItemDraft['type']> = { shoe: 'shoe', bike: 'bike', watch: 'watch', wear: 'gear', carry: 'gear', strength: 'gear', other: 'gear' }
 
@@ -140,10 +141,10 @@ export function EquipmentPage() {
                 type="button"
                 aria-pressed={usage === key}
                 onClick={() => setUsage(key)}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[14px] font-semibold transition ${usage === key ? 'border-[var(--oc-text)] bg-[var(--oc-text)] text-[var(--oc-surface)]' : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text-secondary)] hover:text-[var(--oc-text)]'}`}
+                className={chipClass(usage === key)}
               >
                 {key === 'all' ? 'Tout' : USAGE_LABELS[key]}
-                <span className={`tabular-nums ${usage === key ? 'opacity-70' : 'text-[var(--oc-muted)]'}`}>{counts[key]}</span>
+                <span className="font-medium tabular-nums text-[var(--oc-muted)]">{counts[key]}</span>
               </button>
             ))}
           </div>

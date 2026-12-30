@@ -21,6 +21,7 @@ import {
   type AdminFeedbackMessage,
 } from '../feedback/feedbackApi'
 import { FILTERS, visibleMessages, type Filter } from './feedbackFilters'
+import { chipClass } from '../../components/ui/chip'
 
 const CARD = 'overflow-hidden rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
 const PRIMARY = 'inline-flex h-11 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -91,11 +92,7 @@ export function FeedbackSection() {
               type="button"
               aria-pressed={filter === item.id}
               onClick={() => setFilter(item.id)}
-              className={`min-h-9 rounded-full border px-3.5 text-[14px] font-semibold transition ${
-                filter === item.id
-                  ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
-                  : 'border-[var(--oc-border)] text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-muted)]'
-              }`}
+              className={chipClass(filter === item.id)}
             >
               {item.label}
             </button>

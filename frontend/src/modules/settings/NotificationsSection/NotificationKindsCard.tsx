@@ -12,6 +12,7 @@ import {
   type NotificationKindPreference,
 } from '../../notifications/notificationPreferencesApi'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
+import { Switch } from '../../../components/ui/Switch'
 
 export function NotificationKindsCard() {
   const { toast } = useToast()
@@ -59,16 +60,7 @@ export function NotificationKindsCard() {
                 </p>
                 <p className="mt-0.5 text-[13px] leading-[18px] text-[var(--oc-muted)]">{kind.description}</p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={kind.enabled}
-                aria-label={kind.label}
-                onClick={() => void toggle(kind.key, !kind.enabled)}
-                className={`relative inline-flex h-[24px] w-[42px] shrink-0 items-center rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--oc-accent)]/20 ${kind.enabled ? 'border-[var(--oc-accent)]/30 bg-[var(--oc-accent)]' : 'border-[var(--oc-border)] bg-[var(--oc-surface-muted)]'}`}
-              >
-                <span className={`inline-block h-[16px] w-[16px] rounded-full bg-white shadow transition-transform duration-200 ${kind.enabled ? 'translate-x-[22px]' : 'translate-x-[3px]'}`} />
-              </button>
+              <Switch checked={kind.enabled} onChange={next => void toggle(kind.key, next)} label={kind.label} />
             </li>
           ))}
         </ul>

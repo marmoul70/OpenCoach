@@ -327,7 +327,9 @@ export function LoginPage({
                 border-[var(--oc-border)]
                 bg-[var(--oc-surface-muted)]
                 px-3
-                focus-within:border-[var(--oc-accent)]/30
+                focus-within:border-[var(--oc-accent)]
+                focus-within:ring-2
+                focus-within:ring-[var(--oc-accent)]/20
                
                
               "
@@ -400,7 +402,9 @@ export function LoginPage({
                 border-[var(--oc-border)]
                 bg-[var(--oc-surface-muted)]
                 px-3
-                focus-within:border-[var(--oc-accent)]/30
+                focus-within:border-[var(--oc-accent)]
+                focus-within:ring-2
+                focus-within:ring-[var(--oc-accent)]/20
                
                
               "

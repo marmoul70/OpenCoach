@@ -196,8 +196,8 @@ export function SectionHub<Id extends string>({
               </aside>
             )}
 
-            <section aria-label={current.label} className={`${CARD} min-w-0`}>
-              <div className="flex items-start gap-3 border-b border-[var(--oc-border)] px-4 py-3.5 sm:px-5">
+            <section aria-label={current.label} className="min-w-0">
+              <div className="mb-3 flex items-start gap-3 px-1 lg:mb-4">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
                   <current.icon className="h-4 w-4" aria-hidden="true" />
                 </div>
@@ -207,7 +207,7 @@ export function SectionHub<Id extends string>({
                   <p className="mt-1 oc-type-secondary">{current.description}</p>
                 </div>
               </div>
-              <div className="settings-hub-content p-3 sm:p-4">{renderSection(current.id)}</div>
+              <div className="settings-hub-content">{renderSection(current.id)}</div>
             </section>
           </div>
         )}

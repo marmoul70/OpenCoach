@@ -74,7 +74,7 @@ export function PlaceSearch({ onGo, onError, value, label = 'Chercher un lieu' }
 
   return (
     <div className="relative flex gap-2">
-      <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3">
+      <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 focus-within:border-[var(--oc-accent)] focus-within:ring-2 focus-within:ring-[var(--oc-accent)]/20">
         <Search className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
         <span className="sr-only">{label}</span>
         <input value={query} autoComplete="off" onChange={event => setQuery(event.target.value)} placeholder="Adresse ou ville" className="min-w-0 flex-1 bg-transparent text-[16px] text-[var(--oc-text)] outline-none" />

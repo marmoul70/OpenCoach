@@ -10,6 +10,7 @@ import { FAMILY_LABELS } from './period'
 import type { SportFamily } from './sport'
 import type { ActivityPageState } from './useActivityPage'
 import { formatSortLabel, type PeriodFilter, type SortOption } from './utils'
+import { chipClass } from '../../../components/ui/chip'
 
 
 const SORTS: SortOption[] = ['recent', 'oldest', 'distance', 'duration', 'elevation']
@@ -47,12 +48,7 @@ export function SportChips({ page }: { page: ActivityPageState }) {
             type="button"
             aria-pressed={active}
             onClick={() => setSport(value)}
-            className={[
-              'oc-tap inline-flex h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-semibold transition-colors',
-              active
-                ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'
-                : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)] hover:border-[var(--oc-border-strong)]',
-            ].join(' ')}
+            className={chipClass(active, 'h-[38px]')}
           >
             {label}{' '}
             <span className="font-medium tabular-nums text-[var(--oc-muted)]">{count}</span>

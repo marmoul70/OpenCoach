@@ -6,6 +6,7 @@ import {
   CircleAlert,
 } from 'lucide-react'
 
+import { Switch } from '../../../components/ui/Switch'
 import {
   useState,
 } from 'react'
@@ -243,80 +244,7 @@ export function ModernToggle({
     (value: boolean) => void
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={
-        checked
-          ? 'Désactiver l’intégration'
-          : 'Activer l’intégration'
-      }
-      onClick={() =>
-        onChange(!checked)
-      }
-      className={[
-        (
-          'relative inline-flex '
-          + 'h-[24px] w-[42px] '
-          + 'shrink-0 items-center '
-          + 'rounded-full border '
-          + 'transition-all duration-200 '
-          + 'focus-visible:outline-none '
-          + 'focus-visible:ring-2 '
-          + 'focus-visible:ring-[var(--oc-accent)]/20'
-        ),
-        checked
-          ? (
-              'border-[var(--oc-accent)]/30 '
-              + 'bg-[var(--oc-accent)] '
-              + 'shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]'
-            )
-          : (
-              'border-[var(--oc-border)] '
-              + 'bg-[var(--oc-surface-muted)] '
-              + ' '
-              + 'dark:bg-[var(--oc-surface-muted)]'
-            ),
-      ].join(' ')}
-    >
-      <span
-        className={[
-          (
-            'absolute left-[3px] '
-            + 'h-[16px] w-[16px] '
-            + 'rounded-full bg-[var(--oc-surface)] '
-            + 'shadow-[0_1px_3px_rgba(15,23,42,0.20)] '
-            + 'transition-transform duration-200'
-          ),
-          checked
-            ? 'translate-x-[18px]'
-            : 'translate-x-0',
-        ].join(' ')}
-      />
-
-      <span
-        aria-hidden="true"
-        className={[
-          (
-            'absolute h-[4px] w-[4px] '
-            + 'rounded-full transition-opacity'
-          ),
-          checked
-            ? (
-                'left-[8px] '
-                + 'bg-white/80 '
-                + 'opacity-100'
-              )
-            : (
-                'right-[8px] '
-                + 'bg-slate-400/50 '
-                + 'opacity-70 '
-                + ''
-              ),
-        ].join(' ')}
-      />
-    </button>
+    <Switch checked={checked} onChange={onChange} label={checked ? 'Désactiver l’intégration' : 'Activer l’intégration'} />
   )
 }
 

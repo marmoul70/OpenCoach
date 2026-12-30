@@ -78,7 +78,7 @@ export function StravaArchiveSection() {
                 aria-valuenow={state.progress.done}
                 aria-label="Avancement de l’import"
               >
-                <div className="h-full bg-[var(--oc-accent)] transition-all" style={{ width: `${percent}%` }} />
+                <div className="h-full bg-[var(--oc-accent)] transition-[width] duration-300 ease-out" style={{ width: `${percent}%` }} />
               </div>
               <p className="text-[13px] text-[var(--oc-muted)]">
                 {state.progress.done} / {total} · {state.progress.created} importée{state.progress.created > 1 ? 's' : ''}

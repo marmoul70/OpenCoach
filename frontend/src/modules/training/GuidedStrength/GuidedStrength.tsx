@@ -16,7 +16,8 @@ import {
   afterRest, buildSteps, completeStep, endsRound, finish, goTo, loadProgress, nextExercise, saveProgress, seriesCount, seriesNumber,
   START, STRENGTH_PACE, tick, WARMUP_PACE, type GuidedPace, type GuidedState,
 } from './guidedSteps'
-import { BODY_BACK, BODY_FRONT, BODY_HEIGHT, BODY_WIDTH, MUSCLE_LABELS, type Region } from './muscleMap'
+import { MuscleBody } from '../../../components/body/MuscleBody'
+import { MUSCLE_LABELS } from './muscleMap'
 import { buildSummary, drawSummaryImage, summaryFileName, type SessionSummary } from './summaryImage'
 import { StrengthFeeling } from './StrengthFeeling'
 import { useCues, useScreenAwake } from './useCues'
@@ -453,24 +454,9 @@ export function ShareSummaryButton({ summary }: { summary: SessionSummary }) {
 
 /** Muscles travaillés, de face et de dos : plus l'orange est vif, plus il a fait de séries. */
 export function MuscleMap({ summary, bare = false }: { summary: Pick<SessionSummary, 'muscles' | 'mainMuscles'>; bare?: boolean }) {
-  const body = (regions: Region[], x: number) => regions.map((region, index) => {
-    const value = region.muscle ? summary.muscles[region.muscle] ?? 0 : 0
-    return (
-      <path
-        key={`${x}-${index}`}
-        d={region.d}
-        transform={`translate(${x} 0)`}
-        fill={value > 0 ? 'var(--oc-figure-hot)' : 'var(--oc-border)'}
-        opacity={value > 0 ? 0.35 + 0.65 * value : 1}
-      />
-    )
-  })
   return (
     <div className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 ${bare ? '' : 'mt-3 border-t border-[var(--oc-border)] pt-3'}`}>
-      <svg viewBox={`0 0 ${2 * BODY_WIDTH + 10} ${BODY_HEIGHT}`} className="h-[132px] w-auto" role="img" aria-label="Muscles travaillés, de face et de dos">
-        {body(BODY_FRONT, 0)}
-        {body(BODY_BACK, BODY_WIDTH + 10)}
-      </svg>
+      <MuscleBody muscles={summary.muscles} className="h-[150px]" />
       <div className="min-w-0">
         <p className="text-[13px] text-[var(--oc-muted)]">Muscles travaillés</p>
         <ul className="mt-1 space-y-0.5">

@@ -2397,6 +2397,13 @@ bash ./scripts/maintenance/shellcheck.sh
    sorties restait grisée (`ActivitySection`, `completed` = faite **et** associée) ; intensité « low » des renfos à la carte inconnue du moteur
    (`/api/coach/today` en 500) : alias `low` → `easy`, renfos créés en `easy`.
 
+294. ✅ Bonhomme des muscles redessiné (version 1.151.3, demande de l'athlète) : composant commun `components/body/MuscleBody.tsx`
+   (face et dos, « Devant / Dos », corps d'un bloc et muscles posés dessus avec un fin espace, jetons `--oc-body-base` et `--oc-body-muscle`,
+   orange `--oc-figure-hot` d'autant plus vif que le muscle a travaillé), utilisé par `MuscleMap` (fin de séance, page d'un renfo, page Renfo)
+   et la fiche d'un exercice ; silhouettes dans `muscleMap.ts` (`BODY_FRONT`, `BODY_BACK`), reprises par l'image à partager. **Tout nouvel
+   écran qui montre les muscles passe par `MuscleBody`.** Bouton « Remonter » plus clair en sombre (`.oc-back-to-top`) ; « Prévu et réalisé »
+   d'une séance sans cardio : FC moyenne et calories au lieu de distance et dénivelé.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

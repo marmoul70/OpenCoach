@@ -2,6 +2,7 @@
 
 import type { ActivityDetailResponse } from '../../../core/activities'
 import type { SessionExecutionDebrief, SessionExecutionMetric } from '../../../core/training/api'
+import { isNonCardioSession } from '../../today/zones'
 import type { TrainingSession } from '../types'
 
 export interface ComparisonRow {
@@ -38,6 +39,12 @@ export function plannedVsActual(
   const seconds = activity?.moving_time_seconds ?? activity?.elapsed_time_seconds
   if (seconds != null) {
     rows.push({ label: 'Durée', planned: session.durationMinutes ? minutes(session.durationMinutes) : '—', actual: minutes(seconds / 60) })
+  }
+  // Renfo, souplesse, yoga… : distance et dénivelé ne veulent rien dire, la FC et les calories, si.
+  if (isNonCardioSession(session)) {
+    if (activity?.average_heart_rate) rows.push({ label: 'FC moyenne', planned: '—', actual: `${Math.round(activity.average_heart_rate)} bpm` })
+    if (activity?.calories) rows.push({ label: 'Calories', planned: '—', actual: `${Math.round(activity.calories)} kcal` })
+    return rows
   }
   if (activity?.distance_m) {
     rows.push({ label: 'Distance', planned: session.distanceKm !== undefined ? `${number(session.distanceKm)} km` : '—', actual: `${number(activity.distance_m / 1000)} km` })

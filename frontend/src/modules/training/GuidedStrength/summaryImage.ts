@@ -138,7 +138,10 @@ export async function drawSummaryImage(summary: SessionSummary): Promise<Blob> {
     context.scale(scale, scale)
     for (const region of regions) {
       const value = region.muscle ? summary.muscles[region.muscle] ?? 0 : 0
-      context.fillStyle = value > 0 ? `rgba(240,101,43,${(0.35 + 0.65 * value).toFixed(2)})` : 'rgba(169,188,255,0.16)'
+      // Mêmes teintes que `MuscleBody`, sur fond nuit : corps, muscle au repos, muscle qui a travaillé.
+      context.fillStyle = value > 0
+        ? `rgba(255,138,76,${(0.45 + 0.55 * value).toFixed(2)})`
+        : region.muscle ? 'rgba(169,188,255,0.24)' : 'rgba(169,188,255,0.11)'
       context.fill(new Path2D(region.d))
     }
     context.restore()

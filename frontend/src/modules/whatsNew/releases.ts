@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.151.3',
+    date: '2026-12-30',
+    title: 'Le bonhomme des muscles redessiné',
+    items: [
+      'Plus détaillé et plus lisible, de face et de dos, partout où il s’affiche : fin de séance, page d’un renfo, page Renfo et fiche d’un exercice.',
+      'Le bouton pour remonter ressort mieux en mode nuit, et un renfo fait montre la FC moyenne et les calories au lieu de la distance.',
+    ],
+  },
+  {
     version: '1.151.1',
     date: '2026-12-30',
     title: 'Petites retouches',

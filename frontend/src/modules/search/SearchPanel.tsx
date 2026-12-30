@@ -143,7 +143,7 @@ export function SearchPanel({ open, onClose, isAdmin }: { open: boolean, onClose
   }
 
   return (
-    <SidePanel placement="right" open={open} onClose={onClose} title="Rechercher" eyebrow="Partout" fitTo={keyboard} focusesItself>
+    <SidePanel tall open={open} onClose={onClose} title="Rechercher" eyebrow="Partout" fitTo={keyboard} focusesItself>
       <div className="space-y-4">
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--oc-muted)]" aria-hidden />

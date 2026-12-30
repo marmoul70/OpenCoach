@@ -122,3 +122,15 @@ def test_route():
     finally:
         app.dependency_overrides.clear()
     engine.dispose()
+
+
+def test_mots_de_sport_comme_les_pastilles_d_activites():
+    from opencoach.services.global_search import sport_words
+
+    # « hybride » contient « ride » : la famille renfo passe avant le vélo.
+    assert "vélo" not in sport_words("Entraînement hybride")
+    assert "renforcement" in sport_words("Entraînement hybride")
+    assert "renforcement" in sport_words("Cardio extérieur")
+    assert "vélo" in sport_words("VTT")
+    assert "natation" in sport_words("Paddle")
+    assert sport_words("TrailRun").startswith("trail")

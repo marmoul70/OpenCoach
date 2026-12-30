@@ -5,7 +5,7 @@ import { useWatchLinks } from '../../core/integrations/watchLinks'
 import { BestEffortsCard } from '../widgets/BestEffortsCard'
 import { CorosRecordsCard } from './CorosRecords/CorosRecordsCard'
 import { PredictionsCard } from './Predictions/PredictionsCard'
-import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
+import { segmentClass, segmentRailFill } from '../../components/ui/segmented'
 
 /**
  * « Tes temps » : trois cartes proches (meilleurs temps d'OpenCoach, records et
@@ -46,14 +46,14 @@ export function TimesGroup({ refreshKey = 0 }: { refreshKey?: number }) {
     <section aria-label="Tes temps" className="oc-times">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes temps</h2>
-        {views.length > 1 && <div role="group" aria-label="Quels temps" className={`flex gap-1 ${SEGMENT_RAIL}`}>
+        {views.length > 1 && <div role="group" aria-label="Quels temps" {...segmentRailFill(views.length, true)}>
           {views.map(item => (
             <button
               key={item.key}
               type="button"
               onClick={() => choose(item.key)}
               aria-pressed={view === item.key}
-              className={segmentClass(view === item.key)}
+              className={segmentClass(view === item.key, 'sm:px-3.5', true)}
             >
               {item.label}
             </button>

@@ -2,7 +2,7 @@
 
 import { pathForPage } from '../../app/routes'
 import { ACCOUNT_LINKS, GROUPS, HELP_LINK, TABS } from '../../components/navigation/menu'
-import { normalize } from '../activities/ActivityPage/search'
+import { normalize } from './normalize'
 import { HELP_TOPICS } from '../help/content'
 import type { SearchCategory, SearchHit } from './searchApi'
 

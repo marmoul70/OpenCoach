@@ -60,8 +60,9 @@ bash ./scripts/maintenance/shellcheck.sh
 - Langue : code et commentaires en français, comme l'existant.
 - Interface : **pas de contenu qui se déplie dans la page (dropdown, accordéon, « voir plus »)**. Le détail s'ouvre dans un panneau latéral
   (`DetailRow` = ligne à toucher + panneau, `PagePanel` = panneau seul, `components/ui/DetailPanel.tsx`), formulaires d'ajout et de modification
-  compris (demande de l'athlète, 2026-12-13). `SidePanel` (`placement="auto"` par défaut) : volet qui monte du bas sous 1 024 px, panneau latéral
-  sur PC (demande de l'athlète, 2026-12-30) ; `right` = plein écran sur téléphone (CoachIA, recherche), `bottom` = menu « Plus ». Restent dans la page : « Voir plus » du fil des sorties (suite de la liste), champs `<select>` natifs, et le menu d'actions
+  compris (demande de l'athlète, 2026-12-13). `SidePanel` (`placement="auto"` par défaut) : **sur téléphone, tout panneau monte du bas, sans exception**
+  (CoachIA et recherche compris, `tall` = pleine hauteur), panneau latéral sur PC seulement (demandes de l'athlète, 2026-12-30) ; ne jamais
+  forcer `right` ; `bottom` = menu « Plus ». Restent dans la page : « Voir plus » du fil des sorties (suite de la liste), champs `<select>` natifs, et le menu d'actions
   « Options » (`components/ui/ActionMenu.tsx`, demande de l'athlète du 2026-12-15) : des actions seulement, jamais de contenu ; et les groupes
   du menu latéral PC (`components/navigation/AppNavigation.tsx`, demande de l'athlète du 2026-12-27) : Préparer, Suivre et Gérer s'ouvrent au clic,
   un seul à la fois (celui de la page en cours ouvert d'office), bulle de ses pages au clic quand le menu est replié : de la navigation, jamais de contenu.
@@ -2430,6 +2431,15 @@ bash ./scripts/maintenance/shellcheck.sh
    section « Renfo » du site). Séance sans course : une seule carte « Ton matériel », montre de la sortie rappelée dedans (`watch` de
    `SessionGearCard`), plus de « Matériel utilisé » ni de chaussures. Forme du jour : « Récupération de ta montre » quand la mesure vient
    d'Intervals.icu (`RecoveryReading.source`, passé jusqu'à `_evaluate_coros_recovery`), « COROS » seulement pour une COROS.
+
+296. ✅ Pages plus courtes sur téléphone (version 1.153.0, demandes de l'athlète). Recherche et CoachIA en volet du bas sur téléphone
+   (`SidePanel` `tall` : hauteur fixe, raccourcie au-dessus du clavier ; panneau latéral sur PC). Activités : plus de recherche dans la page
+   (loupe, champ, « Chercher partout » et `ActivityPage/search.ts` retirés), tout passe par la recherche générale, dont les mots de sport
+   suivent les familles des pastilles (`_SPORT_WORDS` de `services/global_search.py`, première famille trouvée : « Entraînement hybride »
+   n'est plus du vélo) ; `normalize` déplacé dans `modules/search/normalize.ts`. Onglets sur toute la largeur (`segmentRailFill`,
+   `segmentClass(…, fill)` de `components/ui/segmented.ts`) : « Tes temps » (Progression), Courses « À venir / Passées », Rappels
+   « À venir / Passés » (dès qu'il y a un passé), Renfo « Cette semaine / Historique / Mes séances » (téléphone seulement, tout affiché sur
+   PC). **Pas systématique** (demande de l'athlète) : un onglet seulement quand il raccourcit vraiment une page longue.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

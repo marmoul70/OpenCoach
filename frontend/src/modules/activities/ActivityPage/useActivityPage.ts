@@ -34,7 +34,6 @@ import {
   compareActivities,
 } from './utils'
 
-import { matchesSearch } from './search'
 
 import {
   activityDate,
@@ -87,11 +86,6 @@ export function useActivityPage() {
   ] = useState<string | null>(
     null,
   )
-
-  const [
-    search,
-    setSearch,
-  ] = useState('')
 
   const [
     period,
@@ -313,9 +307,8 @@ export function useActivityPage() {
   }, [loadedActivities, period])
 
   const matches = useCallback((activity: ActivitySummary) => {
-    return (sport === 'all' || sportFamily(activity.sport_type) === sport)
-      && matchesSearch(activity, search)
-  }, [search, sport])
+    return sport === 'all' || sportFamily(activity.sport_type) === sport
+  }, [sport])
 
   const sportCounts = useMemo(() => familyCounts(activities, sport), [activities, sport])
 
@@ -371,14 +364,12 @@ export function useActivityPage() {
 
 
   const filtersAreActive = (
-    search.trim() !== ''
-    || sport !== 'all'
+    sport !== 'all'
     || sort !== 'recent'
   )
 
 
   function resetFilters() {
-    setSearch('')
     setSport('all')
     setSort('recent')
   }
@@ -389,8 +380,6 @@ export function useActivityPage() {
     // Une période plus longue est en cours de chargement : la liste reste affichée.
     refreshing: loadedSince !== undefined && fetchSince !== loadedSince,
     error,
-    search,
-    setSearch,
     period,
     setPeriod,
     sport,

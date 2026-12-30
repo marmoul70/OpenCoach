@@ -34,7 +34,8 @@ export const RACE_TOPICS: HelpTopic[] = [
       ['La carte du haut', 'Ta prochaine course : jours restants, distance, dénivelé, objectif et vrai profil si tu as importé son GPX. Touche-la pour ouvrir sa page.'],
       ['Ta saison', 'Tes courses sur une ligne qui monte jusqu’à ton objectif principal.'],
       ['Ensuite', 'Les courses suivantes, dans l’ordre. L’objectif principal est entouré en bleu.'],
-      ['Courses passées', 'Tes résultats. « À compléter » : la course est passée, il reste à noter ton résultat.'],
+      ['À venir et Passées', 'Deux onglets en haut de la page : « À venir » (prochaine course, ta saison, ensuite) et « Passées ».'],
+      ['Courses passées', 'Dans l’onglet « Passées » : tes résultats. « À compléter » : la course est passée, il reste à noter ton résultat.'],
     ],
     tips: [
       'Même pour un trail, chaque semaine de travail à deux séances de qualité contient du seuil en courant, sur terrain roulant. L’autre séance travaille la montée ou la descente.',

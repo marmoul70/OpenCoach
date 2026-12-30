@@ -196,7 +196,7 @@ export const GEAR_TOPICS: HelpTopic[] = [
     ],
     see: [
       ['À venir', 'Tes rappels du plus proche au plus lointain, avec le temps qu’il reste. Touche une ligne pour la modifier ou la supprimer.'],
-      ['Déjà passés', 'Ceux dont la notification est partie, pendant trois mois.'],
+      ['Passés', 'Dans leur onglet, dès qu’il y en a : ceux dont la notification est partie, pendant trois mois.'],
     ],
     settings: [
       ['Notification « Mes rappels »', 'Dans Réglages → Notifications. Coupée, le rappel ne s’affiche ni sur tes appareils ni dans le centre de notifications.'],

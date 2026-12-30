@@ -219,7 +219,7 @@ export function CoachIaPanel({ open, onClose, status, ask = null }: {
   const quota = limitsLabel(limits)
 
   return (
-    <SidePanel placement="right" open={open} onClose={onClose} title="CoachIA" eyebrow="Discussion" fitTo={keyboard}>
+    <SidePanel tall open={open} onClose={onClose} title="CoachIA" eyebrow="Discussion" fitTo={keyboard}>
       {!status.configured ? (
         <SetupInvite onOpenSettings={() => { onClose(); openSettings() }} />
       ) : (

@@ -32,9 +32,12 @@ describe('page Rappels', () => {
     stubFetch([upcoming, past])
     render(<ToastProvider><RemindersPage /></ToastProvider>)
     expect(await screen.findByText('Inscriptions : Trail des crêtes')).toBeTruthy()
+    expect(screen.getAllByText('Trail des crêtes').length).toBeGreaterThan(0)
+    // Les passés sont dans leur onglet.
+    expect(screen.queryByText('Commander des gels')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /^Passés/ }))
     expect(screen.getByText('Déjà passés')).toBeTruthy()
     expect(screen.getByText('Commander des gels')).toBeTruthy()
-    expect(screen.getAllByText('Trail des crêtes').length).toBeGreaterThan(0)
   })
 
   it('ouvre le formulaire déjà rempli depuis une course, puis enregistre', async () => {

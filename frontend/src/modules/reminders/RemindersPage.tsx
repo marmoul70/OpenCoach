@@ -8,6 +8,7 @@ import { BellRing, Flag, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
+import { segmentClass, segmentRailFill } from '../../components/ui/segmented'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
 import { useRaces } from '../races/raceStore'
@@ -136,8 +137,11 @@ export function RemindersPage() {
     }
   }
 
+  // Les rappels passés s'accumulent : à part, dans leur onglet.
+  const [view, setView] = useState<'upcoming' | 'past'>('upcoming')
   const upcoming = (reminders ?? []).filter(item => !item.sent)
   const past = (reminders ?? []).filter(item => item.sent)
+  const showPast = view === 'past' && past.length > 0
 
   return (
     <main className="mx-auto w-full max-w-[860px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
@@ -157,7 +161,16 @@ export function RemindersPage() {
       <div className="mt-4 space-y-3.5 lg:mt-5">
         {!reminders && !loadError && <SkeletonList rows={4} />}
         {loadError && <p role="alert" className={`${CARD} p-4 text-[14px] text-[var(--oc-text-secondary)]`}>{loadError}</p>}
-        {reminders && (
+        {reminders && past.length > 0 && (
+          <div role="group" aria-label="Quels rappels" {...segmentRailFill(2, true)}>
+            {([['upcoming', 'À venir', upcoming.length], ['past', 'Passés', past.length]] as const).map(([key, label, count]) => (
+              <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)} className={segmentClass(view === key, 'sm:px-5', true)}>
+                {label}{count > 0 && <span className="ml-1.5 tabular-nums text-[var(--oc-muted)]">{count}</span>}
+              </button>
+            ))}
+          </div>
+        )}
+        {reminders && !showPast && (
           <section className={`${CARD} p-3 sm:p-4`}>
             <h2 className="px-2 pb-1 text-[17px] font-bold text-[var(--oc-text)]">À venir</h2>
             {upcoming.length ? (
@@ -174,7 +187,7 @@ export function RemindersPage() {
             )}
           </section>
         )}
-        {past.length > 0 && (
+        {showPast && (
           <section className={`${CARD} p-3 sm:p-4`}>
             <h2 className="px-2 pb-1 text-[17px] font-bold text-[var(--oc-text)]">Déjà passés</h2>
             <ul className="grid grid-cols-[minmax(0,1fr)]">

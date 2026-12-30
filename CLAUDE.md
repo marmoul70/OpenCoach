@@ -2414,6 +2414,12 @@ bash ./scripts/maintenance/shellcheck.sh
    (`decisionHeadline`, `decisionSummary` de la page du coach : jamais deux textes différents), pastilles forme du jour et mesures hors
    de leur plage (orange `OUT_TILE`), carte entière cliquable vers le coach, plus de lien « Analyse complète » ni de lignes du briefing
    (`coachWordLines` supprimé).
+   1.152.1 (audit du 2026-12-30) : 148 routes de lecture sur copie (aucune 500, toutes < 0,15 s à chaud), fichier principal 420 Ko
+   (130 Ko compressé). Code mort retiré : `physiology/heart_rate_zones.py` (jamais importé) et `secondReading` (écran) ; le reste
+   signalé sert aux tests ou aux scripts. Alertes B023 de ruff : faux positifs déjà connus. Harmonisation : derniers « Chargement… » écrits
+   en clair passés à `LoadingLines` (liste des notifications, panneau Budget), boutons ronds de l'en-tête et du panneau à 0,96 à l'appui,
+   accent des cartes nuit en jeton (`--oc-night-accent`) au lieu de `#a9bcff`. Couleurs en dur restantes = couleurs de données (chaleur,
+   traces OSM, soleil, trophée), voulues.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

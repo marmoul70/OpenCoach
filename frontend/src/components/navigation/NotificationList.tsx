@@ -4,6 +4,7 @@
  * Le compteur des non lues est porté par l'avatar (AppNavigation).
  */
 
+import { LoadingLines } from '../feedback/Skeletons'
 import { Inbox } from 'lucide-react'
 
 import {
@@ -46,9 +47,7 @@ export function NotificationList({
 
       <div className="max-h-[42vh] divide-y divide-[var(--oc-border)] overflow-y-auto rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]">
         {!loaded ? (
-          <p className="px-4 py-6 text-center text-[14px] text-[var(--oc-muted)]">
-            Chargement…
-          </p>
+          <LoadingLines className="px-4 py-5" />
         ) : items.length === 0 ? (
           <div className="flex flex-col items-center px-4 py-6 text-center">
             <Inbox className="h-6 w-6 text-[var(--oc-muted-soft)]" aria-hidden="true" />

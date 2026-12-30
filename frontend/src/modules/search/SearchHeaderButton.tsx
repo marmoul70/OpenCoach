@@ -11,7 +11,7 @@ export function SearchHeaderButton() {
       onClick={openSearch}
       aria-label="Rechercher partout"
       aria-haspopup="dialog"
-      className="flex size-10 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)] transition active:scale-95"
+      className="flex size-10 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)] transition active:scale-[0.96]"
     >
       <Search className="h-5 w-5" aria-hidden="true" />
     </button>

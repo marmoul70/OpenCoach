@@ -116,7 +116,7 @@ function ServerCard({ health }: { health: ServerHealth | null }) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] text-[#c3cce4]">Le serveur</p>
+          <p className="text-[13px] text-[var(--oc-night-text-3)]">Le serveur</p>
           {health ? (
             <p className="mt-1 flex items-center gap-2 text-[22px] font-extrabold leading-tight tracking-[-0.02em]">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: HEADLINE_DOT[health.status] }} aria-hidden="true" />
@@ -126,7 +126,7 @@ function ServerCard({ health }: { health: ServerHealth | null }) {
             <p className="mt-1 text-[18px] font-bold">Lecture en cours…</p>
           )}
           {health && (
-            <p className="mt-1 text-[13px] text-[#c3cce4]">
+            <p className="mt-1 text-[13px] text-[var(--oc-night-text-3)]">
               {health.version ? `Version ${health.version} · ` : ''}en service depuis {health.server_uptime}
             </p>
           )}
@@ -147,7 +147,7 @@ function ServerCard({ health }: { health: ServerHealth | null }) {
             return (
               <div key={gauge.id}>
                 <div className="flex items-baseline justify-between gap-2 text-[13px]">
-                  <span className="text-[#c3cce4]">{gauge.label}</span>
+                  <span className="text-[var(--oc-night-text-3)]">{gauge.label}</span>
                   <span className="font-semibold tabular-nums">{Math.round(gauge.percent)} %</span>
                 </div>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15" aria-hidden="true">

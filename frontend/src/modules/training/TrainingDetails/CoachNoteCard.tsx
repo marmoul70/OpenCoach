@@ -21,19 +21,19 @@ export function CoachNoteCard({ note }: { note: CoachNote }) {
     <div className="space-y-3">
       <div className="oc-coach-note-night oc-night-glow rounded-[14px] bg-[var(--oc-nav-bg)] p-4 text-white ring-1 ring-white/5">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[13px] font-semibold tracking-wide text-[#a9b6d6]">DÉBRIEF DU COACH</p>
+          <p className="text-[13px] font-semibold tracking-wide text-[var(--oc-night-text-4)]">DÉBRIEF DU COACH</p>
           <span
             className={`shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
               note.status === 'success'
-                ? 'bg-[rgba(169,188,255,0.18)] text-[#c9d4ff]'
-                : 'bg-[rgba(255,170,90,0.18)] text-[#ffc58f]'
+                ? 'bg-[rgba(169,188,255,0.18)] text-[var(--oc-night-accent-soft)]'
+                : 'bg-[rgba(255,170,90,0.18)] text-[var(--oc-night-warm)]'
             }`}
           >
             {STATUS[note.status] ?? 'Séance faite'}
           </span>
         </div>
         <p className="mt-2 break-words text-[17px] font-bold leading-snug">{note.headline}</p>
-        {note.summary && <p className="mt-1 text-[14px] leading-5 text-[#d5dcef]">{note.summary}</p>}
+        {note.summary && <p className="mt-1 text-[14px] leading-5 text-[var(--oc-night-text-2)]">{note.summary}</p>}
       </div>
 
       {(note.form || note.race) && (

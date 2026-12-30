@@ -26,7 +26,7 @@ function EditButton({ onClick, label, night = false }: { onClick: () => void, la
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition ${night ? 'bg-white/10 text-[#dfe5f3] hover:bg-white/15' : 'border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-accent)] hover:border-[var(--oc-accent)]'}`}
+      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition ${night ? 'bg-white/10 text-[var(--oc-night-text-2)] hover:bg-white/15' : 'border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-accent)] hover:border-[var(--oc-accent)]'}`}
     >
       <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Modifier
     </button>
@@ -69,27 +69,27 @@ function MarkersHero({ profile, onEdit }: { profile: AthleteProfile, onEdit: () 
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] text-[#c3cce4]">Ta VMA</p>
+          <p className="text-[13px] text-[var(--oc-night-text-3)]">Ta VMA</p>
           <p className="text-[46px] font-extrabold leading-none tracking-[-0.05em] tabular-nums lg:text-[56px]">
             {physiology.vma ? physiology.vma.toLocaleString('fr-FR') : '—'}
-            <span className="ml-1.5 text-[18px] font-semibold tracking-normal text-[#c3cce4]">km/h</span>
+            <span className="ml-1.5 text-[18px] font-semibold tracking-normal text-[var(--oc-night-text-3)]">km/h</span>
           </p>
-          <p className="mt-1.5 text-[13px] text-[#a9b6d6]">{physiology.vma ? 'Elle règle toutes tes allures de travail.' : 'Renseigne-la : le coach en déduit tes allures.'}</p>
+          <p className="mt-1.5 text-[13px] text-[var(--oc-night-text-4)]">{physiology.vma ? 'Elle règle toutes tes allures de travail.' : 'Renseigne-la : le coach en déduit tes allures.'}</p>
         </div>
         <EditButton onClick={onEdit} label="Modifier tes repères" night />
       </div>
 
       {paces.length > 0 && (
         <>
-          <p className="mt-5 text-[13px] text-[#c3cce4]">Tes allures de travail</p>
+          <p className="mt-5 text-[13px] text-[var(--oc-night-text-3)]">Tes allures de travail</p>
           <dl className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-4">
             {paces.map(pace => (
               <div key={pace.label} className="min-w-0 rounded-[12px] border border-white/10 bg-white/[0.07] px-3 py-2.5">
-                <dt className="text-[13px] text-[#a9b6d6]">{pace.label}</dt>
+                <dt className="text-[13px] text-[var(--oc-night-text-4)]">{pace.label}</dt>
                 <dd className="text-[19px] font-extrabold tracking-[-0.03em] tabular-nums">
-                  {pace.pace}<span className="ml-0.5 text-[13px] font-semibold tracking-normal text-[#c3cce4]">/km</span>
+                  {pace.pace}<span className="ml-0.5 text-[13px] font-semibold tracking-normal text-[var(--oc-night-text-3)]">/km</span>
                 </dd>
-                <dd className="text-[13px] text-[#a9b6d6]">{pace.note}</dd>
+                <dd className="text-[13px] text-[var(--oc-night-text-4)]">{pace.note}</dd>
               </div>
             ))}
           </dl>
@@ -99,7 +99,7 @@ function MarkersHero({ profile, onEdit }: { profile: AthleteProfile, onEdit: () 
       <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
         {line.filter(([, value]) => value).map(([label, value]) => (
           <div key={label} className="flex gap-1">
-            <dt className="text-[#a9b6d6]">{label}</dt>
+            <dt className="text-[var(--oc-night-text-4)]">{label}</dt>
             <dd className="font-bold">{value}</dd>
           </div>
         ))}

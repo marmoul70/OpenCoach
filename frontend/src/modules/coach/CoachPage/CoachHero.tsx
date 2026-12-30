@@ -22,15 +22,15 @@ function shortDay(value: string): string {
 function SessionTile({ kicker, title, detail, done, onOpen }: { kicker: string, title: string, detail: string, done?: boolean, onOpen?: () => void }) {
   const inner = (
     <>
-      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[rgba(169,188,255,0.18)] text-[#a9bcff]">
+      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[rgba(169,188,255,0.18)] text-[var(--oc-night-accent)]">
         {onOpen ? <Footprints className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] text-[#a9b6d6]">{kicker}</span>
+        <span className="block text-[13px] text-[var(--oc-night-text-4)]">{kicker}</span>
         <span className={`block break-words text-[16px] font-bold leading-snug ${done ? 'line-through decoration-white/50 opacity-70' : ''}`}>{title}</span>
-        <span className="block text-[13px] text-[#c3cce4]">{detail}</span>
+        <span className="block text-[13px] text-[var(--oc-night-text-3)]">{detail}</span>
       </span>
-      {onOpen && <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#a9bcff]" aria-hidden="true" />}
+      {onOpen && <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[var(--oc-night-accent)]" aria-hidden="true" />}
     </>
   )
   const style = 'flex w-full items-center gap-3 rounded-[14px] border border-white/[0.12] bg-white/[0.08] p-3 text-left text-white'
@@ -67,9 +67,9 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
         className="oc-night-glow grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-6 lg:px-7 lg:py-6"
       >
         <div className="min-w-0">
-          <p className="text-[13px] text-[#c3cce4]">Décision du jour</p>
+          <p className="text-[13px] text-[var(--oc-night-text-3)]">Décision du jour</p>
           <h2 className="mt-1.5 text-[27px] font-extrabold leading-[1.1] tracking-[-0.04em] lg:text-[34px]">{headline}.</h2>
-          <p className="mt-2 max-w-[560px] text-[15px] leading-[1.5] text-[#c3cce4]">{decisionSummary(state, readiness.score, signals)}</p>
+          <p className="mt-2 max-w-[560px] text-[15px] leading-[1.5] text-[var(--oc-night-text-3)]">{decisionSummary(state, readiness.score, signals)}</p>
           <div className="mt-4 space-y-2">
             {session ? (
               <SessionTile
@@ -94,7 +94,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
             ))}
           </div>
           {todayItem && session?.status === 'planned' && todayItem.decision.action !== 'caution' && (
-            <p className="mt-3 text-[14px] text-[#c3cce4]">{todayItem.decision.reason}</p>
+            <p className="mt-3 text-[14px] text-[var(--oc-night-text-3)]">{todayItem.decision.reason}</p>
           )}
         </div>
         <div className="flex items-center gap-4 border-t border-white/[0.12] pt-4 lg:flex-col lg:justify-center lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0 lg:text-center">
@@ -105,15 +105,15 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
             <span className="text-[34px] font-extrabold leading-none tabular-nums tracking-[-0.04em]">{score}</span><span className="mt-0.5 text-[15px] font-semibold text-white/70">%</span>
           </RingGauge>
           <div>
-            <p className="text-[13px] text-[#a9b6d6]">Forme du jour</p>
+            <p className="text-[13px] text-[var(--oc-night-text-4)]">Forme du jour</p>
             <p className="text-[18px] font-bold leading-[1.25]" style={{ color: RING[tone] }}>{readinessLabel(readiness.level)}</p>
-            <p className="text-[13px] text-[#a9b6d6]">
+            <p className="text-[13px] text-[var(--oc-night-text-4)]">
               {stale ? `mesures du ${shortDay(readiness.sourceDate)}` : 'mesures du jour'}
             </p>
           </div>
         </div>
         {stale && (
-          <p className="text-[13px] leading-[1.5] text-[#a9b6d6] lg:col-span-2">
+          <p className="text-[13px] leading-[1.5] text-[var(--oc-night-text-4)] lg:col-span-2">
             Les mesures du jour ne sont pas encore arrivées : le coach s’appuie sur celles du {shortDay(readiness.sourceDate)} et sur ton entraînement récent.
           </p>
         )}

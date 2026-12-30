@@ -44,7 +44,7 @@ function EditButton({ onClick, label, text = 'Modifier', night = false, compact 
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition ${night ? 'bg-white/10 text-[#dfe5f3] hover:bg-white/15' : 'border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-accent)] hover:border-[var(--oc-accent)]'}`}
+      className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition ${night ? 'bg-white/10 text-[var(--oc-night-text-2)] hover:bg-white/15' : 'border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-accent)] hover:border-[var(--oc-accent)]'}`}
     >
       <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> <span className={compact ? 'max-sm:sr-only' : ''}>{text}</span>
     </button>
@@ -77,8 +77,8 @@ function BirthdayLine({ birthDate, firstName, notified }: { birthDate: string, f
   const next = nextBirthday(birthDate, new Date())
   if (!next) {
     return (
-      <p className="mt-4 flex items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.07] px-3.5 py-3 text-[14px] text-[#d8deee]">
-        <Cake className="h-5 w-5 shrink-0 text-[#c3cce4]" aria-hidden="true" />
+      <p className="mt-4 flex items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.07] px-3.5 py-3 text-[14px] text-[var(--oc-night-text-2)]">
+        <Cake className="h-5 w-5 shrink-0 text-[var(--oc-night-text-3)]" aria-hidden="true" />
         Ajoute ta date de naissance : OpenCoach te souhaitera ton anniversaire.
       </p>
     )
@@ -86,21 +86,21 @@ function BirthdayLine({ birthDate, firstName, notified }: { birthDate: string, f
   if (next.days === 0) {
     return (
       <div className="mt-4 flex items-center gap-3 rounded-[14px] border border-[rgba(255,190,120,0.35)] bg-[linear-gradient(90deg,rgba(255,176,92,0.22),rgba(255,255,255,0.06))] px-3.5 py-3">
-        <Cake className="h-6 w-6 shrink-0 text-[#ffc27a]" aria-hidden="true" />
+        <Cake className="h-6 w-6 shrink-0 text-[var(--oc-night-warm)]" aria-hidden="true" />
         <div className="min-w-0">
           <p className="text-[16px] font-extrabold">Joyeux anniversaire{firstName.trim() ? ` ${firstName.trim()}` : ''} !</p>
-          <p className="text-[13px] text-[#d8deee]">{next.age} ans aujourd’hui. Une belle sortie pour fêter ça ?</p>
+          <p className="text-[13px] text-[var(--oc-night-text-2)]">{next.age} ans aujourd’hui. Une belle sortie pour fêter ça ?</p>
         </div>
       </div>
     )
   }
   return (
     <div className="mt-4 flex items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.07] px-3.5 py-3">
-      <Cake className="h-5 w-5 shrink-0 text-[#c3cce4]" aria-hidden="true" />
-      <p className="min-w-0 flex-1 text-[14px] text-[#d8deee]">
+      <Cake className="h-5 w-5 shrink-0 text-[var(--oc-night-text-3)]" aria-hidden="true" />
+      <p className="min-w-0 flex-1 text-[14px] text-[var(--oc-night-text-2)]">
         {next.days === 1 ? 'Ton anniversaire, c’est demain' : <>Ton anniversaire dans <b className="text-white">{next.days} jours</b></>}, le {formatDay(next.date, false)}
       </p>
-      {notified !== null && <span className="shrink-0 text-[13px] text-[#a9b6d6]">{notified ? 'notif. activée' : 'notif. coupée'}</span>}
+      {notified !== null && <span className="shrink-0 text-[13px] text-[var(--oc-night-text-4)]">{notified ? 'notif. activée' : 'notif. coupée'}</span>}
     </div>
   )
 }
@@ -181,7 +181,7 @@ export function PersonalProfile() {
           <Avatar firstName={identity.firstName} lastName={identity.lastName} avatar={identity.avatar} size={68} />
           <div className="min-w-0 flex-1">
             <p className="text-[24px] font-extrabold [overflow-wrap:break-word] leading-[1.1] tracking-[-0.035em] lg:text-[30px]">{fullName(identity.firstName, identity.lastName)}</p>
-            {subtitle && <p className="mt-1 text-[14px] text-[#c3cce4]">{subtitle}</p>}
+            {subtitle && <p className="mt-1 text-[14px] text-[var(--oc-night-text-3)]">{subtitle}</p>}
           </div>
           <span className="self-start"><EditButton onClick={() => setPanel('identity')} label="Modifier ton identité et ta photo" night compact /></span>
         </div>
@@ -190,7 +190,7 @@ export function PersonalProfile() {
           <dl className="mt-3 grid grid-cols-3 gap-2">
             {figures.map(([label, value]) => (
               <div key={label} className="min-w-0 rounded-[12px] border border-white/10 bg-white/[0.07] px-3 py-2.5">
-                <dt className="text-[13px] text-[#a9b6d6]">{label}</dt>
+                <dt className="text-[13px] text-[var(--oc-night-text-4)]">{label}</dt>
                 <dd className="text-[18px] font-extrabold tracking-[-0.03em] tabular-nums lg:text-[20px]">{value}</dd>
               </div>
             ))}
@@ -245,7 +245,7 @@ export function PersonalProfile() {
                 icon={MonitorSmartphone}
                 label="Appareils connectés"
                 value="Tous tes appareils"
-                action={<button type="button" onClick={() => setConfirmLogout(true)} className="oc-tap shrink-0 text-[13px] font-semibold text-[#c2570c] hover:underline">Déconnecter</button>}
+                action={<button type="button" onClick={() => setConfirmLogout(true)} className="oc-tap shrink-0 text-[13px] font-semibold text-[var(--oc-warning)] hover:underline">Déconnecter</button>}
               />
             </div>
           </section>
@@ -264,7 +264,7 @@ export function PersonalProfile() {
                 icon={Trash2}
                 label="Ton compte et toutes tes données"
                 value="Tout effacer"
-                action={<button type="button" onClick={() => setPanel('delete')} className="oc-tap shrink-0 text-[13px] font-semibold text-[#c2570c] hover:underline">Supprimer</button>}
+                action={<button type="button" onClick={() => setPanel('delete')} className="oc-tap shrink-0 text-[13px] font-semibold text-[var(--oc-danger)] hover:underline">Supprimer</button>}
               />
             </div>
             <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Tes données t’appartiennent : tu peux les emporter ou tout effacer, sans rien demander à personne.</p>

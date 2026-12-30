@@ -23,7 +23,7 @@ function Rating({ label, icon: Icon, tint, ink, kind, value, disabled, onChange 
 }) {
   return (
     <div role="group" aria-label={label} className="mt-4">
-      <div className="mb-1.5 flex items-center justify-between gap-3 text-[13px] text-[#c3cce4]">
+      <div className="mb-1.5 flex items-center justify-between gap-3 text-[13px] text-[var(--oc-night-text-3)]">
         <span className="flex items-center gap-1.5"><Icon className="h-3.5 w-3.5" style={{ color: tint, fill: tint }} aria-hidden="true" />{label}</span>
         <span aria-live="polite" className="font-semibold text-white">{value == null ? 'À noter' : ratingLabel(kind, value)}</span>
       </div>
@@ -76,9 +76,9 @@ export function FeelingHero({ checkin, comparison, saving, onEnergy, onWellness,
       <div className="flex items-center gap-4">
         <MoodFace score={mood?.score ?? 3} tone={!mood ? 'empty' : mood.watch ? 'watch' : 'good'} className="h-[72px] w-[72px] lg:h-[84px] lg:w-[84px]" />
         <div className="min-w-0">
-          <p className="text-[13px] text-[#c3cce4]">{checkin ? 'Aujourd’hui' : 'Pas encore noté'}</p>
+          <p className="text-[13px] text-[var(--oc-night-text-3)]">{checkin ? 'Aujourd’hui' : 'Pas encore noté'}</p>
           <h2 className="mt-0.5 text-[26px] font-extrabold leading-[1.1] tracking-[-0.04em] lg:text-[30px]">{moodTitle(checkin)}</h2>
-          <p className="mt-1 text-[14px] leading-snug text-[#c3cce4]">{lead}</p>
+          <p className="mt-1 text-[14px] leading-snug text-[var(--oc-night-text-3)]">{lead}</p>
         </div>
       </div>
 
@@ -86,11 +86,11 @@ export function FeelingHero({ checkin, comparison, saving, onEnergy, onWellness,
       <Rating label="Bien-être" icon={Star} tint={CHECKIN_TINTS.wellnessNight} ink="#ffffff" kind="wellness" value={checkin?.pain_wellness_rating ?? null} disabled={saving} onChange={onWellness} />
 
       {checkin && checkin.pain_wellness_rating < 5 && (
-        <button type="button" onClick={onPain} className="mt-3 min-h-9 text-left text-[14px] font-semibold text-[#a9bcff] hover:text-white">
+        <button type="button" onClick={onPain} className="mt-3 min-h-9 text-left text-[14px] font-semibold text-[var(--oc-night-accent)] hover:text-white">
           {locations.length > 0 ? `Gêne : ${painLabel(locations)} · modifier` : 'Préciser où tu as mal'}
         </button>
       )}
-      <p className="mt-3 text-[13px] text-[#a9b6d6]">Enregistré tout seul à chaque touche.</p>
+      <p className="mt-3 text-[13px] text-[var(--oc-night-text-4)]">Enregistré tout seul à chaque touche.</p>
     </section>
   )
 }

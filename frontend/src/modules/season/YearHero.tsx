@@ -91,14 +91,14 @@ export function YearHero({ review, sharing, mailing, onYear, onShare, onMail }: 
           <div className="mt-5 flex flex-col gap-[18px] lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="whitespace-nowrap text-[80px] font-extrabold leading-[0.9] tracking-[-0.055em] tabular-nums lg:text-[112px]">
-                {formatNumber(totals.distance_km)}<span className="ml-2 text-[27px] tracking-[-0.02em] text-[#a9bcff] lg:text-[36px]">km</span>
+                {formatNumber(totals.distance_km)}<span className="ml-2 text-[27px] tracking-[-0.02em] text-[var(--oc-night-accent)] lg:text-[36px]">km</span>
               </p>
-              <p className="mt-3 text-[15px] leading-[1.45] text-[#dfe5f5]"><Comparison review={review} /></p>
+              <p className="mt-3 text-[15px] leading-[1.45] text-[var(--oc-night-text-2)]"><Comparison review={review} /></p>
             </div>
             <dl className="flex flex-wrap gap-x-6 gap-y-3 lg:gap-x-10">
               {figures.map(([value, label]) => (
                 <div key={label} className="flex flex-col-reverse">
-                  <dt className="text-[13px] text-[#c3cce4]">{label}</dt>
+                  <dt className="text-[13px] text-[var(--oc-night-text-3)]">{label}</dt>
                   <dd className="whitespace-nowrap text-[22px] font-extrabold leading-tight tabular-nums tracking-[-0.03em]">{value}</dd>
                 </div>
               ))}
@@ -109,7 +109,7 @@ export function YearHero({ review, sharing, mailing, onYear, onShare, onMail }: 
       {totals.count > 0 && (
         <>
           <Relief review={review} />
-          <div aria-hidden="true" className="flex bg-[var(--oc-nav-bg)] pb-3 pt-2 text-[13px] text-[#9aa8c9]">
+          <div aria-hidden="true" className="flex bg-[var(--oc-nav-bg)] pb-3 pt-2 text-[13px] text-[var(--oc-night-text-4)]">
             {MONTH_INITIALS.map((initial, index) => <span key={index} className="flex-1 text-center">{initial}</span>)}
           </div>
         </>

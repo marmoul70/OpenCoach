@@ -62,7 +62,7 @@ export function SavedDetail({ session, onChanged, onClose }: { session: SavedStr
             </li>
           ))}
         </ol>
-        <button type="button" onClick={() => setGuided(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white">
+        <button type="button" onClick={() => setGuided(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white">
           <Play className="h-4 w-4" aria-hidden="true" />Lancer la séance guidée
         </button>
         {error && <ErrorText>{error}</ErrorText>}

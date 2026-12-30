@@ -128,7 +128,7 @@ export function EquipmentPage() {
               type="button"
               aria-label="Ajouter"
               onClick={() => setEditing('new')}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-[12px] bg-[var(--oc-accent-solid)] text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] sm:w-auto sm:px-4"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] sm:w-auto sm:px-4"
             >
               <Plus className="h-5 w-5 sm:h-4 sm:w-4" aria-hidden="true" />
               <span className="hidden sm:inline">Ajouter</span>

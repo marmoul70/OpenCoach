@@ -79,12 +79,12 @@ function Preview({ draft }: { draft: Draft }) {
     <div aria-hidden="true" className="oc-night-glow flex items-center justify-between gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-4 text-white">
       <div className="min-w-0">
         <p className="truncate text-[18px] font-extrabold tracking-[-0.03em]">{draft.name.trim() || 'Ta course'}</p>
-        <p className="mt-0.5 truncate text-[13px] text-[#c3cce4]">{when || 'Date et lieu'}</p>
+        <p className="mt-0.5 truncate text-[13px] text-[var(--oc-night-text-3)]">{when || 'Date et lieu'}</p>
         <p className="mt-1.5 truncate text-[13px] font-semibold">{facts || 'Distance et dénivelé'}</p>
       </div>
       {days !== null && days >= 0 && (
         <p className="shrink-0 text-[34px] font-extrabold leading-none tabular-nums tracking-[-0.05em]">
-          <span className="mr-0.5 text-[17px] tracking-normal text-[#a9bcff]">J-</span>{days}
+          <span className="mr-0.5 text-[17px] tracking-normal text-[var(--oc-night-accent)]">J-</span>{days}
         </p>
       )}
     </div>

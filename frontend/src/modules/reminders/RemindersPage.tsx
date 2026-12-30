@@ -147,7 +147,7 @@ export function RemindersPage() {
           type="button"
           aria-label="Nouveau rappel"
           onClick={() => open({ reminder: null, prefill: {} })}
-          className="inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded-[12px] bg-[var(--oc-accent-solid)] text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] sm:w-auto sm:px-3.5"
+          className="inline-flex h-10 w-10 items-center justify-center gap-1.5 rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] text-[14px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] sm:w-auto sm:px-3.5"
         >
           <Plus className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Nouveau rappel</span>

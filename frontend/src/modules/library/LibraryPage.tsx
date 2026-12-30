@@ -96,9 +96,9 @@ export function LibraryPage() {
   const hero = (
     <section aria-label="La bibliothèque" className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
       <p className="text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
-        {total}<span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4]">séances · {list.length} familles</span>
+        {total}<span className="ml-2 text-[15px] font-semibold tracking-normal text-[var(--oc-night-text-3)]">séances · {list.length} familles</span>
       </p>
-      <p className="mt-2 text-[14px] leading-snug text-[#c3cce4]">
+      <p className="mt-2 text-[14px] leading-snug text-[var(--oc-night-text-3)]">
         {favorites} {favorites > 1 ? 'favorites' : 'favorite'} · {avoided} à éviter. Le coach choisit selon ta phase, ta prochaine course et le temps disponible.
       </p>
     </section>

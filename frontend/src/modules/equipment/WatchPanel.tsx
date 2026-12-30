@@ -48,7 +48,7 @@ export function WatchPanel({ id, title, priceTag, onEdit, onClose }: {
           <div className="flex items-center gap-3">
             <span className="flex size-11 items-center justify-center rounded-full bg-white/10"><Watch className="h-5 w-5" aria-hidden="true" /></span>
             <div className="min-w-0">
-              <p className="text-[13px] text-[#a9b6d6]">Avec cette montre</p>
+              <p className="text-[13px] text-[var(--oc-night-text-4)]">Avec cette montre</p>
               <p className="text-[17px] font-bold">
                 {usage ? `${usage.activities} sortie${usage.activities > 1 ? 's' : ''}` : failed ? 'Indisponible' : 'Chargement…'}
               </p>
@@ -56,12 +56,12 @@ export function WatchPanel({ id, title, priceTag, onEdit, onClose }: {
           </div>
           {usage && usage.activities > 0 && (
             <dl className="mt-4 grid grid-cols-2 gap-3">
-              <div><dt className="text-[13px] text-[#a9b6d6]">Distance</dt><dd className="text-[22px] font-extrabold tabular-nums">{Math.round(usage.distance_km).toLocaleString('fr-FR')} km</dd></div>
-              <div><dt className="text-[13px] text-[#a9b6d6]">Temps</dt><dd className="text-[22px] font-extrabold tabular-nums">{hoursText(usage.hours)}</dd></div>
+              <div><dt className="text-[13px] text-[var(--oc-night-text-4)]">Distance</dt><dd className="text-[22px] font-extrabold tabular-nums">{Math.round(usage.distance_km).toLocaleString('fr-FR')} km</dd></div>
+              <div><dt className="text-[13px] text-[var(--oc-night-text-4)]">Temps</dt><dd className="text-[22px] font-extrabold tabular-nums">{hoursText(usage.hours)}</dd></div>
             </dl>
           )}
           {usage?.first_day && (
-            <p className="mt-3 text-[13px] text-[#d5dcef]">Première sortie le {longDate(usage.first_day)}{usage.last_day ? `, dernière le ${longDate(usage.last_day)}` : ''}.</p>
+            <p className="mt-3 text-[13px] text-[var(--oc-night-text-2)]">Première sortie le {longDate(usage.first_day)}{usage.last_day ? `, dernière le ${longDate(usage.last_day)}` : ''}.</p>
           )}
         </section>
 

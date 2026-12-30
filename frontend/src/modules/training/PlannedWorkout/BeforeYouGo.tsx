@@ -50,7 +50,7 @@ export function BeforeYouGo({ tiles, routeSessionId, slopeSessionId = null }: {
               <button
                 type="button"
                 onClick={() => openSlopeFinder(slopeSessionId)}
-                className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white"
+                className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white"
               >
                 Trouver une pente
               </button>
@@ -59,7 +59,7 @@ export function BeforeYouGo({ tiles, routeSessionId, slopeSessionId = null }: {
               <button
                 type="button"
                 onClick={() => openRouteSuggestion(routeSessionId)}
-                className="mt-5 flex min-h-12 w-full items-center justify-center rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white"
+                className="mt-5 flex min-h-12 w-full items-center justify-center rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white"
               >
                 Proposer un parcours
               </button>

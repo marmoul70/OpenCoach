@@ -22,11 +22,11 @@ function markLook(intake: RaceIntake): { bg: string, fg: string, Icon: typeof Dr
 function Figure({ label, value, unit, note, warn = false }: { label: string, value: string, unit: string, note: string, warn?: boolean }) {
   return (
     <div className="min-w-0 flex-1 rounded-[12px] bg-white/[0.07] px-3 py-2.5">
-      <p className="text-[13px] text-[#c3cce4]">{label}</p>
+      <p className="text-[13px] text-[var(--oc-night-text-3)]">{label}</p>
       <p className="whitespace-nowrap text-[22px] font-extrabold leading-tight tracking-[-0.03em] tabular-nums">
-        {value}<span className="text-[13px] font-semibold tracking-normal text-[#a9bcff]"> {unit}</span>
+        {value}<span className="text-[13px] font-semibold tracking-normal text-[var(--oc-night-accent)]"> {unit}</span>
       </p>
-      <p className={`text-[13px] ${warn ? 'font-semibold text-[#ffb27a]' : 'text-[#c3cce4]'}`}>{note}</p>
+      <p className={`text-[13px] ${warn ? 'font-semibold text-[var(--oc-night-warm)]' : 'text-[var(--oc-night-text-3)]'}`}>{note}</p>
     </div>
   )
 }
@@ -70,14 +70,14 @@ function Timeline({ fuel }: { fuel: RaceFuel }) {
         {hourTicks(minutes).map(tick => (
           <span
             key={tick.label}
-            className="absolute whitespace-nowrap text-[13px] text-[#a9b6d6]"
+            className="absolute whitespace-nowrap text-[13px] text-[var(--oc-night-text-4)]"
             style={{ left: `${tick.left}%`, top: rows.length * 30 + 8, transform: tick.left > 96 ? 'translateX(-100%)' : 'translateX(-50%)' }}
           >
             {tick.label}
           </span>
         ))}
       </div>
-      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-[#c3cce4]">
+      <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[13px] text-[var(--oc-night-text-3)]">
         {legend.filter(([key]) => kinds.has(key)).map(([key, color, label]) => (
           <span key={key} className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />{label}</span>
         ))}
@@ -88,7 +88,7 @@ function Timeline({ fuel }: { fuel: RaceFuel }) {
 }
 
 function Label({ children }: { children: ReactNode }) {
-  return <p className="mt-4 text-[13px] font-semibold text-[#c3cce4]">{children}</p>
+  return <p className="mt-4 text-[13px] font-semibold text-[var(--oc-night-text-3)]">{children}</p>
 }
 
 export function RaceFuelHero({ race, fuel, details }: { race: Race, fuel: RaceFuel | null | undefined, details: string[] }) {
@@ -107,18 +107,18 @@ export function RaceFuelHero({ race, fuel, details }: { race: Race, fuel: RaceFu
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] text-[#c3cce4]">
+          <p className="text-[13px] text-[var(--oc-night-text-3)]">
             Prochaine course · {days === 0 ? 'aujourd’hui' : `J-${days}`}{race.startTime ? ` · ${clock(race.startTime)}` : ''}
           </p>
           <h2 className="mt-0.5 break-words text-[21px] font-extrabold tracking-[-0.03em] lg:text-[24px]">{race.name}</h2>
         </div>
-        <button type="button" onClick={() => openRacePage(race.id)} className="oc-tap flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-[#a9bcff] hover:text-white">
+        <button type="button" onClick={() => openRacePage(race.id)} className="oc-tap flex shrink-0 items-center gap-0.5 text-[13px] font-semibold text-[var(--oc-night-accent)] hover:text-white">
           La course<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
 
-      {fuel === undefined && <p className="mt-4 text-[14px] text-[#c3cce4]">Calcul des quantités…</p>}
-      {fuel === null && <p className="mt-4 text-[14px] text-[#c3cce4]">Course trop courte pour un plan d’alimentation : de l’eau suffit.</p>}
+      {fuel === undefined && <p className="mt-4 text-[14px] text-[var(--oc-night-text-3)]">Calcul des quantités…</p>}
+      {fuel === null && <p className="mt-4 text-[14px] text-[var(--oc-night-text-3)]">Course trop courte pour un plan d’alimentation : de l’eau suffit.</p>}
 
       {fuel && (
         <div className="mt-3.5 flex gap-2">
@@ -154,7 +154,7 @@ export function RaceFuelHero({ race, fuel, details }: { race: Race, fuel: RaceFu
                   <span aria-hidden="true" className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-white/[0.12]"><Icon className="h-4 w-4" /></span>
                   <span className="min-w-0">
                     <span className="block text-[14px]"><b className="text-[16px]">{item.label.split(' ')[0]}</b> {item.label.split(' ').slice(1).join(' ')}{item.spare ? ' (dont 1 de secours)' : ''}</span>
-                    <span className="block truncate text-[13px] text-[#c3cce4]">{item.name}</span>
+                    <span className="block truncate text-[13px] text-[var(--oc-night-text-3)]">{item.name}</span>
                   </span>
                 </li>
               )
@@ -164,11 +164,11 @@ export function RaceFuelHero({ race, fuel, details }: { race: Race, fuel: RaceFu
       )}
 
       {fuel && !detailed && (
-        <p className="mt-4 text-[14px] text-[#c3cce4]">Ajoute tes produits de course : le coach calcule les quantités et l’heure de chaque prise.</p>
+        <p className="mt-4 text-[14px] text-[var(--oc-night-text-3)]">Ajoute tes produits de course : le coach calcule les quantités et l’heure de chaque prise.</p>
       )}
 
       {details.length > 0 && (
-        <button type="button" onClick={() => setOpen(true)} className="mt-3 flex min-h-11 items-center gap-1 text-[14px] font-semibold text-[#a9bcff] hover:text-white">
+        <button type="button" onClick={() => setOpen(true)} className="mt-3 flex min-h-11 items-center gap-1 text-[14px] font-semibold text-[var(--oc-night-accent)] hover:text-white">
           Le détail du plan<ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       )}

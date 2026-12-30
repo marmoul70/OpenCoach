@@ -24,7 +24,7 @@ export function RenameActivity({ activityId, name, onRenamed }: {
         type="button"
         aria-label="Renommer la sortie"
         title="Renommer"
-        className="oc-tap ml-2 inline-flex h-8 w-8 shrink-0 translate-y-[-3px] items-center justify-center rounded-full bg-white/10 align-middle text-[#dfe5f3] ring-1 ring-white/10 transition hover:bg-white/20"
+        className="oc-tap ml-2 inline-flex h-8 w-8 shrink-0 translate-y-[-3px] items-center justify-center rounded-full bg-white/10 align-middle text-[var(--oc-night-text-2)] ring-1 ring-white/10 transition hover:bg-white/20"
         onClick={() => { setValue(name); setOpen(true) }}
       >
         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />

@@ -193,7 +193,7 @@ export function ReadinessHero({
 
         <span className="min-w-0 flex-1">
           <span className="block text-[13px] font-semibold text-[var(--oc-muted)]">Forme du jour</span>
-          <span className="mt-0.5 block text-[20px] font-bold leading-tight tracking-[-0.02em] text-[var(--oc-text)] lg:text-[22px]">
+          <span className="mt-0.5 block text-[18px] font-bold leading-tight tracking-[-0.02em] text-balance text-[var(--oc-text)] sm:text-[20px] lg:text-[22px]">
             {readinessLabel(readiness.level)}
           </span>
           <span className="mt-1 block text-[14px] leading-snug text-[var(--oc-muted)]">

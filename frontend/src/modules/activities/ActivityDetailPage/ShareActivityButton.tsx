@@ -77,7 +77,7 @@ export function ShareActivityButton({ name, subtitle, figures, chart, extra }: {
           <div className="overflow-hidden rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-nav-bg)]" style={{ aspectRatio: '1080 / 1350' }}>
             {preview
               ? <img src={preview} alt="Aperçu de l’image à partager" className="h-full w-full" />
-              : <div className="flex h-full items-center justify-center text-[14px] text-[#c3cce4]">Dessin de l’image…</div>}
+              : <div className="flex h-full items-center justify-center text-[14px] text-[var(--oc-night-text-3)]">Dessin de l’image…</div>}
           </div>
           <button
             type="button"

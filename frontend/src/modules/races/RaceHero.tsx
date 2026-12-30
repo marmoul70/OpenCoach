@@ -61,7 +61,7 @@ export function RaceHero({ race, heading: Heading = 'h1', onOpen, onAddStartTime
       <div className="flex flex-col gap-4 p-5 lg:flex-row-reverse lg:items-start lg:justify-between lg:px-7 lg:pt-6">
         <div className="flex items-start justify-between gap-3 lg:flex-col-reverse lg:items-end lg:gap-4">
           <p className={`font-extrabold leading-[0.86] tracking-[-0.05em] tabular-nums ${prefix ? 'text-[76px] lg:text-[96px]' : 'text-[46px] lg:text-[60px]'}`}>
-            {prefix && <span className="mr-1 text-[32px] tracking-normal text-[#a9bcff] lg:text-[42px]">{prefix}</span>}
+            {prefix && <span className="mr-1 text-[32px] tracking-normal text-[var(--oc-night-accent)] lg:text-[42px]">{prefix}</span>}
             {value}
           </p>
           <span className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold">
@@ -75,18 +75,18 @@ export function RaceHero({ race, heading: Heading = 'h1', onOpen, onAddStartTime
               ? <button type="button" onClick={onOpen} className="text-left after:absolute after:inset-0 after:content-['']">{race.name}</button>
               : race.name}
           </Heading>
-          <p className="mt-2 text-[14px] leading-[1.45] text-[#c3cce4] lg:text-[15px]">
+          <p className="mt-2 text-[14px] leading-[1.45] text-[var(--oc-night-text-3)] lg:text-[15px]">
             {[heroDate(race), start, race.location].filter(Boolean).join(' · ')}
           </p>
           {onAddStartTime && !start && (
-            <button type="button" onClick={onAddStartTime} className="oc-tap relative mt-1 text-[14px] font-semibold text-[#a9bcff] underline underline-offset-4">
+            <button type="button" onClick={onAddStartTime} className="oc-tap relative mt-1 text-[14px] font-semibold text-[var(--oc-night-accent)] underline underline-offset-4">
               Ajouter l’heure de départ
             </button>
           )}
           <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-3 lg:gap-x-10">
             {heroFigures(race).map(([label, figure]) => (
               <div key={label} className="flex flex-col-reverse">
-                <dt className="text-[13px] text-[#c3cce4]">{label}</dt>
+                <dt className="text-[13px] text-[var(--oc-night-text-3)]">{label}</dt>
                 <dd className="whitespace-nowrap text-[20px] font-extrabold tabular-nums tracking-[-0.03em] lg:text-[24px]">{figure}</dd>
               </div>
             ))}

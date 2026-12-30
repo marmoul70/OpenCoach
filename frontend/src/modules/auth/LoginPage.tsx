@@ -2,7 +2,6 @@ import { ConsentLinks } from '../legal/TermsGate'
 import { takeRestoredNotice } from './restoredNotice'
 import {
   KeyRound,
-  LockKeyhole,
   LogIn,
   ShieldCheck,
   UserRound,
@@ -237,72 +236,10 @@ export function LoginPage({
                 event,
               )
           }
-          className="
-            rounded-[16px]
-            border
-            border-[var(--oc-border)]
-            bg-[var(--oc-surface)]
-            p-4
-            shadow-[0_12px_36px_rgba(15,23,42,0.06)]
-           
-           
-          "
+          aria-label="Connexion"
+          className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
         >
-          <div
-            className="
-              flex
-              items-start
-              gap-3
-            "
-          >
-            <div
-              className="
-                flex
-                h-9
-                w-9
-                shrink-0
-                items-center
-                justify-center
-                rounded-[10px]
-                bg-[var(--oc-accent-soft)]
-                text-[var(--oc-accent)]
-               
-               
-              "
-            >
-              <LockKeyhole
-                className="h-4 w-4"
-              />
-            </div>
-
-            <div>
-              <p
-                className="
-                  text-[13px]
-                  font-semibold
-                  text-[var(--oc-text)]
-                 
-                "
-              >
-                Connexion
-              </p>
-
-              <p
-                className="
-                  mt-0.5
-                  text-[13px]
-                  text-[var(--oc-muted)]
-                 
-                "
-              >
-                Identifiant OpenCoach
-                et code PIN personnel.
-              </p>
-            </div>
-          </div>
-
-
-          <label className="mt-4 block">
+          <label className="block">
             <span
               className="
                 mb-1.5
@@ -481,19 +418,21 @@ export function LoginPage({
             className="
               mt-4
               flex
-              h-11
+              h-12
               w-full
               items-center
               justify-center
               gap-2
-              rounded-[11px]
+              rounded-full
               bg-[var(--oc-accent-solid)]
               px-4
-              text-[13px]
+              text-[15px]
               font-semibold
               text-white
-              transition
+              transition-[background-color,scale]
+              duration-150
               hover:bg-[var(--oc-accent-solid-hover)]
+              enabled:active:scale-[0.96]
               disabled:cursor-not-allowed
               disabled:bg-slate-200
               disabled:text-[var(--oc-muted)]

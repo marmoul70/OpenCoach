@@ -18,6 +18,7 @@ import {
   type ExportDraft,
   type ExportMode,
 } from './exportApi'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 const FIELD = 'mt-1 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2 text-[14px] text-[var(--oc-text)]'
 const LABEL = 'block text-[13px] font-semibold text-[var(--oc-text)]'
@@ -185,7 +186,7 @@ export function ExportPanel({ state, onClose, onSaved }: {
         </label>
 
         {message && <p role="status" className="rounded-[10px] bg-[var(--oc-accent-soft)] px-3 py-2 text-[13px] text-[var(--oc-text)]">{message}</p>}
-        {error && <p role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
 
         <div className="flex flex-wrap gap-2">
           <button

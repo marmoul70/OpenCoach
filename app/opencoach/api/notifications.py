@@ -1,3 +1,4 @@
+import re
 from datetime import timezone
 from uuid import UUID
 
@@ -16,6 +17,16 @@ router = APIRouter(
     prefix="/api/notifications",
     tags=["notifications"],
 )
+
+
+# Anciens briefings du matin : « forme 60/100 », écrit « forme 60 % » depuis la 1.148.1.
+_OLD_SCORE = re.compile(r"(forme \d{1,3})/100\b")
+
+
+def readable_title(title: str) -> str:
+    """Titre tel qu'on l'écrit aujourd'hui (rien n'est réécrit en base)."""
+
+    return _OLD_SCORE.sub("\\1\u00a0%", title)
 
 
 class NotificationItem(BaseModel):
@@ -38,7 +49,7 @@ class NotificationItem(BaseModel):
             read_at = read_at.replace(tzinfo=timezone.utc)
         return cls(
             id=notification.id,
-            title=notification.title,
+            title=readable_title(notification.title),
             body=notification.body,
             category=notification.category,
             severity=notification.severity,

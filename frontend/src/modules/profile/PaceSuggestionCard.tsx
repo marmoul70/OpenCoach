@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Gauge } from 'lucide-react'
 
 import { loadAthleteProfile } from '../../core/profile/store'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 export interface PaceSuggestion {
@@ -131,7 +132,7 @@ export function PaceSuggestionCard({ onApplied }: { onApplied?: (vmaKmh: number)
         VMA du profil : {decimal(suggestion.current_vma_kmh)} → {decimal(suggestion.proposed_vma_kmh)} km/h.
         Compte à partir des prochaines séances créées.
       </p>
-      {error && <p role="alert" className="mt-2 text-[13px] font-medium text-red-600 dark:text-red-400">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
 
       <div className="mt-3 flex flex-wrap gap-2">
         <button

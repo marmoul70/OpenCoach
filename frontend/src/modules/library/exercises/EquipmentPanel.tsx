@@ -2,6 +2,7 @@
 
 import { Check } from 'lucide-react'
 import { useState } from 'react'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 /** La charge maison ne se coche pas : sans haltères ni kettlebell, le coach la propose d'office. */
 const HOME_LOAD = 'home'
@@ -57,7 +58,7 @@ export function EquipmentPanel({ labels, owned, onSave }: {
         })}
       </ul>
       {chosen.includes('gym') && <p className="text-[13px] leading-snug text-[var(--oc-muted)]">Salle de sport : tout le matériel est considéré comme disponible.</p>}
-      {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       <button type="button" disabled={saving} onClick={() => { void save() }} className="h-12 w-full rounded-[12px] bg-[var(--oc-accent-solid)] text-[15px] font-bold text-white disabled:opacity-60">
         {saving ? 'Enregistrement…' : 'Enregistrer'}
       </button>

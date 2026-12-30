@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 
 import { requestActivityDetailImport, uploadActivityDetailFile } from '../../../core/activities'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 interface Props {
   activityId: string
@@ -96,7 +97,7 @@ export function MissingDetailNotice({ activityId, provider, onImported, auto = f
           onChange={event => upload(event.target.files?.[0])}
         />
       </div>
-      {error && <p role="alert" className="text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { CANCEL, Field, INPUT, SAVE } from '../races/formStyles'
 import type { Race } from '../races/types'
 import { initialDraft, type ReminderPrefill } from './reminderDraft'
 import type { Reminder, ReminderDraft } from './remindersApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 export function ReminderForm({ reminder, prefill, races, busy, error, onSave, onCancel, onDelete }: {
@@ -68,7 +69,7 @@ export function ReminderForm({ reminder, prefill, races, busy, error, onSave, on
       <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
         Tu recevras une notification à ce moment-là, à un quart d’heure près.
       </p>
-      {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" className={SAVE} disabled={busy || !draft.title.trim()}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
         <button type="button" className={CANCEL} onClick={onCancel}>Annuler</button>

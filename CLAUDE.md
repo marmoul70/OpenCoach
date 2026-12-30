@@ -2330,6 +2330,16 @@ bash ./scripts/maintenance/shellcheck.sh
    (`services/coach_ai/page_data.py`) : séance faite et sortie = débrief enregistré (mot du coach, détail), étape par étape (`session_steps`),
    tours de la montre (30 au plus : durée, distance, allure, FC moyenne et max, D+), séance prévue associée à une sortie (consigne).
 
+287. ✅ Harmonisation, suite (version 1.148.3, demandes de l'athlète). **Halo des cartes foncées** : classe `.oc-night-glow` (`index.css`, halo
+   bleu en haut à droite de la carte des Notifications, taille relative) sur **toutes** les cartes foncées des pages (`Card` `tone="night"`, cartes
+   nuit en tête de page, bilan de la semaine, mot du coach, course et saison du Plan, fiche montre) ; plus aucun `radial-gradient` écrit à la main.
+   Bulles d'aide des courbes et images à partager non concernées. **Nouvelle carte foncée = `oc-night-glow` + `ring-1 ring-white/5`.**
+   **Messages d'erreur** : composant commun `components/ui/ErrorText.tsx` (icône, rouge `--oc-danger` ≥ 4,5:1, `role="alert"`, `onRetry` =
+   « Réessayer », `boxed` = fond rouge pâle) à la place de 64 écritures différentes ; « Réessayer » sur le chargement de Renfo et des Notifications.
+   **Nouveau message d'erreur : `ErrorText`.** Écrans d'entrée : connexion et création de compte sans cadre dans la carte, carte 14 px, boutons
+   principaux en pilule de 48 px (connexion, création, demande d'invitation, restauration, bienvenue). Anciens briefings « forme 60/100 » affichés
+   « forme 60 % » (`readable_title` dans `api/notifications.py`, rien de réécrit en base).
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

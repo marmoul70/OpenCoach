@@ -25,6 +25,7 @@ import {
   type AccountIdentity,
   type AdminAccount,
 } from './AccountsSection/accountsApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -193,7 +194,7 @@ function AccountRow({
       </div>
       {editOpen && (
         <PagePanel eyebrow="Comptes" title="Modifier le compte" onClose={() => setEditOpen(false)}>
-        {error && <p role="alert" className="mb-3 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText className="mb-3">{error}</ErrorText>}
         <EditAccountForm
           account={account}
           busy={busy}
@@ -270,7 +271,7 @@ function AccountRow({
       </ConfirmDialog>
       {pinOpen && (
         <PagePanel eyebrow={name} title="Nouveau PIN" onClose={() => setPinOpen(false)}>
-        {error && <p role="alert" className="mb-3 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText className="mb-3">{error}</ErrorText>}
         <form
           className="flex flex-wrap items-end gap-2"
           onSubmit={event => {

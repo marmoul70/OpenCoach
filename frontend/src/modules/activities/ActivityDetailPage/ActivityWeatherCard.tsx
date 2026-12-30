@@ -6,6 +6,7 @@ import { CARD, CARD_TITLE } from './styles'
 import { useActivityWeather, type ActivityWeatherState } from './useActivityWeather'
 import { formatTemperature, windDirection } from './weatherFormat'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 /** Carte autonome : charge sa météo. */
 export function ActivityWeatherCard({ activityId }: { activityId: string }) {
@@ -27,7 +28,7 @@ export function ActivityWeatherView({ state, bare = false }: { state: ActivityWe
         </div>
       )}
       {loading && <LoadingLines className="mt-3" lines={2} label="Chargement de la météo…" />}
-      {error && <p className="mt-3 text-sm text-amber-600 dark:text-amber-300">{error}</p>}
+      {error && <ErrorText className="mt-3">{error}</ErrorText>}
       {weather && (
         <>
           <div className="mt-3 flex items-center gap-3">

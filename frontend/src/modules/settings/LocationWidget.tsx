@@ -11,6 +11,7 @@ import { Check, CloudSun, MapPin, Search } from 'lucide-react'
 
 import { updateAthleteProfile } from '../../core/profile'
 import { searchCities, type WeatherCity } from '../weather/geocoding'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 interface LocationWidgetProps {
   location: {
@@ -117,7 +118,7 @@ export function LocationWidget({ location }: LocationWidgetProps) {
           </span>
         </label>
         {searching && <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Recherche…</p>}
-        {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText className="mt-2">{error}</ErrorText>}
         {!searching && query.trim().length >= 2 && results.length === 0 && !error && (
           <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Aucune ville trouvée.</p>
         )}

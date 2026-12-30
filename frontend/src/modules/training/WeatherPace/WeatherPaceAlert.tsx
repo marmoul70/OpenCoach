@@ -8,6 +8,7 @@ import { ThermometerSun, Wind } from 'lucide-react'
 
 import { notifyTrainingSessionUpdated } from '../../../core/events'
 import { dayWord, decideWeatherPace, fetchWeatherPace, paceRange, type WeatherPace } from './weatherPaceApi'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 const PRIMARY = 'rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white disabled:opacity-60'
 const SECONDARY = 'rounded-full border border-[var(--oc-border-strong)] bg-[var(--oc-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-60'
@@ -80,7 +81,7 @@ export function WeatherPaceAlert({ sessionId, date }: { sessionId: string, date:
       )}
       {pace.status === 'proposed' && pace.on_watch && <p className="mt-2 text-[13px] text-[var(--oc-text-secondary)]">Elle est déjà sur ta montre : elle sera mise à jour.</p>}
       {note && <p className="mt-2 text-[13px] text-[var(--oc-text-secondary)]">{note}</p>}
-      {error && <p role="alert" className="mt-2 text-[13px] font-semibold text-[var(--oc-warning)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
     </div>
   )
 }

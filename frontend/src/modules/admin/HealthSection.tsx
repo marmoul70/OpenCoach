@@ -10,6 +10,7 @@ import { Activity, AlertTriangle, CheckCircle2, ChevronRight, RotateCw, XCircle 
 
 import { fetchServerHealth, type HealthCheck, type HealthStatus, type ServerHealth } from './healthApi'
 import { gaugeTone, HEALTH_GROUPS, HEALTH_TARGETS, STATUS_LABELS } from './healthText'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4'
 const BUTTON = 'inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 text-[13px] font-semibold text-[var(--oc-accent)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
@@ -103,7 +104,7 @@ export function HealthSection() {
 
   return (
     <div className="space-y-4">
-      {error && <p role="alert" className="rounded-[12px] bg-[var(--oc-danger-soft)] px-3 py-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText boxed>{error}</ErrorText>}
 
       {health && (
         <section aria-label="État général" className={CARD} style={{ background: SOFT[health.status] }}>

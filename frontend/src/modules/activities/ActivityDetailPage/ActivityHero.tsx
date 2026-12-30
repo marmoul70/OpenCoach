@@ -68,8 +68,7 @@ export function ActivityHero({ detail, metrics, altitudeProfile, altitudeRange, 
   return (
     <section
       aria-label="Chiffres clés"
-      className={`relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] px-5 pt-5 text-white ring-1 ring-white/5 lg:px-7 lg:pt-6 ${hasRelief ? 'pb-[84px] lg:pb-[104px]' : 'pb-5 lg:pb-6'}`}
-      style={{ backgroundImage: 'radial-gradient(520px 320px at 92% 0%, rgba(91,131,255,0.42), transparent 70%)' }}
+      className={`oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] px-5 pt-5 text-white ring-1 ring-white/5 lg:px-7 lg:pt-6 ${hasRelief ? 'pb-[84px] lg:pb-[104px]' : 'pb-5 lg:pb-6'}`}
     >
       {hasRelief && <Relief profile={altitudeProfile} />}
       <div className="relative">

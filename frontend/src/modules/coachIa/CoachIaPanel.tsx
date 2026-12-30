@@ -31,6 +31,7 @@ import { ProposalCard } from './ProposalCard'
 import { COACH_IA_TONES, type CoachIaTone } from './tones'
 import { useKeyboardArea } from './useKeyboardInset'
 import { LoadingLines } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 export interface UiMessage {
@@ -423,7 +424,7 @@ function ConversationsPanel({ open, activeId, onClose, onOpen, onDeleted }: {
           className="min-h-11 w-full rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] py-2 pl-9 pr-3 text-[15px] text-[var(--oc-text)] outline-none placeholder:text-[var(--oc-muted)] focus:border-[var(--oc-accent)]"
         />
       </label>
-      {error && <p className="pb-2 text-[14px] text-[var(--oc-warning)]">{error}</p>}
+      {error && <ErrorText className="pb-2">{error}</ErrorText>}
       {items === null && !error && <LoadingLines />}
       {items?.length === 0 && (
         <p className="text-[14px] text-[var(--oc-muted)]">{query.trim() ? `Aucune conversation avec « ${query.trim()} ».` : 'Aucune conversation pour l’instant.'}</p>

@@ -12,6 +12,7 @@ import { useToast } from '../../../components/ui/ToastProvider'
 import { CANCEL, Field, INPUT, SAVE } from '../../races/formStyles'
 import { deleteAbsence, fetchAbsences, saveAbsence, type Absence, type AbsenceDraft, type AbsenceKind } from './absencesApi'
 import { KIND_LABELS, kindLabel, modeText, periodText, savedText } from './absenceText'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 function isoToday(): string {
   const now = new Date()
@@ -210,7 +211,7 @@ export function AbsenceForm({ absence, busy, error, onSave, onCancel, onDelete }
           ? 'Le coach garde des séances courtes ces jours-là, et place les plus grosses avant ou après.'
           : 'Aucune séance ces jours-là : le coach place la sortie longue et les séances clés avant ton départ ou à ton retour. Si la semaine en cours est touchée, elle est refaite à partir de demain.'}
       </p>
-      {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       <div className="flex flex-wrap items-center gap-2">
         <button type="submit" className={SAVE} disabled={busy || invalid}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
         <button type="button" className={CANCEL} onClick={onCancel}>Annuler</button>

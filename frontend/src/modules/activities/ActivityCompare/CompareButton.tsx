@@ -12,6 +12,7 @@ import { fetchCompareCandidates, fetchComparison, type CompareCandidates, type C
 import { CompareView } from './CompareView'
 import { shortDuration } from './compareMath'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 function CandidateList({ title, items, onPick }: { title: string, items: CompareCard[], onPick: (card: CompareCard) => void }) {
   if (!items.length) return null
@@ -92,7 +93,7 @@ export function CompareButton({ activityId, onOpenActivity }: {
             </button>
           )}
           {loading && <LoadingLines />}
-          {error && <p role="alert" className="text-[13px] text-[var(--oc-warning)]">{error}</p>}
+          {error && <ErrorText>{error}</ErrorText>}
           {!loading && comparison && (
             <CompareView comparison={comparison} onOpenOther={() => { setOpen(false); onOpenActivity(comparison.b) }} />
           )}

@@ -10,6 +10,7 @@ import { useState } from 'react'
 import { useToast } from '../../components/ui/ToastProvider'
 import { notifyTrainingSessionUpdated } from '../../core/events'
 import { applyProposal, isReminderProposal, setProposalState, type Proposal } from './coachIaApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
@@ -119,7 +120,7 @@ export function ProposalCard({ proposal, messageId, onState }: {
           </button>
         </div>
       )}
-      {error && <p role="alert" className="mt-2 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
     </div>
   )
 }

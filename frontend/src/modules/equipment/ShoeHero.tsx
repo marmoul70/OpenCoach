@@ -35,8 +35,7 @@ export function ShoeHero({ shoes, yearKm, onOpen }: { shoes: InventoryRow[], yea
   return (
     <section
       aria-label="Tes chaussures préférées"
-      className="h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
-      style={{ backgroundImage: 'radial-gradient(420px 300px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
+      className="oc-night-glow h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold">Tes chaussures</h2>

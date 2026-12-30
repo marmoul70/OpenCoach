@@ -10,6 +10,7 @@ import { HardDrive, Lock, LockOpen } from 'lucide-react'
 import { EncryptionPanel } from './EncryptionPanel'
 import { ExportPanel } from './ExportPanel'
 import { fetchBackupExport, runBackupExport, type BackupExportState } from './exportApi'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 function formatMoment(value: string): string {
   return new Date(value).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
@@ -99,7 +100,7 @@ export function ExportCard() {
         )}
       </div>
       {message && <p className="break-all text-[13px] text-[var(--oc-accent)]">{message}</p>}
-      {error && <p className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {sealing && state.settings && (
         <EncryptionPanel
           encrypted={Boolean(state.settings.encrypted)}

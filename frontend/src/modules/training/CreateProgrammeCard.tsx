@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button'
 import { buttonClass } from '../../components/ui/buttonClass'
 import { createProgramme, fetchProgramme } from './programmeApi'
 import type { Programme } from './programmeApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 interface CreateProgrammeCardProps {
@@ -69,7 +70,7 @@ export function CreateProgrammeCard({ onCreated }: CreateProgrammeCardProps) {
         </Button>
       )}
 
-      {error && <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
+      {error && <ErrorText className="mt-3">{error}</ErrorText>}
     </section>
   )
 }

@@ -71,8 +71,7 @@ export function FeelingHero({ checkin, comparison, saving, onEnergy, onWellness,
   return (
     <section
       aria-label="Ton ressenti du jour"
-      className="rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:px-7 lg:py-6"
-      style={{ backgroundImage: 'radial-gradient(520px 340px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
+      className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:px-7 lg:py-6"
     >
       <div className="flex items-center gap-4">
         <MoodFace score={mood?.score ?? 3} tone={!mood ? 'empty' : mood.watch ? 'watch' : 'good'} className="h-[72px] w-[72px] lg:h-[84px] lg:w-[84px]" />

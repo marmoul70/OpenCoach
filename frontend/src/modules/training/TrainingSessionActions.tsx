@@ -28,6 +28,7 @@ import { intervalsAction, sendSessionToIntervals } from './intervalsAction'
 import { SessionSwapPanel } from './TrainingDetails/SessionSwapPanel'
 import type { TrainingSession } from './types'
 import { RouteChooser } from './SessionRoute/RouteChooser'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const SENT_TO_COROS = ['synced', 'pending', 'unknown', 'failed']
@@ -194,7 +195,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
   const panels = (
     <>
       <CorosWorkoutAction ref={coros} session={session} hideButton />
-      {error && <p role="alert" className="mt-2 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
       {choosingRoute && <RouteChooser sessionId={session.id} title={session.title} onClose={() => setChoosingRoute(false)} />}
       <SessionSwapPanel session={session} open={swapping} onClose={() => setSwapping(false)} onSwapped={onChanged} />
       {createPortal(

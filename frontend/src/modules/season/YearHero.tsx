@@ -71,8 +71,7 @@ export function YearHero({ review, sharing, mailing, onYear, onShare, onMail }: 
   return (
     <section
       aria-label={`Ton année ${year}`}
-      className="relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] text-white ring-1 ring-white/5"
-      style={{ backgroundImage: 'radial-gradient(420px 300px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
+      className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] text-white ring-1 ring-white/5"
     >
       <div className="px-[18px] pt-3.5 lg:px-7 lg:pt-6">
         <div className="flex items-center justify-between">

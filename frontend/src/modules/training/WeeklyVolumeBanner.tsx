@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { decideWeeklyVolume, fetchWeeklyVolume, formatVolumeMinutes, timeChoices } from './weeklyVolumeApi'
 import type { WeeklyVolume, WeeklyVolumeDecision } from './weeklyVolumeApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 interface WeeklyVolumeBannerProps {
@@ -111,7 +112,7 @@ export function WeeklyVolumeBanner({ weekStart, editable, onWeekChanged, childre
               ))}
             </div>
             {pending && <p role="status" className="mt-2">Je refais ta semaine…</p>}
-            {error && <p role="alert" className="mt-2 text-[var(--oc-danger)]">{error}</p>}
+            {error && <ErrorText className="mt-2">{error}</ErrorText>}
           </div>
         </PagePanel>
       )}

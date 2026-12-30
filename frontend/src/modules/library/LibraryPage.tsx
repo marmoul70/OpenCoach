@@ -34,6 +34,7 @@ import { shortExample } from './sessionSketch'
 import { ScheduleTestButton } from './ScheduleTestButton'
 import { ExerciseCatalogView } from './exercises/ExerciseCatalogView'
 import { LoadingLines } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 type Opened = { family: LibraryFamily, session: LibrarySession }
@@ -92,7 +93,7 @@ export function LibraryPage() {
   const exerciseMatches = useExerciseMatches(query)
 
   const hero = (
-    <section aria-label="La bibliothèque" className="relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
+    <section aria-label="La bibliothèque" className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
       <p className="text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
         {total}<span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4]">séances · {list.length} familles</span>
       </p>
@@ -194,7 +195,7 @@ export function LibraryPage() {
       <div className="mx-auto max-w-[1180px] px-3 py-4 sm:px-5 lg:py-5">
         <PageHeader eyebrow="Coach" title="Bibliothèque" />
 
-        {error && <p role="alert" className="mb-3 text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText className="mb-3">{error}</ErrorText>}
         {!families && !error && <LoadingLines />}
 
         {families && (
@@ -259,7 +260,7 @@ function SessionDetail({ family, session, preferences, onChange }: {
     <div className="space-y-3">
       {hero
         ? (
-            <section aria-label="Le cœur de la séance" className="rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5">
+            <section aria-label="Le cœur de la séance" className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5">
               <p className="text-[13px] text-white/70">Le cœur de la séance</p>
               <p className="mt-2 text-[22px] font-extrabold leading-[1.2] tracking-[-0.02em]">{session.example}</p>
               {session.effort && <p className="mt-3 text-[14px] leading-[1.5] text-white/80">{session.effort}</p>}

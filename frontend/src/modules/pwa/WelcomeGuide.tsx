@@ -16,8 +16,8 @@ import {
   type DeviceState, type WelcomeStep,
 } from './welcome'
 
-const PRIMARY = 'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-5 text-[16px] font-semibold text-white transition hover:opacity-90 disabled:opacity-60'
-const SECONDARY = 'oc-tap min-h-11 w-full rounded-[12px] px-5 text-[15px] font-semibold text-[var(--oc-text-secondary)] hover:text-[var(--oc-text)]'
+const PRIMARY = 'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[16px] font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-[var(--oc-accent-solid-hover)] enabled:active:scale-[0.96] disabled:opacity-60'
+const SECONDARY = 'oc-tap min-h-11 w-full rounded-full px-5 text-[15px] font-semibold text-[var(--oc-text-secondary)] hover:text-[var(--oc-text)]'
 
 async function readDevice(canPrompt: boolean): Promise<DeviceState> {
   const supported = notificationsSupported()

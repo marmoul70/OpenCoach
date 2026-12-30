@@ -19,6 +19,7 @@ import {
   isoDate,
   RETURN_UPDATED_EVENT,
 } from './returnToTrainingApi'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 
 export function StopSuggestion({
@@ -115,7 +116,7 @@ export function StopSuggestion({
           Mettre le plan en pause
         </button>
       </div>
-      {error && <p role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </form>
   )
 }

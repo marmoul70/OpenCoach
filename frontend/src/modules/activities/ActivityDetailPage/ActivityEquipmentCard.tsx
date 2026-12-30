@@ -8,6 +8,7 @@ import {
 } from '../../../core/activities'
 
 import { CARD, CARD_TITLE } from './styles'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 function shoeLabel(shoe: ActivityShoe): string {
   return [shoe.brand, shoe.model].filter(Boolean).join(' ')
@@ -72,7 +73,7 @@ export function ActivityEquipmentCard({ activityId, equipment, onChange, bare = 
               {!current.shoe_editable && (
                 <p className="mt-1 text-[13px] text-[var(--oc-muted-soft)]">Sortie antérieure au kilométrage saisi : déjà comptée.</p>
               )}
-              {error && <p className="mt-1 text-[13px] text-red-500">{error}</p>}
+              {error && <ErrorText className="mt-1">{error}</ErrorText>}
             </div>
           </div>
         )}

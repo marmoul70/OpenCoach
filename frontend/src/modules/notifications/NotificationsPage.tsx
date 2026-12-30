@@ -24,6 +24,7 @@ import {
 } from './notificationsApi'
 import { destinationLabel, FILTERS, fullTime, groupByDay, KIND_LABELS, kindOf, matches, shortTime, type NotificationFilter } from './notificationGroups'
 import { LoadingLines } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const PAGE_SIZE = 100
@@ -145,7 +146,7 @@ export function NotificationsPage() {
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
           <div className="min-w-0 space-y-3 lg:space-y-5">
-            <section aria-label="Tes notifications" className="relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6" style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}>
+            <section aria-label="Tes notifications" className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
               <p className="text-[13px] text-[#c3cce4]">À lire</p>
               {unread > 0 ? (
                 <p className="mt-0.5 text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
@@ -200,7 +201,7 @@ export function NotificationsPage() {
               </div>
             </section>
 
-            {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+            {error && <ErrorText onRetry={() => { setError(null); load().catch(reason => setError(reason instanceof Error ? reason.message : 'Impossible de charger les notifications.')) }}>{error}</ErrorText>}
             {loading && <LoadingLines className="px-1" label="Chargement des notifications…" />}
 
             {!loading && shown.length === 0 && (

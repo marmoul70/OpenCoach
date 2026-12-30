@@ -12,6 +12,7 @@ import { PpsCard } from '../profile/pps/PpsCard'
 
 import { DocumentCard } from './DocumentCard'
 import { fetchDocuments, type Documents } from './documentsApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 export function DocumentsPage() {
   const [documents, setDocuments] = useState<Documents | null>(null)
@@ -28,7 +29,7 @@ export function DocumentsPage() {
         <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         Chiffrés dans OpenCoach, visibles par toi seul, jamais envoyés ailleurs. Gardés dans les sauvegardes.
       </p>
-      {error && <p className="rounded-[14px] bg-[var(--oc-danger-soft)] p-4 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText boxed>{error}</ErrorText>}
       {!documents && !error && <LoadingBar />}
       {documents && (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 lg:gap-5">

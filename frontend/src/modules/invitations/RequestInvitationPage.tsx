@@ -97,7 +97,7 @@ export function RequestInvitationPage({ onBack }: { onBack: () => void }) {
             </button>
           </section>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3 rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 shadow-sm" noValidate>
+          <form onSubmit={handleSubmit} className="space-y-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5" noValidate>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field icon={User} label="Prénom">
                 <input value={firstName} onChange={event => setFirstName(event.target.value)} autoComplete="given-name" maxLength={100} className={INPUT} />
@@ -138,7 +138,7 @@ export function RequestInvitationPage({ onBack }: { onBack: () => void }) {
             <button
               type="submit"
               disabled={loading}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] text-[13px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-60 enabled:active:scale-[0.96]"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] text-[15px] font-semibold text-white hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-60 enabled:active:scale-[0.96]"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               {loading ? 'Envoi…' : 'Envoyer ma demande'}

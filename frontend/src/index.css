@@ -484,6 +484,14 @@ body {
 /* Filigrane de la carte principale de chaque page (CardWatermark) :
    dessiné sous le contenu, au-dessus du fond de la carte, et effacé vers
    la gauche pour laisser le texte lisible. */
+/*
+ * Halo bleu des cartes foncées (demande de l'athlète, 2026-12-30) : le même sur toutes,
+ * celui de la carte des Notifications, en haut à droite. Taille relative : il suit la carte.
+ */
+.oc-night-glow {
+  background-image: radial-gradient(120% 90% at 100% 0%, rgba(46, 91, 255, 0.42), transparent 60%);
+}
+
 .oc-watermarked {
   position: relative;
   overflow: hidden;

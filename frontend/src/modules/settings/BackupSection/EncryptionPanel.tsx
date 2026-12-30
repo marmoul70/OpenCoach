@@ -8,6 +8,7 @@ import { useState, type FormEvent } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { removeExportEncryption, saveExportEncryption, type BackupExportState } from './exportApi'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 const MIN_LENGTH = 12
 const FIELD = 'mt-1.5 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2 text-[16px] font-normal text-[var(--oc-text)] sm:text-[14px]'
@@ -73,7 +74,7 @@ export function EncryptionPanel({ encrypted, onClose, onSaved }: {
         {encrypted && (
           <p className="text-[13px] text-[var(--oc-muted)]">Les copies déjà sur le NAS gardent l’ancienne phrase.</p>
         )}
-        {error && <p role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={!ready || busy} className="inline-flex min-h-10 items-center rounded-full bg-[var(--oc-accent-solid)] px-4 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50">
             {busy ? 'Enregistrement…' : 'Chiffrer les copies'}

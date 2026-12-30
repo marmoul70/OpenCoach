@@ -15,6 +15,7 @@ import { YearCompare } from './YearCompare'
 import { YearHero } from './YearHero'
 import { YearMonths } from './YearMonths'
 import { monthFromUrl } from './monthReport'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
 const ROW = 'grid gap-3.5 lg:gap-[18px]'
@@ -65,7 +66,7 @@ export function SeasonReviewPage() {
   return (
     <main className={SHELL}>
       <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Bilan de l’année</h1>
-      {error && <p role="alert" className="mt-3 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-3">{error}</ErrorText>}
       {loading && !review && <LoadingBar />}
 
       {review && (

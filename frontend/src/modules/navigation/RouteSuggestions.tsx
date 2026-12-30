@@ -27,6 +27,7 @@ import {
 } from './routeApi'
 import { RouteThumbnail } from './RouteThumbnail'
 import { StartPicker } from './StartPicker'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const FORM_KEY = 'opencoach.navigation.suggest'
@@ -259,7 +260,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
               {!target.elevation_planned && ' La séance ne fixe pas de dénivelé : c’est ta moyenne habituelle.'}
             </p>
           )}
-          {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+          {error && <ErrorText>{error}</ErrorText>}
           <button type="submit" disabled={running} className="min-h-11 rounded-full bg-[var(--oc-accent-solid)] px-6 text-[14px] font-bold text-white disabled:opacity-50 sm:justify-self-start">
             {running ? 'Recherche en cours…' : job ? 'Chercher à nouveau' : 'Chercher des boucles'}
           </button>

@@ -19,6 +19,7 @@ import type { RouteStats } from '../routeGeometry'
 import { drawShareCard } from './drawShareCard'
 import { publishRouteCard, removeRouteShare } from './shareApi'
 import { defaultWhen, plainAttribution, shareLinks, weatherAt, weatherLine, whenLabel, type ShareLink } from './shareCard'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 
 const ACTION = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] disabled:cursor-not-allowed disabled:opacity-40'
@@ -159,7 +160,7 @@ export function RouteSharePanel({ routeId, name, track, stats, onClose }: {
             </p>
           )}
         </div>
-        {problem && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{problem}</p>}
+        {problem && <ErrorText>{problem}</ErrorText>}
 
         <section aria-label="Météo prévue">
           <label className="flex items-center justify-between gap-3">

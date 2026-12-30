@@ -20,6 +20,7 @@ import { BODY_BACK, BODY_FRONT, BODY_HEIGHT, BODY_WIDTH, MUSCLE_LABELS, type Reg
 import { buildSummary, drawSummaryImage, summaryFileName, type SessionSummary } from './summaryImage'
 import { StrengthFeeling } from './StrengthFeeling'
 import { useCues, useScreenAwake } from './useCues'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 
 const PRIMARY = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-[14px] bg-[var(--oc-accent-solid)] px-4 text-[17px] font-bold text-white disabled:opacity-50'
@@ -297,7 +298,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
       </div>
 
       <footer className="mx-auto w-full max-w-[560px] space-y-2 px-4 pb-4">
-        {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
         {done ? (
           <>
             {summary && <ShareSummaryButton summary={summary} />}
@@ -441,7 +442,7 @@ export function ShareSummaryButton({ summary }: { summary: SessionSummary }) {
 
   return (
     <>
-      {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       <button type="button" className={`${SECONDARY} w-full`} disabled={busy} onClick={() => void share()}>
         <Share2 className="h-4 w-4" aria-hidden="true" />{busy ? 'Préparation…' : 'Partager l’image'}
       </button>

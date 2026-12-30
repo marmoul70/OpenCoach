@@ -33,6 +33,7 @@ import { daysUntil } from './RacePage/utils'
 import { useRaces } from './raceStore'
 import type { Race } from './types'
 import { AskCoachIa } from '../coachIa/AskCoachIa'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const COURSE_ANCHOR = 'parcours-course'
@@ -193,7 +194,7 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
         onCancel={() => { if (!deleting) { setDeleteOpen(false); setDeleteError(null) } }}
       >
         <p>« {race.name} » sera supprimée pour de bon. Ton programme est refait si elle comptait dans ta préparation.</p>
-        {deleteError && <p role="alert" className="text-[var(--oc-danger)]">{deleteError}</p>}
+        {deleteError && <ErrorText>{deleteError}</ErrorText>}
       </ConfirmDialog>
     </>
   )

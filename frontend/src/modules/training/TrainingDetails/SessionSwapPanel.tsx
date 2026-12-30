@@ -14,6 +14,7 @@ import {
   type SessionSwapOption,
 } from '../../../core/training/swapApi'
 import type { TrainingSession } from '../types'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 /** Panneau « Changer la séance », ouvert depuis le menu des actions. */
 export function SessionSwapPanel({
@@ -69,7 +70,7 @@ export function SessionSwapPanel({
               Déjà envoyée à COROS : pense à la renvoyer après le changement.
             </p>
           )}
-          {error && <p className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+          {error && <ErrorText>{error}</ErrorText>}
           {!options && !error && <p className="text-[13px] text-[var(--oc-muted)]">Le coach cherche…</p>}
           {options && options.length === 0 && (
             <p className="text-[13px] text-[var(--oc-muted)]">Pas d’autre séance adaptée pour ce jour-là.</p>

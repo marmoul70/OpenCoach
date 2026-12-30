@@ -15,6 +15,7 @@ import {
   type CoachIaModel,
 } from '../coachIa/coachIaApi'
 import { looksAutofilled, useNoAutofill } from './noAutofill'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const PRIMARY = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:opacity-50'
@@ -122,7 +123,7 @@ export function CoachIaLogin({ model, disabled, connected }: { model: CoachIaMod
           </li>
         </ol>
       )}
-      {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </div>
   )
 }

@@ -13,6 +13,7 @@ import { BreathingPanel } from './BreathingPanel'
 import { hiitPace } from './hiitPace'
 import { fetchBreathing, fetchDrills, fetchGymSessions, fetchHiitSessions, fetchProprioception, type BreathingContent, type DrillRoutine, type GymSession, type HiitSession } from './routinesApi'
 import { MINE_CHANGED_EVENT, logDone } from '../library/builder/strengthBuilderApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const OUTLINE = 'inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-4 text-[14px] font-semibold text-[var(--oc-accent)] hover:bg-[var(--oc-surface-hover)]'
 
@@ -58,7 +59,7 @@ function GuidedRoutineButton({ routine, label, className, load, kind }: {
       >
         <Play className="h-4 w-4" aria-hidden="true" />{label}
       </button>
-      {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
       {routines && found && (
         <MobilityPanel
           routines={routines}
@@ -102,7 +103,7 @@ export function GymButton({ session, label = 'Lancer la séance guidée', classN
       <button type="button" aria-haspopup="dialog" className={`${OUTLINE} ${className}`} onClick={open}>
         <Play className="h-4 w-4" aria-hidden="true" />{label}
       </button>
-      {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
       {found && (
         <GuidedStrength
           sessionId={`gym:${found.key}`}
@@ -144,7 +145,7 @@ export function HiitButton({ session, label = 'Lancer la séance guidée', class
       <button type="button" aria-haspopup="dialog" className={`${OUTLINE} ${className}`} onClick={open}>
         <Play className="h-4 w-4" aria-hidden="true" />{label}
       </button>
-      {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
       {found && (
         <GuidedStrength
           sessionId={`hiit:${found.key}`}
@@ -176,7 +177,7 @@ export function BreathingButton({ label = 'Ouvrir', className = 'mt-3' }: { labe
       >
         <Wind className="h-4 w-4" aria-hidden="true" />{label}
       </button>
-      {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
       {content && <BreathingPanel content={content} onClose={() => setContent(null)} />}
     </>
   )

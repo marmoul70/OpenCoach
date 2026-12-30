@@ -9,6 +9,7 @@ import { PagePanel } from '../../../components/ui/DetailPanel'
 import { BuiltGuided, SchedulePanel, StrengthBuilderPanel } from './StrengthBuilder'
 import { deleteMine, type SavedStrength } from './strengthBuilderApi'
 import { ExercisePeekButton } from '../exercises/ExercisePeek'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 export function SavedDetail({ session, onChanged, onClose }: { session: SavedStrength, onChanged: () => void, onClose: () => void }) {
   const [guided, setGuided] = useState(false)
@@ -64,7 +65,7 @@ export function SavedDetail({ session, onChanged, onClose }: { session: SavedStr
         <button type="button" onClick={() => setGuided(true)} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white">
           <Play className="h-4 w-4" aria-hidden="true" />Lancer la séance guidée
         </button>
-        {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
       </div>
       {guided && <BuiltGuided title={session.name} exercises={session.exercises} warmup={session.warmup} savedId={session.id} onClose={() => setGuided(false)} />}
       {editing && <StrengthBuilderPanel initial={session} onClose={() => { setEditing(false); onChanged() }} />}

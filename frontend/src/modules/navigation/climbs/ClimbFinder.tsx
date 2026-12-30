@@ -42,6 +42,7 @@ import {
   zoneLabel,
   zoneRange,
 } from './climbRules'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 
 const FORM_KEY = 'opencoach.navigation.climbs'
@@ -313,7 +314,7 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
             </div>
           </div>
 
-          {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+          {error && <ErrorText>{error}</ErrorText>}
           <button type="submit" disabled={busy} className="min-h-11 rounded-full bg-[var(--oc-accent-solid)] px-6 text-[14px] font-bold text-white disabled:opacity-50 sm:justify-self-start">
             {busy ? 'Recherche en cours…' : result ? 'Chercher à nouveau' : `Chercher une ${noun}`}
           </button>

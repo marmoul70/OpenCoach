@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.148.3',
+    date: '2026-12-30',
+    title: 'Le même halo sur les cartes sombres',
+    items: [
+      'Toutes les grandes cartes sombres ont le halo bleu de la carte des Notifications ; connexion, création de compte et bienvenue reprennent la forme des autres pages.',
+      'Les messages d’erreur se ressemblent partout et proposent « Réessayer » quand un chargement rate.',
+    ],
+  },
+  {
     version: '1.148.2',
     date: '2026-12-30',
     title: 'Volets en relief',

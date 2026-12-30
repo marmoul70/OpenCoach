@@ -29,7 +29,7 @@ const TONE: Record<CardTone, { base: string, hover: string }> = {
     hover: 'hover:border-[var(--oc-border-strong)]',
   },
   night: {
-    base: 'border border-transparent bg-[var(--oc-nav-bg)] text-white ring-1 ring-white/5',
+    base: 'oc-night-glow border border-transparent bg-[var(--oc-nav-bg)] text-white ring-1 ring-white/5',
     hover: 'hover:ring-white/20',
   },
 }

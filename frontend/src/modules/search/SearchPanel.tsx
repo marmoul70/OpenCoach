@@ -15,6 +15,7 @@ import { searchHelp, searchPages } from './localSearch'
 import { fetchSearch, goTo, shortDate, type SearchCategory, type SearchHit } from './searchApi'
 import { forgetSearches, highlightParts, orderCategories, recentSearches, rememberSearch } from './searchRanking'
 import { LoadingLines } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const ICONS: Record<string, LucideIcon> = {
   pages: LayoutGrid,
@@ -201,7 +202,7 @@ export function SearchPanel({ open, onClose, isAdmin }: { open: boolean, onClose
         )}
 
         {trimmed.length >= 2 && loading && !categories.length && <p className="text-[13px] text-[var(--oc-muted)]">Recherche…</p>}
-        {error && <p role="alert" className="text-[13px] text-[var(--oc-warning)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
         {trimmed.length >= 2 && !loading && !error && !categories.length && (
           <p className="text-[14px] text-[var(--oc-muted)]">Rien trouvé pour « {trimmed} ».</p>
         )}

@@ -18,6 +18,7 @@ import { ComposeForm } from './ComposeForm'
 import { MINE_CHANGED_EVENT, fetchAlternatives, generateStrength, logDone, saveMine, scheduleStrength, type BuilderRequest, type GeneratedStrength, type SavedStrength } from './strengthBuilderApi'
 import { DURATIONS, GOALS, JOINT_NAMES, LEVELS, ZONES, freshSeed, loadRequest, rememberProposed, recentlyProposed, saveRequest, sessionKey, toggleZone } from './builderRules'
 import { ExercisePeekButton } from '../exercises/ExercisePeek'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 const BUILT_PACE = {
   ...STRENGTH_PACE,
@@ -131,7 +132,7 @@ export function StrengthBuilderPanel({ onClose, initial }: { onClose: () => void
         </div>
       )}
       {notice && <p role="status" className="mt-3 text-[14px] font-semibold text-[var(--oc-accent)]">{notice}</p>}
-      {error && <p role="alert" className="mt-3 text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-3">{error}</ErrorText>}
 
       {replacing && session && (
         <ReplacePanel request={request} exercise={replacing} session={session} onPick={replaceWith} onClose={() => setReplacing(null)} />
@@ -331,7 +332,7 @@ function ReplacePanel({ request, exercise, session, onPick, onClose }: {
   return (
     <PagePanel eyebrow="Remplacer" title={exercise.name} onClose={onClose}>
       <p className="mb-3 text-[14px] text-[var(--oc-text-secondary)]">Même mouvement, avec ton matériel :</p>
-      {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {!choices && !error && <p className="text-[14px] text-[var(--oc-muted)]">Recherche…</p>}
       {choices && choices.length === 0 && <p className="text-[14px] text-[var(--oc-muted)]">Aucun autre exercice de ce mouvement avec ton matériel et ton niveau.</p>}
       {choices && choices.length > 0 && (
@@ -384,7 +385,7 @@ export function SchedulePanel({ title, exercises, onClose }: { title: string, ex
             <input type="date" value={day} onChange={event => setDay(event.target.value)} className="h-12 w-full rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[16px] text-[var(--oc-text)]" />
           </label>
           <p className="text-[13px] leading-snug text-[var(--oc-muted)]">Elle s’ajoute en séance « en plus » : hors charge, la séance guidée se lance depuis sa page. Évite la veille d’une grosse séance pour les jambes.</p>
-          {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+          {error && <ErrorText>{error}</ErrorText>}
           <button type="button" disabled={busy || !day} onClick={() => { void add() }} className={PRIMARY}>{busy ? 'Ajout…' : 'Ajouter'}</button>
         </div>
       )}

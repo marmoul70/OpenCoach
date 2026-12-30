@@ -19,6 +19,7 @@ import { StrengthGearCard } from './StrengthGear'
 import { OptionalStrengthCard } from './OptionalStrengthCard'
 import { StrengthWeek } from './StrengthWeek'
 import { ExercisePeekButton } from '../library/exercises/ExercisePeek'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const CARD = 'rounded-[18px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5'
 const ROW = 'flex w-full items-center gap-3 p-3 text-left transition hover:bg-[var(--oc-surface-muted)]'
@@ -49,8 +50,7 @@ function Hero({ overview, onCreate }: { overview: StrengthOverview | null, onCre
   return (
     <section
       aria-label="Ton renfo ce mois-ci"
-      className="rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
-      style={{ backgroundImage: 'radial-gradient(420px 300px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
+      className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
     >
       <p className="text-[13px] text-[#c3cce4]">Ce mois-ci</p>
       <p className="mt-1 text-[40px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">
@@ -179,7 +179,7 @@ export function StrengthPage() {
     <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
       <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Renfo</h1>
       <p className="mt-1.5 text-[15px] text-[var(--oc-text-secondary)]">Ton renfo et ta muscu de coureur : crée une séance, retrouve celles déjà faites.</p>
-      {error && <p role="alert" className="mt-3 text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-3" onRetry={() => { setError(null); load() }}>{error}</ErrorText>}
 
       <div className="mt-4 grid gap-3.5 lg:mt-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-[18px]">
         <div className="space-y-3.5 lg:space-y-[18px]">

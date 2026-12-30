@@ -28,6 +28,7 @@ import {
   requestsSummary,
   STATE_LABELS,
 } from './invitationText'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -256,7 +257,7 @@ function NewInvitationForm({ initial, busy, onSubmit }: {
           <input value={lastName} onChange={event => setLastName(event.target.value)} autoComplete="off" maxLength={100} className={FIELD} />
         </label>
       </div>
-      {error && <p role="alert" className="text-[13px] font-medium text-[var(--oc-warning)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       <button type="submit" className={PRIMARY} disabled={busy}>
         <Send className="h-4 w-4" aria-hidden="true" />
         {busy ? 'Envoi…' : 'Envoyer l’invitation'}

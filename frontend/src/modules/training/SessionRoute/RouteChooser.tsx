@@ -14,6 +14,7 @@ import { fetchRoutes, importGpx, saveRoute, type RouteSummary } from '../../navi
 import { RouteThumbnail } from '../../navigation/RouteThumbnail'
 import { attachSessionRoute } from './sessionRouteApi'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 
 const ACTION = 'inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
@@ -105,7 +106,7 @@ export function RouteChooser({ sessionId, title, currentRouteId = null, onClose 
           />
         </div>
 
-        {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
 
         <section aria-label="Mes parcours">
           <h3 className="mb-2 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Mes parcours</h3>

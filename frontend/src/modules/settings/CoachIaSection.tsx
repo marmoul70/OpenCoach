@@ -32,6 +32,7 @@ import { CoachIaLogin } from './CoachIaLogin'
 import { looksAutofilled, useNoAutofill } from './noAutofill'
 import { LoadingLines } from '../../components/feedback/Skeletons'
 import { Switch } from '../../components/ui/Switch'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
@@ -224,7 +225,7 @@ function CoachIaSettings({ status }: { status: CoachIaStatus }) {
           </div>
         </fieldset>
 
-        {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
 
         <div className="flex items-center gap-2">
           <button type="submit" className={PRIMARY} disabled={busy !== null || !available || (!keepsSecret && !secret.trim())}>

@@ -5,6 +5,7 @@ import { useState } from 'react'
 
 import { MobilityPanel } from './MobilityPanel'
 import { fetchMobility, type MobilityWeek } from './mobilityApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 export function MobilityButton({ name }: { name: string }) {
   const [week, setWeek] = useState<MobilityWeek | null>(null)
@@ -29,7 +30,7 @@ export function MobilityButton({ name }: { name: string }) {
       >
         <Play className="h-4 w-4" aria-hidden="true" />Faire cette séance
       </button>
-      {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
       {week && routine && (
         <MobilityPanel
           routines={week.routines}

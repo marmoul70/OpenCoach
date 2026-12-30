@@ -57,8 +57,7 @@ export function YearHero({ budget, rows, year, years, today, onYear }: {
   return (
     <section
       aria-label="Dépenses par année"
-      className="h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
-      style={{ backgroundImage: 'radial-gradient(460px 320px at 95% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
+      className="oc-night-glow h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] text-[#c3cce4]">{year > thisYear ? `Déjà prévu pour ${year}` : `Dépensé en ${year}`}</p>

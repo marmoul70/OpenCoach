@@ -14,6 +14,7 @@ import { LoadFields } from '../equipment/LoadFields'
 import { loadField, loadPayload, loadText } from '../equipment/strengthLoad'
 import { INPUT } from '../races/formStyles'
 import { parseEuros } from './euros'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const LABEL = 'block text-[14px] font-semibold text-[var(--oc-text)]'
 
@@ -104,7 +105,7 @@ function EditGearPanel({ item, onClose, onSaved }: { item: GearItem, onClose: ()
           <input value={name} onChange={event => setName(event.target.value)} maxLength={120} className={`${INPUT} mt-1.5`} />
         </label>
         <LoadFields category={item.category} kg={kg} band={band} onKg={setKg} onBand={setBand} labelClass={LABEL} fieldClass={INPUT} />
-        {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
         <button type="submit" disabled={saving} className="h-12 w-full rounded-full bg-[var(--oc-accent-solid)] text-[15px] font-bold text-white disabled:opacity-60 enabled:active:scale-[0.96]">
           {saving ? 'Enregistrement…' : 'Enregistrer'}
         </button>
@@ -179,7 +180,7 @@ function AddGearPanel({ categories, onClose, onAdded }: { categories: GearCatego
           </label>
         </div>
         <p className="text-[13px] leading-snug text-[var(--oc-muted)]">Il rejoint ta page Matériel (groupe Renfo) et sert au coach pour tes séances : avec le poids ou la résistance, il te dit lequel prendre selon l’exercice ; avec un prix, la dépense va dans ton Budget.</p>
-        {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
         <button type="submit" disabled={saving || !category} className="h-12 w-full rounded-full bg-[var(--oc-accent-solid)] text-[15px] font-bold text-white disabled:opacity-60 enabled:active:scale-[0.96]">
           {saving ? 'Enregistrement…' : 'Ajouter'}
         </button>

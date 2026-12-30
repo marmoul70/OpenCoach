@@ -19,6 +19,7 @@ import {
   googleCalendarUrl,
   webcalUrl,
 } from './CalendarSection/calendarApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
 const SECONDARY = 'inline-flex items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
@@ -130,7 +131,7 @@ export function CalendarSection() {
       )}
 
       {notice && <p role="status" className="text-[13px] text-[var(--oc-accent)]">{notice}</p>}
-      {error && <p role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
     </div>
   )
 }

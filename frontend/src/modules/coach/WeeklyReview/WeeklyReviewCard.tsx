@@ -85,7 +85,7 @@ function Points({ title, icon, points }: { title: string, icon: ReactNode, point
 export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
   return (
     <section aria-label="Bilan de la semaine" className="space-y-3">
-      <div className="rounded-[14px] bg-[var(--oc-nav-bg)] p-4 text-white sm:p-5">
+      <div className="oc-night-glow rounded-[14px] bg-[var(--oc-nav-bg)] p-4 text-white ring-1 ring-white/5 sm:p-5">
         <ReviewHero review={review} title={teaserTitle(review)} />
       </div>
 

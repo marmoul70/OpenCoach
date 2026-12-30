@@ -13,6 +13,7 @@ import { useNoAutofill } from '../settings/noAutofill'
 import { CloudflareGuide } from './CloudflareGuide'
 import { fetchTunnel, restartTunnel, saveTunnelToken, stopTunnel, type TunnelState } from './tunnelApi'
 import { tunnelHeadline } from './tunnelText'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const FIELD = 'mt-1 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2 text-[14px] text-[var(--oc-text)]'
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4'
@@ -143,7 +144,7 @@ export function TunnelSection() {
       {state.installed && state.connected && <CloudflareGuide />}
 
       {message && <p role="status" className="rounded-[10px] bg-[var(--oc-accent-soft)] px-3 py-2 text-[13px] text-[var(--oc-text)]">{message}</p>}
-      {error && <p role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
 
       <ConfirmDialog
         open={confirmStop}

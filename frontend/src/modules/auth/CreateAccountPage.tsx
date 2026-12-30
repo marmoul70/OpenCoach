@@ -331,71 +331,11 @@ export function CreateAccountPage({
           onSubmit={
             handleSubmit
           }
-          className="
-            rounded-[16px]
-            border
-            border-[var(--oc-border)]
-            bg-[var(--oc-surface)]
-            p-4
-            shadow-sm
-           
-           
-          "
+          aria-label="Ton compte"
+          className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
         >
           <div
             className="
-              flex
-              items-center
-              gap-2.5
-            "
-          >
-            <div
-              className="
-                flex
-                h-9
-                w-9
-                items-center
-                justify-center
-                rounded-[10px]
-                bg-[var(--oc-accent-soft)]
-                text-[var(--oc-accent)]
-               
-               
-              "
-            >
-              <UserPlus
-                className="h-4 w-4"
-              />
-            </div>
-
-            <div>
-              <p
-                className="
-                  text-[13px]
-                  font-semibold
-                  text-[var(--oc-text)]
-                 
-                "
-              >
-                Ton compte
-              </p>
-
-              <p
-                className="
-                  text-[13px]
-                  text-[var(--oc-muted)]
-                "
-              >
-                Informations personnelles
-                et accès sécurisé.
-              </p>
-            </div>
-          </div>
-
-
-          <div
-            className="
-              mt-4
               grid
               gap-3
               sm:grid-cols-2
@@ -678,14 +618,14 @@ export function CreateAccountPage({
             className="
               mt-4
               flex
-              h-11
+              h-12
               w-full
               items-center
               justify-center
               gap-2
               rounded-full
               bg-[var(--oc-accent-solid)]
-              text-[13px]
+              text-[15px]
               font-semibold
               text-white
               hover:bg-[var(--oc-accent-solid-hover)]

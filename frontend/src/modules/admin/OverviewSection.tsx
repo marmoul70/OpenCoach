@@ -112,8 +112,7 @@ function ServerCard({ health }: { health: ServerHealth | null }) {
   return (
     <section
       aria-label="Le serveur"
-      className="relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
-      style={{ backgroundImage: 'radial-gradient(120% 90% at 100% 0%, rgba(46,91,255,0.42), transparent 60%)' }}
+      className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

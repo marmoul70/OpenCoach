@@ -68,7 +68,7 @@ export function SeasonPlan({ trajectory, onSelectWeek }: {
 
   return (
     <div className="space-y-4">
-      <section aria-label="Ta saison" className="rounded-[14px] bg-[var(--oc-nav-bg)] px-[18px] py-4 text-[var(--oc-nav-text)]">
+      <section aria-label="Ta saison" className="oc-night-glow rounded-[14px] bg-[var(--oc-nav-bg)] ring-1 ring-white/5 px-[18px] py-4 text-[var(--oc-nav-text)]">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[14px] text-[var(--oc-nav-muted)]">Ta saison · semaine {plan.weekNumber} sur {plan.totalWeeks}</p>

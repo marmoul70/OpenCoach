@@ -23,6 +23,7 @@ import {
   type ChangeResult,
 } from '../../core/training/sessionChange'
 import { shortSessionType } from '../../core/training/sessionTypeLabel'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const CANCEL = 'cancel'
 
@@ -189,7 +190,7 @@ export function SessionChanger({ session, mode = 'day', onChanged }: {
         </h3>
       </div>
 
-      {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {!data && !error && <p className="text-[14px] text-[var(--oc-muted)]">Recherche des jours possibles…</p>}
 
       {data && (

@@ -5,6 +5,7 @@ import { ExternalLink, Upload } from 'lucide-react'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 
 import { courseSearchLinks, type CourseRace } from './courseSearch'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 export function FindCoursePanel({ race, busy, error, onImport, onClose }: {
   race: CourseRace
@@ -51,7 +52,7 @@ export function FindCoursePanel({ race, busy, error, onImport, onClose }: {
         <Upload className="h-4 w-4" aria-hidden="true" />
         {busy ? 'Import…' : 'Choisir le fichier GPX'}
       </button>
-      {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
       <p className="mt-5 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
         Le tracé d’une année passée suffit pour préparer la course. Compare-le au tracé officiel quand il est publié.
       </p>

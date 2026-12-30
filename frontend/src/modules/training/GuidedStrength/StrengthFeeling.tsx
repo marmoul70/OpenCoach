@@ -3,6 +3,7 @@
 import { useState } from 'react'
 
 import { CHOICES, sendStrengthFeeling, type Feeling } from './strengthFeelingApi'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 export function StrengthFeeling({ title, exercises }: { title: string; exercises: string[] }) {
   const [chosen, setChosen] = useState<Feeling | null>(null)
@@ -41,7 +42,7 @@ export function StrengthFeeling({ title, exercises }: { title: string; exercises
         })}
       </div>
       {note && <p role="status" className="mt-2 text-center text-[13px] leading-snug text-[var(--oc-text-secondary)]">{note}</p>}
-      {error && <p role="alert" className="mt-2 text-center text-[13px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText className="mt-2">{error}</ErrorText>}
     </section>
   )
 }

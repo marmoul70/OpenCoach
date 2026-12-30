@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { CARD, CARD_TITLE } from '../../activities/ActivityDetailPage/styles'
 import { fetchSessionShoe, saveSessionShoe, shoeLine, type SessionShoe } from './sessionShoeApi'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 export function SessionShoeCard({ sessionId }: { sessionId: string }) {
   const [data, setData] = useState<SessionShoe | null>(null)
@@ -88,7 +89,7 @@ export function SessionShoeCard({ sessionId }: { sessionId: string }) {
               Revenir à la paire proposée
             </button>
           )}
-          {error && <p role="alert" className="mt-3 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+          {error && <ErrorText className="mt-3">{error}</ErrorText>}
         </PagePanel>
       )}
     </section>

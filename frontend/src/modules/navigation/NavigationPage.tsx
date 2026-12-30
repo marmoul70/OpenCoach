@@ -18,6 +18,7 @@ import { RouteSuggestions } from './RouteSuggestions'
 import { RouteThumbnail } from './RouteThumbnail'
 import { attachSessionRoute } from '../training/SessionRoute/sessionRouteApi'
 import { openSessionPage } from '../training/sessionRoute'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 interface Opened {
@@ -266,7 +267,7 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
       </section>
 
       <h2 className="pt-2 text-[17px] font-bold text-[var(--oc-text)]">Mes parcours</h2>
-      {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {!routes && !error && <LoadingBar />}
       {routes?.length === 0 && <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">Aucun parcours pour l’instant.</p>}
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">

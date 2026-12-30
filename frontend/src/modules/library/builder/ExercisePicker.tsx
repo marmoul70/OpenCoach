@@ -8,6 +8,7 @@ import { fetchExerciseCatalog, fetchStrengthEquipment, type CatalogExercise, typ
 import { EMPTY_FILTER, equipmentLabel, filterExercises, primaryLabel } from '../exercises/exerciseFilters'
 import { ExercisePeekButton } from '../exercises/ExercisePeek'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 export function ExercisePicker({ taken, onPick, onClose }: {
   taken: string[]
@@ -37,7 +38,7 @@ export function ExercisePicker({ taken, onPick, onClose }: {
 
   return (
     <PagePanel eyebrow="Ajouter" title="Un exercice" onClose={onClose}>
-      {error && <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>}
+      {error && <ErrorText>{error}</ErrorText>}
       {!catalog && !error && <LoadingLines />}
       {catalog && (
         <div className="space-y-3">

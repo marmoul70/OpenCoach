@@ -23,6 +23,7 @@ import { CompletedRace } from './CompletedRace'
 import { PreviousEditionSection } from './PreviousEditionSection'
 import { RaceActivityCard } from './RaceActivityCard'
 import { RaceDebriefSection } from './RaceDebriefSection'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 
 export function FinishedRace({ race, course, onEdit }: { race: Race, course: ReactNode, onEdit: () => void }) {
@@ -57,7 +58,7 @@ export function FinishedRace({ race, course, onEdit }: { race: Race, course: Rea
       <div className="contents lg:block lg:min-w-0 lg:space-y-4">
         <div className="order-1 min-w-0"><RaceDebriefSection key={debriefKey} raceId={race.id} /></div>
         {activityId && !shown && !error && <div className="order-4 py-2"><LoadingBar /></div>}
-        {error && <p role="alert" className="order-4 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText className="order-4">{error}</ErrorText>}
         {shown && view?.available && (
           <>
             <div className="order-4 min-w-0 empty:hidden"><ActivityMap key={shown.id} chart={view.chart} zones={view.heart_rate_zones} hoverPoint={hoverPoint} highlight={highlight} /></div>

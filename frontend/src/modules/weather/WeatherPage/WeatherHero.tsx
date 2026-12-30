@@ -22,8 +22,7 @@ export function WeatherHero({ weather, today, todayHours }: { weather: WeatherDa
   return (
     <section
       aria-label="Le temps maintenant"
-      className="grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-7 lg:px-7 lg:py-6"
-      style={{ backgroundImage: 'radial-gradient(520px 340px at 92% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
+      className="oc-night-glow grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-7 lg:px-7 lg:py-6"
     >
       <div className="flex items-center gap-4">
         <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[18px] bg-white/[0.08]">

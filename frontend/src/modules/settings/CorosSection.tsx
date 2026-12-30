@@ -22,6 +22,7 @@ import {
   type CorosConnection,
   type CorosAvailableTool,
 } from '../../core/integrations'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const CATEGORY_LABELS: Record<string, string> = {
   activities: 'Activités sportives',
@@ -388,7 +389,7 @@ export function CorosSection() {
           )}
         </section>
       )}
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-[13px] text-red-700 dark:bg-red-500/10 dark:text-red-300">{error}</p>}
+      {error && <ErrorText boxed>{error}</ErrorText>}
       {!connection.connected && <p className="text-[13px] text-[var(--oc-muted)]">Connecte COROS pour activer les synchronisations automatiques. Tu peux aussi lancer un import manuel à tout moment.</p>}
       </div>
     </>

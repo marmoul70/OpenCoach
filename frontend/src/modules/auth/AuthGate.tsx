@@ -29,6 +29,7 @@ import {
 import { RESTORED_KEY } from './restoredNotice'
 import { invitationTokenFromPath, isInvitationRequestPath } from '../invitations/invitationApi'
 import { BACKUP_FILE_ACCEPT, isEncryptedBackup } from '../../core/backup/encryptedBackup'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 type AuthView = 'first-install' | 'login' | 'create-account' | 'request-invitation' | 'invitation'
@@ -428,8 +429,8 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
             <span className="mt-1 block font-normal text-[var(--oc-muted)]">Ce fichier .enc vient de la copie chiffrée du NAS : entre la phrase choisie dans Administration → Sauvegardes.</span>
           </label>
           )}
-          {error && <p role="alert" className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
-          <button type="button" disabled={!file || loading || (encrypted && !passphrase)} onClick={() => void handleRestore()} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--oc-accent-solid)] hover:bg-[var(--oc-accent-solid-hover)] text-[13px] font-semibold text-white disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer la sauvegarde'}</button>
+          {error && <ErrorText className="mt-2">{error}</ErrorText>}
+          <button type="button" disabled={!file || loading || (encrypted && !passphrase)} onClick={() => void handleRestore()} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] text-[15px] font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-[var(--oc-accent-solid-hover)] enabled:active:scale-[0.96] disabled:opacity-40"><Upload className="h-4 w-4" />{loading ? 'Restauration…' : 'Restaurer la sauvegarde'}</button>
         </div>
       </section>
     </main>

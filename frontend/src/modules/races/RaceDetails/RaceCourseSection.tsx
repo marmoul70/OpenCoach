@@ -61,6 +61,7 @@ import { FindCoursePanel } from './FindCoursePanel'
 import { openRaceCourseEditor } from '../../navigation/navigationRoute'
 import { courseMismatch, shouldCheckOfficialCourse, type CourseRace } from './courseSearch'
 import { heatFluidsNote } from './utils'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 
 const KIND_LABELS: Record<CourseSectionKind, string> = {
@@ -221,7 +222,7 @@ export function RaceCourseSection({
                 onClose={() => setSearchOpen(false)}
               />
             )}
-            {error && <p className="mt-2 text-[13px] text-[var(--oc-danger)]">{error}</p>}
+            {error && <ErrorText className="mt-2">{error}</ErrorText>}
           </div>
         </div>
       </section>
@@ -271,7 +272,7 @@ export function RaceCourseSection({
           </div>
         </div>
 
-        {error && <p className="text-[13px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
 
         {mismatch && (
           <p role="status" className="rounded-[10px] bg-[var(--oc-warning-soft)] px-3 py-2 text-[13px] leading-[1.5] text-[var(--oc-text)]">

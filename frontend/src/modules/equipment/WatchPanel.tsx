@@ -44,7 +44,7 @@ export function WatchPanel({ id, title, priceTag, onEdit, onClose }: {
   return (
     <PagePanel eyebrow="Montre" title={title} onClose={onClose}>
       <div className="space-y-4">
-        <section className="rounded-[16px] bg-[var(--oc-nav-bg,#141a2b)] p-4 text-white">
+        <section className="oc-night-glow rounded-[14px] bg-[var(--oc-nav-bg)] p-4 text-white ring-1 ring-white/5 lg:p-5">
           <div className="flex items-center gap-3">
             <span className="flex size-11 items-center justify-center rounded-full bg-white/10"><Watch className="h-5 w-5" aria-hidden="true" /></span>
             <div className="min-w-0">

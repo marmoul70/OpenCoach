@@ -103,8 +103,7 @@ export function RaceFuelHero({ race, fuel, details }: { race: Race, fuel: RaceFu
   return (
     <section
       aria-label="Ravitaillement de ta prochaine course"
-      className="h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
-      style={{ backgroundImage: 'radial-gradient(460px 320px at 95% 0%, rgba(91,131,255,0.46), transparent 70%)' }}
+      className="oc-night-glow h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

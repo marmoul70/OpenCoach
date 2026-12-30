@@ -10,6 +10,7 @@ import { PagePanel } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
 import { CANCEL, Field, INPUT, SAVE } from '../races/formStyles'
 import { fetchMyFeedback, formatMessageDate, sendFeedback, type FeedbackKind, type FeedbackMessage } from './feedbackApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const CHOICES: { kind: FeedbackKind, label: string, hint: string, icon: typeof Lightbulb }[] = [
   { kind: 'problem', label: 'Un problème', hint: 'Quelque chose ne marche pas', icon: MessageSquareWarning },
@@ -89,7 +90,7 @@ export function FeedbackPanel({ open, page, onClose }: { open: boolean, page: st
         <p className="text-[13px] leading-5 text-[var(--oc-muted)]">
           Seuls ton message, la page où tu étais et la version d’OpenCoach sont envoyés. Aucune donnée d’entraînement.
         </p>
-        {error && <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>}
+        {error && <ErrorText>{error}</ErrorText>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="submit" className={SAVE} disabled={busy || !message.trim()}>{busy ? 'Envoi…' : 'Envoyer'}</button>
           <button type="button" className={CANCEL} onClick={onClose}>Fermer</button>

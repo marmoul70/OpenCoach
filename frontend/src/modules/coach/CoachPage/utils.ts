@@ -74,7 +74,7 @@ export function humanizeReadinessMetric(
     string,
     string
   > = {
-    coros_recovery: 'Récupération COROS',
+    coros_recovery: 'Récupération de la montre',
 
     hrv: 'VFC',
 

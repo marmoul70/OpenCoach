@@ -1,10 +1,11 @@
 /**
  * « Ton matériel » sur la page d'une séance sans course (renfo, musculation, souplesse…),
  * à la place de la paire : l'athlète touche un ou plusieurs objets de son Matériel
- * de renfo (pastilles), ou en ajoute un sans quitter la séance.
+ * de renfo (pastilles), ou en ajoute un sans quitter la séance. La montre de la sortie
+ * associée y est rappelée : pas de seconde carte « Matériel utilisé », ni de chaussures.
  */
 
-import { Check, Dumbbell, Plus } from 'lucide-react'
+import { Check, Dumbbell, Plus, Watch } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
@@ -23,7 +24,7 @@ function chipLabel(item: GearItem): string {
   return load ? `${item.name} · ${load}` : item.name
 }
 
-export function SessionGearCard({ sessionId }: { sessionId: string }) {
+export function SessionGearCard({ sessionId, watch }: { sessionId: string, watch?: string | null }) {
   const [items, setItems] = useState<GearItem[] | null>(null)
   const [chosen, setChosen] = useState<string[] | null>(null)
   const [categories, setCategories] = useState<GearCategory[]>([])
@@ -89,6 +90,12 @@ export function SessionGearCard({ sessionId }: { sessionId: string }) {
         </ul>
       ) : (
         <p className="mt-1.5 text-[14px] text-[var(--oc-text-secondary)]">Au poids du corps.</p>
+      )}
+      {watch && (
+        <p className="mt-2.5 flex items-center gap-2 text-[14px] text-[var(--oc-text-secondary)]">
+          <Watch className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
+          <span className="min-w-0 truncate">Montre : <span className="font-semibold text-[var(--oc-text)]">{watch}</span></span>
+        </p>
       )}
 
       {open && (

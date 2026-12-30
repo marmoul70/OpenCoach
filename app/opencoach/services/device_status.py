@@ -52,7 +52,7 @@ def recovery_reading(db: Session, athlete_profile_id: UUID, day: date):
         return None
     from opencoach.readiness.models import RecoveryReading
 
-    return RecoveryReading(percent=float(row.readiness_percent))
+    return RecoveryReading(percent=float(row.readiness_percent), source=DEVICE_LABEL)
 
 
 def recovery_status(db: Session, athlete_profile_id: UUID, *, today: date | None = None) -> dict[str, Any] | None:

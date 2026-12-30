@@ -2425,6 +2425,11 @@ bash ./scripts/maintenance/shellcheck.sh
    d'endurance. `SPORT_NAMES[401] = "Cardio extérieur"` ; cardio (salle, extérieur) et « Entraînement hybride » ajoutés à
    `NO_HEART_RATE_ANALYSIS_SPORTS`, comme l'écran les range déjà avec le renfo. Les barres des graphiques Météo et Bilan de l'année
    (9 à 23 px de large) restent des cibles étroites mais contiguës : voulu.
+   1.152.3 (demandes de l'athlète) : captures du site et du README refaites dans le bac à sable (Camille Martin, « Trail des Crêtes »
+   fictif, renfo fait, nuit et ressenti posés sur la copie), avec deux vues de renfo (`docs/captures/renfo.png`, `seance-renfo-mobile.png`,
+   section « Renfo » du site). Séance sans course : une seule carte « Ton matériel », montre de la sortie rappelée dedans (`watch` de
+   `SessionGearCard`), plus de « Matériel utilisé » ni de chaussures. Forme du jour : « Récupération de ta montre » quand la mesure vient
+   d'Intervals.icu (`RecoveryReading.source`, passé jusqu'à `_evaluate_coros_recovery`), « COROS » seulement pour une COROS.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

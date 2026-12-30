@@ -313,13 +313,14 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
 
           {session.status === 'planned' && <div className="order-5 min-w-0 empty:hidden"><SessionWeatherCard date={session.date} sessionId={session.id} /></div>}
           {!isRest && isNonCardioSession(session)
-            ? (session.status === 'planned' || session.status === 'completed') && <div className="order-5 min-w-0 empty:hidden"><SessionGearCard sessionId={session.id} /></div>
+            ? (session.status === 'planned' || session.status === 'completed') && <div className="order-5 min-w-0 empty:hidden"><SessionGearCard sessionId={session.id} watch={page.activityDetail?.equipment?.watch} /></div>
             : session.status === 'planned' && !isRest && <div className="order-5 min-w-0 empty:hidden"><SessionShoeCard sessionId={session.id} /></div>}
           {page.activityDetail && (
             <>
               <div className="order-6 min-w-0 empty:hidden"><AthleteFeelCard feel={page.activityDetail.athlete_feel} /></div>
               <div className="order-7 min-w-0 empty:hidden"><ActivityWeatherCard activityId={page.activityDetail.id} /></div>
-              <div className="order-8 min-w-0 empty:hidden"><ActivityEquipmentCard activityId={page.activityDetail.id} equipment={page.activityDetail.equipment} /></div>
+              {/* Séance sans course : la montre est dans « Ton matériel », les chaussures n'ont pas d'intérêt. */}
+              {!isNonCardioSession(session) && <div className="order-8 min-w-0 empty:hidden"><ActivityEquipmentCard activityId={page.activityDetail.id} equipment={page.activityDetail.equipment} /></div>}
             </>
           )}
           {session.deletable && <div className="order-[99] min-w-0"><DeleteSession sessionId={session.id} title={session.title} linked={Boolean(session.activityId)} /></div>}

@@ -61,6 +61,10 @@ Comme je ne l'ai pas trouvée, je l'ai imaginée, puis construite **avec l'aide 
   <img src="docs/captures/forme.png" width="49%" alt="Forme : note du jour, ressenti et tendances">
   <img src="docs/captures/navigation.png" width="49%" alt="Navigation : un parcours sur la carte avec son profil">
 </p>
+<p align="center">
+  <img src="docs/captures/renfo.png" width="74%" alt="Renfo sur ordinateur : la semaine, les muscles travaillés, le matériel et les séances gardées">
+  <img src="docs/captures/seance-renfo-mobile.png" width="24%" alt="Une séance de renfo faite : muscles travaillés et exercices">
+</p>
 
 ## Ses particularités
 

@@ -3,7 +3,9 @@
  * en-tête, cartes) avec un reflet qui passe, au lieu d'une barre sur une page vide.
  * - `TodaySkeleton` : les cartes d'Aujourd'hui, à leur place ;
  * - `PageSkeleton` : une page quelconque (titre et trois cartes) ;
- * - `AppShellSkeleton` : tout l'écran au démarrage (menu PC, en-tête et onglets du téléphone).
+ * - `AppShellSkeleton` : tout l'écran au démarrage (menu PC, en-tête et onglets du téléphone) ;
+ * - briques pour le contenu d'une page qui charge ses données (`SkeletonBlocks` + `SkeletonHero`, `SkeletonCard`,
+ *   `SkeletonList`, `SkeletonTiles`) : chaque page assemble celles qui ont sa forme, jamais une barre sur une page vide.
  * Sous « réduire les animations », le reflet s'arrête (`.oc-skeleton` dans `index.css`).
  */
 
@@ -31,6 +33,76 @@ export function LoadingLines({ lines = 3, label = 'Chargement…', className = '
       <span className="sr-only">{label}</span>
       {Array.from({ length: lines }, (_, index) => (
         <Bone key={index} className={`h-4 max-w-full ${widths[index % widths.length]}`} />
+      ))}
+    </div>
+  )
+}
+
+/** Contenu d'une page qui charge ses données : les briques dessous, empilées comme les cartes de la page. */
+export function SkeletonBlocks({ label = 'Chargement…', className = '', children }: { label?: string, className?: string, children: ReactNode }) {
+  return (
+    <div role="status" aria-label={label} className={`flex flex-col gap-3 lg:gap-5 ${className}`}>
+      {children}
+    </div>
+  )
+}
+
+function NightBone({ className = '' }: { className?: string }) {
+  return <span aria-hidden="true" className={`oc-skeleton oc-skeleton-night block rounded-[8px] ${className}`} />
+}
+
+/** La carte sombre en tête de page : petit titre, chiffre ou titre, puis un bloc (relief, courbe, tuiles). */
+export function SkeletonHero({ block = 'h-20', className = '' }: { block?: string, className?: string }) {
+  return (
+    <div className={`oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 ring-1 ring-white/5 lg:p-6 ${className}`}>
+      <NightBone className="h-4 w-28" />
+      <NightBone className="mt-3 h-9 w-48 max-w-full" />
+      <NightBone className="mt-2 h-4 w-64 max-w-full" />
+      {block && <NightBone className={`mt-5 w-full !rounded-[10px] ${block}`} />}
+    </div>
+  )
+}
+
+/** Une carte : titre puis quelques lignes. */
+export function SkeletonCard({ lines = 3, className = '' }: { lines?: number, className?: string }) {
+  const widths = ['w-full', 'w-5/6', 'w-2/3', 'w-11/12', 'w-3/4']
+  return (
+    <Card className={`space-y-3 ${className}`}>
+      <Bone className="h-5 w-36" />
+      {Array.from({ length: lines }, (_, index) => <Bone key={index} className={`h-4 max-w-full ${widths[index % widths.length]}`} />)}
+    </Card>
+  )
+}
+
+/** Une liste dans une carte : une pastille et deux lignes par élément. */
+export function SkeletonList({ rows = 4, title = true, className = '' }: { rows?: number, title?: boolean, className?: string }) {
+  return (
+    <Card className={className}>
+      {title && <Bone className="mb-4 h-5 w-32" />}
+      <div className="divide-y divide-[var(--oc-border)]">
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+            <Bone className="size-10 shrink-0 !rounded-[10px]" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Bone className={`h-4 max-w-full ${index % 2 ? 'w-40' : 'w-52'}`} />
+              <Bone className="h-3.5 w-28 max-w-full" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+/** Des tuiles (chiffres, familles, cartes courtes). */
+export function SkeletonTiles({ count = 4, className = 'grid-cols-2 lg:grid-cols-4', tile = 'h-24' }: { count?: number, className?: string, tile?: string }) {
+  return (
+    <div className={`grid gap-3 ${className}`}>
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className={`rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 ${tile}`}>
+          <Bone className="h-3.5 w-16" />
+          <Bone className="mt-3 h-6 w-20 max-w-full" />
+        </div>
       ))}
     </div>
   )

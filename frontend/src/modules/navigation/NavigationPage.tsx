@@ -3,7 +3,6 @@
 import { ChevronRight, Mountain, Plus, Sparkles, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { CardWatermark } from '../../components/ui/CardWatermark'
 import { useToast } from '../../components/ui/ToastProvider'
@@ -19,6 +18,7 @@ import { RouteThumbnail } from './RouteThumbnail'
 import { attachSessionRoute } from '../training/SessionRoute/sessionRouteApi'
 import { openSessionPage } from '../training/sessionRoute'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { SkeletonBlocks, SkeletonCard, SkeletonTiles } from '../../components/feedback/Skeletons'
 
 
 interface Opened {
@@ -168,7 +168,12 @@ export function NavigationPage() {
             }}
           />
         )}
-        {routeId && !TOOL_ROUTES.has(routeId) && !opened && !error && <LoadingBar />}
+        {routeId && !TOOL_ROUTES.has(routeId) && !opened && !error && (
+          <SkeletonBlocks label="Ouverture du parcours">
+            <SkeletonCard lines={0} className="h-[420px]" />
+            <SkeletonCard lines={2} />
+          </SkeletonBlocks>
+        )}
         {routeId && error && (
           <div className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">
             <p>{error}</p>
@@ -268,7 +273,7 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
 
       <h2 className="pt-2 text-[17px] font-bold text-[var(--oc-text)]">Mes parcours</h2>
       {error && <ErrorText>{error}</ErrorText>}
-      {!routes && !error && <LoadingBar />}
+      {!routes && !error && <SkeletonTiles count={3} className="grid-cols-[minmax(0,1fr)] sm:grid-cols-2 lg:grid-cols-3" tile="h-20" />}
       {routes?.length === 0 && <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">Aucun parcours pour l’instant.</p>}
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {routes?.map(route => (

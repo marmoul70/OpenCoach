@@ -2364,6 +2364,14 @@ bash ./scripts/maintenance/shellcheck.sh
    séances qui ont déjà une sortie) : la page d'une séance faite sans sortie propose le même choix que pour valider ; jamais d'association
    automatique. La reprise après coupure réseau exige une sortie associée (`current.activityId`).
 
+291. ✅ Squelettes de chargement partout (version 1.149.1, demande de l'athlète : « toutes les pages comme le Dashboard »). Briques communes dans
+   `components/feedback/Skeletons.tsx` : `SkeletonBlocks` (conteneur `role="status"`), `SkeletonHero` (carte sombre), `SkeletonCard`, `SkeletonList`,
+   `SkeletonTiles` ; chaque page assemble celles qui ont sa forme : Analyse du coach, page d'une séance, Ressenti, Activités, page d'une sortie,
+   Courses et page d'une course, Météo, Budget, Forme (tendances, ressenti du jour, progression), Notifications (carte « À lire » sans « Tout est lu »
+   avant la réponse), Bibliothèque, Renfo, Mes documents, Bilan de l'année, Navigation, Rappels, Administration et ses rubriques, Réglages.
+   **Une page qui charge ses données affiche un squelette, jamais `LoadingBar` sur une page vide** ; la barre fine ne reste que pour rafraîchir un
+   contenu déjà affiché (changement de période des Activités). Vérifié en ralentissant l'API de 3 s dans le navigateur d'essai.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

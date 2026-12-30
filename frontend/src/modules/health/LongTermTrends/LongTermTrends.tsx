@@ -8,7 +8,6 @@ import { HowToRead } from '../guide/HowToRead'
 import { useEffect, useState } from 'react'
 
 import { DetailRow } from '../../../components/ui/DetailPanel'
-import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 
 import { TrendChart } from './TrendChart'
 import {
@@ -91,7 +90,7 @@ export function LongTermTrends() {
       </div>
 
       {error && <p className="px-1 text-[13px] text-[var(--oc-muted)]">{error}</p>}
-      {!data && !error && <div className="py-6"><LoadingBar /></div>}
+      {!data && !error && <span role="status" aria-label="Chargement de la progression" className="oc-skeleton mt-4 block h-44 w-full rounded-[10px]" />}
 
       {data && (
         <>

@@ -7,7 +7,6 @@
 import { BellRing, Flag, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
@@ -16,6 +15,7 @@ import { ReminderForm } from './ReminderForm'
 import type { ReminderPrefill } from './reminderDraft'
 import { deleteReminder, fetchReminders, REMINDERS_CHANGED_EVENT, saveReminder, type Reminder, type ReminderDraft } from './remindersApi'
 import { countdown, dayTile, hourLabel, longDay } from './reminderText'
+import { SkeletonList } from '../../components/feedback/Skeletons'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
 
@@ -155,7 +155,7 @@ export function RemindersPage() {
       </div>
 
       <div className="mt-4 space-y-3.5 lg:mt-5">
-        {!reminders && !loadError && <LoadingBar />}
+        {!reminders && !loadError && <SkeletonList rows={4} />}
         {loadError && <p role="alert" className={`${CARD} p-4 text-[14px] text-[var(--oc-text-secondary)]`}>{loadError}</p>}
         {reminders && (
           <section className={`${CARD} p-3 sm:p-4`}>

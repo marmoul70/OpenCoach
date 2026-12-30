@@ -1,4 +1,3 @@
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import {
   useEffect,
   useMemo,
@@ -31,6 +30,7 @@ import {
 import {
   WeatherContent,
 } from './WeatherPage/WeatherContent'
+import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../../components/feedback/Skeletons'
 
 
 export function WeatherPage() {
@@ -151,16 +151,11 @@ export function WeatherPage() {
   if (loading) {
     return (
       <WeatherPageShell>
-        <div
-          className="
-            flex
-            min-h-[420px]
-            items-center
-            justify-center
-          "
-        >
-          <LoadingBar />
-        </div>
+        <SkeletonBlocks label="Chargement de la météo">
+          <SkeletonHero block="h-24" />
+          <SkeletonTiles count={6} className="grid-cols-3 lg:grid-cols-6" tile="h-24" />
+          <SkeletonCard lines={3} />
+        </SkeletonBlocks>
       </WeatherPageShell>
     )
   }

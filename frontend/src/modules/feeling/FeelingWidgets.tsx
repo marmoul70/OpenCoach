@@ -6,7 +6,6 @@
 
 import { useEffect, useState } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { useToast } from '../../components/ui/ToastProvider'
 import {
   CHECKIN_SYNCED_EVENT,
@@ -31,6 +30,7 @@ import { SignalCard } from './FeelingDay/SignalCard'
 import { WeekFaces } from './FeelingDay/WeekFaces'
 import { FeelingPanel } from './FeelingPanel'
 import { getErrorMessage } from './FeelingWidgets/utils'
+import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonList } from '../../components/feedback/Skeletons'
 
 /** Ressenti noté sans réseau, plus récent que ce que le serveur connaît. */
 function withPending(state: DailyCheckInState | null): DailyCheckInState | null {
@@ -135,7 +135,13 @@ export function FeelingWidgets() {
   }
 
   if (loading) {
-    return <div className="flex min-h-64 items-center justify-center"><LoadingBar /></div>
+    return (
+      <SkeletonBlocks label="Chargement du ressenti">
+        <SkeletonHero block="h-24" />
+        <SkeletonCard lines={2} />
+        <SkeletonList rows={3} />
+      </SkeletonBlocks>
+    )
   }
 
   const checkin = state?.checkin ?? null

@@ -23,7 +23,7 @@ import {
   type AppNotification,
 } from './notificationsApi'
 import { destinationLabel, FILTERS, fullTime, groupByDay, KIND_LABELS, kindOf, matches, shortTime, type NotificationFilter } from './notificationGroups'
-import { LoadingLines } from '../../components/feedback/Skeletons'
+import { SkeletonList } from '../../components/feedback/Skeletons'
 import { ErrorText } from '../../components/ui/ErrorText'
 
 
@@ -148,7 +148,9 @@ export function NotificationsPage() {
           <div className="min-w-0 space-y-3 lg:space-y-5">
             <section aria-label="Tes notifications" className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
               <p className="text-[13px] text-[var(--oc-night-text-3)]">À lire</p>
-              {unread > 0 ? (
+              {loading && total === 0 ? (
+                <span aria-hidden="true" className="oc-skeleton oc-skeleton-night mt-2 block h-8 w-44 rounded-[8px]" />
+              ) : unread > 0 ? (
                 <p className="mt-0.5 text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
                   {unread}
                   <span className="ml-2 text-[15px] font-semibold tracking-normal text-[var(--oc-night-text-3)]">{unread > 1 ? 'non lues' : 'non lue'} sur {total}</span>
@@ -202,7 +204,7 @@ export function NotificationsPage() {
             </section>
 
             {error && <ErrorText onRetry={() => { setError(null); load().catch(reason => setError(reason instanceof Error ? reason.message : 'Impossible de charger les notifications.')) }}>{error}</ErrorText>}
-            {loading && <LoadingLines className="px-1" label="Chargement des notifications…" />}
+            {loading && <SkeletonList rows={4} title={false} />}
 
             {!loading && shown.length === 0 && (
               <div className="flex flex-col items-center rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center">

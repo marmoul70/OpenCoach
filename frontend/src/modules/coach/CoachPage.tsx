@@ -6,7 +6,6 @@
 
 import { Brain } from 'lucide-react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { useTrainingSessions } from '../training/trainingStore'
 import { CoachHero } from './CoachPage/CoachHero'
 import { LastWeekCard } from './CoachPage/LastWeekCard'
@@ -16,6 +15,7 @@ import { PageContainer } from './CoachPage/parts'
 import { SignalsCard } from './CoachPage/SignalsCard'
 import { WeekCard } from './CoachPage/WeekCard'
 import { useCoachToday } from './useCoachToday'
+import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../../components/feedback/Skeletons'
 
 function formatToday(): string {
   const label = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
@@ -38,10 +38,11 @@ export function CoachPage() {
     return (
       <PageContainer>
         {header}
-        <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 text-[14px] text-[var(--oc-muted)]">
-          <LoadingBar />
-          Analyse de ta situation…
-        </div>
+        <SkeletonBlocks label="Analyse de ta situation…">
+          <SkeletonHero block="h-28" />
+          <SkeletonTiles count={4} />
+          <SkeletonCard lines={4} />
+        </SkeletonBlocks>
       </PageContainer>
     )
   }

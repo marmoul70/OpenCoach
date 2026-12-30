@@ -23,7 +23,6 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { SectionHub, type HubSection } from '../../design-system/components/SectionHub'
 import { fetchAccount } from '../auth/api'
@@ -40,6 +39,7 @@ import { LegalSection } from './LegalSection'
 import { MonitoringSection } from './MonitoringSection'
 import { TunnelSection } from './TunnelSection'
 import { InvitationsSection } from '../invitations/InvitationsSection'
+import { SkeletonList } from '../../components/feedback/Skeletons'
 
 
 type AdminSection =
@@ -119,7 +119,7 @@ export function AdminPage() {
       <div className="mx-auto max-w-[1380px] px-3 py-4 sm:px-5 lg:px-5 lg:py-[18px]">
         <PageHeader {...HEADING} />
 
-        {isAdmin === null ? <LoadingBar /> : (
+        {isAdmin === null ? <SkeletonList rows={5} /> : (
           <section className="flex items-start gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
             <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
             <div>

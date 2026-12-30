@@ -8,7 +8,6 @@ import { SleepRegularityCard } from './SleepRegularity/SleepRegularityCard'
 import { LoadMonitoringCard } from './LoadMonitoring/LoadMonitoringCard'
 import { FormProjectionCard } from './FormProjection/FormProjectionCard'
 import { FeelingLoadCard } from './FeelingLoad/FeelingLoadCard'
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import {
   Activity,
   Heart,
@@ -48,6 +47,7 @@ import { GuideRows, type GuideItem } from './guide/HowToRead'
 import { freshnessReading, personalReading, type GuideKey } from './guide/guides'
 import { RegularityCard } from '../widgets/RegularityCard'
 import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
+import { SkeletonBlocks, SkeletonCard, SkeletonTiles } from '../../components/feedback/Skeletons'
 
 type WindowSize = 7 | 14 | 30
 type HealthSectionKey = 'cardio' | 'recovery' | 'sleep'
@@ -257,9 +257,10 @@ export function HealthPage({
         </div>
 
         {loading && !assessment && (
-          <div className="flex min-h-48 items-center justify-center">
-            <LoadingBar />
-          </div>
+          <SkeletonBlocks label="Chargement des tendances">
+            <SkeletonTiles count={8} className="grid-cols-2 lg:grid-cols-4" tile="h-28" />
+            <SkeletonCard lines={3} />
+          </SkeletonBlocks>
         )}
 
         {!loading && error && (

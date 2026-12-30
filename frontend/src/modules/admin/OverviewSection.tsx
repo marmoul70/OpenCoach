@@ -8,11 +8,11 @@
 import { ChevronRight, HeartPulse, MailPlus, MessagesSquare, ScrollText, Watch } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { fetchServerHealth, type ServerHealth } from './healthApi'
 import { gaugeTone } from './healthText'
 import { fetchAdminOverview, openAdminSection, type AdminOverview, type OverviewAccount, type WatchState } from './overviewApi'
 import { accountCounts, lastSeenLabel, plural, sortedAccounts, WATCH_LABELS } from './overviewText'
+import { SkeletonBlocks, SkeletonHero, SkeletonList } from '../../components/feedback/Skeletons'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
 const SHOWN_ACCOUNTS = 8
@@ -47,7 +47,7 @@ export function OverviewSection() {
   }, [])
 
   if (error) return <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>
-  if (!overview) return <LoadingBar />
+  if (!overview) return <SkeletonBlocks label="Chargement de la vue d’ensemble"><SkeletonHero block="h-16" /><SkeletonList rows={3} /><SkeletonList rows={4} /></SkeletonBlocks>
 
   const today = new Date()
   const counts = accountCounts(overview.accounts, today)

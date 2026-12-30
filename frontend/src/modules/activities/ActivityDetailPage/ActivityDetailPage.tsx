@@ -23,7 +23,7 @@ import { CompareButton } from '../ActivityCompare/CompareButton'
 import { LinkedRaceCard } from './LinkedRaceCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { MissingDetailNotice } from './MissingDetailNotice'
-import { LoadingLines } from '../../../components/feedback/Skeletons'
+import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../../../components/feedback/Skeletons'
 
 interface Props {
   activity: ActivityRef
@@ -152,7 +152,13 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
         </div>
       </nav>
 
-      {loading && <LoadingLines className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5" lines={5} label="Chargement de la sortie…" />}
+      {loading && (
+        <SkeletonBlocks label="Chargement de la sortie…">
+          <SkeletonHero block="h-16" />
+          <SkeletonCard lines={0} className="h-56" />
+          <SkeletonTiles count={4} className="grid-cols-2 lg:grid-cols-4" />
+        </SkeletonBlocks>
+      )}
       {error && <div className="rounded-[14px] border border-[var(--oc-danger)]/30 bg-[var(--oc-danger-soft)] p-4 text-[14px] text-[var(--oc-danger)]">{error}</div>}
 
       {!loading && detail && built && (

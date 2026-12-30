@@ -29,6 +29,7 @@ import {
   formatSummaryDistance,
   formatSummaryDuration,
 } from './utils'
+import { SkeletonBlocks, SkeletonCard, SkeletonTiles } from '../../../components/feedback/Skeletons'
 
 
 const PAGE_SIZE = 50
@@ -76,9 +77,10 @@ export function ActivityFeed({
 
   if (loading) {
     return (
-      <div className="flex min-h-[240px] items-center justify-center" aria-label="Chargement des activités">
-        <LoadingBar />
-      </div>
+      <SkeletonBlocks label="Chargement des activités">
+        <SkeletonCard lines={3} className="min-h-[200px]" />
+        <SkeletonTiles count={4} className="grid-cols-[minmax(0,1fr)] xl:grid-cols-2" tile="h-28" />
+      </SkeletonBlocks>
     )
   }
 

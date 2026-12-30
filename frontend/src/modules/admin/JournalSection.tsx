@@ -10,7 +10,6 @@ import { Check, CircleAlert, CircleCheck, Copy, RefreshCw, RotateCcw } from 'luc
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { useCallback, useEffect, useState } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { DetailRow } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
 
@@ -27,6 +26,7 @@ import {
   type ProblemStatus,
 } from './problemsApi'
 import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
+import { SkeletonList } from '../../components/feedback/Skeletons'
 
 
 const SECONDARY = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
@@ -120,7 +120,7 @@ export function JournalSection() {
         </p>
       )}
 
-      {!list && !error && <LoadingBar />}
+      {!list && !error && <SkeletonList rows={4} title={false} />}
 
       {list && problems.length === 0 && (
         <div className="flex items-start gap-3 rounded-[12px] border border-[var(--oc-border)] p-4">

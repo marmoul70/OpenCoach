@@ -6,13 +6,13 @@
 import { Lock } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { PpsCard } from '../profile/pps/PpsCard'
 
 import { DocumentCard } from './DocumentCard'
 import { fetchDocuments, type Documents } from './documentsApi'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { SkeletonBlocks, SkeletonCard } from '../../components/feedback/Skeletons'
 
 export function DocumentsPage() {
   const [documents, setDocuments] = useState<Documents | null>(null)
@@ -30,7 +30,14 @@ export function DocumentsPage() {
         Chiffrés dans OpenCoach, visibles par toi seul, jamais envoyés ailleurs. Gardés dans les sauvegardes.
       </p>
       {error && <ErrorText boxed>{error}</ErrorText>}
-      {!documents && !error && <LoadingBar />}
+      {!documents && !error && (
+        <SkeletonBlocks label="Chargement de tes documents" className="lg:grid lg:grid-cols-2">
+          <SkeletonCard lines={4} />
+          <SkeletonCard lines={4} />
+          <SkeletonCard lines={3} />
+          <SkeletonCard lines={3} />
+        </SkeletonBlocks>
+      )}
       {documents && (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 lg:gap-5">
           <div className="space-y-3 lg:space-y-5">

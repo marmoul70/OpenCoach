@@ -20,6 +20,7 @@ import { OptionalStrengthCard } from './OptionalStrengthCard'
 import { StrengthWeek } from './StrengthWeek'
 import { ExercisePeekButton } from '../library/exercises/ExercisePeek'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { LoadingLines } from '../../components/feedback/Skeletons'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5'
 const ROW = 'flex w-full items-center gap-3 p-3 text-left transition hover:bg-[var(--oc-surface-muted)]'
@@ -53,12 +54,22 @@ function Hero({ overview, onCreate }: { overview: StrengthOverview | null, onCre
       className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
     >
       <p className="text-[13px] text-[var(--oc-night-text-3)]">Ce mois-ci</p>
-      <p className="mt-1 text-[40px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">
-        {stats?.month ?? '–'}<span className="text-[17px] tracking-normal text-[var(--oc-night-accent)]"> {sessionsWord(stats?.month ?? 0)}</span>
-      </p>
-      <p className="mt-2 text-[14px] text-[var(--oc-night-text-3)]">
-        {stats ? `${stats.last_30_days} en 30 jours${stats.last_done_on ? ` · dernière ${dayLabel(stats.last_done_on)}` : ''}` : 'Chargement…'}
-      </p>
+      {stats ? (
+        <>
+          <p className="mt-1 text-[40px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">
+            {stats.month}<span className="text-[17px] tracking-normal text-[var(--oc-night-accent)]"> {sessionsWord(stats.month)}</span>
+          </p>
+          <p className="mt-2 text-[14px] text-[var(--oc-night-text-3)]">
+            {`${stats.last_30_days} en 30 jours${stats.last_done_on ? ` · dernière ${dayLabel(stats.last_done_on)}` : ''}`}
+          </p>
+        </>
+      ) : (
+        <div role="status" aria-label="Chargement du renfo">
+          <span aria-hidden="true" className="oc-skeleton oc-skeleton-night mt-2 block h-9 w-32 rounded-[8px]" />
+          <span aria-hidden="true" className="oc-skeleton oc-skeleton-night mt-3 block h-4 w-48 rounded-[8px]" />
+          <span aria-hidden="true" className="oc-skeleton oc-skeleton-night mt-4 block h-12 w-full rounded-[10px]" />
+        </div>
+      )}
       {stats && (
         <div className="mt-4">
           <div className="flex h-12 items-end gap-1.5" role="img" aria-label={`Séances par semaine sur 8 semaines : ${stats.weeks.map(week => week.count).join(', ')}`}>
@@ -200,6 +211,7 @@ export function StrengthPage() {
             {overview && overview.history.length === 0 && (
               <p className="text-[14px] text-[var(--oc-muted)]">Rien encore : tes séances de renfo du Plan faites et celles terminées en séance guidée arriveront ici.</p>
             )}
+            {!overview && <LoadingLines lines={4} label="Chargement de l’historique" />}
             <div className="space-y-4">
               {overview && byMonth(overview.history).map(group => (
                 <div key={group.label}>

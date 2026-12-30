@@ -17,7 +17,6 @@ import {
   Trophy,
 } from 'lucide-react'
 
-import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 
 import { SECTION_COLORS } from '../raceCourseApi'
 
@@ -28,6 +27,7 @@ import {
 
 import { formatPlanDuration } from '../racePlanApi'
 import { RaceReplay } from './RaceReplay'
+import { LoadingLines } from '../../../components/feedback/Skeletons'
 
 
 const VERDICTS = {
@@ -109,7 +109,7 @@ export function RaceDebriefSection({ raceId }: { raceId: string }) {
   }
 
   if (!debrief) {
-    return <div className="py-2"><LoadingBar /></div>
+    return <LoadingLines lines={4} label="Chargement du bilan de la course" className="py-2" />
   }
 
   const abandoned = debrief.status === 'abandoned'

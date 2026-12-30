@@ -5,7 +5,6 @@
 
 import { useEffect, useState } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { useToast } from '../../components/ui/ToastProvider'
 import { shareFile } from '../../core/files/shareFile'
 import { emailSeasonReview, fetchSeasonReview, type SeasonReview } from './seasonApi'
@@ -16,6 +15,7 @@ import { YearHero } from './YearHero'
 import { YearMonths } from './YearMonths'
 import { monthFromUrl } from './monthReport'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../../components/feedback/Skeletons'
 
 const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
 const ROW = 'grid gap-3.5 lg:gap-[18px]'
@@ -67,7 +67,13 @@ export function SeasonReviewPage() {
     <main className={SHELL}>
       <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Bilan de l’année</h1>
       {error && <ErrorText className="mt-3">{error}</ErrorText>}
-      {loading && !review && <LoadingBar />}
+      {loading && !review && (
+        <SkeletonBlocks label="Chargement du bilan" className="mt-4 lg:mt-5">
+          <SkeletonHero block="h-32" />
+          <SkeletonTiles count={3} className="grid-cols-3" />
+          <SkeletonCard lines={4} />
+        </SkeletonBlocks>
+      )}
 
       {review && (
         <div className={`mt-4 transition-opacity lg:mt-5 ${ROW} ${loading ? 'opacity-60' : ''}`}>

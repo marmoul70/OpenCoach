@@ -33,7 +33,7 @@ import { SessionSketch } from './SessionSketch'
 import { shortExample } from './sessionSketch'
 import { ScheduleTestButton } from './ScheduleTestButton'
 import { ExerciseCatalogView } from './exercises/ExerciseCatalogView'
-import { LoadingLines } from '../../components/feedback/Skeletons'
+import { SkeletonBlocks, SkeletonHero, SkeletonList, SkeletonTiles } from '../../components/feedback/Skeletons'
 import { ErrorText } from '../../components/ui/ErrorText'
 import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
 
@@ -197,7 +197,13 @@ export function LibraryPage() {
         <PageHeader eyebrow="Coach" title="Bibliothèque" />
 
         {error && <ErrorText className="mb-3">{error}</ErrorText>}
-        {!families && !error && <LoadingLines />}
+        {!families && !error && (
+          <SkeletonBlocks label="Chargement de la bibliothèque">
+            <SkeletonHero block="" />
+            <SkeletonTiles count={8} className="grid-cols-2 sm:grid-cols-4" tile="h-20" />
+            <SkeletonList rows={4} />
+          </SkeletonBlocks>
+        )}
 
         {families && (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-5">

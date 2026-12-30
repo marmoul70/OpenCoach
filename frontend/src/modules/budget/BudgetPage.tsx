@@ -7,7 +7,6 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { localToday, openBudgetPanel, useBudget } from '../../core/budget/budgetStore'
 import { purchaseRows, shoesPerKm, upcomingRaces, yearChoices } from './budgetMath'
 import { CategoryShare } from './CategoryShare'
@@ -15,6 +14,7 @@ import { ExpiringProducts } from './ExpiringProducts'
 import { Purchases } from './Purchases'
 import { RaceFees, ShoeCost } from './SideCards'
 import { YearHero } from './YearHero'
+import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonList } from '../../components/feedback/Skeletons'
 
 export function BudgetPage() {
   const { budget, error } = useBudget()
@@ -42,7 +42,13 @@ export function BudgetPage() {
       </div>
 
       <div className="mt-4 space-y-3.5 lg:mt-5 lg:space-y-[18px]">
-        {!budget && !error && <LoadingBar />}
+        {!budget && !error && (
+          <SkeletonBlocks label="Chargement du budget">
+            <SkeletonHero block="h-28" />
+            <SkeletonCard lines={3} />
+            <SkeletonList rows={4} />
+          </SkeletonBlocks>
+        )}
         {!budget && error && <p role="alert" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-[14px] text-[var(--oc-text-secondary)]">{error}</p>}
         {budget && (
           <>

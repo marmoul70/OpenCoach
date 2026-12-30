@@ -49,6 +49,14 @@ export function CheckInCard({ onOpen }: { onOpen: () => void }) {
     return (
       <section aria-label="Ressenti du jour" className={`${CARD} min-h-[280px]`}>
         <h2 className={TITLE}>Ressenti du jour</h2>
+        <div role="status" aria-label="Chargement du ressenti" className="mt-4 flex items-center gap-4">
+          <span aria-hidden="true" className="oc-skeleton block size-20 shrink-0 rounded-full" />
+          <span aria-hidden="true" className="block min-w-0 flex-1 space-y-2.5">
+            <span className="oc-skeleton block h-6 w-40 max-w-full rounded-[8px]" />
+            <span className="oc-skeleton block h-4 w-52 max-w-full rounded-[8px]" />
+          </span>
+        </div>
+        <span aria-hidden="true" className="oc-skeleton mt-6 block h-12 w-full rounded-[12px]" />
       </section>
     )
   }

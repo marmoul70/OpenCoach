@@ -8,11 +8,11 @@
 import { Activity, DatabaseBackup, Send, Trash2 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { useToast } from '../../components/ui/ToastProvider'
 import { readableMoment } from '../invitations/invitationText'
 import { fetchMonitoring, saveMonitoring, testPulse, type MonitoringState, type PulseKind } from './monitoringApi'
+import { SkeletonBlocks, SkeletonCard } from '../../components/feedback/Skeletons'
 
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -92,7 +92,7 @@ export function MonitoringSection() {
   }
 
   if (error) return <p className="text-[14px] text-[var(--oc-text-secondary)]">{error}</p>
-  if (!state) return <LoadingBar />
+  if (!state) return <SkeletonBlocks label="Chargement de la surveillance"><SkeletonCard lines={3} /><SkeletonCard lines={2} /></SkeletonBlocks>
 
   const hasDraft = Boolean(drafts.heartbeat.trim() || drafts.backup.trim())
 

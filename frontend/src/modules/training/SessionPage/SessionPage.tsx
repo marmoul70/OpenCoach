@@ -9,7 +9,6 @@ import '../TrainingDetailsV3.css'
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
-import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { DetailRow } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
@@ -45,6 +44,7 @@ import { SessionSlopeCard } from '../SessionSlope/SessionSlopeCard'
 import { SessionWeatherCard } from './SessionWeatherCard'
 import { SessionShoeCard } from '../SessionShoe/SessionShoeCard'
 import { useSessionPage } from './useSessionPage'
+import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonList } from '../../../components/feedback/Skeletons'
 
 
 const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
@@ -82,7 +82,13 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
         </div>
       </nav>
 
-      {!session && !page.error && <LoadingBar />}
+      {!session && !page.error && (
+        <SkeletonBlocks label="Chargement de la séance">
+          <SkeletonHero block="h-16" />
+          <SkeletonList rows={3} />
+          <SkeletonCard lines={3} />
+        </SkeletonBlocks>
+      )}
       {!session && page.error && (
         <p className="rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">{page.error}</p>
       )}

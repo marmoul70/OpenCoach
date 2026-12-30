@@ -8,7 +8,6 @@ import { createPortal } from 'react-dom'
 
 import { FileDown, Printer, X } from 'lucide-react'
 
-import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 
 import { buildPdf, isStandaloneApp, sharePdf } from '../../../core/pdf/simplePdf'
 import { fetchRaceGear, type RaceGear } from '../../../core/equipment/gearApi'
@@ -19,6 +18,7 @@ import { fetchRaceWeather, type RaceWeatherResponse } from '../raceWeatherApi'
 import type { Race } from '../types'
 import { clockTime, formatDate, heatFluidsNote } from './utils'
 import { KIND_LABELS, PLAN_SECTIONS, km, raceSheetBlocks, sheetFileName, sheetGear, sheetWeather, time } from './raceSheetPdf'
+import { LoadingLines } from '../../../components/feedback/Skeletons'
 
 function Passage({ start, minutes }: { start: string | undefined, minutes: number | null }) {
   const clock = clockTime(start, minutes)
@@ -112,7 +112,7 @@ export function RaceSheet({ race, onClose }: { race: Race, onClose: () => void }
         </button>
       </div>
 
-      {loading ? <LoadingBar /> : (
+      {loading ? <LoadingLines lines={6} label="Préparation de la fiche" /> : (
         <article className="mx-auto max-w-[720px] space-y-4 px-4 py-5 text-[var(--oc-text)]">
           <header className="border-b-2 border-[var(--oc-text)] pb-3">
             <h1 className="text-[22px] font-bold leading-tight">{race.name}</h1>

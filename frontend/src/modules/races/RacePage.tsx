@@ -1,4 +1,3 @@
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 /**
  * Onglet Courses : la prochaine course en grand, la saison jusqu'à l'objectif
  * principal, les courses suivantes et l'historique. Une course s'ouvre sur sa
@@ -41,6 +40,7 @@ import {
 import {
   getUpcomingRaces,
 } from './selectors'
+import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonList, SkeletonTiles } from '../../components/feedback/Skeletons'
 
 
 const SHELL = `
@@ -108,7 +108,12 @@ export function RacePage() {
   if (selectedRaceId) {
     return (
       <main className={SHELL}>
-        {loading && <LoadingBar />}
+        {loading && (
+          <SkeletonBlocks label="Chargement de la course">
+            <SkeletonHero block="h-24" />
+            <SkeletonTiles count={6} className="grid-cols-2 lg:grid-cols-3" />
+          </SkeletonBlocks>
+        )}
         {!loading && selectedRace && (
           <RaceDetails
             key={selectedRace.id}
@@ -143,9 +148,11 @@ export function RacePage() {
       </header>
 
       {loading && (
-        <div className="flex min-h-[240px] items-center justify-center" aria-label="Chargement des courses">
-          <LoadingBar />
-        </div>
+        <SkeletonBlocks label="Chargement des courses">
+          <SkeletonHero block="h-24" />
+          <SkeletonCard lines={2} />
+          <SkeletonList rows={3} />
+        </SkeletonBlocks>
       )}
 
       {!loading && error && (

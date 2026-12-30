@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.149.1',
+    date: '2026-12-30',
+    title: 'Des pages qui se dessinent en chargeant',
+    items: [
+      'Pendant le chargement, chaque page montre déjà la forme de ses cartes, comme Aujourd’hui, au lieu d’une barre sur une page vide.',
+      'Les Notifications n’affichent plus « Tout est lu » avant d’avoir lu tes messages.',
+    ],
+  },
+  {
     version: '1.149.0',
     date: '2026-12-30',
     title: 'Ton renfo dans le Plan',

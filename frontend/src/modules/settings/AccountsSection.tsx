@@ -9,7 +9,6 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { CircleAlert, KeyRound, Pencil, Power, ShieldCheck, Trash2, UserPlus } from 'lucide-react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { PagePanel } from '../../components/ui/DetailPanel'
@@ -26,6 +25,7 @@ import {
   type AdminAccount,
 } from './AccountsSection/accountsApi'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { SkeletonList } from '../../components/feedback/Skeletons'
 
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -103,7 +103,7 @@ export function AccountsSection() {
           </p>
         )}
 
-        {accounts === null && !error && <div className="mt-4"><LoadingBar /></div>}
+        {accounts === null && !error && <SkeletonList rows={3} title={false} className="mt-4" />}
 
         {accounts && (
           <ul className="mt-4 divide-y divide-[var(--oc-border)] rounded-[12px] border border-[var(--oc-border)]">

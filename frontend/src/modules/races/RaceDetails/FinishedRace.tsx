@@ -6,7 +6,6 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 
-import { LoadingBar } from '../../../components/feedback/OpenCoachLoadingScreen'
 import { fetchActivityDetailById, type ActivityDetailResponse } from '../../../core/activities'
 import { ActivityEquipmentCard } from '../../activities/ActivityDetailPage/ActivityEquipmentCard'
 import { ActivityWeatherCard } from '../../activities/ActivityDetailPage/ActivityWeatherCard'
@@ -24,6 +23,7 @@ import { PreviousEditionSection } from './PreviousEditionSection'
 import { RaceActivityCard } from './RaceActivityCard'
 import { RaceDebriefSection } from './RaceDebriefSection'
 import { ErrorText } from '../../../components/ui/ErrorText'
+import { SkeletonCard } from '../../../components/feedback/Skeletons'
 
 
 export function FinishedRace({ race, course, onEdit }: { race: Race, course: ReactNode, onEdit: () => void }) {
@@ -57,7 +57,7 @@ export function FinishedRace({ race, course, onEdit }: { race: Race, course: Rea
       {/* Mobile : une colonne réordonnée ; PC : deux vraies colonnes. */}
       <div className="contents lg:block lg:min-w-0 lg:space-y-4">
         <div className="order-1 min-w-0"><RaceDebriefSection key={debriefKey} raceId={race.id} /></div>
-        {activityId && !shown && !error && <div className="order-4 py-2"><LoadingBar /></div>}
+        {activityId && !shown && !error && <div className="order-4"><SkeletonCard lines={4} /></div>}
         {error && <ErrorText className="order-4">{error}</ErrorText>}
         {shown && view?.available && (
           <>

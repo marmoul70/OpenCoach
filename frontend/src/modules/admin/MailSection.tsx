@@ -6,7 +6,6 @@
 import { CircleAlert, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import { LoadingBar } from '../../components/feedback/OpenCoachLoadingScreen'
 
 import {
   fetchMailSettings,
@@ -15,6 +14,7 @@ import {
   type MailSecurity,
   type MailSettings,
 } from './mailApi'
+import { SkeletonCard } from '../../components/feedback/Skeletons'
 
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -80,7 +80,7 @@ export function MailSection() {
   }, [])
 
   if (!settings || !form) {
-    return saved ? <Message feedback={saved} /> : <LoadingBar />
+    return saved ? <Message feedback={saved} /> : <SkeletonCard lines={4} />
   }
 
   const dirty = JSON.stringify(form) !== JSON.stringify(formFrom(settings))

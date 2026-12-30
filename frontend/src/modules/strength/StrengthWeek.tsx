@@ -13,6 +13,7 @@ import { openSessionPage } from '../training/sessionRoute'
 import { dayLabel } from './strengthPage'
 import { weekLook, weekSummary } from './weekItems'
 import type { StrengthWeekItem, WeekActivity } from './strengthPageApi'
+import { LoadingLines } from '../../components/feedback/Skeletons'
 
 function openActivity(activity: WeekActivity) {
   window.history.pushState(null, '', activityPath({ provider: activity.provider, providerActivityId: activity.provider_activity_id }))
@@ -79,6 +80,7 @@ export function StrengthWeek({ items, today, cardClass, title, onOpenDone }: {
   return (
     <section className={cardClass} aria-label="Renfo de la semaine">
       {title(note)}
+      {items === null && <LoadingLines lines={3} label="Chargement de la semaine" />}
       {items && items.length === 0 && (
         <p className="flex items-center gap-2 text-[14px] text-[var(--oc-muted)]"><CalendarCheck className="h-4 w-4 shrink-0" aria-hidden="true" />Pas de renfo prévu cette semaine.</p>
       )}

@@ -32,6 +32,10 @@ NO_HEART_RATE_ANALYSIS_SPORTS = frozenset({
     "Pilates",
     "Stretching",
     "Étirements",
+    # Modes cardio et hybride de la montre COROS : renfo ou circuit, jamais une sortie d'endurance.
+    "Cardio en salle",
+    "Cardio extérieur",
+    "Entraînement hybride",
 })
 EASY_SESSION_TYPES = frozenset({
     "recovery",

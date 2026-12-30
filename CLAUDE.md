@@ -2420,6 +2420,11 @@ bash ./scripts/maintenance/shellcheck.sh
    en clair passés à `LoadingLines` (liste des notifications, panneau Budget), boutons ronds de l'en-tête et du panneau à 0,96 à l'appui,
    accent des cartes nuit en jeton (`--oc-night-accent`) au lieu de `#a9bcff`. Couleurs en dur restantes = couleurs de données (chaleur,
    traces OSM, soleil, trophée), voulues.
+   1.152.2 (audit des pages du 2026-12-30 : 31 pages en 360 px clair, 390 px sombre et 1280 px, sans débordement, texte trop petit ni
+   erreur) : code sport COROS 401 (« GPS Cardio ») inconnu, la sortie s'affichait « COROS (401) » et l'analyse en faisait une sortie
+   d'endurance. `SPORT_NAMES[401] = "Cardio extérieur"` ; cardio (salle, extérieur) et « Entraînement hybride » ajoutés à
+   `NO_HEART_RATE_ANALYSIS_SPORTS`, comme l'écran les range déjà avec le renfo. Les barres des graphiques Météo et Bilan de l'année
+   (9 à 23 px de large) restent des cibles étroites mais contiguës : voulu.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

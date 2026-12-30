@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.148.2',
+    date: '2026-12-30',
+    title: 'Volets en relief',
+    items: [
+      'Sur téléphone, les volets qui montent du bas ont une ombre et un bord clair en mode sombre : ils se détachent mieux de la page.',
+    ],
+  },
+  {
     version: '1.148.1',
     date: '2026-12-30',
     title: 'Forme du jour en % dans le briefing',

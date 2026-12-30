@@ -388,6 +388,9 @@ export function SidePanel({
                 'absolute inset-x-0 bottom-0 '
                 + 'flex max-h-[calc(100dvh-3rem-env(safe-area-inset-top))] w-full flex-col '
                 + 'overflow-hidden rounded-t-[28px] '
+                // Relief : ombre portée vers le haut ; en sombre, liseré clair en haut (une ombre seule ne se voit pas sur du noir).
+                + 'shadow-[0_-12px_32px_-8px_rgba(15,23,42,0.28),0_-1px_0_rgba(15,23,42,0.06)] '
+                + 'dark:shadow-[0_-14px_40px_-6px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.10)] '
                 + (menuSheet ? 'bg-[var(--oc-surface)] ' : 'bg-[var(--oc-page)] ')
               )
               : (

@@ -5,9 +5,7 @@
 const HEALTH_JUMPS = [
   { id: 'forme-jour', label: 'Aujourd’hui' },
   { id: 'forme-tendances', label: 'Tendances' },
-  { id: 'forme-temps', label: 'Tes temps' },
   { id: 'forme-charge', label: 'Charge' },
-  { id: 'forme-progression', label: 'Progression' },
 ] as const
 
 export function HealthJumpBar() {

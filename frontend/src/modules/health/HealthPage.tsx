@@ -1,7 +1,4 @@
-import { EnduranceCard } from './Endurance/EnduranceCard'
-import { ClimbEfficiencyCard } from './ClimbEfficiency/ClimbEfficiencyCard'
 import { RecoveryHeartRateCard } from './RecoveryHeartRate/RecoveryHeartRateCard'
-import { TimesGroup } from './TimesGroup'
 import { HealthJumpBar } from './HealthJumpBar'
 import { SleepNightCard } from './SleepNight/SleepNightCard'
 import { SleepRegularityCard } from './SleepRegularity/SleepRegularityCard'
@@ -9,6 +6,7 @@ import { LoadMonitoringCard } from './LoadMonitoring/LoadMonitoringCard'
 import { FormProjectionCard } from './FormProjection/FormProjectionCard'
 import { FeelingLoadCard } from './FeelingLoad/FeelingLoadCard'
 import {
+  ChevronRight,
   Activity,
   Heart,
   Moon,
@@ -39,13 +37,11 @@ import { useCoachToday } from '../coach/useCoachToday'
 import { freshnessTone, trendTones } from '../today/readinessTiles'
 import { isOutOfRange, OUT_TEXT, OUT_TILE, toneColor, toneWord, type IndicatorTone } from '../../components/ui/indicatorTone'
 import { CorosFitnessCard } from '../fitness/CorosFitnessCard'
-import { LongTermTrends } from './LongTermTrends/LongTermTrends'
 import { ReadinessHero } from '../today/parts'
 import { CheckInCard } from './CheckInCard'
 import { MetricTrendTile } from './FormeParts'
 import { GuideRows, type GuideItem } from './guide/HowToRead'
 import { freshnessReading, personalReading, type GuideKey } from './guide/guides'
-import { RegularityCard } from '../widgets/RegularityCard'
 import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
 import { SkeletonBlocks, SkeletonCard, SkeletonTiles } from '../../components/feedback/Skeletons'
 
@@ -108,8 +104,10 @@ const SERIES_LABELS: Record<string, string> = {
 
 export function HealthPage({
   onOpenFeeling,
+  onOpenLevel,
 }: {
   onOpenFeeling: () => void
+  onOpenLevel: () => void
 }) {
   const { coach, loading: coachLoading } = useCoachToday()
   const tones = trendTones(coach?.readiness)
@@ -323,13 +321,6 @@ export function HealthPage({
 
             <CorosFitnessCard key={`coros-${refreshKey}`} />
 
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
-              <RegularityCard key={`regularite-${refreshKey}`} />
-              <div id="forme-temps" className="scroll-mt-24">
-                <TimesGroup refreshKey={refreshKey} />
-              </div>
-            </div>
-
             <div id="forme-charge" className="scroll-mt-24">
               <FeelingLoadCard key={`charge-${refreshKey}`} />
             </div>
@@ -338,15 +329,19 @@ export function HealthPage({
 
             <LoadMonitoringCard key={`rythme-${refreshKey}`} />
 
-            <EnduranceCard key={`endurance-${refreshKey}`} />
-
-            <ClimbEfficiencyCard key={`montee-${refreshKey}`} />
-
             <RecoveryHeartRateCard key={`recuperation-${refreshKey}`} />
 
-            <div id="forme-progression" className="scroll-mt-24">
-              <LongTermTrends key={`tendances-${refreshKey}`} />
-            </div>
+            <button
+              type="button"
+              onClick={onOpenLevel}
+              className="flex w-full items-center justify-between gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left transition-colors hover:border-[var(--oc-border-strong)] lg:p-5"
+            >
+              <span className="min-w-0">
+                <span className="block text-[17px] font-bold text-[var(--oc-text)]">Voir mon niveau</span>
+                <span className="mt-0.5 block text-[14px] text-[var(--oc-muted)]">Allures, temps, endurance, montée et progression sur plusieurs mois.</span>
+              </span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
+            </button>
 
             <SidePanel
               open={selectedSection !== null}

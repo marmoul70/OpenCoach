@@ -27,7 +27,11 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   )
 }
 
-export function CorosFitnessCard() {
+/**
+ * `show="device"` (Forme) : récupération, VO2max et seuil de la montre ;
+ * `show="level"` (Mon niveau) : le niveau de course à pied et les zones d'allure.
+ */
+export function CorosFitnessCard({ show = 'device' }: { show?: 'device' | 'level' }) {
   const [status, setStatus] = useState<CorosFitnessStatus | null>(null)
 
   useEffect(() => {
@@ -39,6 +43,10 @@ export function CorosFitnessCard() {
   }, [])
 
   if (!status || (!status.recovery && !status.fitness)) return null
+  if (show === 'level') {
+    const level = status.fitness?.running_level
+    return level != null ? <RunningLevelCard level={level} zones={status.fitness?.pace_zones ?? []} /> : null
+  }
 
   const recovery = status.recovery
   const percent = recovery?.recovery_percent ?? null
@@ -52,12 +60,9 @@ export function CorosFitnessCard() {
 
   return (
     <>
-    {fitness?.running_level != null && (
-      <RunningLevelCard level={fitness.running_level} zones={fitness.pace_zones ?? []} />
-    )}
     <section
       aria-label={title}
-      className="mt-3 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
+      className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-bold text-[var(--oc-success)]">{title}</p>

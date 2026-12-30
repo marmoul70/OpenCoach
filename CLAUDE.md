@@ -2372,6 +2372,12 @@ bash ./scripts/maintenance/shellcheck.sh
    **Une page qui charge ses données affiche un squelette, jamais `LoadingBar` sur une page vide** ; la barre fine ne reste que pour rafraîchir un
    contenu déjà affiché (changement de période des Activités). Vérifié en ralentissant l'API de 3 s dans le navigateur d'essai.
 
+292. ✅ Page « Mon niveau » (version 1.150.0, demande de l'athlète : Forme était trop longue) : `/level` (`modules/level/LevelPage.tsx`, groupe Suivre
+   du menu après Ressenti, `TrendingUp`) réunit la partie course : niveau de course à pied (`CorosFitnessCard show="level"`), « Tes temps », régularité,
+   endurance en sortie longue, « Ta montée », progression multi-mois (`LongTermTrends`). Forme garde la récupération au quotidien (forme du jour,
+   ressenti, tendances, forme de la montre, ressenti et charge, forme au jour J, rythme de la charge, FC de récupération) ; raccourcis réduits à
+   Aujourd'hui, Tendances, Charge ; une carte en bas de chaque page mène à l'autre. Rubrique `level` de la Documentation.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

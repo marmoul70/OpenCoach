@@ -30,6 +30,7 @@ export type Page =
   | 'library'
   | 'strength'
   | 'season'
+  | 'level'
   | 'equipment'
   | 'nutrition'
   | 'budget'
@@ -64,6 +65,7 @@ const PAGE_PATHS: Record<Page, string> = {
   library: '/library',
   strength: '/strength',
   season: '/season',
+  level: '/level',
   equipment: '/equipment',
   nutrition: '/nutrition',
   budget: '/budget',
@@ -145,6 +147,7 @@ export function tabForPage(
     case 'health':
     case 'feeling':
     case 'season':
+    case 'level':
       return 'fitness'
 
     default:

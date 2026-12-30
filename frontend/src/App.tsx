@@ -58,6 +58,7 @@ const Settings = lazy(() => import('./modules/settings').then(module => ({ defau
 const WeatherPage = lazy(() => import('./modules/weather/WeatherPage').then(module => ({ default: module.WeatherPage })))
 const loadHealthPage = () => import('./modules/health/HealthPage')
 const HealthPage = lazy(() => loadHealthPage().then(module => ({ default: module.HealthPage })))
+const LevelPage = lazy(() => import('./modules/level/LevelPage').then(module => ({ default: module.LevelPage })))
 const SeasonReviewPage = lazy(() => import('./modules/season/SeasonReviewPage').then(module => ({ default: module.SeasonReviewPage })))
 const NavigationPage = lazy(() => import('./modules/navigation/NavigationPage').then(module => ({ default: module.NavigationPage })))
 const EquipmentPage = lazy(() => import('./modules/equipment/EquipmentPage').then(module => ({ default: module.EquipmentPage })))
@@ -555,7 +556,8 @@ function App() {
             {page === 'activities' && <ActivityPage />}
             {page === 'races' && <RacePage />}
             {page === 'weather' && <WeatherPage />}
-            {page === 'health' && <HealthPage onOpenFeeling={() => navigate('feeling')} />}
+            {page === 'health' && <HealthPage onOpenFeeling={() => navigate('feeling')} onOpenLevel={() => navigate('level')} />}
+            {page === 'level' && <LevelPage onOpenHealth={() => navigate('health')} />}
             {page === 'notifications' && <NotificationsPage />}
             {page === 'library' && <LibraryPage />}
             {page === 'strength' && <StrengthPage />}

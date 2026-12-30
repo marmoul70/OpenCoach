@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.151.0',
+    date: '2026-12-30',
+    title: 'Supprimer une séance en plus',
+    items: [
+      'Une séance en plus ajoutée par erreur ou en double se supprime en bas de sa page ; sa sortie reste dans tes Activités.',
+      'Ta séance de renfo guidée reçoit la sortie de ta montre, même déjà mise sur une séance en plus : les deux sont réunies.',
+    ],
+  },
+  {
     version: '1.150.2',
     date: '2026-12-30',
     title: 'Progression et renfo fait plus lisible',

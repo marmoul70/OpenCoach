@@ -869,6 +869,39 @@ def _advice_and_brief(
     return advice, SessionBriefResponse.model_validate(asdict(brief))
 
 
+def _free_activity(db: Session, athlete_profile_id: UUID, session_id: UUID, activity_id: UUID) -> None:
+    """Une sortie ne compte qu'une fois : elle ne peut pas porter deux séances.
+
+    Si elle est déjà sur une séance en plus qui n'existait que pour elle (ajoutée depuis la
+    sortie, hors programme, pas sur une montre), l'athlète réunit les deux en la choisissant
+    pour cette séance-ci : la séance en double disparaît. Sinon, on lui dit laquelle la porte.
+    """
+
+    from sqlalchemy import delete as sql_delete, select
+
+    from opencoach.api.training_session_serializers import deletion_refusal
+    from opencoach.database.models import SessionExecutionAnalysis
+    from opencoach.database.models import TrainingSession as SessionModel
+
+    holder = db.scalar(
+        select(SessionModel).where(
+            SessionModel.athlete_profile_id == athlete_profile_id,
+            SessionModel.activity_id == activity_id,
+            SessionModel.id != session_id,
+        )
+    )
+    if holder is None:
+        return
+    if holder.type != "supplementary" or deletion_refusal(holder) is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cette sortie est déjà associée à la séance « {holder.title} ».",
+        )
+    db.execute(sql_delete(SessionExecutionAnalysis).where(SessionExecutionAnalysis.training_session_id == holder.id))
+    db.delete(holder)
+    db.flush()
+
+
 @router.post(
     "/{session_id}/validate",
     response_model=(
@@ -887,6 +920,8 @@ def validate_training_session(
     context_builder=Depends(get_weekly_planning_context_builder),
 ) -> TrainingSessionValidationResponse:
     """Valide l'activité choisie explicitement par l'athlète."""
+
+    _free_activity(db, athlete_profile_id, session_id, payload.activity_id)
 
     service = ValidateTrainingSessionService(
         training_session_repository=(

@@ -174,7 +174,7 @@ def post_schedule(
         title=payload.title.strip() or "Renforcement",
         description=description,
         duration_minutes=minutes,
-        intensity="low",
+        intensity="easy",
         prescription={"work_structure": {"type": "strength", "description": description}, "generated_strength": True},
     )
     created = SqlTrainingSessionRepository(db).save_session(athlete_profile_id, session)
@@ -229,7 +229,7 @@ def post_optional(
         title=suggestion.title,
         description=description,
         duration_minutes=max(10, round(strength_minutes(generated.exercises))),
-        intensity="low",
+        intensity="easy",
         prescription={
             "work_structure": {"type": "strength", "description": description},
             "generated_strength": True,
@@ -361,7 +361,7 @@ def _done_session(db: Session, athlete_profile_id: UUID, log) -> TrainingSession
         title=log.title,
         description=description,
         duration_minutes=max(10, round(strength_minutes(exercises))),
-        intensity="low",
+        intensity="easy",
         status="completed",
         prescription={
             "work_structure": {"type": "strength", "description": description},

@@ -2384,6 +2384,15 @@ bash ./scripts/maintenance/shellcheck.sh
    courbes devient « Sur plusieurs mois ». Renfo fait : pas de carte « Débrief du coach » vide, « Ta séance » (exercices, muscles) en premier,
    badge « Renforcement » (`formatSportType` accepte `strength`), objectif égal au titre non répété.
 
+293. ✅ Supprimer une séance en plus (version 1.151.0, demande de l'athlète : doublon entre son renfo guidé et la séance en plus de sa sortie COROS).
+   `DELETE /api/training-sessions/{id}` (`api/session_delete.py`) : seulement hors programme et pas sur une montre (`deletion_refusal` de
+   `training_session_serializers.py`, exposé en `deletable` dans la réponse) ; débrief effacé, prises de la séance rendues au stock (une prise
+   partagée avec la sortie reste à la sortie), la sortie reste. Bouton « Supprimer cette séance » en bas de la page d'une séance (`ConfirmDialog`
+   danger). **Une sortie ne porte qu'une séance** (`_free_activity` avant `/validate`) : déjà sur une séance en plus supprimable = les deux sont
+   réunies, sinon 409 qui nomme la séance. Corrigé : une séance faite sans sortie pouvait la recevoir côté serveur (1.149.0) mais la liste des
+   sorties restait grisée (`ActivitySection`, `completed` = faite **et** associée) ; intensité « low » des renfos à la carte inconnue du moteur
+   (`/api/coach/today` en 500) : alias `low` → `easy`, renfos créés en `easy`.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

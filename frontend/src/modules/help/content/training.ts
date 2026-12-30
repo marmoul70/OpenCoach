@@ -133,6 +133,8 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Ce que tu as pris', 'Compotes, gels et doses de poudre de la séance, retirés de ton stock, et tes glucides par heure.'],
       ['Tes répétitions', 'Pour le seuil 1, le seuil, la VMA et la vitesse : l’allure de chaque répétition face à la cible. Le relief et la chaleur sont pris en compte. Il faut avoir suivi la séance envoyée à la montre (ou appuyé sur « tour » à chaque étape).'],
       ['Prévu et réalisé', 'La comparaison entre le programme et ta sortie.'],
+      ['Supprimer cette séance', 'En bas de la page d’une séance en plus (ajoutée par toi ou par une séance guidée, hors programme et pas encore sur ta montre) : la retire de ton Plan après confirmation. Sa sortie, s’il y en a une, reste dans tes Activités. Une séance du programme ne se supprime pas : annule-la avec « Déplacer, inverser ou annuler ».'],
+      ['Une sortie, une séance', 'Une sortie ne porte qu’une séance. Si tu choisis pour ta séance guidée une sortie déjà mise sur une séance en plus créée pour elle, les deux sont réunies : il ne reste que ta séance guidée, avec la sortie. Si la sortie est sur une séance du programme, OpenCoach te dit laquelle.'],
       ['Changer de sortie', 'Une séance validée avec la mauvaise sortie : sous « Sortie associée », « Changer de sortie » la retire (après confirmation). La séance redevient à régler, son débrief est effacé, et tu choisis la bonne sortie comme d’habitude : le débrief est refait avec elle. Pour un test de terrain, le résultat se relit sur la nouvelle sortie.'],
       ['Options', 'Toutes les actions de la séance, en trois groupes : suivi (réalisée ou non), organiser (déplacer, inverser, annuler, changer la séance), montre et parcours. Sur téléphone, le bouton « Options » est dans la carte « Ta séance » ; sur ordinateur, en haut à droite de la séance, à côté de « Réalisée ». La ligne sous le bouton dit si la séance est sur ta montre.'],
     ],
@@ -430,7 +432,7 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       ['Renfo en option', 'Quand le coach propose une seconde séance de 20 min cette semaine, la carte apparaît ici comme dans le Plan : « Ajouter au Plan » ou « Pas cette semaine ». Facultative : ignorée, elle ne compte nulle part.'],
     ],
     tips: [
-      'Une séance à la carte (créée, gardée, musculation, HIIT) terminée en séance guidée entre dans ton Plan du jour, faite, comme une séance en plus : « Voir la séance » dans le message de fin l’ouvre. Associe-lui la sortie de ta montre si elle l’a enregistrée. Elle reste hors programme.',
+      'Une séance à la carte (créée, gardée, musculation, HIIT) terminée en séance guidée entre dans ton Plan du jour, faite, comme une séance en plus : « Voir la séance » dans le message de fin l’ouvre. Associe-lui la sortie de ta montre si elle l’a enregistrée (déjà ajoutée en séance en plus ? les deux sont réunies). Elle reste hors programme.',
       'Le coach se sert de cet historique pour varier tes prochaines séances.',
       'À la fin d’une séance de renfo guidée, « C’était comment ? » : « Trop facile » rend la suivante un peu plus dure (chaque exercice passe à sa version plus dure, sinon deux répétitions de plus et une charge un cran plus lourde), « Trop dur » un peu plus facile (versions plus faciles, sinon moins de répétitions), « Juste bien » garde le rythme. C’est la dernière séance notée (moins de quatre semaines) qui compte, pour le renfo du programme comme pour les séances créées.',
     ],

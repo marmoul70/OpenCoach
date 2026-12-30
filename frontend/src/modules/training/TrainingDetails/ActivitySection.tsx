@@ -80,8 +80,10 @@ export function ActivitySection({
   onActivitySelect,
   onValidate,
 }: ActivitySectionProps) {
+  // Faite sans sortie (renfo guidé, séance à la carte) : la sortie de la montre se choisit encore.
   const completed =
     session.status === 'completed'
+    && session.activityId != null
 
   const futureSession =
     isFutureTrainingSession(

@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { TrendChart } from '../LongTermTrends/TrendChart'
 import { noteBox } from '../../../components/ui/indicatorTone'
 import { fetchEndurance, type Endurance } from './enduranceApi'
+import { SkeletonCard } from '../../../components/feedback/Skeletons'
 
 
 const SHOWN = 20
@@ -29,7 +30,7 @@ function duration(minutes: number): string {
 }
 
 export function EnduranceCard() {
-  const [data, setData] = useState<Endurance | null>(null)
+  const [data, setData] = useState<Endurance | null | undefined>(undefined)
 
   useEffect(() => {
     let active = true
@@ -39,6 +40,8 @@ export function EnduranceCard() {
     return () => { active = false }
   }, [])
 
+  // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
+  if (data === undefined) return <SkeletonCard lines={2} block="h-36" />
   if (!data) return null
   const outings = data.outings.slice(-SHOWN)
 

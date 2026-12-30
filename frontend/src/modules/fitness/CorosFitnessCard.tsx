@@ -13,6 +13,7 @@ import {
   formatThresholdPace,
   formatVo2maxChange,
 } from './corosFitness'
+import { SkeletonCard } from '../../components/feedback/Skeletons'
 
 /** Sous ce seuil, la récupération pèse sur la note du jour (`thresholds.toml`, comme « Forme du jour »). */
 const RECOVERY_LOW = 50
@@ -32,7 +33,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
  * `show="level"` (Mon niveau) : le niveau de course à pied et les zones d'allure.
  */
 export function CorosFitnessCard({ show = 'device' }: { show?: 'device' | 'level' }) {
-  const [status, setStatus] = useState<CorosFitnessStatus | null>(null)
+  const [status, setStatus] = useState<CorosFitnessStatus | null | undefined>(undefined)
 
   useEffect(() => {
     let mounted = true
@@ -42,6 +43,8 @@ export function CorosFitnessCard({ show = 'device' }: { show?: 'device' | 'level
     return () => { mounted = false }
   }, [])
 
+  // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
+  if (status === undefined) return <SkeletonCard lines={show === 'level' ? 4 : 2} block={show === 'level' ? 'h-32' : 'h-24'} />
   if (!status || (!status.recovery && !status.fitness)) return null
   if (show === 'level') {
     const level = status.fitness?.running_level

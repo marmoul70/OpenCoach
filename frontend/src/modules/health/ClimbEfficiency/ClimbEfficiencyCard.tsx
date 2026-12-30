@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { noteBox } from '../../../components/ui/indicatorTone'
 import { HowToRead } from '../guide/HowToRead'
 import { fetchClimbEfficiency, type ClimbEfficiency } from './climbEfficiencyApi'
+import { SkeletonCard } from '../../../components/feedback/Skeletons'
 
 const ZONES: { key: 'z2' | 'z3' | 'z4', label: string }[] = [
   { key: 'z2', label: 'Zone 2' },
@@ -17,7 +18,7 @@ const ZONES: { key: 'z2' | 'z3' | 'z4', label: string }[] = [
 ]
 
 export function ClimbEfficiencyCard() {
-  const [data, setData] = useState<ClimbEfficiency | null>(null)
+  const [data, setData] = useState<ClimbEfficiency | null | undefined>(undefined)
 
   useEffect(() => {
     let active = true
@@ -27,6 +28,8 @@ export function ClimbEfficiencyCard() {
     return () => { active = false }
   }, [])
 
+  // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
+  if (data === undefined) return <SkeletonCard lines={2} block="h-36" />
   if (!data?.available || !data.forecasts?.length) return null
   const grades = [...new Set(data.forecasts.map(item => item.grade_percent))]
   const cell = (grade: number, zone: string) => data.forecasts?.find(item => item.grade_percent === grade && item.zone === zone)

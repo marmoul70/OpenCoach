@@ -49,14 +49,14 @@ function TopicContent({ topic, topics }: { topic: HelpTopic, topics: HelpTopic[]
   const related = topics.filter(item => topic.related?.includes(item.id))
 
   return (
-    <div className="max-w-[760px] space-y-7 px-1 py-1 text-[15px] leading-relaxed text-[var(--oc-text)] sm:px-2">
+    <div className="space-y-7 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-[15px] leading-relaxed text-[var(--oc-text)] lg:p-6 [&>*]:max-w-[760px]">
       <div>
         <p className="text-[16px]">{typo(topic.intro)}</p>
         {topic.path && (
           <button
             type="button"
             onClick={() => openPath(topic.path ?? '/')}
-            className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-[10px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-semibold text-white transition hover:opacity-90"
+            className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[15px] font-semibold text-white transition-[background-color,scale] duration-150 hover:bg-[var(--oc-accent-solid-hover)] active:scale-[0.96]"
           >
             Ouvrir la page
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

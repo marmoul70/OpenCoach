@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.147.2',
+    date: '2026-12-30',
+    title: 'Filtres et interrupteurs harmonisés',
+    items: [
+      'Les filtres d’Activités, de Matériel, de Budget et des messages ont la même forme, les interrupteurs des Réglages aussi.',
+      'Réglages, Administration et Documentation : chaque rubrique s’affiche comme les autres pages, sans grand cadre autour.',
+    ],
+  },
+  {
     version: '1.147.1',
     date: '2026-12-29',
     title: 'Pages encore plus régulières',

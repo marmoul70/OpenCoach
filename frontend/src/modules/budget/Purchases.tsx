@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { formatEuros, openBudgetPanel, type Budget, type BudgetItem } from '../../core/budget/budgetStore'
 import { monthGroups, unpricedItems, type PurchaseRow } from './budgetMath'
 import { CATEGORY_ICONS } from './categoryLook'
+import { chipClass } from '../../components/ui/chip'
 
 const ALL = 'all'
 const UNPRICED = 'unpriced'
@@ -72,7 +73,7 @@ export function Purchases({ budget, rows, year }: { budget: Budget, rows: Purcha
             type="button"
             aria-pressed={active === item.key}
             onClick={() => setFilter(item.key)}
-            className={`h-9 rounded-full border px-3 text-[13px] font-semibold transition ${active === item.key ? 'border-[var(--oc-text)] bg-[var(--oc-text)] text-[var(--oc-surface)]' : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text-secondary)] hover:text-[var(--oc-text)]'}`}
+            className={chipClass(active === item.key)}
           >
             {item.label}
           </button>

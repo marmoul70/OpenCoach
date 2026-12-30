@@ -31,6 +31,7 @@ import { useCoachIaStatus } from '../coachIa/useCoachIaStatus'
 import { CoachIaLogin } from './CoachIaLogin'
 import { looksAutofilled, useNoAutofill } from './noAutofill'
 import { LoadingLines } from '../../components/feedback/Skeletons'
+import { Switch } from '../../components/ui/Switch'
 
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 sm:p-5'
@@ -299,17 +300,7 @@ function ActionsToggle({ status, provider, model }: { status: CoachIaStatus, pro
           CoachIA peut te proposer de changer une séance, de lui associer un parcours, de noter ton ressenti du jour ou de créer, modifier ou supprimer un rappel. Chaque proposition s’affiche en carte, et c’est toi qui l’appliques.
         </p>
       </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={status.actions_enabled}
-        aria-labelledby="coach-ia-actions"
-        disabled={busy}
-        onClick={() => void toggle()}
-        className={`oc-tap relative mt-1 inline-flex h-[24px] w-[42px] shrink-0 items-center rounded-full border transition-all duration-200 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--oc-accent)]/20 ${status.actions_enabled ? 'border-[var(--oc-accent)]/30 bg-[var(--oc-accent)]' : 'border-[var(--oc-border)] bg-[var(--oc-surface-muted)]'}`}
-      >
-        <span className={`inline-block h-[16px] w-[16px] rounded-full bg-white shadow transition-transform duration-200 ${status.actions_enabled ? 'translate-x-[22px]' : 'translate-x-[3px]'}`} />
-      </button>
+      <Switch checked={status.actions_enabled} onChange={() => void toggle()} labelledBy="coach-ia-actions" disabled={busy} className="mt-1" />
     </div>
   )
 }

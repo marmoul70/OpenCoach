@@ -97,7 +97,7 @@ export function TodayCard({ day, upcoming, mobility, proposals, emptyWeek = fals
         <button
           type="button"
           onClick={() => onOpenSession(main.id)}
-          className="min-h-[46px] flex-1 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white transition hover:bg-[var(--oc-accent-solid-hover)]"
+          className="min-h-[46px] flex-1 rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white transition hover:bg-[var(--oc-accent-solid-hover)]"
         >
           {state === 'done' ? 'Voir le débrief' : 'Voir la séance'}
         </button>

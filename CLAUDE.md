@@ -2347,6 +2347,15 @@ bash ./scripts/maintenance/shellcheck.sh
    partage d'un parcours, recherche de pente), cartes à 14 px (Renfo, Bibliothèque), titres de carte à 17 px en gras (Invitations,
    Surveillance, objectif du Plan, matériel de course), tuiles d'icône à 10 px.
 
+289. ✅ Passe complète (version 1.148.5) : 30 pages en 360/390/1280 px, panneaux et écrans d'entrée relus à l'œil. **Textes des cartes foncées**
+   en jetons (`tokens.css` : `--oc-night-text-2/3/4`, `--oc-night-accent`, `--oc-night-accent-soft`, `--oc-night-warm`, mêmes valeurs dans les deux
+   thèmes) à la place de 17 couleurs écrites à la main ; seul le doré du trophée des records reste. **`--oc-danger-solid`** (#c62828, 5,6:1 avec
+   le blanc, aussi en sombre où `--oc-danger` est trop clair) pour tout bouton de suppression plein (`ConfirmDialog` `tone="danger"`, annuler une
+   séance, supprimer mon compte) ; « Déconnecter partout » en `--oc-warning`, « Supprimer mon compte » en `--oc-danger` (l'orange fixe était illisible
+   en sombre). Boutons d'action pleins en pilule partout (Plan, Renfo, tests, souplesse, « Avant de partir », aide…), boutons « + » ronds ; les cases
+   à choisir restent carrées. Étiquette d'altitude de la carte d'une sortie détachée du relief, titre de la forme du jour resserré sur téléphone.
+   Les captures « page entière » de Playwright posent à tort le menu PC sur le contenu : mesurer à l'écran avant de conclure.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

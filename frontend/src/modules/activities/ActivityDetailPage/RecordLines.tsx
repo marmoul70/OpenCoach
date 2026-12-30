@@ -26,7 +26,7 @@ export function RecordLines({ activityId }: { activityId: string }) {
           <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-[#ffcf6e]" aria-hidden="true" />
           <span className="text-[13px] leading-snug">
             <strong className="font-bold text-white">{record.title}</strong>
-            <span className="text-[#dfe5f3]"> · {record.text}</span>
+            <span className="text-[var(--oc-night-text-2)]"> · {record.text}</span>
           </span>
         </li>
       ))}

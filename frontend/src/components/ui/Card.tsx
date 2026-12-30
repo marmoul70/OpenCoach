@@ -40,7 +40,7 @@ const ToneContext = createContext<CardTone>('surface')
 export function useCardTone() {
   const tone = useContext(ToneContext)
   return tone === 'night'
-    ? { tone, muted: 'text-white/70', soft: 'text-white/55', link: 'text-[#a9bcff] hover:text-white', skeleton: 'oc-skeleton oc-skeleton-night' }
+    ? { tone, muted: 'text-white/70', soft: 'text-white/55', link: 'text-[var(--oc-night-accent)] hover:text-white', skeleton: 'oc-skeleton oc-skeleton-night' }
     : { tone, muted: 'text-[var(--oc-muted)]', soft: 'text-[var(--oc-muted-soft)]', link: 'text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]', skeleton: 'oc-skeleton' }
 }
 

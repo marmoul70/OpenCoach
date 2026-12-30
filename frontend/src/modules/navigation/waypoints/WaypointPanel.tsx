@@ -46,7 +46,7 @@ export function WaypointPanel({ waypoint, onSave, onDelete, onClose }: {
             type="button"
             disabled={!clean}
             onClick={() => onSave(clean)}
-            className="min-h-11 flex-1 rounded-[10px] bg-[var(--oc-accent-solid)] px-4 text-[14px] font-bold text-white disabled:opacity-40"
+            className="min-h-11 flex-1 rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] px-4 text-[14px] font-bold text-white disabled:opacity-40"
           >
             Garder ce nom
           </button>

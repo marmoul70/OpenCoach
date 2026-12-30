@@ -52,11 +52,11 @@ function Hero({ overview, onCreate }: { overview: StrengthOverview | null, onCre
       aria-label="Ton renfo ce mois-ci"
       className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
     >
-      <p className="text-[13px] text-[#c3cce4]">Ce mois-ci</p>
+      <p className="text-[13px] text-[var(--oc-night-text-3)]">Ce mois-ci</p>
       <p className="mt-1 text-[40px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">
-        {stats?.month ?? '–'}<span className="text-[17px] tracking-normal text-[#a9bcff]"> {sessionsWord(stats?.month ?? 0)}</span>
+        {stats?.month ?? '–'}<span className="text-[17px] tracking-normal text-[var(--oc-night-accent)]"> {sessionsWord(stats?.month ?? 0)}</span>
       </p>
-      <p className="mt-2 text-[14px] text-[#c3cce4]">
+      <p className="mt-2 text-[14px] text-[var(--oc-night-text-3)]">
         {stats ? `${stats.last_30_days} en 30 jours${stats.last_done_on ? ` · dernière ${dayLabel(stats.last_done_on)}` : ''}` : 'Chargement…'}
       </p>
       {stats && (
@@ -70,10 +70,10 @@ function Hero({ overview, onCreate }: { overview: StrengthOverview | null, onCre
               />
             ))}
           </div>
-          <p className="mt-1.5 text-[13px] text-[#c3cce4]">Tes 8 dernières semaines</p>
+          <p className="mt-1.5 text-[13px] text-[var(--oc-night-text-3)]">Tes 8 dernières semaines</p>
         </div>
       )}
-      <button type="button" onClick={onCreate} className="mt-4 inline-flex h-11 items-center gap-2 rounded-[12px] bg-white px-4 text-[15px] font-bold text-[#141a2b] hover:bg-[#e8edff]">
+      <button type="button" onClick={onCreate} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-bold text-[var(--oc-nav-bg)] hover:bg-[#e8edff]">
         <Plus className="h-4 w-4" aria-hidden="true" />Créer une séance
       </button>
     </section>
@@ -136,7 +136,7 @@ function DoneDetail({ item, onClose }: { item: StrengthDone, onClose: () => void
           : <p className="text-[14px] text-[var(--oc-muted)]">Les exercices de cette séance ne sont pas détaillés.</p>}
         <div className="grid gap-2">
           {item.exercises.length > 0 && (
-            <button type="button" onClick={() => setGuided(true)} className="h-12 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white">Refaire en séance guidée</button>
+            <button type="button" onClick={() => setGuided(true)} className="h-12 rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white">Refaire en séance guidée</button>
           )}
           {item.exercises.length > 0 && (
             <button type="button" disabled={busy} onClick={() => { void keep() }} className="h-12 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[15px] font-semibold text-[var(--oc-text)] disabled:opacity-60">Garder dans « Mes séances »</button>

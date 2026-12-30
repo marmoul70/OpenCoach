@@ -147,16 +147,16 @@ export function NotificationsPage() {
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
           <div className="min-w-0 space-y-3 lg:space-y-5">
             <section aria-label="Tes notifications" className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
-              <p className="text-[13px] text-[#c3cce4]">À lire</p>
+              <p className="text-[13px] text-[var(--oc-night-text-3)]">À lire</p>
               {unread > 0 ? (
                 <p className="mt-0.5 text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
                   {unread}
-                  <span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4]">{unread > 1 ? 'non lues' : 'non lue'} sur {total}</span>
+                  <span className="ml-2 text-[15px] font-semibold tracking-normal text-[var(--oc-night-text-3)]">{unread > 1 ? 'non lues' : 'non lue'} sur {total}</span>
                 </p>
               ) : (
                 <p className="mt-0.5 text-[28px] font-extrabold leading-tight tracking-[-0.03em]">
                   Tout est lu
-                  <span className="ml-2 text-[15px] font-semibold tracking-normal text-[#c3cce4] tabular-nums">{total} {total > 1 ? 'messages' : 'message'}</span>
+                  <span className="ml-2 text-[15px] font-semibold tracking-normal text-[var(--oc-night-text-3)] tabular-nums">{total} {total > 1 ? 'messages' : 'message'}</span>
                 </p>
               )}
               <div className="mt-3 flex items-center gap-2">
@@ -168,7 +168,7 @@ export function NotificationsPage() {
                         type="button"
                         aria-pressed={filter === option.key}
                         onClick={() => setFilter(option.key)}
-                        className={`min-h-9 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition ${filter === option.key ? 'bg-white text-[#141a2b]' : 'bg-white/[0.08] text-white ring-1 ring-white/15 hover:bg-white/[0.14]'}`}
+                        className={`min-h-9 shrink-0 rounded-full px-3.5 text-[13px] font-semibold transition ${filter === option.key ? 'bg-white text-[var(--oc-nav-bg)]' : 'bg-white/[0.08] text-white ring-1 ring-white/15 hover:bg-white/[0.14]'}`}
                       >
                         {option.label}
                       </button>
@@ -180,7 +180,7 @@ export function NotificationsPage() {
                     <select
                       value={filter}
                       onChange={event => setFilter(event.target.value as NotificationFilter)}
-                      className="min-h-11 w-full rounded-[12px] border border-white/15 bg-white/[0.08] px-3 text-[16px] font-semibold text-white [&>option]:text-[#141a2b]"
+                      className="min-h-11 w-full rounded-[12px] border border-white/15 bg-white/[0.08] px-3 text-[16px] font-semibold text-white [&>option]:text-[var(--oc-nav-bg)]"
                     >
                       {FILTERS.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
                     </select>

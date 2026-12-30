@@ -21,15 +21,15 @@ export function teaserTitle(review: WeeklyReview, today: string = localDay()): s
 function ReviewHero({ review, title }: { review: WeeklyReview, title: string }) {
   return (
     <>
-      <p className="text-[13px] font-semibold first-letter:uppercase text-[#a9b6d6]">
+      <p className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-night-text-4)]">
         {title}
       </p>
       <p className="mt-2 break-words text-[18px] font-bold leading-snug">{review.headline}</p>
-      <p className="mt-1 text-[14px] leading-5 text-[#d5dcef]">{review.summary}</p>
+      <p className="mt-1 text-[14px] leading-5 text-[var(--oc-night-text-2)]">{review.summary}</p>
       {review.chips.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {review.chips.map(chip => (
-            <span key={chip} className="rounded-full bg-[rgba(169,188,255,0.16)] px-2.5 py-0.5 text-[13px] font-semibold text-[#c9d4ff]">
+            <span key={chip} className="rounded-full bg-[rgba(169,188,255,0.16)] px-2.5 py-0.5 text-[13px] font-semibold text-[var(--oc-night-accent-soft)]">
               {chip}
             </span>
           ))}

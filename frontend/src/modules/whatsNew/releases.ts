@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.148.5',
+    date: '2026-12-30',
+    title: 'Plus lisible, en clair comme en sombre',
+    items: [
+      'En mode sombre, les boutons de suppression et les liens « Déconnecter partout » et « Supprimer mon compte » se lisent enfin bien.',
+      'Les boutons d’action restants passent en pilule, et les textes des cartes sombres ont la même teinte partout.',
+    ],
+  },
+  {
     version: '1.148.4',
     date: '2026-12-30',
     title: 'Encore plus d’homogénéité',

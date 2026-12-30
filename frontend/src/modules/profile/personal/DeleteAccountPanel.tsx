@@ -57,7 +57,7 @@ export function DeleteAccountPanel({ onClose, onDeleted }: { onClose: () => void
           <button
             type="submit"
             disabled={!sure || busy}
-            className="inline-flex h-10 items-center rounded-full bg-[#c2410c] px-4 text-[14px] font-semibold text-white transition hover:bg-[#9a3412] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 items-center rounded-full bg-[var(--oc-danger-solid)] px-4 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-danger-solid-hover)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? 'Suppression…' : 'Supprimer définitivement'}
           </button>

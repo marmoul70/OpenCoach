@@ -68,7 +68,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={busy || confirmDisabled}
             className={`rounded-full px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50 ${
-              tone === 'danger' ? 'bg-[var(--oc-danger)]' : 'bg-[var(--oc-accent-solid)]'
+              tone === 'danger' ? 'bg-[var(--oc-danger-solid)]' : 'bg-[var(--oc-accent-solid)]'
             }`}
           >
             {confirmLabel}

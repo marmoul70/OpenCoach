@@ -81,7 +81,7 @@ export function MonthReportSection({ year, month }: { year: number, month: numbe
         type="button"
         onClick={() => void download(report)}
         disabled={sharing}
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-semibold text-white disabled:opacity-60"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-semibold text-white disabled:opacity-60"
       >
         <FileDown className="h-4 w-4" aria-hidden="true" />
         {sharing ? 'Préparation du PDF…' : 'Télécharger le bilan en PDF'}

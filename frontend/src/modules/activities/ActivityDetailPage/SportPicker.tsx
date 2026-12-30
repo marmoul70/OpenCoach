@@ -39,7 +39,7 @@ export function SportPicker({ activityId, sportType, onChange, tone = 'card' }: 
       <span className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 ${tone === 'night' ? 'bg-white/10 text-white ring-1 ring-white/15 focus-within:ring-[#a9bcff]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] ring-1 ring-[var(--oc-border)] focus-within:ring-[var(--oc-accent)]'}`}>
         {/* Nom anglais d'Intervals.icu ou d'un fichier (« TrailRun ») dit en français. */}
         <span>{formatSportType(sportType)}</span>
-        <span aria-hidden="true" className={`text-[13px] ${tone === 'night' ? 'text-[#c3cce4]' : 'text-[var(--oc-muted)]'}`}>▾</span>
+        <span aria-hidden="true" className={`text-[13px] ${tone === 'night' ? 'text-[var(--oc-night-text-3)]' : 'text-[var(--oc-muted)]'}`}>▾</span>
         <select
           aria-label="Sport de la sortie"
           value={sportType}
@@ -50,7 +50,7 @@ export function SportPicker({ activityId, sportType, onChange, tone = 'card' }: 
           {options.map(label => <option key={label} value={label}>{formatSportType(label)}</option>)}
         </select>
       </span>
-      {error && <span role="alert" className={`text-[13px] ${tone === 'night' ? 'text-[#ffb27a]' : 'text-[var(--oc-danger)]'}`}>{error}</span>}
+      {error && <span role="alert" className={`text-[13px] ${tone === 'night' ? 'text-[var(--oc-night-warm)]' : 'text-[var(--oc-danger)]'}`}>{error}</span>}
     </>
   )
 }

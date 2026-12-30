@@ -95,7 +95,7 @@ export function WorkoutHero({ session, guidance, fuel, showFollow }: {
 function Follow({ kind, watch, hilly, other }: { kind: 'pace' | 'heart_rate' | 'rpe', watch: boolean, hilly: boolean, other: boolean }) {
   return (
     <p className="mt-4 flex items-start gap-2 text-[14px] leading-[1.45] text-white/70 [&_strong]:font-semibold [&_strong]:text-white">
-      <Watch className="mt-0.5 h-4 w-4 shrink-0 text-[#a9bcff]" aria-hidden="true" />
+      <Watch className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-night-accent)]" aria-hidden="true" />
       <span>
         {kind === 'rpe' && <>Cours à la <strong>sensation</strong> : ni allure ni FC à tenir sur le travail.</>}
         {kind === 'pace' && (
@@ -134,7 +134,7 @@ function Drawing({ session, fuel }: { session: TrainingSession, fuel: number[] }
               className="absolute flex h-[18px] w-[18px] -translate-x-1/2 items-center justify-center rounded-full bg-white/15"
               style={{ left: `${minute / session.durationMinutes * 100}%` }}
             >
-              <Droplet className="h-3 w-3 text-[#a9bcff]" />
+              <Droplet className="h-3 w-3 text-[var(--oc-night-accent)]" />
             </span>
           ))}
         </div>
@@ -152,7 +152,7 @@ function Drawing({ session, fuel }: { session: TrainingSession, fuel: number[] }
       </div>
       {fuel.length > 0 && (
         <p className="mt-2 flex items-start gap-2 text-[14px] leading-[1.4] text-white/70">
-          <Droplet className="mt-0.5 h-4 w-4 shrink-0 text-[#a9bcff]" aria-hidden="true" />
+          <Droplet className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-night-accent)]" aria-hidden="true" />
           {spacing
             ? `Mange et bois dès 0:${fuel[0]}, puis toutes les ${spacing} min`
             : `Mange et bois vers 0:${fuel[0]}`}

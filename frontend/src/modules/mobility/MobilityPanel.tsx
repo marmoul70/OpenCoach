@@ -38,7 +38,7 @@ export function MobilityPanel({ routines, initial, reason, changeSeconds, kind =
           <button
             type="button"
             onClick={() => setRunning(true)}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full enabled:active:scale-[0.96] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white"
           >
             <Play className="h-4 w-4" aria-hidden="true" />Commencer
           </button>

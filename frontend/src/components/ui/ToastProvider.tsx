@@ -54,9 +54,9 @@ const LEAVE_MS = 180
 const SWIPE_CLOSE_PX = 36
 
 const TONES: Record<ToastType, { icon: LucideIcon, tile: string, bar: string }> = {
-  success: { icon: Check, tile: 'bg-[#2e5bff] text-white', bar: 'bg-[#7b9bff]' },
-  info: { icon: Info, tile: 'bg-[#2e5bff] text-white', bar: 'bg-[#7b9bff]' },
-  loading: { icon: LoaderCircle, tile: 'bg-[#2e5bff] text-white', bar: 'bg-[#7b9bff]' },
+  success: { icon: Check, tile: 'bg-[var(--oc-accent-solid)] text-white', bar: 'bg-[#7b9bff]' },
+  info: { icon: Info, tile: 'bg-[var(--oc-accent-solid)] text-white', bar: 'bg-[#7b9bff]' },
+  loading: { icon: LoaderCircle, tile: 'bg-[var(--oc-accent-solid)] text-white', bar: 'bg-[#7b9bff]' },
   warning: { icon: TriangleAlert, tile: 'bg-[var(--oc-nav-alert)] text-[var(--oc-nav-alert-text)]', bar: 'bg-[var(--oc-nav-alert)]' },
   error: { icon: CircleAlert, tile: 'bg-[#e5484d] text-white', bar: 'bg-[#ff7b7f]' },
 }
@@ -211,7 +211,7 @@ function ToastNotification({ toast, onRemove }: { toast: ToastItem, onRemove: (i
         <div className={`min-w-0 flex-1 ${toast.message ? 'pt-px' : 'self-center'}`}>
           <p className="break-words text-[17px] font-bold leading-[1.3] tracking-[-0.02em]">{toast.title}</p>
           {toast.message && (
-            <p className="mt-0.5 break-words text-[15px] leading-[1.4] text-[#c9d0e2]">{toast.message}</p>
+            <p className="mt-0.5 break-words text-[15px] leading-[1.4] text-[var(--oc-night-text-3)]">{toast.message}</p>
           )}
         </div>
 
@@ -219,7 +219,7 @@ function ToastNotification({ toast, onRemove }: { toast: ToastItem, onRemove: (i
           type="button"
           onClick={() => setLeaving(true)}
           aria-label="Fermer la notification"
-          className="-mr-2.5 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#c9d0e2] transition-colors hover:bg-white/10 hover:text-white"
+          className="-mr-2.5 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--oc-night-text-3)] transition-colors hover:bg-white/10 hover:text-white"
         >
           <X className="h-[18px] w-[18px]" aria-hidden="true" />
         </button>
@@ -232,7 +232,7 @@ function ToastNotification({ toast, onRemove }: { toast: ToastItem, onRemove: (i
             toast.onAction?.()
             setLeaving(true)
           }}
-          className="mt-[13px] h-11 w-full rounded-[14px] bg-white text-[15px] font-bold text-[#141a2b] transition active:scale-[0.99]"
+          className="mt-[13px] h-11 w-full rounded-[14px] bg-white text-[15px] font-bold text-[var(--oc-nav-bg)] transition active:scale-[0.99]"
         >
           {toast.actionLabel}
         </button>

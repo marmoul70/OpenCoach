@@ -99,7 +99,7 @@ export function MonitoringSection() {
   return (
     <div className="space-y-4">
       <section className={CARD}>
-        <h2 className="text-[15px] font-semibold text-[var(--oc-text)]">Être prévenu si OpenCoach s’arrête</h2>
+        <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Être prévenu si OpenCoach s’arrête</h2>
         <p className="mt-1 text-[14px] text-[var(--oc-text-secondary)]">
           Les alertes d’OpenCoach partent de la machine elle-même : si elle s’arrête, plus rien ne part. Un service externe
           attend un signal régulier d’OpenCoach et te prévient quand il ne vient plus.

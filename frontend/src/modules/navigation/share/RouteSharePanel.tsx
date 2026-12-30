@@ -22,7 +22,7 @@ import { defaultWhen, plainAttribution, shareLinks, weatherAt, weatherLine, when
 import { ErrorText } from '../../../components/ui/ErrorText'
 
 
-const ACTION = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] disabled:cursor-not-allowed disabled:opacity-40'
+const ACTION = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] disabled:cursor-not-allowed disabled:opacity-40'
 const FIELD = 'mt-1 block min-h-11 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2 text-[16px] font-medium text-[var(--oc-text)]'
 const LINK_ICONS: Record<ShareLink['key'], typeof Mail> = { whatsapp: MessageCircle, email: Mail, sms: MessageSquareText, messenger: Send }
 

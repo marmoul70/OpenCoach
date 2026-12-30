@@ -21,7 +21,7 @@ import { StrengthWeek } from './StrengthWeek'
 import { ExercisePeekButton } from '../library/exercises/ExercisePeek'
 import { ErrorText } from '../../components/ui/ErrorText'
 
-const CARD = 'rounded-[18px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5'
+const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5'
 const ROW = 'flex w-full items-center gap-3 p-3 text-left transition hover:bg-[var(--oc-surface-muted)]'
 
 function today(): string {

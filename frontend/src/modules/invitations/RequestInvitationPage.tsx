@@ -84,7 +84,7 @@ export function RequestInvitationPage({ onBack }: { onBack: () => void }) {
             <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
               <MailCheck className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h2 className="mt-3 text-[16px] font-semibold text-[var(--oc-text)]">Demande envoyée</h2>
+            <h2 className="mt-3 text-[17px] font-bold text-[var(--oc-text)]">Demande envoyée</h2>
             <p className="mt-1 text-[14px] text-[var(--oc-text-secondary)]">
               Merci ! Si ta demande est acceptée, tu recevras un lien pour créer ton compte à l’adresse indiquée. Il reste valable 7 jours.
             </p>

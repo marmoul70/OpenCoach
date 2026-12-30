@@ -87,7 +87,7 @@ export function InvitationsSection() {
     <div className="space-y-4">
       <section className={`${CARD} flex flex-wrap items-center justify-between gap-3 p-4`}>
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold text-[var(--oc-text)]">Inscriptions sur invitation</h2>
+          <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Inscriptions sur invitation</h2>
           <p className="mt-0.5 text-[13px] text-[var(--oc-text-secondary)]">
             {requestsSummary(pending.length)} Une invitation est un lien à usage unique, valable 7 jours, lié à une adresse e-mail.
           </p>

@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.148.4',
+    date: '2026-12-30',
+    title: 'Encore plus d’homogénéité',
+    items: [
+      'Les choix de vue (périodes de Forme, Plan, Bibliothèque, Journal) ont tous la même forme.',
+      'Les derniers boutons carrés passent en pilule, et les cartes et titres reprennent la même taille partout.',
+    ],
+  },
+  {
     version: '1.148.3',
     date: '2026-12-30',
     title: 'Le même halo sur les cartes sombres',

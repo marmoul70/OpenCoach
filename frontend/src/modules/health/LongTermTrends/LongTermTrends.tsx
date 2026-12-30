@@ -17,6 +17,7 @@ import {
   formatWeek,
   type TrainingTrends,
 } from './trendsApi'
+import { SEGMENT_RAIL, segmentClass } from '../../../components/ui/segmented'
 
 
 const PERIODS = [
@@ -74,18 +75,14 @@ export function LongTermTrends() {
           </div>
           <p className="text-[13px] text-[var(--oc-muted)]">Semaine par semaine</p>
         </div>
-        <div role="group" aria-label="Période de progression" className="flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
+        <div role="group" aria-label="Période de progression" className={`flex gap-1 ${SEGMENT_RAIL}`}>
           {PERIODS.map(period => (
             <button
               key={period.weeks}
               type="button"
               onClick={() => setWeeks(period.weeks)}
               aria-pressed={weeks === period.weeks}
-              className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${
-                weeks === period.weeks
-                  ? 'bg-[var(--oc-surface)] text-[var(--oc-text)] shadow-sm ring-1 ring-[var(--oc-border)]'
-                  : 'text-[var(--oc-muted)] hover:text-[var(--oc-text)]'
-              }`}
+              className={segmentClass(weeks === period.weeks)}
             >
               {period.label}
             </button>

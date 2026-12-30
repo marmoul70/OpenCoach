@@ -2340,6 +2340,13 @@ bash ./scripts/maintenance/shellcheck.sh
    principaux en pilule de 48 px (connexion, création, demande d'invitation, restauration, bienvenue). Anciens briefings « forme 60/100 » affichés
    « forme 60 % » (`readable_title` dans `api/notifications.py`, rien de réécrit en base).
 
+288. ✅ Audit et harmonisation (version 1.148.4) : tour de 30 pages en 360/390/1280 px sans erreur. Sélecteur de vue commun
+   `components/ui/segmented.ts` (`SEGMENT_RAIL` + `segmentClass(active, extra)` : rail gris 12 px bordé, choix blanc soulevé) sur les périodes
+   de Forme, « Tes temps », Progression, le Plan, la Bibliothèque et le Journal ; les choix de formulaire (plein cobalt) restent à part.
+   **Nouveau sélecteur de vue : `segmentClass`.** Derniers boutons carrés passés en pilule (séance guidée, respiration, création de renfo,
+   partage d'un parcours, recherche de pente), cartes à 14 px (Renfo, Bibliothèque), titres de carte à 17 px en gras (Invitations,
+   Surveillance, objectif du Plan, matériel de course), tuiles d'icône à 10 px.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

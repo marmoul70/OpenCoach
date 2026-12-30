@@ -100,12 +100,12 @@ export function GoalCard({ onChanged }: { onChanged?: () => void }) {
             <p className="text-[13px] font-medium text-[var(--oc-text-secondary)]">Ton objectif</p>
             {goal.goal ? (
               <>
-                <h2 className="text-[18px] font-semibold text-[var(--oc-text)]">{goal.label}</h2>
+                <h2 className="text-[17px] font-bold text-[var(--oc-text)]">{goal.label}</h2>
                 {week && <p className="text-[14px] text-[var(--oc-text-secondary)]">{goal.finished ? 'Bloc terminé' : week}</p>}
               </>
             ) : (
               <>
-                <h2 className="text-[18px] font-semibold text-[var(--oc-text)]">Pas de course prévue ?</h2>
+                <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Pas de course prévue ?</h2>
                 <p className="text-[14px] leading-snug text-[var(--oc-text-secondary)]">Choisis un objectif : le coach construit tes semaines autour de lui.</p>
               </>
             )}

@@ -49,7 +49,7 @@ const FORM_KEY = 'opencoach.navigation.climbs'
 const LABEL = 'block text-[13px] font-semibold text-[var(--oc-muted)]'
 const CHOICE = 'min-h-10 rounded-[9px] px-2 text-[14px] font-semibold'
 const choice = (active: boolean) => `${CHOICE} ${active ? 'bg-[var(--oc-accent-solid)] text-white' : 'text-[var(--oc-text-secondary)]'}`
-const OUTLINE = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]'
+const OUTLINE = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]'
 
 interface Form {
   start: Place | null

@@ -5,6 +5,7 @@ import { useWatchLinks } from '../../core/integrations/watchLinks'
 import { BestEffortsCard } from '../widgets/BestEffortsCard'
 import { CorosRecordsCard } from './CorosRecords/CorosRecordsCard'
 import { PredictionsCard } from './Predictions/PredictionsCard'
+import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
 
 /**
  * « Tes temps » : trois cartes proches (meilleurs temps d'OpenCoach, records et
@@ -45,14 +46,14 @@ export function TimesGroup({ refreshKey = 0 }: { refreshKey?: number }) {
     <section aria-label="Tes temps" className="oc-times">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-1">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes temps</h2>
-        {views.length > 1 && <div role="group" aria-label="Quels temps" className="flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
+        {views.length > 1 && <div role="group" aria-label="Quels temps" className={`flex gap-1 ${SEGMENT_RAIL}`}>
           {views.map(item => (
             <button
               key={item.key}
               type="button"
               onClick={() => choose(item.key)}
               aria-pressed={view === item.key}
-              className={`rounded-full px-3 py-1.5 text-[14px] font-semibold transition ${view === item.key ? 'bg-[var(--oc-surface)] text-[var(--oc-text)] shadow-sm ring-1 ring-[var(--oc-border)]' : 'text-[var(--oc-muted)] hover:text-[var(--oc-text)]'}`}
+              className={segmentClass(view === item.key)}
             >
               {item.label}
             </button>

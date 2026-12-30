@@ -47,6 +47,7 @@ import { MetricTrendTile } from './FormeParts'
 import { GuideRows, type GuideItem } from './guide/HowToRead'
 import { freshnessReading, personalReading, type GuideKey } from './guide/guides'
 import { RegularityCard } from '../widgets/RegularityCard'
+import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
 
 type WindowSize = 7 | 14 | 30
 type HealthSectionKey = 'cardio' | 'recovery' | 'sleep'
@@ -227,7 +228,7 @@ export function HealthPage({
             onClick={() => void handleSync()}
             disabled={syncing}
             aria-busy={syncing}
-            className="inline-flex shrink-0 items-center gap-2.5 rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] py-2 pl-3 pr-4 text-left transition hover:border-[var(--oc-border-strong)] disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] py-2 pl-3 pr-4 text-left transition hover:border-[var(--oc-border-strong)] disabled:opacity-60"
           >
             <RefreshCw className={`h-4 w-4 shrink-0 text-[var(--oc-accent)] ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span className="flex flex-col leading-tight">
@@ -283,14 +284,14 @@ export function HealthPage({
                       : 'Données indisponibles'}
                   </p>
                 </div>
-                <div role="group" aria-label="Période d’historique" className="flex gap-1 rounded-full bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
+                <div role="group" aria-label="Période d’historique" className={`flex gap-1 ${SEGMENT_RAIL}`}>
                   {([7, 14, 30] as const).map((days) => (
                     <button
                       key={days}
                       type="button"
                       onClick={() => setWindowSize(days)}
                       aria-pressed={windowSize === days}
-                      className={`rounded-full px-3.5 py-1.5 text-[14px] font-semibold transition ${windowSize === days ? 'bg-[var(--oc-surface)] text-[var(--oc-text)] shadow-sm ring-1 ring-[var(--oc-border)]' : 'text-[var(--oc-muted)] hover:text-[var(--oc-text)]'}`}
+                      className={segmentClass(windowSize === days)}
                     >
                       {days} j
                     </button>

@@ -82,7 +82,7 @@ export function StopSuggestion({
       }}
     >
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
           <Pause className="h-4 w-4" />
         </span>
         <div className="min-w-0">

@@ -23,8 +23,8 @@ import { useCues, useScreenAwake } from './useCues'
 import { ErrorText } from '../../../components/ui/ErrorText'
 
 
-const PRIMARY = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-[14px] bg-[var(--oc-accent-solid)] px-4 text-[17px] font-bold text-white disabled:opacity-50'
-const SECONDARY = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[15px] font-semibold text-[var(--oc-text)] disabled:opacity-30'
+const PRIMARY = 'flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[17px] font-bold text-white disabled:opacity-50'
+const SECONDARY = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[15px] font-semibold text-[var(--oc-text)] disabled:opacity-30'
 const ICON_BUTTON = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'
 
 function clock(seconds: number): string {

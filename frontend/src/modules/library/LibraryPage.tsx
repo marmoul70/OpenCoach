@@ -35,6 +35,7 @@ import { ScheduleTestButton } from './ScheduleTestButton'
 import { ExerciseCatalogView } from './exercises/ExerciseCatalogView'
 import { LoadingLines } from '../../components/feedback/Skeletons'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
 
 
 type Opened = { family: LibraryFamily, session: LibrarySession }
@@ -142,7 +143,7 @@ export function LibraryPage() {
   )
 
   const switcher = (
-    <div role="tablist" aria-label="Que veux-tu voir ?" className="grid grid-cols-2 gap-1 rounded-[12px] bg-[var(--oc-surface-muted)] p-1 ring-1 ring-[var(--oc-border)]">
+    <div role="tablist" aria-label="Que veux-tu voir ?" className={`grid grid-cols-2 gap-1 ${SEGMENT_RAIL}`}>
       {([['sessions', 'Séances'], ['exercises', 'Exercices']] as const).map(([key, label]) => (
         <button
           key={key}
@@ -150,7 +151,7 @@ export function LibraryPage() {
           role="tab"
           aria-selected={view === key}
           onClick={() => setView(key)}
-          className={`min-h-10 rounded-[9px] text-[14px] transition-colors duration-150 ${view === key ? 'bg-[var(--oc-surface)] font-semibold text-[var(--oc-text)] shadow-[0_1px_3px_rgba(14,17,19,0.14)]' : 'font-medium text-[var(--oc-text-secondary)] hover:text-[var(--oc-text)]'}`}
+          className={segmentClass(view === key, 'w-full')}
         >
           {label}
         </button>
@@ -405,7 +406,7 @@ function StrengthPageLink() {
         window.history.pushState({}, '', '/strength')
         window.dispatchEvent(new PopStateEvent('popstate'))
       }}
-      className="flex items-center gap-3 rounded-[16px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 transition-colors hover:bg-[var(--oc-surface-hover)]"
+      className="flex items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 transition-colors hover:bg-[var(--oc-surface-hover)]"
     >
       <Dumbbell className="h-5 w-5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
       <span className="min-w-0 flex-1">

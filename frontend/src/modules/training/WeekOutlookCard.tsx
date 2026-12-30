@@ -104,7 +104,7 @@ export function WeekOutlookCard({
         onClick={() => setOpen(true)}
         className="flex w-full items-center gap-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3.5 text-left transition hover:border-[var(--oc-border-strong)]"
       >
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
           <MessageSquareQuote size={20} />
         </span>
         <span className="min-w-0 flex-1">

@@ -9,7 +9,7 @@ import { useCues, useScreenAwake } from '../training/GuidedStrength/useCues'
 import { breathAt, PHASE_LABELS, totalCycles } from './breathingSteps'
 import type { BreathingExercise } from './routinesApi'
 
-const PRIMARY = 'flex min-h-14 w-full items-center justify-center rounded-[14px] bg-[var(--oc-accent-solid)] px-4 text-[17px] font-bold text-white'
+const PRIMARY = 'flex min-h-14 w-full items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-4 text-[17px] font-bold text-white'
 const ICON_BUTTON = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'
 
 export function BreathingGuide({ exercise, onClose }: { exercise: BreathingExercise; onClose: () => void }) {

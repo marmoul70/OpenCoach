@@ -25,8 +25,8 @@ const BUILT_PACE = {
   doneText: 'Séance à la carte : elle ne compte pas dans ton programme. Partage l’image si tu veux la garder ou la poster.',
 }
 
-const PRIMARY = 'inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white disabled:opacity-60'
-const SECONDARY = 'inline-flex h-11 items-center justify-center gap-2 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-60'
+const PRIMARY = 'inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 text-[15px] font-bold text-white disabled:opacity-60'
+const SECONDARY = 'inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-60'
 
 type Mode = 'choose' | 'ask' | 'result' | 'compose'
 interface Draft { id?: string, name: string, exercises: StrengthExercise[], warmup: StrengthExercise[] }
@@ -171,14 +171,14 @@ function ModeChoice({ onAsk, onCompose }: { onAsk: () => void, onCompose: () => 
   return (
     <div className="space-y-3">
       <button type="button" onClick={onAsk} className={card}>
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Sparkles className="h-5 w-5" /></span>
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><Sparkles className="h-5 w-5" /></span>
         <span className="min-w-0">
           <span className="block text-[16px] font-bold text-[var(--oc-text)]">Demander au coach</span>
           <span className="mt-0.5 block text-[14px] leading-snug text-[var(--oc-text-secondary)]">Dis la durée, les zones et l’objectif : il compose la séance avec ton matériel.</span>
         </span>
       </button>
       <button type="button" onClick={onCompose} className={card}>
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><ListPlus className="h-5 w-5" /></span>
+        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]"><ListPlus className="h-5 w-5" /></span>
         <span className="min-w-0">
           <span className="block text-[16px] font-bold text-[var(--oc-text)]">La composer moi-même</span>
           <span className="mt-0.5 block text-[14px] leading-snug text-[var(--oc-text-secondary)]">Choisis tes exercices dans le catalogue, tes séries et tes répétitions.</span>

@@ -9,13 +9,14 @@ import { useEffect, useState } from 'react'
 import { activityPath } from '../../activities/activityRoute'
 import { openPath } from '../../widgets/openPath'
 import { fetchCorosRecords, type CorosRecords } from './corosRecordsApi'
+import { SkeletonCard } from '../../../components/feedback/Skeletons'
 
 function shortDate(day: string): string {
   return new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function CorosRecordsCard() {
-  const [data, setData] = useState<CorosRecords | null>(null)
+  const [data, setData] = useState<CorosRecords | null | undefined>(undefined)
 
   useEffect(() => {
     let active = true
@@ -25,6 +26,8 @@ export function CorosRecordsCard() {
     return () => { active = false }
   }, [])
 
+  // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
+  if (data === undefined) return <SkeletonCard lines={5} />
   if (!data || data.records.length === 0) return null
 
   return (

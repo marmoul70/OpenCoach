@@ -2377,6 +2377,9 @@ bash ./scripts/maintenance/shellcheck.sh
    endurance en sortie longue, « Ta montée », progression multi-mois (`LongTermTrends`). Forme garde la récupération au quotidien (forme du jour,
    ressenti, tendances, forme de la montre, ressenti et charge, forme au jour J, rythme de la charge, FC de récupération) ; raccourcis réduits à
    Aujourd'hui, Tendances, Charge ; une carte en bas de chaque page mène à l'autre. Rubrique `level` de la Documentation.
+   1.150.1 : chaque carte (niveau, forme de la montre, temps, records, prédits, régularité, endurance, montée) distingue `undefined` (chargement :
+   `SkeletonCard` avec `block` pour la place d'un graphique) de `null` (rien à montrer : cachée). **Une carte qui se cache sans données garde ce
+   squelette pendant son chargement.**
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

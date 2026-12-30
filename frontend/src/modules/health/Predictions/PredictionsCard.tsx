@@ -10,13 +10,14 @@ import { HowToRead } from '../guide/HowToRead'
 import { TrendChart } from '../LongTermTrends/TrendChart'
 import { changeText, chartDomain, isProgress, raceTime, summaries } from './predictions'
 import { fetchRacePredictions, type PredictionKey, type RacePredictions } from './predictionsApi'
+import { SkeletonCard } from '../../../components/feedback/Skeletons'
 
 function fullDate(day: string): string {
   return new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export function PredictionsCard() {
-  const [data, setData] = useState<RacePredictions | null>(null)
+  const [data, setData] = useState<RacePredictions | null | undefined>(undefined)
   const [selected, setSelected] = useState<PredictionKey>('10k')
 
   useEffect(() => {
@@ -27,6 +28,8 @@ export function PredictionsCard() {
     return () => { active = false }
   }, [])
 
+  // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
+  if (data === undefined) return <SkeletonCard lines={1} block="h-40" />
   if (!data || data.points.length === 0) return null
   const items = summaries(data.points)
   const shown = items.find(item => item.key === selected) ?? items[0]

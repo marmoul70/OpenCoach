@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.150.1',
+    date: '2026-12-30',
+    title: 'Mon niveau se dessine en chargeant',
+    items: [
+      'Chaque carte de Mon niveau montre sa forme pendant le chargement, au lieu d’apparaître d’un coup.',
+    ],
+  },
+  {
     version: '1.150.0',
     date: '2026-12-30',
     title: 'Mon niveau, une page pour ta course',

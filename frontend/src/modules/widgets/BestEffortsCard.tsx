@@ -9,6 +9,7 @@ import { smoothPath } from '../../components/charts/paths'
 import { activityPath } from '../activities/activityRoute'
 import { openPath } from './openPath'
 import { fetchBestEfforts, formatEffort, type BestEfforts } from './statsApi'
+import { SkeletonCard } from '../../components/feedback/Skeletons'
 
 const RECENT_DAYS = 14
 
@@ -40,7 +41,7 @@ function Progress({ monthly }: { monthly: (number | null)[] }) {
 }
 
 export function BestEffortsCard() {
-  const [data, setData] = useState<BestEfforts | null>(null)
+  const [data, setData] = useState<BestEfforts | null | undefined>(undefined)
 
   useEffect(() => {
     let cancelled = false
@@ -50,6 +51,8 @@ export function BestEffortsCard() {
     return () => { cancelled = true }
   }, [])
 
+  // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
+  if (data === undefined) return <SkeletonCard lines={5} />
   if (!data || data.efforts.length === 0) return null
 
   return (

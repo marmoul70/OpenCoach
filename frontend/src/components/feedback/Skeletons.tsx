@@ -64,12 +64,14 @@ export function SkeletonHero({ block = 'h-20', className = '' }: { block?: strin
 }
 
 /** Une carte : titre puis quelques lignes. */
-export function SkeletonCard({ lines = 3, className = '' }: { lines?: number, className?: string }) {
+/** `block` : hauteur d'un bloc (graphique, jauge, grille) posé sous les lignes, par ex. `h-40`. */
+export function SkeletonCard({ lines = 3, block = '', className = '' }: { lines?: number, block?: string, className?: string }) {
   const widths = ['w-full', 'w-5/6', 'w-2/3', 'w-11/12', 'w-3/4']
   return (
     <Card className={`space-y-3 ${className}`}>
       <Bone className="h-5 w-36" />
       {Array.from({ length: lines }, (_, index) => <Bone key={index} className={`h-4 max-w-full ${widths[index % widths.length]}`} />)}
+      {block && <Bone className={`${block} w-full rounded-[10px]`} />}
     </Card>
   )
 }

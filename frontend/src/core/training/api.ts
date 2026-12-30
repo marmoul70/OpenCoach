@@ -34,6 +34,7 @@ interface TrainingSessionApiResponse {
   coros_sync_started_at: string | null
   coros_last_synced_at: string | null
   coros_sync_error: string | null
+  deletable?: boolean
 }
 
 interface TrainingAvailableActivityApiResponse {
@@ -103,6 +104,8 @@ function mapTrainingSession(
 
     corosSyncError:
       data.coros_sync_error ?? undefined,
+
+    deletable: data.deletable ?? false,
   }
 }
 
@@ -408,6 +411,16 @@ export async function fetchTrainingEquipmentProposal(
         preferred: shoe.preferred,
       }),
     ),
+  }
+}
+
+
+/** Supprime une séance en plus (hors programme, pas sur une montre). La sortie associée reste dans les Activités. */
+export async function deleteTrainingSession(sessionId: string): Promise<void> {
+  const response = await fetch(`/api/training-sessions/${encodeURIComponent(sessionId)}`, { method: 'DELETE' })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: string } | null
+    throw new Error(body?.detail ?? `Impossible de supprimer la séance (${response.status}).`)
   }
 }
 

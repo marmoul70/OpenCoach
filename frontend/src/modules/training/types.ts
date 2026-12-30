@@ -57,6 +57,8 @@ export interface TrainingSession {
   corosSyncStartedAt?: string
   corosLastSyncedAt?: string
   corosSyncError?: string
+  /** Séance en plus, pas sur une montre : l'athlète peut la supprimer. */
+  deletable?: boolean
 }
 
 export interface TrainingSessionCreate {

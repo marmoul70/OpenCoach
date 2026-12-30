@@ -32,6 +32,8 @@ INTENSITY_ALIASES = {
 
     # Anciennes valeurs internes Coach
     "recovery": "very_easy",
+    # Écrit par les séances de renfo à la carte (1.149.0 à 1.150.2).
+    "low": "easy",
     "very easy": "very_easy",
     "very_easy": "very_easy",
     "easy": "easy",

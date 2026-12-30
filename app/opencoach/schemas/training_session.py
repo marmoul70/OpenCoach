@@ -95,6 +95,8 @@ class TrainingSessionResponse(BaseModel):
     coros_sync_started_at: datetime | None = None
     coros_last_synced_at: datetime | None = None
     coros_sync_error: str | None = None
+    # Séance en plus, pas sur une montre : l'athlète peut la supprimer.
+    deletable: bool = False
 
 
 class TrainingSessionStatusUpdate(BaseModel):

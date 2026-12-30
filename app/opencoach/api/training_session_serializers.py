@@ -53,9 +53,30 @@ def to_response(
         coros_sync_started_at=_as_utc(session.coros_sync_started_at),
         coros_last_synced_at=_as_utc(session.coros_last_synced_at),
         coros_sync_error=session.coros_sync_error,
+        deletable=deletion_refusal(session) is None,
     )
 
 
+
+
+_ON_COROS = frozenset({"pending", "synced", "unknown"})
+
+
+def deletion_refusal(session) -> str | None:
+    """Pourquoi une séance ne peut pas être supprimée, ou None si elle peut l'être.
+
+    Seule une séance en plus (hors programme) se supprime : une séance du programme
+    s'annule, pour que le coach en tienne compte. Une séance déjà envoyée à une montre
+    reste, faute de pouvoir la retirer de COROS (point 246).
+    """
+
+    if getattr(session, "planning_key", None) is not None:
+        return "Une séance du programme ne se supprime pas : annule-la plutôt (« Déplacer, inverser ou annuler »)."
+    if getattr(session, "coros_workout_id", None) is not None or getattr(session, "coros_sync_status", None) in _ON_COROS:
+        return "Cette séance est sur ta montre COROS : elle ne peut pas être supprimée d'ici."
+    if getattr(session, "intervals_event_id", None):
+        return "Cette séance est dans ton calendrier Intervals.icu : elle ne peut pas être supprimée d'ici."
+    return None
 
 
 def _as_utc(value: datetime | None) -> datetime | None:

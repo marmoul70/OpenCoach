@@ -6,10 +6,12 @@
 
 import '../TrainingDetailsV3.css'
 
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
+import { notifyTrainingSessionUpdated } from '../../../core/events/training'
+import { deleteTrainingSession } from '../../../core/training/api'
 import { DetailRow } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
 import { useIsDesktop } from '../../../core/layout/useIsDesktop'
@@ -316,9 +318,57 @@ function SessionContent({ page, session }: { page: ReturnType<typeof useSessionP
               <div className="order-8 min-w-0 empty:hidden"><ActivityEquipmentCard activityId={page.activityDetail.id} equipment={page.activityDetail.equipment} /></div>
             </>
           )}
+          {session.deletable && <div className="order-[99] min-w-0"><DeleteSession sessionId={session.id} title={session.title} linked={Boolean(session.activityId)} /></div>}
         </div>
       </div>
     </div>
+  )
+}
+
+
+/** Séance en plus en trop (doublon, ajoutée par erreur) : supprimée, la sortie associée reste dans les Activités. */
+function DeleteSession({ sessionId, title, linked }: { sessionId: string, title: string, linked: boolean }) {
+  const { toast } = useToast()
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  async function confirm() {
+    setBusy(true)
+    try {
+      await deleteTrainingSession(sessionId)
+      setAsking(false)
+      notifyTrainingSessionUpdated()
+      toast({ type: 'success', title: 'Séance supprimée', message: linked ? 'Sa sortie reste dans tes Activités.' : 'Elle n’est plus dans ton Plan.' })
+      window.history.pushState(null, '', '/training')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    } catch (reason) {
+      setBusy(false)
+      toast({ type: 'error', title: 'Séance gardée', message: reason instanceof Error ? reason.message : 'Réessaie.' })
+    }
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[14px] font-semibold text-[var(--oc-danger)] transition hover:border-[var(--oc-danger)] enabled:active:scale-[0.96]"
+      >
+        <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" />
+        Supprimer cette séance
+      </button>
+      <ConfirmDialog
+        open={asking}
+        title="Supprimer cette séance ?"
+        confirmLabel="Supprimer la séance"
+        tone="danger"
+        busy={busy}
+        onConfirm={() => void confirm()}
+        onCancel={() => setAsking(false)}
+      >
+        « {title} » sera retirée de ton Plan{linked ? ' ; sa sortie reste dans tes Activités' : ''}. C’est une séance en plus : le programme n’en dépend pas.
+      </ConfirmDialog>
+    </>
   )
 }
 

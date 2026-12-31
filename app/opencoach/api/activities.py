@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from uuid import UUID
 
@@ -62,6 +63,7 @@ def _page_extras(
     """Données de la page d'une sortie : détail, séance, analyse du coach."""
     from sqlalchemy import select
 
+    from opencoach.training.heart_rate_quality import without_unreliable_heart_rate
     from opencoach.coaching.activity_analysis import (
         ActivityAnalysisInput,
         analyze_activity,
@@ -121,6 +123,8 @@ def _page_extras(
             )
         )
         temperature = outing_temperature(db, activity.id)
+    # FC douteuse : l'analyse se fait sans elle, et le dit (la courbe reste affichée telle quelle).
+    _, analysed_detail, heart_rate_quality = without_unreliable_heart_rate(activity, detail)
     analysis = analyze_activity(
         ActivityAnalysisInput(
             sport_type=activity.sport_type,
@@ -130,8 +134,8 @@ def _page_extras(
             distance_m=activity.distance_m,
             elevation_gain_m=activity.elevation_gain_m,
             average_cadence=activity.average_cadence,
-            detail=detail,
-            heart_rate_zones=view["heart_rate_zones"],
+            detail=analysed_detail,
+            heart_rate_zones=view["heart_rate_zones"] if heart_rate_quality.reliable else None,
             session_type=session.type if session is not None else None,
             feel_level=feel["level"] if feel else None,
             feel_label=feel["label"] if feel else None,
@@ -142,6 +146,11 @@ def _page_extras(
             is_race=race is not None,
         )
     )
+    if analysis is not None and not heart_rate_quality.reliable:
+        analysis = replace(analysis, observations=(
+            f"FC laissée de côté : {heart_rate_quality.reason}. La lecture se fait à l'allure et à la durée.",
+            *analysis.observations,
+        ))
     return {
         "device_name": getattr(activity, "device_name", None),
         "detail": view,

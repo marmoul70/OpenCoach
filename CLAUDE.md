@@ -2441,6 +2441,15 @@ bash ./scripts/maintenance/shellcheck.sh
    « À venir / Passés » (dès qu'il y a un passé), Renfo « Cette semaine / Historique / Mes séances » (téléphone seulement, tout affiché sur
    PC). **Pas systématique** (demande de l'athlète) : un onglet seulement quand il raccourcit vraiment une page longue.
 
+297. ✅ FC douteuse (version 1.154.0, proposition validée par l'athlète) : `training/heart_rate_quality.py` (règles pures, temps en mouvement
+   seulement, sortie ≥ 10 min) : FC présente moins de 70 % du temps (une mesure tous les ≤ 15 s compte : enregistrement espacé de Strava et des
+   montres), exactement la même valeur 8 min, FC à 3 bpm de la cadence 40 % du temps (pas par minute ou par jambe doublée), au-dessus de la FC
+   max + 8 pendant plus d'une minute, sous 80 bpm à plus de 2,5 m/s à pied 3 min, plus de 6 sauts de 35 bpm en 5 s. `without_unreliable_heart_rate`
+   **retire** FC moyenne, FC max et flux de FC : tout le reste sait déjà juger sans FC, à l'allure. Appelée par `analyze_session_execution`, le
+   débrief (`heart_rate_issue` de `DebriefContext` / `NoteFacts`, point « Je n'ai pas tenu compte de ta FC… »), `/steps` (`heart_rate_issue`,
+   remarque en tête) et l'analyse de la page d'une sortie (zones et dérive ignorées, phrase en tête ; la courbe reste). Essai sur les 607 sorties
+   avec FC du 2026-12-31 : 3 signalées. Une fausse alerte se règle en resserrant le seuil concerné, jamais en retirant la garde.
+
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.
 Branches fusionnées supprimées le 2026-12-06 ; restent `archive/pre-ai-cleanup-2026-11-22` et deux branches historiques non fusionnées (`feat/sunday-weekly-coach-workflow`, `feat/weekly-debrief-history-and-athlete-approval`).

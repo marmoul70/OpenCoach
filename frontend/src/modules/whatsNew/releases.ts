@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.154.0',
+    date: '2026-12-31',
+    title: 'Le coach se méfie d’une FC douteuse',
+    items: [
+      'Quand ta montre perd ton cœur ou lit ta cadence à sa place, le débrief laisse la FC de côté et juge ta séance à l’allure, sans faux « trop intense ».',
+    ],
+  },
+  {
     version: '1.153.0',
     date: '2026-12-30',
     title: 'Des pages plus courtes sur téléphone',

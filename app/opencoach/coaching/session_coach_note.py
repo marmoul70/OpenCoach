@@ -106,6 +106,8 @@ class NoteFacts:
     # « Ta forme » et « Face à ta course », déjà rédigés (coach_reading).
     form: Reading | None = None
     race: Reading | None = None
+    # FC écartée parce que peu fiable : pourquoi, dit à l'athlète (``heart_rate_quality``).
+    heart_rate_issue: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -491,6 +493,13 @@ def _interval_points(session: TrainingSession, facts: NoteFacts) -> list[_Point]
 
 def _common_points(session: TrainingSession, status: str, facts: NoteFacts) -> list[_Point]:
     points: list[_Point] = []
+    if facts.heart_rate_issue:
+        points.append(_Point(
+            10,
+            f"Je n'ai pas tenu compte de ta FC : {facts.heart_rate_issue}. Séance jugée à l'allure et à la durée ; "
+            "vérifie que la montre est bien serrée, un doigt au-dessus de l'os du poignet.",
+            "hr_unreliable",
+        ))
     if facts.illness or (facts.pain_rating is not None and facts.pain_rating <= 2):
         points.append(_Point(
             11,

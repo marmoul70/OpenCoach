@@ -457,13 +457,14 @@ def get_generate_planned_training_week_service(
         SqlWeeklyDebriefRepository,
     )
 
+    # L'ancien système de propositions de test (carte « Test physiologique ») est débranché :
+    # les tests sont proposés par coaching/field_test_suggestion.py (carte « Ton test »).
+    del physiological_test_service
     return GeneratePlannedTrainingWeekService(
         generation_service=(
             generation_service
         ),
-        physiological_test_service=(
-            physiological_test_service
-        ),
+        physiological_test_service=None,
         adaptation_reader=partial(
             stored_weekly_adaptation,
             SqlWeeklyDebriefRepository(db),

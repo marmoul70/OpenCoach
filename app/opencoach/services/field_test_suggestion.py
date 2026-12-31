@@ -123,20 +123,8 @@ def suggested_test_for(db: Session, athlete_profile_id: UUID, today: date) -> Te
     from opencoach.database.models.race import Race
     from opencoach.database.repositories import SqlTrainingSessionRepository
 
-    from opencoach.database.models import PhysiologicalTestProposal
-
     last, planned = _last_tests(db, athlete_profile_id, today)
     if planned or _gentle_block(db, athlete_profile_id, today):
-        return None
-    # Une proposition de l'ancien système attend une réponse (carte d'Aujourd'hui) : pas de doublon.
-    waiting = db.scalar(
-        select(PhysiologicalTestProposal.id).where(
-            PhysiologicalTestProposal.athlete_profile_id == athlete_profile_id,
-            PhysiologicalTestProposal.decision == "pending",
-            PhysiologicalTestProposal.proposed_date >= today,
-        ).limit(1)
-    )
-    if waiting is not None:
         return None
     monday = today - timedelta(days=today.weekday())
     end = monday + timedelta(days=14)

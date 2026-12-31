@@ -5,6 +5,7 @@ from opencoach.database.repositories import (
     TrainingSessionRepository,
 )
 from opencoach.models import TrainingSession
+from opencoach.training.extra_session import is_extra_session
 
 from .daily_load_service import (
     DailyTrainingLoadService,
@@ -13,10 +14,10 @@ from .load_comparison import (
     TrainingLoadComparison,
     classify_training_load,
 )
-from .load_scale import resolve_load_scale
 from .load_estimation import (
     estimate_prescribed_load,
 )
+from .load_scale import resolve_load_scale
 
 
 class TrainingLoadComparisonService:
@@ -168,5 +169,5 @@ class TrainingLoadComparisonService:
         return tuple(
             session
             for session in sessions
-            if session.type != "supplementary"
+            if not is_extra_session(session)
         )

@@ -28,6 +28,7 @@ from opencoach.planning.stimulus.training import (
     TrainingStimulus,
     stimulus_load_category,
 )
+from opencoach.training.extra_session import is_extra_session
 from opencoach.training.load_estimation import estimate_load, estimate_prescribed_load
 
 _LOCAL_ZONE = ZoneInfo("Europe/Paris")
@@ -281,7 +282,7 @@ def split_week_work(sessions, activities) -> WeekWork:
     prescribed = tuple(
         session
         for session in sessions
-        if getattr(session, "type", None) not in {"supplementary", "rest"}
+        if getattr(session, "type", None) != "rest" and not is_extra_session(session)
     )
     linked = {
         session.activity_id
@@ -318,7 +319,7 @@ def split_week_work(sessions, activities) -> WeekWork:
         manual_extra=tuple(
             session
             for session in sessions
-            if getattr(session, "type", None) == "supplementary"
+            if is_extra_session(session)
             and session.status == "completed"
             and session.activity_id is None
         ),

@@ -58,7 +58,8 @@ bash ./scripts/maintenance/shellcheck.sh
 - Ne jamais committer `.env`, bases SQLite ou sauvegardes.
 - **Carte foncée en tête** (demande de l'athlète, 2026-12-31) : sur chaque page de contenu, la carte la plus importante est foncée (jeton
   `--oc-nav-bg`, `oc-night-glow`, `ring-1 ring-white/5`, textes `--oc-night-text-*`, comme `Card tone="night"`). Une seule par page. Exceptions :
-  menus de rubriques (Réglages, Documentation, Administration hors Vue d'ensemble) et éditeur de parcours.
+  menus de rubriques (Réglages, Documentation, Administration hors Vue d'ensemble), éditeur de parcours et Rappels (retiré à la
+  demande de l'athlète : une simple liste).
 - **Rien ne fait attendre l'écran** (demande de l'athlète, 2026-12-29) : tout ce qui peut bloquer l'interface passe en tâche de fond dans le moteur
   (`services/background.py`) : e-mail, notification envoyée pendant une requête, export, sauvegarde, copie, fichier à préparer, calcul de plus
   d'une seconde. `run_later` pour lancer et oublier, `start` pour une tâche que l'écran suit (`GET /api/jobs/{id}`, fichier par
@@ -2498,10 +2499,17 @@ bash ./scripts/maintenance/shellcheck.sh
    foncé : semaine du Plan (`WeekStrip`, `night` de `WeekProgressBar` / `WeekTotalsLine`), séance du jour d'Aujourd'hui (`TodaySessionCard`), carte de la
    période d'Activités (`PeriodCard`), forme du jour de Forme (`ReadinessHero tone="night"`, claire sur Aujourd'hui), meilleurs temps de Progression
    (`widgets/BestEffortsCard`), « Nouveau parcours » de Navigation, « Prochaine course » de Matériel quand il n'y a pas de chaussures en tête
-   (`RaceReadyCard night`), première carte de Rappels (« Vient de sonner », sinon « À venir »), et nouvelle carte « Tes papiers » de Mes documents
+   (`RaceReadyCard night`), et nouvelle carte « Tes papiers » de Mes documents
    (`documents/PapersHero.tsx`, règles pures `papers.ts` : PPS, licence, pièce d'identité, personne à prévenir ; une licence valable dispense du PPS).
    Sur une carte foncée, `CardPrimaryButton` devient blanc. Déjà foncées : Coach, Météo, Ressenti, Renfo, Bibliothèque, Nutrition, Budget,
-   Notifications, Bilan, Courses, course, sortie, séance (« Le cœur de la séance »), profils, Vue d'ensemble. Laissés clairs : menus de rubriques, éditeur de parcours.
+   Notifications, Bilan, Courses, course, sortie, séance (« Le cœur de la séance »), profils, Vue d'ensemble. Laissés clairs : menus de rubriques, éditeur de parcours, Rappels (1.156.1, l'athlète n'en voulait pas).
+305. ✅ Audit du 2026-12-31 (version 1.156.1) : Journal vide, montre et plan d'accord, `npm audit` à 0, contrôle visuel sans défaut. Corrigé :
+   **une seule règle « séance en plus »** (`training/extra_session.py` `is_extra_session`, `core/training/extraSession.ts` `isOffProgramme`) : type
+   `supplementary`, ou séance créée par l'application avec une marque (`strength_log_id`, `optional_strength`, `generated_strength`, `field_test`) ; le
+   renfo guidé du 30/12 (type `strength`) comptait comme séance du programme (« 3/4 » au lieu de « 2/3 · + 3 en plus »), dans `split_week_work`, la
+   projection de charge, le bilan, la suppression et les étiquettes « En plus ». **« Sous la cible » seulement si une séance du programme est passée sans
+   être faite** (`on_track` de `weekly_assessment._resolve_status`, séances annulées comprises dans les manquées) : sinon l'écart ne vient que de la charge
+   mesurée par la montre, plus basse que l'estimation. Rappels : carte foncée retirée (demande de l'athlète).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

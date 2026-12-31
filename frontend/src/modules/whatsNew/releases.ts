@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.156.1',
+    date: '2026-12-31',
+    title: 'Ta semaine comptée plus justement',
+    items: [
+      'Un renfo fait en séance guidée compte « en plus », il ne gonfle plus ton programme, et « Sous la cible » n’apparaît plus quand tu n’as rien manqué.',
+      'La page Rappels redevient une simple liste, sans carte foncée.',
+    ],
+  },
+  {
     version: '1.156.0',
     date: '2026-12-31',
     title: 'L’essentiel de chaque page en foncé',

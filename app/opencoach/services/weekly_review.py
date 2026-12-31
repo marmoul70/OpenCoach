@@ -13,8 +13,8 @@ from opencoach.coaching.coach_reading import WeekVolume
 from opencoach.coaching.weekly_review import (
     NextRace,
     WeekInputs,
-    WeekPlan,
     WeeklyReview,
+    WeekPlan,
     WeekSession,
     build_weekly_review,
 )
@@ -30,6 +30,7 @@ from opencoach.database.models import (
 from opencoach.services.effort_history import race_minutes_estimator
 from opencoach.services.recovery_heart_rate import load_recovery_summary
 from opencoach.services.week_shape import load_week_shape_note
+from opencoach.training.extra_session import EXTRA_TYPE, is_extra_session
 
 logger = logging.getLogger(__name__)
 
@@ -198,7 +199,8 @@ def _week_sessions(
     return tuple(
         WeekSession(
             day=session.date,
-            type=session.type,
+            # Séance en plus créée par l'application (renfo guidé, test…) : hors programme, comme une séance ajoutée.
+            type=EXTRA_TYPE if is_extra_session(session) else session.type,
             title=session.title,
             duration_minutes=session.duration_minutes,
             status=session.status,

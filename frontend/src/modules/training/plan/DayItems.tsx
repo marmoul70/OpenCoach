@@ -8,11 +8,12 @@ import { STATE_LABELS, sessionState } from './weekDays'
 import { sessionMeta } from './sessionShape'
 import { SessionProfile } from './SessionProfile'
 import { SyncMark } from '../sync/SyncBadge'
+import { isOffProgramme } from '../../../core/training/extraSession'
 
 const TAG = 'inline-flex max-w-full items-center gap-1 self-start rounded-full bg-[var(--oc-accent-soft)] px-2 py-px text-[13px] font-semibold text-[var(--oc-accent)]'
 
 export function SessionTags({ session }: { session: TrainingSession }) {
-  return session.type === 'supplementary' ? <span className={TAG}>En plus</span> : null
+  return isOffProgramme(session) ? <span className={TAG}>En plus</span> : null
 }
 
 export function SessionLine({ session, isPast, onOpen }: {

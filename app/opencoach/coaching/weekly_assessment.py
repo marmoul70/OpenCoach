@@ -185,17 +185,16 @@ def _resolve_status(
     ):
         return CoachWeeklyStatus.UNKNOWN
 
-    # Programme entièrement fait (rien de manqué, rien à faire) : la
-    # semaine n'est jamais « sous la cible ». L'écart ne vient alors que de
+    # Programme suivi (rien de manqué ni d'annulé, le reste encore prévu) :
+    # la semaine n'est jamais « sous la cible ». L'écart ne vient alors que de
     # l'estimation de charge des séances, plus haute que la mesure de la
     # montre, et ne doit pas faire croire à l'athlète qu'il en a trop peu fait.
-    programme_done = (
+    on_track = (
         projection.completed_sessions_count > 0
         and projection.missed_sessions_count == 0
-        and projection.remaining_sessions_count == 0
     )
 
-    if gap_percent < -15.0 and not programme_done:
+    if gap_percent < -15.0 and not on_track:
         return (
             CoachWeeklyStatus.UNDER_TARGET
         )

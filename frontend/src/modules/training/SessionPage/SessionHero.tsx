@@ -21,6 +21,7 @@ import {
 } from '../TrainingDetails/utils'
 import type { TrainingSession } from '../types'
 import { heroZone } from './heroZone'
+import { isOffProgramme } from '../../../core/training/extraSession'
 
 
 const CHIP = 'inline-flex items-center gap-1 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2 py-0.5 text-[13px] font-semibold text-[var(--oc-muted)]'
@@ -59,7 +60,7 @@ export function SessionHero({ session, guidance, activity, actions = null }: {
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge status={session.status} />
           <span className={CHIP}>{formatSportType(session.sportType)}</span>
-          {session.type === 'supplementary' && <span className={CHIP}>En plus</span>}
+          {isOffProgramme(session) && <span className={CHIP}>En plus</span>}
           <SyncBadge session={session} />
         </div>
         <p className="mt-4 text-[15px] font-medium text-[var(--oc-muted)] first-letter:uppercase">{formatDate(session.date)}</p>

@@ -2,7 +2,6 @@ from dataclasses import asdict
 from datetime import date
 from uuid import UUID
 
-
 from fastapi import (
     APIRouter,
     Depends,
@@ -11,13 +10,17 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from opencoach.planning.sessions.watch_guidance import pace_guided
+from opencoach.api.coaching.dependencies import get_weekly_planning_context_builder
+from opencoach.api.coaching.long_run_plan import planned_long_run_peaks
 from opencoach.api.training_session_serializers import (
     _debrief_response,
     to_response,
 )
-
-from opencoach.services.session_purpose import load_session_purpose
+from opencoach.authentication.dependencies import (
+    get_current_athlete_profile_id,
+)
+from opencoach.coaching.breathing import strength_breath
+from opencoach.coaching.drills import drills_for
 from opencoach.coaching.personal_advice import (
     PersonalAdvice,
     build_personal_advice,
@@ -36,9 +39,15 @@ from opencoach.coaching.session_guidance import (
     SessionGuidanceStep,
     build_session_guidance,
 )
-
-from opencoach.authentication.dependencies import (
-    get_current_athlete_profile_id,
+from opencoach.coaching.warmups import strength_warmup_payload
+from opencoach.config import (
+    get_threshold_settings,
+)
+from opencoach.database.models.shoe import (
+    Shoe as ShoeModel,
+)
+from opencoach.database.models.training_session import (
+    TrainingSession as TrainingSessionModel,
 )
 from opencoach.database.repositories import (
     SqlTrainingSessionRepository,
@@ -47,12 +56,12 @@ from opencoach.database.repositories import (
 from opencoach.database.repositories.sql_activity import (
     SqlActivityRepository,
 )
+from opencoach.database.repositories.sql_activity_detail import (
+    SqlActivityDetailRepository,
+)
 from opencoach.database.repositories.sql_activity_equipment_assignment import (
     ActivityEquipmentAssignmentError,
     SqlActivityEquipmentAssignmentRepository,
-)
-from opencoach.database.repositories.sql_activity_detail import (
-    SqlActivityDetailRepository,
 )
 from opencoach.database.repositories.sql_session_execution_analysis import (
     SqlSessionExecutionAnalysisRepository,
@@ -62,23 +71,29 @@ from opencoach.database.repositories.sql_training_session_validation import (
     TrainingSessionValidationPersistenceError,
 )
 from opencoach.database.session import get_db
+from opencoach.equipment.mileage_service import (
+    EquipmentMileageError,
+    EquipmentMileageService,
+)
+from opencoach.equipment.proposal_service import (
+    EquipmentProposalService,
+)
+from opencoach.models import TrainingSession
 from opencoach.planning.sessions.prescription.exercise_guide import guide_for
 from opencoach.planning.sessions.prescription.strength import parse_strength_exercises
-from opencoach.coaching.warmups import strength_warmup_payload
-from opencoach.coaching.breathing import strength_breath
-from opencoach.coaching.drills import drills_for
+from opencoach.planning.sessions.watch_guidance import pace_guided
 from opencoach.schemas.training_session import (
     SessionBriefResponse,
+    SessionExecutionDebriefResponse,
     SessionGuidanceIntensityTargetResponse,
-    SessionGuidanceStepResponse,
     SessionGuidanceResponse,
+    SessionGuidanceStepResponse,
     SessionPersonalAdviceResponse,
     StrengthExerciseResponse,
-    SessionExecutionDebriefResponse,
     TrainingActivityCandidateResponse,
+    TrainingAvailableActivityResponse,
     TrainingEquipmentProposalResponse,
     TrainingEquipmentShoeResponse,
-    TrainingAvailableActivityResponse,
     TrainingSessionActivityUpdate,
     TrainingSessionCreate,
     TrainingSessionResponse,
@@ -86,29 +101,12 @@ from opencoach.schemas.training_session import (
     TrainingSessionValidateRequest,
     TrainingSessionValidationResponse,
 )
-from opencoach.config import (
-    get_threshold_settings,
-)
+from opencoach.services.session_debrief import SessionDebriefBuilder
+from opencoach.services.session_purpose import load_session_purpose
 from opencoach.training import (
     match_activity_to_session,
 )
-from opencoach.models import TrainingSession
-from opencoach.equipment.proposal_service import (
-    EquipmentProposalService,
-)
-from opencoach.equipment.mileage_service import (
-    EquipmentMileageError,
-    EquipmentMileageService,
-)
-from opencoach.database.models.training_session import TrainingSession as TrainingSessionModel
-from opencoach.database.models.shoe import (
-    Shoe as ShoeModel,
-)
-
-
-from opencoach.api.coaching.dependencies import get_weekly_planning_context_builder
-from opencoach.api.coaching.long_run_plan import planned_long_run_peaks
-from opencoach.services.session_debrief import SessionDebriefBuilder
+from opencoach.training.extra_session import is_extra_session
 from opencoach.training.session_execution.validation_service import (
     TrainingSessionActivityNotFoundError,
     TrainingSessionAlreadyValidatedError,
@@ -117,7 +115,6 @@ from opencoach.training.session_execution.validation_service import (
     TrainingSessionNotFoundError,
     ValidateTrainingSessionService,
 )
-
 
 router = APIRouter(
     prefix="/api/training-sessions",
@@ -877,7 +874,8 @@ def _free_activity(db: Session, athlete_profile_id: UUID, session_id: UUID, acti
     pour cette séance-ci : la séance en double disparaît. Sinon, on lui dit laquelle la porte.
     """
 
-    from sqlalchemy import delete as sql_delete, select
+    from sqlalchemy import delete as sql_delete
+    from sqlalchemy import select
 
     from opencoach.api.training_session_serializers import deletion_refusal
     from opencoach.database.models import SessionExecutionAnalysis
@@ -892,7 +890,7 @@ def _free_activity(db: Session, athlete_profile_id: UUID, session_id: UUID, acti
     )
     if holder is None:
         return
-    if holder.type != "supplementary" or deletion_refusal(holder) is not None:
+    if not is_extra_session(holder) or deletion_refusal(holder) is not None:
         raise HTTPException(
             status_code=409,
             detail=f"Cette sortie est déjà associée à la séance « {holder.title} ».",

@@ -290,3 +290,18 @@ def test_programme_entierement_fait_jamais_sous_la_cible() -> None:
         projection=projection, history_window_days=28, history_confidence=1.0,
     )
     assert assessment.status is CoachWeeklyStatus.ALIGNED
+
+
+def test_semaine_suivie_en_cours_jamais_sous_la_cible() -> None:
+    """Rien de manqué, une séance encore à faire : la montre mesure moins que l'estimation, pas plus."""
+    from dataclasses import replace
+
+    base = create_projection(projected_week_load=495.0, projected_gap=-195.0, projected_gap_percent=-28.3)
+    suivie = replace(base, completed_sessions_count=2, missed_sessions_count=0, remaining_sessions_count=1, remaining_days=3)
+    assert build_coach_weekly_assessment(
+        projection=suivie, history_window_days=28, history_confidence=1.0,
+    ).status is CoachWeeklyStatus.ALIGNED
+    manquee = replace(suivie, missed_sessions_count=1)
+    assert build_coach_weekly_assessment(
+        projection=manquee, history_window_days=28, history_confidence=1.0,
+    ).status is CoachWeeklyStatus.UNDER_TARGET

@@ -12,6 +12,7 @@ import {
 import type {
   TrainingSession,
 } from '../types'
+import { isOffProgramme } from '../../../core/training/extraSession'
 
 
 export type DayState =
@@ -50,15 +51,15 @@ export interface WeekTotals {
 export function isTrainingSession(
   session: TrainingSession,
 ): boolean {
-  return session.type !== 'rest' && session.type !== 'supplementary'
+  return session.type !== 'rest' && !isOffProgramme(session)
 }
 
 
-/** Séance ajoutée par l'athlète et faite. */
+/** Séance en plus (ajoutée, ou renfo guidé, test…) et faite. */
 export function isExtraSession(
   session: TrainingSession,
 ): boolean {
-  return session.type === 'supplementary' && session.status === 'completed'
+  return isOffProgramme(session) && session.status === 'completed'
 }
 
 

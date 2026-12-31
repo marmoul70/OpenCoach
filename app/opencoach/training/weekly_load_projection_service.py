@@ -10,14 +10,15 @@ from opencoach.database.repositories import (
     TrainingSessionRepository,
     WeeklyTrainingPlanRepository,
 )
+from opencoach.training.extra_session import is_extra_session
 
 from .daily_load_service import (
     DailyTrainingLoadService,
 )
-from .load_scale import resolve_load_scale
 from .load_estimation import (
     estimate_prescribed_load,
 )
+from .load_scale import resolve_load_scale
 from .weekly_load_projection import (
     WeeklyLoadProjection,
 )
@@ -110,12 +111,13 @@ class WeeklyLoadProjectionService:
             )
         ]
 
+        # Manquée : passée sans être faite, laissée telle quelle ou annulée.
         missed_sessions = [
             session
             for session in prescribed_sessions
             if (
                 session.date < as_of_date
-                and session.status == "planned"
+                and session.status in {"planned", "skipped"}
             )
         ]
 
@@ -131,7 +133,7 @@ class WeeklyLoadProjectionService:
         supplementary_sessions = [
             session
             for session in sessions
-            if session.type == "supplementary"
+            if is_extra_session(session)
         ]
 
         scale = (
@@ -328,7 +330,7 @@ class WeeklyLoadProjectionService:
         """Distingue prescription et activité supplémentaire."""
 
         return (
-            session.type != "supplementary"
+            not is_extra_session(session)
             and session.planning_key is not None
         )
 

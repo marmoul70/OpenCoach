@@ -14,7 +14,9 @@ from sqlalchemy.orm import Session
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.coaching.step_review import DoneStep, review_steps
 from opencoach.database.repositories import SqlTrainingSessionRepository
+from opencoach.database.repositories.sql_activity import SqlActivityRepository
 from opencoach.database.repositories.sql_activity_detail import SqlActivityDetailRepository
+from opencoach.training.heart_rate_quality import without_unreliable_heart_rate
 from opencoach.database.session import get_db
 from opencoach.models import ActivityDetail
 from opencoach.training.activity_segments import is_running_sport
@@ -45,26 +47,32 @@ def session_steps(
     detail = SqlActivityDetailRepository(db).get_activity_detail(athlete_profile_id, session.activity_id)
     if detail is None:
         return {"review": None}
+    # FC douteuse : les étapes sont jugées à l'allure et à la durée, sans FC.
+    activity = SqlActivityRepository(db).get_activity(athlete_profile_id, session.activity_id)
+    _, detail, quality = without_unreliable_heart_rate(activity, detail)
     review = review_steps(
         session.type,
         session.prescription,
-        done_laps(detail),
+        done_laps(detail, with_heart_rate=quality.reliable),
         time=_stream(detail, "time"),
         heart_rate=_stream(detail, "heartrate"),
         distance=_stream(detail, "distance"),
     )
-    return {"review": review.to_dict() if review else None}
+    return {
+        "review": review.to_dict() if review else None,
+        "heart_rate_issue": quality.reason,
+    }
 
 
-def done_laps(detail: ActivityDetail) -> list[DoneStep]:
+def done_laps(detail: ActivityDetail, *, with_heart_rate: bool = True) -> list[DoneStep]:
     laps = []
     for lap in detail.intervals:
         seconds = lap.moving_time_seconds or lap.elapsed_time_seconds or (lap.end_time_seconds - lap.start_time_seconds)
         laps.append(DoneStep(
             seconds=float(seconds or 0),
             meters=lap.distance_m,
-            average_heart_rate=lap.average_heart_rate,
-            max_heart_rate=lap.max_heart_rate,
+            average_heart_rate=lap.average_heart_rate if with_heart_rate else None,
+            max_heart_rate=lap.max_heart_rate if with_heart_rate else None,
         ))
     return laps
 

@@ -57,6 +57,11 @@ def analyze_session_execution(
             "est requise pour l'analyse d'exécution."
         )
 
+    # FC douteuse (capteur décroché, cadence lue à la place du cœur…) : jugée absente, la séance l'est à l'allure.
+    from opencoach.training.heart_rate_quality import without_unreliable_heart_rate
+
+    activity, activity_detail, _ = without_unreliable_heart_rate(activity, activity_detail)
+
     volume = assess_session_volume(
         session,
         activity,

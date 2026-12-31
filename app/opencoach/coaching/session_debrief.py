@@ -135,6 +135,8 @@ class DebriefContext:
     # Prochaine sortie longue prévue.
     next_long_day: date | None = None
     next_long_minutes: int | None = None
+    # FC écartée parce que peu fiable (pourquoi), ``None`` sinon.
+    heart_rate_issue: str | None = None
 
 
 def build_session_debrief(
@@ -240,6 +242,7 @@ def build_session_debrief(
                     ),
                     form=_form(session, activity, goal, metrics, context, climb),
                     race=_race(session, activity, context, climb),
+                    heart_rate_issue=context.heart_rate_issue,
                 ),
             ),
         ),

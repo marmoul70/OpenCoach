@@ -70,7 +70,8 @@ def make_activity(**values) -> Activity:
 def make_detail(shares: dict[int, int]) -> ActivityDetail:
     """``shares`` : FC -> minutes passées à cette FC."""
 
-    heart_rates = [bpm for bpm, minutes in shares.items() for _ in range(minutes * 6)]
+    # Une vraie FC bouge toujours un peu : ±1 bpm (une valeur figée serait écartée comme peu fiable).
+    heart_rates = [bpm + index % 2 for bpm, minutes in shares.items() for index in range(minutes * 6)]
     times = [index * 10 for index in range(len(heart_rates))]
 
     def stream(name, data):

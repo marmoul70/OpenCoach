@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import logging
 from datetime import date, timedelta
 from uuid import UUID
@@ -44,6 +46,7 @@ from opencoach.services.coros_activity_record import coros_activity_record
 from opencoach.services.effort_history import race_minutes_estimator
 from opencoach.services.endurance import load_endurance_outings, refresh_endurance
 from opencoach.training.activity_detail_view import first_position
+from opencoach.training.heart_rate_quality import without_unreliable_heart_rate
 from opencoach.training.session_execution.models import (
     SessionExecutionAssessment,
 )
@@ -89,12 +92,16 @@ class SessionDebriefBuilder:
         detail: ActivityDetail | None,
         assessment: SessionExecutionAssessment,
     ) -> SessionExecutionAssessment:
+        # FC douteuse : écartée comme dans l'analyse, et le mot du coach dit pourquoi.
+        activity, detail, quality = without_unreliable_heart_rate(activity, detail)
         try:
             context = self._context(session, activity, detail)
         except Exception:
             # Le contexte enrichit le débrief, il ne bloque jamais la validation.
             logger.exception("Contexte du débrief indisponible.")
             context = DebriefContext(weather=self.weather)
+        if not quality.reliable:
+            context = replace(context, heart_rate_issue=quality.reason)
         return build_session_debrief(
             session=session,
             activity=activity,

@@ -1,7 +1,6 @@
 import {
   useEffect,
   useRef,
-  useState,
 } from 'react'
 
 import { createPortal } from 'react-dom'
@@ -16,7 +15,9 @@ import {
 
 import { useIsDesktop } from '../../core/layout/useIsDesktop'
 import { keepFocusInside } from './panelFocus'
+import { useKeyboardGap } from './panelKeyboard'
 import { attachPanelSwipe } from './panelSwipe'
+import { usePanelTransition } from './panelTransition'
 
 
 interface SidePanelProps {
@@ -47,8 +48,6 @@ interface SidePanelProps {
 const UNDER_KEYBOARD_PX = 600
 
 
-const SIDE_PANEL_ANIMATION_MS = 280
-
 // Panneaux ouverts, du plus ancien au plus récent : Échap ne ferme
 // que celui du dessus quand un panneau s'ouvre par-dessus un autre.
 const openPanels: object[] = []
@@ -65,25 +64,7 @@ export function SidePanel({
   fitTo = null,
   children,
 }: SidePanelProps) {
-  const [
-    mounted,
-    setMounted,
-  ] = useState(open)
-
-  const [
-    visible,
-    setVisible,
-  ] = useState(false)
-
-  const closeTimerRef =
-    useRef<number | null>(
-      null,
-    )
-
-  const frameRef =
-    useRef<number | null>(
-      null,
-    )
+  const { mounted, visible, requestClose } = usePanelTransition(open, onClose)
 
   const stackToken =
     useRef<object>({})
@@ -136,115 +117,6 @@ export function SidePanel({
 
 
   useEffect(() => {
-    /*
-     * Toujours annuler les timers / frames
-     * d'une transition précédente.
-     */
-    if (
-      closeTimerRef.current
-      !== null
-    ) {
-      window.clearTimeout(
-        closeTimerRef.current,
-      )
-
-      closeTimerRef.current = null
-    }
-
-    if (
-      frameRef.current
-      !== null
-    ) {
-      window.cancelAnimationFrame(
-        frameRef.current,
-      )
-
-      frameRef.current = null
-    }
-
-
-    if (open) {
-      /*
-       * Étape 1 :
-       * monter le panneau avec visible=false.
-       *
-       * Son état initial est donc :
-       * translateX(100%).
-       */
-      setMounted(
-        true,
-      )
-
-      setVisible(
-        false,
-      )
-
-
-      /*
-       * Étape 2 :
-       * attendre deux frames.
-       *
-       * Frame 1 :
-       * React monte réellement le SidePanel.
-       *
-       * Frame 2 :
-       * le navigateur a eu le temps de peindre
-       * translateX(100%), puis on passe à
-       * translateX(0).
-       *
-       * Cela garantit l'animation d'ouverture.
-       */
-      frameRef.current =
-        window.requestAnimationFrame(
-          () => {
-            frameRef.current =
-              window.requestAnimationFrame(
-                () => {
-                  frameRef.current = null
-
-                  setVisible(
-                    true,
-                  )
-                },
-              )
-          },
-        )
-
-      return
-    }
-
-
-    /*
-     * Fermeture :
-     * visible=false déclenche immédiatement
-     * translateX(100%).
-     */
-    setVisible(
-      false,
-    )
-
-
-    /*
-     * On garde le composant monté pendant
-     * toute la durée de l'animation.
-     */
-    closeTimerRef.current =
-      window.setTimeout(
-        () => {
-          closeTimerRef.current = null
-
-          setMounted(
-            false,
-          )
-        },
-        SIDE_PANEL_ANIMATION_MS,
-      )
-  }, [
-    open,
-  ])
-
-
-  useEffect(() => {
     if (!mounted) {
       return
     }
@@ -280,64 +152,12 @@ export function SidePanel({
   })
 
 
-  useEffect(() => {
-    return () => {
-      if (closeTimerRef.current !== null) {
-        window.clearTimeout(
-          closeTimerRef.current,
-        )
-      }
-
-      if (frameRef.current !== null) {
-        window.cancelAnimationFrame(
-          frameRef.current,
-        )
-      }
-    }
-  }, [])
-
-
   // Geste de fermeture : vers la droite (panneau latéral) ou vers le bas (volet du bas).
   useEffect(() => {
     const panel = panelRef.current
     if (!mounted || !panel) return
     return attachPanelSwipe(panel, resolved === 'bottom' ? 'y' : 'x', () => closeRef.current())
   }, [mounted, resolved])
-
-  function requestClose() {
-    if (!visible) {
-      return
-    }
-
-    /*
-     * L'animation de fermeture démarre
-     * immédiatement.
-     */
-    setVisible(
-      false,
-    )
-
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(
-        closeTimerRef.current,
-      )
-    }
-
-    /*
-     * Le parent est réellement fermé
-     * seulement après la translation.
-     */
-    closeTimerRef.current =
-      window.setTimeout(
-        () => {
-          closeTimerRef.current = null
-
-          onClose()
-        },
-        SIDE_PANEL_ANIMATION_MS,
-      )
-  }
-
 
   if (!mounted) {
     return null
@@ -535,33 +355,4 @@ export function SidePanel({
       </aside>
     </div>
     , document.body)
-}
-
-
-/**
- * Clavier de l'iPhone ouvert : hauteur cachée en bas de l'écran et hauteur visible.
- * Safari ne raccourcit pas l'écran pour le clavier, seule la zone visible rétrécit :
- * un volet posé en bas passerait dessous sans cette mesure.
- */
-function useKeyboardGap(active: boolean): { gap: number, height: number } | null {
-  const [state, setState] = useState<{ gap: number, height: number } | null>(null)
-  useEffect(() => {
-    const viewport = window.visualViewport
-    if (!active || !viewport) {
-      setState(null)
-      return
-    }
-    const update = () => {
-      const gap = Math.max(0, window.innerHeight - (viewport.offsetTop + viewport.height))
-      setState(gap > 40 ? { gap: Math.round(gap), height: Math.round(viewport.height) } : null)
-    }
-    update()
-    viewport.addEventListener('resize', update)
-    viewport.addEventListener('scroll', update)
-    return () => {
-      viewport.removeEventListener('resize', update)
-      viewport.removeEventListener('scroll', update)
-    }
-  }, [active])
-  return state
 }

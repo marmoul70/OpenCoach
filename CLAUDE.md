@@ -37,6 +37,9 @@ python -m opencoach.commands.export_openapi && (cd frontend && npm run api:types
 sudo ./scripts/bootstrap/upgrade.sh --pull  # mise à niveau complète de la VM (sauvegarde, migrations, services)
 sudo ./scripts/bootstrap/upgrade.sh --ia    # + CoachIA (Claude Code, bibliothèque Anthropic) ; sans --ia : aucune IA
 
+# Contrôle visuel (serveur vide, athlète fictif, 29 pages × 360 / 390 sombre / 1280 px, captures dans visual-report/)
+bash tests/visual/run.sh   # en local : LD_LIBRARY_PATH des pwlibs + PLAYWRIGHT_CHROMIUM (voir mémoire captures-navigateur)
+
 # Contrôles CI locaux
 bash ./scripts/maintenance/shellcheck.sh
 ./scripts/maintenance/check-version-consistency.sh
@@ -2459,6 +2462,15 @@ bash ./scripts/maintenance/shellcheck.sh
    recherche, le matériel d'une séance, la liste des séances (9 champs que le serveur peut omettre étaient supposés présents) et celle des courses.
    La séance du jour n'est pas branchée : sa partie « récupération » est un dictionnaire libre côté serveur. **Nouvel appel de l'écran : typer la
    réponse par `ApiResponse` ou `fromServer`** ; une route décrite sans modèle (187 sur 359) se précise en lui donnant un `response_model`.
+
+299. ✅ Contrôle visuel automatique (version 1.154.2, job CI « Contrôle visuel des pages ») : `tests/visual/run.sh` monte un serveur vide dans un
+   dossier temporaire (.env et base neufs, jamais la vraie base), le faux Intervals.icu (`scripts/dev/fake_intervals.py`), remplit un athlète
+   fictif par l'API (`tests/visual/seed.py` : Camille Martin, course avec tracé GPX calculé, course passée, parcours, programme, matériel, ressenti,
+   rappel ; aucun service extérieur), construit l'écran et le sert par `vite preview`, puis `tests/visual/pages.mjs` (`playwright-core` 1.57.0,
+   dépendance de développement) parcourt 29 pages en 360 px clair, 390 px sombre et 1280 px : **échec** sur une erreur JavaScript, un débordement
+   horizontal ou un texte sous 12,5 px ; captures en pièce jointe (7 jours). **Une nouvelle page s'ajoute à `PAGES`.** Premier passage : onglet
+   « Cette semaine » de Renfo sur deux lignes à 360 px (devenu « Semaine ») ; ancienne carte « Recommandation du coach / Test physiologique »
+   (`physiological_test_proposals`) visible sur Aujourd'hui pour un nouvel athlète, avec un texte technique : à retirer (signalé à l'athlète).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

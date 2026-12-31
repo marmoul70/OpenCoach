@@ -1,7 +1,7 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "1.154.1",
+  "version": "1.154.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -32,6 +32,7 @@
     "jsdom": "^31.3.0",
     "openapi-typescript": "7.13.0",
     "oxlint": "1.78.0",
+    "playwright-core": "1.57.0",
     "typescript": "~6.0.2",
     "vite": "^8.2.0",
     "vitest": "5.1.0"

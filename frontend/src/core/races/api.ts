@@ -1,3 +1,4 @@
+import { fromServer, type ApiResponse } from '../api/types'
 import type {
   Race,
   RaceActivityCandidate,
@@ -338,11 +339,12 @@ export async function fetchRaces(
     )
   }
 
-  const data =
-    await response.json() as RaceApiResponse[]
+  // Type du serveur (généré) vérifié face au type de l'écran.
+  const data: ApiResponse<'/api/races'> =
+    await response.json()
 
   return data.map(
-    mapRace,
+    item => mapRace(fromServer<RaceApiResponse>(item)),
   )
 }
 

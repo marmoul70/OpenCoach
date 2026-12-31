@@ -1,14 +1,15 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "1.154.0",
+  "version": "1.154.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "api:types": "openapi-typescript openapi.json -o src/core/api/schema.ts && node scripts/api-types-header.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -29,6 +30,7 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.4",
     "jsdom": "^31.3.0",
+    "openapi-typescript": "7.13.0",
     "oxlint": "1.78.0",
     "typescript": "~6.0.2",
     "vite": "^8.2.0",

@@ -1,3 +1,4 @@
+import { fromServer, type ApiResponse } from '../api/types'
 import type {
   TrainingAvailableActivity,
   TrainingSession,
@@ -20,20 +21,21 @@ interface TrainingSessionApiResponse {
   status: TrainingSessionStatus
   activity_id: string | null
 
-  intervals_external_id: string | null
-  intervals_event_id: string | null
-  intervals_sync_status:
+  // Champs de synchro : le serveur peut les omettre (valeur par défaut).
+  intervals_external_id?: string | null
+  intervals_event_id?: string | null
+  intervals_sync_status?:
     TrainingSession['intervalsSyncStatus'] | null
-  intervals_last_synced_at: string | null
-  intervals_payload_hash: string | null
-  intervals_sync_error: string | null
+  intervals_last_synced_at?: string | null
+  intervals_payload_hash?: string | null
+  intervals_sync_error?: string | null
 
-  prescription: Record<string, unknown> | null
-  coros_sync_status: TrainingSession['corosSyncStatus'] | null
-  coros_scheduled_date: string | null
-  coros_sync_started_at: string | null
-  coros_last_synced_at: string | null
-  coros_sync_error: string | null
+  prescription?: Record<string, unknown> | null
+  coros_sync_status?: TrainingSession['corosSyncStatus'] | null
+  coros_scheduled_date?: string | null
+  coros_sync_started_at?: string | null
+  coros_last_synced_at?: string | null
+  coros_sync_error?: string | null
   deletable?: boolean
 }
 
@@ -176,10 +178,11 @@ export async function fetchTrainingSessions(
     )
   }
 
-  const data =
-    (await response.json()) as TrainingSessionApiResponse[]
+  // Type du serveur (généré) vérifié face au type de l'écran.
+  const data: ApiResponse<'/api/training-sessions'> =
+    await response.json()
 
-  return data.map(mapTrainingSession)
+  return data.map(item => mapTrainingSession(fromServer<TrainingSessionApiResponse>(item)))
 }
 
 export async function fetchTrainingSession(

@@ -9,10 +9,11 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from opencoach.authentication.dependencies import get_current_athlete_profile_id
+from opencoach.authentication.dependencies import get_current_athlete_profile_id, get_current_user_id
 from opencoach.database.models import Reminder
 from opencoach.database.session import get_db
 from opencoach.services import reminders as service
+from opencoach.services.notification_seen import mark_seen
 
 router = APIRouter(prefix="/api/reminders", tags=["reminders"])
 
@@ -40,6 +41,8 @@ class ReminderResponse(BaseModel):
     race_name: str | None
     sent: bool
     sent_at: datetime | None
+    # Parti et pas encore vu sur la page Rappels (étiquette « Nouveau »).
+    unread: bool = False
 
 
 def _response(reminder: Reminder, names: dict[UUID, str]) -> ReminderResponse:
@@ -53,6 +56,7 @@ def _response(reminder: Reminder, names: dict[UUID, str]) -> ReminderResponse:
         race_name=names.get(reminder.race_id) if reminder.race_id else None,
         sent=reminder.sent_at is not None,
         sent_at=reminder.sent_at,
+        unread=reminder.sent_at is not None and reminder.seen_at is None,
     )
 
 
@@ -64,11 +68,30 @@ def _one(db: Session, athlete_profile_id: UUID, reminder: Reminder) -> ReminderR
 @router.get("", response_model=list[ReminderResponse])
 def list_reminders(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    user_id: UUID = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> list[ReminderResponse]:
     rows = service.list_reminders(db, athlete_profile_id)
     names = service.race_names(db, athlete_profile_id, {row.race_id for row in rows if row.race_id})
-    return [_response(row, names) for row in rows]
+    responses = [_response(row, names) for row in rows]
+    # Page ouverte : les rappels partis sont vus, leurs notifications aussi (l'étiquette « Nouveau » reste pour cet affichage).
+    service.mark_seen(db, athlete_profile_id, rows)
+    mark_seen(db, user_id, "/reminders")
+    return responses
+
+
+class UnreadResponse(BaseModel):
+    count: int
+
+
+@router.get("/unread", response_model=UnreadResponse)
+def unread_reminders(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> UnreadResponse:
+    """Nombre de rappels partis et pas encore vus : pastille de « Rappels » dans le menu."""
+
+    return UnreadResponse(count=service.unread_count(db, athlete_profile_id))
 
 
 @router.post("", response_model=ReminderResponse, status_code=201)

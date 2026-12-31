@@ -129,15 +129,16 @@ def test_api(engine):
     from fastapi.testclient import TestClient
 
     from opencoach.api.app import create_app
-    from opencoach.authentication.dependencies import get_current_athlete_profile_id
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id, get_current_user_id
     from opencoach.database.session import get_db
 
     with Session(engine) as session:
-        _user, profile = _athlete(session)
+        user, profile = _athlete(session)
         race = _race(session, profile)
         app = create_app()
         app.dependency_overrides[get_db] = lambda: session
         app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile.id
+        app.dependency_overrides[get_current_user_id] = lambda: user.id
         client = TestClient(app)
 
         created = client.post("/api/reminders", json={"title": "Inscriptions", "remind_on": "2099-02-07", "race_id": str(race.id)})
@@ -152,3 +153,41 @@ def test_api(engine):
         assert client.delete(f"/api/reminders/{body['id']}").status_code == 204
         assert client.get("/api/reminders").json() == []
         assert client.delete(f"/api/reminders/{body['id']}").status_code == 404
+
+
+def test_pastille_jusqu_a_l_ouverture_de_la_page(engine):
+    """Un rappel parti met une pastille sur « Rappels » ; ouvrir la page le marque vu, notification comprise."""
+
+    from fastapi.testclient import TestClient
+
+    from opencoach.api.app import create_app
+    from opencoach.authentication.dependencies import get_current_athlete_profile_id, get_current_user_id
+    from opencoach.database.session import get_db
+
+    with Session(engine) as session:
+        user, profile = _athlete(session)
+        create_reminder(session, profile.id, ReminderDraft(title="Inscriptions", remind_on=date(2026, 12, 21)), now=NOW)
+        create_reminder(session, profile.id, ReminderDraft(title="Plus tard", remind_on=date(2027, 3, 1)), now=NOW)
+        app = create_app()
+        app.dependency_overrides[get_db] = lambda: session
+        app.dependency_overrides[get_current_athlete_profile_id] = lambda: profile.id
+        app.dependency_overrides[get_current_user_id] = lambda: user.id
+        client = TestClient(app)
+
+        assert client.get("/api/reminders/unread").json() == {"count": 0}
+        assert send_due_reminders(session, now=_utc(date(2026, 12, 21), 10)) == 1
+        assert client.get("/api/reminders/unread").json() == {"count": 1}
+        notification = session.scalars(select(Notification).where(Notification.user_id == user.id)).one()
+        assert notification.read_at is None
+
+        items = client.get("/api/reminders").json()
+        assert [(item["title"], item["unread"]) for item in items] == [("Plus tard", False), ("Inscriptions", True)]
+        assert client.get("/api/reminders/unread").json() == {"count": 0}
+        session.refresh(notification)
+        assert notification.read_at is not None
+        assert [item["unread"] for item in client.get("/api/reminders").json()] == [False, False]
+
+        # Déplacé à un nouveau moment, il repartira et remettra la pastille.
+        sent = session.scalars(select(Reminder).where(Reminder.title == "Inscriptions")).one()
+        update_reminder(session, profile.id, sent.id, ReminderDraft(title="Inscriptions", remind_on=date(2027, 1, 5)), now=NOW)
+        assert sent.seen_at is None and sent.sent_at is None

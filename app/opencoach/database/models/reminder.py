@@ -31,5 +31,7 @@ class Reminder(Base):
     race_id: Mapped[UUID | None] = mapped_column(nullable=True)
     # Notification partie (UTC) : jamais deux fois.
     sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Vu par l'athlète sur la page Rappels (UTC) : sans lui, le rappel parti met une pastille dans le menu.
+    seen_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_now, onupdate=_now)

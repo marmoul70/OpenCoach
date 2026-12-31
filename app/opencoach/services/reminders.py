@@ -122,6 +122,7 @@ def update_reminder(
         # Nouveau moment : il doit être à venir, et le rappel repartira à ce moment-là.
         _future(draft, now)
         reminder.sent_at = None
+        reminder.seen_at = None
     _check_race(db, athlete_profile_id, draft.race_id)
     reminder.title = draft.title
     reminder.note = draft.note
@@ -130,6 +131,29 @@ def update_reminder(
     reminder.race_id = draft.race_id
     db.commit()
     return reminder
+
+
+def unread_count(db: Session, athlete_profile_id: UUID) -> int:
+    """Rappels partis que l'athlète n'a pas encore vus sur la page Rappels (pastille du menu)."""
+
+    return len(db.scalars(select(Reminder.id).where(
+        Reminder.athlete_profile_id == athlete_profile_id,
+        Reminder.sent_at.is_not(None),
+        Reminder.seen_at.is_(None),
+    )).all())
+
+
+def mark_seen(db: Session, athlete_profile_id: UUID, reminders: list[Reminder]) -> None:
+    """La page Rappels est ouverte : les rappels partis sont vus (la pastille du menu disparaît)."""
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)  # UTC sans fuseau, comme sent_at
+    changed = False
+    for reminder in reminders:
+        if reminder.athlete_profile_id == athlete_profile_id and reminder.sent_at is not None and reminder.seen_at is None:
+            reminder.seen_at = now
+            changed = True
+    if changed:
+        db.commit()
 
 
 def delete_reminder(db: Session, athlete_profile_id: UUID, reminder_id: UUID) -> None:

@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.155.0',
+    date: '2026-12-31',
+    title: 'Une pastille pour tes rappels',
+    items: [
+      'Un rappel qui a sonné met une pastille orange sur « Rappels » dans le menu, et s’affiche en tête de la page tant que tu ne l’as pas vu.',
+    ],
+  },
+  {
     version: '1.154.4',
     date: '2026-12-31',
     title: 'Une seule carte pour tes tests',

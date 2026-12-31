@@ -1,7 +1,7 @@
 /**
  * Badges du menu qui suivent la journée : séance du jour (Plan), nouvelles
  * sorties (Activités), vigilance météo en cours (Météo) et ressenti du jour
- * pas encore noté (Ressenti). Règles pures.
+ * pas encore noté (Ressenti), rappels qui ont sonné (Rappels). Règles pures.
  */
 
 import type { WeatherAlert } from '../../modules/weather/alerts'
@@ -61,6 +61,16 @@ export function weatherBadge(alerts: WeatherAlert[], now: Date): MenuBadge | und
 export function checkinBadge(noted: boolean): MenuBadge | undefined {
   if (noted) return undefined
   return { text: 'À noter', description: 'ressenti du jour pas encore noté', alert: true }
+}
+
+/** Rappels qui ont sonné et pas encore vus sur la page Rappels : à lire, donc en orange. */
+export function remindersBadge(count: number): MenuBadge | undefined {
+  if (count <= 0) return undefined
+  return {
+    text: count > 9 ? '9+' : String(count),
+    description: count > 1 ? `${count} rappels à lire` : 'rappel à lire',
+    alert: true,
+  }
 }
 
 export function localDay(date: Date): string {

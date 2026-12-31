@@ -2481,6 +2481,11 @@ bash ./scripts/maintenance/shellcheck.sh
    `readiness_slots.py` (préparation des courses : affûtage, allure objectif, D+ de la semaine, reprise), `week_variety.py` (alternance du dernier bloc,
    lignes droites, seuil 1, veille de sortie longue, 72 h après 50 ans, objectifs doux) et `volume_guards.py` (plafond par sortie, garde-fou 1,3,
    temps donné par l'athlète). `service.py` les réexporte : les anciens imports (`from …service import _apply_run_spike_cap`) marchent toujours.
+302. ✅ Pastille des rappels (version 1.155.0, demande de l'athlète) : `reminders.seen_at` (migration `d3f5a7c9e1b2`, rappels déjà partis notés vus),
+   `GET /api/reminders/unread` (`unread_count`) ; ouvrir la page (`GET /api/reminders`) marque vus les rappels partis (`service.mark_seen`) et leurs
+   notifications `/reminders` ; un rappel déplacé repart non vu. Menu : `remindersBadge` (orange, nombre, `liveBadges.ts`), relu au changement de page,
+   au retour sur l'app et sur `REMINDERS_CHANGED_EVENT`, effacé sur la page. Page : carte « Vient de sonner » en tête (étiquette « Nouveau », `unread`),
+   hors de l'onglet « Passés ». Un rappel relié à une course ouvre la course : la pastille reste jusqu'à la visite de la page Rappels.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

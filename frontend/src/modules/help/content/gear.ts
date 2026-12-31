@@ -195,6 +195,8 @@ export const GEAR_TOPICS: HelpTopic[] = [
       },
     ],
     see: [
+      ['Pastille du menu', 'Un rappel qui a sonné met une pastille orange sur « Rappels » tant que tu n’as pas ouvert la page. L’ouvrir le marque lu, sa notification aussi.'],
+      ['Vient de sonner', 'En tête de la page, les rappels qui viennent de partir, avec l’étiquette « Nouveau ». À ta prochaine visite, ils rejoignent « Passés ».'],
       ['À venir', 'Tes rappels du plus proche au plus lointain, avec le temps qu’il reste. Touche une ligne pour la modifier ou la supprimer.'],
       ['Passés', 'Dans leur onglet, dès qu’il y en a : ceux dont la notification est partie, pendant trois mois.'],
     ],

@@ -44,7 +44,10 @@ function ReminderRow({ reminder, today, onOpen }: { reminder: Reminder, today: D
           <span className="mt-0.5 text-[13px] leading-none">{tile.month}</span>
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[15px] font-semibold ${reminder.sent ? 'text-[var(--oc-text-secondary)]' : 'text-[var(--oc-text)]'}`}>{reminder.title}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <span className={`truncate text-[15px] font-semibold ${reminder.sent && !reminder.unread ? 'text-[var(--oc-text-secondary)]' : 'text-[var(--oc-text)]'}`}>{reminder.title}</span>
+            {reminder.unread && <span className="shrink-0 rounded-full bg-[var(--oc-warning-soft)] px-2 py-px text-[13px] font-semibold text-[var(--oc-warning)]">Nouveau</span>}
+          </span>
           <span className="block truncate text-[13px] text-[var(--oc-muted)]">
             {longDay(reminder.remind_on, today)} à {hourLabel(reminder.remind_at)}
             {!reminder.sent && ` · ${countdown(reminder.remind_on, today)}`}
@@ -140,7 +143,9 @@ export function RemindersPage() {
   // Les rappels passés s'accumulent : à part, dans leur onglet.
   const [view, setView] = useState<'upcoming' | 'past'>('upcoming')
   const upcoming = (reminders ?? []).filter(item => !item.sent)
-  const past = (reminders ?? []).filter(item => item.sent)
+  // Rappels qui viennent de sonner : en tête, quel que soit l'onglet ; vus en ouvrant la page, ils rejoindront « Passés ».
+  const fresh = (reminders ?? []).filter(item => item.sent && item.unread)
+  const past = (reminders ?? []).filter(item => item.sent && !item.unread)
   const showPast = view === 'past' && past.length > 0
 
   return (
@@ -161,6 +166,14 @@ export function RemindersPage() {
       <div className="mt-4 space-y-3.5 lg:mt-5">
         {!reminders && !loadError && <SkeletonList rows={4} />}
         {loadError && <p role="alert" className={`${CARD} p-4 text-[14px] text-[var(--oc-text-secondary)]`}>{loadError}</p>}
+        {fresh.length > 0 && (
+          <section className={`${CARD} p-3 sm:p-4`}>
+            <h2 className="px-2 pb-1 text-[17px] font-bold text-[var(--oc-text)]">Vient de sonner</h2>
+            <ul className="grid grid-cols-[minmax(0,1fr)]">
+              {fresh.map(item => <ReminderRow key={item.id} reminder={item} today={today} onOpen={() => open({ reminder: item, prefill: {} })} />)}
+            </ul>
+          </section>
+        )}
         {reminders && past.length > 0 && (
           <div role="group" aria-label="Quels rappels" {...segmentRailFill(2, true)}>
             {([['upcoming', 'À venir', upcoming.length], ['past', 'Passés', past.length]] as const).map(([key, label, count]) => (

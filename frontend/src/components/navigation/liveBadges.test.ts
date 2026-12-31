@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { checkinBadge, newActivitiesBadge, todaySessionBadge, weatherBadge } from './liveBadges'
+import { checkinBadge, newActivitiesBadge, remindersBadge, todaySessionBadge, weatherBadge } from './liveBadges'
 
 describe('badges du jour', () => {
   it('signale une séance encore à faire aujourd’hui', () => {
@@ -33,5 +33,11 @@ describe('badges du jour', () => {
   it('rappelle le ressenti du jour tant qu’il n’est pas noté', () => {
     expect(checkinBadge(false)).toEqual({ text: 'À noter', description: 'ressenti du jour pas encore noté', alert: true })
     expect(checkinBadge(true)).toBeUndefined()
+  })
+
+  it('signale les rappels qui ont sonné, en orange', () => {
+    expect(remindersBadge(0)).toBeUndefined()
+    expect(remindersBadge(1)).toEqual({ text: '1', description: 'rappel à lire', alert: true })
+    expect(remindersBadge(12)).toEqual({ text: '9+', description: '12 rappels à lire', alert: true })
   })
 })

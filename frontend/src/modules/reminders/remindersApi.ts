@@ -11,6 +11,8 @@ export interface Reminder {
   race_id: string | null
   race_name: string | null
   sent: boolean
+  /** Parti et pas encore vu sur la page Rappels. */
+  unread?: boolean
 }
 
 export interface ReminderDraft {
@@ -51,6 +53,13 @@ const send = (method: 'POST' | 'PUT', draft: ReminderDraft): RequestInit => ({
 
 export async function fetchReminders(): Promise<Reminder[]> {
   return (await request(BASE, 'Impossible de charger tes rappels.', { cache: 'no-store' })).json()
+}
+
+/** Rappels partis et pas encore vus : pastille de « Rappels » dans le menu. */
+export async function fetchUnreadReminders(): Promise<number> {
+  const response = await fetch(`${BASE}/unread`, { credentials: 'same-origin', cache: 'no-store' })
+  if (!response.ok) throw new Error('Rappels illisibles.')
+  return ((await response.json()) as { count: number }).count
 }
 
 export async function saveReminder(draft: ReminderDraft, id?: string): Promise<Reminder> {

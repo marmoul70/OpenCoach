@@ -40,6 +40,16 @@ describe('page Rappels', () => {
     expect(screen.getByText('Commander des gels')).toBeTruthy()
   })
 
+  it('met en tête le rappel qui vient de sonner', async () => {
+    stubFetch([upcoming, { ...past, unread: true }])
+    render(<ToastProvider><RemindersPage /></ToastProvider>)
+    expect(await screen.findByText('Vient de sonner')).toBeTruthy()
+    expect(screen.getByText('Commander des gels')).toBeTruthy()
+    expect(screen.getByText('Nouveau')).toBeTruthy()
+    // Plus de rappel passé déjà vu : pas d'onglets.
+    expect(screen.queryByRole('button', { name: /^Passés/ })).toBeNull()
+  })
+
   it('ouvre le formulaire déjà rempli depuis une course, puis enregistre', async () => {
     window.history.replaceState(null, '', '/reminders?new=1&title=Inscriptions%20%3A%20Trail%20des%20cr%C3%AAtes&race=race-1')
     const fetchMock = stubFetch([])

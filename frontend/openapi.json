@@ -11524,6 +11524,11 @@
      "title": {
       "title": "Title",
       "type": "string"
+     },
+     "unread": {
+      "default": false,
+      "title": "Unread",
+      "type": "boolean"
      }
     },
     "required": [
@@ -15639,6 +15644,19 @@
      "pace_at_reference_hr"
     ],
     "title": "TrendWeekResponse",
+    "type": "object"
+   },
+   "UnreadResponse": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "count"
+    ],
+    "title": "UnreadResponse",
     "type": "object"
    },
    "UpdateAccountStatusRequest": {
@@ -27548,6 +27566,28 @@
      }
     },
     "summary": "Create Reminder",
+    "tags": [
+     "reminders"
+    ]
+   }
+  },
+  "/api/reminders/unread": {
+   "get": {
+    "description": "Nombre de rappels partis et pas encore vus : pastille de « Rappels » dans le menu.",
+    "operationId": "unread_reminders_api_reminders_unread_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UnreadResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Unread Reminders",
     "tags": [
      "reminders"
     ]

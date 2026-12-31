@@ -17,7 +17,9 @@ import { fetchTrainingSessions } from '../../core/training/api'
 import { getWeatherAlerts, type WeatherAlert } from '../../modules/weather/alerts'
 import { getWeather } from '../../modules/weather/api'
 
-import { checkinBadge, localDay, newActivitiesBadge, todaySessionBadge, weatherBadge } from './liveBadges'
+import { fetchUnreadReminders, REMINDERS_CHANGED_EVENT } from '../../modules/reminders/remindersApi'
+
+import { checkinBadge, localDay, newActivitiesBadge, remindersBadge, todaySessionBadge, weatherBadge } from './liveBadges'
 import type { MenuBadges } from './useMenuBadges'
 
 const SEEN_KEY = 'opencoach.activities.seenAt'
@@ -100,6 +102,25 @@ export function useLiveBadges(activePage: Page): MenuBadges {
     return () => {
       window.removeEventListener(CHECKIN_SAVED_EVENT, check)
       window.removeEventListener(CHECKIN_SYNCED_EVENT, check)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [activePage])
+
+  // Rappels : sur la page Rappels, tout est vu (elle les marque lus) ; ailleurs, relus au changement de page et au retour sur l'app.
+  useEffect(() => {
+    if (activePage === 'reminders') {
+      setBadges(current => ({ ...current, reminders: undefined }))
+      return
+    }
+    const load = () => {
+      fetchUnreadReminders().then(count => setBadges(current => ({ ...current, reminders: remindersBadge(count) })), () => undefined)
+    }
+    load()
+    window.addEventListener(REMINDERS_CHANGED_EVENT, load)
+    const onVisible = () => { if (document.visibilityState === 'visible') load() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.removeEventListener(REMINDERS_CHANGED_EVENT, load)
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [activePage])

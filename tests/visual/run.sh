@@ -22,6 +22,8 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "$OUT" "$HOME_DIR/data"
+# Chemin absolu : le script change de dossier (frontend) en route.
+OUT=$(cd "$OUT" && pwd)
 rm -f "${OUT:?}"/*.png "${OUT:?}"/ids.json
 (
   umask 077

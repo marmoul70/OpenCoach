@@ -171,7 +171,8 @@ jobs:
 
   visual:
     name: Contrôle visuel des pages
-    runs-on: ubuntu-latest
+    # Playwright 1.57 ne connaît pas encore Ubuntu 26.04 (ubuntu-latest depuis décembre 2026).
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout

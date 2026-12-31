@@ -89,7 +89,6 @@ export function TrainingWeek() {
   const shared = {
     today: plan.today,
     mobility: plan.mobility,
-    proposals: plan.proposals,
     onOpenSession: openSessionPage,
     onAddSession: addSession,
   }
@@ -201,7 +200,6 @@ export function TrainingWeek() {
           day={panelDay}
           isPast={panelDay.date < plan.today}
           mobility={plan.mobility}
-          proposals={plan.proposals}
           onOpenSession={openSessionPage}
           onAddSession={addSession}
           onClose={() => setOpenDay(null)}

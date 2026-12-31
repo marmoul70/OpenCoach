@@ -5,17 +5,15 @@ import { Plus } from 'lucide-react'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { MobilityRow } from '../../mobility/MobilityRow'
 import type { MobilityWeek } from '../../mobility/mobilityApi'
-import type { PhysiologicalTestProposal } from '../../physiological-tests'
 import type { TrainingWeekDay } from '../trainingWeekCalendar'
 
 import { SessionLine } from './DayItems'
-import { dayParts, daySessions, proposalFor } from './weekDays'
+import { dayParts, daySessions } from './weekDays'
 
-export function DayPanel({ day, isPast, mobility, proposals, onOpenSession, onAddSession, onClose }: {
+export function DayPanel({ day, isPast, mobility, onOpenSession, onAddSession, onClose }: {
   day: TrainingWeekDay
   isPast: boolean
   mobility: MobilityWeek | null
-  proposals: PhysiologicalTestProposal[]
   onOpenSession: (sessionId: string) => void
   onAddSession: (date: string) => void
   onClose: () => void
@@ -26,7 +24,7 @@ export function DayPanel({ day, isPast, mobility, proposals, onOpenSession, onAd
       <div className="divide-y divide-[var(--oc-border)]">
         {sessions.map(session => (
           <div key={session.id} className="py-0.5">
-            <SessionLine session={session} proposal={proposalFor(session, proposals)} isPast={isPast} onOpen={() => onOpenSession(session.id)} />
+            <SessionLine session={session} isPast={isPast} onOpen={() => onOpenSession(session.id)} />
           </div>
         ))}
         {sessions.length === 0 && <p className="py-3 text-[15px] text-[var(--oc-muted)]">Jour de repos : aucune séance prévue.</p>}

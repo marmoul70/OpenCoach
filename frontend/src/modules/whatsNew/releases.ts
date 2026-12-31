@@ -14,6 +14,14 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.154.4',
+    date: '2026-12-31',
+    title: 'Une seule carte pour tes tests',
+    items: [
+      'L’ancienne carte « Test physiologique » d’Aujourd’hui disparaît : tes tests de terrain sont proposés par la carte « Ton test », au bon moment de ta semaine.',
+    ],
+  },
+  {
     version: '1.154.0',
     date: '2026-12-31',
     title: 'Le coach se méfie d’une FC douteuse',

@@ -4,18 +4,16 @@ import { Plus } from 'lucide-react'
 
 import { MobilityRow } from '../../mobility/MobilityRow'
 import type { MobilityWeek } from '../../mobility/mobilityApi'
-import type { PhysiologicalTestProposal } from '../../physiological-tests'
 import type { TrainingWeekDay } from '../trainingWeekCalendar'
 
 import { SessionLine, SessionTile } from './DayItems'
-import { dayParts, daySessions, proposalFor } from './weekDays'
+import { dayParts, daySessions } from './weekDays'
 
 interface DaysProps {
   days: TrainingWeekDay[]
   /** Date du jour (AAAA-MM-JJ) : un jour d'avant est passé. */
   today: string
   mobility: MobilityWeek | null
-  proposals: PhysiologicalTestProposal[]
   onOpenSession: (sessionId: string) => void
   onAddSession: (date: string) => void
 }
@@ -34,7 +32,7 @@ function AddButton({ date, onAdd, className }: { date: string, onAdd: (date: str
   )
 }
 
-export function PlanDayRows({ days, today, mobility, proposals, onOpenSession, onAddSession }: DaysProps) {
+export function PlanDayRows({ days, today, mobility, onOpenSession, onAddSession }: DaysProps) {
   return (
     <ul className="divide-y divide-[var(--oc-border)] rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5">
       {days.map((day) => {
@@ -51,7 +49,7 @@ export function PlanDayRows({ days, today, mobility, proposals, onOpenSession, o
                 <SessionLine
                   key={session.id}
                   session={session}
-                  proposal={proposalFor(session, proposals)}
+                 
                   isPast={day.date < today}
                   onOpen={() => onOpenSession(session.id)}
                 />
@@ -71,7 +69,7 @@ export function PlanDayRows({ days, today, mobility, proposals, onOpenSession, o
   )
 }
 
-export function PlanDayColumns({ days, today, mobility, proposals, onOpenSession, onAddSession, emptyLabel = 'Repos' }: DaysProps & { emptyLabel?: string }) {
+export function PlanDayColumns({ days, today, mobility, onOpenSession, onAddSession, emptyLabel = 'Repos' }: DaysProps & { emptyLabel?: string }) {
   return (
     <ul className="grid grid-cols-7 items-start gap-2.5">
       {days.map((day) => {
@@ -90,7 +88,7 @@ export function PlanDayColumns({ days, today, mobility, proposals, onOpenSession
               <SessionTile
                 key={session.id}
                 session={session}
-                proposal={proposalFor(session, proposals)}
+               
                 isToday={day.isToday}
                 isPast={day.date < today}
                 onOpen={() => onOpenSession(session.id)}

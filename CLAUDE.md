@@ -2471,6 +2471,11 @@ bash ./scripts/maintenance/shellcheck.sh
    horizontal ou un texte sous 12,5 px ; captures en pièce jointe (7 jours). **Une nouvelle page s'ajoute à `PAGES`.** Premier passage : onglet
    « Cette semaine » de Renfo sur deux lignes à 360 px (devenu « Semaine ») ; ancienne carte « Recommandation du coach / Test physiologique »
    (`physiological_test_proposals`) visible sur Aujourd'hui pour un nouvel athlète, avec un texte technique : à retirer (signalé à l'athlète).
+300. ✅ Ancienne carte « Test physiologique » retirée (version 1.154.4, demande de l'athlète : doublon de la carte des tests, texte technique) :
+   `get_generate_planned_training_week_service` ne branche plus `AutomaticPhysiologicalTestProposalService` (plus aucune proposition
+   `physiological_test_proposals` créée), `suggested_test_for` ne se bloque plus sur une ancienne proposition en attente, module écran
+   `modules/physiological-tests/` supprimé (carte d'Aujourd'hui, étiquettes « Test proposé » du Plan). Seule source des tests proposés :
+   `coaching/field_test_suggestion.py`. Les routes `/api/coach/physiological-tests` et `physiology/testing/` restent, inutilisées par l'écran.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

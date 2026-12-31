@@ -6,12 +6,11 @@ import { CardWatermark } from '../../../components/ui/CardWatermark'
 import { updateTrainingSessionStatus } from '../../../core/training/api'
 import { MobilityRow } from '../../mobility/MobilityRow'
 import type { MobilityWeek } from '../../mobility/mobilityApi'
-import type { PhysiologicalTestProposal } from '../../physiological-tests'
 import { TrainingSessionActions } from '../TrainingSessionActions'
 import type { TrainingWeekDay } from '../trainingWeekCalendar'
 
 import { SessionLine, SessionTags } from './DayItems'
-import { dayParts, daySessions, mainSession, proposalFor, sessionState, STATE_LABELS } from './weekDays'
+import { dayParts, daySessions, mainSession, sessionState, STATE_LABELS } from './weekDays'
 import { profileLabels, sessionMeta, workSummary } from './sessionShape'
 import { SessionProfile } from './SessionProfile'
 import { formatMinutes } from './weekLoad'
@@ -20,13 +19,12 @@ import { SyncBadge } from '../sync/SyncBadge'
 const OUTDOOR_RUNS = new Set(['Run', 'TrailRun', 'Trail', 'Course extérieure'])
 const FRAME = 'oc-watermarked rounded-[14px] border border-[var(--oc-accent)] bg-[var(--oc-surface)] p-[18px] shadow-[0_0_0_1px_var(--oc-accent)]'
 
-export function TodayCard({ day, upcoming, mobility, proposals, emptyWeek = false, onOpenSession, onAddSession, onChanged }: {
+export function TodayCard({ day, upcoming, mobility, emptyWeek = false, onOpenSession, onAddSession, onChanged }: {
   day: TrainingWeekDay
   /** Aucune séance de la semaine : un programme absent, pas un jour de repos. */
   emptyWeek?: boolean
   upcoming: TrainingWeekDay[]
   mobility: MobilityWeek | null
-  proposals: PhysiologicalTestProposal[]
   onOpenSession: (sessionId: string) => void
   onAddSession: (date: string) => void
   onChanged: () => Promise<void>
@@ -83,7 +81,7 @@ export function TodayCard({ day, upcoming, mobility, proposals, emptyWeek = fals
         {work ? `${formatMinutes(main.durationMinutes)} · ${work}` : sessionMeta(main)}
       </p>
       <div className="mt-1.5 flex flex-wrap gap-2 empty:hidden">
-        <SessionTags session={main} proposal={proposalFor(main, proposals)} />
+        <SessionTags session={main} />
       </div>
 
       {main.durationMinutes > 0 && <SessionProfile session={main} height={64} className="mt-3.5 w-full" />}
@@ -117,7 +115,7 @@ export function TodayCard({ day, upcoming, mobility, proposals, emptyWeek = fals
       {others.length > 0 && (
         <div className="mt-3 border-t border-[var(--oc-border)] pt-1.5">
           {others.map(session => (
-            <SessionLine key={session.id} session={session} proposal={proposalFor(session, proposals)} isPast={false} onOpen={() => onOpenSession(session.id)} />
+            <SessionLine key={session.id} session={session} isPast={false} onOpen={() => onOpenSession(session.id)} />
           ))}
         </div>
       )}

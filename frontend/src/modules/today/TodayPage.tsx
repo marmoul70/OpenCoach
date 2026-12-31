@@ -37,10 +37,6 @@ import {
 } from '../coach/useCoachToday'
 
 import {
-  PhysiologicalTestProposalCard,
-} from '../physiological-tests'
-
-import {
   useRaces,
 } from '../races/raceStore'
 
@@ -195,7 +191,6 @@ export function TodayPage({
       <div className="mb-3 space-y-3 empty:hidden lg:mb-5">
         <StartChecklist raceCount={racesLoading || racesError ? null : races.length} />
         <ReturnToTrainingBanner onOpen={onOpenFeeling} />
-        <PhysiologicalTestProposalCard />
         <SyncHealthBanner />
         <PendingSessionsCard />
         <PaceSuggestionCard />

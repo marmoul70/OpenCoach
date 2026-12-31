@@ -1,8 +1,7 @@
 /** Une séance du Plan, en ligne (téléphone) ou en carte (colonnes du PC), et ses étiquettes. */
 
-import { Check, FlaskConical } from 'lucide-react'
+import { Check } from 'lucide-react'
 
-import { formatPhysiologicalTestProtocol, type PhysiologicalTestProposal } from '../../physiological-tests'
 import type { TrainingSession } from '../types'
 
 import { STATE_LABELS, sessionState } from './weekDays'
@@ -12,27 +11,12 @@ import { SyncMark } from '../sync/SyncBadge'
 
 const TAG = 'inline-flex max-w-full items-center gap-1 self-start rounded-full bg-[var(--oc-accent-soft)] px-2 py-px text-[13px] font-semibold text-[var(--oc-accent)]'
 
-export function SessionTags({ session, proposal, short = false }: {
-  session: TrainingSession
-  proposal: PhysiologicalTestProposal | null
-  short?: boolean
-}) {
-  return (
-    <>
-      {session.type === 'supplementary' && <span className={TAG}>En plus</span>}
-      {proposal && (
-        <span className={TAG} title={proposal.recommendation}>
-          {!short && <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-          {short ? 'Test proposé' : `Test proposé · ${formatPhysiologicalTestProtocol(proposal.protocol)}`}
-        </span>
-      )}
-    </>
-  )
+export function SessionTags({ session }: { session: TrainingSession }) {
+  return session.type === 'supplementary' ? <span className={TAG}>En plus</span> : null
 }
 
-export function SessionLine({ session, proposal, isPast, onOpen }: {
+export function SessionLine({ session, isPast, onOpen }: {
   session: TrainingSession
-  proposal: PhysiologicalTestProposal | null
   isPast: boolean
   onOpen: () => void
 }) {
@@ -44,7 +28,7 @@ export function SessionLine({ session, proposal, isPast, onOpen }: {
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className={`text-[16px] font-bold leading-snug tracking-[-0.015em] ${off ? 'text-[var(--oc-muted)] line-through' : 'text-[var(--oc-text)]'}`}>{session.title}</span>
-          <SessionTags session={session} proposal={proposal} />
+          <SessionTags session={session} />
         </span>
         <span className="flex items-center gap-1.5 text-[14px] tabular-nums text-[var(--oc-muted)]">
           {sessionMeta(session)}
@@ -68,9 +52,8 @@ export function DoneMark() {
   )
 }
 
-export function SessionTile({ session, proposal, isToday, isPast, onOpen }: {
+export function SessionTile({ session, isToday, isPast, onOpen }: {
   session: TrainingSession
-  proposal: PhysiologicalTestProposal | null
   isToday: boolean
   isPast: boolean
   onOpen: () => void
@@ -86,7 +69,7 @@ export function SessionTile({ session, proposal, isToday, isPast, onOpen }: {
     >
       <span className={`max-w-full break-words text-[15px] font-bold leading-tight tracking-[-0.02em] ${off ? 'text-[var(--oc-muted)] line-through' : 'text-[var(--oc-text)]'}`}>{session.title}</span>
       <span className="mb-2 mt-1 text-[13px] leading-snug tabular-nums text-[var(--oc-muted)]">{sessionMeta(session)}</span>
-      <SessionTags session={session} proposal={proposal} short />
+      <SessionTags session={session} />
       <span className="min-h-2 flex-1" />
       {session.durationMinutes > 0 && <SessionProfile session={session} height={30} className="w-full" />}
       <span className={`mt-2.5 inline-flex items-center gap-1.5 text-[13px] font-semibold ${state === 'done' || (isToday && !off) ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'}`}>

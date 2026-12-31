@@ -1,7 +1,6 @@
 /** Découpage de la semaine affichée : aujourd'hui, ce qui vient, ce qui est passé. */
 
 import type { MobilityWeek } from '../../mobility/mobilityApi'
-import type { PhysiologicalTestProposal } from '../../physiological-tests'
 import type { TrainingWeekDay } from '../trainingWeekCalendar'
 import type { TrainingSession } from '../types'
 
@@ -65,6 +64,3 @@ export function dayParts(date: string): { weekday: string, number: number, long:
   }
 }
 
-export function proposalFor(session: TrainingSession, proposals: PhysiologicalTestProposal[]): PhysiologicalTestProposal | null {
-  return proposals.find(item => item.target_session_id === session.id) ?? null
-}

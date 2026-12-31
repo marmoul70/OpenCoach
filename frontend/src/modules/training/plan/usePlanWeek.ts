@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { useCoachToday } from '../../coach/useCoachToday'
 import { useMobility } from '../../mobility/useMobility'
-import { getPendingPhysiologicalTests, type PhysiologicalTestProposal } from '../../physiological-tests'
 import { useTrainingSessions } from '../trainingStore'
 import { formatLocalDate, getWeekSessions } from '../trainingWeekCalendar'
 import { fetchCoachTrajectory, type CoachTrajectory } from '../trajectoryApi'
@@ -36,7 +35,6 @@ export function usePlanWeek() {
   const { coach } = useCoachToday()
   const [weeklyPlan, setWeeklyPlan] = useState<TrainingWeeklyPlan | null>(null)
   const [trajectory, setTrajectory] = useState<CoachTrajectory | null>(null)
-  const [proposals, setProposals] = useState<PhysiologicalTestProposal[]>([])
   // Recharge la semaine affichée après la création d'un programme.
   const [planVersion, setPlanVersion] = useState(0)
 
@@ -55,21 +53,6 @@ export function usePlanWeek() {
       .catch(() => { if (active) setTrajectory(null) })
     return () => { active = false }
   }, [planVersion])
-
-  useEffect(() => {
-    let active = true
-    const load = () => {
-      getPendingPhysiologicalTests()
-        .then(result => { if (active) setProposals(result) })
-        .catch(() => { if (active) setProposals([]) })
-    }
-    load()
-    window.addEventListener(CHANGED, load)
-    return () => {
-      active = false
-      window.removeEventListener(CHANGED, load)
-    }
-  }, [])
 
   const today = formatLocalDate(new Date())
   const currentWeekStart = mondayOf(new Date())
@@ -104,7 +87,6 @@ export function usePlanWeek() {
     loads: days.map(day => dayLoad(day.date, day.sessions, day.isToday)),
     totals,
     mobility,
-    proposals,
     road,
     trajectory,
     weeklyPlan,

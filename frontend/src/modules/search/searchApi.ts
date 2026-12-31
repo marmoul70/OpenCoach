@@ -1,5 +1,7 @@
 /** Recherche globale : données cherchées par le serveur, pages et aide par l'écran. */
 
+import type { ApiResponse } from '../../core/api/types'
+
 export interface SearchHit {
   title: string
   subtitle: string | null
@@ -20,7 +22,8 @@ export async function fetchSearch(query: string, signal?: AbortSignal, limit = 6
   const params = new URLSearchParams({ q: query, limit: String(limit) })
   const response = await fetch(`/api/search?${params}`, { signal })
   if (!response.ok) throw new Error('Recherche indisponible.')
-  const body = await response.json() as { categories: SearchCategory[] }
+  // Type du serveur (généré) : une réponse qui change casse la compilation.
+  const body: ApiResponse<'/api/search'> = await response.json()
   return body.categories
 }
 

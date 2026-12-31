@@ -151,6 +151,11 @@ jobs:
         run: |
           npm ci
 
+      - name: Types de l'API à jour
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/core/api/schema.ts || { echo "Types de l'API périmés : npm run api:types"; exit 1; }
+
       - name: Lint
         run: |
           npm run lint

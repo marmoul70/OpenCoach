@@ -30,6 +30,7 @@ alembic upgrade head                        # migrations
 
 # Frontend
 cd frontend && npm ci && npm run lint && npm test && npm run build   # tests : Vitest + jsdom (*.test.tsx)
+python -m opencoach.commands.export_openapi && (cd frontend && npm run api:types)   # dès qu'une route change : schéma + types de l'écran
 ./scripts/deploy-frontend.sh                # déploiement atomique (frontend seul)
 ./scripts/deploy-backend.sh                 # met origin/main en production (version figée, migration essayée sur copie, retour auto)
 ./scripts/rollback-backend.sh               # revient à la version précédente du serveur (--list pour les voir)
@@ -2449,6 +2450,15 @@ bash ./scripts/maintenance/shellcheck.sh
    débrief (`heart_rate_issue` de `DebriefContext` / `NoteFacts`, point « Je n'ai pas tenu compte de ta FC… »), `/steps` (`heart_rate_issue`,
    remarque en tête) et l'analyse de la page d'une sortie (zones et dérive ignorées, phrase en tête ; la courbe reste). Essai sur les 607 sorties
    avec FC du 2026-12-31 : 3 signalées. Une fausse alerte se règle en resserrant le seuil concerné, jamais en retirant la garde.
+
+298. ✅ Types de l'API générés (version 1.154.1) : `frontend/openapi.json` (schéma du serveur, sans la version, écrit par
+   `python -m opencoach.commands.export_openapi` ; `tests/test_openapi_schema.py` échoue s'il n'est plus à jour) → `npm run api:types`
+   (`openapi-typescript` 7.13.0, en-tête par `frontend/scripts/api-types-header.mjs`) → `src/core/api/schema.ts`, généré, jamais modifié à la
+   main (étape CI « Types de l'API à jour »). `src/core/api/types.ts` : `ApiResponse<'/api/…', 'get'>`, `ApiBody<…, 'put'>`, et
+   `fromServer<TypeÉcran>(réponse)` qui vérifie la forme (champs, nullables, nombres) en laissant à l'écran ses listes de textes. Branché sur la
+   recherche, le matériel d'une séance, la liste des séances (9 champs que le serveur peut omettre étaient supposés présents) et celle des courses.
+   La séance du jour n'est pas branchée : sa partie « récupération » est un dictionnaire libre côté serveur. **Nouvel appel de l'écran : typer la
+   réponse par `ApiResponse` ou `fromServer`** ; une route décrite sans modèle (187 sur 359) se précise en lui donnant un `response_model`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

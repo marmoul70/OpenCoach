@@ -5,7 +5,7 @@
  * Une séance touchée s'ouvre dans un panneau.
  */
 
-import { ChevronDown, ChevronRight, Dumbbell, Search } from 'lucide-react'
+import { ChevronDown, ChevronRight, Dumbbell, Eye, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
@@ -351,22 +351,25 @@ function ExerciseList({ exercises, preferences, onChange }: {
   const [guide, setGuide] = useState<LibraryExercise | null>(null)
   return (
     <>
-      <p className="text-[14px] text-[var(--oc-muted)]">Touche un exercice pour voir comment le faire.</p>
       <ul className="overflow-hidden rounded-[14px] border border-[var(--oc-border)]">
         {exercises.map(exercise => (
           <li key={exercise.label} className="flex items-center gap-2 border-t border-[var(--oc-border)] pr-2 first:border-t-0">
-            {exercise.how ? (
-              <button
-                type="button"
-                aria-label={`Comment faire : ${exercise.name || exercise.label}`}
-                onClick={() => setGuide(exercise)}
-                className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pl-3 text-left"
-              >
-                <span className="min-w-0 flex-1 text-[14px] leading-snug text-[var(--oc-text)]">{exercise.label}</span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--oc-muted)]" aria-hidden="true" />
-              </button>
-            ) : <span className="min-w-0 flex-1 py-2.5 pl-3 text-[14px] text-[var(--oc-text)]">{exercise.label}</span>}
-            {exercise.name && <PreferenceToggles name={exercise.name} value={preferences[exercise.name]} onChange={onChange} />}
+            <span className="min-w-0 flex-1 py-2.5 pl-3 text-[14px] leading-snug text-[var(--oc-text)]">{exercise.label}</span>
+            <span className="inline-flex shrink-0 gap-1">
+              {exercise.how && (
+                <button
+                  type="button"
+                  aria-label={`Comment faire : ${exercise.name || exercise.label}`}
+                  aria-haspopup="dialog"
+                  title="Voir comment le faire"
+                  onClick={() => setGuide(exercise)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[var(--oc-border)] text-[var(--oc-muted)] transition hover:text-[var(--oc-accent)]"
+                >
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
+              {exercise.name && <PreferenceToggles name={exercise.name} value={preferences[exercise.name]} onChange={onChange} />}
+            </span>
           </li>
         ))}
       </ul>

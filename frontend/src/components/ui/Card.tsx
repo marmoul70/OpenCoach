@@ -150,16 +150,16 @@ export function CardChevron() {
 
 /** Bouton plein : la seule action principale d'une carte `main`. */
 export function CardPrimaryButton({ children, onClick }: { children: ReactNode, onClick: () => void }) {
+  const { tone } = useCardTone()
+  // Sur une carte foncée : bouton blanc, comme les autres cartes nuit.
+  const colors = tone === 'night'
+    ? 'bg-white text-[var(--oc-nav-bg)] hover:bg-[var(--oc-night-text-2)]'
+    : 'bg-[var(--oc-accent-solid)] text-white hover:bg-[var(--oc-accent-solid-hover)]'
   return (
     <button
       type="button"
       onClick={onClick}
-      className="
-        inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--oc-accent-solid)] px-5
-        text-[15px] font-semibold text-white
-        transition-[background-color,scale] duration-150 ease-out
-        hover:bg-[var(--oc-accent-solid-hover)] enabled:active:scale-[0.96]
-      "
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-[15px] font-semibold transition-[background-color,scale] duration-150 ease-out enabled:active:scale-[0.96] ${colors}`}
     >
       {children}
       <ChevronRight aria-hidden="true" className="h-4 w-4" strokeWidth={2.25} />
@@ -209,12 +209,12 @@ export function CardMessage({
   icon?: LucideIcon
   action?: { label: string, onClick: () => void }
 }) {
-  const { muted } = useCardTone()
+  const { muted, tone } = useCardTone()
   const Shown = Icon ?? (kind === 'error' ? AlertCircle : undefined)
   return (
     <div className="mt-2 flex items-start gap-3" role={kind === 'error' ? 'status' : undefined}>
       {Shown && (
-        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-surface-muted)] ${kind === 'error' ? 'text-[var(--oc-zone-4)]' : muted}`}>
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tone === 'night' ? 'bg-white/10' : 'bg-[var(--oc-surface-muted)]'} ${kind === 'error' ? 'text-[var(--oc-zone-4)]' : muted}`}>
           <Shown aria-hidden="true" className="h-5 w-5" />
         </span>
       )}

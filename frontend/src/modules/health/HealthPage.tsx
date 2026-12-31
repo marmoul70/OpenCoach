@@ -246,6 +246,7 @@ export function HealthPage({
 
         <div id="forme-jour" className="grid scroll-mt-24 grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-stretch lg:gap-5">
           <ReadinessHero
+            tone="night"
             rhythm="lively"
             readiness={coach?.readiness ?? null}
             loading={coachLoading}

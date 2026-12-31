@@ -43,7 +43,7 @@ export function PeriodCard({ page }: { page: ActivityPageState }) {
   return (
     <section
       aria-label="Résumé de la période"
-      className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-3 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-end lg:gap-10 lg:p-5"
+      className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-3 text-white ring-1 ring-white/5 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-end lg:gap-10 lg:p-5"
     >
       <div>
         <PeriodPicker page={page} />
@@ -55,17 +55,17 @@ export function PeriodCard({ page }: { page: ActivityPageState }) {
             <BigNumber totals={shown} measure={measure} />
             {delta && (
               <p className="shrink-0 text-right">
-                <span className="inline-block rounded-full bg-[var(--oc-accent-soft)] px-2.5 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--oc-accent)]">
+                <span className="inline-block rounded-full bg-white/10 px-2.5 py-0.5 text-[13px] font-semibold tabular-nums text-[var(--oc-night-accent)]">
                   {delta}
                 </span>
-                <span className="mt-0.5 block text-[13px] text-[var(--oc-muted)]">{PREVIOUS_LABELS[period]}</span>
+                <span className="mt-0.5 block text-[13px] text-[var(--oc-night-text-4)]">{PREVIOUS_LABELS[period]}</span>
               </p>
             )}
             {chosen && (
-              <p className="pt-1 text-right text-[13px] font-semibold text-[var(--oc-accent)] first-letter:uppercase">{chosen.title}</p>
+              <p className="pt-1 text-right text-[13px] font-semibold text-[var(--oc-night-accent)] first-letter:uppercase">{chosen.title}</p>
             )}
           </div>
-          <p className="mt-1.5 text-[14px] tabular-nums text-[var(--oc-muted)]">{totalsLine(shown, measure)}</p>
+          <p className="mt-1.5 text-[14px] tabular-nums text-[var(--oc-night-text-3)]">{totalsLine(shown, measure)}</p>
         </div>
       </div>
 
@@ -85,7 +85,7 @@ export function PeriodCard({ page }: { page: ActivityPageState }) {
 
 function PeriodPicker({ page }: { page: ActivityPageState }) {
   return (
-    <div role="group" aria-label="Période" className="flex justify-between gap-0.5 rounded-full bg-[var(--oc-surface-muted)] p-[3px]">
+    <div role="group" aria-label="Période" className="flex justify-between gap-0.5 rounded-full bg-white/10 p-[3px]">
       {PERIODS.map(([value, label]) => {
         const active = page.period === value
         return (
@@ -98,7 +98,7 @@ function PeriodPicker({ page }: { page: ActivityPageState }) {
               'oc-tap h-[34px] flex-auto whitespace-nowrap rounded-full px-1.5 text-[13px] font-semibold transition-colors',
               active
                 ? 'bg-[var(--oc-brand-500)] text-white'
-                : 'text-[var(--oc-muted)] hover:text-[var(--oc-text)]',
+                : 'text-[var(--oc-night-text-4)] hover:text-white',
             ].join(' ')}
           >
             {label}
@@ -122,9 +122,9 @@ function BigNumber({ totals, measure }: { totals: Totals, measure: Measure }) {
     ? [formatKilometres(totals.distanceM), 'km']
     : [formatSummaryDuration(totals.durationSeconds), '']
   return (
-    <p className="whitespace-nowrap text-[42px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
+    <p className="whitespace-nowrap text-[42px] font-extrabold leading-none tracking-[-0.03em] text-white">
       {value}
-      {unit && <span className="ml-1 text-[18px] tracking-[-0.02em] text-[var(--oc-muted)]">{unit}</span>}
+      {unit && <span className="ml-1 text-[18px] tracking-[-0.02em] text-[var(--oc-night-text-4)]">{unit}</span>}
     </p>
   )
 }
@@ -165,8 +165,8 @@ function Bars({ buckets, measure, chosen, onHover, onPick }: {
                 style={{
                   height: value > 0 ? `max(8px, ${(100 * value) / highest}%)` : 4,
                   background: value > 0
-                    ? strong ? 'var(--oc-accent)' : 'color-mix(in srgb, var(--oc-accent) 36%, var(--oc-surface))'
-                    : strong ? 'var(--oc-border-strong)' : 'var(--oc-border)',
+                    ? strong ? 'var(--oc-night-accent)' : 'color-mix(in srgb, var(--oc-night-accent) 38%, var(--oc-nav-bg))'
+                    : strong ? 'rgba(255, 255, 255, 0.3)' : 'rgba(255, 255, 255, 0.15)',
                 }}
               />
             </span>
@@ -175,7 +175,7 @@ function Bars({ buckets, measure, chosen, onHover, onPick }: {
               className={[
                 'mt-1.5 flex h-[18px] whitespace-nowrap text-[13px] leading-[18px] tabular-nums',
                 last && bucket.label.length > 4 && dense ? 'justify-end' : 'justify-center',
-                strong ? 'font-bold text-[var(--oc-accent)]' : 'font-medium text-[var(--oc-muted)]',
+                strong ? 'font-bold text-[var(--oc-night-accent)]' : 'font-medium text-[var(--oc-night-text-4)]',
               ].join(' ')}
             >
               {bucket.label}

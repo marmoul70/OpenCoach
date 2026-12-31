@@ -27,13 +27,13 @@ export function WeekStrip({ days, totals, status, onOpenDay }: {
   const longest = Math.max(60, ...days.map(day => day.minutes))
 
   return (
-    <section aria-label="La semaine en un coup d’œil" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-2.5 py-3.5">
+    <section aria-label="La semaine en un coup d’œil" className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] px-2.5 py-4 text-white ring-1 ring-white/5">
       <ul className="grid grid-cols-7 gap-0.5">
         {days.map((day) => {
           const { weekday, number, long } = dayParts(day.date)
-          const color = day.zone ? zoneColor(day.zone) : 'var(--oc-border-strong)'
+          const color = day.zone ? zoneColor(day.zone) : 'rgba(255, 255, 255, 0.35)'
           const height = Math.round(20 + day.minutes / longest * 22)
-          const text = day.isToday ? 'text-[var(--oc-accent)]' : ''
+          const text = day.isToday ? 'text-[var(--oc-night-accent)]' : ''
           return (
             <li key={day.date}>
               <button
@@ -41,11 +41,11 @@ export function WeekStrip({ days, totals, status, onOpenDay }: {
                 aria-haspopup="dialog"
                 aria-label={`${long} : ${day.minutes > 0 ? `${formatMinutes(day.minutes)}, ` : ''}${STATE_TEXT[day.state]}`}
                 onClick={() => onOpenDay(day.date)}
-                className={`flex w-full flex-col items-center gap-1.5 rounded-[12px] py-2 transition ${day.isToday ? 'bg-[var(--oc-accent-soft)]' : 'hover:bg-[var(--oc-surface-muted)]'}`}
+                className={`flex w-full flex-col items-center gap-1.5 rounded-[12px] py-2 transition ${day.isToday ? 'bg-white/10' : 'hover:bg-white/5'}`}
               >
-                <span className={`text-[13px] font-medium ${text || 'text-[var(--oc-muted)]'}`}>{weekday}</span>
+                <span className={`text-[13px] font-medium ${text || 'text-[var(--oc-night-text-4)]'}`}>{weekday}</span>
                 <span className="flex h-[42px] items-end">
-                  {day.state === 'rest' && <span className="h-1 w-3.5 rounded-full bg-[var(--oc-border-strong)]" />}
+                  {day.state === 'rest' && <span className="h-1 w-3.5 rounded-full bg-white/25" />}
                   {(day.state === 'done' || day.state === 'skipped') && (
                     <span
                       className="flex w-5 items-center justify-center rounded-[7px] text-white"
@@ -65,45 +65,47 @@ export function WeekStrip({ days, totals, status, onOpenDay }: {
                     </span>
                   )}
                 </span>
-                <span className={`text-[16px] font-bold tabular-nums ${text || 'text-[var(--oc-text)]'}`}>{number}</span>
+                <span className={`text-[16px] font-bold tabular-nums ${text || 'text-white'}`}>{number}</span>
               </button>
             </li>
           )
         })}
       </ul>
       <div className="mx-1.5 mt-2.5">
-        <WeekProgressBar totals={totals} />
-        <div className="mt-2"><WeekTotalsLine totals={totals} status={status} spread /></div>
+        <WeekProgressBar totals={totals} night />
+        <div className="mt-2"><WeekTotalsLine totals={totals} status={status} spread night /></div>
       </div>
     </section>
   )
 }
 
-export function WeekProgressBar({ totals }: { totals: WeekTotals }) {
+export function WeekProgressBar({ totals, night = false }: { totals: WeekTotals, night?: boolean }) {
   const share = totals.plannedMinutes > 0 ? Math.min(1, totals.doneMinutes / totals.plannedMinutes) : 0
   return (
-    <div className="h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--oc-neutral-mark)_24%,transparent)]" aria-hidden="true">
-      <div className="h-full rounded-full bg-[var(--oc-accent)]" style={{ width: `${share * 100}%` }} />
+    <div className={`h-2 overflow-hidden rounded-full ${night ? 'bg-white/15' : 'bg-[color-mix(in_srgb,var(--oc-neutral-mark)_24%,transparent)]'}`} aria-hidden="true">
+      <div className={`h-full rounded-full ${night ? 'bg-[var(--oc-night-accent)]' : 'bg-[var(--oc-accent)]'}`} style={{ width: `${share * 100}%` }} />
     </div>
   )
 }
 
-export function WeekTotalsLine({ totals, status, spread = false }: { totals: WeekTotals, status: string | null, spread?: boolean }) {
+export function WeekTotalsLine({ totals, status, spread = false, night = false }: { totals: WeekTotals, status: string | null, spread?: boolean, night?: boolean }) {
+  // Sur la carte foncée du Plan : textes clairs.
+  const strong = night ? 'text-white' : 'text-[var(--oc-text)]'
   return (
-    <p className={`flex flex-wrap items-baseline gap-y-0.5 text-[14px] tabular-nums text-[var(--oc-muted)] ${spread ? 'justify-between gap-x-3' : 'gap-x-5'}`}>
+    <p className={`flex flex-wrap items-baseline gap-y-0.5 text-[14px] tabular-nums ${night ? 'text-[var(--oc-night-text-4)]' : 'text-[var(--oc-muted)]'} ${spread ? 'justify-between gap-x-3' : 'gap-x-5'}`}>
       <span>
-        <strong className="text-[16px] font-bold text-[var(--oc-text)]">{formatMinutes(totals.doneMinutes)}</strong> sur {formatMinutes(totals.plannedMinutes)}
+        <strong className={`text-[16px] font-bold ${strong}`}>{formatMinutes(totals.doneMinutes)}</strong> sur {formatMinutes(totals.plannedMinutes)}
       </span>
       <span>
-        <strong className="font-bold text-[var(--oc-text)]">{totals.doneSessions} {totals.doneSessions > 1 ? 'séances' : 'séance'}</strong> sur {totals.sessions}
+        <strong className={`font-bold ${strong}`}>{totals.doneSessions} {totals.doneSessions > 1 ? 'séances' : 'séance'}</strong> sur {totals.sessions}
       </span>
-      {totals.extraSessions > 0 && <span className="font-semibold text-[var(--oc-accent)]">+ {totals.extraSessions} en plus</span>}
+      {totals.extraSessions > 0 && <span className={`font-semibold ${night ? 'text-[var(--oc-night-accent)]' : 'text-[var(--oc-accent)]'}`}>+ {totals.extraSessions} en plus</span>}
       {(totals.plannedElevationM ?? 0) >= 100 && (
         <span>
-          <strong className="font-bold text-[var(--oc-text)]">D+ {totals.plannedElevationM}&nbsp;m</strong> prévus
+          <strong className={`font-bold ${strong}`}>D+ {totals.plannedElevationM}&nbsp;m</strong> prévus
         </span>
       )}
-      {status && <span className="font-semibold text-[var(--oc-text-secondary)]">{status}</span>}
+      {status && <span className={`font-semibold ${night ? 'text-[var(--oc-night-text-2)]' : 'text-[var(--oc-text-secondary)]'}`}>{status}</span>}
     </p>
   )
 }

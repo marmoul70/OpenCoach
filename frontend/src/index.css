@@ -731,3 +731,9 @@ html.oc-installed [role="button"] {
   box-shadow: 0 0 0 1px rgba(169, 188, 255, 0.32), 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.16);
   color: #dfe6ff;
 }
+
+/* Filigrane du sport sur une carte foncée : cobalt éclairci. */
+.oc-night-glow .oc-sport-watermark {
+  color: var(--oc-night-accent);
+  opacity: 0.22;
+}

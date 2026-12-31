@@ -34,26 +34,26 @@ function clearPrefill(): void {
   if (window.location.search) window.history.replaceState(null, '', window.location.pathname)
 }
 
-function ReminderRow({ reminder, today, onOpen }: { reminder: Reminder, today: Date, onOpen: () => void }) {
+function ReminderRow({ reminder, today, onOpen, night = false }: { reminder: Reminder, today: Date, onOpen: () => void, night?: boolean }) {
   const tile = dayTile(reminder.remind_on)
   return (
     <li>
-      <button type="button" onClick={onOpen} className="flex w-full items-center gap-3 rounded-[12px] px-2 py-2.5 text-left transition hover:bg-[var(--oc-surface-muted)]">
-        <span className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[12px] ${reminder.sent ? 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>
+      <button type="button" onClick={onOpen} className={`flex w-full items-center gap-3 rounded-[12px] px-2 py-2.5 text-left transition ${night ? 'hover:bg-white/10' : 'hover:bg-[var(--oc-surface-muted)]'}`}>
+        <span className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[12px] ${night ? 'bg-[rgba(169,188,255,0.18)] text-[var(--oc-night-accent)]' : reminder.sent ? 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>
           <span className="text-[17px] font-extrabold leading-none tabular-nums">{tile.day}</span>
           <span className="mt-0.5 text-[13px] leading-none">{tile.month}</span>
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-2">
-            <span className={`truncate text-[15px] font-semibold ${reminder.sent && !reminder.unread ? 'text-[var(--oc-text-secondary)]' : 'text-[var(--oc-text)]'}`}>{reminder.title}</span>
-            {reminder.unread && <span className="shrink-0 rounded-full bg-[var(--oc-warning-soft)] px-2 py-px text-[13px] font-semibold text-[var(--oc-warning)]">Nouveau</span>}
+            <span className={`truncate text-[15px] font-semibold ${night ? 'text-white' : reminder.sent && !reminder.unread ? 'text-[var(--oc-text-secondary)]' : 'text-[var(--oc-text)]'}`}>{reminder.title}</span>
+            {reminder.unread && <span className={`shrink-0 rounded-full px-2 py-px text-[13px] font-semibold ${night ? 'bg-[color-mix(in_srgb,var(--oc-night-warm)_18%,transparent)] text-[var(--oc-night-warm)]' : 'bg-[var(--oc-warning-soft)] text-[var(--oc-warning)]'}`}>Nouveau</span>}
           </span>
-          <span className="block truncate text-[13px] text-[var(--oc-muted)]">
+          <span className={`block truncate text-[13px] ${night ? 'text-[var(--oc-night-text-3)]' : 'text-[var(--oc-muted)]'}`}>
             {longDay(reminder.remind_on, today)} à {hourLabel(reminder.remind_at)}
             {!reminder.sent && ` · ${countdown(reminder.remind_on, today)}`}
           </span>
           {reminder.race_name && (
-            <span className="mt-1 inline-flex max-w-full items-center gap-1 text-[13px] text-[var(--oc-text-secondary)]">
+            <span className={`mt-1 inline-flex max-w-full items-center gap-1 text-[13px] ${night ? 'text-[var(--oc-night-text-3)]' : 'text-[var(--oc-text-secondary)]'}`}>
               <Flag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{reminder.race_name}</span>
             </span>
@@ -167,10 +167,10 @@ export function RemindersPage() {
         {!reminders && !loadError && <SkeletonList rows={4} />}
         {loadError && <p role="alert" className={`${CARD} p-4 text-[14px] text-[var(--oc-text-secondary)]`}>{loadError}</p>}
         {fresh.length > 0 && (
-          <section className={`${CARD} p-3 sm:p-4`}>
-            <h2 className="px-2 pb-1 text-[17px] font-bold text-[var(--oc-text)]">Vient de sonner</h2>
+          <section className={'oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-4 text-white ring-1 ring-white/5 sm:p-5'}>
+            <h2 className="px-2 pb-1 text-[17px] font-bold text-white">Vient de sonner</h2>
             <ul className="grid grid-cols-[minmax(0,1fr)]">
-              {fresh.map(item => <ReminderRow key={item.id} reminder={item} today={today} onOpen={() => open({ reminder: item, prefill: {} })} />)}
+              {fresh.map(item => <ReminderRow key={item.id} night reminder={item} today={today} onOpen={() => open({ reminder: item, prefill: {} })} />)}
             </ul>
           </section>
         )}
@@ -184,16 +184,17 @@ export function RemindersPage() {
           </div>
         )}
         {reminders && !showPast && (
-          <section className={`${CARD} p-3 sm:p-4`}>
-            <h2 className="px-2 pb-1 text-[17px] font-bold text-[var(--oc-text)]">À venir</h2>
+          // Carte foncée de la page, sauf si « Vient de sonner » l'est déjà.
+          <section className={fresh.length ? `${CARD} p-3 sm:p-4` : 'oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-4 text-white ring-1 ring-white/5 sm:p-5'}>
+            <h2 className={`px-2 pb-1 text-[17px] font-bold ${fresh.length ? 'text-[var(--oc-text)]' : 'text-white'}`}>À venir</h2>
             {upcoming.length ? (
               <ul className="grid grid-cols-[minmax(0,1fr)]">
-                {upcoming.map(item => <ReminderRow key={item.id} reminder={item} today={today} onOpen={() => open({ reminder: item, prefill: {} })} />)}
+                {upcoming.map(item => <ReminderRow key={item.id} night={!fresh.length} reminder={item} today={today} onOpen={() => open({ reminder: item, prefill: {} })} />)}
               </ul>
             ) : (
               <div className="flex items-start gap-3 px-2 py-3">
-                <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
-                <p className="text-[14px] leading-5 text-[var(--oc-text-secondary)]">
+                <BellRing className={`mt-0.5 h-5 w-5 shrink-0 ${fresh.length ? 'text-[var(--oc-accent)]' : 'text-[var(--oc-night-accent)]'}`} aria-hidden="true" />
+                <p className={`text-[14px] leading-5 ${fresh.length ? 'text-[var(--oc-text-secondary)]' : 'text-[var(--oc-night-text-3)]'}`}>
                   Aucun rappel prévu. Ouverture des inscriptions, matériel à commander, visite médicale : choisis un jour et une heure, OpenCoach te prévient.
                 </p>
               </div>

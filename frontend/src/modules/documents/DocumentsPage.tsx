@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { PpsCard } from '../profile/pps/PpsCard'
+import { PapersHero } from './PapersHero'
 
 import { DocumentCard } from './DocumentCard'
 import { fetchDocuments, type Documents } from './documentsApi'
@@ -38,6 +39,7 @@ export function DocumentsPage() {
           <SkeletonCard lines={3} />
         </SkeletonBlocks>
       )}
+      {documents && <PapersHero documents={documents} />}
       {documents && (
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 lg:gap-5">
           <div className="space-y-3 lg:space-y-5">

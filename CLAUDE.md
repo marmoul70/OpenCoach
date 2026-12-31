@@ -2486,6 +2486,11 @@ bash ./scripts/maintenance/shellcheck.sh
    notifications `/reminders` ; un rappel déplacé repart non vu. Menu : `remindersBadge` (orange, nombre, `liveBadges.ts`), relu au changement de page,
    au retour sur l'app et sur `REMINDERS_CHANGED_EVENT`, effacé sur la page. Page : carte « Vient de sonner » en tête (étiquette « Nouveau », `unread`),
    hors de l'onglet « Passés ». Un rappel relié à une course ouvre la course : la pastille reste jusqu'à la visite de la page Rappels.
+303. ✅ Suite du découpage (version 1.155.1, sans changement de comportement) : `api/coach.py` (1 194 → 565 lignes, les routes) avec
+   `api/coach_trajectory_parts.py` (semaines de charge, préparation des courses, sorties longues prévues, week-end choc de la trajectoire) et
+   `api/coach_today_response.py` (réponse du conseil du jour, briefing, récupération de la montre), réexportés par `coach.py`.
+   `components/ui/SidePanel.tsx` (567 → 359 lignes) : animation d'ouverture et de fermeture dans `panelTransition.ts` (`usePanelTransition`,
+   `SIDE_PANEL_ANIMATION_MS`), clavier de l'iPhone dans `panelKeyboard.ts` (`useKeyboardGap`), à côté de `panelFocus.ts` et `panelSwipe.ts`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

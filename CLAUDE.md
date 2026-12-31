@@ -2476,6 +2476,11 @@ bash ./scripts/maintenance/shellcheck.sh
    `physiological_test_proposals` créée), `suggested_test_for` ne se bloque plus sur une ancienne proposition en attente, module écran
    `modules/physiological-tests/` supprimé (carte d'Aujourd'hui, étiquettes « Test proposé » du Plan). Seule source des tests proposés :
    `coaching/field_test_suggestion.py`. Les routes `/api/coach/physiological-tests` et `physiology/testing/` restent, inutilisées par l'écran.
+301. ✅ Moteur de trajectoire découpé (version 1.154.5, sans changement de comportement : saisons de référence identiques) : `planning/trajectory/service.py`
+   (1 698 → 738 lignes : entrées, résultats, `build_training_trajectory`, `build_current_week_coaching`) garde l'ordre des étapes ; les règles sont dans
+   `readiness_slots.py` (préparation des courses : affûtage, allure objectif, D+ de la semaine, reprise), `week_variety.py` (alternance du dernier bloc,
+   lignes droites, seuil 1, veille de sortie longue, 72 h après 50 ans, objectifs doux) et `volume_guards.py` (plafond par sortie, garde-fou 1,3,
+   temps donné par l'athlète). `service.py` les réexporte : les anciens imports (`from …service import _apply_run_spike_cap`) marchent toujours.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

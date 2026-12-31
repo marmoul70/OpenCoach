@@ -166,7 +166,7 @@ function DoneDetail({ item, onClose }: { item: StrengthDone, onClose: () => void
 
 type StrengthView = 'week' | 'history' | 'mine'
 
-const VIEWS: Array<[StrengthView, string]> = [['week', 'Cette semaine'], ['history', 'Historique'], ['mine', 'Mes séances']]
+const VIEWS: Array<[StrengthView, string]> = [['week', 'Semaine'], ['history', 'Historique'], ['mine', 'Mes séances']]
 
 export function StrengthPage() {
   const [overview, setOverview] = useState<StrengthOverview | null>(null)

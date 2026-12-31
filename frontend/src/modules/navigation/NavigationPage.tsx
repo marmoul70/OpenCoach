@@ -4,7 +4,6 @@ import { ChevronRight, Mountain, Plus, Sparkles, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { ActionMenu } from '../../components/ui/ActionMenu'
-import { CardWatermark } from '../../components/ui/CardWatermark'
 import { useToast } from '../../components/ui/ToastProvider'
 import { PageHeader } from '../../design-system/components/PageHeader'
 import { ClimbFinder } from './climbs/ClimbFinder'
@@ -220,10 +219,9 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
   return (
     <>
       <PageHeader eyebrow="Carte et parcours" title="Navigation" description="Dessine un parcours sur la carte ou modifie un GPX, puis exporte-le pour ta montre." />
-      <section aria-label="Nouveau parcours" className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
-        <CardWatermark variant="strata" />
-        <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Nouveau parcours</h2>
-        <p className="mt-1 max-w-[46ch] text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">Pose des points sur la carte, ou laisse le coach proposer une boucle selon ta séance.</p>
+      <section aria-label="Nouveau parcours" className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
+        <h2 className="text-[17px] font-bold text-white">Nouveau parcours</h2>
+        <p className="mt-1 max-w-[46ch] text-[14px] leading-[1.6] text-[var(--oc-night-text-3)]">Pose des points sur la carte, ou laisse le coach proposer une boucle selon ta séance.</p>
         {/* Téléphone : un seul bouton qui ouvre les trois façons de commencer ; PC : les trois boutons. */}
         <div className="mt-4 flex flex-wrap gap-2">
           <div className="lg:hidden">
@@ -240,16 +238,16 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
             />
           </div>
           <div className="hidden flex-wrap gap-2 lg:flex">
-            <button type="button" onClick={() => onOpen(NEW_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white">
+            <button type="button" onClick={() => onOpen(NEW_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-[14px] font-bold text-[var(--oc-nav-bg)] hover:bg-[var(--oc-night-text-2)]">
               <Plus className="h-4 w-4" aria-hidden="true" />Dessiner
             </button>
-            <button type="button" onClick={() => onOpen(SUGGEST_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)]">
-              <Sparkles className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />Proposer une boucle
+            <button type="button" onClick={() => onOpen(SUGGEST_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 text-[14px] font-semibold text-white hover:bg-white/15">
+              <Sparkles className="h-4 w-4 text-[var(--oc-night-accent)]" aria-hidden="true" />Proposer une boucle
             </button>
-            <button type="button" onClick={() => onOpen(CLIMBS_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)]">
-              <Mountain className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />Trouver une pente
+            <button type="button" onClick={() => onOpen(CLIMBS_ROUTE)} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 text-[14px] font-semibold text-white hover:bg-white/15">
+              <Mountain className="h-4 w-4 text-[var(--oc-night-accent)]" aria-hidden="true" />Trouver une pente
             </button>
-            <button type="button" disabled={importing} onClick={() => input.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-5 text-[14px] font-semibold text-[var(--oc-text)] disabled:opacity-50">
+            <button type="button" disabled={importing} onClick={() => input.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-5 text-[14px] font-semibold text-white hover:bg-white/15 disabled:opacity-50">
               <Upload className="h-4 w-4" aria-hidden="true" />{importing ? 'Lecture…' : 'Ouvrir un GPX'}
             </button>
           </div>

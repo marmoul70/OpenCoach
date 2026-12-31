@@ -34,8 +34,8 @@ function Progress({ monthly }: { monthly: (number | null)[] }) {
   const last = points[points.length - 1]
   return (
     <svg viewBox="0 0 64 24" className="h-6 w-16 shrink-0" aria-hidden="true">
-      <path d={smoothPath(points)} fill="none" stroke="var(--oc-accent)" strokeOpacity={0.45} strokeWidth={2} strokeLinecap="round" />
-      <circle cx={last[0]} cy={last[1]} r={3} fill="var(--oc-accent)" />
+      <path d={smoothPath(points)} fill="none" stroke="var(--oc-night-accent)" strokeOpacity={0.5} strokeWidth={2} strokeLinecap="round" />
+      <circle cx={last[0]} cy={last[1]} r={3} fill="var(--oc-night-accent)" />
     </svg>
   )
 }
@@ -56,12 +56,12 @@ export function BestEffortsCard() {
   if (!data || data.efforts.length === 0) return null
 
   return (
-    <section aria-label="Meilleurs temps" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <section aria-label="Meilleurs temps" className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[17px] font-bold tracking-[-0.01em] text-[var(--oc-text)]">Tes meilleurs temps {data.year}</h2>
-        <span className="text-[13px] text-[var(--oc-muted)]">date du record</span>
+        <h2 className="text-[17px] font-bold tracking-[-0.01em] text-white">Tes meilleurs temps {data.year}</h2>
+        <span className="text-[13px] text-[var(--oc-night-text-4)]">date du record</span>
       </div>
-      <ul className="mt-2 divide-y divide-[var(--oc-border)]">
+      <ul className="mt-2 divide-y divide-white/10">
         {data.efforts.map(effort => {
           const date = when(effort.day)
           return (
@@ -71,12 +71,12 @@ export function BestEffortsCard() {
                 onClick={() => openPath(activityPath({ provider: effort.provider, providerActivityId: effort.provider_activity_id }))}
                 className="flex w-full items-center gap-3 py-2.5 text-left"
               >
-                <span className="w-16 shrink-0 text-[14px] text-[var(--oc-muted)]">{effort.label}</span>
-                <span className="w-[5.5rem] shrink-0 text-[18px] font-bold tabular-nums tracking-[-0.01em] text-[var(--oc-text)]">
+                <span className="w-16 shrink-0 text-[14px] text-[var(--oc-night-text-3)]">{effort.label}</span>
+                <span className="w-[5.5rem] shrink-0 text-[18px] font-bold tabular-nums tracking-[-0.01em] text-white">
                   {formatEffort(effort.duration_seconds)}
                 </span>
                 <Progress monthly={effort.monthly} />
-                <span className={`ml-auto text-right text-[13px] ${date.recent ? 'font-semibold text-[var(--oc-accent)]' : 'text-[var(--oc-muted)]'}`}>
+                <span className={`ml-auto text-right text-[13px] ${date.recent ? 'font-semibold text-[var(--oc-night-accent)]' : 'text-[var(--oc-night-text-4)]'}`}>
                   {date.text}
                 </span>
               </button>
@@ -84,7 +84,7 @@ export function BestEffortsCard() {
           )
         })}
       </ul>
-      <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Meilleur passage sur chaque distance, pris dans tes sorties de course à pied de l’année.</p>
+      <p className="mt-2 text-[13px] text-[var(--oc-night-text-4)]">Meilleur passage sur chaque distance, pris dans tes sorties de course à pied de l’année.</p>
     </section>
   )
 }

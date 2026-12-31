@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.156.0',
+    date: '2026-12-31',
+    title: 'L’essentiel de chaque page en foncé',
+    items: [
+      'Sur chaque page, la carte la plus importante passe en foncé : ta semaine dans le Plan, ta séance du jour, tes kilomètres, ta forme du jour, tes meilleurs temps…',
+      'Mes documents commence par « Tes papiers » : où en sont ton PPS, ta licence, ta pièce d’identité et ta personne à prévenir.',
+    ],
+  },
+  {
     version: '1.155.0',
     date: '2026-12-31',
     title: 'Une pastille pour tes rappels',

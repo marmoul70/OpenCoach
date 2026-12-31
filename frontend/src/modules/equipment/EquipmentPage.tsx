@@ -102,7 +102,7 @@ export function EquipmentPage() {
         {!browsing && (hero.length > 0 || inventory.rows.length > 0) && (
           <div className={`grid gap-3.5 lg:gap-[18px] ${hero.length > 0 ? 'lg:grid-cols-[1.5fr_1fr]' : ''}`}>
             {hero.length > 0 && <ShoeHero shoes={hero} yearKm={shoeKm} onOpen={row => setEditing(row)} />}
-            <RaceReadyCard refreshKey={changes} />
+            <RaceReadyCard refreshKey={changes} night={hero.length === 0} />
           </div>
         )}
 

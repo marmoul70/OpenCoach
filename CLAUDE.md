@@ -56,6 +56,9 @@ bash ./scripts/maintenance/shellcheck.sh
 - « Quoi de neuf » : toute livraison visible par l'athlète ajoute une entrée en tête de `frontend/src/modules/whatsNew/releases.ts`
   (version, date, titre, deux lignes au plus, au « tu », sans détail technique ni administration).
 - Ne jamais committer `.env`, bases SQLite ou sauvegardes.
+- **Carte foncée en tête** (demande de l'athlète, 2026-12-31) : sur chaque page de contenu, la carte la plus importante est foncée (jeton
+  `--oc-nav-bg`, `oc-night-glow`, `ring-1 ring-white/5`, textes `--oc-night-text-*`, comme `Card tone="night"`). Une seule par page. Exceptions :
+  menus de rubriques (Réglages, Documentation, Administration hors Vue d'ensemble) et éditeur de parcours.
 - **Rien ne fait attendre l'écran** (demande de l'athlète, 2026-12-29) : tout ce qui peut bloquer l'interface passe en tâche de fond dans le moteur
   (`services/background.py`) : e-mail, notification envoyée pendant une requête, export, sauvegarde, copie, fichier à préparer, calcul de plus
   d'une seconde. `run_later` pour lancer et oublier, `start` pour une tâche que l'écran suit (`GET /api/jobs/{id}`, fichier par
@@ -2491,6 +2494,14 @@ bash ./scripts/maintenance/shellcheck.sh
    `api/coach_today_response.py` (réponse du conseil du jour, briefing, récupération de la montre), réexportés par `coach.py`.
    `components/ui/SidePanel.tsx` (567 → 359 lignes) : animation d'ouverture et de fermeture dans `panelTransition.ts` (`usePanelTransition`,
    `SIDE_PANEL_ANIMATION_MS`), clavier de l'iPhone dans `panelKeyboard.ts` (`useKeyboardGap`), à côté de `panelFocus.ts` et `panelSwipe.ts`.
+304. ✅ Carte foncée en tête de chaque page (version 1.156.0, demande de l'athlète, règle ajoutée aux Règles de travail) : audit des 27 pages ; passées en
+   foncé : semaine du Plan (`WeekStrip`, `night` de `WeekProgressBar` / `WeekTotalsLine`), séance du jour d'Aujourd'hui (`TodaySessionCard`), carte de la
+   période d'Activités (`PeriodCard`), forme du jour de Forme (`ReadinessHero tone="night"`, claire sur Aujourd'hui), meilleurs temps de Progression
+   (`widgets/BestEffortsCard`), « Nouveau parcours » de Navigation, « Prochaine course » de Matériel quand il n'y a pas de chaussures en tête
+   (`RaceReadyCard night`), première carte de Rappels (« Vient de sonner », sinon « À venir »), et nouvelle carte « Tes papiers » de Mes documents
+   (`documents/PapersHero.tsx`, règles pures `papers.ts` : PPS, licence, pièce d'identité, personne à prévenir ; une licence valable dispense du PPS).
+   Sur une carte foncée, `CardPrimaryButton` devient blanc. Déjà foncées : Coach, Météo, Ressenti, Renfo, Bibliothèque, Nutrition, Budget,
+   Notifications, Bilan, Courses, course, sortie, séance (« Le cœur de la séance »), profils, Vue d'ensemble. Laissés clairs : menus de rubriques, éditeur de parcours.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

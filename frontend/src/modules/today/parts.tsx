@@ -29,6 +29,7 @@ import {
   CardMessage,
   CardPrimaryButton,
   CardSkeleton,
+  type CardTone,
 } from '../../components/ui/Card'
 
 import type {
@@ -120,6 +121,9 @@ function readinessSummary(
 }
 
 
+// Mesure hors de sa plage sur la carte foncée : orange chaud, lisible sur le fond nuit.
+const NIGHT_OUT_TILE = 'border border-[color-mix(in_srgb,var(--oc-night-warm)_45%,transparent)] bg-[color-mix(in_srgb,var(--oc-night-warm)_14%,transparent)]'
+
 export function ReadinessHero({
   readiness,
   loading,
@@ -127,26 +131,31 @@ export function ReadinessHero({
   rhythm = 'steady',
   failed = false,
   onRetry,
+  tone = 'surface',
 }: {
   readiness: CoachReadiness | null
   loading: boolean
   onOpen: () => void
+  /** `night` : carte foncée, la plus importante de la page (Forme). */
+  tone?: CardTone
   /** Rythme des ondes du filigrane : régulier sur Aujourd'hui, vif sur Forme. */
   rhythm?: WatermarkRhythm
   /** Le conseil du jour n'a pas pu être chargé (≠ pas encore de mesure). */
   failed?: boolean
   onRetry?: () => void
 }) {
+  const night = tone === 'night'
+  const sk = night ? 'oc-skeleton oc-skeleton-night' : 'oc-skeleton'
   if (loading) {
     return (
-      <Card ariaLabel="Forme du jour">
+      <Card ariaLabel="Forme du jour" tone={tone}>
         <span className="sr-only">Chargement…</span>
         <div aria-hidden="true" className="flex items-center gap-4">
-          <span className="oc-skeleton block h-[108px] w-[108px] shrink-0 rounded-full" />
+          <span className={`${sk} block h-[108px] w-[108px] shrink-0 rounded-full`} />
           <div className="min-w-0 flex-1 space-y-3">
-            <span className="oc-skeleton block h-4 w-24 max-w-full rounded-[8px]" />
-            <span className="oc-skeleton block h-6 w-40 max-w-full rounded-[8px]" />
-            <span className="oc-skeleton block h-4 w-48 max-w-full rounded-[8px]" />
+            <span className={`${sk} block h-4 w-24 max-w-full rounded-[8px]`} />
+            <span className={`${sk} block h-6 w-40 max-w-full rounded-[8px]`} />
+            <span className={`${sk} block h-4 w-48 max-w-full rounded-[8px]`} />
           </div>
         </div>
       </Card>
@@ -155,7 +164,7 @@ export function ReadinessHero({
 
   if (!readiness) {
     return (
-      <Card ariaLabel="Forme du jour">
+      <Card ariaLabel="Forme du jour" tone={tone}>
         <CardHeader title="Forme du jour" />
         {failed ? (
           <CardMessage
@@ -186,7 +195,8 @@ export function ReadinessHero({
   return (
     <Card
       ariaLabel="Forme du jour"
-      watermark={<CardWatermark variant="waves" rhythm={rhythm} />}
+      tone={tone}
+      watermark={night ? undefined : <CardWatermark variant="waves" rhythm={rhythm} />}
     >
       <button
         type="button"
@@ -194,14 +204,14 @@ export function ReadinessHero({
         aria-label={`Forme du jour : ${score} %, ${readinessLabel(readiness.level).toLowerCase()}. Ouvrir Forme`}
         className="group flex w-full items-center gap-4 text-left"
       >
-        <ReadinessGauge score={score} color={color} />
+        <ReadinessGauge score={score} color={color} night={night} />
 
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold text-[var(--oc-muted)]">Forme du jour</span>
-          <span className="mt-0.5 block text-[18px] font-bold leading-tight tracking-[-0.02em] text-balance text-[var(--oc-text)] sm:text-[20px] lg:text-[22px]">
+          <span className={`block text-[13px] font-semibold ${night ? 'text-white/70' : 'text-[var(--oc-muted)]'}`}>Forme du jour</span>
+          <span className={`mt-0.5 block text-[18px] font-bold leading-tight tracking-[-0.02em] text-balance ${night ? 'text-white' : 'text-[var(--oc-text)]'} sm:text-[20px] lg:text-[22px]`}>
             {readinessLabel(readiness.level)}
           </span>
-          <span className="mt-1 block text-[14px] leading-snug text-[var(--oc-muted)]">
+          <span className={`mt-1 block text-[14px] leading-snug ${night ? 'text-[var(--oc-night-text-3)]' : 'text-[var(--oc-muted)]'}`}>
             {readinessSummary(readiness)}
           </span>
         </span>
@@ -212,22 +222,22 @@ export function ReadinessHero({
       {tiles.length > 0 && (
         <ul className={`mt-4 grid grid-cols-2 gap-2 ${tiles.length > 4 ? 'sm:grid-cols-5 [&>li:last-child]:col-span-2 sm:[&>li:last-child]:col-span-1' : 'sm:grid-cols-4'}`} aria-label="Ce qui fait ta note">
           {tiles.map(tile => (
-            <li key={tile.metric} className={`rounded-[10px] px-3 py-2 ${isOutOfRange(tile.tone) ? OUT_TILE : 'border border-transparent bg-[var(--oc-surface-muted)]'}`}>
-              <p className="flex items-center gap-1.5 whitespace-nowrap text-[13px] text-[var(--oc-muted)]">
+            <li key={tile.metric} className={`rounded-[10px] px-3 py-2 ${isOutOfRange(tile.tone) ? (night ? NIGHT_OUT_TILE : OUT_TILE) : night ? 'border border-white/[0.12] bg-white/[0.08]' : 'border border-transparent bg-[var(--oc-surface-muted)]'}`}>
+              <p className={`flex items-center gap-1.5 whitespace-nowrap text-[13px] ${night ? 'text-[var(--oc-night-text-4)]' : 'text-[var(--oc-muted)]'}`}>
                 <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full" style={{ background: toneColor(tile.tone) }} />
                 {tile.label}
                 {toneWord(tile.tone) && <span className="sr-only"> : {toneWord(tile.tone)}</span>}
               </p>
-              <p className={`mt-0.5 text-[18px] font-bold tabular-nums tracking-[-0.01em] ${isOutOfRange(tile.tone) ? OUT_TEXT : 'text-[var(--oc-text)]'}`}>
+              <p className={`mt-0.5 text-[18px] font-bold tabular-nums tracking-[-0.01em] ${isOutOfRange(tile.tone) ? (night ? 'text-[var(--oc-night-warm)]' : OUT_TEXT) : night ? 'text-white' : 'text-[var(--oc-text)]'}`}>
                 {tile.value}
-                {tile.unit && <span className="ml-1 text-[13px] font-semibold text-[var(--oc-muted)]">{tile.unit}</span>}
+                {tile.unit && <span className={`ml-1 text-[13px] font-semibold ${night ? 'text-[var(--oc-night-text-4)]' : 'text-[var(--oc-muted)]'}`}>{tile.unit}</span>}
               </p>
               {tile.scale && (
                 <span className="mt-1.5 block">
                   <NormBar scale={tile.scale} value={tile.raw} tone={tile.tone} />
                 </span>
               )}
-              {tile.note && <p className="mt-1 text-[13px] text-[var(--oc-muted-soft)]">{tile.note}</p>}
+              {tile.note && <p className={`mt-1 text-[13px] ${night ? 'text-[var(--oc-night-text-4)]' : 'text-[var(--oc-muted-soft)]'}`}>{tile.note}</p>}
             </li>
           ))}
         </ul>
@@ -238,18 +248,19 @@ export function ReadinessHero({
 
 
 /** Anneau de la note du jour, ouvert en bas, graduations au quart. */
-function ReadinessGauge({ score, color }: { score: number, color: string }) {
+function ReadinessGauge({ score, color, night = false }: { score: number, color: string, night?: boolean }) {
   return (
     <RingGauge
       value={score / 100}
       size={108}
       stroke={12}
       color={color}
+      track={night ? 'rgba(255,255,255,0.12)' : undefined}
       ticks={[0.25, 0.5, 0.75]}
       label={`Forme du jour : ${score} %`}
     >
-      <span aria-hidden="true" className="text-[34px] font-extrabold leading-none tracking-[-0.04em] tabular-nums text-[var(--oc-text)]">{score}</span>
-      <span aria-hidden="true" className="mt-0.5 text-[14px] font-semibold text-[var(--oc-muted)]">%</span>
+      <span aria-hidden="true" className={`text-[34px] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${night ? 'text-white' : 'text-[var(--oc-text)]'}`}>{score}</span>
+      <span aria-hidden="true" className={`mt-0.5 text-[14px] font-semibold ${night ? 'text-white/70' : 'text-[var(--oc-muted)]'}`}>%</span>
     </RingGauge>
   )
 }
@@ -371,7 +382,7 @@ export function TodaySessionCard({
   onOpenPlan: () => void
 }) {
   if (loading) {
-    return <CardSkeleton variant="main" label="Séance du jour" lines={['w-28', 'w-56', 'w-full', 'w-40']} />
+    return <CardSkeleton variant="main" tone="night" label="Séance du jour" lines={['w-28', 'w-56', 'w-full', 'w-40']} />
   }
 
   const training = sessions.filter(
@@ -381,7 +392,7 @@ export function TodaySessionCard({
   if (training.length === 0) {
     const holiday = holidayName(new Date())
     return (
-      <Card variant="main" ariaLabel="Séance du jour">
+      <Card variant="main" tone="night" ariaLabel="Séance du jour">
         <CardHeader title="Séance du jour" />
         <CardMessage
           kind="empty"
@@ -406,10 +417,10 @@ export function TodaySessionCard({
     STATUS_CHIPS[main.status] ?? STATUS_CHIPS.planned
 
   return (
-    <Card variant="main" ariaLabel="Séance du jour" watermark={<SportWatermark session={main} />}>
+    <Card variant="main" tone="night" ariaLabel="Séance du jour" watermark={<SportWatermark session={main} />}>
       <div className="flex min-h-6 items-center justify-between gap-3">
-        <h2 className="text-[13px] font-semibold text-[var(--oc-muted)]">Séance du jour</h2>
-        <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${chip.className}`}>
+        <h2 className="text-[13px] font-semibold text-white/70">Séance du jour</h2>
+        <span className={`rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${main.status === 'completed' ? 'bg-white/15 text-white' : 'bg-white/10 text-[var(--oc-night-text-2)]'}`}>
           {main.status === 'completed' && (
             <Check aria-hidden="true" className="-mt-0.5 mr-1 inline h-3.5 w-3.5" />
           )}
@@ -417,10 +428,10 @@ export function TodaySessionCard({
         </span>
       </div>
 
-      <p className={`mt-1.5 text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--oc-text)] ${main.status === 'skipped' ? `${STRUCK} opacity-70` : ''}`}>
+      <p className={`mt-1.5 text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-white ${main.status === 'skipped' ? `${STRUCK} opacity-70` : ''}`}>
         {main.title}
       </p>
-      <p className="mt-0.5 text-[15px] text-[var(--oc-muted)]">
+      <p className="mt-0.5 text-[15px] text-[var(--oc-night-text-3)]">
         {sessionMeta(main)}
       </p>
 
@@ -440,7 +451,7 @@ export function TodaySessionCard({
           key={session.id}
           type="button"
           onClick={() => onOpenSession(session)}
-          className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2 text-left transition-colors duration-150 hover:bg-[var(--oc-surface-hover)]"
+          className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-[10px] bg-white/10 px-3 py-2 text-left transition-colors duration-150 hover:bg-white/15"
         >
           <span
             aria-hidden="true"
@@ -448,10 +459,10 @@ export function TodaySessionCard({
             style={{ background: sessionColor(session) }}
           />
           <span className="min-w-0 flex-1">
-            <span className={`block truncate text-[15px] font-semibold text-[var(--oc-text)] ${session.status === 'skipped' ? `${STRUCK} opacity-70` : ''}`}>
+            <span className={`block truncate text-[15px] font-semibold text-white ${session.status === 'skipped' ? `${STRUCK} opacity-70` : ''}`}>
               {session.title}
             </span>
-            <span className="block text-[13px] text-[var(--oc-muted)]">
+            <span className="block text-[13px] text-[var(--oc-night-text-3)]">
               {sessionMeta(session)}
             </span>
           </span>

@@ -2510,6 +2510,17 @@ bash ./scripts/maintenance/shellcheck.sh
    projection de charge, le bilan, la suppression et les étiquettes « En plus ». **« Sous la cible » seulement si une séance du programme est passée sans
    être faite** (`on_track` de `weekly_assessment._resolve_status`, séances annulées comprises dans les manquées) : sinon l'écart ne vient que de la charge
    mesurée par la montre, plus basse que l'estimation. Rappels : carte foncée retirée (demande de l'athlète).
+306. ✅ Séances à répétitions revues et interface harmonisée (version 1.157.0, demande de l'athlète : audit VMA / seuil face à la littérature, puis
+   visuel). **Rotation** : `planning/weekly/week_number.py` `continuous_week_number` (semaines depuis le lundi 2025-12-29) remplace le numéro ISO,
+   qui repartait de 1 au Nouvel An et répétait la même parité ; `_first_fitting_variant` ne tourne que sur les formes qui tiennent dans le temps
+   (55 min donnaient trois fois la même). **VMA** : courte en base, de courte à longue en développement, aucune fraction seule sous 2 min en
+   spécifique (`_VO2MAX_SPECIFIC_VARIANTS`) ; 4 min avec 3 min de récupération ; allure 93 % (4 min) à 102,5 % (≤ 1 min) ; au moins 9 min de travail
+   dans une pyramide ou un fartlek. **Durée** : `lengthen_established_quality` (`duration/allocator.py`) : +10 min de seuil, +5 min de VMA après trois
+   séances faites en 10 semaines, semaine de charge, développement ou spécifique, si le jour le permet. Sources : Buchheit et Laursen 2013,
+   Wen 2019, Fleckenstein 2024 (les deux premières lues en résumé seulement). **Écran** : `.oc-page-shell` (`index.css`) = cadre de **toutes** les
+   pages, `oc-page-title` / `oc-page-eyebrow` = titres, `components/ui/BackLink.tsx` = retour, `components/ui/roundTool.ts` = petits boutons ronds,
+   `ActionMenu` en pilule (`night` = bouton blanc sur carte foncée), couleurs Tailwind en dur remplacées par `--oc-warning` / `--oc-danger`
+   (sauf couleurs de données). **Nouvelle page : `oc-page-shell` + `oc-page-title`.**
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

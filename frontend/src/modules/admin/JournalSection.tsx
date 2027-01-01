@@ -5,7 +5,7 @@
  * repasse tout seul dans « À traiter ».
  */
 
-import { Check, CircleAlert, CircleCheck, Copy, RefreshCw, RotateCcw } from 'lucide-react'
+import { Check, CircleCheck, Copy, RefreshCw, RotateCcw } from 'lucide-react'
 
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { useCallback, useEffect, useState } from 'react'
@@ -27,6 +27,7 @@ import {
 } from './problemsApi'
 import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
 import { SkeletonList } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const SECONDARY = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-2 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
@@ -114,10 +115,7 @@ export function JournalSection() {
       </div>
 
       {error && (
-        <p role="alert" className="flex items-start gap-2 rounded-[12px] bg-[var(--oc-danger-soft)] p-3 text-[14px] text-[var(--oc-danger)]">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          {error}
-        </p>
+        <ErrorText boxed>{error}</ErrorText>
       )}
 
       {!list && !error && <SkeletonList rows={4} title={false} />}

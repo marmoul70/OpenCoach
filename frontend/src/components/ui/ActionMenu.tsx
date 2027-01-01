@@ -25,7 +25,7 @@ export interface ActionMenuGroup {
 }
 
 
-export function ActionMenu({ groups, label = 'Options', ariaLabel, compact = false, primary = false, icon }: {
+export function ActionMenu({ groups, label = 'Options', ariaLabel, compact = false, primary = false, night = false, icon }: {
   groups: ActionMenuGroup[]
   label?: string
   ariaLabel?: string
@@ -33,6 +33,8 @@ export function ActionMenu({ groups, label = 'Options', ariaLabel, compact = fal
   compact?: boolean
   /** Bouton principal en cobalt (ex. « Nouveau parcours »). */
   primary?: boolean
+  /** Sur une carte foncée, le bouton principal est blanc. */
+  night?: boolean
   /** Icône du bouton à la place des trois points. */
   icon?: ReactNode
 }) {
@@ -116,10 +118,10 @@ export function ActionMenu({ groups, label = 'Options', ariaLabel, compact = fal
         aria-label={ariaLabel}
         onClick={() => setOpen(current => !current)}
         className={primary
-          ? 'inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white transition hover:bg-[var(--oc-accent-solid-hover)]'
+          ? `inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[14px] font-bold transition active:scale-[0.96] ${night ? 'bg-white text-[var(--oc-nav-bg)] hover:bg-[var(--oc-night-text-2)]' : 'bg-[var(--oc-accent-solid)] text-white hover:bg-[var(--oc-accent-solid-hover)]'}`
           : compact
-          ? `inline-flex h-11 w-11 items-center justify-center rounded-[12px] text-[var(--oc-muted)] transition hover:bg-[var(--oc-surface-muted)] hover:text-[var(--oc-text)] ${open ? 'bg-[var(--oc-surface-muted)] text-[var(--oc-text)]' : ''}`
-          : `inline-flex min-h-11 items-center gap-2 rounded-[12px] border border-[var(--oc-border)] px-3.5 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)] ${open ? 'bg-[var(--oc-surface-muted)]' : 'bg-[var(--oc-surface)]'}`}
+          ? `inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--oc-muted)] transition hover:bg-[var(--oc-surface-muted)] hover:text-[var(--oc-text)] ${open ? 'bg-[var(--oc-surface-muted)] text-[var(--oc-text)]' : ''}`
+          : `inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] px-3.5 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] active:scale-[0.96] ${open ? 'bg-[var(--oc-surface-muted)]' : 'bg-[var(--oc-surface)]'}`}
       >
         {icon ?? <MoreHorizontal className="h-[18px] w-[18px]" aria-hidden="true" />}
         {!compact && label}

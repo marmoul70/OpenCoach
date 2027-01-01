@@ -46,16 +46,16 @@ export function WeatherContent({ weather, alerts, fromHome = false }: { weather:
   const todayHours = weather.hourly.filter(hour => hour.time.slice(0, 10) === todayDate)
 
   return (
-    <div className="space-y-3.5 lg:space-y-[18px]">
+    <div className="space-y-3 lg:space-y-5">
       <header>
-        <p className="flex flex-wrap items-center gap-x-2 text-[14px] text-[var(--oc-muted)]">
+        <p className="oc-page-eyebrow flex-wrap">
           <MapPin className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
           {weather.location.name ?? 'Ma position'}
           <a href={fromHome ? '/profile' : '/settings?section=location'} className="oc-tap text-[13px] font-semibold text-[var(--oc-accent)] hover:underline">Changer</a>
           <span aria-hidden="true">·</span>
           <span>mis à jour à {formatHour(weather.current.time)}</span>
         </p>
-        <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Météo</h1>
+        <h1 className="oc-page-title">Météo</h1>
       </header>
 
       <WeatherAlertBanner alerts={alerts} />
@@ -63,7 +63,7 @@ export function WeatherContent({ weather, alerts, fromHome = false }: { weather:
 
       <HourlySection hours={upcomingHours} />
 
-      <div className="grid gap-3.5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-[18px]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-5">
         <RainSection hours={todayHours} sun={today ? { sunrise: today.sunrise, sunset: today.sunset } : undefined} />
         <ConditionsSection weather={weather} today={today} />
       </div>

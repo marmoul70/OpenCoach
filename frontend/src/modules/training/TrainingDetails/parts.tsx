@@ -33,7 +33,6 @@ export function SectionLoader() {
           border-2
           border-[var(--oc-border)]
           border-t-[var(--oc-accent)]
-         
           dark:border-t-[var(--oc-accent)]
         "
       />
@@ -70,16 +69,13 @@ export function GuidanceState({
         className="
           rounded-[10px]
           border
-          border-amber-500/20
-          bg-amber-500/[0.05]
+          border-[var(--oc-warning)]/30
+          bg-[var(--oc-warning-soft)]
           px-3
           py-2.5
           text-[13px]
           leading-5
-          text-amber-700
-          dark:border-amber-400/20
-          dark:bg-amber-400/[0.055]
-          dark:text-amber-300
+          text-[var(--oc-warning)]
         "
       >
         {error}
@@ -116,8 +112,6 @@ export function ActivityMetric({
           text-[13px]
           font-bold
                               text-[var(--oc-muted)]
-         
-         
         "
       >
         {label}
@@ -128,7 +122,6 @@ export function ActivityMetric({
           text-[13px]
           font-semibold
           text-[var(--oc-text-secondary)]
-         
         "
       >
         {value}
@@ -162,7 +155,6 @@ export function StatusBadge({
           text-[13px]
           font-semibold
           text-[var(--oc-success)]
-         
         "
       >
         <Check
@@ -185,14 +177,13 @@ export function StatusBadge({
           gap-1
           rounded-full
           border
-          border-rose-500/20
-          bg-rose-500/[0.08]
+          border-[var(--oc-danger)]/30
+          bg-[var(--oc-danger-soft)]
           px-2
           py-0.5
           text-[13px]
           font-semibold
-          text-rose-600
-          dark:text-rose-400
+          text-[var(--oc-danger)]
         "
       >
         <X
@@ -211,14 +202,13 @@ export function StatusBadge({
         items-center
         rounded-full
         border
-        border-amber-500/20
-        bg-amber-500/[0.08]
+        border-[var(--oc-warning)]/30
+        bg-[var(--oc-warning-soft)]
         px-2
         py-0.5
         text-[13px]
         font-semibold
-        text-amber-600
-        dark:text-amber-400
+        text-[var(--oc-warning)]
       "
     >
       À faire
@@ -271,7 +261,7 @@ export function FeelStars({
               index < stars
                 ? (
                   'fill-current '
-                  + 'text-amber-600 dark:text-amber-400'
+                  + 'text-[var(--oc-warning)] '
                 )
                 : (
                   'text-[var(--oc-muted-soft)]'

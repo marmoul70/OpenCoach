@@ -147,7 +147,7 @@ export function NavigationPage() {
 
   return (
     <main className="oc-app-shell min-h-screen">
-      <div className={`mx-auto space-y-3 px-3 py-4 pb-28 sm:px-5 lg:py-5 lg:pb-8 ${routeId && !TOOL_ROUTES.has(routeId) ? 'max-w-[1500px]' : 'max-w-[1120px]'}`}>
+      <div className={`oc-page-shell space-y-3 lg:space-y-5 ${routeId && !TOOL_ROUTES.has(routeId) ? 'max-w-[1500px]' : ''}`}>
         {!routeId && <RouteList onOpen={go} onFile={openFile} />}
         {routeId === SUGGEST_ROUTE && (
           <RouteSuggestions
@@ -227,6 +227,7 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
           <div className="lg:hidden">
             <ActionMenu
               primary
+              night
               label={importing ? 'Lecture…' : 'Nouveau parcours'}
               icon={<Plus className="h-4 w-4" aria-hidden="true" />}
               groups={[{ items: [

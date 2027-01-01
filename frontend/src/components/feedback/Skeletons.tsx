@@ -116,7 +116,7 @@ export function TodaySkeleton() {
     <div
       role="status"
       aria-label="Chargement d’Aujourd’hui"
-      className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10"
+      className="oc-page-shell"
     >
       <div className="mb-6 lg:mb-8">
         <Bone className="h-4 w-40" />
@@ -198,7 +198,7 @@ export function PageSkeleton() {
     <div
       role="status"
       aria-label="Chargement de la page"
-      className="mx-auto w-full max-w-[1380px] space-y-4 px-3 py-4 sm:px-5 lg:space-y-5 lg:py-[18px]"
+      className="oc-page-shell space-y-3 lg:space-y-5"
     >
       <div>
         <Bone className="h-3.5 w-20" />

@@ -15,6 +15,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from opencoach.planning.weekly.week_number import continuous_week_number
+
 # Temps pour changer de position entre deux étirements.
 CHANGE_SECONDS = 10
 MAX_PER_WEEK = 2
@@ -273,7 +275,7 @@ def _pick(
     rotation = rotation + [
         key for key in rotation if preferences.get(_BY_KEY[key].name) == "favorite"
     ]
-    return rotation[(day.isocalendar().week * MAX_PER_WEEK + position) % len(rotation)]
+    return rotation[(continuous_week_number(day) * MAX_PER_WEEK + position) % len(rotation)]
 
 
 def _reason(types: set[str], after_long: bool) -> str:

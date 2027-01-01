@@ -21,12 +21,15 @@ from opencoach.planning.stimulus.training import (
 from opencoach.planning.sessions.duration.warmup import with_room_for_warmup
 from opencoach.planning.sessions.duration import (
     allocate_session_durations,
+    lengthen_established_quality,
     make_room_for_long_run,
 )
 from opencoach.planning.weekly.schedule_types import (
     Weekday,
 )
+from opencoach.planning.trajectory.multi_week import TrajectoryWeekType
 from opencoach.planning.weekly.training_envelope import (
+    TrainingPhase,
     WeeklyTrainingEnvelope,
 )
 
@@ -95,6 +98,21 @@ class WeeklyTrainingGenerationService:
                 ),
             ),
         )
+
+        if (
+            envelope.week_type is TrajectoryWeekType.LOADING
+            and envelope.phase in (TrainingPhase.BUILD, TrainingPhase.SPECIFIC)
+            and variant_preferences is not None
+        ):
+            envelope = replace(
+                envelope,
+                session_slots=lengthen_established_quality(
+                    slots=envelope.session_slots,
+                    recent_sessions=variant_preferences.recent_sessions,
+                    reference_weekly_duration_minutes=envelope.target_duration_minutes,
+                    long_endurance_reference_minutes=envelope.long_endurance_reference_minutes,
+                ),
+            )
 
         generated_sessions: list[
             GeneratedTrainingSession

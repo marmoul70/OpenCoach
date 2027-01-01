@@ -47,7 +47,7 @@ export function YearRecords({ records }: { records: SeasonRecord[] }) {
   return (
     <section aria-label="Tes temps forts">
       <h2 className={TITLE}>Tes temps forts</h2>
-      <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3 lg:gap-[18px]">
+      <div className="mt-2.5 grid gap-3 sm:grid-cols-3 lg:gap-5">
         {records.map(record => <RecordCard key={record.label} record={record} />)}
       </div>
     </section>

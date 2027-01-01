@@ -41,7 +41,7 @@ export function FileSlots({ kind, sides, files, busy, onPick }: {
                 className="flex aspect-[1.586] flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed border-[var(--oc-border-strong)] text-[13px] font-semibold text-[var(--oc-accent)] transition hover:bg-[var(--oc-surface-hover)] disabled:opacity-60"
               >
                 <ImagePlus className="h-5 w-5" aria-hidden="true" />
-                Ajouter le {label(side).toLowerCase()}
+                Ajouter {label(side) === 'Photo' ? 'la' : 'le'} {label(side).toLowerCase()}
               </button>
             )
           }

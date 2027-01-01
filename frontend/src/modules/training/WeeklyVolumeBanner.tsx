@@ -105,7 +105,7 @@ export function WeeklyVolumeBanner({ weekStart, editable, onWeekChanged, childre
                   type="button"
                   disabled={pending}
                   onClick={() => void decide('reduced', minutes)}
-                  className="min-h-11 rounded-xl border border-[var(--oc-accent)] px-4 text-sm font-semibold text-[var(--oc-accent)] disabled:opacity-60"
+                  className="min-h-11 rounded-full border border-[var(--oc-accent)] px-4 text-sm font-semibold text-[var(--oc-accent)] disabled:opacity-60"
                 >
                   {formatVolumeMinutes(minutes)}
                 </button>
@@ -117,7 +117,7 @@ export function WeeklyVolumeBanner({ weekStart, editable, onWeekChanged, childre
         </PagePanel>
       )}
 
-      {error && !open && <p role="alert" className="mt-1 text-[14px] text-[var(--oc-danger)]">{error}</p>}
+      {error && !open && <ErrorText className="mt-1">{error}</ErrorText>}
     </div>
   )
 }

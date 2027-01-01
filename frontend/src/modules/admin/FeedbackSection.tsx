@@ -22,6 +22,7 @@ import {
 import { FILTERS, visibleMessages, type Filter } from './feedbackFilters'
 import { chipClass } from '../../components/ui/chip'
 import { SkeletonList } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const CARD = 'overflow-hidden rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
 const PRIMARY = 'inline-flex h-11 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -70,7 +71,7 @@ export function FeedbackSection() {
     }
   }
 
-  if (error) return <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>
+  if (error) return <ErrorText>{error}</ErrorText>
   if (!messages) return <SkeletonList rows={4} title={false} />
 
   const shown = visibleMessages(messages, filter)

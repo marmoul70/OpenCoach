@@ -16,6 +16,6 @@ describe('tuiles des mesures', () => {
       ['Fraîcheur', '−16', 'ce matin, avant ta séance · seuil −10', false],
       ['inconnue', '', 'Texte du coach.', false],
     ])
-    expect(greenCount(tiles)).toBe('2 sur 4 au vert')
+    expect(greenCount(tiles)).toBe('2 sur 4 dans la norme')
   })
 })

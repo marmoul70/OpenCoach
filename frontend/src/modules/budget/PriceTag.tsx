@@ -51,7 +51,7 @@ export function ExpiryNote({ refId }: { refId: string }) {
   if (dates.length === 0) return null
   const alert = budget?.expiring.some(product => product.ref_id === refId)
   return (
-    <p className={`text-[13px] ${alert ? 'font-semibold text-amber-700 dark:text-amber-300' : 'text-[var(--oc-muted)]'}`}>
+    <p className={`text-[13px] ${alert ? 'font-semibold text-[var(--oc-warning)] ' : 'text-[var(--oc-muted)]'}`}>
       Expire le {formatDay(dates[0])}
     </p>
   )

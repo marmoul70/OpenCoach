@@ -50,7 +50,7 @@ describe('CoachPage', () => {
   it('explique chaque mesure dans un panneau', () => {
     render(<CoachPage />)
     const why = screen.getByRole('region', { name: 'Pourquoi cette décision ?' })
-    expect(why.textContent).toContain('1 sur 2 au vert')
+    expect(why.textContent).toContain('1 sur 2 dans la norme')
     fireEvent.click(within(why).getByRole('button', { name: /FC au repos : 56 bpm, à surveiller/ }))
     expect(screen.getByRole('dialog').textContent).toContain('FC repos +7,7 %')
   })

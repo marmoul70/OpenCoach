@@ -7,6 +7,7 @@ import { ArrowLeft, AtSign, MailCheck, MessageSquare, Send, User } from 'lucide-
 import { useState, type FormEvent, type ReactNode } from 'react'
 
 import { requestInvitation } from './invitationApi'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const INPUT = 'w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2.5 text-[16px] text-[var(--oc-text)] outline-none focus:border-[var(--oc-accent)] sm:text-[14px]'
@@ -131,9 +132,7 @@ export function RequestInvitationPage({ onBack }: { onBack: () => void }) {
               className="absolute -left-[9999px] h-px w-px opacity-0"
             />
             {error && (
-              <p role="alert" className="rounded-[9px] border border-amber-500/15 bg-amber-50 px-3 py-2 text-[13px] font-medium text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
-                {error}
-              </p>
+              <ErrorText boxed>{error}</ErrorText>
             )}
             <button
               type="submit"

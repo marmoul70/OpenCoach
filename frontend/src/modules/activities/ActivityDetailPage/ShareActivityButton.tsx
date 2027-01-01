@@ -16,6 +16,7 @@ import { drawShareCard } from '../../navigation/share/drawShareCard'
 import { plainAttribution } from '../../navigation/share/shareCard'
 import { shareProfile, shareStats, shareTrack } from './activityShare'
 import type { HeroFigure } from './heroFigures'
+import { ROUND_TOOL } from '../../../components/ui/roundTool'
 
 export function ShareActivityButton({ name, subtitle, figures, chart, extra }: {
   name: string
@@ -68,7 +69,7 @@ export function ShareActivityButton({ name, subtitle, figures, chart, extra }: {
         onClick={() => setOpen(true)}
         aria-label="Partager la sortie"
         title="Partager la sortie"
-        className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2 text-[var(--oc-text)] hover:border-[var(--oc-border-strong)]"
+        className={ROUND_TOOL}
       >
         <Share2 className="h-4 w-4" aria-hidden="true" />
       </button>

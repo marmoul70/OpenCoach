@@ -18,8 +18,8 @@ export function PlanHeader({ title, subtitle, isCurrentWeek, onPreviousWeek, onN
   return (
     <header className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[36px]">{title}</h1>
-        <p className="mt-1 text-[14px] font-medium leading-snug text-[var(--oc-muted)] lg:text-[15px]">{subtitle}</p>
+        <h1 className="oc-page-title">{title}</h1>
+        <p className="mt-1 text-[15px] font-medium leading-snug text-[var(--oc-muted)]">{subtitle}</p>
         {!isCurrentWeek && (
           <button type="button" onClick={onCurrentWeek} className="oc-tap mt-1 text-[14px] font-semibold text-[var(--oc-accent)]">
             Revenir à cette semaine

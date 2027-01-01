@@ -1,6 +1,6 @@
 /** Éditeur d'un parcours : carte, outils, profil, enregistrement et GPX. */
 
-import { ArrowLeft, Download, Flag, House, Redo2, Share2, Trash2, Undo2, Watch } from 'lucide-react'
+import { Download, Flag, House, Redo2, Share2, Trash2, Undo2, Watch } from 'lucide-react'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -23,6 +23,7 @@ import { RouteSharePanel } from './share/RouteSharePanel'
 import { useRouteEditor } from './useRouteEditor'
 import { WaypointPanel } from './waypoints/WaypointPanel'
 import { nextWaypointName, snapToTrack } from './waypoints/waypointRules'
+import { BackLink } from '../../components/ui/BackLink'
 
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4'
@@ -150,9 +151,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={() => (dirty ? setAsking('leave') : onClose())} className="oc-tap inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--oc-text)]">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />{backLabel}
-        </button>
+        <BackLink onClick={() => (dirty ? setAsking('leave') : onClose())}>{backLabel}</BackLink>
         <button type="button" onClick={() => void save()} disabled={saving || !editor.ready || !dirty} className="min-h-10 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-bold text-white disabled:opacity-40">
           {saving ? 'Un instant…' : dirty || count === 0 ? 'Enregistrer' : 'Enregistré'}
         </button>
@@ -376,7 +375,7 @@ export function RouteEditor({ routeId, initial, onSaved, onClose, guard, backLab
 
 function ModeButton({ active, onClick, children }: { active: boolean, onClick: () => void, children: ReactNode }) {
   return (
-    <button type="button" aria-pressed={active} onClick={onClick} className={`min-h-10 rounded-[9px] text-[14px] font-semibold ${active ? 'bg-[var(--oc-accent-solid)] text-white' : 'text-[var(--oc-text-secondary)]'}`}>
+    <button type="button" aria-pressed={active} onClick={onClick} className={`min-h-10 rounded-full text-[14px] font-semibold ${active ? 'bg-[var(--oc-accent-solid)] text-white' : 'text-[var(--oc-text-secondary)]'}`}>
       {children}
     </button>
   )

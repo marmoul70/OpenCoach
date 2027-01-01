@@ -191,10 +191,14 @@ def _catalogue() -> tuple[LibraryFamily, ...]:
         LibraryFamily(
             key="vo2max",
             title="VMA (VO2max)",
-            description="Fractions courtes à allure VMA pour développer la consommation d'oxygène.",
+            description=(
+                "Fractions de 30 s à 4 min pour développer la consommation d'oxygène : "
+                "courtes en base, de plus en plus longues à l'approche de la course."
+            ),
             sessions=_merge(
                 _interval_sessions(iv._VO2MAX_BASE_VARIANTS, base, 35)
-                + _interval_sessions(iv._VO2MAX_DEVELOPMENT_VARIANTS, dev, 40)
+                + _interval_sessions(iv._VO2MAX_DEVELOPMENT_VARIANTS, ("Développement",), 40)
+                + _interval_sessions(iv._VO2MAX_SPECIFIC_VARIANTS, ("Spécifique",), 40)
             ),
         ),
         LibraryFamily(

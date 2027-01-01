@@ -402,22 +402,22 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
   return (
     <main className="pwa-safe-screen flex min-h-[100dvh] items-center justify-center bg-[var(--oc-page)] px-4 py-8">
       {loading && (
-        <div role="status" aria-live="polite" className="fixed bottom-6 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-sm text-[var(--oc-text-secondary)] shadow-xl">
+        <div role="status" aria-live="polite" className="fixed bottom-6 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 items-center gap-3 rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 py-3 text-sm text-[var(--oc-text-secondary)] shadow-xl">
           <RefreshCcw className="h-4 w-4 shrink-0 animate-spin text-[var(--oc-accent)]" />
           <span><strong className="block font-semibold">Restauration en cours…</strong><span className="text-[13px] text-[var(--oc-muted)]">Patiente et ne ferme pas cette page.</span></span>
         </div>
       )}
-      <section className="w-full max-w-[420px] rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-6">
+      <section className="w-full max-w-[420px] rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-6">
         <img src="/opencoach-logo.png" alt="OpenCoach" className="mx-auto h-16 w-16 object-contain" />
         <h1 className="mt-3 text-center text-xl font-bold text-[var(--oc-text)]">Bienvenue sur OpenCoach</h1>
         <p className="mt-2 text-center text-sm text-[var(--oc-muted)]">Comment veux-tu démarrer ?</p>
-        <button type="button" onClick={onCreate} className="mt-6 flex w-full items-center gap-3 rounded-xl border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-4 text-left"><Plus className="h-5 w-5 text-[var(--oc-accent)]" /><span><strong className="block text-sm text-[var(--oc-text)]">Nouvelle installation</strong><small className="text-[13px] text-[var(--oc-muted)]">Créer un compte et commencer à zéro</small></span></button>
-        <div className="mt-3 rounded-xl border border-[var(--oc-border)] p-4"><div className="flex items-center gap-3"><Archive className="h-5 w-5 text-[var(--oc-muted)]" /><div><strong className="block text-sm text-[var(--oc-text)]">Restaurer une sauvegarde</strong><small className="text-[13px] text-[var(--oc-muted)]">Importer un fichier ZIP OpenCoach</small></div></div>
+        <button type="button" onClick={onCreate} className="mt-6 flex w-full items-center gap-3 rounded-[12px] border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-4 text-left"><Plus className="h-5 w-5 text-[var(--oc-accent)]" /><span><strong className="block text-sm text-[var(--oc-text)]">Nouvelle installation</strong><small className="text-[13px] text-[var(--oc-muted)]">Créer un compte et commencer à zéro</small></span></button>
+        <div className="mt-3 rounded-[12px] border border-[var(--oc-border)] p-4"><div className="flex items-center gap-3"><Archive className="h-5 w-5 text-[var(--oc-muted)]" /><div><strong className="block text-sm text-[var(--oc-text)]">Restaurer une sauvegarde</strong><small className="text-[13px] text-[var(--oc-muted)]">Importer un fichier ZIP OpenCoach</small></div></div>
           <p className="mt-3 text-[13px] leading-snug text-[var(--oc-text-secondary)]">
             Le fichier <span className="font-semibold">opencoach-….zip</span> d'une autre installation : comptes, données et clés reviennent tels quels,
             même s'il vient d'une version plus ancienne. Tu te connectes ensuite avec ton identifiant et ton PIN habituels.
           </p>
-          <label className="mt-3 flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[var(--oc-border)] px-3 py-2 text-[14px] text-[var(--oc-text)] hover:border-[var(--oc-accent)]">
+          <label className="mt-3 flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-[10px] border border-dashed border-[var(--oc-border)] px-3 py-2 text-[14px] text-[var(--oc-text)] hover:border-[var(--oc-accent)]">
             <Archive className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
             <span className="min-w-0 truncate">{file ? file.name : 'Choisir le fichier ZIP'}</span>
             <input type="file" accept={BACKUP_FILE_ACCEPT} className="sr-only" onChange={event => { setFile(event.target.files?.[0] ?? null); setError(null) }} />
@@ -425,7 +425,7 @@ function FirstInstallChoice({ onCreate, onRestored }: { onCreate: () => void; on
           {encrypted && (
           <label className="mt-3 block text-[13px] font-semibold text-[var(--oc-text)]">
             Phrase secrète de la copie
-            <input type="password" autoComplete="off" value={passphrase} onChange={event => setPassphrase(event.target.value)} className="mt-1 w-full rounded-lg border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2 text-[16px] font-normal text-[var(--oc-text)] sm:text-[14px]" />
+            <input type="password" autoComplete="off" value={passphrase} onChange={event => setPassphrase(event.target.value)} className="mt-1 w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2 text-[16px] font-normal text-[var(--oc-text)] sm:text-[14px]" />
             <span className="mt-1 block font-normal text-[var(--oc-muted)]">Ce fichier .enc vient de la copie chiffrée du NAS : entre la phrase choisie dans Administration → Sauvegardes.</span>
           </label>
           )}

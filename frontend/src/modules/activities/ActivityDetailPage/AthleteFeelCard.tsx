@@ -40,7 +40,7 @@ export function AthleteFeelCard({ feel }: { feel: AthleteFeel | null | undefined
               key={item.level}
               title={item.name}
               aria-current={item.level === feel.level ? 'true' : undefined}
-              className={`flex flex-1 justify-center rounded-lg py-1.5 ${item.level === feel.level ? 'bg-[var(--oc-border)]' : 'opacity-30'}`}
+              className={`flex flex-1 justify-center rounded-[10px] py-1.5 ${item.level === feel.level ? 'bg-[var(--oc-border)]' : 'opacity-30'}`}
             >
               <item.Icon className={`h-5 w-5 ${item.color}`} aria-hidden="true" />
             </li>

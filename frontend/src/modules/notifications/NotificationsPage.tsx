@@ -141,7 +141,7 @@ export function NotificationsPage() {
 
   return (
     <main className="oc-app-shell min-h-screen">
-      <div className="mx-auto max-w-[1180px] px-3 py-4 sm:px-5 lg:py-5">
+      <div className="oc-page-shell">
         <PageHeader eyebrow="Profil" title="Notifications" />
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5">

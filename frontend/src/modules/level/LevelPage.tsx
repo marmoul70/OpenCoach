@@ -14,14 +14,14 @@ import { RegularityCard } from '../widgets/RegularityCard'
 
 export function LevelPage({ onOpenHealth }: { onOpenHealth: () => void }) {
   return (
-    <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+    <main className="oc-page-shell">
       <div className="space-y-3 lg:space-y-5">
-        <header className="mb-3 lg:mb-1">
-          <p className="text-[15px] font-medium text-[var(--oc-muted)]">Course à pied</p>
-          <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+        <header className="pb-1">
+          <p className="oc-page-eyebrow">Course à pied</p>
+          <h1 className="oc-page-title">
             Progression
           </h1>
-          <p className="mt-2 max-w-[640px] text-[15px] text-[var(--oc-text-secondary)]">
+          <p className="oc-page-description">
             Ce que tu sais faire en course et ce qui progresse, semaine après semaine.
           </p>
         </header>

@@ -98,8 +98,6 @@ export function DeviceRow({
                 text-[13px]
                 font-semibold
                 text-[var(--oc-accent)]
-               
-               
               "
             >
               <span
@@ -153,11 +151,9 @@ export function DeviceRow({
             rounded-[8px]
             text-[var(--oc-muted-soft)]
             transition
-            hover:bg-red-50
-            hover:text-red-500
+            hover:bg-[var(--oc-danger-soft)]
+            hover:text-[var(--oc-danger)]
             dark:text-[var(--oc-text-secondary)]
-            dark:hover:bg-red-500/[0.08]
-            dark:hover:text-red-400
           "
         >
           <Trash2

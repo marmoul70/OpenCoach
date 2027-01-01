@@ -131,7 +131,7 @@ export function TrainingWeek() {
   const absences = !isPastWeek && <AbsencesCard onChanged={plan.changed} />
 
   return (
-    <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-16 lg:pt-8">
+    <main className="oc-page-shell">
       {wide ? (
         <>
           {header}
@@ -165,7 +165,7 @@ export function TrainingWeek() {
       ) : (
         <div className="mx-auto max-w-[680px] space-y-3">
           {showRoad || showSeason
-            ? <h1 className="text-[28px] font-extrabold leading-[1.1] tracking-[-0.035em] text-[var(--oc-text)]">{showSeason ? 'Ta saison' : 'Ta préparation'}</h1>
+            ? <h1 className="oc-page-title">{showSeason ? 'Ta saison' : 'Ta préparation'}</h1>
             : header}
           {(road || plan.trajectory) && <ViewSwitch view={view} onChange={setView} road={road !== null} season={plan.trajectory !== null} />}
           {showSeason ? <SeasonPlan trajectory={plan.trajectory} onSelectWeek={selectWeek} /> : showRoad ? <RaceRoadList road={road} selected={weekStart} onSelectWeek={selectWeek} /> : (

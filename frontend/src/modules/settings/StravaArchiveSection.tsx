@@ -12,6 +12,7 @@ import { FileArchive, Square, Upload } from 'lucide-react'
 
 import { DetailRow } from '../../components/ui/DetailPanel'
 import { useStravaArchiveImport } from './StravaArchiveSection/useStravaArchiveImport'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
 const SECONDARY = 'inline-flex items-center justify-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
@@ -59,7 +60,7 @@ export function StravaArchiveSection() {
           <Upload className="h-3.5 w-3.5" aria-hidden="true" />
           {state.reading ? 'Lecture des fichiers…' : 'Choisir des fichiers ZIP ou FIT'}
         </button>
-        {state.error && <p className="text-[13px] text-[var(--oc-danger)]">{state.error}</p>}
+        {state.error && <ErrorText>{state.error}</ErrorText>}
       </div>
 
       {state.activities && total > 0 && (

@@ -15,6 +15,7 @@ import { Purchases } from './Purchases'
 import { RaceFees, ShoeCost } from './SideCards'
 import { YearHero } from './YearHero'
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonList } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 export function BudgetPage() {
   const { budget, error } = useBudget()
@@ -27,9 +28,9 @@ export function BudgetPage() {
   const shoes = budget ? shoesPerKm(budget) : []
 
   return (
-    <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+    <main className="oc-page-shell">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Budget</h1>
+        <h1 className="oc-page-title">Budget</h1>
         <button
           type="button"
           aria-label="Ajouter"
@@ -41,7 +42,7 @@ export function BudgetPage() {
         </button>
       </div>
 
-      <div className="mt-4 space-y-3.5 lg:mt-5 lg:space-y-[18px]">
+      <div className="mt-4 space-y-3 lg:mt-5 lg:space-y-5">
         {!budget && !error && (
           <SkeletonBlocks label="Chargement du budget">
             <SkeletonHero block="h-28" />
@@ -49,17 +50,17 @@ export function BudgetPage() {
             <SkeletonList rows={4} />
           </SkeletonBlocks>
         )}
-        {!budget && error && <p role="alert" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-[14px] text-[var(--oc-text-secondary)]">{error}</p>}
+        {!budget && error && <ErrorText boxed>{error}</ErrorText>}
         {budget && (
           <>
             <ExpiringProducts />
-            <div className="grid gap-3.5 lg:grid-cols-[1.6fr_1fr] lg:gap-[18px]">
+            <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-5">
               <YearHero budget={budget} rows={rows} year={year} years={years} today={today} onYear={setYear} />
               <CategoryShare budget={budget} year={year} />
             </div>
-            <div className="grid items-start gap-3.5 lg:grid-cols-[1.6fr_1fr] lg:gap-[18px]">
+            <div className="grid items-start gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-5">
               <Purchases budget={budget} rows={rows} year={year} />
-              <div className="space-y-3.5 lg:space-y-[18px]">
+              <div className="space-y-3 lg:space-y-5">
                 <RaceFees races={races} />
                 <ShoeCost shoes={shoes} />
               </div>

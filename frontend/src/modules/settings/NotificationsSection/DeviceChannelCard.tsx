@@ -42,7 +42,6 @@ export function DeviceChannelCard({
         border
         border-[var(--oc-border)]
         bg-[var(--oc-surface)]
-       
         dark:bg-[var(--oc-surface)]
       "
     >
@@ -96,8 +95,6 @@ export function DeviceChannelCard({
                 rounded-[11px]
                 bg-[var(--oc-accent-soft)]
                 text-[var(--oc-accent)]
-               
-               
               "
             >
               <Smartphone
@@ -123,7 +120,6 @@ export function DeviceChannelCard({
                     font-bold
                     tracking-[-0.02em]
                     text-[var(--oc-text)]
-                   
                   "
                 >
                   Cet appareil
@@ -164,16 +160,15 @@ export function DeviceChannelCard({
                 gap-1.5
                 rounded-[8px]
                 border
-                border-red-500/20
+                border-[var(--oc-danger)]/30
                 px-2.5
                 text-[13px]
                 font-semibold
-                text-red-500
+                text-[var(--oc-danger)]
                 transition
-                hover:border-red-500/35
-                hover:bg-red-50
+                hover:border-[var(--oc-danger)]/30
+                hover:bg-[var(--oc-danger-soft)]
                 disabled:opacity-40
-                dark:hover:bg-red-500/[0.06]
               "
             >
               <BellOff
@@ -202,7 +197,7 @@ export function DeviceChannelCard({
                 shrink-0
                 items-center
                 gap-1.5
-                rounded-[8px]
+                rounded-full
                 bg-[var(--oc-accent-solid)]
                 px-3
                 text-[13px]
@@ -237,7 +232,6 @@ export function DeviceChannelCard({
           grid-cols-1
           border-t
           border-[var(--oc-border)]
-         
         "
       >
         <SummaryMetric

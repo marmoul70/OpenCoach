@@ -6,7 +6,7 @@
 
 import '../TrainingDetailsV3.css'
 
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
@@ -49,9 +49,10 @@ import { SessionShoeCard } from '../SessionShoe/SessionShoeCard'
 import { SessionGearCard } from '../SessionGear/SessionGearCard'
 import { useSessionPage } from './useSessionPage'
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonList } from '../../../components/feedback/Skeletons'
+import { BackLink } from '../../../components/ui/BackLink'
+import { ROUND_TOOL } from '../../../components/ui/roundTool'
 
 
-const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
 
 const OUTDOOR_RUNS = new Set(['Run', 'TrailRun', 'Trail', 'Course extérieure'])
 
@@ -66,20 +67,17 @@ export function SessionPage({ sessionId }: { sessionId: string }) {
   }, [])
 
   return (
-    <main className={SHELL}>
+    <main className="oc-page-shell">
       <nav className="mb-4 flex items-center justify-between gap-2" aria-label="Navigation entre les séances">
-        <button
-          type="button"
+        <BackLink
           onClick={() => {
             // Le plan s'ouvre sur la semaine de cette séance.
             if (session) goToDate(session.date)
             openSessionPage(null)
           }}
-          className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-[14px] font-semibold text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-muted)] hover:text-[var(--oc-text)]"
         >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Plan
-        </button>
+        </BackLink>
         <div className="flex gap-2">
           <NeighbourButton session={page.previous} label="Séance précédente" icon={<ChevronLeft className="h-4 w-4" aria-hidden="true" />} />
           <NeighbourButton session={page.next} label="Séance suivante" icon={<ChevronRight className="h-4 w-4" aria-hidden="true" />} />
@@ -399,7 +397,7 @@ function NeighbourButton({ session, label, icon }: { session: TrainingSession | 
       onClick={() => session && openSessionPage(session.id)}
       title={session ? `${label} : ${session.title}` : undefined}
       aria-label={label}
-      className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2 text-[var(--oc-text)] hover:border-[var(--oc-border-strong)] disabled:opacity-30"
+      className={ROUND_TOOL}
     >
       {icon}
     </button>

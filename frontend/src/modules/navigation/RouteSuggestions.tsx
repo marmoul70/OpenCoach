@@ -3,7 +3,7 @@
  * ou choisis), recherche suivie en direct, puis ouverture dans l'éditeur.
  */
 
-import { ArrowLeft, ChevronRight, House, MapPin } from 'lucide-react'
+import { ChevronRight, House, MapPin } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 
 import { CardWatermark } from '../../components/ui/CardWatermark'
@@ -28,6 +28,7 @@ import {
 import { RouteThumbnail } from './RouteThumbnail'
 import { StartPicker } from './StartPicker'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { BackLink } from '../../components/ui/BackLink'
 
 
 const FORM_KEY = 'opencoach.navigation.suggest'
@@ -185,9 +186,7 @@ export function RouteSuggestions({ onBack, onChoose }: { onBack: () => void, onC
 
   return (
     <>
-      <button type="button" onClick={onBack} className="oc-tap inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--oc-text)]">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />Mes parcours
-      </button>
+      <BackLink onClick={onBack}>Mes parcours</BackLink>
       <PageHeader eyebrow="Navigation" title="Proposer une boucle" description="Donne un départ : le coach cherche des boucles à la bonne distance et au bon dénivelé." />
 
       <form onSubmit={event => void submit(event)} className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">

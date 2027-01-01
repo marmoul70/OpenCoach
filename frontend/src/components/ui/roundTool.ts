@@ -1,0 +1,2 @@
+/** Petit bouton rond à bordure des barres d'outils d'une page (partager, comparer, précédent, suivant). */
+export const ROUND_TOOL = 'oc-tap inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] enabled:active:scale-[0.96] disabled:opacity-30 sm:h-10 sm:w-10'

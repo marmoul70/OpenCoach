@@ -12,6 +12,7 @@ import { fetchSessionPreferences, saveSessionPreference, type SessionPreference,
 import { fetchExerciseCatalog, fetchStrengthEquipment, type ExerciseCatalog } from './exerciseCatalogApi'
 import { ExerciseSheet } from './ExerciseSheet'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 interface PeekData {
   catalog: ExerciseCatalog
@@ -98,7 +99,7 @@ function ExercisePeekPanel({ name, onOpen, onClose }: { name: string, onOpen: (n
 
   return (
     <PagePanel eyebrow="Exercice" title={name} onClose={onClose}>
-      {error ? <p role="alert" className="text-[14px] font-semibold text-[var(--oc-danger)]">{error}</p>
+      {error ? <ErrorText>{error}</ErrorText>
         : !data ? <LoadingLines />
           : !exercise ? <p className="text-[14px] text-[var(--oc-muted)]">Pas de fiche pour cet exercice.</p>
             : <ExerciseSheet exercise={exercise} byName={byName} labels={data.catalog.labels} owned={data.owned} preferences={data.preferences} onPreference={changePreference} onOpen={onOpen} />}

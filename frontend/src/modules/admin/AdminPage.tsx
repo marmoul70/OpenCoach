@@ -116,7 +116,7 @@ export function AdminPage() {
 
   return (
     <main className="oc-app-shell min-h-screen">
-      <div className="mx-auto max-w-[1380px] px-3 py-4 sm:px-5 lg:px-5 lg:py-[18px]">
+      <div className="oc-page-shell">
         <PageHeader {...HEADING} />
 
         {isAdmin === null ? <SkeletonList rows={5} /> : (

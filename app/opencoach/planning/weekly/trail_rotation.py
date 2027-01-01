@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 from opencoach.planning.weekly.variety_rotation import SV1_MAX_MINUTES, SV1_MIN_MINUTES
+from opencoach.planning.weekly.week_number import continuous_week_number
 from opencoach.planning.weekly.training_envelope import TrainingPhase
 from opencoach.planning.stimulus.training import (
     StimulusLoadCategory,
@@ -68,7 +69,7 @@ def running_stimulus(phase: TrainingPhase, week_start: date) -> TrainingStimulus
     cycle = _RUNNING_CYCLE.get(phase)
     if cycle is None:
         return TrainingStimulus.THRESHOLD
-    return cycle[week_start.isocalendar().week % len(cycle)]
+    return cycle[continuous_week_number(week_start) % len(cycle)]
 
 
 # Séances en courant, sur terrain roulant.
@@ -100,7 +101,7 @@ def is_trail_race(
 def _hill_week(week_start: date) -> bool:
     """Une semaine sur deux, calée sur le calendrier."""
 
-    return week_start.isocalendar().week % 2 == 0
+    return continuous_week_number(week_start) % 2 == 0
 
 
 def _quality_stimuli(

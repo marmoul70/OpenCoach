@@ -4,6 +4,6 @@
 2027-01-18 foundation  205′ | Ma Endurance facile 60′ · Je Endurance facile 60′ · Sa Renforcement membres inférieurs 25′ · Di Endurance facile 60′
 2027-01-25 foundation  205′ | Ma Endurance facile 60′ · Je Endurance facile 60′ · Sa Renforcement membres inférieurs 25′ · Di Endurance facile 60′
 2027-02-01 base      160′ | Ma Endurance facile 50′ · Je Endurance facile 45′ · Sa Renforcement membres inférieurs 20′ · Di Endurance facile 45′
-2027-02-08 base      240′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 60′
-2027-02-15 base      250′ | Ma Endurance active (seuil 1) 55′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 60′
-2027-02-22 base      245′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 65′
+2027-02-08 base      250′ | Ma Endurance active (seuil 1) 55′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 60′
+2027-02-15 base      245′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 65′
+2027-02-22 base      260′ | Ma Endurance active (seuil 1) 55′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 70′

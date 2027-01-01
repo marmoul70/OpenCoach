@@ -44,14 +44,6 @@ import {
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonList, SkeletonTiles } from '../../components/feedback/Skeletons'
 
 
-const SHELL = `
-  mx-auto w-full max-w-[1180px]
-  px-4 pb-28 pt-4
-  sm:px-6
-  lg:px-10 lg:pb-16 lg:pt-8
-`
-
-
 function byDate(
   direction: 1 | -1,
 ) {
@@ -110,7 +102,7 @@ export function RacePage() {
 
   if (selectedRaceId) {
     return (
-      <main className={SHELL}>
+      <main className="oc-page-shell">
         {loading && (
           <SkeletonBlocks label="Chargement de la course">
             <SkeletonHero block="h-24" />
@@ -134,16 +126,16 @@ export function RacePage() {
   }
 
   return (
-    <main className={SHELL}>
-      <header className="mb-4 flex items-center justify-between gap-4 lg:mb-6">
-        <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+    <main className="oc-page-shell">
+      <header className="mb-4 flex items-center justify-between gap-3 lg:mb-5">
+        <h1 className="oc-page-title">
           Courses
         </h1>
         <button
           type="button"
           onClick={() => setIsAddModalOpen(true)}
           aria-label="Ajouter une course"
-          className="oc-tap inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] pl-2.5 pr-3.5 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]"
+          className="inline-flex h-11 items-center gap-1.5 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] pl-2.5 pr-3.5 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]"
         >
           <Plus className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
           Ajouter

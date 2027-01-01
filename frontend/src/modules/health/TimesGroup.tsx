@@ -12,7 +12,7 @@ import { segmentClass, segmentRailFill } from '../../components/ui/segmented'
  * prédictions de la montre) réunies, une à la fois, pour raccourcir la page Forme.
  */
 const TIMES_VIEWS = [
-  { key: 'best', label: 'Meilleurs temps' },
+  { key: 'best', label: 'Meilleurs' },
   { key: 'records', label: 'Records' },
   { key: 'predictions', label: 'Prédits' },
 ] as const

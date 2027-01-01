@@ -21,6 +21,7 @@ _FAMILIES = {
     S.VO2MAX: (
         catalogue._VO2MAX_BASE_VARIANTS
         + catalogue._VO2MAX_DEVELOPMENT_VARIANTS
+        + catalogue._VO2MAX_SPECIFIC_VARIANTS
     ),
     S.AEROBIC_ENDURANCE: catalogue._SV1_VARIANTS,
     S.UPHILL_THRESHOLD: (

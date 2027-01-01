@@ -151,7 +151,7 @@ export function ProductsSection({ needs = new Map() }: { needs?: Map<string, num
       )}
 
       {items !== null && items.length === 0 && (
-        <p className="mt-4 rounded-[14px] bg-[var(--oc-surface-muted)] px-4 py-3 text-[14px] text-[var(--oc-text-secondary)]">
+        <p className="mt-3 rounded-[14px] border border-dashed border-[var(--oc-border-strong)] px-6 py-8 text-center text-[14px] text-[var(--oc-muted)]">
           Aucun produit. Scanne ton gel, ta compote ou ta poudre, ou recopie l’étiquette.
         </p>
       )}

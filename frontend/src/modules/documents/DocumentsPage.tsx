@@ -24,7 +24,7 @@ export function DocumentsPage() {
   useEffect(reload, [reload])
 
   return (
-    <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+    <main className="oc-page-shell">
       <PageHeader eyebrow="Ton profil" title="Mes documents" description="Tout ce qu’une inscription demande, prêt à copier." />
       <p className="mb-4 flex items-start gap-2 text-[13px] leading-[1.5] text-[var(--oc-muted)]">
         <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />

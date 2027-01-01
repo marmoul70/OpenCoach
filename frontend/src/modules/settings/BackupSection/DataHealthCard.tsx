@@ -167,7 +167,7 @@ export function DataHealthCard({
               shrink-0
               items-center
               gap-1.5
-              rounded-[8px]
+              rounded-full
               bg-[var(--oc-accent-solid)]
               px-3
               text-[13px]

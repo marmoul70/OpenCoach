@@ -4,7 +4,7 @@
  * résultat (terminée, DNF, DNS) ; courue : bilan et résultat.
  */
 
-import { ArrowLeft, BellRing, ClipboardCheck, FileText, Flag, Pencil, Trash2, Wallet } from 'lucide-react'
+import { BellRing, ClipboardCheck, FileText, Flag, Pencil, Trash2, Wallet } from 'lucide-react'
 import { useState } from 'react'
 
 import { ActionMenu } from '../../components/ui/ActionMenu'
@@ -34,6 +34,7 @@ import { useRaces } from './raceStore'
 import type { Race } from './types'
 import { AskCoachIa } from '../coachIa/AskCoachIa'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { BackLink } from '../../components/ui/BackLink'
 
 
 const COURSE_ANCHOR = 'parcours-course'
@@ -102,10 +103,7 @@ export function RaceDetails({ race, onClose }: { race: Race, onClose: () => void
   return (
     <>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <button type="button" onClick={onClose} className="-ml-2 inline-flex h-11 items-center gap-2 rounded-full px-2 text-[15px] font-semibold text-[var(--oc-text)] transition hover:bg-[var(--oc-surface-muted)]">
-          <ArrowLeft className="h-[19px] w-[19px]" aria-hidden="true" />
-          Courses
-        </button>
+        <BackLink onClick={onClose}>Courses</BackLink>
         <div className="flex items-center gap-2">
           {ahead && (
             <button type="button" onClick={() => setSheetOpen(true)} aria-label="Fiche de course" className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-4 text-[14px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-accent)]">

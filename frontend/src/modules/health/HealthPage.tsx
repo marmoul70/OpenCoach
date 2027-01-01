@@ -203,20 +203,15 @@ export function HealthPage({
 
   return (
     <main
-      className="
-        mx-auto w-full max-w-[1180px]
-        px-4 pb-28 pt-6
-        sm:px-6
-        lg:px-10 lg:pb-16 lg:pt-10
-      "
+      className="oc-page-shell"
     >
       <div className="space-y-6">
         <header className="flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[15px] font-medium text-[var(--oc-muted)]">
+            <p className="oc-page-eyebrow">
               Récupération et condition
             </p>
-            <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+            <h1 className="oc-page-title">
               Ta forme
             </h1>
           </div>
@@ -359,8 +354,8 @@ export function HealthPage({
                     <div>
                       <p className="text-sm text-[var(--oc-text-secondary)]">{section.description}</p>
                       <div className="mt-2 flex flex-wrap gap-2 text-[13px] text-[var(--oc-muted)]">
-                        <span className="rounded-lg bg-[var(--oc-surface-muted)] px-2.5 py-1">{windowSize} derniers jours</span>
-                        <span className="rounded-lg bg-[var(--oc-surface-muted)] px-2.5 py-1">{selectedWindow.recorded_days}/{selectedWindow.days} jours couverts</span>
+                        <span className="rounded-full bg-[var(--oc-surface-muted)] px-2.5 py-1">{windowSize} derniers jours</span>
+                        <span className="rounded-full bg-[var(--oc-surface-muted)] px-2.5 py-1">{selectedWindow.recorded_days}/{selectedWindow.days} jours couverts</span>
                       </div>
                     </div>
 
@@ -564,7 +559,7 @@ function MetricTile({
   const value = metric?.current
   const out = isOutOfRange(tone)
   return (
-    <article className={`min-w-0 rounded-lg p-3 transition-colors hover:border-[var(--oc-border-strong)] ${out ? OUT_TILE : 'border border-[var(--oc-border)] bg-[var(--oc-page)]/70'}`}>
+    <article className={`min-w-0 rounded-[10px] p-3 transition-colors hover:border-[var(--oc-border-strong)] ${out ? OUT_TILE : 'border border-[var(--oc-border)] bg-[var(--oc-page)]/70'}`}>
       <div className="flex items-start justify-between gap-3">
         <p className="oc-type-body font-semibold leading-snug text-[var(--oc-text-secondary)]">
           {label}

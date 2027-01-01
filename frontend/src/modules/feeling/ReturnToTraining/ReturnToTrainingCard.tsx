@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react'
 
-import { Check, CircleAlert, Lock, Stethoscope } from 'lucide-react'
+import { Check, Lock, Stethoscope } from 'lucide-react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
 
@@ -22,6 +22,7 @@ import {
   type ReturnPlan,
   type ReturnStep,
 } from './returnToTrainingApi'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2.5 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -101,10 +102,7 @@ export function ReturnToTrainingCard() {
       </div>
 
       {error && (
-        <p role="alert" className="flex items-start gap-2 rounded-[10px] bg-[var(--oc-danger-soft)] px-3 py-2 text-[13px] text-[var(--oc-danger)]">
-          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-          {error}
-        </p>
+        <ErrorText boxed>{error}</ErrorText>
       )}
 
       {plan?.status === 'stopped' && (

@@ -38,7 +38,7 @@ export function SessionToday({ state, today, onKeep, onChange }: {
           <p className="break-words text-[17px] font-bold leading-snug tracking-[-0.02em] text-[var(--oc-text)]">{title}</p>
         </div>
       </div>
-      <p className={`mt-3 rounded-[12px] px-3 py-2.5 text-[14px] font-semibold ${awaiting ? 'bg-amber-400/15 text-[var(--oc-warning)]' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>
+      <p className={`mt-3 rounded-[12px] px-3 py-2.5 text-[14px] font-semibold ${awaiting ? 'bg-[var(--oc-warning-soft)] text-[var(--oc-warning)]' : 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]'}`}>
         {note}
       </p>
       {/* Changer la séance passe par le panneau du ressenti : il faut l'avoir noté. */}

@@ -662,6 +662,366 @@
     "title": "Activity",
     "type": "object"
    },
+   "ActivityDetailAnswer": {
+    "properties": {
+     "athlete_feel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AthleteFeelAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "average_cadence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Cadence"
+     },
+     "average_heart_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Heart Rate"
+     },
+     "average_power_w": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Power W"
+     },
+     "average_speed_mps": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Speed Mps"
+     },
+     "average_stride_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Stride M"
+     },
+     "best_efforts": {
+      "$ref": "#/components/schemas/BestEffortsAnswer"
+     },
+     "calories": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Calories"
+     },
+     "climbs": {
+      "items": {
+       "$ref": "#/components/schemas/ClimbAnswer"
+      },
+      "title": "Climbs",
+      "type": "array"
+     },
+     "coach_analysis": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CoachAnalysisAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "coros_detail": {
+      "title": "Coros Detail"
+     },
+     "coros_record": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Coros Record"
+     },
+     "detail": {
+      "$ref": "#/components/schemas/StreamsViewAnswer"
+     },
+     "device_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Device Name"
+     },
+     "distance_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance M"
+     },
+     "elapsed_time_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elapsed Time Seconds"
+     },
+     "elevation_gain_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elevation Gain M"
+     },
+     "elevation_loss_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elevation Loss M"
+     },
+     "equipment": {
+      "$ref": "#/components/schemas/ActivityEquipmentAnswer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "max_heart_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Heart Rate"
+     },
+     "moving_time_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Moving Time Seconds"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "navigation": {
+      "$ref": "#/components/schemas/NavigationAnswer"
+     },
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     },
+     "provider_activity_id": {
+      "title": "Provider Activity Id",
+      "type": "string"
+     },
+     "race": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LinkedRaceAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "sport_type": {
+      "title": "Sport Type",
+      "type": "string"
+     },
+     "start_at": {
+      "title": "Start At",
+      "type": "string"
+     },
+     "start_at_local": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start At Local"
+     },
+     "training_load": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Training Load"
+     },
+     "training_session": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LinkedSessionAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "provider",
+     "provider_activity_id",
+     "name",
+     "sport_type",
+     "start_at",
+     "start_at_local",
+     "distance_m",
+     "elapsed_time_seconds",
+     "moving_time_seconds",
+     "elevation_gain_m",
+     "elevation_loss_m",
+     "average_heart_rate",
+     "max_heart_rate",
+     "average_speed_mps",
+     "average_power_w",
+     "average_cadence",
+     "average_stride_m",
+     "calories",
+     "training_load",
+     "coros_detail",
+     "coros_record",
+     "device_name",
+     "detail",
+     "training_session",
+     "race",
+     "coach_analysis",
+     "climbs",
+     "best_efforts",
+     "athlete_feel",
+     "navigation",
+     "equipment"
+    ],
+    "title": "ActivityDetailAnswer",
+    "type": "object"
+   },
+   "ActivityEquipmentAnswer": {
+    "properties": {
+     "shoe": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ActivityShoeAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "shoe_editable": {
+      "title": "Shoe Editable",
+      "type": "boolean"
+     },
+     "shoe_options": {
+      "items": {
+       "$ref": "#/components/schemas/ActivityShoeAnswer"
+      },
+      "title": "Shoe Options",
+      "type": "array"
+     },
+     "watch": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Watch"
+     }
+    },
+    "required": [
+     "shoe",
+     "shoe_options",
+     "shoe_editable",
+     "watch"
+    ],
+    "title": "ActivityEquipmentAnswer",
+    "type": "object"
+   },
+   "ActivityNameAnswer": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "ActivityNameAnswer",
+    "type": "object"
+   },
    "ActivityNameUpdate": {
     "properties": {
      "name": {
@@ -673,6 +1033,101 @@
      "name"
     ],
     "title": "ActivityNameUpdate",
+    "type": "object"
+   },
+   "ActivityPassagesAnswer": {
+    "properties": {
+     "route": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PassageRankingAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "segments": {
+      "items": {
+       "$ref": "#/components/schemas/SegmentPassagesAnswer"
+      },
+      "title": "Segments",
+      "type": "array"
+     }
+    },
+    "required": [
+     "segments",
+     "route"
+    ],
+    "title": "ActivityPassagesAnswer",
+    "type": "object"
+   },
+   "ActivityRecordsAnswer": {
+    "properties": {
+     "records": {
+      "items": {
+       "$ref": "#/components/schemas/RecordAnswer"
+      },
+      "title": "Records",
+      "type": "array"
+     }
+    },
+    "required": [
+     "records"
+    ],
+    "title": "ActivityRecordsAnswer",
+    "type": "object"
+   },
+   "ActivityShoeAnswer": {
+    "properties": {
+     "active": {
+      "title": "Active",
+      "type": "boolean"
+     },
+     "brand": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "model",
+     "brand",
+     "category",
+     "distance_km",
+     "active"
+    ],
+    "title": "ActivityShoeAnswer",
     "type": "object"
    },
    "ActivityShoeUpdate": {
@@ -692,6 +1147,19 @@
     "title": "ActivityShoeUpdate",
     "type": "object"
    },
+   "ActivitySportAnswer": {
+    "properties": {
+     "sport_type": {
+      "title": "Sport Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "sport_type"
+    ],
+    "title": "ActivitySportAnswer",
+    "type": "object"
+   },
    "ActivitySportUpdate": {
     "properties": {
      "sport_type": {
@@ -703,6 +1171,158 @@
      "sport_type"
     ],
     "title": "ActivitySportUpdate",
+    "type": "object"
+   },
+   "ActivityWeatherAnswer": {
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "location": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location"
+     },
+     "weather": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ActivityWeatherItem"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "available",
+     "location",
+     "weather"
+    ],
+    "title": "ActivityWeatherAnswer",
+    "type": "object"
+   },
+   "ActivityWeatherItem": {
+    "properties": {
+     "apparent_temperature_c": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Apparent Temperature C"
+     },
+     "humidity_percent": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Humidity Percent"
+     },
+     "precipitation_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Precipitation Mm"
+     },
+     "temperature_c": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Temperature C"
+     },
+     "temperature_max_c": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Temperature Max C"
+     },
+     "temperature_min_c": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Temperature Min C"
+     },
+     "weather_code": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weather Code"
+     },
+     "wind_direction_deg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wind Direction Deg"
+     },
+     "wind_speed_kmh": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wind Speed Kmh"
+     }
+    },
+    "required": [
+     "temperature_c",
+     "temperature_min_c",
+     "temperature_max_c",
+     "apparent_temperature_c",
+     "humidity_percent",
+     "precipitation_mm",
+     "wind_speed_kmh",
+     "wind_direction_deg",
+     "weather_code"
+    ],
+    "title": "ActivityWeatherItem",
     "type": "object"
    },
    "AdaptationProposalResponse": {
@@ -749,6 +1369,30 @@
      "adaptation_authorized"
     ],
     "title": "AdaptationProposalResponse",
+    "type": "object"
+   },
+   "AddedStrength": {
+    "description": "Séance ajoutée au Plan.",
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "date",
+     "minutes"
+    ],
+    "title": "AddedStrength",
     "type": "object"
    },
    "AdminAccountResponse": {
@@ -972,6 +1616,22 @@
      "invitations"
     ],
     "title": "AdminInvitations",
+    "type": "object"
+   },
+   "AlternativesAnswer": {
+    "properties": {
+     "alternatives": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Alternatives",
+      "type": "array"
+     }
+    },
+    "required": [
+     "alternatives"
+    ],
+    "title": "AlternativesAnswer",
     "type": "object"
    },
    "AlternativesPayload": {
@@ -1241,6 +1901,41 @@
      }
     },
     "title": "AthleteEquipmentSchema",
+    "type": "object"
+   },
+   "AthleteFeelAnswer": {
+    "properties": {
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Level"
+     },
+     "raw": {
+      "title": "Raw",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source",
+     "level",
+     "label",
+     "raw"
+    ],
+    "title": "AthleteFeelAnswer",
     "type": "object"
    },
    "AthleteIdentity": {
@@ -2314,6 +3009,30 @@
     "title": "BarcodeRemember",
     "type": "object"
    },
+   "BestEffortsAnswer": {
+    "properties": {
+     "distances": {
+      "items": {
+       "$ref": "#/components/schemas/DistanceEffortAnswer"
+      },
+      "title": "Distances",
+      "type": "array"
+     },
+     "power": {
+      "items": {
+       "$ref": "#/components/schemas/PowerEffortAnswer"
+      },
+      "title": "Power",
+      "type": "array"
+     }
+    },
+    "required": [
+     "distances",
+     "power"
+    ],
+    "title": "BestEffortsAnswer",
+    "type": "object"
+   },
    "BestEffortsResponse": {
     "properties": {
      "efforts": {
@@ -2585,6 +3304,83 @@
     "title": "BodySide",
     "type": "string"
    },
+   "BreathingAnswer": {
+    "properties": {
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/BreathingItem"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "running_tips": {
+      "items": {
+       "$ref": "#/components/schemas/RunningTipItem"
+      },
+      "title": "Running Tips",
+      "type": "array"
+     }
+    },
+    "required": [
+     "exercises",
+     "running_tips"
+    ],
+    "title": "BreathingAnswer",
+    "type": "object"
+   },
+   "BreathingItem": {
+    "properties": {
+     "exhale": {
+      "title": "Exhale",
+      "type": "integer"
+     },
+     "focus": {
+      "title": "Focus",
+      "type": "string"
+     },
+     "hold": {
+      "title": "Hold",
+      "type": "integer"
+     },
+     "hold_after": {
+      "title": "Hold After",
+      "type": "integer"
+     },
+     "how": {
+      "title": "How",
+      "type": "string"
+     },
+     "inhale": {
+      "title": "Inhale",
+      "type": "integer"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "focus",
+     "how",
+     "inhale",
+     "hold",
+     "exhale",
+     "hold_after",
+     "minutes"
+    ],
+    "title": "BreathingItem",
+    "type": "object"
+   },
    "BrowserProblem": {
     "additionalProperties": false,
     "description": "Erreur survenue dans l'interface.",
@@ -2624,6 +3420,201 @@
      "message"
     ],
     "title": "BrowserProblem",
+    "type": "object"
+   },
+   "CatalogExerciseItem": {
+    "properties": {
+     "aliases": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Aliases",
+      "type": "array"
+     },
+     "avoid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avoid"
+     },
+     "breath": {
+      "title": "Breath",
+      "type": "string"
+     },
+     "dose": {
+      "title": "Dose",
+      "type": "string"
+     },
+     "easier": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Easier"
+     },
+     "equipment": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Equipment",
+      "type": "array"
+     },
+     "harder": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Harder"
+     },
+     "how": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "How"
+     },
+     "impact": {
+      "title": "Impact",
+      "type": "boolean"
+     },
+     "joints": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Joints",
+      "type": "array"
+     },
+     "level": {
+      "title": "Level",
+      "type": "integer"
+     },
+     "muscles": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Muscles",
+      "type": "object"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "pattern": {
+      "title": "Pattern",
+      "type": "string"
+     },
+     "primary": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Primary",
+      "type": "array"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+     },
+     "unilateral": {
+      "title": "Unilateral",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "name",
+     "pattern",
+     "muscles",
+     "primary",
+     "level",
+     "equipment",
+     "unilateral",
+     "impact",
+     "joints",
+     "easier",
+     "harder",
+     "dose",
+     "tags",
+     "how",
+     "avoid",
+     "breath",
+     "aliases"
+    ],
+    "title": "CatalogExerciseItem",
+    "type": "object"
+   },
+   "CatalogLabels": {
+    "properties": {
+     "equipment": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Equipment",
+      "type": "object"
+     },
+     "joints": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Joints",
+      "type": "object"
+     },
+     "levels": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Levels",
+      "type": "object"
+     },
+     "muscles": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Muscles",
+      "type": "object"
+     },
+     "patterns": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Patterns",
+      "type": "object"
+     },
+     "tags": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Tags",
+      "type": "object"
+     }
+    },
+    "required": [
+     "patterns",
+     "muscles",
+     "equipment",
+     "joints",
+     "tags",
+     "levels"
+    ],
+    "title": "CatalogLabels",
     "type": "object"
    },
    "CertificateInfo": {
@@ -2864,6 +3855,127 @@
     "title": "ChangeSessionAnswer",
     "type": "object"
    },
+   "ChartPointAnswer": {
+    "properties": {
+     "adjusted_pace_seconds_per_km": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adjusted Pace Seconds Per Km"
+     },
+     "altitude_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Altitude M"
+     },
+     "cadence": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cadence"
+     },
+     "distance_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance M"
+     },
+     "heart_rate": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heart Rate"
+     },
+     "latitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latitude"
+     },
+     "longitude": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Longitude"
+     },
+     "pace_seconds_per_km": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pace Seconds Per Km"
+     },
+     "power": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Power"
+     },
+     "time_seconds": {
+      "title": "Time Seconds",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "time_seconds",
+     "distance_m",
+     "altitude_m",
+     "latitude",
+     "longitude",
+     "heart_rate",
+     "pace_seconds_per_km",
+     "adjusted_pace_seconds_per_km",
+     "cadence",
+     "power"
+    ],
+    "title": "ChartPointAnswer",
+    "type": "object"
+   },
    "ChatPayload": {
     "properties": {
      "conversation_id": {
@@ -2945,6 +4057,97 @@
      "applied"
     ],
     "title": "Chrono",
+    "type": "object"
+   },
+   "ClimbAnswer": {
+    "properties": {
+     "adjusted_pace_seconds_per_km": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Adjusted Pace Seconds Per Km"
+     },
+     "average_heart_rate": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Heart Rate"
+     },
+     "distance_m": {
+      "title": "Distance M",
+      "type": "integer"
+     },
+     "duration_seconds": {
+      "title": "Duration Seconds",
+      "type": "integer"
+     },
+     "elevation_m": {
+      "title": "Elevation M",
+      "type": "integer"
+     },
+     "end_distance_m": {
+      "title": "End Distance M",
+      "type": "integer"
+     },
+     "grade_percent": {
+      "title": "Grade Percent",
+      "type": "number"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "pace_seconds_per_km": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pace Seconds Per Km"
+     },
+     "start_distance_m": {
+      "title": "Start Distance M",
+      "type": "integer"
+     },
+     "vertical_speed_m_per_hour": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vertical Speed M Per Hour"
+     }
+    },
+    "required": [
+     "kind",
+     "start_distance_m",
+     "end_distance_m",
+     "distance_m",
+     "elevation_m",
+     "grade_percent",
+     "duration_seconds",
+     "pace_seconds_per_km",
+     "adjusted_pace_seconds_per_km",
+     "vertical_speed_m_per_hour",
+     "average_heart_rate"
+    ],
+    "title": "ClimbAnswer",
     "type": "object"
    },
    "ClimbRouteRequest": {
@@ -3090,6 +4293,62 @@
      "session_id"
     ],
     "title": "ClimbWorkoutRequest",
+    "type": "object"
+   },
+   "CoachAnalysisAnswer": {
+    "properties": {
+     "advice": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advice",
+      "type": "array"
+     },
+     "metrics": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Metrics",
+      "type": "object"
+     },
+     "observations": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Observations",
+      "type": "array"
+     },
+     "split_observation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Split Observation"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "summary",
+     "observations",
+     "advice",
+     "metrics",
+     "split_observation"
+    ],
+    "title": "CoachAnalysisAnswer",
     "type": "object"
    },
    "CoachDecisionResponse": {
@@ -4307,6 +5566,300 @@
     "title": "CoachWeeklyPlanResponse",
     "type": "object"
    },
+   "CompareCandidatesAnswer": {
+    "properties": {
+     "recent": {
+      "items": {
+       "$ref": "#/components/schemas/CompareCardAnswer"
+      },
+      "title": "Recent",
+      "type": "array"
+     },
+     "same_place": {
+      "items": {
+       "$ref": "#/components/schemas/CompareCardAnswer"
+      },
+      "title": "Same Place",
+      "type": "array"
+     }
+    },
+    "required": [
+     "same_place",
+     "recent"
+    ],
+    "title": "CompareCandidatesAnswer",
+    "type": "object"
+   },
+   "CompareCardAnswer": {
+    "properties": {
+     "average_cadence": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Cadence"
+     },
+     "average_heart_rate": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Heart Rate"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "distance_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance Km"
+     },
+     "elevation_gain_m": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elevation Gain M"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "moving_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Moving Seconds"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "pace_s_per_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pace S Per Km"
+     },
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     },
+     "provider_activity_id": {
+      "title": "Provider Activity Id",
+      "type": "string"
+     },
+     "sport_type": {
+      "title": "Sport Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "provider",
+     "provider_activity_id",
+     "name",
+     "date",
+     "sport_type",
+     "distance_km",
+     "moving_seconds",
+     "pace_s_per_km",
+     "elevation_gain_m",
+     "average_heart_rate",
+     "average_cadence"
+    ],
+    "title": "CompareCardAnswer",
+    "type": "object"
+   },
+   "ComparePointAnswer": {
+    "properties": {
+     "gap_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gap S"
+     },
+     "hr_a": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hr A"
+     },
+     "hr_b": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hr B"
+     },
+     "km": {
+      "title": "Km",
+      "type": "number"
+     },
+     "pace_a": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pace A"
+     },
+     "pace_b": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pace B"
+     }
+    },
+    "required": [
+     "km",
+     "pace_a",
+     "pace_b",
+     "hr_a",
+     "hr_b",
+     "gap_s"
+    ],
+    "title": "ComparePointAnswer",
+    "type": "object"
+   },
+   "CompareSegmentAnswer": {
+    "properties": {
+     "elevation_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elevation M"
+     },
+     "end_km": {
+      "title": "End Km",
+      "type": "number"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "seconds_a": {
+      "title": "Seconds A",
+      "type": "integer"
+     },
+     "seconds_b": {
+      "title": "Seconds B",
+      "type": "integer"
+     },
+     "start_km": {
+      "title": "Start Km",
+      "type": "number"
+     }
+    },
+    "required": [
+     "kind",
+     "start_km",
+     "end_km",
+     "elevation_m",
+     "seconds_a",
+     "seconds_b"
+    ],
+    "title": "CompareSegmentAnswer",
+    "type": "object"
+   },
+   "ComparisonAnswer": {
+    "properties": {
+     "a": {
+      "$ref": "#/components/schemas/CompareCardAnswer"
+     },
+     "b": {
+      "$ref": "#/components/schemas/CompareCardAnswer"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/ComparePointAnswer"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "same_route": {
+      "title": "Same Route",
+      "type": "boolean"
+     },
+     "segments": {
+      "items": {
+       "$ref": "#/components/schemas/CompareSegmentAnswer"
+      },
+      "title": "Segments",
+      "type": "array"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "a",
+     "b",
+     "same_route",
+     "summary",
+     "points",
+     "segments"
+    ],
+    "title": "ComparisonAnswer",
+    "type": "object"
+   },
    "ConsumedItem": {
     "properties": {
      "product_id": {
@@ -4777,6 +6330,64 @@
     "title": "DeleteMyAccountRequest",
     "type": "object"
    },
+   "DetailStatusAnswer": {
+    "properties": {
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "DetailStatusAnswer",
+    "type": "object"
+   },
+   "DistanceEffortAnswer": {
+    "properties": {
+     "average_heart_rate": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Heart Rate"
+     },
+     "distance_m": {
+      "title": "Distance M",
+      "type": "number"
+     },
+     "duration_seconds": {
+      "title": "Duration Seconds",
+      "type": "integer"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "pace_seconds_per_km": {
+      "title": "Pace Seconds Per Km",
+      "type": "integer"
+     },
+     "start_distance_m": {
+      "title": "Start Distance M",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "label",
+     "distance_m",
+     "duration_seconds",
+     "pace_seconds_per_km",
+     "start_distance_m",
+     "average_heart_rate"
+    ],
+    "title": "DistanceEffortAnswer",
+    "type": "object"
+   },
    "DocumentFileInfo": {
     "properties": {
      "content_type": {
@@ -4973,6 +6584,63 @@
      "exercises"
     ],
     "title": "DonePayload",
+    "type": "object"
+   },
+   "DrillRoutineItem": {
+    "properties": {
+     "change_seconds": {
+      "title": "Change Seconds",
+      "type": "integer"
+     },
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "focus": {
+      "title": "Focus",
+      "type": "string"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "focus",
+     "minutes",
+     "exercises",
+     "change_seconds"
+    ],
+    "title": "DrillRoutineItem",
+    "type": "object"
+   },
+   "DrillsAnswer": {
+    "properties": {
+     "routines": {
+      "items": {
+       "$ref": "#/components/schemas/DrillRoutineItem"
+      },
+      "title": "Routines",
+      "type": "array"
+     }
+    },
+    "required": [
+     "routines"
+    ],
+    "title": "DrillsAnswer",
     "type": "object"
    },
    "EditionAnswer": {
@@ -5344,6 +7012,26 @@
      }
     },
     "title": "EntryUpdate",
+    "type": "object"
+   },
+   "ExerciseCatalogAnswer": {
+    "properties": {
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/CatalogExerciseItem"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "labels": {
+      "$ref": "#/components/schemas/CatalogLabels"
+     }
+    },
+    "required": [
+     "exercises",
+     "labels"
+    ],
+    "title": "ExerciseCatalogAnswer",
     "type": "object"
    },
    "ExtendPayload": {
@@ -5724,6 +7412,49 @@
      "session_id"
     ],
     "title": "FieldTestScheduled",
+    "type": "object"
+   },
+   "FileImportAnswer": {
+    "properties": {
+     "activity_id": {
+      "title": "Activity Id",
+      "type": "string"
+     },
+     "created": {
+      "title": "Created",
+      "type": "boolean"
+     },
+     "linked_race": {
+      "title": "Linked Race",
+      "type": "boolean"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     },
+     "provider_activity_id": {
+      "title": "Provider Activity Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "activity_id",
+     "provider",
+     "provider_activity_id",
+     "name",
+     "created",
+     "linked_race",
+     "message"
+    ],
+    "title": "FileImportAnswer",
     "type": "object"
    },
    "FinalCheckPayload": {
@@ -6208,6 +7939,74 @@
     "title": "GeneratePayload",
     "type": "object"
    },
+   "GeneratedStrengthAnswer": {
+    "properties": {
+     "equipment": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Equipment",
+      "type": "array"
+     },
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "goal": {
+      "title": "Goal",
+      "type": "string"
+     },
+     "level": {
+      "title": "Level",
+      "type": "integer"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "spared_joints": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Spared Joints",
+      "type": "array"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "warmup": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Warmup",
+      "type": "array"
+     },
+     "zones": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Zones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "title",
+     "minutes",
+     "zones",
+     "goal",
+     "level",
+     "spared_joints",
+     "equipment",
+     "warmup",
+     "exercises"
+    ],
+    "title": "GeneratedStrengthAnswer",
+    "type": "object"
+   },
    "GoalInput": {
     "properties": {
      "date": {
@@ -6450,6 +8249,131 @@
     "title": "GoalResponse",
     "type": "object"
    },
+   "GuidedExercise": {
+    "description": "Un exercice du mode guidé.",
+    "properties": {
+     "avoid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avoid"
+     },
+     "breath": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Breath"
+     },
+     "how": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "How"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "reps": {
+      "title": "Reps",
+      "type": "string"
+     },
+     "sets": {
+      "title": "Sets",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "name",
+     "sets",
+     "reps",
+     "how",
+     "avoid",
+     "breath"
+    ],
+    "title": "GuidedExercise",
+    "type": "object"
+   },
+   "GymAnswer": {
+    "properties": {
+     "sessions": {
+      "items": {
+       "$ref": "#/components/schemas/GymSessionItem"
+      },
+      "title": "Sessions",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sessions"
+    ],
+    "title": "GymAnswer",
+    "type": "object"
+   },
+   "GymSessionItem": {
+    "properties": {
+     "equipment": {
+      "title": "Equipment",
+      "type": "string"
+     },
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "focus": {
+      "title": "Focus",
+      "type": "string"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "warmup": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Warmup",
+      "type": "array"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "focus",
+     "equipment",
+     "minutes",
+     "warmup",
+     "exercises"
+    ],
+    "title": "GymSessionItem",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -6603,6 +8527,91 @@
      }
     },
     "title": "HeartRateZonesSchema",
+    "type": "object"
+   },
+   "HiitAnswer": {
+    "properties": {
+     "sessions": {
+      "items": {
+       "$ref": "#/components/schemas/HiitSessionItem"
+      },
+      "title": "Sessions",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sessions"
+    ],
+    "title": "HiitAnswer",
+    "type": "object"
+   },
+   "HiitSessionItem": {
+    "properties": {
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "focus": {
+      "title": "Focus",
+      "type": "string"
+     },
+     "format": {
+      "title": "Format",
+      "type": "string"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "rest_seconds": {
+      "title": "Rest Seconds",
+      "type": "integer"
+     },
+     "round_rest_seconds": {
+      "title": "Round Rest Seconds",
+      "type": "integer"
+     },
+     "rounds": {
+      "title": "Rounds",
+      "type": "integer"
+     },
+     "warmup": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Warmup",
+      "type": "array"
+     },
+     "work_seconds": {
+      "title": "Work Seconds",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "format",
+     "focus",
+     "minutes",
+     "rounds",
+     "work_seconds",
+     "rest_seconds",
+     "round_rest_seconds",
+     "warmup",
+     "exercises"
+    ],
+    "title": "HiitSessionItem",
     "type": "object"
    },
    "HomePlace": {
@@ -7104,6 +9113,134 @@
     "title": "JobResponse",
     "type": "object"
    },
+   "LapAnswer": {
+    "properties": {
+     "average_cadence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Cadence"
+     },
+     "average_heart_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Heart Rate"
+     },
+     "average_speed_mps": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Speed Mps"
+     },
+     "distance_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance M"
+     },
+     "elapsed_time_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elapsed Time Seconds"
+     },
+     "elevation_gain_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elevation Gain M"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "max_heart_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Heart Rate"
+     },
+     "moving_time_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Moving Time Seconds"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Type"
+     }
+    },
+    "required": [
+     "label",
+     "type",
+     "distance_m",
+     "moving_time_seconds",
+     "elapsed_time_seconds",
+     "average_speed_mps",
+     "average_heart_rate",
+     "max_heart_rate",
+     "average_cadence",
+     "elevation_gain_m"
+    ],
+    "title": "LapAnswer",
+    "type": "object"
+   },
    "LegResponse": {
     "description": "Sans chemin possible, ``points`` est vide et ``problem`` dit pourquoi.",
     "properties": {
@@ -7249,6 +9386,217 @@
      "effects"
     ],
     "title": "LevelSuggestionResponse",
+    "type": "object"
+   },
+   "LibraryExerciseItem": {
+    "properties": {
+     "avoid": {
+      "title": "Avoid",
+      "type": "string"
+     },
+     "how": {
+      "title": "How",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "label",
+     "how",
+     "avoid"
+    ],
+    "title": "LibraryExerciseItem",
+    "type": "object"
+   },
+   "LibraryFamilyItem": {
+    "properties": {
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "sessions": {
+      "items": {
+       "$ref": "#/components/schemas/LibrarySessionItem"
+      },
+      "title": "Sessions",
+      "type": "array"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "title",
+     "description",
+     "sessions"
+    ],
+    "title": "LibraryFamilyItem",
+    "type": "object"
+   },
+   "LibrarySessionItem": {
+    "properties": {
+     "cooldown": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Cooldown",
+      "type": "array"
+     },
+     "effort": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effort"
+     },
+     "example": {
+      "title": "Example",
+      "type": "string"
+     },
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/LibraryExerciseItem"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "field_test": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Field Test"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "phases": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Phases",
+      "type": "array"
+     },
+     "preferable": {
+      "title": "Preferable",
+      "type": "boolean"
+     },
+     "start_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start Note"
+     },
+     "warmup": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Warmup",
+      "type": "array"
+     }
+    },
+    "required": [
+     "name",
+     "phases",
+     "example",
+     "preferable",
+     "warmup",
+     "cooldown",
+     "start_note",
+     "effort",
+     "field_test",
+     "exercises"
+    ],
+    "title": "LibrarySessionItem",
+    "type": "object"
+   },
+   "LinkedRaceAnswer": {
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "date",
+     "status"
+    ],
+    "title": "LinkedRaceAnswer",
+    "type": "object"
+   },
+   "LinkedSessionAnswer": {
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "type",
+     "date",
+     "status"
+    ],
+    "title": "LinkedSessionAnswer",
     "type": "object"
    },
    "LoadMonitoringResponse": {
@@ -7843,6 +10191,62 @@
     "title": "MetricComparisonResponse",
     "type": "object"
    },
+   "MobilityAnswer": {
+    "properties": {
+     "change_seconds": {
+      "title": "Change Seconds",
+      "type": "integer"
+     },
+     "done": {
+      "items": {
+       "$ref": "#/components/schemas/MobilityDoneItem"
+      },
+      "title": "Done",
+      "type": "array"
+     },
+     "routines": {
+      "items": {
+       "$ref": "#/components/schemas/MobilityRoutineItem"
+      },
+      "title": "Routines",
+      "type": "array"
+     },
+     "suggestions": {
+      "items": {
+       "$ref": "#/components/schemas/MobilitySuggestionItem"
+      },
+      "title": "Suggestions",
+      "type": "array"
+     }
+    },
+    "required": [
+     "change_seconds",
+     "routines",
+     "suggestions",
+     "done"
+    ],
+    "title": "MobilityAnswer",
+    "type": "object"
+   },
+   "MobilityDoneItem": {
+    "properties": {
+     "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+     },
+     "routine": {
+      "title": "Routine",
+      "type": "string"
+     }
+    },
+    "required": [
+     "date",
+     "routine"
+    ],
+    "title": "MobilityDoneItem",
+    "type": "object"
+   },
    "MobilityDonePayload": {
     "properties": {
      "routine": {
@@ -7854,6 +10258,66 @@
      "routine"
     ],
     "title": "MobilityDonePayload",
+    "type": "object"
+   },
+   "MobilityRoutineItem": {
+    "properties": {
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "focus": {
+      "title": "Focus",
+      "type": "string"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "name",
+     "focus",
+     "minutes",
+     "exercises"
+    ],
+    "title": "MobilityRoutineItem",
+    "type": "object"
+   },
+   "MobilitySuggestionItem": {
+    "properties": {
+     "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "routine": {
+      "title": "Routine",
+      "type": "string"
+     }
+    },
+    "required": [
+     "date",
+     "routine",
+     "reason"
+    ],
+    "title": "MobilitySuggestionItem",
     "type": "object"
    },
    "MonitoringRequest": {
@@ -7901,6 +10365,83 @@
      "backup"
     ],
     "title": "MonitoringResponse",
+    "type": "object"
+   },
+   "MyStrengthAnswer": {
+    "properties": {
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/StrengthLogItem"
+      },
+      "title": "History",
+      "type": "array"
+     },
+     "sessions": {
+      "items": {
+       "$ref": "#/components/schemas/SavedStrengthAnswer"
+      },
+      "title": "Sessions",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sessions",
+     "history"
+    ],
+    "title": "MyStrengthAnswer",
+    "type": "object"
+   },
+   "NavigationAnswer": {
+    "properties": {
+     "next": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NeighbourAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "previous": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NeighbourAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "previous",
+     "next"
+    ],
+    "title": "NavigationAnswer",
+    "type": "object"
+   },
+   "NeighbourAnswer": {
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     },
+     "provider_activity_id": {
+      "title": "Provider Activity Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "provider",
+     "provider_activity_id",
+     "name"
+    ],
+    "title": "NeighbourAnswer",
     "type": "object"
    },
    "NewItem": {
@@ -8106,6 +10647,61 @@
      "offset"
     ],
     "title": "NotificationListResponse",
+    "type": "object"
+   },
+   "OptionalStrengthAnswer": {
+    "properties": {
+     "suggestion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/OptionalStrengthItem"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "suggestion"
+    ],
+    "title": "OptionalStrengthAnswer",
+    "type": "object"
+   },
+   "OptionalStrengthItem": {
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "zones": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Zones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "date",
+     "title",
+     "zones",
+     "minutes",
+     "reason"
+    ],
+    "title": "OptionalStrengthItem",
     "type": "object"
    },
    "OverviewAccount": {
@@ -8402,6 +10998,75 @@
     "title": "PainLocationResponse",
     "type": "object"
    },
+   "PassageEffortAnswer": {
+    "properties": {
+     "activity_id": {
+      "title": "Activity Id",
+      "type": "string"
+     },
+     "current": {
+      "title": "Current",
+      "type": "boolean"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "duration_seconds": {
+      "title": "Duration Seconds",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     },
+     "provider_activity_id": {
+      "title": "Provider Activity Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "activity_id",
+     "provider",
+     "provider_activity_id",
+     "name",
+     "date",
+     "duration_seconds",
+     "current"
+    ],
+    "title": "PassageEffortAnswer",
+    "type": "object"
+   },
+   "PassageRankingAnswer": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "efforts": {
+      "items": {
+       "$ref": "#/components/schemas/PassageEffortAnswer"
+      },
+      "title": "Efforts",
+      "type": "array"
+     },
+     "rank": {
+      "title": "Rank",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "count",
+     "rank",
+     "efforts"
+    ],
+    "title": "PassageRankingAnswer",
+    "type": "object"
+   },
    "PendingSessionResponse": {
     "properties": {
      "date": {
@@ -8510,6 +11175,29 @@
      "duration_minutes"
     ],
     "title": "PlannedSessionResponse",
+    "type": "object"
+   },
+   "PowerEffortAnswer": {
+    "properties": {
+     "duration_seconds": {
+      "title": "Duration Seconds",
+      "type": "integer"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "watts": {
+      "title": "Watts",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "label",
+     "duration_seconds",
+     "watts"
+    ],
+    "title": "PowerEffortAnswer",
     "type": "object"
    },
    "PpsInput": {
@@ -8630,6 +11318,55 @@
      "uncovered_races"
     ],
     "title": "PpsResponse",
+    "type": "object"
+   },
+   "PreviewAnswer": {
+    "description": "Vignette : tracé GPS ou profil cardiaque.",
+    "properties": {
+     "heart_rate": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heart Rate"
+     },
+     "track": {
+      "anyOf": [
+       {
+        "items": {
+         "maxItems": 2,
+         "minItems": 2,
+         "prefixItems": [
+          {
+           "type": "number"
+          },
+          {
+           "type": "number"
+          }
+         ],
+         "type": "array"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Track"
+     }
+    },
+    "required": [
+     "track",
+     "heart_rate"
+    ],
+    "title": "PreviewAnswer",
     "type": "object"
    },
    "PreviousEditionAnswer": {
@@ -11759,6 +14496,34 @@
     "title": "ReadinessSignalResponse",
     "type": "object"
    },
+   "RecordAnswer": {
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "label",
+     "title",
+     "text"
+    ],
+    "title": "RecordAnswer",
+    "type": "object"
+   },
    "RecoveryHeartRatePoint": {
     "properties": {
      "day": {
@@ -12912,6 +15677,52 @@
     "title": "RouteWaypoint",
     "type": "object"
    },
+   "RunningTipItem": {
+    "properties": {
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "text"
+    ],
+    "title": "RunningTipItem",
+    "type": "object"
+   },
+   "SavedActivityRoute": {
+    "properties": {
+     "complete": {
+      "title": "Complete",
+      "type": "boolean"
+     },
+     "created": {
+      "title": "Created",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "created",
+     "complete"
+    ],
+    "title": "SavedActivityRoute",
+    "type": "object"
+   },
    "SavedPayload": {
     "properties": {
      "exercises": {
@@ -12934,6 +15745,57 @@
      "exercises"
     ],
     "title": "SavedPayload",
+    "type": "object"
+   },
+   "SavedStrengthAnswer": {
+    "properties": {
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "last_done_on": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Done On"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "warmup": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Warmup",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "minutes",
+     "last_done_on",
+     "warmup",
+     "exercises"
+    ],
+    "title": "SavedStrengthAnswer",
     "type": "object"
    },
    "SchedulePayload": {
@@ -13083,6 +15945,47 @@
      "categories"
     ],
     "title": "SearchResponse",
+    "type": "object"
+   },
+   "SegmentPassagesAnswer": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "efforts": {
+      "items": {
+       "$ref": "#/components/schemas/PassageEffortAnswer"
+      },
+      "title": "Efforts",
+      "type": "array"
+     },
+     "end_distance_m": {
+      "title": "End Distance M",
+      "type": "integer"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "rank": {
+      "title": "Rank",
+      "type": "integer"
+     },
+     "start_distance_m": {
+      "title": "Start Distance M",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "count",
+     "rank",
+     "efforts",
+     "kind",
+     "start_distance_m",
+     "end_distance_m"
+    ],
+    "title": "SegmentPassagesAnswer",
     "type": "object"
    },
    "SessionBriefResponse": {
@@ -13892,6 +16795,22 @@
     "title": "SessionGuidanceStepResponse",
     "type": "object"
    },
+   "SessionLibraryAnswer": {
+    "properties": {
+     "families": {
+      "items": {
+       "$ref": "#/components/schemas/LibraryFamilyItem"
+      },
+      "title": "Families",
+      "type": "array"
+     }
+    },
+    "required": [
+     "families"
+    ],
+    "title": "SessionLibraryAnswer",
+    "type": "object"
+   },
    "SessionPersonalAdviceResponse": {
     "properties": {
      "category": {
@@ -13937,6 +16856,22 @@
      "name"
     ],
     "title": "SessionPreferencePayload",
+    "type": "object"
+   },
+   "SessionPreferencesAnswer": {
+    "properties": {
+     "preferences": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Preferences",
+      "type": "object"
+     }
+    },
+    "required": [
+     "preferences"
+    ],
+    "title": "SessionPreferencesAnswer",
     "type": "object"
    },
    "SessionResponse": {
@@ -14875,6 +17810,128 @@
     "title": "StockInput",
     "type": "object"
    },
+   "StreamsViewAnswer": {
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "chart": {
+      "items": {
+       "$ref": "#/components/schemas/ChartPointAnswer"
+      },
+      "title": "Chart",
+      "type": "array"
+     },
+     "heart_rate_zones": {
+      "items": {
+       "$ref": "#/components/schemas/ZoneTimeAnswer"
+      },
+      "title": "Heart Rate Zones",
+      "type": "array"
+     },
+     "laps": {
+      "items": {
+       "$ref": "#/components/schemas/LapAnswer"
+      },
+      "title": "Laps",
+      "type": "array"
+     }
+    },
+    "required": [
+     "available",
+     "laps",
+     "heart_rate_zones",
+     "chart"
+    ],
+    "title": "StreamsViewAnswer",
+    "type": "object"
+   },
+   "StrengthActivity": {
+    "description": "Sortie de la montre associée par l'athlète.",
+    "properties": {
+     "average_heart_rate": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Average Heart Rate"
+     },
+     "calories": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Calories"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     },
+     "provider_activity_id": {
+      "title": "Provider Activity Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "provider",
+     "provider_activity_id",
+     "name",
+     "minutes",
+     "average_heart_rate",
+     "calories"
+    ],
+    "title": "StrengthActivity",
+    "type": "object"
+   },
+   "StrengthDoneAnswer": {
+    "properties": {
+     "done_on": {
+      "title": "Done On",
+      "type": "string"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     }
+    },
+    "required": [
+     "done_on",
+     "session_id"
+    ],
+    "title": "StrengthDoneAnswer",
+    "type": "object"
+   },
    "StrengthEquipment": {
     "properties": {
      "equipment": {
@@ -14945,6 +18002,283 @@
      "reps"
     ],
     "title": "StrengthExerciseResponse",
+    "type": "object"
+   },
+   "StrengthFeelingAnswer": {
+    "properties": {
+     "feeling": {
+      "title": "Feeling",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "feeling",
+     "note"
+    ],
+    "title": "StrengthFeelingAnswer",
+    "type": "object"
+   },
+   "StrengthHistoryItem": {
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "warmup": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Warmup",
+      "type": "array"
+     }
+    },
+    "required": [
+     "key",
+     "date",
+     "title",
+     "kind",
+     "session_id",
+     "minutes",
+     "exercises",
+     "warmup"
+    ],
+    "title": "StrengthHistoryItem",
+    "type": "object"
+   },
+   "StrengthLogItem": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "done_on": {
+      "title": "Done On",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "done_on",
+     "title",
+     "count"
+    ],
+    "title": "StrengthLogItem",
+    "type": "object"
+   },
+   "StrengthOverviewAnswer": {
+    "properties": {
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/StrengthHistoryItem"
+      },
+      "title": "History",
+      "type": "array"
+     },
+     "stats": {
+      "$ref": "#/components/schemas/StrengthStats"
+     },
+     "week": {
+      "items": {
+       "$ref": "#/components/schemas/StrengthWeekItem"
+      },
+      "title": "Week",
+      "type": "array"
+     }
+    },
+    "required": [
+     "history",
+     "week",
+     "stats"
+    ],
+    "title": "StrengthOverviewAnswer",
+    "type": "object"
+   },
+   "StrengthStats": {
+    "properties": {
+     "last_30_days": {
+      "title": "Last 30 Days",
+      "type": "integer"
+     },
+     "last_done_on": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Done On"
+     },
+     "month": {
+      "title": "Month",
+      "type": "integer"
+     },
+     "weeks": {
+      "items": {
+       "$ref": "#/components/schemas/StrengthWeekCount"
+      },
+      "title": "Weeks",
+      "type": "array"
+     }
+    },
+    "required": [
+     "month",
+     "last_30_days",
+     "last_done_on",
+     "weeks"
+    ],
+    "title": "StrengthStats",
+    "type": "object"
+   },
+   "StrengthWeekCount": {
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "week_start": {
+      "title": "Week Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "week_start",
+     "count"
+    ],
+    "title": "StrengthWeekCount",
+    "type": "object"
+   },
+   "StrengthWeekItem": {
+    "properties": {
+     "activity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StrengthActivity"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "exercises": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "warmup": {
+      "items": {
+       "$ref": "#/components/schemas/GuidedExercise"
+      },
+      "title": "Warmup",
+      "type": "array"
+     }
+    },
+    "required": [
+     "key",
+     "date",
+     "title",
+     "kind",
+     "session_id",
+     "minutes",
+     "exercises",
+     "warmup",
+     "status",
+     "activity"
+    ],
+    "title": "StrengthWeekItem",
     "type": "object"
    },
    "SuggestionJobResponse": {
@@ -16850,6 +20184,22 @@
     "title": "Watch",
     "type": "object"
    },
+   "WatchLapsAnswer": {
+    "properties": {
+     "laps": {
+      "items": {
+       "$ref": "#/components/schemas/LapAnswer"
+      },
+      "title": "Laps",
+      "type": "array"
+     }
+    },
+    "required": [
+     "laps"
+    ],
+    "title": "WatchLapsAnswer",
+    "type": "object"
+   },
    "WatchRemoval": {
     "properties": {
      "date": {
@@ -17762,6 +21112,46 @@
     "title": "YearBestResponse",
     "type": "object"
    },
+   "ZoneTimeAnswer": {
+    "properties": {
+     "max_bpm": {
+      "title": "Max Bpm",
+      "type": "integer"
+     },
+     "min_bpm": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Bpm"
+     },
+     "percent": {
+      "title": "Percent",
+      "type": "number"
+     },
+     "seconds": {
+      "title": "Seconds",
+      "type": "integer"
+     },
+     "zone": {
+      "title": "Zone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "zone",
+     "min_bpm",
+     "max_bpm",
+     "seconds",
+     "percent"
+    ],
+    "title": "ZoneTimeAnswer",
+    "type": "object"
+   },
    "opencoach__api__admin_accounts__UpdateAccountRequest": {
     "additionalProperties": false,
     "properties": {
@@ -18236,9 +21626,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Import Fit File Api Activities Import Fit Post",
-         "type": "object"
+         "$ref": "#/components/schemas/FileImportAnswer"
         }
        }
       },
@@ -18290,8 +21678,7 @@
        "application/json": {
         "schema": {
          "additionalProperties": {
-          "additionalProperties": true,
-          "type": "object"
+          "$ref": "#/components/schemas/PreviewAnswer"
          },
          "title": "Response List Activity Previews Api Activities Previews Get",
          "type": "object"
@@ -18346,9 +21733,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Activity Detail By Provider Id Api Activities Provider  Provider   Provider Activity Id  Detail Get",
-         "type": "object"
+         "$ref": "#/components/schemas/ActivityDetailAnswer"
         }
        }
       },
@@ -18392,9 +21777,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Compare Candidates Api Activities  Activity Id  Compare Candidates Get",
-         "type": "object"
+         "$ref": "#/components/schemas/CompareCandidatesAnswer"
         }
        }
       },
@@ -18448,9 +21831,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Activity Compare Api Activities  Activity Id  Compare  Other Id  Get",
-         "type": "object"
+         "$ref": "#/components/schemas/ComparisonAnswer"
         }
        }
       },
@@ -18494,9 +21875,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Activity Detail Api Activities  Activity Id  Detail Get",
-         "type": "object"
+         "$ref": "#/components/schemas/ActivityDetailAnswer"
         }
        }
       },
@@ -18540,9 +21919,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Fetch Activity Detail Api Activities  Activity Id  Detail Fetch Post",
-         "type": "object"
+         "$ref": "#/components/schemas/DetailStatusAnswer"
         }
        }
       },
@@ -18597,9 +21974,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Upload Activity Detail Api Activities  Activity Id  Detail Upload Post",
-         "type": "object"
+         "$ref": "#/components/schemas/DetailStatusAnswer"
         }
        }
       },
@@ -18695,9 +22070,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Update Activity Name Api Activities  Activity Id  Name Put",
-         "type": "object"
+         "$ref": "#/components/schemas/ActivityNameAnswer"
         }
        }
       },
@@ -18741,9 +22114,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Activity Passages Api Activities  Activity Id  Passages Get",
-         "type": "object"
+         "$ref": "#/components/schemas/ActivityPassagesAnswer"
         }
        }
       },
@@ -18787,9 +22158,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Activity Records Api Activities  Activity Id  Records Get",
-         "type": "object"
+         "$ref": "#/components/schemas/ActivityRecordsAnswer"
         }
        }
       },
@@ -18833,9 +22202,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Save Activity As Route Api Activities  Activity Id  Route Post",
-         "type": "object"
+         "$ref": "#/components/schemas/SavedActivityRoute"
         }
        }
       },
@@ -18889,9 +22256,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Update Activity Shoe Api Activities  Activity Id  Shoe Put",
-         "type": "object"
+         "$ref": "#/components/schemas/ActivityEquipmentAnswer"
         }
        }
       },
@@ -18945,9 +22310,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Update Activity Sport Api Activities  Activity Id  Sport Put",
-         "type": "object"
+         "$ref": "#/components/schemas/ActivitySportAnswer"
         }
        }
       },
@@ -18991,9 +22354,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Watch Laps Api Activities  Activity Id  Watch Laps Get",
-         "type": "object"
+         "$ref": "#/components/schemas/WatchLapsAnswer"
         }
        }
       },
@@ -19037,9 +22398,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Activity Weather Api Activities  Activity Id  Weather Get",
-         "type": "object"
+         "$ref": "#/components/schemas/ActivityWeatherAnswer"
         }
        }
       },
@@ -22126,9 +25485,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Breathing Api Coach Breathing Get",
-         "type": "object"
+         "$ref": "#/components/schemas/BreathingAnswer"
         }
        }
       },
@@ -22341,9 +25698,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Drills Api Coach Drills Get",
-         "type": "object"
+         "$ref": "#/components/schemas/DrillsAnswer"
         }
        }
       },
@@ -22365,9 +25720,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Exercises Api Coach Exercises Get",
-         "type": "object"
+         "$ref": "#/components/schemas/ExerciseCatalogAnswer"
         }
        }
       },
@@ -22430,9 +25783,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Gym Sessions Api Coach Gym Get",
-         "type": "object"
+         "$ref": "#/components/schemas/GymAnswer"
         }
        }
       },
@@ -22454,9 +25805,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Hiit Sessions Api Coach Hiit Get",
-         "type": "object"
+         "$ref": "#/components/schemas/HiitAnswer"
         }
        }
       },
@@ -22478,9 +25827,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Session Library Api Coach Library Get",
-         "type": "object"
+         "$ref": "#/components/schemas/SessionLibraryAnswer"
         }
        }
       },
@@ -22502,9 +25849,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Session Preferences Api Coach Library Preferences Get",
-         "type": "object"
+         "$ref": "#/components/schemas/SessionPreferencesAnswer"
         }
        }
       },
@@ -22534,9 +25879,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Put Session Preference Api Coach Library Preferences Put",
-         "type": "object"
+         "$ref": "#/components/schemas/SessionPreferencesAnswer"
         }
        }
       },
@@ -22587,9 +25930,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Mobility Api Coach Mobility Get",
-         "type": "object"
+         "$ref": "#/components/schemas/MobilityAnswer"
         }
        }
       },
@@ -22721,9 +26062,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Proprioception Api Coach Proprioception Get",
-         "type": "object"
+         "$ref": "#/components/schemas/DrillsAnswer"
         }
        }
       },
@@ -23030,9 +26369,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Post Alternatives Api Coach Strength Alternatives Post",
-         "type": "object"
+         "$ref": "#/components/schemas/AlternativesAnswer"
         }
        }
       },
@@ -23074,9 +26411,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Post Done Api Coach Strength Done Post",
-         "type": "object"
+         "$ref": "#/components/schemas/StrengthDoneAnswer"
         }
        }
       },
@@ -23118,9 +26453,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Post Feeling Api Coach Strength Feeling Post",
-         "type": "object"
+         "$ref": "#/components/schemas/StrengthFeelingAnswer"
         }
        }
       },
@@ -23161,9 +26494,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Post Generate Api Coach Strength Generate Post",
-         "type": "object"
+         "$ref": "#/components/schemas/GeneratedStrengthAnswer"
         }
        }
       },
@@ -23194,9 +26525,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Mine Api Coach Strength Mine Get",
-         "type": "object"
+         "$ref": "#/components/schemas/MyStrengthAnswer"
         }
        }
       },
@@ -23225,9 +26554,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Post Mine Api Coach Strength Mine Post",
-         "type": "object"
+         "$ref": "#/components/schemas/SavedStrengthAnswer"
         }
        }
       },
@@ -23314,9 +26641,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Put Mine Api Coach Strength Mine  Saved Id  Put",
-         "type": "object"
+         "$ref": "#/components/schemas/SavedStrengthAnswer"
         }
        }
       },
@@ -23348,9 +26673,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Optional Api Coach Strength Optional Get",
-         "type": "object"
+         "$ref": "#/components/schemas/OptionalStrengthAnswer"
         }
        }
       },
@@ -23370,9 +26693,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Post Optional Api Coach Strength Optional Post",
-         "type": "object"
+         "$ref": "#/components/schemas/AddedStrength"
         }
        }
       },
@@ -23394,9 +26715,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Overview Api Coach Strength Overview Get",
-         "type": "object"
+         "$ref": "#/components/schemas/StrengthOverviewAnswer"
         }
        }
       },
@@ -23428,9 +26747,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Post Schedule Api Coach Strength Schedule Post",
-         "type": "object"
+         "$ref": "#/components/schemas/AddedStrength"
         }
        }
       },

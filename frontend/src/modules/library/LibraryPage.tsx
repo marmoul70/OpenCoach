@@ -270,8 +270,7 @@ function SessionDetail({ family, session, preferences, onChange }: {
     <div className="space-y-3">
       {hero
         ? (
-            <section aria-label="Le cœur de la séance" className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5">
-              <NightWatermark motif="trace" />
+            <Card variant="main" tone="night" ariaLabel="Le cœur de la séance" watermark={<NightWatermark motif="trace" />}>
               <p className="text-[13px] text-white/70">Le cœur de la séance</p>
               <p className="mt-2 text-[22px] font-extrabold leading-[1.2] tracking-[-0.02em]">{session.example}</p>
               {session.effort && <p className="mt-3 text-[14px] leading-[1.5] text-white/80">{session.effort}</p>}
@@ -282,7 +281,7 @@ function SessionDetail({ family, session, preferences, onChange }: {
                   ))}
                 </div>
               )}
-            </section>
+            </Card>
           )
         : session.phases.length > 0 && (
           <div className="flex flex-wrap gap-1.5">

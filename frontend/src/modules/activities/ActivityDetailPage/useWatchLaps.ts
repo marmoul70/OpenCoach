@@ -3,6 +3,7 @@
  * COROS ne donne plus le fichier au-delà de trois mois environ, mais garde les tours.
  */
 
+import type { ApiResponse } from '../../../core/api/types'
 import { useEffect } from 'react'
 
 import type { ActivityDetailResponse, ActivityLap } from '../../../core/activities'
@@ -16,8 +17,8 @@ export function useWatchLaps(detail: ActivityDetailResponse): ActivityLap[] {
     if (!needed) return
     let active = true
     fetch(`/api/activities/${encodeURIComponent(detail.id)}/watch-laps`)
-      .then(response => (response.ok ? response.json() as Promise<{ laps: ActivityLap[] }> : { laps: [] }))
-      .then(data => { if (active) setLaps(data.laps ?? []) })
+      .then(response => (response.ok ? response.json() as Promise<ApiResponse<'/api/activities/{activity_id}/watch-laps'>> : { laps: [] }))
+      .then(data => { if (active) setLaps(data.laps) })
       .catch(() => { if (active) setLaps([]) })
     return () => { active = false }
   }, [detail.id, needed, setLaps])

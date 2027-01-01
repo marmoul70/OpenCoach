@@ -1,5 +1,7 @@
 /** Tes autres passages sur les montées, descentes et la boucle d'une sortie. */
 
+import { fromServer, type ApiResponse } from '../api/types'
+
 export interface PassageEffort {
   activity_id: string
   provider: string
@@ -30,5 +32,6 @@ export interface ActivityPassages {
 export async function fetchActivityPassages(activityId: string): Promise<ActivityPassages> {
   const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/passages`)
   if (!response.ok) throw new Error('Passages indisponibles.')
-  return response.json() as Promise<ActivityPassages>
+  const body: ApiResponse<'/api/activities/{activity_id}/passages'> = await response.json()
+  return fromServer<ActivityPassages>(body)
 }

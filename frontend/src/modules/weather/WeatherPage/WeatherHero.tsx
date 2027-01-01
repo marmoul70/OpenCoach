@@ -1,6 +1,7 @@
 /** Carte nuit : le temps qu'il fait, l'avis pour courir dehors et le meilleur créneau de la séance du jour. */
 
 
+import { Card } from '../../../components/ui/Card'
 import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { readableMinutes } from '../../training/plan/weekLoad'
 import { useTrainingSessions } from '../../training/trainingStore'
@@ -22,11 +23,7 @@ export function WeatherHero({ weather, today, todayHours }: { weather: WeatherDa
   const color = VERDICT_COLOR[verdict.level]
 
   return (
-    <section
-      aria-label="Le temps maintenant"
-      className="oc-night-glow oc-watermarked grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-7 lg:px-7 lg:py-6"
-    >
-      <NightWatermark motif="weather" />
+    <Card variant="main" tone="night" ariaLabel="Le temps maintenant" watermark={<NightWatermark motif="weather" />} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-7">
       <div className="flex items-center gap-4">
         <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[18px] bg-white/[0.08]">
           <WeatherIcon weatherCode={weather.current.weatherCode} size={50} />
@@ -65,6 +62,6 @@ export function WeatherHero({ weather, today, todayHours }: { weather: WeatherDa
           )}
         </div>
       </div>
-    </section>
+    </Card>
   )
 }

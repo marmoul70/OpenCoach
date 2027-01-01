@@ -1,5 +1,6 @@
 /** Carte nuit : la décision du jour, la séance (ou le repos) et la forme du jour en anneau. */
 
+import { Card } from '../../../components/ui/Card'
 import { readableMinutes } from '../../training/plan/weekLoad'
 import { ChevronRight, Footprints, Moon } from 'lucide-react'
 
@@ -63,11 +64,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
 
   return (
     <>
-      <section
-        aria-label="Décision du jour"
-        className="oc-night-glow oc-watermarked grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-6 lg:px-7 lg:py-6"
-      >
-        <NightWatermark motif="coach" />
+      <Card variant="main" tone="night" ariaLabel="Décision du jour" watermark={<NightWatermark motif="coach" />} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-6">
         <div className="min-w-0">
           <p className="text-[13px] text-[var(--oc-night-text-3)]">Décision du jour</p>
           <h2 className="mt-1.5 text-[27px] font-extrabold leading-[1.1] tracking-[-0.04em] lg:text-[34px]">{headline}.</h2>
@@ -119,7 +116,7 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
             Les mesures du jour ne sont pas encore arrivées : le coach s’appuie sur celles du {shortDay(readiness.sourceDate)} et sur ton entraînement récent.
           </p>
         )}
-      </section>
+      </Card>
       {todayItem && session?.id && session.status === 'planned' && todayItem.decision.action === 'caution' && (
         <SessionAlert session={{ id: session.id, title: session.title, duration_minutes: session.durationMinutes }} reason={todayItem.decision.reason} />
       )}

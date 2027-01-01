@@ -3,6 +3,7 @@
  * efficacité (allure à FC égale), FC de repos, VFC, VO2max COROS.
  */
 
+import { Card } from '../../../components/ui/Card'
 import { HowToRead } from '../guide/HowToRead'
 
 import { useEffect, useState } from 'react'
@@ -173,7 +174,7 @@ export function LongTermTrends() {
               />
             </ChartCard>
 
-            <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+            <Card>
               <h3 className="text-[15px] font-bold text-[var(--oc-text)]">VO2max COROS</h3>
               {lastVo2 ? (
                 <>
@@ -194,7 +195,7 @@ export function LongTermTrends() {
               ) : (
                 <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Pas encore de bilan COROS sur la période.</p>
               )}
-            </div>
+            </Card>
           </div>
 
           <DetailRow label="Voir les données en tableau" eyebrow="Sur plusieurs mois" title="Semaine par semaine">
@@ -248,7 +249,7 @@ function ChartCard({
   children: React.ReactNode
 }) {
   return (
-    <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="text-[15px] font-bold text-[var(--oc-text)]">{title}</h3>
@@ -266,7 +267,7 @@ function ChartCard({
         )}
       </div>
       {children}
-    </div>
+    </Card>
   )
 }
 

@@ -5617,20 +5617,156 @@ export interface components {
             /** Training Load */
             training_load?: number | null;
         };
+        /** ActivityDetailAnswer */
+        ActivityDetailAnswer: {
+            athlete_feel: components["schemas"]["AthleteFeelAnswer"] | null;
+            /** Average Cadence */
+            average_cadence: number | null;
+            /** Average Heart Rate */
+            average_heart_rate: number | null;
+            /** Average Power W */
+            average_power_w: number | null;
+            /** Average Speed Mps */
+            average_speed_mps: number | null;
+            /** Average Stride M */
+            average_stride_m: number | null;
+            best_efforts: components["schemas"]["BestEffortsAnswer"];
+            /** Calories */
+            calories: number | null;
+            /** Climbs */
+            climbs: components["schemas"]["ClimbAnswer"][];
+            coach_analysis: components["schemas"]["CoachAnalysisAnswer"] | null;
+            /** Coros Detail */
+            coros_detail: unknown;
+            /** Coros Record */
+            coros_record: {
+                [key: string]: unknown;
+            } | null;
+            detail: components["schemas"]["StreamsViewAnswer"];
+            /** Device Name */
+            device_name: string | null;
+            /** Distance M */
+            distance_m: number | null;
+            /** Elapsed Time Seconds */
+            elapsed_time_seconds: number | null;
+            /** Elevation Gain M */
+            elevation_gain_m: number | null;
+            /** Elevation Loss M */
+            elevation_loss_m: number | null;
+            equipment: components["schemas"]["ActivityEquipmentAnswer"];
+            /** Id */
+            id: string;
+            /** Max Heart Rate */
+            max_heart_rate: number | null;
+            /** Moving Time Seconds */
+            moving_time_seconds: number | null;
+            /** Name */
+            name: string;
+            navigation: components["schemas"]["NavigationAnswer"];
+            /** Provider */
+            provider: string;
+            /** Provider Activity Id */
+            provider_activity_id: string;
+            race: components["schemas"]["LinkedRaceAnswer"] | null;
+            /** Sport Type */
+            sport_type: string;
+            /** Start At */
+            start_at: string;
+            /** Start At Local */
+            start_at_local: string | null;
+            /** Training Load */
+            training_load: number | null;
+            training_session: components["schemas"]["LinkedSessionAnswer"] | null;
+        };
+        /** ActivityEquipmentAnswer */
+        ActivityEquipmentAnswer: {
+            shoe: components["schemas"]["ActivityShoeAnswer"] | null;
+            /** Shoe Editable */
+            shoe_editable: boolean;
+            /** Shoe Options */
+            shoe_options: components["schemas"]["ActivityShoeAnswer"][];
+            /** Watch */
+            watch: string | null;
+        };
+        /** ActivityNameAnswer */
+        ActivityNameAnswer: {
+            /** Name */
+            name: string;
+        };
         /** ActivityNameUpdate */
         ActivityNameUpdate: {
             /** Name */
             name: string;
+        };
+        /** ActivityPassagesAnswer */
+        ActivityPassagesAnswer: {
+            route: components["schemas"]["PassageRankingAnswer"] | null;
+            /** Segments */
+            segments: components["schemas"]["SegmentPassagesAnswer"][];
+        };
+        /** ActivityRecordsAnswer */
+        ActivityRecordsAnswer: {
+            /** Records */
+            records: components["schemas"]["RecordAnswer"][];
+        };
+        /** ActivityShoeAnswer */
+        ActivityShoeAnswer: {
+            /** Active */
+            active: boolean;
+            /** Brand */
+            brand: string | null;
+            /** Category */
+            category: string | null;
+            /** Distance Km */
+            distance_km: number;
+            /** Id */
+            id: string;
+            /** Model */
+            model: string;
         };
         /** ActivityShoeUpdate */
         ActivityShoeUpdate: {
             /** Shoe Id */
             shoe_id?: string | null;
         };
+        /** ActivitySportAnswer */
+        ActivitySportAnswer: {
+            /** Sport Type */
+            sport_type: string;
+        };
         /** ActivitySportUpdate */
         ActivitySportUpdate: {
             /** Sport Type */
             sport_type: string;
+        };
+        /** ActivityWeatherAnswer */
+        ActivityWeatherAnswer: {
+            /** Available */
+            available: boolean;
+            /** Location */
+            location: string | null;
+            weather: components["schemas"]["ActivityWeatherItem"] | null;
+        };
+        /** ActivityWeatherItem */
+        ActivityWeatherItem: {
+            /** Apparent Temperature C */
+            apparent_temperature_c: number | null;
+            /** Humidity Percent */
+            humidity_percent: number | null;
+            /** Precipitation Mm */
+            precipitation_mm: number | null;
+            /** Temperature C */
+            temperature_c: number | null;
+            /** Temperature Max C */
+            temperature_max_c: number | null;
+            /** Temperature Min C */
+            temperature_min_c: number | null;
+            /** Weather Code */
+            weather_code: number | null;
+            /** Wind Direction Deg */
+            wind_direction_deg: number | null;
+            /** Wind Speed Kmh */
+            wind_speed_kmh: number | null;
         };
         /**
          * AdaptationProposalResponse
@@ -5657,6 +5793,18 @@ export interface components {
             reason: string;
             /** Recommendation */
             recommendation: string;
+        };
+        /**
+         * AddedStrength
+         * @description Séance ajoutée au Plan.
+         */
+        AddedStrength: {
+            /** Date */
+            date: string;
+            /** Id */
+            id: string;
+            /** Minutes */
+            minutes: number;
         };
         /** AdminAccountResponse */
         AdminAccountResponse: {
@@ -5729,6 +5877,11 @@ export interface components {
             invitations: components["schemas"]["InvitationRow"][];
             /** Requests */
             requests: components["schemas"]["RequestRow"][];
+        };
+        /** AlternativesAnswer */
+        AlternativesAnswer: {
+            /** Alternatives */
+            alternatives: components["schemas"]["GuidedExercise"][];
         };
         /** AlternativesPayload */
         AlternativesPayload: {
@@ -5812,6 +5965,17 @@ export interface components {
             shoes?: components["schemas"]["ShoeSchema"][];
             /** Watches */
             watches?: components["schemas"]["WatchSchema"][];
+        };
+        /** AthleteFeelAnswer */
+        AthleteFeelAnswer: {
+            /** Label */
+            label: string;
+            /** Level */
+            level: number | null;
+            /** Raw */
+            raw: string;
+            /** Source */
+            source: string;
         };
         /** AthleteIdentity */
         AthleteIdentity: {
@@ -6131,6 +6295,13 @@ export interface components {
              */
             type: "shoe" | "bike" | "watch" | "gear";
         };
+        /** BestEffortsAnswer */
+        BestEffortsAnswer: {
+            /** Distances */
+            distances: components["schemas"]["DistanceEffortAnswer"][];
+            /** Power */
+            power: components["schemas"]["PowerEffortAnswer"][];
+        };
         /** BestEffortsResponse */
         BestEffortsResponse: {
             /** Efforts */
@@ -6248,6 +6419,34 @@ export interface components {
          * @enum {string}
          */
         BodySide: "left" | "right" | "both" | "center" | "not_applicable";
+        /** BreathingAnswer */
+        BreathingAnswer: {
+            /** Exercises */
+            exercises: components["schemas"]["BreathingItem"][];
+            /** Running Tips */
+            running_tips: components["schemas"]["RunningTipItem"][];
+        };
+        /** BreathingItem */
+        BreathingItem: {
+            /** Exhale */
+            exhale: number;
+            /** Focus */
+            focus: string;
+            /** Hold */
+            hold: number;
+            /** Hold After */
+            hold_after: number;
+            /** How */
+            how: string;
+            /** Inhale */
+            inhale: number;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+        };
         /**
          * BrowserProblem
          * @description Erreur survenue dans l'interface.
@@ -6275,6 +6474,72 @@ export interface components {
              * @default
              */
             stack: string;
+        };
+        /** CatalogExerciseItem */
+        CatalogExerciseItem: {
+            /** Aliases */
+            aliases: string[];
+            /** Avoid */
+            avoid: string | null;
+            /** Breath */
+            breath: string;
+            /** Dose */
+            dose: string;
+            /** Easier */
+            easier: string | null;
+            /** Equipment */
+            equipment: string[];
+            /** Harder */
+            harder: string | null;
+            /** How */
+            how: string | null;
+            /** Impact */
+            impact: boolean;
+            /** Joints */
+            joints: string[];
+            /** Level */
+            level: number;
+            /** Muscles */
+            muscles: {
+                [key: string]: number;
+            };
+            /** Name */
+            name: string;
+            /** Pattern */
+            pattern: string;
+            /** Primary */
+            primary: string[];
+            /** Tags */
+            tags: string[];
+            /** Unilateral */
+            unilateral: boolean;
+        };
+        /** CatalogLabels */
+        CatalogLabels: {
+            /** Equipment */
+            equipment: {
+                [key: string]: string;
+            };
+            /** Joints */
+            joints: {
+                [key: string]: string;
+            };
+            /** Levels */
+            levels: {
+                [key: string]: string;
+            };
+            /** Muscles */
+            muscles: {
+                [key: string]: string;
+            };
+            /** Patterns */
+            patterns: {
+                [key: string]: string;
+            };
+            /** Tags */
+            tags: {
+                [key: string]: string;
+            };
         };
         /** CertificateInfo */
         CertificateInfo: {
@@ -6349,6 +6614,29 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ChartPointAnswer */
+        ChartPointAnswer: {
+            /** Adjusted Pace Seconds Per Km */
+            adjusted_pace_seconds_per_km: number | null;
+            /** Altitude M */
+            altitude_m: number | null;
+            /** Cadence */
+            cadence: number | null;
+            /** Distance M */
+            distance_m: number | null;
+            /** Heart Rate */
+            heart_rate: number | null;
+            /** Latitude */
+            latitude: number | null;
+            /** Longitude */
+            longitude: number | null;
+            /** Pace Seconds Per Km */
+            pace_seconds_per_km: number | null;
+            /** Power */
+            power: number | null;
+            /** Time Seconds */
+            time_seconds: number;
+        };
         /** ChatPayload */
         ChatPayload: {
             /** Conversation Id */
@@ -6369,6 +6657,31 @@ export interface components {
             time_minutes: number;
             /** Vma */
             vma: number | null;
+        };
+        /** ClimbAnswer */
+        ClimbAnswer: {
+            /** Adjusted Pace Seconds Per Km */
+            adjusted_pace_seconds_per_km: number | null;
+            /** Average Heart Rate */
+            average_heart_rate: number | null;
+            /** Distance M */
+            distance_m: number;
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Elevation M */
+            elevation_m: number;
+            /** End Distance M */
+            end_distance_m: number;
+            /** Grade Percent */
+            grade_percent: number;
+            /** Kind */
+            kind: string;
+            /** Pace Seconds Per Km */
+            pace_seconds_per_km: number | null;
+            /** Start Distance M */
+            start_distance_m: number;
+            /** Vertical Speed M Per Hour */
+            vertical_speed_m_per_hour: number | null;
         };
         /** ClimbRouteRequest */
         ClimbRouteRequest: {
@@ -6408,6 +6721,21 @@ export interface components {
                 number,
                 number
             ];
+        };
+        /** CoachAnalysisAnswer */
+        CoachAnalysisAnswer: {
+            /** Advice */
+            advice: string[];
+            /** Metrics */
+            metrics: {
+                [key: string]: number | null;
+            };
+            /** Observations */
+            observations: string[];
+            /** Split Observation */
+            split_observation: string | null;
+            /** Summary */
+            summary: string;
         };
         /** CoachDecisionResponse */
         CoachDecisionResponse: {
@@ -6850,6 +7178,83 @@ export interface components {
             /** Week Type */
             week_type: string | null;
         };
+        /** CompareCandidatesAnswer */
+        CompareCandidatesAnswer: {
+            /** Recent */
+            recent: components["schemas"]["CompareCardAnswer"][];
+            /** Same Place */
+            same_place: components["schemas"]["CompareCardAnswer"][];
+        };
+        /** CompareCardAnswer */
+        CompareCardAnswer: {
+            /** Average Cadence */
+            average_cadence: number | null;
+            /** Average Heart Rate */
+            average_heart_rate: number | null;
+            /** Date */
+            date: string;
+            /** Distance Km */
+            distance_km: number | null;
+            /** Elevation Gain M */
+            elevation_gain_m: number | null;
+            /** Id */
+            id: string;
+            /** Moving Seconds */
+            moving_seconds: number | null;
+            /** Name */
+            name: string;
+            /** Pace S Per Km */
+            pace_s_per_km: number | null;
+            /** Provider */
+            provider: string;
+            /** Provider Activity Id */
+            provider_activity_id: string;
+            /** Sport Type */
+            sport_type: string;
+        };
+        /** ComparePointAnswer */
+        ComparePointAnswer: {
+            /** Gap S */
+            gap_s: number | null;
+            /** Hr A */
+            hr_a: number | null;
+            /** Hr B */
+            hr_b: number | null;
+            /** Km */
+            km: number;
+            /** Pace A */
+            pace_a: number | null;
+            /** Pace B */
+            pace_b: number | null;
+        };
+        /** CompareSegmentAnswer */
+        CompareSegmentAnswer: {
+            /** Elevation M */
+            elevation_m: number | null;
+            /** End Km */
+            end_km: number;
+            /** Kind */
+            kind: string;
+            /** Seconds A */
+            seconds_a: number;
+            /** Seconds B */
+            seconds_b: number;
+            /** Start Km */
+            start_km: number;
+        };
+        /** ComparisonAnswer */
+        ComparisonAnswer: {
+            a: components["schemas"]["CompareCardAnswer"];
+            b: components["schemas"]["CompareCardAnswer"];
+            /** Points */
+            points: components["schemas"]["ComparePointAnswer"][];
+            /** Same Route */
+            same_route: boolean;
+            /** Segments */
+            segments: components["schemas"]["CompareSegmentAnswer"][];
+            /** Summary */
+            summary: string;
+        };
         /** ConsumedItem */
         ConsumedItem: {
             /**
@@ -7060,6 +7465,26 @@ export interface components {
             /** Pin */
             pin: string;
         };
+        /** DetailStatusAnswer */
+        DetailStatusAnswer: {
+            /** Status */
+            status: string;
+        };
+        /** DistanceEffortAnswer */
+        DistanceEffortAnswer: {
+            /** Average Heart Rate */
+            average_heart_rate: number | null;
+            /** Distance M */
+            distance_m: number;
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Label */
+            label: string;
+            /** Pace Seconds Per Km */
+            pace_seconds_per_km: number;
+            /** Start Distance M */
+            start_distance_m: number;
+        };
         /** DocumentFileInfo */
         DocumentFileInfo: {
             /** Content Type */
@@ -7118,6 +7543,26 @@ export interface components {
             saved_id?: string | null;
             /** Title */
             title: string;
+        };
+        /** DrillRoutineItem */
+        DrillRoutineItem: {
+            /** Change Seconds */
+            change_seconds: number;
+            /** Exercises */
+            exercises: components["schemas"]["GuidedExercise"][];
+            /** Focus */
+            focus: string;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+        };
+        /** DrillsAnswer */
+        DrillsAnswer: {
+            /** Routines */
+            routines: components["schemas"]["DrillRoutineItem"][];
         };
         /** EditionAnswer */
         EditionAnswer: {
@@ -7217,6 +7662,12 @@ export interface components {
             purchased_on?: string | null;
             /** Servings */
             servings?: number | null;
+        };
+        /** ExerciseCatalogAnswer */
+        ExerciseCatalogAnswer: {
+            /** Exercises */
+            exercises: components["schemas"]["CatalogExerciseItem"][];
+            labels: components["schemas"]["CatalogLabels"];
         };
         /** ExtendPayload */
         ExtendPayload: {
@@ -7335,6 +7786,23 @@ export interface components {
         FieldTestScheduled: {
             /** Session Id */
             session_id: string;
+        };
+        /** FileImportAnswer */
+        FileImportAnswer: {
+            /** Activity Id */
+            activity_id: string;
+            /** Created */
+            created: boolean;
+            /** Linked Race */
+            linked_race: boolean;
+            /** Message */
+            message: string;
+            /** Name */
+            name: string;
+            /** Provider */
+            provider: string;
+            /** Provider Activity Id */
+            provider_activity_id: string;
         };
         /** FinalCheckPayload */
         FinalCheckPayload: {
@@ -7522,6 +7990,27 @@ export interface components {
             /** Zones */
             zones?: string[];
         };
+        /** GeneratedStrengthAnswer */
+        GeneratedStrengthAnswer: {
+            /** Equipment */
+            equipment: string[];
+            /** Exercises */
+            exercises: components["schemas"]["GuidedExercise"][];
+            /** Goal */
+            goal: string;
+            /** Level */
+            level: number;
+            /** Minutes */
+            minutes: number;
+            /** Spared Joints */
+            spared_joints: string[];
+            /** Title */
+            title: string;
+            /** Warmup */
+            warmup: components["schemas"]["GuidedExercise"][];
+            /** Zones */
+            zones: string[];
+        };
         /** GoalInput */
         GoalInput: {
             /** Date */
@@ -7577,6 +8066,46 @@ export interface components {
             /** Weeks */
             weeks: number | null;
         };
+        /**
+         * GuidedExercise
+         * @description Un exercice du mode guidé.
+         */
+        GuidedExercise: {
+            /** Avoid */
+            avoid: string | null;
+            /** Breath */
+            breath: string | null;
+            /** How */
+            how: string | null;
+            /** Name */
+            name: string;
+            /** Reps */
+            reps: string;
+            /** Sets */
+            sets: number;
+        };
+        /** GymAnswer */
+        GymAnswer: {
+            /** Sessions */
+            sessions: components["schemas"]["GymSessionItem"][];
+        };
+        /** GymSessionItem */
+        GymSessionItem: {
+            /** Equipment */
+            equipment: string;
+            /** Exercises */
+            exercises: components["schemas"]["GuidedExercise"][];
+            /** Focus */
+            focus: string;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+            /** Warmup */
+            warmup: components["schemas"]["GuidedExercise"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -7607,6 +8136,36 @@ export interface components {
             z3?: components["schemas"]["HeartRateZoneSchema"] | null;
             z4?: components["schemas"]["HeartRateZoneSchema"] | null;
             z5?: components["schemas"]["HeartRateZoneSchema"] | null;
+        };
+        /** HiitAnswer */
+        HiitAnswer: {
+            /** Sessions */
+            sessions: components["schemas"]["HiitSessionItem"][];
+        };
+        /** HiitSessionItem */
+        HiitSessionItem: {
+            /** Exercises */
+            exercises: components["schemas"]["GuidedExercise"][];
+            /** Focus */
+            focus: string;
+            /** Format */
+            format: string;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+            /** Rest Seconds */
+            rest_seconds: number;
+            /** Round Rest Seconds */
+            round_rest_seconds: number;
+            /** Rounds */
+            rounds: number;
+            /** Warmup */
+            warmup: components["schemas"]["GuidedExercise"][];
+            /** Work Seconds */
+            work_seconds: number;
         };
         /** HomePlace */
         HomePlace: {
@@ -7806,6 +8365,29 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** LapAnswer */
+        LapAnswer: {
+            /** Average Cadence */
+            average_cadence: number | null;
+            /** Average Heart Rate */
+            average_heart_rate: number | null;
+            /** Average Speed Mps */
+            average_speed_mps: number | null;
+            /** Distance M */
+            distance_m: number | null;
+            /** Elapsed Time Seconds */
+            elapsed_time_seconds: number | null;
+            /** Elevation Gain M */
+            elevation_gain_m: number | null;
+            /** Label */
+            label: string | null;
+            /** Max Heart Rate */
+            max_heart_rate: number | null;
+            /** Moving Time Seconds */
+            moving_time_seconds: number | null;
+            /** Type */
+            type: string | null;
+        };
         /**
          * LegResponse
          * @description Sans chemin possible, ``points`` est vide et ``problem`` dit pourquoi.
@@ -7861,6 +8443,75 @@ export interface components {
             raised: boolean;
             /** Reason */
             reason: string;
+        };
+        /** LibraryExerciseItem */
+        LibraryExerciseItem: {
+            /** Avoid */
+            avoid: string;
+            /** How */
+            how: string;
+            /** Label */
+            label: string;
+            /** Name */
+            name: string;
+        };
+        /** LibraryFamilyItem */
+        LibraryFamilyItem: {
+            /** Description */
+            description: string;
+            /** Key */
+            key: string;
+            /** Sessions */
+            sessions: components["schemas"]["LibrarySessionItem"][];
+            /** Title */
+            title: string;
+        };
+        /** LibrarySessionItem */
+        LibrarySessionItem: {
+            /** Cooldown */
+            cooldown: string[];
+            /** Effort */
+            effort: string | null;
+            /** Example */
+            example: string;
+            /** Exercises */
+            exercises: components["schemas"]["LibraryExerciseItem"][];
+            /** Field Test */
+            field_test: string | null;
+            /** Name */
+            name: string;
+            /** Phases */
+            phases: string[];
+            /** Preferable */
+            preferable: boolean;
+            /** Start Note */
+            start_note: string | null;
+            /** Warmup */
+            warmup: string[];
+        };
+        /** LinkedRaceAnswer */
+        LinkedRaceAnswer: {
+            /** Date */
+            date: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+        };
+        /** LinkedSessionAnswer */
+        LinkedSessionAnswer: {
+            /** Date */
+            date: string;
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
         };
         /**
          * LoadMonitoringResponse
@@ -8101,8 +8752,54 @@ export interface components {
             /** Reliable */
             reliable: boolean;
         };
+        /** MobilityAnswer */
+        MobilityAnswer: {
+            /** Change Seconds */
+            change_seconds: number;
+            /** Done */
+            done: components["schemas"]["MobilityDoneItem"][];
+            /** Routines */
+            routines: components["schemas"]["MobilityRoutineItem"][];
+            /** Suggestions */
+            suggestions: components["schemas"]["MobilitySuggestionItem"][];
+        };
+        /** MobilityDoneItem */
+        MobilityDoneItem: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Routine */
+            routine: string;
+        };
         /** MobilityDonePayload */
         MobilityDonePayload: {
+            /** Routine */
+            routine: string;
+        };
+        /** MobilityRoutineItem */
+        MobilityRoutineItem: {
+            /** Exercises */
+            exercises: components["schemas"]["GuidedExercise"][];
+            /** Focus */
+            focus: string;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+        };
+        /** MobilitySuggestionItem */
+        MobilitySuggestionItem: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Reason */
+            reason: string;
             /** Routine */
             routine: string;
         };
@@ -8117,6 +8814,27 @@ export interface components {
         MonitoringResponse: {
             backup: components["schemas"]["PulseState"];
             heartbeat: components["schemas"]["PulseState"];
+        };
+        /** MyStrengthAnswer */
+        MyStrengthAnswer: {
+            /** History */
+            history: components["schemas"]["StrengthLogItem"][];
+            /** Sessions */
+            sessions: components["schemas"]["SavedStrengthAnswer"][];
+        };
+        /** NavigationAnswer */
+        NavigationAnswer: {
+            next: components["schemas"]["NeighbourAnswer"] | null;
+            previous: components["schemas"]["NeighbourAnswer"] | null;
+        };
+        /** NeighbourAnswer */
+        NeighbourAnswer: {
+            /** Name */
+            name: string;
+            /** Provider */
+            provider: string;
+            /** Provider Activity Id */
+            provider_activity_id: string;
         };
         /** NewItem */
         NewItem: {
@@ -8179,6 +8897,23 @@ export interface components {
             total: number;
             /** Unread Count */
             unread_count: number;
+        };
+        /** OptionalStrengthAnswer */
+        OptionalStrengthAnswer: {
+            suggestion: components["schemas"]["OptionalStrengthItem"] | null;
+        };
+        /** OptionalStrengthItem */
+        OptionalStrengthItem: {
+            /** Date */
+            date: string;
+            /** Minutes */
+            minutes: number;
+            /** Reason */
+            reason: string;
+            /** Title */
+            title: string;
+            /** Zones */
+            zones: string[];
         };
         /** OverviewAccount */
         OverviewAccount: {
@@ -8288,6 +9023,32 @@ export interface components {
             area: components["schemas"]["PainArea"];
             side: components["schemas"]["BodySide"];
         };
+        /** PassageEffortAnswer */
+        PassageEffortAnswer: {
+            /** Activity Id */
+            activity_id: string;
+            /** Current */
+            current: boolean;
+            /** Date */
+            date: string;
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Name */
+            name: string;
+            /** Provider */
+            provider: string;
+            /** Provider Activity Id */
+            provider_activity_id: string;
+        };
+        /** PassageRankingAnswer */
+        PassageRankingAnswer: {
+            /** Count */
+            count: number;
+            /** Efforts */
+            efforts: components["schemas"]["PassageEffortAnswer"][];
+            /** Rank */
+            rank: number;
+        };
         /** PendingSessionResponse */
         PendingSessionResponse: {
             /**
@@ -8339,6 +9100,15 @@ export interface components {
             id: string;
             /** Title */
             title: string;
+        };
+        /** PowerEffortAnswer */
+        PowerEffortAnswer: {
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Label */
+            label: string;
+            /** Watts */
+            watts: number;
         };
         /** PpsInput */
         PpsInput: {
@@ -8393,6 +9163,19 @@ export interface components {
             status: string;
             /** Uncovered Races */
             uncovered_races: components["schemas"]["PpsRace"][];
+        };
+        /**
+         * PreviewAnswer
+         * @description Vignette : tracé GPS ou profil cardiaque.
+         */
+        PreviewAnswer: {
+            /** Heart Rate */
+            heart_rate: number[] | null;
+            /** Track */
+            track: [
+                number,
+                number
+            ][] | null;
         };
         /** PreviousEditionAnswer */
         PreviousEditionAnswer: {
@@ -9348,6 +10131,17 @@ export interface components {
             /** Reference Value */
             reference_value: number | null;
         };
+        /** RecordAnswer */
+        RecordAnswer: {
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
         /** RecoveryHeartRatePoint */
         RecoveryHeartRatePoint: {
             /**
@@ -9733,12 +10527,45 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** RunningTipItem */
+        RunningTipItem: {
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
+        /** SavedActivityRoute */
+        SavedActivityRoute: {
+            /** Complete */
+            complete: boolean;
+            /** Created */
+            created: boolean;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** SavedPayload */
         SavedPayload: {
             /** Exercises */
             exercises: components["schemas"]["PlannedExercise"][];
             /** Name */
             name: string;
+        };
+        /** SavedStrengthAnswer */
+        SavedStrengthAnswer: {
+            /** Exercises */
+            exercises: components["schemas"]["GuidedExercise"][];
+            /** Id */
+            id: string;
+            /** Last Done On */
+            last_done_on: string | null;
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+            /** Warmup */
+            warmup: components["schemas"]["GuidedExercise"][];
         };
         /** SchedulePayload */
         SchedulePayload: {
@@ -9792,6 +10619,21 @@ export interface components {
             categories: components["schemas"]["SearchCategoryResponse"][];
             /** Query */
             query: string;
+        };
+        /** SegmentPassagesAnswer */
+        SegmentPassagesAnswer: {
+            /** Count */
+            count: number;
+            /** Efforts */
+            efforts: components["schemas"]["PassageEffortAnswer"][];
+            /** End Distance M */
+            end_distance_m: number;
+            /** Kind */
+            kind: string;
+            /** Rank */
+            rank: number;
+            /** Start Distance M */
+            start_distance_m: number;
         };
         /**
          * SessionBriefResponse
@@ -10040,6 +10882,11 @@ export interface components {
             /** Work Total */
             work_total?: string | null;
         };
+        /** SessionLibraryAnswer */
+        SessionLibraryAnswer: {
+            /** Families */
+            families: components["schemas"]["LibraryFamilyItem"][];
+        };
         /** SessionPersonalAdviceResponse */
         SessionPersonalAdviceResponse: {
             /** Category */
@@ -10055,6 +10902,13 @@ export interface components {
             name: string;
             /** Preference */
             preference?: string | null;
+        };
+        /** SessionPreferencesAnswer */
+        SessionPreferencesAnswer: {
+            /** Preferences */
+            preferences: {
+                [key: string]: string;
+            };
         };
         /** SessionResponse */
         SessionResponse: {
@@ -10362,6 +11216,42 @@ export interface components {
             /** Servings */
             servings: number;
         };
+        /** StreamsViewAnswer */
+        StreamsViewAnswer: {
+            /** Available */
+            available: boolean;
+            /** Chart */
+            chart: components["schemas"]["ChartPointAnswer"][];
+            /** Heart Rate Zones */
+            heart_rate_zones: components["schemas"]["ZoneTimeAnswer"][];
+            /** Laps */
+            laps: components["schemas"]["LapAnswer"][];
+        };
+        /**
+         * StrengthActivity
+         * @description Sortie de la montre associée par l'athlète.
+         */
+        StrengthActivity: {
+            /** Average Heart Rate */
+            average_heart_rate: number | null;
+            /** Calories */
+            calories: number | null;
+            /** Minutes */
+            minutes: number | null;
+            /** Name */
+            name: string;
+            /** Provider */
+            provider: string;
+            /** Provider Activity Id */
+            provider_activity_id: string;
+        };
+        /** StrengthDoneAnswer */
+        StrengthDoneAnswer: {
+            /** Done On */
+            done_on: string;
+            /** Session Id */
+            session_id: string | null;
+        };
         /** StrengthEquipment */
         StrengthEquipment: {
             /** Equipment */
@@ -10381,6 +11271,89 @@ export interface components {
             reps: string;
             /** Sets */
             sets: number;
+        };
+        /** StrengthFeelingAnswer */
+        StrengthFeelingAnswer: {
+            /** Feeling */
+            feeling: string;
+            /** Note */
+            note: string;
+        };
+        /** StrengthHistoryItem */
+        StrengthHistoryItem: {
+            /** Date */
+            date: string;
+            /** Exercises */
+            exercises: components["schemas"]["GuidedExercise"][];
+            /** Key */
+            key: string;
+            /** Kind */
+            kind: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Session Id */
+            session_id: string | null;
+            /** Title */
+            title: string;
+            /** Warmup */
+            warmup: components["schemas"]["GuidedExercise"][];
+        };
+        /** StrengthLogItem */
+        StrengthLogItem: {
+            /** Count */
+            count: number;
+            /** Done On */
+            done_on: string;
+            /** Title */
+            title: string;
+        };
+        /** StrengthOverviewAnswer */
+        StrengthOverviewAnswer: {
+            /** History */
+            history: components["schemas"]["StrengthHistoryItem"][];
+            stats: components["schemas"]["StrengthStats"];
+            /** Week */
+            week: components["schemas"]["StrengthWeekItem"][];
+        };
+        /** StrengthStats */
+        StrengthStats: {
+            /** Last 30 Days */
+            last_30_days: number;
+            /** Last Done On */
+            last_done_on: string | null;
+            /** Month */
+            month: number;
+            /** Weeks */
+            weeks: components["schemas"]["StrengthWeekCount"][];
+        };
+        /** StrengthWeekCount */
+        StrengthWeekCount: {
+            /** Count */
+            count: number;
+            /** Week Start */
+            week_start: string;
+        };
+        /** StrengthWeekItem */
+        StrengthWeekItem: {
+            activity: components["schemas"]["StrengthActivity"] | null;
+            /** Date */
+            date: string;
+            /** Exercises */
+            exercises: components["schemas"]["GuidedExercise"][];
+            /** Key */
+            key: string;
+            /** Kind */
+            kind: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Session Id */
+            session_id: string | null;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /** Warmup */
+            warmup: components["schemas"]["GuidedExercise"][];
         };
         /** SuggestionJobResponse */
         SuggestionJobResponse: {
@@ -10982,6 +11955,11 @@ export interface components {
             /** Model */
             model: string;
         };
+        /** WatchLapsAnswer */
+        WatchLapsAnswer: {
+            /** Laps */
+            laps: components["schemas"]["LapAnswer"][];
+        };
         /** WatchRemoval */
         WatchRemoval: {
             /** Date */
@@ -11258,6 +12236,19 @@ export interface components {
             provider: string;
             /** Provider Activity Id */
             provider_activity_id: string;
+        };
+        /** ZoneTimeAnswer */
+        ZoneTimeAnswer: {
+            /** Max Bpm */
+            max_bpm: number;
+            /** Min Bpm */
+            min_bpm: number | null;
+            /** Percent */
+            percent: number;
+            /** Seconds */
+            seconds: number;
+            /** Zone */
+            zone: string;
         };
         /** UpdateAccountRequest */
         opencoach__api__admin_accounts__UpdateAccountRequest: {
@@ -11561,9 +12552,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["FileImportAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11595,9 +12584,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        [key: string]: {
-                            [key: string]: unknown;
-                        };
+                        [key: string]: components["schemas"]["PreviewAnswer"];
                     };
                 };
             };
@@ -11630,9 +12617,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ActivityDetailAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11663,9 +12648,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["CompareCandidatesAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11697,9 +12680,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ComparisonAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11730,9 +12711,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ActivityDetailAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11763,9 +12742,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["DetailStatusAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11798,9 +12775,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["DetailStatusAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11866,9 +12841,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ActivityNameAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11899,9 +12872,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ActivityPassagesAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11932,9 +12903,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ActivityRecordsAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -11965,9 +12934,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SavedActivityRoute"];
                 };
             };
             /** @description Validation Error */
@@ -12002,9 +12969,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ActivityEquipmentAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -12039,9 +13004,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ActivitySportAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -12072,9 +13035,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["WatchLapsAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -12105,9 +13066,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ActivityWeatherAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -14514,9 +15473,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["BreathingAnswer"];
                 };
             };
         };
@@ -14671,9 +15628,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["DrillsAnswer"];
                 };
             };
         };
@@ -14693,9 +15648,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ExerciseCatalogAnswer"];
                 };
             };
         };
@@ -14748,9 +15701,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["GymAnswer"];
                 };
             };
         };
@@ -14770,9 +15721,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["HiitAnswer"];
                 };
             };
         };
@@ -14792,9 +15741,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SessionLibraryAnswer"];
                 };
             };
         };
@@ -14814,9 +15761,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SessionPreferencesAnswer"];
                 };
             };
         };
@@ -14840,9 +15785,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SessionPreferencesAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -14873,9 +15816,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["MobilityAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -14995,9 +15936,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["DrillsAnswer"];
                 };
             };
         };
@@ -15210,9 +16149,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AlternativesAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -15245,9 +16182,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["StrengthDoneAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -15280,9 +16215,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["StrengthFeelingAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -15315,9 +16248,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["GeneratedStrengthAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -15346,9 +16277,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["MyStrengthAnswer"];
                 };
             };
         };
@@ -15372,9 +16301,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SavedStrengthAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -15409,9 +16336,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SavedStrengthAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -15469,9 +16394,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["OptionalStrengthAnswer"];
                 };
             };
         };
@@ -15491,9 +16414,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AddedStrength"];
                 };
             };
         };
@@ -15513,9 +16434,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["StrengthOverviewAnswer"];
                 };
             };
         };
@@ -15539,9 +16458,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AddedStrength"];
                 };
             };
             /** @description Validation Error */

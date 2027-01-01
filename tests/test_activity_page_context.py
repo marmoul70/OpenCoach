@@ -196,11 +196,13 @@ def test_meteo_sans_gps_utilise_le_lieu_du_profil(context, monkeypatch):
 
     def fake_weather(**kwargs):
         seen.update(kwargs)
-        return {"temperature_c": 3.0}
+        return summarize_hours(_hourly(), START, datetime(2026, 12, 8, 9, 46, tzinfo=timezone.utc))
 
     monkeypatch.setattr(weather_module, "activity_weather", fake_weather)
     body = client.get(f"/api/activities/{recent.id}/weather").json()
-    assert body == {"available": True, "location": "profile", "weather": {"temperature_c": 3.0}}
+    # Le vrai résumé de la météo passe en entier la vérification de la réponse.
+    assert body == {"available": True, "location": "profile", "weather": fake_weather()}
+    assert body["weather"]["temperature_c"] == -2.2
     assert seen["latitude"] == 47.62
     assert seen["start_at"] == datetime(2026, 12, 8, 8, 47)
 

@@ -1,5 +1,7 @@
 /** Parcours de la page Navigation : lecture, enregistrement, GPX, tronçons. */
 
+import type { ApiResponse } from '../../core/api/types'
+
 /** [latitude, longitude, altitude] */
 export type TrackPoint = [number, number, number | null]
 export type Position = [number, number]
@@ -139,7 +141,7 @@ export async function fetchActivityGpx(activityId: string): Promise<GpxFile> {
 }
 
 /** Range la trace d'une sortie dans « Mes parcours », une seule fois. */
-export async function saveActivityRoute(activityId: string): Promise<{ id: string, name: string, created: boolean, complete: boolean }> {
+export async function saveActivityRoute(activityId: string): Promise<ApiResponse<'/api/activities/{activity_id}/route', 'post'>> {
   return (await request(`/api/activities/${encodeURIComponent(activityId)}/route`, 'Impossible de ranger ce parcours.', { method: 'POST' })).json()
 }
 

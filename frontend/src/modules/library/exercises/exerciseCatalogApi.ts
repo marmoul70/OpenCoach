@@ -1,5 +1,7 @@
 /** Catalogue des exercices (moteur) et matériel de renforcement du profil. */
 
+import { fromServer, type ApiResponse } from '../../../core/api/types'
+
 export interface CatalogExercise {
   name: string
   pattern: string
@@ -38,13 +40,15 @@ export interface ExerciseCatalog {
 export async function fetchExerciseCatalog(): Promise<ExerciseCatalog> {
   const response = await fetch('/api/coach/exercises', { credentials: 'include' })
   if (!response.ok) throw new Error('Impossible de charger les exercices.')
-  return await response.json() as ExerciseCatalog
+  const body: ApiResponse<'/api/coach/exercises'> = await response.json()
+  return fromServer<ExerciseCatalog>(body)
 }
 
 export async function fetchStrengthEquipment(): Promise<string[]> {
   const response = await fetch('/api/profile/strength-equipment', { credentials: 'include' })
   if (!response.ok) throw new Error('Impossible de lire ton matériel.')
-  return (await response.json() as { equipment: string[] }).equipment
+  const body: ApiResponse<'/api/profile/strength-equipment'> = await response.json()
+  return body.equipment
 }
 
 export async function saveStrengthEquipment(equipment: string[]): Promise<string[]> {
@@ -55,5 +59,6 @@ export async function saveStrengthEquipment(equipment: string[]): Promise<string
     body: JSON.stringify({ equipment }),
   })
   if (!response.ok) throw new Error('Matériel non enregistré.')
-  return (await response.json() as { equipment: string[] }).equipment
+  const body: ApiResponse<'/api/profile/strength-equipment', 'put'> = await response.json()
+  return body.equipment
 }

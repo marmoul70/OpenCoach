@@ -7,6 +7,7 @@
 import { ChevronRight, Footprints, ListOrdered, Mountain, Repeat, Watch, Zap, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import type { ActivityDetailResponse } from '../../../core/activities'
 import type { ActivityPassages } from '../../../core/activities/passagesApi'
@@ -102,10 +103,10 @@ export function ActivityTiles({ detail, passages, effort, watchEffort, highlight
       {open && (
         <PagePanel eyebrow="Ta sortie" title={titles[open]} onClose={close}>
           {open === 'laps' && (
-            <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+            <Card>
               <LapRows laps={laps} />
               {fromWatch && <p className="mt-3 text-[13px] leading-5 text-[var(--oc-muted)]">Tours gardés par ta montre COROS : le détail seconde par seconde de cette sortie n’est plus disponible.</p>}
-            </div>
+            </Card>
           )}
           {open === 'efforts' && (
             <>

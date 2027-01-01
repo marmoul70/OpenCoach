@@ -1,5 +1,7 @@
 /** Ressenti de fin de séance de renfo, envoyé au serveur. */
 
+import type { ApiResponse } from '../../../core/api/types'
+
 export type Feeling = 'easy' | 'good' | 'hard'
 
 export const CHOICES: { value: Feeling; label: string }[] = [
@@ -16,5 +18,6 @@ export async function sendStrengthFeeling(title: string, feeling: Feeling, exerc
     body: JSON.stringify({ title, feeling, exercises }),
   })
   if (!response.ok) throw new Error('Ressenti non enregistré.')
-  return ((await response.json()) as { note: string }).note
+  const body: ApiResponse<'/api/coach/strength/feeling', 'post'> = await response.json()
+  return body.note
 }

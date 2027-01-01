@@ -7,6 +7,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from opencoach.api.strength_answers import (
+    MobilityAnswer,
+)
 from opencoach.coaching.breathing import STRETCH_BREATH
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.coaching.mobility import CHANGE_SECONDS, ROUTINES
@@ -25,7 +28,7 @@ def get_mobility(
     week: date | None = None,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> MobilityAnswer:
     """Séances disponibles, propositions et séances faites de la semaine."""
 
     found = load_mobility_week(db, athlete_profile_id, week_start=week or date.today())

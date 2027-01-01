@@ -85,11 +85,11 @@ function Points({ title, icon, points }: { title: string, icon: ReactNode, point
 export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
   return (
     <section aria-label="Bilan de la semaine" className="space-y-3">
-      <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-[var(--oc-text)] lg:p-5">
+      <Card className="text-[var(--oc-text)]">
         <ReviewHero review={review} title={teaserTitle(review)} />
-      </div>
+      </Card>
 
-      <div className="grid gap-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5 lg:grid-cols-2">
+      <Card className="grid gap-4 lg:grid-cols-2">
         <Points
           title="Ce qui progresse"
           icon={<TrendingUp size={16} className="text-[var(--oc-accent)]" aria-hidden="true" />}
@@ -118,7 +118,7 @@ export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
             <p className="mt-1 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{review.body}</p>
           </div>
         )}
-      </div>
+      </Card>
 
       <div className="rounded-[14px] border border-[var(--oc-border)] border-l-4 bg-[var(--oc-surface)] border-l-[var(--oc-accent)] p-4 lg:p-5">
         <p className="text-[13px] font-semibold text-[var(--oc-muted)]">{review.nextLabel}</p>

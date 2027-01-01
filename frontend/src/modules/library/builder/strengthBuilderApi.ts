@@ -1,5 +1,6 @@
 /** Séances de renforcement créées à la demande (générateur du coach). */
 
+import type { ApiResponse } from '../../../core/api/types'
 import { notifyTrainingSessionUpdated } from '../../../core/events/training'
 import type { StrengthExercise } from '../../training/sessionGuidanceApi'
 
@@ -39,11 +40,11 @@ async function post<T>(path: string, body: unknown, failure: string): Promise<T>
 }
 
 export function generateStrength(request: BuilderRequest): Promise<GeneratedStrength> {
-  return post('/api/coach/strength/generate', request, 'Impossible de créer la séance.')
+  return post<ApiResponse<'/api/coach/strength/generate', 'post'>>('/api/coach/strength/generate', request, 'Impossible de créer la séance.')
 }
 
 export async function fetchAlternatives(request: BuilderRequest, name: string, session: string[]): Promise<StrengthExercise[]> {
-  const data = await post<{ alternatives: StrengthExercise[] }>(
+  const data = await post<ApiResponse<'/api/coach/strength/alternatives', 'post'>>(
     '/api/coach/strength/alternatives',
     { ...request, name, session },
     'Impossible de trouver un autre exercice.',
@@ -52,7 +53,7 @@ export async function fetchAlternatives(request: BuilderRequest, name: string, s
 }
 
 export function scheduleStrength(date: string, title: string, exercises: StrengthExercise[]): Promise<{ id: string, date: string, minutes: number }> {
-  return post(
+  return post<ApiResponse<'/api/coach/strength/schedule', 'post'>>(
     '/api/coach/strength/schedule',
     { date, title, exercises: exercises.map(({ name, sets, reps }) => ({ name, sets, reps })) },
     'Séance non ajoutée.',
@@ -79,7 +80,8 @@ const dose = (exercises: StrengthExercise[]) => exercises.map(({ name, sets, rep
 export async function fetchMine(): Promise<{ sessions: SavedStrength[], history: StrengthHistoryItem[] }> {
   const response = await fetch('/api/coach/strength/mine', { credentials: 'include' })
   if (!response.ok) throw new Error('Impossible de lire tes séances.')
-  return await response.json() as { sessions: SavedStrength[], history: StrengthHistoryItem[] }
+  const body: ApiResponse<'/api/coach/strength/mine'> = await response.json()
+  return body
 }
 
 export async function saveMine(name: string, exercises: StrengthExercise[], id?: string): Promise<SavedStrength> {
@@ -93,7 +95,8 @@ export async function saveMine(name: string, exercises: StrengthExercise[], id?:
     const detail = await response.json().catch(() => null) as { detail?: unknown } | null
     throw new Error(typeof detail?.detail === 'string' ? detail.detail : 'Séance non enregistrée.')
   }
-  return await response.json() as SavedStrength
+  const body: ApiResponse<'/api/coach/strength/mine', 'post'> = await response.json()
+  return body
 }
 
 export async function deleteMine(id: string): Promise<void> {
@@ -114,10 +117,10 @@ export async function logDone(title: string, exercises: StrengthExercise[], save
       body: JSON.stringify({ title, exercises: dose(exercises), saved_id: savedId ?? null }),
     })
     if (!response.ok) return null
-    const data = await response.json() as { session_id?: string | null }
+    const data: ApiResponse<'/api/coach/strength/done', 'post'> = await response.json()
     window.dispatchEvent(new Event(MINE_CHANGED_EVENT))
     notifyTrainingSessionUpdated()
-    return data.session_id ?? null
+    return data.session_id
   } catch {
     return null
   }

@@ -7,6 +7,24 @@ from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from opencoach.api.activity_answers import (
+    ActivityDetailAnswer,
+    ActivityEquipmentAnswer,
+    ActivityNameAnswer,
+    ActivityPassagesAnswer,
+    ActivityRecordsAnswer,
+    ActivityShoeAnswer,
+    ActivitySportAnswer,
+    ActivityWeatherAnswer,
+    CompareCandidatesAnswer,
+    ComparisonAnswer,
+    DetailStatusAnswer,
+    FileImportAnswer,
+    NavigationAnswer,
+    PreviewAnswer,
+    SavedActivityRoute,
+    WatchLapsAnswer,
+)
 from opencoach.authentication.dependencies import (
     get_current_athlete_profile_id,
 )
@@ -25,7 +43,7 @@ router = APIRouter(
 )
 
 
-def activity_payload(db: Session, athlete_profile_id: UUID, activity) -> dict:
+def activity_payload(db: Session, athlete_profile_id: UUID, activity) -> ActivityDetailAnswer:
     record = coros_activity_record(db, athlete_profile_id, activity)
     return {
         "id": str(activity.id),
@@ -194,7 +212,7 @@ def _page_extras(
     }
 
 
-def _shoe_payload(shoe) -> dict:
+def _shoe_payload(shoe) -> ActivityShoeAnswer:
     return {
         "id": shoe.id,
         "model": shoe.model,
@@ -205,7 +223,7 @@ def _shoe_payload(shoe) -> dict:
     }
 
 
-def _equipment(db: Session, athlete_profile_id: UUID, activity) -> dict:
+def _equipment(db: Session, athlete_profile_id: UUID, activity) -> ActivityEquipmentAnswer:
     """Chaussure utilisée (modifiable) et montre."""
     from sqlalchemy import select
 
@@ -267,7 +285,7 @@ def _counts_after_reference(activity, shoe) -> bool:
     return reference is None or activity.start_at >= reference
 
 
-def _navigation(db: Session, athlete_profile_id: UUID, activity) -> dict:
+def _navigation(db: Session, athlete_profile_id: UUID, activity) -> NavigationAnswer:
     """Sorties précédente et suivante (ordre chronologique)."""
     from sqlalchemy import select
 
@@ -352,7 +370,7 @@ def update_activity_sport(
     payload: ActivitySportUpdate,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> ActivitySportAnswer:
     """Corrige le sport d'une sortie (ex. du ski de fond importé comme course)."""
     from sqlalchemy import select
 
@@ -383,7 +401,7 @@ def update_activity_name(
     payload: ActivityNameUpdate,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> ActivityNameAnswer:
     """Renomme une sortie ; la synchro ne remplacera plus ce nom."""
     from sqlalchemy import select
 
@@ -413,7 +431,7 @@ def update_activity_shoe(
     payload: ActivityShoeUpdate,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> ActivityEquipmentAnswer:
     """Change (ou retire) la chaussure d'une sortie et recalcule les compteurs."""
     from sqlalchemy import delete, select
 
@@ -490,7 +508,7 @@ def get_activity_passages(
     activity_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> ActivityPassagesAnswer:
     """Tes autres passages sur les montées, descentes et la boucle de cette sortie."""
     from opencoach.database.models import Activity as ActivityModel
     from opencoach.services.route_passages import activity_passages
@@ -506,7 +524,7 @@ def get_activity_records(
     activity_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> ActivityRecordsAnswer:
     """Records battus par cette sortie (de toujours ou de l'année)."""
     from opencoach.database.models import Activity as ActivityModel
     from opencoach.services.personal_records import activity_records
@@ -522,7 +540,7 @@ def get_activity_weather(
     activity_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> ActivityWeatherAnswer:
     """Météo pendant la sortie (point de départ GPS, sinon lieu du profil)."""
     from sqlalchemy import select
 
@@ -594,7 +612,7 @@ async def import_fit_file(
     archive: bool = Query(default=False),
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> FileImportAnswer:
     """Importe une sortie depuis un fichier FIT, GPX ou TCX envoyé brut.
 
     ``race_id`` : associe aussitôt la sortie à cette course.
@@ -709,7 +727,7 @@ def list_activity_previews(
     since: date | None = None,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict[str, dict]:
+) -> dict[str, PreviewAnswer]:
     """Vignettes de la liste : tracé GPS ou profil cardiaque, par identifiant de sortie."""
     from opencoach.services.activity_previews import activity_previews
 
@@ -725,7 +743,7 @@ def get_activity_detail(
     activity_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> ActivityDetailAnswer:
     """Retourne la fiche activité et le détail COROS conservé à l'import."""
     from sqlalchemy import select
 
@@ -764,7 +782,7 @@ def get_watch_laps(
     activity_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> WatchLapsAnswer:
     """Tours enregistrés par la montre COROS, pour une sortie dont le détail manque."""
     from opencoach.services.watch_laps import watch_laps
 
@@ -798,7 +816,7 @@ def save_activity_as_route(
     activity_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> SavedActivityRoute:
     """Range la trace de la sortie dans « Mes parcours » (une seule fois)."""
     from opencoach.services.activity_route import ActivityRouteError, is_complete, save_activity_route
 
@@ -832,7 +850,7 @@ def fetch_activity_detail(
     activity_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> DetailStatusAnswer:
     """Récupère à la demande le détail COROS d'une sortie plus ancienne."""
     from sqlalchemy import select
 
@@ -874,7 +892,7 @@ async def upload_activity_detail(
     file_name: str = Query(default="sortie.fit", max_length=255),
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> DetailStatusAnswer:
     """Complète une sortie avec le fichier FIT, GPX ou TCX exporté de la montre (envoyé brut)."""
     from sqlalchemy import select
 
@@ -918,7 +936,7 @@ def get_activity_detail_by_provider_id(
     provider_activity_id: str,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> ActivityDetailAnswer:
     """Retourne le détail d'une activité via son identifiant fournisseur, sans dépendre d'une séance Coach."""
     from sqlalchemy import select
 
@@ -942,7 +960,7 @@ def get_compare_candidates(
     activity_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> CompareCandidatesAnswer:
     """Sorties à comparer avec celle-ci : au même endroit d'abord, puis les dernières du même sport."""
 
     from opencoach.services.activity_compare import compare_candidates
@@ -959,7 +977,7 @@ def get_activity_compare(
     other_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> ComparisonAnswer:
     """Deux sorties côte à côte : chiffres, allure et cœur au fil de la distance, montées et descentes."""
 
     from opencoach.services.activity_compare import compare_activities

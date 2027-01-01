@@ -1,5 +1,6 @@
 /** Séances de souplesse : facultatives, hors charge et hors programme. */
 
+import type { ApiResponse } from '../../core/api/types'
 import type { StrengthExercise } from '../training/sessionGuidanceApi'
 
 export interface MobilityRoutine {
@@ -22,7 +23,8 @@ export const MOBILITY_CHANGED = 'opencoach:mobility-changed'
 export async function fetchMobility(week?: string): Promise<MobilityWeek> {
   const response = await fetch(`/api/coach/mobility${week ? `?week=${week}` : ''}`)
   if (!response.ok) throw new Error('Impossible de charger les séances de souplesse.')
-  return await response.json() as MobilityWeek
+  const body: ApiResponse<'/api/coach/mobility'> = await response.json()
+  return body
 }
 
 /** Note la séance à la date d'aujourd'hui. */

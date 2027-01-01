@@ -10,6 +10,18 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from opencoach.api.strength_answers import (
+    AddedStrength,
+    AlternativesAnswer,
+    GeneratedStrengthAnswer,
+    GuidedExercise,
+    MyStrengthAnswer,
+    OptionalStrengthAnswer,
+    SavedStrengthAnswer,
+    StrengthDoneAnswer,
+    StrengthFeelingAnswer,
+    StrengthOverviewAnswer,
+)
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.coaching.breathing import strength_breath
 from opencoach.coaching.warmups import strength_warmup_payload
@@ -99,7 +111,7 @@ def _request(db: Session, athlete_profile_id: UUID, payload: GeneratePayload) ->
     )
 
 
-def _exercise_payload(exercise: StrengthExercise) -> dict:
+def _exercise_payload(exercise: StrengthExercise) -> GuidedExercise:
     guide = guide_for(exercise.name)
     return {
         "name": exercise.name,
@@ -116,7 +128,7 @@ def post_generate(
     payload: GeneratePayload,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> GeneratedStrengthAnswer:
     request = _request(db, athlete_profile_id, payload)
     session = generate_session(request)
     return {
@@ -137,7 +149,7 @@ def post_alternatives(
     payload: AlternativesPayload,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> AlternativesAnswer:
     request = _request(db, athlete_profile_id, payload)
     found = alternatives(payload.name, request, set(payload.session))
     return {"alternatives": [_exercise_payload(item) for item in found]}
@@ -148,7 +160,7 @@ def post_schedule(
     payload: SchedulePayload,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> AddedStrength:
     """Ajoute la séance au Plan, en plus du programme (hors charge prévue)."""
 
     if payload.date < _today():
@@ -190,7 +202,7 @@ def _optional_payload(suggestion) -> dict | None:
 def get_optional(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> OptionalStrengthAnswer:
     """Seconde séance de renfo proposée cette semaine, facultative."""
 
     return {"suggestion": _optional_payload(load_optional_strength(db, athlete_profile_id, today=_today()))}
@@ -200,7 +212,7 @@ def get_optional(
 def post_optional(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> AddedStrength:
     """Ajoute la séance proposée au Plan, en plus du programme (hors charge)."""
 
     today = _today()
@@ -244,7 +256,7 @@ class DonePayload(BaseModel):
     saved_id: UUID | None = None
 
 
-def _saved_payload(row) -> dict:
+def _saved_payload(row) -> SavedStrengthAnswer:
     exercises = [StrengthExercise(name=item["name"], sets=item["sets"], reps=item["reps"]) for item in row.exercises]
     return {
         "id": str(row.id),
@@ -264,7 +276,7 @@ def _bad_request(exc: Exception) -> HTTPException:
 def get_mine(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> MyStrengthAnswer:
     return {
         "sessions": [_saved_payload(row) for row in strength_sessions.list_saved(db, athlete_profile_id)],
         "history": [
@@ -279,7 +291,7 @@ def post_mine(
     payload: SavedPayload,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> SavedStrengthAnswer:
     try:
         row = strength_sessions.save(db, athlete_profile_id, payload.name, [item.model_dump() for item in payload.exercises])
     except strength_sessions.StrengthSessionError as exc:
@@ -293,7 +305,7 @@ def put_mine(
     payload: SavedPayload,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> SavedStrengthAnswer:
     try:
         row = strength_sessions.save(db, athlete_profile_id, payload.name, [item.model_dump() for item in payload.exercises], saved_id)
     except strength_sessions.StrengthSessionError as exc:
@@ -319,7 +331,7 @@ def post_done(
     payload: DonePayload,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> StrengthDoneAnswer:
     """Séance à la carte terminée : gardée pour varier les prochaines, hors charge."""
 
     try:
@@ -383,7 +395,7 @@ def post_feeling(
     payload: FeelingPayload,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> StrengthFeelingAnswer:
     """Ressenti de fin de séance guidée (renfo du Plan ou à la carte) : règle la prochaine séance créée."""
 
     try:
@@ -398,7 +410,7 @@ def post_feeling(
 def get_overview(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> StrengthOverviewAnswer:
     """Page Renfo : séances faites (programme, en plus, à la carte), renfo de la semaine et régularité."""
 
     data = strength_page.overview(db, athlete_profile_id, _today())

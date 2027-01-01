@@ -50,3 +50,15 @@ def test_tours_gardes_en_memoire(monkeypatch):
 def test_autre_fournisseur():
     activity = SimpleNamespace(id=uuid4(), athlete_profile_id=uuid4(), provider="intervals", provider_activity_id="1", sport_type="Run")
     assert service.watch_laps(None, activity) == []
+
+
+def test_coros_injoignable_au_renouvellement_de_l_acces(monkeypatch):
+    service.clear_watch_laps_cache()
+
+    def unreachable(db, athlete):
+        raise OSError("réseau coupé")
+
+    monkeypatch.setattr("opencoach.services.coros_activity_details.coros_access_token", unreachable)
+    monkeypatch.setattr("opencoach.services.coros_activity_details._sport_codes_from_snapshots", lambda db, athlete: {"111": 100})
+    activity = SimpleNamespace(id=uuid4(), athlete_profile_id=uuid4(), provider="coros", provider_activity_id="111", sport_type="Course")
+    assert service.watch_laps(None, activity, client_factory=FakeClient) == []

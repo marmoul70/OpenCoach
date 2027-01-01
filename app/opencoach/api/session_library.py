@@ -6,6 +6,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from opencoach.api.strength_answers import (
+    SessionLibraryAnswer,
+    SessionPreferencesAnswer,
+)
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.session import get_db
 from opencoach.planning.sessions.library import build_session_library
@@ -15,7 +19,7 @@ router = APIRouter(prefix="/api/coach/library", tags=["coach"])
 
 
 @router.get("")
-def get_session_library() -> dict:
+def get_session_library() -> SessionLibraryAnswer:
     """Familles de séances et variantes dont dispose le coach."""
 
     return {
@@ -57,7 +61,7 @@ class SessionPreferencePayload(BaseModel):
 def get_session_preferences(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> SessionPreferencesAnswer:
     """Séances et exercices favoris (« favorite ») ou à éviter (« avoid »)."""
 
     return {"preferences": preference_map(db, athlete_profile_id)}
@@ -68,7 +72,7 @@ def put_session_preference(
     payload: SessionPreferencePayload,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> SessionPreferencesAnswer:
     """Met une séance en favori, à éviter, ou retire la préférence (null)."""
 
     try:

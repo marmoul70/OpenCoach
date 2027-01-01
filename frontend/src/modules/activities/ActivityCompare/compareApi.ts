@@ -1,5 +1,7 @@
 /** Comparer deux sorties : données du serveur. A = la sortie ouverte, B = celle choisie. */
 
+import { fromServer, type ApiResponse } from '../../../core/api/types'
+
 export interface CompareCard {
   id: string
   provider: string
@@ -50,11 +52,13 @@ export interface CompareCandidates {
 export async function fetchCompareCandidates(activityId: string): Promise<CompareCandidates> {
   const response = await fetch(`/api/activities/${activityId}/compare-candidates`)
   if (!response.ok) throw new Error('Sorties indisponibles.')
-  return response.json() as Promise<CompareCandidates>
+  const body: ApiResponse<'/api/activities/{activity_id}/compare-candidates'> = await response.json()
+  return fromServer<CompareCandidates>(body)
 }
 
 export async function fetchComparison(activityId: string, otherId: string): Promise<Comparison> {
   const response = await fetch(`/api/activities/${activityId}/compare/${otherId}`)
   if (!response.ok) throw new Error('Comparaison indisponible.')
-  return response.json() as Promise<Comparison>
+  const body: ApiResponse<'/api/activities/{activity_id}/compare/{other_id}'> = await response.json()
+  return fromServer<Comparison>(body)
 }

@@ -2533,6 +2533,11 @@ Un nouveau chantier s'ajoute à la fin des points, avant « État de la VM ».
    filigrane par `watermark`) ; sur PC, toutes ont la même marge intérieure. Restent à la main les lignes de liste, fenêtres, cartes à bord coloré et cartes sans marge (plan, tableau). **Réponses** :
    14 routes des séances et des courses décrivent ce qu'elles renvoient (`api/session_answers.py`, `api/race_answers.py`, `TypedDict`, `NotRequired` = champ parfois absent) ; l'écran lit ces types par
    `ApiResponse` + `fromServer`. Comparé sur copie de la base : 239 réponses identiques. À suivre : coach (renfo, bibliothèque), activités, intégrations.
+318. ✅ Cartes et réponses vérifiées, deuxième lot (version 1.164.2). **Réponses** : renfo, bibliothèque et routines (`api/strength_answers.py`, 20 routes), sorties (`api/activity_answers.py`, 16 routes).
+   Comparé sur copie de la base : 834 réponses identiques, même vitesse. `coros_record` reste libre : sa forme appartient à COROS. **Cartes** : 16 de plus, dont les en-têtes foncés (marges `main`) ; les
+   75 restantes gardent leur forme (fenêtres, listes, boutons, images collées au bord) : ne pas les convertir de force. `watch_laps` ne fait plus échouer la page si COROS est injoignable.
+   Contrôle visuel : il photographiait parfois les squelettes ; il attend la page dessinée et signale un chargement de plus de 8 s.
+   À suivre : intégrations, montées, notifications, sauvegardes, CoachIA.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

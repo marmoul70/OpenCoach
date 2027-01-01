@@ -17,6 +17,8 @@ const { chromium } = require('playwright-core')
 const [base, out] = process.argv.slice(2)
 const ids = JSON.parse(fs.readFileSync(path.join(out, 'ids.json'), 'utf8'))
 
+// VISUAL_PAGES=coach,meteo : ces pages seulement.
+const ONLY = (process.env.VISUAL_PAGES ?? '').split(',').filter(Boolean)
 const PAGES = [
   ['aujourdhui', '/'], ['plan', '/training'], ['activites', '/activities'], ['forme', '/health'],
   ['progression', '/progression'], ['courses', '/races'], ['course', `/races/${ids.race}`],
@@ -52,7 +54,7 @@ for (const view of VIEWS) {
     localStorage.setItem('opencoach.welcome.done', '1')
     localStorage.setItem('opencoach.whatsNew.seen', '9.9.9')
   }, view.theme)
-  for (const [name, address] of PAGES) {
+  for (const [name, address] of PAGES.filter(([name]) => !ONLY.length || ONLY.includes(name))) {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(String(error).slice(0, 200)))
@@ -60,9 +62,12 @@ for (const view of VIEWS) {
       if (message.type() === 'error' && !IGNORED.some(pattern => pattern.test(message.text()))) errors.push(message.text().slice(0, 200))
     })
     await page.goto(base + address, { waitUntil: 'load' })
-    // Le contenu arrive après les squelettes : on attend qu'ils aient disparu (6 s au plus).
-    await page.waitForFunction(() => !document.querySelector('.oc-skeleton'), null, { timeout: 6000 }).catch(() => {})
-    await page.waitForTimeout(800)
+    // La page se dessine d'abord, puis le contenu remplace les squelettes : sans titre, on n'a encore rien vu.
+    await page.waitForSelector('h1, h2, form', { timeout: 6000 }).catch(() => {})
+    await page.waitForTimeout(300)
+    await page.waitForFunction(() => !document.querySelector('.oc-skeleton'), null, { timeout: 8000 })
+      .catch(() => errors.push('encore en chargement après 8 s'))
+    await page.waitForTimeout(500)
     const found = await page.evaluate(() => {
       const width = document.documentElement.clientWidth
       const overflow = document.documentElement.scrollWidth - width
@@ -91,7 +96,7 @@ for (const view of VIEWS) {
 }
 await browser.close()
 
-console.log(`${PAGES.length} pages × ${VIEWS.length} tailles contrôlées.`)
+console.log(`${ONLY.length || PAGES.length} pages × ${VIEWS.length} tailles contrôlées.`)
 if (problems.length) {
   console.log(problems.map(line => `✗ ${line}`).join('\n'))
   process.exit(1)

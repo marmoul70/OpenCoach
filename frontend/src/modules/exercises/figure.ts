@@ -23,6 +23,9 @@ export interface Pose {
   /** Genoux imposés, sinon calculés. */
   kn?: Point
   kf?: Point
+  /** Coudes imposés (avant-bras qui vient vers nous, donc raccourci), sinon calculés. */
+  ea?: Point
+  eb?: Point
   /** Longueur du buste quand il se penche vers nous. */
   tl?: number
 }
@@ -46,8 +49,12 @@ export interface Drawing {
   /** Tapis vu de dessus : pas de ligne de sol. */
   above?: boolean
   load?: Load
-  /** Point d'attache de l'élastique, ou « foot » s'il est sous le pied. */
-  band?: Point | 'foot'
+  /** Point d'attache de l'élastique, « foot » sous le pied, « hands » tendu entre les mains, « knees » en boucle au-dessus des genoux. */
+  band?: Point | 'foot' | 'hands' | 'knees'
+  /** Tapis en perspective, de cette hauteur au bas du dessin : corps couché sur le côté, face à nous. */
+  mat?: number
+  /** De face : genoux franchement ouverts (sumo, cosaque), sinon ils viennent vers nous et s'écartent à peine. */
+  open?: boolean
   /** Personnage de dos ou à plat ventre : pas de visage. */
   back?: boolean
   /** Geste rapide et enchaîné (gammes de course, jacks) ; la valeur = rebond en l'air entre deux appuis. */
@@ -231,7 +238,7 @@ function step(a: Foot, b: Foot, t: number): Foot {
 export function blend(from: Pose, to: Pose, t: number, { rel = false, front = false }: { rel?: boolean; front?: boolean } = {}): Pose {
   const mix = (a: number[], b: number[]) => a.map((value, index) => value + (b[index] - value) * t)
   const pose = { ...from }
-  for (const key of ['h', 'kn', 'kf'] as const) {
+  for (const key of ['h', 'kn', 'kf', 'ea', 'eb'] as const) {
     const a = from[key]
     const b = to[key]
     if (a && b) (pose as Record<string, unknown>)[key] = mix(a, b)
@@ -346,17 +353,23 @@ export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0, effort 
   const hips: [Point, Point] = [offset(hip, -6), offset(hip, 6)]
   const shoulders: [Point, Point] = [offset(shoulder, -11), offset(shoulder, 11)]
   const ankles: [Point, Point] = [[pose.n[0], pose.n[1]], [pose.f[0], pose.f[1]]]
-  const knees: [Point, Point] = [
-    pose.kn ?? joint(hips[0], ankles[0], THIGH, SHIN, front ? -1 : 1),
-    pose.kf ?? joint(hips[1], ankles[1], THIGH, SHIN, 1),
-  ]
+  // De face, un genou plié vient surtout vers nous : on n'en voit qu'un léger écart.
+  const knee = (i: 0 | 1): Point => {
+    const bent = joint(hips[i], ankles[i], THIGH, SHIN, front && i === 0 ? -1 : 1)
+    return front && !drawing.open ? between(between(hips[i], ankles[i], 0.5), bent, 0.35) : bent
+  }
+  const knees: [Point, Point] = [pose.kn ?? knee(0), pose.kf ?? knee(1)]
   const hand = (value: Point, from: Point): Point => (drawing.rel ? [from[0] + value[0], from[1] + value[1]] : value)
   const hands: [Point, Point] = [hand(pose.a, shoulders[0]), hand(pose.b, shoulders[1])]
-  const sides = drawing.elbows ?? (front ? [1, -1] : [-1, -1])
-  const elbows: [Point, Point] = [
-    joint(shoulders[0], hands[0], ARM, ARM, sides[0]),
-    joint(shoulders[1], hands[1], ARM, ARM, sides[1]),
-  ]
+  const elbow = (i: 0 | 1): Point => {
+    const side = drawing.elbows?.[i]
+    if (side || !front) return joint(shoulders[i], hands[i], ARM, ARM, side ?? -1)
+    // De face, un coude s'écarte du corps ; et il pend plutôt qu’il ne monte.
+    const away = (point: Point) => (i === 0 ? -1 : 1) * ((point[0] - hip[0]) * Math.cos(t) + (point[1] - hip[1]) * Math.sin(t)) + point[1]
+    const [one, two] = [joint(shoulders[i], hands[i], ARM, ARM, 1), joint(shoulders[i], hands[i], ARM, ARM, -1)]
+    return away(one) > away(two) ? one : two
+  }
+  const elbows: [Point, Point] = [pose.ea ?? elbow(0), pose.eb ?? elbow(1)]
 
   const line = (color: string, width: number, ...points: Point[]): Shape => ({ d: path(...points), color, width })
   const solid = (color: string, d: string): Shape => ({ d, color, fill: true })
@@ -368,10 +381,20 @@ export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0, effort 
     const s = Math.sin(angle)
     const at = (x: number, y: number): Point => [ankles[i][0] + x * c - y * s, ankles[i][1] + x * s + y * c]
     if (front) {
-      // De face, la pointe vient vers nous : chaussure courte et ronde.
+      // De face, la pointe vient vers nous : bout rond dans l'axe du tibia, à plat quand le pied est posé.
+      const shin = [ankles[i][0] - knees[i][0], ankles[i][1] - knees[i][1]]
+      const length = Math.hypot(shin[0], shin[1]) || 1
+      const flat = Math.abs(pose.t) > 45 ? 0 : Math.min(1, Math.max(0, (ankles[i][1] - GROUND + 20) / 12))
+      const down = [shin[0] / length * (1 - flat), shin[1] / length * (1 - flat) + flat]
+      const size = Math.hypot(down[0], down[1]) || 1
+      const [dx, dy] = [down[0] / size, down[1] / size]
+      const cap = (x: number, y: number): Point => [ankles[i][0] + x * dy + y * dx, ankles[i][1] - x * dx + y * dy]
+      // Pointe un peu tournée vers l'extérieur.
+      const out = Math.abs(pose.t) > 45 ? 0 : c * 5
+      const [left, right] = [Math.min(0, out), Math.max(0, out)]
       return [
-        solid('shoe', smooth([at(-4, -2.6), at(2, -3.6), at(7, -1.6), at(7.6, 2.4), at(3, 3.4), at(-4, 3.2)])),
-        fine(line('sole', 1.5, at(-3.4, 3.3), at(6, 3.3))),
+        solid('shoe', smooth([cap(-4, -3), cap(4, -3), cap(5.6 + right, 1), cap(6 + right, 6), cap(3, 7), cap(-3, 7), cap(-6 + left, 6), cap(-5.6 + left, 1)])),
+        fine(line('sole', 1.6, cap(-4.6 + left, 6.4), cap(4.6 + right, 6.4))),
       ]
     }
     return [
@@ -507,7 +530,16 @@ export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0, effort 
   }
 
   const bands: Shape[] = []
-  if (drawing.band) {
+  // Tendu entre les mains, il passe devant les bras.
+  if (drawing.band === 'hands') loads.push(line('band', 2.8, hands[0], hands[1]))
+  else if (drawing.band === 'knees') {
+    const [left, right] = [between(hips[0], knees[0], 0.84), between(hips[1], knees[1], 0.84)]
+    if (front) bands.push(line('band', 4, [left[0] - 5, left[1]], [right[0] + 5, right[1]]))
+    else {
+      const { at } = frameOf(hips[0], knees[0])
+      bands.push(line('band', 4, at(0.84, 5.4), at(0.84, -5.8)))
+    }
+  } else if (drawing.band) {
     const anchor: Point = drawing.band === 'foot' ? [ankles[0][0] + 4, ankles[0][1] + 6] : drawing.band
     bands.push(line('band', 2.5, hands[0], anchor))
     if (Math.hypot(hands[0][0] - hands[1][0], hands[0][1] - hands[1][1]) > 4) bands.push(line('band', 2.5, hands[1], anchor))
@@ -555,7 +587,7 @@ export function arrowHead([x1, y1, x2, y2]: [number, number, number, number]): s
 
 /** Exercice au sol (allongé, en planche, à quatre pattes) : un tapis à la place de la ligne de sol. */
 export function needsMat(drawing: Drawing): boolean {
-  if (drawing.above || drawing.boxes?.length || drawing.cushion) return false
+  if (drawing.above || drawing.mat || drawing.boxes?.length || drawing.cushion) return false
   return drawing.poses.every(pose => Math.abs(pose.t) > 45 && (pose.h[1] > 88 || pose.a[1] > 125) || pose.h[1] > 118)
 }
 

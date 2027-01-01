@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.158.2',
+    date: '2027-01-01',
+    title: 'Des dessins d’exercices fidèles au geste',
+    items: [
+      'Gainages latéraux, coquillage, abduction couchée et marche latérale sont redessinés : bon appui, bonne position, et l’élastique là où il faut.',
+      'Tous les exercices vus de face ont les pieds à plat et des genoux et des coudes naturels.',
+    ],
+  },
+  {
     version: '1.158.0',
     date: '2027-01-01',
     title: 'Des exercices plus beaux et plus vivants',

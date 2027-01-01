@@ -101,9 +101,18 @@ const singleLegHinge: Drawing = {
   ],
 }
 const pushUp: Drawing = { hot: CHEST, arrows: [[188, 92, 188, 114]], poses: [HIGH, LOW] }
+/** Sur le côté, face à nous : coude sous l'épaule, avant-bras posé vers nous. */
+const SIDE_ARM: Pick<Pose, 'b' | 'eb'> = { eb: [139, 132], b: [153, 138] }
 const sidePlank: Pose = {
-  ...aligned([136, 94], [37, 130]), hd: 70, n: [29, 124, 75], f: [31, 134, 75], a: [131, 43], b: [156, 134],
+  ...aligned([136, 101], [33, 129]), hd: 72, n: [32, 123, 90], f: [34, 134, 90], a: [131, 50], ...SIDE_ARM,
 }
+/** Couché sur le côté, face à nous : tête dans la main, l'autre main posée devant soi. */
+const SIDE_LYING: Pick<Pose, 'h' | 't' | 'hd' | 'a' | 'ea' | 'b' | 'eb'> = {
+  h: [100, 121], t: 86, hd: 62, a: [119, 137], ea: [125, 120], b: [164, 117], eb: [157, 135],
+}
+/** Moyen fessier, sur le côté de la hanche. */
+const SIDE_GLUTE: Zone[] = [['torso', 0, 0.05, -3, -6, 9]]
+const SIDE_GLUTES_FRONT: Zone[] = [['torso', 0, 0.05, -10, 1, 8], ['torso', 0, 0.05, 10, 1, 8]]
 
 // Proprioception : debout sur la jambe proche, l'autre pied levé derrière, genou fléchi.
 const ONE_LEG: Pose = { ...STAND, h: [95, 64.4], t: 3, hd: 3, n: [95, 132, 0], f: [84, 98, 120], a: [14, 34], b: [-8, 36] }
@@ -174,7 +183,7 @@ const DRAWINGS: Record<string, Drawing> = {
   "Squat au poids du corps": squat,
   "Squat gobelet": { ...squat, load: 'kettlebell', poses: [{ ...STAND, ...HOLD_CHEST }, { ...SQUAT, t: 26, hd: 10, ...HOLD_CHEST }] },
   "Squat sumo chargé": {
-    view: 'front', load: 'kettlebell', hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[160, 62, 160, 88]], elbows: [1, -1],
+    view: 'front', open: true, load: 'kettlebell', hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[160, 62, 160, 88]], elbows: [1, -1],
     poses: [
       { ...FRONT, h: [105, 70], n: [76, 132, 150], f: [134, 132, 30], a: [102, 73], b: [108, 73] },
       { ...FRONT, h: [105, 98], n: [76, 132, 150], f: [134, 132, 30], a: [102, 101], b: [108, 101] },
@@ -185,7 +194,7 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [{ ...SQUAT, a: [-14, 36], b: [-11, 37] }, { ...STAND, h: [95, 46], n: [95, 114, 40], f: [101, 114, 40], a: [8, -38], b: [12, -38] }],
   },
   "Squat jacks": {
-    quick: 5, view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[30, 100, 30, 76]],
+    quick: 5, view: 'front', open: true, rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[30, 100, 30, 76]],
     poses: [
       { ...FRONT, h: [105, 66], n: [99, 132, 120], f: [111, 132, 60], a: [-6, 40], b: [6, 40] },
       { ...FRONT, h: [105, 94], t: 0, hd: 0, n: [74, 132, 150], f: [136, 132, 30], a: [12, 20], b: [-12, 20] },
@@ -199,7 +208,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Patineur": {
-    view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[66, -30, 144, -30]],
+    view: 'front', open: true, rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[66, -30, 144, -30]],
     poses: [
       { ...FRONT, h: [82, 78], t: -8, hd: -4, n: [84, 132, 100], f: [60, 118, 80], a: [-30, 26], b: [26, 24] },
       { ...FRONT, h: [105, 56], n: [99, 120, 100], f: [111, 120, 80], a: [-30, 20], b: [30, 20] },
@@ -239,10 +248,10 @@ const DRAWINGS: Record<string, Drawing> = {
   "Fentes marchées chargées": { ...walkingLunge, load: 'dumbbells' },
   "Fentes marchées lentes (excentrique)": walkingLunge,
   "Fentes latérales": {
-    view: 'front', hot: [['thigh', 0.3, 0.9]], arrows: [[64, 60, 44, 72]], elbows: [1, -1],
+    view: 'front', open: true, hot: [['thigh', 0.3, 0.9]], arrows: [[64, 60, 44, 72]],
     poses: [
       { ...FRONT, a: [98, 46], b: [112, 46] },
-      { ...FRONT, h: [86, 94], t: 6, hd: 2, n: [76, 132, 130], f: [143, 132, 60], a: [86, 78], b: [100, 78] },
+      { ...FRONT, h: [86, 94], t: 6, hd: 2, n: [76, 132, 130], f: [143, 132, 60], a: [83, 77], b: [97, 77] },
     ],
   },
   "Fentes sautées": {
@@ -329,10 +338,10 @@ const DRAWINGS: Record<string, Drawing> = {
   "Gainage ventral": { hot: BELLY, poses: [FOREARM] },
   "Gainage dynamique (planche-pompe)": { hot: BELLY, arrows: [[190, 116, 190, 94]], poses: [FOREARM, HIGH] },
   "Gainage avec toucher d'épaule": { hot: BELLY, arrows: [[184, 124, 172, 106]], poses: [HIGH, { ...HIGH, a: [150, 98] }] },
-  "Gainage latéral": { view: 'front', hot: [['torso', 0.05, 0.75, 2, 8]], elbows: [1, 1], poses: [sidePlank] },
+  "Gainage latéral": { view: 'front', mat: 120, hot: [['torso', 0.05, 0.75, 1, 8]], poses: [sidePlank] },
   "Gainage latéral avec levée de jambe": {
-    view: 'front', hot: [['torso', 0.05, 0.75, 2, 8]], elbows: [1, 1], arrows: [[12, 104, 12, 82]],
-    poses: [sidePlank, { ...sidePlank, n: [26, 98, 80] }],
+    view: 'front', mat: 120, hot: [['torso', 0.05, 0.75, 1, 8]], arrows: [[14, 104, 14, 82]],
+    poses: [sidePlank, { ...sidePlank, n: [37, 88, 90] }],
   },
   "Dead bug": {
     hot: [['torso', 0.2, 0.7, 0, -5]], arrows: [[176, 88, 176, 110]],
@@ -507,10 +516,10 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Squat cosaque": {
-    view: 'front', hot: [['thigh', 0.3, 0.9]], arrows: [[64, 60, 44, 72]], elbows: [1, -1],
+    view: 'front', open: true, hot: [['thigh', 0.3, 0.9]], arrows: [[64, 60, 44, 72]],
     poses: [
       { ...FRONT, h: [105, 70], n: [64, 132, 150], f: [146, 132, 30], a: [98, 50], b: [112, 50] },
-      { ...FRONT, h: [80, 106], t: 8, hd: 4, n: [64, 132, 150], f: [154, 128, -60], a: [92, 86], b: [106, 86] },
+      { ...FRONT, h: [80, 106], t: 8, hd: 4, n: [64, 132, 150], f: [154, 128, -60], a: [78, 88], b: [92, 88] },
     ],
   },
   "Fente arrière avec montée de genou": {
@@ -528,26 +537,27 @@ const DRAWINGS: Record<string, Drawing> = {
       bridge(-100, { hd: -88, n: [156, 133, 0], f: [160, 133, 0] }),
     ],
   },
-  "Pont fessier élastique": { elbows: [1, 1], hot: GLUTES, arrows: [[90, 90, 90, 70]], poses: [bridge(-90), bridge(-119, { hd: -84 })] },
+  "Pont fessier élastique": { band: 'knees', elbows: [1, 1], hot: GLUTES, arrows: [[90, 90, 90, 70]], poses: [bridge(-90), bridge(-119, { hd: -84 })] },
   "Abduction couchée": {
-    view: 'front', hot: [['torso', 0, 0.12, 0, 6]], arrows: [[24, 110, 24, 88]], elbows: [1, 1],
+    view: 'front', mat: 112, hot: SIDE_GLUTE, arrows: [[26, 106, 26, 80]],
     poses: [
-      { ...aligned([150, 124], [40, 130]), hd: 86, n: [34, 132, 85], f: [36, 128, 85], a: [160, 134], b: [114, 129] },
-      { ...aligned([150, 124], [40, 130]), hd: 86, n: [34, 132, 85], f: [42, 100, 85], a: [160, 134], b: [114, 129] },
+      { ...SIDE_LYING, n: [34, 118, 90], f: [34, 130, 90] },
+      { ...SIDE_LYING, n: [43, 80, 90], f: [34, 130, 90] },
     ],
   },
   "Coquillage (clamshell)": {
-    view: 'front', hot: [['torso', 0, 0.12, 0, 6]], arrows: [[66, 106, 66, 88]], elbows: [1, 1],
+    view: 'front', mat: 112, hot: SIDE_GLUTE, arrows: [[52, 104, 52, 80]],
     poses: [
-      { ...aligned([150, 124], [100, 128]), hd: 86, n: [74, 132, 85], f: [74, 128, 85], kn: [66, 128], kf: [66, 124], a: [160, 134], b: [114, 129] },
-      { ...aligned([150, 124], [100, 128]), hd: 86, n: [74, 132, 85], f: [74, 128, 85], kn: [66, 128], kf: [70, 100], a: [160, 134], b: [114, 129] },
+      { ...SIDE_LYING, kn: [71, 125], kf: [71, 133], n: [45, 117, 90], f: [44, 126, 90] },
+      { ...SIDE_LYING, kn: [78, 88], kf: [71, 133], n: [47, 117, 90], f: [44, 126, 90] },
     ],
   },
   "Marche latérale à l'élastique": {
-    view: 'front', rel: true, hot: [['torso', 0, 0.15]], arrows: [[150, 96, 178, 96]],
+    view: 'front', rel: true, band: 'knees', hot: SIDE_GLUTES_FRONT, arrows: [[158, 96, 184, 96]],
     poses: [
-      { ...FRONT, h: [105, 76], t: 0, n: [80, 132, 120], f: [130, 132, 60], a: [-14, 30], b: [14, 30] },
-      { ...FRONT, h: [105, 76], t: 0, n: [92, 132, 120], f: [118, 132, 60], a: [-14, 30], b: [14, 30] },
+      { ...FRONT, h: [93, 78], tl: 35, n: [80, 132, 110], f: [106, 132, 70], a: [8, 15], b: [-8, 15] },
+      { ...FRONT, h: [105, 80], tl: 35, n: [80, 132, 110], f: [130, 132, 70], a: [8, 15], b: [-8, 15] },
+      { ...FRONT, h: [117, 78], tl: 35, n: [104, 132, 110], f: [130, 132, 70], a: [8, 15], b: [-8, 15] },
     ],
   },
   "Mollets assis lestés (soléaire)": {
@@ -562,8 +572,11 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [{ ...LUNGE_START, a: [14, 10], b: [16, 10] }, { ...LUNGE_START, t: 4, a: [41, 4], b: [41, 4] }],
   },
   "Écartés à l'élastique (pull-apart)": {
-    view: 'front', rel: true, hot: [['torso', 0.6, 0.85, -7], ['torso', 0.6, 0.85, 7]], arrows: [[54, 40, 34, 40], [156, 40, 176, 40]],
-    poses: [{ ...FRONT, a: [-8, 4], b: [8, 4] }, { ...FRONT, a: [-41, 2], b: [41, 2] }],
+    view: 'front', band: 'hands', hot: [['torso', 0.6, 0.85, -7], ['torso', 0.6, 0.85, 7]], arrows: [[54, 40, 34, 40], [156, 40, 176, 40]],
+    poses: [
+      { ...FRONT, a: [97, 33], b: [113, 33], ea: [90, 39], eb: [120, 39] },
+      { ...FRONT, a: [53, 28], b: [157, 28], ea: [73, 30], eb: [137, 30] },
+    ],
   },
   "Tractions négatives": {
     view: 'front', hot: LATS, boxes: [[48, -34, 114, 5]], arrows: [[166, 0, 166, 26]],
@@ -589,8 +602,11 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [{ ...SUPINE, h: [100, 129], t: -72, hd: -70, n: [162, 112, 10], f: [164, 112, 10], a: [24, 104], b: [26, 104] }],
   },
   "Gainage latéral sur les genoux": {
-    view: 'front', hot: [['torso', 0.05, 0.75, 2, 8]], elbows: [1, 1],
-    poses: [{ ...aligned([136, 100], [72, 130]), hd: 72, n: [42, 130, 180], f: [44, 132, 180], kn: [72, 132], kf: [74, 132], a: [104, 104], b: [156, 134] }],
+    view: 'front', mat: 116, hot: [['torso', 0.05, 0.75, 1, 8]],
+    poses: [{
+      ...aligned([136, 101], [69, 127]), hd: 72, kn: [69, 122], kf: [71, 131], n: [44, 120, 90], f: [45, 127, 90],
+      a: [108, 99], ea: [121, 80], ...SIDE_ARM,
+    }],
   },
   "Crunch vélo": {
     hot: [['torso', 0.25, 0.7, 0, -5]], elbows: [1, 1], arrows: [[150, 96, 128, 96]],
@@ -622,7 +638,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Skipping bas": {
-    quick: 3, rel: true, hot: CALF, arrows: [[66, 128, 150, 128]],
+    quick: 3, rel: true, hot: CALF, arrows: [[146, 100, 172, 100]],
     poses: [
       { ...STAND, h: [96, 60], t: 3, n: [98, 132, 0], f: [108, 120, 20], a: [14, 34], b: [-10, 36] },
       { ...STAND, h: [96, 60], t: 3, n: [108, 120, 20], f: [98, 132, 0], a: [-10, 36], b: [14, 34] },
@@ -636,21 +652,21 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Pas chassés": {
-    quick: 4, view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[60, 40, 150, 40]],
+    quick: 4, view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[164, 70, 190, 70]],
     poses: [
       { ...FRONT, h: [105, 68], n: [80, 132, 120], f: [130, 132, 60], a: [-26, 32], b: [26, 32] },
       { ...FRONT, h: [105, 62], n: [98, 126, 120], f: [112, 126, 60], a: [-26, 32], b: [26, 32] },
     ],
   },
   "Pas croisés": {
-    quick: 3, view: 'front', rel: true, hot: [['torso', 0, 0.15]], arrows: [[60, 40, 150, 40]],
+    quick: 3, view: 'front', rel: true, hot: SIDE_GLUTES_FRONT, arrows: [[164, 70, 190, 70]],
     poses: [
       { ...FRONT, h: [105, 66], n: [84, 132, 120], f: [126, 132, 60], a: [-24, 32], b: [24, 32] },
       { ...FRONT, h: [105, 66], n: [114, 132, 120], f: [96, 132, 60], a: [-24, 32], b: [24, 32] },
     ],
   },
   "Accélérations progressives": {
-    quick: 5, rel: true, hot: [...QUADS], arrows: [[44, 30, 160, 30]],
+    quick: 5, rel: true, hot: [...QUADS], arrows: [[158, 60, 186, 60]],
     poses: [
       { ...STAND, h: [96, 66], t: 10, hd: 8, n: [124, 130, 10], f: [64, 116, 70], a: [-16, 30], b: [22, 26] },
       { ...STAND, h: [96, 66], t: 10, hd: 8, n: [64, 116, 70], f: [124, 130, 10], a: [22, 26], b: [-16, 30] },
@@ -660,7 +676,7 @@ const DRAWINGS: Record<string, Drawing> = {
   "Équilibre sur une jambe": { rel: true, hot: ANKLE, poses: [ONE_LEG] },
   "Équilibre yeux fermés": { eyesClosed: true, rel: true, hot: ANKLE, poses: [{ ...ONE_LEG, hd: 10, a: [4, 40], b: [6, 40] }] },
   "Pendule de jambe": {
-    rel: true, hot: ANKLE, arrows: [[60, 112, 140, 112]],
+    rel: true, hot: ANKLE, arrows: [[46, 104, 28, 104], [150, 104, 168, 104]],
     poses: [
       { ...ONE_LEG, f: [66, 124, 110] },
       { ...ONE_LEG, f: [128, 122, 10] },
@@ -698,7 +714,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Sauts latéraux sur une jambe": {
-    view: 'front', rel: true, hot: [['shin', 0.6, 0.98, 0, 0, 7]], arrows: [[66, -34, 144, -34]],
+    view: 'front', open: true, rel: true, hot: [['shin', 0.6, 0.98, 0, 0, 7]], arrows: [[66, -34, 144, -34]],
     poses: [
       { ...FRONT, h: [86, 66], n: [84, 132, 100], f: [104, 104, 80], a: [-30, 28], b: [30, 28] },
       { ...FRONT, h: [105, 50], n: [103, 117, 100], f: [123, 88, 80], a: [-30, 24], b: [30, 24] },
@@ -729,7 +745,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Rotation du buste sur une jambe": {
-    view: 'front', rel: true, hot: [['torso', 0.2, 0.7], ['shin', 0.7, 0.98, 0, 0, 7]], arrows: [[70, -9, 140, -9]],
+    view: 'front', open: true, rel: true, hot: [['torso', 0.2, 0.7], ['shin', 0.7, 0.98, 0, 0, 7]], arrows: [[70, -9, 140, -9]],
     poses: [
       { ...FRONT, n: [99, 132, 100], f: [118, 104, 80], a: [-34, 12], b: [-26, 14] },
       { ...FRONT, n: [99, 132, 100], f: [118, 104, 80], a: [26, 14], b: [34, 12] },

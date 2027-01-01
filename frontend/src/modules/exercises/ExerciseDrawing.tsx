@@ -116,7 +116,9 @@ export function ExerciseDrawing({ name, className = '' }: { name: string; classN
       {!drawing.above && <rect x="0" y={top} width="210" height={150 - top} fill={`url(#${id}-spot)`} />}
       {drawing.above
         ? <rect x="20" y={top + 2} width="170" height={144 - top} rx="12" fill={color('mat')} opacity="0.55" />
-        : mat
+        : drawing.mat
+          ? <path d={`M27 ${drawing.mat}H183a4 4 0 0 1 4 3L200 142a3 3 0 0 1 -3 4H13a3 3 0 0 1 -3 -4L23 ${drawing.mat + 3}a4 4 0 0 1 4 -3z`} fill={color('mat')} />
+          : mat
           ? <rect x="10" y={GROUND + 1} width="190" height="6" rx="3" fill={color('mat')} />
           : <rect x="6" y={GROUND + 3} width="198" height="2" rx="1" fill={`url(#${id}-floor)`} />}
       {drawing.boxes?.map(([x, y, width, height]) => (

@@ -2539,6 +2539,12 @@ bash ./scripts/maintenance/shellcheck.sh
    une seule lecture des sorties et des séances) pour la charge récente, l'historique, la semaine et le cycle ; `list_between` des ressentis.
    **Un calcul répété jour par jour ou semaine par semaine passe par `over_period`**, jamais par une lecture par jour. Contrôlé : réponses des
    142 routes de lecture identiques avant et après sur copie de base, saisons de référence inchangées.
+309. ✅ Dessins d'exercices fidèles au geste (version 1.158.2, captures de l'athlète : gainage latéral sur les genoux, coquillage, marche latérale
+   « pas ressemblants »). `figure.ts`, vue de face : chaussures à plat vues de devant, genoux qui viennent vers nous (35 % de l'écart ; `open: true`
+   = genoux franchement ouverts : sumo, cosaque, fentes latérales), coudes choisis tout seuls (ils s'écartent et pendent ; ne fixer `elbows` que si
+   besoin). `ea` / `eb` = coude imposé (avant-bras ou bras raccourci qui vient vers nous), `mat` = tapis en perspective pour un corps couché sur le
+   côté (jambe proche `n` = jambe du **dessus**), `band: 'hands' | 'knees'` = élastique entre les mains ou en boucle au-dessus des genoux.
+   **Un exercice « à l'élastique » montre son élastique** ; une flèche ne barre jamais le corps.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

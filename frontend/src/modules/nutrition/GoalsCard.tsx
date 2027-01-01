@@ -3,6 +3,7 @@
 import { Cookie, Droplet, Pencil, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
 import { updateAthleteProfile } from '../../core/profile'
@@ -72,7 +73,7 @@ export function GoalsCard({ nutrition }: { nutrition: AthleteNutrition }) {
   const missing = GOALS.filter(goal => nutrition[goal.key] == null)
 
   return (
-    <section aria-label="Tes repères par heure" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card ariaLabel="Tes repères par heure">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes repères par heure</h2>
@@ -107,6 +108,6 @@ export function GoalsCard({ nutrition }: { nutrition: AthleteNutrition }) {
           <GoalsForm nutrition={nutrition} onDone={() => setEditing(false)} />
         </PagePanel>
       )}
-    </section>
+    </Card>
   )
 }

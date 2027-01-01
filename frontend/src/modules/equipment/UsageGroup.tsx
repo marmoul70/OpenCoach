@@ -2,6 +2,7 @@
 
 import { Star } from 'lucide-react'
 
+import { Card } from '../../components/ui/Card'
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { fullName, USAGE_LABELS, type InventoryRow, type Usage } from './inventory'
 import { ItemIcon } from './ItemIcon'
@@ -43,7 +44,7 @@ export function ItemRow({ row, actions }: { row: InventoryRow, actions: RowActio
 
 export function UsageGroup({ usage, rows, actions }: { usage: Usage, rows: InventoryRow[], actions: RowActions }) {
   return (
-    <section aria-label={USAGE_LABELS[usage]} className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card ariaLabel={USAGE_LABELS[usage]}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">{USAGE_LABELS[usage]}</h2>
         <p className="text-[13px] text-[var(--oc-muted)]">{rows.length} objet{rows.length > 1 ? 's' : ''}</p>
@@ -51,6 +52,6 @@ export function UsageGroup({ usage, rows, actions }: { usage: Usage, rows: Inven
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {rows.map(row => <ItemRow key={row.key} row={row} actions={actions} />)}
       </ul>
-    </section>
+    </Card>
   )
 }

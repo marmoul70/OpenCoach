@@ -5,6 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 
+from opencoach.api.race_answers import PreviousEditionAnswer
 from opencoach.api.race_courses import load_race
 from opencoach.api.races import get_activity_repository, get_race_repository
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
@@ -43,7 +44,7 @@ def get_previous_edition(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     repository: SqlRaceRepository = Depends(get_race_repository),
     activity_repository: SqlActivityRepository = Depends(get_activity_repository),
-) -> dict:
+) -> PreviousEditionAnswer:
     """Édition précédente (temps, classement) et comparaison avec celle-ci."""
 
     race = load_race(repository, athlete_profile_id, race_id)

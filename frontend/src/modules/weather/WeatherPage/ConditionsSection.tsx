@@ -7,6 +7,7 @@ import {
   Wind,
 } from 'lucide-react'
 
+import { Card } from '../../../components/ui/Card'
 import type {
   DailyWeather,
   WeatherData,
@@ -27,7 +28,7 @@ export function ConditionsSection({
   today?: DailyWeather
 }) {
   return (
-    <section aria-label="Conditions du jour" className="flex h-full flex-col rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Conditions du jour" className="flex h-full flex-col">
       <SectionHead title="Conditions du jour" />
       <div
         className="
@@ -104,6 +105,6 @@ export function ConditionsSection({
           }
         />
       </div>
-    </section>
+    </Card>
   )
 }

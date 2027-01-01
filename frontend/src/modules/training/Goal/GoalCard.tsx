@@ -7,6 +7,7 @@
 import { Flag, Target, Timer } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { Button } from '../../../components/ui/Button'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
@@ -92,7 +93,7 @@ export function GoalCard({ onChanged }: { onChanged?: () => void }) {
   const raceChoice = choice != null && RACE_GOALS.has(choice)
   return (
     <>
-      <section aria-label="Ton objectif" className="mt-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+      <Card ariaLabel="Ton objectif" className="mt-4">
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
             <Target className="h-5 w-5" aria-hidden="true" />
@@ -144,7 +145,7 @@ export function GoalCard({ onChanged }: { onChanged?: () => void }) {
             J’ai une course
           </Button>
         </div>
-      </section>
+      </Card>
 
       {open && (
         <PagePanel eyebrow="Plan" title="Ton objectif" onClose={() => setOpen(false)}>

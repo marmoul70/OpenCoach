@@ -7,6 +7,7 @@
 import { BookOpen, CalendarClock, ChevronRight, Dumbbell, History, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { BuiltGuided, StrengthBuilderPanel } from '../library/builder/StrengthBuilder'
@@ -52,11 +53,7 @@ function Hero({ overview, onCreate }: { overview: StrengthOverview | null, onCre
   const stats = overview?.stats
   const peak = Math.max(1, ...(stats?.weeks ?? []).map(week => week.count))
   return (
-    <section
-      aria-label="Ton renfo ce mois-ci"
-      className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
-    >
-      <NightWatermark motif="weights" />
+    <Card variant="main" tone="night" ariaLabel="Ton renfo ce mois-ci" watermark={<NightWatermark motif="weights" />}>
       <p className="text-[13px] text-[var(--oc-night-text-3)]">Ce mois-ci</p>
       {stats ? (
         <>
@@ -91,7 +88,7 @@ function Hero({ overview, onCreate }: { overview: StrengthOverview | null, onCre
       <button type="button" onClick={onCreate} className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-white px-4 text-[15px] font-bold text-[var(--oc-nav-bg)] hover:bg-[#e8edff]">
         <Plus className="h-4 w-4" aria-hidden="true" />Créer une séance
       </button>
-    </section>
+    </Card>
   )
 }
 

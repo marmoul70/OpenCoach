@@ -1,5 +1,6 @@
 /** Résultat d'une course courue, abandonnée (DNF) ou sans départ (DNS) : prévu et réalisé. */
 
+import { Card } from '../../../components/ui/Card'
 import { formatPlanDuration } from '../racePlanApi'
 import type { Race } from '../types'
 import { EditOutcomeButton } from './RaceOutcomePanel'
@@ -29,7 +30,7 @@ function resultRows(race: Race): Row[] {
 export function CompletedRace({ race, onEdit }: { race: Race, onEdit: () => void }) {
   const rows = resultRows(race)
   return (
-    <section aria-label="Résultat" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Résultat">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Résultat</h2>
@@ -65,6 +66,6 @@ export function CompletedRace({ race, onEdit }: { race: Race, onEdit: () => void
       {race.notes && (
         <p className="mt-4 whitespace-pre-wrap border-t border-[var(--oc-border)] pt-3 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">{race.notes}</p>
       )}
-    </section>
+    </Card>
   )
 }

@@ -3,6 +3,7 @@
  * (ACWR = ATL / CTL, repère habituel de 0,8 à 1,3) et monotonie de la semaine.
  */
 
+import { Card } from '../../../components/ui/Card'
 import { HowToRead } from '../guide/HowToRead'
 
 import { MessageCircle } from 'lucide-react'
@@ -51,7 +52,7 @@ export function LoadMonitoringCard() {
   const note = noteBox(isOutOfRange(TONE[data.acwr_level]) || data.monotony_high)
 
   return (
-    <section aria-label="Rythme de la charge" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Rythme de la charge">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Rythme de la charge</h2>
         <HowToRead guide="load_ratio" />
@@ -86,6 +87,6 @@ export function LoadMonitoringCard() {
           {data.monotony_high ? ' — au-dessus de 2, tes jours se ressemblent trop.' : ' — tes jours durs et faciles alternent bien.'}
         </p>
       )}
-    </section>
+    </Card>
   )
 }

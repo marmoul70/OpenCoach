@@ -6,6 +6,7 @@
 import { FlaskConical } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { useToast } from '../../../components/ui/ToastProvider'
 import { notifyTrainingSessionUpdated } from '../../../core/events/training'
 import { fetchTestSuggestion, scheduleFieldTest, type TestSuggestion } from '../../../core/training/fieldTestApi'
@@ -71,7 +72,7 @@ export function TestSuggestionCard() {
   }
 
   return (
-    <section aria-label="Test proposé" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-[18px] py-3.5">
+    <Card ariaLabel="Test proposé">
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
           <FlaskConical className="h-[18px] w-[18px]" />
@@ -102,6 +103,6 @@ export function TestSuggestionCard() {
           </button>
         )}
       </div>
-    </section>
+    </Card>
   )
 }

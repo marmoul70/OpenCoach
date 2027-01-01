@@ -1,6 +1,7 @@
 /** Carte nuit : dépensé dans l'année, comparaison avec l'année d'avant, courbe cumulée mois par mois. */
 
 
+import { Card } from '../../components/ui/Card'
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { areaPath, smoothPath, type Point } from '../../components/charts/paths'
 import { formatEuros, type Budget } from '../../core/budget/budgetStore'
@@ -57,11 +58,7 @@ export function YearHero({ budget, rows, year, years, today, onYear }: {
   const previous = cumulative(rows, year - 1)
 
   return (
-    <section
-      aria-label="Dépenses par année"
-      className="oc-night-glow oc-watermarked h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
-    >
-      <NightWatermark motif="steps" />
+    <Card variant="main" tone="night" ariaLabel="Dépenses par année" watermark={<NightWatermark motif="steps" />} className="h-full">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] text-[var(--oc-night-text-3)]">{year > thisYear ? `Déjà prévu pour ${year}` : `Dépensé en ${year}`}</p>
         {years.length > 1 && (
@@ -94,6 +91,6 @@ export function YearHero({ budget, rows, year, years, today, onYear }: {
       <p className="mt-3 text-[13px] text-[var(--oc-night-text-4)]">
         {formatEuros(budget.total_eur)} depuis le début{budget.undated_eur > 0 ? `, dont ${formatEuros(budget.undated_eur)} sans date d’achat` : ''}.
       </p>
-    </section>
+    </Card>
   )
 }

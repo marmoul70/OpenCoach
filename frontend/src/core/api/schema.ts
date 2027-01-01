@@ -5495,6 +5495,25 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** AcclimatizationAnswer */
+        AcclimatizationAnswer: {
+            /** Kind */
+            kind: string;
+            /** Level */
+            level: string;
+            /** Lines */
+            lines: string[];
+            /** Start On */
+            start_on: string | null;
+            /** Status */
+            status: string | null;
+            /** Stop On */
+            stop_on: string | null;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+        };
         /** AccountResponse */
         AccountResponse: {
             /** Active */
@@ -6266,6 +6285,43 @@ export interface components {
             /** Size Bytes */
             size_bytes: number;
         };
+        /** ChangeAnswer */
+        ChangeAnswer: {
+            other: components["schemas"]["ChangeSessionAnswer"] | null;
+            session: components["schemas"]["ChangeSessionAnswer"];
+            /** Watch Manual */
+            watch_manual: string[];
+            /** Watch Remove */
+            watch_remove: components["schemas"]["WatchRemoval"][];
+            /** Watch Updated */
+            watch_updated: string[];
+        };
+        /** ChangeOptionAnswer */
+        ChangeOptionAnswer: {
+            /** Date */
+            date: string;
+            /** Kind */
+            kind: string;
+            other: components["schemas"]["ChangeSessionAnswer"] | null;
+            /** Planned Types */
+            planned_types: string[];
+            /** Recommended */
+            recommended: boolean;
+            /** Score */
+            score: number | null;
+            /** Warnings */
+            warnings: string[];
+        };
+        /** ChangeOptionsAnswer */
+        ChangeOptionsAnswer: {
+            /** Cancel Recommended */
+            cancel_recommended: boolean;
+            /** Options */
+            options: components["schemas"]["ChangeOptionAnswer"][];
+            session: components["schemas"]["ChangeSessionAnswer"];
+            /** Unavailable */
+            unavailable: boolean;
+        };
         /** ChangePinRequest */
         ChangePinRequest: {
             /** Current Pin */
@@ -6277,6 +6333,21 @@ export interface components {
         ChangePinResponse: {
             /** Changed */
             changed: boolean;
+        };
+        /** ChangeSessionAnswer */
+        ChangeSessionAnswer: {
+            /** Date */
+            date: string;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Id */
+            id: string;
+            /** Major */
+            major: boolean;
+            /** On Watch */
+            on_watch: boolean;
+            /** Title */
+            title: string;
         };
         /** ChatPayload */
         ChatPayload: {
@@ -7048,6 +7119,25 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** EditionAnswer */
+        EditionAnswer: {
+            /** Date */
+            date: string;
+            /** Distance Km */
+            distance_km: number;
+            /** Elevation Gain M */
+            elevation_gain_m: number | null;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Ranking */
+            ranking: number | null;
+            /** Status */
+            status: string;
+            /** Time Minutes */
+            time_minutes: number | null;
+        };
         /** EnduranceOutingResponse */
         EnduranceOutingResponse: {
             /**
@@ -7207,6 +7297,44 @@ export interface components {
             feeling: string;
             /** Title */
             title: string;
+        };
+        /** FieldTestAnswer */
+        FieldTestAnswer: {
+            /** Applied */
+            applied: boolean;
+            /** Changes */
+            changes?: string[];
+            /** Current Threshold Heart Rate */
+            current_threshold_heart_rate: number | null;
+            /** Current Vma Kmh */
+            current_vma_kmh: number | null;
+            /** Metric */
+            metric: string;
+            result?: components["schemas"]["FieldTestResultAnswer"];
+            /** Status */
+            status: string;
+            /** Test */
+            test: string;
+            /** Title */
+            title: string;
+        };
+        /** FieldTestResultAnswer */
+        FieldTestResultAnswer: {
+            /** Distance M */
+            distance_m: number | null;
+            /** Max Heart Rate */
+            max_heart_rate: number | null;
+            /** Threshold Heart Rate */
+            threshold_heart_rate: number | null;
+            /** Threshold Pace Seconds Per Km */
+            threshold_pace_seconds_per_km: number | null;
+            /** Vma Kmh */
+            vma_kmh: number | null;
+        };
+        /** FieldTestScheduled */
+        FieldTestScheduled: {
+            /** Session Id */
+            session_id: string;
         };
         /** FinalCheckPayload */
         FinalCheckPayload: {
@@ -7871,6 +7999,32 @@ export interface components {
              */
             osm_traces: boolean;
         };
+        /** MealAnswer */
+        MealAnswer: {
+            /** Foods */
+            foods: string[];
+            /** Last Meal */
+            last_meal: boolean;
+            /** Swap */
+            swap: string | null;
+            /** Time */
+            time: string;
+            /** Tip */
+            tip: string | null;
+            /** Title */
+            title: string;
+        };
+        /** MealDayAnswer */
+        MealDayAnswer: {
+            /** Advice */
+            advice: string;
+            /** Date */
+            date: string;
+            /** Label */
+            label: string;
+            /** Meals */
+            meals: components["schemas"]["MealAnswer"][];
+        };
         /** MemoryPayload */
         MemoryPayload: {
             /** Text */
@@ -8240,6 +8394,12 @@ export interface components {
             /** Uncovered Races */
             uncovered_races: components["schemas"]["PpsRace"][];
         };
+        /** PreviousEditionAnswer */
+        PreviousEditionAnswer: {
+            /** Lines */
+            lines: string[];
+            previous: components["schemas"]["EditionAnswer"] | null;
+        };
         /** PrimaryRace */
         PrimaryRace: {
             /**
@@ -8465,6 +8625,11 @@ export interface components {
             endpoint: string;
             keys: components["schemas"]["PushKeys"];
         };
+        /** RaceAcclimatizationAnswer */
+        RaceAcclimatizationAnswer: {
+            /** Items */
+            items: components["schemas"]["AcclimatizationAnswer"][];
+        };
         /** RaceActivityCandidateResponse */
         RaceActivityCandidateResponse: {
             /** Distance M */
@@ -8507,6 +8672,25 @@ export interface components {
             source: string;
             /** Training Load */
             training_load: number | null;
+        };
+        /** RaceClimateAnswer */
+        RaceClimateAnswer: {
+            /** Coldest C */
+            coldest_c: number;
+            /** Hottest C */
+            hottest_c: number;
+            /** Period */
+            period: string;
+            /** Rain Day Share */
+            rain_day_share: number | null;
+            /** Temperature Max C */
+            temperature_max_c: number;
+            /** Temperature Min C */
+            temperature_min_c: number;
+            /** Wind Max Kmh */
+            wind_max_kmh: number | null;
+            /** Years */
+            years: number;
         };
         /** RaceCourseResponse */
         RaceCourseResponse: {
@@ -8780,6 +8964,33 @@ export interface components {
             /** Planned Minutes */
             planned_minutes: number;
         };
+        /** RaceForecastAnswer */
+        RaceForecastAnswer: {
+            /** Apparent Temperature C */
+            apparent_temperature_c: number | null;
+            /** End Time */
+            end_time: string;
+            /** Humidity Percent */
+            humidity_percent: number | null;
+            /** Precipitation Mm */
+            precipitation_mm: number | null;
+            /** Precipitation Probability */
+            precipitation_probability: number | null;
+            /** Start Time */
+            start_time: string;
+            /** Temperature C */
+            temperature_c: number | null;
+            /** Temperature Max C */
+            temperature_max_c: number | null;
+            /** Temperature Min C */
+            temperature_min_c: number | null;
+            /** Weather Code */
+            weather_code: number | null;
+            /** Wind Direction Deg */
+            wind_direction_deg: number | null;
+            /** Wind Speed Kmh */
+            wind_speed_kmh: number | null;
+        };
         /** RaceFuelProductResponse */
         RaceFuelProductResponse: {
             /** Count */
@@ -8828,6 +9039,30 @@ export interface components {
             /** Spare Kind */
             spare_kind?: string | null;
         };
+        /** RaceGearAnswer */
+        RaceGearAnswer: {
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Items */
+            items: components["schemas"]["RaceGearItemAnswer"][];
+            /** Weather Used */
+            weather_used: boolean;
+        };
+        /** RaceGearItemAnswer */
+        RaceGearItemAnswer: {
+            /** Category */
+            category: string;
+            /** Label */
+            label: string;
+            /** Level */
+            level: string;
+            /** Often Mandatory */
+            often_mandatory: boolean;
+            /** Owned */
+            owned: string[];
+            /** Reason */
+            reason: string;
+        };
         /** RaceIntakeResponse */
         RaceIntakeResponse: {
             /**
@@ -8841,6 +9076,21 @@ export interface components {
             minute: number;
             /** Name */
             name: string;
+        };
+        /** RaceMealsAnswer */
+        RaceMealsAnswer: {
+            /** Days */
+            days: components["schemas"]["MealDayAnswer"][];
+            /** Days Until */
+            days_until: number;
+            /** Notes */
+            notes: string[];
+            /** Start Assumed */
+            start_assumed: boolean;
+            /** Summary */
+            summary: string;
+            /** Weight Assumed */
+            weight_assumed: boolean;
         };
         /**
          * RacePlanEffortResponse
@@ -8954,6 +9204,17 @@ export interface components {
             /** Target Time Minutes */
             target_time_minutes: number | null;
         };
+        /** RaceSleepAnswer */
+        RaceSleepAnswer: {
+            /** Nights */
+            nights: components["schemas"]["SleepNightAnswer"][];
+            /** Usual Measured */
+            usual_measured: boolean;
+            /** Usual Minutes */
+            usual_minutes: number;
+            /** Wake At */
+            wake_at: string;
+        };
         /** RaceUpdate */
         RaceUpdate: {
             /** Activity Id */
@@ -9005,6 +9266,27 @@ export interface components {
             status: string;
             /** Target Time Minutes */
             target_time_minutes?: number | null;
+        };
+        /** RaceWeatherAnswer */
+        RaceWeatherAnswer: {
+            /** Advice */
+            advice?: string[];
+            climate?: components["schemas"]["RaceClimateAnswer"];
+            /** Climate Lines */
+            climate_lines?: string[];
+            /** Days Until */
+            days_until: number;
+            /** Fluids Per Hour Ml */
+            fluids_per_hour_ml?: number | null;
+            /** Horizon Days */
+            horizon_days: number;
+            /** Location */
+            location?: string;
+            /** Start Time Known */
+            start_time_known?: boolean;
+            /** Status */
+            status: string;
+            weather?: components["schemas"]["RaceForecastAnswer"];
         };
         /** ReadPayload */
         ReadPayload: {
@@ -9821,6 +10103,12 @@ export interface components {
             /** Shoes */
             shoes: components["schemas"]["ShoeOption"][];
         };
+        /** SessionStepsAnswer */
+        SessionStepsAnswer: {
+            /** Heart Rate Issue */
+            heart_rate_issue?: string | null;
+            review: components["schemas"]["StepReviewAnswer"] | null;
+        };
         /** SessionSwapPayload */
         SessionSwapPayload: {
             /** Key */
@@ -9980,6 +10268,23 @@ export interface components {
             /** Vest */
             vest?: string | null;
         };
+        /** SleepNightAnswer */
+        SleepNightAnswer: {
+            /** Advice */
+            advice: string;
+            /** Bedtime */
+            bedtime: string | null;
+            /** Label */
+            label: string;
+            /** Measured Minutes */
+            measured_minutes: number | null;
+            /** Morning */
+            morning: string;
+            /** Score */
+            score: number | null;
+            /** Target Minutes */
+            target_minutes: number;
+        };
         /** StatusResponse */
         StatusResponse: {
             /**
@@ -10015,6 +10320,42 @@ export interface components {
         StepPayload: {
             /** Ok */
             ok: boolean;
+        };
+        /** StepReviewAnswer */
+        StepReviewAnswer: {
+            /** Done Total */
+            done_total: string;
+            /** Notes */
+            notes: string[];
+            /** Planned Total */
+            planned_total: string;
+            /** Rows */
+            rows: components["schemas"]["StepRowAnswer"][];
+            /** Source */
+            source: string;
+            /** Summary */
+            summary: string;
+        };
+        /** StepRowAnswer */
+        StepRowAnswer: {
+            /** Done */
+            done: string;
+            /** Heart Rate */
+            heart_rate: string | null;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Note */
+            note: string | null;
+            /** Pace */
+            pace: string | null;
+            /** Planned */
+            planned: string;
+            /** Planned Target */
+            planned_target: string | null;
+            /** Verdict */
+            verdict: string;
         };
         /** StockInput */
         StockInput: {
@@ -10119,12 +10460,61 @@ export interface components {
             /** Within Tolerance */
             within_tolerance: boolean;
         };
+        /** SwapOptionAnswer */
+        SwapOptionAnswer: {
+            /** Description */
+            description: string | null;
+            /** Distance Km */
+            distance_km: number | null;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Intensity */
+            intensity: string | null;
+            /** Key */
+            key: string;
+            /** Kind */
+            kind: string;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /** Type */
+            type: string;
+        };
+        /** SwapOptionsAnswer */
+        SwapOptionsAnswer: {
+            /** Options */
+            options: components["schemas"]["SwapOptionAnswer"][];
+        };
         /** TestResponse */
         TestResponse: {
             /** Error */
             error: string | null;
             /** Ok */
             ok: boolean;
+        };
+        /** TestSuggestionAnswer */
+        TestSuggestionAnswer: {
+            suggestion: components["schemas"]["TestSuggestionItem"] | null;
+        };
+        /** TestSuggestionItem */
+        TestSuggestionItem: {
+            /** Date */
+            date: string | null;
+            /** Last Tested */
+            last_tested: string | null;
+            /** Replaces Session Id */
+            replaces_session_id: string | null;
+            /** Runs Done */
+            runs_done: number | null;
+            /** Runs Needed */
+            runs_needed: number | null;
+            /** Test */
+            test: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
         };
         /** ThresholdSuggestionResponse */
         ThresholdSuggestionResponse: {
@@ -10591,6 +10981,13 @@ export interface components {
             id: string;
             /** Model */
             model: string;
+        };
+        /** WatchRemoval */
+        WatchRemoval: {
+            /** Date */
+            date: string;
+            /** Title */
+            title: string;
         };
         /** WatchSchema */
         WatchSchema: {
@@ -14322,9 +14719,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["FieldTestScheduled"];
                 };
             };
             /** @description Validation Error */
@@ -15175,9 +15570,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["TestSuggestionAnswer"];
                 };
             };
         };
@@ -18318,9 +18711,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RaceAcclimatizationAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -18566,9 +18957,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RaceGearAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -18599,9 +18988,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RaceMealsAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -18663,9 +19050,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["PreviousEditionAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -18696,9 +19081,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RaceSleepAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -18729,9 +19112,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["RaceWeatherAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -19863,9 +20244,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ChangeAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -19898,9 +20277,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["ChangeOptionsAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -19995,9 +20372,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["FieldTestAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -20028,9 +20403,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["FieldTestAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -20414,9 +20787,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SessionStepsAnswer"];
                 };
             };
             /** @description Validation Error */
@@ -20482,9 +20853,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SwapOptionsAnswer"];
                 };
             };
             /** @description Validation Error */

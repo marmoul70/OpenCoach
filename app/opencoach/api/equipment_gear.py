@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.api.race_answers import RaceGearAnswer
 from opencoach.api.race_courses import load_race
 from opencoach.api.races import get_race_repository, race_plan_input
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
@@ -177,7 +178,7 @@ def get_race_gear(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     repository: SqlRaceRepository = Depends(get_race_repository),
     db: Session = Depends(get_db),
-) -> dict:
+) -> RaceGearAnswer:
     """Matériel conseillé pour la course, coché quand l'athlète le possède."""
 
     from opencoach.api.race_weather import _position

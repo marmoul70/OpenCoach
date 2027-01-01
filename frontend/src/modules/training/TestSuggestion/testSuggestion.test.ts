@@ -5,6 +5,7 @@ import { dayLabel, isDismissed, isWaiting, placementLine, suggestionKey } from '
 
 const SUGGESTION: TestSuggestion = {
   test: 'half_cooper', title: 'Test VMA', date: '2027-03-03', replaces_session_id: 's1', why: '…', last_tested: null,
+  runs_done: null, runs_needed: null,
 }
 
 describe('proposition de test', () => {

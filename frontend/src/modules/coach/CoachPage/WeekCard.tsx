@@ -2,6 +2,7 @@
 
 import { Check, X } from 'lucide-react'
 
+import { Card } from '../../../components/ui/Card'
 import { openPath } from '../../widgets/openPath'
 import { dayLoad, type DayLoad } from '../../training/plan/weekLoad'
 import { WeekProgressBar, WeekTotalsLine } from '../../training/plan/WeekStrip'
@@ -42,7 +43,7 @@ export function WeekCard({ coach, sessions }: { coach: CoachToday, sessions: Tra
   const left = coach.weeklyAssessment.remainingSessionsCount
 
   return (
-    <section aria-label="Cette semaine" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Cette semaine">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Cette semaine</h2>
         {plan && <span className="text-[13px] text-[var(--oc-muted)]">{weekLabel(plan)}</span>}
@@ -64,7 +65,7 @@ export function WeekCard({ coach, sessions }: { coach: CoachToday, sessions: Tra
       <button type="button" onClick={() => openPath('/training')} className="oc-tap mt-3 text-[14px] font-semibold text-[var(--oc-accent)] hover:underline">
         Voir le plan de la semaine
       </button>
-    </section>
+    </Card>
   )
 }
 

@@ -1,3 +1,5 @@
+import { fromServer, type ApiResponse } from '../../core/api/types'
+
 export interface PreviousEdition {
   id: string
   name: string
@@ -18,5 +20,6 @@ export interface PreviousEditionResponse {
 export async function fetchPreviousEdition(raceId: string): Promise<PreviousEditionResponse> {
   const response = await fetch(`/api/races/${raceId}/previous-edition`)
   if (!response.ok) throw new Error('Édition précédente indisponible.')
-  return response.json()
+  const body: ApiResponse<'/api/races/{race_id}/previous-edition'> = await response.json()
+  return fromServer<PreviousEditionResponse>(body)
 }

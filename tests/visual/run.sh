@@ -16,11 +16,7 @@ FAKE_PORT=${VISUAL_FAKE_PORT:-18575}
 HOME_DIR=$(mktemp -d)
 PIDS=()
 cleanup() {
-  # Les enfants d'abord : l'aperçu de Vite se relance dans un second processus, qui restait ouvert.
-  for pid in "${PIDS[@]}"; do
-    pkill -P "$pid" 2>/dev/null || true
-    kill "$pid" 2>/dev/null || true
-  done
+  for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
   rm -rf "${HOME_DIR:?}"
 }
 trap cleanup EXIT
@@ -58,7 +54,8 @@ curl -fs "http://127.0.0.1:$API_PORT/api/health" > /dev/null
 
 cd frontend
 [ "${VISUAL_SKIP_BUILD:-0}" = 1 ] && [ -d dist ] || npm run build > "$OUT/build.log" 2>&1
-OPENCOACH_API_TARGET=http://127.0.0.1:$API_PORT npx vite preview --host 127.0.0.1 --port "$WEB_PORT" --strictPort > "$OUT/preview.log" 2>&1 &
+# Par node et non par npx : arrêter npx laissait l'aperçu ouvert.
+OPENCOACH_API_TARGET=http://127.0.0.1:$API_PORT node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port "$WEB_PORT" --strictPort > "$OUT/preview.log" 2>&1 &
 PIDS+=($!)
 cd "$ROOT"
 for _ in $(seq 1 30); do

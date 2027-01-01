@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, model_validator
 from sqlalchemy.orm import Session
 
+from opencoach.api.session_answers import ChangeAnswer, ChangeOptionsAnswer
 from opencoach.api.coaching.dependencies import build_intervals_workout_sync_service
 from opencoach.api.coros import CorosWorkoutPushRequest, push_training_session_to_coros
 from opencoach.api.profile import get_profile_service
@@ -95,7 +96,7 @@ def get_change_options(
     session_id: UUID,
     mode: ChangeMode = "day",
     service: SessionChangeService = Depends(_service),
-) -> dict:
+) -> ChangeOptionsAnswer:
     """Jours possibles : selon la forme du jour, ou pour organiser la semaine."""
 
     session, options = _call(lambda: service.options(session_id, mode))
@@ -124,7 +125,7 @@ def change_session(
     session_id: UUID,
     payload: SessionChangePayload,
     service: SessionChangeService = Depends(_service),
-) -> dict:
+) -> ChangeAnswer:
     """Applique le choix ; les jours possibles sont recalculés avant d'écrire."""
 
     if payload.action == "cancel":

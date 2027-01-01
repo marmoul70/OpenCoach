@@ -1,3 +1,4 @@
+import { Card } from '../../components/ui/Card'
 import { HowToRead } from '../health/guide/HowToRead'
 import { useEffect } from 'react'
 
@@ -64,10 +65,7 @@ export function CorosFitnessCard({ show = 'device' }: { show?: 'device' | 'level
 
   return (
     <>
-    <section
-      aria-label={title}
-      className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
-    >
+    <Card ariaLabel={title}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-[13px] font-bold text-[var(--oc-success)]">{title}</p>
         <HowToRead guide="device_fitness" />
@@ -100,7 +98,7 @@ export function CorosFitnessCard({ show = 'device' }: { show?: 'device' | 'level
         )}
       </div>
 
-    </section>
+    </Card>
     </>
   )
 }

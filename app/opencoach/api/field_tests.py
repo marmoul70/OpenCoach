@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from opencoach.api.session_answers import FieldTestAnswer, FieldTestScheduled, TestSuggestionAnswer
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.database.session import get_db
 from opencoach.services.field_tests import (
@@ -31,7 +32,7 @@ def post_field_test(
     payload: ScheduleRequest,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> FieldTestScheduled:
     if payload.date < date.today():
         raise HTTPException(status_code=422, detail="Choisis aujourd'hui ou un jour à venir.")
     try:
@@ -46,7 +47,7 @@ def get_field_test(
     session_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> FieldTestAnswer:
     try:
         return field_test_status(db, athlete_profile_id, session_id)
     except FieldTestError as exc:
@@ -58,7 +59,7 @@ def post_field_test_apply(
     session_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> FieldTestAnswer:
     try:
         return apply_field_test(db, athlete_profile_id, session_id)
     except FieldTestError as exc:
@@ -69,7 +70,7 @@ def post_field_test_apply(
 def get_test_suggestion(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> TestSuggestionAnswer:
     """Test de terrain conseillé (semaine allégée, 8 semaines après le dernier), ou rien.
 
     Une proposition seulement : l'athlète le programme lui-même, ou non.

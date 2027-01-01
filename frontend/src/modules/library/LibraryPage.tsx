@@ -8,6 +8,7 @@
 import { ChevronDown, ChevronRight, Dumbbell, Eye, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { ExercisePeekButton } from './exercises/ExercisePeek'
@@ -96,15 +97,14 @@ export function LibraryPage() {
   const exerciseMatches = useExerciseMatches(query)
 
   const hero = (
-    <section aria-label="La bibliothèque" className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
-      <NightWatermark motif="shelves" />
+    <Card variant="main" tone="night" ariaLabel="La bibliothèque" watermark={<NightWatermark motif="shelves" />}>
       <p className="text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
         {total}<span className="ml-2 text-[15px] font-semibold tracking-normal text-[var(--oc-night-text-3)]">séances · {list.length} familles</span>
       </p>
       <p className="mt-2 text-[14px] leading-snug text-[var(--oc-night-text-3)]">
         {favorites} {favorites > 1 ? 'favorites' : 'favorite'} · {avoided} à éviter. Le coach choisit selon ta phase, ta prochaine course et le temps disponible.
       </p>
-    </section>
+    </Card>
   )
 
   const tiles = (
@@ -394,15 +394,15 @@ function ExerciseGuide({ exercise }: { exercise: LibraryExercise }) {
     <div className="space-y-4">
       <p className="text-[15px] font-semibold text-[var(--oc-text)]">{exercise.label}</p>
       <ExerciseDrawing name={exercise.name || exercise.label} className="mx-auto w-full max-w-[320px]" />
-      <section aria-label="À faire" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+      <Card ariaLabel="À faire">
         <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-accent)]">À faire</h3>
         <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{exercise.how}</p>
-      </section>
+      </Card>
       {avoid && (
-        <section aria-label="À éviter" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+        <Card ariaLabel="À éviter">
           <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-warning)]">À éviter</h3>
           <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{avoid}</p>
-        </section>
+        </Card>
       )}
     </div>
   )

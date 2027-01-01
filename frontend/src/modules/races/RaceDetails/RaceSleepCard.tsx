@@ -3,6 +3,7 @@
 import { Moon } from 'lucide-react'
 import { useEffect } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { fetchRaceSleep, type RaceSleep } from '../raceMealsApi'
 import { useRemembered } from '../../../core/cache/remembered'
 
@@ -27,7 +28,7 @@ export function RaceSleepCard({ raceId }: { raceId: string }) {
   if (!sleep) return null
 
   return (
-    <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card>
       <h2 className="flex items-center gap-2 text-[17px] font-bold text-[var(--oc-text)]">
         <Moon className="h-5 w-5 text-[var(--oc-accent)]" aria-hidden="true" />
         Tes trois dernières nuits
@@ -56,6 +57,6 @@ export function RaceSleepCard({ raceId }: { raceId: string }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Card>
   )
 }

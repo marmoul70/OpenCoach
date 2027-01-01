@@ -5,6 +5,7 @@
  * dans chacune sur 4 semaines. COROS ne transmet pas les sous-niveaux.
  */
 
+import { Card } from '../../components/ui/Card'
 import type { CorosPaceZone } from '../../core/integrations/coros'
 import { formatPaceRange, formatZoneTime, gaugeArc } from './runningLevel'
 
@@ -27,10 +28,7 @@ export function RunningLevelCard({ level, zones }: { level: number; zones: Coros
   const maxShare = Math.max(...zones.map(zone => zone.share_28_days), 0.0001)
 
   return (
-    <section
-      aria-label="Niveau de course à pied"
-      className="mt-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
-    >
+    <Card ariaLabel="Niveau de course à pied" className="mt-3">
       <p className="text-[15px] font-bold text-[var(--oc-text)]">Niveau de course à pied</p>
 
       <div className="relative mx-auto mt-1 w-[220px]">
@@ -99,6 +97,6 @@ export function RunningLevelCard({ level, zones }: { level: number; zones: Coros
           </p>
         </>
       )}
-    </section>
+    </Card>
   )
 }

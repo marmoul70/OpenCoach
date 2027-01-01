@@ -3,6 +3,7 @@
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { formatEuros, openBudgetPanel, type Budget, type BudgetItem } from '../../core/budget/budgetStore'
 import { monthGroups, unpricedItems, type PurchaseRow } from './budgetMath'
 import { CATEGORY_ICONS } from './categoryLook'
@@ -61,7 +62,7 @@ export function Purchases({ budget, rows, year }: { budget: Budget, rows: Purcha
   ]
 
   return (
-    <section aria-label="Tes achats" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card ariaLabel="Tes achats">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes achats</h2>
         <span className="text-[13px] text-[var(--oc-muted)]">{active === UNPRICED ? 'toutes années' : year}</span>
@@ -104,6 +105,6 @@ export function Purchases({ budget, rows, year }: { budget: Budget, rows: Purcha
           </ul>
         </div>
       ))}
-    </section>
+    </Card>
   )
 }

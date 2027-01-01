@@ -2,6 +2,7 @@
 
 import { ChevronRight } from 'lucide-react'
 
+import { Card } from '../../../components/ui/Card'
 import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { PHASE_NAMES } from '../../widgets/racePhases'
 
@@ -35,7 +36,7 @@ export function RaceRoadCard({ road, selected, onSelectWeek }: {
   const shown = road.weeks.find(week => week.weekStart === selected)
 
   return (
-    <section aria-label="Jusqu’à la course" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-[18px] py-3.5">
+    <Card ariaLabel="Jusqu’à la course">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="min-w-0 truncate text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]" title={road.race.name}>{road.race.name}</h2>
         <span className="shrink-0 text-[20px] font-extrabold tracking-[-0.03em] text-[var(--oc-accent)]">{countdown(road.daysLeft)}</span>
@@ -73,7 +74,7 @@ export function RaceRoadCard({ road, selected, onSelectWeek }: {
       </p>
       {shown && <p className="mt-2 text-[14px] text-[var(--oc-text-secondary)]">{weekText(shown)}</p>}
       <div className="mt-1"><NextRaces road={road} /></div>
-    </section>
+    </Card>
   )
 }
 

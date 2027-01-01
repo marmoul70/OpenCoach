@@ -7,6 +7,7 @@
 import { CalendarOff, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { useToast } from '../../../components/ui/ToastProvider'
 import { CANCEL, Field, INPUT, SAVE } from '../../races/formStyles'
@@ -85,7 +86,7 @@ export function AbsencesCard({ onChanged }: { onChanged: () => void }) {
   if (absences === null) return null
 
   return (
-    <section aria-label="Absences prévues" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card ariaLabel="Absences prévues">
       <div className="flex items-center gap-3">
         <CalendarOff className="h-5 w-5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
         <div className="min-w-0 flex-1">
@@ -138,7 +139,7 @@ export function AbsencesCard({ onChanged }: { onChanged: () => void }) {
           />
         </PagePanel>
       )}
-    </section>
+    </Card>
   )
 }
 

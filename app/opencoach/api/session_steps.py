@@ -11,6 +11,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from opencoach.api.session_answers import SessionStepsAnswer
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.coaching.step_review import DoneStep, review_steps
 from opencoach.database.repositories import SqlTrainingSessionRepository
@@ -34,7 +35,7 @@ def session_steps(
     session_id: UUID,
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     db: Session = Depends(get_db),
-) -> dict:
+) -> SessionStepsAnswer:
     session = SqlTrainingSessionRepository(db).get_session(athlete_profile_id, session_id)
     if session is None:
         raise HTTPException(status_code=404, detail="Séance introuvable.")

@@ -8,6 +8,7 @@
 import { ChevronRight, HeartPulse, MailPlus, MessagesSquare, ScrollText, Watch } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { fetchServerHealth, type ServerHealth } from './healthApi'
 import { gaugeTone } from './healthText'
@@ -112,11 +113,7 @@ export function OverviewSection() {
 
 function ServerCard({ health }: { health: ServerHealth | null }) {
   return (
-    <section
-      aria-label="Le serveur"
-      className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
-    >
-      <NightWatermark motif="network" />
+    <Card variant="main" tone="night" ariaLabel="Le serveur" watermark={<NightWatermark motif="network" />}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[13px] text-[var(--oc-night-text-3)]">Le serveur</p>
@@ -161,7 +158,7 @@ function ServerCard({ health }: { health: ServerHealth | null }) {
           })}
         </div>
       )}
-    </section>
+    </Card>
   )
 }
 

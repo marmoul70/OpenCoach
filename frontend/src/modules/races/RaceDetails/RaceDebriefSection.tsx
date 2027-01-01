@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 
 
+import { Card } from '../../../components/ui/Card'
 import { SECTION_COLORS } from '../raceCourseApi'
 
 import {
@@ -118,10 +119,7 @@ export function RaceDebriefSection({ raceId }: { raceId: string }) {
   const hasEstimate = debrief.estimated_time_min_minutes != null && debrief.estimated_time_max_minutes != null
 
   return (
-    <section
-      aria-label="Bilan de course"
-      className="space-y-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
-    >
+    <Card ariaLabel="Bilan de course" className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-[15px] font-bold text-[var(--oc-text)]">
           <Trophy className="h-4 w-4 text-[var(--oc-accent)]" />
@@ -271,7 +269,7 @@ export function RaceDebriefSection({ raceId }: { raceId: string }) {
           </div>
         </div>
       )}
-    </section>
+    </Card>
   )
 }
 

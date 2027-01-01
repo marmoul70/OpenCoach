@@ -1,5 +1,6 @@
 import { CloudSun } from 'lucide-react'
 
+import { Card } from '../../../components/ui/Card'
 import { formatTemperature, windDirection } from '../../activities/ActivityDetailPage/weatherFormat'
 import { WeatherIcon } from '../../weather/components/WeatherIcon'
 import { getWeatherDescription } from '../../weather/logic'
@@ -26,7 +27,7 @@ export function RaceWeatherView({ data }: { data: RaceWeatherResponse | null }) 
 
   if (data.status === 'too_early' && data.climate_lines && data.climate_lines.length > 0) {
     return (
-      <section aria-label="Météo habituelle" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+      <Card ariaLabel="Météo habituelle">
         <div className="flex items-center gap-2">
           <CloudSun className="h-4 w-4 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
           <h3 className="text-[15px] font-semibold text-[var(--oc-text)]">Météo habituelle à cette période</h3>
@@ -34,7 +35,7 @@ export function RaceWeatherView({ data }: { data: RaceWeatherResponse | null }) 
         <ul className="mt-2 list-disc space-y-1 pl-5 text-[14px] leading-[1.5] text-[var(--oc-text-secondary)]">
           {data.climate_lines.map(line => <li key={line}>{line}</li>)}
         </ul>
-      </section>
+      </Card>
     )
   }
 
@@ -66,7 +67,7 @@ export function RaceWeatherView({ data }: { data: RaceWeatherResponse | null }) 
   ]
 
   return (
-    <section aria-label="Météo du jour J" className="space-y-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card ariaLabel="Météo du jour J" className="space-y-3">
       <div className="flex items-center gap-2 font-bold text-[var(--oc-text)]">
         <CloudSun className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
         Météo du jour J
@@ -105,6 +106,6 @@ export function RaceWeatherView({ data }: { data: RaceWeatherResponse | null }) 
       <p className="text-[13px] text-[var(--oc-muted-soft)]">
         {data.start_time_known ? '' : 'Départ supposé à 8 h. '}{data.location ? LOCATION_NOTES[data.location] : ''}
       </p>
-    </section>
+    </Card>
   )
 }

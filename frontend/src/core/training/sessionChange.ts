@@ -1,5 +1,7 @@
 /** Changer une séance prévue : l'inverser, l'annuler ou la déplacer. */
 
+import { fromServer, type ApiResponse } from '../api/types'
+
 /** « day » : ça ne va pas aujourd'hui. « plan » : l'athlète organise sa semaine. */
 export type ChangeMode = 'day' | 'plan'
 
@@ -39,7 +41,7 @@ export interface ChangeResult {
   watch_updated: string[]
   watch_manual: string[]
   /** Anciennes copies à supprimer dans l’application COROS (elle ne sait pas déplacer). */
-  watch_remove?: { title: string, date: string }[]
+  watch_remove: { title: string, date: string }[]
 }
 
 async function read<T>(response: Response): Promise<T> {
@@ -51,7 +53,9 @@ async function read<T>(response: Response): Promise<T> {
 }
 
 export async function fetchChangeOptions(sessionId: string, mode: ChangeMode = 'day'): Promise<ChangeOptions> {
-  return read(await fetch(`/api/training-sessions/${sessionId}/change-options?mode=${mode}`))
+  return fromServer<ChangeOptions>(await read<ApiResponse<'/api/training-sessions/{session_id}/change-options'>>(
+    await fetch(`/api/training-sessions/${sessionId}/change-options?mode=${mode}`),
+  ))
 }
 
 export async function changeSession(
@@ -59,9 +63,9 @@ export async function changeSession(
   change: { action: 'cancel' } | { action: 'move', target_date: string, kind: ChangeOption['kind'] },
   mode: ChangeMode = 'day',
 ): Promise<ChangeResult> {
-  return read(await fetch(`/api/training-sessions/${sessionId}/change`, {
+  return fromServer<ChangeResult>(await read<ApiResponse<'/api/training-sessions/{session_id}/change', 'post'>>(await fetch(`/api/training-sessions/${sessionId}/change`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...change, mode }),
-  }))
+  })))
 }

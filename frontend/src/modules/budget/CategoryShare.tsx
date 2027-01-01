@@ -1,5 +1,6 @@
 /** « Où part l'argent » : une barre découpée par catégorie, puis la liste. */
 
+import { Card } from '../../components/ui/Card'
 import { formatEuros, type Budget } from '../../core/budget/budgetStore'
 import { categoryShares } from './budgetMath'
 import { shade } from './categoryLook'
@@ -7,7 +8,7 @@ import { shade } from './categoryLook'
 export function CategoryShare({ budget, year }: { budget: Budget, year: number }) {
   const shares = categoryShares(budget, year)
   return (
-    <section aria-label="Où part l’argent" className="h-full rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card ariaLabel="Où part l’argent" className="h-full">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Où part l’argent</h2>
         <span className="text-[13px] text-[var(--oc-muted)]">{year}</span>
@@ -31,6 +32,6 @@ export function CategoryShare({ budget, year }: { budget: Budget, year: number }
           </ul>
         </>
       )}
-    </section>
+    </Card>
   )
 }

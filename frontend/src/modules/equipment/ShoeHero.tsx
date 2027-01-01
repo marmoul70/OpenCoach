@@ -2,6 +2,7 @@
 
 import { Footprints, Star } from 'lucide-react'
 
+import { Card } from '../../components/ui/Card'
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { fullName, type InventoryRow } from './inventory'
 import { km, wearNote } from './wear'
@@ -34,11 +35,7 @@ function Shoe({ row, onOpen }: { row: InventoryRow, onOpen: () => void }) {
 
 export function ShoeHero({ shoes, yearKm, onOpen }: { shoes: InventoryRow[], yearKm: number | null, onOpen: (row: InventoryRow) => void }) {
   return (
-    <section
-      aria-label="Tes chaussures préférées"
-      className="oc-night-glow oc-watermarked h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
-    >
-      <NightWatermark motif="tread" />
+    <Card variant="main" tone="night" ariaLabel="Tes chaussures préférées" watermark={<NightWatermark motif="tread" />} className="h-full">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold">Tes chaussures</h2>
         {yearKm !== null && <p className="text-[13px] text-[var(--oc-night-text-3)]">{km(yearKm)} km sur tes paires</p>}
@@ -46,6 +43,6 @@ export function ShoeHero({ shoes, yearKm, onOpen }: { shoes: InventoryRow[], yea
       <div className="mt-3 flex flex-col gap-2.5 sm:flex-row">
         {shoes.map(row => <Shoe key={row.key} row={row} onOpen={() => onOpen(row)} />)}
       </div>
-    </section>
+    </Card>
   )
 }

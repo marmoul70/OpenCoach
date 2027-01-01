@@ -6,6 +6,7 @@
 import { MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { HowToRead } from '../guide/HowToRead'
 import { TrendChart } from '../LongTermTrends/TrendChart'
 import { changeText, chartDomain, isProgress, raceTime, summaries } from './predictions'
@@ -38,7 +39,7 @@ export function PredictionsCard() {
   const first = data.points[0].day
 
   return (
-    <section aria-label="Tes temps prédits" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Tes temps prédits">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes temps prédits</h2>
         <HowToRead guide="predictions" />
@@ -93,6 +94,6 @@ export function PredictionsCard() {
       ) : (
         <p className="mt-3 text-[14px] text-[var(--oc-text-secondary)]">La courbe apparaîtra dès le deuxième relevé.</p>
       )}
-    </section>
+    </Card>
   )
 }

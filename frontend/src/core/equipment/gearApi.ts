@@ -1,5 +1,7 @@
 /** Matériel de l'athlète (hors chaussures, vélos, montres) et matériel conseillé par course. */
 
+import { fromServer, type ApiResponse } from '../api/types'
+
 export interface GearCategory {
   key: string
   label: string
@@ -89,5 +91,7 @@ export async function deleteGear(id: string): Promise<void> {
 }
 
 export async function fetchRaceGear(raceId: string): Promise<RaceGear> {
-  return json(await fetch(`/api/races/${raceId}/gear`), 'Matériel conseillé indisponible.')
+  return fromServer<RaceGear>(await json<ApiResponse<'/api/races/{race_id}/gear'>>(
+    await fetch(`/api/races/${raceId}/gear`), 'Matériel conseillé indisponible.',
+  ))
 }

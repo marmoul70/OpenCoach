@@ -3,6 +3,7 @@
  * deuxième moitié, sortie après sortie. Plus c'est bas, mieux on tient.
  */
 
+import { Card } from '../../../components/ui/Card'
 import { HowToRead } from '../guide/HowToRead'
 
 import { MessageCircle } from 'lucide-react'
@@ -47,7 +48,7 @@ export function EnduranceCard() {
   const outings = data.outings.slice(-SHOWN)
 
   return (
-    <section aria-label="Endurance en sortie longue" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Endurance en sortie longue">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Endurance en sortie longue</h2>
         <HowToRead guide="endurance" />
@@ -89,6 +90,6 @@ export function EnduranceCard() {
           </p>
         </div>
       )}
-    </section>
+    </Card>
   )
 }

@@ -1,5 +1,6 @@
 /** Fiche d'un exercice : dessin, muscles, versions, comment le faire. */
 
+import { Card } from '../../../components/ui/Card'
 import { MuscleBody } from '../../../components/body/MuscleBody'
 import { Heart } from 'lucide-react'
 
@@ -51,7 +52,7 @@ export function ExerciseSheet({ exercise, byName, labels, owned, preferences, on
         </p>
       )}
 
-      <section aria-label="Muscles travaillés" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+      <Card ariaLabel="Muscles travaillés">
         <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Muscles travaillés</h3>
         <div className="mt-3 flex justify-center">
           <MuscleBody muscles={exercise.muscles} className="h-[150px]" label={`Muscles travaillés par ${exercise.name}, de face et de dos`} />
@@ -66,10 +67,10 @@ export function ExerciseSheet({ exercise, byName, labels, owned, preferences, on
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
 
       {chain.length > 1 && (
-        <section aria-label="Versions" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+        <Card ariaLabel="Versions">
           <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">Du plus facile au plus dur</h3>
           <ol className="mt-2 space-y-1.5">
             {chain.map((item, index) => {
@@ -84,21 +85,21 @@ export function ExerciseSheet({ exercise, byName, labels, owned, preferences, on
               )
             })}
           </ol>
-        </section>
+        </Card>
       )}
 
       {exercise.how && (
-        <section aria-label="À faire" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+        <Card ariaLabel="À faire">
           <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-accent)]">À faire</h3>
           <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{exercise.how}</p>
           <p className="mt-2 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]"><span className="font-semibold text-[var(--oc-text)]">Souffle : </span>{exercise.breath}</p>
-        </section>
+        </Card>
       )}
       {avoid && (
-        <section aria-label="À éviter" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+        <Card ariaLabel="À éviter">
           <h3 className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-warning)]">À éviter</h3>
           <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{avoid}</p>
-        </section>
+        </Card>
       )}
       {exercise.joints.length > 0 && (
         <p className="text-[14px] leading-snug text-[var(--oc-muted)]">

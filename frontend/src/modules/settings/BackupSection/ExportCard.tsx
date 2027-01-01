@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 
 import { HardDrive, Lock, LockOpen } from 'lucide-react'
 
+import { Card } from '../../../components/ui/Card'
 import { EncryptionPanel } from './EncryptionPanel'
 import { ExportPanel } from './ExportPanel'
 import { fetchBackupExport, runBackupExport, type BackupExportState } from './exportApi'
@@ -49,7 +50,7 @@ export function ExportCard() {
   const linkButton = 'inline-flex min-h-10 items-center gap-2 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3.5 text-[13px] font-semibold text-[var(--oc-accent)] transition hover:border-[var(--oc-border-strong)] disabled:opacity-50'
 
   return (
-    <section className="space-y-2.5 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4" aria-label="Copie vers le NAS">
+    <Card ariaLabel="Copie vers le NAS" className="space-y-2.5">
       <div className="flex items-center gap-2">
         <HardDrive className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
         <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Copie vers le NAS</h3>
@@ -115,6 +116,6 @@ export function ExportCard() {
           onSaved={next => { setState(next); setMessage(null); setError(null) }}
         />
       )}
-    </section>
+    </Card>
   )
 }

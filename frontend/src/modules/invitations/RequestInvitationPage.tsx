@@ -6,6 +6,7 @@
 import { ArrowLeft, AtSign, MailCheck, MessageSquare, Send, User } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { requestInvitation } from './invitationApi'
 import { ErrorText } from '../../components/ui/ErrorText'
 
@@ -81,7 +82,7 @@ export function RequestInvitationPage({ onBack }: { onBack: () => void }) {
         </div>
 
         {sent ? (
-          <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5 text-center">
+          <Card className="text-center">
             <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
               <MailCheck className="h-5 w-5" aria-hidden="true" />
             </span>
@@ -96,7 +97,7 @@ export function RequestInvitationPage({ onBack }: { onBack: () => void }) {
             >
               Retour à la connexion
             </button>
-          </section>
+          </Card>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5" noValidate>
             <div className="grid gap-3 sm:grid-cols-2">

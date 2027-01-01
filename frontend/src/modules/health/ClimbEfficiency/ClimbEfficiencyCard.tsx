@@ -6,6 +6,7 @@
 import { MessageCircle } from 'lucide-react'
 import { useEffect } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { noteBox } from '../../../components/ui/indicatorTone'
 import { HowToRead } from '../guide/HowToRead'
 import { fetchClimbEfficiency, type ClimbEfficiency } from './climbEfficiencyApi'
@@ -37,7 +38,7 @@ export function ClimbEfficiencyCard() {
   const worse = data.trend === 'worse'
 
   return (
-    <section aria-label="Ta montée" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Ta montée">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Ta montée</h2>
         <HowToRead guide="climb" />
@@ -88,6 +89,6 @@ export function ClimbEfficiencyCard() {
         </tbody>
       </table>
       <p className="mt-2 text-[13px] text-[var(--oc-muted)]">En mètres par heure, cœur au haut de chaque zone. Un repère pour régler une côte ou le relief d’une course.</p>
-    </section>
+    </Card>
   )
 }

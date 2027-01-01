@@ -156,7 +156,7 @@ export function formatActivitySummary(
       `${
         (
           activity.distanceM / 1000
-        ).toFixed(1)
+        ).toLocaleString('fr-FR', { maximumFractionDigits: 1 })
       } km`,
     )
   }

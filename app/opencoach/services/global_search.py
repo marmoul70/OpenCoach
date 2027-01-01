@@ -22,6 +22,7 @@ from opencoach.database.models.budget_entry import BudgetEntry
 from opencoach.database.models.athlete_document import AthleteDocument
 from opencoach.database.models.nutrition_product import NutritionProduct
 from opencoach.database.models.planned_route import PlannedRoute
+from opencoach.database.models.purchase_proof import PurchaseProof
 from opencoach.database.models.race import Race
 from opencoach.database.models.reminder import Reminder
 from opencoach.database.models.shoe import Shoe
@@ -149,6 +150,14 @@ def _add_documents(db: Session, athlete_profile_id: UUID, add) -> None:
         else:
             subtitle = "Renseigné"
         add("documents", f"{label} {words} {values}", None, label, subtitle, DOCUMENTS_PATH)
+    proofs = db.execute(
+        select(PurchaseProof.label, PurchaseProof.file_name, PurchaseProof.purchased_on, PurchaseProof.uploaded_at)
+        .where(PurchaseProof.athlete_profile_id == athlete_profile_id)
+    ).all()
+    for proof in proofs:
+        day = proof.purchased_on or _day(proof.uploaded_at)
+        add("documents", f"facture preuve achat ticket garantie {proof.label} {proof.file_name}", day,
+            f"Facture : {proof.label}", "Matériel", DOCUMENTS_PATH)
 
 
 def global_search(

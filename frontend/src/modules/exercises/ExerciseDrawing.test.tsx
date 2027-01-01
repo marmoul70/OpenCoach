@@ -5,6 +5,9 @@ import { DRAWN_EXERCISES, drawingFor } from './drawings'
 import { ExerciseDrawing } from './ExerciseDrawing'
 import { blend, figureShapes, motionAt, topOf } from './figure'
 
+/** Point d'arrivée de chaque commande M, L ou Q d'un chemin. */
+const END_POINT = /(-?[\d.]+)\s+(-?[\d.]+)\s*(?=[MLQZ]|$)/g
+
 describe('Dessins des exercices', () => {
   afterEach(cleanup)
 
@@ -18,17 +21,17 @@ describe('Dessins des exercices', () => {
         // L'ombre (ellipse) est bornée au cadre par le dessin lui-même ; d'une courbe, seul le point d'arrivée compte.
         for (const shape of shapes) {
           if (shape.shadow) continue
-          for (const command of (shape.d ?? '').match(/[MLQ][^MLQZ]*/g) ?? []) {
-            const numbers = command.slice(1).trim().split(/\s+/)
-            const x = Number(numbers[numbers.length - 2])
-            const y = Number(numbers[numbers.length - 1])
+          for (const [, endX, endY] of (shape.d ?? '').matchAll(END_POINT)) {
+            const x = Number(endX)
+            const y = Number(endY)
             if (!(x > 2 && x < 208 && y > top && y < 146)) outside.push(`${name} à ${time} s : ${x}, ${y}`)
           }
         }
       }
     }
     expect(outside.slice(0, 5)).toEqual([])
-  })
+    // Tous les dessins, image par image : plus de 5 s sur une machine lente.
+  }, 30_000)
 
   it('fait tourner une main autour de l’épaule et soulève un pied qui avance', () => {
     const standing = drawingFor('Squat au poids du corps')!.poses[0]

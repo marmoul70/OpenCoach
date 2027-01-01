@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ToastProvider } from '../../components/ui/ToastProvider'
@@ -13,11 +13,16 @@ const documents = {
   identity_types: { id_card: 'Carte d’identité', passport: 'Passeport' },
 }
 
+const proofs = ['Marque Rapide', 'Frontale', 'Gilet', 'Bâtons'].map((label, index) => ({
+  id: `p${index}`, kind: 'gear', ref_id: `g${index}`, label, deleted: index === 1, purchased_on: index ? null : '2026-11-03',
+  file_name: 'ticket.pdf', content_type: 'application/pdf', size_bytes: 200_000, uploaded_at: '2026-12-01T10:00:00',
+}))
+
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('Mes documents', () => {
   it('affiche les documents, numéros à copier et actions dans un menu', async () => {
-    vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => (String(url).includes('/api/documents') ? documents : null) })))
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => (String(url).includes('/api/documents') ? documents : String(url).includes('/proofs') ? proofs : null) })))
     render(<ToastProvider><DocumentsPage /></ToastProvider>)
     expect(await screen.findByText('12AB34567')).toBeTruthy()
     expect(screen.getByText('Valable jusqu’au 1er mai 2030')).toBeTruthy()
@@ -28,6 +33,17 @@ describe('Mes documents', () => {
     expect(screen.getByRole('button', { name: 'Options : Passeport' })).toBeTruthy()
     // Licence absente : bouton d'ajout.
     expect(screen.getAllByRole('button', { name: /^(Ajouter|Remplir les informations)$/ }).length).toBeGreaterThan(0)
+  })
+
+  it('range les factures du matériel : trois visibles, toutes dans un panneau', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => (String(url).includes('/api/documents') ? documents : String(url).includes('/proofs') ? proofs : null) })))
+    render(<ToastProvider><DocumentsPage /></ToastProvider>)
+    const row = await screen.findByRole('button', { name: 'Voir la facture : Marque Rapide' })
+    expect(row.textContent).toContain('Acheté le 3 novembre 2026 · PDF · 195 Ko')
+    expect(screen.getByRole('button', { name: 'Voir la facture : Frontale' }).textContent).toContain('objet supprimé')
+    expect(screen.queryByText('Bâtons')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Voir les 4 factures' }))
+    expect(screen.getByText('Bâtons')).toBeTruthy()
   })
 
   it('textes purs', () => {

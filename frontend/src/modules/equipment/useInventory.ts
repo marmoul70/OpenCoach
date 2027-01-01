@@ -36,6 +36,8 @@ export interface ItemDraft {
   distanceKm?: number
   warningKm?: number
   limitKm?: number
+  /** Code-barres scanné à l'ajout : retenu pour un prochain achat du même article. */
+  barcode?: string
 }
 
 type ProfileList = 'shoes' | 'bikes' | 'watches'

@@ -26,6 +26,10 @@ vi.mock('../../core/budget/budgetStore', async original => ({
   useBudget: () => ({ budget: null }),
 }))
 
+vi.mock('../nutrition/stock/BarcodeScanner', () => ({
+  BarcodeScanner: ({ onCode }: { onCode: (code: string) => void }) => <button onClick={() => onCode('0197634457673')}>Lire</button>,
+}))
+
 import { ToastProvider } from '../../components/ui/ToastProvider'
 import { EquipmentPage } from './EquipmentPage'
 
@@ -41,6 +45,8 @@ function mockApi() {
       { category: 'poles', label: 'Bâtons', level: 'essential', reason: '', often_mandatory: false, owned: ['Bâtons pliants'] },
       { category: 'waterproof_jacket', label: 'Veste imperméable', level: 'essential', reason: '', often_mandatory: true, owned: [] },
     ] }
+    else if (url.includes('/barcode/')) body = { barcode: '0197634457673', source: 'public', item: { type: 'gear', brand: 'Petzl', name: 'NAO+', category: 'headlamp', size: null } }
+    else if (url.includes('/proofs')) body = init?.method === 'POST' ? { id: 'p1' } : []
     else if (init?.method === 'POST') body = { id: 'g2', category_label: 'Lampe frontale', active: true, brand: null, notes: null, ...JSON.parse(String(init.body)) }
     return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(body) })
   }))
@@ -108,6 +114,29 @@ describe('EquipmentPage', () => {
     await waitFor(() => expect(within(table()).getByText('Frontale')).toBeTruthy())
     const post = calls.find(call => call.init?.method === 'POST')
     expect(JSON.parse(String(post?.init?.body))).toMatchObject({ category: 'headlamp', name: 'Frontale' })
+  })
+
+  it('remplit le formulaire au scan, retient le code et envoie la facture', async () => {
+    const calls = mockApi()
+    render(<ToastProvider><EquipmentPage /></ToastProvider>)
+    await waitFor(() => expect(within(table()).getByText('Bâtons pliants')).toBeTruthy())
+    fireEvent.click(screen.getByRole('button', { name: 'Ajouter' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Scanner le code-barres' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Lire' }))
+    expect(await screen.findByText(/Article trouvé. Vérifie/)).toBeTruthy()
+    expect((screen.getByLabelText('Nom') as HTMLInputElement).value).toBe('NAO+')
+    expect((screen.getByLabelText('Catégorie') as HTMLSelectElement).value).toBe('headlamp')
+    const invoice = new File(['%PDF-'], 'ticket.pdf', { type: 'application/pdf' })
+    fireEvent.change(screen.getByLabelText('Ajouter une facture'), { target: { files: [invoice] } })
+    expect(screen.getByText('ticket.pdf')).toBeTruthy()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Ajouter' }).at(-1)!)
+    await waitFor(() => expect(calls.some(call => call.url.includes('/proofs') && call.init?.method === 'POST')).toBe(true))
+    const sent = calls.find(call => call.url.includes('/proofs') && call.init?.method === 'POST')!
+    expect(sent.url).toContain('kind=gear&ref_id=g2&file_name=ticket.pdf')
+    expect(sent.init?.body).toBe(invoice)
+    const kept = calls.find(call => call.init?.method === 'PUT')!
+    expect(kept.url).toBe('/api/equipment/barcode/0197634457673')
+    expect(JSON.parse(String(kept.init?.body))).toMatchObject({ type: 'gear', brand: 'Petzl', name: 'NAO+', category: 'headlamp' })
   })
 
   it('ajoute une paire dans le profil', async () => {

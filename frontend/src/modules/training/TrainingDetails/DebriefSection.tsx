@@ -25,12 +25,16 @@ interface DebriefSectionProps {
   debrief:
     SessionExecutionDebrief
     | null
+
+  /** Fond du verdict : clair quand la page a déjà sa carte foncée. */
+  tone?: 'night' | 'surface'
 }
 
 
 export function DebriefSection({
   loading,
   debrief,
+  tone = 'night',
 }: DebriefSectionProps) {
   const steps = useStepReview(debrief?.trainingSessionId)
 
@@ -76,7 +80,7 @@ export function DebriefSection({
   if (coach) {
     return (
       <div className="workout-debrief-card space-y-4">
-        <CoachNoteCard note={coach} />
+        <CoachNoteCard note={coach} tone={tone} />
         <StepsOrRepetitions steps={steps} debrief={debrief} />
       </div>
     )

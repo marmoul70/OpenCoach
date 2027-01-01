@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import {
   Card,
   CardChevron,
@@ -196,7 +197,7 @@ export function ReadinessHero({
     <Card
       ariaLabel="Forme du jour"
       tone={tone}
-      watermark={night ? undefined : <CardWatermark variant="waves" rhythm={rhythm} />}
+      watermark={night ? <NightWatermark motif="pulse" /> : <CardWatermark variant="waves" rhythm={rhythm} />}
     >
       <button
         type="button"
@@ -392,7 +393,7 @@ export function TodaySessionCard({
   if (training.length === 0) {
     const holiday = holidayName(new Date())
     return (
-      <Card variant="main" tone="night" ariaLabel="Séance du jour">
+      <Card variant="main" tone="night" ariaLabel="Séance du jour" watermark={<NightWatermark motif="trace" />}>
         <CardHeader title="Séance du jour" />
         <CardMessage
           kind="empty"
@@ -758,27 +759,26 @@ export function NextRace({
 
   return (
     <Card
-      tone="night"
       onOpen={() => openRacePage(race.id)}
       openLabel={`${race.priority === 'primary' ? 'Objectif principal' : 'Prochaine course'} : ${race.name}, dans ${days} ${days > 1 ? 'jours' : 'jour'}. Ouvrir la course`}
     >
         <span className="flex items-baseline justify-between gap-3">
-          <span className="text-[13px] font-semibold text-white/70">
+          <span className="text-[13px] font-semibold text-[var(--oc-muted)]">
             {race.priority === 'primary' ? 'Objectif principal' : 'Prochaine course'}
           </span>
-          <span className="text-[13px] text-white/70">{date}</span>
+          <span className="text-[13px] text-[var(--oc-muted)]">{date}</span>
         </span>
 
         <span className="mt-1 flex items-baseline gap-2.5">
           <span className="text-[44px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{days}</span>
-          <span className="text-[15px] text-white/70">
+          <span className="text-[15px] text-[var(--oc-muted)]">
             {days > 1 ? 'jours' : 'jour'}
             {days >= 14 && ` · ${Math.floor(days / 7)} semaines`}
           </span>
         </span>
 
         <span className="mt-2 block truncate text-[17px] font-bold tracking-[-0.01em]">{race.name}</span>
-        <span className="block text-[14px] text-white/70">{details}</span>
+        <span className="block text-[14px] text-[var(--oc-muted)]">{details}</span>
 
         {segments.length > 1 && (
           <span className="mt-4 block" aria-hidden="true">
@@ -786,14 +786,14 @@ export function NextRace({
               {segments.map(segment => (
                 <span
                   key={`${segment.phase}-${segment.label}`}
-                  className={`min-w-[6px] rounded-full ${segment.done || segment.current ? 'bg-[var(--oc-chart-1)]' : 'bg-white/15'}`}
+                  className={`min-w-[6px] rounded-full ${segment.done || segment.current ? 'bg-[var(--oc-chart-1)]' : 'bg-[var(--oc-surface-muted)]'}`}
                   style={{ flexGrow: segment.weeks / totalWeeks, flexBasis: 0 }}
                 />
               ))}
             </span>
             <span className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-[13px]">
               {segments.map(segment => (
-                <span key={`${segment.phase}-l`} className={segment.current ? 'font-semibold text-white' : 'text-white/60'}>
+                <span key={`${segment.phase}-l`} className={segment.current ? 'font-semibold text-[var(--oc-text)]' : 'text-[var(--oc-muted)]'}>
                   {segment.label}
                 </span>
               ))}
@@ -802,7 +802,7 @@ export function NextRace({
         )}
 
         {(current || longRun) && (
-          <span className="mt-3 block text-[13px] text-white/70">
+          <span className="mt-3 block text-[13px] text-[var(--oc-muted)]">
             {[
               current ? `Phase en cours : ${current.label.toLowerCase()}` : null,
               longRun ? `sortie longue visée : ${formatDuration(longRun)}` : null,

@@ -3,6 +3,7 @@
 import { ChevronRight, Flag } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { fetchRaceGear, type RaceGear } from '../../core/equipment/gearApi'
 import { openRacePage } from '../races/raceRoute'
 import { useRaces } from '../races/raceStore'
@@ -32,6 +33,7 @@ export function RaceReadyCard({ refreshKey, night = false }: { refreshKey: numbe
 
   return (
     <section aria-label="Matériel de ta prochaine course" className={`flex h-full flex-col ${c.card}`}>
+      {night && <NightWatermark motif="contours" />}
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ${c.badge}`}><Flag className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
@@ -89,7 +91,7 @@ const DAY = {
 }
 
 const NIGHT = {
-  card: 'oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6',
+  card: 'oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6',
   badge: 'bg-[rgba(169,188,255,0.18)] text-[var(--oc-night-accent)]',
   muted: 'text-[var(--oc-night-text-4)]',
   text: 'text-white',

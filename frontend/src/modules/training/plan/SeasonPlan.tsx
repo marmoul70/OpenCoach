@@ -7,6 +7,7 @@
 import { ArrowRight, Flag } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
+import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { fetchTrainingTrends } from '../../health/LongTermTrends/trendsApi'
 import type { CoachTrajectory } from '../trajectoryApi'
 
@@ -68,7 +69,8 @@ export function SeasonPlan({ trajectory, onSelectWeek }: {
 
   return (
     <div className="space-y-4">
-      <section aria-label="Ta saison" className="oc-night-glow rounded-[14px] bg-[var(--oc-nav-bg)] ring-1 ring-white/5 px-[18px] py-4 text-[var(--oc-nav-text)]">
+      <section aria-label="Ta saison" className="oc-night-glow oc-watermarked rounded-[14px] bg-[var(--oc-nav-bg)] ring-1 ring-white/5 px-[18px] py-4 text-[var(--oc-nav-text)]">
+        <NightWatermark motif="week" />
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[14px] text-[var(--oc-nav-muted)]">Ta saison · semaine {plan.weekNumber} sur {plan.totalWeeks}</p>

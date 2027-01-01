@@ -63,7 +63,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
   {
     id: 'documents',
     label: 'Mes documents',
-    description: 'PPS, pièce d’identité, licence, personne à prévenir.',
+    description: 'PPS, pièce d’identité, licence, personne à prévenir, factures.',
     group: profile,
     icon: FolderLock,
     path: '/profile/documents',
@@ -90,6 +90,7 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Pièce d’identité', 'Type (carte d’identité, passeport, titre de séjour, permis), numéro à copier, nom, prénoms, date de fin, photos du recto et du verso.'],
       ['Licence', 'Fédération, club, numéro à copier, date de fin et une photo. Une licence remplace souvent le PPS.'],
       ['Personne à prévenir', 'Nom, lien et téléphone (« Appeler » d’un toucher), une deuxième personne, et des informations de santé facultatives (groupe sanguin, allergies, traitement) utiles aux secours.'],
+      ['Factures de matériel', 'Les factures et tickets ajoutés à tes chaussures, montres et autres objets, le plus récent d’abord : utile pour une garantie ou un échange. Touche une ligne pour la voir, la télécharger ou la supprimer. On les ajoute depuis l’objet, dans Matériel (PDF, PNG, JPEG ou WebP, 8 Mo au plus).'],
       ['Options', 'Sur chaque carte, un seul menu réunit les actions : modifier, ajouter ou remplacer une photo, télécharger, retirer.'],
     ],
     settings: [

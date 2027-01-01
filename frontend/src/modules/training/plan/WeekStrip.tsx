@@ -5,6 +5,7 @@
 
 import { Check, X } from 'lucide-react'
 
+import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { zoneColor } from '../../today/zones'
 
 import { dayParts } from './weekDays'
@@ -27,7 +28,8 @@ export function WeekStrip({ days, totals, status, onOpenDay }: {
   const longest = Math.max(60, ...days.map(day => day.minutes))
 
   return (
-    <section aria-label="La semaine en un coup d’œil" className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] px-2.5 py-4 text-white ring-1 ring-white/5">
+    <section aria-label="La semaine en un coup d’œil" className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] px-2.5 py-4 text-white ring-1 ring-white/5">
+      <NightWatermark motif="track" />
       <ul className="grid grid-cols-7 gap-0.5">
         {days.map((day) => {
           const { weekday, number, long } = dayParts(day.date)

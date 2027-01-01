@@ -2044,6 +2044,172 @@
     "title": "BackupStatusResponse",
     "type": "object"
    },
+   "BarcodeItem": {
+    "properties": {
+     "brand": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "size": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Size"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "enum": [
+         "shoe",
+         "bike",
+         "watch",
+         "gear"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Type"
+     }
+    },
+    "required": [
+     "type",
+     "name"
+    ],
+    "title": "BarcodeItem",
+    "type": "object"
+   },
+   "BarcodeLookup": {
+    "properties": {
+     "barcode": {
+      "title": "Barcode",
+      "type": "string"
+     },
+     "item": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BarcodeItem"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "source": {
+      "enum": [
+       "mine",
+       "public",
+       "unknown",
+       "unavailable"
+      ],
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "barcode",
+     "source",
+     "item"
+    ],
+    "title": "BarcodeLookup",
+    "type": "object"
+   },
+   "BarcodeRemember": {
+    "properties": {
+     "brand": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand"
+     },
+     "category": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "size": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Size"
+     },
+     "type": {
+      "enum": [
+       "shoe",
+       "bike",
+       "watch",
+       "gear"
+      ],
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "name"
+    ],
+    "title": "BarcodeRemember",
+    "type": "object"
+   },
    "BestEffortsResponse": {
     "properties": {
      "efforts": {
@@ -8252,6 +8418,74 @@
      "error"
     ],
     "title": "PulseState",
+    "type": "object"
+   },
+   "PurchaseProofResponse": {
+    "properties": {
+     "content_type": {
+      "title": "Content Type",
+      "type": "string"
+     },
+     "deleted": {
+      "title": "Deleted",
+      "type": "boolean"
+     },
+     "file_name": {
+      "title": "File Name",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "purchased_on": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Purchased On"
+     },
+     "ref_id": {
+      "title": "Ref Id",
+      "type": "string"
+     },
+     "size_bytes": {
+      "title": "Size Bytes",
+      "type": "integer"
+     },
+     "uploaded_at": {
+      "format": "date-time",
+      "title": "Uploaded At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "ref_id",
+     "label",
+     "deleted",
+     "purchased_on",
+     "file_name",
+     "content_type",
+     "size_bytes",
+     "uploaded_at"
+    ],
+    "title": "PurchaseProofResponse",
     "type": "object"
    },
    "PushEndpointInput": {
@@ -22103,6 +22337,92 @@
     ]
    }
   },
+  "/api/equipment/barcode/{code}": {
+   "get": {
+    "operationId": "lookup_equipment_barcode_api_equipment_barcode__code__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BarcodeLookup"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Lookup Equipment Barcode",
+    "tags": [
+     "equipment"
+    ]
+   },
+   "put": {
+    "description": "Garde les champs relus par l'athlète : le prochain scan du même code les reprend.",
+    "operationId": "remember_equipment_barcode_api_equipment_barcode__code__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BarcodeRemember"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remember Equipment Barcode",
+    "tags": [
+     "equipment"
+    ]
+   }
+  },
   "/api/equipment/gear": {
    "get": {
     "operationId": "list_gear_api_equipment_gear_get",
@@ -22277,6 +22597,255 @@
      }
     },
     "summary": "Update Gear",
+    "tags": [
+     "equipment"
+    ]
+   }
+  },
+  "/api/equipment/proofs": {
+   "get": {
+    "description": "Preuves d'achat, la plus récente d'abord ; celles d'un objet avec ``kind`` et ``ref_id``.",
+    "operationId": "list_purchase_proofs_api_equipment_proofs_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "shoe",
+          "bike",
+          "watch",
+          "gear"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "in": "query",
+      "name": "ref_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Ref Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PurchaseProofResponse"
+         },
+         "title": "Response List Purchase Proofs Api Equipment Proofs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Purchase Proofs",
+    "tags": [
+     "equipment"
+    ]
+   },
+   "post": {
+    "operationId": "add_purchase_proof_api_equipment_proofs_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "enum": [
+        "shoe",
+        "bike",
+        "watch",
+        "gear"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "ref_id",
+      "required": true,
+      "schema": {
+       "maxLength": 100,
+       "minLength": 1,
+       "title": "Ref Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "purchased_on",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Purchased On"
+      }
+     },
+     {
+      "in": "query",
+      "name": "file_name",
+      "required": false,
+      "schema": {
+       "default": "facture.pdf",
+       "maxLength": 255,
+       "title": "File Name",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PurchaseProofResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Purchase Proof",
+    "tags": [
+     "equipment"
+    ]
+   }
+  },
+  "/api/equipment/proofs/{proof_id}": {
+   "delete": {
+    "operationId": "delete_purchase_proof_api_equipment_proofs__proof_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "proof_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Proof Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Delete Purchase Proof",
+    "tags": [
+     "equipment"
+    ]
+   }
+  },
+  "/api/equipment/proofs/{proof_id}/file": {
+   "get": {
+    "operationId": "get_purchase_proof_file_api_equipment_proofs__proof_id__file_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "proof_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Proof Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "download",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Download",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Purchase Proof File",
     "tags": [
      "equipment"
     ]

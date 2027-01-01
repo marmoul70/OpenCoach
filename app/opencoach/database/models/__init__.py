@@ -23,6 +23,7 @@ from .athlete_gear import AthleteGear
 from .budget_entry import BudgetEntry
 from .pps_certificate import PpsCertificate
 from .athlete_document import AthleteDocument, AthleteDocumentFile
+from .purchase_proof import EquipmentBarcode, PurchaseProof
 from .backup_export_settings import BackupExportSettings
 from .mail_settings import MailSettings
 from .problem_report import ProblemReport
@@ -66,6 +67,8 @@ __all__ = [
     "PpsCertificate",
     "AthleteDocument",
     "AthleteDocumentFile",
+    "EquipmentBarcode",
+    "PurchaseProof",
     "BackupExportSettings",
     "MailSettings",
     "ProblemReport",

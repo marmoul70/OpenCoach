@@ -21,15 +21,15 @@ export function teaserTitle(review: WeeklyReview, today: string = localDay()): s
 function ReviewHero({ review, title }: { review: WeeklyReview, title: string }) {
   return (
     <>
-      <p className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-night-text-4)]">
+      <p className="text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">
         {title}
       </p>
       <p className="mt-2 break-words text-[18px] font-bold leading-snug">{review.headline}</p>
-      <p className="mt-1 text-[14px] leading-5 text-[var(--oc-night-text-2)]">{review.summary}</p>
+      <p className="mt-1 text-[14px] leading-5 text-[var(--oc-text-secondary)]">{review.summary}</p>
       {review.chips.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {review.chips.map(chip => (
-            <span key={chip} className="rounded-full bg-[rgba(169,188,255,0.16)] px-2.5 py-0.5 text-[13px] font-semibold text-[var(--oc-night-accent-soft)]">
+            <span key={chip} className="rounded-full bg-[var(--oc-accent-soft)] px-2.5 py-0.5 text-[13px] font-semibold text-[var(--oc-accent)]">
               {chip}
             </span>
           ))}
@@ -44,17 +44,17 @@ function ReviewHero({ review, title }: { review: WeeklyReview, title: string }) 
 export function WeeklyReviewTeaser({ review, onOpen }: { review: WeeklyReview, onOpen: () => void }) {
   const title = teaserTitle(review)
   return (
-    <Card tone="night" onOpen={onOpen} openLabel={`${title} : ${review.headline} Lire le bilan`}>
+    <Card onOpen={onOpen} openLabel={`${title} : ${review.headline} Lire le bilan`}>
       <span className="flex min-h-6 items-center justify-between gap-3">
-        <span className="text-[13px] font-semibold text-white/70">{title}</span>
+        <span className="text-[13px] font-semibold text-[var(--oc-muted)]">{title}</span>
         <CardChevron />
       </span>
       <span className="mt-1 block break-words text-[18px] font-bold leading-snug">{review.headline}</span>
-      <span className="mt-1 block text-[14px] leading-5 text-white/75">{review.summary}</span>
+      <span className="mt-1 block text-[14px] leading-5 text-[var(--oc-text-secondary)]">{review.summary}</span>
       {review.chips.length > 0 && (
         <span className="mt-3 flex flex-wrap gap-1.5">
           {review.chips.slice(0, 2).map(chip => (
-            <span key={chip} className="rounded-full bg-white/10 px-2.5 py-0.5 text-[13px] font-semibold text-white/85">
+            <span key={chip} className="rounded-full bg-[var(--oc-accent-soft)] px-2.5 py-0.5 text-[13px] font-semibold text-[var(--oc-accent)]">
               {chip}
             </span>
           ))}
@@ -85,7 +85,7 @@ function Points({ title, icon, points }: { title: string, icon: ReactNode, point
 export function WeeklyReviewCard({ review }: { review: WeeklyReview }) {
   return (
     <section aria-label="Bilan de la semaine" className="space-y-3">
-      <div className="oc-night-glow rounded-[14px] bg-[var(--oc-nav-bg)] p-4 text-white ring-1 ring-white/5 sm:p-5">
+      <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-[var(--oc-text)] lg:p-5">
         <ReviewHero review={review} title={teaserTitle(review)} />
       </div>
 

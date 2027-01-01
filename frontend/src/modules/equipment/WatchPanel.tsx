@@ -7,6 +7,7 @@ import { Pencil, ShieldCheck, Watch } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { PagePanel } from '../../components/ui/DetailPanel'
+import { ItemProofs } from './proofs/ItemProofs'
 import { fetchWatchDetails, type WatchDetails } from './watchApi'
 import { hoursText, longDate, warrantyText } from './watchText'
 
@@ -90,6 +91,7 @@ export function WatchPanel({ id, title, priceTag, onEdit, onClose }: {
           <span className="text-[14px] text-[var(--oc-text-secondary)]">Achats</span>
           {priceTag}
         </div>
+        <ItemProofs kind="watch" refId={id} />
 
         <button
           type="button"

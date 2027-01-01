@@ -53,7 +53,7 @@ export function IntervalsPanel({
         <div
           className="
             flex
-            h-10
+            h-11
             w-10
             items-center
             justify-center
@@ -142,11 +142,11 @@ export function IntervalsPanel({
           }
           className="
             inline-flex
-            h-8
+            h-9
             shrink-0
             items-center
             gap-1.5
-            rounded-[8px]
+            rounded-full
             border
             border-[var(--oc-border)]
             bg-[var(--oc-surface)]
@@ -159,9 +159,7 @@ export function IntervalsPanel({
             hover:bg-[var(--oc-surface-hover)]
             hover:text-[var(--oc-text)]
             border-[var(--oc-border)]
-            bg-[var(--oc-surface)]/[0.03]
             text-[var(--oc-muted)]
-            dark:hover:bg-[var(--oc-surface)]/[0.06]
             dark:hover:text-[var(--oc-text-secondary)]
           "
         >
@@ -185,7 +183,6 @@ export function IntervalsPanel({
             py-7
             text-center
             border-[var(--oc-border)]
-            bg-[var(--oc-surface)]/[0.018]
           "
         >
           <div
@@ -199,7 +196,6 @@ export function IntervalsPanel({
               rounded-full
               bg-[var(--oc-surface-muted)]
               text-[var(--oc-muted)]
-              bg-[var(--oc-surface)]/[0.04]
               text-[var(--oc-muted)]
             "
           >

@@ -135,7 +135,7 @@ export function TrainingWeek() {
       {wide ? (
         <>
           {header}
-          {programme}
+          <div className="mt-5 space-y-3 empty:hidden">{programme}</div>
           <div className={`mt-5 grid items-start gap-4 ${todayCard && road ? 'grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]' : todayCard || road ? 'grid-cols-2' : ''}`}>
             {todayCard}
             <div className="space-y-3 empty:hidden">

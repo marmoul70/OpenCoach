@@ -8,6 +8,7 @@
 import { ChevronRight, MessageSquareText } from 'lucide-react'
 import { useMemo } from 'react'
 
+import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { areaPath, smoothPath, type Point } from '../../../components/charts/paths'
 import type { ActivityDetailResponse } from '../../../core/activities'
 
@@ -68,9 +69,9 @@ export function ActivityHero({ detail, metrics, altitudeProfile, altitudeRange, 
   return (
     <section
       aria-label="Chiffres clés"
-      className={`oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] px-5 pt-5 text-white ring-1 ring-white/5 lg:px-7 lg:pt-6 ${hasRelief ? 'pb-[84px] lg:pb-[104px]' : 'pb-5 lg:pb-6'}`}
+      className={`oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] px-5 pt-5 text-white ring-1 ring-white/5 lg:px-7 lg:pt-6 ${hasRelief ? 'pb-[84px] lg:pb-[104px]' : 'pb-5 lg:pb-6'}`}
     >
-      {hasRelief && <Relief profile={altitudeProfile} />}
+      {hasRelief ? <Relief profile={altitudeProfile} /> : <NightWatermark motif="trace" />}
       <div className="relative">
         <p className="text-[13px] text-[var(--oc-night-text-3)] first-letter:uppercase">{date} · {time}</p>
         <h1 className="mt-1 break-words text-[28px] font-extrabold leading-[1.08] tracking-[-0.04em] lg:text-[38px]">

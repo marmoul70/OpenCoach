@@ -53,9 +53,9 @@ export function TextField({
           )
         }
         className="
-          h-10
+          h-11
           w-full
-          rounded-[9px]
+          rounded-[12px]
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
@@ -65,11 +65,10 @@ export function TextField({
           outline-none
           transition
           placeholder:text-[var(--oc-muted)]
-          focus:border-[var(--oc-accent)]/30
+          focus:border-[var(--oc-accent)]
           focus:ring-2
           focus:ring-[var(--oc-accent)]/20
           border-[var(--oc-border)]
-          bg-[var(--oc-surface)]/[0.025]
           text-[var(--oc-text-secondary)]
           dark:placeholder:text-[var(--oc-text-secondary)]
         "
@@ -101,14 +100,13 @@ export function UnitField({
       <div
         className="
           flex
-          h-10
+          h-11
           items-center
-          rounded-[9px]
+          rounded-[12px]
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
           border-[var(--oc-border)]
-          bg-[var(--oc-surface)]/[0.025]
         "
       >
         <input
@@ -175,9 +173,9 @@ export function SelectField({
           )
         }
         className="
-          h-10
+          h-11
           w-full
-          rounded-[9px]
+          rounded-[12px]
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
@@ -185,7 +183,7 @@ export function SelectField({
           text-[13px]
           text-[var(--oc-text)]
           outline-none
-          focus:border-[var(--oc-accent)]/30
+          focus:border-[var(--oc-accent)]
           focus:ring-2
           focus:ring-[var(--oc-accent)]/20
           border-[var(--oc-border)]

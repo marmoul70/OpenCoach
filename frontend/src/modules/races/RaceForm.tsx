@@ -6,6 +6,7 @@
 import { Check, FileUp } from 'lucide-react'
 import { useRef, useState } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { SidePanel } from '../../components/ui/SidePanel'
 import { useToast } from '../../components/ui/ToastProvider'
 import type { RaceWritePayload } from '../../core/races/api'
@@ -76,7 +77,8 @@ function Preview({ draft }: { draft: Draft }) {
     target ? `objectif ${formatPlanDuration(target)}` : null,
   ].filter(Boolean).join(' · ')
   return (
-    <div aria-hidden="true" className="oc-night-glow flex items-center justify-between gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-4 text-white">
+    <div aria-hidden="true" className="oc-night-glow oc-watermarked flex items-center justify-between gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-4 text-white">
+      <NightWatermark motif="contours" />
       <div className="min-w-0">
         <p className="truncate text-[18px] font-extrabold tracking-[-0.03em]">{draft.name.trim() || 'Ta course'}</p>
         <p className="mt-0.5 truncate text-[13px] text-[var(--oc-night-text-3)]">{when || 'Date et lieu'}</p>

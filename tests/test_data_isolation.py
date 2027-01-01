@@ -49,6 +49,7 @@ PARAM_TABLES = {
     "product_id": ["nutrition_products"],
     "notification_id": ["notifications"],
     "gear_id": ["athlete_gear"],
+    "proof_id": ["purchase_proofs"],
     "watch_id": ["athlete_watches"],
     "device_id": ["push_subscriptions"],
     "entry_id": ["budget_entries"],

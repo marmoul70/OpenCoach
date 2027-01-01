@@ -5,6 +5,7 @@
 
 import { Heart, Star, type LucideIcon } from 'lucide-react'
 
+import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { MoodFace } from '../../../components/ui/MoodFace'
 import { CHECKIN_TINTS, moodOf, type DailyCheckIn, type PainLocation } from '../../../core/checkin'
 import { painLabel } from '../FeelingWidgets/utils'
@@ -71,8 +72,9 @@ export function FeelingHero({ checkin, comparison, saving, onEnergy, onWellness,
   return (
     <section
       aria-label="Ton ressenti du jour"
-      className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:px-7 lg:py-6"
+      className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:px-7 lg:py-6"
     >
+      <NightWatermark motif="smile" />
       <div className="flex items-center gap-4">
         <MoodFace score={mood?.score ?? 3} tone={!mood ? 'empty' : mood.watch ? 'watch' : 'good'} className="h-[72px] w-[72px] lg:h-[84px] lg:w-[84px]" />
         <div className="min-w-0">

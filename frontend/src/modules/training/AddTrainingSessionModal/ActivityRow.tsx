@@ -44,7 +44,6 @@ export function ActivityRow({
         hover:border-[var(--oc-accent)]/30
         hover:shadow-[0_3px_12px_rgba(15,23,42,0.035)]
         border-[var(--oc-border)]
-        bg-[var(--oc-surface)]/[0.025]
       "
     >
       <div
@@ -71,7 +70,7 @@ export function ActivityRow({
               shrink-0
               items-center
               justify-center
-              rounded-[9px]
+              rounded-[12px]
               bg-[var(--oc-accent-soft)]
               text-[var(--oc-accent)]
              
@@ -123,16 +122,16 @@ export function ActivityRow({
           }
           className="
             inline-flex
-            h-8
+            h-9
             shrink-0
             items-center
             justify-center
             gap-1.5
-            rounded-[8px]
+            rounded-full
             border
             border-[var(--oc-accent)]/30
             bg-[var(--oc-accent-soft)]
-            px-2.5
+            px-3.5
             text-[13px]
             font-semibold
             text-[var(--oc-accent)]

@@ -13,6 +13,7 @@ import { smoothPath } from '../../../components/charts/paths'
 import { fetchFormProjection, type FormProjection } from './formProjectionApi'
 import { dayIndex, monthTicks, shortDate, signed, smoothed, valueRange } from './formProjectionMath'
 import { OUT_TEXT, OUT_TILE } from '../../../components/ui/indicatorTone'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const WIDTH = 600
 const HEIGHT = 170
@@ -28,7 +29,7 @@ function daysUntil(day: string): number {
 }
 
 export function FormProjectionCard({ raceId }: { raceId?: string }) {
-  const [data, setData] = useState<FormProjection | null>(null)
+  const [data, setData] = useRemembered<FormProjection | null>(`form-projection:${raceId ?? ''}`, null)
 
   useEffect(() => {
     let active = true
@@ -36,7 +37,7 @@ export function FormProjectionCard({ raceId }: { raceId?: string }) {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [raceId])
+  }, [raceId, setData])
 
   if (!data || data.points.length < 2) return null
   return <FormProjectionView data={data} showRace={!raceId} />

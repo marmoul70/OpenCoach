@@ -1,21 +1,22 @@
 /** Carte foncée en tête de Mes documents : où en est chaque papier, d'un coup d'œil. */
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { fetchPps } from '../profile/pps/ppsApi'
 import type { Pps } from '../profile/pps/ppsText'
 import type { Documents } from './documentsApi'
 import { paperLines, papersHeadline } from './papers'
+import { useRemembered } from '../../core/cache/remembered'
 
 export function PapersHero({ documents }: { documents: Documents }) {
   // undefined : PPS en cours de lecture (la carte attend pour ne pas dire « à ajouter » à tort).
-  const [pps, setPps] = useState<Pps | null | undefined>(undefined)
+  const [pps, setPps] = useRemembered<Pps | null | undefined>('pps', undefined)
   useEffect(() => {
     let active = true
     fetchPps().then(value => { if (active) setPps(value) }, () => { if (active) setPps(null) })
     return () => { active = false }
-  }, [documents])
+  }, [documents, setPps])
 
   if (pps === undefined) return null
   const lines = paperLines(pps, documents.licence, documents.identity, documents.emergency)

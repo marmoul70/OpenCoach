@@ -15,13 +15,14 @@ import { InvoicesCard } from './InvoicesCard'
 import { fetchDocuments, type Documents } from './documentsApi'
 import { ErrorText } from '../../components/ui/ErrorText'
 import { SkeletonBlocks, SkeletonCard } from '../../components/feedback/Skeletons'
+import { useRemembered } from '../../core/cache/remembered'
 
 export function DocumentsPage() {
-  const [documents, setDocuments] = useState<Documents | null>(null)
+  const [documents, setDocuments] = useRemembered<Documents | null>('documents', null)
   const [error, setError] = useState<string | null>(null)
   const reload = useCallback(() => {
     fetchDocuments().then(setDocuments).catch(reason => setError(reason instanceof Error ? reason.message : 'Documents indisponibles.'))
-  }, [])
+  }, [setDocuments])
   useEffect(reload, [reload])
 
   return (

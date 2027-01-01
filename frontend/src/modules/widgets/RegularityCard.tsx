@@ -4,10 +4,11 @@
  * et la série de semaines régulières en cours (au moins 3 jours actifs).
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { fetchRegularity, type Regularity } from './statsApi'
 import { SkeletonCard } from '../../components/feedback/Skeletons'
+import { useRemembered } from '../../core/cache/remembered'
 
 const SHADES = [
   'bg-[var(--oc-surface-muted)]',
@@ -19,7 +20,7 @@ const SHADES = [
 const LEVEL_NAMES = ['repos', 'journée légère', 'journée moyenne', 'grosse journée']
 
 export function RegularityCard() {
-  const [data, setData] = useState<Regularity | null | undefined>(undefined)
+  const [data, setData] = useRemembered<Regularity | null | undefined>('regularity', undefined)
 
   useEffect(() => {
     let cancelled = false
@@ -27,7 +28,7 @@ export function RegularityCard() {
       .then(value => { if (!cancelled) setData(value) })
       .catch(() => { if (!cancelled) setData(null) })
     return () => { cancelled = true }
-  }, [])
+  }, [setData])
 
   // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
   if (data === undefined) return <SkeletonCard lines={1} block="h-48" />

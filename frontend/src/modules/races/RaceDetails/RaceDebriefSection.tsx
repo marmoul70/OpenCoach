@@ -28,6 +28,7 @@ import {
 import { formatPlanDuration } from '../racePlanApi'
 import { RaceReplay } from './RaceReplay'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
+import { useRemembered } from '../../../core/cache/remembered'
 
 
 const VERDICTS = {
@@ -78,7 +79,7 @@ function longDate(value: string): string {
 
 
 export function RaceDebriefSection({ raceId }: { raceId: string }) {
-  const [debrief, setDebrief] = useState<RaceDebrief | null>(null)
+  const [debrief, setDebrief] = useRemembered<RaceDebrief | null>(`race-debrief:${raceId}`, null)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
 
@@ -102,7 +103,7 @@ export function RaceDebriefSection({ raceId }: { raceId: string }) {
     return () => {
       cancelled = true
     }
-  }, [raceId, version])
+  }, [raceId, version, setDebrief])
 
   if (error) {
     return <p className="text-[13px] text-[var(--oc-muted)]">{error}</p>

@@ -28,6 +28,8 @@ class WeekProgressResponse(BaseModel):
     planned_minutes: int
     # Temps réel de toutes les sorties, séances en plus comprises.
     done_minutes: int
+    # Part des séances en plus dans done_minutes : le programme se juge sans elles.
+    extra_minutes: int = 0
     # « Comment j'ai construit ta semaine » quand des jours manquent.
     shape_note: str | None = None
 
@@ -60,5 +62,6 @@ def get_week_progress(
         done_minutes=round(
             sum(activity_minutes(item) for item in activities) + work.manual_minutes
         ),
+        extra_minutes=round(work.extra_minutes),
         shape_note=load_week_shape_note(db, athlete_profile_id, monday),
     )

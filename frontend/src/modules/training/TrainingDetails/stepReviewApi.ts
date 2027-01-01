@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { useRemembered } from '../../../core/cache/remembered'
 
 export interface StepRow {
   kind: string
@@ -35,15 +36,14 @@ export async function fetchStepReview(sessionId: string): Promise<StepReviewData
 
 /** Charge le débrief étape par étape ; rien tant qu'il n'est pas là. */
 export function useStepReview(sessionId: string | null | undefined): StepReviewData | null {
-  const [review, setReview] = useState<StepReviewData | null>(null)
+  const [review, setReview] = useRemembered<StepReviewData | null>(`session-steps:${sessionId ?? ''}`, null)
   useEffect(() => {
     let alive = true
-    setReview(null)
     if (!sessionId) return
     fetchStepReview(sessionId)
       .then(value => { if (alive) setReview(value) })
       .catch(() => { if (alive) setReview(null) })
     return () => { alive = false }
-  }, [sessionId])
+  }, [sessionId, setReview])
   return review
 }

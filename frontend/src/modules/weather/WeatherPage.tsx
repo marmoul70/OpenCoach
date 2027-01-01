@@ -31,22 +31,16 @@ import {
   WeatherContent,
 } from './WeatherPage/WeatherContent'
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../../components/feedback/Skeletons'
+import { isRemembered, useRemembered } from '../../core/cache/remembered'
 
 
 export function WeatherPage() {
   const place = useWeatherPlace()
 
-  const [
-    weather,
-    setWeather,
-  ] = useState<WeatherData | null>(
-    null,
-  )
+  const [weather, setWeather] = useRemembered<WeatherData | null>(`weather:${place.latitude ?? ''},${place.longitude ?? ''}`, null)
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(true)
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered(`weather:${place.latitude ?? ''},${place.longitude ?? ''}`)
 
   const [
     error,
@@ -128,6 +122,7 @@ export function WeatherPage() {
     place.latitude,
     place.longitude,
     profileName,
+    setWeather,
   ])
 
 

@@ -15,18 +15,19 @@ import { loadField, loadPayload, loadText } from '../equipment/strengthLoad'
 import { INPUT } from '../races/formStyles'
 import { parseEuros } from './euros'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { useRemembered } from '../../core/cache/remembered'
 
 const LABEL = 'block text-[14px] font-semibold text-[var(--oc-text)]'
 
 export function StrengthGearCard({ cardClass, title }: { cardClass: string, title: (note?: string) => React.ReactNode }) {
-  const [items, setItems] = useState<GearItem[] | null>(null)
+  const [items, setItems] = useRemembered<GearItem[] | null>('strength-gear', null)
   const [categories, setCategories] = useState<GearCategory[]>([])
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState<GearItem | null>(null)
 
   const load = useCallback(() => {
     fetchGear().then(all => setItems(all.filter(item => item.active && STRENGTH_GEAR.has(item.category)))).catch(() => setItems([]))
-  }, [])
+  }, [setItems])
   useEffect(() => {
     load()
     fetchGearCategories().then(all => setCategories(all.filter(item => STRENGTH_GEAR.has(item.key)))).catch(() => setCategories([]))

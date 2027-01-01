@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { fetchMobility, MOBILITY_CHANGED, type MobilityWeek } from './mobilityApi'
+import { useRemembered } from '../../core/cache/remembered'
 
 /** Souplesse de la semaine de `date` ; `version` : à relire quand les séances changent. */
 export function useMobility(date: string | undefined, version: string): MobilityWeek | null {
-  const [week, setWeek] = useState<MobilityWeek | null>(null)
+  const [week, setWeek] = useRemembered<MobilityWeek | null>(`mobility:${date ?? ''}`, null)
 
   useEffect(() => {
     if (!date) return
@@ -21,7 +22,7 @@ export function useMobility(date: string | undefined, version: string): Mobility
       active = false
       window.removeEventListener(MOBILITY_CHANGED, load)
     }
-  }, [date, version])
+  }, [date, version, setWeek])
 
   return week
 }

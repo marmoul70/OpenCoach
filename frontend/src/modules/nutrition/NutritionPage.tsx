@@ -4,7 +4,7 @@
  * puis ton stock de produits face au besoin de la course.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { useMinWidth } from '../../core/layout/useIsDesktop'
 import { useAthleteProfile } from '../../core/profile'
@@ -17,6 +17,7 @@ import { needsByProduct } from './fuelPlan'
 import { GoalsCard } from './GoalsCard'
 import { RaceFuelHero } from './RaceFuelHero'
 import { ProductsSection } from './stock/ProductsSection'
+import { useRemembered } from '../../core/cache/remembered'
 
 interface FuelState {
   raceId: string
@@ -28,8 +29,8 @@ export function NutritionPage() {
   const profile = useAthleteProfile()
   const { races } = useRaces()
   const race = nextRace(races, localToday())
-  const [state, setState] = useState<FuelState | null>(null)
   const raceId = race?.id
+  const [state, setState] = useRemembered<FuelState | null>(`race-fuel:${raceId ?? ''}`, null)
   const goals = JSON.stringify(profile.nutrition ?? {})
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export function NutritionPage() {
       .catch(() => { if (active) setState({ raceId, fuel: null, details: [] }) })
     return () => { active = false }
     // Recalculé quand les repères changent.
-  }, [raceId, goals])
+  }, [raceId, goals, setState])
 
   const current = state && state.raceId === raceId ? state : null
   const wide = useMinWidth(1024)

@@ -23,6 +23,7 @@ import { ExercisePeekButton } from '../library/exercises/ExercisePeek'
 import { ErrorText } from '../../components/ui/ErrorText'
 import { LoadingLines } from '../../components/feedback/Skeletons'
 import { segmentClass, segmentRailFill } from '../../components/ui/segmented'
+import { useRemembered } from '../../core/cache/remembered'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5'
 const ROW = 'flex w-full items-center gap-3 p-3 text-left transition hover:bg-[var(--oc-surface-muted)]'
@@ -171,8 +172,8 @@ type StrengthView = 'week' | 'history' | 'mine'
 const VIEWS: Array<[StrengthView, string]> = [['week', 'Semaine'], ['history', 'Historique'], ['mine', 'Mes séances']]
 
 export function StrengthPage() {
-  const [overview, setOverview] = useState<StrengthOverview | null>(null)
-  const [saved, setSaved] = useState<SavedStrength[] | null>(null)
+  const [overview, setOverview] = useRemembered<StrengthOverview | null>('strength-overview', null)
+  const [saved, setSaved] = useRemembered<SavedStrength[] | null>('strength-saved', null)
   const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [openedDone, setOpenedDone] = useState<StrengthDone | null>(null)
@@ -184,7 +185,7 @@ export function StrengthPage() {
   const load = useCallback(() => {
     fetchStrengthOverview().then(setOverview).catch(reason => setError(reason instanceof Error ? reason.message : 'Impossible de lire ton renfo.'))
     fetchMine().then(result => setSaved(result.sessions)).catch(() => setSaved([]))
-  }, [])
+  }, [setOverview, setSaved])
 
   useEffect(() => {
     load()

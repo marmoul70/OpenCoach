@@ -44,6 +44,7 @@ import { GuideRows, type GuideItem } from './guide/HowToRead'
 import { freshnessReading, personalReading, type GuideKey } from './guide/guides'
 import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
 import { SkeletonBlocks, SkeletonCard, SkeletonTiles } from '../../components/feedback/Skeletons'
+import { isRemembered, useRemembered } from '../../core/cache/remembered'
 
 type WindowSize = 7 | 14 | 30
 type HealthSectionKey = 'cardio' | 'recovery' | 'sleep'
@@ -111,16 +112,17 @@ export function HealthPage({
 }) {
   const { coach, loading: coachLoading } = useCoachToday()
   const tones = trendTones(coach?.readiness)
-  const [assessment, setAssessment] = useState<RecoveryAssessment | null>(null)
-  const [trends, setTrends] = useState<WellnessTrends | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [assessment, setAssessment] = useRemembered<RecoveryAssessment | null>('recovery-assessment', null)
+  const [trends, setTrends] = useRemembered<WellnessTrends | null>('wellness-trends', null)
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered('wellness-trends')
   const [error, setError] = useState<string | null>(null)
   const [windowSize, setWindowSize] = useState<WindowSize>(7)
   const [refreshKey, setRefreshKey] = useState(0)
   const [syncing, setSyncing] = useState(false)
   const { toast } = useToast()
-  const [lastCorosSyncAt, setLastCorosSyncAt] = useState<Date | null>(null)
-  const [syncLinked, setSyncLinked] = useState(false)
+  const [lastCorosSyncAt, setLastCorosSyncAt] = useRemembered<Date | null>('watch-synced-at', null)
+  const [syncLinked, setSyncLinked] = useRemembered('watch-linked', false)
   const [relativeTimeNow, setRelativeTimeNow] = useState(() => Date.now())
   const [selectedSection, setSelectedSection] = useState<HealthSectionKey | null>(null)
 
@@ -164,7 +166,7 @@ export function HealthPage({
     return () => {
       mounted = false
     }
-  }, [refreshKey])
+  }, [refreshKey, setAssessment, setTrends, setLastCorosSyncAt, setSyncLinked])
 
   /** Vraie synchro de tous les comptes reliés (une quinzaine de secondes), puis relecture de la page. */
   async function handleSync() {

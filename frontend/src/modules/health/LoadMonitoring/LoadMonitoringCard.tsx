@@ -6,11 +6,12 @@
 import { HowToRead } from '../guide/HowToRead'
 
 import { MessageCircle } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { NormBar, type NormTone } from '../../../components/charts/NormBar'
 import { isOutOfRange, noteBox, OUT_TEXT } from '../../../components/ui/indicatorTone'
 import { fetchLoadMonitoring, type LoadMonitoring } from './loadMonitoringApi'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const SCALE = { min: 0.4, max: 2, low: 0.8, high: 1.3 }
 const bandAt = (v: number) => ((v - SCALE.min) / (SCALE.max - SCALE.min)) * 100
@@ -36,7 +37,7 @@ function decimal(value: number): string {
 }
 
 export function LoadMonitoringCard() {
-  const [data, setData] = useState<LoadMonitoring | null>(null)
+  const [data, setData] = useRemembered<LoadMonitoring | null>('load-monitoring', null)
 
   useEffect(() => {
     let active = true
@@ -44,7 +45,7 @@ export function LoadMonitoringCard() {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [])
+  }, [setData])
 
   if (!data) return null
   const note = noteBox(isOutOfRange(TONE[data.acwr_level]) || data.monotony_high)

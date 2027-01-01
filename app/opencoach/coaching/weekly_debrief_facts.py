@@ -269,6 +269,14 @@ class WeekWork:
         return len(self.extra_activities) + len(self.manual_extra)
 
     @property
+    def extra_minutes(self) -> float:
+        """Temps des séances en plus, à part de celui du programme."""
+
+        return sum(activity_minutes(item) for item in self.extra_activities) + float(
+            sum(max(int(item.duration_minutes or 0), 0) for item in self.manual_extra)
+        )
+
+    @property
     def manual_minutes(self) -> float:
         return float(sum(
             max(int(item.duration_minutes or 0), 0)

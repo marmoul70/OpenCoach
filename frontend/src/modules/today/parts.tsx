@@ -8,7 +8,7 @@
 import { EASY_RUN_OFFER, holidayName } from './holidays'
 import { shortDayMinutes } from './dayMinutes'
 import { openRacePage } from '../races/raceRoute'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import type { CoachToday } from '../coach/types'
 import { coachWord } from './coachWord'
 
@@ -52,6 +52,7 @@ import type {
 } from '../training/types'
 
 import { useWeekProgress } from '../training/plan/useWeekProgress'
+import { extraText, programmeMinutes } from '../training/plan/weekLoad'
 import { isExtraSession, isTrainingSession } from '../training/plan/weekLoad'
 
 import { SessionAlert } from '../feeling/SessionAlert'
@@ -76,6 +77,7 @@ import {
   sessionColor,
   readableZone,
 } from './zones'
+import { useRemembered } from '../../core/cache/remembered'
 
 
 /* ====================================================
@@ -575,22 +577,23 @@ export function WeekRibbon({
   )
 
   const totals = useWeekProgress(days[0], sessions)
+  const extra = extraText(totals)
 
   return (
     <Card
       onOpen={onOpenPlan}
-      openLabel={`Cette semaine : ${formatDuration(totals.doneMinutes)} sur ${formatDuration(totals.plannedMinutes)}, ${totals.doneSessions} séances sur ${totals.sessions}. Ouvrir le Plan`}
+      openLabel={`Cette semaine : ${formatDuration(programmeMinutes(totals))} sur ${formatDuration(totals.plannedMinutes)}, ${totals.doneSessions} séances sur ${totals.sessions}${extra ? `, ${extra}` : ''}. Ouvrir le Plan`}
     >
         <div className="flex items-center gap-4">
           <WeekRings
-            time={totals.plannedMinutes > 0 ? totals.doneMinutes / totals.plannedMinutes : 0}
+            time={totals.plannedMinutes > 0 ? programmeMinutes(totals) / totals.plannedMinutes : 0}
             sessions={totals.sessions > 0 ? totals.doneSessions / totals.sessions : 0}
           />
           <div className="min-w-0 flex-1">
             <span className="block text-[13px] font-semibold text-[var(--oc-muted)]">Cette semaine</span>
             <p className="mt-0.5 flex items-center gap-2 text-[22px] font-extrabold leading-none tracking-[-0.03em] text-[var(--oc-text)]">
               <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--oc-accent)]" />
-              {formatDuration(totals.doneMinutes)}
+              {formatDuration(programmeMinutes(totals))}
               <span className="text-[15px] font-semibold text-[var(--oc-muted)]">
                 / {formatDuration(totals.plannedMinutes)}
               </span>
@@ -598,12 +601,8 @@ export function WeekRibbon({
             <p className="mt-1 flex items-center gap-2 text-[15px] font-semibold text-[var(--oc-text-secondary)]">
               <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--oc-chart-1)] opacity-60" />
               {totals.doneSessions} / {totals.sessions} séances
-              {totals.extraSessions > 0 && (
-                <span className="text-[13px] font-semibold text-[var(--oc-accent)]">
-                  + {totals.extraSessions} en plus
-                </span>
-              )}
             </p>
+            {extra && <p className="mt-1 text-[13px] font-semibold text-[var(--oc-accent)]">{extra}</p>}
           </div>
           <CardChevron />
         </div>
@@ -712,7 +711,7 @@ export function NextRace({
   today: string
   onOpenRaces: () => void
 }) {
-  const [trajectory, setTrajectory] = useState<CoachTrajectory | null>(null)
+  const [trajectory, setTrajectory] = useRemembered<CoachTrajectory | null>('coach-trajectory', null)
 
   const raceId = race?.id
   useEffect(() => {
@@ -722,7 +721,7 @@ export function NextRace({
       .then(value => { if (!cancelled) setTrajectory(value) })
       .catch(() => { if (!cancelled) setTrajectory(null) })
     return () => { cancelled = true }
-  }, [raceId])
+  }, [raceId, setTrajectory])
 
   if (!race) {
     return (

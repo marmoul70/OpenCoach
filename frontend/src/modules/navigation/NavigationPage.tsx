@@ -19,6 +19,7 @@ import { attachSessionRoute } from '../training/SessionRoute/sessionRouteApi'
 import { openSessionPage } from '../training/sessionRoute'
 import { ErrorText } from '../../components/ui/ErrorText'
 import { SkeletonBlocks, SkeletonCard, SkeletonTiles } from '../../components/feedback/Skeletons'
+import { useRemembered } from '../../core/cache/remembered'
 
 
 interface Opened {
@@ -204,7 +205,7 @@ export function NavigationPage() {
 
 
 function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (file: File) => Promise<void> }) {
-  const [routes, setRoutes] = useState<RouteSummary[] | null>(null)
+  const [routes, setRoutes] = useRemembered<RouteSummary[] | null>('routes', null)
   const [error, setError] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
   const input = useRef<HTMLInputElement | null>(null)
@@ -215,7 +216,7 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
       .then(items => { if (active) setRoutes(items) })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Parcours indisponibles.') })
     return () => { active = false }
-  }, [])
+  }, [setRoutes])
 
   return (
     <>

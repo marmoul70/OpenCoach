@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { SidePanel } from '../../../components/ui/SidePanel'
 import { fetchRaceMeals, lastMeals, type RaceMeal, type RaceMeals } from '../raceMealsApi'
 import { clock } from './raceTiles'
+import { useRemembered } from '../../../core/cache/remembered'
 
 function dayName(value: string) {
   return new Date(`${value}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
@@ -66,7 +67,7 @@ export function RaceMealsView({ menu }: { menu: RaceMeals }) {
 
 /** Carte à toucher (page Nutrition) ; la page d'une course a sa propre tuile. */
 export function RaceMealsSection({ raceId, startTime }: { raceId: string, startTime?: string | null }) {
-  const [menu, setMenu] = useState<RaceMeals | null>(null)
+  const [menu, setMenu] = useRemembered<RaceMeals | null>(`race-meals:${raceId}`, null)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -75,7 +76,7 @@ export function RaceMealsSection({ raceId, startTime }: { raceId: string, startT
       .then(value => { if (active) setMenu(value) })
       .catch(() => { if (active) setMenu(null) })
     return () => { active = false }
-  }, [raceId, startTime])
+  }, [raceId, startTime, setMenu])
 
   if (!menu) return null
   const steps = lastMeals(menu, startTime)

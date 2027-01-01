@@ -1,8 +1,9 @@
 /** Priorité du bloc en cours (le point faible travaillé) et bilan du dernier bloc. */
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import type { ApiResponse } from '../../../core/api/types'
+import { useRemembered } from '../../../core/cache/remembered'
 
 export type TrainingBlock = ApiResponse<'/api/coach/training-block'>
 export type TrainingFocus = NonNullable<TrainingBlock['focus']>
@@ -16,14 +17,14 @@ export async function fetchTrainingBlock(): Promise<TrainingBlock> {
 
 /** undefined pendant le chargement, null si rien à montrer. */
 export function useTrainingBlock(): TrainingBlock | null | undefined {
-  const [block, setBlock] = useState<TrainingBlock | null>()
+  const [block, setBlock] = useRemembered<TrainingBlock | null | undefined>('training-block', undefined)
   useEffect(() => {
     let alive = true
     fetchTrainingBlock()
       .then(value => { if (alive) setBlock(value.focus || value.review ? value : null) })
       .catch(() => { if (alive) setBlock(null) })
     return () => { alive = false }
-  }, [])
+  }, [setBlock])
   return block
 }
 

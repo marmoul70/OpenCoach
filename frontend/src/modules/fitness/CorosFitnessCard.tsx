@@ -1,5 +1,5 @@
 import { HowToRead } from '../health/guide/HowToRead'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { RingGauge } from '../../components/charts/RingGauge'
 import { RunningLevelCard } from './RunningLevelCard'
@@ -14,6 +14,7 @@ import {
   formatVo2maxChange,
 } from './corosFitness'
 import { SkeletonCard } from '../../components/feedback/Skeletons'
+import { useRemembered } from '../../core/cache/remembered'
 
 /** Sous ce seuil, la récupération pèse sur la note du jour (`thresholds.toml`, comme « Forme du jour »). */
 const RECOVERY_LOW = 50
@@ -33,7 +34,7 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
  * `show="level"` (Progression) : le niveau de course à pied et les zones d'allure.
  */
 export function CorosFitnessCard({ show = 'device' }: { show?: 'device' | 'level' }) {
-  const [status, setStatus] = useState<CorosFitnessStatus | null | undefined>(undefined)
+  const [status, setStatus] = useRemembered<CorosFitnessStatus | null | undefined>('watch-fitness', undefined)
 
   useEffect(() => {
     let mounted = true
@@ -41,7 +42,7 @@ export function CorosFitnessCard({ show = 'device' }: { show?: 'device' | 'level
       .then(value => { if (mounted) setStatus(value) })
       .catch(() => { if (mounted) setStatus(null) })
     return () => { mounted = false }
-  }, [])
+  }, [setStatus])
 
   // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
   if (status === undefined) return <SkeletonCard lines={show === 'level' ? 4 : 2} block={show === 'level' ? 'h-32' : 'h-24'} />

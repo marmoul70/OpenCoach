@@ -2586,6 +2586,12 @@ bash ./scripts/maintenance/shellcheck.sh
    6 semaines au plus, jugé dès 3 semaines et 60 % de séances faites), calculé à la lecture, `GET /api/coach/training-block`, `coach/TrainingBlock/` (carte « Ta priorité » du
    Coach, rappel de trois jours sur Aujourd'hui) ; repris par « Pourquoi cette séance » et CoachIA. **Nouveaux** : `services/newcomer_nudge.py` (type `getting_started`, secours
    e-mail, 10 h–19 h) : **un seul message** entre 2 et 14 jours après l'inscription, qui nomme la première étape manquante (profil, montre, programme) ; `users.setup_nudge_sent_on`.
+314. ✅ Pages affichées tout de suite et semaine plus claire (version 1.163.0, demande de l'athlète). `frontend/src/core/cache/remembered.ts` : **`useRemembered(clé, initial)` remplace
+   `useState` pour toute donnée lue sur le serveur et affichée** (la clé nomme la donnée et son objet, « race-course:<id> ») ; la page repart de la dernière valeur, la lecture habituelle la
+   met à jour ; `loading` = en attente **et** `!isRemembered(clé)`. En mémoire seulement, une heure au plus et le jour même ; rien n'est gardé si la valeur est vide ; **toute écriture sur
+   l'API vide la mémoire** (`installRememberedReset`), connexion et déconnexion comprises. Jamais pour un formulaire en cours de saisie. `src/test/setup.ts` la vide avant chaque test.
+   « Cette semaine » (Aujourd'hui, Plan, Coach) : `extra_minutes` de `/api/coach/weeks/{lundi}/progress`, `programmeMinutes` et `extraText` de `weekLoad.ts` ; le temps prévu ne se compare
+   qu'au temps du programme, le temps en plus est un second segment plus pâle de `WeekProgressBar`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

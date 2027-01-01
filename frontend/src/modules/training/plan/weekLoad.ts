@@ -39,7 +39,10 @@ export interface WeekTotals {
   /** Séances faites en plus du programme : comptées dans le temps réalisé. */
   extraSessions: number
   plannedMinutes: number
+  /** Temps réel de tout ce qui est fait, séances en plus comprises. */
   doneMinutes: number
+  /** Part des séances en plus dans `doneMinutes`. */
+  extraMinutes: number
   /** D+ prévu des séances de la semaine (trail), 0 sinon. */
   plannedElevationM?: number
   /** « Comment j'ai construit ta semaine » quand des jours manquent (serveur). */
@@ -122,8 +125,22 @@ export function weekTotals(
     extraSessions: extra.length,
     plannedMinutes: training.reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
     doneMinutes: [...done, ...extra].reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
+    extraMinutes: extra.reduce((sum, session) => sum + (session.durationMinutes || 0), 0),
     plannedElevationM: plannedElevation(sessions),
   }
+}
+
+
+/** Temps fait sur le programme seul : c'est lui qui se compare au temps prévu. */
+export function programmeMinutes(totals: Pick<WeekTotals, 'doneMinutes' | 'extraMinutes'>): number {
+  return Math.max(0, totals.doneMinutes - totals.extraMinutes)
+}
+
+
+/** « + 2 en plus · 1 h 20 », vide sans séance en plus. */
+export function extraText(totals: Pick<WeekTotals, 'extraSessions' | 'extraMinutes'>): string {
+  if (totals.extraSessions <= 0) return ''
+  return `+ ${totals.extraSessions} en plus${totals.extraMinutes > 0 ? ` · ${formatMinutes(totals.extraMinutes)}` : ''}`
 }
 
 

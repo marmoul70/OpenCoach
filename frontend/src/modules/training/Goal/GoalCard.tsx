@@ -16,6 +16,7 @@ import {
   type TrainingGoal,
 } from './goalApi'
 import { INPUT } from '../../races/formStyles'
+import { useRemembered } from '../../../core/cache/remembered'
 
 function go(path: string) {
   window.history.pushState(null, '', path)
@@ -23,7 +24,7 @@ function go(path: string) {
 }
 
 export function GoalCard({ onChanged }: { onChanged?: () => void }) {
-  const [goal, setGoal] = useState<TrainingGoal | null>(null)
+  const [goal, setGoal] = useRemembered<TrainingGoal | null>('training-goal', null)
   const [open, setOpen] = useState(false)
   const [choice, setChoice] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -32,7 +33,7 @@ export function GoalCard({ onChanged }: { onChanged?: () => void }) {
 
   const load = useCallback(() => {
     fetchGoal().then(setGoal).catch(() => setGoal(null))
-  }, [])
+  }, [setGoal])
 
   useEffect(() => {
     load()

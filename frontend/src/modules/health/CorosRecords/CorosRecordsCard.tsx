@@ -4,19 +4,20 @@
  */
 
 import { ChevronRight, Trophy } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { activityPath } from '../../activities/activityRoute'
 import { openPath } from '../../widgets/openPath'
 import { fetchCorosRecords, type CorosRecords } from './corosRecordsApi'
 import { SkeletonCard } from '../../../components/feedback/Skeletons'
+import { useRemembered } from '../../../core/cache/remembered'
 
 function shortDate(day: string): string {
   return new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function CorosRecordsCard() {
-  const [data, setData] = useState<CorosRecords | null | undefined>(undefined)
+  const [data, setData] = useRemembered<CorosRecords | null | undefined>('coros-records', undefined)
 
   useEffect(() => {
     let active = true
@@ -24,7 +25,7 @@ export function CorosRecordsCard() {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [])
+  }, [setData])
 
   // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
   if (data === undefined) return <SkeletonCard lines={5} />

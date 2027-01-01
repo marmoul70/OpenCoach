@@ -17,6 +17,7 @@ import {
   type TrainingTrends,
 } from './trendsApi'
 import { SEGMENT_RAIL, segmentClass } from '../../../components/ui/segmented'
+import { useRemembered } from '../../../core/cache/remembered'
 
 
 const PERIODS = [
@@ -41,7 +42,7 @@ function duration(minutes: number): string {
 
 export function LongTermTrends() {
   const [weeks, setWeeks] = useState<number>(26)
-  const [data, setData] = useState<TrainingTrends | null>(null)
+  const [data, setData] = useRemembered<TrainingTrends | null>(`training-trends:${weeks}`, null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export function LongTermTrends() {
     return () => {
       cancelled = true
     }
-  }, [weeks])
+  }, [weeks, setData])
 
   const labels = data?.weeks.map(week => week.week_start) ?? []
   const vo2 = data?.fitness.filter(point => point.vo2max !== null) ?? []

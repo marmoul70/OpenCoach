@@ -23,6 +23,7 @@ import {
 import { fetchSessionGuidance, type SessionGuidance } from '../sessionGuidanceApi'
 import { formatLocalDate } from '../trainingWeekCalendar'
 import type { TrainingSession } from '../types'
+import { isRemembered, useRemembered } from '../../../core/cache/remembered'
 
 
 const NEIGHBOUR_DAYS = 14
@@ -48,7 +49,7 @@ function notifyChange() {
 
 
 export function useSessionPage(sessionId: string) {
-  const [session, setSession] = useState<TrainingSession | null>(null)
+  const [session, setSession] = useRemembered<TrainingSession | null>(`session:${sessionId}`, null)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -58,7 +59,7 @@ export function useSessionPage(sessionId: string) {
     } catch (reason) {
       setError(message(reason, 'Impossible de charger la séance.'))
     }
-  }, [sessionId])
+  }, [sessionId, setSession])
 
   useEffect(() => {
     void load()
@@ -74,7 +75,7 @@ export function useSessionPage(sessionId: string) {
   const description = session?.description
 
   // --- Séances voisines (hors repos) ---------------------------------
-  const [neighbours, setNeighbours] = useState<TrainingSession[]>([])
+  const [neighbours, setNeighbours] = useRemembered<TrainingSession[]>(`session-neighbours:${sessionId}`, [])
   useEffect(() => {
     if (!date) return
     let active = true
@@ -84,12 +85,13 @@ export function useSessionPage(sessionId: string) {
       })
       .catch(() => { if (active) setNeighbours([]) })
     return () => { active = false }
-  }, [date, sessionId])
+  }, [date, sessionId, setNeighbours])
   const position = neighbours.findIndex(item => item.id === sessionId)
 
   // --- Consignes ------------------------------------------------------
-  const [guidance, setGuidance] = useState<SessionGuidance | null>(null)
-  const [loadingGuidance, setLoadingGuidance] = useState(true)
+  const [guidance, setGuidance] = useRemembered<SessionGuidance | null>(`session-guidance:${sessionId}`, null)
+  const [pendingGuidance, setLoadingGuidance] = useState(true)
+  const loadingGuidance = pendingGuidance && !isRemembered(`session-guidance:${sessionId}`)
   const [guidanceError, setGuidanceError] = useState<string | null>(null)
   useEffect(() => {
     if (title === undefined) return
@@ -105,11 +107,12 @@ export function useSessionPage(sessionId: string) {
       .finally(() => { if (active) setLoadingGuidance(false) })
     return () => { active = false }
     // Séance changée : même identifiant, nouvelles consignes.
-  }, [sessionId, title, description])
+  }, [sessionId, title, description, setGuidance])
 
   // --- Débrief --------------------------------------------------------
-  const [debrief, setDebrief] = useState<SessionExecutionDebrief | null>(null)
-  const [loadingDebrief, setLoadingDebrief] = useState(true)
+  const [debrief, setDebrief] = useRemembered<SessionExecutionDebrief | null>(`session-debrief:${sessionId}`, null)
+  const [pendingDebrief, setLoadingDebrief] = useState(true)
+  const loadingDebrief = pendingDebrief && !isRemembered(`session-debrief:${sessionId}`)
   useEffect(() => {
     if (status !== 'completed' || type === 'supplementary') {
       setDebrief(null)
@@ -123,11 +126,12 @@ export function useSessionPage(sessionId: string) {
       .catch(() => { if (active) setDebrief(null) })
       .finally(() => { if (active) setLoadingDebrief(false) })
     return () => { active = false }
-  }, [sessionId, status, type])
+  }, [sessionId, status, type, setDebrief])
 
   // --- Sorties du jour ------------------------------------------------
-  const [activities, setActivities] = useState<TrainingActivityCandidate[]>([])
-  const [loadingActivities, setLoadingActivities] = useState(true)
+  const [activities, setActivities] = useRemembered<TrainingActivityCandidate[]>(`session-activities:${sessionId}`, [])
+  const [pendingActivities, setLoadingActivities] = useState(true)
+  const loadingActivities = pendingActivities && !isRemembered(`session-activities:${sessionId}`)
   const [activityError, setActivityError] = useState<string | null>(null)
   useEffect(() => {
     if (!type) return
@@ -143,7 +147,7 @@ export function useSessionPage(sessionId: string) {
       .catch(reason => { if (active) setActivityError(message(reason, 'Impossible de rechercher les activités.')) })
       .finally(() => { if (active) setLoadingActivities(false) })
     return () => { active = false }
-  }, [sessionId, type, date])
+  }, [sessionId, type, date, setActivities])
 
   // --- Sortie réalisée : chiffres, courbes, ressenti ------------------
   const linked = session?.activityId

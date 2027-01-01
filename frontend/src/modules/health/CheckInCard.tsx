@@ -15,6 +15,7 @@ import {
   type CheckInHistoryDay,
   type DailyCheckInState,
 } from '../../core/checkin'
+import { isRemembered, useRemembered } from '../../core/cache/remembered'
 
 const CARD = 'flex h-full flex-col rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5'
 const TITLE = 'text-[13px] font-semibold text-[var(--oc-muted)]'
@@ -22,9 +23,10 @@ const SHORT_DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'narrow' })
 const LONG_DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' })
 
 export function CheckInCard({ onOpen }: { onOpen: () => void }) {
-  const [state, setState] = useState<DailyCheckInState | null>(null)
-  const [days, setDays] = useState<CheckInHistoryDay[]>([])
-  const [loading, setLoading] = useState(true)
+  const [state, setState] = useRemembered<DailyCheckInState | null>('checkin-today', null)
+  const [days, setDays] = useRemembered<CheckInHistoryDay[]>('checkin-week', [])
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered('checkin-today')
 
   const load = useCallback(async () => {
     const [today, history] = await Promise.all([
@@ -34,7 +36,7 @@ export function CheckInCard({ onOpen }: { onOpen: () => void }) {
     setState(today)
     setDays(history)
     setLoading(false)
-  }, [])
+  }, [setState, setDays])
 
   useEffect(() => {
     void load()

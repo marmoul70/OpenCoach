@@ -6,7 +6,7 @@ from collections import OrderedDict
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from opencoach.database.models import Activity, ActivityStream
@@ -52,22 +52,20 @@ def _boxes(db: Session, athlete_profile_id: UUID) -> dict[str, tuple[float, floa
     if cached is not None and cached[0] == count:
         return cached[1]
     rows = db.execute(
-        text(
-            """
-            select s.activity_id, s.stream_type, min(j.value), max(j.value)
-            from activity_streams s
-            join activities a on a.id = s.activity_id, json_each(s.data) j
-            where a.athlete_profile_id = :athlete
-              and s.stream_type in ('latitude', 'longitude')
-              and j.value is not null and j.value != 0
-            group by s.activity_id, s.stream_type
-            """
-        ),
-        {"athlete": _key(athlete_profile_id)},
-    ).all()
+        select(ActivityStream.activity_id, ActivityStream.stream_type, ActivityStream.data)
+        .join(Activity, Activity.id == ActivityStream.activity_id)
+        .where(
+            Activity.athlete_profile_id == athlete_profile_id,
+            ActivityStream.stream_type.in_(("latitude", "longitude")),
+        )
+        .execution_options(yield_per=50)
+    )
     partial: dict[str, dict[str, tuple[float, float]]] = {}
-    for activity_id, stream_type, low, high in rows:
-        partial.setdefault(_key(activity_id), {})[stream_type] = (float(low), float(high))
+    for activity_id, stream_type, data in rows:
+        # 0 et vide : position perdue, pas un point.
+        values = [value for value in data if value]
+        if values:
+            partial.setdefault(_key(activity_id), {})[stream_type] = (float(min(values)), float(max(values)))
     boxes = {
         activity_id: (*values["latitude"], *values["longitude"])
         for activity_id, values in partial.items()

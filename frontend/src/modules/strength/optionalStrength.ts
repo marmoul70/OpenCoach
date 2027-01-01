@@ -1,5 +1,7 @@
 /** Renfo en option : seconde séance proposée par le coach, jamais imposée. */
 
+import type { ApiResponse } from '../../core/api/types'
+
 export interface OptionalStrength {
   date: string
   title: string
@@ -32,8 +34,8 @@ export function dayLine(isoDate: string, today: Date = new Date()): string {
 export async function fetchOptionalStrength(): Promise<OptionalStrength | null> {
   const response = await fetch('/api/coach/strength/optional', { credentials: 'include' })
   if (!response.ok) return null
-  const data = await response.json() as { suggestion: OptionalStrength | null }
-  return data.suggestion
+  const body: ApiResponse<'/api/coach/strength/optional'> = await response.json()
+  return body.suggestion
 }
 
 export async function addOptionalStrength(): Promise<{ id: string }> {
@@ -42,5 +44,6 @@ export async function addOptionalStrength(): Promise<{ id: string }> {
     const detail = await response.json().catch(() => null) as { detail?: unknown } | null
     throw new Error(typeof detail?.detail === 'string' ? detail.detail : 'Séance non ajoutée.')
   }
-  return await response.json() as { id: string }
+  const body: ApiResponse<'/api/coach/strength/optional', 'post'> = await response.json()
+  return body
 }

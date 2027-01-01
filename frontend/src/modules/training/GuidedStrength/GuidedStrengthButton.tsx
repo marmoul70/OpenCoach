@@ -3,6 +3,7 @@
 import { Play } from 'lucide-react'
 import { useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import type { StrengthExercise } from '../sessionGuidanceApi'
 import { isFutureTrainingSession } from '../TrainingDetails/utils'
 import type { TrainingSession } from '../types'
@@ -57,12 +58,12 @@ function FinishedSummary({ session, exercises }: { session: TrainingSession; exe
   if (!saved) summary.date = new Date(`${session.date}T12:00:00`)
   if (summary.mainMuscles.length === 0) return null
   return (
-    <div className="mb-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card className="mb-4">
       <MuscleMap summary={summary} bare />
       <p className="mt-2 text-[13px] leading-snug text-[var(--oc-muted)]">
         {saved ? 'D’après les séries faites pendant la séance guidée.' : 'D’après toutes les séries prévues.'}
       </p>
       <div className="mt-3"><ShareSummaryButton summary={summary} /></div>
-    </div>
+    </Card>
   )
 }

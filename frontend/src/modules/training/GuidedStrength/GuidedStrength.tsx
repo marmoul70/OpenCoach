@@ -8,6 +8,7 @@ import { Check, ChevronLeft, ChevronRight, Play, Share2, Volume2, VolumeX, Wind,
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { Card } from '../../../components/ui/Card'
 import { shareFile } from '../../../core/files/shareFile'
 import { drawingFor } from '../../exercises/drawings'
 import { ExerciseDrawing } from '../../exercises/ExerciseDrawing'
@@ -266,7 +267,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                 </div>
               </div>
               {upcoming && (
-                <div className="mt-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left">
+                <Card className="mt-4 text-left">
                   <p className="text-[13px] font-semibold text-[var(--oc-muted)]">{roundBreak ? `Tour ${upcoming.set} : on recommence par` : 'Ensuite'}</p>
                   <p className="mt-0.5 text-[17px] font-bold">{exercises[upcoming.exercise].name}</p>
                   <p className="text-[15px] text-[var(--oc-text-secondary)]">
@@ -276,7 +277,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                   {(flowing || pace.circuit) && exercises[upcoming.exercise].how && (
                     <p className="mt-2 text-[15px] leading-[1.6]">{exercises[upcoming.exercise].how}</p>
                   )}
-                </div>
+                </Card>
               )}
             </div>
           )}
@@ -296,7 +297,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                 ? <div className="mt-3"><TimerRing left={left ?? step.seconds} total={step.seconds} text={clock(remaining ?? step.seconds)} /></div>
                 : <Reps text={exercise.reps} />}
               {(exercise.how || exercise.avoid || exercise.breath) && (
-                <div className="mt-4 space-y-2 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left text-[15px] leading-[1.6]">
+                <Card className="mt-4 space-y-2 text-left text-[15px] leading-[1.6]">
                   {exercise.how && <p>{exercise.how}</p>}
                   {exercise.avoid && <p className="text-[var(--oc-text-secondary)]"><b>À éviter :</b> {exercise.avoid}</p>}
                   {exercise.breath && (
@@ -305,7 +306,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                       <span><b>Souffle :</b> {exercise.breath}</span>
                     </p>
                   )}
-                </div>
+                </Card>
               )}
             </>
           )}
@@ -409,7 +410,7 @@ function SummaryCard({ summary }: { summary: SessionSummary }) {
     [`${summary.exercisesDone}`, summary.exercisesDone > 1 ? 'exercices' : 'exercice'],
   ].filter((item): item is string[] => item !== null)
   return (
-    <div className="mt-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left">
+    <Card className="mt-4 text-left">
       <div className="grid grid-cols-3 gap-2 text-center">
         {figures.map(([value, label]) => (
           <div key={label}>
@@ -432,7 +433,7 @@ function SummaryCard({ summary }: { summary: SessionSummary }) {
           </li>
         ))}
       </ul>
-    </div>
+    </Card>
   )
 }
 

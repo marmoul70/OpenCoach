@@ -8,6 +8,7 @@
 import { AtSign, BellRing, BookOpen, Cake, ChevronRight, Download, HeartPulse, House, KeyRound, MonitorSmartphone, Pencil, Settings, Trash2, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { useToast } from '../../components/ui/ToastProvider'
@@ -174,11 +175,7 @@ export function PersonalProfile() {
         <h1 className="oc-page-title">Profil perso</h1>
       </header>
 
-      <section
-        aria-label="Ta carte"
-        className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:px-7 lg:py-6"
-      >
-        <NightWatermark motif="track" />
+      <Card variant="main" tone="night" ariaLabel="Ta carte" watermark={<NightWatermark motif="track" />}>
         <div className="flex items-center gap-4">
           <Avatar firstName={identity.firstName} lastName={identity.lastName} avatar={identity.avatar} size={68} />
           <div className="min-w-0 flex-1">
@@ -198,7 +195,7 @@ export function PersonalProfile() {
             ))}
           </dl>
         )}
-      </section>
+      </Card>
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 lg:gap-5">
         <div className="space-y-3 lg:space-y-5">

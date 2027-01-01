@@ -1,3 +1,5 @@
+import { fromServer, type ApiResponse } from '../api/types'
+
 export interface ActivitySummary {
   id?: string
 
@@ -29,7 +31,8 @@ export interface ActivityPreview {
 export async function fetchActivityPreviews(since?: string | null): Promise<Record<string, ActivityPreview>> {
   const response = await fetch(`/api/activities/previews${sinceQuery(since)}`)
   if (!response.ok) throw new Error(`Erreur HTTP ${response.status}`)
-  return response.json() as Promise<Record<string, ActivityPreview>>
+  const body: ApiResponse<'/api/activities/previews'> = await response.json()
+  return fromServer<Record<string, ActivityPreview>>(body)
 }
 
 /** ``?since=AAAA-MM-JJ`` : seules les sorties de la période sont chargées. */
@@ -179,7 +182,8 @@ async function readError(response: Response): Promise<string> {
 export async function fetchActivityWeather(activityId: string): Promise<ActivityWeatherResponse> {
   const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/weather`)
   if (!response.ok) throw new Error(await readError(response))
-  return response.json() as Promise<ActivityWeatherResponse>
+  const body: ApiResponse<'/api/activities/{activity_id}/weather'> = await response.json()
+  return fromServer<ActivityWeatherResponse>(body)
 }
 
 export async function updateActivityShoe(activityId: string, shoeId: string | null): Promise<ActivityEquipment> {
@@ -189,7 +193,8 @@ export async function updateActivityShoe(activityId: string, shoeId: string | nu
     body: JSON.stringify({ shoe_id: shoeId }),
   })
   if (!response.ok) throw new Error(await readError(response))
-  return response.json() as Promise<ActivityEquipment>
+  const body: ApiResponse<'/api/activities/{activity_id}/shoe', 'put'> = await response.json()
+  return fromServer<ActivityEquipment>(body)
 }
 
 export interface ActivityLinkedSession {
@@ -275,14 +280,16 @@ export async function fetchActivityDetail(
     throw new Error(message || `Erreur HTTP ${response.status}`)
   }
 
-  return response.json() as Promise<ActivityDetailResponse>
+  const body: ApiResponse<'/api/activities/provider/{provider}/{provider_activity_id}/detail'> = await response.json()
+  return fromServer<ActivityDetailResponse>(body)
 }
 
 /** Même fiche, à partir de l'identifiant OpenCoach de la sortie. */
 export async function fetchActivityDetailById(activityId: string): Promise<ActivityDetailResponse> {
   const response = await fetch(`/api/activities/${encodeURIComponent(activityId)}/detail`)
   if (!response.ok) throw new Error('Impossible de charger la sortie.')
-  return response.json() as Promise<ActivityDetailResponse>
+  const body: ApiResponse<'/api/activities/{activity_id}/detail'> = await response.json()
+  return fromServer<ActivityDetailResponse>(body)
 }
 
 
@@ -349,7 +356,8 @@ export async function importFitActivity(file: File, raceId?: string): Promise<Fi
     }
     throw new Error(message)
   }
-  return response.json() as Promise<FitImportResult>
+  const body: ApiResponse<'/api/activities/import-fit', 'post'> = await response.json()
+  return fromServer<FitImportResult>(body)
 }
 
 /** Envoie une sortie lue dans une archive Strava (FIT, GPX ou TCX, éventuellement .gz). */
@@ -377,7 +385,8 @@ export async function importArchiveActivity(
     }
     throw new Error(message)
   }
-  return response.json() as Promise<FitImportResult>
+  const body: ApiResponse<'/api/activities/import-fit', 'post'> = await response.json()
+  return fromServer<FitImportResult>(body)
 }
 
 export async function updateActivitySport(activityId: string, sportType: string): Promise<{ sport_type: string }> {
@@ -387,7 +396,8 @@ export async function updateActivitySport(activityId: string, sportType: string)
     body: JSON.stringify({ sport_type: sportType }),
   })
   if (!response.ok) throw new Error(await readError(response))
-  return response.json() as Promise<{ sport_type: string }>
+  const body: ApiResponse<'/api/activities/{activity_id}/sport', 'put'> = await response.json()
+  return body
 }
 
 export async function updateActivityName(activityId: string, name: string): Promise<{ name: string }> {
@@ -397,5 +407,6 @@ export async function updateActivityName(activityId: string, name: string): Prom
     body: JSON.stringify({ name }),
   })
   if (!response.ok) throw new Error(await readError(response))
-  return response.json() as Promise<{ name: string }>
+  const body: ApiResponse<'/api/activities/{activity_id}/name', 'put'> = await response.json()
+  return body
 }

@@ -1,5 +1,6 @@
 /** Gammes d'échauffement, proprioception et respiration : contenu fixe, rien n'est enregistré. */
 
+import type { ApiResponse } from '../../core/api/types'
 import type { MobilityRoutine } from '../mobility/mobilityApi'
 import type { StrengthExercise } from '../training/sessionGuidanceApi'
 
@@ -31,11 +32,11 @@ async function load<T>(url: string, error: string): Promise<T> {
 }
 
 export function fetchDrills(): Promise<{ routines: DrillRoutine[] }> {
-  return load('/api/coach/drills', 'Impossible de charger les gammes.')
+  return load<ApiResponse<'/api/coach/drills'>>('/api/coach/drills', 'Impossible de charger les gammes.')
 }
 
 export function fetchProprioception(): Promise<{ routines: DrillRoutine[] }> {
-  return load('/api/coach/proprioception', 'Impossible de charger les séances de proprioception.')
+  return load<ApiResponse<'/api/coach/proprioception'>>('/api/coach/proprioception', 'Impossible de charger les séances de proprioception.')
 }
 
 /** Séance de musculation à la carte, au format du renforcement guidé. */
@@ -64,13 +65,13 @@ export interface HiitSession {
 }
 
 export function fetchHiitSessions(): Promise<{ sessions: HiitSession[] }> {
-  return load('/api/coach/hiit', 'Impossible de charger les séances HIIT.')
+  return load<ApiResponse<'/api/coach/hiit'>>('/api/coach/hiit', 'Impossible de charger les séances HIIT.')
 }
 
 export function fetchGymSessions(): Promise<{ sessions: GymSession[] }> {
-  return load('/api/coach/gym', 'Impossible de charger les séances de musculation.')
+  return load<ApiResponse<'/api/coach/gym'>>('/api/coach/gym', 'Impossible de charger les séances de musculation.')
 }
 
 export function fetchBreathing(): Promise<BreathingContent> {
-  return load('/api/coach/breathing', 'Impossible de charger les exercices de respiration.')
+  return load<ApiResponse<'/api/coach/breathing'>>('/api/coach/breathing', 'Impossible de charger les exercices de respiration.')
 }

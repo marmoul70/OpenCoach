@@ -43,10 +43,13 @@ def watch_laps(
         _sport_codes_from_snapshots(db, activity.athlete_profile_id).get(activity.provider_activity_id)
         or _SPORT_CODES.get(activity.sport_type)
     )
-    token = coros_access_token(db, activity.athlete_profile_id)
-    if sport_code is None or not token:
+    if sport_code is None:
         return []
     try:
+        # Le renouvellement de l'accès appelle COROS, lui aussi : injoignable, la page s'affiche sans les tours.
+        token = coros_access_token(db, activity.athlete_profile_id)
+        if not token:
+            return []
         laps = parse_laps(
             (client_factory or CorosMcpClient)(token).call_tool(
                 LAPS_TOOL, {"labelId": activity.provider_activity_id, "sportType": sport_code}

@@ -1,5 +1,6 @@
 /** Page Renfo : historique, renfo de la semaine et régularité (`GET /api/coach/strength/overview`). */
 
+import { fromServer, type ApiResponse } from '../../core/api/types'
 import type { StrengthExercise } from '../training/sessionGuidanceApi'
 
 export interface StrengthDone {
@@ -44,5 +45,6 @@ export interface StrengthOverview {
 export async function fetchStrengthOverview(): Promise<StrengthOverview> {
   const response = await fetch('/api/coach/strength/overview', { credentials: 'include' })
   if (!response.ok) throw new Error('Impossible de lire ton renfo.')
-  return await response.json() as StrengthOverview
+  const body: ApiResponse<'/api/coach/strength/overview'> = await response.json()
+  return fromServer<StrengthOverview>(body)
 }

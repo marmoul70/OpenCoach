@@ -38,7 +38,7 @@ sudo ./scripts/bootstrap/upgrade.sh --pull  # mise à niveau complète de la VM 
 sudo ./scripts/bootstrap/upgrade.sh --ia    # + CoachIA (Claude Code, bibliothèque Anthropic) ; sans --ia : aucune IA
 
 # Contrôle visuel (serveur vide, athlète fictif, 29 pages × 360 / 390 sombre / 1280 px, captures dans visual-report/)
-bash tests/visual/run.sh   # en local : LD_LIBRARY_PATH des pwlibs + PLAYWRIGHT_CHROMIUM (voir mémoire captures-navigateur)
+bash tests/visual/run.sh   # VISUAL_PAGES=coach,meteo : ces pages seulement ; en local : LD_LIBRARY_PATH des pwlibs + PLAYWRIGHT_CHROMIUM (voir mémoire captures-navigateur)
 
 # Contrôles CI locaux
 bash ./scripts/maintenance/shellcheck.sh

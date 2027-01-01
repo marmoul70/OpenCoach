@@ -2,6 +2,12 @@
 
 from fastapi import APIRouter
 
+from opencoach.api.strength_answers import (
+    BreathingAnswer,
+    DrillsAnswer,
+    GymAnswer,
+    HiitAnswer,
+)
 from opencoach.coaching.breathing import (
     BREATHING_EXERCISES,
     DRILL_BREATH,
@@ -41,17 +47,17 @@ def routine_payload(routine: MobilityRoutine, breath: str) -> dict:
 
 
 @router.get("/drills")
-def get_drills() -> dict:
+def get_drills() -> DrillsAnswer:
     return {"routines": [routine_payload(routine, DRILL_BREATH) for routine in DRILL_ROUTINES]}
 
 
 @router.get("/proprioception")
-def get_proprioception() -> dict:
+def get_proprioception() -> DrillsAnswer:
     return {"routines": [routine_payload(routine, PROPRIOCEPTION_BREATH) for routine in PROPRIOCEPTION_ROUTINES]}
 
 
 @router.get("/breathing")
-def get_breathing() -> dict:
+def get_breathing() -> BreathingAnswer:
     return {
         "exercises": [
             {
@@ -73,7 +79,7 @@ def get_breathing() -> dict:
 
 
 @router.get("/gym")
-def get_gym_sessions() -> dict:
+def get_gym_sessions() -> GymAnswer:
     """Séances de musculation à la carte, au format du renforcement guidé."""
     return {
         "sessions": [
@@ -102,7 +108,7 @@ def get_gym_sessions() -> dict:
 
 
 @router.get("/hiit")
-def get_hiit_sessions() -> dict:
+def get_hiit_sessions() -> HiitAnswer:
     """Séances HIIT à la carte : tours enchaînés, effort et récupération chronométrés."""
     return {
         "sessions": [

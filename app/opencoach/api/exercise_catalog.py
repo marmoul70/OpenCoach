@@ -8,6 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from opencoach.api.strength_answers import (
+    ExerciseCatalogAnswer,
+)
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
 from opencoach.coaching.breathing import strength_breath
 from opencoach.database.models import AthleteProfile
@@ -36,7 +39,7 @@ def _profile(db: Session, athlete_profile_id: UUID) -> AthleteProfile:
 
 
 @router.get("/api/coach/exercises")
-def get_exercises() -> dict:
+def get_exercises() -> ExerciseCatalogAnswer:
     """Toutes les fiches, avec les libellés des filtres."""
 
     items = []

@@ -7,6 +7,7 @@
 import { Mountain, Pencil, Route } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { updateAthleteProfile, useAthleteProfile, type AthleteProfile } from '../../core/profile'
 
@@ -65,11 +66,7 @@ function MarkersHero({ profile, onEdit }: { profile: AthleteProfile, onEdit: () 
     ['FC repos', physiology.restingHeartRate ? `${physiology.restingHeartRate} bpm` : ''],
   ]
   return (
-    <section
-      aria-label="Tes repères"
-      className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:px-7 lg:py-6"
-    >
-      <NightWatermark motif="track" />
+    <Card variant="main" tone="night" ariaLabel="Tes repères" watermark={<NightWatermark motif="track" />}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[13px] text-[var(--oc-night-text-3)]">Ta VMA</p>
@@ -107,7 +104,7 @@ function MarkersHero({ profile, onEdit }: { profile: AthleteProfile, onEdit: () 
           </div>
         ))}
       </dl>
-    </section>
+    </Card>
   )
 }
 

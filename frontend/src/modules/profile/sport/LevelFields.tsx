@@ -1,5 +1,6 @@
 /** Niveau et tolérance à la fatigue, avec ce que chaque choix change vraiment. */
 
+import { Card } from '../../../components/ui/Card'
 import { Field, INPUT } from '../../races/formStyles'
 
 import { LEVEL_CHOICES, TOLERANCE_CHOICES, type Level, type Tolerance } from './levels'
@@ -13,7 +14,7 @@ function ChoiceField<T extends string>({ label, question, value, choices, onChan
 }) {
   const chosen = choices.find(choice => choice.value === value)
   return (
-    <div className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card>
       <Field label={label}>
         <select className={INPUT} value={value} aria-label={label} onChange={event => onChange(event.target.value as T)}>
           {choices.map(choice => <option key={choice.value} value={choice.value}>{choice.label} · {choice.who}</option>)}
@@ -21,7 +22,7 @@ function ChoiceField<T extends string>({ label, question, value, choices, onChan
       </Field>
       <p className="mt-2.5 text-[14px] leading-[1.5] text-[var(--oc-text)]" aria-live="polite">{chosen?.effect}</p>
       <p className="mt-1.5 text-[13px] leading-[1.5] text-[var(--oc-muted)]">{question}</p>
-    </div>
+    </Card>
   )
 }
 

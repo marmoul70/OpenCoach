@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from opencoach.api.app import create_app
 from opencoach.api import coros as coros_api
+from opencoach.api import coros_push
 from opencoach.api.coros import get_current_athlete_profile_id
 from opencoach.database.session import get_db
 from opencoach.models import TrainingSession
@@ -261,7 +262,7 @@ def make_client(monkeypatch, session):
     app.dependency_overrides[get_db] = lambda: db
 
     monkeypatch.setattr(
-        coros_api,
+        coros_push,
         "SqlTrainingSessionRepository",
         lambda database: repository,
     )
@@ -299,7 +300,7 @@ def make_client(monkeypatch, session):
     monkeypatch.setattr(coros_api, "CorosMcpClient", FakeCorosClient)
     REMOVAL_NOTICES.clear()
     monkeypatch.setattr(
-        coros_api,
+        coros_push,
         "_ask_to_remove_old_copy",
         lambda db, owner, **kwargs: REMOVAL_NOTICES.append(kwargs),
     )
@@ -1067,3 +1068,21 @@ def test_create_without_coros_id_is_reconciled_from_new_calendar_record(monkeypa
         "createScheduledWorkout",
         "queryTrainingSchedule",
     ]
+
+
+def test_create_without_id_nor_calendar_is_reported_as_uncertain(monkeypatch):
+    """Ni identifiant ni calendrier lisible : la séance est incertaine, jamais bloquée « en cours »."""
+    client, repository, _ = make_client(monkeypatch, make_session())
+    FakeCorosClient.create_result_without_id = True
+    complete = FakeCorosClient.list_tools
+    monkeypatch.setattr(
+        FakeCorosClient,
+        "list_tools",
+        lambda self: [tool for tool in complete(self) if tool["name"] != "queryTrainingSchedule"],
+    )
+
+    response = client.post(f"/api/integrations/coros/workouts/{repository.session.id}/push", json={})
+
+    assert response.status_code == 502
+    assert repository.session.coros_sync_status == "unknown"
+    assert "identifiant" in repository.session.coros_sync_error

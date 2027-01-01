@@ -105,7 +105,7 @@ Le détail de chaque chantier (fichiers, choix, raisons) est dans `docs/HISTORIQ
 - Toute lecture ou écriture filtrée par athlète ; `tests/test_data_isolation.py` appelle toutes les routes : ranger un nouveau paramètre dans `PARAM_TABLES` ou `PARAM_SKIPPED` (199).
 - Table liée à un compte sans clé étrangère : l'ajouter à `delete_account` (201). Changer le fond des textes légaux = augmenter `TERMS_VERSION` (202).
 - Secrets et documents chiffrés par `SecretCipher`, jamais renvoyés (114, 153). Ne pas assouplir la CSP (58). Dépôt public : données neutres seulement, aucun nom, lieu ni course réels (156).
-- Courbes des sorties (`activity_streams.data`) : lues par SQLAlchemy seulement, jamais en SQL (`json_each`), elles peuvent être compressées (315).
+- Courbes des sorties (`activity_streams.data`) : lues par SQLAlchemy seulement, jamais en SQL (`json_each`), elles sont compressées (315, 316).
 - Une date se lit à l'heure de Paris, les heures en base sont en UTC (161). Migrations additives : un retour arrière ne touche que le code (194).
 - Une route `async def` ne fait que lire le corps, le reste passe par `run_in_threadpool` (274). Un calcul répété jour par jour passe par `over_period` (308). Cache en mémoire = `clear_…_cache` dans `conftest.py`.
 - Essais sur copie de base : poser `OPENCOACH_DATABASE_URL` **et** `OPENCOACH_HOME`, vérifier `engine.url` (30, 197) ; ne jamais y appliquer une carte de CoachIA ni envoyer à COROS (108).

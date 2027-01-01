@@ -2524,6 +2524,11 @@ Un nouveau chantier s'ajoute à la fin des points, avant « État de la VM ».
    règles durables ; l'historique est ici, mot pour mot. **Courbes des sorties** (90 % de la base) : `database/packed_json.py` (`PackedJSON`, colonne `activity_streams.data`) lit le texte JSON comme
    la forme compressée (zlib). Deux temps, pour qu'un retour arrière d'une version lise toujours la base : 1.163.1 lit les deux et écrit en texte (`WRITE_PACKED = False`) ; la suivante convertit
    et écrit compressé. Essai sur copie : 98 → 31 Mo, données identiques, relecture aussi rapide. L'emprise GPS (`route_passages._boxes`) ne passe plus par `json_each`.
+316. ✅ Base trois fois plus légère et envoi COROS découpé (version 1.164.0, demande de l'athlète). **Courbes compressées** : migration `c1e3a5d7f9b2` (retour possible), par paquets de 50 validés un à
+   un, calcul hors verrou et pause entre deux : sans elle, les écritures du serveur attendaient plus de 5 s ; puis `VACUUM`. `PackedJSON` écrit toujours compressé et lit encore l'ancien texte (sauvegarde
+   restaurée). **Envoi COROS** : la fonction de 1 000 lignes devient `api/coros_push.py` (`CorosPush` : `prepare` sans réseau, puis `send`), une seule lecture du calendrier, un seul traitement des
+   refus et des réponses perdues ; `api/coros.py` ne garde que la connexion. Comparé à l'ancien code sur 20 000 situations tirées au hasard : mêmes réponses, mêmes états, mêmes appels. Seule
+   différence : création sans identifiant et calendrier illisible, l'ancien code plantait et laissait la séance « en cours » ; elle est maintenant incertaine, avec son message.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

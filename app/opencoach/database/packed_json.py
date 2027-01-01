@@ -1,9 +1,9 @@
 """Liste JSON rangée compressée dans sa colonne (courbes des sorties).
 
 Une courbe de sortie fait des milliers de nombres qui se ressemblent : compressée, elle pèse
-quatre fois moins et se relit aussi vite. La colonne accepte les deux formes : le texte JSON
-d'origine et la forme compressée (zlib). On ne lit donc jamais cette colonne en SQL
-(``json_each``…), toujours par SQLAlchemy.
+quatre fois moins et se relit aussi vite. Elle est écrite compressée (zlib) ; le texte JSON
+d'origine se lit encore (base restaurée d'une ancienne sauvegarde). On ne lit donc jamais
+cette colonne en SQL (``json_each``…), toujours par SQLAlchemy.
 """
 
 from __future__ import annotations
@@ -13,10 +13,6 @@ import zlib
 from typing import Any
 
 from sqlalchemy.types import UserDefinedType
-
-# 1.163.1 : les deux formes sont lues, l'écriture reste en texte. La version suivante écrira
-# compressé : un retour arrière d'une version doit toujours pouvoir lire la base.
-WRITE_PACKED = False
 
 _LEVEL = 6
 
@@ -41,9 +37,7 @@ class PackedJSON(UserDefinedType):
 
     def bind_processor(self, _dialect: Any):
         def process(value: Any) -> Any:
-            if value is None:
-                return None
-            return pack(value) if WRITE_PACKED else json.dumps(value)
+            return None if value is None else pack(value)
 
         return process
 

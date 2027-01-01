@@ -144,6 +144,12 @@ class WeeklyTrainingPlan(Base):
         nullable=True,
     )
 
+    # Priorité du bloc (point faible travaillé), choisie à la création de la semaine.
+    training_focus: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
     generated_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=lambda: datetime.now(

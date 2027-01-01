@@ -110,6 +110,8 @@ class WeeklyTrainingEnvelope:
     # Course sur route préparée (semi, marathon) : allure du jour J.
     race_pace_seconds_per_km: float | None = None
     race_distance_km: float | None = None
+    # Priorité du bloc, gardée avec la semaine (training_focus.py).
+    training_focus: str | None = None
 
     notes: tuple[
         str,

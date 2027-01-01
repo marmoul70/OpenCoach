@@ -10,6 +10,8 @@
   une seule séance de qualité, la séance en courant et le relief alternent.
 
 Les semaines allégées (récupération, affûtage) ne sont pas modifiées.
+Une priorité de bloc (``training_focus.py``) fait revenir plus souvent la séance
+qui travaille le point faible, sans changer le nombre de séances dures.
 Règles déterministes, aucun appel à un modèle de langage.
 """
 
@@ -21,6 +23,14 @@ from datetime import date
 from opencoach.planning.weekly.variety_rotation import SV1_MAX_MINUTES, SV1_MIN_MINUTES
 from opencoach.planning.weekly.week_number import continuous_week_number
 from opencoach.planning.weekly.training_envelope import TrainingPhase
+from opencoach.planning.weekly.training_focus import (
+    CLIMB,
+    DESCENT,
+    FOCUS_LABELS,
+    RELIEF_FOCUSES,
+    focused_cycle,
+    two_weeks_in_three,
+)
 from opencoach.planning.stimulus.training import (
     StimulusLoadCategory,
     SubstitutionPolicy,
@@ -63,13 +73,28 @@ _RUNNING_CYCLE = {
 }
 
 
-def running_stimulus(phase: TrainingPhase, week_start: date) -> TrainingStimulus:
-    """Séance en courant de la semaine : seuil 2, VMA ou sortie rythme."""
+def running_stimulus(
+    phase: TrainingPhase,
+    week_start: date,
+    *,
+    focus: str | None = None,
+    alternating: bool = False,
+) -> TrainingStimulus:
+    """Séance en courant de la semaine : seuil 2, VMA ou sortie rythme.
+
+    ``alternating`` : une seule séance dure par semaine, en courant ou en
+    relief. Avec une priorité, le cycle avance alors d'un cran par séance en
+    courant, sinon il retomberait toujours sur la même.
+    """
 
     cycle = _RUNNING_CYCLE.get(phase)
     if cycle is None:
         return TrainingStimulus.THRESHOLD
-    return cycle[continuous_week_number(week_start) % len(cycle)]
+    cycle = focused_cycle(cycle, focus)
+    number = continuous_week_number(week_start)
+    if alternating and focus in FOCUS_LABELS:
+        number //= 3 if focus in RELIEF_FOCUSES else 2
+    return cycle[number % len(cycle)]
 
 
 # Séances en courant, sur terrain roulant.
@@ -110,6 +135,8 @@ def _quality_stimuli(
     current: tuple[TrainingStimulus, ...],
     hill_week: bool,
     running: TrainingStimulus = TrainingStimulus.THRESHOLD,
+    focus: str | None = None,
+    often: bool = False,
 ) -> tuple[TrainingStimulus, ...]:
     """Stimulus de chaque séance de qualité de la semaine.
 
@@ -117,10 +144,15 @@ def _quality_stimuli(
     en spécifique, deux séances de qualité donnent toujours une séance en
     courant (seuil 2, VMA ou sortie rythme) et une séance de relief. Avec
     une seule, on alterne.
+
+    ``often`` : deux semaines sur trois, celles où la priorité (montée ou
+    descente) passe devant.
     """
 
+    relief_week = often if focus in RELIEF_FOCUSES else hill_week
+
     if phase in {TrainingPhase.FOUNDATION, TrainingPhase.BASE}:
-        if hill_week and TrainingStimulus.UPHILL_STRENGTH not in current:
+        if (often if focus == CLIMB else hill_week) and TrainingStimulus.UPHILL_STRENGTH not in current:
             return (TrainingStimulus.UPHILL_STRENGTH, *current[1:])
         return current
 
@@ -130,17 +162,21 @@ def _quality_stimuli(
             if hill_week
             else TrainingStimulus.UPHILL_THRESHOLD
         )
+        if focus == DESCENT and not hill_week:
+            hill = TrainingStimulus.DOWNHILL_SPECIFICITY
     elif phase is TrainingPhase.SPECIFIC:
         hill = (
             TrainingStimulus.UPHILL_STRENGTH_ENDURANCE
-            if hill_week
+            if (
+                often if focus == CLIMB else not often if focus == DESCENT else hill_week
+            )
             else TrainingStimulus.DOWNHILL_SPECIFICITY
         )
     else:
         return current
 
     if len(current) == 1:
-        return (hill if hill_week else running,)
+        return (hill if relief_week else running,)
     return (running, hill, *current[2:])
 
 
@@ -151,8 +187,14 @@ def apply_trail_rotation(
     slots: tuple[WeeklySessionIntentSlot, ...],
     race_name: str,
     light_week: bool,
+    focus: str | None = None,
+    single_hard: bool = False,
 ) -> TrailRotation:
-    """Remplace la qualité générique par une séance de côte adaptée."""
+    """Remplace la qualité générique par une séance de côte adaptée.
+
+    ``focus`` : priorité du bloc. ``single_hard`` : une seule séance dure sera
+    gardée dans la semaine (débutant).
+    """
 
     if light_week:
         return TrailRotation(slots=slots)
@@ -174,7 +216,14 @@ def apply_trail_rotation(
         phase=phase,
         current=current,
         hill_week=hill_week,
-        running=running_stimulus(phase, week_start),
+        running=running_stimulus(
+            phase,
+            week_start,
+            focus=focus,
+            alternating=single_hard or len(quality_indexes) == 1,
+        ),
+        focus=focus,
+        often=two_weeks_in_three(week_start),
     )
     updated = list(slots)
     changes: list[TrainingStimulus] = []
@@ -182,7 +231,7 @@ def apply_trail_rotation(
         quality_indexes, current, wanted, strict=True
     ):
         if after is not before:
-            updated[index] = _with_stimulus(slots[index], after)
+            updated[index] = with_stimulus(slots[index], after)
             changes.append(after)
 
     if not changes:
@@ -197,7 +246,16 @@ def apply_trail_rotation(
     )
 
 
-def _with_stimulus(
+# Séances en côte ou en descente.
+RELIEF_STIMULI = frozenset({
+    TrainingStimulus.UPHILL_STRENGTH,
+    TrainingStimulus.UPHILL_STRENGTH_ENDURANCE,
+    TrainingStimulus.UPHILL_THRESHOLD,
+    TrainingStimulus.DOWNHILL_SPECIFICITY,
+})
+
+
+def with_stimulus(
     slot: WeeklySessionIntentSlot,
     stimulus: TrainingStimulus,
 ) -> WeeklySessionIntentSlot:

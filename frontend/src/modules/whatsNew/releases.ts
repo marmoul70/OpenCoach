@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.162.0',
+    date: '2027-01-01',
+    title: 'Le coach travaille ton point faible',
+    items: [
+      'Page du coach → « Ta priorité » : ce qui te limite le plus pour ta prochaine course, d’après tes sorties. Les séances qui le travaillent reviennent plus souvent, sans séance dure en plus.',
+      'Après chaque semaine allégée, le bilan de ton bloc : ce qui progresse, ce qui stagne, et ce qui change ensuite.',
+    ],
+  },
+  {
     version: '1.161.0',
     date: '2027-01-01',
     title: 'Ton niveau et ta fatigue comptent vraiment',

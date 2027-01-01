@@ -127,6 +127,8 @@ class WeeklyPlanningContextBuilder:
     training_goal_provider: Callable[[UUID, date], str | None] | None = None
     # Semaine du bloc de l'objectif (marche-course, reprise progressive).
     training_goal_week_provider: Callable[[UUID, date], int | None] | None = None
+    # Priorité du bloc : point faible à travailler (services/training_focus.py).
+    training_focus_provider: Callable[[UUID, date], str | None] | None = None
 
     def build(
         self,
@@ -487,6 +489,14 @@ class WeeklyPlanningContextBuilder:
                     ),
                     maximum_hard_sessions=maximum_hard_sessions(
                         getattr(context.athlete.training, "experience", None)
+                    ),
+                    training_focus=(
+                        self.training_focus_provider(
+                            athlete_profile_id,
+                            planning_date - timedelta(days=planning_date.weekday()),
+                        )
+                        if self.training_focus_provider is not None
+                        else None
                     ),
                     athlete_age=age_on(
                         context.athlete.identity.birth_date, planning_date

@@ -15,6 +15,7 @@ from datetime import date, timedelta
 from opencoach.coaching.session_coach_note import DEMANDING_TYPES, STRENGTH_TYPES
 from opencoach.coaching.weekly_review import PHASE_LABELS
 from opencoach.models import TrainingSession
+from opencoach.planning.weekly.training_focus import FOCUS_LABELS, FOCUS_SESSION_TYPES
 from opencoach.training.session_execution.intensity import CEILING_SESSION_TYPES
 
 TRAIL_ELEVATION_PER_KM = 20
@@ -54,6 +55,8 @@ class PurposeInputs:
     # Dernière sortie longue avant celle-ci (pour comparer la durée).
     previous_long_minutes: int | None = None
     race: PurposeRace | None = None
+    # Priorité du bloc (weekly/training_focus.py).
+    focus: str | None = None
 
 
 def session_purpose(data: PurposeInputs) -> str | None:
@@ -81,6 +84,8 @@ def session_purpose(data: PurposeInputs) -> str | None:
     if role is None:
         return None
     role = role[0].upper() + role[1:]
+    if session.type in FOCUS_SESSION_TYPES.get(data.focus or "", ()):
+        role += f" Elle travaille aussi ta priorité du moment : {FOCUS_LABELS[data.focus]}."
     return f"{week}. {role}" if week else role
 
 

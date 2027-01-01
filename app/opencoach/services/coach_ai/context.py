@@ -24,6 +24,7 @@ from opencoach.database.repositories.sql_activity import SqlActivityRepository
 from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
 from opencoach.planning.athlete.level import LEVEL_LABELS, TOLERANCE_LABELS
 from opencoach.readiness import ReadinessService
+from opencoach.services.training_focus import load_focus_status
 from opencoach.services.coach_ai import page_data
 from opencoach.services.device_status import fitness_status, recovery_reading
 
@@ -241,6 +242,17 @@ def _race_line(race: Race) -> str:
     return f"{french_day(race.date)} · {race.name} · {race.race_type} · {' · '.join(figures)} · priorité {race.priority} · {race.status}"
 
 
+def _focus(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
+    status = load_focus_status(db, athlete_profile_id, today=today)
+    if status is None or status.key == "unknown":
+        return []
+    lines = [f"## Point faible pour {status.race_name}"]
+    if status.label is None:
+        return [*lines, "Rien ne ressort nettement : plan équilibré."]
+    lines.append(f"{status.label[0].upper()}{status.label[1:]}. {status.reason or ''} {status.effect or ''}".strip())
+    return lines
+
+
 def _races(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
     races = db.scalars(
         select(Race).where(Race.athlete_profile_id == athlete_profile_id).order_by(Race.date)
@@ -256,7 +268,7 @@ def _races(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
 
 
 _SECTIONS: tuple[Callable[[Session, UUID, date], list[str]], ...] = (
-    _profile, _coros, _readiness, _checkins, _sessions, _activities, _plan, _races,
+    _profile, _coros, _readiness, _checkins, _sessions, _activities, _plan, _focus, _races,
 )
 
 

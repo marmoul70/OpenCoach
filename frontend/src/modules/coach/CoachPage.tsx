@@ -14,6 +14,8 @@ import { WeeklyReviewCard } from './WeeklyReview/WeeklyReviewCard'
 import { PageContainer } from './CoachPage/parts'
 import { SignalsCard } from './CoachPage/SignalsCard'
 import { WeekCard } from './CoachPage/WeekCard'
+import { TrainingBlockCard } from './TrainingBlock/TrainingBlockCard'
+import { useTrainingBlock } from './TrainingBlock/trainingBlock'
 import { useCoachToday } from './useCoachToday'
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../../components/feedback/Skeletons'
 
@@ -26,6 +28,7 @@ export function CoachPage() {
   const { sessions } = useTrainingSessions()
   const { coach, loading, unavailable, error } = useCoachToday()
   const review = useWeeklyReview()
+  const block = useTrainingBlock()
 
   const header = (
     <header className="mb-4 lg:mb-5">
@@ -77,6 +80,7 @@ export function CoachPage() {
           <SignalsCard coach={coach} />
           <WeekCard coach={coach} sessions={sessions} />
         </div>
+        <TrainingBlockCard block={block} />
         {review && !review.showOnToday && <WeeklyReviewCard review={review} />}
         {!review && coach.weeklyDebrief && <LastWeekCard debrief={coach.weeklyDebrief} />}
       </div>

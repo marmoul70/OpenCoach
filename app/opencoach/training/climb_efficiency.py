@@ -149,8 +149,12 @@ def climb_efficiency(
     *,
     today: date,
     zone_tops: dict[str, int],
+    recent_days: int = RECENT_DAYS,
 ) -> ClimbEfficiency | None:
-    """Prévision et évolution, ou None sans assez de montées sur les 12 derniers mois."""
+    """Prévision et évolution, ou None sans assez de montées sur les 12 derniers mois.
+
+    ``recent_days`` : période comparée à tout ce qui précède (6 semaines par défaut).
+    """
 
     recent = [segment for segment in segments if today - timedelta(days=MODEL_DAYS) <= segment.day <= today]
     outings = {segment.day for segment in recent}
@@ -177,7 +181,7 @@ def climb_efficiency(
         if expected > 50:
             indices.setdefault(segment.day, []).append(segment.vertical_m_per_hour / expected)
     by_outing = {day: median(values) for day, values in indices.items()}
-    cut = today - timedelta(days=RECENT_DAYS)
+    cut = today - timedelta(days=recent_days)
     latest = [value for day, value in by_outing.items() if day > cut]
     before = [value for day, value in by_outing.items() if day <= cut]
 

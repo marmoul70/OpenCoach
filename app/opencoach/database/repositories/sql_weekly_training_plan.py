@@ -121,6 +121,9 @@ class SqlWeeklyTrainingPlanRepository(
                 plan.athlete_schedule_constrained
             )
 
+            if plan.training_focus is not None:
+                database_plan.training_focus = plan.training_focus
+
             database_plan.updated_at = now
 
             self.session.commit()
@@ -258,6 +261,7 @@ class SqlWeeklyTrainingPlanRepository(
             ),
             volume_decision=plan.volume_decision,
             volume_cap_minutes=plan.volume_cap_minutes,
+            training_focus=plan.training_focus,
             generated_at=plan.generated_at,
             updated_at=plan.updated_at,
         )

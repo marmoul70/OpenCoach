@@ -347,6 +347,7 @@ def _run_watchdog() -> None:
         send_expiry_reminders_safely,
     )
     from opencoach.services.documents import send_document_alerts_safely
+    from opencoach.services.newcomer_nudge import send_newcomer_nudges_safely
     from opencoach.services.pps import send_pps_alerts_safely
     from opencoach.services.monitoring import send_heartbeat_safely
     from opencoach.services.reminders import send_due_reminders_safely
@@ -367,6 +368,7 @@ def _run_watchdog() -> None:
         send_pps_alerts_safely(session)
         send_document_alerts_safely(session)
         send_due_reminders_safely(session)
+        send_newcomer_nudges_safely(session)
         notify_server_health_safely(session)
         update_endurance_safely(session)
         send_heartbeat_safely(session)

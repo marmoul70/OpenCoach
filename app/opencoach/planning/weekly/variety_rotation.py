@@ -109,8 +109,17 @@ def apply_sv1_rotation(
     phase: TrainingPhase,
     slots: tuple[WeeklySessionIntentSlot, ...],
     light_week: bool,
+    every_week: bool = False,
 ) -> VarietyResult:
-    if light_week or phase not in SV1_PHASES or not sv1_week(week_start):
+    """Une semaine sur deux, ou chaque semaine quand l'endurance est la priorité du bloc."""
+
+    wanted = (
+        # Jamais deux séances au seuil 1 dans la même semaine.
+        all(slot.intent.primary_stimulus is not TrainingStimulus.AEROBIC_ENDURANCE for slot in slots)
+        if every_week
+        else sv1_week(week_start)
+    )
+    if light_week or phase not in SV1_PHASES or not wanted:
         return VarietyResult(slots=slots)
 
     easy = [

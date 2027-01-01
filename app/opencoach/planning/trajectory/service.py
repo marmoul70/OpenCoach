@@ -24,7 +24,7 @@ from opencoach.planning.readiness.race_readiness import (
     RaceReadinessGoal,
 )
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from opencoach.planning.trajectory.coaching import (
@@ -120,6 +120,7 @@ from opencoach.planning.trajectory.week_variety import (  # noqa: F401
     _INTENSITY_WEEK_LONG_RUN_FACTOR,
     _alternate_specific_weeks,
     _add_strides,
+    _apply_running_focus,
     _apply_sv1_rotation,
     _BIG_LONG_RUN_MINUTES,
     _BIG_LONG_RUN_ELEVATION_M,
@@ -253,6 +254,8 @@ class CurrentWeekCoachingInput:
     # (planning/athlete/level.py).
     fatigue_tolerance: str | None = None
     maximum_hard_sessions: int | None = None
+    # Priorité du bloc : le point faible à travailler (weekly/training_focus.py).
+    training_focus: str | None = None
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -646,9 +649,15 @@ def build_current_week_coaching(
 
     coaching = _alternate_specific_weeks(coaching, input_data=input_data)
 
-    coaching = _limit_hard_sessions(coaching, maximum=input_data.maximum_hard_sessions)
+    coaching = _apply_running_focus(coaching, input_data=input_data)
 
-    coaching = _apply_sv1_rotation(coaching)
+    coaching = _limit_hard_sessions(
+        coaching,
+        maximum=input_data.maximum_hard_sessions,
+        focus=input_data.training_focus,
+    )
+
+    coaching = _apply_sv1_rotation(coaching, focus=input_data.training_focus)
 
     coaching = _add_strides(coaching)
 
@@ -677,6 +686,12 @@ def build_current_week_coaching(
     coaching = _apply_run_spike_cap(
         coaching, longest_recent=input_data.longest_run_30_days_minutes,
     )
+
+    if input_data.training_focus is not None:
+        coaching = replace(
+            coaching,
+            envelope=replace(coaching.envelope, training_focus=input_data.training_focus),
+        )
 
     return CurrentWeekCoachingResult(
         baseline=trajectory_result.baseline,

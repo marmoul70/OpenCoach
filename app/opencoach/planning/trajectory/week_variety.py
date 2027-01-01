@@ -18,6 +18,7 @@ from opencoach.planning.stimulus.training import (
 from opencoach.planning.stimulus.training import (
     stimulus_load_category as _stimulus_load_category,
 )
+from opencoach.planning.trajectory.coaching_phase_allocation import SHORT_RACE_MAX_KM
 from opencoach.planning.trajectory.multi_week import (
     TrajectoryWeekType as _TrajectoryWeekType,
 )
@@ -25,6 +26,17 @@ from opencoach.planning.weekly.race_week import (
     cap_long_run_slot,
 )
 from opencoach.planning.weekly.schedule_types import Weekday as _Weekday
+from opencoach.planning.weekly.trail_rotation import (
+    RELIEF_STIMULI,
+    is_trail_race,
+    with_stimulus,
+)
+from opencoach.planning.weekly.training_focus import (
+    ENDURANCE,
+    RELIEF_FOCUSES,
+    RUNNING_FOCUS,
+    two_weeks_in_three,
+)
 from opencoach.planning.weekly.training_envelope import (
     TrainingPhase as _TrainingPhase,
 )
@@ -124,8 +136,8 @@ def _add_strides(coaching):
     return _replace(coaching, envelope=_replace(envelope, session_slots=slots))
 
 
-def _apply_sv1_rotation(coaching):
-    """Une semaine sur deux, un footing devient une séance au seuil 1."""
+def _apply_sv1_rotation(coaching, *, focus: str | None = None):
+    """Une semaine sur deux (chaque semaine si l'endurance est la priorité), un footing passe au seuil 1."""
 
     envelope = coaching.envelope
     rotation = apply_sv1_rotation(
@@ -133,6 +145,7 @@ def _apply_sv1_rotation(coaching):
         phase=envelope.phase,
         slots=envelope.session_slots,
         light_week=envelope.week_type is not _TrajectoryWeekType.LOADING,
+        every_week=focus == ENDURANCE,
     )
     if rotation.slots == envelope.session_slots:
         return coaching
@@ -288,7 +301,47 @@ def _protect_long_run_eve(coaching, *, available_days):
     )
 
 
-def _limit_hard_sessions(coaching, *, maximum: int | None):
+def _apply_running_focus(coaching, *, input_data):
+    """Course sur route : la seule séance dure travaille la priorité deux semaines sur trois.
+
+    Avec deux séances dures, seuil et VMA sont déjà là chaque semaine. Les
+    dernières semaines d'un semi ou d'un marathon gardent l'allure du jour J.
+    """
+
+    wanted = RUNNING_FOCUS.get(input_data.training_focus or "")
+    envelope = coaching.envelope
+    upcoming = sorted(
+        (goal for goal in input_data.race_readiness_goals if goal.race_date >= envelope.week_start),
+        key=lambda goal: goal.race_date,
+    )
+    if (
+        wanted not in (_TrainingStimulus.THRESHOLD, _TrainingStimulus.VO2MAX)
+        or envelope.week_type is not _TrajectoryWeekType.LOADING
+        or not upcoming
+        or is_trail_race(distance_km=upcoming[0].distance_km, elevation_gain_m=upcoming[0].elevation_gain_m)
+        or not (
+            envelope.phase in {_TrainingPhase.BASE, _TrainingPhase.BUILD}
+            or (envelope.phase is _TrainingPhase.SPECIFIC and upcoming[0].distance_km <= SHORT_RACE_MAX_KM)
+        )
+        or not two_weeks_in_three(envelope.week_start)
+    ):
+        return coaching
+    hard = [
+        position
+        for position, slot in enumerate(envelope.session_slots)
+        if _stimulus_load_category(slot.intent.primary_stimulus) is _StimulusLoadCategory.QUALITY
+    ]
+    if len(hard) != 1:
+        return coaching
+    slots = list(envelope.session_slots)
+    current = slots[hard[0]].intent.primary_stimulus
+    if current is wanted or current not in (_TrainingStimulus.THRESHOLD, _TrainingStimulus.VO2MAX):
+        return coaching
+    slots[hard[0]] = with_stimulus(slots[hard[0]], wanted)
+    return _replace(coaching, envelope=_replace(envelope, session_slots=tuple(slots)))
+
+
+def _limit_hard_sessions(coaching, *, maximum: int | None, focus: str | None = None):
     """Débutant : une séance dure par semaine, les autres deviennent des footings.
 
     Une semaine sur deux garde la première, l'autre la seconde : en trail, le
@@ -304,6 +357,15 @@ def _limit_hard_sessions(coaching, *, maximum: int | None):
     if maximum is None or len(hard) <= maximum:
         return coaching
     turn = _continuous_week_number(envelope.week_start) % len(hard)
+    if focus in RELIEF_FOCUSES:
+        # Priorité au relief : la séance de côte ou de descente deux semaines sur trois.
+        relief = [
+            index for index, position in enumerate(hard)
+            if envelope.session_slots[position].intent.primary_stimulus in RELIEF_STIMULI
+        ]
+        running = [index for index in range(len(hard)) if index not in relief]
+        if relief and running:
+            turn = relief[0] if two_weeks_in_three(envelope.week_start) else running[0]
     kept = set((hard[turn:] + hard[:turn])[:maximum])
     return _replace(
         coaching,

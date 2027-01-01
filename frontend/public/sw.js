@@ -20,6 +20,7 @@ const OFFLINE_API_PREFIXES = [
   '/api/auth/session',
   '/api/profile',
   '/api/coach/today',
+  '/api/coach/training-block',
   '/api/coach/weekly-plan',
   '/api/coach/trajectory',
   '/api/coach/weeks/',

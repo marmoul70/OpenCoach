@@ -19,6 +19,7 @@ from opencoach.database.repositories.activity_dedup import deduplicate_activitie
 from opencoach.services.training_trends import RUNNING_SPORT_TYPES
 from opencoach.training.climb_efficiency import (
     MODEL_DAYS,
+    RECENT_DAYS,
     ClimbEfficiency,
     ClimbSegment,
     Trace,
@@ -53,6 +54,7 @@ def load_climb_efficiency(
     *,
     athlete_profile_id: UUID,
     today: date | None = None,
+    recent_days: int = RECENT_DAYS,
 ) -> ClimbEfficiency | None:
     today = today or datetime.now(timezone.utc).date()
     since = datetime.combine(today - timedelta(days=MODEL_DAYS), datetime.min.time())
@@ -111,4 +113,4 @@ def load_climb_efficiency(
     tops = _zone_tops(profile)
     if not tops:
         return None
-    return climb_efficiency(segments, today=today, zone_tops=tops)
+    return climb_efficiency(segments, today=today, zone_tops=tops, recent_days=recent_days)

@@ -105,6 +105,12 @@ class User(Base):
         nullable=True,
     )
 
+    # Coup de pouce « Il te manque une étape » : envoyé une seule fois.
+    setup_nudge_sent_on: Mapped[date | None] = mapped_column(
+        Date,
+        nullable=True,
+    )
+
     # Types de notifications coupés par l'athlète ({"monthly_summary": false}).
     notification_preferences: Mapped[dict | None] = mapped_column(
         JSON,

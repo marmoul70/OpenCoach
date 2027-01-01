@@ -2419,6 +2419,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/coach/training-block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Training Block
+         * @description Ce qui limite l'athlète pour sa prochaine course, et ce qu'a donné le dernier bloc.
+         */
+        get: operations["get_training_block_api_coach_training_block_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/coach/trajectory": {
         parameters: {
             query?: never;
@@ -6164,6 +6184,44 @@ export interface components {
              * @default false
              */
             preferred: boolean;
+        };
+        /** BlockItemResponse */
+        BlockItemResponse: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text: string;
+            /** Trend */
+            trend: string;
+        };
+        /** BlockReviewResponse */
+        BlockReviewResponse: {
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Headline */
+            headline: string;
+            /** Items */
+            items: components["schemas"]["BlockItemResponse"][];
+            /** Next Text */
+            next_text: string;
+            /** Next Title */
+            next_title: string;
+            /** Show On Today */
+            show_on_today: boolean;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Summary */
+            summary: string;
+            /** Weeks */
+            weeks: number;
         };
         /**
          * BodySide
@@ -10209,6 +10267,11 @@ export interface components {
             /** Training Load */
             training_load?: number | null;
         };
+        /** TrainingBlockResponse */
+        TrainingBlockResponse: {
+            focus: components["schemas"]["TrainingFocusResponse"] | null;
+            review: components["schemas"]["BlockReviewResponse"] | null;
+        };
         /** TrainingEquipmentProposalResponse */
         TrainingEquipmentProposalResponse: {
             /** Activity Category */
@@ -10235,6 +10298,29 @@ export interface components {
             model: string;
             /** Preferred */
             preferred: boolean;
+        };
+        /** TrainingFocusResponse */
+        TrainingFocusResponse: {
+            /**
+             * Applies From
+             * Format: date
+             */
+            applies_from: string;
+            /** Effect */
+            effect: string | null;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string | null;
+            /**
+             * Race Day
+             * Format: date
+             */
+            race_day: string;
+            /** Race Name */
+            race_name: string;
+            /** Reason */
+            reason: string | null;
         };
         /** TrainingSessionActivityUpdate */
         TrainingSessionActivityUpdate: {
@@ -15107,6 +15193,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CoachTodayResponse"];
+                };
+            };
+        };
+    };
+    get_training_block_api_coach_training_block_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainingBlockResponse"];
                 };
             };
         };

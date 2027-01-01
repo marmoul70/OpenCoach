@@ -137,6 +137,8 @@ def _apply_race_readiness(
                 readiness.race_week
                 or envelope.week_type is not _TrajectoryWeekType.LOADING
             ),
+            focus=input_data.training_focus,
+            single_hard=input_data.maximum_hard_sessions == 1,
         )
         slots = rotation.slots
         notes = notes + rotation.notes

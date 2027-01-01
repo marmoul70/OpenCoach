@@ -2415,6 +2415,92 @@
     "title": "BikeSchema",
     "type": "object"
    },
+   "BlockItemResponse": {
+    "properties": {
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     },
+     "trend": {
+      "title": "Trend",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "label",
+     "trend",
+     "text"
+    ],
+    "title": "BlockItemResponse",
+    "type": "object"
+   },
+   "BlockReviewResponse": {
+    "properties": {
+     "end": {
+      "format": "date",
+      "title": "End",
+      "type": "string"
+     },
+     "headline": {
+      "title": "Headline",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/BlockItemResponse"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_text": {
+      "title": "Next Text",
+      "type": "string"
+     },
+     "next_title": {
+      "title": "Next Title",
+      "type": "string"
+     },
+     "show_on_today": {
+      "title": "Show On Today",
+      "type": "boolean"
+     },
+     "start": {
+      "format": "date",
+      "title": "Start",
+      "type": "string"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     },
+     "weeks": {
+      "title": "Weeks",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "start",
+     "end",
+     "weeks",
+     "show_on_today",
+     "headline",
+     "summary",
+     "items",
+     "next_title",
+     "next_text"
+    ],
+    "title": "BlockReviewResponse",
+    "type": "object"
+   },
    "BodySide": {
     "description": "Latéralité d'une gêne ou douleur.",
     "enum": [
@@ -14332,6 +14418,36 @@
     "title": "TrainingAvailableActivityResponse",
     "type": "object"
    },
+   "TrainingBlockResponse": {
+    "properties": {
+     "focus": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TrainingFocusResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "review": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BlockReviewResponse"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "focus",
+     "review"
+    ],
+    "title": "TrainingBlockResponse",
+    "type": "object"
+   },
    "TrainingEquipmentProposalResponse": {
     "properties": {
      "activity_category": {
@@ -14414,6 +14530,72 @@
      "preferred"
     ],
     "title": "TrainingEquipmentShoeResponse",
+    "type": "object"
+   },
+   "TrainingFocusResponse": {
+    "properties": {
+     "applies_from": {
+      "format": "date",
+      "title": "Applies From",
+      "type": "string"
+     },
+     "effect": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effect"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "race_day": {
+      "format": "date",
+      "title": "Race Day",
+      "type": "string"
+     },
+     "race_name": {
+      "title": "Race Name",
+      "type": "string"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "required": [
+     "key",
+     "label",
+     "reason",
+     "effect",
+     "race_name",
+     "race_day",
+     "applies_from"
+    ],
+    "title": "TrainingFocusResponse",
     "type": "object"
    },
    "TrainingSessionActivityUpdate": {
@@ -21880,6 +22062,28 @@
      }
     },
     "summary": "Get Today Coach Decision",
+    "tags": [
+     "coach"
+    ]
+   }
+  },
+  "/api/coach/training-block": {
+   "get": {
+    "description": "Ce qui limite l'athlète pour sa prochaine course, et ce qu'a donné le dernier bloc.",
+    "operationId": "get_training_block_api_coach_training_block_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrainingBlockResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Training Block",
     "tags": [
      "coach"
     ]

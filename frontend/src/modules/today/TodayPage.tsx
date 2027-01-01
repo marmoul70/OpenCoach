@@ -69,6 +69,8 @@ import { BestSlotCard } from '../widgets/BestSlotCard'
 import { greetingTitle } from './greeting'
 import { ShoeWearCard } from '../widgets/ShoeWearCard'
 import { useWeeklyReview } from '../coach/WeeklyReview/useWeeklyReview'
+import { BlockReviewTeaser } from '../coach/TrainingBlock/TrainingBlockCard'
+import { useTrainingBlock } from '../coach/TrainingBlock/trainingBlock'
 import { WeeklyReviewTeaser } from '../coach/WeeklyReview/WeeklyReviewCard'
 import { StartChecklist } from './StartChecklist'
 import { WhatsNewCard } from '../whatsNew/WhatsNewCard'
@@ -115,6 +117,8 @@ export function TodayPage({
 
   // Bilan de la semaine : du dimanche soir au mercredi.
   const weeklyReview = useWeeklyReview()
+  // Fin d'un bloc : son bilan, les mêmes jours.
+  const trainingBlock = useTrainingBlock()
 
   const {
     sessions,
@@ -232,6 +236,7 @@ export function TodayPage({
           {weeklyReview?.showOnToday && (
             <WeeklyReviewTeaser review={weeklyReview} onOpen={onOpenCoach} />
           )}
+          <BlockReviewTeaser block={trainingBlock} />
 
           <CoachWord
             coach={coach ?? null}

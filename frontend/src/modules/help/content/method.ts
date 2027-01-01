@@ -60,6 +60,15 @@ export const METHOD_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Ton point faible',
+        steps: [
+          'Pour ta prochaine course (à partir de trois semaines avant), le coach compare quatre choses : tes montées (face au coût théorique de la pente, Minetti 2002), tes descentes, ta tenue en fin de sortie longue et ton allure au seuil par rapport à ta VMA. Celle qui te coûte le plus de temps devient ta priorité.',
+          'Il ne regarde que ce qui compte pour cette course : les pentes pour un trail, la tenue pour une course de 2 h ou plus, la VMA jusqu’au semi. Sans mesure fiable, il ne dit rien ; si rien ne ressort, le plan reste équilibré.',
+          'La priorité change la nature des séances, jamais leur nombre ni la charge : celle qui la travaille revient plus souvent, les autres qualités restent entretenues, et un trail garde toujours du travail en courant.',
+          'Elle est choisie au début d’un bloc et gardée jusqu’à la semaine allégée (six semaines au plus). À la fin, le bilan compare tes mesures à celles d’avant, puis la priorité est revue.',
+        ],
+      },
+      {
         title: 'Sans course prévue',
         steps: [
           'Le programme tourne autour de ton volume habituel, en cycles de quatre semaines (modérée, plus chargée, modérée, allégée), sans pic ni affûtage.',

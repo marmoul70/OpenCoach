@@ -16,6 +16,7 @@ from uuid import UUID
 
 from opencoach.services.training_goal import goal_for_planning, goal_week_for_planning
 from opencoach.services.course_terrain import load_course_terrain
+from opencoach.services.training_focus import focus_for_planning
 from opencoach.services.effort_history import race_minutes_estimator
 from opencoach.services.session_preferences import (
     load_variant_preferences,
@@ -269,6 +270,9 @@ def get_weekly_planning_context_builder(
         ),
         training_goal_week_provider=lambda athlete_profile_id, week_start: (
             goal_week_for_planning(db, athlete_profile_id, week_start)
+        ),
+        training_focus_provider=lambda athlete_profile_id, week_start: (
+            focus_for_planning(db, athlete_profile_id, week_start)
         ),
         race_minutes_provider=lambda athlete_profile_id, planning_date: (
             race_minutes_estimator(

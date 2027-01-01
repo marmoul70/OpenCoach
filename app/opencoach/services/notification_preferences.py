@@ -27,6 +27,7 @@ NOTIFICATION_KINDS: tuple[NotificationKind, ...] = (
     NotificationKind("checkin_noon", "Ressenti oublié à midi", "À midi, si le ressenti du jour n'est pas encore renseigné."),
     NotificationKind("weekly_program", "Programme de la semaine", "Débrief et nouveau programme, le dimanche soir."),
     NotificationKind("monthly_summary", "Bilan du mois", "Kilomètres, D+ et courses du mois écoulé, le 1er."),
+    NotificationKind("getting_started", "Bien démarrer", "Un seul message, si une étape manque encore deux jours après ton inscription."),
     NotificationKind("feedback_replies", "Réponses à tes messages", "Quand l'administrateur répond à un problème ou une idée que tu as envoyé."),
     NotificationKind("reminders", "Mes rappels", "Les rappels que tu as programmés, au jour et à l'heure choisis."),
     NotificationKind("pps", "PPS", "Un mois et une semaine avant la fin de ton Pass Prévention Santé, et si une course tombe après."),
@@ -51,6 +52,7 @@ _KEYS = {kind.key for kind in NOTIFICATION_KINDS}
 EMAIL_FALLBACK_KEY = "email_fallback"
 EMAIL_KINDS = frozenset({
     "tomorrow_session", "weekly_program", "feedback_replies", "reminders", "pps", "documents", "race_eve",
+    "getting_started",
 })
 _ADMIN_KEYS = {kind.key for kind in NOTIFICATION_KINDS if kind.admin_only}
 

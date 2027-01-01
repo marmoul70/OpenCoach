@@ -71,6 +71,7 @@ def load_session_purpose(
                 phase=plan.phase if plan else None,
                 phase_week=plan.phase_week_index if plan else None,
                 week_type=plan.week_type if plan else None,
+                focus=plan.training_focus if plan else None,
                 previous_long_minutes=previous_long,
                 race=(
                     PurposeRace(race.name, race.date, race.distance_km, race.elevation_gain_m)

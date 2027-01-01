@@ -2576,6 +2576,16 @@ bash ./scripts/maintenance/shellcheck.sh
    `GET /api/profile/level-suggestion`, `POST .../apply`, carte `profile/LevelSuggestionCard.tsx` sur Aujourd'hui et le profil) : niveau d'après volume, régularité et
    séances dures tenues, tolérance d'après ressenti, VFC et FC de repos des semaines de charge ; jamais pendant la découverte ni un arrêt, refus respecté 8 semaines sur l'appareil.
    Saisons de référence `trail-42km-debutant-prudent` et `trail-42km-endurci`.
+313. ✅ Point faible, bilan de bloc et coup de pouce aux nouveaux (version 1.162.0, demande de l'athlète). **Point faible** : `coaching/weak_point.py` (règles pures, note 1 =
+   « coûte vraiment du temps ») pour la prochaine course à 21–200 jours, hors course d'entraînement : montée (facteurs de `climb_profile` / coût de Minetti, +5 %), descente (aussi
+   lente qu'à plat), endurance longue (dérive 8 %, ou 2e moitié 10 % plus lente via `pace_fade`, course ≥ 2 h), seuil / VMA (VMA **testée** depuis moins de 16 semaines seulement).
+   Sans mesure : `unknown` ; rien ne ressort : `balanced` ; **ces deux valeurs laissent le plan strictement inchangé**. Priorité choisie à la création de la 1re semaine du bloc et gardée
+   (`weekly_training_plans.training_focus`, migration `b9d1f3a5c7e4`, `services/training_focus.py`, `training_focus_provider`) ; une semaine déjà créée ne change jamais. Effet
+   (`weekly/training_focus.py`) : la **nature** des séances, jamais leur nombre ni la charge : cycle en courant une fois sur deux (`focused_cycle`), relief deux semaines sur trois
+   (`two_weeks_in_three`), seuil 1 plus souvent pour l'endurance, `_apply_running_focus` sur route. **Bilan de bloc** : `coaching/block_review.py` (bloc = jusqu'à la semaine allégée,
+   6 semaines au plus, jugé dès 3 semaines et 60 % de séances faites), calculé à la lecture, `GET /api/coach/training-block`, `coach/TrainingBlock/` (carte « Ta priorité » du
+   Coach, rappel de trois jours sur Aujourd'hui) ; repris par « Pourquoi cette séance » et CoachIA. **Nouveaux** : `services/newcomer_nudge.py` (type `getting_started`, secours
+   e-mail, 10 h–19 h) : **un seul message** entre 2 et 14 jours après l'inscription, qui nomme la première étape manquante (profil, montre, programme) ; `users.setup_nudge_sent_on`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

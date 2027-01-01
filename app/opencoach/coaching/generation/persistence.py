@@ -130,6 +130,7 @@ class WeeklyTrainingPersistenceService:
                 athlete_schedule_constrained=(
                     envelope.athlete_schedule_constrained
                 ),
+                training_focus=getattr(envelope, "training_focus", None),
             )
         )
 

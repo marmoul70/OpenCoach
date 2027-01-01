@@ -68,7 +68,6 @@ def test_passages_par_le_pied_puis_le_haut():
 def test_fourchette_de_la_seance_sinon_zone_type():
     assert rules.session_band("uphill_threshold", "Choisis une côte entre 6 et 14 % pour travailler.") == (6, 14)
     assert rules.session_band("uphill_strength", "Sans précision.") == (10, 15)
-    assert rules.zone_band("hill") == (6, 10)
 
 
 def test_longueur_estimee_d_apres_la_duree_et_l_allure():

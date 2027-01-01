@@ -9,6 +9,7 @@ from opencoach.training import (
     TrainingStats,
     TrainingStatsService,
 )
+from opencoach.training.period_reads import over_period
 
 from opencoach.planning.history.training import (
     TrainingHistorySnapshot,
@@ -41,37 +42,51 @@ class TrainingHistorySnapshotService:
     ) -> TrainingHistorySnapshot:
         """Construit les fenêtres précédant la date de référence."""
 
+        # Six fenêtres emboîtées : une seule lecture des 84 jours.
+        stats_service = over_period(
+            self.training_stats_service,
+            athlete_profile_id,
+            reference_date - timedelta(days=84),
+            reference_date - timedelta(days=1),
+        )
+
         last_7_days = self._calculate_window(
+            stats_service,
             athlete_profile_id=athlete_profile_id,
             reference_date=reference_date,
             days=7,
         )
 
         last_14_days = self._calculate_window(
+            stats_service,
             athlete_profile_id=athlete_profile_id,
             reference_date=reference_date,
             days=14,
         )
 
         last_21_days = self._calculate_window(
+            stats_service,
             athlete_profile_id=athlete_profile_id,
             reference_date=reference_date,
             days=21,
         )
 
         last_28_days = self._calculate_window(
+            stats_service,
             athlete_profile_id=athlete_profile_id,
             reference_date=reference_date,
             days=28,
         )
 
         last_42_days = self._calculate_window(
+            stats_service,
             athlete_profile_id=athlete_profile_id,
             reference_date=reference_date,
             days=42,
         )
 
         last_84_days = self._calculate_window(
+            stats_service,
             athlete_profile_id=athlete_profile_id,
             reference_date=reference_date,
             days=84,
@@ -123,8 +138,9 @@ class TrainingHistorySnapshotService:
             ),
         )
 
+    @staticmethod
     def _calculate_window(
-        self,
+        stats_service: TrainingStatsService,
         *,
         athlete_profile_id: UUID,
         reference_date: date,
@@ -142,7 +158,7 @@ class TrainingHistorySnapshotService:
             - timedelta(days=1)
         )
 
-        return self.training_stats_service.calculate(
+        return stats_service.calculate(
             athlete_profile_id,
             start_date,
             end_date,

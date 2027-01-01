@@ -26,11 +26,6 @@ from .integration import IntegrationConnection
 from .training_session import TrainingSession
 from .race import Race
 
-from .daily_context import (
-    DailyContext,
-    IllnessStatus,
-    TreatmentImpact,
-)
 from .athlete_constraint import (
     AthleteConstraint,
     ConstraintType,
@@ -43,7 +38,6 @@ from .physiological_measurement import (
     PhysiologicalMetric,
 )
 __all__ = [
-    "DailyContext",
     "IllnessStatus",
     "TreatmentImpact",
     "WeeklyTrainingPlan",

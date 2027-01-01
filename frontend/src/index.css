@@ -161,7 +161,6 @@ body {
   }
 }
 
-
 .auth-create-input {
   min-width: 0;
   flex: 1;
@@ -175,18 +174,11 @@ body {
   color: white;
 }
 
-
 /* OpenCoach Pulse — primitives de structure partagées entre les pages. */
 .oc-app-shell {
   min-height: 100dvh;
   color: var(--oc-text);
   background: var(--oc-page);
-}
-
-.oc-page-content {
-  width: min(100% - 1.5rem, 70rem);
-  margin-inline: auto;
-  padding-block: 1.25rem 2rem;
 }
 
 /* Cadre d'une page : mêmes marges et même largeur partout, pour que rien ne bouge
@@ -256,14 +248,6 @@ body {
   }
 }
 
-.oc-type-section-title {
-  color: var(--oc-text);
-  font-size: var(--oc-type-section-title);
-  font-weight: 650;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-}
-
 .oc-type-card-title {
   color: var(--oc-text);
   font-size: var(--oc-type-card-title);
@@ -283,31 +267,10 @@ body {
   line-height: 1.45;
 }
 
-.oc-type-label {
-  color: var(--oc-muted);
-  font-size: var(--oc-type-label);
-  font-weight: 650;
-  line-height: 1.4;
-}
-
 .oc-type-caption {
   color: var(--oc-muted);
   font-size: var(--oc-type-caption);
   line-height: 1.4;
-}
-
-.oc-section {
-  border: 1px solid var(--oc-border);
-  border-radius: var(--oc-radius-card);
-  background: var(--oc-surface);
-  box-shadow: var(--oc-shadow-card);
-}
-
-@media (min-width: 640px) {
-  .oc-page-content {
-    width: min(100% - 2.5rem, 70rem);
-    padding-block: 1.5rem 2.5rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -583,18 +546,6 @@ body {
   .oc-step-pop {
     animation: oc-step-pop 300ms cubic-bezier(0.2, 0, 0, 1) both;
   }
-}
-
-/* Champ de recherche qui s'ouvre depuis la loupe, à droite du titre. */
-@keyframes oc-search-open {
-  from { opacity: 0; clip-path: inset(0 0 0 60% round 999px); }
-  to { opacity: 1; clip-path: inset(-4px round 999px); }
-}
-
-.oc-search-open { animation: oc-search-open 180ms ease-out; }
-
-@media (prefers-reduced-motion: reduce) {
-  .oc-search-open { animation: none; }
 }
 
 /* ------------------------------------------------------------------

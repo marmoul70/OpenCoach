@@ -56,7 +56,6 @@ from opencoach.races import (
 )
 from opencoach.schemas.race import (
     RaceActivityCandidateResponse,
-    RaceActivityUpdate,
     RaceActualResultResponse,
     RaceCreate,
     RaceFuelProductResponse,
@@ -783,65 +782,6 @@ def _fuel_detail(nutrition) -> dict:
         "drink_minutes": list(nutrition.drink_minutes),
         "spare_kind": nutrition.spare_kind,
     }
-
-
-@router.patch(
-    "/{race_id}/activity",
-    response_model=RaceResponse,
-)
-def update_race_activity(
-    race_id: UUID,
-    payload: RaceActivityUpdate,
-    athlete_profile_id: UUID = Depends(
-        get_current_athlete_profile_id,
-    ),
-    repository: SqlRaceRepository = Depends(
-        get_race_repository,
-    ),
-    activity_repository: SqlActivityRepository = Depends(
-        get_activity_repository,
-    ),
-) -> RaceResponse:
-    """Associe ou désassocie une activité à une course."""
-
-    try:
-        race = repository.link_activity(
-            athlete_profile_id,
-            race_id,
-            payload.activity_id,
-        )
-
-    except RaceRepositoryError as exc:
-        message = str(
-            exc
-        )
-
-        if message in {
-            "Course introuvable.",
-            "Activité introuvable.",
-        }:
-            raise HTTPException(
-                status_code=404,
-                detail=message,
-            ) from exc
-
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "Impossible d'associer "
-                "l'activité à la course."
-            ),
-        ) from exc
-
-    return build_race_response(
-        race,
-        athlete_profile_id=(
-            athlete_profile_id
-        ),
-        activity_repository=(
-            activity_repository
-        ),
-    )
 
 
 @router.get(

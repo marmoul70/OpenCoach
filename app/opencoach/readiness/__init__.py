@@ -22,9 +22,6 @@ from .service import (
     ReadinessServiceError,
     readiness_assessment_to_dict,
 )
-from .context import (
-    apply_daily_context,
-)
 
 __all__ = [
     "DailyReadiness",
@@ -41,5 +38,4 @@ __all__ = [
     "calculate_daily_readiness",
     "calculate_readiness_baseline",
     "compare_with_baseline",
-    "apply_daily_context",
 ]

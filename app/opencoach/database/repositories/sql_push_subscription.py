@@ -290,36 +290,6 @@ class SqlPushSubscriptionRepository:
                 "le badge Push."
             ) from exc
 
-    def reset_badge_for_user(
-        self,
-        endpoint: str,
-        user_id: UUID,
-    ) -> None:
-        try:
-            subscription = self.get_by_endpoint_for_user(
-                endpoint,
-                user_id,
-            )
-
-            if subscription is None:
-                return
-
-            subscription.badge_count = 0
-
-            self.session.commit()
-            self.session.refresh(
-                subscription
-            )
-
-        except SQLAlchemyError as exc:
-            self.session.rollback()
-
-            raise PushSubscriptionRepositoryError(
-                "Impossible de remettre "
-                "le badge Push à zéro."
-            ) from exc
-
-
     def update_preferences(
         self,
         *,

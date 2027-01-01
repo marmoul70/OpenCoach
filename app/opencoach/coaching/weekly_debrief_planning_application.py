@@ -88,7 +88,6 @@ class WeeklyPlanningGenerator(Protocol):
         athlete_profile_id: UUID,
         planning_input: object,
         physiological_reference_date=None,
-        sport_disciplines=(),
         weekly_adaptation=None,
         reconcile_from_date=None,
         additional_context=(),
@@ -320,7 +319,6 @@ class WeeklyDebriefPlanningApplicationService:
         closed_week_start: date,
         planning_input: object,
         physiological_reference_date=None,
-        sport_disciplines=(),
         reconcile_from_date=None,
         additional_context=(),
     ) -> WeeklyPlanningApplicationResult:
@@ -384,9 +382,6 @@ class WeeklyDebriefPlanningApplicationService:
                 physiological_reference_date=(
                     physiological_reference_date
                 ),
-                sport_disciplines=(
-                    sport_disciplines
-                ),
                 weekly_adaptation=decision,
                 reconcile_from_date=(
                     reconcile_from_date
@@ -430,7 +425,6 @@ class WeeklyDebriefPlanningApplicationService:
         closed_week_start: date,
         planning_input: object,
         physiological_reference_date=None,
-        sport_disciplines=(),
         reconcile_from_date=None,
         weekly_adaptation=None,
         additional_context=(),
@@ -453,7 +447,6 @@ class WeeklyDebriefPlanningApplicationService:
             athlete_profile_id=athlete_profile_id,
             planning_input=planning_input,
             physiological_reference_date=physiological_reference_date,
-            sport_disciplines=sport_disciplines,
             weekly_adaptation=weekly_adaptation,
             reconcile_from_date=reconcile_from_date,
             additional_context=additional_context,

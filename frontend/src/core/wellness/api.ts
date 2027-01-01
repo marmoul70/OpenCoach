@@ -127,15 +127,6 @@ export interface RecoveryTimeSeriesMetric {
   source_categories: string[]
 }
 
-export interface RecoverySubjective {
-  date: string
-  fatigue: number
-  pain: number
-  illness_status: string
-  treatment_impact: string
-  motivation: number
-}
-
 export interface RecoveryAssessment {
   date: string
   provider: string
@@ -144,7 +135,6 @@ export interface RecoveryAssessment {
   data_status: 'fresh' | 'stale' | 'unavailable' | string
   windows: RecoveryWindow[]
   time_series: RecoveryTimeSeriesMetric[]
-  subjective: RecoverySubjective | null
 }
 
 export async function fetchRecoveryAssessment(): Promise<RecoveryAssessment> {

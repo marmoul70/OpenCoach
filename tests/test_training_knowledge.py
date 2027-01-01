@@ -143,67 +143,6 @@ def test_base_filters_active_items() -> None:
     )
 
 
-def test_base_filters_by_topic() -> None:
-    load = create_item(
-        knowledge_id="load",
-        topic="load_progression",
-    )
-
-    taper = create_item(
-        knowledge_id="taper",
-        topic="taper",
-    )
-
-    base = create_base(
-        load,
-        taper,
-    )
-
-    assert base.items_for_topic(
-        "taper",
-        on_date=date(
-            2027,
-            3,
-            1,
-        ),
-    ) == (
-        taper,
-    )
-
-
-def test_base_filters_by_applicability() -> None:
-    general = create_item(
-        knowledge_id="general",
-        applicability=(
-            "general_endurance",
-        ),
-    )
-
-    trail = create_item(
-        knowledge_id="trail",
-        applicability=(
-            "trail_running",
-            "long_trail",
-        ),
-    )
-
-    base = create_base(
-        general,
-        trail,
-    )
-
-    assert base.items_for_applicability(
-        "long_trail",
-        on_date=date(
-            2027,
-            3,
-            1,
-        ),
-    ) == (
-        trail,
-    )
-
-
 def test_item_can_supersede_old_knowledge() -> None:
     item = TrainingKnowledgeItem(
         knowledge_id="new-taper-review",

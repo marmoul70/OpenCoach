@@ -76,14 +76,6 @@ interface CoachTodayApiResponse {
       statuses: string[]
       source_categories: string[]
     }>
-    subjective: {
-      date: string
-      fatigue: number
-      pain: number
-      illness_status: string
-      treatment_impact: string
-      motivation: number
-    } | null
   }
 
   readiness: {
@@ -411,16 +403,6 @@ Promise<CoachToday> {
         statuses: metric.statuses,
         sourceCategories: metric.source_categories,
       })),
-      subjective: data.recovery.subjective
-        ? {
-            date: data.recovery.subjective.date,
-            fatigue: data.recovery.subjective.fatigue,
-            pain: data.recovery.subjective.pain,
-            illnessStatus: data.recovery.subjective.illness_status,
-            treatmentImpact: data.recovery.subjective.treatment_impact,
-            motivation: data.recovery.subjective.motivation,
-          }
-        : null,
     },
 
     readiness: {

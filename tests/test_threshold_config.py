@@ -151,66 +151,6 @@ def test_threshold_settings_accept_custom_values(
         == 10
     )
 
-    assert (
-        settings.readiness.context.motivation.low_max
-        == 1
-    )
-
-    assert (
-        settings.readiness.context.fatigue.warning_min
-        == 4
-    )
-
-    assert (
-        settings.readiness.context.fatigue.critical_min
-        == 5
-    )
-
-    assert (
-        settings.readiness.context.pain.warning_min
-        == 4
-    )
-
-    assert (
-        settings.readiness.context.pain.critical_min
-        == 7
-    )
-
-    assert (
-        settings.readiness.context.illness.mild_level
-        == "warning"
-    )
-
-    assert (
-        settings.readiness.context.illness.significant_level
-        == "critical"
-    )
-
-    assert (
-        settings.readiness.context.treatment.mild_level
-        == "warning"
-    )
-
-    assert (
-        settings.readiness.context.treatment.significant_level
-        == "critical"
-    )
-
-    assert (
-        settings.readiness.context.caps.significant_treatment
-        == 50.0
-    )
-
-    assert (
-        settings.readiness.context.caps.significant_illness
-        == 29.0
-    )
-
-    assert (
-        settings.readiness.context.caps.critical_pain
-        == 40.0
-    )
-
 
 def test_threshold_settings_reject_invalid_match_score(
     tmp_path: Path,

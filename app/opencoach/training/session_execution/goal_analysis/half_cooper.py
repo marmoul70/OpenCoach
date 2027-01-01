@@ -23,8 +23,6 @@ from .models import (
 
 HALF_COOPER_TARGET_SECONDS = 360.0
 
-HALF_COOPER_DURATION_OK_SECONDS = 10.0
-HALF_COOPER_DURATION_ATTENTION_SECONDS = 30.0
 
 
 @dataclass(frozen=True, slots=True)

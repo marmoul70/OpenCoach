@@ -5,7 +5,7 @@ import { RaceSheet } from './RaceSheet'
 import type { Race } from '../types'
 
 const race = {
-  id: 'race-1', name: 'Trail test', location: 'Volvic', date: '2027-02-06', type: 'trail',
+  id: 'race-1', name: 'Trail test', location: 'Montclair', date: '2027-02-06', type: 'trail',
   priority: 'primary', distanceKm: 12, elevationGainM: 500, targetTimeMinutes: 90, status: 'planned',
   startTime: '07:30',
 } as unknown as Race

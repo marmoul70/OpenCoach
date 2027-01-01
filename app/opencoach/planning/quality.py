@@ -1,14 +1,6 @@
 from dataclasses import dataclass
-from typing import Literal
 
 from .context import PlanningContext
-
-
-PlanningCapability = Literal[
-    "general_planning",
-    "race_planning",
-    "daily_adaptation",
-]
 
 
 @dataclass(frozen=True)

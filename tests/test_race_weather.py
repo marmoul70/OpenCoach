@@ -75,7 +75,7 @@ def test_heat_factor_thresholds():
 
 
 def test_geocode_first_result():
-    assert geocode("Volvic", fetch=lambda url, params: {"results": [{"latitude": 45.87, "longitude": 3.04}]}) == (45.87, 3.04)
+    assert geocode("Montclair", fetch=lambda url, params: {"results": [{"latitude": 45.87, "longitude": 3.04}]}) == (45.87, 3.04)
     assert geocode("Nulle part", fetch=lambda url, params: {}) is None
     assert geocode("  ", fetch=lambda url, params: {"results": []}) is None
 
@@ -129,7 +129,7 @@ def test_race_day_heat_majore_l_eau_du_parcours(monkeypatch):
     monkeypatch.setattr(module, "race_forecast", lambda **kwargs: {"temperature_max_c": 26.0, "humidity_percent": 40})
     today = date(2027, 6, 1)
     point = CoursePoint(latitude=45.9, longitude=3.05, elevation_m=500.0, distance_m=0.0)
-    race = Race(id=None, date=today + timedelta(days=5), name="Trail", location="Volvic",
+    race = Race(id=None, date=today + timedelta(days=5), name="Trail", location="Montclair",
                 race_type="trail", priority="primary", distance_km=20)
 
     assert race_day_heat(race, [point], duration_minutes=150, usual_fluids_per_hour_ml=500, today=today) == (650, 26.0)

@@ -20,7 +20,6 @@ class WeeklyPlanningPreparedContext(
     """Résultat minimal attendu du builder de contexte hebdomadaire."""
 
     planning_input: object
-    sport_disciplines: tuple
 
 
 class WeeklyPlanningContextBuilderProtocol(
@@ -74,9 +73,6 @@ class DefaultWeeklyDebriefPlanningContextResolver:
             planning_input=prepared.planning_input,
             physiological_reference_date=(
                 next_week_start
-            ),
-            sport_disciplines=(
-                prepared.sport_disciplines
             ),
             reconcile_from_date=(
                 next_week_start

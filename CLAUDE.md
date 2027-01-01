@@ -2529,6 +2529,16 @@ bash ./scripts/maintenance/shellcheck.sh
    (`topOf`, plus court pour un exercice au sol ; l'ancien champ `tall` est retiré), tapis au sol (`needsMat`), flèches qui s'allongent. Séance guidée : dessin dans sa carte,
    chrono en anneau (`GuidedStrength/TimerRing.tsx`, orange les trois dernières secondes, gris en pause), transition compacte où l'exercice suivant est visible sans défiler.
    **Un nouvel exercice ne demande toujours que ses poses** ; toute pose se vérifie à l'œil.
+308. ✅ Ménage du code (version 1.158.1, demande de l'athlète : « code mort ou mal optimisé », rien de visible). **Retiré (≈ 13 000 lignes avec les tests)** :
+   ancien système de tests physiologiques (`physiology/testing/`, routes `/api/coach/physiological-tests`, débranché au point 300 ; la table
+   `physiological_test_proposals` et son modèle restent, sans migration ; le type de séance `physiological_test` sert toujours aux tests de terrain),
+   `sport_disciplines` transmis partout pour lui seul (le champ du profil reste), contexte du jour `daily_contexts` (remplacé par le Ressenti, table vide
+   gardée), routes jamais appelées par l'écran (`/api/coach/constraints`, `/api/daily-context/today`, `/api/coach/weeks/{lundi}/generate`,
+   `strength/options`, `products/kinds`, `profile/reset`, `unread-count`, `badge/reset`, `PATCH /api/races/{id}/activity`), méthodes seulement testées,
+   33 jetons et 8 classes CSS. **Lectures groupées** : `training/period_reads.py` (`over_period(service, athlète, début, fin)` : même service branché sur
+   une seule lecture des sorties et des séances) pour la charge récente, l'historique, la semaine et le cycle ; `list_between` des ressentis.
+   **Un calcul répété jour par jour ou semaine par semaine passe par `over_period`**, jamais par une lecture par jour. Contrôlé : réponses des
+   142 routes de lecture identiques avant et après sur copie de base, saisons de référence inchangées.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

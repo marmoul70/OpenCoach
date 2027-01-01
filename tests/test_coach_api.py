@@ -278,7 +278,6 @@ def create_assessment() -> CoachDecisionAssessment:
         ),
         baseline=baseline,
         comparison=comparison,
-        context=None,
         readiness=readiness,
         source_date=TODAY,
         data_age_days=0,
@@ -312,7 +311,6 @@ def create_stale_assessment() -> CoachDecisionAssessment:
         current=assessment.readiness.current,
         baseline=assessment.readiness.baseline,
         comparison=assessment.readiness.comparison,
-        context=assessment.readiness.context,
         readiness=assessment.readiness.readiness,
         source_date=(
             TODAY
@@ -547,7 +545,6 @@ def test_coach_api_returns_today_decision() -> None:
         window["days"]
         for window in payload["recovery"]["windows"]
     ] == [7, 14, 30]
-    assert payload["recovery"]["subjective"] is None
 
     assert payload["session_decisions"][0]["decision"]["action"] == "caution"
     assert payload["recent_load"] is None

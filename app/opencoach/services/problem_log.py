@@ -37,7 +37,6 @@ MAX_DETAIL = 8000
 MAX_QUEUE = 200
 FLUSH_TIMEOUT = 10.0
 
-SOURCES = ("server", "task", "browser")
 LEVELS = ("error", "warning", "refused")
 
 # Mis à False par la suite de tests : elle n'écrit jamais dans la vraie base.

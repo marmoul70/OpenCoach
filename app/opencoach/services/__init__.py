@@ -13,9 +13,6 @@ from .integration_connection import (
     IntegrationConnectionServiceError,
     IntegrationCredentials,
 )
-from .physiological_measurement import (
-    PhysiologicalMeasurementService,
-)
 
 __all__ = [
     "PushConfigurationError",
@@ -33,7 +30,6 @@ __all__ = [
     "IntegrationConnectionService",
     "IntegrationConnectionServiceError",
     "IntegrationCredentials",
-    "PhysiologicalMeasurementService",
 ]
 
 from .push_notification import (

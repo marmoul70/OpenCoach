@@ -35,46 +35,6 @@ class WeeklyAvailability:
             None,
         )
 
-    def training_days(
-        self,
-    ) -> tuple[DayAvailability, ...]:
-        """Retourne tous les jours où un entraînement est possible."""
-
-        return tuple(
-            day
-            for day in self.days
-            if day.training_allowed
-        )
-
-    def preferred_training_days(
-        self,
-    ) -> tuple[DayAvailability, ...]:
-        """Retourne les jours préférés actuellement utilisables."""
-
-        return tuple(
-            day
-            for day in self.days
-            if (
-                day.training_allowed
-                and day.preferred
-            )
-        )
-
-    def alternative_training_days(
-        self,
-    ) -> tuple[DayAvailability, ...]:
-        """Retourne les jours possibles hors préférences habituelles."""
-
-        return tuple(
-            day
-            for day in self.days
-            if (
-                day.training_allowed
-                and not day.preferred
-            )
-        )
-
-
 def build_weekly_availability(
     *,
     athlete: AthleteProfile,

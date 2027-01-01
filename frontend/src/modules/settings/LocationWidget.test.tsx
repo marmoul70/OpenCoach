@@ -15,18 +15,18 @@ describe('LocationWidget', () => {
   })
 
   it('enregistre la ville choisie avec ses coordonnées, sans saisie manuelle', async () => {
-    searchCities.mockResolvedValue([{ name: 'Volvic', region: 'Auvergne-Rhône-Alpes, France', latitude: 45.87, longitude: 3.04 }])
+    searchCities.mockResolvedValue([{ name: 'Montclair', region: 'Auvergne-Rhône-Alpes, France', latitude: 45.87, longitude: 3.04 }])
     updateAthleteProfile.mockResolvedValue({})
     render(<LocationWidget location={{ name: 'Lyoffans', latitude: 47.6, longitude: 6.6 }} />)
 
     expect(screen.getByText('Lyoffans')).toBeTruthy()
     expect(screen.queryByLabelText(/latitude/i)).toBeNull()
-    fireEvent.change(screen.getByLabelText('Rechercher une ville'), { target: { value: 'Volvic' } })
-    fireEvent.click(await screen.findByRole('button', { name: /Volvic/ }))
+    fireEvent.change(screen.getByLabelText('Rechercher une ville'), { target: { value: 'Montclair' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Montclair/ }))
 
     await waitFor(() => expect(updateAthleteProfile).toHaveBeenCalled())
     const next = updateAthleteProfile.mock.calls[0][0]({ firstName: 'X', location: {} })
-    expect(next.location).toEqual({ name: 'Volvic', latitude: 45.87, longitude: 3.04 })
-    expect(await screen.findByText('Volvic enregistrée.')).toBeTruthy()
+    expect(next.location).toEqual({ name: 'Montclair', latitude: 45.87, longitude: 3.04 })
+    expect(await screen.findByText('Montclair enregistrée.')).toBeTruthy()
   })
 })

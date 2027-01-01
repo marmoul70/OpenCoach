@@ -199,15 +199,6 @@ class SessionIntent:
             *self.secondary_stimuli,
         )
 
-    def covers(
-        self,
-        stimulus: TrainingStimulus,
-    ) -> bool:
-        """Indique si l'intention couvre un stimulus."""
-
-        return stimulus in self.stimuli
-
-
 def build_session_intent(
     *,
     primary: TrainingStimulusRequirement,

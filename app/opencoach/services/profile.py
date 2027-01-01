@@ -19,6 +19,3 @@ class ProfileService:
     ) -> AthleteProfile:
         self.repository.save_profile(profile)
         return profile
-
-    def reset_profile(self) -> AthleteProfile:
-        return self.repository.reset_profile()

@@ -22,17 +22,8 @@ from opencoach.services.session_preferences import (
     planned_work_seconds,
 )
 from opencoach.services.return_to_training import load_engine_snapshot
-from opencoach.database.repositories.sql_physiological_test_proposal import (
-    SqlPhysiologicalTestProposalRepository,
-)
 
-from opencoach.physiology.testing import (
-    ApplyPhysiologicalTestDecisionService,
-)
 
-from opencoach.physiology.testing.automatic_proposal import (
-    AutomaticPhysiologicalTestProposalService,
-)
 
 from fastapi import Depends
 from sqlalchemy.orm import Session
@@ -411,38 +402,9 @@ def get_generate_and_persist_training_week_service(
     )
 
 
-def get_automatic_physiological_test_proposal_service(
-    db: Session = Depends(
-        get_db
-    ),
-) -> AutomaticPhysiologicalTestProposalService:
-    """Construit la proposition automatique de test physiologique."""
-
-    return AutomaticPhysiologicalTestProposalService(
-        measurement_repository=(
-            SqlPhysiologicalMeasurementRepository(
-                db
-            )
-        ),
-        proposal_repository=(
-            SqlPhysiologicalTestProposalRepository(
-                db
-            )
-        ),
-        training_session_repository=(
-            SqlTrainingSessionRepository(
-                db
-            )
-        ),
-    )
-
-
 def get_generate_planned_training_week_service(
     generation_service: GenerateAndPersistTrainingWeekService = Depends(
         get_generate_and_persist_training_week_service
-    ),
-    physiological_test_service: AutomaticPhysiologicalTestProposalService = Depends(
-        get_automatic_physiological_test_proposal_service
     ),
     db: Session = Depends(
         get_db
@@ -457,14 +419,10 @@ def get_generate_planned_training_week_service(
         SqlWeeklyDebriefRepository,
     )
 
-    # L'ancien système de propositions de test (carte « Test physiologique ») est débranché :
-    # les tests sont proposés par coaching/field_test_suggestion.py (carte « Ton test »).
-    del physiological_test_service
     return GeneratePlannedTrainingWeekService(
         generation_service=(
             generation_service
         ),
-        physiological_test_service=None,
         adaptation_reader=partial(
             stored_weekly_adaptation,
             SqlWeeklyDebriefRepository(db),
@@ -539,10 +497,8 @@ def build_weekly_planning_services_for_user(
         generation_service=athlete_generation_service,
         persistence_service=persistence_service,
     )
-    physiological_test_service = get_automatic_physiological_test_proposal_service(db)
     planned_generation_service = get_generate_planned_training_week_service(
         generation_service=generation_and_persistence,
-        physiological_test_service=physiological_test_service,
         db=db,
     )
     return context_builder, planned_generation_service
@@ -708,37 +664,6 @@ def get_coach_weekly_assessment_service(
     )
 
 
-# ---------------------------------------------------------------------------
-# Coach — tests physiologiques
-# ---------------------------------------------------------------------------
-
-
-def get_physiological_test_proposal_repository(
-    db: Session = Depends(
-        get_db
-    ),
-) -> SqlPhysiologicalTestProposalRepository:
-    """Construit le repository SQL des propositions de tests."""
-
-    return SqlPhysiologicalTestProposalRepository(
-        db
-    )
-
-
-def get_physiological_test_application_service(
-    training_session_repository: SqlTrainingSessionRepository = Depends(
-        get_training_session_repository
-    ),
-) -> ApplyPhysiologicalTestDecisionService:
-    """Construit l'application d'une décision de test."""
-
-    return ApplyPhysiologicalTestDecisionService(
-        training_session_repository=(
-            training_session_repository
-        ),
-    )
-
-
 def build_weekly_debrief_application_service(
     db: Session,
     planning_context_factory=None,
@@ -817,12 +742,6 @@ def build_weekly_debrief_application_service(
             repository=(
                 training_session_repository
             ),
-        )
-    )
-
-    physiological_test_service = (
-        get_automatic_physiological_test_proposal_service(
-            db=db,
         )
     )
 
@@ -933,9 +852,6 @@ def build_weekly_debrief_application_service(
                 get_generate_planned_training_week_service(
                     generation_service=(
                         generation_and_persistence_service
-                    ),
-                    physiological_test_service=(
-                        physiological_test_service
                     ),
                     db=db,
                 )

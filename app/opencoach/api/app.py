@@ -42,7 +42,6 @@ from opencoach.api.activities import router as activities_router
 from opencoach.api.wellness import router as wellness_router
 from opencoach.api.training_sessions import router as training_sessions_router
 from opencoach.api.readiness import router as readiness_router
-from opencoach.api.daily_context import router as daily_context_router
 from opencoach.api.coach import router as coach_router
 from opencoach.api.training_stats import router as training_stats_router
 from opencoach.api.races import router as races_router
@@ -79,8 +78,6 @@ from opencoach.api.problem_middleware import (
 )
 from opencoach.api.rate_limit_middleware import RateLimitMiddleware
 from opencoach.api.problems import router as problems_router
-from opencoach.api.coaching.generation import router as coach_generation_router
-from opencoach.api.coaching.constraints import router as coach_constraints_router
 from opencoach.api.coaching.volume import router as coach_volume_router
 from opencoach.api.coaching.guided_routines import router as coach_guided_routines_router
 from opencoach.api.coaching.mobility import router as coach_mobility_router
@@ -89,9 +86,6 @@ from opencoach.api.coaching.weekly_review import router as coach_weekly_review_r
 from opencoach.api.coaching.outlook import router as coach_outlook_router
 from opencoach.api.coaching.programme import router as coach_programme_router
 from opencoach.api.coaching.daily_checkin import router as coach_daily_checkin_router
-from opencoach.api.coaching.physiological_tests import (
-    router as coach_physiological_tests_router,
-)
 from opencoach.services.problem_log import install_log_handler
 
 
@@ -141,7 +135,6 @@ def create_app() -> FastAPI:
     app.include_router(coros_router)
     app.include_router(activities_router)
     app.include_router(wellness_router)
-    app.include_router(daily_context_router)
     app.include_router(training_sessions_router)
     app.include_router(races_router)
     app.include_router(race_courses_router)
@@ -174,8 +167,6 @@ def create_app() -> FastAPI:
     app.include_router(training_stats_router)
     app.include_router(readiness_router)
     app.include_router(coach_router)
-    app.include_router(coach_generation_router)
-    app.include_router(coach_constraints_router)
     app.include_router(coach_volume_router)
     app.include_router(coach_progress_router)
     app.include_router(coach_weekly_review_router)
@@ -184,7 +175,6 @@ def create_app() -> FastAPI:
     app.include_router(coach_outlook_router)
     app.include_router(coach_programme_router)
     app.include_router(coach_daily_checkin_router)
-    app.include_router(coach_physiological_tests_router)
     app.include_router(session_route_router)
     app.include_router(session_shoe_router)
     app.include_router(session_gear_router)

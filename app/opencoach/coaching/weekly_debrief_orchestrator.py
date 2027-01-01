@@ -62,7 +62,6 @@ class WeeklyDebriefProfileContext:
 
     physiological_reference_date: date | None = None
 
-    sport_disciplines: tuple = ()
 
     reconcile_from_date: date | None = None
 
@@ -259,9 +258,6 @@ class WeeklyDebriefOrchestrator:
                     physiological_reference_date=(
                         context.physiological_reference_date
                     ),
-                    sport_disciplines=(
-                        context.sport_disciplines
-                    ),
                     reconcile_from_date=(
                         context.reconcile_from_date
                     ),
@@ -319,7 +315,6 @@ class WeeklyDebriefOrchestrator:
                 physiological_reference_date=(
                     context.physiological_reference_date
                 ),
-                sport_disciplines=context.sport_disciplines,
                 reconcile_from_date=context.reconcile_from_date,
                 weekly_adaptation=context.restart_adaptation,
                 additional_context=context.additional_context,

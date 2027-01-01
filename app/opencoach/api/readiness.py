@@ -8,8 +8,6 @@ from opencoach.authentication.dependencies import (
     get_current_athlete_profile_id,
 )
 from opencoach.database.repositories import (
-    DailyContextRepositoryError,
-    SqlDailyContextRepository,
     SqlWellnessRepository,
     WellnessRepositoryError,
 )
@@ -45,17 +43,8 @@ def get_readiness_service(
         db
     )
 
-    daily_context_repository = (
-        SqlDailyContextRepository(
-            db
-        )
-    )
-
     return ReadinessService(
         wellness_repository,
-        daily_context_repository=(
-            daily_context_repository
-        ),
         daily_checkin_repository=SqlDailyCheckInRepository(db),
         coros_recovery_provider=lambda athlete_profile_id, day: recovery_reading(
             db,
@@ -89,10 +78,7 @@ def get_today_readiness(
             detail=str(exc),
         ) from exc
 
-    except (
-        WellnessRepositoryError,
-        DailyContextRepositoryError,
-    ) as exc:
+    except WellnessRepositoryError as exc:
         raise HTTPException(
             status_code=503,
             detail=(

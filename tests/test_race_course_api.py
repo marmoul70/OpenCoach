@@ -42,7 +42,7 @@ def _setup():
                 athlete_profile_id=profile.id,
                 date=date.today() + timedelta(days=60),
                 name="Trail test",
-                location="Volvic",
+                location="Montclair",
                 race_type="trail",
                 priority="primary",
                 distance_km=12,

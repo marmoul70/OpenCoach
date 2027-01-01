@@ -19,6 +19,7 @@ from .load_estimation import (
     estimate_prescribed_load,
 )
 from .load_scale import resolve_load_scale
+from .period_reads import over_period
 from .weekly_load_projection import (
     WeeklyLoadProjection,
 )
@@ -81,8 +82,14 @@ class WeeklyLoadProjectionService:
             )
         )
 
+        daily_load_service = over_period(
+            self.daily_training_load_service,
+            athlete_profile_id,
+            week_start,
+            as_of_date,
+        )
         actual_load_to_date = sum(
-            self.daily_training_load_service
+            daily_load_service
             .calculate(
                 athlete_profile_id,
                 current_date,

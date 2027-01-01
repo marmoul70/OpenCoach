@@ -34,7 +34,7 @@ describe('RaceForm', () => {
     const { container } = render(<RaceForm open onClose={onClose} />)
 
     fill(container)
-    fireEvent.change(screen.getByLabelText('Lieu'), { target: { value: 'Volvic' } })
+    fireEvent.change(screen.getByLabelText('Lieu'), { target: { value: 'Montclair' } })
     fireEvent.change(screen.getByLabelText('Distance'), { target: { value: '21,1' } })
     fireEvent.change(screen.getByLabelText('Objectif de temps, heures'), { target: { value: '2' } })
     fireEvent.change(screen.getByLabelText('Objectif de temps, minutes'), { target: { value: '15' } })

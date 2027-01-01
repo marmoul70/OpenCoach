@@ -48,7 +48,6 @@ from opencoach.api.coaching.dependencies import (
 )
 from opencoach.database.repositories import (
     ActivityRepositoryError,
-    DailyContextRepositoryError,
     SqlWellnessRepository,
     TrainingSessionRepositoryError,
     WellnessRepositoryError,
@@ -504,7 +503,6 @@ def get_today_coach_decision(
             wellness_days=list(recovery_aggregation.days),
             target_date=reference_date,
             provider="opencoach",
-            subjective_context=assessment.readiness.context,
         )
         recovery_payload = recovery_assessment_to_dict(recovery_assessment)
         recovery_payload["data_store"] = "OpenCoach"
@@ -533,7 +531,6 @@ def get_today_coach_decision(
         ActivityRepositoryError,
         TrainingSessionRepositoryError,
         WellnessRepositoryError,
-        DailyContextRepositoryError,
     ) as exc:
         raise HTTPException(
             status_code=503,

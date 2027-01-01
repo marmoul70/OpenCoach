@@ -147,7 +147,7 @@ def simulate(spec: SeasonSpec, monkeypatch) -> str:
         prepared = builder.build(athlete_profile_id=profile.id, planning_date=monday, trajectory_start_date=monday)
         result = generator.execute(
             athlete_profile_id=profile.id, planning_input=prepared.planning_input, physiological_reference_date=monday,
-            sport_disciplines=prepared.sport_disciplines, reconcile_from_date=monday, additional_context=("simulation",),
+            reconcile_from_date=monday, additional_context=("simulation",),
         )
         week = result.generation.generated_week
         sunday = monday + _dt.timedelta(days=6)

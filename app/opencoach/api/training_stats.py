@@ -203,13 +203,13 @@ def get_feeling_load(
         activity_repository=SqlActivityRepository(db),
         training_session_repository=SqlTrainingSessionRepository(db),
     )
-    checkins = SqlDailyCheckInRepository(db)
     today = date.today()
+    checkins = SqlDailyCheckInRepository(db).list_between(athlete_profile_id, today - timedelta(days=days - 1), today)
     daily_loads = loads.calculate_range(athlete_profile_id, today - timedelta(days=days - 1), today)
     series: list[FeelingLoadDay] = []
     for daily in daily_loads:
         day = daily.date
-        checkin = checkins.get_for_date(athlete_profile_id, day)
+        checkin = checkins.get(day)
         series.append(
             FeelingLoadDay(
                 day=day,

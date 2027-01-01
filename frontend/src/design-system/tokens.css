@@ -11,11 +11,8 @@
   color-scheme: light;
 
   /* Marque : cobalt */
-  --oc-brand-50: #eef3ff;
-  --oc-brand-100: #dce6ff;
   --oc-brand-500: #2e5bff;
   --oc-brand-600: #1f47e6;
-  --oc-brand-700: #1a39b8;
 
   /* États */
   /* « Réussi » suit le cobalt : plus de vert dans l'interface (Allure). */
@@ -25,8 +22,6 @@
   --oc-warning-soft: #fff8eb;
   --oc-danger: #c62828;
   --oc-danger-soft: #fdeeee;
-  --oc-info: #1f47e6;
-  --oc-info-soft: #eef3ff;
 
   /* Zones d'intensité : mêmes couleurs sur la carte, les courbes et le plan */
   --oc-zone-1: #3fae6a; /* vert : choix de l'athlète, exception à la règle « aucun vert » */
@@ -68,41 +63,15 @@
   /* Typographie : Geist, servie par l'application */
   --oc-font-sans: "Geist Variable", Geist, ui-sans-serif, system-ui, -apple-system,
     BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --oc-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --oc-text-xs: 0.8125rem;
-  --oc-text-sm: 0.875rem;
-  --oc-text-base: 1rem;
-  --oc-text-lg: 1.125rem;
-  --oc-text-xl: 1.25rem;
-  --oc-text-2xl: 1.5rem;
   /* Hiérarchie : page / section / carte / texte / détails. Rien sous 13 px. */
-  --oc-type-page-title: clamp(1.75rem, 2.6vw, 2.25rem);
-  --oc-type-section-title: 1.25rem;
   --oc-type-card-title: 1.0625rem;
   --oc-type-body: 0.9375rem;
   --oc-type-secondary: 0.8125rem;
-  --oc-type-label: 0.8125rem;
   --oc-type-caption: 0.8125rem;
-  --oc-leading-tight: 1.2;
-  --oc-leading-normal: 1.5;
-
-  /* Espacements (base 4 px) */
-  --oc-space-1: 0.25rem;
-  --oc-space-2: 0.5rem;
-  --oc-space-3: 0.75rem;
-  --oc-space-4: 1rem;
-  --oc-space-5: 1.25rem;
-  --oc-space-6: 1.5rem;
-  --oc-space-8: 2rem;
-  --oc-space-10: 2.5rem;
-  --oc-space-12: 3rem;
 
   /* Formes et mouvement : trois arrondis seulement */
   --oc-radius-control: 0.5rem;
   --oc-radius-card: 0.875rem;
-  --oc-radius-panel: 0.875rem;
-  --oc-transition-fast: 160ms ease;
-  --oc-transition-standard: 220ms ease;
 
   /* Surfaces claires : fond de page gris très léger pour que les cartes
      blanches s'en détachent, filets assez marqués pour délimiter chaque
@@ -159,10 +128,6 @@
   --oc-chart-grid: rgba(91, 100, 108, 0.16);
   --oc-chart-axis: #6f7881;
   --oc-chart-series-1: #2e5bff;
-  --oc-chart-series-2: #3c8dde;
-  --oc-chart-series-3: #f2b33d;
-  --oc-chart-series-4: #7c5cff;
-  --oc-chart-series-5: #e5383b;
 }
 
 :root[data-theme="light"],
@@ -196,12 +161,8 @@
   --oc-figure-hot-light: #ffd2b3;
   --oc-figure-mat: #27335c;
   --oc-figure-band: #f26b6b;
-
-  --oc-brand-50: rgba(91, 131, 255, 0.12);
-  --oc-brand-100: rgba(91, 131, 255, 0.2);
   --oc-brand-500: #5b83ff;
   --oc-brand-600: #7b9bff;
-  --oc-brand-700: #9db4ff;
 
   --oc-page: #0c0e10;
   --oc-nav-bg: #151a26;
@@ -226,33 +187,11 @@
   --oc-warning-soft: rgba(245, 185, 74, 0.12);
   --oc-danger: #f26b6b;
   --oc-danger-soft: rgba(242, 107, 107, 0.12);
-  --oc-info: #7b9bff;
-  --oc-info-soft: rgba(91, 131, 255, 0.12);
   --oc-chart-grid: rgba(154, 164, 173, 0.16);
   --oc-chart-axis: #8a949d;
   --oc-chart-series-1: #5b83ff;
-  --oc-chart-series-2: #5aa6ea;
-  --oc-chart-series-3: #f5b94a;
-  --oc-chart-series-4: #a08bff;
-  --oc-chart-series-5: #f26b6b;
   --oc-shadow-card: none;
   --oc-shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.45);
-}
-
-/* Carte « séance du jour » : surface encre, identique dans les deux thèmes. */
-.oc-today-focus-card {
-  color: #f3f5f7 !important;
-  background: #111518 !important;
-  border-color: #262c31 !important;
-  box-shadow: none !important;
-}
-
-.oc-today-focus-card .oc-today-focus-title {
-  color: #f3f5f7 !important;
-}
-
-.oc-today-focus-card .oc-today-focus-muted {
-  color: #a3adb5 !important;
 }
 
 /* Alias class for components migrated to the shared surface contract. */
@@ -268,14 +207,6 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --oc-transition-fast: 0ms;
-    --oc-transition-standard: 0ms;
-  }
-}
-
-
 /* Side panels use the same semantic surface without inheriting card geometry. */
 .oc-panel-surface {
   color: var(--oc-text);
@@ -288,7 +219,6 @@
   background: var(--oc-surface);
   border-bottom: 1px solid var(--oc-border);
 }
-
 
 /* Toast notifications share the semantic surface and status tokens. */
 /* Messages de l'application : carte nuit, plus claire que la page en sombre. */

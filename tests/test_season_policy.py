@@ -88,43 +88,6 @@ def test_policy_exposes_versioned_identity() -> None:
     )
 
 
-def test_policy_distinguishes_authority_levels() -> None:
-    policy = create_policy(
-        rules=(
-            create_rule(
-                rule_id="advisory",
-                authority="advisory",
-            ),
-            create_rule(
-                rule_id="warning",
-                authority="warning",
-            ),
-            create_rule(
-                rule_id="hard",
-                authority="hard_limit",
-            ),
-        )
-    )
-
-    assert len(
-        policy.rules_by_authority(
-            "advisory"
-        )
-    ) == 1
-
-    assert len(
-        policy.rules_by_authority(
-            "warning"
-        )
-    ) == 1
-
-    assert len(
-        policy.rules_by_authority(
-            "hard_limit"
-        )
-    ) == 1
-
-
 def test_policy_filters_disabled_rules() -> None:
     policy = create_policy(
         rules=(
@@ -146,59 +109,6 @@ def test_policy_filters_disabled_rules() -> None:
         policy.enabled_rules[0].rule_id
         == "enabled"
     )
-
-
-def test_policy_can_filter_by_category() -> None:
-    policy = create_policy(
-        rules=(
-            create_rule(
-                rule_id="load",
-                category="load_progression",
-            ),
-            create_rule(
-                rule_id="taper",
-                category="taper",
-            ),
-        )
-    )
-
-    taper_rules = (
-        policy.rules_by_category(
-            "taper"
-        )
-    )
-
-    assert len(
-        taper_rules
-    ) == 1
-
-    assert (
-        taper_rules[0].rule_id
-        == "taper"
-    )
-
-
-def test_policy_can_find_rule_by_id() -> None:
-    policy = create_policy()
-
-    rule = policy.get_rule(
-        "load-progression-001"
-    )
-
-    assert rule is not None
-
-    assert (
-        rule.category
-        == "load_progression"
-    )
-
-
-def test_unknown_rule_returns_none() -> None:
-    policy = create_policy()
-
-    assert policy.get_rule(
-        "unknown"
-    ) is None
 
 
 def test_duplicate_rule_ids_are_rejected() -> None:

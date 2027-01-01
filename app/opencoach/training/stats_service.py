@@ -13,7 +13,8 @@ from opencoach.models import (
 from .load_estimation import (
     estimate_session_load,
 )
-from .load_scale import athlete_load_scale
+from .load_scale import CORRECTION_WINDOW_DAYS, athlete_load_scale
+from .period_reads import PeriodActivities, PeriodSessions
 from .stats import TrainingStats
 
 
@@ -34,6 +35,21 @@ class TrainingStatsService:
             training_session_repository
         )
         self.reference_date_provider = reference_date_provider
+
+    def over_period(
+        self,
+        athlete_profile_id: UUID,
+        start: date,
+        end: date,
+    ) -> "TrainingStatsService":
+        """Même service, sorties et séances de la période lues une seule fois."""
+
+        first = start - timedelta(days=CORRECTION_WINDOW_DAYS)
+        return TrainingStatsService(
+            PeriodActivities(self.activity_repository, athlete_profile_id, first, end),
+            PeriodSessions(self.training_session_repository, athlete_profile_id, first, end),
+            reference_date_provider=self.reference_date_provider,
+        )
 
     def calculate(
         self,
@@ -194,52 +210,6 @@ class TrainingStatsService:
             measured_load_data_count=measured_load_data_count,
             estimated_load_data_count=estimated_load_data_count,
         )
-
-    def compare_adjacent_periods(
-        self,
-        athlete_profile_id: UUID,
-        *,
-        reference_date: date | None = None,
-        current_days: int,
-        comparison_days: int,
-    ) -> dict:
-        """Compare deux périodes successives de statistiques d'entraînement.
-
-        Les fenêtres sont ancrées sur la veille de reference_date afin de ne
-        comparer que des journées entièrement écoulées. La couverture et les
-        écarts restent ceux du modèle TrainingStats.
-        """
-        reference_date = reference_date or self.reference_date_provider()
-        if not 1 <= current_days <= 180:
-            raise ValueError("La période récente doit être comprise entre 1 et 180 jours.")
-        if not 1 <= comparison_days <= 180:
-            raise ValueError("La période de comparaison doit être comprise entre 1 et 180 jours.")
-
-        current_end = reference_date - timedelta(days=1)
-        current_start = current_end - timedelta(days=current_days - 1)
-        comparison_end = current_start - timedelta(days=1)
-        comparison_start = comparison_end - timedelta(days=comparison_days - 1)
-
-        current = self.calculate(athlete_profile_id, current_start, current_end)
-        comparison = self.calculate(athlete_profile_id, comparison_start, comparison_end)
-        comparison_result = current.compare_to(comparison)
-
-        return {
-            "current_period": {
-                "start_date": current.start_date.isoformat(),
-                "end_date": current.end_date.isoformat(),
-                "nb_days": current_days,
-                "sessions": current.sessions_count,
-            },
-            "comparison_period": {
-                "start_date": comparison.start_date.isoformat(),
-                "end_date": comparison.end_date.isoformat(),
-                "nb_days": comparison_days,
-                "sessions": comparison.sessions_count,
-            },
-            "metrics": comparison_result["metrics"],
-            "warnings": comparison_result["warnings"],
-        }
 
     def calculate_days(
         self,

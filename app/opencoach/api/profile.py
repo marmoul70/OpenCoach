@@ -249,16 +249,6 @@ def update_profile(
         _raise_profile_storage_unavailable(exc)
 
 
-@router.post("/reset")
-def reset_profile(
-    service: ProfileService = Depends(get_profile_service),
-) -> AthleteProfile:
-    try:
-        return service.reset_profile()
-    except ProfileRepositoryError as exc:
-        _raise_profile_storage_unavailable(exc)
-
-
 _THRESHOLD_WINDOW_DAYS = 90
 
 

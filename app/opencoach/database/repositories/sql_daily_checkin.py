@@ -138,6 +138,29 @@ class SqlDailyCheckInRepository(
                 "Impossible de charger le check-in."
             ) from exc
 
+    def list_between(
+        self,
+        athlete_profile_id: UUID,
+        start_date: date,
+        end_date: date,
+    ) -> dict[date, AthleteDailyCheckIn]:
+        try:
+            rows = self.session.scalars(
+                select(DailyCheckInModel).where(
+                    DailyCheckInModel.athlete_profile_id == athlete_profile_id,
+                    DailyCheckInModel.date >= start_date,
+                    DailyCheckInModel.date <= end_date,
+                )
+            )
+            return {row.date: self._to_domain(row) for row in rows}
+
+        except SQLAlchemyError as exc:
+            self.session.rollback()
+
+            raise DailyCheckInRepositoryError(
+                "Impossible de charger les check-ins."
+            ) from exc
+
     @staticmethod
     def _to_domain(
         database_checkin: DailyCheckInModel,

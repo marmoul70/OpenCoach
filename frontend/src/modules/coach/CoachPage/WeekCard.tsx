@@ -50,14 +50,14 @@ export function WeekCard({ coach, sessions }: { coach: CoachToday, sessions: Tra
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
         <span className="text-[28px] font-extrabold tabular-nums tracking-[-0.04em] text-[var(--oc-text)]">{totals.doneSessions} sur {totals.sessions}</span>
         <span className="text-[14px] text-[var(--oc-muted)]">
-          séances faites{left > 0 ? ` · ${left} à venir` : ''}{totals.extraSessions > 0 ? ` · + ${totals.extraSessions} en plus` : ''}
+          séances faites{left > 0 ? ` · ${left} à venir` : ''}
         </span>
       </p>
       <ul className="mt-3 flex">
         {loads.map((day, index) => <Day key={day.date} day={day} letter={LETTERS[index]} />)}
       </ul>
       <div className="mt-3.5"><WeekProgressBar totals={totals} /></div>
-      <div className="mt-2"><WeekTotalsLine totals={{ ...totals, extraSessions: 0 }} status={null} spread /></div>
+      <div className="mt-2"><WeekTotalsLine totals={totals} status={null} spread /></div>
       {coach.weeklyAssessment.instruction && (
         <p className="mt-3 rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2.5 text-[14px] leading-[1.5] text-[var(--oc-text)]">{coach.weeklyAssessment.instruction}</p>
       )}

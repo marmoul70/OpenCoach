@@ -22,6 +22,7 @@ import { ExerciseSheet } from './ExerciseSheet'
 import { EquipmentPanel } from './EquipmentPanel'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
 import { ErrorText } from '../../../components/ui/ErrorText'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const SELECT = 'h-12 w-full appearance-none rounded-[12px] border border-[var(--oc-border)] bg-[var(--oc-surface)] pl-3 pr-9 text-[16px] font-semibold text-[var(--oc-text)] focus:border-[var(--oc-accent)] focus:outline-none lg:text-[15px]'
 
@@ -29,9 +30,9 @@ export function ExerciseCatalogView({ preferences, onPreference }: {
   preferences: SessionPreferences
   onPreference: (name: string, next: SessionPreference | null) => void
 }) {
-  const [catalog, setCatalog] = useState<ExerciseCatalog | null>(null)
+  const [catalog, setCatalog] = useRemembered<ExerciseCatalog | null>('exercise-catalog', null)
   const [error, setError] = useState<string | null>(null)
-  const [owned, setOwned] = useState<string[]>([])
+  const [owned, setOwned] = useRemembered<string[]>('strength-equipment', [])
   const [filter, setFilter] = useState<ExerciseFilter>(EMPTY_FILTER)
   const [opened, setOpened] = useState<string | null>(() => new URLSearchParams(window.location.search).get('exercise'))
   const [editing, setEditing] = useState(false)
@@ -45,7 +46,7 @@ export function ExerciseCatalogView({ preferences, onPreference }: {
       .then(result => { if (active) setOwned(result) })
       .catch(() => { /* matériel inconnu : tout reste consultable */ })
     return () => { active = false }
-  }, [])
+  }, [setCatalog, setOwned])
 
   const byName = useMemo(() => new Map((catalog?.exercises ?? []).map(item => [item.name, item])), [catalog])
   const shown = useMemo(

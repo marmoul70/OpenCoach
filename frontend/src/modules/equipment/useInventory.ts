@@ -3,7 +3,7 @@
  * montres) et autre matériel, réunis dans un seul inventaire.
  */
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 
 import { createBudgetEntry, type EntryFields } from '../../core/budget/budgetStore'
 import {
@@ -20,6 +20,7 @@ import type { AthleteEquipment } from '../../core/profile/types'
 import { createEquipmentId } from './equipmentId'
 import { buildInventory, type InventoryRow, type ItemType } from './inventory'
 import { loadPayload } from './strengthLoad'
+import { useRemembered } from '../../core/cache/remembered'
 
 /** Saisie du formulaire, commune aux quatre types. */
 export interface ItemDraft {
@@ -73,8 +74,8 @@ function profileFields(draft: ItemDraft) {
 
 export function useInventory() {
   const profile = useAthleteProfile()
-  const [gear, setGear] = useState<GearItem[] | null>(null)
-  const [categories, setCategories] = useState<GearCategory[]>([])
+  const [gear, setGear] = useRemembered<GearItem[] | null>('gear', null)
+  const [categories, setCategories] = useRemembered<GearCategory[]>('gear-categories', [])
 
   useEffect(() => {
     let active = true
@@ -86,7 +87,7 @@ export function useInventory() {
       })
       .catch(() => { if (active) setGear([]) })
     return () => { active = false }
-  }, [])
+  }, [setGear, setCategories])
 
   const rows = useMemo(() => buildInventory(profile.equipment, gear ?? []), [profile.equipment, gear])
 

@@ -45,6 +45,7 @@ import type {
 import {
   WeatherIcon,
 } from './components/WeatherIcon'
+import { isRemembered, useRemembered } from '../../core/cache/remembered'
 
 
 interface WeatherWidgetProps {
@@ -63,17 +64,10 @@ export function WeatherWidget({
 
   const weatherLocation = useWeatherPlace()
 
-  const [
-    weather,
-    setWeather,
-  ] = useState<WeatherData | null>(
-    null,
-  )
+  const [weather, setWeather] = useRemembered<WeatherData | null>(`weather:${weatherLocation.latitude ?? ''},${weatherLocation.longitude ?? ''}`, null)
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(true)
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered(`weather:${weatherLocation.latitude ?? ''},${weatherLocation.longitude ?? ''}`)
 
   const [
     error,
@@ -148,6 +142,7 @@ export function WeatherWidget({
     weatherLocation.ready,
     weatherLocation.latitude,
     weatherLocation.longitude,
+    setWeather,
   ])
 
 

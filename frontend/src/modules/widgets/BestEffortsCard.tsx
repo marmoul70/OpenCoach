@@ -3,7 +3,7 @@
  * progression mois par mois et la date du record. Un toucher ouvre la sortie.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { smoothPath } from '../../components/charts/paths'
@@ -11,6 +11,7 @@ import { activityPath } from '../activities/activityRoute'
 import { openPath } from './openPath'
 import { fetchBestEfforts, formatEffort, type BestEfforts } from './statsApi'
 import { SkeletonCard } from '../../components/feedback/Skeletons'
+import { useRemembered } from '../../core/cache/remembered'
 
 const RECENT_DAYS = 14
 
@@ -42,7 +43,7 @@ function Progress({ monthly }: { monthly: (number | null)[] }) {
 }
 
 export function BestEffortsCard() {
-  const [data, setData] = useState<BestEfforts | null | undefined>(undefined)
+  const [data, setData] = useRemembered<BestEfforts | null | undefined>('best-efforts', undefined)
 
   useEffect(() => {
     let cancelled = false
@@ -50,7 +51,7 @@ export function BestEffortsCard() {
       .then(value => { if (!cancelled) setData(value) })
       .catch(() => { if (!cancelled) setData(null) })
     return () => { cancelled = true }
-  }, [])
+  }, [setData])
 
   // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
   if (data === undefined) return <SkeletonCard lines={5} />

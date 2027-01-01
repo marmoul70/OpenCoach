@@ -7,17 +7,18 @@
 import { HowToRead } from '../guide/HowToRead'
 
 import { Heart, MessageCircle, Star } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { TrendChart } from '../LongTermTrends/TrendChart'
 import { fetchFeelingLoad, type FeelingLoad } from './feelingLoadApi'
 import { dayTitle } from './dayTitle'
 import { RatingStrips } from './RatingStrips'
 import { noteBox } from '../../../components/ui/indicatorTone'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const LOAD_COLOR = 'var(--oc-neutral-mark)'
 export function FeelingLoadCard() {
-  const [data, setData] = useState<FeelingLoad | null>(null)
+  const [data, setData] = useRemembered<FeelingLoad | null>('feeling-load', null)
 
   useEffect(() => {
     let active = true
@@ -25,7 +26,7 @@ export function FeelingLoadCard() {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [])
+  }, [setData])
 
   if (!data) return null
   const labels = data.days.map(day => day.day)

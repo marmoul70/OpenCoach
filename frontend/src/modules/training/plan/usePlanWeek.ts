@@ -13,6 +13,7 @@ import { sessionsVersion } from './weekDays'
 import { raceRoad } from './raceRoadWeeks'
 import { useWeekProgress } from './useWeekProgress'
 import { dayLoad } from './weekLoad'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const CHANGED = 'opencoach:training-changed'
 
@@ -33,8 +34,8 @@ export function usePlanWeek() {
   const store = useTrainingSessions()
   const { sessions, weekStart, weekEnd, refreshSessions, goToDate } = store
   const { coach } = useCoachToday()
-  const [weeklyPlan, setWeeklyPlan] = useState<TrainingWeeklyPlan | null>(null)
-  const [trajectory, setTrajectory] = useState<CoachTrajectory | null>(null)
+  const [weeklyPlan, setWeeklyPlan] = useRemembered<TrainingWeeklyPlan | null>(`weekly-plan:${weekStart}`, null)
+  const [trajectory, setTrajectory] = useRemembered<CoachTrajectory | null>('coach-trajectory', null)
   // Recharge la semaine affichée après la création d'un programme.
   const [planVersion, setPlanVersion] = useState(0)
 
@@ -44,7 +45,7 @@ export function usePlanWeek() {
       .then(plan => { if (active) setWeeklyPlan(plan) })
       .catch(() => { if (active) setWeeklyPlan(null) })
     return () => { active = false }
-  }, [weekStart, planVersion])
+  }, [weekStart, planVersion, setWeeklyPlan])
 
   useEffect(() => {
     let active = true
@@ -52,7 +53,7 @@ export function usePlanWeek() {
       .then(result => { if (active) setTrajectory(result) })
       .catch(() => { if (active) setTrajectory(null) })
     return () => { active = false }
-  }, [planVersion])
+  }, [planVersion, setTrajectory])
 
   const today = formatLocalDate(new Date())
   const currentWeekStart = mondayOf(new Date())

@@ -17,10 +17,12 @@ import {
 import { AuthGate } from './modules/auth'
 import { sendPendingCheckIn } from './core/checkin'
 import { installRateLimitNotice } from './core/api/rateLimitNotice'
+import { installRememberedReset } from './core/cache/remembered'
 import { LegalPage } from './modules/legal/LegalPage'
 import { legalPageFromPath } from './modules/legal/legalRoute'
 import { TermsGate } from './modules/legal/TermsGate'
 installRateLimitNotice()
+installRememberedReset()
 registerProblemReporter()
 registerServiceWorker()
 registerViewportGuard()

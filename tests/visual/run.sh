@@ -16,7 +16,11 @@ FAKE_PORT=${VISUAL_FAKE_PORT:-18575}
 HOME_DIR=$(mktemp -d)
 PIDS=()
 cleanup() {
-  for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
+  # Les enfants d'abord : l'aperçu de Vite se relance dans un second processus, qui restait ouvert.
+  for pid in "${PIDS[@]}"; do
+    pkill -P "$pid" 2>/dev/null || true
+    kill "$pid" 2>/dev/null || true
+  done
   rm -rf "${HOME_DIR:?}"
 }
 trap cleanup EXIT

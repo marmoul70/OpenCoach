@@ -13,6 +13,7 @@ import { CANCEL, Field, INPUT, SAVE } from '../../races/formStyles'
 import { deleteAbsence, fetchAbsences, saveAbsence, type Absence, type AbsenceDraft, type AbsenceKind } from './absencesApi'
 import { KIND_LABELS, kindLabel, modeText, periodText, savedText } from './absenceText'
 import { ErrorText } from '../../../components/ui/ErrorText'
+import { useRemembered } from '../../../core/cache/remembered'
 
 function isoToday(): string {
   const now = new Date()
@@ -34,7 +35,7 @@ function draftOf(absence: Absence | null): AbsenceDraft {
 }
 
 export function AbsencesCard({ onChanged }: { onChanged: () => void }) {
-  const [absences, setAbsences] = useState<Absence[] | null>(null)
+  const [absences, setAbsences] = useRemembered<Absence[] | null>('absences', null)
   const [editing, setEditing] = useState<{ absence: Absence | null } | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -42,7 +43,7 @@ export function AbsencesCard({ onChanged }: { onChanged: () => void }) {
 
   const load = useCallback(() => {
     fetchAbsences().then(setAbsences).catch(() => setAbsences([]))
-  }, [])
+  }, [setAbsences])
   useEffect(load, [load])
 
   async function save(draft: AbsenceDraft) {

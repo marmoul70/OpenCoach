@@ -12,6 +12,7 @@ import { fetchCoachTrajectory, type CoachTrajectory } from '../../training/traje
 import { formatVolumeMinutes } from '../../training/weeklyVolumeApi'
 import { PHASE_NAMES } from '../../widgets/racePhases'
 import { nextMilestone, preparationBars, preparationWeeks, type PreparationWeek } from './racePreparation'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const LONG_DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 const SHORT_DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
@@ -66,7 +67,7 @@ function WeekList({ weeks }: { weeks: PreparationWeek[] }) {
 }
 
 export function RacePreparationSection({ race }: { race: { name: string, date: string } }) {
-  const [trajectory, setTrajectory] = useState<CoachTrajectory | null>(null)
+  const [trajectory, setTrajectory] = useRemembered<CoachTrajectory | null>('coach-trajectory', null)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -75,7 +76,7 @@ export function RacePreparationSection({ race }: { race: { name: string, date: s
       .then(value => { if (active) setTrajectory(value) })
       .catch(() => { if (active) setTrajectory(null) })
     return () => { active = false }
-  }, [])
+  }, [setTrajectory])
 
   const weeks = preparationWeeks(trajectory, race)
   if (weeks.length === 0) return null

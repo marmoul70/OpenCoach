@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { fetchSleepNight, type SleepNight } from './sleepNightApi'
 import { STAGE_COLORS, STAGE_LABELS, STAGE_ORDER, isoDay, minutesText, nightTitle, share, shiftDay } from './sleepNight'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const OLDEST_DAYS = 30
 
@@ -42,16 +43,15 @@ function Hypnogram({ night }: { night: SleepNight }) {
 export function SleepNightCard() {
   const today = isoDay(new Date())
   const [day, setDay] = useState(today)
-  const [night, setNight] = useState<SleepNight | null | undefined>(undefined)
+  const [night, setNight] = useRemembered<SleepNight | null | undefined>(`sleep-night:${day ?? ''}`, undefined)
 
   useEffect(() => {
     let active = true
-    setNight(undefined)
     fetchSleepNight(day)
       .then(value => { if (active) setNight(value) })
       .catch(() => { if (active) setNight(null) })
     return () => { active = false }
-  }, [day])
+  }, [day, setNight])
 
   const oldest = shiftDay(today, -OLDEST_DAYS)
   const asleep = night?.main.asleep_minutes ?? 0

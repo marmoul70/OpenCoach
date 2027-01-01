@@ -1,20 +1,21 @@
 /** Carte « Prochaine course » : le matériel conseillé déjà chez toi et ce qui manque. */
 
 import { ChevronRight, Flag } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { fetchRaceGear, type RaceGear } from '../../core/equipment/gearApi'
 import { openRacePage } from '../races/raceRoute'
 import { useRaces } from '../races/raceStore'
 import { daysUntil, localToday, nextRace, raceReady } from './raceReady'
+import { useRemembered } from '../../core/cache/remembered'
 
 /** `night` : carte foncée de la page quand il n'y a pas de chaussures à montrer en tête. */
 export function RaceReadyCard({ refreshKey, night = false }: { refreshKey: number, night?: boolean }) {
   const { races } = useRaces()
   const today = localToday()
   const race = nextRace(races, today)
-  const [gear, setGear] = useState<RaceGear | null>(null)
+  const [gear, setGear] = useRemembered<RaceGear | null>(`race-gear:${race?.id ?? ''}`, null)
 
   useEffect(() => {
     if (!race) return
@@ -23,7 +24,7 @@ export function RaceReadyCard({ refreshKey, night = false }: { refreshKey: numbe
     return () => { active = false }
     // Relu quand le matériel change : un objet ajouté peut combler un manque.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [race?.id, refreshKey])
+  }, [race?.id, refreshKey, setGear])
 
   if (!race || !gear) return null
   const summary = raceReady(gear)

@@ -4,12 +4,13 @@
  */
 
 import { MessageCircle } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { noteBox } from '../../../components/ui/indicatorTone'
 import { HowToRead } from '../guide/HowToRead'
 import { fetchClimbEfficiency, type ClimbEfficiency } from './climbEfficiencyApi'
 import { SkeletonCard } from '../../../components/feedback/Skeletons'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const ZONES: { key: 'z2' | 'z3' | 'z4', label: string }[] = [
   { key: 'z2', label: 'Zone 2' },
@@ -18,7 +19,7 @@ const ZONES: { key: 'z2' | 'z3' | 'z4', label: string }[] = [
 ]
 
 export function ClimbEfficiencyCard() {
-  const [data, setData] = useState<ClimbEfficiency | null | undefined>(undefined)
+  const [data, setData] = useRemembered<ClimbEfficiency | null | undefined>('climb-efficiency', undefined)
 
   useEffect(() => {
     let active = true
@@ -26,7 +27,7 @@ export function ClimbEfficiencyCard() {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [])
+  }, [setData])
 
   // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
   if (data === undefined) return <SkeletonCard lines={2} block="h-36" />

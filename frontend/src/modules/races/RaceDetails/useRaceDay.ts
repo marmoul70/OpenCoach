@@ -12,6 +12,7 @@ import { fetchRaceMeals, type RaceMeals } from '../raceMealsApi'
 import { fetchRacePlan, type RacePlan } from '../racePlanApi'
 import { fetchRaceWeather, type RaceWeatherResponse } from '../raceWeatherApi'
 import type { Race } from '../types'
+import { useRemembered } from '../../../core/cache/remembered'
 
 
 export interface RaceDay {
@@ -23,7 +24,7 @@ export interface RaceDay {
 }
 
 export function useRaceDay(race: Race, enabled: boolean): RaceDay {
-  const [day, setDay] = useState<RaceDay>({})
+  const [day, setDay] = useRemembered<RaceDay>(`race-day:${race.id}`, {})
   const [version, setVersion] = useState(0)
   const { id, date, startTime, location, priority, type, distanceKm, elevationGainM, targetTimeMinutes } = race
 
@@ -49,7 +50,7 @@ export function useRaceDay(race: Race, enabled: boolean): RaceDay {
     load('weather', fetchRaceWeather(id))
     load('meals', fetchRaceMeals(id))
     return () => { active = false }
-  }, [enabled, version, id, date, startTime, location, priority, type, distanceKm, elevationGainM, targetTimeMinutes])
+  }, [enabled, version, id, date, startTime, location, priority, type, distanceKm, elevationGainM, targetTimeMinutes, setDay])
 
   return day
 }

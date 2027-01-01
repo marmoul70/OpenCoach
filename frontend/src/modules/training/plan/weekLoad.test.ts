@@ -82,6 +82,7 @@ describe('charge de la semaine', () => {
       extraSessions: 1,
       plannedMinutes: 100,
       doneMinutes: 90,
+      extraMinutes: 30,
       plannedElevationM: 0,
     })
   })

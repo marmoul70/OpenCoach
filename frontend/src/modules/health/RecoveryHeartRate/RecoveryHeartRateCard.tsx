@@ -6,11 +6,12 @@
 import { HowToRead } from '../guide/HowToRead'
 
 import { MessageCircle } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { TrendChart } from '../LongTermTrends/TrendChart'
 import { noteBox } from '../../../components/ui/indicatorTone'
 import { fetchRecoveryHeartRate, type RecoveryHeartRate } from './recoveryHeartRateApi'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const SHOWN = 30
 
@@ -23,7 +24,7 @@ function fullDate(day: string): string {
 }
 
 export function RecoveryHeartRateCard() {
-  const [data, setData] = useState<RecoveryHeartRate | null>(null)
+  const [data, setData] = useRemembered<RecoveryHeartRate | null>('recovery-heart-rate', null)
 
   useEffect(() => {
     let active = true
@@ -31,7 +32,7 @@ export function RecoveryHeartRateCard() {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [])
+  }, [setData])
 
   if (!data) return null
   const readings = data.readings.slice(-SHOWN)

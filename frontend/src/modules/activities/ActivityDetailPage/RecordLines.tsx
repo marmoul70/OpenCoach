@@ -4,19 +4,19 @@
  */
 
 import { Trophy } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { fetchActivityRecords, type ActivityRecord } from '../../../core/activities/recordsApi'
+import { useRemembered } from '../../../core/cache/remembered'
 
 export function RecordLines({ activityId }: { activityId: string }) {
-  const [records, setRecords] = useState<ActivityRecord[]>([])
+  const [records, setRecords] = useRemembered<ActivityRecord[]>(`activity-records:${activityId}`, [])
 
   useEffect(() => {
     let cancelled = false
-    setRecords([])
     fetchActivityRecords(activityId).then(items => { if (!cancelled) setRecords(items) }).catch(() => undefined)
     return () => { cancelled = true }
-  }, [activityId])
+  }, [activityId, setRecords])
 
   if (records.length === 0) return null
   return (

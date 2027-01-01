@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { fetchRaceAcclimatization, type RaceAcclimatizationItem } from '../raceMealsApi'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const ICONS: Record<string, LucideIcon> = {
   heat: ThermometerSun,
@@ -25,14 +26,14 @@ const STATUS: Record<string, string> = {
 }
 
 export function RaceAcclimatizationCard({ raceId, raceName }: { raceId: string, raceName: string }) {
-  const [items, setItems] = useState<RaceAcclimatizationItem[]>([])
+  const [items, setItems] = useRemembered<RaceAcclimatizationItem[]>(`race-acclimatization:${raceId}`, [])
   const [open, setOpen] = useState<RaceAcclimatizationItem | null>(null)
 
   useEffect(() => {
     let active = true
     fetchRaceAcclimatization(raceId).then(value => { if (active) setItems(value) }).catch(() => undefined)
     return () => { active = false }
-  }, [raceId])
+  }, [raceId, setItems])
   if (!items.length) return null
 
   return (

@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.163.0',
+    date: '2027-01-01',
+    title: 'Des pages qui s’ouvrent tout de suite',
+    items: [
+      'Revenir sur une page l’affiche immédiatement ; les chiffres se mettent à jour juste après.',
+      '« Cette semaine » : le temps de ton programme et celui de tes séances en plus sont maintenant séparés.',
+    ],
+  },
+  {
     version: '1.162.0',
     date: '2027-01-01',
     title: 'Le coach travaille ton point faible',

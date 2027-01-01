@@ -18,6 +18,7 @@ import { deleteReminder, fetchReminders, REMINDERS_CHANGED_EVENT, saveReminder, 
 import { countdown, dayTile, hourLabel, longDay } from './reminderText'
 import { SkeletonList } from '../../components/feedback/Skeletons'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { useRemembered } from '../../core/cache/remembered'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
 
@@ -68,7 +69,7 @@ function ReminderRow({ reminder, today, onOpen }: { reminder: Reminder, today: D
 export function RemindersPage() {
   const { toast } = useToast()
   const { races } = useRaces()
-  const [reminders, setReminders] = useState<Reminder[] | null>(null)
+  const [reminders, setReminders] = useRemembered<Reminder[] | null>('reminders', null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [editing, setEditing] = useState<Editing | null>(prefillFromLocation)
   const [busy, setBusy] = useState(false)
@@ -83,7 +84,7 @@ export function RemindersPage() {
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : 'Impossible de charger tes rappels.')
     }
-  }, [])
+  }, [setReminders])
 
   useEffect(() => {
     void load()

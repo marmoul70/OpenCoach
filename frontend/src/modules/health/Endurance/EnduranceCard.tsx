@@ -6,12 +6,13 @@
 import { HowToRead } from '../guide/HowToRead'
 
 import { MessageCircle } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { TrendChart } from '../LongTermTrends/TrendChart'
 import { noteBox } from '../../../components/ui/indicatorTone'
 import { fetchEndurance, type Endurance } from './enduranceApi'
 import { SkeletonCard } from '../../../components/feedback/Skeletons'
+import { useRemembered } from '../../../core/cache/remembered'
 
 
 const SHOWN = 20
@@ -30,7 +31,7 @@ function duration(minutes: number): string {
 }
 
 export function EnduranceCard() {
-  const [data, setData] = useState<Endurance | null | undefined>(undefined)
+  const [data, setData] = useRemembered<Endurance | null | undefined>('endurance', undefined)
 
   useEffect(() => {
     let active = true
@@ -38,7 +39,7 @@ export function EnduranceCard() {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [])
+  }, [setData])
 
   // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
   if (data === undefined) return <SkeletonCard lines={2} block="h-36" />

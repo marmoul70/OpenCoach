@@ -3,14 +3,15 @@
  * sans l'année, distance proche). Rien n'est affiché sans édition.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { History } from 'lucide-react'
 
 import { fetchPreviousEdition, type PreviousEditionResponse } from '../raceEditionApi'
+import { useRemembered } from '../../../core/cache/remembered'
 
 export function PreviousEditionSection({ raceId }: { raceId: string }) {
-  const [data, setData] = useState<PreviousEditionResponse | null>(null)
+  const [data, setData] = useRemembered<PreviousEditionResponse | null>(`race-previous:${raceId}`, null)
 
   useEffect(() => {
     let active = true
@@ -18,7 +19,7 @@ export function PreviousEditionSection({ raceId }: { raceId: string }) {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [raceId])
+  }, [raceId, setData])
 
   if (!data?.previous || data.lines.length === 0) return null
 

@@ -45,6 +45,7 @@ import {
 
 import { sportFamily, type SportFamily } from './sport'
 
+import { isRemembered, useRemembered } from '../../../core/cache/remembered'
 import type {
   PeriodFilter,
   SortOption,
@@ -70,15 +71,10 @@ function covers(loaded: string | null, wanted: string | null): boolean {
  * filtres (recherche, période, sport, tri) et résumé des activités filtrées.
  */
 export function useActivityPage() {
-  const [
-    loadedActivities,
-    setActivities,
-  ] = useState<ActivitySummary[]>([])
+  const [loadedActivities, setActivities] = useRemembered<ActivitySummary[]>('activities', [])
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(true)
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered('activities')
 
   const [
     error,
@@ -110,10 +106,7 @@ export function useActivityPage() {
 
   // Vignettes (tracé ou profil cardiaque) : facultatives, la liste
   // s'affiche sans elles si l'appel échoue.
-  const [
-    previews,
-    setPreviews,
-  ] = useState<Record<string, ActivityPreview>>({})
+  const [previews, setPreviews] = useRemembered<Record<string, ActivityPreview>>('activity-previews', {})
 
   // Incrémenté après un import de fichier FIT pour relire la liste.
   const [reloadKey, setReloadKey] = useState(0)
@@ -122,7 +115,7 @@ export function useActivityPage() {
   // Seules les sorties de la période choisie et de celle d'avant sont demandées au serveur ;
   // une période plus courte que celle déjà chargée réutilise les données.
   const since = periodSince(period)
-  const [loadedSince, setLoadedSince] = useState<string | null | undefined>(undefined)
+  const [loadedSince, setLoadedSince] = useRemembered<string | null | undefined>('activities-since', undefined)
   const fetchSince =
     loadedSince !== undefined && covers(loadedSince, since)
       ? loadedSince
@@ -144,14 +137,9 @@ export function useActivityPage() {
     return () => {
       mounted = false
     }
-  }, [reloadKey, fetchSince])
+  }, [reloadKey, fetchSince, setPreviews])
 
-  const [
-    trainingSessions,
-    setTrainingSessions,
-  ] = useState<TrainingSession[]>(
-    [],
-  )
+  const [trainingSessions, setTrainingSessions] = useRemembered<TrainingSession[]>('activities-sessions', [])
 
   // La sortie ouverte suit l'adresse /activities/<fournisseur>/<id> :
   // lien partageable et bouton retour du navigateur.
@@ -221,7 +209,7 @@ export function useActivityPage() {
     return () => {
       mounted = false
     }
-  }, [reloadKey, fetchSince])
+  }, [reloadKey, fetchSince, setActivities, setLoadedSince])
 
 
   useEffect(() => {
@@ -295,9 +283,7 @@ export function useActivityPage() {
     return () => {
       cancelled = true
     }
-  }, [
-    loadedActivities,
-  ])
+  }, [loadedActivities, setTrainingSessions])
 
 
   // Sorties de la période, tous sports confondus.

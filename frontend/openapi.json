@@ -15673,6 +15673,11 @@
       "title": "Done Minutes",
       "type": "integer"
      },
+     "extra_minutes": {
+      "default": 0,
+      "title": "Extra Minutes",
+      "type": "integer"
+     },
      "extra_sessions": {
       "title": "Extra Sessions",
       "type": "integer"

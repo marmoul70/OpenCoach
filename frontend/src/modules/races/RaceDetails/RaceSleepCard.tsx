@@ -1,9 +1,10 @@
 /** Les trois nuits avant l'objectif principal : durée visée, coucher de la veille, sommeil mesuré par la montre. */
 
 import { Moon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { fetchRaceSleep, type RaceSleep } from '../raceMealsApi'
+import { useRemembered } from '../../../core/cache/remembered'
 
 function hoursText(minutes: number): string {
   const whole = Math.floor(minutes / 60)
@@ -17,12 +18,12 @@ function clock(value: string): string {
 }
 
 export function RaceSleepCard({ raceId }: { raceId: string }) {
-  const [sleep, setSleep] = useState<RaceSleep | null>(null)
+  const [sleep, setSleep] = useRemembered<RaceSleep | null>(`race-sleep:${raceId}`, null)
   useEffect(() => {
     let active = true
     fetchRaceSleep(raceId).then(value => { if (active) setSleep(value) }).catch(() => undefined)
     return () => { active = false }
-  }, [raceId])
+  }, [raceId, setSleep])
   if (!sleep) return null
 
   return (

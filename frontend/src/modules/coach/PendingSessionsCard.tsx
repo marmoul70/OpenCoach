@@ -1,13 +1,13 @@
 import { sessionPath } from '../training/sessionRoute'
 import {
   useEffect,
-  useState,
-} from 'react'
+  } from 'react'
 
 import {
   ChevronRight,
   ClipboardList,
 } from 'lucide-react'
+import { useRemembered } from '../../core/cache/remembered'
 
 
 export interface PendingSession {
@@ -118,7 +118,7 @@ export function PendingSessionsList({
 
 
 export function PendingSessionsCard() {
-  const [sessions, setSessions] = useState<PendingSession[]>([])
+  const [sessions, setSessions] = useRemembered<PendingSession[]>('pending-sessions', [])
 
   useEffect(() => {
     let cancelled = false
@@ -139,7 +139,7 @@ export function PendingSessionsCard() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [setSessions])
 
   return <PendingSessionsList sessions={sessions} />
 }

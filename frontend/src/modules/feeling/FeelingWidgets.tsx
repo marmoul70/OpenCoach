@@ -31,6 +31,7 @@ import { WeekFaces } from './FeelingDay/WeekFaces'
 import { FeelingPanel } from './FeelingPanel'
 import { getErrorMessage } from './FeelingWidgets/utils'
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonList } from '../../components/feedback/Skeletons'
+import { isRemembered, useRemembered } from '../../core/cache/remembered'
 
 /** Ressenti noté sans réseau, plus récent que ce que le serveur connaît. */
 function withPending(state: DailyCheckInState | null): DailyCheckInState | null {
@@ -46,10 +47,11 @@ function withPending(state: DailyCheckInState | null): DailyCheckInState | null 
 
 export function FeelingWidgets() {
   const { toast } = useToast()
-  const [state, setState] = useState<DailyCheckInState | null>(null)
-  const [days, setDays] = useState<CheckInHistoryDay[] | null>(null)
-  const [today, setToday] = useState<TodaySession[]>([])
-  const [loading, setLoading] = useState(true)
+  const [state, setState] = useRemembered<DailyCheckInState | null>('checkin-today', null)
+  const [days, setDays] = useRemembered<CheckInHistoryDay[] | null>('checkin-history', null)
+  const [today, setToday] = useRemembered<TodaySession[]>('checkin-sessions', [])
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered('checkin-today')
   const [saving, setSaving] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
 
@@ -73,7 +75,7 @@ export function FeelingWidgets() {
     }
     window.addEventListener(CHECKIN_SYNCED_EVENT, synced)
     return () => { active = false; window.removeEventListener(CHECKIN_SYNCED_EVENT, synced) }
-  }, [toast])
+  }, [toast, setState])
 
   // Relu après chaque réponse : le jour, la comparaison et les séances suivent.
   useEffect(() => {
@@ -85,7 +87,7 @@ export function FeelingWidgets() {
       .then(value => { if (active) setDays(value) })
       .catch(() => { if (active) setDays(null) })
     return () => { active = false }
-  }, [state])
+  }, [state, setDays, setToday])
 
   async function persist(changes: Partial<SaveDailyCheckInPayload>): Promise<DailyCheckInState> {
     const current = state?.checkin

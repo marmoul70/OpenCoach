@@ -26,6 +26,7 @@ import {
 import { destinationLabel, FILTERS, fullTime, groupByDay, KIND_LABELS, kindOf, matches, shortTime, type NotificationFilter } from './notificationGroups'
 import { SkeletonList } from '../../components/feedback/Skeletons'
 import { ErrorText } from '../../components/ui/ErrorText'
+import { isRemembered, useRemembered } from '../../core/cache/remembered'
 
 
 const PAGE_SIZE = 100
@@ -42,10 +43,11 @@ function iconOf(item: AppNotification): { Icon: LucideIcon, tone: string } {
 export function NotificationsPage() {
   const { toast } = useToast()
   const desktop = useIsDesktop()
-  const [items, setItems] = useState<AppNotification[]>([])
-  const [total, setTotal] = useState(0)
-  const [unread, setUnread] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const [items, setItems] = useRemembered<AppNotification[]>('notifications', [])
+  const [total, setTotal] = useRemembered('notifications-total', 0)
+  const [unread, setUnread] = useRemembered('notifications-unread', 0)
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered('notifications')
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<NotificationFilter>('all')
   const [openId, setOpenId] = useState<string | null>(null)
@@ -57,7 +59,7 @@ export function NotificationsPage() {
     setItems(current => (offset === 0 ? data.items : [...current, ...data.items]))
     setTotal(data.total)
     setUnread(data.unread_count)
-  }, [])
+  }, [setItems, setTotal, setUnread])
 
   useEffect(() => {
     load()

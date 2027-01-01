@@ -10,11 +10,12 @@ import { fetchProofs, type PurchaseProof } from '../../core/equipment/purchaseAp
 import { ProofRows } from '../equipment/proofs/ProofRows'
 import { openPath } from '../widgets/openPath'
 import { DocCard } from './parts'
+import { useRemembered } from '../../core/cache/remembered'
 
 const SHOWN = 3
 
 export function InvoicesCard() {
-  const [proofs, setProofs] = useState<PurchaseProof[] | null>(null)
+  const [proofs, setProofs] = useRemembered<PurchaseProof[] | null>('invoices', null)
   const [error, setError] = useState<string | null>(null)
   const [all, setAll] = useState(false)
 
@@ -24,7 +25,7 @@ export function InvoicesCard() {
       .then(list => { if (active) setProofs(list) })
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Factures indisponibles.') })
     return () => { active = false }
-  }, [])
+  }, [setProofs])
 
   const forget = (id: string) => setProofs(list => (list ?? []).filter(item => item.id !== id))
 

@@ -3,10 +3,11 @@
  * heures habituelles en pointillé et une phrase du coach (régularité, décalage du week-end).
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { chartDomain, fetchSleepRegularity, hourLabel, median, wakeDay, type SleepRegularity } from './sleepRegularity'
 import { OUT_TEXT, OUT_TILE } from '../../../components/ui/indicatorTone'
+import { useRemembered } from '../../../core/cache/remembered'
 
 const HEIGHT = 168
 const COLUMN = 24
@@ -51,7 +52,7 @@ function Chart({ data }: { data: SleepRegularity }) {
 }
 
 export function SleepRegularityCard() {
-  const [data, setData] = useState<SleepRegularity | null | undefined>(undefined)
+  const [data, setData] = useRemembered<SleepRegularity | null | undefined>('sleep-regularity', undefined)
 
   useEffect(() => {
     let active = true
@@ -59,7 +60,7 @@ export function SleepRegularityCard() {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [])
+  }, [setData])
 
   if (!data) return null
   // Horaires irréguliers : hors de la plage (écart moyen de plus d'une heure).

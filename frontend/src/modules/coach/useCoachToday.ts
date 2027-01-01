@@ -15,6 +15,7 @@ import {
 import type {
   CoachToday,
 } from './types'
+import { isRemembered, useRemembered } from '../../core/cache/remembered'
 
 
 interface CoachTodayState {
@@ -28,17 +29,10 @@ interface CoachTodayState {
 
 
 export function useCoachToday(): CoachTodayState {
-  const [
-    coach,
-    setCoach,
-  ] = useState<CoachToday | null>(
-    null,
-  )
+  const [coach, setCoach] = useRemembered<CoachToday | null>('coach-today', null)
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(true)
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered('coach-today')
 
   const [
     unavailable,
@@ -110,7 +104,7 @@ export function useCoachToday(): CoachTodayState {
       active = false
       window.removeEventListener(TRAINING_SESSION_UPDATED_EVENT, reload)
     }
-  }, [attempt])
+  }, [attempt, setCoach])
 
   return {
     coach,

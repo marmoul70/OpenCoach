@@ -37,6 +37,7 @@ import { ExerciseCatalogView } from './exercises/ExerciseCatalogView'
 import { SkeletonBlocks, SkeletonHero, SkeletonList, SkeletonTiles } from '../../components/feedback/Skeletons'
 import { ErrorText } from '../../components/ui/ErrorText'
 import { SEGMENT_RAIL, segmentClass } from '../../components/ui/segmented'
+import { useRemembered } from '../../core/cache/remembered'
 
 
 type Opened = { family: LibraryFamily, session: LibrarySession }
@@ -44,7 +45,7 @@ type View = 'sessions' | 'exercises'
 
 export function LibraryPage() {
   const desktop = useIsDesktop()
-  const [families, setFamilies] = useState<LibraryFamily[] | null>(null)
+  const [families, setFamilies] = useRemembered<LibraryFamily[] | null>('library', null)
   const [error, setError] = useState<string | null>(null)
   // Lien de la recherche : /library?family=…&session=…
   const [selected, setSelected] = useState<string | null>(() => new URLSearchParams(window.location.search).get('family'))
@@ -70,7 +71,7 @@ export function LibraryPage() {
       .then(result => { if (active) setPreferences(result) })
       .catch(() => { /* préférences indisponibles : la page reste consultable */ })
     return () => { active = false }
-  }, [])
+  }, [setFamilies])
 
   function changePreference(name: string, next: SessionPreference | null) {
     const previous = preferences

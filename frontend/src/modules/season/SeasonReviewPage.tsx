@@ -16,15 +16,17 @@ import { YearMonths } from './YearMonths'
 import { monthFromUrl } from './monthReport'
 import { ErrorText } from '../../components/ui/ErrorText'
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../../components/feedback/Skeletons'
+import { isRemembered, useRemembered } from '../../core/cache/remembered'
 
 const ROW = 'grid gap-3 lg:gap-5'
 
 export function SeasonReviewPage() {
   const { toast } = useToast()
   const [year, setYear] = useState<number | undefined>(() => monthFromUrl(window.location.search)?.year ?? undefined)
-  const [review, setReview] = useState<SeasonReview | null>(null)
+  const [review, setReview] = useRemembered<SeasonReview | null>(`season:${year ?? ''}`, null)
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered(`season:${year ?? ''}`)
   const [sharing, setSharing] = useState(false)
   const [mailing, setMailing] = useState(false)
 
@@ -37,7 +39,7 @@ export function SeasonReviewPage() {
       .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Chargement impossible.') })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [year])
+  }, [year, setReview])
 
   async function share(current: SeasonReview) {
     setSharing(true)

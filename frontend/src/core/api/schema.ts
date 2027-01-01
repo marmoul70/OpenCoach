@@ -10674,6 +10674,11 @@ export interface components {
             completed_sessions: number;
             /** Done Minutes */
             done_minutes: number;
+            /**
+             * Extra Minutes
+             * @default 0
+             */
+            extra_minutes: number;
             /** Extra Sessions */
             extra_sessions: number;
             /** Planned Minutes */

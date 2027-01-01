@@ -11,16 +11,17 @@ import { FIELD, LABEL } from '../budget/styles'
 import type { InventoryRow } from './inventory'
 import { EMPTY_SIZES, SIZE_LABELS, filledSizes, sizesByBrand, type Sizes } from './sizes'
 import { fetchSizes, saveSizes } from './sizesApi'
+import { useRemembered } from '../../core/cache/remembered'
 
 export function SizesCard({ rows }: { rows: InventoryRow[] }) {
-  const [sizes, setSizes] = useState<Sizes | null>(null)
+  const [sizes, setSizes] = useRemembered<Sizes | null>('sizes', null)
   const [editing, setEditing] = useState(false)
 
   useEffect(() => {
     let active = true
     fetchSizes().then(value => { if (active) setSizes(value) }).catch(() => { if (active) setSizes(EMPTY_SIZES) })
     return () => { active = false }
-  }, [])
+  }, [setSizes])
 
   if (sizes === null) return null
   const filled = filledSizes(sizes)

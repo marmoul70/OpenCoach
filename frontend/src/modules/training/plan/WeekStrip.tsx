@@ -9,7 +9,7 @@ import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { zoneColor } from '../../today/zones'
 
 import { dayParts } from './weekDays'
-import { formatMinutes, type DayLoad, type WeekTotals } from './weekLoad'
+import { extraText, formatMinutes, programmeMinutes, type DayLoad, type WeekTotals } from './weekLoad'
 
 const STATE_TEXT: Record<DayLoad['state'], string> = {
   done: 'fait',
@@ -81,11 +81,20 @@ export function WeekStrip({ days, totals, status, onOpenDay }: {
   )
 }
 
+/** Programme (cobalt, sur la piste du temps prévu), puis le temps en plus, à part et plus pâle. */
 export function WeekProgressBar({ totals, night = false }: { totals: WeekTotals, night?: boolean }) {
-  const share = totals.plannedMinutes > 0 ? Math.min(1, totals.doneMinutes / totals.plannedMinutes) : 0
+  const done = programmeMinutes(totals)
+  const planned = Math.max(totals.plannedMinutes, done)
+  const extra = Math.max(0, totals.extraMinutes)
+  const accent = night ? 'var(--oc-night-accent)' : 'var(--oc-accent)'
   return (
-    <div className={`h-2 overflow-hidden rounded-full ${night ? 'bg-white/15' : 'bg-[color-mix(in_srgb,var(--oc-neutral-mark)_24%,transparent)]'}`} aria-hidden="true">
-      <div className={`h-full rounded-full ${night ? 'bg-[var(--oc-night-accent)]' : 'bg-[var(--oc-accent)]'}`} style={{ width: `${share * 100}%` }} />
+    <div className="flex h-2 gap-1" aria-hidden="true">
+      {(planned > 0 || extra === 0) && (
+        <div className={`h-full min-w-[30%] overflow-hidden rounded-full ${night ? 'bg-white/15' : 'bg-[color-mix(in_srgb,var(--oc-neutral-mark)_24%,transparent)]'}`} style={{ flex: `${Math.max(planned, 1)} 1 0%` }}>
+          <div className="h-full rounded-full" style={{ width: `${planned > 0 ? done / planned * 100 : 0}%`, background: accent }} />
+        </div>
+      )}
+      {extra > 0 && <div className="h-full min-w-2 rounded-full" style={{ flex: `${extra} 1 0%`, background: `color-mix(in srgb, ${accent} 42%, transparent)` }} />}
     </div>
   )
 }
@@ -96,12 +105,12 @@ export function WeekTotalsLine({ totals, status, spread = false, night = false }
   return (
     <p className={`flex flex-wrap items-baseline gap-y-0.5 text-[14px] tabular-nums ${night ? 'text-[var(--oc-night-text-4)]' : 'text-[var(--oc-muted)]'} ${spread ? 'justify-between gap-x-3' : 'gap-x-5'}`}>
       <span>
-        <strong className={`text-[16px] font-bold ${strong}`}>{formatMinutes(totals.doneMinutes)}</strong> sur {formatMinutes(totals.plannedMinutes)}
+        <strong className={`text-[16px] font-bold ${strong}`}>{formatMinutes(programmeMinutes(totals))}</strong> sur {formatMinutes(totals.plannedMinutes)}
       </span>
       <span>
         <strong className={`font-bold ${strong}`}>{totals.doneSessions} {totals.doneSessions > 1 ? 'séances' : 'séance'}</strong> sur {totals.sessions}
       </span>
-      {totals.extraSessions > 0 && <span className={`font-semibold ${night ? 'text-[var(--oc-night-accent)]' : 'text-[var(--oc-accent)]'}`}>+ {totals.extraSessions} en plus</span>}
+      {totals.extraSessions > 0 && <span className={`font-semibold ${night ? 'text-[var(--oc-night-accent)]' : 'text-[var(--oc-accent)]'}`}>{extraText(totals)}</span>}
       {(totals.plannedElevationM ?? 0) >= 100 && (
         <span>
           <strong className={`font-bold ${strong}`}>D+ {totals.plannedElevationM}&nbsp;m</strong> prévus

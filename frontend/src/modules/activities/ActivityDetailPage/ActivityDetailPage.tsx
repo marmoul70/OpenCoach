@@ -27,6 +27,7 @@ import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../..
 import { BackLink } from '../../../components/ui/BackLink'
 import { ErrorText } from '../../../components/ui/ErrorText'
 import { ROUND_TOOL } from '../../../components/ui/roundTool'
+import { isRemembered, useRemembered } from '../../../core/cache/remembered'
 
 interface Props {
   activity: ActivityRef
@@ -43,8 +44,10 @@ function shareDate(value: string): string {
 }
 
 export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
-  const [detail, setDetail] = useState<ActivityDetailResponse | null>(null)
-  const [loading, setLoading] = useState(true)
+  const { provider, providerActivityId } = activity
+  const [detail, setDetail] = useRemembered<ActivityDetailResponse | null>(`activity:${provider}/${providerActivityId}`, null)
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered(`activity:${provider}/${providerActivityId}`)
   const [error, setError] = useState<string | null>(null)
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const [highlight, setHighlight] = useState<DistanceRange | null>(null)
@@ -52,7 +55,6 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const [coachOpen, setCoachOpen] = useState(false)
   const isDesktop = useIsDesktop()
   const shownActivity = useRef<string | null>(null)
-  const { provider, providerActivityId } = activity
 
   useEffect(() => {
     let active = true
@@ -69,7 +71,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
     if (shownActivity.current !== key) window.scrollTo({ top: 0 })
     shownActivity.current = key
     return () => { active = false }
-  }, [provider, providerActivityId, reloadKey])
+  }, [provider, providerActivityId, reloadKey, setDetail])
 
   const built = useMemo(() => (detail ? buildActivityMetrics(detail) : null), [detail])
 

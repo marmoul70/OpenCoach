@@ -62,6 +62,7 @@ import { openRaceCourseEditor } from '../../navigation/navigationRoute'
 import { courseMismatch, shouldCheckOfficialCourse, type CourseRace } from './courseSearch'
 import { heatFluidsNote } from './utils'
 import { ErrorText } from '../../../components/ui/ErrorText'
+import { isRemembered, useRemembered } from '../../../core/cache/remembered'
 
 
 const KIND_LABELS: Record<CourseSectionKind, string> = {
@@ -95,8 +96,9 @@ export function RaceCourseSection({
   onPassagesChange?: (open: boolean) => void
 }) {
   const raceId = race.id
-  const [course, setCourse] = useState<RaceCourse | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [course, setCourse] = useRemembered<RaceCourse | null>(`race-course:${raceId}`, null)
+  const [pending, setLoading] = useState(true)
+  const loading = pending && !isRemembered(`race-course:${raceId}`)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selected, setSelected] = useState<number | null>(null)
@@ -123,7 +125,7 @@ export function RaceCourseSection({
     return () => {
       cancelled = true
     }
-  }, [raceId])
+  }, [raceId, setCourse])
 
   async function upload(file: File) {
     setBusy(true)

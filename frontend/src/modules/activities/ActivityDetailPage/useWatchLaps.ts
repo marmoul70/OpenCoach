@@ -3,13 +3,14 @@
  * COROS ne donne plus le fichier au-delà de trois mois environ, mais garde les tours.
  */
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import type { ActivityDetailResponse, ActivityLap } from '../../../core/activities'
+import { useRemembered } from '../../../core/cache/remembered'
 
 export function useWatchLaps(detail: ActivityDetailResponse): ActivityLap[] {
   const needed = !detail.detail?.available && detail.provider === 'coros'
-  const [laps, setLaps] = useState<ActivityLap[]>([])
+  const [laps, setLaps] = useRemembered<ActivityLap[]>(`watch-laps:${detail.id}`, [])
 
   useEffect(() => {
     if (!needed) return
@@ -19,7 +20,7 @@ export function useWatchLaps(detail: ActivityDetailResponse): ActivityLap[] {
       .then(data => { if (active) setLaps(data.laps ?? []) })
       .catch(() => { if (active) setLaps([]) })
     return () => { active = false }
-  }, [detail.id, needed])
+  }, [detail.id, needed, setLaps])
 
   return needed ? laps : []
 }

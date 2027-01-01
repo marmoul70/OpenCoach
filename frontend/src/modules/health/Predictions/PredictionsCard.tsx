@@ -11,13 +11,14 @@ import { TrendChart } from '../LongTermTrends/TrendChart'
 import { changeText, chartDomain, isProgress, raceTime, summaries } from './predictions'
 import { fetchRacePredictions, type PredictionKey, type RacePredictions } from './predictionsApi'
 import { SkeletonCard } from '../../../components/feedback/Skeletons'
+import { useRemembered } from '../../../core/cache/remembered'
 
 function fullDate(day: string): string {
   return new Date(`${day}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 export function PredictionsCard() {
-  const [data, setData] = useState<RacePredictions | null | undefined>(undefined)
+  const [data, setData] = useRemembered<RacePredictions | null | undefined>('predictions', undefined)
   const [selected, setSelected] = useState<PredictionKey>('10k')
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export function PredictionsCard() {
       .then(value => { if (active) setData(value) })
       .catch(() => { if (active) setData(null) })
     return () => { active = false }
-  }, [])
+  }, [setData])
 
   // undefined = en cours de chargement : un squelette à sa place ; null = rien à montrer.
   if (data === undefined) return <SkeletonCard lines={1} block="h-40" />

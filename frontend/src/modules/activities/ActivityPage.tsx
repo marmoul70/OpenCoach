@@ -27,14 +27,6 @@ import {
 import { FitImportButton } from './FitImportButton'
 
 
-const SHELL = `
-  mx-auto w-full max-w-[1180px]
-  px-4 pb-28 pt-6
-  sm:px-6
-  lg:px-10 lg:pb-16 lg:pt-10
-`
-
-
 export function ActivityPage() {
   const page =
     useActivityPage()
@@ -48,7 +40,7 @@ export function ActivityPage() {
 
   if (selectedActivity) {
     return (
-      <main className={SHELL}>
+      <main className="oc-page-shell">
         <ActivityDetailPage
           activity={selectedActivity}
           onBack={() => setSelectedActivity(null)}
@@ -61,10 +53,10 @@ export function ActivityPage() {
   const ready = !loading && !error
 
   return (
-    <main className={SHELL}>
-      <header className="mb-3.5 -mt-2 flex items-center justify-between gap-3 lg:mb-5 lg:mt-0">
+    <main className="oc-page-shell">
+      <header className="mb-4 flex items-center justify-between gap-3 lg:mb-5">
         {/* La recherche d'une sortie passe par la recherche générale (loupe de l'en-tête, Ctrl+K). */}
-        <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.04em] text-[var(--oc-text)] lg:text-[44px]">
+        <h1 className="oc-page-title">
           Activités
         </h1>
         <div className="flex gap-2">

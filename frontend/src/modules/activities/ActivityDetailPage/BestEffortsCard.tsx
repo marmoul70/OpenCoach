@@ -56,7 +56,7 @@ export function BestEffortsCard({ efforts, selected, onSelect, onPicked, bare = 
           <h3 className="text-[13px] font-semibold text-[var(--oc-muted-soft)]">Puissance maximale</h3>
           <dl className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 text-[13px] tabular-nums">
             {power.map(effort => (
-              <div key={effort.label} className="rounded-lg bg-[var(--oc-surface-muted)] px-2 py-1.5 text-center">
+              <div key={effort.label} className="rounded-[10px] bg-[var(--oc-surface-muted)] px-2 py-1.5 text-center">
                 <dt className="text-[13px] text-[var(--oc-muted-soft)]">{effort.label}</dt>
                 <dd className="font-bold text-[var(--oc-text)]">{effort.watts} W</dd>
               </div>

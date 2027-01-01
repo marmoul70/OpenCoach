@@ -471,13 +471,10 @@ function App() {
             max-w-xl
             rounded-[14px]
             border
-            border-rose-500/20
-            bg-rose-500/[0.05]
+            border-[var(--oc-danger)]/30
+            bg-[var(--oc-danger-soft)]
             p-4
-            text-rose-700
-            dark:border-rose-400/20
-            dark:bg-rose-400/[0.05]
-            dark:text-rose-300
+            text-[var(--oc-danger)]
           "
         >
           <div>

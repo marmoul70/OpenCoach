@@ -16,6 +16,7 @@ import {
 import {
   loginWithCredentials,
 } from './api'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 interface LoginPageProps {
@@ -153,7 +154,6 @@ export function LoginPage({
         bg-[var(--oc-page)]
         px-4
         py-8
-       
       "
     >
       <div
@@ -202,7 +202,6 @@ export function LoginPage({
               font-bold
               tracking-[-0.04em]
               text-[var(--oc-text)]
-             
             "
           >
             Bienvenue
@@ -214,7 +213,6 @@ export function LoginPage({
               text-[13px]
               leading-5
               text-[var(--oc-muted)]
-             
             "
           >
             Accède à ton espace
@@ -247,7 +245,6 @@ export function LoginPage({
                 text-[13px]
                 font-semibold
                 text-[var(--oc-muted)]
-               
               "
             >
               Identifiant OpenCoach
@@ -267,8 +264,6 @@ export function LoginPage({
                 focus-within:border-[var(--oc-accent)]
                 focus-within:ring-2
                 focus-within:ring-[var(--oc-accent)]/20
-               
-               
               "
             >
               <UserRound
@@ -307,7 +302,6 @@ export function LoginPage({
                   outline-none
                   placeholder:font-normal
                   placeholder:text-[var(--oc-muted-soft)]
-                 
                 "
               />
             </div>
@@ -322,7 +316,6 @@ export function LoginPage({
                 text-[13px]
                 font-semibold
                 text-[var(--oc-muted)]
-               
               "
             >
               Code PIN
@@ -342,8 +335,6 @@ export function LoginPage({
                 focus-within:border-[var(--oc-accent)]
                 focus-within:ring-2
                 focus-within:ring-[var(--oc-accent)]/20
-               
-               
               "
             >
               <KeyRound
@@ -379,7 +370,6 @@ export function LoginPage({
                   font-semibold
                                     text-[var(--oc-text)]
                   outline-none
-                 
                 "
               />
             </div>
@@ -387,24 +377,7 @@ export function LoginPage({
 
 
           {error && (
-            <div
-              className="
-                mt-3
-                rounded-[9px]
-                border
-                border-red-500/10
-                bg-red-50
-                px-3
-                py-2
-                text-[13px]
-                font-medium
-                text-red-600
-                dark:bg-red-500/10
-                dark:text-red-400
-              "
-            >
-              {error}
-            </div>
+            <ErrorText boxed className="mt-3">{error}</ErrorText>
           )}
 
 
@@ -434,10 +407,8 @@ export function LoginPage({
               hover:bg-[var(--oc-accent-solid-hover)]
               enabled:active:scale-[0.96]
               disabled:cursor-not-allowed
-              disabled:bg-slate-200
+              disabled:bg-[var(--oc-surface-muted)]
               disabled:text-[var(--oc-muted)]
-             
-             
               dark:disabled:bg-white/[0.07]
               dark:disabled:text-[var(--oc-text-secondary)]
             "
@@ -511,7 +482,6 @@ export function LoginPage({
               font-semibold
               text-[var(--oc-accent)]
               hover:text-[var(--oc-accent)]
-             
             "
           >
             Créer un compte
@@ -529,7 +499,6 @@ export function LoginPage({
             gap-1.5
             text-[13px]
             text-[var(--oc-muted)]
-           
           "
         >
           <ShieldCheck

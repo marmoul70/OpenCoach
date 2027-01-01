@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.157.0',
+    date: '2027-01-01',
+    title: 'Des séances de VMA et de seuil mieux construites',
+    items: [
+      'Fractions courtes en début de préparation, plus longues à l’approche de la course, et la forme change vraiment d’une semaine à l’autre.',
+      'Toutes les pages ont les mêmes marges, les mêmes titres, les mêmes boutons et les mêmes messages.',
+    ],
+  },
+  {
     version: '1.156.1',
     date: '2026-12-31',
     title: 'Ta semaine comptée plus justement',

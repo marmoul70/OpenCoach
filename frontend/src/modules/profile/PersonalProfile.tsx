@@ -167,7 +167,7 @@ export function PersonalProfile() {
     : []
 
   return (
-    <main className="mx-auto max-w-[1380px] space-y-3 px-3 py-4 pb-10 sm:px-5 lg:space-y-5 lg:py-[18px]">
+    <main className="oc-page-shell space-y-3 lg:space-y-5">
       <header>
         <p className="oc-page-eyebrow">Compte</p>
         <h1 className="oc-page-title">Profil perso</h1>

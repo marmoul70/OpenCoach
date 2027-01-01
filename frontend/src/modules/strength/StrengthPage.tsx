@@ -195,13 +195,13 @@ export function StrengthPage() {
   const currentSaved = saved?.find(item => item.id === openedSaved)
 
   return (
-    <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
-      <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Renfo</h1>
-      <p className="mt-1.5 text-[15px] text-[var(--oc-text-secondary)]">Ton renfo et ta muscu de coureur : crée une séance, retrouve celles déjà faites.</p>
+    <main className="oc-page-shell">
+      <h1 className="oc-page-title">Renfo</h1>
+      <p className="oc-page-description">Ton renfo et ta muscu de coureur : crée une séance, retrouve celles déjà faites.</p>
       {error && <ErrorText className="mt-3" onRetry={() => { setError(null); load() }}>{error}</ErrorText>}
 
-      <div className="mt-4 grid gap-3.5 lg:mt-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-[18px]">
-        <div className="space-y-3.5 lg:space-y-[18px]">
+      <div className="mt-4 grid gap-3 lg:mt-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-5">
+        <div className="flex min-w-0 flex-col gap-3 lg:gap-5">
           <Hero overview={overview} onCreate={() => setCreating(true)} />
 
           <div role="group" aria-label="Que veux-tu voir ?" className="lg:hidden" >
@@ -212,7 +212,7 @@ export function StrengthPage() {
             </div>
           </div>
 
-          <div className={shown('week')}><OptionalStrengthCard /></div>
+          <div className={`empty:hidden ${shown('week')}`}><OptionalStrengthCard /></div>
 
           <div className={shown('week')}><StrengthWeek
             items={overview?.week ?? null}
@@ -245,7 +245,7 @@ export function StrengthPage() {
           </section>
         </div>
 
-        <div className="space-y-3.5 lg:space-y-[18px]">
+        <div className="flex min-w-0 flex-col gap-3 lg:gap-5">
           <section className={`${CARD} ${shown('week')}`} aria-label="Tes muscles sur 30 jours">
             <CardTitle icon={<Dumbbell className="h-[18px] w-[18px]" />} title="Tes muscles" note="30 derniers jours" />
             {muscles.mainMuscles.length > 0

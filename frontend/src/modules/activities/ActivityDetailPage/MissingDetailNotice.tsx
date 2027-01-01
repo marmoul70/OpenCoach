@@ -58,7 +58,7 @@ export function MissingDetailNotice({ activityId, provider, onImported, auto = f
   }, [activityId, coros, auto])
 
   return (
-    <div className="space-y-2 rounded-[8px] border border-amber-500/20 bg-amber-500/[0.06] p-3 text-[13px] text-amber-700 dark:text-amber-300">
+    <div className="space-y-2 rounded-[14px] border border-[var(--oc-warning)]/30 bg-[var(--oc-warning-soft)] p-4 lg:p-5 text-[13px] text-[var(--oc-warning)]">
       <p>Courbes, zones et tours indisponibles : le détail de cette sortie n'a pas été importé.</p>
       <p className="text-[var(--oc-text-secondary)]">
         {coros

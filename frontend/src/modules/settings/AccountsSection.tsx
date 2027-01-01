@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-import { CircleAlert, KeyRound, Pencil, Power, ShieldCheck, Trash2, UserPlus } from 'lucide-react'
+import { KeyRound, Pencil, Power, ShieldCheck, Trash2, UserPlus } from 'lucide-react'
 
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -92,10 +92,7 @@ export function AccountsSection() {
         </p>
 
         {error && (
-          <p role="alert" className="mt-3 flex items-start gap-2 rounded-[10px] bg-[var(--oc-danger-soft)] px-3 py-2 text-[13px] text-[var(--oc-danger)]">
-            <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-            {error}
-          </p>
+          <ErrorText boxed className="mt-3">{error}</ErrorText>
         )}
         {notice && (
           <p role="status" className="mt-3 rounded-[10px] bg-[var(--oc-accent-soft)] px-3 py-2 text-[13px] text-[var(--oc-text)]">

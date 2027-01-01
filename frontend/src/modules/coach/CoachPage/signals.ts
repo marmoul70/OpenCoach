@@ -60,8 +60,8 @@ export function signalTiles(signals: CoachReadinessSignal[]): SignalTile[] {
   })
 }
 
-/** Ligne au-dessus des tuiles : « 5 sur 6 au vert ». */
+/** Ligne au-dessus des tuiles : « 5 sur 6 dans la norme ». */
 export function greenCount(tiles: SignalTile[]): string {
   const ok = tiles.filter(tile => tile.ok).length
-  return `${ok} sur ${tiles.length} au vert`
+  return `${ok} sur ${tiles.length} dans la norme`
 }

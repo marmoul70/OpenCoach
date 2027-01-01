@@ -197,7 +197,7 @@ function Chip({ active, onClick, children, label }: { active: boolean, onClick: 
       aria-pressed={active}
       aria-label={label}
       onClick={onClick}
-      className={`min-h-11 rounded-[12px] border px-3 py-2 text-left text-[14px] font-semibold transition ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-solid)] text-white' : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'}`}
+      className={`min-h-11 rounded-full border px-3 py-2 text-left text-[14px] font-semibold transition ${active ? 'border-[var(--oc-accent)] bg-[var(--oc-accent-solid)] text-white' : 'border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]'}`}
     >
       {children}
     </button>

@@ -125,7 +125,7 @@ export const TRACKING_TOPICS: HelpTopic[] = [
     see: [
       ['Niveau de course à pied', 'Tes allures d’endurance, de seuil, de vitesse et de sprint, et le temps passé dans chacune.'],
       ['Régularité', 'Une case par jour sur 16 semaines, plus foncée quand la journée a été chargée (par rapport à tes journées habituelles). Une semaine compte comme régulière à partir de 3 jours actifs ; la pastille donne la série en cours.'],
-      ['Tes temps', 'Trois onglets sur toute la largeur pour passer d’une carte à l’autre : « Meilleurs temps » (calculés par OpenCoach), « Records » (ceux de ta montre COROS) et « Prédits » (prédictions COROS). Ton choix est gardé.'],
+      ['Tes temps', 'Trois onglets sur toute la largeur pour passer d’une carte à l’autre : « Meilleurs » (calculés par OpenCoach), « Records » (ceux de ta montre COROS) et « Prédits » (prédictions COROS). Ton choix est gardé.'],
       ['Tes meilleurs temps', 'Ton meilleur passage de l’année sur 1 km, 5 km, 10 km, semi et marathon, pris dans tes sorties de course à pied, avec sa progression mois par mois. Touche une ligne pour ouvrir la sortie.'],
       ['Endurance en sortie longue', 'Les battements en plus qu’il te faut en deuxième moitié. Plus c’est bas, mieux tu tiens.'],
       ['Ta montée', 'À quelle vitesse tu prends du dénivelé (m/h) sur 5, 8 et 12 % au haut de tes zones 2, 3 et 4, appris sur tes montées de l’année, et si tu montes plus vite qu’avant à cœur égal (au moins 3 sorties vallonnées en 6 semaines).'],

@@ -50,13 +50,11 @@ export function RestorePanel({
             gap-2
             rounded-[10px]
             border
-            border-amber-500/15
-            bg-amber-50
+            border-[var(--oc-warning)]/30
+            bg-[var(--oc-warning-soft)]
             px-3
             py-2.5
-            text-amber-700
-            dark:bg-amber-500/[0.06]
-            dark:text-amber-400
+            text-[var(--oc-warning)]
           "
         >
           <CircleAlert
@@ -103,7 +101,6 @@ export function RestorePanel({
               border-[var(--oc-border)]
               bg-[var(--oc-surface-muted)]
               p-3
-             
               dark:bg-[var(--oc-surface-muted)]
             "
           >
@@ -176,7 +173,6 @@ export function RestorePanel({
                 file:text-[13px]
                 file:font-semibold
                 file:text-[var(--oc-accent)]
-               
                 dark:bg-[var(--oc-surface-muted)]
                 dark:text-[var(--oc-muted-soft)]
                 dark:file:bg-[var(--oc-accent-soft)]
@@ -221,7 +217,6 @@ export function RestorePanel({
             border-t
             border-[var(--oc-border)]
             pt-3
-           
           "
         >
           <button
@@ -266,13 +261,13 @@ export function RestorePanel({
               items-center
               gap-1.5
               rounded-[8px]
-              bg-amber-500
+              bg-[var(--oc-warning)]
               px-3
               text-[13px]
               font-semibold
               text-white
               transition
-              hover:bg-amber-600
+              hover:bg-[var(--oc-warning)]
               disabled:cursor-not-allowed
               disabled:bg-[var(--oc-surface-muted)]
               disabled:text-[var(--oc-muted-soft)]

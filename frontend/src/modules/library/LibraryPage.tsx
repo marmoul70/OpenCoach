@@ -193,7 +193,7 @@ export function LibraryPage() {
 
   return (
     <main className="oc-app-shell min-h-screen">
-      <div className="mx-auto max-w-[1180px] px-3 py-4 sm:px-5 lg:py-5">
+      <div className="oc-page-shell">
         <PageHeader eyebrow="Coach" title="Bibliothèque" />
 
         {error && <ErrorText className="mb-3">{error}</ErrorText>}

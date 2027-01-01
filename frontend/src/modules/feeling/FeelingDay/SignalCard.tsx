@@ -13,7 +13,7 @@ import { getErrorMessage, painLabel } from '../FeelingWidgets/utils'
 
 function Icon({ icon: Glyph, alert }: { icon: LucideIcon, alert: boolean }) {
   return (
-    <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${alert ? 'bg-amber-400/15 text-[var(--oc-warning)]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'}`}>
+    <span aria-hidden="true" className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] ${alert ? 'bg-[var(--oc-warning-soft)] text-[var(--oc-warning)]' : 'bg-[var(--oc-surface-muted)] text-[var(--oc-muted)]'}`}>
       <Glyph className="h-[18px] w-[18px]" />
     </span>
   )

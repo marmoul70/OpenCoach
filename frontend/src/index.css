@@ -189,13 +189,32 @@ body {
   padding-block: 1.25rem 2rem;
 }
 
+/* Cadre d'une page : mêmes marges et même largeur partout, pour que rien ne bouge
+   d'une page à l'autre. En calque : une classe Tailwind peut encore l'ajuster. */
+@layer components {
+  .oc-page-shell {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding: 1.25rem 1rem 7rem;
+  }
+
+  @media (min-width: 640px) {
+    .oc-page-shell { padding-inline: 1.5rem; }
+  }
+
+  @media (min-width: 1024px) {
+    .oc-page-shell { padding: 2rem 2.5rem 4rem; }
+  }
+}
+
 .oc-page-header {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 /* En-tête Allure : petite ligne de contexte, puis grand titre. */
@@ -203,6 +222,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.375rem;
+  margin-bottom: 0.25rem;
   color: var(--oc-muted);
   font-size: 15px;
   font-weight: 500;
@@ -210,7 +230,7 @@ body {
 }
 
 .oc-page-title {
-  margin-top: 0.25rem;
+  margin-top: 0;
   color: var(--oc-text);
   font-size: 34px;
   font-weight: 800;
@@ -228,7 +248,7 @@ body {
 
 @media (min-width: 1024px) {
   .oc-page-header {
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
   }
 
   .oc-page-title {
@@ -712,7 +732,7 @@ html.oc-installed [role="button"] {
 
 /* Forme → « Tes temps » : message seulement si la carte choisie n'a rien à montrer,
    et pas pendant son chargement (une seconde et demie de délai). */
-.oc-times:has(section) .oc-times-empty {
+.oc-times:has(section, .oc-skeleton) .oc-times-empty {
   display: none;
 }
 

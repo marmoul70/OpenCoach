@@ -224,7 +224,6 @@ export function CorosWorkoutAction({
           hover:bg-[var(--oc-accent)]/[0.09]
           disabled:cursor-not-allowed
           disabled:opacity-45
-          
         "
       >
         {saving || pendingInProgress ? (
@@ -282,20 +281,20 @@ export function CorosWorkoutAction({
             aria-labelledby="coros-confirm-title"
             className="
               w-full max-w-[420px]
-              overflow-hidden rounded-2xl
+              overflow-hidden rounded-[14px]
               border border-[var(--oc-border)]
               bg-[var(--oc-surface-raised)]
               shadow-2xl
             "
           >
             <header className="flex items-start gap-3 border-b border-[var(--oc-border)] px-5 py-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--oc-accent)]/10 text-[var(--oc-accent)] ">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent)]/10 text-[var(--oc-accent)]">
                 {needsConfirmation
                   ? <ShieldAlert className="h-5 w-5" />
                   : <CloudUpload className="h-5 w-5" />}
               </span>
               <div className="min-w-0 flex-1">
-                <h2 id="coros-confirm-title" className="text-sm font-semibold text-[var(--oc-text)]">
+                <h2 id="coros-confirm-title" className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
                   {needsConfirmation
                     ? 'Vérification avant nouvel envoi'
                     : alreadySynced
@@ -311,7 +310,7 @@ export function CorosWorkoutAction({
                 aria-label="Fermer"
                 disabled={saving}
                 onClick={() => setConfirmationOpen(false)}
-                className="rounded-lg p-1.5 text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-hover)]"
+                className="rounded-full p-1.5 text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-hover)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -319,9 +318,9 @@ export function CorosWorkoutAction({
 
             <div className="space-y-3 px-5 py-4">
               {needsConfirmation ? (
-                <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-3">
+                <div className="rounded-[10px] border border-[var(--oc-warning)]/30 bg-[var(--oc-warning-soft)] p-3">
                   <div className="flex items-start gap-2">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-warning)]" />
                     <div>
                       <p className="text-[13px] font-semibold text-[var(--oc-text)]">
                         Le résultat du précédent envoi est incertain.
@@ -331,12 +330,12 @@ export function CorosWorkoutAction({
                       </p>
                     </div>
                   </div>
-                  <label className="mt-3 flex cursor-pointer items-start gap-2 border-t border-amber-500/15 pt-3 text-[13px] leading-5 text-[var(--oc-text)]">
+                  <label className="mt-3 flex cursor-pointer items-start gap-2 border-t border-[var(--oc-warning)]/30 pt-3 text-[13px] leading-5 text-[var(--oc-text)]">
                     <input
                       type="checkbox"
                       checked={confirmedNoDuplicate}
                       onChange={(event) => setConfirmedNoDuplicate(event.target.checked)}
-                      className="mt-1 accent-amber-600"
+                      className="mt-1 accent-[var(--oc-warning)]"
                     />
                     <span>J’ai vérifié le calendrier COROS et confirmé que cette séance n’y figure pas.</span>
                   </label>
@@ -348,7 +347,7 @@ export function CorosWorkoutAction({
                       ? 'La version actuelle de la séance sera comparée à celle de COROS. Si elle a changé, la séance existante sera mise à jour sans en créer une seconde.'
                       : 'Cette séance sera ajoutée à ton calendrier COROS. Elle sera ensuite transférable vers ta montre après synchronisation avec l’application COROS.'}
                   </p>
-                  <div className="flex items-center justify-between rounded-xl border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-3 py-2.5">
+                  <div className="flex items-center justify-between rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-3 py-2.5">
                     <span className="text-[13px] text-[var(--oc-text-secondary)]">Durée prévue</span>
                     <span className="text-sm font-semibold tabular-nums text-[var(--oc-text)]">{readableMinutes(session.durationMinutes)}</span>
                   </div>
@@ -361,7 +360,7 @@ export function CorosWorkoutAction({
                 type="button"
                 disabled={saving}
                 onClick={() => setConfirmationOpen(false)}
-                className="rounded-lg px-3 py-2 text-[13px] font-medium text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-hover)]"
+                className="rounded-full px-3.5 py-2 text-[13px] font-medium text-[var(--oc-text-secondary)] transition hover:bg-[var(--oc-surface-hover)]"
               >
                 Annuler
               </button>
@@ -369,7 +368,7 @@ export function CorosWorkoutAction({
                 type="button"
                 disabled={saving || (needsConfirmation && !confirmedNoDuplicate)}
                 onClick={() => void sendToCoros()}
-                className="inline-flex items-center gap-2 rounded-lg bg-[var(--oc-accent-solid)] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {saving
                   ? <RefreshCw className="h-3.5 w-3.5 animate-spin" />

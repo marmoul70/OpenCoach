@@ -38,10 +38,10 @@ export function BackupStatus({
             )
           : failed
             ? (
-                'bg-red-50 '
-                + 'text-red-600 '
-                + 'dark:bg-red-500/[0.07] '
-                + 'dark:text-red-400'
+                'bg-[var(--oc-danger-soft)] '
+                + 'text-[var(--oc-danger)] '
+                + ' '
+                + ''
               )
             : (
                 'bg-[var(--oc-surface-muted)] '
@@ -60,7 +60,7 @@ export function BackupStatus({
           success
             ? 'bg-[var(--oc-accent)]'
             : failed
-              ? 'bg-red-500'
+              ? 'bg-[var(--oc-danger-solid)]'
               : 'bg-[var(--oc-muted-soft)]',
         ].join(' ')}
       />

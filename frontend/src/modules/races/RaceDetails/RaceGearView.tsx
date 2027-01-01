@@ -30,7 +30,7 @@ function GearRow({ item }: { item: RaceGearItem }) {
         <p className="text-[15px] font-semibold text-[var(--oc-text)]">
           {item.label}
           {item.often_mandatory && (
-            <span className="ml-2 inline-block rounded-full bg-amber-400/15 px-2 py-0.5 text-[13px] font-semibold text-[var(--oc-warning)]">souvent obligatoire</span>
+            <span className="ml-2 inline-block rounded-full bg-[var(--oc-warning-soft)] px-2 py-0.5 text-[13px] font-semibold text-[var(--oc-warning)]">souvent obligatoire</span>
           )}
         </p>
         <p className="text-[13px] leading-[1.5] text-[var(--oc-muted)]">

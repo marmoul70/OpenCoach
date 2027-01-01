@@ -16,6 +16,9 @@ entre points de charge et minutes.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import replace
+
 from opencoach.planning.sessions.intent import (
     SessionIntentImportance,
 )
@@ -535,6 +538,60 @@ def make_room_for_long_run(
             break
         current = current[:position] + current[position + 1:]
     return current
+
+
+# Minutes de plus une fois le type de séance installé : 3 × 10 min au seuil ou
+# 6 × 3 min à VO2max ne tiennent pas dans les 25 min utiles d'une séance de 55 min.
+_EXPERIENCED_EXTRA_MINUTES = {
+    TrainingStimulus.THRESHOLD: 10,
+    TrainingStimulus.VO2MAX: 5,
+}
+_EXPERIENCED_FROM_SESSIONS = 3
+
+
+def lengthen_established_quality(
+    *,
+    slots: tuple[WeeklySessionIntentSlot, ...],
+    recent_sessions: Mapping[str, int] | None,
+    reference_weekly_duration_minutes: float | None,
+    long_endurance_reference_minutes: float | None,
+) -> tuple[WeeklySessionIntentSlot, ...]:
+    """Allonge les séances de seuil et de VMA déjà bien installées.
+
+    Le temps vient des footings : la semaine garde sa durée, et rien ne change
+    si la sortie longue devait en souffrir.
+    """
+
+    if not recent_sessions or not reference_weekly_duration_minutes:
+        return slots
+    result = list(slots)
+    for index, slot in enumerate(slots):
+        extra = _EXPERIENCED_EXTRA_MINUTES.get(slot.intent.primary_stimulus, 0)
+        done = recent_sessions.get(slot.intent.primary_stimulus.value, 0)
+        if not extra or done < _EXPERIENCED_FROM_SESSIONS:
+            continue
+        wanted = _minimum_duration(slot) + extra
+        available = slot.duration_available_minutes
+        if available is not None and available < wanted:
+            continue
+        maximum = slot.intent.duration_max_minutes
+        longer = replace(
+            slot,
+            intent=replace(
+                slot.intent,
+                duration_min_minutes=wanted,
+                duration_max_minutes=None if maximum is None else max(maximum, wanted),
+            ),
+        )
+        others = sum(
+            _minimum_duration(longer if position == index else other)
+            for position, other in enumerate(result)
+            if other.intent.primary_stimulus is not TrainingStimulus.LONG_ENDURANCE
+        )
+        long_run = long_endurance_reference_minutes or reference_weekly_duration_minutes * 0.50
+        if others + long_run <= reference_weekly_duration_minutes:
+            result[index] = longer
+    return tuple(result)
 
 
 def _functional_minimum_duration(

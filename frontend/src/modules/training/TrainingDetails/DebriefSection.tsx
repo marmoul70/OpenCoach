@@ -44,7 +44,6 @@ export function DebriefSection({
           py-2
           text-[13px]
           text-[var(--oc-muted)]
-         
         "
       >
         <span
@@ -56,7 +55,6 @@ export function DebriefSection({
             border-2
             border-[var(--oc-border)]
             border-t-[var(--oc-accent)]
-           
             dark:border-t-[var(--oc-accent)]
           "
           aria-hidden="true"
@@ -110,7 +108,6 @@ export function DebriefSection({
               font-semibold
               leading-5
               text-[var(--oc-text)]
-             
             "
           >
             {debrief.objective}
@@ -142,7 +139,6 @@ export function DebriefSection({
           text-[13px]
           leading-5
           text-[var(--oc-text-secondary)]
-         
         "
       >
         {debrief.debriefing}
@@ -157,7 +153,6 @@ export function DebriefSection({
             border-t
             border-[var(--oc-border)]
             pt-2.5
-           
           "
         >
           <p
@@ -165,7 +160,6 @@ export function DebriefSection({
               text-[13px]
               font-bold
                                           text-[var(--oc-accent)]
-             
             "
           >
             Points forts
@@ -178,7 +172,6 @@ export function DebriefSection({
               text-[13px]
               leading-5
               text-[var(--oc-text-secondary)]
-             
             "
           >
             {debrief.strengths.map(
@@ -197,7 +190,6 @@ export function DebriefSection({
                       mt-1
                       shrink-0
                       text-[var(--oc-accent)]
-                     
                     "
                   />
 
@@ -218,15 +210,13 @@ export function DebriefSection({
             border-t
             border-[var(--oc-border)]
             pt-2.5
-           
           "
         >
           <p
             className="
               text-[13px]
               font-bold
-                                          text-amber-600
-              dark:text-amber-400
+                                          text-[var(--oc-warning)]
             "
           >
             Points d&apos;attention
@@ -239,7 +229,6 @@ export function DebriefSection({
               text-[13px]
               leading-5
               text-[var(--oc-text-secondary)]
-             
             "
           >
             {debrief.attentionPoints.map(
@@ -258,8 +247,7 @@ export function DebriefSection({
                       size-1.5
                       shrink-0
                       rounded-full
-                      bg-amber-500
-                      dark:bg-amber-400
+                      bg-[var(--oc-warning)]
                     "
                   />
 
@@ -289,7 +277,7 @@ export function DebriefSection({
       )}
 
       {debrief.insights?.nextStep && (
-        <div className="flex items-start gap-2 rounded-xl bg-[var(--oc-accent-soft)] p-3 text-[13px] leading-5 text-[var(--oc-text)]">
+        <div className="flex items-start gap-2 rounded-[10px] bg-[var(--oc-accent-soft)] p-3 text-[13px] leading-5 text-[var(--oc-text)]">
           <ArrowRight size={15} className="mt-0.5 shrink-0 text-[var(--oc-accent)]" aria-hidden="true" />
           <div className="min-w-0">
             <p className="font-bold">Et maintenant</p>

@@ -13,6 +13,7 @@ import { gaugeTone } from './healthText'
 import { fetchAdminOverview, openAdminSection, type AdminOverview, type OverviewAccount, type WatchState } from './overviewApi'
 import { accountCounts, lastSeenLabel, plural, sortedAccounts, WATCH_LABELS } from './overviewText'
 import { SkeletonBlocks, SkeletonHero, SkeletonList } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
 const SHOWN_ACCOUNTS = 8
@@ -46,7 +47,7 @@ export function OverviewSection() {
     return () => { active = false }
   }, [])
 
-  if (error) return <p role="alert" className="text-[14px] text-[var(--oc-danger)]">{error}</p>
+  if (error) return <ErrorText>{error}</ErrorText>
   if (!overview) return <SkeletonBlocks label="Chargement de la vue d’ensemble"><SkeletonHero block="h-16" /><SkeletonList rows={3} /><SkeletonList rows={4} /></SkeletonBlocks>
 
   const today = new Date()
@@ -123,7 +124,7 @@ function ServerCard({ health }: { health: ServerHealth | null }) {
               {health.headline}
             </p>
           ) : (
-            <p className="mt-1 text-[18px] font-bold">Lecture en cours…</p>
+            <span role="status" aria-label="Lecture de l’état du serveur" className="oc-skeleton oc-skeleton-night mt-1.5 block h-7 w-52 rounded-[8px]" />
           )}
           {health && (
             <p className="mt-1 text-[13px] text-[var(--oc-night-text-3)]">

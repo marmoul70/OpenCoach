@@ -60,8 +60,6 @@ export function BackupRow({
           rounded-[9px]
           bg-[var(--oc-accent-soft)]
           text-[var(--oc-accent)]
-         
-         
         "
       >
         <Archive
@@ -137,7 +135,6 @@ export function BackupRow({
             transition
             hover:bg-[var(--oc-accent-soft)]
             hover:text-[var(--oc-accent)]
-           
           "
         >
           <Download
@@ -162,9 +159,8 @@ export function BackupRow({
             rounded-[8px]
             text-[var(--oc-muted-soft)]
             transition
-            hover:bg-amber-50
-            hover:text-amber-600
-            dark:hover:bg-amber-500/[0.07]
+            hover:bg-[var(--oc-warning-soft)]
+            hover:text-[var(--oc-warning)]
           "
         >
           <RotateCcw
@@ -190,10 +186,9 @@ export function BackupRow({
             rounded-[8px]
             text-[var(--oc-muted-soft)]
             transition
-            hover:bg-red-50
-            hover:text-red-500
+            hover:bg-[var(--oc-danger-soft)]
+            hover:text-[var(--oc-danger)]
             disabled:opacity-40
-            dark:hover:bg-red-500/[0.06]
           "
         >
           {

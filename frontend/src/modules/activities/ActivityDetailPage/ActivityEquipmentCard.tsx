@@ -57,7 +57,7 @@ export function ActivityEquipmentCard({ activityId, equipment, onChange, bare = 
                   value={current.shoe?.id ?? ''}
                   disabled={saving}
                   onChange={event => { void change(event.target.value) }}
-                  className="mt-1 w-full rounded-lg border border-[var(--oc-border)] bg-transparent px-2 py-1.5 font-semibold text-[var(--oc-text)]"
+                  className="mt-1 w-full rounded-[10px] border border-[var(--oc-border)] bg-transparent px-2 py-1.5 font-semibold text-[var(--oc-text)]"
                 >
                   <option value="">Aucune paire</option>
                   {current.shoe_options.map(shoe => (

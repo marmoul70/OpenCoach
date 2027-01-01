@@ -17,9 +17,9 @@ export function ExpiringProducts() {
   const expired = budget.expiring.some(product => product.status === 'expired')
 
   return (
-    <section aria-label="Péremption" className="rounded-[20px] border border-amber-500/40 bg-amber-50 p-4 dark:bg-amber-400/10">
+    <section aria-label="Péremption" className="rounded-[14px] border border-[var(--oc-warning)]/30 bg-[var(--oc-warning-soft)] p-4 lg:p-5">
       <h2 className="flex items-center gap-2 text-[17px] font-bold text-[var(--oc-text)]">
-        <TriangleAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
+        <TriangleAlert className="h-4 w-4 shrink-0 text-[var(--oc-warning)]" aria-hidden="true" />
         {expired ? 'Des produits sont périmés' : 'Des produits périment bientôt'}
       </h2>
       <ul className="mt-2 space-y-1">

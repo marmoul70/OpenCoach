@@ -52,7 +52,6 @@ export function IntervalsConfigForm({
         border-[var(--oc-border)]
         px-4
         py-4
-       
       "
     >
       <div
@@ -119,17 +118,17 @@ export function IntervalsConfigForm({
               </span>
               {connection.web_cookie_hint && (
                 <span className="text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]">
-                  · Terminaison : <code className="font-semibold ">••••{connection.web_cookie_hint}</code>
+                  · Terminaison : <code className="font-semibold">••••{connection.web_cookie_hint}</code>
                 </span>
               )}
               {webCookie.trim() && (
-                <span className="text-amber-700 dark:text-amber-400">
+                <span className="text-[var(--oc-warning)]">
                   · Un nouveau cookie remplacera celui-ci après enregistrement.
                 </span>
               )}
             </>
           ) : webCookie.trim() ? (
-            <span className="text-amber-700 dark:text-amber-400">Nouveau cookie saisi — pas encore enregistré.</span>
+            <span className="text-[var(--oc-warning)]">Nouveau cookie saisi — pas encore enregistré.</span>
           ) : (
             <span className="text-[var(--oc-muted-soft)] dark:text-[var(--oc-muted)]">Aucun cookie enregistré.</span>
           )}
@@ -142,13 +141,11 @@ export function IntervalsConfigForm({
             gap-2.5
             rounded-[9px]
             border
-            border-sky-500/15
-            bg-sky-500/[0.045]
+            border-[var(--oc-accent)]/30
+            bg-[var(--oc-accent-soft)]
             px-3
             py-3
             sm:col-span-2
-            dark:border-sky-400/15
-            dark:bg-sky-400/[0.045]
           "
         >
           <Info
@@ -157,8 +154,7 @@ export function IntervalsConfigForm({
               h-4
               w-4
               shrink-0
-              text-sky-600
-              dark:text-sky-400
+              text-[var(--oc-accent)]
             "
           />
 
@@ -197,8 +193,7 @@ export function IntervalsConfigForm({
                 mt-2
                 text-[13px]
                 font-medium
-                text-amber-700
-                dark:text-amber-400
+                text-[var(--oc-warning)]
               "
             >
               Attention : ce cookie donne accès à ta session Intervals.icu. Ne le partage jamais, ne le publie pas et ne l’ajoute jamais à un dépôt Git. OpenCoach le stocke chiffré pour ton profil.
@@ -301,7 +296,6 @@ export function IntervalsConfigForm({
           border-t
           border-[var(--oc-border)]
           pt-3
-         
         "
       >
         <button
@@ -347,7 +341,6 @@ export function IntervalsConfigForm({
             transition
             hover:bg-[var(--oc-surface-muted)]
             disabled:opacity-40
-           
             dark:text-[var(--oc-text-secondary)]
             dark:hover:bg-[var(--oc-surface-hover)]
           "
@@ -381,7 +374,7 @@ export function IntervalsConfigForm({
             h-8
             items-center
             gap-1.5
-            rounded-[8px]
+            rounded-full
             bg-[var(--oc-accent-solid)]
             px-3
             text-[13px]

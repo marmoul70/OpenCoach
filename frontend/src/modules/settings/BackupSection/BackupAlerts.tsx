@@ -32,13 +32,11 @@ export function BackupAlerts({
           gap-2
           rounded-[10px]
           border
-          border-red-500/15
-          bg-red-50
+          border-[var(--oc-danger)]/30
+          bg-[var(--oc-danger-soft)]
           px-3
           py-2.5
-          text-red-600
-          dark:bg-red-500/[0.06]
-          dark:text-red-400
+          text-[var(--oc-danger)]
         "
       >
         <CircleAlert
@@ -101,14 +99,12 @@ export function BackupAlerts({
           gap-2
           rounded-[10px]
           border
-          border-red-500/15
-          bg-red-50
+          border-[var(--oc-danger)]/30
+          bg-[var(--oc-danger-soft)]
           px-3
           py-2.5
           text-[13px]
-          text-red-600
-          dark:bg-red-500/[0.06]
-          dark:text-red-400
+          text-[var(--oc-danger)]
         "
       >
         <CircleAlert

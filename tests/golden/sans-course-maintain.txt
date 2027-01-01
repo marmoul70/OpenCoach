@@ -1,9 +1,9 @@
 # Saison de référence « sans-course-maintain » : regénérer avec OPENCOACH_UPDATE_GOLDEN=1
 2027-01-04 base      170′ | Ma Endurance facile 50′ · Je Endurance facile 50′ · Sa Renforcement membres inférieurs 20′ · Di Endurance facile 50′
-2027-01-11 base      230′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Di Sortie longue 95′
-2027-01-18 base      265′ | Ma Endurance active (seuil 1) 55′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Di Sortie longue 120′
-2027-01-25 base      265′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 85′
+2027-01-11 base      230′ | Ma Endurance active (seuil 1) 55′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Di Sortie longue 85′
+2027-01-18 base      265′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 85′
+2027-01-25 base      265′ | Ma Endurance active (seuil 1) 55′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Di Sortie longue 120′
 2027-02-01 base      195′ | Ma Endurance facile 60′ · Je Endurance facile 55′ · Sa Renforcement membres inférieurs 25′ · Di Endurance facile 55′
-2027-02-08 base      270′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 60′ · Sa Endurance facile 45′ · Di Sortie longue 85′
-2027-02-15 base      310′ | Ma Endurance active (seuil 1) 55′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 120′
-2027-02-22 base      305′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 125′
+2027-02-08 base      270′ | Ma Endurance active (seuil 1) 55′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 60′ · Di Sortie longue 120′
+2027-02-15 base      305′ | Ma Endurance facile 45′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 55′ · Sa Endurance facile 45′ · Di Sortie longue 125′
+2027-02-22 base      320′ | Ma Endurance active (seuil 1) 55′ · Ma Renforcement membres inférieurs 35′ · Je Développement de la vitesse 60′ · Sa Endurance facile 45′ · Di Sortie longue 125′

@@ -170,19 +170,14 @@ export function TodayPage({
 
   return (
     <main
-      className="
-        mx-auto w-full max-w-[1180px]
-        px-4 pb-28 pt-6
-        sm:px-6
-        lg:px-10 lg:pb-16 lg:pt-10
-      "
+      className="oc-page-shell"
     >
-      <header className="mb-6 flex items-end justify-between gap-3 lg:mb-8">
+      <header className="oc-page-header">
         <div className="min-w-0">
-          <p className="text-[15px] font-medium text-[var(--oc-muted)]">
+          <p className="oc-page-eyebrow">
             {formatLongDate(new Date())}
           </p>
-          <h1 className="mt-1 text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">
+          <h1 className="oc-page-title">
             {greetingTitle(now, firstName)}
           </h1>
         </div>

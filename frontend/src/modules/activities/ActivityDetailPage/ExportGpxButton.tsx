@@ -39,10 +39,10 @@ export function ExportGpxButton({ activityId, title }: { activityId: string, tit
       aria-label="Exporter en GPX"
       title="Exporter en GPX"
       onClick={() => void run()}
-      className="oc-tap inline-flex items-center gap-1.5 rounded-full bg-[var(--oc-surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--oc-accent)] ring-1 ring-[var(--oc-border)] transition hover:ring-[var(--oc-accent)] disabled:opacity-50"
+      className="oc-tap inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[13px] font-semibold text-[var(--oc-text)] transition hover:border-[var(--oc-border-strong)] enabled:active:scale-[0.96] disabled:opacity-50 sm:h-10 sm:w-auto sm:px-3.5"
     >
-      <Route className="h-3.5 w-3.5" aria-hidden="true" />
-      {busy ? 'Export…' : 'GPX'}
+      <Route className="h-4 w-4" aria-hidden="true" />
+      <span className="hidden sm:inline">{busy ? 'Export…' : 'GPX'}</span>
     </button>
   )
 }

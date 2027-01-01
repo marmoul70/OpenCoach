@@ -95,12 +95,12 @@ export function EquipmentPage() {
   const filters = (['all', ...USAGE_ORDER] as const).filter(key => key === 'all' || counts[key] > 0)
 
   return (
-    <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
-      <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Matériel</h1>
+    <main className="oc-page-shell">
+      <h1 className="oc-page-title">Matériel</h1>
 
-      <div className="mt-4 space-y-3.5 lg:mt-5 lg:space-y-[18px]">
+      <div className="mt-4 space-y-3 lg:mt-5 lg:space-y-5">
         {!browsing && (hero.length > 0 || inventory.rows.length > 0) && (
-          <div className={`grid gap-3.5 lg:gap-[18px] ${hero.length > 0 ? 'lg:grid-cols-[1.5fr_1fr]' : ''}`}>
+          <div className={`grid gap-3 lg:gap-5 ${hero.length > 0 ? 'lg:grid-cols-[1.5fr_1fr]' : ''}`}>
             {hero.length > 0 && <ShoeHero shoes={hero} yearKm={shoeKm} onOpen={row => setEditing(row)} />}
             <RaceReadyCard refreshKey={changes} night={hero.length === 0} />
           </div>
@@ -167,9 +167,9 @@ export function EquipmentPage() {
           <InventoryFooter rows={inventory.rows} actions={actions} />
           <SizesCard rows={inventory.rows} />
         </section>
-        <section aria-label="Ton matériel" className="hidden items-start gap-[18px] lg:grid lg:grid-cols-2">
+        <section aria-label="Ton matériel" className="hidden items-start gap-5 lg:grid lg:grid-cols-2">
           {[left, right].map((column, index) => (
-            <div key={index} className="space-y-[18px]">
+            <div key={index} className="space-y-5">
               {column.map(group => <UsageGroup key={group.usage} usage={group.usage} rows={group.rows} actions={actions} />)}
               {index === (left.length <= right.length ? 0 : 1) && <InventoryFooter rows={inventory.rows} actions={actions} />}
               {index === (left.length <= right.length ? 1 : 0) && <SizesCard rows={inventory.rows} />}

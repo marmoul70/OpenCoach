@@ -57,7 +57,6 @@ export function DeleteDeviceDialog({
           bg-[var(--oc-surface)]
           p-4 lg:p-5
           shadow-2xl
-         
           dark:bg-[var(--oc-surface)]
         "
         onClick={event => {
@@ -72,9 +71,8 @@ export function DeleteDeviceDialog({
             items-center
             justify-center
             rounded-[10px]
-            bg-red-50
-            text-red-500
-            dark:bg-red-500/[0.08]
+            bg-[var(--oc-danger-soft)]
+            text-[var(--oc-danger)]
           "
         >
           <Trash2
@@ -92,7 +90,6 @@ export function DeleteDeviceDialog({
             text-[15px]
             font-bold
             text-[var(--oc-text)]
-           
           "
         >
           Supprimer cet appareil ?
@@ -140,7 +137,6 @@ export function DeleteDeviceDialog({
               transition
               hover:bg-[var(--oc-surface-muted)]
               disabled:opacity-40
-             
               dark:text-[var(--oc-muted-soft)]
               dark:hover:bg-[var(--oc-surface-hover)]
             "
@@ -159,14 +155,14 @@ export function DeleteDeviceDialog({
               h-9
               items-center
               gap-1.5
-              rounded-[8px]
-              bg-red-600
+              rounded-full
+              bg-[var(--oc-danger-solid)]
               px-3
               text-[13px]
               font-semibold
               text-white
               transition
-              hover:bg-red-700
+              hover:bg-[var(--oc-danger-solid-hover)]
               disabled:opacity-50
             "
           >

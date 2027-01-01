@@ -221,7 +221,7 @@ export function CorosSection() {
   }
 
   if (!connection) {
-    return <p className="p-5 text-sm text-red-600">{error || 'Configuration COROS indisponible.'}</p>
+    return <ErrorText className="p-4 lg:p-5">{error || 'Configuration COROS indisponible.'}</ErrorText>
   }
 
   return (
@@ -229,11 +229,11 @@ export function CorosSection() {
       <div className="space-y-5 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] dark:bg-[var(--oc-surface-muted)]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[var(--oc-surface-muted)] text-[var(--oc-text-secondary)] dark:bg-[var(--oc-surface-muted)]">
             <Watch className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-[var(--oc-text)]">Connexion COROS</h2>
+            <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Connexion COROS</h2>
             <p className="mt-1 max-w-xl text-[13px] leading-5 text-[var(--oc-muted)]">
               Importe tes activités et tes données de récupération dans OpenCoach via le serveur officiel COROS MCP.
             </p>
@@ -245,7 +245,7 @@ export function CorosSection() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-[var(--oc-border)] p-4 dark:border-[var(--oc-border)]">
+      <div className="rounded-[12px] border border-[var(--oc-border)] p-4 dark:border-[var(--oc-border)]">
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-accent)]" />
           <div>
@@ -269,7 +269,7 @@ export function CorosSection() {
             type="button"
             onClick={handleTestConnection}
             disabled={testing || connecting}
-            className="mt-4 ml-2 inline-flex items-center gap-2 rounded-lg border border-[var(--oc-border-strong)] px-3.5 py-2.5 text-[13px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-hover)] disabled:opacity-60 dark:border-[var(--oc-border-strong)] dark:text-[var(--oc-text-secondary)] dark:hover:bg-[var(--oc-surface-hover)]"
+            className="mt-4 ml-2 inline-flex items-center gap-2 rounded-full border border-[var(--oc-border-strong)] px-3.5 py-2.5 text-[13px] font-semibold text-[var(--oc-text-secondary)] hover:bg-[var(--oc-surface-hover)] disabled:opacity-60 dark:border-[var(--oc-border-strong)] dark:text-[var(--oc-text-secondary)] dark:hover:bg-[var(--oc-surface-hover)]"
           >
             {testing ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             {testing ? 'Test en cours…' : 'Tester la connexion MCP'}
@@ -278,7 +278,7 @@ export function CorosSection() {
       </div>
 
       {connection.connected && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-4">
           <div>
             <p className="text-sm font-semibold text-[var(--oc-text)]">Importer l’historique COROS</p>
             <p className="mt-1 text-[13px] text-[var(--oc-muted)]">Import initial sur six mois, puis mise à jour des données disponibles.</p>
@@ -297,7 +297,7 @@ export function CorosSection() {
         </div>
         <div className="grid gap-2 sm:grid-cols-2">
           {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
-            <label key={key} className="flex cursor-pointer items-center gap-3 rounded-lg border border-[var(--oc-border)] px-3 py-3 text-[13px] text-[var(--oc-text-secondary)] dark:border-[var(--oc-border)] dark:text-[var(--oc-text-secondary)]">
+            <label key={key} className="flex cursor-pointer items-center gap-3 rounded-[10px] border border-[var(--oc-border)] px-3 py-3 text-[13px] text-[var(--oc-text-secondary)] dark:border-[var(--oc-border)] dark:text-[var(--oc-text-secondary)]">
               <input
                 type="checkbox"
                 checked={Boolean(connection.categories[key])}
@@ -316,7 +316,7 @@ export function CorosSection() {
           <select
             value={connection.sync_interval_hours}
             onChange={event => setConnection(current => current ? { ...current, sync_interval_hours: Number(event.target.value) } : current)}
-            className="w-full rounded-lg border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2.5 text-[13px] text-[var(--oc-text-secondary)] dark:border-[var(--oc-border)] dark:bg-[var(--oc-surface)]"
+            className="w-full rounded-[10px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2.5 text-[13px] text-[var(--oc-text-secondary)] dark:border-[var(--oc-border)] dark:bg-[var(--oc-surface)]"
           >
             <option value={0}>Désactivée</option>
             <option value={1}>Toutes les heures</option>
@@ -328,7 +328,7 @@ export function CorosSection() {
           </select>
           <span className="mt-1.5 block text-[13px] text-[var(--oc-muted)]">Les activités sont synchronisées toutes les 15 minutes, quelle que soit cette fréquence (sauf si elle est désactivée).</span>
         </label>
-        <div className="rounded-lg bg-[var(--oc-surface-muted)] px-3 py-2.5 dark:bg-[var(--oc-surface)]/[0.04]">
+        <div className="rounded-[10px] bg-[var(--oc-surface-muted)] px-3 py-2.5 dark:bg-[var(--oc-surface)]/[0.04]">
           <span className="block text-[13px] font-medium text-[var(--oc-text-secondary)] dark:text-[var(--oc-text-secondary)]">Historique initial</span>
           <span className="mt-1 block text-sm font-semibold text-[var(--oc-text)]">6 derniers mois</span>
           <span className="mt-1 block text-[13px] text-[var(--oc-muted)]">Fenêtre cible du premier import.</span>
@@ -360,12 +360,12 @@ export function CorosSection() {
 
       {message && <p role="status" className="text-[13px] text-[var(--oc-accent)]">{message}</p>}
       {availableToolsCount !== null && (
-        <section aria-label="Diagnostic des outils COROS" className="rounded-lg border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-3">
+        <section aria-label="Diagnostic des outils COROS" className="rounded-[10px] border border-[var(--oc-accent)]/30 bg-[var(--oc-accent-soft)] p-3">
           <h3 className="text-[13px] font-semibold text-[var(--oc-text-secondary)] dark:text-[var(--oc-text)]">Outils COROS reçus : {availableToolsCount}</h3>
           {availableTools.length > 0 ? (
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {availableTools.map(tool => (
-                <li key={tool.name} className="rounded-lg border border-[var(--oc-border)] p-3 dark:border-[var(--oc-border)]">
+                <li key={tool.name} className="rounded-[10px] border border-[var(--oc-border)] p-3 dark:border-[var(--oc-border)]">
                   <p className="font-mono text-[13px] font-semibold text-[var(--oc-text-secondary)] dark:text-[var(--oc-text)]">{tool.name}</p>
                   {tool.description && <p className="mt-1 text-[13px] text-[var(--oc-muted)]">{tool.description}</p>}
                   <p className="mt-2 text-[13px] font-semibold text-[var(--oc-muted)]">Paramètres attendus</p>
@@ -375,7 +375,7 @@ export function CorosSection() {
                         <li key={name} className="text-[13px] text-[var(--oc-text-secondary)] dark:text-[var(--oc-muted-soft)]">
                           <span className="font-mono font-medium">{name}</span>
                           <span className="text-[var(--oc-muted-soft)]"> · {Array.isArray(definition.type) ? definition.type.join(' | ') : definition.type ?? 'type non précisé'}</span>
-                          {tool.input_schema.required?.includes(name) && <span className="ml-1 text-amber-600">obligatoire</span>}
+                          {tool.input_schema.required?.includes(name) && <span className="ml-1 text-[var(--oc-warning)]">obligatoire</span>}
                           {definition.description && <span className="block text-[var(--oc-muted)]">{definition.description}</span>}
                         </li>
                       ))}
@@ -385,7 +385,7 @@ export function CorosSection() {
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-[13px] text-amber-700 dark:text-amber-300">Le serveur annonce {availableToolsCount} outils, mais n'a transmis aucun nom. La réponse API est incomplète.</p>
+            <p className="mt-2 text-[13px] text-[var(--oc-warning)]">Le serveur annonce {availableToolsCount} outils, mais n'a transmis aucun nom. La réponse API est incomplète.</p>
           )}
         </section>
       )}

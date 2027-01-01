@@ -65,7 +65,7 @@ export function TunnelSection() {
   }
 
   if (!state) {
-    return error ? <p role="alert" className="text-[13px] text-[var(--oc-danger)]">{error}</p> : null
+    return error ? <ErrorText>{error}</ErrorText> : null
   }
   const headline = tunnelHeadline(state)
 

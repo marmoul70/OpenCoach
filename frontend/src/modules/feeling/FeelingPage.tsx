@@ -20,12 +20,7 @@ export function FeelingPage() {
     >
       <div
         className="
-          mx-auto
-          max-w-[1180px]
-          px-3
-          py-4
-          sm:px-5
-          lg:py-5
+          oc-page-shell
         "
       >
         <PageHeader

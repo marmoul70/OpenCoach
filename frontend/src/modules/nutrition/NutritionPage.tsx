@@ -54,15 +54,15 @@ export function NutritionPage() {
   )
 
   return (
-    <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
-      <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Nutrition</h1>
+    <main className="oc-page-shell">
+      <h1 className="oc-page-title">Nutrition</h1>
 
-      <div className="mt-4 space-y-3.5 lg:mt-5 lg:space-y-[18px]">
+      <div className="mt-4 space-y-3 lg:mt-5 lg:space-y-5">
         {race ? (
-          <div className="grid gap-3.5 lg:grid-cols-[1.6fr_1fr] lg:gap-[18px]">
+          <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-5">
             <RaceFuelHero race={race} fuel={current ? current.fuel : undefined} details={current?.details ?? []} />
             {/* Téléphone : le stock vient avant les repères et les repas (voir plus bas). */}
-            {wide && <div className="flex flex-col gap-[18px]">{side}</div>}
+            {wide && <div className="flex flex-col gap-5">{side}</div>}
           </div>
         ) : side}
         <ExpiringProducts />

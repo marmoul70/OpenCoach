@@ -211,7 +211,7 @@ INTENSITY_POLICIES: dict[
         StimulusIntensityPolicy(
             rpe_min=8,
             rpe_max=9,
-            vma_min=95,
+            vma_min=90,
             vma_max=105,
             vma_center=100,
             guidance=(
@@ -400,7 +400,15 @@ def _work_center(
         if seconds:
             # Pyramide, fartlek : une allure tenable sur la plus longue fraction.
             longest = max(seconds)
-            return 102.5 if longest <= 60 else 100 if longest <= 120 else 97.5
+            if longest >= 180:
+                # Fractions longues : 95 % suffit pour VO2max, et se répète.
+                return 93 if longest >= 240 and len(seconds) == 1 else 95
+            # 45/15, 40/20 : la récupération est trop courte pour aller plus vite.
+            short_rest = any(
+                interval.recovery_seconds * 2 <= interval.total_work_seconds / interval.repetitions
+                for interval in work_structure.intervals
+            )
+            return 100 if longest > 60 or short_rest else 102.5
     if stimulus is TrainingStimulus.SPEED_DEVELOPMENT:
         meters = [
             interval.work_distance_meters

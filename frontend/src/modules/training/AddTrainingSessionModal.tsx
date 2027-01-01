@@ -454,16 +454,13 @@ export function AddTrainingSessionModal({
             className="
               rounded-[10px]
               border
-              border-rose-500/20
-              bg-rose-500/[0.05]
+              border-[var(--oc-danger)]/30
+              bg-[var(--oc-danger-soft)]
               px-3
               py-2.5
               text-[13px]
               leading-5
-              text-rose-600
-              dark:border-rose-400/20
-              dark:bg-rose-400/[0.05]
-              dark:text-rose-400
+              text-[var(--oc-danger)]
             "
           >
             {error}

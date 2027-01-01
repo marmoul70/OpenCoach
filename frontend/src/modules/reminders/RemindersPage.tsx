@@ -17,6 +17,7 @@ import type { ReminderPrefill } from './reminderDraft'
 import { deleteReminder, fetchReminders, REMINDERS_CHANGED_EVENT, saveReminder, type Reminder, type ReminderDraft } from './remindersApi'
 import { countdown, dayTile, hourLabel, longDay } from './reminderText'
 import { SkeletonList } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 const CARD = 'rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)]'
 
@@ -149,9 +150,9 @@ export function RemindersPage() {
   const showPast = view === 'past' && past.length > 0
 
   return (
-    <main className="mx-auto w-full max-w-[860px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+    <main className="oc-page-shell">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Rappels</h1>
+        <h1 className="oc-page-title">Rappels</h1>
         <button
           type="button"
           aria-label="Nouveau rappel"
@@ -165,7 +166,7 @@ export function RemindersPage() {
 
       <div className="mt-4 space-y-3.5 lg:mt-5">
         {!reminders && !loadError && <SkeletonList rows={4} />}
-        {loadError && <p role="alert" className={`${CARD} p-4 text-[14px] text-[var(--oc-text-secondary)]`}>{loadError}</p>}
+        {loadError && <ErrorText boxed>{loadError}</ErrorText>}
         {fresh.length > 0 && (
           <section className={`${CARD} p-3 sm:p-4`}>
             <h2 className="px-2 pb-1 text-[17px] font-bold text-[var(--oc-text)]">Vient de sonner</h2>

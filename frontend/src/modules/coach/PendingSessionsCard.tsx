@@ -51,11 +51,9 @@ export function PendingSessionsList({
         mb-4
         rounded-[12px]
         border
-        border-amber-200
-        bg-amber-50/60
+        border-[var(--oc-warning)]/30
+        bg-[var(--oc-warning-soft)]
         px-4 py-3
-        dark:border-amber-500/30
-        dark:bg-amber-500/10
       "
     >
       <div
@@ -67,7 +65,7 @@ export function PendingSessionsList({
       >
         <ClipboardList
           size={15}
-          className="text-amber-600 dark:text-amber-400"
+          className="text-[var(--oc-warning)]"
         />
         À régler
       </div>
@@ -91,8 +89,7 @@ export function PendingSessionsList({
                   px-2 py-1.5
                   text-[13px]
                   text-[var(--oc-text)]
-                  hover:bg-amber-100/70
-                  dark:hover:bg-amber-500/15
+                  hover:bg-[var(--oc-warning-soft)]
                 "
               >
                 <span>

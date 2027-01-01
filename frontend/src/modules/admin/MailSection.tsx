@@ -3,7 +3,7 @@
  * e-mail de test. Le mot de passe est chiffré et n'est jamais réaffiché.
  */
 
-import { CircleAlert, Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 
@@ -15,6 +15,7 @@ import {
   type MailSettings,
 } from './mailApi'
 import { SkeletonCard } from '../../components/feedback/Skeletons'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 const PRIMARY = 'inline-flex items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-4 py-2 text-[14px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50'
@@ -232,9 +233,6 @@ function Message({ feedback }: { feedback: Feedback }) {
     )
   }
   return (
-    <p role="alert" className="mt-3 flex items-start gap-2 rounded-[10px] bg-[var(--oc-danger-soft)] px-3 py-2 text-[13px] text-[var(--oc-danger)]">
-      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-      {feedback.text}
-    </p>
+    <ErrorText boxed className="mt-3">{feedback.text}</ErrorText>
   )
 }

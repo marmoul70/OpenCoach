@@ -131,7 +131,6 @@ export function TasksSection() {
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
-         
           dark:bg-[var(--oc-surface)]
         "
       >
@@ -174,7 +173,6 @@ export function TasksSection() {
           border
           border-[var(--oc-border)]
           bg-[var(--oc-surface)]
-         
           dark:bg-[var(--oc-surface)]
         "
       >
@@ -228,8 +226,6 @@ export function TasksSection() {
                   rounded-[11px]
                   bg-[var(--oc-accent-soft)]
                   text-[var(--oc-accent)]
-                 
-                 
                 "
               >
                 <Clock3
@@ -309,9 +305,6 @@ export function TasksSection() {
                 hover:border-[var(--oc-accent)]/30
                 hover:bg-[var(--oc-accent-soft)]
                 disabled:opacity-40
-               
-               
-               
               "
             >
               {
@@ -347,7 +340,6 @@ export function TasksSection() {
             grid-cols-3
             border-t
             border-[var(--oc-border)]
-           
           "
         >
           <SummaryMetric
@@ -386,14 +378,12 @@ export function TasksSection() {
             gap-2
             rounded-[10px]
             border
-            border-red-500/15
-            bg-red-50
+            border-[var(--oc-danger)]/30
+            bg-[var(--oc-danger-soft)]
             px-3
             py-2.5
             text-[13px]
-            text-red-600
-            dark:bg-red-500/[0.06]
-            dark:text-red-400
+            text-[var(--oc-danger)]
           "
         >
           <CircleAlert
@@ -422,7 +412,6 @@ export function TasksSection() {
             border
             border-[var(--oc-border)]
             bg-[var(--oc-surface)]
-           
             dark:bg-[var(--oc-surface)]
           "
         >
@@ -436,7 +425,6 @@ export function TasksSection() {
               border-[var(--oc-border)]
               px-4
               py-3
-             
             "
           >
             <div>
@@ -824,17 +812,17 @@ function SummaryStatus({
         )
       : status === 'error'
         ? (
-            'bg-red-50 '
-            + 'text-red-600 '
-            + 'dark:bg-red-500/[0.07] '
-            + 'dark:text-red-400'
+            'bg-[var(--oc-danger-soft)] '
+            + 'text-[var(--oc-danger)] '
+            + ' '
+            + ''
           )
         : status === 'inactive'
           ? (
-              'bg-amber-50 '
-              + 'text-amber-700 '
-              + 'dark:bg-amber-500/[0.07] '
-              + 'dark:text-amber-400'
+              'bg-[var(--oc-warning-soft)] '
+              + 'text-[var(--oc-warning)] '
+              + ' '
+              + ''
             )
           : (
               'bg-[var(--oc-surface-muted)] '
@@ -992,22 +980,22 @@ function getStatusConfig(
 
       badgeClassName:
         (
-          'bg-red-50 '
-          + 'text-red-600 '
-          + 'dark:bg-red-500/[0.07] '
-          + 'dark:text-red-400'
+          'bg-[var(--oc-danger-soft)] '
+          + 'text-[var(--oc-danger)] '
+          + ' '
+          + ''
         ),
 
       iconClassName:
         (
-          'bg-red-50 '
-          + 'text-red-500 '
-          + 'dark:bg-red-500/[0.07] '
-          + 'dark:text-red-400'
+          'bg-[var(--oc-danger-soft)] '
+          + 'text-[var(--oc-danger)] '
+          + ' '
+          + ''
         ),
 
       dotClassName:
-        'bg-red-500',
+        'bg-[var(--oc-danger-solid)]',
 
       icon:
         CircleAlert,
@@ -1020,22 +1008,22 @@ function getStatusConfig(
 
       badgeClassName:
         (
-          'bg-amber-50 '
-          + 'text-amber-700 '
-          + 'dark:bg-amber-500/[0.07] '
-          + 'dark:text-amber-400'
+          'bg-[var(--oc-warning-soft)] '
+          + 'text-[var(--oc-warning)] '
+          + ' '
+          + ''
         ),
 
       iconClassName:
         (
-          'bg-amber-50 '
-          + 'text-amber-600 '
-          + 'dark:bg-amber-500/[0.07] '
-          + 'dark:text-amber-400'
+          'bg-[var(--oc-warning-soft)] '
+          + 'text-[var(--oc-warning)] '
+          + ' '
+          + ''
         ),
 
       dotClassName:
-        'bg-amber-500',
+        'bg-[var(--oc-warning)]',
 
       icon:
         TimerOff,

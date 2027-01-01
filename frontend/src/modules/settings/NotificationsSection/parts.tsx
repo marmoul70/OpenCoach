@@ -132,11 +132,11 @@ export function StateMessage({
         ),
         tone === 'warning'
           ? (
-              'border-amber-500/10 '
-              + 'bg-amber-50/60 '
-              + 'text-amber-700 '
-              + 'dark:bg-amber-500/[0.05] '
-              + 'dark:text-amber-400'
+              'border-[var(--oc-warning)]/30 '
+              + 'bg-[var(--oc-warning-soft)] '
+              + 'text-[var(--oc-warning)] '
+              + ' '
+              + ''
             )
           : (
               'border-[var(--oc-border)] '

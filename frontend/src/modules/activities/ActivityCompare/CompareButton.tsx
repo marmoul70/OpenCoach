@@ -13,6 +13,7 @@ import { CompareView } from './CompareView'
 import { shortDuration } from './compareMath'
 import { LoadingLines } from '../../../components/feedback/Skeletons'
 import { ErrorText } from '../../../components/ui/ErrorText'
+import { ROUND_TOOL } from '../../../components/ui/roundTool'
 
 function CandidateList({ title, items, onPick }: { title: string, items: CompareCard[], onPick: (card: CompareCard) => void }) {
   if (!items.length) return null
@@ -81,7 +82,7 @@ export function CompareButton({ activityId, onOpenActivity }: {
         onClick={start}
         aria-label="Comparer avec une autre sortie"
         title="Comparer avec une autre sortie"
-        className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2 text-[var(--oc-text)] hover:border-[var(--oc-border-strong)]"
+        className={ROUND_TOOL}
       >
         <ArrowLeftRight className="h-4 w-4" aria-hidden />
       </button>

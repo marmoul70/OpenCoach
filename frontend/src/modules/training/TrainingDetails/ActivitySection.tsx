@@ -108,7 +108,6 @@ export function ActivitySection({
               text-[13px]
               font-medium
               text-[var(--oc-text-secondary)]
-             
             "
           >
             Association disponible
@@ -128,9 +127,6 @@ export function ActivitySection({
             text-[13px]
             font-semibold
             text-[var(--oc-muted)]
-           
-           
-           
           "
         >
           À venir
@@ -164,7 +160,6 @@ export function ActivitySection({
               border-2
               border-[var(--oc-border)]
               border-t-[var(--oc-accent)]
-             
               dark:border-t-[var(--oc-accent)]
             "
             aria-hidden="true"
@@ -174,7 +169,6 @@ export function ActivitySection({
             className="
               text-[13px]
               text-[var(--oc-muted)]
-             
             "
           >
             Recherche des activités…
@@ -188,15 +182,12 @@ export function ActivitySection({
           className="
             rounded-[10px]
             border
-            border-rose-500/20
-            bg-rose-500/[0.05]
+            border-[var(--oc-danger)]/30
+            bg-[var(--oc-danger-soft)]
             px-3
             py-2.5
             text-[13px]
-            text-rose-600
-            dark:border-rose-400/20
-            dark:bg-rose-400/[0.05]
-            dark:text-rose-400
+            text-[var(--oc-danger)]
           "
         >
           {error}
@@ -217,7 +208,6 @@ export function ActivitySection({
                 text-[13px]
                 font-medium
                 text-[var(--oc-text-secondary)]
-               
               "
             >
               Aucune activité détectée
@@ -229,7 +219,6 @@ export function ActivitySection({
                 text-[13px]
                 leading-4
                 text-[var(--oc-muted)]
-               
               "
             >
               Une prochaine synchronisation
@@ -286,8 +275,6 @@ export function ActivitySection({
               bg-[var(--oc-surface-muted)]
               px-3
               py-2.5
-             
-             
             "
           >
             <span
@@ -299,7 +286,6 @@ export function ActivitySection({
                 border-2
                 border-[var(--oc-border)]
                 border-t-[var(--oc-accent)]
-               
                 dark:border-t-[var(--oc-accent)]
               "
               aria-hidden="true"
@@ -309,7 +295,6 @@ export function ActivitySection({
               className="
                 text-[13px]
                 text-[var(--oc-muted)]
-               
               "
             >
               Sélection de la paire…
@@ -323,15 +308,12 @@ export function ActivitySection({
             className="
               rounded-[10px]
               border
-              border-amber-500/20
-              bg-amber-500/[0.05]
+              border-[var(--oc-warning)]/30
+              bg-[var(--oc-warning-soft)]
               px-3
               py-2.5
               text-[13px]
-              text-amber-700
-              dark:border-amber-400/20
-              dark:bg-amber-400/[0.05]
-              dark:text-amber-300
+              text-[var(--oc-warning)]
             "
           >
             {equipmentProposalError}
@@ -355,8 +337,6 @@ export function ActivitySection({
               bg-[var(--oc-surface-muted)]
               px-3
               py-2.5
-             
-             
             "
           >
             <div
@@ -374,7 +354,6 @@ export function ActivitySection({
                     text-[13px]
                     font-semibold
                     text-[var(--oc-text-secondary)]
-                   
                   "
                 >
                   Chaussures
@@ -385,7 +364,6 @@ export function ActivitySection({
                     mt-0.5
                     text-[13px]
                     text-[var(--oc-muted)]
-                   
                   "
                 >
                   Paire proposée par OpenCoach
@@ -401,13 +379,12 @@ export function ActivitySection({
                       items-center
                       gap-1
                       rounded-full
-                      bg-amber-500/10
+                      bg-[var(--oc-warning-soft)]
                       px-2
                       py-1
                       text-[13px]
                       font-semibold
-                      text-amber-700
-                      dark:text-amber-300
+                      text-[var(--oc-warning)]
                     "
                   >
                     <Star
@@ -452,9 +429,6 @@ export function ActivitySection({
                   focus:ring-2
                   focus:ring-[var(--oc-accent)]/20
                   disabled:opacity-60
-                 
-                 
-                 
                 "
               >
                 {!selectedShoeId && (
@@ -488,7 +462,6 @@ export function ActivitySection({
                   text-[13px]
                   leading-4
                   text-[var(--oc-muted)]
-                 
                 "
               >
                 Aucune paire active compatible.
@@ -504,15 +477,12 @@ export function ActivitySection({
           className="
             rounded-[10px]
             border
-            border-rose-500/20
-            bg-rose-500/[0.05]
+            border-[var(--oc-danger)]/30
+            bg-[var(--oc-danger-soft)]
             px-3
             py-2.5
             text-[13px]
-            text-rose-600
-            dark:border-rose-400/20
-            dark:bg-rose-400/[0.05]
-            dark:text-rose-400
+            text-[var(--oc-danger)]
           "
         >
           {validationError}
@@ -538,7 +508,7 @@ export function ActivitySection({
                 items-center
                 justify-center
                 gap-2
-                rounded-[9px]
+                rounded-full
                 bg-[var(--oc-accent-solid)]
                 px-3
                 py-1.5
@@ -549,8 +519,6 @@ export function ActivitySection({
                 hover:bg-[var(--oc-accent-solid-hover)]
                 disabled:pointer-events-none
                 disabled:opacity-45
-               
-               
               "
               disabled={
                 !selectedActivityId

@@ -17,27 +17,8 @@ export function WeatherPageShell({
   children: React.ReactNode
 }) {
   return (
-    <main
-      className="
-        min-h-screen
-        bg-[var(--oc-page)]
-        px-4
-        py-5
-        sm:px-6
-        lg:px-8
-        lg:py-7
-        dark:bg-[var(--oc-page)]
-      "
-    >
-      <div
-        className="
-          mx-auto
-          w-full
-          max-w-[1500px]
-        "
-      >
-        {children}
-      </div>
+    <main className="oc-page-shell">
+      {children}
     </main>
   )
 }

@@ -177,7 +177,6 @@ export function ConnectionField({
           focus-within:border-[var(--oc-accent)]/30
           focus-within:ring-2
           focus-within:ring-[var(--oc-accent)]/20
-         
           dark:bg-[var(--oc-surface-muted)]
         "
       >
@@ -267,10 +266,10 @@ export function StatusMessage({
         ),
         error
           ? (
-              'bg-red-50 '
-              + 'text-red-600 '
-              + 'dark:bg-red-500/[0.06] '
-              + 'dark:text-red-400'
+              'bg-[var(--oc-danger-soft)] '
+              + 'text-[var(--oc-danger)] '
+              + ' '
+              + ''
             )
           : (
               'bg-[var(--oc-accent-soft)] '

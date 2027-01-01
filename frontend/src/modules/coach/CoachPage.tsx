@@ -29,8 +29,8 @@ export function CoachPage() {
 
   const header = (
     <header className="mb-4 lg:mb-5">
-      <p className="text-[14px] text-[var(--oc-muted)]">{formatToday()}</p>
-      <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Analyse du coach</h1>
+      <p className="oc-page-eyebrow first-letter:uppercase">{formatToday()}</p>
+      <h1 className="oc-page-title">Analyse du coach</h1>
     </header>
   )
 
@@ -69,11 +69,11 @@ export function CoachPage() {
   return (
     <PageContainer>
       {header}
-      <div className="space-y-3.5 lg:space-y-[18px]">
+      <div className="space-y-3 lg:space-y-5">
         <CoachHero coach={coach} others={others} />
         {/* En début de semaine, le bilan passe juste sous la décision du jour. */}
         {review?.showOnToday && <WeeklyReviewCard review={review} />}
-        <div className="grid items-start gap-3.5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-[18px]">
+        <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-5">
           <SignalsCard coach={coach} />
           <WeekCard coach={coach} sessions={sessions} />
         </div>

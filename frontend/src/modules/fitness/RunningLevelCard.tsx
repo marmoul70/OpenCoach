@@ -29,7 +29,7 @@ export function RunningLevelCard({ level, zones }: { level: number; zones: Coros
   return (
     <section
       aria-label="Niveau de course à pied"
-      className="mt-3 rounded-2xl border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
+      className="mt-3 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
     >
       <p className="text-[15px] font-bold text-[var(--oc-text)]">Niveau de course à pied</p>
 

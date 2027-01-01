@@ -19,6 +19,7 @@ import {
 import {
   registerAccount,
 } from './api'
+import { ErrorText } from '../../components/ui/ErrorText'
 
 
 export interface InvitationInfo {
@@ -248,7 +249,6 @@ export function CreateAccountPage({
         bg-[var(--oc-page)]
         px-4
         py-8
-       
       "
     >
       <div
@@ -271,7 +271,6 @@ export function CreateAccountPage({
             font-semibold
             text-[var(--oc-muted)]
             hover:text-[var(--oc-text-secondary)]
-           
           "
         >
           <ArrowLeft
@@ -306,7 +305,6 @@ export function CreateAccountPage({
               font-bold
               tracking-[-0.04em]
               text-[var(--oc-text)]
-             
             "
           >
             {invitation ? 'Rejoindre OpenCoach' : 'Créer un compte'}
@@ -317,7 +315,6 @@ export function CreateAccountPage({
               mt-1
               text-[13px]
               text-[var(--oc-muted)]
-             
             "
           >
             {invitation
@@ -409,8 +406,6 @@ export function CreateAccountPage({
               bg-[var(--oc-accent-soft)]
               px-3
               py-2.5
-             
-             
             "
           >
             <p
@@ -418,7 +413,6 @@ export function CreateAccountPage({
                 text-[13px]
                 font-bold
                                                 text-[var(--oc-accent)]
-               
               "
             >
               Identifiant OpenCoach
@@ -438,7 +432,6 @@ export function CreateAccountPage({
                   text-[15px]
                   font-semibold
                   text-[var(--oc-text)]
-                 
                 "
               >
                 {identifier}
@@ -532,8 +525,6 @@ export function CreateAccountPage({
                 py-2.5
                 text-[13px]
                 text-[var(--oc-accent)]
-               
-               
               "
             >
               <p
@@ -588,24 +579,7 @@ export function CreateAccountPage({
           </label>
 
           {error && (
-            <div
-              className="
-                mt-3
-                rounded-[9px]
-                border
-                border-amber-500/15
-                bg-amber-50
-                px-3
-                py-2
-                text-[13px]
-                font-medium
-                text-amber-700
-                dark:bg-amber-500/10
-                dark:text-amber-400
-              "
-            >
-              {error}
-            </div>
+            <ErrorText boxed className="mt-3">{error}</ErrorText>
           )}
 
 
@@ -629,8 +603,6 @@ export function CreateAccountPage({
               font-semibold
               text-white
               hover:bg-[var(--oc-accent-solid-hover)]
-             
-             
              enabled:active:scale-[0.96]"
           >
             <UserPlus
@@ -687,7 +659,6 @@ function Field({
           text-[13px]
           font-semibold
           text-[var(--oc-muted)]
-         
         "
       >
         {label}
@@ -704,8 +675,6 @@ function Field({
           border-[var(--oc-border)]
           bg-[var(--oc-surface-muted)]
           px-3
-         
-         
         "
       >
         <Icon

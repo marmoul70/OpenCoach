@@ -25,6 +25,7 @@ from opencoach.planning.stimulus.training import (
 )
 from opencoach.planning.weekly.schedule_types import Weekday
 from opencoach.planning.weekly.session_intent_slot import WeeklySessionIntentSlot
+from opencoach.planning.weekly.week_number import continuous_week_number
 from opencoach.planning.weekly.training_envelope import TrainingPhase
 
 _WEEKDAY_INDEX = {
@@ -72,7 +73,7 @@ def _is_key(slot: WeeklySessionIntentSlot) -> bool:
 def sv1_week(week_start: date) -> bool:
     """Semaines impaires : en alternance avec les semaines de côte."""
 
-    return week_start.isocalendar().week % 2 == 1
+    return continuous_week_number(week_start) % 2 == 1
 
 
 # Lignes droites : sur un footing assez long, en semaine de travail.

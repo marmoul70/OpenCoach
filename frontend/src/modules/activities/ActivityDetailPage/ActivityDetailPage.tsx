@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { fetchActivityDetail, type ActivityDetailResponse } from '../../../core/activities'
@@ -24,6 +24,9 @@ import { LinkedRaceCard } from './LinkedRaceCard'
 import { LinkedSessionCard } from './LinkedSessionCard'
 import { MissingDetailNotice } from './MissingDetailNotice'
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../../../components/feedback/Skeletons'
+import { BackLink } from '../../../components/ui/BackLink'
+import { ErrorText } from '../../../components/ui/ErrorText'
+import { ROUND_TOOL } from '../../../components/ui/roundTool'
 
 interface Props {
   activity: ActivityRef
@@ -102,12 +105,10 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
   const zonesCard = zones.length > 0 ? <HeartRateZones zones={zones} /> : null
 
   return (
-    <div className="space-y-3 pb-10 lg:space-y-5">
+    <div className="space-y-3 lg:space-y-5">
       <nav className="flex items-center justify-between gap-2" aria-label="Navigation entre les sorties">
-        <button type="button" onClick={onBack} className="-ml-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[15px] font-semibold text-[var(--oc-accent)] hover:text-[var(--oc-accent-hover)]">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Activités
-        </button>
-        <div className="flex items-center gap-2">
+        <BackLink onClick={onBack}>Activités</BackLink>
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {!loading && detail && chart.some(point => point.latitude != null && point.longitude != null) && (
             <ExportGpxButton key={detail.id} activityId={detail.id} title={detail.name} />
           )}
@@ -135,7 +136,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
             onClick={() => previous && onNavigate({ provider: previous.provider, providerActivityId: previous.provider_activity_id })}
             title={previous ? `Sortie précédente : ${previous.name}` : undefined}
             aria-label="Sortie précédente"
-            className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2 text-[var(--oc-text)] hover:border-[var(--oc-border-strong)] disabled:opacity-30"
+            className={ROUND_TOOL}
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -145,7 +146,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
             onClick={() => next && onNavigate({ provider: next.provider, providerActivityId: next.provider_activity_id })}
             title={next ? `Sortie suivante : ${next.name}` : undefined}
             aria-label="Sortie suivante"
-            className="rounded-full border border-[var(--oc-border)] bg-[var(--oc-surface)] p-2 text-[var(--oc-text)] hover:border-[var(--oc-border-strong)] disabled:opacity-30"
+            className={ROUND_TOOL}
           >
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -159,7 +160,7 @@ export function ActivityDetailPage({ activity, onBack, onNavigate }: Props) {
           <SkeletonTiles count={4} className="grid-cols-2 lg:grid-cols-4" />
         </SkeletonBlocks>
       )}
-      {error && <div className="rounded-[14px] border border-[var(--oc-danger)]/30 bg-[var(--oc-danger-soft)] p-4 text-[14px] text-[var(--oc-danger)]">{error}</div>}
+      {error && <ErrorText boxed>{error}</ErrorText>}
 
       {!loading && detail && built && (
         <>

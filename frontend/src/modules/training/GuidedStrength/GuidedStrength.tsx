@@ -238,7 +238,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
           )}
 
           {state.phase === 'rest' && (
-            <div className={pace.circuit && !flowing ? 'rounded-[20px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-4 py-5' : ''}>
+            <div className={pace.circuit && !flowing ? 'rounded-[18px] border border-[var(--oc-border)] bg-[var(--oc-surface-muted)] px-4 py-5' : ''}>
               {pace.circuit && !flowing && (
                 <span className="inline-block rounded-full border border-[var(--oc-border-strong)] px-3 py-1 text-[13px] font-semibold first-letter:uppercase text-[var(--oc-muted)]">
                   {roundBreak ? 'Pause entre les tours' : 'Transition'}

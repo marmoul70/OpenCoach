@@ -17,8 +17,7 @@ import { monthFromUrl } from './monthReport'
 import { ErrorText } from '../../components/ui/ErrorText'
 import { SkeletonBlocks, SkeletonCard, SkeletonHero, SkeletonTiles } from '../../components/feedback/Skeletons'
 
-const SHELL = 'mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10'
-const ROW = 'grid gap-3.5 lg:gap-[18px]'
+const ROW = 'grid gap-3 lg:gap-5'
 
 export function SeasonReviewPage() {
   const { toast } = useToast()
@@ -64,8 +63,8 @@ export function SeasonReviewPage() {
 
   const comparable = Boolean(review?.previous && review.previous_cumulative.length > 0)
   return (
-    <main className={SHELL}>
-      <h1 className="text-[32px] font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--oc-text)] lg:text-[44px]">Bilan de l’année</h1>
+    <main className="oc-page-shell">
+      <h1 className="oc-page-title">Bilan de l’année</h1>
       {error && <ErrorText className="mt-3">{error}</ErrorText>}
       {loading && !review && (
         <SkeletonBlocks label="Chargement du bilan" className="mt-4 lg:mt-5">

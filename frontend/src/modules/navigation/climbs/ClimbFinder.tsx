@@ -5,7 +5,7 @@
  * répétitions sont déjà remplies.
  */
 
-import { ArrowLeft, ChevronRight, Globe, House, MapPin, Mountain } from 'lucide-react'
+import { ChevronRight, Globe, House, MapPin, Mountain } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { CardWatermark } from '../../../components/ui/CardWatermark'
@@ -43,6 +43,7 @@ import {
   zoneRange,
 } from './climbRules'
 import { ErrorText } from '../../../components/ui/ErrorText'
+import { BackLink } from '../../../components/ui/BackLink'
 
 
 const FORM_KEY = 'opencoach.navigation.climbs'
@@ -222,9 +223,7 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
 
   return (
     <>
-      <button type="button" onClick={onBack} className="oc-tap inline-flex items-center gap-2 text-[14px] font-semibold text-[var(--oc-text)]">
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />Mes parcours
-      </button>
+      <BackLink onClick={onBack}>Mes parcours</BackLink>
       <PageHeader eyebrow="Navigation" title="Trouver une pente" description="Choisis une pente : le coach cherche les côtes autour de toi, d’abord dans tes sorties." />
 
       {target && (

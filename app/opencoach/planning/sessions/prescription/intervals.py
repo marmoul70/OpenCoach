@@ -903,12 +903,28 @@ def _build_speed_development(
             400,
             90,
         ),
+        # Ensuite le volume monte, au lieu de servir 6 × 400 m sans fin.
+        (
+            10,
+            200,
+            60,
+        ),
+        (
+            8,
+            300,
+            75,
+        ),
+        (
+            8,
+            400,
+            90,
+        ),
     )
 
-    desired_index = min(
-        max(phase_week_index - 1, 0),
-        len(candidates) - 1,
-    )
+    # Les quatre premières une fois chacune, puis les trois plus longues en boucle.
+    done = recent_session_count(TrainingStimulus.SPEED_DEVELOPMENT.value)
+    step = phase_week_index if done is None or done >= 4 else min(phase_week_index, done + 1)
+    desired_index = step - 1 if step <= 4 else 4 + (step - 5) % 3
 
     def _total_seconds(
         repetitions: int,
@@ -1039,6 +1055,9 @@ def _repeat_variant(
 # Nombre de séances du même type avant d'atteindre toutes les répétitions.
 _SESSIONS_TO_FULL_VOLUME = 3
 
+# Un tour de fartlek seul (6 min de travail) ne fait pas une séance.
+_LEAST_SEQUENCE_WORK_SECONDS = 9 * 60
+
 
 def _progressive(
     intervals: tuple[WorkInterval, ...],
@@ -1066,7 +1085,9 @@ def _progressive(
     for size in range(1, len(intervals) // 2 + 1):
         rounds, rest = divmod(len(intervals), size)
         if rest == 0 and intervals[:size] * rounds == intervals:
-            return intervals[: size * (rounds - 1)] if done < 2 else intervals
+            shorter = intervals[: size * (rounds - 1)]
+            work = sum(interval.total_work_seconds for interval in shorter)
+            return shorter if done < 2 and work >= _LEAST_SEQUENCE_WORK_SECONDS else intervals
     return intervals
 
 
@@ -1136,22 +1157,49 @@ def _fartlek_variant(available_seconds: int) -> tuple[WorkInterval, ...] | None:
     return block * rounds
 
 
+# Le travail utile démarre vers 8 min en base et à 10 min ensuite : en dessous, on
+# passe trop peu de temps près de VO2max pour progresser (Wen 2019).
 _VO2MAX_BASE_VARIANTS = (
-    ("30/30", _repeat_variant(work_seconds=30, recovery_seconds=30, minimum=10, maximum=20)),
-    ("1 min / 1 min", _repeat_variant(work_seconds=60, recovery_seconds=60, minimum=6, maximum=12)),
-    ("Pyramide", _pyramid_variant(steps_by_size=((1, 2, 3, 2, 1), (1, 2, 1)), recovery_ratio=0.75)),
-    ("40/20", _repeat_variant(work_seconds=40, recovery_seconds=20, minimum=10, maximum=16)),
+    ("30/30", _repeat_variant(work_seconds=30, recovery_seconds=30, minimum=15, maximum=20)),
+    ("1 min / 1 min", _repeat_variant(work_seconds=60, recovery_seconds=60, minimum=8, maximum=12)),
+    ("Pyramide", _pyramid_variant(steps_by_size=((1, 2, 3, 2, 1),), recovery_ratio=0.75)),
+    ("40/20", _repeat_variant(work_seconds=40, recovery_seconds=20, minimum=12, maximum=18)),
     ("2 min / 1 min 30", _repeat_variant(work_seconds=120, recovery_seconds=90, minimum=5, maximum=8)),
 )
 
+_VO2MAX_3_MIN = (
+    "3 min / 2 min",
+    _repeat_variant(work_seconds=180, recovery_seconds=120, minimum=4, maximum=6),
+)
+_VO2MAX_4_MIN = (
+    "4 min / 3 min",
+    _repeat_variant(work_seconds=240, recovery_seconds=180, minimum=3, maximum=5),
+)
+_VO2MAX_PYRAMID = (
+    "Pyramide",
+    _pyramid_variant(steps_by_size=((1, 2, 3, 4, 3, 2, 1), (1, 2, 3, 2, 1)), recovery_ratio=0.6),
+)
+_VO2MAX_FARTLEK = ("Fartlek 3-2-1", _fartlek_variant)
+
+# Développement : des fractions courtes vers les longues.
 _VO2MAX_DEVELOPMENT_VARIANTS = (
-    ("3 min / 2 min", _repeat_variant(work_seconds=180, recovery_seconds=120, minimum=4, maximum=6)),
-    ("Pyramide", _pyramid_variant(steps_by_size=((1, 2, 3, 4, 3, 2, 1), (1, 2, 3, 2, 1)), recovery_ratio=0.6)),
-    ("30/30", _repeat_variant(work_seconds=30, recovery_seconds=30, minimum=12, maximum=24)),
-    ("Fartlek 3-2-1", _fartlek_variant),
-    ("4 min / 2 min", _repeat_variant(work_seconds=240, recovery_seconds=120, minimum=4, maximum=5)),
-    ("45/15", _repeat_variant(work_seconds=45, recovery_seconds=15, minimum=12, maximum=20)),
-    ("1 min 30 / 1 min", _repeat_variant(work_seconds=90, recovery_seconds=60, minimum=6, maximum=10)),
+    ("30/30", _repeat_variant(work_seconds=30, recovery_seconds=30, minimum=20, maximum=24)),
+    ("1 min 30 / 1 min", _repeat_variant(work_seconds=90, recovery_seconds=60, minimum=7, maximum=10)),
+    _VO2MAX_3_MIN,
+    _VO2MAX_PYRAMID,
+    ("45/15", _repeat_variant(work_seconds=45, recovery_seconds=15, minimum=14, maximum=18)),
+    _VO2MAX_FARTLEK,
+    _VO2MAX_4_MIN,
+)
+
+# Spécifique : plus de fractions sous 2 min. Les longues font passer plus de
+# temps près de VO2max (Buchheit et Laursen 2013, Fleckenstein 2024).
+_VO2MAX_SPECIFIC_VARIANTS = (
+    _VO2MAX_3_MIN,
+    _VO2MAX_FARTLEK,
+    _VO2MAX_4_MIN,
+    _VO2MAX_PYRAMID,
+    ("2 min / 1 min 30", _repeat_variant(work_seconds=120, recovery_seconds=90, minimum=6, maximum=8)),
 )
 
 
@@ -1182,8 +1230,10 @@ def _rotating_vo2max(
 ) -> WorkStructure | None:
     if phase is TrainingPhase.BASE:
         variants = _VO2MAX_BASE_VARIANTS
-    elif phase in {TrainingPhase.BUILD, TrainingPhase.SPECIFIC}:
+    elif phase is TrainingPhase.BUILD:
         variants = _VO2MAX_DEVELOPMENT_VARIANTS
+    elif phase is TrainingPhase.SPECIFIC:
+        variants = _VO2MAX_SPECIFIC_VARIANTS
     else:
         return None
 
@@ -1197,8 +1247,8 @@ def _rotating_vo2max(
 
 # Seuil 2 (SV2) : effort soutenu, environ l'allure tenue une heure en course.
 _THRESHOLD_BASE_VARIANTS = (
-    ("Seuil fractionné", _repeat_variant(work_seconds=360, recovery_seconds=120, minimum=2, maximum=3)),
-    ("Seuil court", _repeat_variant(work_seconds=300, recovery_seconds=90, minimum=3, maximum=4)),
+    ("Seuil fractionné", _repeat_variant(work_seconds=360, recovery_seconds=120, minimum=3, maximum=4)),
+    ("Seuil court", _repeat_variant(work_seconds=300, recovery_seconds=90, minimum=3, maximum=5)),
     ("Seuil long", _repeat_variant(work_seconds=600, recovery_seconds=180, minimum=2, maximum=2)),
     ("Seuil moyen", _repeat_variant(work_seconds=480, recovery_seconds=120, minimum=2, maximum=3)),
 )
@@ -1288,13 +1338,20 @@ def _first_fitting_variant(
     phase_week_index: int,
     structure_type: WorkStructureType = WorkStructureType.INTERVALS,
 ) -> WorkStructure | None:
-    """Variante de la semaine, sinon la suivante qui tient dans le temps."""
+    """Variante de la semaine parmi celles qui tiennent dans le temps.
+
+    La rotation ne tourne que sur les formes possibles : sinon une séance de
+    55 min recevait trois semaines de suite la même, la seule à tenir.
+    """
 
     available_seconds = available_minutes * 60
     # Préférences de l'athlète : à éviter retirés, favoris plus fréquents.
     variants = rotation(variants, lambda variant: variant[0])
-    start = (phase_week_index - 1) % len(variants)
-    ordered = variants[start:] + variants[:start]
+    possible = [variant for variant in variants if variant[1](available_seconds) is not None]
+    if not possible:
+        return None
+    start = (phase_week_index - 1) % len(possible)
+    ordered = possible[start:] + possible[:start]
     if (
         stimulus is TrainingStimulus.DOWNHILL_SPECIFICITY
         and recent_session_count(stimulus.value) == 0
@@ -1458,37 +1515,18 @@ def _build_vo2max(
         return rotating
 
     if phase is TrainingPhase.BASE:
-        base_candidates = (
-            _seconds_interval(
-                repetitions=10,
-                work=60,
-                recovery=60,
-            ),
-            _seconds_interval(
-                repetitions=8,
-                work=90,
-                recovery=90,
-            ),
-            _minutes_interval(
-                repetitions=5,
-                work=3,
-                recovery=2,
-            ),
-        )
-
-        candidate = base_candidates[
-            (phase_week_index - 1)
-            % len(base_candidates)
-        ]
-
-        return _best_interval_structure(
-            stimulus=TrainingStimulus.VO2MAX,
-            available_minutes=available_minutes,
-            candidates=(
-                candidate,
-            ),
-            label="Intervalles VO2max",
-        )
+        # Créneau trop court pour les formes de la base : 30/30 tant que ça tient.
+        short = _repeat_variant(
+            work_seconds=30, recovery_seconds=30, minimum=2, maximum=14
+        )(available_minutes * 60)
+        if short is not None:
+            return WorkStructure(
+                structure_type=WorkStructureType.INTERVALS,
+                stimulus=TrainingStimulus.VO2MAX,
+                available_minutes=available_minutes,
+                intervals=short,
+                description=_format_variant_description("30/30", short),
+            )
 
     if phase in {
         TrainingPhase.FOUNDATION,

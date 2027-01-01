@@ -13,6 +13,7 @@ import { PanelForm } from '../PanelForm'
 
 import { GENDERS, readAvatarFile, type Gender } from './identity'
 import { Avatar } from './Avatar'
+import { ErrorText } from '../../../components/ui/ErrorText'
 
 const EYEBROW = 'Profil perso'
 
@@ -59,7 +60,7 @@ export function IdentityPanel({ profile, onClose }: { profile: AthleteProfile, o
         </div>
       </div>
       <p className="text-[13px] text-[var(--oc-muted)]">JPG, PNG ou WebP, 2 Mo au plus.</p>
-      {avatarError && <p role="alert" className="text-[14px] text-[var(--oc-danger,#c2410c)]">{avatarError}</p>}
+      {avatarError && <ErrorText>{avatarError}</ErrorText>}
       <div className="grid grid-cols-2 gap-3">
         <Field label="Prénom"><input className={INPUT} value={firstName} aria-label="Prénom" autoComplete="given-name" onChange={event => setFirstName(event.target.value)} /></Field>
         <Field label="Nom"><input className={INPUT} value={lastName} aria-label="Nom" autoComplete="family-name" onChange={event => setLastName(event.target.value)} /></Field>

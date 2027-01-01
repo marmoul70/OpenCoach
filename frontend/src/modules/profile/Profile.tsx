@@ -10,10 +10,12 @@ import { useState, type ReactNode } from 'react'
 import { NightWatermark } from '../../components/ui/NightWatermark'
 import { updateAthleteProfile, useAthleteProfile, type AthleteProfile } from '../../core/profile'
 
+import { LevelSuggestionCard } from './LevelSuggestionCard'
 import { PaceSuggestionCard } from './PaceSuggestionCard'
 import { ThresholdSuggestionCard, type ThresholdSuggestion } from './Profile/ThresholdSuggestionCard'
 import { workPaces, zoneRange, zoneRows } from './sport/paces'
 import { DAYS, EXPERIENCE } from './sport/labels'
+import { TOLERANCE_CHOICES } from './sport/levels'
 import { BodyPanel, MarkersPanel, TrainingPanel, ZonesPanel } from './sport/ProfilePanels'
 
 type PanelKey = 'markers' | 'zones' | 'training' | 'body'
@@ -56,12 +58,11 @@ function Figure({ label, value, unit }: { label: string, value: ReactNode, unit?
 }
 
 function MarkersHero({ profile, onEdit }: { profile: AthleteProfile, onEdit: () => void }) {
-  const { physiology, training } = profile
+  const { physiology } = profile
   const paces = workPaces(physiology)
   const line: [string, string][] = [
     ['FC max', physiology.maxHeartRate ? `${physiology.maxHeartRate} bpm` : ''],
     ['FC repos', physiology.restingHeartRate ? `${physiology.restingHeartRate} bpm` : ''],
-    ['Niveau', training.experience ? EXPERIENCE[training.experience].toLowerCase() : ''],
   ]
   return (
     <section
@@ -160,6 +161,7 @@ function WeekCard({ profile, onEdit }: { profile: AthleteProfile, onEdit: () => 
   const { training } = profile
   const hours = training.weeklyDurationMinutes != null ? (Math.round(training.weeklyDurationMinutes / 6) / 10).toLocaleString('fr-FR') : '—'
   const disciplines = training.sportDisciplines ?? []
+  const tolerance = TOLERANCE_CHOICES.find(choice => choice.value === training.fatigueTolerance)
   return (
     <section className={CARD} aria-label="Ta semaine type">
       <CardHead title="Ta semaine type" onEdit={onEdit} label="Modifier ta semaine type" />
@@ -182,8 +184,11 @@ function WeekCard({ profile, onEdit }: { profile: AthleteProfile, onEdit: () => 
       <div className="mt-4 flex flex-wrap gap-1.5 text-[13px] font-semibold">
         {disciplines.includes('road_running') && <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--oc-accent-soft)] px-3 text-[var(--oc-accent)]"><Route className="h-3.5 w-3.5" aria-hidden="true" />Route</span>}
         {disciplines.includes('trail_running') && <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--oc-accent-soft)] px-3 text-[var(--oc-accent)]"><Mountain className="h-3.5 w-3.5" aria-hidden="true" />Trail</span>}
-        {training.fatigueThreshold != null && (
-          <span className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--oc-surface-muted)] px-3 font-normal text-[var(--oc-muted)]">Fatigue max <b className="font-bold text-[var(--oc-text)]">{training.fatigueThreshold} %</b></span>
+        {training.experience && (
+          <span className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--oc-surface-muted)] px-3 font-normal text-[var(--oc-muted)]">Niveau <b className="font-bold text-[var(--oc-text)]">{EXPERIENCE[training.experience].toLowerCase()}</b></span>
+        )}
+        {tolerance && (
+          <span className="inline-flex h-8 items-center gap-1 rounded-full bg-[var(--oc-surface-muted)] px-3 font-normal text-[var(--oc-muted)]">Fatigue <b className="font-bold text-[var(--oc-text)]">{tolerance.label.toLowerCase()}</b></span>
         )}
       </div>
       <p className="mt-3 text-[13px] text-[var(--oc-muted)]">Une moyenne, pas un plafond : le coach fait progresser.</p>
@@ -230,6 +235,7 @@ export function Profile() {
       </header>
 
       <PaceSuggestionCard />
+      <LevelSuggestionCard />
       <ThresholdSuggestionCard onApply={applyThreshold} />
 
       <MarkersHero profile={profile} onEdit={() => setPanel('markers')} />

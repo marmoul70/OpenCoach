@@ -87,6 +87,7 @@ from opencoach.api.coach_trajectory_parts import (  # noqa: F401
 )
 from opencoach.api.coach_today_response import (  # noqa: F401
     _coros_recovery,
+    _recovery_minimum,
     _build_briefing,
     _to_response,
     _build_data_warning,
@@ -210,6 +211,7 @@ def get_coach_trajectory(
             ),
             loading_weeks_since_recovery=loading_weeks,
             race_dates=race_dates,
+            fatigue_tolerance=planning_input.fatigue_tolerance,
         )
     )
 
@@ -242,6 +244,7 @@ def get_coach_trajectory(
                 else loading_weeks
             ),
             race_dates=race_dates,
+            fatigue_tolerance=planning_input.fatigue_tolerance,
             target_race_date=(
                 race.date
             ),
@@ -555,6 +558,7 @@ def get_today_coach_decision(
                 reference_date,
             ),
             _coros_recovery(db, athlete_profile_id),
+            _recovery_minimum(db, athlete_profile_id),
         )
     )
     return response

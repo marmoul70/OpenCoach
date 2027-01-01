@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.161.0',
+    date: '2027-01-01',
+    title: 'Ton niveau et ta fatigue comptent vraiment',
+    items: [
+      'Profil sportif → « Ta semaine type » : ton niveau règle le départ du plan et du renfo, ta tolérance à la fatigue règle tes semaines allégées. Chaque choix est expliqué.',
+      'Le coach te propose de les changer quand tes semaines le montrent, comme pour ta VMA. Rien ne bouge sans ton accord.',
+    ],
+  },
+  {
     version: '1.160.0',
     date: '2027-01-01',
     title: 'Un dessin au fond des cartes foncées',

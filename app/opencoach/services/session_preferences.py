@@ -9,12 +9,14 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from opencoach.database.models import TrainingSession
+from opencoach.database.models import AthleteProfile, TrainingSession
 from opencoach.database.models.session_preference import SessionPreference
 from opencoach.planning.sessions.athlete_swap import is_athlete_move, is_athlete_swap
 from opencoach.planning.sessions.variant_preferences import VariantPreferences
+from opencoach.planning.athlete.level import starting_sessions
 from opencoach.services import strength_sessions
 from opencoach.services.effort_history import load_long_run_speed
+from opencoach.services.level_suggestion import discovering
 
 PREFERENCES = ("favorite", "avoid")
 _MAX_NAME_LENGTH = 255
@@ -100,16 +102,22 @@ def planned_work_seconds(
 
 def load_variant_preferences(db: Session, athlete_profile_id: UUID) -> VariantPreferences:
     preferences = preference_map(db, athlete_profile_id)
+    today = date.today()
+    profile = db.get(AthleteProfile, athlete_profile_id)
     return replace(
         VariantPreferences.of(
             favorites=[name for name, value in preferences.items() if value == "favorite"],
             avoided=[name for name, value in preferences.items() if value == "avoid"],
             recent_sessions=recent_session_counts(db, athlete_profile_id),
         ),
-        long_run_speed_kmh=load_long_run_speed(
-            db, athlete_profile_id=athlete_profile_id, today=date.today()
+        starting_sessions=starting_sessions(
+            profile.experience if profile is not None else None,
+            discovery=discovering(db, athlete_profile_id, today),
         ),
-        strength=strength_sessions.strength_context(db, athlete_profile_id, date.today()),
+        long_run_speed_kmh=load_long_run_speed(
+            db, athlete_profile_id=athlete_profile_id, today=today
+        ),
+        strength=strength_sessions.strength_context(db, athlete_profile_id, today),
     )
 
 

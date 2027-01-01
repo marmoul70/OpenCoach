@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from opencoach.planning.weekly.masters_spacing import age_on
 from opencoach.coaching.weekly_fatigue import load_absorbed
+from opencoach.planning.athlete.level import fatigue_alert, maximum_hard_sessions
 from opencoach.config.thresholds import get_threshold_settings
 from opencoach.planning.readiness.goals import (
     build_race_readiness_goals,
@@ -481,6 +482,12 @@ class WeeklyPlanningContextBuilder:
                     longest_run_30_days_minutes=(
                         history_metrics.longest_run_30_days_minutes
                     ),
+                    fatigue_tolerance=getattr(
+                        context.athlete.training, "fatigue_tolerance", None
+                    ),
+                    maximum_hard_sessions=maximum_hard_sessions(
+                        getattr(context.athlete.training, "experience", None)
+                    ),
                     athlete_age=age_on(
                         context.athlete.identity.birth_date, planning_date
                     ),
@@ -823,6 +830,13 @@ class WeeklyPlanningContextBuilder:
         # bien : la semaine de charge est gardée.
         if load_absorbed(
             readiness,
+            alert=fatigue_alert(
+                getattr(
+                    getattr(getattr(context, "athlete", None), "training", None),
+                    "fatigue_tolerance",
+                    None,
+                )
+            ),
             critical_balance=(
                 get_threshold_settings().readiness.training_load.critical_balance
             ),

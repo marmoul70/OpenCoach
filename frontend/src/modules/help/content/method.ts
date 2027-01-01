@@ -18,7 +18,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
     icon: BookMarked,
     intro: 'Le coach d’OpenCoach applique des règles fixes, tirées de la recherche en entraînement d’endurance et de la pratique des entraîneurs. Il ne devine rien et n’utilise aucune intelligence artificielle : à situation égale, il décide pareil, et chaque décision s’explique.',
     see: [
-      ['Progressif', 'Le volume monte par paliers, avec une semaine plus légère toutes les 3 à 4 semaines pour assimiler.'],
+      ['Progressif', 'Le volume monte par paliers, avec une semaine plus légère toutes les 3 à 4 semaines pour assimiler, selon ta tolérance à la fatigue.'],
       ['Surtout facile', 'La plupart du temps se court en endurance facile ; deux séances dures par semaine au plus.'],
       ['Tourné vers la course', 'Le programme se construit jusqu’à ta course principale, en phases : base, développement, spécifique, affûtage. Les autres courses sont préparées aussi.'],
       ['À l’écoute', 'Ta nuit, ta récupération et ton ressenti du jour sont lus chaque matin. Le coach te conseille ; c’est toi qui décides de déplacer, inverser ou annuler.'],
@@ -49,7 +49,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
       {
         title: 'Les cycles',
         steps: [
-          'Deux à trois semaines de charge, puis une semaine allégée, sauf dans les trois semaines avant une course : la semaine d’avant-course et la course jouent ce rôle.',
+          'Deux à trois semaines de charge, puis une semaine allégée (deux si tu as choisi « Prudent », trois si tu as choisi « Endurci »), sauf dans les trois semaines avant une course : la semaine d’avant-course et la course jouent ce rôle.',
           'Récupération la semaine après une course, deux semaines après l’objectif.',
           'Aucune sortie prévue ne dépasse de plus de 15 % ta plus longue sortie des 30 derniers jours (courses comprises) : chez les coureurs, c’est une sortie bien plus longue que d’habitude qui blesse, plus que le volume de la semaine (Nielsen, BJSM 2025).',
           'En plus, une semaine prévue ne dépasse jamais 1,3 fois la moyenne de tes quatre dernières semaines.',
@@ -98,8 +98,9 @@ export const METHOD_TOPICS: HelpTopic[] = [
         steps: [
           'Deux séances dures par semaine au plus (seuil, VMA, côtes, descentes), jamais le lendemain d’une sortie longue, et la veille d’une grosse sortie longue reste facile.',
           'À partir de 50 ans (d’après la date de naissance de ton profil), on récupère plus lentement d’une séance intense (Tanaka et Seals 2008) : 72 h au moins entre deux séances dures, et aucune la veille ni le lendemain de la sortie longue. Une séance trop proche est échangée avec un footing, sinon elle devient une séance au seuil 1, qui ne compte pas comme dure. Le volume ne change pas. Quand tu déplaces une séance toi-même, un jour trop proche est seulement signalé et moins bien noté : tu gardes le choix.',
+          'Niveau débutant : une seule séance dure par semaine, les autres deviennent des footings. En trail, le travail en courant et celui en côte ou en descente alternent d’une semaine à l’autre.',
           'Chaque séance dure démarre par 20 minutes d’échauffement au moins et finit par 10 minutes de retour au calme.',
-          'Le nombre de répétitions monte sur trois séances du même type réellement faites ; deux séances de la même semaine n’ont jamais la même durée de répétition.',
+          'Le nombre de répétitions monte sur trois séances du même type réellement faites (un nouvel athlète avancé part à mi-chemin, un expert au volume complet, seulement ses six premières semaines) ; deux séances de la même semaine n’ont jamais la même durée de répétition.',
           'À moins de deux mois de la course, plus de fractions sous 2 minutes : les intervalles de 2 à 4 minutes font passer plus de temps près de ta VO2max. À partir de 4 minutes, la récupération dure 3 minutes.',
           'Après trois séances de seuil ou de VMA faites en dix semaines, la séance peut s’allonger un peu (10 min pour le seuil, 5 pour la VMA), seulement une semaine de charge et si ta journée le permet.',
           'Sur la montre, les étapes de travail sont guidées à l’allure (± 5 s/km), le reste à la fréquence cardiaque.',
@@ -119,7 +120,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
     icon: HeartPulse,
     intro: 'La charge de chaque sortie vient de ta montre. Le coach la compare à tes habitudes pour repérer une montée trop rapide ou une fatigue qui s’installe.',
     see: [
-      ['Forme (CTL − ATL)', 'Ta charge des six dernières semaines moins celle de la dernière. Très négative = fatigue ; mais si ta nuit, ta récupération et ta VFC vont bien, le coach considère que tu l’encaisses. Le conseil du jour la lit telle qu’au matin, avant ta séance : le soir d’une sortie longue, elle chute à cause de la séance elle-même, et ça ne compte que pour le lendemain.'],
+      ['Forme (CTL − ATL)', 'Ta charge des six dernières semaines moins celle de la dernière. Très négative = fatigue ; mais si ta nuit, ta récupération et ta VFC vont bien, le coach considère que tu l’encaisses (récupération de la montre à 70 % au moins ; 80 % si tu as choisi « Prudent », 60 % si tu as choisi « Endurci »). Le conseil du jour la lit telle qu’au matin, avant ta séance : le soir d’une sortie longue, elle chute à cause de la séance elle-même, et ça ne compte que pour le lendemain.'],
       ['Rythme de la charge', 'Charge récente sur charge habituelle : de 0,8 à 1,3, ton rythme habituel ; au-delà de 1,5, ça monte vite (Gabbett, 2016). Un repère seulement : son lien avec les blessures est contesté (Impellizzeri), le coach s’appuie d’abord sur la règle sortie par sortie.'],
       ['Monotonie', 'Des jours trop semblables usent plus que des jours variés (Foster, 1998) : au-delà de 2, le coach le signale.'],
       ['VFC sur 7 jours', 'La variabilité cardiaque se juge sur la moyenne de la semaine, pas sur une seule nuit (Plews et coll., 2013).'],
@@ -174,7 +175,7 @@ export const METHOD_TOPICS: HelpTopic[] = [
     intro: 'Certaines décisions restent toujours les tiennes.',
     see: [
       ['Pas d’avis médical', 'En cas de douleur, de malaise ou de doute, consulte. Le coach ne pose aucun diagnostic.'],
-      ['Rien sans toi', 'Un test de VMA ou de seuil proposé la semaine allégée, une nouvelle VMA, un nouveau seuil, une séance allégée pour la chaleur, une sortie associée à une séance : tout est proposé, rien n’est appliqué sans ton accord.'],
+      ['Rien sans toi', 'Un test de VMA ou de seuil proposé la semaine allégée, une nouvelle VMA, un nouveau seuil, un autre niveau ou une autre tolérance à la fatigue, une séance allégée pour la chaleur, une sortie associée à une séance : tout est proposé, rien n’est appliqué sans ton accord.'],
       ['Pas d’intelligence artificielle', 'Le programme vient de règles fixes. CoachIA, s’il est installé, discute et explique avec ton propre compte, mais ne décide rien.'],
       ['Pas de saisie fastidieuse', 'Ta montre fournit les données ; seul le ressenti du jour se note.'],
     ],

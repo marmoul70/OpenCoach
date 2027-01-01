@@ -28,6 +28,9 @@ from opencoach.planning.weekly.schedule_types import Weekday as _Weekday
 from opencoach.planning.weekly.training_envelope import (
     TrainingPhase as _TrainingPhase,
 )
+from opencoach.planning.weekly.week_number import (
+    continuous_week_number as _continuous_week_number,
+)
 from opencoach.planning.weekly.variety_rotation import (
     add_strides,
     apply_sv1_rotation,
@@ -281,6 +284,47 @@ def _protect_long_run_eve(coaching, *, available_days):
             session_slots=updated,
             notes=envelope.notes
             + ("Veille de grosse sortie longue gardée facile.",),
+        ),
+    )
+
+
+def _limit_hard_sessions(coaching, *, maximum: int | None):
+    """Débutant : une séance dure par semaine, les autres deviennent des footings.
+
+    Une semaine sur deux garde la première, l'autre la seconde : en trail, le
+    travail en courant et celui en relief alternent.
+    """
+
+    envelope = coaching.envelope
+    hard = [
+        position
+        for position, slot in enumerate(envelope.session_slots)
+        if _stimulus_load_category(slot.intent.primary_stimulus) is _StimulusLoadCategory.QUALITY
+    ]
+    if maximum is None or len(hard) <= maximum:
+        return coaching
+    turn = _continuous_week_number(envelope.week_start) % len(hard)
+    kept = set((hard[turn:] + hard[:turn])[:maximum])
+    return _replace(
+        coaching,
+        envelope=_replace(
+            envelope,
+            session_slots=tuple(
+                _replace(
+                    slot,
+                    intent=_replace(
+                        slot.intent,
+                        primary_stimulus=_TrainingStimulus.AEROBIC_EASY,
+                        secondary_stimuli=(),
+                        duration_min_minutes=30,
+                        duration_max_minutes=45,
+                    ),
+                )
+                if position in hard and position not in kept
+                else slot
+                for position, slot in enumerate(envelope.session_slots)
+            ),
+            notes=envelope.notes + ("Niveau débutant : une séance dure dans la semaine.",),
         ),
     )
 

@@ -11,13 +11,14 @@ import { PagePanel } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
 import { loadAthleteProfile, updateAthleteProfile, type AthleteProfile } from '../../core/profile'
 import { Choice } from '../profile/sport/ProfilePanels'
-import { DAYS, EXPERIENCE } from '../profile/sport/labels'
+import { DAYS } from '../profile/sport/labels'
+import { LevelFields } from '../profile/sport/LevelFields'
 import { CANCEL, Field, INPUT, SAVE, UnitField } from '../races/formStyles'
 import { createRace } from '../../core/races/api'
 import { GoalOptions } from '../training/Goal/GoalOptions'
 import { fetchGoal, saveGoal, type GoalOption } from '../training/Goal/goalApi'
 import {
-  applyDraft, blocker, chosenVma, draftFrom, estimateQuery, number, RACE_DISTANCES, SETUP_STEPS, TARGET_DISTANCES, targetKm,
+  applyDraft, blocker, chosenVma, draftFrom, draftLevel, draftTolerance, estimateQuery, number, RACE_DISTANCES, SETUP_STEPS, TARGET_DISTANCES, targetKm,
   type Estimates, type SetupDraft, type SetupStep,
 } from './setup'
 
@@ -205,11 +206,6 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
                 <Choice pressed={draft.disciplines.includes('trail_running')} onClick={() => set({ disciplines: toggle(draft.disciplines, 'trail_running') })}>Trail</Choice>
               </div>
             </Field>
-            <Field label="Ton niveau">
-              <select className={INPUT} value={draft.experience} aria-label="Ton niveau" onChange={event => set({ experience: event.target.value as SetupDraft['experience'] })}>
-                {Object.entries(EXPERIENCE).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </Field>
           </>
         )}
 
@@ -277,6 +273,15 @@ export function FirstSetup({ onClose }: { onClose: () => void }) {
                 ))}
               </div>
             </Field>
+            <LevelFields
+              level={draftLevel(draft)}
+              tolerance={draftTolerance(draft)}
+              onLevel={experience => set({ experience })}
+              onTolerance={tolerance => set({ tolerance })}
+            />
+            <p className="text-[13px] leading-[1.5] text-[var(--oc-muted)]">
+              {draft.experience ? 'Tu pourras changer ces deux réglages dans ton profil sportif.' : 'Niveau proposé d’après ton temps par semaine : change-le s’il ne te ressemble pas.'}
+            </p>
           </>
         )}
 

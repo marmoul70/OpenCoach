@@ -19,6 +19,7 @@ from __future__ import annotations
 from opencoach.planning.sessions.variant_preferences import (
     format_already_planned,
     recent_session_count,
+    starting_session_count,
     rotation,
 )
 
@@ -1068,6 +1069,9 @@ def _progressive(
     """Commence au minimum de répétitions, puis augmente à chaque séance faite."""
 
     done = recent_session_count(stimulus.value)
+    if done is not None and stimulus in (TrainingStimulus.THRESHOLD, TrainingStimulus.VO2MAX):
+        # Coureur aguerri que le coach ne connaît pas encore : pas au tout début.
+        done = max(done, starting_session_count())
     if done is None or done >= _SESSIONS_TO_FULL_VOLUME:
         return intervals
     if minimum is not None and len(intervals) == 1:

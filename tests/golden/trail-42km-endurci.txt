@@ -1,0 +1,19 @@
+# Saison de référence « trail-42km-endurci » : regénérer avec OPENCOACH_UPDATE_GOLDEN=1
+2027-01-04 base      200′ | Ma Endurance facile 45′ · Ve Endurance facile 45′ · Sa Renforcement membres inférieurs 15′ · Di Sortie longue 95′ D+350
+2027-01-11 base      305′ | Ma Endurance active (seuil 1) 55′ · Je Développement de la vitesse 55′ · Ve Renforcement membres inférieurs 35′ · Sa Endurance facile 45′ D+100 · Di Sortie longue 115′ D+400
+2027-01-18 base      325′ | Ma Endurance facile 45′ · Je Force en montée 55′ · Ve Renforcement membres inférieurs 35′ · Sa Endurance facile 45′ · Di Sortie longue 145′ D+450
+2027-01-25 base      350′ | Ma Endurance active (seuil 1) 55′ · Je Développement VO2max 55′ · Ve Renforcement membres inférieurs 35′ · Sa Endurance facile 45′ D+100 · Di Sortie longue 160′ D+500
+2027-02-01 base      245′ | Ma Endurance facile 55′ D+50 · Ma Renforcement membres inférieurs 20′ · Ve Endurance facile 50′ D+50 · Di Sortie longue 120′ D+450
+2027-02-08 base      370′ | Ma Endurance active (seuil 1) 55′ · Je Développement de la vitesse 60′ · Ve Renforcement membres inférieurs 35′ · Sa Endurance facile 45′ D+100 · Di Sortie longue 175′ D+650
+2027-02-15 build     380′ | Ma Endurance facile 45′ D+150 · Je Force-endurance en côte 65′ · Ve Renforcement membres inférieurs 35′ · Sa Endurance facile 45′ D+150 · Di Sortie longue 190′ D+800
+2027-02-22 build     435′ | Ma Travail au seuil 55′ · Je Seuil en montée 55′ · Ve Endurance facile 45′ D+150 · Ve Renforcement membres inférieurs 35′ · Sa Endurance facile 45′ D+150 · Di Sortie longue 200′ D+950
+2027-03-01 build     290′ | Ma Endurance facile 65′ D+100 · Ma Renforcement membres inférieurs 20′ · Ve Endurance facile 60′ D+100 · Di Sortie longue 145′ D+700
+2027-03-08 build     450′ | Ma Développement VO2max 55′ · Je Seuil en montée 65′ · Ve Endurance facile 45′ D+150 · Ve Renforcement membres inférieurs 35′ · Sa Endurance facile 45′ D+150 · Di Sortie longue 205′ D+1050
+2027-03-15 specific  460′ | Ma Endurance active (seuil 1) 75′ · Je Force-endurance en côte 75′ · Ve Endurance facile 75′ D+250 · Sa Week-end choc · jour 1 100′ D+1050 · Di Week-end choc · jour 2 135′ D+1050
+2027-03-22 specific  405′ | Ma Développement VO2max 60′ · Je Technique de descente 60′ · Ve Endurance facile 45′ D+150 · Ve Renforcement membres inférieurs 20′ · Sa Endurance facile 45′ D+150 · Di Sortie longue 175′ D+950
+2027-03-29 specific  420′ | Ma Travail au seuil 55′ · Je Force-endurance en côte 65′ · Ve Endurance facile 45′ D+150 · Ve Renforcement membres inférieurs 20′ · Sa Endurance facile 45′ D+150 · Di Sortie longue 190′ D+1050
+2027-04-05 specific  365′ | Ma Endurance active (seuil 1) 55′ · Je Technique de descente 60′ · Ve Endurance facile 45′ D+150 · Ve Renforcement membres inférieurs 20′ · Sa Endurance facile 45′ D+150 · Di Sortie longue 140′ D+750
+2027-04-12 taper     265′ | Ma Travail au seuil 55′ · Ve Endurance facile 60′ D+200 · Sa Endurance facile 60′ D+200 · Di Sortie longue 90′ D+500
+2027-04-19 taper     170′ | Ma Travail au seuil 55′ · Je Endurance facile 45′ · Ve Endurance facile 30′ · Sa Activation pré-course 40′ · Di Course A (primary)
+2027-04-26 base      215′ | Je Endurance facile 45′ D+150 · Je Renforcement membres inférieurs 15′ · Sa Endurance facile 45′ D+150 · Di Sortie longue 110′
+2027-05-03 base      360′ | Ma Endurance active (seuil 1) 55′ · Je Développement de la vitesse 60′ · Ve Renforcement membres inférieurs 35′ · Sa Endurance facile 45′ D+150 · Di Sortie longue 165′

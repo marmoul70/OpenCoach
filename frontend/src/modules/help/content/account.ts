@@ -107,15 +107,15 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
   {
     id: 'sport',
     label: 'Profil sportif',
-    description: 'VMA, zones cardiaques, jours et volume.',
+    description: 'VMA, zones cardiaques, jours, volume et niveau.',
     group: profile,
     icon: HeartPulse,
     path: '/profile/sport',
     intro: 'La page la plus importante à bien remplir : toutes tes allures, tes zones et tes semaines en dépendent.',
     see: [
-      ['Tes repères', 'Ta VMA en grand, puis les quatre allures de travail qu’elle donne (endurance, seuil 1, seuil, VMA) avec leur part de VMA et ta FC de seuil, puis FC max, FC repos et niveau.'],
+      ['Tes repères', 'Ta VMA en grand, puis les quatre allures de travail qu’elle donne (endurance, seuil 1, seuil, VMA) avec leur part de VMA et ta FC de seuil, puis FC max et FC repos.'],
       ['Tes zones cardiaques', 'Une barre de Z1 à Z5 avec tes seuils SV1 et SV2 posés dessus, puis les bpm de chaque zone.'],
-      ['Ta semaine type', 'Séances, temps et distance moyens, tes jours disponibles, route ou trail et la fatigue maximale.'],
+      ['Ta semaine type', 'Séances, temps et distance moyens, tes jours disponibles, route ou trail, ton niveau et ta tolérance à la fatigue.'],
       ['Ton corps', 'Taille et poids.'],
     ],
     settings: [
@@ -127,7 +127,10 @@ export const ACCOUNT_TOPICS: HelpTopic[] = [
       ['Zones cardiaques', 'La limite haute de chaque zone, de Z1 à Z5.'],
       ['Séances, temps et distance', 'Ta semaine habituelle, le temps en heures (5,5 pour 5 h 30). Le volume est une moyenne, pas un maximum : pour progresser, certaines semaines le dépassent.'],
       ['Jours disponibles', 'Le coach ne place des séances que ces jours-là.'],
-      ['Disciplines et niveau', 'Route, trail, et ton expérience.'],
+      ['Disciplines', 'Route, trail, ou les deux.'],
+      ['Ton niveau', 'Débutant (moins de 2 h de course par semaine), Intermédiaire (2 à 5 h), Avancé (5 à 8 h) ou Expert (plus de 8 h). Il sert de point de départ au coach tant qu’il ne te connaît pas encore, environ six semaines : nombre de séances dures, longueur des premières séances de seuil et de VMA, difficulté du renfo. Ensuite, ce sont tes séances faites qui décident ; un débutant garde une seule séance dure par semaine tant qu’il reste à ce niveau.'],
+      ['Ta tolérance à la fatigue', 'Prudent : une semaine allégée toutes les 3 semaines et une alerte plus tôt. Normal : toutes les 3 à 4 semaines. Endurci : toutes les 4 semaines et une alerte plus tard. Les limites contre les blessures ne changent pas. Si tu hésites, garde Normal.'],
+      ['Propositions du coach', 'Quand tes semaines le montrent, le coach te propose un autre niveau (temps de course, régularité, séances rapides tenues) ou une autre tolérance (ressenti, VFC et FC de repos pendant tes semaines de charge). La carte arrive sur Aujourd’hui et ici ; rien ne change sans ton accord, et un refus est respecté deux mois.'],
     ],
     guides: [
       {

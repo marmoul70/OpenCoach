@@ -6,6 +6,7 @@
  */
 
 
+import { LevelSuggestionCard } from '../profile/LevelSuggestionCard'
 import { PaceSuggestionCard } from '../profile/PaceSuggestionCard'
 import { MobilityRow } from '../mobility/MobilityRow'
 import { useMobility } from '../mobility/useMobility'
@@ -189,6 +190,7 @@ export function TodayPage({
         <SyncHealthBanner />
         <PendingSessionsCard />
         <PaceSuggestionCard />
+        <LevelSuggestionCard />
         <TestSuggestionCard />
         <WhatsNewCard />
       </div>

@@ -108,6 +108,23 @@ SEASONS.append(
     )
 )
 
+# Même saison, débutant (une séance dure par semaine) et réglage « Prudent », puis « Endurci ».
+SEASONS.append(
+    dataclasses.replace(
+        SEASONS[0],
+        name="trail-42km-debutant-prudent",
+        profile={**SEASONS[0].profile, "experience": "beginner", "fatigue_tolerance": "prudent"},
+    )
+)
+SEASONS.append(
+    dataclasses.replace(
+        SEASONS[0],
+        name="trail-42km-endurci",
+        profile={**SEASONS[0].profile, "fatigue_tolerance": "hardened"},
+        races=[SEASONS[0].races[0]],
+    )
+)
+
 
 @pytest.mark.parametrize("spec", SEASONS, ids=lambda spec: spec.name)
 def test_saison_de_reference(spec, monkeypatch):

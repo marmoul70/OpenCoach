@@ -130,6 +130,8 @@ class AthleteAdviceContext:
     stocked_products: tuple[StockedProduct, ...] = ()
     # Dernière récupération COROS (None si absente ou trop ancienne).
     coros_recovery_percent: float | None = None
+    # Récupération en dessous de laquelle la charge n'est plus « encaissée » (tolérance à la fatigue).
+    recovery_minimum: float = 70.0
     # Sorties d'au moins 1 h 50 des 10 dernières semaines : chacune habitue
     # un peu plus l'estomac à manger en courant.
     fueled_long_runs: int = 0
@@ -850,7 +852,7 @@ def _form_advice(
 
 
 def _absorbs_load(context: AthleteAdviceContext, checkin) -> bool:
-    if context.coros_recovery_percent is not None and context.coros_recovery_percent < 70:
+    if context.coros_recovery_percent is not None and context.coros_recovery_percent < context.recovery_minimum:
         return False
     if checkin is not None and (checkin.energy_rating < 4 or checkin.pain_wellness_rating < 4):
         return False

@@ -52,10 +52,20 @@ def _coros_recovery(db, athlete_profile_id):
     )
 
 
+def _recovery_minimum(db, athlete_profile_id) -> float:
+    """Récupération sous laquelle la charge n'est plus encaissée, selon la tolérance de l'athlète."""
+    from opencoach.database.models import AthleteProfile
+    from opencoach.planning.athlete.level import fatigue_alert
+
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    return fatigue_alert(profile.fatigue_tolerance if profile is not None else None).recovery_minimum
+
+
 def _build_briefing(
     response: CoachTodayResponse,
     checkin,
     coros_recovery=None,
+    recovery_minimum: float = 70.0,
 ) -> tuple[str, ...]:
     from opencoach.coaching.daily_briefing import (
         BriefingCheckIn,
@@ -98,6 +108,7 @@ def _build_briefing(
             else None
         ),
         coros_recovery=coros_recovery,
+        recovery_minimum=recovery_minimum,
     )
 
 

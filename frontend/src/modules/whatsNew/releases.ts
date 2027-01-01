@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.158.0',
+    date: '2027-01-01',
+    title: 'Des exercices plus beaux et plus vivants',
+    items: [
+      'Tous les exercices sont redessinés : un personnage plus réaliste, le muscle qui gonfle à l’effort, et de vrais rebonds sur les sauts et les gammes.',
+      'En séance guidée, le dessin passe en grand et le chrono devient un anneau qui se vide.',
+    ],
+  },
+  {
     version: '1.157.0',
     date: '2027-01-01',
     title: 'Des séances de VMA et de seuil mieux construites',

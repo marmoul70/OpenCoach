@@ -238,7 +238,8 @@ export const TRAINING_TOPICS: HelpTopic[] = [
       },
     ],
     see: [
-      ['Dessin', 'La position à prendre ou le mouvement en boucle. En orange : la zone qui travaille ou qui tire ; les flèches montrent le geste. Le texte fait foi si un détail n’est pas clair.'],
+      ['Dessin', 'La position à prendre ou le mouvement en boucle. En orange : la zone qui travaille ou qui tire, plus vive et plus gonflée au moment de l’effort ; les flèches et la silhouette en fond montrent où va le geste. Le texte fait foi si un détail n’est pas clair.'],
+      ['Anneau du chrono', 'Il se vide avec le temps : bleu pendant l’effort, gris pendant une transition ou une pause, orange les trois dernières secondes.'],
       ['À éviter', 'L’erreur la plus fréquente de l’exercice en cours.'],
       ['Souffle', 'Quand inspirer et quand souffler pendant l’exercice.'],
       ['En haut', 'La série en cours sur toutes celles de la séance (« Série 4 sur 15 »), et une case par série dans la barre.'],

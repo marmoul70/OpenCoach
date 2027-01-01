@@ -2521,6 +2521,14 @@ bash ./scripts/maintenance/shellcheck.sh
    pages, `oc-page-title` / `oc-page-eyebrow` = titres, `components/ui/BackLink.tsx` = retour, `components/ui/roundTool.ts` = petits boutons ronds,
    `ActionMenu` en pilule (`night` = bouton blanc sur carte foncée), couleurs Tailwind en dur remplacées par `--oc-warning` / `--oc-danger`
    (sauf couleurs de données). **Nouvelle page : `oc-page-shell` + `oc-page-title`.**
+307. ✅ Dessins des exercices et séance guidée embellis (version 1.158.0, demande de l'athlète). `figure.ts` : corps en silhouettes lissées (`limb` : demi-largeurs
+   de chaque côté, `smooth`, un profil par segment : `THIGH_SHAPE`, `SHIN_SHAPE`, `TRUNK_SHAPE`…), ombre et lumière par croissants (`volume`), muscle en fuseau
+   qui gonfle avec l'effort (`effort` de `figureShapes`), chaussures à semelle, visage de profil, haltères et kettlebell en volume ; formes de finition marquées `detail`,
+   retirées sur une vignette (< 90 px, 30 images/s). De face, les deux côtés s'allument (`SHOULDERS_FRONT`, `CALF_FRONT`, segment `farUpper`). Rythme : sauts avec
+   gravité et sans arrêt en l'air (`isJump`), gammes et jacks enchaînés avec rebond (`quick` = hauteur en px), `eyesClosed`. Cadre au plus près du geste
+   (`topOf`, plus court pour un exercice au sol ; l'ancien champ `tall` est retiré), tapis au sol (`needsMat`), flèches qui s'allongent. Séance guidée : dessin dans sa carte,
+   chrono en anneau (`GuidedStrength/TimerRing.tsx`, orange les trois dernières secondes, gris en pause), transition compacte où l'exercice suivant est visible sans défiler.
+   **Un nouvel exercice ne demande toujours que ses poses** ; toute pose se vérifie à l'œil.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

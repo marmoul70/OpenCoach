@@ -144,7 +144,15 @@
   --oc-body-base: #e3e8ee;
   --oc-body-muscle: #c7cfd9;
   --oc-figure-prop: #c3ccd7;
-  --oc-figure-metal: #5b646c;
+  --oc-figure-metal: #4b545e;
+  --oc-figure-metal-in: #66717d;
+  --oc-figure-sole: #9db4ff;
+  --oc-figure-sock: #f4f6fa;
+  --oc-figure-sock-far: #cfd6e2;
+  --oc-figure-shade: #0b1330;
+  --oc-figure-light: #ffffff;
+  --oc-figure-hot-light: #ffc59e;
+  --oc-figure-mat: #c9d5fb;
   --oc-figure-band: #e5383b;
 
   /* Graphiques */
@@ -180,7 +188,13 @@
   --oc-body-base: #313942;
   --oc-body-muscle: #4a545f;
   --oc-figure-prop: #3a444e;
-  --oc-figure-metal: #9aa4ad;
+  --oc-figure-metal: #8a95a1;
+  --oc-figure-metal-in: #6d7884;
+  --oc-figure-sole: #5b83ff;
+  --oc-figure-sock: #c8d0dc;
+  --oc-figure-sock-far: #8e99a8;
+  --oc-figure-hot-light: #ffd2b3;
+  --oc-figure-mat: #27335c;
   --oc-figure-band: #f26b6b;
 
   --oc-brand-50: rgba(91, 131, 255, 0.12);

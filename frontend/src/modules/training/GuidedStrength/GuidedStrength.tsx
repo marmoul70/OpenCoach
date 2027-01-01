@@ -9,17 +9,19 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { shareFile } from '../../../core/files/shareFile'
+import { drawingFor } from '../../exercises/drawings'
 import { ExerciseDrawing } from '../../exercises/ExerciseDrawing'
 import type { StrengthExercise } from '../sessionGuidanceApi'
 
 import {
-  afterRest, buildSteps, completeStep, endsRound, finish, goTo, loadProgress, nextExercise, saveProgress, seriesCount, seriesNumber,
+  afterRest, buildSteps, completeStep, endsRound, finish, goTo, loadProgress, nextExercise, restAfter, saveProgress, seriesCount, seriesNumber,
   START, STRENGTH_PACE, tick, WARMUP_PACE, type GuidedPace, type GuidedState,
 } from './guidedSteps'
 import { MuscleBody } from '../../../components/body/MuscleBody'
 import { MUSCLE_LABELS } from './muscleMap'
 import { buildSummary, drawSummaryImage, summaryFileName, type SessionSummary } from './summaryImage'
 import { StrengthFeeling } from './StrengthFeeling'
+import { TimerRing } from './TimerRing'
 import { useCues, useScreenAwake } from './useCues'
 import { ErrorText } from '../../../components/ui/ErrorText'
 
@@ -86,7 +88,8 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
 
   const step = steps[state.index]
   const exercise = exercises[step.exercise]
-  const remaining = state.endsAt === null ? null : Math.max(0, Math.ceil((state.endsAt - now) / 1000))
+  const left = state.endsAt === null ? null : Math.max(0, (state.endsAt - now) / 1000)
+  const remaining = left === null ? null : Math.ceil(left)
 
   useEffect(() => { if (persist) saveProgress(sessionId, exercises, state) }, [persist, sessionId, exercises, state])
   useEffect(() => { if (state.phase === 'done') onFinished?.() }, [state.phase, onFinished])
@@ -171,7 +174,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
               : roundBreak
               ? `Pause · tour ${step.set} sur ${rounds} terminé`
               : pace.circuit && state.phase === 'rest' && upcoming
-              ? `Transition · tour ${upcoming.set} sur ${rounds}, exercice ${upcoming.exercise + 1} sur ${exercises.length}`
+              ? `Tour ${upcoming.set} sur ${rounds} · exercice ${upcoming.exercise + 1} sur ${exercises.length}`
               : pace.circuit
               ? `Tour ${step.set} sur ${rounds} · exercice ${step.exercise + 1} sur ${exercises.length}`
               : flowing
@@ -224,6 +227,9 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
         <div className="my-auto text-center">
           {done && (
             <>
+              <span className="oc-done-pop mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--oc-accent-solid)] text-white" aria-hidden="true">
+                <Check className="h-8 w-8" strokeWidth={3} />
+              </span>
               <h2 className="text-[28px] font-extrabold tracking-[-0.025em]">Bien joué, c’est fini</h2>
               {summary && <SummaryCard summary={summary} />}
               <p className="mt-3 text-[15px] leading-[1.6] text-[var(--oc-text-secondary)]">
@@ -244,17 +250,21 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                   {roundBreak ? 'Pause entre les tours' : 'Transition'}
                 </span>
               )}
-              <p className={`text-[17px] font-semibold text-[var(--oc-muted)] ${pace.circuit && !flowing ? 'mt-2' : ''}`}>
-                {roundBreak && flowing
-                  ? `Fin du tour ${step.set} : souffle`
-                  : roundBreak
-                  ? `Tour ${step.set} sur ${rounds} terminé : souffle, bois un peu`
-                  : pace.circuit && !flowing
-                  ? 'Mets-toi en place pour l’exercice suivant'
-                  : !flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : pace.restLabel ?? 'Mets-toi en place'}
-              </p>
-              <p role="timer" className={`mt-1 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${pace.circuit && !flowing ? 'text-[var(--oc-text-secondary)]' : ''}`}>{clock(remaining ?? 0)}</p>
-              <button type="button" className={`${SECONDARY} mt-3`} onClick={() => change({ ...state, endsAt: (state.endsAt ?? now) + 15000 })}>+ 15 s</button>
+              <div className="mt-3 flex items-center justify-center gap-4 text-left">
+                <TimerRing left={left ?? 0} total={Math.max(restAfter(state.index, steps, pace), left ?? 0)} text={clock(remaining ?? 0)} calm small />
+                <div className="min-w-0 flex-1">
+                  <p className="text-balance text-[17px] font-semibold leading-snug text-[var(--oc-text-secondary)]">
+                    {roundBreak && flowing
+                      ? `Fin du tour ${step.set} : souffle`
+                      : roundBreak
+                      ? `Tour ${step.set} sur ${rounds} terminé : souffle, bois un peu`
+                      : pace.circuit && !flowing
+                      ? 'Mets-toi en place pour l’exercice suivant'
+                      : !flowing ? 'Récupération' : upcoming?.side === 2 ? 'Change de côté' : pace.restLabel ?? 'Mets-toi en place'}
+                  </p>
+                  <button type="button" className={`${SECONDARY} mt-2`} onClick={() => change({ ...state, endsAt: (state.endsAt ?? now) + 15000 })}>+ 15 s</button>
+                </div>
+              </div>
               {upcoming && (
                 <div className="mt-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left">
                   <p className="text-[13px] font-semibold text-[var(--oc-muted)]">{roundBreak ? `Tour ${upcoming.set} : on recommence par` : 'Ensuite'}</p>
@@ -262,7 +272,7 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                   <p className="text-[15px] text-[var(--oc-text-secondary)]">
                     {pace.circuit ? `Tour ${upcoming.set} · ` : !flowing && `Série ${upcoming.set} sur ${exercises[upcoming.exercise].sets} · `}{exercises[upcoming.exercise].reps}
                   </p>
-                  <ExerciseDrawing name={exercises[upcoming.exercise].name} className="mx-auto mt-2 w-full max-w-[220px] sm:max-w-[260px]" />
+                  <ExerciseDrawing name={exercises[upcoming.exercise].name} className="mx-auto mt-2 w-full max-w-[260px]" />
                   {(flowing || pace.circuit) && exercises[upcoming.exercise].how && (
                     <p className="mt-2 text-[15px] leading-[1.6]">{exercises[upcoming.exercise].how}</p>
                   )}
@@ -277,10 +287,14 @@ function GuidedSession({ sessionId, title, exercises, canComplete, pace = STRENG
                 {setLabel.charAt(0).toUpperCase() + setLabel.slice(1)}
               </p>
               <h2 className="mt-1 text-[28px] font-extrabold leading-tight tracking-[-0.025em]">{exercise.name}</h2>
+              {drawingFor(exercise.name) && (
+                <div key={state.index} className="oc-stage-in mt-3 rounded-[18px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-3 py-2">
+                  <ExerciseDrawing name={exercise.name} className="mx-auto w-full max-w-[300px] sm:max-w-[380px]" />
+                </div>
+              )}
               {step.seconds !== null
-                ? <p role="timer" className="mt-2 sm:mt-5 text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{clock(remaining ?? step.seconds)}</p>
+                ? <div className="mt-3"><TimerRing left={left ?? step.seconds} total={step.seconds} text={clock(remaining ?? step.seconds)} /></div>
                 : <Reps text={exercise.reps} />}
-              <ExerciseDrawing name={exercise.name} className="mx-auto mt-3 w-full max-w-[260px] sm:max-w-[320px]" />
               {(exercise.how || exercise.avoid || exercise.breath) && (
                 <div className="mt-4 space-y-2 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 text-left text-[15px] leading-[1.6]">
                   {exercise.how && <p>{exercise.how}</p>}
@@ -358,7 +372,7 @@ function Reps({ text }: { text: string }) {
   const [dose, load = ''] = text.split(' · ')
   const [, count = dose, detail = ''] = /^(\d+(?: m)?)\s*(.*)$/.exec(dose) ?? []
   return (
-    <p className="mt-5">
+    <p className="mt-3">
       <span className="block text-[60px] sm:text-[88px] font-extrabold leading-none tracking-[-0.04em] tabular-nums">{count}</span>
       <span className="mt-1 block text-[17px] text-[var(--oc-text-secondary)]">
         {count.endsWith('m') ? detail : `répétitions ${detail}`.trim()}

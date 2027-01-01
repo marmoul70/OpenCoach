@@ -6,6 +6,7 @@
 import { ChevronRight, Trophy } from 'lucide-react'
 import { useEffect } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { activityPath } from '../../activities/activityRoute'
 import { openPath } from '../../widgets/openPath'
 import { fetchCorosRecords, type CorosRecords } from './corosRecordsApi'
@@ -32,7 +33,7 @@ export function CorosRecordsCard() {
   if (!data || data.records.length === 0) return null
 
   return (
-    <section aria-label="Tes records" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Tes records">
       <div className="flex items-center gap-2">
         <Trophy className="h-5 w-5 text-[var(--oc-accent)]" aria-hidden="true" />
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Tes records</h2>
@@ -67,6 +68,6 @@ export function CorosRecordsCard() {
           )
         })}
       </ul>
-    </section>
+    </Card>
   )
 }

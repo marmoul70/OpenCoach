@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { buttonClass } from '../../components/ui/buttonClass'
 import { createProgramme, fetchProgramme } from './programmeApi'
@@ -49,10 +50,7 @@ export function CreateProgrammeCard({ onCreated }: CreateProgrammeCardProps) {
   if (!programme || programme.status === 'ready') return null
 
   return (
-    <section
-      aria-label="Ton programme"
-      className="mt-4 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5"
-    >
+    <Card ariaLabel="Ton programme" className="mt-4">
       <h2 className="text-lg font-semibold text-[var(--oc-text)]">
         {programme.status === 'paused' ? 'Ton programme est en pause' : 'Tu n’as pas encore de programme'}
       </h2>
@@ -71,7 +69,7 @@ export function CreateProgrammeCard({ onCreated }: CreateProgrammeCardProps) {
       )}
 
       {error && <ErrorText className="mt-3">{error}</ErrorText>}
-    </section>
+    </Card>
   )
 }
 

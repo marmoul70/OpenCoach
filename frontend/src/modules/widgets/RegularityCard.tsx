@@ -6,6 +6,7 @@
 
 import { useEffect } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { fetchRegularity, type Regularity } from './statsApi'
 import { SkeletonCard } from '../../components/feedback/Skeletons'
 import { useRemembered } from '../../core/cache/remembered'
@@ -40,7 +41,7 @@ export function RegularityCard() {
   })
 
   return (
-    <section aria-label="Régularité" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Régularité">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-[17px] font-bold tracking-[-0.01em] text-[var(--oc-text)]">Régularité</h2>
@@ -76,6 +77,6 @@ export function RegularityCard() {
           grosse
         </span>
       </div>
-    </section>
+    </Card>
   )
 }

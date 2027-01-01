@@ -1,11 +1,13 @@
 /** Tests de terrain : programmer, lire le résultat, l'appliquer après validation. */
 
+import { fromServer, type ApiResponse } from '../api/types'
+
 export interface FieldTestResult {
   vma_kmh: number | null
   threshold_heart_rate: number | null
   threshold_pace_seconds_per_km: number | null
   distance_m: number | null
-  max_heart_rate?: number | null
+  max_heart_rate: number | null
 }
 
 export interface FieldTestStatus {
@@ -31,19 +33,22 @@ export async function scheduleFieldTest(test: string, date: string): Promise<str
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test, date }),
   })
   if (!response.ok) return detail(response, 'Impossible de programmer le test.')
-  return (await response.json() as { session_id: string }).session_id
+  const body: ApiResponse<'/api/coach/field-tests', 'post'> = await response.json()
+  return body.session_id
 }
 
 export async function fetchFieldTest(sessionId: string): Promise<FieldTestStatus> {
   const response = await fetch(`/api/training-sessions/${encodeURIComponent(sessionId)}/field-test`)
   if (!response.ok) return detail(response, 'Résultat indisponible.')
-  return response.json() as Promise<FieldTestStatus>
+  const body: ApiResponse<'/api/training-sessions/{session_id}/field-test'> = await response.json()
+  return fromServer<FieldTestStatus>(body)
 }
 
 export async function applyFieldTest(sessionId: string): Promise<FieldTestStatus> {
   const response = await fetch(`/api/training-sessions/${encodeURIComponent(sessionId)}/field-test/apply`, { method: 'POST' })
   if (!response.ok) return detail(response, 'Impossible d’appliquer le résultat.')
-  return response.json() as Promise<FieldTestStatus>
+  const body: ApiResponse<'/api/training-sessions/{session_id}/field-test/apply', 'post'> = await response.json()
+  return fromServer<FieldTestStatus>(body)
 }
 
 export interface TestSuggestion {
@@ -54,13 +59,14 @@ export interface TestSuggestion {
   replaces_session_id: string | null
   why: string
   last_tested: string | null
-  runs_done?: number | null
-  runs_needed?: number | null
+  runs_done: number | null
+  runs_needed: number | null
 }
 
 /** Test conseillé par le coach (semaine allégée), ou null. Jamais posé sans l'athlète. */
 export async function fetchTestSuggestion(): Promise<TestSuggestion | null> {
   const response = await fetch('/api/coach/test-suggestion')
   if (!response.ok) return null
-  return (await response.json() as { suggestion: TestSuggestion | null }).suggestion
+  const body: ApiResponse<'/api/coach/test-suggestion'> = await response.json()
+  return fromServer<TestSuggestion | null>(body.suggestion)
 }

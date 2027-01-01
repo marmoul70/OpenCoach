@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from opencoach.api.race_answers import RaceMealsAnswer, RaceSleepAnswer
 from opencoach.api.race_courses import load_race
 from opencoach.api.races import get_race_repository, race_plan_input
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
@@ -24,7 +25,7 @@ def get_race_meals(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     repository: SqlRaceRepository = Depends(get_race_repository),
     db: Session = Depends(get_db),
-) -> dict:
+) -> RaceMealsAnswer:
     """Repas simples de l'avant-veille au départ, à l'heure de la course."""
 
     race = load_race(repository, athlete_profile_id, race_id)
@@ -74,7 +75,7 @@ def get_race_sleep(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     repository: SqlRaceRepository = Depends(get_race_repository),
     db: Session = Depends(get_db),
-) -> dict:
+) -> RaceSleepAnswer:
     """Sommeil des trois dernières nuits avant la course, conseillé puis mesuré."""
     from datetime import time, timedelta
 

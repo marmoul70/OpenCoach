@@ -4,6 +4,7 @@
  * séances du programme. L'écart des deux courbes est la fraîcheur.
  */
 
+import { Card } from '../../../components/ui/Card'
 import { HowToRead } from '../guide/HowToRead'
 
 import { Flag, MessageCircle } from 'lucide-react'
@@ -77,7 +78,7 @@ export function FormProjectionView({ data, showRace }: { data: FormProjection, s
   const tone = out ? 'var(--oc-warning)' : 'var(--oc-accent)'
 
   return (
-    <section aria-label="Ta forme jusqu'au jour J" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Ta forme jusqu'au jour J">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
         {showRace ? 'Ta forme jusqu’au jour J' : 'Ta forme le jour J'}
@@ -165,6 +166,6 @@ export function FormProjectionView({ data, showRace }: { data: FormProjection, s
           ))}
         <span className="absolute right-0">{shortDate(data.race_date)}</span>
       </div>
-    </section>
+    </Card>
   )
 }

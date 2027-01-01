@@ -48,6 +48,7 @@ export function Card({
   variant = 'standard',
   tone = 'surface',
   ariaLabel,
+  labelledBy,
   onOpen,
   openLabel,
   watermark,
@@ -57,6 +58,8 @@ export function Card({
   variant?: CardVariant
   tone?: CardTone
   ariaLabel?: string
+  /** Identifiant du titre qui nomme la carte. */
+  labelledBy?: string
   /** Toute la carte ouvre le détail. */
   onOpen?: () => void
   /** Nom court du bouton (« Ouvrir la météo ») ; le contenu est lu en description. */
@@ -97,7 +100,7 @@ export function Card({
   }
 
   return (
-    <section aria-label={ariaLabel} className={look}>
+    <section aria-label={ariaLabel} aria-labelledby={labelledBy} className={look}>
       {body}
     </section>
   )

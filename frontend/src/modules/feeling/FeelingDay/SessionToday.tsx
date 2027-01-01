@@ -2,6 +2,7 @@
 
 import { Footprints, Moon } from 'lucide-react'
 
+import { Card } from '../../../components/ui/Card'
 import { checkInCoachNote, type DailyCheckInState, type PlannedSession, type TodaySession } from '../../../core/checkin'
 
 import { sessionsToDo } from './sessionsToDo'
@@ -28,7 +29,7 @@ export function SessionToday({ state, today, onKeep, onChange }: {
       ? 'Bravo. Récupère bien maintenant : de l’eau, un vrai repas et une bonne nuit.'
       : 'Profite du repos : une marche ou de la mobilité suffisent.'
   return (
-    <section aria-label="Séance du jour" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Séance du jour">
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
           {sessions.length > 0 || done.length > 0 ? <Footprints className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
@@ -54,6 +55,6 @@ export function SessionToday({ state, today, onKeep, onChange }: {
           </button>
         </div>
       )}
-    </section>
+    </Card>
   )
 }

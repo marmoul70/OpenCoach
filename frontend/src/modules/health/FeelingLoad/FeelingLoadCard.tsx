@@ -4,6 +4,7 @@
  * Deux graphiques empilés plutôt qu'un double axe : les échelles diffèrent.
  */
 
+import { Card } from '../../../components/ui/Card'
 import { HowToRead } from '../guide/HowToRead'
 
 import { Heart, MessageCircle, Star } from 'lucide-react'
@@ -33,7 +34,7 @@ export function FeelingLoadCard() {
   const answers = data.days.filter(day => day.energy !== null).length
 
   return (
-    <section aria-label="Ressenti et charge" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Ressenti et charge">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Ressenti et charge</h2>
         <HowToRead guide="feeling_load" />
@@ -75,6 +76,6 @@ export function FeelingLoadCard() {
         </div>
       </div>
       <RatingStrips data={data} />
-    </section>
+    </Card>
   )
 }

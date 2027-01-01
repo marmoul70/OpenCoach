@@ -140,6 +140,78 @@
     "title": "AcceptTermsRequest",
     "type": "object"
    },
+   "AcclimatizationAnswer": {
+    "properties": {
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "level": {
+      "title": "Level",
+      "type": "string"
+     },
+     "lines": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Lines",
+      "type": "array"
+     },
+     "start_on": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start On"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     },
+     "stop_on": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stop On"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "level",
+     "title",
+     "summary",
+     "status",
+     "start_on",
+     "stop_on",
+     "lines"
+    ],
+    "title": "AcclimatizationAnswer",
+    "type": "object"
+   },
    "AccountResponse": {
     "properties": {
      "active": {
@@ -2577,6 +2649,145 @@
     "title": "CertificateInfo",
     "type": "object"
    },
+   "ChangeAnswer": {
+    "properties": {
+     "other": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ChangeSessionAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "session": {
+      "$ref": "#/components/schemas/ChangeSessionAnswer"
+     },
+     "watch_manual": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Watch Manual",
+      "type": "array"
+     },
+     "watch_remove": {
+      "items": {
+       "$ref": "#/components/schemas/WatchRemoval"
+      },
+      "title": "Watch Remove",
+      "type": "array"
+     },
+     "watch_updated": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Watch Updated",
+      "type": "array"
+     }
+    },
+    "required": [
+     "session",
+     "other",
+     "watch_updated",
+     "watch_manual",
+     "watch_remove"
+    ],
+    "title": "ChangeAnswer",
+    "type": "object"
+   },
+   "ChangeOptionAnswer": {
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "other": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ChangeSessionAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "planned_types": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Planned Types",
+      "type": "array"
+     },
+     "recommended": {
+      "title": "Recommended",
+      "type": "boolean"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+     }
+    },
+    "required": [
+     "kind",
+     "date",
+     "other",
+     "warnings",
+     "recommended",
+     "score",
+     "planned_types"
+    ],
+    "title": "ChangeOptionAnswer",
+    "type": "object"
+   },
+   "ChangeOptionsAnswer": {
+    "properties": {
+     "cancel_recommended": {
+      "title": "Cancel Recommended",
+      "type": "boolean"
+     },
+     "options": {
+      "items": {
+       "$ref": "#/components/schemas/ChangeOptionAnswer"
+      },
+      "title": "Options",
+      "type": "array"
+     },
+     "session": {
+      "$ref": "#/components/schemas/ChangeSessionAnswer"
+     },
+     "unavailable": {
+      "title": "Unavailable",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "session",
+     "unavailable",
+     "cancel_recommended",
+     "options"
+    ],
+    "title": "ChangeOptionsAnswer",
+    "type": "object"
+   },
    "ChangePinRequest": {
     "additionalProperties": false,
     "properties": {
@@ -2613,6 +2824,44 @@
      "changed"
     ],
     "title": "ChangePinResponse",
+    "type": "object"
+   },
+   "ChangeSessionAnswer": {
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "duration_minutes": {
+      "title": "Duration Minutes",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "major": {
+      "title": "Major",
+      "type": "boolean"
+     },
+     "on_watch": {
+      "title": "On Watch",
+      "type": "boolean"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "title",
+     "date",
+     "duration_minutes",
+     "major",
+     "on_watch"
+    ],
+    "title": "ChangeSessionAnswer",
     "type": "object"
    },
    "ChatPayload": {
@@ -4726,6 +4975,75 @@
     "title": "DonePayload",
     "type": "object"
    },
+   "EditionAnswer": {
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "elevation_gain_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Elevation Gain M"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "ranking": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ranking"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "time_minutes": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Time Minutes"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "date",
+     "status",
+     "time_minutes",
+     "ranking",
+     "distance_km",
+     "elevation_gain_m"
+    ],
+    "title": "EditionAnswer",
+    "type": "object"
+   },
    "EnduranceOutingResponse": {
     "properties": {
      "day": {
@@ -5258,6 +5576,154 @@
      "feeling"
     ],
     "title": "FeelingPayload",
+    "type": "object"
+   },
+   "FieldTestAnswer": {
+    "properties": {
+     "applied": {
+      "title": "Applied",
+      "type": "boolean"
+     },
+     "changes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Changes",
+      "type": "array"
+     },
+     "current_threshold_heart_rate": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Threshold Heart Rate"
+     },
+     "current_vma_kmh": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Vma Kmh"
+     },
+     "metric": {
+      "title": "Metric",
+      "type": "string"
+     },
+     "result": {
+      "$ref": "#/components/schemas/FieldTestResultAnswer"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "test": {
+      "title": "Test",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "test",
+     "title",
+     "metric",
+     "status",
+     "applied",
+     "current_vma_kmh",
+     "current_threshold_heart_rate"
+    ],
+    "title": "FieldTestAnswer",
+    "type": "object"
+   },
+   "FieldTestResultAnswer": {
+    "properties": {
+     "distance_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance M"
+     },
+     "max_heart_rate": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max Heart Rate"
+     },
+     "threshold_heart_rate": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Threshold Heart Rate"
+     },
+     "threshold_pace_seconds_per_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Threshold Pace Seconds Per Km"
+     },
+     "vma_kmh": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vma Kmh"
+     }
+    },
+    "required": [
+     "vma_kmh",
+     "threshold_heart_rate",
+     "threshold_pace_seconds_per_km",
+     "distance_m",
+     "max_heart_rate"
+    ],
+    "title": "FieldTestResultAnswer",
+    "type": "object"
+   },
+   "FieldTestScheduled": {
+    "properties": {
+     "session_id": {
+      "title": "Session Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "session_id"
+    ],
+    "title": "FieldTestScheduled",
     "type": "object"
    },
    "FinalCheckPayload": {
@@ -7103,6 +7569,92 @@
     "title": "MapPreferences",
     "type": "object"
    },
+   "MealAnswer": {
+    "properties": {
+     "foods": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Foods",
+      "type": "array"
+     },
+     "last_meal": {
+      "title": "Last Meal",
+      "type": "boolean"
+     },
+     "swap": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Swap"
+     },
+     "time": {
+      "title": "Time",
+      "type": "string"
+     },
+     "tip": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tip"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "time",
+     "title",
+     "foods",
+     "tip",
+     "swap",
+     "last_meal"
+    ],
+    "title": "MealAnswer",
+    "type": "object"
+   },
+   "MealDayAnswer": {
+    "properties": {
+     "advice": {
+      "title": "Advice",
+      "type": "string"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "meals": {
+      "items": {
+       "$ref": "#/components/schemas/MealAnswer"
+      },
+      "title": "Meals",
+      "type": "array"
+     }
+    },
+    "required": [
+     "date",
+     "label",
+     "advice",
+     "meals"
+    ],
+    "title": "MealDayAnswer",
+    "type": "object"
+   },
    "MemoryPayload": {
     "properties": {
      "text": {
@@ -8080,6 +8632,33 @@
     "title": "PpsResponse",
     "type": "object"
    },
+   "PreviousEditionAnswer": {
+    "properties": {
+     "lines": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Lines",
+      "type": "array"
+     },
+     "previous": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/EditionAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "previous",
+     "lines"
+    ],
+    "title": "PreviousEditionAnswer",
+    "type": "object"
+   },
    "PrimaryRace": {
     "properties": {
      "date": {
@@ -8789,6 +9368,22 @@
     "title": "PushSubscriptionInput",
     "type": "object"
    },
+   "RaceAcclimatizationAnswer": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AcclimatizationAnswer"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "RaceAcclimatizationAnswer",
+    "type": "object"
+   },
    "RaceActivityCandidateResponse": {
     "properties": {
      "distance_m": {
@@ -8967,6 +9562,68 @@
      "training_load"
     ],
     "title": "RaceActualResultResponse",
+    "type": "object"
+   },
+   "RaceClimateAnswer": {
+    "properties": {
+     "coldest_c": {
+      "title": "Coldest C",
+      "type": "integer"
+     },
+     "hottest_c": {
+      "title": "Hottest C",
+      "type": "integer"
+     },
+     "period": {
+      "title": "Period",
+      "type": "string"
+     },
+     "rain_day_share": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rain Day Share"
+     },
+     "temperature_max_c": {
+      "title": "Temperature Max C",
+      "type": "integer"
+     },
+     "temperature_min_c": {
+      "title": "Temperature Min C",
+      "type": "integer"
+     },
+     "wind_max_kmh": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wind Max Kmh"
+     },
+     "years": {
+      "title": "Years",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "period",
+     "years",
+     "temperature_min_c",
+     "temperature_max_c",
+     "coldest_c",
+     "hottest_c",
+     "rain_day_share",
+     "wind_max_kmh"
+    ],
+    "title": "RaceClimateAnswer",
     "type": "object"
    },
    "RaceCourseResponse": {
@@ -9892,6 +10549,144 @@
     "title": "RaceDebriefTerrainResponse",
     "type": "object"
    },
+   "RaceForecastAnswer": {
+    "properties": {
+     "apparent_temperature_c": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Apparent Temperature C"
+     },
+     "end_time": {
+      "title": "End Time",
+      "type": "string"
+     },
+     "humidity_percent": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Humidity Percent"
+     },
+     "precipitation_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Precipitation Mm"
+     },
+     "precipitation_probability": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Precipitation Probability"
+     },
+     "start_time": {
+      "title": "Start Time",
+      "type": "string"
+     },
+     "temperature_c": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Temperature C"
+     },
+     "temperature_max_c": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Temperature Max C"
+     },
+     "temperature_min_c": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Temperature Min C"
+     },
+     "weather_code": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weather Code"
+     },
+     "wind_direction_deg": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wind Direction Deg"
+     },
+     "wind_speed_kmh": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Wind Speed Kmh"
+     }
+    },
+    "required": [
+     "temperature_c",
+     "temperature_min_c",
+     "temperature_max_c",
+     "apparent_temperature_c",
+     "humidity_percent",
+     "precipitation_mm",
+     "precipitation_probability",
+     "wind_speed_kmh",
+     "wind_direction_deg",
+     "weather_code",
+     "start_time",
+     "end_time"
+    ],
+    "title": "RaceForecastAnswer",
+    "type": "object"
+   },
    "RaceFuelProductResponse": {
     "properties": {
      "count": {
@@ -10035,6 +10830,73 @@
     "title": "RaceFuelResponse",
     "type": "object"
    },
+   "RaceGearAnswer": {
+    "properties": {
+     "duration_minutes": {
+      "title": "Duration Minutes",
+      "type": "integer"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/RaceGearItemAnswer"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "weather_used": {
+      "title": "Weather Used",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "duration_minutes",
+     "weather_used",
+     "items"
+    ],
+    "title": "RaceGearAnswer",
+    "type": "object"
+   },
+   "RaceGearItemAnswer": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "level": {
+      "title": "Level",
+      "type": "string"
+     },
+     "often_mandatory": {
+      "title": "Often Mandatory",
+      "type": "boolean"
+     },
+     "owned": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Owned",
+      "type": "array"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "category",
+     "label",
+     "level",
+     "reason",
+     "often_mandatory",
+     "owned"
+    ],
+    "title": "RaceGearItemAnswer",
+    "type": "object"
+   },
    "RaceIntakeResponse": {
     "properties": {
      "caffeine": {
@@ -10061,6 +10923,50 @@
      "name"
     ],
     "title": "RaceIntakeResponse",
+    "type": "object"
+   },
+   "RaceMealsAnswer": {
+    "properties": {
+     "days": {
+      "items": {
+       "$ref": "#/components/schemas/MealDayAnswer"
+      },
+      "title": "Days",
+      "type": "array"
+     },
+     "days_until": {
+      "title": "Days Until",
+      "type": "integer"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "start_assumed": {
+      "title": "Start Assumed",
+      "type": "boolean"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     },
+     "weight_assumed": {
+      "title": "Weight Assumed",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "days_until",
+     "start_assumed",
+     "weight_assumed",
+     "summary",
+     "notes",
+     "days"
+    ],
+    "title": "RaceMealsAnswer",
     "type": "object"
    },
    "RacePlanEffortResponse": {
@@ -10434,6 +11340,37 @@
     "title": "RaceResponse",
     "type": "object"
    },
+   "RaceSleepAnswer": {
+    "properties": {
+     "nights": {
+      "items": {
+       "$ref": "#/components/schemas/SleepNightAnswer"
+      },
+      "title": "Nights",
+      "type": "array"
+     },
+     "usual_measured": {
+      "title": "Usual Measured",
+      "type": "boolean"
+     },
+     "usual_minutes": {
+      "title": "Usual Minutes",
+      "type": "integer"
+     },
+     "wake_at": {
+      "title": "Wake At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "usual_minutes",
+     "usual_measured",
+     "wake_at",
+     "nights"
+    ],
+    "title": "RaceSleepAnswer",
+    "type": "object"
+   },
    "RaceUpdate": {
     "properties": {
      "activity_id": {
@@ -10597,6 +11534,68 @@
      "distance_km"
     ],
     "title": "RaceUpdate",
+    "type": "object"
+   },
+   "RaceWeatherAnswer": {
+    "properties": {
+     "advice": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Advice",
+      "type": "array"
+     },
+     "climate": {
+      "$ref": "#/components/schemas/RaceClimateAnswer"
+     },
+     "climate_lines": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Climate Lines",
+      "type": "array"
+     },
+     "days_until": {
+      "title": "Days Until",
+      "type": "integer"
+     },
+     "fluids_per_hour_ml": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fluids Per Hour Ml"
+     },
+     "horizon_days": {
+      "title": "Horizon Days",
+      "type": "integer"
+     },
+     "location": {
+      "title": "Location",
+      "type": "string"
+     },
+     "start_time_known": {
+      "title": "Start Time Known",
+      "type": "boolean"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "weather": {
+      "$ref": "#/components/schemas/RaceForecastAnswer"
+     }
+    },
+    "required": [
+     "status",
+     "days_until",
+     "horizon_days"
+    ],
+    "title": "RaceWeatherAnswer",
     "type": "object"
    },
    "ReadPayload": {
@@ -13108,6 +14107,36 @@
     "title": "SessionShoeResponse",
     "type": "object"
    },
+   "SessionStepsAnswer": {
+    "properties": {
+     "heart_rate_issue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heart Rate Issue"
+     },
+     "review": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/StepReviewAnswer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "review"
+    ],
+    "title": "SessionStepsAnswer",
+    "type": "object"
+   },
    "SessionSwapPayload": {
     "properties": {
      "key": {
@@ -13568,6 +14597,70 @@
     "title": "SizesPayload",
     "type": "object"
    },
+   "SleepNightAnswer": {
+    "properties": {
+     "advice": {
+      "title": "Advice",
+      "type": "string"
+     },
+     "bedtime": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bedtime"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "measured_minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Measured Minutes"
+     },
+     "morning": {
+      "title": "Morning",
+      "type": "string"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "target_minutes": {
+      "title": "Target Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "morning",
+     "label",
+     "target_minutes",
+     "advice",
+     "bedtime",
+     "measured_minutes",
+     "score"
+    ],
+    "title": "SleepNightAnswer",
+    "type": "object"
+   },
    "StatusResponse": {
     "properties": {
      "actions_enabled": {
@@ -13640,6 +14733,131 @@
      "ok"
     ],
     "title": "StepPayload",
+    "type": "object"
+   },
+   "StepReviewAnswer": {
+    "properties": {
+     "done_total": {
+      "title": "Done Total",
+      "type": "string"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "planned_total": {
+      "title": "Planned Total",
+      "type": "string"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/StepRowAnswer"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source",
+     "summary",
+     "planned_total",
+     "done_total",
+     "notes",
+     "rows"
+    ],
+    "title": "StepReviewAnswer",
+    "type": "object"
+   },
+   "StepRowAnswer": {
+    "properties": {
+     "done": {
+      "title": "Done",
+      "type": "string"
+     },
+     "heart_rate": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heart Rate"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "pace": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pace"
+     },
+     "planned": {
+      "title": "Planned",
+      "type": "string"
+     },
+     "planned_target": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Planned Target"
+     },
+     "verdict": {
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "label",
+     "planned",
+     "planned_target",
+     "done",
+     "heart_rate",
+     "pace",
+     "verdict",
+     "note"
+    ],
+    "title": "StepRowAnswer",
     "type": "object"
    },
    "StockInput": {
@@ -13960,6 +15178,96 @@
     "title": "SuggestionResponse",
     "type": "object"
    },
+   "SwapOptionAnswer": {
+    "properties": {
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "distance_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance Km"
+     },
+     "duration_minutes": {
+      "title": "Duration Minutes",
+      "type": "integer"
+     },
+     "intensity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Intensity"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "summary": {
+      "title": "Summary",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "kind",
+     "type",
+     "title",
+     "description",
+     "summary",
+     "duration_minutes",
+     "distance_km",
+     "intensity"
+    ],
+    "title": "SwapOptionAnswer",
+    "type": "object"
+   },
+   "SwapOptionsAnswer": {
+    "properties": {
+     "options": {
+      "items": {
+       "$ref": "#/components/schemas/SwapOptionAnswer"
+      },
+      "title": "Options",
+      "type": "array"
+     }
+    },
+    "required": [
+     "options"
+    ],
+    "title": "SwapOptionsAnswer",
+    "type": "object"
+   },
    "TestResponse": {
     "properties": {
      "error": {
@@ -13983,6 +15291,108 @@
      "error"
     ],
     "title": "TestResponse",
+    "type": "object"
+   },
+   "TestSuggestionAnswer": {
+    "properties": {
+     "suggestion": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TestSuggestionItem"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "suggestion"
+    ],
+    "title": "TestSuggestionAnswer",
+    "type": "object"
+   },
+   "TestSuggestionItem": {
+    "properties": {
+     "date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date"
+     },
+     "last_tested": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Tested"
+     },
+     "replaces_session_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Replaces Session Id"
+     },
+     "runs_done": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Runs Done"
+     },
+     "runs_needed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Runs Needed"
+     },
+     "test": {
+      "title": "Test",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "why": {
+      "title": "Why",
+      "type": "string"
+     }
+    },
+    "required": [
+     "test",
+     "title",
+     "date",
+     "replaces_session_id",
+     "why",
+     "last_tested",
+     "runs_done",
+     "runs_needed"
+    ],
+    "title": "TestSuggestionItem",
     "type": "object"
    },
    "ThresholdSuggestionResponse": {
@@ -15438,6 +16848,24 @@
      "model"
     ],
     "title": "Watch",
+    "type": "object"
+   },
+   "WatchRemoval": {
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "date"
+    ],
+    "title": "WatchRemoval",
     "type": "object"
    },
    "WatchSchema": {
@@ -20970,9 +22398,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Post Field Test Api Coach Field Tests Post",
-         "type": "object"
+         "$ref": "#/components/schemas/FieldTestScheduled"
         }
        }
       },
@@ -22036,9 +23462,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Test Suggestion Api Coach Test Suggestion Get",
-         "type": "object"
+         "$ref": "#/components/schemas/TestSuggestionAnswer"
         }
        }
       },
@@ -26348,9 +27772,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Race Acclimatization Api Races  Race Id  Acclimatization Get",
-         "type": "object"
+         "$ref": "#/components/schemas/RaceAcclimatizationAnswer"
         }
        }
       },
@@ -26697,9 +28119,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Race Gear Api Races  Race Id  Gear Get",
-         "type": "object"
+         "$ref": "#/components/schemas/RaceGearAnswer"
         }
        }
       },
@@ -26743,9 +28163,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Race Meals Api Races  Race Id  Meals Get",
-         "type": "object"
+         "$ref": "#/components/schemas/RaceMealsAnswer"
         }
        }
       },
@@ -26833,9 +28251,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Previous Edition Api Races  Race Id  Previous Edition Get",
-         "type": "object"
+         "$ref": "#/components/schemas/PreviousEditionAnswer"
         }
        }
       },
@@ -26879,9 +28295,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Race Sleep Api Races  Race Id  Sleep Get",
-         "type": "object"
+         "$ref": "#/components/schemas/RaceSleepAnswer"
         }
        }
       },
@@ -26925,9 +28339,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Race Weather Api Races  Race Id  Weather Get",
-         "type": "object"
+         "$ref": "#/components/schemas/RaceWeatherAnswer"
         }
        }
       },
@@ -28517,9 +29929,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Change Session Api Training Sessions  Session Id  Change Post",
-         "type": "object"
+         "$ref": "#/components/schemas/ChangeAnswer"
         }
        }
       },
@@ -28577,9 +29987,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Change Options Api Training Sessions  Session Id  Change Options Get",
-         "type": "object"
+         "$ref": "#/components/schemas/ChangeOptionsAnswer"
         }
        }
       },
@@ -28720,9 +30128,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Field Test Api Training Sessions  Session Id  Field Test Get",
-         "type": "object"
+         "$ref": "#/components/schemas/FieldTestAnswer"
         }
        }
       },
@@ -28765,9 +30171,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Post Field Test Apply Api Training Sessions  Session Id  Field Test Apply Post",
-         "type": "object"
+         "$ref": "#/components/schemas/FieldTestAnswer"
         }
        }
       },
@@ -29327,9 +30731,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Session Steps Api Training Sessions  Session Id  Steps Get",
-         "type": "object"
+         "$ref": "#/components/schemas/SessionStepsAnswer"
         }
        }
       },
@@ -29425,9 +30827,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "additionalProperties": true,
-         "title": "Response Get Swap Options Api Training Sessions  Session Id  Swap Options Get",
-         "type": "object"
+         "$ref": "#/components/schemas/SwapOptionsAnswer"
         }
        }
       },

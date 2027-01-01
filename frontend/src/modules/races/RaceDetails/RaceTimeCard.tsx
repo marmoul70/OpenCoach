@@ -3,6 +3,7 @@
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { activityPath } from '../../activities/activityRoute'
 import { openPath } from '../../widgets/openPath'
@@ -63,10 +64,10 @@ export function RaceTimeCard({ plan, primary, targetMinutes }: {
   const high = plan.estimated_time_max_minutes
   if (low == null || high == null) {
     return (
-      <section aria-label="Ton temps" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+      <Card ariaLabel="Ton temps">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Ton temps</h2>
         <p className="mt-1.5 text-[14px] text-[var(--oc-muted)]">Renseigne ta VMA dans ton profil pour obtenir une estimation.</p>
-      </section>
+      </Card>
     )
   }
   const scale = timeScale(low, high, targetMinutes ?? null)

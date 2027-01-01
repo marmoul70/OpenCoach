@@ -114,7 +114,7 @@ Le détail de chaque chantier (fichiers, choix, raisons) est dans `docs/HISTORIQ
 - Textes au « tu », ≥ 13 px ; champs ≥ 16 px sur mobile, sinon Safari zoome (32). Cobalt pour les actions ; aucun vert sauf la zone 1 et `--oc-check` (19, 269). Indicateur hors de sa plage : orange par `indicatorTone.ts`, jamais rouge (271).
 - Briques à réutiliser : `ui/Card.tsx` (280), `WorkoutHero` + `StepList` pour décrire une séance (283), `chipClass`, `Switch` (285), `segmentClass` (288), `ErrorText` (287), squelettes de `Skeletons.tsx` (291), `MuscleBody` (294), `SyncBadge` (170), `BackLink`, `roundTool`, `.oc-page-shell` et `oc-page-title` (306), `NightWatermark` + `oc-night-glow` pour la carte foncée (287, 311).
 - Donnée lue sur le serveur et affichée : `useRemembered` (314). Mêmes mots, zones et couleurs de séance partout : `sessionTypeLabel.ts`, `today/zones.ts` (151).
-- Appel de l'API typé par `ApiResponse` ou `fromServer` (298). Action qui change un compteur : `thenRefreshBadges` (241) ; une pastille de sous-menu remonte sur l'avatar (251).
+- Nouvelle route : réponse décrite (`BaseModel` ou `TypedDict`, jamais `-> dict`) (317). Appel de l'API typé par `ApiResponse` ou `fromServer` (298). Action qui change un compteur : `thenRefreshBadges` (241) ; une pastille de sous-menu remonte sur l'avatar (251).
 - Grille dont un texte est tronqué : fixer la colonne en `minmax(0,1fr)` (101). Carte Leaflet avec boutons : conteneur `isolate` (169).
 - Nouvelle page : groupe du menu (73), rubrique de la Documentation (45), `PAGES` de `tests/visual/pages.mjs` (299).
 

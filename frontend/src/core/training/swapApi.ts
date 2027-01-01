@@ -1,5 +1,7 @@
 /** Échanger une séance planifiée contre une autre de la bibliothèque. */
 
+import { fromServer, type ApiResponse } from '../api/types'
+
 export interface SessionSwapOption {
   key: string
   kind: 'variant' | 'neighbour'
@@ -33,8 +35,8 @@ async function errorMessage(response: Response, fallback: string): Promise<strin
 export async function fetchSessionSwapOptions(sessionId: string): Promise<SessionSwapOption[]> {
   const response = await fetch(`/api/training-sessions/${sessionId}/swap-options`, { credentials: 'include' })
   if (!response.ok) throw new Error(await errorMessage(response, 'Impossible de proposer d’autres séances.'))
-  const data = await response.json() as { options: SwapOptionApi[] }
-  return data.options.map(option => ({
+  const data: ApiResponse<'/api/training-sessions/{session_id}/swap-options'> = await response.json()
+  return data.options.map(item => fromServer<SwapOptionApi>(item)).map(option => ({
     key: option.key,
     kind: option.kind,
     type: option.type,

@@ -2,6 +2,7 @@ import {
   Wind,
 } from 'lucide-react'
 
+import { Card } from '../../../components/ui/Card'
 import type {
   DailyWeather,
 } from '../types'
@@ -38,14 +39,14 @@ export function DailySection({ days }: { days: DailyWeather[] }) {
   const weeklyMin = Math.min(...days.map(day => day.temperatureMin))
   const weeklyMax = Math.max(...days.map(day => day.temperatureMax))
   return (
-    <section aria-label="7 prochains jours" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="7 prochains jours">
       <SectionHead title="7 prochains jours" aside={`${Math.round(weeklyMin)}° → ${Math.round(weeklyMax)}°`} />
       <div className="mt-3">
         {days.map((day, index) => (
           <DailyRow key={day.date} day={day} today={index === 0} weeklyMin={weeklyMin} weeklyMax={weeklyMax} />
         ))}
       </div>
-    </section>
+    </Card>
   )
 }
 

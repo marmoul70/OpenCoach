@@ -1,3 +1,5 @@
+import { fromServer, type ApiResponse } from '../../core/api/types'
+
 export interface RaceWeather {
   temperature_c: number | null
   temperature_min_c: number | null
@@ -43,5 +45,6 @@ export async function fetchRaceWeather(raceId: string): Promise<RaceWeatherRespo
     }
     throw new Error(message)
   }
-  return response.json()
+  const body: ApiResponse<'/api/races/{race_id}/weather'> = await response.json()
+  return fromServer<RaceWeatherResponse>(body)
 }

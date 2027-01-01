@@ -1,5 +1,6 @@
 /** « Ta saison » : la ligne qui monte d'aujourd'hui à l'objectif, une pastille par course. */
 
+import { Card } from '../../../components/ui/Card'
 import { areaPath, smoothPath, type Point } from '../../../components/charts/paths'
 import { seasonHeight, type Season } from '../season'
 import { formatDateShort } from './utils'
@@ -10,7 +11,7 @@ const LINE: Point[] = Array.from({ length: 13 }, (_, index) => [index / 12 * 100
 export function SeasonCard({ season }: { season: Season }) {
   const goal = season.points.at(-1)!
   return (
-    <section aria-label="Ta saison" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card ariaLabel="Ta saison">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Ta saison</h2>
         <p className="text-[13px] text-[var(--oc-muted)]">{season.points.length} courses · {season.weeks} semaine{season.weeks > 1 ? 's' : ''}</p>
@@ -36,6 +37,6 @@ export function SeasonCard({ season }: { season: Season }) {
           {goal.goal ? 'Objectif' : 'Dernière'} · {new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(`${goal.race.date}T12:00:00`))}
         </span>
       </p>
-    </section>
+    </Card>
   )
 }

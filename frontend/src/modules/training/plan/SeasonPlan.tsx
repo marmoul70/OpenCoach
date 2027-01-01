@@ -7,6 +7,7 @@
 import { ArrowRight, Flag } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { fetchTrainingTrends } from '../../health/LongTermTrends/trendsApi'
 import type { CoachTrajectory } from '../trajectoryApi'
@@ -93,7 +94,7 @@ export function SeasonPlan({ trajectory, onSelectWeek }: {
         </dl>
       </section>
 
-      <section aria-label="Semaine par semaine" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-[18px] py-3.5">
+      <Card ariaLabel="Semaine par semaine">
         <h3 className="text-[16px] font-bold text-[var(--oc-text)]">Semaine par semaine</h3>
         <div className="mt-2 flex items-end gap-[3px]" data-no-gesture>
           {plan.weeks.map((week, index) => {
@@ -144,10 +145,10 @@ export function SeasonPlan({ trajectory, onSelectWeek }: {
             )}
           </div>
         )}
-      </section>
+      </Card>
 
       {plan.blocks.length > 0 && (
-        <section aria-label="Les blocs" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-[18px] py-3.5">
+        <Card ariaLabel="Les blocs">
           <h3 className="text-[16px] font-bold text-[var(--oc-text)]">Les blocs</h3>
           <ol className="mt-2 divide-y divide-[var(--oc-border)]">
             {plan.blocks.map(block => (
@@ -162,11 +163,11 @@ export function SeasonPlan({ trajectory, onSelectWeek }: {
               </li>
             ))}
           </ol>
-        </section>
+        </Card>
       )}
 
       {plan.races.length > 0 && (
-        <section aria-label="Tes courses" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-[18px] py-3.5">
+        <Card ariaLabel="Tes courses">
           <h3 className="text-[16px] font-bold text-[var(--oc-text)]">Tes courses</h3>
           <ul className="mt-2 divide-y divide-[var(--oc-border)]">
             {plan.races.map(race => (
@@ -181,7 +182,7 @@ export function SeasonPlan({ trajectory, onSelectWeek }: {
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
       )}
 
       <button type="button" onClick={() => openPath('/help?section=method-season')} className="oc-tap px-1 text-[14px] font-semibold text-[var(--oc-accent)]">

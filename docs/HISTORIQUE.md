@@ -2529,6 +2529,10 @@ Un nouveau chantier s'ajoute à la fin des points, avant « État de la VM ».
    restaurée). **Envoi COROS** : la fonction de 1 000 lignes devient `api/coros_push.py` (`CorosPush` : `prepare` sans réseau, puis `send`), une seule lecture du calendrier, un seul traitement des
    refus et des réponses perdues ; `api/coros.py` ne garde que la connexion. Comparé à l'ancien code sur 20 000 situations tirées au hasard : mêmes réponses, mêmes états, mêmes appels. Seule
    différence : création sans identifiant et calendrier illisible, l'ancien code plantait et laissait la séance « en cours » ; elle est maintenant incertaine, avec son message.
+317. ✅ Carte commune et réponses vérifiées, premier lot (version 1.164.1, demande de l'athlète). **Cartes** : 67 cartes dessinées à la main (58 fichiers) passent par `ui/Card.tsx` (`labelledBy` ajouté ;
+   filigrane par `watermark`) ; sur PC, toutes ont la même marge intérieure. Restent à la main les lignes de liste, fenêtres, cartes à bord coloré et cartes sans marge (plan, tableau). **Réponses** :
+   14 routes des séances et des courses décrivent ce qu'elles renvoient (`api/session_answers.py`, `api/race_answers.py`, `TypedDict`, `NotRequired` = champ parfois absent) ; l'écran lit ces types par
+   `ApiResponse` + `fromServer`. Comparé sur copie de la base : 239 réponses identiques. À suivre : coach (renfo, bibliothèque), activités, intégrations.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

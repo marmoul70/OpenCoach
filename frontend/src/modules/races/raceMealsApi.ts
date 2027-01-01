@@ -1,3 +1,5 @@
+import { fromServer, type ApiResponse } from '../../core/api/types'
+
 export interface RaceMeal {
   time: string
   title: string
@@ -27,7 +29,8 @@ export interface RaceMeals {
 export async function fetchRaceMeals(raceId: string): Promise<RaceMeals> {
   const response = await fetch(`/api/races/${raceId}/meals`)
   if (!response.ok) throw new Error('Repas indisponibles.')
-  return response.json()
+  const body: ApiResponse<'/api/races/{race_id}/meals'> = await response.json()
+  return fromServer<RaceMeals>(body)
 }
 
 /** Derniers repas du jour J (dès le « dernier repas »), puis le départ : la frise de la carte. */
@@ -62,7 +65,8 @@ export interface RaceSleep {
 export async function fetchRaceSleep(raceId: string): Promise<RaceSleep> {
   const response = await fetch(`/api/races/${raceId}/sleep`)
   if (!response.ok) throw new Error('Sommeil indisponible.')
-  return response.json()
+  const body: ApiResponse<'/api/races/{race_id}/sleep'> = await response.json()
+  return fromServer<RaceSleep>(body)
 }
 
 export interface RaceAcclimatizationItem {
@@ -80,6 +84,6 @@ export interface RaceAcclimatizationItem {
 export async function fetchRaceAcclimatization(raceId: string): Promise<RaceAcclimatizationItem[]> {
   const response = await fetch(`/api/races/${raceId}/acclimatization`)
   if (!response.ok) throw new Error('Conseils indisponibles.')
-  const body = await response.json() as { items: RaceAcclimatizationItem[] }
-  return body.items
+  const body: ApiResponse<'/api/races/{race_id}/acclimatization'> = await response.json()
+  return fromServer<RaceAcclimatizationItem[]>(body.items)
 }

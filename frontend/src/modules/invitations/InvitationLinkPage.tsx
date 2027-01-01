@@ -7,6 +7,7 @@
 import { CircleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { OpenCoachLoadingScreen } from '../../components/feedback/OpenCoachLoadingScreen'
 import { CreateAccountPage } from '../auth/CreateAccountPage'
 import { fetchInvitation, type InvitationPreview } from './invitationApi'
@@ -48,7 +49,7 @@ export function InvitationLinkPage({ token, onBackToLogin, onRequestInvitation }
 
   return (
     <main className="pwa-safe-screen flex min-h-[100dvh] items-center justify-center bg-[var(--oc-page)] px-4 py-8">
-      <section className="w-full max-w-[430px] rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5 text-center">
+      <Card className="w-full max-w-[430px] text-center">
         <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
           <CircleAlert className="h-5 w-5" aria-hidden="true" />
         </span>
@@ -72,7 +73,7 @@ export function InvitationLinkPage({ token, onBackToLogin, onRequestInvitation }
             J’ai déjà un compte
           </button>
         </div>
-      </section>
+      </Card>
     </main>
   )
 }

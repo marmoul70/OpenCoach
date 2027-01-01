@@ -3,6 +3,7 @@
  * minutes qui suivent l'arrêt, sortie après sortie. Plus c'est haut, mieux on récupère.
  */
 
+import { Card } from '../../../components/ui/Card'
 import { HowToRead } from '../guide/HowToRead'
 
 import { MessageCircle } from 'lucide-react'
@@ -40,7 +41,7 @@ export function RecoveryHeartRateCard() {
   const note = noteBox(slower)
 
   return (
-    <section aria-label="Récupération après l’effort" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Récupération après l’effort">
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Récupération après l’effort</h2>
         <HowToRead guide="recovery_hr" />
@@ -79,6 +80,6 @@ export function RecoveryHeartRateCard() {
           </p>
         </div>
       )}
-    </section>
+    </Card>
   )
 }

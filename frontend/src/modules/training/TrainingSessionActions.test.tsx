@@ -45,7 +45,7 @@ describe('TrainingSessionActions', () => {
 
   it('inverse une séance même envoyée à COROS', async () => {
     vi.mocked(changeSession).mockResolvedValue({
-      session: item('Seuil', '2026-12-18'), other: item('Footing', '2026-12-16'), watch_updated: ['Seuil'], watch_manual: [],
+      session: item('Seuil', '2026-12-18'), other: item('Footing', '2026-12-16'), watch_updated: ['Seuil'], watch_manual: [], watch_remove: [],
     })
     const onChanged = vi.fn(async () => undefined)
     render(

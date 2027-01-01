@@ -6,6 +6,7 @@
 import { Pencil, Ruler } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { PanelForm } from '../profile/PanelForm'
 import { FIELD, LABEL } from '../budget/styles'
 import type { InventoryRow } from './inventory'
@@ -29,7 +30,7 @@ export function SizesCard({ rows }: { rows: InventoryRow[] }) {
   const empty = filled.length === 0 && brands.length === 0 && !sizes.notes
 
   return (
-    <section aria-label="Tes tailles" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card ariaLabel="Tes tailles">
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">
           <Ruler className="h-5 w-5 text-[var(--oc-accent)]" aria-hidden="true" /> Tes tailles
@@ -76,7 +77,7 @@ export function SizesCard({ rows }: { rows: InventoryRow[] }) {
       )}
 
       {editing && <SizesForm initial={sizes} onClose={() => setEditing(false)} onSaved={setSizes} />}
-    </section>
+    </Card>
   )
 }
 

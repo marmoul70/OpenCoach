@@ -5,6 +5,7 @@
  */
 
 import { Timer } from 'lucide-react'
+import { Card } from '../../../components/ui/Card'
 
 const tips = (distanceKm: number) => [
   `Choisis un parcours plat et mesuré : une piste (${(distanceKm * 2.5).toLocaleString('fr-FR')} tours de 400 m), une voie verte ou une boucle que ta montre connaît bien.`,
@@ -15,7 +16,7 @@ const tips = (distanceKm: number) => [
 
 export function TimeTrialCard({ distanceKm }: { distanceKm: number }) {
   return (
-    <section aria-label="Ton chrono en solo" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+    <Card ariaLabel="Ton chrono en solo">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
           <Timer className="h-5 w-5" aria-hidden="true" />
@@ -34,6 +35,6 @@ export function TimeTrialCard({ distanceKm }: { distanceKm: number }) {
         ))}
       </ul>
       <p className="mt-3 text-[13px] text-[var(--oc-text-secondary)]">Ton temps donnera une estimation de ta VMA : tu choisiras de la garder ou non.</p>
-    </section>
+    </Card>
   )
 }

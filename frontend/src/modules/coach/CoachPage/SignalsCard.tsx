@@ -3,6 +3,7 @@
 import { Activity, BatteryMedium, Gauge, HeartPulse, Moon, Star } from 'lucide-react'
 import { useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { SidePanel } from '../../../components/ui/SidePanel'
 import { openPath } from '../../widgets/openPath'
 import type { CoachToday } from '../types'
@@ -47,7 +48,7 @@ export function SignalsCard({ coach }: { coach: CoachToday }) {
   const recent = coach.recentLoad
 
   return (
-    <section aria-label="Pourquoi cette décision ?" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Pourquoi cette décision ?">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 className="text-[17px] font-bold tracking-[-0.02em] text-[var(--oc-text)]">Pourquoi cette décision ?</h2>
         {tiles.length > 0 && <span className="text-[13px] text-[var(--oc-muted)]">{greenCount(tiles)}</span>}
@@ -89,6 +90,6 @@ export function SignalsCard({ coach }: { coach: CoachToday }) {
           </div>
         )}
       </SidePanel>
-    </section>
+    </Card>
   )
 }

@@ -6,6 +6,7 @@
 import { Dumbbell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
+import { Card } from '../../components/ui/Card'
 import { useToast } from '../../components/ui/ToastProvider'
 import { notifyTrainingSessionUpdated } from '../../core/events/training'
 import { openSessionPage } from '../training/sessionRoute'
@@ -61,7 +62,7 @@ export function OptionalStrengthCard({ onAdded }: { onAdded?: () => void }) {
   }
 
   return (
-    <section aria-label="Renfo en option" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] px-[18px] py-3.5">
+    <Card ariaLabel="Renfo en option">
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
           <Dumbbell className="h-[18px] w-[18px]" />
@@ -87,6 +88,6 @@ export function OptionalStrengthCard({ onAdded }: { onAdded?: () => void }) {
           Pas cette semaine
         </button>
       </div>
-    </section>
+    </Card>
   )
 }

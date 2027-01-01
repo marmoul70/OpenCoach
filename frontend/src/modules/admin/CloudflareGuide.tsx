@@ -5,6 +5,7 @@
  */
 
 import { BookOpen } from 'lucide-react'
+import { Card } from '../../components/ui/Card'
 
 const CODE = 'rounded bg-[var(--oc-surface)] px-1.5 py-0.5 font-mono text-[13px] text-[var(--oc-text)]'
 
@@ -41,7 +42,7 @@ const STEPS: { title: string; lines: React.ReactNode[] }[] = [
 
 export function CloudflareGuide() {
   return (
-    <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4" aria-label="Chez Cloudflare">
+    <Card ariaLabel="Chez Cloudflare">
       <div className="flex items-center gap-2">
         <BookOpen className="h-4 w-4 text-[var(--oc-accent)]" aria-hidden="true" />
         <h3 className="text-[15px] font-bold text-[var(--oc-text)]">Chez Cloudflare</h3>
@@ -73,6 +74,6 @@ export function CloudflareGuide() {
         <p><span className="font-semibold text-[var(--oc-text)]">Jeton changé chez Cloudflare ?</span> Recolle le nouveau ici, l’ancien cesse de marcher.</p>
         <p><span className="font-semibold text-[var(--oc-text)]">Garde-le pour toi :</span> ce jeton suffit à faire tourner ton tunnel ailleurs.</p>
       </div>
-    </section>
+    </Card>
   )
 }

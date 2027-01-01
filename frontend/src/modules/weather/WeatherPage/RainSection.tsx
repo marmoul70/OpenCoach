@@ -6,6 +6,7 @@
 
 import { useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import type { HourlyWeather } from '../types'
 
 import { SectionHead } from './parts'
@@ -30,7 +31,7 @@ export function RainSection({ hours, now = new Date().getHours(), sun }: { hours
   const detail = selected != null ? hours[selected] : null
 
   return (
-    <section aria-label="Pluie aujourd’hui" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Pluie aujourd’hui">
       <SectionHead title="Pluie aujourd’hui" aside="et course du soleil" />
 
       <dl className="mt-3 grid grid-cols-3 gap-2">
@@ -57,6 +58,6 @@ export function RainSection({ hours, now = new Date().getHours(), sun }: { hours
           ? `${formatHour(detail.time)} : ${detail.precipitationProbability} % de risque${detail.precipitation > 0 ? `, ${detail.precipitation.toLocaleString('fr-FR')} mm` : ''}.`
           : 'Touche une barre pour voir l’heure.'}
       </p>
-    </section>
+    </Card>
   )
 }

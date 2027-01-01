@@ -2,6 +2,7 @@
 
 import { Droplets, Wind } from 'lucide-react'
 
+import { Card } from '../../../components/ui/Card'
 import { WeatherIcon } from '../components/WeatherIcon'
 import { getWeatherDescription } from '../logic'
 import type { HourlyWeather } from '../types'
@@ -10,7 +11,7 @@ import { formatHour } from './utils'
 
 export function HourlySection({ hours }: { hours: HourlyWeather[] }) {
   return (
-    <section aria-label="Prochaines heures" className="min-w-0 rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+    <Card ariaLabel="Prochaines heures">
       <SectionHead title="Prochaines heures" aside="température · pluie · vent" />
       <div className="-mx-4 mt-3 overflow-x-auto px-4 pb-1 sm:-mx-5 sm:px-5">
         <ol className="flex min-w-max gap-1.5 lg:min-w-0">
@@ -40,6 +41,6 @@ export function HourlySection({ hours }: { hours: HourlyWeather[] }) {
         </ol>
       </div>
       <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Vent en km/h.</p>
-    </section>
+    </Card>
   )
 }

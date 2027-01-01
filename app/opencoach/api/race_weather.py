@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from opencoach.api.race_answers import RaceAcclimatizationAnswer, RaceWeatherAnswer
 from opencoach.api.race_courses import load_race
 from opencoach.api.races import get_race_repository, race_plan_input
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
@@ -63,7 +64,7 @@ def get_race_weather(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     repository: SqlRaceRepository = Depends(get_race_repository),
     db: Session = Depends(get_db),
-) -> dict:
+) -> RaceWeatherAnswer:
     """Prévisions du jour J et consignes (hydratation, tenue)."""
 
     race = load_race(repository, athlete_profile_id, race_id)
@@ -165,7 +166,7 @@ def get_race_acclimatization(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
     repository: SqlRaceRepository = Depends(get_race_repository),
     db: Session = Depends(get_db),
-) -> dict:
+) -> RaceAcclimatizationAnswer:
     """Chaleur prévue (ou habituelle), altitude du parcours et horaire de départ : comment s'y préparer."""
 
     from opencoach.planning.race_acclimatization import (

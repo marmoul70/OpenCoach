@@ -13,6 +13,7 @@ import { CalendarDays, Check, CloudUpload, Map as MapIcon, Mountain, RefreshCw, 
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { Card } from '../../components/ui/Card'
 import { ActionMenu, type ActionMenuGroup } from '../../components/ui/ActionMenu'
 import { SidePanel } from '../../components/ui/SidePanel'
 import { useToast } from '../../components/ui/ToastProvider'
@@ -246,7 +247,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
   }
 
   return (
-    <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5" aria-label="Actions">
+    <Card ariaLabel="Actions">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold text-[var(--oc-text)]">Ta séance</h2>
@@ -254,7 +255,7 @@ export function TrainingSessionActions({ session, layout, canSuggestRoute, onRea
         <ActionMenu groups={groups} ariaLabel="Options de la séance" />
       </div>
       {panels}
-    </section>
+    </Card>
   )
 }
 

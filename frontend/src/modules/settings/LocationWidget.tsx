@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 
 import { Check, CloudSun, MapPin, Search } from 'lucide-react'
 
+import { Card } from '../../components/ui/Card'
 import { updateAthleteProfile } from '../../core/profile'
 import { searchCities, type WeatherCity } from '../weather/geocoding'
 import { ErrorText } from '../../components/ui/ErrorText'
@@ -78,7 +79,7 @@ export function LocationWidget({ location }: LocationWidgetProps) {
 
   return (
     <div className="space-y-3">
-      <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+      <Card>
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]">
             <MapPin className="h-5 w-5" />
@@ -99,9 +100,9 @@ export function LocationWidget({ location }: LocationWidgetProps) {
             <Check className="h-4 w-4" /> {saved} enregistrée.
           </p>
         )}
-      </section>
+      </Card>
 
-      <section className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4">
+      <Card>
         <label className="block text-[13px] font-semibold text-[var(--oc-text)]">
           {hasCity ? 'Changer de ville' : 'Choisir ta ville'}
           <span className="relative mt-2 block">
@@ -141,7 +142,7 @@ export function LocationWidget({ location }: LocationWidgetProps) {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
     </div>
   )
 }

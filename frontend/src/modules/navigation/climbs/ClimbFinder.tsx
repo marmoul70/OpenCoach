@@ -8,6 +8,7 @@
 import { ChevronRight, Globe, House, MapPin, Mountain } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { Card } from '../../../components/ui/Card'
 import { CardWatermark } from '../../../components/ui/CardWatermark'
 import { PagePanel } from '../../../components/ui/DetailPanel'
 import { SidePanel } from '../../../components/ui/SidePanel'
@@ -227,7 +228,7 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
       <PageHeader eyebrow="Navigation" title="Trouver une pente" description="Choisis une pente : le coach cherche les côtes autour de toi, d’abord dans tes sorties." />
 
       {target && (
-        <section aria-label="Ta séance" className="rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-4 lg:p-5">
+        <Card ariaLabel="Ta séance">
           <p className="text-[13px] font-semibold text-[var(--oc-muted)]">Pour ta séance de {day(target.date)}</p>
           <h2 className="mt-0.5 text-[17px] font-bold text-[var(--oc-text)]">{target.title}{target.repetitions ? ` · ${target.repetitions} répétitions` : ''}</h2>
           <p className="mt-2 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">
@@ -236,7 +237,7 @@ export function ClimbFinder({ onBack, onChoose }: { onBack: () => void, onChoose
           </p>
           {target.estimate && <p className="mt-1 text-[14px] leading-[1.6] text-[var(--oc-text-secondary)]">{target.estimate.note}</p>}
           <p className="mt-2 text-[13px] text-[var(--oc-muted)]">Estimation approximative, d’après ta VMA et ta vitesse habituelle en montée.</p>
-        </section>
+        </Card>
       )}
 
       <form onSubmit={event => { event.preventDefault(); void search() }} className="oc-watermarked rounded-[14px] border border-[var(--oc-border)] bg-[var(--oc-surface)] p-5">

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from opencoach.api.session_answers import SwapOptionsAnswer
 from opencoach.api.profile import get_profile_service
 from opencoach.api.training_session_serializers import to_response
 from opencoach.authentication.dependencies import get_current_athlete_profile_id
@@ -81,7 +82,7 @@ def _call(action):
 
 
 @router.get("/{session_id}/swap-options")
-def get_swap_options(session_id: UUID, service: SessionSwapService = Depends(_service)) -> dict:
+def get_swap_options(session_id: UUID, service: SessionSwapService = Depends(_service)) -> SwapOptionsAnswer:
     """Séances proposées à la place : autres formes, puis séances voisines."""
 
     options = _call(lambda: service.options(session_id))

@@ -2594,6 +2594,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/equipment/barcode/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lookup Equipment Barcode */
+        get: operations["lookup_equipment_barcode_api_equipment_barcode__code__get"];
+        /**
+         * Remember Equipment Barcode
+         * @description Garde les champs relus par l'athlète : le prochain scan du même code les reprend.
+         */
+        put: operations["remember_equipment_barcode_api_equipment_barcode__code__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/equipment/gear": {
         parameters: {
             query?: never;
@@ -2642,6 +2663,61 @@ export interface paths {
         post?: never;
         /** Delete Gear */
         delete: operations["delete_gear_api_equipment_gear__gear_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipment/proofs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Purchase Proofs
+         * @description Preuves d'achat, la plus récente d'abord ; celles d'un objet avec ``kind`` et ``ref_id``.
+         */
+        get: operations["list_purchase_proofs_api_equipment_proofs_get"];
+        put?: never;
+        /** Add Purchase Proof */
+        post: operations["add_purchase_proof_api_equipment_proofs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipment/proofs/{proof_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Purchase Proof */
+        delete: operations["delete_purchase_proof_api_equipment_proofs__proof_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/equipment/proofs/{proof_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Purchase Proof File */
+        get: operations["get_purchase_proof_file_api_equipment_proofs__proof_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5935,6 +6011,46 @@ export interface components {
              */
             status: "success" | "failed" | "unknown";
         };
+        /** BarcodeItem */
+        BarcodeItem: {
+            /** Brand */
+            brand?: string | null;
+            /** Category */
+            category?: string | null;
+            /** Name */
+            name: string;
+            /** Size */
+            size?: string | null;
+            /** Type */
+            type: ("shoe" | "bike" | "watch" | "gear") | null;
+        };
+        /** BarcodeLookup */
+        BarcodeLookup: {
+            /** Barcode */
+            barcode: string;
+            item: components["schemas"]["BarcodeItem"] | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "mine" | "public" | "unknown" | "unavailable";
+        };
+        /** BarcodeRemember */
+        BarcodeRemember: {
+            /** Brand */
+            brand?: string | null;
+            /** Category */
+            category?: string | null;
+            /** Name */
+            name: string;
+            /** Size */
+            size?: string | null;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "shoe" | "bike" | "watch" | "gear";
+        };
         /** BestEffortsResponse */
         BestEffortsResponse: {
             /** Efforts */
@@ -8149,6 +8265,35 @@ export interface components {
             last_at: string | null;
             /** Url */
             url: string | null;
+        };
+        /** PurchaseProofResponse */
+        PurchaseProofResponse: {
+            /** Content Type */
+            content_type: string;
+            /** Deleted */
+            deleted: boolean;
+            /** File Name */
+            file_name: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Purchased On */
+            purchased_on: string | null;
+            /** Ref Id */
+            ref_id: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Uploaded At
+             * Format: date-time
+             */
+            uploaded_at: string;
         };
         /** PushEndpointInput */
         PushEndpointInput: {
@@ -15271,6 +15416,70 @@ export interface operations {
             };
         };
     };
+    lookup_equipment_barcode_api_equipment_barcode__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BarcodeLookup"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remember_equipment_barcode_api_equipment_barcode__code__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BarcodeRemember"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_gear_api_equipment_gear_get: {
         parameters: {
             query?: never;
@@ -15398,6 +15607,134 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_purchase_proofs_api_equipment_proofs_get: {
+        parameters: {
+            query?: {
+                kind?: ("shoe" | "bike" | "watch" | "gear") | null;
+                ref_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseProofResponse"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_purchase_proof_api_equipment_proofs_post: {
+        parameters: {
+            query: {
+                kind: "shoe" | "bike" | "watch" | "gear";
+                ref_id: string;
+                purchased_on?: string | null;
+                file_name?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseProofResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_purchase_proof_api_equipment_proofs__proof_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proof_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_purchase_proof_file_api_equipment_proofs__proof_id__file_get: {
+        parameters: {
+            query?: {
+                download?: boolean;
+            };
+            header?: never;
+            path: {
+                proof_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
             };
             /** @description Validation Error */
             422: {

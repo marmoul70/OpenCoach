@@ -30,6 +30,7 @@ SECRET_COLUMNS = {
 # Fichiers rangés à part dans l'archive (déchiffrés s'il le faut).
 FILE_COLUMNS = {
     ("athlete_document_files", "data_encrypted"): True,
+    ("purchase_proofs", "data_encrypted"): True,
     ("pps_certificates", "data"): False,
     ("route_shares", "image"): False,
 }
@@ -42,7 +43,8 @@ Exportées le {when}.
 
 - Un fichier JSON par sorte de données (sorties, séances, courses, ressentis…),
   une ligne de la base par objet. Les dates sont à l'heure de Paris sauf mention « Z ».
-- documents/ : les photos et PDF de tes documents (pièce d'identité, licence, PPS).
+- documents/ : les photos et PDF de tes documents (pièce d'identité, licence, PPS)
+  et les factures de ton matériel.
 - images/ : les images de tes parcours partagés.
 
 Les secrets (code PIN, jetons des services reliés) ne sont jamais exportés.
@@ -152,5 +154,8 @@ def _write_file(archive, table_name, row, value, *, decrypt, cipher) -> None:
         archive.writestr(f"images/parcours-{row['route_id']}.png", value)
         return
     extension = EXTENSIONS.get(row.get("content_type") or "", "bin")
-    label = f"{row.get('side', 'fichier')}-{row['id']}" if table_name == "athlete_document_files" else "pps"
+    if table_name == "athlete_document_files":
+        label = f"{row.get('side', 'fichier')}-{row['id']}"
+    else:
+        label = f"facture-{row['id']}" if table_name == "purchase_proofs" else "pps"
     archive.writestr(f"documents/{label}.{extension}", value)

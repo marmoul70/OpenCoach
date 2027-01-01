@@ -25,6 +25,22 @@ export const GEAR_TOPICS: HelpTopic[] = [
         ],
       },
       {
+        title: 'Scanner un article que tu viens d’acheter',
+        steps: [
+          'Touche « Ajouter », puis « Scanner le code-barres » et place le code de la boîte ou de l’étiquette dans le cadre. Tu peux aussi le prendre en photo ou taper ses chiffres.',
+          'Si l’article est connu, le type, la marque, le modèle et la catégorie se remplissent. Vérifie-les : les fiches publiques sont parfois incomplètes, et la pointure n’est remplie que si elle est sûre.',
+          'Article inconnu ? Remplis les champs : OpenCoach retient le code et les remplira tout seul à ton prochain achat du même article.',
+        ],
+      },
+      {
+        title: 'Garder une facture',
+        steps: [
+          'À l’ajout, touche « Photo ou PDF » sous « Facture ou preuve d’achat ».',
+          'Plus tard : touche l’objet, puis « Ajouter » à côté de « Factures et preuves d’achat ». Tu peux en mettre plusieurs.',
+          'Retrouve-les toutes dans Mes documents → « Factures de matériel », même si l’objet est supprimé.',
+        ],
+      },
+      {
         title: 'Retrouver un objet',
         steps: [
           'Tape une marque, un modèle, une catégorie ou un mot de la note dans la recherche.',
@@ -55,8 +71,9 @@ export const GEAR_TOPICS: HelpTopic[] = [
       'Les nouvelles sorties sont rattachées toutes seules à une paire. Tu peux la changer sur la page de la sortie.',
       'Les kilomètres que tu saisis couvrent le passé : les anciennes sorties ne sont pas recomptées.',
       'Supprimer efface l’objet. Pour garder son historique, range-le plutôt.',
+      'Quand tu scannes un article, seul son code-barres part vers deux bases publiques (UPCitemdb et Open Products Facts). Elles connaissent surtout les chaussures et les grandes marques. Le prix n’est jamais rempli : note le tien.',
     ],
-    related: ['race', 'budget', 'activities'],
+    related: ['race', 'budget', 'documents'],
   },
   {
     id: 'nutrition',

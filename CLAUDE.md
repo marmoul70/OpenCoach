@@ -2545,6 +2545,16 @@ bash ./scripts/maintenance/shellcheck.sh
    besoin). `ea` / `eb` = coude imposé (avant-bras ou bras raccourci qui vient vers nous), `mat` = tapis en perspective pour un corps couché sur le
    côté (jambe proche `n` = jambe du **dessus**), `band: 'hands' | 'knees'` = élastique entre les mains ou en boucle au-dessus des genoux.
    **Un exercice « à l'élastique » montre son élastique** ; une flèche ne barre jamais le corps.
+310. ✅ Scanner son matériel et garder les factures (version 1.159.0, demande de l'athlète). **Code-barres** : « Scanner le code-barres » à l'ajout
+   (`ItemForm`, même `BarcodeScanner` que la Nutrition, règles pures `equipment/scan.ts`), `GET /api/equipment/barcode/{code}`
+   (`api/equipment_purchases.py`) : d'abord les codes déjà enregistrés par l'athlète (table `equipment_barcodes`, écrite par `PUT` après l'ajout), puis
+   UPCitemdb (100 recherches par jour **pour tout le serveur**, bonne pour les chaussures) et Open Products Facts
+   (`integrations/product_barcode.py`, réponses gardées 24 h ; une panne = `unavailable`, jamais « inconnu » ; seul le code part).
+   `equipment/barcode_product.py` (règles pures) tire du titre du vendeur type, modèle, catégorie ; **pointure seulement si son système est sûr**
+   (US, UK, EU), jamais de prix. **Factures** : table `purchase_proofs` (migration `e5a7c9b1d3f4`, fichier chiffré, `ref_id` sans clé étrangère : la
+   preuve survit à l'objet, 300 par athlète, 8 Mo), `GET/POST /api/equipment/proofs`, `GET .../{id}/file`, `DELETE .../{id}` ; date d'achat du
+   formulaire, sinon celle de Budget. Écran : `equipment/proofs/` (fiche d'un objet et d'une montre), carte `documents/InvoicesCard.tsx`, recherche
+   globale ; photo de plus de 1,5 Mo réduite sur l'appareil (`core/files/lightenPhoto.ts`).
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

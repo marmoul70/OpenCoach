@@ -10,6 +10,8 @@ import { useState } from 'react'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { useToast } from '../../components/ui/ToastProvider'
+import { addProof, rememberEquipmentBarcode } from '../../core/equipment/purchaseApi'
+import { lightenPhoto } from '../../core/files/lightenPhoto'
 import { PriceTag } from '../budget/PriceTag'
 import {
   balanceColumns,
@@ -24,7 +26,8 @@ import {
   type Usage,
 } from './inventory'
 import { InventoryFooter } from './InventoryFooter'
-import { ItemForm } from './ItemForm'
+import { ItemForm, type ProofDraft } from './ItemForm'
+import { ItemProofs } from './proofs/ItemProofs'
 import { WatchPanel } from './WatchPanel'
 import { RaceReadyCard } from './RaceReadyCard'
 import { SizesCard } from './SizesCard'
@@ -85,6 +88,21 @@ export function EquipmentPage() {
     setStored: (row: InventoryRow, value: boolean) => void run(() => inventory.setStored(row, value), 'Modification impossible'),
     togglePreferred: (row: InventoryRow) => void run(() => inventory.togglePreferred(row), 'Modification impossible'),
     remove: (row: InventoryRow) => setToDelete(row),
+  }
+
+  /** Après l'ajout : code retenu et facture envoyée. L'objet est déjà créé, un échec ici ne l'annule pas. */
+  async function keepPurchase(draft: ItemDraft, id: string, proof: ProofDraft | null) {
+    if (draft.barcode) {
+      await rememberEquipmentBarcode(draft.barcode, {
+        type: draft.type, brand: draft.brand.trim() || null, name: draft.name.trim(), category: draft.category || null, size: draft.size.trim() || null,
+      }).catch(() => undefined)
+    }
+    if (!proof) return
+    try {
+      await addProof(draft.type, id, await lightenPhoto(proof.file), proof.purchasedOn)
+    } catch (error) {
+      toast({ type: 'error', title: 'Facture pas envoyée', message: `${error instanceof Error ? error.message : ''} Ton matériel est bien ajouté : rouvre-le pour ajouter la facture.`.trim() })
+    }
   }
 
   const newType = usage === 'all' ? 'shoe' : NEW_TYPE[usage]
@@ -200,16 +218,18 @@ export function EquipmentPage() {
               <PriceTag kind={editing.budgetKind} refId={editing.id} name={fullName(editing)} />
             </div>
           )}
+          {editing !== 'new' && <div className="mb-4"><ItemProofs kind={editing.type} refId={editing.id} /></div>}
           <ItemForm
             key={editing === 'new' ? 'new' : editing.key}
             initial={editing === 'new' ? newDraft : draftOf(editing, inventory)}
             creating={editing === 'new'}
             categories={inventory.categories}
             onCancel={() => setEditing(null)}
-            onSubmit={async (draft, purchase) => {
+            onSubmit={async (draft, purchase, proof) => {
               const row = editing === 'new' ? null : editing
               try {
-                await inventory.save(draft, row, purchase)
+                const id = await inventory.save(draft, row, purchase)
+                if (!row) await keepPurchase(draft, id, proof)
                 setEditing(null)
                 setChanges(value => value + 1)
                 toast({ type: 'success', title: row ? 'Matériel modifié' : 'Matériel ajouté', message: fullName(draft) })

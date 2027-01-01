@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.159.0',
+    date: '2027-01-01',
+    title: 'Scanne ton matériel, garde tes factures',
+    items: [
+      'Matériel → « Ajouter » → « Scanner le code-barres » : marque, modèle et catégorie se remplissent quand l’article est connu.',
+      'Ajoute la facture en photo ou en PDF : elle est chiffrée et rangée dans Mes documents.',
+    ],
+  },
+  {
     version: '1.158.2',
     date: '2027-01-01',
     title: 'Des dessins d’exercices fidèles au geste',

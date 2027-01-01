@@ -103,9 +103,14 @@ def main() -> None:
     })).json()
 
     check("programme", client.post("/api/coach/programme"))
-    check("élastique", client.post("/api/equipment/gear", json={
+    band = check("élastique", client.post("/api/equipment/gear", json={
         "category": "strength_band", "name": "Élastique de renfo", "band_level": "medium",
-    }))
+    })).json()
+    check("facture", client.post(
+        "/api/equipment/proofs",
+        params={"kind": "gear", "ref_id": band["id"], "purchased_on": today.isoformat(), "file_name": "facture.pdf"},
+        content=b"%PDF-1.4 facture fictive",
+    ))
     check("ressenti", client.post("/api/coach/check-in", json={"energy_rating": 4, "pain_wellness_rating": 4}))
     check("rappel", client.post("/api/reminders", json={
         "title": "Inscriptions du Trail des Crêtes",

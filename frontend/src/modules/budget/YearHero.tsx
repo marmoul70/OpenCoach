@@ -1,5 +1,7 @@
 /** Carte nuit : dépensé dans l'année, comparaison avec l'année d'avant, courbe cumulée mois par mois. */
 
+
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { areaPath, smoothPath, type Point } from '../../components/charts/paths'
 import { formatEuros, type Budget } from '../../core/budget/budgetStore'
 import { comparison, cumulative, type PurchaseRow } from './budgetMath'
@@ -57,8 +59,9 @@ export function YearHero({ budget, rows, year, years, today, onYear }: {
   return (
     <section
       aria-label="Dépenses par année"
-      className="oc-night-glow h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
+      className="oc-night-glow oc-watermarked h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
     >
+      <NightWatermark motif="steps" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] text-[var(--oc-night-text-3)]">{year > thisYear ? `Déjà prévu pour ${year}` : `Dépensé en ${year}`}</p>
         {years.length > 1 && (

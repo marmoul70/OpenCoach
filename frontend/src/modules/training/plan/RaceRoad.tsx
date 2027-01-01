@@ -2,6 +2,7 @@
 
 import { ChevronRight } from 'lucide-react'
 
+import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { PHASE_NAMES } from '../../widgets/racePhases'
 
 import { PHASE_COLORS, phaseGroups, raceLine, shortDate, weekText, type RaceRoad } from './raceRoadWeeks'
@@ -83,7 +84,8 @@ export function RaceRoadList({ road, selected, onSelectWeek }: {
 }) {
   return (
     <div className="space-y-4">
-      <section aria-label="Prochaine course" className="oc-night-glow flex items-center justify-between gap-3 rounded-[14px] bg-[var(--oc-nav-bg)] ring-1 ring-white/5 px-[18px] py-4 text-[var(--oc-nav-text)]">
+      <section aria-label="Prochaine course" className="oc-night-glow oc-watermarked flex items-center justify-between gap-3 rounded-[14px] bg-[var(--oc-nav-bg)] ring-1 ring-white/5 px-[18px] py-4 text-[var(--oc-nav-text)]">
+        <NightWatermark motif="contours" />
         <div className="min-w-0">
           <p className="text-[14px] text-[var(--oc-nav-muted)]">Prochaine course</p>
           <h2 className="mt-0.5 text-[17px] font-extrabold leading-tight tracking-[-0.03em]">{road.race.name}</h2>

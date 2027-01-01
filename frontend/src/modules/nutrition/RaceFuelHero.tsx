@@ -3,6 +3,7 @@
 import { ChevronRight, Droplet, Zap } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { SidePanel } from '../../components/ui/SidePanel'
 import { daysUntil, localToday } from '../equipment/raceReady'
 import type { RaceFuel, RaceIntake } from '../races/racePlanApi'
@@ -103,8 +104,9 @@ export function RaceFuelHero({ race, fuel, details }: { race: Race, fuel: RaceFu
   return (
     <section
       aria-label="Ravitaillement de ta prochaine course"
-      className="oc-night-glow h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
+      className="oc-night-glow oc-watermarked h-full rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6"
     >
+      <NightWatermark motif="drop" />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[13px] text-[var(--oc-night-text-3)]">

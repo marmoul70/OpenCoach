@@ -3,6 +3,7 @@
 import { readableMinutes } from '../../training/plan/weekLoad'
 import { ChevronRight, Footprints, Moon } from 'lucide-react'
 
+import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { RingGauge } from '../../../components/charts/RingGauge'
 import { SessionAlert } from '../../feeling/SessionAlert'
 import { openSessionPage } from '../../training/sessionRoute'
@@ -64,8 +65,9 @@ export function CoachHero({ coach, others }: { coach: CoachToday, others: Traini
     <>
       <section
         aria-label="Décision du jour"
-        className="oc-night-glow grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-6 lg:px-7 lg:py-6"
+        className="oc-night-glow oc-watermarked grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-6 lg:px-7 lg:py-6"
       >
+        <NightWatermark motif="coach" />
         <div className="min-w-0">
           <p className="text-[13px] text-[var(--oc-night-text-3)]">Décision du jour</p>
           <h2 className="mt-1.5 text-[27px] font-extrabold leading-[1.1] tracking-[-0.04em] lg:text-[34px]">{headline}.</h2>

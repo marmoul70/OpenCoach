@@ -1,12 +1,13 @@
 /**
- * Carte nuit en tête de l'entraînement prévu : le cœur de la séance en grand
+ * Carte en tête de l'entraînement prévu (foncée, sauf séance faite : le débrief l'est déjà) : le cœur de la séance en grand
  * (« 2 × 8 min », « Montées soutenues »), sa cible, la récupération, le total,
  * ce que la montre suit et le dessin de la séance.
  */
 
 import { Droplet, Watch } from 'lucide-react'
 
-import { Card } from '../../../components/ui/Card'
+import { NightWatermark } from '../../../components/ui/NightWatermark'
+import { Card, useCardTone } from '../../../components/ui/Card'
 import { zoneColor } from '../../today/zones'
 import { SessionProfile } from '../plan/SessionProfile'
 import { profileSegments, profileTimes } from '../plan/sessionShape'
@@ -51,13 +52,15 @@ export function WorkoutHero({ session, guidance, fuel, showFollow }: {
   const { step, work, name, reading, recovery } = heroFacts(session, guidance)
   const zone = step ? stepZone(step, 2) : 2
   const watch = session.corosSyncStatus === 'synced'
+  const night = session.status !== 'completed'
+  const muted = night ? 'text-white/70' : 'text-[var(--oc-muted)]'
 
   return (
-    <Card variant="main" tone="night" ariaLabel="Le cœur de la séance">
-      <p className="text-[13px] text-white/70">Le cœur de la séance</p>
-      <p className="mt-2 text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] text-white sm:text-[40px]">{work}</p>
+    <Card variant="main" tone={night ? 'night' : 'surface'} ariaLabel="Le cœur de la séance" watermark={night ? <NightWatermark motif="trace" /> : undefined}>
+      <p className={`text-[13px] ${muted}`}>Le cœur de la séance</p>
+      <p className="mt-2 text-[34px] font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-[40px]">{work}</p>
       {name && (
-        <p className="mt-1 text-[20px] font-bold leading-tight tracking-[-0.02em]" style={{ color: `color-mix(in oklab, ${zoneColor(zone)} 75%, white)` }}>
+        <p className="mt-1 text-[20px] font-bold leading-tight tracking-[-0.02em]" style={{ color: `color-mix(in oklab, ${zoneColor(zone)} 75%, ${night ? 'white' : 'var(--oc-text)'})` }}>
           {name}
         </p>
       )}
@@ -65,22 +68,22 @@ export function WorkoutHero({ session, guidance, fuel, showFollow }: {
       <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
         {reading && (
           <div>
-            <dt className="text-[13px] text-white/70">{reading.kind === 'rpe' ? 'Effort' : 'Cible'}</dt>
-            <dd className="mt-0.5 text-[18px] font-bold tabular-nums text-white">
-              {reading.value} <span className="text-[14px] font-semibold text-white/70">{reading.unit}</span>
+            <dt className={`text-[13px] ${muted}`}>{reading.kind === 'rpe' ? 'Effort' : 'Cible'}</dt>
+            <dd className="mt-0.5 text-[18px] font-bold tabular-nums">
+              {reading.value} <span className={`text-[14px] font-semibold ${muted}`}>{reading.unit}</span>
             </dd>
           </div>
         )}
         {recovery && (
           <div>
-            <dt className="text-[13px] text-white/70">Récup</dt>
-            <dd className="mt-0.5 text-[18px] font-bold tabular-nums text-white">{recovery}</dd>
+            <dt className={`text-[13px] ${muted}`}>Récup</dt>
+            <dd className="mt-0.5 text-[18px] font-bold tabular-nums">{recovery}</dd>
           </div>
         )}
         {session.durationMinutes > 0 && formatMinutes(session.durationMinutes) !== work && (
           <div>
-            <dt className="text-[13px] text-white/70">Total</dt>
-            <dd className="mt-0.5 text-[18px] font-bold tabular-nums text-white">{formatMinutes(session.durationMinutes)}</dd>
+            <dt className={`text-[13px] ${muted}`}>Total</dt>
+            <dd className="mt-0.5 text-[18px] font-bold tabular-nums">{formatMinutes(session.durationMinutes)}</dd>
           </div>
         )}
       </dl>
@@ -93,9 +96,11 @@ export function WorkoutHero({ session, guidance, fuel, showFollow }: {
 
 /** Ce qu'on suit pendant la séance, en une phrase. */
 function Follow({ kind, watch, hilly, other }: { kind: 'pace' | 'heart_rate' | 'rpe', watch: boolean, hilly: boolean, other: boolean }) {
+  const { tone, muted } = useCardTone()
+  const accent = tone === 'night' ? 'text-[var(--oc-night-accent)]' : 'text-[var(--oc-accent)]'
   return (
-    <p className="mt-4 flex items-start gap-2 text-[14px] leading-[1.45] text-white/70 [&_strong]:font-semibold [&_strong]:text-white">
-      <Watch className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-night-accent)]" aria-hidden="true" />
+    <p className={`mt-4 flex items-start gap-2 text-[14px] leading-[1.45] ${muted} [&_strong]:font-semibold`}>
+      <Watch className={`mt-0.5 h-4 w-4 shrink-0 ${accent}`} aria-hidden="true" />
       <span>
         {kind === 'rpe' && <>Cours à la <strong>sensation</strong> : ni allure ni FC à tenir sur le travail.</>}
         {kind === 'pace' && (
@@ -117,6 +122,8 @@ function Follow({ kind, watch, hilly, other }: { kind: 'pace' | 'heart_rate' | '
 
 /** Profil de la séance, prises et temps de passage. */
 function Drawing({ session, fuel }: { session: TrainingSession, fuel: number[] }) {
+  const { tone, muted } = useCardTone()
+  const accent = tone === 'night' ? 'text-[var(--oc-night-accent)]' : 'text-[var(--oc-accent)]'
   const times = profileTimes(session)
   if (times.length === 0) return null
   // Séance facile : rien ne monte, le dessin n'a pas besoin de hauteur.
@@ -131,15 +138,15 @@ function Drawing({ session, fuel }: { session: TrainingSession, fuel: number[] }
           {fuel.map(minute => (
             <span
               key={minute}
-              className="absolute flex h-[18px] w-[18px] -translate-x-1/2 items-center justify-center rounded-full bg-white/15"
+              className={`absolute flex h-[18px] w-[18px] -translate-x-1/2 items-center justify-center rounded-full ${tone === 'night' ? 'bg-white/15' : 'bg-[var(--oc-accent-soft)]'}`}
               style={{ left: `${minute / session.durationMinutes * 100}%` }}
             >
-              <Droplet className="h-3 w-3 text-[var(--oc-night-accent)]" />
+              <Droplet className={`h-3 w-3 ${accent}`} />
             </span>
           ))}
         </div>
       )}
-      <div className="relative mt-1.5 h-[18px] text-[13px] tabular-nums text-white/70">
+      <div className={`relative mt-1.5 h-[18px] text-[13px] tabular-nums ${muted}`}>
         {times.map((time, index) => (
           <span
             key={time.text}
@@ -151,8 +158,8 @@ function Drawing({ session, fuel }: { session: TrainingSession, fuel: number[] }
         ))}
       </div>
       {fuel.length > 0 && (
-        <p className="mt-2 flex items-start gap-2 text-[14px] leading-[1.4] text-white/70">
-          <Droplet className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oc-night-accent)]" aria-hidden="true" />
+        <p className={`mt-2 flex items-start gap-2 text-[14px] leading-[1.4] ${muted}`}>
+          <Droplet className={`mt-0.5 h-4 w-4 shrink-0 ${accent}`} aria-hidden="true" />
           {spacing
             ? `Mange et bois dès 0:${fuel[0]}, puis toutes les ${spacing} min`
             : `Mange et bois vers 0:${fuel[0]}`}

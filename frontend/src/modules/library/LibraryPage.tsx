@@ -8,6 +8,7 @@
 import { ChevronDown, ChevronRight, Dumbbell, Eye, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { PagePanel } from '../../components/ui/DetailPanel'
 import { ExercisePeekButton } from './exercises/ExercisePeek'
 import { fetchExerciseCatalog, type CatalogExercise, type ExerciseCatalog } from './exercises/exerciseCatalogApi'
@@ -94,7 +95,8 @@ export function LibraryPage() {
   const exerciseMatches = useExerciseMatches(query)
 
   const hero = (
-    <section aria-label="La bibliothèque" className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
+    <section aria-label="La bibliothèque" className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
+      <NightWatermark motif="shelves" />
       <p className="text-[34px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
         {total}<span className="ml-2 text-[15px] font-semibold tracking-normal text-[var(--oc-night-text-3)]">séances · {list.length} familles</span>
       </p>
@@ -267,7 +269,8 @@ function SessionDetail({ family, session, preferences, onChange }: {
     <div className="space-y-3">
       {hero
         ? (
-            <section aria-label="Le cœur de la séance" className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5">
+            <section aria-label="Le cœur de la séance" className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5">
+              <NightWatermark motif="trace" />
               <p className="text-[13px] text-white/70">Le cœur de la séance</p>
               <p className="mt-2 text-[22px] font-extrabold leading-[1.2] tracking-[-0.02em]">{session.example}</p>
               {session.effort && <p className="mt-3 text-[14px] leading-[1.5] text-white/80">{session.effort}</p>}

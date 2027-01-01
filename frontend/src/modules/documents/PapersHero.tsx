@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { fetchPps } from '../profile/pps/ppsApi'
 import type { Pps } from '../profile/pps/ppsText'
 import type { Documents } from './documentsApi'
@@ -20,7 +21,8 @@ export function PapersHero({ documents }: { documents: Documents }) {
   const lines = paperLines(pps, documents.licence, documents.identity, documents.emergency)
 
   return (
-    <section aria-label="Tes papiers" className="oc-night-glow mb-3 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:mb-5 lg:p-6">
+    <section aria-label="Tes papiers" className="oc-night-glow oc-watermarked mb-3 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:mb-5 lg:p-6">
+      <NightWatermark motif="papers" />
       <p className="text-[13px] text-[var(--oc-night-text-4)]">Tes papiers</p>
       <p className="mt-1 text-[24px] font-extrabold leading-tight tracking-[-0.03em]">{papersHeadline(lines)}</p>
       <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 lg:grid-cols-4">

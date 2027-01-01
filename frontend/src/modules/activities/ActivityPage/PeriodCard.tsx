@@ -5,6 +5,7 @@
 
 import { useState } from 'react'
 
+import { NightWatermark } from '../../../components/ui/NightWatermark'
 import {
   deltaLabel,
   measured,
@@ -43,8 +44,9 @@ export function PeriodCard({ page }: { page: ActivityPageState }) {
   return (
     <section
       aria-label="Résumé de la période"
-      className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-3 text-white ring-1 ring-white/5 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-end lg:gap-10 lg:p-5"
+      className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-3 text-white ring-1 ring-white/5 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-end lg:gap-10 lg:p-5"
     >
+      <NightWatermark motif="contours" />
       <div>
         <PeriodPicker page={page} />
         <div

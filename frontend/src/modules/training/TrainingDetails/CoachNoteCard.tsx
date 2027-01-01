@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Activity, ArrowRight, ChevronRight, Flag } from 'lucide-react'
 
+import { NightWatermark } from '../../../components/ui/NightWatermark'
 import type { CoachNote } from '../../../core/training/api'
 import { openSessionPage } from '../sessionRoute'
 import { AskCoachIa } from '../../coachIa/AskCoachIa'
@@ -14,26 +15,41 @@ const STATUS: Record<string, string> = {
 const DAYS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']
 
 
+// Une seule carte foncée par page : le verdict l'est sur la page d'une séance, pas sous une sortie déjà foncée.
+const LOOK = {
+  night: {
+    box: 'oc-coach-note-night oc-night-glow oc-watermarked bg-[var(--oc-nav-bg)] text-white ring-1 ring-white/5',
+    label: 'text-[var(--oc-night-text-4)]', summary: 'text-[var(--oc-night-text-2)]',
+    good: 'bg-[rgba(169,188,255,0.18)] text-[var(--oc-night-accent-soft)]', watch: 'bg-[rgba(255,170,90,0.18)] text-[var(--oc-night-warm)]',
+  },
+  surface: {
+    box: 'border border-[var(--oc-border)] bg-[var(--oc-surface)] text-[var(--oc-text)]',
+    label: 'text-[var(--oc-muted)]', summary: 'text-[var(--oc-text-secondary)]',
+    good: 'bg-[var(--oc-accent-soft)] text-[var(--oc-accent)]', watch: 'bg-[color-mix(in_srgb,var(--oc-warning)_14%,transparent)] text-[var(--oc-warning)]',
+  },
+}
+
+
 /** Le mot du coach après la séance : verdict, à retenir, pour la suite. */
-export function CoachNoteCard({ note }: { note: CoachNote }) {
+export function CoachNoteCard({ note, tone = 'night' }: { note: CoachNote, tone?: keyof typeof LOOK }) {
   const next = note.nextSession
+  const look = LOOK[tone]
   return (
     <div className="space-y-3">
-      <div className="oc-coach-note-night oc-night-glow rounded-[14px] bg-[var(--oc-nav-bg)] p-4 text-white ring-1 ring-white/5">
+      <div className={`rounded-[14px] p-4 ${look.box}`}>
+        {tone === 'night' && <NightWatermark motif="coach" />}
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[13px] font-semibold tracking-wide text-[var(--oc-night-text-4)]">DÉBRIEF DU COACH</p>
+          <p className={`text-[13px] font-semibold ${look.label}`}>Débrief du coach</p>
           <span
             className={`shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${
-              note.status === 'success'
-                ? 'bg-[rgba(169,188,255,0.18)] text-[var(--oc-night-accent-soft)]'
-                : 'bg-[rgba(255,170,90,0.18)] text-[var(--oc-night-warm)]'
+              note.status === 'success' ? look.good : look.watch
             }`}
           >
             {STATUS[note.status] ?? 'Séance faite'}
           </span>
         </div>
         <p className="mt-2 break-words text-[17px] font-bold leading-snug">{note.headline}</p>
-        {note.summary && <p className="mt-1 text-[14px] leading-5 text-[var(--oc-night-text-2)]">{note.summary}</p>}
+        {note.summary && <p className={`mt-1 text-[14px] leading-5 ${look.summary}`}>{note.summary}</p>}
       </div>
 
       {(note.form || note.race) && (

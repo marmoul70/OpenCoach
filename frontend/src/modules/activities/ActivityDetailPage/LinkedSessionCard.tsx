@@ -74,7 +74,7 @@ export function LinkedSessionCard({ session }: { session: ActivityLinkedSession 
         <h3 className="text-[13px] font-bold text-[var(--oc-muted)]">Débrief de la séance</h3>
         <div className="mt-2">
           {loadingDebrief || debrief
-            ? <DebriefSection loading={loadingDebrief} debrief={debrief} />
+            ? <DebriefSection loading={loadingDebrief} debrief={debrief} tone="surface" />
             : <p className="text-sm text-[var(--oc-muted)]">Pas encore de débrief pour cette séance.</p>}
         </div>
       </div>

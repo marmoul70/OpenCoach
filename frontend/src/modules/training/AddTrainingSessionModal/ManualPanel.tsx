@@ -136,7 +136,7 @@ export function ManualPanel({
                       'relative flex min-h-[58px] '
                       + 'flex-col items-center '
                       + 'justify-center gap-1 '
-                      + 'rounded-[9px] border '
+                      + 'rounded-[12px] border '
                       + 'text-[13px] '
                       + 'font-semibold transition'
                     ),
@@ -145,8 +145,7 @@ export function ManualPanel({
                           'border-[var(--oc-accent)]/30 '
                           + 'bg-[var(--oc-accent-soft)] '
                           + 'text-[var(--oc-accent)] '
-                          + 'shadow-[inset_0_0_0_1px_rgba(16,185,129,0.04)] '
-                          + ' '
+                                                    + ' '
                           + ' '
                           + ''
                         )
@@ -157,7 +156,7 @@ export function ManualPanel({
                           + 'hover:border-[var(--oc-border-strong)] '
                           + 'hover:bg-[var(--oc-surface-hover)] '
                           + 'border-[var(--oc-border)] '
-                          + 'bg-[var(--oc-surface)]/[0.025] '
+                          + 'bg-[var(--oc-surface)] '
                           + 'text-[var(--oc-muted)] '
                           + 'dark:hover:bg-[var(--oc-surface)]/[0.045]'
                         ),
@@ -239,10 +238,10 @@ export function ManualPanel({
             <div
               className="
                 flex
-                h-10
+                h-11
                 items-center
                 overflow-hidden
-                rounded-[9px]
+                rounded-[12px]
                 border
                 border-[var(--oc-border)]
                 bg-[var(--oc-surface)]
@@ -251,7 +250,6 @@ export function ManualPanel({
                 focus-within:ring-2
                 focus-within:ring-[var(--oc-accent)]/20
                 border-[var(--oc-border)]
-                bg-[var(--oc-surface)]/[0.025]
               "
             >
               <button
@@ -274,7 +272,6 @@ export function ManualPanel({
                   hover:bg-[var(--oc-surface-hover)]
                   hover:text-[var(--oc-text-secondary)]
                   border-[var(--oc-border)]
-                  dark:hover:bg-[var(--oc-surface)]/[0.04]
                   dark:hover:text-[var(--oc-text-secondary)]
                 "
               >
@@ -337,7 +334,6 @@ export function ManualPanel({
                   hover:bg-[var(--oc-surface-hover)]
                   hover:text-[var(--oc-text-secondary)]
                   border-[var(--oc-border)]
-                  dark:hover:bg-[var(--oc-surface)]/[0.04]
                   dark:hover:text-[var(--oc-text-secondary)]
                 "
               >
@@ -473,7 +469,7 @@ export function ManualPanel({
             min-h-24
             w-full
             resize-y
-            rounded-[9px]
+            rounded-[12px]
             border
             border-[var(--oc-border)]
             bg-[var(--oc-surface)]
@@ -485,11 +481,10 @@ export function ManualPanel({
             outline-none
             transition
             placeholder:text-[var(--oc-muted)]
-            focus:border-[var(--oc-accent)]/30
+            focus:border-[var(--oc-accent)]
             focus:ring-2
             focus:ring-[var(--oc-accent)]/20
             border-[var(--oc-border)]
-            bg-[var(--oc-surface)]/[0.025]
             text-[var(--oc-text-secondary)]
             dark:placeholder:text-[var(--oc-text-secondary)]
           "
@@ -505,13 +500,11 @@ export function ManualPanel({
           mt-4
           border-t
           border-[var(--oc-border)]
-          bg-[var(--oc-page)]/95
+          bg-[var(--oc-page)]
           px-1
           pb-1
           pt-3
-          backdrop-blur-lg
-          border-[var(--oc-border)]
-          dark:bg-[var(--oc-page)]/95
+          shadow-[0_64px_0_var(--oc-page)]
         "
       >
         <button
@@ -520,29 +513,7 @@ export function ManualPanel({
           onClick={() =>
             void onSubmit()
           }
-          className="
-            flex
-            h-10
-            w-full
-            items-center
-            justify-center
-            gap-1.5
-            rounded-[9px]
-            bg-[var(--oc-accent)]
-            px-4
-            text-[13px]
-            font-semibold
-            text-[var(--oc-text)]
-            shadow-[0_4px_12px_rgba(5,150,105,0.14)]
-            transition
-            hover:bg-[var(--oc-accent-hover)]
-            disabled:pointer-events-none
-            disabled:opacity-45
-           
-           
-            sm:ml-auto
-            sm:w-auto
-          "
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--oc-accent-solid)] px-5 text-[14px] font-semibold text-white transition hover:bg-[var(--oc-accent-solid-hover)] enabled:active:scale-[0.96] disabled:pointer-events-none disabled:opacity-45 sm:ml-auto sm:w-auto"
         >
           {submitting ? (
             <LoaderCircle

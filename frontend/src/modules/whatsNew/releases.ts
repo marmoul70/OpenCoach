@@ -14,6 +14,15 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.160.0',
+    date: '2027-01-01',
+    title: 'Un dessin au fond des cartes foncées',
+    items: [
+      'Chaque page a son motif léger : relief pour les courses, pouls pour ta forme, disques pour le renfo, soleil pour la météo…',
+      'Une seule carte foncée par page, la plus importante. « Ajouter une séance » a retrouvé des champs et un bouton bien lisibles.',
+    ],
+  },
+  {
     version: '1.159.0',
     date: '2027-01-01',
     title: 'Scanne ton matériel, garde tes factures',

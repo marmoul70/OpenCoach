@@ -105,7 +105,6 @@ export function CorosWorkoutAction({
           rounded-[9px]
           border
           border-[var(--oc-border)]
-          bg-[var(--oc-surface)]/[0.025]
           px-3
           py-2
           text-[13px]

@@ -8,6 +8,7 @@
 import { AtSign, BellRing, BookOpen, Cake, ChevronRight, Download, HeartPulse, House, KeyRound, MonitorSmartphone, Pencil, Settings, Trash2, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { useToast } from '../../components/ui/ToastProvider'
 import { useHomePlace } from '../../core/map/homePlace'
@@ -175,8 +176,9 @@ export function PersonalProfile() {
 
       <section
         aria-label="Ta carte"
-        className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:px-7 lg:py-6"
+        className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:px-7 lg:py-6"
       >
+        <NightWatermark motif="track" />
         <div className="flex items-center gap-4">
           <Avatar firstName={identity.firstName} lastName={identity.lastName} avatar={identity.avatar} size={68} />
           <div className="min-w-0 flex-1">

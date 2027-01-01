@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { smoothPath } from '../../components/charts/paths'
 import { activityPath } from '../activities/activityRoute'
 import { openPath } from './openPath'
@@ -56,7 +57,8 @@ export function BestEffortsCard() {
   if (!data || data.efforts.length === 0) return null
 
   return (
-    <section aria-label="Meilleurs temps" className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
+    <section aria-label="Meilleurs temps" className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
+      <NightWatermark motif="progress" />
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[17px] font-bold tracking-[-0.01em] text-white">Tes meilleurs temps {data.year}</h2>
         <span className="text-[13px] text-[var(--oc-night-text-4)]">date du record</span>

@@ -3,6 +3,7 @@
 import { ChevronRight, Mountain, Plus, Sparkles, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { useToast } from '../../components/ui/ToastProvider'
 import { PageHeader } from '../../design-system/components/PageHeader'
@@ -219,7 +220,8 @@ function RouteList({ onOpen, onFile }: { onOpen: (id: string) => void, onFile: (
   return (
     <>
       <PageHeader eyebrow="Carte et parcours" title="Navigation" description="Dessine un parcours sur la carte ou modifie un GPX, puis exporte-le pour ta montre." />
-      <section aria-label="Nouveau parcours" className="oc-night-glow rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
+      <section aria-label="Nouveau parcours" className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
+        <NightWatermark motif="route" />
         <h2 className="text-[17px] font-bold text-white">Nouveau parcours</h2>
         <p className="mt-1 max-w-[46ch] text-[14px] leading-[1.6] text-[var(--oc-night-text-3)]">Pose des points sur la carte, ou laisse le coach proposer une boucle selon ta séance.</p>
         {/* Téléphone : un seul bouton qui ouvre les trois façons de commencer ; PC : les trois boutons. */}

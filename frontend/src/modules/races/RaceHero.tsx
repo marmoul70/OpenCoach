@@ -5,6 +5,7 @@
 
 import { useId, useMemo } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { areaPath, smoothPath } from '../../components/charts/paths'
 import { clock } from './RaceDetails/raceTiles'
 import { heroCount, heroFigures, profilePoints } from './raceHeroText'
@@ -56,8 +57,10 @@ export function RaceHero({ race, heading: Heading = 'h1', onOpen, onAddStartTime
   return (
     <section
       aria-label={race.name}
-      className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] text-white ring-1 ring-white/5"
+      className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] text-white ring-1 ring-white/5"
     >
+      {/* Parcours connu : son vrai relief, en bas de la carte, suffit. */}
+      {!profile && <NightWatermark motif="contours" />}
       <div className="flex flex-col gap-4 p-5 lg:flex-row-reverse lg:items-start lg:justify-between lg:px-7 lg:pt-6">
         <div className="flex items-start justify-between gap-3 lg:flex-col-reverse lg:items-end lg:gap-4">
           <p className={`font-extrabold leading-[0.86] tracking-[-0.05em] tabular-nums ${prefix ? 'text-[76px] lg:text-[96px]' : 'text-[46px] lg:text-[60px]'}`}>

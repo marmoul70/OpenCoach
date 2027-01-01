@@ -7,6 +7,7 @@
 import { Activity, Bell, CheckCheck, CircleAlert, Info, MessageSquareText, Settings, Trash2, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { NightWatermark } from '../../components/ui/NightWatermark'
 import { ActionMenu } from '../../components/ui/ActionMenu'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { PagePanel } from '../../components/ui/DetailPanel'
@@ -146,7 +147,8 @@ export function NotificationsPage() {
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
           <div className="min-w-0 space-y-3 lg:space-y-5">
-            <section aria-label="Tes notifications" className="oc-night-glow relative overflow-hidden rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
+            <section aria-label="Tes notifications" className="oc-night-glow oc-watermarked rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6">
+              <NightWatermark motif="signal" />
               <p className="text-[13px] text-[var(--oc-night-text-3)]">À lire</p>
               {loading && total === 0 ? (
                 <span aria-hidden="true" className="oc-skeleton oc-skeleton-night mt-2 block h-8 w-44 rounded-[8px]" />

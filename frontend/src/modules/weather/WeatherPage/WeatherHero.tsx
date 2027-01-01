@@ -1,5 +1,7 @@
 /** Carte nuit : le temps qu'il fait, l'avis pour courir dehors et le meilleur créneau de la séance du jour. */
 
+
+import { NightWatermark } from '../../../components/ui/NightWatermark'
 import { readableMinutes } from '../../training/plan/weekLoad'
 import { useTrainingSessions } from '../../training/trainingStore'
 import { bestSlot, todayOutdoorSession } from '../../widgets/bestSlot'
@@ -22,8 +24,9 @@ export function WeatherHero({ weather, today, todayHours }: { weather: WeatherDa
   return (
     <section
       aria-label="Le temps maintenant"
-      className="oc-night-glow grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-7 lg:px-7 lg:py-6"
+      className="oc-night-glow oc-watermarked grid gap-4 rounded-[18px] bg-[var(--oc-nav-bg)] p-5 text-white ring-1 ring-white/5 lg:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-7 lg:px-7 lg:py-6"
     >
+      <NightWatermark motif="weather" />
       <div className="flex items-center gap-4">
         <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[18px] bg-white/[0.08]">
           <WeatherIcon weatherCode={weather.current.weatherCode} size={50} />

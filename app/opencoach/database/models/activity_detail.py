@@ -19,6 +19,7 @@ from sqlalchemy.orm import (
 )
 
 from opencoach.database.base import Base
+from opencoach.database.packed_json import PackedJSON
 
 
 class ActivityDetail(Base):
@@ -176,7 +177,7 @@ class ActivityInterval(Base):
 
 
 class ActivityStream(Base):
-    """Stream temporel compact stocké sous forme JSON."""
+    """Stream temporel : liste JSON, compressée ou non (``packed_json``)."""
 
     __tablename__ = "activity_streams"
 
@@ -208,7 +209,7 @@ class ActivityStream(Base):
     )
 
     data: Mapped[list] = mapped_column(
-        JSON,
+        PackedJSON,
         nullable=False,
     )
 

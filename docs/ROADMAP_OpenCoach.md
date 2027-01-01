@@ -72,7 +72,7 @@ BRouter (local) ─────┘                                         │
 
 ## 4. Chantiers
 
-Le suivi détaillé est dans `CLAUDE.md` (section « Chantiers en cours »).
+Le suivi détaillé est dans `docs/HISTORIQUE.md`.
 
 Terminés :
 
@@ -120,4 +120,4 @@ Ouverts :
 - Renforcement et autres séances sans course : pas envoyés à Intervals.icu (course et vélo seulement).
 - COROS ne sait ni déplacer ni supprimer une séance planifiée : l'athlète supprime l'ancienne copie lui-même (il est prévenu).
 
-Le détail des évolutions de chaque version est dans `CLAUDE.md` (points 1 à 249).
+Le détail des évolutions de chaque version est dans `docs/HISTORIQUE.md`.

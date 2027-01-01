@@ -38,10 +38,14 @@ from opencoach.database.models import (
 )
 from opencoach.physiology.threshold_suggestion import suggest_threshold
 from opencoach.schemas.profile import (
+    LevelSuggestionApplyRequest,
+    LevelSuggestionResponse,
     PaceSuggestionApplyRequest,
     PaceSuggestionResponse,
     ThresholdSuggestionResponse,
 )
+from opencoach.planning.athlete.level import LEVEL_LABELS, TOLERANCE_LABELS
+from opencoach.services.level_suggestion import apply_level_suggestion, load_level_suggestion
 from opencoach.services.pace_suggestion import apply_pace_suggestion, load_pace_suggestion
 from datetime import date, datetime, timedelta
 from sqlalchemy import select
@@ -169,6 +173,7 @@ def schema_to_domain(
             available_days=list(profile.training.available_days),
             fatigue_threshold=profile.training.fatigue_threshold,
             experience=profile.training.experience,
+            fatigue_tolerance=profile.training.fatigue_tolerance,
             sport_disciplines=list(
                 profile.training.sport_disciplines
             ),
@@ -317,6 +322,42 @@ def post_pace_suggestion(
     db: Session = Depends(get_db),
 ) -> None:
     if not apply_pace_suggestion(db, athlete_profile_id, vma_kmh=payload.vma_kmh):
+        raise HTTPException(
+            status_code=409,
+            detail="Cette proposition n'est plus d'actualité. Recharge la page.",
+        )
+
+
+@router.get("/level-suggestion", response_model=LevelSuggestionResponse | None)
+def get_level_suggestion(
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> LevelSuggestionResponse | None:
+    """Niveau ou tolérance à la fatigue qui suit l'athlète, à valider par lui."""
+
+    suggestion = load_level_suggestion(db, athlete_profile_id)
+    if suggestion is None:
+        return None
+    labels = LEVEL_LABELS if suggestion.kind == "level" else TOLERANCE_LABELS
+    return LevelSuggestionResponse(
+        kind=suggestion.kind,
+        current=suggestion.current,
+        current_label=labels[suggestion.current],
+        proposed=suggestion.proposed,
+        proposed_label=labels[suggestion.proposed],
+        raised=suggestion.raised,
+        reason=suggestion.reason,
+        effects=list(suggestion.effects),
+    )
+
+
+@router.post("/level-suggestion/apply", status_code=204)
+def post_level_suggestion(
+    payload: LevelSuggestionApplyRequest,
+    athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),
+    db: Session = Depends(get_db),
+) -> None:
+    if not apply_level_suggestion(db, athlete_profile_id, kind=payload.kind, proposed=payload.proposed):
         raise HTTPException(
             status_code=409,
             detail="Cette proposition n'est plus d'actualité. Recharge la page.",

@@ -48,6 +48,8 @@ class VariantPreferences:
     avoided: frozenset[str] = field(default_factory=frozenset)
     # Séances faites ces dernières semaines, par type ; None : inconnu.
     recent_sessions: Mapping[str, int] | None = field(default=None, hash=False)
+    # Séances rapides comptées comme déjà faites, d'après le niveau d'un nouvel athlète.
+    starting_sessions: int = 0
     # Durées de répétition (s) déjà prévues dans la semaine.
     week_formats: frozenset[int] = field(default_factory=frozenset)
     # Vitesse habituelle de l'athlète en sortie longue (km-effort/h).
@@ -96,6 +98,11 @@ def recent_session_count(session_type: str) -> int | None:
     if preferences is None or preferences.recent_sessions is None:
         return None
     return preferences.recent_sessions.get(session_type, 0)
+
+
+def starting_session_count() -> int:
+    preferences = _CURRENT.get()
+    return 0 if preferences is None else preferences.starting_sessions
 
 
 def format_already_planned(work_seconds: frozenset[int]) -> bool:

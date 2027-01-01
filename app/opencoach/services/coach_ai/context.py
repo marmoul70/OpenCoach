@@ -22,6 +22,7 @@ from opencoach.database.models.daily_checkin import DailyCheckIn
 from opencoach.database.repositories import SqlWellnessRepository
 from opencoach.database.repositories.sql_activity import SqlActivityRepository
 from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
+from opencoach.planning.athlete.level import LEVEL_LABELS, TOLERANCE_LABELS
 from opencoach.readiness import ReadinessService
 from opencoach.services.coach_ai import page_data
 from opencoach.services.device_status import fitness_status, recovery_reading
@@ -93,7 +94,10 @@ def _profile(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
     if habits:
         lines.append("Semaine habituelle (moyenne) : " + ", ".join(habits) + ".")
     if profile.sport_disciplines:
-        lines.append("Disciplines : " + ", ".join(profile.sport_disciplines) + f" ; niveau {profile.experience}.")
+        lines.append("Disciplines : " + ", ".join(profile.sport_disciplines) + ".")
+    level = LEVEL_LABELS.get(profile.experience, profile.experience).lower()
+    tolerance = TOLERANCE_LABELS.get(profile.fatigue_tolerance, "Normal").lower()
+    lines.append(f"Niveau : {level} ; tolérance à la fatigue : {tolerance}.")
     if profile.birth_date:
         age = today.year - profile.birth_date.year - (
             (today.month, today.day) < (profile.birth_date.month, profile.birth_date.day)

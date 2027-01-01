@@ -2564,6 +2564,18 @@ bash ./scripts/maintenance/shellcheck.sh
    semaine d'Aujourd'hui, bilan de la page du coach, débrief de la séance sous une sortie (`tone="surface"` de `DebriefSection`), « Le cœur de la
    séance » d'une séance faite (le débrief y est foncé). « Ajouter une séance » : anciens fonds transparents et texte noir du bouton retirés.
    **Nouvelle carte foncée en tête = `NightWatermark` avec le motif de la page.**
+312. ✅ Niveau et tolérance à la fatigue pris en compte par le coach (version 1.161.0, demande de l'athlète). Règles pures `planning/athlete/level.py`.
+   **Niveau** = point de départ pendant les six premières semaines du programme (`DISCOVERY_DAYS`), ensuite les séances faites décident : premières séances de seuil et
+   de VMA à mi-chemin (avancé) ou complètes (expert) (`starting_sessions`), plancher du renfo (`strength_floor`). **Débutant : une seule séance dure par semaine tant
+   qu'il reste débutant** (`_limit_hard_sessions` dans `trajectory/week_variety.py`, la séance gardée alterne d'une semaine à l'autre, l'autre devient un footing ;
+   `maximum_quality_exposures` de `weekly_demand.py` n'est lu nulle part : ne pas s'y fier). **Tolérance** (`athlete_profiles.fatigue_tolerance`, migration
+   `a7c9e2b4d6f1`, `prudent` / `normal` / `hardened`) : semaines de charge avant une semaine allégée (2 / 2 à 3 / 3) et alerte de fatigue (récupération de la montre
+   80 / 70 / 60 %, charge 1,5 / 2 / 2,5 × le seuil critique). Plafonds de sécurité identiques pour tous. L'ancien `fatigue_threshold` reste en base, non lu. Proposé au premier
+   réglage d'après le temps de course (`profile/sport/levels.ts` : < 2 h ou inconnu débutant et prudent, 2 à 5 h intermédiaire, 5 à 8 h avancé, au-delà expert), choix expliqués
+   par `LevelFields` (aussi dans « Ta semaine type »). **Propositions** comme la VMA (`coaching/level_suggestion.py`, `services/level_suggestion.py`,
+   `GET /api/profile/level-suggestion`, `POST .../apply`, carte `profile/LevelSuggestionCard.tsx` sur Aujourd'hui et le profil) : niveau d'après volume, régularité et
+   séances dures tenues, tolérance d'après ressenti, VFC et FC de repos des semaines de charge ; jamais pendant la découverte ni un arrêt, refus respecté 8 semaines sur l'appareil.
+   Saisons de référence `trail-42km-debutant-prudent` et `trail-42km-endurci`.
 
 ## État de la VM (audit du 2026-12-03)
 Dépôt : `main` = `origin/main` (c9b83701), aucun commit non poussé ; seul `CLAUDE.md` n'était pas suivi.

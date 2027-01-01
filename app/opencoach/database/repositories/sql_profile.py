@@ -136,7 +136,13 @@ class SqlProfileRepository(ProfileRepository):
             database_profile.fatigue_threshold = (
                 profile.training.fatigue_threshold
             )
-            database_profile.experience = profile.training.experience
+            if database_profile.experience != profile.training.experience:
+                database_profile.experience = profile.training.experience
+                database_profile.experience_set_on = date.today()
+            tolerance = profile.training.fatigue_tolerance
+            if tolerance is not None and database_profile.fatigue_tolerance != tolerance:
+                database_profile.fatigue_tolerance = tolerance
+                database_profile.fatigue_tolerance_set_on = date.today()
             database_profile.sport_disciplines = list(
                 profile.training.sport_disciplines
             )
@@ -247,6 +253,7 @@ class SqlProfileRepository(ProfileRepository):
                 available_days=list(profile.available_days or []),
                 fatigue_threshold=profile.fatigue_threshold,
                 experience=profile.experience,
+                fatigue_tolerance=profile.fatigue_tolerance,
                 sport_disciplines=list(
                     profile.sport_disciplines
                     or []

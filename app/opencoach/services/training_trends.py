@@ -92,7 +92,7 @@ def build_training_trends(
             )
         ).all()
     )
-    wellness = _wellness_by_date(db, athlete_profile_id, first_monday, today)
+    wellness = wellness_by_date(db, athlete_profile_id, first_monday, today)
 
     result: list[TrendWeek] = []
     for monday in mondays:
@@ -163,7 +163,7 @@ def deduplicate_activities(activities) -> list[Activity]:
 _WELLNESS_METRICS = ("fitness_ctl", "resting_hr", "hrv")
 
 
-def _wellness_by_date(
+def wellness_by_date(
     db: Session,
     athlete_profile_id: UUID,
     start: date,

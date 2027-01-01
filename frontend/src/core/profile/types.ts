@@ -46,6 +46,8 @@ export interface AthleteTraining {
   availableDays: number[]
   fatigueThreshold?: number
   experience?: 'beginner' | 'intermediate' | 'advanced' | 'expert'
+  /** Rythme des semaines allégées et alerte de fatigue. */
+  fatigueTolerance?: 'prudent' | 'normal' | 'hardened'
   sportDisciplines: SportDiscipline[]
 }
 

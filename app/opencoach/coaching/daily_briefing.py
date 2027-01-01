@@ -64,8 +64,9 @@ def build_daily_briefing(
     sessions: tuple[BriefingSession, ...],
     checkin: BriefingCheckIn | None,
     coros_recovery: BriefingCorosRecovery | None = None,
+    recovery_minimum: float = 70.0,
 ) -> tuple[str, ...]:
-    absorbed = _load_absorbed(signals, coros_recovery, checkin)
+    absorbed = _load_absorbed(signals, coros_recovery, checkin, recovery_minimum)
     lines = [
         _recovery_line(signals, data_age_days, absorbed=absorbed),
         _coros_recovery_line(coros_recovery),
@@ -92,6 +93,7 @@ def _load_absorbed(
     signals: tuple[BriefingSignal, ...],
     coros_recovery: BriefingCorosRecovery | None,
     checkin: BriefingCheckIn | None,
+    recovery_minimum: float,
 ) -> bool:
     """Seule la charge est en alerte, et le corps dit qu'il l'encaisse.
 
@@ -103,7 +105,7 @@ def _load_absorbed(
     alerts = {s.metric for s in signals if s.level in {"warning", "critical"}}
     if alerts != {"training_load"}:
         return False
-    if coros_recovery is not None and coros_recovery.percent < 70:
+    if coros_recovery is not None and coros_recovery.percent < recovery_minimum:
         return False
     if checkin is not None and not _feels_good(checkin):
         return False

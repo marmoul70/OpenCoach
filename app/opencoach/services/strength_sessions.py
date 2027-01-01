@@ -8,7 +8,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from opencoach.database.models import DailyCheckIn, Race, SavedStrengthSession, StrengthFeeling, StrengthLog, TrainingSession
+from opencoach.database.models import AthleteProfile, DailyCheckIn, Race, SavedStrengthSession, StrengthFeeling, StrengthLog, TrainingSession
+from opencoach.planning.athlete.level import strength_floor
 from opencoach.planning.sessions.exercises.catalog import CATALOG
 from opencoach.planning.sessions.exercises.generator import sore_joints_from_areas
 from opencoach.planning.sessions.prescription.strength import parse_strength_exercises
@@ -205,6 +206,19 @@ def strength_level(done_sessions: int) -> int:
     return 1 if done_sessions < 4 else 2 if done_sessions < 12 else 3
 
 
+def _declared_floor(db: Session, athlete_profile_id: UUID, today: date, done: int) -> int:
+    """Niveau de renfo de départ, d'après le niveau du profil sportif."""
+
+    from opencoach.services.level_suggestion import discovering
+
+    profile = db.get(AthleteProfile, athlete_profile_id)
+    return strength_floor(
+        profile.experience if profile is not None else None,
+        discovery=discovering(db, athlete_profile_id, today),
+        done_sessions=done,
+    )
+
+
 def descending_race(db: Session, athlete_profile_id: UUID, today: date) -> bool:
     race = db.scalar(select(Race).where(
         Race.athlete_profile_id == athlete_profile_id,
@@ -263,6 +277,7 @@ def strength_context(db: Session, athlete_profile_id: UUID, today: date) -> Stre
     for names in _done_strength(db, athlete_profile_id, today - timedelta(weeks=MASTERED_WEEKS), today):
         for name in set(names):
             counts[name] = counts.get(name, 0) + 1
+    done = len([names for names in history if names])
     effort, harder, eased = feeling_adjustment(last_feeling(db, athlete_profile_id, today))
     return StrengthContext(
         effort=effort,
@@ -272,6 +287,6 @@ def strength_context(db: Session, athlete_profile_id: UUID, today: date) -> Stre
         recent=recent_exercise_names(db, athlete_profile_id, today) | planned_exercise_names(db, athlete_profile_id, today),
         mastered=frozenset(name for name, count in counts.items() if count >= 2 and name in CATALOG) | harder,
         sore_joints=sore_joints(db, athlete_profile_id, today),
-        level=strength_level(len([names for names in history if names])),
+        level=max(strength_level(done), _declared_floor(db, athlete_profile_id, today, done)),
         prefer_tags=frozenset({"eccentric", "trail"}) if descending_race(db, athlete_profile_id, today) else frozenset(),
     )

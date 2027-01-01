@@ -14,10 +14,12 @@ import { parseOptionalNumber } from '../../../lib/number'
 
 /** Accepte la virgule décimale (« 15,5 »). */
 const num = (value: string) => parseOptionalNumber(value.replace(',', '.'))
-import { Field, INPUT, UnitField } from '../../races/formStyles'
+import { Field, UnitField } from '../../races/formStyles'
 import { PanelForm } from '../PanelForm'
 
-import { DAYS, EXPERIENCE } from './labels'
+import { DAYS } from './labels'
+import { LevelFields } from './LevelFields'
+import { type Level, type Tolerance } from './levels'
 import { zoneRows } from './paces'
 
 type SportDiscipline = AthleteTraining['sportDisciplines'][number]
@@ -97,8 +99,8 @@ export function TrainingPanel({ profile, onClose }: { profile: AthleteProfile, o
   const [sessions, setSessions] = useState(text(training.weeklySessions))
   const [hours, setHours] = useState(training.weeklyDurationMinutes != null ? String(Math.round(training.weeklyDurationMinutes / 6) / 10).replace('.', ',') : '')
   const [distance, setDistance] = useState(text(training.weeklyDistanceKm))
-  const [fatigue, setFatigue] = useState(text(training.fatigueThreshold))
-  const [experience, setExperience] = useState(training.experience ?? 'intermediate')
+  const [level, setLevel] = useState<Level>(training.experience ?? 'beginner')
+  const [tolerance, setTolerance] = useState<Tolerance>(training.fatigueTolerance ?? 'normal')
   const [days, setDays] = useState<number[]>(training.availableDays)
   const [disciplines, setDisciplines] = useState<SportDiscipline[]>(training.sportDisciplines ?? [])
   const toggle = <T,>(list: T[], value: T) => (list.includes(value) ? list.filter(item => item !== value) : [...list, value])
@@ -111,8 +113,8 @@ export function TrainingPanel({ profile, onClose }: { profile: AthleteProfile, o
         weeklySessions: num(sessions),
         weeklyDurationMinutes: parsedHours == null ? undefined : Math.round(parsedHours * 60),
         weeklyDistanceKm: num(distance),
-        fatigueThreshold: num(fatigue),
-        experience,
+        experience: level,
+        fatigueTolerance: tolerance,
         availableDays: [...days].sort((a, b) => a - b),
         sportDisciplines: disciplines,
       },
@@ -138,14 +140,7 @@ export function TrainingPanel({ profile, onClose }: { profile: AthleteProfile, o
           <Choice pressed={disciplines.includes('trail_running')} onClick={() => setDisciplines(current => toggle(current, 'trail_running'))}>Trail</Choice>
         </div>
       </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Niveau">
-          <select className={INPUT} value={experience} aria-label="Niveau" onChange={event => setExperience(event.target.value as typeof experience)}>
-            {Object.entries(EXPERIENCE).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </Field>
-        <UnitField label="Fatigue max" value={fatigue} unit="%" optional onChange={setFatigue} />
-      </div>
+      <LevelFields level={level} tolerance={tolerance} onLevel={setLevel} onTolerance={setTolerance} />
     </PanelForm>
   )
 }

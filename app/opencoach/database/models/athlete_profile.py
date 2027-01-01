@@ -154,6 +154,19 @@ class AthleteProfile(Base):
         nullable=False,
     )
 
+    # Rythme des semaines allégées et alerte de fatigue (planning/athlete/level.py).
+    # ``fatigue_threshold`` n'est plus lu.
+    fatigue_tolerance: Mapped[str] = mapped_column(
+        String(20),
+        default="normal",
+        server_default="normal",
+        nullable=False,
+    )
+
+    # Jour du dernier choix : le coach attend avant de proposer autre chose.
+    experience_set_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    fatigue_tolerance_set_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+
 
     # Disciplines sportives pratiquées
     #

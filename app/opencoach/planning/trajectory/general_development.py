@@ -25,10 +25,11 @@ existantes sans étendre prématurément l'enum TrainingPhase.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from enum import StrEnum
 
+from opencoach.planning.athlete.level import loading_weeks_allowed
 from opencoach.planning.trajectory.load_recovery_cycle import (
     race_ahead,
     race_just_done,
@@ -224,6 +225,22 @@ def allocate_general_development_phases(
     )
 
 
+def _for_tolerance(
+    policy: GeneralDevelopmentPolicy,
+    tolerance: str | None,
+) -> GeneralDevelopmentPolicy:
+    """Semaine allégée plus tôt pour un athlète prudent : une semaine de charge de moins."""
+
+    loading = [step for step in policy.cycle if not step.recovery]
+    kept = loading[: loading_weeks_allowed(len(loading), tolerance)]
+    if len(kept) == len(loading):
+        return policy
+    return replace(
+        policy,
+        cycle=tuple(kept) + tuple(step for step in policy.cycle if step.recovery),
+    )
+
+
 def build_general_development_trajectory(
     *,
     planning_date: date,
@@ -234,12 +251,15 @@ def build_general_development_trajectory(
     ),
     loading_weeks_since_recovery: int = 0,
     race_dates: tuple[date, ...] = (),
+    fatigue_tolerance: str | None = None,
 ) -> MultiWeekTrajectory:
     """Construit une trajectoire d'entretien autour de la baseline.
 
     Le cycle reprend après les semaines de charge déjà faites, sinon la
     semaine de récupération serait repoussée chaque dimanche.
     """
+
+    policy = _for_tolerance(policy, fatigue_tolerance)
 
     cycle_offset = min(
         max(loading_weeks_since_recovery, 0),

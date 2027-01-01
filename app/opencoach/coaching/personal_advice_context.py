@@ -38,6 +38,7 @@ from opencoach.database.models import (
     WellnessDaily,
 )
 from opencoach.coaching.recurring_pain import WINDOW_DAYS, DoneSession, PainSignal, RecurringPain, find_recurring_pain
+from opencoach.planning.athlete.level import fatigue_alert
 from opencoach.services.endurance import load_endurance_summary
 from opencoach.services.recovery_heart_rate import load_recovery_summary
 from opencoach.services.nutrition_stock import stock_by_product
@@ -98,6 +99,7 @@ def load_personal_advice_context(
         stocked_products=_stocked_products(db, athlete_profile_id),
         fueled_long_runs=_fueled_long_runs(db, athlete_profile_id, session_date),
         coros_recovery_percent=_coros_recovery(db, athlete_profile_id),
+        recovery_minimum=fatigue_alert(profile.fatigue_tolerance).recovery_minimum,
         recurring_pain=load_recurring_pain(db, athlete_profile_id, today),
         chosen_shoe_id=chosen_shoe_id,
     )

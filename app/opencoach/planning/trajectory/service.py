@@ -124,6 +124,7 @@ from opencoach.planning.trajectory.week_variety import (  # noqa: F401
     _BIG_LONG_RUN_MINUTES,
     _BIG_LONG_RUN_ELEVATION_M,
     _protect_long_run_eve,
+    _limit_hard_sessions,
     _space_masters_hard_sessions,
     _ensure_useful_sessions,
     _apply_gentle_goal,
@@ -248,6 +249,10 @@ class CurrentWeekCoachingInput:
     # Objectif choisi sans course principale (planning/training_goal.py).
     training_goal: str | None = None
     training_goal_week: int | None = None
+    # Profil sportif : rythme des semaines allégées et séances dures au plus
+    # (planning/athlete/level.py).
+    fatigue_tolerance: str | None = None
+    maximum_hard_sessions: int | None = None
 
     def __post_init__(self) -> None:
         required_target_values = (
@@ -377,6 +382,7 @@ def build_training_trajectory(
     preparation_anchor_date: date | None = None,
     loading_weeks_since_recovery: int = 0,
     race_dates: tuple[date, ...] = (),
+    fatigue_tolerance: str | None = None,
 ) -> TrainingTrajectoryResult:
     """Construit une trajectoire depuis l'historique réel."""
 
@@ -416,6 +422,7 @@ def build_training_trajectory(
                 ),
                 loading_weeks_since_recovery=loading_weeks_since_recovery,
                 race_dates=race_dates,
+                fatigue_tolerance=fatigue_tolerance,
             )
         )
 
@@ -433,6 +440,7 @@ def build_training_trajectory(
             phase_anchor_date=preparation_anchor_date,
             loading_weeks_since_recovery=loading_weeks_since_recovery,
             race_dates=race_dates,
+            fatigue_tolerance=fatigue_tolerance,
             target_distance_km=target_distance_km,
         )
 
@@ -465,6 +473,7 @@ def build_current_week_coaching(
             input_data.loading_weeks_since_recovery
         ),
         race_dates=input_data.training_race_dates,
+        fatigue_tolerance=input_data.fatigue_tolerance,
     )
 
     original_trajectory = (
@@ -636,6 +645,8 @@ def build_current_week_coaching(
     )
 
     coaching = _alternate_specific_weeks(coaching, input_data=input_data)
+
+    coaching = _limit_hard_sessions(coaching, maximum=input_data.maximum_hard_sessions)
 
     coaching = _apply_sv1_rotation(coaching)
 

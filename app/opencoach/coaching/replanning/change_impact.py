@@ -126,8 +126,8 @@ def _weekly_planning_changed(
         "weekly_duration_minutes",
         "weekly_distance_km",
         "available_days",
-        "fatigue_threshold",
         "experience",
+        "fatigue_tolerance",
     )
 
     return any(

@@ -1650,6 +1650,22 @@
       ],
       "title": "Fatigue Threshold"
      },
+     "fatigue_tolerance": {
+      "anyOf": [
+       {
+        "enum": [
+         "prudent",
+         "normal",
+         "hardened"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fatigue Tolerance"
+     },
      "sport_disciplines": {
       "items": {
        "enum": [
@@ -1730,6 +1746,22 @@
        }
       ],
       "title": "Fatigue Threshold"
+     },
+     "fatigue_tolerance": {
+      "anyOf": [
+       {
+        "enum": [
+         "prudent",
+         "normal",
+         "hardened"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fatigue Tolerance"
      },
      "sport_disciplines": {
       "items": {
@@ -6587,6 +6619,84 @@
      "contact_email"
     ],
     "title": "LegalSettingsRequest",
+    "type": "object"
+   },
+   "LevelSuggestionApplyRequest": {
+    "properties": {
+     "kind": {
+      "enum": [
+       "level",
+       "tolerance"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "proposed": {
+      "title": "Proposed",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "proposed"
+    ],
+    "title": "LevelSuggestionApplyRequest",
+    "type": "object"
+   },
+   "LevelSuggestionResponse": {
+    "description": "Niveau ou tolérance à la fatigue proposé d'après les semaines réellement faites.",
+    "properties": {
+     "current": {
+      "title": "Current",
+      "type": "string"
+     },
+     "current_label": {
+      "title": "Current Label",
+      "type": "string"
+     },
+     "effects": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Effects",
+      "type": "array"
+     },
+     "kind": {
+      "enum": [
+       "level",
+       "tolerance"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "proposed": {
+      "title": "Proposed",
+      "type": "string"
+     },
+     "proposed_label": {
+      "title": "Proposed Label",
+      "type": "string"
+     },
+     "raised": {
+      "title": "Raised",
+      "type": "boolean"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "current",
+     "current_label",
+     "proposed",
+     "proposed_label",
+     "raised",
+     "reason",
+     "effects"
+    ],
+    "title": "LevelSuggestionResponse",
     "type": "object"
    },
    "LoadMonitoringResponse": {
@@ -25043,6 +25153,70 @@
      }
     },
     "summary": "Apply Chrono",
+    "tags": [
+     "profile"
+    ]
+   }
+  },
+  "/api/profile/level-suggestion": {
+   "get": {
+    "description": "Niveau ou tolérance à la fatigue qui suit l'athlète, à valider par lui.",
+    "operationId": "get_level_suggestion_api_profile_level_suggestion_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/LevelSuggestionResponse"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Response Get Level Suggestion Api Profile Level Suggestion Get"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Level Suggestion",
+    "tags": [
+     "profile"
+    ]
+   }
+  },
+  "/api/profile/level-suggestion/apply": {
+   "post": {
+    "operationId": "post_level_suggestion_api_profile_level_suggestion_apply_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LevelSuggestionApplyRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Level Suggestion",
     "tags": [
      "profile"
     ]

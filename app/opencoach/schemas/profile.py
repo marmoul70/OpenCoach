@@ -14,6 +14,9 @@ Experience = Literal[
 ]
 
 
+FatigueTolerance = Literal["prudent", "normal", "hardened"]
+
+
 SportDiscipline = Literal[
     "road_running",
     "trail_running",
@@ -170,6 +173,7 @@ class AthleteTrainingSchema(BaseModel):
     available_days: list[int] = Field(default_factory=list)
     fatigue_threshold: float | None = Field(default=None, ge=0)
     experience: Experience = "beginner"
+    fatigue_tolerance: FatigueTolerance | None = None
     sport_disciplines: list[
         SportDiscipline
     ] = Field(
@@ -324,6 +328,24 @@ class PaceSuggestionResponse(BaseModel):
     faster: bool
     reason: str
     paces: list[PaceChangeResponse]
+
+
+class LevelSuggestionResponse(BaseModel):
+    """Niveau ou tolérance à la fatigue proposé d'après les semaines réellement faites."""
+
+    kind: Literal["level", "tolerance"]
+    current: str
+    current_label: str
+    proposed: str
+    proposed_label: str
+    raised: bool
+    reason: str
+    effects: list[str]
+
+
+class LevelSuggestionApplyRequest(BaseModel):
+    kind: Literal["level", "tolerance"]
+    proposed: str
 
 
 class PaceSuggestionApplyRequest(BaseModel):

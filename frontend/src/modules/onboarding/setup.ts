@@ -5,6 +5,7 @@
  */
 
 import type { AthleteProfile, AthleteTraining } from '../../core/profile'
+import { levelForMinutes, toleranceForLevel, type Level, type Tolerance } from '../profile/sport/levels'
 
 export type SetupStep = 'you' | 'heart' | 'pace' | 'week' | 'goal'
 export const SETUP_STEPS: SetupStep[] = ['you', 'heart', 'pace', 'week', 'goal']
@@ -34,7 +35,9 @@ export interface SetupDraft {
   gender: NonNullable<AthleteProfile['identity']['gender']>
   weight: string
   disciplines: AthleteTraining['sportDisciplines']
-  experience: NonNullable<AthleteTraining['experience']>
+  /** null : proposé d'après le temps de course, tant que l'athlète n'a pas choisi. */
+  experience: Level | null
+  tolerance: Tolerance | null
   maxHr: string
   maxHrKnown: boolean
   restHr: string
@@ -84,7 +87,9 @@ export function draftFrom(profile: AthleteProfile): SetupDraft {
     gender: identity.gender ?? 'unspecified',
     weight: text(body.weightKg),
     disciplines: training.sportDisciplines?.length ? training.sportDisciplines : ['road_running'],
-    experience: training.experience ?? 'intermediate',
+    // Semaine déjà renseignée : ses réglages sont les siens.
+    experience: training.weeklyDurationMinutes != null ? training.experience ?? null : null,
+    tolerance: training.weeklyDurationMinutes != null ? training.fatigueTolerance ?? null : null,
     maxHr: text(physiology.maxHeartRate),
     maxHrKnown: physiology.maxHeartRate != null,
     restHr: text(physiology.restingHeartRate),
@@ -106,6 +111,15 @@ export function draftFrom(profile: AthleteProfile): SetupDraft {
     targetTrail: false,
     targetElevation: '',
   }
+}
+
+/** Niveau choisi, sinon celui que le temps de course suggère. */
+export function draftLevel(draft: SetupDraft): Level {
+  return draft.experience ?? levelForMinutes((number(draft.hours) ?? 0) * 60)
+}
+
+export function draftTolerance(draft: SetupDraft): Tolerance {
+  return draft.tolerance ?? toleranceForLevel(draftLevel(draft))
 }
 
 /** Distance de la course à préparer, en km (null si invalide). */
@@ -209,7 +223,8 @@ export function applyDraft(current: AthleteProfile, draft: SetupDraft, estimates
       weeklySessions: number(draft.sessions),
       weeklyDurationMinutes: hours == null ? current.training.weeklyDurationMinutes : Math.round(hours * 60),
       availableDays: [...draft.days].sort((a, b) => a - b),
-      experience: draft.experience,
+      experience: draftLevel(draft),
+      fatigueTolerance: draftTolerance(draft),
       sportDisciplines: draft.disciplines,
     },
   }

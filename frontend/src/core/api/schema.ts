@@ -3587,6 +3587,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profile/level-suggestion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Level Suggestion
+         * @description Niveau ou tolérance à la fatigue qui suit l'athlète, à valider par lui.
+         */
+        get: operations["get_level_suggestion_api_profile_level_suggestion_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile/level-suggestion/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Level Suggestion */
+        post: operations["post_level_suggestion_api_profile_level_suggestion_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profile/pace-suggestion": {
         parameters: {
             query?: never;
@@ -5885,6 +5922,8 @@ export interface components {
             experience: "beginner" | "intermediate" | "advanced" | "expert";
             /** Fatigue Threshold */
             fatigue_threshold?: number | null;
+            /** Fatigue Tolerance */
+            fatigue_tolerance?: ("prudent" | "normal" | "hardened") | null;
             /** Sport Disciplines */
             sport_disciplines?: ("road_running" | "trail_running")[];
             /** Weekly Distance Km */
@@ -5906,6 +5945,8 @@ export interface components {
             experience: "beginner" | "intermediate" | "advanced" | "expert";
             /** Fatigue Threshold */
             fatigue_threshold?: number | null;
+            /** Fatigue Tolerance */
+            fatigue_tolerance?: ("prudent" | "normal" | "hardened") | null;
             /** Sport Disciplines */
             sport_disciplines?: ("road_running" | "trail_running")[];
             /** Weekly Distance Km */
@@ -7599,6 +7640,41 @@ export interface components {
             contact_email: string;
             /** Controller Name */
             controller_name: string;
+        };
+        /** LevelSuggestionApplyRequest */
+        LevelSuggestionApplyRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "level" | "tolerance";
+            /** Proposed */
+            proposed: string;
+        };
+        /**
+         * LevelSuggestionResponse
+         * @description Niveau ou tolérance à la fatigue proposé d'après les semaines réellement faites.
+         */
+        LevelSuggestionResponse: {
+            /** Current */
+            current: string;
+            /** Current Label */
+            current_label: string;
+            /** Effects */
+            effects: string[];
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "level" | "tolerance";
+            /** Proposed */
+            proposed: string;
+            /** Proposed Label */
+            proposed_label: string;
+            /** Raised */
+            raised: boolean;
+            /** Reason */
+            reason: string;
         };
         /**
          * LoadMonitoringResponse
@@ -17370,6 +17446,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GoalResponse"];
+                };
+            };
+        };
+    };
+    get_level_suggestion_api_profile_level_suggestion_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LevelSuggestionResponse"] | null;
+                };
+            };
+        };
+    };
+    post_level_suggestion_api_profile_level_suggestion_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LevelSuggestionApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

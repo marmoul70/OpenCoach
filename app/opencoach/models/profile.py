@@ -11,6 +11,9 @@ Experience = Literal[
 ]
 
 
+FatigueTolerance = Literal["prudent", "normal", "hardened"]
+
+
 SportDiscipline = Literal[
     "road_running",
     "trail_running",
@@ -66,6 +69,8 @@ class AthleteTraining:
     available_days: list[int] = field(default_factory=list)
     fatigue_threshold: float | None = None
     experience: Experience = "beginner"
+    # None : inconnu de l'appelant, la valeur enregistrée est gardée.
+    fatigue_tolerance: FatigueTolerance | None = None
     sport_disciplines: list[
         SportDiscipline
     ] = field(

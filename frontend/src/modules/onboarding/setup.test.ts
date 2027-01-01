@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { defaultAthleteProfile } from '../../core/profile'
-import { ageOn, applyDraft, blocker, draftFrom, estimateQuery, type Estimates } from './setup'
+import { ageOn, applyDraft, blocker, draftFrom, draftLevel, draftTolerance, estimateQuery, type Estimates } from './setup'
 
 const TODAY = new Date(2026, 11, 25)
 const HEART: Estimates['heart'] = {
@@ -39,5 +39,15 @@ describe('premier réglage', () => {
     expect(profile.training.availableDays).toEqual([1, 3, 6])
     expect(profile.training.weeklySessions).toBe(3)
     expect(applyDraft(defaultAthleteProfile, { ...draft, paceMode: 'unknown' }, { heart: HEART, vma: 13.7 }).physiology.vma).toBe(defaultAthleteProfile.physiology.vma)
+  })
+
+  it('propose un niveau d’après le temps de course, tant que l’athlète n’a pas choisi', () => {
+    const draft = { ...draftFrom(defaultAthleteProfile), hours: '' }
+    expect([draftLevel(draft), draftTolerance(draft)]).toEqual(['beginner', 'prudent'])
+    expect([draftLevel({ ...draft, hours: '3,5' }), draftTolerance({ ...draft, hours: '3,5' })]).toEqual(['intermediate', 'normal'])
+    expect(draftLevel({ ...draft, hours: '6' })).toBe('advanced')
+    expect(draftLevel({ ...draft, hours: '9' })).toBe('expert')
+    const chosen = applyDraft(defaultAthleteProfile, { ...draft, hours: '6', experience: 'intermediate', tolerance: 'prudent' }, { heart: HEART, vma: null })
+    expect(chosen.training).toMatchObject({ experience: 'intermediate', fatigueTolerance: 'prudent' })
   })
 })

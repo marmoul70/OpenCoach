@@ -44,6 +44,7 @@ interface ApiProfile {
     available_days: number[]
     fatigue_threshold?: number | null
     experience?: 'beginner' | 'intermediate' | 'advanced' | 'expert'
+    fatigue_tolerance?: 'prudent' | 'normal' | 'hardened' | null
     sport_disciplines: Array<
       'road_running'
       | 'trail_running'
@@ -184,6 +185,7 @@ function fromApi(profile: ApiProfile): AthleteProfile {
         profile.training.fatigue_threshold,
       ),
       experience: profile.training.experience,
+      fatigueTolerance: profile.training.fatigue_tolerance ?? undefined,
       sportDisciplines: [
         ...(profile.training.sport_disciplines ?? []),
       ],
@@ -323,6 +325,7 @@ function toApi(profile: AthleteProfile): ApiProfile {
       fatigue_threshold:
         profile.training.fatigueThreshold ?? null,
       experience: profile.training.experience ?? 'beginner',
+      fatigue_tolerance: profile.training.fatigueTolerance ?? null,
       sport_disciplines: [
         ...profile.training.sportDisciplines,
       ],

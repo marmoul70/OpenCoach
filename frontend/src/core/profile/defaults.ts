@@ -30,6 +30,7 @@ export const defaultAthleteProfile: AthleteProfile = {
     availableDays: [],
     fatigueThreshold: undefined,
     experience: undefined,
+    fatigueTolerance: undefined,
     sportDisciplines: [],
   },
 

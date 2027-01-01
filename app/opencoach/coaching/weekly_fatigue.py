@@ -9,16 +9,21 @@ prévoit déjà une semaine allégée toutes les trois à quatre semaines.
 
 from __future__ import annotations
 
+from opencoach.planning.athlete.level import FatigueAlert, fatigue_alert
+
 ALERT_LEVELS = frozenset({"warning", "critical"})
-# Récupération COROS minimale pour dire que la charge est encaissée.
-COROS_RECOVERY_MINIMUM = 70.0
-# Au-delà de deux fois le seuil critique, la charge reste une alerte.
-DEEP_FORM_FACTOR = 2.0
 _BODY_MARKERS = frozenset({"hrv", "resting_hr"})
 
 
-def load_absorbed(readiness, *, critical_balance: float) -> bool:
-    """Seule la charge est en alerte, et les mesures du corps sont bonnes."""
+def load_absorbed(
+    readiness, *, critical_balance: float, alert: FatigueAlert | None = None
+) -> bool:
+    """Seule la charge est en alerte, et les mesures du corps sont bonnes.
+
+    ``alert`` : seuils de la tolérance à la fatigue choisie par l'athlète.
+    """
+
+    alert = alert or fatigue_alert(None)
 
     signals = tuple(getattr(readiness, "signals", ()) or ())
     alerts = {signal.metric for signal in signals if signal.level in ALERT_LEVELS}
@@ -27,14 +32,14 @@ def load_absorbed(readiness, *, critical_balance: float) -> bool:
     load = next(signal for signal in signals if signal.metric == "training_load")
     if (
         load.current_value is not None
-        and load.current_value <= critical_balance * DEEP_FORM_FACTOR
+        and load.current_value <= critical_balance * alert.deep_form_factor
     ):
         return False
     coros = next((s for s in signals if s.metric == "coros_recovery"), None)
     if (
         coros is not None
         and coros.current_value is not None
-        and coros.current_value < COROS_RECOVERY_MINIMUM
+        and coros.current_value < alert.recovery_minimum
     ):
         return False
     return any(

@@ -18,16 +18,11 @@ from opencoach.coaching.weekly_debrief_runtime_context import (
 )
 class FakePreparedContext:
     planning_input: object
-    sport_disciplines: tuple
 
 
 class FakeContextBuilder:
     def __init__(self) -> None:
         self.planning_input = object()
-        self.sport_disciplines = (
-            "running",
-            "cycling",
-        )
         self.calls: list[dict] = []
 
     def build(
@@ -50,9 +45,6 @@ class FakeContextBuilder:
 
         return FakePreparedContext(
             planning_input=self.planning_input,
-            sport_disciplines=(
-                self.sport_disciplines
-            ),
         )
 
 
@@ -122,11 +114,6 @@ def test_resolver_builds_next_week_context() -> None:
     assert (
         result.planning_input
         is builder.planning_input
-    )
-
-    assert (
-        result.sport_disciplines
-        == builder.sport_disciplines
     )
 
     assert (

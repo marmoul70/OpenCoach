@@ -307,11 +307,6 @@ def test_forwards_generation_context() -> None:
         7,
     )
 
-    disciplines = (
-        "running",
-        "strength",
-    )
-
     context = (
         "Débrief hebdomadaire fermé.",
     )
@@ -323,7 +318,6 @@ def test_forwards_generation_context() -> None:
         physiological_reference_date=(
             reference_date
         ),
-        sport_disciplines=disciplines,
         reconcile_from_date=(
             reconcile_date
         ),
@@ -335,10 +329,6 @@ def test_forwards_generation_context() -> None:
     assert (
         call["physiological_reference_date"]
         == reference_date
-    )
-    assert (
-        call["sport_disciplines"]
-        == disciplines
     )
     assert (
         call["reconcile_from_date"]

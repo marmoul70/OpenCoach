@@ -18,6 +18,7 @@ from .load_estimation import (
     estimate_prescribed_load,
 )
 from .load_scale import resolve_load_scale
+from .period_reads import PeriodSessions, over_period
 
 
 class TrainingLoadComparisonService:
@@ -35,6 +36,20 @@ class TrainingLoadComparisonService:
         self.daily_training_load_service = (
             daily_training_load_service
         )
+
+    def over_period(
+        self,
+        athlete_profile_id: UUID,
+        start: date,
+        end: date,
+    ) -> "TrainingLoadComparisonService":
+        """Même service, sorties et séances de la période lues une seule fois."""
+
+        daily = over_period(self.daily_training_load_service, athlete_profile_id, start, end)
+        sessions = getattr(daily, "training_session_repository", None)
+        if daily is self.daily_training_load_service or sessions is None:
+            sessions = PeriodSessions(self.training_session_repository, athlete_profile_id, start, end)
+        return TrainingLoadComparisonService(sessions, daily)
 
     def calculate(
         self,

@@ -226,7 +226,6 @@ def _restore_training_planning(
                 athlete_profile_id=profile_id,
                 planning_input=prepared.planning_input,
                 physiological_reference_date=planning_date,
-                sport_disciplines=prepared.sport_disciplines,
                 reconcile_from_date=planning_date,
                 additional_context=(
                     "Planning reconstruit automatiquement après restauration d'une sauvegarde.",

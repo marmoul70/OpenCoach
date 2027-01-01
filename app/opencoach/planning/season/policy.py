@@ -142,42 +142,6 @@ class SeasonPlanningPolicy:
             if rule.enabled
         )
 
-    def rules_by_authority(
-        self,
-        authority: PolicyAuthority,
-    ) -> tuple[SeasonPolicyRule, ...]:
-        return tuple(
-            rule
-            for rule in self.enabled_rules
-            if rule.authority == authority
-        )
-
-    def rules_by_category(
-        self,
-        category: PolicyCategory,
-    ) -> tuple[SeasonPolicyRule, ...]:
-        return tuple(
-            rule
-            for rule in self.enabled_rules
-            if rule.category == category
-        )
-
-    def get_rule(
-        self,
-        rule_id: str,
-    ) -> SeasonPolicyRule | None:
-        normalized = rule_id.strip()
-
-        return next(
-            (
-                rule
-                for rule in self.rules
-                if rule.rule_id == normalized
-            ),
-            None,
-        )
-
-
 def _validate_unique_rule_ids(
     rules: tuple[
         SeasonPolicyRule,

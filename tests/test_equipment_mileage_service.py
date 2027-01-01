@@ -12,7 +12,6 @@ from opencoach.database.models.activity_equipment_assignment import (
     ActivityEquipmentAssignment,
 )
 from opencoach.database.models.athlete_profile import AthleteProfile
-from opencoach.database.models.bike import Bike
 from opencoach.database.models.shoe import Shoe
 from opencoach.database.models.user import User
 from opencoach.equipment.mileage_service import (
@@ -397,50 +396,6 @@ def test_other_profile_assignments_are_ignored(
     )
 
     assert result == pytest.approx(10.0)
-
-
-def test_bike_uses_same_baseline_rule(
-    session: Session,
-) -> None:
-    profile = _create_profile(session)
-
-    bike = Bike(
-        id="bike-test",
-        athlete_profile_id=profile.id,
-        model="Bike",
-        active=True,
-        distance_km=350.0,
-        baseline_distance_km=350.0,
-    )
-    session.add(bike)
-
-    activity = _create_activity(
-        session,
-        profile_id=profile.id,
-        suffix="bike",
-        distance_m=25000.0,
-    )
-
-    session.add(
-        ActivityEquipmentAssignment(
-            athlete_profile_id=profile.id,
-            activity_id=activity.id,
-            shoe_id=None,
-            bike_id=bike.id,
-            distance_km=25.0,
-            assignment_source="automatic",
-        )
-    )
-    session.flush()
-
-    result = EquipmentMileageService(
-        session
-    ).recalculate_bike(
-        athlete_profile_id=profile.id,
-        bike_id=bike.id,
-    )
-
-    assert result == pytest.approx(375.0)
 
 
 def test_unknown_shoe_is_rejected(

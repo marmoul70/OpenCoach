@@ -296,7 +296,6 @@ def create_readiness_assessment(
         current=current,
         baseline=baseline,
         comparison=comparison,
-        context=None,
         readiness=readiness,
         source_date=TARGET_DATE,
         data_age_days=0,

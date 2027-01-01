@@ -535,10 +535,11 @@ def get_daily_checkin_history(
     """Ressenti des derniers jours (du plus ancien à aujourd'hui), vide si non renseigné."""
 
     today = date.today()
+    checkins = checkin_repository.list_between(athlete_profile_id, today - timedelta(days=days - 1), today)
     history: list[DailyCheckInHistoryDay] = []
     for offset in range(days - 1, -1, -1):
         day = today - timedelta(days=offset)
-        checkin = checkin_repository.get_for_date(athlete_profile_id, day)
+        checkin = checkins.get(day)
         if checkin is None:
             history.append(DailyCheckInHistoryDay(day=day))
             continue

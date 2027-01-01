@@ -250,15 +250,6 @@ export interface CoachRecoveryWindow {
   metrics: Record<string, CoachRecoveryMetric>
 }
 
-export interface CoachSubjectiveRecovery {
-  date: string
-  fatigue: number
-  pain: number
-  illnessStatus: string
-  treatmentImpact: string
-  motivation: number
-}
-
 export interface CoachRecoveryTimeSeriesMetric {
   metric: string
   unit: string | null
@@ -283,7 +274,6 @@ export interface CoachRecovery {
   dataStatus: 'fresh' | 'stale' | 'unavailable'
   windows: CoachRecoveryWindow[]
   timeSeries: CoachRecoveryTimeSeriesMetric[]
-  subjective: CoachSubjectiveRecovery | null
 }
 
 export interface CoachToday {

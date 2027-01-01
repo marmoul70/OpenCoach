@@ -259,7 +259,6 @@ def test_application_builds_runtime_contexts() -> None:
         first.physiological_reference_date
         is None
     )
-    assert first.sport_disciplines == ()
     assert first.reconcile_from_date is None
     assert first.additional_context == ()
 
@@ -293,10 +292,6 @@ def test_application_forwards_planning_context() -> None:
                     9,
                     5,
                 )
-            ),
-            sport_disciplines=(
-                "Run",
-                "TrailRun",
             ),
             reconcile_from_date=date(
                 2026,
@@ -384,13 +379,6 @@ def test_application_forwards_planning_context() -> None:
         )
     )
 
-    assert (
-        context.sport_disciplines
-        == (
-            "Run",
-            "TrailRun",
-        )
-    )
 
     assert (
         context.reconcile_from_date
@@ -721,9 +709,6 @@ def test_application_isolates_planning_context_failure() -> None:
             2026,
             9,
             7,
-        ),
-        sport_disciplines=(
-            "Run",
         ),
         reconcile_from_date=date(
             2026,

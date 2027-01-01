@@ -228,65 +228,6 @@ def test_put_profile_rejects_invalid_gender(tmp_path: Path) -> None:
 
     assert response.status_code == 422
 
-def test_reset_profile_returns_default_profile(tmp_path: Path) -> None:
-    client = create_test_client(tmp_path)
-
-    profile = {
-        "identity": {
-            "first_name": "Test",
-            "last_name": "OpenCoach",
-            "birth_date": "",
-            "gender": "unspecified",
-            "avatar": None,
-        },
-        "body": {
-            "height_cm": 185,
-            "weight_kg": 85,
-        },
-        "physiology": {
-            "vma": 15,
-        },
-        "training": {
-            "available_days": [],
-            "experience": "advanced",
-        },
-        "location": {},
-        "equipment": {
-            "shoes": [],
-            "bikes": [],
-            "watches": [],
-        },
-        "nutrition": {},
-    }
-
-    response = client.put(
-        "/api/profile",
-        json=profile,
-    )
-
-    assert response.status_code == 200
-
-    response = client.post("/api/profile/reset")
-
-    assert response.status_code == 200
-
-    data = response.json()
-
-    assert data["identity"]["first_name"] == ""
-    assert data["identity"]["last_name"] == ""
-    assert data["body"]["weight_kg"] is None
-    assert data["physiology"]["vma"] is None
-
-    response = client.get("/api/profile")
-
-    assert response.status_code == 200
-
-    loaded = response.json()
-
-    assert loaded["identity"]["first_name"] == ""
-    assert loaded["body"]["weight_kg"] is None
-    assert loaded["physiology"]["vma"] is None
-
 def test_put_negative_weight_keeps_existing_profile(
     tmp_path: Path,
 ) -> None:
@@ -640,19 +581,6 @@ def test_put_profile_returns_503_when_storage_fails() -> None:
         "/api/profile",
         json=profile,
     )
-
-    assert response.status_code == 503
-    assert response.json() == {
-        "detail": (
-            "Le stockage du profil est temporairement indisponible."
-        )
-    }
-
-
-def test_reset_profile_returns_503_when_storage_fails() -> None:
-    client = create_failing_test_client()
-
-    response = client.post("/api/profile/reset")
 
     assert response.status_code == 503
     assert response.json() == {

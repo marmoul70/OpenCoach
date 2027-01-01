@@ -92,7 +92,6 @@ class CurrentWeekPlanningService:
             physiological_reference_date=(
                 reference_date
             ),
-            sport_disciplines=prepared.sport_disciplines,
             reconcile_from_date=(
                 reference_date
             ),

@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from opencoach.models import DailyContext, WellnessDay
+from opencoach.models import WellnessDay
 from opencoach.recovery_assessment import build_recovery_assessment
 
 
@@ -66,43 +66,3 @@ def test_recovery_assessment_keeps_missing_metrics_unknown() -> None:
     assert metric.average is None
     assert metric.sample_count == 0
     assert metric.coverage_days == 0
-
-
-def test_recovery_assessment_separates_subjective_fatigue() -> None:
-    context = DailyContext(
-        date=TARGET,
-        fatigue_subjective=4,
-        pain_level=2,
-        illness_status="mild",
-        treatment_impact="none",
-        motivation=3,
-    )
-
-    result = build_recovery_assessment(
-        wellness_days=[],
-        target_date=TARGET,
-        provider="coros",
-        subjective_context=context,
-    )
-
-    assert result.data_status == "unavailable"
-    assert result.subjective is not None
-    assert result.subjective.fatigue == 4
-    assert result.subjective.pain == 2
-
-
-def test_recovery_assessment_ignores_subjective_context_from_another_day() -> None:
-    context = DailyContext(
-        date=TARGET - timedelta(days=1),
-        fatigue_subjective=5,
-        pain_level=0,
-    )
-
-    result = build_recovery_assessment(
-        wellness_days=[],
-        target_date=TARGET,
-        provider="coros",
-        subjective_context=context,
-    )
-
-    assert result.subjective is None

@@ -23,17 +23,6 @@ from opencoach.planning.weekly.schedule_types import (
 )
 
 
-_PYTHON_WEEKDAY_TO_OPENCOACH = {
-    0: Weekday.MONDAY,
-    1: Weekday.TUESDAY,
-    2: Weekday.WEDNESDAY,
-    3: Weekday.THURSDAY,
-    4: Weekday.FRIDAY,
-    5: Weekday.SATURDAY,
-    6: Weekday.SUNDAY,
-}
-
-
 @dataclass(frozen=True, slots=True)
 class DayScheduleCapacity:
     """Capacité temporelle utilisable pour un jour."""

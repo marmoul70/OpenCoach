@@ -11,7 +11,8 @@ from .load_estimation import (
 from opencoach.models import Activity, TrainingSession
 
 from .daily_load import DailyTrainingLoad
-from .load_scale import athlete_load_scale
+from .load_scale import CORRECTION_WINDOW_DAYS, athlete_load_scale
+from .period_reads import PeriodActivities, PeriodSessions
 
 
 class DailyTrainingLoadService:
@@ -27,6 +28,22 @@ class DailyTrainingLoadService:
             training_session_repository
         )
         self._load_scales: dict[tuple[UUID, date], float] = {}
+
+    def over_period(
+        self,
+        athlete_profile_id: UUID,
+        start: date,
+        end: date,
+    ) -> "DailyTrainingLoadService":
+        """Même service, sorties et séances de la période lues une seule fois."""
+
+        first = start - timedelta(days=CORRECTION_WINDOW_DAYS)
+        service = DailyTrainingLoadService(
+            PeriodActivities(self.activity_repository, athlete_profile_id, first, end),
+            PeriodSessions(self.training_session_repository, athlete_profile_id, first, end),
+        )
+        service._load_scales = self._load_scales
+        return service
 
     def load_scale(
         self,

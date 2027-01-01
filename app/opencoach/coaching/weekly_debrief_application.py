@@ -54,7 +54,6 @@ class WeeklyDebriefPlanningContext:
         date | None
     ) = None
 
-    sport_disciplines: tuple = ()
 
     reconcile_from_date: (
         date | None
@@ -302,10 +301,6 @@ class WeeklyDebriefApplicationService:
             physiological_reference_date=(
                 planning_context
                 .physiological_reference_date
-            ),
-            sport_disciplines=(
-                planning_context
-                .sport_disciplines
             ),
             reconcile_from_date=(
                 planning_context

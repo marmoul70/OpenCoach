@@ -4,11 +4,10 @@ from datetime import date, timedelta
 from uuid import UUID
 
 from opencoach.config import ThresholdSettings, get_threshold_settings
-from opencoach.database.repositories.daily_context import DailyContextRepository
 from opencoach.database.repositories.daily_checkin import DailyCheckInRepository
 from opencoach.coaching.daily_checkin import AthleteDailyCheckIn
 from opencoach.database.repositories.wellness import WellnessRepository
-from opencoach.models import DailyContext, WellnessDay
+from opencoach.models import WellnessDay
 from opencoach.wellness_aggregation import (
     WellnessAggregation,
     aggregate_wellness_days,
@@ -20,7 +19,6 @@ from opencoach.recovery_assessment import (
 
 from .baseline import calculate_readiness_baseline
 from .comparison import ReadinessComparison, compare_with_baseline
-from .context import apply_daily_context
 from .models import DailyReadiness, ReadinessBaseline, RecoveryReading
 from .scoring import calculate_daily_readiness
 
@@ -52,7 +50,6 @@ class ReadinessAssessment:
     current: WellnessDay
     baseline: ReadinessBaseline
     comparison: ReadinessComparison
-    context: DailyContext | None
     readiness: DailyReadiness
     source_date: date
     data_age_days: int
@@ -72,7 +69,6 @@ class ReadinessService:
         self,
         repository: WellnessRepository,
         *,
-        daily_context_repository: DailyContextRepository | None = None,
         daily_checkin_repository: DailyCheckInRepository | None = None,
         thresholds: ThresholdSettings | None = None,
         reference_date_provider=date.today,
@@ -81,7 +77,6 @@ class ReadinessService:
         self.repository = repository
         # Récupération COROS du jour (pourcentage), si un relevé récent existe.
         self.coros_recovery_provider = coros_recovery_provider
-        self.daily_context_repository = daily_context_repository
         self.daily_checkin_repository = daily_checkin_repository
         self.thresholds = thresholds if thresholds is not None else get_threshold_settings()
         self.reference_date_provider = reference_date_provider
@@ -199,20 +194,12 @@ class ReadinessService:
             coros_recovery_source=recovery_source,
         )
 
-        context = self._get_daily_context(athlete_profile_id, target_date)
-        readiness = apply_daily_context(
-            readiness=readiness,
-            context=context,
-            thresholds=self.thresholds.readiness,
-        )
-
         return ReadinessAssessment(
             date=target_date,
             provider="opencoach",
             current=current,
             baseline=baseline,
             comparison=comparison,
-            context=context,
             readiness=readiness,
             source_date=source_date,
             data_age_days=data_age_days,
@@ -261,7 +248,7 @@ class ReadinessService:
         """Construit la synthèse descriptive depuis les imports Wellness centralisés.
 
         Cette capacité réutilise le repository, l'agrégation multi-fournisseurs
-        et le contexte quotidien déjà détenus par ReadinessService.
+        déjà détenus par ReadinessService.
         """
         target_date = target_date or self.reference_date_provider()
         start_date = target_date - timedelta(days=29)
@@ -275,10 +262,6 @@ class ReadinessService:
             wellness_days=list(aggregation.days),
             target_date=target_date,
             provider="opencoach",
-            subjective_context=self._get_daily_context(
-                athlete_profile_id,
-                target_date,
-            ),
         )
         daily_checkin = (
             self.daily_checkin_repository.get_for_date(
@@ -289,19 +272,6 @@ class ReadinessService:
             else None
         )
         return assessment, aggregation, daily_checkin
-
-    def _get_daily_context(
-        self,
-        athlete_profile_id: UUID,
-        target_date: date,
-    ) -> DailyContext | None:
-        """Charge le contexte subjectif si un repository est configuré."""
-
-        if self.daily_context_repository is None:
-            return None
-        return self.daily_context_repository.get_by_date(athlete_profile_id, target_date)
-
-
 
 def readiness_assessment_to_dict(assessment: ReadinessAssessment) -> dict:
     """Sérialise le résultat canonique Readiness et ses limites d'interprétation.

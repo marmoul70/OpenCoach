@@ -43,15 +43,3 @@ def test_service_updates_profile_through_repository() -> None:
 
     assert result is profile
     assert repository.saved_profile is profile
-
-
-def test_service_resets_profile_through_repository() -> None:
-    repository = FakeProfileRepository()
-    repository.profile.identity.first_name = "Modified"
-
-    service = ProfileService(repository)
-
-    result = service.reset_profile()
-
-    assert repository.reset_called is True
-    assert result.identity.first_name == ""

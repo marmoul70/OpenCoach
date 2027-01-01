@@ -7,6 +7,7 @@ from .load_comparison_service import (
 from .recent_load import (
     RecentTrainingLoad,
 )
+from .period_reads import over_period
 from .stats_service import TrainingStatsService
 
 
@@ -72,6 +73,12 @@ class RecentTrainingLoadService:
                 "La période de charge doit être comprise entre 1 et 90 jours (au moins un jour)."
             )
 
+        comparison_service = over_period(
+            self.comparison_service,
+            athlete_profile_id,
+            target_date - timedelta(days=days),
+            target_date - timedelta(days=1),
+        )
         comparisons = []
 
         for offset in range(
@@ -86,7 +93,7 @@ class RecentTrainingLoadService:
             )
 
             comparisons.append(
-                self.comparison_service.calculate(
+                comparison_service.calculate(
                     athlete_profile_id,
                     comparison_date,
                 )

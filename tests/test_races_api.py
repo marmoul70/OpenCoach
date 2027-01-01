@@ -650,62 +650,6 @@ def test_races_api_rejects_result_for_non_participant() -> None:
     )
 
     assert response.status_code == 422
-def test_races_api_links_activity() -> None:
-    repository = FakeRaceRepository()
-
-    race = create_race()
-
-    repository.races = [
-        race
-    ]
-
-    client, _ = create_client(
-        repository
-    )
-
-    activity_id = uuid4()
-
-    response = client.patch(
-        f"/api/races/{race.id}/activity",
-        json={
-            "activity_id":
-                str(activity_id),
-        },
-    )
-
-    assert response.status_code == 200
-
-    assert (
-        response.json()["activity_id"]
-        == str(activity_id)
-    )
-def test_races_api_unlinks_activity() -> None:
-    repository = FakeRaceRepository()
-
-    race = create_race()
-    race.activity_id = uuid4()
-
-    repository.races = [
-        race
-    ]
-
-    client, _ = create_client(
-        repository
-    )
-
-    response = client.patch(
-        f"/api/races/{race.id}/activity",
-        json={
-            "activity_id": None,
-        },
-    )
-
-    assert response.status_code == 200
-    assert (
-        response.json()["activity_id"]
-        is None
-    )
-
 def test_primary_race_creation_refreshes_current_week() -> None:
     repository = FakeRaceRepository()
     planning_service = (

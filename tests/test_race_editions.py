@@ -89,7 +89,7 @@ def test_api_edition_precedente():
 
     def save(name, day, **kwargs):
         return repository.save_race(profile.id, Race(
-            id=None, date=day, name=name, location="Volvic", race_type="trail", priority="primary",
+            id=None, date=day, name=name, location="Montclair", race_type="trail", priority="primary",
             distance_km=21.0, elevation_gain_m=900.0, **kwargs,
         ))
 

@@ -53,7 +53,7 @@ def _setup():
         session.add(ActivityStream(activity_id=activity.id, stream_type="time", data=times))
         common = dict(
             athlete_profile_id=profile.id,
-            location="Volvic",
+            location="Montclair",
             race_type="trail",
             distance_km=10,
             elevation_gain_m=300,

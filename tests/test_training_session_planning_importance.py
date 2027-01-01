@@ -110,18 +110,3 @@ def test_validation_mapping_preserves_importance() -> None:
         "model.planning_importance"
         in source
     )
-
-
-def test_reconstruction_paths_preserve_importance() -> None:
-    paths = (
-        (
-            "app/opencoach/physiology/"
-            "testing/application.py"
-        ),
-    )
-
-    for path in paths:
-        assert (
-            "planning_importance="
-            in _read(path)
-        )

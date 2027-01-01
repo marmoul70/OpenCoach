@@ -8,7 +8,7 @@ from opencoach.coaching.generation import (
     WeeklyTrainingGenerationError,
     WeeklyTrainingGenerationService,
 )
-from opencoach.planning.sessions.fake_generator import (
+from fake_session_generator import (
     FakeSessionGenerator,
 )
 from opencoach.planning.sessions.intent import (

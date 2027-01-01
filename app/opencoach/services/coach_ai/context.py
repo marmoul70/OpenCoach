@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from opencoach.database.models import Activity as ActivityModel
 from opencoach.database.models import AthleteProfile, Race, TrainingSession, WeeklyTrainingPlan
 from opencoach.database.models.daily_checkin import DailyCheckIn
-from opencoach.database.repositories import SqlDailyContextRepository, SqlWellnessRepository
+from opencoach.database.repositories import SqlWellnessRepository
 from opencoach.database.repositories.sql_activity import SqlActivityRepository
 from opencoach.database.repositories.sql_daily_checkin import SqlDailyCheckInRepository
 from opencoach.readiness import ReadinessService
@@ -120,7 +120,6 @@ def _coros(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
 def _readiness(db: Session, athlete_profile_id: UUID, today: date) -> list[str]:
     service = ReadinessService(
         SqlWellnessRepository(db),
-        daily_context_repository=SqlDailyContextRepository(db),
         daily_checkin_repository=SqlDailyCheckInRepository(db),
         coros_recovery_provider=lambda profile_id, day: recovery_reading(db, profile_id, day),
     )

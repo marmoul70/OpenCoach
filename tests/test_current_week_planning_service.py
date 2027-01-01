@@ -45,7 +45,6 @@ def test_current_week_start_keeps_monday() -> None:
 @dataclass
 class _PreparedContext:
     planning_input: object
-    sport_disciplines: tuple = ()
 
 
 class _ContextBuilder:
@@ -98,7 +97,6 @@ class _GenerationService:
         athlete_profile_id: UUID,
         planning_input: object,
         physiological_reference_date: date,
-        sport_disciplines: tuple,
         reconcile_from_date: date,
         additional_context: tuple[str, ...],
     ) -> object:
@@ -113,7 +111,6 @@ class _GenerationService:
                 "physiological_reference_date": (
                     physiological_reference_date
                 ),
-                "sport_disciplines": sport_disciplines,
                 "reconcile_from_date": (
                     reconcile_from_date
                 ),
@@ -196,7 +193,6 @@ def test_refresh_uses_today_for_context_and_monday_for_trajectory(
             "physiological_reference_date": (
                 reference_date
             ),
-            "sport_disciplines": (),
             "reconcile_from_date": (
                 reference_date
             ),

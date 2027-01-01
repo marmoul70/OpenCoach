@@ -469,7 +469,6 @@ def test_default_composition_factories_resolve_real_profile_owners(
 
     class FakePreparedContext:
         planning_input = object()
-        sport_disciplines = ()
 
     class FakeContextBuilder:
         def build(
@@ -538,7 +537,6 @@ def test_default_composition_factories_resolve_real_profile_owners(
     def fake_get_generate_planned_service(
         *,
         generation_service,
-        physiological_test_service,
         db,
     ):
         assert generation_service is not None
@@ -678,7 +676,6 @@ def test_default_context_factory_failure_isolated_a_b_c(
 
     class FakePreparedContext:
         planning_input = object()
-        sport_disciplines = ()
 
     class FakeContextBuilder:
         def build(

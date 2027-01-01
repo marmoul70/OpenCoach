@@ -83,49 +83,7 @@ def test_builds_seven_day_week() -> None:
     )
 
 
-def test_identifies_preferred_training_days() -> None:
-    week = build_weekly_availability(
-        athlete=create_athlete(),
-        week_start=WEEK_START,
-    )
-
-    dates = tuple(
-        day.date
-        for day in week.preferred_training_days()
-    )
-
-    assert dates == (
-        date(2026, 8, 24),
-        date(2026, 8, 26),
-        date(2026, 8, 28),
-        date(2026, 8, 30),
-    )
-
-
-def test_identifies_alternative_training_days() -> None:
-    week = build_weekly_availability(
-        athlete=create_athlete(),
-        week_start=WEEK_START,
-    )
-
-    dates = tuple(
-        day.date
-        for day in week.alternative_training_days()
-    )
-
-    assert dates == (
-        date(2026, 8, 25),
-        date(2026, 8, 27),
-        date(2026, 8, 29),
-    )
-
-    assert all(
-        day.requires_confirmation
-        for day in week.alternative_training_days()
-    )
-
-
-def test_unavailable_preferred_day_is_removed_from_training_days() -> None:
+def test_unavailable_preferred_day_is_marked_unavailable() -> None:
     athlete = create_athlete()
 
     wednesday = date(
@@ -152,13 +110,6 @@ def test_unavailable_preferred_day_is_removed_from_training_days() -> None:
     assert day is not None
     assert day.preferred is True
     assert day.status == "unavailable"
-
-    training_dates = {
-        item.date
-        for item in week.training_days()
-    }
-
-    assert wednesday not in training_dates
 
 
 def test_available_override_makes_alternative_day_confirmed() -> None:

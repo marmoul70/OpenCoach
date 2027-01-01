@@ -201,10 +201,6 @@ class RaceResponse(BaseModel):
 
     planning_warning: str | None = None
 
-class RaceActivityUpdate(BaseModel):
-    activity_id: UUID | None
-
-
 class RaceActivityCandidateResponse(BaseModel):
     id: UUID
 

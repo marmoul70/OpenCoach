@@ -13,7 +13,7 @@ from opencoach.readiness import ReadinessService
 from opencoach.database.repositories import (
     WellnessRepositoryError,
 )
-from opencoach.models import DailyContext, WellnessDay
+from opencoach.models import WellnessDay
 
 
 class FakeWellnessRepository:
@@ -207,17 +207,7 @@ def test_get_latest_wellness_returns_canonical_opencoach_data() -> None:
 
 
 
-class FakeDailyContextRepository:
-    def __init__(self, context=None):
-        self.context = context
-
-    def get_by_date(self, athlete_profile_id, context_date):
-        if self.context is not None and self.context.date == context_date:
-            return self.context
-        return None
-
-
-def test_get_recovery_assessment_exposes_windows_and_subjective_fatigue() -> None:
+def test_get_recovery_assessment_exposes_windows() -> None:
     target = date.today()
     repository = FakeWellnessRepository(
         WellnessDay(
@@ -232,22 +222,11 @@ def test_get_recovery_assessment_exposes_windows_and_subjective_fatigue() -> Non
             fitness_ctl=40.0,
         )
     )
-    context_repository = FakeDailyContextRepository(
-        DailyContext(
-            date=target,
-            fatigue_subjective=3,
-            pain_level=1,
-            illness_status="none",
-            treatment_impact="none",
-            motivation=4,
-        )
-    )
     client, _ = create_client(repository)
     client.app.dependency_overrides[
         get_readiness_service
     ] = lambda: ReadinessService(
         repository,
-        daily_context_repository=context_repository,
     )
 
     response = client.get("/api/wellness/recovery")
@@ -260,8 +239,6 @@ def test_get_recovery_assessment_exposes_windows_and_subjective_fatigue() -> Non
     assert payload["windows"][0]["metrics"]["hrv"]["current"] == 46.0
     assert payload["windows"][0]["metrics"]["hrv"]["sample_count"] == 1
     assert payload["windows"][0]["metrics"]["stress_avg"]["current"] == 25.0
-    assert payload["subjective"]["fatigue"] == 3
-    assert payload["subjective"]["pain"] == 1
 
 
 def test_get_recovery_assessment_returns_unavailable_when_no_sensor_data() -> None:
@@ -271,7 +248,6 @@ def test_get_recovery_assessment_returns_unavailable_when_no_sensor_data() -> No
         get_readiness_service
     ] = lambda: ReadinessService(
         repository,
-        daily_context_repository=FakeDailyContextRepository(),
     )
 
     response = client.get("/api/wellness/recovery")
@@ -281,7 +257,6 @@ def test_get_recovery_assessment_returns_unavailable_when_no_sensor_data() -> No
     assert payload["data_status"] == "unavailable"
     assert payload["source_date"] is None
     assert payload["windows"][0]["metrics"]["hrv"]["current"] is None
-    assert payload["subjective"] is None
 
 
 def test_recovery_uses_all_wellness_data_already_imported_into_opencoach() -> None:
@@ -298,7 +273,6 @@ def test_recovery_uses_all_wellness_data_already_imported_into_opencoach() -> No
         get_readiness_service
     ] = lambda: ReadinessService(
         repository,
-        daily_context_repository=FakeDailyContextRepository(),
     )
 
     response = client.get("/api/wellness/recovery")

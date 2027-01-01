@@ -12,6 +12,7 @@ from opencoach.coaching.training_cycle import PastWeek
 from opencoach.database.models import Race as RaceModel
 from opencoach.database.models import TrainingSession as TrainingSessionModel
 from opencoach.database.models import WeeklyTrainingPlan as WeeklyTrainingPlanModel
+from opencoach.training.period_reads import over_period
 
 # Six semaines : quatre de charge et jusqu'à deux allégées.
 HISTORY_WEEKS = 6
@@ -46,11 +47,17 @@ class SqlTrainingCycleReader:
                 )
             ).all()
         )
+        stats_service = over_period(
+            self.training_stats_service,
+            athlete_profile_id,
+            first,
+            before_week_start - timedelta(days=1),
+        )
         weeks = []
         for index in range(HISTORY_WEEKS):
             start = first + timedelta(weeks=index)
             end = start + timedelta(days=6)
-            stats = self.training_stats_service.calculate(
+            stats = stats_service.calculate(
                 athlete_profile_id, start, end
             )
             weeks.append(

@@ -146,7 +146,6 @@ def _generate_for_profile(
                 athlete_profile_id=profile_id,
                 planning_input=prepared.planning_input,
                 physiological_reference_date=week_start,
-                sport_disciplines=prepared.sport_disciplines,
                 reconcile_from_date=(
                     reference_date
                     if offset == 0

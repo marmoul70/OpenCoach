@@ -1853,54 +1853,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/coach/constraints": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Current Week Constraints
-         * @description Retourne les contraintes chevauchant la semaine courante.
-         */
-        get: operations["list_current_week_constraints_api_coach_constraints_get"];
-        put?: never;
-        /**
-         * Create Constraint
-         * @description Crée une contrainte et adapte la semaine si nécessaire.
-         */
-        post: operations["create_constraint_api_coach_constraints_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/coach/constraints/{constraint_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /**
-         * Update Constraint
-         * @description Modifie une contrainte et recalcule la semaine.
-         */
-        put: operations["update_constraint_api_coach_constraints__constraint_id__put"];
-        post?: never;
-        /**
-         * Delete Constraint
-         * @description Supprime une contrainte et recalcule si nécessaire.
-         */
-        delete: operations["delete_constraint_api_coach_constraints__constraint_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/coach/drills": {
         parameters: {
             query?: never;
@@ -2087,86 +2039,6 @@ export interface paths {
         get: operations["get_pending_sessions_api_coach_pending_sessions_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/coach/physiological-tests/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Pending Physiological Tests
-         * @description Retourne les tests attendant une décision.
-         */
-        get: operations["list_pending_physiological_tests_api_coach_physiological_tests_pending_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/coach/physiological-tests/protocols/{protocol}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Physiological Test Protocol
-         * @description Retourne les consignes détaillées d'un test physiologique.
-         */
-        get: operations["get_physiological_test_protocol_api_coach_physiological_tests_protocols__protocol__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/coach/physiological-tests/{proposal_id}/accept": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Accept Physiological Test
-         * @description Accepte un test et l'applique à la séance ciblée.
-         */
-        post: operations["accept_physiological_test_api_coach_physiological_tests__proposal_id__accept_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/coach/physiological-tests/{proposal_id}/decline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Decline Physiological Test
-         * @description Refuse un test et conserve la séance qualitative.
-         */
-        post: operations["decline_physiological_test_api_coach_physiological_tests__proposal_id__decline_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2468,23 +2340,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/coach/strength/options": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Options */
-        get: operations["get_options_api_coach_strength_options_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/coach/strength/overview": {
         parameters: {
             query?: never;
@@ -2624,26 +2479,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/coach/weeks/{week_start}/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generate Training Week
-         * @description Génère et persiste une semaine complète d'entraînement.
-         */
-        post: operations["generate_training_week_api_coach_weeks__week_start__generate_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/coach/weeks/{week_start}/outlook": {
         parameters: {
             query?: never;
@@ -2699,24 +2534,6 @@ export interface paths {
          * @description Refait la semaine selon le temps disponible, ou en entier.
          */
         post: operations["decide_weekly_volume_api_coach_weeks__week_start__volume_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/daily-context/today": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Today Daily Context */
-        get: operations["get_today_daily_context_api_daily_context_today_get"];
-        /** Update Today Daily Context */
-        put: operations["update_today_daily_context_api_daily_context_today_put"];
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3450,23 +3267,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/notifications/unread-count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Unread Count */
-        get: operations["unread_count_api_notifications_unread_count_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/notifications/{notification_id}": {
         parameters: {
             query?: never;
@@ -3554,23 +3354,6 @@ export interface paths {
         put?: never;
         /** Create Product */
         post: operations["create_product_api_nutrition_products_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/nutrition/products/kinds": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Product Kinds */
-        get: operations["get_product_kinds_api_nutrition_products_kinds_get"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3806,23 +3589,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/profile/reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reset Profile */
-        post: operations["reset_profile_api_profile_reset_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/profile/strength-equipment": {
         parameters: {
             query?: never;
@@ -3855,23 +3621,6 @@ export interface paths {
         get: operations["get_threshold_suggestion_api_profile_threshold_suggestion_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/push/badge/reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reset Push Badge */
-        post: operations["reset_push_badge_api_push_badge_reset_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4071,26 +3820,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/races/{race_id}/activity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Update Race Activity
-         * @description Associe ou désassocie une activité à une course.
-         */
-        patch: operations["update_race_activity_api_races__race_id__activity_patch"];
         trace?: never;
     };
     "/api/races/{race_id}/candidate-activities": {
@@ -5914,73 +5643,6 @@ export interface components {
             /** Weight Kg */
             weight_kg?: number | null;
         };
-        /**
-         * AthleteConstraintPayload
-         * @description Données modifiables d'une contrainte temporaire.
-         */
-        AthleteConstraintPayload: {
-            /** Availability */
-            availability: string;
-            /** Constraint Type */
-            constraint_type: string;
-            /**
-             * Cross Training Allowed
-             * @default true
-             */
-            cross_training_allowed: boolean;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /** Max Duration Minutes */
-            max_duration_minutes?: number | null;
-            /** Notes */
-            notes?: string | null;
-            /**
-             * Running Allowed
-             * @default true
-             */
-            running_allowed: boolean;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-        };
-        /**
-         * AthleteConstraintResponse
-         * @description Représentation HTTP d'une contrainte.
-         */
-        AthleteConstraintResponse: {
-            /** Availability */
-            availability: string;
-            /** Constraint Type */
-            constraint_type: string;
-            /** Cross Training Allowed */
-            cross_training_allowed: boolean;
-            /**
-             * End Date
-             * Format: date
-             */
-            end_date: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Max Duration Minutes */
-            max_duration_minutes: number | null;
-            /** Notes */
-            notes: string | null;
-            /** Running Allowed */
-            running_allowed: boolean;
-            /**
-             * Start Date
-             * Format: date
-             */
-            start_date: string;
-        };
         /** AthleteEquipment */
         AthleteEquipment: {
             /** Bikes */
@@ -7064,44 +6726,6 @@ export interface components {
              */
             planned_sessions: components["schemas"]["PlannedSessionResponse"][];
         };
-        /**
-         * DailyContextResponse
-         * @description Contexte subjectif quotidien retourné par l'API.
-         */
-        DailyContextResponse: {
-            /** Date */
-            date: string;
-            /** Fatigue Subjective */
-            fatigue_subjective: number;
-            /** Illness Status */
-            illness_status: string;
-            /** Motivation */
-            motivation: number;
-            /** Notes */
-            notes: string | null;
-            /** Pain Level */
-            pain_level: number;
-            /** Treatment Impact */
-            treatment_impact: string;
-        };
-        /**
-         * DailyContextUpdate
-         * @description Données subjectives saisies par l'athlète.
-         */
-        DailyContextUpdate: {
-            /** Fatigue Subjective */
-            fatigue_subjective: number;
-            /** Illness Status */
-            illness_status: string;
-            /** Motivation */
-            motivation: number;
-            /** Notes */
-            notes?: string | null;
-            /** Pain Level */
-            pain_level: number;
-            /** Treatment Impact */
-            treatment_impact: string;
-        };
         /** DailyReadinessResponse */
         DailyReadinessResponse: {
             /** Critical Count */
@@ -7554,74 +7178,6 @@ export interface components {
             seed: number;
             /** Zones */
             zones?: string[];
-        };
-        /**
-         * GenerateTrainingWeekRequest
-         * @description Options de génération d'une semaine.
-         */
-        GenerateTrainingWeekRequest: {
-            /** Additional Context */
-            additional_context?: string[];
-            /** Trajectory Start Date */
-            trajectory_start_date?: string | null;
-        };
-        /**
-         * GenerateTrainingWeekResponse
-         * @description Réponse du pipeline hebdomadaire complet.
-         */
-        GenerateTrainingWeekResponse: {
-            /** Phase */
-            phase: string;
-            /** Session Count */
-            session_count: number;
-            /** Sessions */
-            sessions: components["schemas"]["GeneratedTrainingSessionResponse"][];
-            /** Target Load */
-            target_load: number | null;
-            /**
-             * Week End
-             * Format: date
-             */
-            week_end: string;
-            /**
-             * Week Start
-             * Format: date
-             */
-            week_start: string;
-        };
-        /**
-         * GeneratedTrainingSessionResponse
-         * @description Résumé d'une séance persistée.
-         */
-        GeneratedTrainingSessionResponse: {
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /** Description */
-            description: string;
-            /** Duration Minutes */
-            duration_minutes: number;
-            /** Heart Rate Zone */
-            heart_rate_zone: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Intensity */
-            intensity: string;
-            /** Planning Key */
-            planning_key: string | null;
-            /** Sport Type */
-            sport_type: string;
-            /** Status */
-            status: string;
-            /** Title */
-            title: string;
-            /** Type */
-            type: string;
         };
         /** GoalInput */
         GoalInput: {
@@ -8347,161 +7903,6 @@ export interface components {
             /** Type */
             type: string;
         };
-        /**
-         * PhysiologicalMetric
-         * @description Métriques pouvant être produites par un test.
-         * @enum {string}
-         */
-        PhysiologicalMetric: "vma" | "max_heart_rate" | "threshold_pace" | "threshold_heart_rate" | "critical_speed" | "d_prime" | "uphill_vam" | "uphill_sustained_vam" | "trail_durability";
-        /**
-         * PhysiologicalTestApplicationStatus
-         * @description Résultat de l'application au planning.
-         * @enum {string}
-         */
-        PhysiologicalTestApplicationStatus: "awaiting_athlete" | "declined" | "applied" | "already_applied";
-        /**
-         * PhysiologicalTestDecision
-         * @description Décision de l'athlète concernant le test.
-         * @enum {string}
-         */
-        PhysiologicalTestDecision: "pending" | "accepted" | "declined";
-        /**
-         * PhysiologicalTestDecisionResponse
-         * @description Résultat d'une décision de l'athlète.
-         */
-        PhysiologicalTestDecisionResponse: {
-            application_status: components["schemas"]["PhysiologicalTestApplicationStatus"];
-            /** Changed */
-            changed: boolean;
-            /** Message */
-            message: string;
-            proposal: components["schemas"]["PhysiologicalTestProposalResponse"];
-            session: components["schemas"]["PhysiologicalTestSessionResponse"] | null;
-        };
-        /**
-         * PhysiologicalTestProposalResponse
-         * @description Proposition de test exposée à l'athlète.
-         */
-        PhysiologicalTestProposalResponse: {
-            decision: components["schemas"]["PhysiologicalTestDecision"];
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Proposed Date
-             * Format: date
-             */
-            proposed_date: string;
-            protocol: components["schemas"]["PhysiologicalTestType"];
-            /** Reason */
-            reason: string;
-            /** Recommendation */
-            recommendation: string;
-            replacement_stimulus: components["schemas"]["PhysiologicalTestReplacementStimulus"];
-            /** Target Metrics */
-            target_metrics: components["schemas"]["PhysiologicalMetric"][];
-            /** Target Session Id */
-            target_session_id: string | null;
-        };
-        /** PhysiologicalTestProtocolDetailsResponse */
-        PhysiologicalTestProtocolDetailsResponse: {
-            /** Analysis Notes */
-            analysis_notes: string[];
-            /** Cooldown */
-            cooldown: components["schemas"]["PhysiologicalTestStepResponse"][];
-            /** Execution Advice */
-            execution_advice: string[];
-            /** Invalidation Reasons */
-            invalidation_reasons: string[];
-            /** Preparation */
-            preparation: string[];
-            /** Protocol */
-            protocol: string;
-            /** Required Activity Data */
-            required_activity_data: string[];
-            /** Short Description */
-            short_description: string;
-            /** Target Metrics */
-            target_metrics: string[];
-            /** Terrain Recommendation */
-            terrain_recommendation: string;
-            /** Test Steps */
-            test_steps: components["schemas"]["PhysiologicalTestStepResponse"][];
-            /** Title */
-            title: string;
-            /** Total Duration Minutes */
-            total_duration_minutes: number;
-            /** Useful Activity Data */
-            useful_activity_data: string[];
-            /** Warmup */
-            warmup: components["schemas"]["PhysiologicalTestStepResponse"][];
-        };
-        /**
-         * PhysiologicalTestReplacementStimulus
-         * @description Stimulus utilisé si l'athlète refuse le test.
-         *
-         *     Le remplacement conserve une séance de qualité sans
-         *     obliger l'athlète à effectuer une évaluation maximale.
-         * @enum {string}
-         */
-        PhysiologicalTestReplacementStimulus: "aerobic_power" | "threshold" | "uphill_intensity" | "long_trail_quality";
-        /**
-         * PhysiologicalTestSessionResponse
-         * @description Séance résultant de l'application du test.
-         */
-        PhysiologicalTestSessionResponse: {
-            /** Activity Id */
-            activity_id: string | null;
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /** Description */
-            description: string;
-            /** Distance Km */
-            distance_km: number | null;
-            /** Duration Minutes */
-            duration_minutes: number;
-            /** Elevation Gain M */
-            elevation_gain_m: number | null;
-            /** Heart Rate Zone */
-            heart_rate_zone: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Intensity */
-            intensity: string;
-            /** Planning Key */
-            planning_key: string | null;
-            /** Sport Type */
-            sport_type: string;
-            /** Status */
-            status: string;
-            /** Title */
-            title: string;
-            /** Type */
-            type: string;
-        };
-        /** PhysiologicalTestStepResponse */
-        PhysiologicalTestStepResponse: {
-            /** Description */
-            description: string;
-            /** Duration Minutes */
-            duration_minutes: number | null;
-            /** Title */
-            title: string;
-        };
-        /**
-         * PhysiologicalTestType
-         * @description Protocoles reconnus par OpenCoach.
-         * @enum {string}
-         */
-        PhysiologicalTestType: "half_cooper" | "cooper_12_min" | "vameval" | "threshold_20_min" | "threshold_30_min" | "critical_speed_multi_effort" | "uphill_6_min" | "uphill_20_min" | "incrementrail" | "trail_durability";
         /** PlaceResponse */
         PlaceResponse: {
             /** Label */
@@ -8749,11 +8150,6 @@ export interface components {
             /** Url */
             url: string | null;
         };
-        /** PushBadgeReset */
-        PushBadgeReset: {
-            /** Endpoint */
-            endpoint: string;
-        };
         /** PushEndpointInput */
         PushEndpointInput: {
             /** Endpoint */
@@ -8817,11 +8213,6 @@ export interface components {
             start_at_local: string | null;
             /** Training Load */
             training_load: number | null;
-        };
-        /** RaceActivityUpdate */
-        RaceActivityUpdate: {
-            /** Activity Id */
-            activity_id: string | null;
         };
         /** RaceActualResultResponse */
         RaceActualResultResponse: {
@@ -14556,123 +13947,6 @@ export interface operations {
             };
         };
     };
-    list_current_week_constraints_api_coach_constraints_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AthleteConstraintResponse"][];
-                };
-            };
-        };
-    };
-    create_constraint_api_coach_constraints_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AthleteConstraintPayload"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AthleteConstraintResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_constraint_api_coach_constraints__constraint_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                constraint_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AthleteConstraintPayload"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AthleteConstraintResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_constraint_api_coach_constraints__constraint_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                constraint_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_drills_api_coach_drills_get: {
         parameters: {
             query?: never;
@@ -14955,119 +14229,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PendingSessionResponse"][];
-                };
-            };
-        };
-    };
-    list_pending_physiological_tests_api_coach_physiological_tests_pending_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PhysiologicalTestProposalResponse"][];
-                };
-            };
-        };
-    };
-    get_physiological_test_protocol_api_coach_physiological_tests_protocols__protocol__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                protocol: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PhysiologicalTestProtocolDetailsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    accept_physiological_test_api_coach_physiological_tests__proposal_id__accept_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                proposal_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PhysiologicalTestDecisionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    decline_physiological_test_api_coach_physiological_tests__proposal_id__decline_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                proposal_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PhysiologicalTestDecisionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -15630,28 +14791,6 @@ export interface operations {
             };
         };
     };
-    get_options_api_coach_strength_options_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
     get_overview_api_coach_strength_overview_get: {
         parameters: {
             query?: never;
@@ -15822,41 +14961,6 @@ export interface operations {
             };
         };
     };
-    generate_training_week_api_coach_weeks__week_start__generate_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                week_start: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GenerateTrainingWeekRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GenerateTrainingWeekResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     get_week_outlook_api_coach_weeks__week_start__outlook_get: {
         parameters: {
             query?: never;
@@ -15972,59 +15076,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeeklyVolumeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_today_daily_context_api_daily_context_today_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DailyContextResponse"];
-                };
-            };
-        };
-    };
-    update_today_daily_context_api_daily_context_today_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DailyContextUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DailyContextResponse"];
                 };
             };
             /** @description Validation Error */
@@ -17438,28 +16489,6 @@ export interface operations {
             };
         };
     };
-    unread_count_api_notifications_unread_count_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: number;
-                    };
-                };
-            };
-        };
-    };
     delete_notification_api_notifications__notification_id__delete: {
         parameters: {
             query?: never;
@@ -17676,28 +16705,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_product_kinds_api_nutrition_products_kinds_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: string;
-                    }[];
                 };
             };
         };
@@ -18232,26 +17239,6 @@ export interface operations {
             };
         };
     };
-    reset_profile_api_profile_reset_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AthleteProfile"];
-                };
-            };
-        };
-    };
     get_strength_equipment_api_profile_strength_equipment_get: {
         parameters: {
             query?: never;
@@ -18321,41 +17308,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ThresholdSuggestionResponse"] | null;
-                };
-            };
-        };
-    };
-    reset_push_badge_api_push_badge_reset_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PushBadgeReset"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: number;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -18794,41 +17746,6 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_race_activity_api_races__race_id__activity_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                race_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RaceActivityUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RaceResponse"];
                 };
             };
             /** @description Validation Error */

@@ -117,7 +117,7 @@ def test_admin_deletes_account_and_all_its_data():
         db.flush()
         db.add(ActivityEquipmentAssignment(athlete_profile_id=profile.id, activity_id=activity.id, shoe_id=shoe.id,
                                            distance_km=10, assignment_source="manual"))
-        db.add(Race(athlete_profile_id=profile.id, date=date(2027, 2, 6), name="Trail", location="Volvic",
+        db.add(Race(athlete_profile_id=profile.id, date=date(2027, 2, 6), name="Trail", location="Montclair",
                     race_type="trail", priority="primary", distance_km=20, status="planned", activity_id=activity.id))
         db.add(IntegrationConnection(id=uuid4(), athlete_profile_id=profile.id, provider="coros", enabled=True, config={}))
         db.add(Notification(user_id=user.id, title="Coucou", body="", category="training"))

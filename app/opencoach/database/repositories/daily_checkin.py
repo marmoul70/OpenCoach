@@ -33,3 +33,12 @@ class DailyCheckInRepository(ABC):
         checkin_date: date,
     ) -> AthleteDailyCheckIn | None:
         raise NotImplementedError
+
+    @abstractmethod
+    def list_between(
+        self,
+        athlete_profile_id: UUID,
+        start_date: date,
+        end_date: date,
+    ) -> dict[date, AthleteDailyCheckIn]:
+        """Ressentis de la période, par jour."""

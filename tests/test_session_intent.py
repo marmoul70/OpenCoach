@@ -106,14 +106,6 @@ def test_session_can_cover_multiple_stimuli() -> None:
         TrainingStimulus.DOWNHILL_SPECIFICITY,
     )
 
-    assert result.covers(
-        TrainingStimulus.UPHILL_STRENGTH
-    )
-
-    assert result.covers(
-        TrainingStimulus.DOWNHILL_SPECIFICITY
-    )
-
 
 def test_key_requirement_makes_intent_key() -> None:
     primary = create_requirement(

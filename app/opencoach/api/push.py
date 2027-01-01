@@ -154,46 +154,6 @@ def get_public_key() -> dict[str, str]:
     }
 
 
-class PushBadgeReset(
-    BaseModel
-):
-    model_config = ConfigDict(
-        extra="forbid",
-    )
-
-    endpoint: str = Field(
-        min_length=1,
-    )
-
-
-@router.post(
-    "/badge/reset",
-)
-def reset_push_badge(
-    payload: PushBadgeReset,
-    user_id: UUID = Depends(
-        get_current_user_id,
-    ),
-    session: Session = Depends(
-        get_db
-    ),
-) -> dict[str, int]:
-    repository = (
-        SqlPushSubscriptionRepository(
-            session
-        )
-    )
-
-    repository.reset_badge_for_user(
-        payload.endpoint,
-        user_id,
-    )
-
-    return {
-        "badge": 0,
-    }
-
-
 class PushEndpointInput(BaseModel):
     model_config = ConfigDict(
         extra="forbid",

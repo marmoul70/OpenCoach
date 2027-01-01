@@ -34,14 +34,6 @@ _WALL_ALLOWANCE = 0.06
 # Deux montées identiques : départs et arrivées à moins de cette distance.
 _SAME_PLACE_M = 60.0
 
-# Zones prédéfinies : (clé, libellé, pente mini %, pente maxi %, usage).
-GRADE_ZONES: tuple[tuple[str, str, int, int, str], ...] = (
-    ("gentle", "Douce", 3, 6, "Seuil en montée, allure trail"),
-    ("hill", "Côte", 6, 10, "Fractionné en côte classique"),
-    ("steep", "Raide", 10, 15, "Force, côtes courtes"),
-    ("very_steep", "Très raide", 15, 35, "Marche rapide, bâtons"),
-)
-
 # Séances qui se font sur une pente, et ce qu'elles cherchent.
 UPHILL_TYPES = frozenset({"uphill_threshold", "uphill_strength", "uphill_strength_endurance"})
 DOWNHILL_TYPES = frozenset({"downhill_specificity"})
@@ -97,13 +89,6 @@ class LengthEstimate:
     return_seconds: int
     recovery_seconds: float | None
     note: str
-
-
-def zone_band(key: str) -> tuple[int, int] | None:
-    for zone_key, _label, low, high, _use in GRADE_ZONES:
-        if zone_key == key:
-            return low, high
-    return None
 
 
 def session_band(session_type: str, description: str | None) -> tuple[int, int]:

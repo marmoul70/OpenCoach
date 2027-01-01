@@ -204,31 +204,3 @@ class TrainingKnowledgeBase:
                 )
             )
         )
-
-    def items_for_topic(
-        self,
-        topic: KnowledgeTopic,
-        *,
-        on_date: date,
-    ) -> tuple[TrainingKnowledgeItem, ...]:
-        return tuple(
-            item
-            for item in self.active_items(
-                on_date=on_date
-            )
-            if item.topic == topic
-        )
-
-    def items_for_applicability(
-        self,
-        applicability: KnowledgeApplicability,
-        *,
-        on_date: date,
-    ) -> tuple[TrainingKnowledgeItem, ...]:
-        return tuple(
-            item
-            for item in self.active_items(
-                on_date=on_date
-            )
-            if applicability in item.applicability
-        )

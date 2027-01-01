@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 from math import isfinite
 from statistics import fmean, median
 
-from opencoach.models import DailyContext, WellnessDay
+from opencoach.models import WellnessDay
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,18 +58,6 @@ class RecoveryTimeSeriesMetric:
 
 
 @dataclass(frozen=True, slots=True)
-class SubjectiveRecovery:
-    """Ressenti saisi par l'athlète, non inféré des capteurs."""
-
-    date: date
-    fatigue: int
-    pain: int
-    illness_status: str
-    treatment_impact: str
-    motivation: int
-
-
-@dataclass(frozen=True, slots=True)
 class RecoveryAssessment:
     """Synthèse descriptive destinée au tableau de bord et au coach."""
 
@@ -79,7 +67,6 @@ class RecoveryAssessment:
     data_age_days: int | None
     data_status: str
     windows: tuple[RecoveryWindow, ...]
-    subjective: SubjectiveRecovery | None
     time_series: tuple[RecoveryTimeSeriesMetric, ...] = ()
 
 
@@ -110,7 +97,6 @@ def build_recovery_assessment(
     wellness_days: list[WellnessDay],
     target_date: date,
     provider: str,
-    subjective_context: DailyContext | None = None,
     time_series_snapshots: list[dict] | None = None,
     windows: tuple[int, ...] = (7, 14, 30),
 ) -> RecoveryAssessment:
@@ -163,17 +149,6 @@ def build_recovery_assessment(
             )
         )
 
-    subjective = None
-    if subjective_context is not None and subjective_context.date == target_date:
-        subjective = SubjectiveRecovery(
-            date=subjective_context.date,
-            fatigue=subjective_context.fatigue_subjective,
-            pain=subjective_context.pain_level,
-            illness_status=subjective_context.illness_status,
-            treatment_impact=subjective_context.treatment_impact,
-            motivation=subjective_context.motivation,
-        )
-
     return RecoveryAssessment(
         date=target_date,
         provider=provider,
@@ -181,7 +156,6 @@ def build_recovery_assessment(
         data_age_days=age,
         data_status=status,
         windows=tuple(summaries),
-        subjective=subjective,
         time_series=aggregate_coros_time_series(
             time_series_snapshots or [],
             start_date=target_date - timedelta(days=29),
@@ -355,18 +329,4 @@ def recovery_assessment_to_dict(
             }
             for item in assessment.time_series
         ],
-        "subjective": (
-            {
-                "date": assessment.subjective.date.isoformat(),
-                "fatigue": assessment.subjective.fatigue,
-                "pain": assessment.subjective.pain,
-                "illness_status": assessment.subjective.illness_status,
-                "treatment_impact": assessment.subjective.treatment_impact,
-                "motivation": assessment.subjective.motivation,
-            }
-            if assessment.subjective is not None
-            else None
-        ),
     }
-
-

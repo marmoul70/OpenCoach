@@ -26,16 +26,6 @@ PHYSIOLOGICAL_CONSTRAINT_TYPES = frozenset(
     }
 )
 
-LOGISTICAL_CONSTRAINT_TYPES = frozenset(
-    {
-        "work",
-        "travel",
-        "family",
-        "personal",
-        "other",
-    }
-)
-
 
 @dataclass(frozen=True, slots=True)
 class ConstraintRecoveryImpact:

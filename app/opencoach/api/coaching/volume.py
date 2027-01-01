@@ -247,7 +247,6 @@ def decide_weekly_volume(
             athlete_profile_id=athlete_profile_id,
             planning_input=prepared.planning_input,
             physiological_reference_date=planning_date,
-            sport_disciplines=prepared.sport_disciplines,
             reconcile_from_date=planning_date,
             additional_context=(
                 "Semaine réduite à la demande de l'athlète."

@@ -176,11 +176,6 @@ def load_nutrition_products(db: Session, athlete_profile_id: UUID) -> tuple[Nutr
     )
 
 
-@router.get("/api/nutrition/products/kinds")
-def get_product_kinds() -> list[dict[str, str]]:
-    return [{"key": key, "label": label} for key, label in PRODUCT_KINDS.items()]
-
-
 @router.get("/api/nutrition/products", response_model=list[ProductResponse])
 def list_products(
     athlete_profile_id: UUID = Depends(get_current_athlete_profile_id),

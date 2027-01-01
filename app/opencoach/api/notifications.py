@@ -136,16 +136,6 @@ def put_notification_preferences(
     return get_notification_preferences(user_id=user_id, session=session)
 
 
-@router.get("/unread-count")
-def unread_count(
-    user_id: UUID = Depends(get_current_user_id),
-    session: Session = Depends(get_db),
-) -> dict[str, int]:
-    return {
-        "unread_count": SqlNotificationRepository(session).unread_count(user_id)
-    }
-
-
 @router.post("/read-all")
 def mark_all_read(
     user_id: UUID = Depends(get_current_user_id),

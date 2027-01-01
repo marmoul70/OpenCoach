@@ -8,7 +8,6 @@ from opencoach.authentication.dependencies import (
     get_current_athlete_profile_id,
 )
 from opencoach.database.repositories import (
-    DailyContextRepositoryError,
     SqlWellnessRepository,
     WellnessRepositoryError,
 )
@@ -190,7 +189,7 @@ def get_recovery_assessment(
             athlete_profile_id,
             target_date,
         )
-    except (WellnessRepositoryError, DailyContextRepositoryError) as exc:
+    except WellnessRepositoryError as exc:
         raise HTTPException(
             status_code=503,
             detail="Impossible de charger la synthèse de récupération.",

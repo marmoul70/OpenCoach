@@ -74,6 +74,12 @@ class FakeDailyCheckInRepository:
 
         return self.checkin
 
+    def list_between(self, athlete_profile_id, start_date, end_date):
+        del athlete_profile_id
+        if self.checkin is None or not start_date <= self.checkin.date <= end_date:
+            return {}
+        return {self.checkin.date: self.checkin}
+
 
 class FakeDailyAdaptationRepository:
     def __init__(self) -> None:

@@ -19,10 +19,8 @@ from opencoach.database.session import get_db
 from opencoach.models.training_session import TrainingSession
 from opencoach.planning.sessions.exercises.catalog import CATALOG
 from opencoach.planning.sessions.exercises.generator import (
-    GOALS,
     MAX_MINUTES,
     MIN_MINUTES,
-    ZONES,
     GenerationRequest,
     alternatives,
     generate_session,
@@ -111,11 +109,6 @@ def _exercise_payload(exercise: StrengthExercise) -> dict:
         "avoid": guide.avoid if guide else None,
         "breath": strength_breath(exercise.name),
     }
-
-
-@router.get("/options")
-def get_options() -> dict:
-    return {"zones": ZONES, "goals": GOALS, "min_minutes": MIN_MINUTES, "max_minutes": MAX_MINUTES}
 
 
 @router.post("/generate")

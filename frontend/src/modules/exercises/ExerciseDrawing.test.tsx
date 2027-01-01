@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { DRAWN_EXERCISES, drawingFor } from './drawings'
 import { ExerciseDrawing } from './ExerciseDrawing'
-import { blend, figureShapes, motionAt } from './figure'
+import { blend, figureShapes, motionAt, topOf } from './figure'
 
 describe('Dessins des exercices', () => {
   afterEach(cleanup)
@@ -12,7 +12,7 @@ describe('Dessins des exercices', () => {
     const outside: string[] = []
     for (const name of DRAWN_EXERCISES) {
       const drawing = drawingFor(name)!
-      const top = drawing.tall ? -44 : -14
+      const top = topOf(drawing)
       for (let time = 0; time < 7; time += 0.25) {
         const shapes = figureShapes(drawing, drawing.poses.length > 1 ? motionAt(drawing.poses, time, drawing).pose : drawing.poses[0])
         // L'ombre (ellipse) est bornée au cadre par le dessin lui-même ; d'une courbe, seul le point d'arrivée compte.
@@ -39,6 +39,18 @@ describe('Dessins des exercices', () => {
     expect(Math.hypot(half.a[0], half.a[1])).toBeGreaterThan(35)
     const step = blend(standing, { ...standing, n: [standing.n[0] + 40, standing.n[1], standing.n[2]] }, 0.5)
     expect(step.n[1]).toBeLessThan(standing.n[1] - 8)
+  })
+
+  it('enchaîne un saut sans s’arrêter en l’air, et laisse le temps de tenir une position', () => {
+    const still = (name: string) => {
+      const drawing = drawingFor(name)!
+      let count = 0
+      for (let time = 0; time < 4; time += 0.02) if (!motionAt(drawing.poses, time, drawing).moving) count += 1
+      return count / 200
+    }
+    expect(still('Squats sautés')).toBeLessThan(0.3)
+    expect(still('Montées de genoux')).toBeLessThan(0.2)
+    expect(still('Squat au poids du corps')).toBeGreaterThan(0.25)
   })
 
   it('reconnaît le libellé complet de la bibliothèque', () => {

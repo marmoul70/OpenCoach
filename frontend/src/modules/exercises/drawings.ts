@@ -43,6 +43,9 @@ const CALF: Zone[] = [['shin', 0.12, 0.6, -2]]
 const HAMSTRINGS: Zone[] = [['thigh', 0.2, 0.85, -4]]
 const BELLY: Zone[] = [['torso', 0.25, 0.7, 0, 5]]
 const SHOULDERS: Zone[] = [['upper', 0, 0.3, 0, 0, 10]]
+/** De face, les deux côtés travaillent. */
+const SHOULDERS_FRONT: Zone[] = [...SHOULDERS, ['farUpper', 0, 0.3, 0, 0, 10]]
+const CALF_FRONT: Zone[] = [['shin', 0.12, 0.6], ['farShin', 0.12, 0.6]]
 const BICEPS: Zone[] = [['upper', 0.35, 0.8, 0, 0, 6]]
 const CHEST: Zone[] = [['torso', 0.7, 0.9, 1, 5, 8]]
 const BACK: Zone[] = [['torso', 0.5, 0.9, -4, -4]]
@@ -58,11 +61,11 @@ const squat: Drawing = {
   poses: [{ ...STAND }, SQUAT],
 }
 const thruster = (load: Drawing['load']): Drawing => ({
-  rel: true, tall: true, load, hot: [...QUADS, ...SHOULDERS], arrows: [[134, 16, 134, -12]],
+  rel: true, load, hot: [...QUADS, ...SHOULDERS], arrows: [[134, 16, 134, -12]],
   poses: [{ ...SQUAT, t: 26, hd: 10, ...HOLD_CHEST }, { ...STAND, ...HOLD_CHEST }, { ...STAND, ...OVERHEAD }],
 })
 const press: Drawing = {
-  rel: true, tall: true, load: 'dumbbells', hot: SHOULDERS, arrows: [[134, 16, 134, -12]],
+  rel: true, load: 'dumbbells', hot: SHOULDERS, arrows: [[134, 16, 134, -12]],
   poses: [{ ...STAND, a: [13, 2], b: [15, 2] }, { ...STAND, ...OVERHEAD }],
 }
 const lunge: Drawing = {
@@ -77,7 +80,7 @@ const walkingLunge: Drawing = {
   ],
 }
 const stepUp: Drawing = {
-  rel: true, tall: true, hot: QUADS, boxes: [[106, 119, 58, 22]], arrows: [[60, 70, 60, 42]],
+  rel: true, hot: QUADS, boxes: [[106, 119, 58, 22]], arrows: [[60, 70, 60, 42]],
   poses: [
     { ...STAND, h: [93, 70], t: 14, hd: 8, n: [120, 113, 0], f: [84, 132, 0], ...DOWN_SIDES },
     { ...STAND, h: [121, 45.6], n: [121, 113, 0], f: [127, 113, 0], ...DOWN_SIDES },
@@ -86,7 +89,7 @@ const stepUp: Drawing = {
 const CALF_DOWN: Pose = { ...STAND, h: [87, 57], n: [87, 124, -22], f: [91, 124, -22], a: [1, 41], b: [32, 22] }
 const CALF_UP: Pose = { ...STAND, h: [92, 43.5], n: [92, 111, 48], f: [96, 111, 48], a: [1, 41], b: [27, 28] }
 const calfRaise: Drawing = {
-  rel: true, tall: true, hot: CALF, boxes: [[93, 124, 38, 17], [124, 20, 5, 104]], arrows: [[62, 112, 62, 88]],
+  rel: true, hot: CALF, boxes: [[93, 124, 38, 17], [124, 20, 5, 104]], arrows: [[62, 112, 62, 88]],
   poses: [CALF_DOWN, CALF_UP],
 }
 const HINGE: Pose = { ...STAND, h: [72, 69], t: 76, hd: 66, a: [-9, 40], b: [-6, 40] }
@@ -155,7 +158,7 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [{ ...FRONT, a: [85, 66], b: [138, 7] }],
   },
   "Côté du buste, debout": {
-    view: 'front', tall: true, hot: [['torso', 0.1, 0.85, -10, -2]], arrows: [[152, 10, 168, 24]], elbows: [-1, -1],
+    view: 'front', hot: [['torso', 0.1, 0.85, -10, -2]], arrows: [[152, 10, 168, 24]], elbows: [-1, -1],
     poses: [{ ...FRONT, t: 20, hd: 26, n: [93, 132, 120], f: [117, 132, 60], a: [134, -8], b: [114, 66] }],
   },
   "Jambes contre le mur": {
@@ -178,25 +181,25 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Squats sautés": {
-    rel: true, tall: true, hot: QUADS, arrows: [[44, 60, 44, 30]],
+    rel: true, hot: QUADS, arrows: [[44, 60, 44, 30]],
     poses: [{ ...SQUAT, a: [-14, 36], b: [-11, 37] }, { ...STAND, h: [95, 46], n: [95, 114, 40], f: [101, 114, 40], a: [8, -38], b: [12, -38] }],
   },
   "Squat jacks": {
-    view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[30, 100, 30, 76]],
+    quick: 5, view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[30, 100, 30, 76]],
     poses: [
       { ...FRONT, h: [105, 66], n: [99, 132, 120], f: [111, 132, 60], a: [-6, 40], b: [6, 40] },
       { ...FRONT, h: [105, 94], t: 0, hd: 0, n: [74, 132, 150], f: [136, 132, 30], a: [12, 20], b: [-12, 20] },
     ],
   },
   "Jumping jacks": {
-    view: 'front', rel: true, tall: true, hot: [...CALF, ...SHOULDERS], arrows: [[30, 40, 30, 6]],
+    quick: 5, view: 'front', rel: true, hot: [...CALF_FRONT, ...SHOULDERS_FRONT], arrows: [[30, 40, 30, 6]],
     poses: [
       { ...FRONT, h: [105, 64.5], n: [99, 132, 120], f: [111, 132, 60], a: [-6, 40], b: [6, 40] },
       { ...FRONT, h: [105, 70], n: [80, 132, 150], f: [130, 132, 30], a: [-18, -37], b: [18, -37] },
     ],
   },
   "Patineur": {
-    view: 'front', rel: true, tall: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[66, -30, 144, -30]],
+    view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[66, -30, 144, -30]],
     poses: [
       { ...FRONT, h: [82, 78], t: -8, hd: -4, n: [84, 132, 100], f: [60, 118, 80], a: [-30, 26], b: [26, 24] },
       { ...FRONT, h: [105, 56], n: [99, 120, 100], f: [111, 120, 80], a: [-30, 20], b: [30, 20] },
@@ -204,7 +207,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Pogo jumps": {
-    rel: true, tall: true, hot: CALF, arrows: [[146, 110, 146, 88]],
+    rel: true, hot: CALF, arrows: [[146, 110, 146, 88]],
     poses: [
       { ...STAND, h: [95, 62], n: [95, 130, -20], f: [101, 130, -20], a: [10, 38], b: [13, 37] },
       { ...STAND, h: [95, 52], n: [95, 120, -25], f: [101, 120, -25], a: [10, 38], b: [13, 37] },
@@ -243,13 +246,13 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Fentes sautées": {
-    rel: true, tall: true, hot: QUADS, arrows: [[146, 66, 146, 36]],
+    rel: true, hot: QUADS, arrows: [[146, 66, 146, 36]],
     poses: [{ ...LUNGE, ...DOWN_SIDES }, { ...LUNGE, h: [90, 52], n: [106, 112, 30], f: [74, 112, 60], a: [20, 30], b: [-16, 32] }],
   },
   "Montées sur banc (step-up)": stepUp,
   "Step-up chargé": { ...stepUp, load: 'dumbbells' },
   "Descente de marche excentrique (step-down)": {
-    rel: true, tall: true, hot: QUADS, boxes: [[62, 119, 52, 22]], arrows: [[152, 92, 152, 118]],
+    rel: true, hot: QUADS, boxes: [[62, 119, 52, 22]], arrows: [[152, 92, 152, 118]],
     poses: [
       { ...STAND, h: [96, 45.6], n: [96, 113, 0], f: [103, 112, 0], ...DOWN_SIDES },
       { ...STAND, h: [88, 70], t: 22, hd: 12, n: [96, 113, 0], f: [130, 126, -12], a: [26, 30], b: [28, 30] },
@@ -296,21 +299,21 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [{ ...STAND, h: [72, 74], t: 58, hd: 46, a: [-28, 31], b: [-26, 31] }, { ...STAND, a: [41, 6], b: [42, 6] }],
   },
   "Sauts sur un pied": {
-    rel: true, tall: true, hot: CALF, arrows: [[140, 80, 140, 54]],
+    rel: true, hot: CALF, arrows: [[140, 80, 140, 54]],
     poses: [
       { ...STAND, h: [93, 68], t: 6, f: [70, 108, 50], a: [12, 34], b: [-12, 34] },
       { ...STAND, h: [95, 50], n: [95, 117, 45], f: [74, 92, 50], a: [26, 20], b: [-14, 34] },
     ],
   },
   "Bonds alternés": {
-    rel: true, hot: [['thigh', 0.2, 0.8]], arrows: [[158, 60, 182, 60]],
+    quick: 5, rel: true, hot: [['thigh', 0.2, 0.8]], arrows: [[158, 60, 182, 60]],
     poses: [
       { ...STAND, h: [98, 60], t: 10, n: [136, 104, 0], f: [50, 104, 70], a: [-22, 28], b: [26, 18] },
       { ...STAND, h: [98, 60], t: 10, n: [50, 104, 70], f: [136, 104, 0], a: [26, 18], b: [-22, 28] },
     ],
   },
   "Burpees": {
-    tall: true, hot: QUADS, arrows: [[178, 60, 178, 30]],
+    hot: QUADS, arrows: [[178, 60, 178, 30]],
     poses: [
       HIGH,
       { ...HIGH, h: [84, 100], t: 72, hd: 60, n: [96, 130, 12], f: [100, 130, 12], a: [130, 134], b: [134, 134] },
@@ -318,7 +321,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Mountain climbers": {
-    hot: BELLY, arrows: [[70, 92, 90, 92]],
+    quick: 0, hot: BELLY, arrows: [[70, 92, 90, 92]],
     poses: [HIGH, { ...HIGH, n: [100, 127, 60] }],
   },
 
@@ -385,7 +388,7 @@ const DRAWINGS: Record<string, Drawing> = {
   "Squat + développé (thruster léger)": thruster('dumbbells'),
   "Squat goblet + développé": thruster('kettlebell'),
   "Curl biceps + extension triceps": {
-    rel: true, tall: true, load: 'dumbbells', hot: BICEPS, arrows: [[138, 62, 138, 36]],
+    rel: true, load: 'dumbbells', hot: BICEPS, arrows: [[138, 62, 138, 36]],
     poses: [{ ...STAND, a: [6, 41], b: [8, 41] }, { ...STAND, a: [17, 8], b: [19, 8] }, { ...STAND, ...OVERHEAD }],
   },
   "Curl biceps haltères": {
@@ -397,7 +400,7 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [{ ...STAND, a: [6, 41], b: [8, 41] }, { ...STAND, a: [17, 8], b: [19, 8] }],
   },
   "Extension triceps au-dessus de la tête": {
-    rel: true, tall: true, load: 'dumbbell', hot: [['upper', 0.2, 0.85, 0, 0, 6]], elbows: [-1, -1], arrows: [[140, 2, 140, -24]],
+    rel: true, load: 'dumbbell', hot: [['upper', 0.2, 0.85, 0, 0, 6]], elbows: [-1, -1], arrows: [[140, 2, 140, -24]],
     poses: [{ ...STAND, a: [-14, -16], b: [-14, -16] }, { ...STAND, a: [-10, -33], b: [-10, -33] }, { ...STAND, a: [3, -41], b: [3, -41] }],
   },
   "Pompes serrées": { ...pushUp, hot: [['upper', 0.2, 0.9, 0, 0, 6]] },
@@ -423,7 +426,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Écarté au sol": {
-    view: 'front', above: true, tall: true, load: 'dumbbells', hot: [['torso', 0.75, 0.95, -7], ['torso', 0.75, 0.95, 7]], elbows: [1, -1],
+    view: 'front', above: true, load: 'dumbbells', hot: [['torso', 0.75, 0.95, -7], ['torso', 0.75, 0.95, 7]], elbows: [1, -1],
     arrows: [[84, 58, 62, 58], [126, 58, 148, 58]],
     poses: [
       { ...FRONT, h: [105, 56], n: [98, 124, 90], f: [112, 124, 90], a: [98, 34], b: [112, 34] },
@@ -431,7 +434,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Élévations latérales": {
-    view: 'front', rel: true, load: 'dumbbells', hot: SHOULDERS, arrows: [[54, 70, 44, 50], [156, 70, 166, 50]],
+    view: 'front', rel: true, load: 'dumbbells', hot: SHOULDERS_FRONT, arrows: [[54, 70, 44, 50], [156, 70, 166, 50]],
     poses: [{ ...FRONT, a: [-4, 41], b: [4, 41] }, { ...FRONT, a: [-40, 7], b: [40, 7] }],
   },
   "Rowing haltère unilatéral": {
@@ -463,7 +466,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Y-T-W au sol (dos)": {
-    view: 'front', above: true, back: true, tall: true, hot: [['torso', 0.6, 0.85, -7], ['torso', 0.6, 0.85, 7]], elbows: [1, -1],
+    view: 'front', above: true, back: true, hot: [['torso', 0.6, 0.85, -7], ['torso', 0.6, 0.85, 7]], elbows: [1, -1],
     poses: [
       { ...FRONT, h: [105, 56], n: [98, 124, 90], f: [112, 124, 90], a: [72, -18], b: [138, -18] },
       { ...FRONT, h: [105, 56], n: [98, 124, 90], f: [112, 124, 90], a: [53, 18], b: [157, 18] },
@@ -563,11 +566,11 @@ const DRAWINGS: Record<string, Drawing> = {
     poses: [{ ...FRONT, a: [-8, 4], b: [8, 4] }, { ...FRONT, a: [-41, 2], b: [41, 2] }],
   },
   "Tractions négatives": {
-    view: 'front', tall: true, hot: LATS, boxes: [[48, -34, 114, 5]], arrows: [[166, 0, 166, 26]],
+    view: 'front', hot: LATS, boxes: [[48, -34, 114, 5]], arrows: [[166, 0, 166, 26]],
     poses: [PULL_UP_TOP, PULL_UP_HANG],
   },
   "Tractions": {
-    view: 'front', tall: true, hot: LATS, boxes: [[48, -34, 114, 5]], arrows: [[166, 26, 166, 0]],
+    view: 'front', hot: LATS, boxes: [[48, -34, 114, 5]], arrows: [[166, 26, 166, 0]],
     poses: [PULL_UP_HANG, PULL_UP_TOP],
   },
   "Face pull élastique": {
@@ -597,7 +600,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Nage au sol (swimmers)": {
-    hot: [['torso', 0.05, 0.8, 0, -5]], arrows: [[172, 98, 172, 84]],
+    quick: 0, hot: [['torso', 0.05, 0.8, 0, -5]], arrows: [[172, 98, 172, 84]],
     poses: [
       { h: [92, FLOOR], t: 78, hd: 80, n: [27, 120, 190], f: [27, 128, 190], a: [169, 112], b: [172, 126] },
       { h: [92, FLOOR], t: 78, hd: 80, n: [27, 128, 190], f: [27, 120, 190], a: [172, 126], b: [169, 112] },
@@ -605,49 +608,49 @@ const DRAWINGS: Record<string, Drawing> = {
   },
   // --- Gammes d'échauffement (de profil, le coureur avance vers la droite) ---
   "Montées de genoux": {
-    rel: true, hot: [['thigh', 0, 0.35]], arrows: [[150, 82, 150, 60]],
+    quick: 4, rel: true, hot: [['thigh', 0, 0.35]], arrows: [[150, 82, 150, 60]],
     poses: [
       { ...STAND, h: [95, 62], t: 2, n: [96, 132, 0], f: [127, 96, 30], kf: [128, 64], a: [16, 30], b: [-14, 32] },
       { ...STAND, h: [95, 62], t: 2, n: [127, 96, 30], kn: [128, 64], f: [96, 132, 0], a: [-14, 32], b: [16, 30] },
     ],
   },
   "Talons-fesses": {
-    rel: true, hot: HAMSTRINGS, arrows: [[52, 104, 52, 80]],
+    quick: 4, rel: true, hot: HAMSTRINGS, arrows: [[52, 104, 52, 80]],
     poses: [
       { ...STAND, h: [95, 63], n: [97, 132, 0], f: [72, 76, 150], kf: [97, 97], a: [14, 32], b: [-12, 34] },
       { ...STAND, h: [95, 63], n: [72, 76, 150], kn: [97, 97], f: [97, 132, 0], a: [-12, 34], b: [14, 32] },
     ],
   },
   "Skipping bas": {
-    rel: true, hot: CALF, arrows: [[66, 128, 150, 128]],
+    quick: 3, rel: true, hot: CALF, arrows: [[66, 128, 150, 128]],
     poses: [
       { ...STAND, h: [96, 60], t: 3, n: [98, 132, 0], f: [108, 120, 20], a: [14, 34], b: [-10, 36] },
       { ...STAND, h: [96, 60], t: 3, n: [108, 120, 20], f: [98, 132, 0], a: [-10, 36], b: [14, 34] },
     ],
   },
   "Jambes tendues": {
-    rel: true, hot: HAMSTRINGS, arrows: [[156, 104, 132, 126]],
+    quick: 3, rel: true, hot: HAMSTRINGS, arrows: [[156, 104, 132, 126]],
     poses: [
       { ...STAND, h: [95, 64], n: [92, 132, 0], f: [125, 124, 10], kf: [110, 94], a: [16, 34], b: [-14, 34] },
       { ...STAND, h: [95, 64], n: [125, 124, 10], kn: [110, 94], f: [92, 132, 0], a: [-14, 34], b: [16, 34] },
     ],
   },
   "Pas chassés": {
-    view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[60, 40, 150, 40]],
+    quick: 4, view: 'front', rel: true, hot: [['thigh', 0.3, 0.9], ['farThigh', 0.3, 0.9]], arrows: [[60, 40, 150, 40]],
     poses: [
       { ...FRONT, h: [105, 68], n: [80, 132, 120], f: [130, 132, 60], a: [-26, 32], b: [26, 32] },
       { ...FRONT, h: [105, 62], n: [98, 126, 120], f: [112, 126, 60], a: [-26, 32], b: [26, 32] },
     ],
   },
   "Pas croisés": {
-    view: 'front', rel: true, hot: [['torso', 0, 0.15]], arrows: [[60, 40, 150, 40]],
+    quick: 3, view: 'front', rel: true, hot: [['torso', 0, 0.15]], arrows: [[60, 40, 150, 40]],
     poses: [
       { ...FRONT, h: [105, 66], n: [84, 132, 120], f: [126, 132, 60], a: [-24, 32], b: [24, 32] },
       { ...FRONT, h: [105, 66], n: [114, 132, 120], f: [96, 132, 60], a: [-24, 32], b: [24, 32] },
     ],
   },
   "Accélérations progressives": {
-    rel: true, hot: [...QUADS], arrows: [[44, 30, 160, 30]],
+    quick: 5, rel: true, hot: [...QUADS], arrows: [[44, 30, 160, 30]],
     poses: [
       { ...STAND, h: [96, 66], t: 10, hd: 8, n: [124, 130, 10], f: [64, 116, 70], a: [-16, 30], b: [22, 26] },
       { ...STAND, h: [96, 66], t: 10, hd: 8, n: [64, 116, 70], f: [124, 130, 10], a: [22, 26], b: [-16, 30] },
@@ -655,7 +658,7 @@ const DRAWINGS: Record<string, Drawing> = {
   },
   // --- Proprioception (de profil sauf mention : appui sur la jambe proche) ---
   "Équilibre sur une jambe": { rel: true, hot: ANKLE, poses: [ONE_LEG] },
-  "Équilibre yeux fermés": { rel: true, hot: ANKLE, poses: [{ ...ONE_LEG, hd: 10, a: [4, 40], b: [6, 40] }] },
+  "Équilibre yeux fermés": { eyesClosed: true, rel: true, hot: ANKLE, poses: [{ ...ONE_LEG, hd: 10, a: [4, 40], b: [6, 40] }] },
   "Pendule de jambe": {
     rel: true, hot: ANKLE, arrows: [[60, 112, 140, 112]],
     poses: [
@@ -664,7 +667,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Montée sur pointe, une jambe": {
-    rel: true, tall: true, hot: CALF, boxes: [[124, 20, 5, 117]], arrows: [[62, 112, 62, 88]],
+    rel: true, hot: CALF, boxes: [[124, 20, 5, 117]], arrows: [[62, 112, 62, 88]],
     poses: [
       { ...ONE_LEG, h: [92, 64.4], n: [92, 132, 0], f: [80, 104, 120], a: [1, 41], b: [30, 24] },
       { ...ONE_LEG, h: [96, 52], n: [96, 120, 50], f: [84, 92, 120], a: [1, 41], b: [26, 28] },
@@ -678,7 +681,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Équilibre sur coussin": { rel: true, hot: ANKLE, cushion: CUSHION, poses: [ON_CUSHION] },
-  "Équilibre yeux fermés sur coussin": { rel: true, hot: ANKLE, cushion: CUSHION, poses: [{ ...ON_CUSHION, hd: 10, ...ARMS_OUT_FRONT }] },
+  "Équilibre yeux fermés sur coussin": { eyesClosed: true, rel: true, hot: ANKLE, cushion: CUSHION, poses: [{ ...ON_CUSHION, hd: 10, ...ARMS_OUT_FRONT }] },
   "Étoile sur une jambe": {
     rel: true, hot: [...QUADS, ...ANKLE], arrows: [[150, 128, 172, 128], [44, 128, 22, 128]],
     poses: [
@@ -695,7 +698,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Sauts latéraux sur une jambe": {
-    view: 'front', rel: true, tall: true, hot: [['shin', 0.6, 0.98, 0, 0, 7]], arrows: [[66, -34, 144, -34]],
+    view: 'front', rel: true, hot: [['shin', 0.6, 0.98, 0, 0, 7]], arrows: [[66, -34, 144, -34]],
     poses: [
       { ...FRONT, h: [86, 66], n: [84, 132, 100], f: [104, 104, 80], a: [-30, 28], b: [30, 28] },
       { ...FRONT, h: [105, 50], n: [103, 117, 100], f: [123, 88, 80], a: [-30, 24], b: [30, 24] },
@@ -703,7 +706,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Réception sur une jambe": {
-    rel: true, tall: true, hot: [...QUADS, ...ANKLE], arrows: [[60, 40, 130, 40]],
+    rel: true, hot: [...QUADS, ...ANKLE], arrows: [[60, 40, 130, 40]],
     poses: [
       { ...SQUAT, h: [56, 98], n: [62, 132, 0], f: [66, 132, 0], a: [-30, 26], b: [-28, 26] },
       { ...STAND, h: [96, 52], t: 10, hd: 6, n: [110, 112, 30], f: [84, 102, 80], a: [24, -30], b: [28, -30] },
@@ -718,7 +721,7 @@ const DRAWINGS: Record<string, Drawing> = {
     ],
   },
   "Sauts multidirectionnels sur une jambe": {
-    rel: true, tall: true, hot: [['shin', 0.6, 0.98, 0, 0, 7]], arrows: [[60, -36, 140, -36], [140, -26, 60, -26]],
+    rel: true, hot: [['shin', 0.6, 0.98, 0, 0, 7]], arrows: [[60, -36, 140, -36], [140, -26, 60, -26]],
     poses: [
       { ...ONE_LEG, h: [84, 68], t: 8, n: [86, 132, 0], f: [74, 104, 120] },
       { ...ONE_LEG, h: [100, 52], t: 6, n: [104, 118, 40], f: [90, 92, 120] },

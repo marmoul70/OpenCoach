@@ -104,7 +104,7 @@ export function buildSteps(exercises: StrengthExercise[], circuit = false): Guid
 }
 
 /** Pause après l'étape : plus longue à la fin d'un tour de circuit. */
-function restAfter(index: number, steps: GuidedStep[], pace: GuidedPace): number {
+export function restAfter(index: number, steps: GuidedStep[], pace: GuidedPace): number {
   const next = steps[index + 1]
   return pace.circuit && pace.roundRestSeconds !== undefined && next && next.set > steps[index].set
     ? pace.roundRestSeconds

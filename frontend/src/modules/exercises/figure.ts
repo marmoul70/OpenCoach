@@ -27,7 +27,7 @@ export interface Pose {
   tl?: number
 }
 
-type Segment = 'thigh' | 'shin' | 'torso' | 'upper' | 'fore' | 'farThigh' | 'farShin'
+type Segment = 'thigh' | 'shin' | 'torso' | 'upper' | 'fore' | 'farThigh' | 'farShin' | 'farUpper'
 /** Zone qui tire ou travaille : portion d'un segment, décalée, et son épaisseur. */
 export type Zone = [Segment, number, number, number?, number?, number?]
 export type Load = 'dumbbells' | 'dumbbell' | 'kettlebell' | 'bar' | 'hipBar' | 'ball'
@@ -50,8 +50,9 @@ export interface Drawing {
   band?: Point | 'foot'
   /** Personnage de dos ou à plat ventre : pas de visage. */
   back?: boolean
-  /** Hauteur ajoutée au-dessus (bras levés, saut). */
-  tall?: boolean
+  /** Geste rapide et enchaîné (gammes de course, jacks) ; la valeur = rebond en l'air entre deux appuis. */
+  quick?: number
+  eyesClosed?: boolean
 }
 
 export interface Shape {
@@ -66,6 +67,8 @@ export interface Shape {
   shadow?: boolean
   /** Zone qui travaille : son intensité suit le mouvement. */
   hot?: boolean
+  /** Ombre, lumière ou finition : inutile sur une vignette. */
+  detail?: boolean
 }
 
 /** Où en est le mouvement : 0 à la première pose, 1 à la dernière. */
@@ -99,43 +102,84 @@ function joint(a: Point, b: Point, first: number, second: number, side: number):
   return [a[0] + (dx * along + dy * height) / real, a[1] + (dy * along - dx * height) / real]
 }
 
-/**
- * Membre plein, plus large à une extrémité, avec un renflement (mollet, biceps) :
- * `bulge` = [position le long du membre, demi-largeur devant, demi-largeur derrière].
- * Bouts arrondis tracés en segments (pas d'arc) : le chemin reste en M, L, Q.
- */
-function limb(a: Point, b: Point, wa: number, wb: number, bulge?: [number, number, number]): string {
-  const length = Math.hypot(b[0] - a[0], b[1] - a[1])
-  const u: Point = length < 0.01 ? [0, -1] : [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
-  const n: Point = [-u[1], u[0]]
-  const at = (p: Point, along: number, side: number): Point => [p[0] + u[0] * along + n[0] * side, p[1] + u[1] * along + n[1] * side]
+/** Contour fermé lissé passant près des points (courbes Q entre milieux). */
+function smooth(points: Point[]): string {
   const f = (p: Point) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`
-  const cap = (center: Point, radius: number, forward: number): string => {
-    const parts: string[] = []
-    for (let i = 1; i < 6; i += 1) {
-      const angle = (Math.PI * i) / 6
-      // De +n vers -n en passant par l'avant (forward = 1) ou l'arrière (-1).
-      parts.push(f(at(center, forward * radius * Math.sin(angle), forward * radius * Math.cos(angle))))
-    }
-    return parts.map(point => `L${point}`).join('')
-  }
-  const side = (sign: number, half: number) => {
-    if (!bulge) return null
-    const mid = between(a, b, bulge[0])
-    // Point de contrôle : la courbe passe à peu près par la demi-largeur voulue.
-    const control = 2 * half - ((wa + wb) / 4)
-    return at(mid, 0, sign * control)
-  }
-  const plus = side(1, bulge?.[1] ?? 0)
-  const minus = side(-1, bulge?.[2] ?? 0)
-  return `M${f(at(a, 0, wa / 2))}`
-    + (plus ? `Q${f(plus)} ${f(at(b, 0, wb / 2))}` : `L${f(at(b, 0, wb / 2))}`)
-    + cap(b, wb / 2, 1)
-    + `L${f(at(b, 0, -wb / 2))}`
-    + (minus ? `Q${f(minus)} ${f(at(a, 0, -wa / 2))}` : `L${f(at(a, 0, -wa / 2))}`)
-    + cap(a, wa / 2, -1).split('L').filter(Boolean).reverse().map(point => `L${point}`).join('')
+  const last = points[points.length - 1]
+  return `M${f(between(last, points[0], 0.5))}`
+    + points.map((point, index) => `Q${f(point)} ${f(between(point, points[(index + 1) % points.length], 0.5))}`).join('')
     + 'Z'
 }
+
+/**
+ * Silhouette d'un segment du corps : demi-largeurs de chaque côté, du début (0) à la fin (1).
+ * Premier côté = dos de la jambe et du bras, devant du buste (personnage tourné vers la droite).
+ */
+type Profile = [number, number, number][]
+interface Frame { at: (along: number, side: number) => Point; normal: Point }
+
+function frameOf(a: Point, b: Point): Frame {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const u: Point = length < 0.01 ? [0, -1] : [(b[0] - a[0]) / length, (b[1] - a[1]) / length]
+  const normal: Point = [-u[1], u[0]]
+  return { normal, at: (along, side) => [a[0] + u[0] * along * length + normal[0] * side, a[1] + u[1] * along * length + normal[1] * side] }
+}
+
+/** `caps` : arrondi au début et à la fin, en part de la demi-largeur (0 = coupé net, comme un ourlet). */
+function limb(a: Point, b: Point, profile: Profile, caps: [number, number] = [1, 1]): string {
+  const { at } = frameOf(a, b)
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+  const first = profile[0]
+  const end = profile[profile.length - 1]
+  const cap = ([t, plus, minus]: [number, number, number], round: number, way: 1 | -1): Point[] => {
+    const reach = (round * (plus + minus) / 2) / length * way
+    const points: Point[] = [at(t + reach * 0.75, plus * 0.8), at(t + reach * 1.15, (plus - minus) / 2), at(t + reach * 0.75, -minus * 0.8)]
+    return way > 0 ? points : points.reverse()
+  }
+  return smooth([
+    ...profile.map(([t, plus]) => at(t, plus)),
+    ...(caps[1] ? cap(end, caps[1], 1) : [at(end[0], end[1]), at(end[0], -end[2])]),
+    ...[...profile].reverse().map(([t, , minus]) => at(t, -minus)),
+    ...(caps[0] ? cap(first, caps[0], -1) : [at(first[0], -first[2]), at(first[0], first[1])]),
+  ])
+}
+
+/** Lumière venue d'en haut à gauche. */
+const LIGHT: Point = [-0.5, -0.87]
+
+/**
+ * Volume : un croissant clair du côté éclairé, un croissant d'ombre de l'autre. Leur force suit
+ * l'orientation du segment, donc rien ne saute quand il tourne.
+ */
+function volume(a: Point, b: Point, profile: Profile): Shape[] {
+  const { at, normal } = frameOf(a, b)
+  const lit = normal[0] * LIGHT[0] + normal[1] * LIGHT[1]
+  const crescent = (sign: 1 | -1, outer: number, inner: number): string => {
+    const edge = profile.map(([t, plus, minus]) => [t, sign > 0 ? plus : minus] as const)
+    const size = (t: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, (t - edge[0][0]) / (edge[edge.length - 1][0] - edge[0][0]))))
+    return smooth([
+      ...edge.map(([t, half]) => at(t, sign * half * outer)),
+      ...[...edge].reverse().map(([t, half]) => at(t, sign * half * (outer - (outer - inner) * size(t)))),
+    ])
+  }
+  const side = lit >= 0 ? 1 : -1
+  const strength = Math.min(1, Math.abs(lit) * 1.3)
+  return [
+    { d: crescent(side === 1 ? -1 : 1, 0.98, 0.15), color: 'shade', fill: true, opacity: 0.17 * strength, detail: true },
+    { d: crescent(side, 0.82, 0.3), color: 'light', fill: true, opacity: 0.15 * strength, detail: true },
+  ]
+}
+
+const THIGH_SHAPE: Profile = [[0, 8.6, 7.4], [0.3, 8.2, 8], [0.65, 6.6, 7], [0.88, 5.4, 5.8], [1, 5.1, 5.4]]
+const SHORT_SHAPE: Profile = [[0, 9.2, 8.2], [0.25, 9.1, 8.8], [0.52, 8.1, 8.4]]
+const SHIN_SHAPE: Profile = [[0, 5, 5.2], [0.14, 5.9, 5], [0.32, 6.9, 4.5], [0.6, 4.9, 3.9], [0.85, 3.3, 3.2], [1, 3.2, 3]]
+const SHIN_FRONT: Profile = [[0, 5, 5], [0.14, 5.5, 5.5], [0.32, 6, 6], [0.6, 4.5, 4.5], [0.85, 3.2, 3.2], [1, 3, 3]]
+const UPPER_SHAPE: Profile = [[0, 5.2, 5.2], [0.35, 4.7, 4.9], [0.7, 4, 4.5], [1, 3.6, 3.6]]
+const SLEEVE_SHAPE: Profile = [[0, 6, 6], [0.25, 5.9, 6], [0.52, 5.3, 5.6]]
+const FORE_SHAPE: Profile = [[0, 3.6, 3.6], [0.25, 4.3, 4], [0.6, 3.4, 3.2], [1, 2.5, 2.5]]
+/** Buste de profil : devant (poitrine), puis dos. */
+const TRUNK_SHAPE: Profile = [[0, 7.4, 7.6], [0.22, 6.9, 6.6], [0.45, 7.3, 6.9], [0.7, 9.6, 8.4], [0.88, 8.6, 8.4], [0.98, 5.6, 6.6]]
+const TRUNK_FRONT: Profile = [[0.02, 10.8, 10.8], [0.25, 10.3, 10.3], [0.5, 12.2, 12.2], [0.75, 14.6, 14.6], [0.95, 14.2, 14.2], [1.05, 7, 7]]
 
 /** Corps aligné des épaules aux chevilles (planches, pompes). */
 export function aligned(shoulder: Point, ankle: Point): Pick<Pose, 'h' | 't'> {
@@ -225,17 +269,42 @@ const UP = 0.85
 const HOLD = 0.4
 const HOLD_EFFORT = 0.7
 
+/** Sauts : élan bref au sol, puis l'aller-retour en l'air. */
+const HOLD_JUMP = 0.22
+const MOVE_JUMP = 0.42
+/** Gammes de course : on rebondit d'un appui à l'autre. */
+const HOLD_QUICK = 0.06
+const MOVE_QUICK = 0.46
+/** Les pieds quittent le sol entre deux poses, alors qu'ils y sont sur une autre. */
+const isJump = (poses: Pose[]) => {
+  const off = (pose: Pose) => Math.max(pose.n[1], pose.f[1]) < GROUND - 9
+  const shift = (a: Pose, b: Pose) => Math.abs(Math.max(a.n[1], a.f[1]) - Math.max(b.n[1], b.f[1]))
+  return poses.some(off) && poses.some(pose => !off(pose)) && poses.every(pose => pose.t > -45 && pose.t < 60)
+    && poses.some(a => poses.some(b => shift(a, b) > 6))
+}
+
 /** Accélération et freinage doux, comme un geste réel (départ et arrivée sans à-coup, milieu plus franc). */
 const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
 
+/** Tout le corps décolle de quelques pixels (les mains suivent : elles sont relatives aux épaules). */
+function lifted(pose: Pose, height: number): Pose {
+  const up = <T extends number[]>(point: T) => point.map((value, index) => (index === 1 ? value - height : value)) as T
+  return { ...pose, h: up(pose.h), n: up(pose.n), f: up(pose.f), ...(pose.kn && { kn: up(pose.kn) }), ...(pose.kf && { kf: up(pose.kf) }) }
+}
+
 /** Pose à l'instant `seconds` : aller-retour, avec un arrêt à chaque position. */
-export function motionAt(poses: Pose[], seconds: number, drawing?: Pick<Drawing, 'rel' | 'view'>): Motion {
+export function motionAt(poses: Pose[], seconds: number, drawing?: Pick<Drawing, 'rel' | 'view' | 'quick'>): Motion {
   if (poses.length < 2) return { pose: poses[0], progress: 1, forward: true, moving: false }
   const path = [...poses, ...poses.slice(1, -1).reverse()]
   const last = poses.length - 1
   // Durée de chaque étape : arrêt sur la pose de départ de l'étape, puis le geste.
-  const holds = path.map((_, index) => (index === last ? HOLD_EFFORT : HOLD))
+  // Un saut : en l'air on ne s'arrête pas, et le geste est vif.
+  const airborne = path.map(pose => pose.n[1] < GROUND - 9 && pose.f[1] < GROUND - 9 && isJump(poses))
+  const quick = drawing?.quick !== undefined
+  const holds: number[] = path.map((_, index) => (quick ? HOLD_QUICK : airborne[index] ? 0 : isJump(poses) ? HOLD_JUMP : index === last ? HOLD_EFFORT : HOLD))
   const moves = path.map((pose, index) => {
+    if (quick) return MOVE_QUICK
+    if (airborne[index] || airborne[(index + 1) % path.length]) return MOVE_JUMP
     const drop = path[(index + 1) % path.length].h[1] - pose.h[1]
     return MOVE * (drop > 6 ? DOWN : drop < -6 ? UP : 1)
   })
@@ -247,21 +316,25 @@ export function motionAt(poses: Pose[], seconds: number, drawing?: Pick<Drawing,
     index += 1
   }
   const t = Math.min(1, Math.max(0, (time - holds[index]) / moves[index]))
-  const eased = ease(t)
+  // Gravité : on ralentit en montant vers le sommet du saut, on accélère en retombant.
+  const landing = airborne[index] && !airborne[(index + 1) % path.length]
+  const takeoff = !airborne[index] && airborne[(index + 1) % path.length]
+  const eased = takeoff ? 1 - (1 - t) ** 2 : landing ? t * t : ease(t)
   const forward = index < last
   // Rang dans la liste des poses : 0 … last à l'aller, last … 0 au retour.
   const from = forward ? index : path.length - index
   const to = forward ? from + 1 : from - 1
+  const pose = blend(path[index], path[(index + 1) % path.length], eased, { rel: drawing?.rel, front: drawing?.view === 'front' })
   return {
-    pose: blend(path[index], path[(index + 1) % path.length], eased, { rel: drawing?.rel, front: drawing?.view === 'front' }),
+    pose: drawing?.quick ? lifted(pose, drawing.quick * Math.sin(Math.PI * t)) : pose,
     progress: (from + (to - from) * eased) / last,
     forward,
     moving: t > 0 && t < 1,
   }
 }
 
-/** `breath` : quelques dixièmes de pixel de buste en plus ou en moins (respiration d'une position tenue). */
-export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0 }: { breath?: number } = {}): Shape[] {
+/** `breath` : quelques dixièmes de pixel de buste en plus ou en moins (respiration) ; `effort` : 0 à 1, le muscle gonfle. */
+export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0, effort = 1 }: { breath?: number; effort?: number } = {}): Shape[] {
   const front = drawing.view === 'front'
   const t = rad(pose.t)
   const torso = (pose.tl ?? TORSO) + breath
@@ -287,101 +360,151 @@ export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0 }: { bre
 
   const line = (color: string, width: number, ...points: Point[]): Shape => ({ d: path(...points), color, width })
   const solid = (color: string, d: string): Shape => ({ d, color, fill: true })
-  const shoe = (i: 0 | 1, color: string): Shape => {
+  const fine = (shape: Shape): Shape => ({ ...shape, detail: true })
+  const shoe = (i: 0 | 1): Shape[] => {
     const foot = i === 0 ? pose.n : pose.f
     const angle = rad(foot[2])
     const c = Math.cos(angle)
     const s = Math.sin(angle)
     const at = (x: number, y: number): Point => [ankles[i][0] + x * c - y * s, ankles[i][1] + x * s + y * c]
-    // Basket de profil : talon arrondi, empeigne qui descend vers la pointe ; de face, plus courte.
-    const points: Point[] = front
-      ? [at(-2.5, -1.5), at(3, -2.5), at(6.5, 0), at(6.5, 3.2), at(-2.5, 3.2), at(-3.5, 1)]
-      : [at(-4.5, -2.5), at(1, -3.5), at(6, -2), at(11, 0.5), at(12, 2.5), at(11, 4), at(-4, 4), at(-5.5, 1.5)]
-    return solid(color, `${path(...points)}Z`)
+    if (front) {
+      // De face, la pointe vient vers nous : chaussure courte et ronde.
+      return [
+        solid('shoe', smooth([at(-4, -2.6), at(2, -3.6), at(7, -1.6), at(7.6, 2.4), at(3, 3.4), at(-4, 3.2)])),
+        fine(line('sole', 1.5, at(-3.4, 3.3), at(6, 3.3))),
+      ]
+    }
+    return [
+      solid('shoe', smooth([at(-4.6, -3.6), at(-1, -2.6), at(2.6, -4.2), at(6, -1.8), at(11.4, -0.4), at(13.2, 2.4), at(11, 3.8), at(-4, 3.8), at(-6.2, 2.6), at(-5.8, -1)])),
+      solid('sole', smooth([at(-5.8, 2.1), at(4, 2.5), at(12.6, 1.9), at(12.8, 3.9), at(10, 4.4), at(-4, 4.4), at(-6, 3.8)])),
+    ]
   }
   const leg = (i: 0 | 1): Shape[] => {
-    const far = i === 1 && !front ? '-far' : ''
-    const hem = between(hips[i], knees[i], 0.55)
-    // Mollet derrière la jambe : de profil, du côté opposé à la pointe du pied.
-    const foot = i === 0 ? pose.n : pose.f
-    const toes: Point = [Math.cos(rad(foot[2])), Math.sin(rad(foot[2]))]
-    const shin: Point = [ankles[i][0] - knees[i][0], ankles[i][1] - knees[i][1]]
-    const calfSide = front ? 0 : (shin[0] * toes[1] - shin[1] * toes[0]) > 0 ? -1 : 1
-    const calf: [number, number, number] = front
-      ? [0.3, 5.8, 5.8]
-      : calfSide > 0 ? [0.32, 6.6, 5] : [0.32, 5, 6.6]
+    const back = i === 1 && !front
+    const far = back ? '-far' : ''
+    const shin = front ? SHIN_FRONT : SHIN_SHAPE
+    const [a, k, e] = [hips[i], knees[i], ankles[i]]
     return [
-      solid(`skin${far}`, limb(knees[i], ankles[i], 9.5, 6, calf)),
-      solid(`skin${far}`, limb(hem, knees[i], 12.5, 10)),
-      solid(`short${far}`, limb(hips[i], hem, 15, 13.5)),
-      shoe(i, 'shoe'),
+      solid(`skin${far}`, limb(k, e, shin)),
+      ...(back ? [] : volume(k, e, shin)),
+      solid(`skin${far}`, limb(a, k, THIGH_SHAPE)),
+      ...(back ? [] : volume(a, k, THIGH_SHAPE)),
+      fine(solid(`sock${far}`, limb(between(k, e, 0.83), between(k, e, 0.98), [[0, 3.5, 3.4], [1, 3.4, 3.3]], [0, 0.4]))),
+      solid(`short${far}`, limb(a, k, SHORT_SHAPE, [1, 0])),
+      ...(back ? [] : volume(a, k, SHORT_SHAPE)),
+      ...shoe(i),
     ]
   }
   const arm = (i: 0 | 1): Shape[] => {
-    const far = i === 1 && !front ? '-far' : ''
+    const back = i === 1 && !front
+    const far = back ? '-far' : ''
     const fore: Point = [hands[i][0] - elbows[i][0], hands[i][1] - elbows[i][1]]
     const length = Math.hypot(fore[0], fore[1]) || 1
-    const fist: Point = [hands[i][0] + (fore[0] / length) * 3.5, hands[i][1] + (fore[1] / length) * 3.5]
+    const fist: Point = [hands[i][0] + (fore[0] / length) * 4, hands[i][1] + (fore[1] / length) * 4]
     return [
-      solid(`skin${far}`, limb(elbows[i], hands[i], 7.5, 5.2, [0.3, 4.4, 4.2])),
-      solid(`skin${far}`, limb(hands[i], fist, 6.2, 6.6)),
-      solid(`skin${far}`, limb(shoulders[i], elbows[i], 8.6, 7.2, [0.42, 5, 4.6])),
-      solid(`shirt${far}`, limb(shoulders[i], between(shoulders[i], elbows[i], 0.5), 11, 9.6)),
+      solid(`skin${far}`, limb(shoulders[i], elbows[i], UPPER_SHAPE)),
+      ...(back ? [] : volume(shoulders[i], elbows[i], UPPER_SHAPE)),
+      solid(`skin${far}`, limb(elbows[i], hands[i], FORE_SHAPE)),
+      ...(back ? [] : volume(elbows[i], hands[i], FORE_SHAPE)),
+      solid(`skin${far}`, limb(hands[i], fist, [[0, 2.9, 2.9], [0.6, 3.6, 3.4], [1, 3.3, 3.1]])),
+      solid(`shirt${far}`, limb(shoulders[i], elbows[i], SLEEVE_SHAPE, [1, 0])),
+      ...(back ? [] : volume(shoulders[i], elbows[i], SLEEVE_SHAPE)),
     ]
   }
   const turn = (x: number, y: number): Point => {
     const angle = rad(pose.hd)
     return [head[0] + x * Math.cos(angle) - y * Math.sin(angle), head[1] + x * Math.sin(angle) + y * Math.cos(angle)]
   }
+  const outline = (color: string, ...points: Point[]): Shape => solid(color, smooth(points.map(([x, y]) => turn(x, y))))
   const dot = (x: number, y: number, r: number, color: string): Shape => ({ circle: [...turn(x, y), r], color })
   const headShapes: Shape[] = drawing.back
-    ? [{ circle: [...head, 10], color: 'hair' }]
+    ? [
+        dot(-9.2, 1, 2.2, 'skin'), dot(9.2, 1, 2.2, 'skin'),
+        outline('hair', [-9.6, -3], [-7, -10.5], [0, -13], [7, -10.5], [9.6, -3], [8, 5], [4, 9], [-4, 9], [-8, 5]),
+      ]
     : front
       ? [
-          { circle: [...head, 10], color: 'skin' },
-          line('hair', 6, turn(-7, -5), turn(-3, -8), turn(3, -8), turn(7, -5)),
-          dot(-3.5, 1, 1.2, 'eye'), dot(3.5, 1, 1.2, 'eye'),
+          dot(-9, 0.5, 2.3, 'skin'), dot(9, 0.5, 2.3, 'skin'),
+          outline('skin', [-9, -5], [-5, -11], [5, -11], [9, -5], [9, 2], [6.4, 8], [0, 11.6], [-6.4, 8], [-9, 2]),
+          outline('hair', [-10.4, 0], [-10.4, -8], [-5, -13.4], [5, -13.6], [10.4, -8], [10.4, 0], [8, -4.6], [2, -7.4], [-5, -6.2], [-8.4, -3.6]),
+          dot(-3.6, 0.4, 1.15, 'eye'), dot(3.6, 0.4, 1.15, 'eye'),
+          fine(line('hair', 1.1, turn(-5.4, -2.4), turn(-2.2, -2.7))), fine(line('hair', 1.1, turn(2.2, -2.7), turn(5.4, -2.4))),
+          fine({ ...line('eye', 1, turn(-2.4, 5.8), turn(0, 6.7), turn(2.4, 5.8)), opacity: 0.55 }),
         ]
       : [
-          { circle: [...head, 10], color: 'skin' },
-          dot(10, 1, 1.8, 'skin'),
-          line('hair', 6, turn(-7.5, 0), turn(-6, -5), turn(0, -7.5), turn(5, -6.5)),
-          dot(5.5, -1, 1.2, 'eye'),
+          // Visage de profil : front, nez, menton, mâchoire, puis l'arrière du crâne.
+          outline('skin', [7, -8], [9.2, -3.4], [9, -1], [12.2, 2.2], [9.2, 3.8], [9.6, 6], [8, 10.4], [3.4, 10.4], [-2, 6.4], [-8, 4], [-9.6, -3], [-5, -10.6], [2, -11.6]),
+          outline('hair', [8.8, -5.6], [8.6, -10.4], [2, -13.6], [-6, -12.6], [-11.4, -6], [-10.6, 2], [-7.4, 6.6], [-4.4, 5.6], [-3.6, 0.6], [-0.6, -0.6], [0.6, 2.4], [1.8, -2], [5, -6]),
+          dot(-1.6, 2, 2.2, 'skin'),
+          drawing.eyesClosed ? line('eye', 1.1, turn(5, -0.4), turn(6.6, 0.3), turn(8, -0.3)) : dot(6.6, -0.6, 1.15, 'eye'),
+          fine(line('hair', 1.1, turn(5, -3.4), turn(8, -3.3))),
+          fine({ ...line('eye', 0.9, turn(7, 6.2), turn(9, 5.8)), opacity: 0.5 }),
         ]
 
   const ends: Record<Segment, [Point, Point]> = {
     thigh: [hips[0], knees[0]], shin: [knees[0], ankles[0]], torso: [hip, shoulder],
     upper: [shoulders[0], elbows[0]], fore: [elbows[0], hands[0]],
     farThigh: [hips[1], knees[1]], farShin: [knees[1], ankles[1]],
+    farUpper: [shoulders[1], elbows[1]],
   }
   const hot = drawing.hot ?? []
   // Zones du bras proche : dessinées par-dessus le bras, sinon il les cache.
-  const onArm = (zone: Zone) => zone[0] === 'upper' || zone[0] === 'fore'
-  const zoneShape = ([segment, from, to, dx = 0, dy = 0, width = 7]: Zone): Shape => {
+  const onArm = (zone: Zone) => zone[0] === 'upper' || zone[0] === 'fore' || zone[0] === 'farUpper'
+  // Un muscle : fuseau bombé au milieu, qui gonfle avec l'effort, entouré d'un halo qui s'efface.
+  const zoneShape = ([segment, from, to, dx = 0, dy = 0, width = 7]: Zone): Shape[] => {
     const move = (p: Point): Point => [p[0] + dx, p[1] + dy]
-    return { ...line('hot', width, move(between(...ends[segment], from)), move(between(...ends[segment], to))), hot: true }
+    const a = move(between(...ends[segment], from))
+    const b = move(between(...ends[segment], to))
+    const half = (width / 2) * (0.95 + 0.25 * effort)
+    // Zone courte (fessier, épaule) : une pastille ronde, un fuseau y serait tout en pointes.
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < width) {
+      const center = between(a, b, 0.5)
+      const disc = (size: number, opacity: number): Shape => ({ circle: [...center, size], color: 'hot', hot: true, opacity })
+      return [fine(disc(half + 4, 0.16)), fine(disc(half + 2, 0.3)), disc(half + 0.3, 1), { ...fine({ circle: [center[0] - half * 0.25, center[1] - half * 0.3, half * 0.5], color: 'hot-light' }), hot: true, opacity: 0.4 }]
+    }
+    const spindle = (size: number): string => limb(a, b, [[0, size * 0.62, size * 0.62], [0.28, size, size], [0.6, size * 1.05, size * 1.05], [1, size * 0.5, size * 0.5]])
+    return [
+      { ...fine(solid('hot', spindle(half + 3.6))), hot: true, opacity: 0.16 },
+      { ...fine(solid('hot', spindle(half + 1.7))), hot: true, opacity: 0.3 },
+      { ...solid('hot', spindle(half)), hot: true },
+      { ...fine(solid('hot-light', limb(between(a, b, 0.2), between(a, b, 0.72), [[0, half * 0.55, 0], [0.5, half * 0.72, -half * 0.1], [1, half * 0.45, 0]], [0.6, 0.6]))), hot: true, opacity: 0.38 },
+    ]
   }
-  const zones = hot.filter(zone => !onArm(zone)).map(zoneShape)
-  const armZones = hot.filter(onArm).map(zoneShape)
+  const zones = hot.filter(zone => !onArm(zone)).flatMap(zoneShape)
+  const armZones = hot.filter(onArm).flatMap(zoneShape)
 
   const loads: Shape[] = []
+  const plate = (x: number, y: number, w: number, h: number): Shape[] => [
+    solid('metal', smooth([[x - w, y - h], [x + w, y - h], [x + w, y], [x + w, y + h], [x - w, y + h], [x - w, y]])),
+    { ...fine(solid('light', smooth([[x - w * 0.7, y - h * 0.85], [x + w * 0.7, y - h * 0.85], [x + w * 0.7, y - h * 0.35], [x - w * 0.7, y - h * 0.35]]))), opacity: 0.35 },
+  ]
   const dumbbell = ([x, y]: Point) => loads.push(
-    line('metal', 3, [x - 6, y], [x + 6, y]), line('metal', 9, [x - 7, y - 1], [x - 7, y + 1]), line('metal', 9, [x + 7, y - 1], [x + 7, y + 1]),
+    line('metal', 2.6, [x - 8, y], [x + 8, y]),
+    ...plate(x - 8, y, 3, 6), ...plate(x + 8, y, 3, 6), ...plate(x - 11.4, y, 1.8, 4.2), ...plate(x + 11.4, y, 1.8, 4.2),
+  )
+  const disc = ([x, y]: Point, r: number) => loads.push(
+    { circle: [x, y, r], color: 'metal' },
+    fine({ circle: [x, y, r * 0.72], color: 'metal-in' }),
+    { circle: [x, y, r * 0.26], color: 'prop' },
   )
   const middle = between(hands[0], hands[1], 0.5)
   if (drawing.load === 'dumbbells') hands.forEach(dumbbell)
   if (drawing.load === 'dumbbell') dumbbell(hands[0])
-  if (drawing.load === 'bar') loads.push({ circle: [...middle, 10], color: 'metal' }, { circle: [...middle, 3], color: 'prop' })
-  if (drawing.load === 'hipBar') loads.push({ circle: [hip[0], hip[1] - 16, 9], color: 'metal' }, { circle: [hip[0], hip[1] - 16, 3], color: 'prop' })
+  if (drawing.load === 'bar') disc(middle, 10.5)
+  if (drawing.load === 'hipBar') disc([hip[0], hip[1] - 16], 9.5)
   if (drawing.load === 'kettlebell') {
     // Bras levés, la charge passe au-dessus des mains.
     const way = middle[1] < head[1] ? -1 : 1
+    const [x, y] = middle
     loads.push(
-      line('metal', 3, [middle[0] - 4, middle[1] + 6 * way], [middle[0] - 3, middle[1]], [middle[0] + 3, middle[1]], [middle[0] + 4, middle[1] + 6 * way]),
-      { circle: [middle[0], middle[1] + 11 * way, 8], color: 'metal' },
+      line('metal', 2.8, [x - 5, y + 7 * way], [x - 4, y + way], [x - 2, y - way], [x + 2, y - way], [x + 4, y + way], [x + 5, y + 7 * way]),
+      solid('metal', smooth([[x - 5, y + 4.6 * way], [x + 5, y + 4.6 * way], [x + 9, y + 11 * way], [x + 7, y + 18 * way], [x - 7, y + 18 * way], [x - 9, y + 11 * way]])),
+      { ...fine({ circle: [x - 2.6, y + 11 * way - 2, 2.4], color: 'light' }), opacity: 0.3 },
     )
   }
-  if (drawing.load === 'ball') loads.push({ circle: [...middle, 8], color: 'metal' })
+  if (drawing.load === 'ball') {
+    loads.push({ circle: [...middle, 8.5], color: 'metal' }, { ...fine({ circle: [middle[0] - 2.6, middle[1] - 3, 2.8], color: 'light' }), opacity: 0.3 })
+  }
 
   const bands: Shape[] = []
   if (drawing.band) {
@@ -407,23 +530,49 @@ export function figureShapes(drawing: Drawing, pose: Pose, { breath = 0 }: { bre
   }
 
   // Buste : en V de face ; de profil, poitrine bombée devant et dos légèrement arrondi.
-  const trunk = front
-    ? [
-        line('shirt', 20, between(shoulders[0], shoulders[1], 0.25), between(shoulders[0], shoulders[1], 0.75)),
-        solid('shirt', limb(between(hip, shoulder, 0.08), between(hip, shoulder, 0.8), 23, 30)),
-      ]
-    : [solid('shirt', limb(between(hip, shoulder, 0.06), between(hip, shoulder, 0.92), 16, 15, [0.66, 10.2, 8.6]))]
-  const neck = solid('skin', limb(shoulder, between(shoulder, head, 0.62), 7.4, 6.6))
-  const pelvis = front
-    ? solid('short', limb(between(hips[0], hip, 0.2), between(hips[1], hip, 0.2), 15, 15))
-    : solid('short', limb(hip, between(hip, shoulder, 0.12), 15.5, 15.5))
+  const trunkShape = front ? TRUNK_FRONT : TRUNK_SHAPE
+  const top = between(hip, shoulder, 1)
+  const trunk = [solid('shirt', limb(hip, top, trunkShape, [0.6, 0.5])), ...volume(hip, top, trunkShape)]
+  const neck = [
+    solid('skin', limb(between(hip, shoulder, 0.94), between(shoulder, head, 0.7), [[0, 4.6, 4.6], [0.5, 3.8, 3.8], [1, 3.9, 3.9]])),
+  ]
+  const waist: Profile = front ? [[0, 12, 12], [0.6, 11.6, 11.6], [1, 11, 11]] : [[0, 8.2, 9], [0.6, 7.9, 8.2], [1, 7.5, 7.4]]
+  const pelvis = solid('short', limb(between(hip, shoulder, front ? -0.06 : 0), between(hip, shoulder, 0.18), waist, [front ? 0.5 : 0.95, 0]))
   return front
-    ? [...shadows, neck, ...leg(1), ...leg(0), pelvis, ...trunk, ...headShapes, ...zones, ...bands, ...arm(1), ...arm(0), ...armZones, ...loads]
-    : [...shadows, ...arm(1), ...leg(1), neck, pelvis, ...trunk, ...leg(0), ...headShapes, ...zones, ...bands, ...arm(0), ...armZones, ...loads]
+    ? [...shadows, ...neck, ...leg(1), ...leg(0), ...trunk, pelvis, ...headShapes, ...zones, ...bands, ...arm(1), ...arm(0), ...armZones, ...loads]
+    : [...shadows, ...arm(1), ...leg(1), ...neck, ...trunk, pelvis, ...leg(0), ...headShapes, ...zones, ...bands, ...arm(0), ...armZones, ...loads]
 }
 
-export function arrowPath([x1, y1, x2, y2]: [number, number, number, number]): string {
+/** Pointe pleine au bout d'une flèche. */
+export function arrowHead([x1, y1, x2, y2]: [number, number, number, number]): string {
   const angle = Math.atan2(y2 - y1, x2 - x1)
-  const wing = (side: number): Point => [x2 - 8 * Math.cos(angle + side), y2 - 8 * Math.sin(angle + side)]
-  return path([x1, y1], [x2, y2]) + path(wing(0.6), [x2, y2], wing(-0.6))
+  const at = (along: number, side: number): Point => [
+    x2 + along * Math.cos(angle) - side * Math.sin(angle),
+    y2 + along * Math.sin(angle) + side * Math.cos(angle),
+  ]
+  return `${path(at(3, 0), at(-5, 5), at(-5, -5))}Z`
+}
+
+/** Exercice au sol (allongé, en planche, à quatre pattes) : un tapis à la place de la ligne de sol. */
+export function needsMat(drawing: Drawing): boolean {
+  if (drawing.above || drawing.boxes?.length || drawing.cushion) return false
+  return drawing.poses.every(pose => Math.abs(pose.t) > 45 && (pose.h[1] > 88 || pose.a[1] > 125) || pose.h[1] > 118)
+}
+
+/** Cadre le plus bas : un exercice au sol ne laisse pas un grand vide au-dessus de lui. */
+const LOWEST_TOP = 26
+
+/** Haut du cadre : au plus près du geste (tête, mains, pieds, décor, flèches), rien n'est coupé. */
+export function topOf(drawing: Drawing): number {
+  const highest = drawing.poses.map(pose => {
+    const shoulder = pose.h[1] - (pose.tl ?? TORSO) * Math.cos(rad(pose.t))
+    const crown = shoulder - 19 * Math.cos(rad(pose.hd)) - 14
+    const hands = [pose.a, pose.b].map(hand => (drawing.rel ? shoulder + hand[1] : hand[1]) - (drawing.load ? 18 : 9))
+    return Math.min(crown, ...hands, pose.n[1] - 14, pose.f[1] - 14, pose.h[1] - 24, ...[pose.kn, pose.kf].map(knee => (knee ? knee[1] - 10 : 200)))
+  })
+  const around = [
+    ...(drawing.boxes ?? []).map(box => box[1] - 2),
+    ...(drawing.arrows ?? []).flatMap(arrow => [arrow[1] - 7, arrow[3] - 7]),
+  ]
+  return Math.min(LOWEST_TOP, Math.floor(Math.min(...highest, ...around) - (drawing.quick ?? 0)) - 4, drawing.above ? -14 : LOWEST_TOP)
 }
